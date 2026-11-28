@@ -6,7 +6,7 @@ use biomcp_adapters::{mydisease, orphadata};
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     DiseaseGet, DiseasePrevalence, DiseaseSection, DiseaseXrefs, OrphanetEpidemiology, Reason,
-    Request, Source, SourceNotice, SourceStatus, StepKind,
+    Request, Source, SourceNotice, SourceState, SourceStatus, StepKind,
 };
 
 pub(super) fn card(
@@ -20,7 +20,7 @@ pub(super) fn card(
     let reply = orphadata::card(&leg, id);
     let error = reply.as_ref().err().copied();
     let mut source = status::source(Source::Orphadata, leg.finish(), error);
-    if matches!(source.state, SourceState::Syncing | SourceState::Stale) {
+    if crate::next::wants_sync(&source) {
         sync_step(out, Bundle::ORPHADATA_XREFS);
     }
     out.local = error.and_then(status::local);
