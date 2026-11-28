@@ -1,4 +1,4 @@
-//! E-utilities einfo, esearch and esummary replies read by the gene counts.
+//! E-utilities reply shapes for ClinVar gene counts and variation summaries.
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -77,24 +77,30 @@ impl Reply for Search {
 }
 
 #[derive(Deserialize)]
-pub(super) struct Summary {
-    pub(super) result: SummaryResult,
+pub(super) struct Summary<T = SummaryRecord> {
+    pub(super) result: SummaryResult<T>,
 }
 #[derive(Deserialize)]
-pub(super) struct SummaryResult {
+pub(super) struct SummaryResult<T> {
     pub(super) uids: Vec<String>,
     #[serde(flatten)]
-    pub(super) records: BTreeMap<String, SummaryRecord>,
+    pub(super) records: BTreeMap<String, T>,
 }
 #[derive(Deserialize)]
 pub(super) struct SummaryRecord {
     pub(super) germline_classification: Germline,
 }
 #[derive(Deserialize)]
+pub(super) struct VariationSummary {
+    pub(super) uid: String,
+    pub(super) accession: biodata::VcvId,
+    pub(super) title: String,
+}
+#[derive(Deserialize)]
 pub(super) struct Germline {
     pub(super) review_status: String,
 }
-impl Reply for Summary {
+impl<T: serde::de::DeserializeOwned> Reply for Summary<T> {
     fn check(&self) -> Result<(), BadReply> {
         let result = &self.result;
         if result.uids.len() != result.records.len()

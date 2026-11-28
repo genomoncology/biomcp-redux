@@ -1,6 +1,7 @@
 # 1243 — clinvar-records-by-gene
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 56257ee58b33150933d720abd30c5773c31e3e64
 
 Milestone: 10
 
