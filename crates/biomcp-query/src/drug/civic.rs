@@ -80,6 +80,71 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     out
 }
 
+/// CIViC can list one name under several therapies, each with its own claims. A name read
+/// opens the first; say so, and give every other one the same read as a next step.
+pub(super) fn matched_therapies(
+    query: &DrugGet,
+    candidates: &[(super::resolve::Rank, biomcp_types::DrugHeader)],
+    fresh: bool,
+    out: &mut Outcome,
+) {
+    let biomcp_types::ReplyData::DrugCivic {
+        body: Some(body), ..
+    } = &mut out.body
+    else {
+        return;
+    };
+    let Some(resolution) = body.identity.name_resolution.as_mut() else {
+        return;
+    };
+    if candidates.len() < 2 {
+        return;
+    }
+    let unread: Vec<_> = candidates
+        .iter()
+        .skip(1)
+        .map(|c| c.1.id.to_string())
+        .collect();
+    resolution.reason = Some(
+        format!(
+            "CIViC lists {} therapies under this name, each with its own evidence and \
+             assertions; this reply reads therapy {} only and does not read therapy {}; get each \
+             alternative to read the others",
+            resolution.total,
+            body.identity.id,
+            unread.join(", ")
+        )
+        .into(),
+    );
+    let sections = query.sections().iter().map(|s| <&str>::from(*s).into());
+    for step in resolution.alternatives.iter_mut() {
+        let mut args = step.args.to_vec();
+        args.splice(3..3, sections.clone());
+        step.args = args.into();
+    }
+    // The other therapies come before per-record follow-ups, in source order.
+    let mut reads = Vec::new();
+    for (_, other) in candidates.iter().skip(1).take(5) {
+        if let Some(get) = crate::next::checked(
+            query.with_native_id(other.id.clone()),
+            Source::Civic,
+            &mut out.problems,
+        ) {
+            reads.push(crate::next::Step::run(
+                StepKind::Disambiguate,
+                &[Source::Civic],
+                Request::GetDrug(get),
+                fresh,
+            ));
+        }
+    }
+    out.next.splice(0..0, reads);
+    // Models read a complete reply as the whole answer; the unread therapies make it partial.
+    if out.status() == biomcp_types::Status::Complete {
+        crate::status::item(out, true, false, true);
+    }
+}
+
 pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     let mut out = super::empty(biomcp_types::DrugCivic::into_reply(query.clone(), None));
     if query.sections().is_empty() || !query.supports_sections() {

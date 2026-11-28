@@ -1,6 +1,7 @@
 # 1253 — civic-drug-route-multiple-therapies-and-paging
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: d58eb62105082f2e72ff2050fdf2b35d455e54d6
 
 Milestone: 10
 
