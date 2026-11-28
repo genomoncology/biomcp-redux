@@ -1,6 +1,7 @@
 # 1233 — cbioportal-structural-variant-profiles
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: e7474608fb4197b3a7e9114527a070dd6947d445
 
 Milestone: 10
 
