@@ -1,4 +1,5 @@
 use crate::xml_element::Element;
+use biodata::VcvId;
 use biomcp_fetch::{BadReply, Reply, xml::XmlReply};
 use biomcp_types::{AssertionKind, ClinvarIncluded, VariantAssertion};
 use serde::Deserialize;
@@ -91,6 +92,30 @@ impl XmlReply for Records {
 }
 
 impl Records {
+    pub(super) fn archive(&self) -> Result<Option<VcvId>, BadReply> {
+        let Some(id) = self.id.as_deref() else {
+            return Ok(None);
+        };
+        let accession: VcvId = self
+            .accession
+            .as_deref()
+            .ok_or(BadReply)?
+            .parse()
+            .map_err(|_| BadReply)?;
+        let version = self
+            .version
+            .as_deref()
+            .ok_or(BadReply)?
+            .parse()
+            .map_err(|_| BadReply)?;
+        if id.parse::<u32>().map_err(|_| BadReply)? != accession.get() {
+            return Err(BadReply);
+        }
+        VcvId::new(accession.get(), Some(version))
+            .map(Some)
+            .map_err(|_| BadReply)
+    }
+
     pub(super) fn identity_problem(
         &self,
         id: &str,

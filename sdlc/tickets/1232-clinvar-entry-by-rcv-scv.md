@@ -1,6 +1,7 @@
 # 1232 — clinvar-entry-by-rcv-scv
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 67cf30c9ea48b72ef85934c4487ff57dd9e76ddb
 
 Milestone: 10
 
