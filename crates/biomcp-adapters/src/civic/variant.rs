@@ -104,6 +104,18 @@ pub fn profile_id(leg: &Leg<'_>, query: &VariantGet) -> Result<Option<u64>, Requ
         Err(_) => super::variant_profile::exact_id(leg, query.input().text()),
     }
 }
+/// The input's own profile ID when the selected `civic_profile` is a different profile.
+pub fn other_profile(leg: &Leg<'_>, query: &VariantGet) -> Result<Option<Text>, RequestError> {
+    let Some(selected) = query.civic_profile() else {
+        return Ok(None);
+    };
+    match profile_id(leg, query)? {
+        Some(id) if id != selected => Text::new(&id.to_string())
+            .map(Some)
+            .map_err(|_| failure(Reason::BadReply)),
+        _ => Ok(None),
+    }
+}
 fn profiles(
     leg: &Leg<'_>,
     query: &VariantGet,

@@ -91,15 +91,23 @@ pub(super) fn section(
     )
 }
 
+/// The exact-name profile lookup a selected `civic_profile` is checked against.
+pub(super) enum ProfileCheck {
+    /// The selected profile is not the input's; the reply names the input's own profile ID.
+    Refused(Box<crate::Outcome>),
+    /// The lookup failed; the CIViC section reports that failure.
+    Failed(Box<(SourceOutcome, RequestError)>),
+}
+
 /// A selected profile that is not the one an exact-name input names is refused with the input's
 /// own profile ID, never answered as a complete empty page (1251). Numeric inputs are refused
-/// before any source is read.
-pub(super) fn profile_refused(
+/// before any source is read. `None` means the section reads as usual.
+pub(super) fn profile_check(
     cx: &Ctx<'_>,
     query: &VariantGet,
     deadline: Deadline<'_>,
-) -> Option<crate::Outcome> {
-    let selected = query.civic_profile()?;
+) -> Option<ProfileCheck> {
+    query.civic_profile()?;
     if query.input().namespace() != VariantNamespace::CivicProfile
         || query.input().as_str().parse::<u64>().is_ok()
     {
@@ -109,24 +117,23 @@ pub(super) fn profile_refused(
         .fetch
         .leg(&biomcp_adapters::civic::SPEC, deadline)
         .fresh(cx.fresh);
-    let id = match biomcp_adapters::civic::profile_id(&leg, query) {
-        Ok(Some(id)) if id != selected => id,
-        _ => return None,
-    };
-    let mut out = status::ready(biomcp_types::ReplyData::Usage(
-        biomcp_types::UsageError::Arguments(biomcp_types::UsageArguments {
-            argument: Some("--civic-profile".into()),
-            message: Some(biomcp_types::ErrorMessage::ArgumentValue),
-            // The refusal stands either way; a decimal ID is always valid text.
-            valid_values: Some(
-                biodata::Text::new(&id.to_string())
-                    .map(|value| vec![value].into())
-                    .unwrap_or_default(),
-            ),
-            next: Vec::new(),
-        }),
-    ));
-    out.sources
-        .push(status::source(Source::Civic, leg.finish(), None));
-    Some(out)
+    let found = biomcp_adapters::civic::other_profile(&leg, query);
+    let error = found.as_ref().err().copied();
+    let source = status::source(Source::Civic, leg.finish(), error);
+    match (found, error) {
+        (_, Some(error)) => Some(ProfileCheck::Failed(Box::new((source, error)))),
+        (Ok(Some(id)), None) => {
+            let mut out = status::ready(biomcp_types::ReplyData::Usage(
+                biomcp_types::UsageError::Arguments(biomcp_types::UsageArguments {
+                    argument: Some("--civic-profile".into()),
+                    message: Some(biomcp_types::ErrorMessage::ArgumentValue),
+                    valid_values: Some(vec![id].into()),
+                    next: Vec::new(),
+                }),
+            ));
+            out.sources.push(source);
+            Some(ProfileCheck::Refused(Box::new(out)))
+        }
+        _ => None,
+    }
 }
