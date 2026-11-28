@@ -1,6 +1,7 @@
 # 1250 — flaky-article-search-budget-test
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: db9449087f6dc33432736cea88993a1b34fe1b3e
 
 Milestone: 10
 

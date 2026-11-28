@@ -7,7 +7,10 @@
     reason = "Public store and concurrency contracts own isolated fixture I/O and abort on invalid fixture setup"
 )]
 
-use biomcp_fetch::{CacheError, Fetch, FetchConfig, Mode, ReplayCache, RequestError};
+use biomcp_fetch::{
+    CacheError, Fetch, FetchConfig, Mode, PacingOverride, PacingRate, ReplayCache, RequestError,
+    SourcePacing,
+};
 use biomcp_query::{Ctx, Outcome};
 use biomcp_test_support::recordings as recording_support;
 use biomcp_types::{ArticlePage, ArticleSearch, ReplyData, Request, Status};
@@ -18,15 +21,38 @@ fn recordings(name: &str) -> PathBuf {
         .join(name)
 }
 fn fetch(name: &str, cache: ReplayCache) -> Fetch {
+    fetch_paced(name, cache, SourcePacing::default())
+}
+fn fetch_paced(name: &str, cache: ReplayCache, source_pacing: SourcePacing) -> Fetch {
     Fetch::open(FetchConfig {
         mode: Mode::Replay {
             dir: recordings(name),
         },
         replay_cache: Some(cache),
+        source_pacing,
         cache_owners: vec![biomcp_query::store::OWNER],
         ..FetchConfig::default()
     })
     .unwrap()
+}
+/// NCBI paced at one request per `seconds`. Local SQLite work is bounded in wall time by what
+/// remains of a replay budget, so budget tests scale replay time up to leave seconds, not
+/// milliseconds, for it under gate load (1250).
+fn ncbi_paced(seconds: u16) -> SourcePacing {
+    let mut pacing = SourcePacing::default();
+    pacing
+        .insert(
+            biomcp_adapters::pubmed::SPEC.quota,
+            PacingOverride {
+                rate: Some(PacingRate {
+                    requests: 1,
+                    seconds,
+                }),
+                ..PacingOverride::default()
+            },
+        )
+        .unwrap();
+    pacing
 }
 fn query(pool: Option<&str>, offset: u32) -> ArticleSearch {
     let query: ArticleSearch =
@@ -38,10 +64,13 @@ fn query(pool: Option<&str>, offset: u32) -> ArticleSearch {
         .without_access_lookup()
 }
 fn run(fetch: &Fetch, query: ArticleSearch, fresh: bool) -> Outcome {
+    run_within(fetch, query, fresh, Duration::from_secs(20))
+}
+fn run_within(fetch: &Fetch, query: ArticleSearch, fresh: bool, budget: Duration) -> Outcome {
     biomcp_query::run(
         &Ctx {
             fetch,
-            budget: Duration::from_secs(20),
+            budget,
             fresh,
             ncbi_email: None,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
@@ -59,7 +88,8 @@ fn page(out: Outcome) -> (biomcp_types::PageInfo, ArticlePage) {
     assert_eq!(
         out.status(),
         Status::Complete,
-        "Article pages must preserve their snapshot and paging contract"
+        "Article pages must preserve their snapshot and paging contract: {:?}",
+        out.sources
     );
     let ReplyData::ArticlePage {
         body: Some(page), ..
@@ -173,18 +203,10 @@ fn search_and_hydration_share_one_budget_while_pool_age_uses_wall_time() {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_secs();
-    let first = biomcp_query::run(
-        &Ctx {
-            fetch: &fetch,
-            budget: Duration::from_millis(300),
-            fresh: false,
-            drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
-            label_bytes: biomcp_query::LABEL_BYTES,
-            fit_deadline: biomcp_query::FIT_DEADLINE,
-            ncbi_email: None,
-        },
-        &Request::SearchArticle(query(None, 0)),
-    );
+    // The replay search takes 1 s and the title read 14 s, under PubMed's 15 s request limit, so
+    // 14.5 s fits only the search. Local SQLite work is bounded in wall time by what remains
+    // (1250), so 13.5 s remain for storing the pool, and the retry keeps 16 s after its read.
+    let first = run_within(&fetch, query(None, 0), false, Duration::from_millis(14_500));
     assert_eq!(first.status(), Status::Failed);
     assert_eq!(first.local, None);
     assert_eq!(
@@ -202,7 +224,7 @@ fn search_and_hydration_share_one_budget_while_pool_age_uses_wall_time() {
         panic!("retry retains pool")
     };
     assert!(retry.pool().is_some());
-    let (p, _) = page(run(&fetch, retry, false));
+    let (p, _) = page(run_within(&fetch, retry, false, Duration::from_secs(30)));
     let pool = p.pool.unwrap();
     let after = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -243,21 +265,15 @@ fn concurrent_hydration_retains_accepted_headers_and_snapshot_metadata() {
 #[test]
 fn sequential_replay_commands_receive_new_budgets_after_provider_quota_waits() {
     let cache = ReplayCache::temporary().unwrap();
-    let fetch = fetch("synthetic-small", cache);
+    // Each budget is five NCBI intervals, as 2 s was at the keyless 0.4 s spacing.
+    let fetch = fetch_paced("synthetic-small", cache, ncbi_paced(7));
     for _ in 0..6 {
-        let out = biomcp_query::run(
-            &Ctx {
-                fetch: &fetch,
-                budget: Duration::from_secs(2),
-                fresh: true,
-                drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
-                label_bytes: biomcp_query::LABEL_BYTES,
-                fit_deadline: biomcp_query::FIT_DEADLINE,
-                ncbi_email: None,
-            },
-            &Request::SearchArticle(query(None, 0)),
-        );
-        page(out);
+        page(run_within(
+            &fetch,
+            query(None, 0),
+            true,
+            Duration::from_secs(35),
+        ));
     }
 }
 #[test]
@@ -269,7 +285,7 @@ fn replay_stages_count_elapsed_response_time_once_when_waiting_for_quota() {
         let entry = entry.unwrap();
         let mut value: serde_json::Value =
             serde_json::from_slice(&std::fs::read(entry.path()).unwrap()).unwrap();
-        let delay = if value["method"] == "GET" { 200 } else { 0 };
+        let delay = if value["method"] == "GET" { 14_000 } else { 0 };
         for exchange in value["exchanges"].as_array_mut().unwrap() {
             exchange["delay_ms"] = delay.into();
         }
@@ -283,6 +299,9 @@ fn replay_stages_count_elapsed_response_time_once_when_waiting_for_quota() {
         mode: Mode::Replay {
             dir: directory.path().to_owned(),
         },
+        // The 14 s search overlaps the 28 s spacing; the search and the title read's 14 s wait
+        // each stay under PubMed's 15 s request limit.
+        source_pacing: ncbi_paced(28),
         cache_owners: vec![biomcp_query::store::OWNER],
         ..Default::default()
     })
@@ -290,8 +309,9 @@ fn replay_stages_count_elapsed_response_time_once_when_waiting_for_quota() {
     let out = biomcp_query::run(
         &Ctx {
             fetch: &fetch,
-            // The 200 ms search overlaps the 400 ms keyless NCBI spacing; counted twice, 600 ms.
-            budget: Duration::from_millis(470),
+            // Counted once, the search and title read take 28 s; counted twice, 42 s. Local
+            // SQLite work is bounded in wall time by what remains, here 13 s (1250).
+            budget: Duration::from_secs(41),
             fresh: true,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
             label_bytes: biomcp_query::LABEL_BYTES,
@@ -307,37 +327,14 @@ fn replay_stages_count_elapsed_response_time_once_when_waiting_for_quota() {
 #[test]
 fn overlapping_replay_commands_complete_without_adding_each_others_spend() {
     let cache = ReplayCache::temporary().unwrap();
-    let fetch = fetch("synthetic-small", cache);
+    // Each budget is five NCBI intervals, as 2 s was at the keyless 0.4 s spacing. Waits for a
+    // slot behind the other command stay under PubMed's 15 s request limit.
+    let fetch = fetch_paced("synthetic-small", cache, ncbi_paced(3));
+    let budget = Duration::from_secs(15);
     for _ in 0..3 {
         let outcomes = std::thread::scope(|scope| {
-            let one = scope.spawn(|| {
-                biomcp_query::run(
-                    &Ctx {
-                        fetch: &fetch,
-                        budget: Duration::from_secs(2),
-                        fresh: true,
-                        drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
-                        label_bytes: biomcp_query::LABEL_BYTES,
-                        fit_deadline: biomcp_query::FIT_DEADLINE,
-                        ncbi_email: None,
-                    },
-                    &Request::SearchArticle(query(None, 0)),
-                )
-            });
-            let two = scope.spawn(|| {
-                biomcp_query::run(
-                    &Ctx {
-                        fetch: &fetch,
-                        budget: Duration::from_secs(2),
-                        fresh: true,
-                        drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
-                        label_bytes: biomcp_query::LABEL_BYTES,
-                        fit_deadline: biomcp_query::FIT_DEADLINE,
-                        ncbi_email: None,
-                    },
-                    &Request::SearchArticle(query(None, 0)),
-                )
-            });
+            let one = scope.spawn(|| run_within(&fetch, query(None, 0), true, budget));
+            let two = scope.spawn(|| run_within(&fetch, query(None, 0), true, budget));
             [one.join().unwrap(), two.join().unwrap()]
         });
         let ids = outcomes
