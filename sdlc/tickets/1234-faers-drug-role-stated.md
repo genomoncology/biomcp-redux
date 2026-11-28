@@ -1,6 +1,7 @@
 # 1234 — faers-drug-role-stated
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 17bcd7ce740d3a7c0444bf050776a2f768133a80
 
 Milestone: 10
 

@@ -88,13 +88,19 @@ fn counts_notes(out: &mut Outcome, query: &AdverseEventSearch, typed: usize) {
             "Counts reports flagged death that list this reaction, not deaths caused by it.".into(),
         );
     }
-    report.notices.extend(notes.into_iter().map(|message| {
-        biomcp_types::SourceNotice::RequestGuidance {
+    for message in notes {
+        guidance(report, message);
+    }
+}
+
+fn guidance(report: &mut biomcp_types::SourceOutcome, message: String) {
+    report
+        .notices
+        .push(biomcp_types::SourceNotice::RequestGuidance {
             data_date: None,
             message: message.into(),
             retry_after_seconds: None,
-        }
-    }));
+        });
 }
 
 fn search<'a>(
@@ -119,17 +125,14 @@ fn search<'a>(
         &maude::SPEC
     };
     let leg = cx.fetch.leg(spec, deadline).fresh(cx.fresh);
-    let selector = if source == Source::Faers {
-        faers::expression(query)
+    let (selector, reply) = if source == Source::Faers {
+        (faers::expression(query), faers::search(&leg, query))
     } else {
-        maude::expression(query)
-    };
-    let reply = if source == Source::Faers {
-        faers::search(&leg, query)
-    } else {
-        maude::search(&leg, query)
+        (maude::expression(query), maude::search(&leg, query))
     };
     let error = reply.as_ref().err().copied();
+    let mut report = status::source(source, leg.finish(), error);
+    suspect_limit_notice(&mut report, query, error);
     let mut out = crate::status::finish(
         [crate::status::item_status(false, true, false)],
         crate::status::Parts {
@@ -147,9 +150,9 @@ fn search<'a>(
                 unit: ReportUnit::Reports,
                 components: Box::default(),
             })
-            .with_query(navigation_query.clone()),
+            .with_query(navigation_query.with_reported_drug_role()),
             page: None,
-            sources: vec![status::source(source, leg.finish(), error)],
+            sources: vec![report],
             problems: Vec::new(),
             next: Vec::new(),
             local: error.and_then(status::local),
@@ -182,6 +185,24 @@ fn search<'a>(
         }
     }
     out
+}
+
+fn suspect_limit_notice(
+    report: &mut biomcp_types::SourceOutcome,
+    query: &AdverseEventSearch,
+    error: Option<biomcp_fetch::RequestError>,
+) {
+    if query.drug_role() == biomcp_types::AdverseEventDrugRole::Suspect
+        && error.and_then(status::reason) == Some(biomcp_types::Reason::TooLarge)
+    {
+        guidance(
+            report,
+            format!(
+                "Suspect counts require checking all candidate reports (maximum {}). Narrow --received-from and --received-to.",
+                biomcp_types::SEARCH_PAGE_MAX
+            ),
+        );
+    }
 }
 
 /// An unimplemented report get has no source effects until its owning slice lands.

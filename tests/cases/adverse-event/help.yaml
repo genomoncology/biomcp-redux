@@ -28,6 +28,7 @@
             "--product-code",
             "--problem",
             "--drug",
+            "--drug-role",
             "--expand-drug-names",
             "--name-snapshot"
           ]
@@ -41,7 +42,10 @@
           "count": 1
         },
         "/result/commands/0/arguments/*/description": {
-          "includes": "MAUDE event type.\nMAUDE report event type on source event_type: malfunction, injury, death or other. Reports with an empty or \"No answer provided\" event type match no value and fall outside every event-type count. Value form: string; example: --event-type malfunction."
+          "includes_all_of": [
+            "MAUDE event type.\nMAUDE report event type on source event_type: malfunction, injury, death or other. Reports with an empty or \"No answer provided\" event type match no value and fall outside every event-type count. Value form: string; example: --event-type malfunction.",
+            "FAERS drug role.\nAny (default) counts all roles, including concomitant. Suspect checks whole names on suspect entries. Narrow by receipt date. Report searches only for suspect. Value form: string; example: --drug-role suspect."
+          ]
         }
       },
       "max_bytes": 8156,

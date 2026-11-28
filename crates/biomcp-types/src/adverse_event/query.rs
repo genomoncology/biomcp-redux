@@ -1,6 +1,6 @@
 use super::{
-    AdverseEventAggregate, AdverseEventSection, AdverseEventSerious, AdverseEventSource,
-    MaudeEventType,
+    AdverseEventAggregate, AdverseEventDrugRole, AdverseEventSection, AdverseEventSerious,
+    AdverseEventSource, MaudeEventType,
 };
 use crate::QueryInvalid;
 use biodata::{PartialDate, ReportId, Text};
@@ -8,6 +8,12 @@ use serde::{Deserialize, Serialize};
 mod names;
 fn default_source() -> AdverseEventSource {
     AdverseEventSource::Faers
+}
+fn default_search_source() -> Option<AdverseEventSource> {
+    Some(default_source())
+}
+fn first_page_offset() -> Option<u32> {
+    Some(0)
 }
 fn default_limit() -> u32 {
     5
@@ -39,20 +45,21 @@ struct SearchFields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     text: Option<Text>,
-    #[doc = "FAERS drug names; OR.\nFAERS drug name, widened like the main text; repeat --drug for OR. \
-        A standalone OR joining names inside one --drug value is refused. \
-        Other filters AND with the names. BioMCP caps the escaped native query, including filters, \
-        at FAERS_QUERY_MAX_BYTES (4096 bytes)."]
+    #[doc = "FAERS drug names; OR.\nFAERS: repeat --drug to OR names. Each value takes one name. \
+        Other filters AND with the name group. FAERS_QUERY_MAX_BYTES caps the escaped query at 4096 bytes."]
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     drug: Vec<Text>,
+    #[doc = "FAERS drug role.\nAny (default) counts all roles, including concomitant. \
+        Suspect checks whole names on suspect entries. Narrow by receipt date. Report searches only for suspect."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    drug_role: Option<AdverseEventDrugRole>,
     #[doc = "FAERS no-op.\nFAERS: accepted for one release and changes nothing; FAERS widens drug names by default."]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     expand_drug_names: bool,
-    #[doc = "Search typed drug names only.\nFAERS searches each typed drug name together with the drug's other names by default; \
-        this searches only the names as typed. MAUDE and VAERS always search the text as typed."]
+    #[doc = "Search typed drug names only.\nFAERS searches other names by default. This keeps the typed names, as MAUDE and VAERS always do."]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     exact_term: bool,
-    #[doc = "FAERS name snapshot.\nRetained FAERS name resolution; follow the returned command without changing filters."]
+    #[doc = "FAERS name snapshot.\nKeep the returned FAERS name resolution and filters."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     name_snapshot: Option<Text>,
     #[doc = "MAUDE manufacturer.\n\
@@ -73,10 +80,14 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = super::AdverseEventSource::Maude.required_search_component())))]
     event_type: Option<MaudeEventType>,
-    #[doc = "Source; default FAERS.\nFAERS by default; VAERS accepts only exact supported vaccine names."]
-    #[serde(default = "default_source")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-required-components" = super::AdverseEventSource::search_components())))]
-    source: AdverseEventSource,
+    #[doc = "Source; default FAERS.\nVAERS requires an exact supported vaccine name."]
+    #[serde(
+        default = "default_search_source",
+        deserialize_with = "crate::query::present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "AdverseEventSource", extend("x-required-components" = super::AdverseEventSource::search_components())))]
+    source: Option<AdverseEventSource>,
     #[doc = "Report counts.\nreactions: FAERS reaction-term buckets; needs MedDRA. \
         received-year or received-month: FAERS or MAUDE reports per FDA receipt period between \
         --received-from and --received-to, same names and filters as the search; partly covered periods are marked partial. \
@@ -87,9 +98,8 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(title = "VAERS table.", extend("x-positional" = 1)))]
     section: Option<super::VaersSection>,
-    #[doc = "VAERS order.\nreports: BioMCP orders the whole CDC WONDER table, not just the page, by its \
-        Events Reported count, largest first; equal counts keep the source's order. Counts, percents \
-        and totals stay the source's. Omit it for the source's own order, alphabetical for symptoms."]
+    #[doc = "VAERS order.\nreports sorts the whole table by decreasing event count, preserving source order for ties. \
+        Default: source order (alphabetical for symptoms)."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Vaers)))]
     sort: Option<super::VaersSort>,
@@ -118,12 +128,34 @@ struct SearchFields {
     #[cfg_attr(feature = "schema", schemars(range(min = 1, max = crate::SEARCH_PAGE_MAX)))]
     limit: u32,
     /// Report row offset; counts need zero. VAERS needs its snapshot.
-    #[serde(default)]
-    offset: u32,
+    #[serde(
+        default = "first_page_offset",
+        deserialize_with = "crate::query::present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "u32"))]
+    offset: Option<u32>,
 }
 impl SearchFields {
+    fn source(&self) -> AdverseEventSource {
+        self.source.unwrap_or_else(default_source)
+    }
+
+    fn offset(&self) -> u32 {
+        self.offset.unwrap_or_default()
+    }
+
+    fn compact_faers_defaults(&mut self) {
+        if self.source() == AdverseEventSource::Faers && self.drug_role.is_some() {
+            self.source = None;
+            if self.offset() == 0 {
+                self.offset = None;
+            }
+        }
+    }
+
     fn validate_drug_names(&self) -> Result<(), QueryInvalid> {
-        if self.source == AdverseEventSource::Faers
+        if self.source() == AdverseEventSource::Faers
             && self.drug.iter().any(|name| {
                 let mut words = name.as_str().split_whitespace();
                 let _ = words.next();
@@ -138,12 +170,15 @@ impl SearchFields {
         Ok(())
     }
     fn validate_aggregate(&self) -> Result<(), QueryInvalid> {
+        if self.aggregate.is_some() && self.drug_role == Some(AdverseEventDrugRole::Suspect) {
+            return Err(QueryInvalid::new(&["aggregate", "drug_role"]));
+        }
         let received = self
             .aggregate
             .is_some_and(AdverseEventAggregate::is_received);
         if self.aggregate.is_some()
-            && self.source != AdverseEventSource::Faers
-            && !(received && self.source == AdverseEventSource::Maude)
+            && self.source() != AdverseEventSource::Faers
+            && !(received && self.source() == AdverseEventSource::Maude)
         {
             return Err(QueryInvalid::new(&["source", "aggregate"]));
         }
@@ -153,7 +188,7 @@ impl SearchFields {
                     .with_message(crate::ErrorMessage::AdverseReceivedCounts),
             );
         }
-        if self.aggregate.is_some() && self.offset != 0 {
+        if self.aggregate.is_some() && self.offset() != 0 {
             return Err(QueryInvalid::new(&["aggregate", "offset"]));
         }
         Ok(())
@@ -161,7 +196,7 @@ impl SearchFields {
     fn validate_scope(&self) -> Result<(), QueryInvalid> {
         self.validate_aggregate()?;
         names::validate(self)?;
-        if self.source == AdverseEventSource::Faers && self.offset > 25_000 {
+        if self.source() == AdverseEventSource::Faers && self.offset() > 25_000 {
             return Err(
                 QueryInvalid::new(&["offset"]).with_message(crate::ErrorMessage::FaersOffset)
             );
@@ -170,7 +205,7 @@ impl SearchFields {
             || !self.product_code.is_empty()
             || self.problem.is_some()
             || self.event_type.is_some();
-        if self.source != AdverseEventSource::Maude && maude_filter {
+        if self.source() != AdverseEventSource::Maude && maude_filter {
             return Err(QueryInvalid::new(&[
                 "source",
                 "manufacturer",
@@ -181,7 +216,7 @@ impl SearchFields {
         }
         if self.text.is_none()
             && self.drug.is_empty()
-            && !(self.source == AdverseEventSource::Maude && maude_filter)
+            && !(self.source() == AdverseEventSource::Maude && maude_filter)
         {
             return Err(QueryInvalid::new(&[
                 "text",
@@ -191,7 +226,10 @@ impl SearchFields {
                 "event_type",
             ]));
         }
-        if self.source != AdverseEventSource::Faers && !self.drug.is_empty() {
+        if self.source() != AdverseEventSource::Faers && self.drug_role.is_some() {
+            return Err(QueryInvalid::new(&["source", "drug_role"]));
+        }
+        if self.source() != AdverseEventSource::Faers && !self.drug.is_empty() {
             return Err(QueryInvalid::new(&["source", "drug"]));
         }
         if !(1..=crate::SEARCH_PAGE_MAX).contains(&self.limit) {
@@ -200,14 +238,14 @@ impl SearchFields {
         Ok(())
     }
     fn validate_source_filters(&self) -> Result<(), QueryInvalid> {
-        if self.source != AdverseEventSource::Vaers
+        if self.source() != AdverseEventSource::Vaers
             && (self.section.is_some() || self.snapshot.is_some() || self.sort.is_some())
         {
             return Err(QueryInvalid::new(&[
                 "source", "section", "snapshot", "sort",
             ]));
         }
-        if self.source == AdverseEventSource::Vaers
+        if self.source() == AdverseEventSource::Vaers
             && self
                 .text
                 .as_ref()
@@ -216,7 +254,7 @@ impl SearchFields {
         {
             return Err(QueryInvalid::new(&["source", "text"]));
         }
-        if self.source != AdverseEventSource::Faers
+        if self.source() != AdverseEventSource::Faers
             && (self.reaction.is_some() || self.serious.is_some())
         {
             return Err(QueryInvalid::new(&[
@@ -227,7 +265,7 @@ impl SearchFields {
                 "received_to",
             ]));
         }
-        if self.source == AdverseEventSource::Vaers
+        if self.source() == AdverseEventSource::Vaers
             && (self.received_from.is_some() || self.received_to.is_some())
         {
             return Err(QueryInvalid::new(&[
@@ -254,6 +292,7 @@ impl TryFrom<SearchFields> for AdverseEventSearch {
         }
         v.validate_source_filters()?;
         v.validate_drug_names()?;
+        v.compact_faers_defaults();
         let query = Self(v);
         if query.source() == AdverseEventSource::Faers
             && query.faers_expression().len() > super::faers::FAERS_QUERY_MAX_BYTES
@@ -276,6 +315,7 @@ impl AdverseEventSearch {
         Self::try_from(SearchFields {
             text: None,
             drug: Vec::new(),
+            drug_role: None,
             expand_drug_names: false,
             exact_term: false,
             name_snapshot: None,
@@ -283,7 +323,7 @@ impl AdverseEventSearch {
             product_code: vec![code],
             problem: None,
             event_type: None,
-            source: AdverseEventSource::Maude,
+            source: Some(AdverseEventSource::Maude),
             aggregate: None,
             section: None,
             sort: None,
@@ -293,7 +333,7 @@ impl AdverseEventSearch {
             received_from: None,
             received_to: None,
             limit: default_limit(),
-            offset: 0,
+            offset: first_page_offset(),
         })
     }
 
@@ -314,7 +354,7 @@ impl AdverseEventSearch {
     pub fn with_vaers_sort(&self, sort: super::VaersSort) -> Self {
         let mut q = self.clone();
         q.0.sort = Some(sort);
-        q.0.offset = 0;
+        q.0.offset = first_page_offset();
         q
     }
     /// Checked retained table identity.
@@ -332,7 +372,7 @@ impl AdverseEventSearch {
         let mut q = self.clone();
         q.0.section = Some(section);
         q.0.snapshot = None;
-        q.0.offset = 0;
+        q.0.offset = first_page_offset();
         q
     }
 
@@ -350,6 +390,19 @@ impl AdverseEventSearch {
     /// Explicit FAERS literal drug names, ORed with any positional text.
     pub fn drug(&self) -> &[Text] {
         &self.0.drug
+    }
+    /// Effective FAERS role. An omitted role searches any role.
+    pub fn drug_role(&self) -> AdverseEventDrugRole {
+        self.0.drug_role.unwrap_or(AdverseEventDrugRole::Any)
+    }
+    /// Echo the effective FAERS role. Source and first-page defaults are already in the reply.
+    pub fn with_reported_drug_role(&self) -> Self {
+        let mut query = self.clone();
+        if self.source() == AdverseEventSource::Faers {
+            query.0.drug_role = Some(self.drug_role());
+            query.0.compact_faers_defaults();
+        }
+        query
     }
     /// Native MAUDE manufacturer phrase.
     pub fn manufacturer(&self) -> Option<&Text> {
@@ -369,7 +422,7 @@ impl AdverseEventSearch {
     }
     /// Selected source.
     pub fn source(&self) -> AdverseEventSource {
-        self.0.source
+        self.0.source()
     }
     /// Reaction phrase.
     pub fn reaction(&self) -> Option<&Text> {
@@ -393,13 +446,13 @@ impl AdverseEventSearch {
     }
     /// Report offset.
     pub fn offset(&self) -> u32 {
-        self.0.offset
+        self.0.offset()
     }
 }
 impl crate::Paged for AdverseEventSearch {
     type Offset = u32;
     fn set_page_offset(&mut self, offset: Self::Offset) {
-        self.0.offset = offset;
+        self.0.offset = Some(offset);
     }
     fn clear_page_context(&mut self) {
         self.0.snapshot = None;
