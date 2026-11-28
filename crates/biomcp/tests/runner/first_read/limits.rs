@@ -1,5 +1,6 @@
 //! Features gene-constraint and disease-gene-validity: a first read stopped by the local size
-//! or time limit names that limit and offers the sync that fills the bundle, never `syncing` (1247).
+//! or time limit names that limit and offers the sync that fills the bundle, never `syncing` (1247),
+//! and a timed-out one never reports the store busy (1256).
 use super::{Check, Stub, configured, invoke, words};
 use crate::runner::{configuration::cached, launch::fixtures, transcript};
 use libtest_mimic::Trial;
@@ -120,8 +121,8 @@ fn constraint_timed_out() -> Check {
         },
     )?;
     let (env, stub) = configured(stub, json!({"command_timeout_seconds":3}))?;
-    // The read that spent its budget also reports the store busy; the next one fails at once.
-    let first = invoke(&env, words(CONSTRAINT), 5)?;
+    // A partial gene card exits 0; the read that spent its budget does not call the store busy (1256).
+    let first = invoke(&env, words(CONSTRAINT), 0)?;
     let again = invoke(&env, words(CONSTRAINT), 0)?;
     stub.finish()?;
     for reply in [&first, &again] {
@@ -164,7 +165,8 @@ fn validity_oversized() -> Check {
 fn validity_timed_out() -> Check {
     let stub = Stub::for_source_with_held_response("thegencc.org", "text/html", |_| Ok(None))?;
     let (env, stub) = configured(stub, json!({"command_timeout_seconds":2}))?;
-    let first = invoke(&env, words(VALIDITY), 5)?;
+    // A failed source exits 4, not the busy-store 5 (1256).
+    let first = invoke(&env, words(VALIDITY), 4)?;
     let again = invoke(&env, words(VALIDITY), 4)?;
     stub.finish()?;
     for reply in [&first, &again] {
@@ -211,6 +213,7 @@ fn limited(reply: &Value, source: &str, reason: &str, cause: &str, sync: &[&str]
         || notice.is_none()
         || !delay_fits
         || reply.pointer("/next/0/args") != Some(&json!(sync))
+        || reply.get("local_error").is_some()
     {
         return Err(format!(
             "expected {reason} and the sync call first: {reply}"

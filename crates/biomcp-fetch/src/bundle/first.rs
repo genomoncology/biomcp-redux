@@ -195,9 +195,12 @@ impl Leg<'_> {
                 ],
             ).map(drop).map_err(db_error)
         })?;
+        let timed_out = failure.limit == Some(Limit::Time);
         let reported = failure.report(self, failure_reason);
         match error {
             RequestError::Source(_) => Err(reported.into()),
+            // An expired budget makes the store's next step answer busy, but no caller holds it (1256).
+            RequestError::Cache(CacheError::Busy) if timed_out => Err(reported.into()),
             local => Err(local),
         }
     }
