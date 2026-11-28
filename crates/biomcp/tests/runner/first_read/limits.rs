@@ -121,8 +121,10 @@ fn constraint_over_mcp() -> Check {
         |_| "text/tab-separated-values",
         move |request| served(&bodies, request),
     )?;
-    // The recorded v4.1 table is a few hundred bytes, over this first-read limit.
+    // The recorded v4.1 table is a few hundred bytes, over this first-read limit. The gene
+    // names are already local, so only the constraint table is missing.
     let (env, stub) = configured(stub, json!({"auto_sync_max_bytes":100}))?;
+    invoke(&env, words(&["sync", "hgnc"]), 0)?;
     let read = request(
         json!("read"),
         "tools/call",
