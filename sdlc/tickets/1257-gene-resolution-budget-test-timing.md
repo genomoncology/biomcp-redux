@@ -1,6 +1,7 @@
 # 1257 — gene-resolution-budget-test-timing
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 2e5ebd0f06e324a491af0adda115bf09f95f2579
 
 Milestone: 10
 
