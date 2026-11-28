@@ -1,6 +1,7 @@
 # 1247 — gnomad-constraint-first-read-over-size-limit
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 60e05b385503c0e66c9c171cdfec2638cb1b32b6
 
 Milestone: 10
 

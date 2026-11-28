@@ -4,7 +4,7 @@ use biomcp_adapters::ddinter;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     DrugGet, DrugInteractions, DrugPage, DrugSearch, DrugSection, DrugSource, PageInfo, Request,
-    Section, Source, SourceState, StepKind,
+    Section, Source, StepKind,
 };
 
 pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
@@ -256,11 +256,7 @@ fn label_searches(body: &DrugInteractions, fresh: bool, out: &mut Outcome) {
     }
 }
 fn sync_step(out: &mut Outcome) {
-    if out
-        .sources
-        .iter()
-        .any(|s| matches!(s.state, SourceState::Syncing | SourceState::Stale))
-    {
+    if out.sources.iter().any(crate::next::wants_sync) {
         out.next.push(crate::next::Step::new(
             StepKind::Sync,
             &[biomcp_types::Source::Ddinter],
