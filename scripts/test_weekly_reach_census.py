@@ -1,11 +1,55 @@
 """The weekly job fails with the source and class when measured reach drops."""
 from contextlib import redirect_stdout
 from io import StringIO
+import json
+import subprocess
 import unittest
 from unittest.mock import patch
 
-from reach_census_common import Measurement
+from reach_census_common import Census, CensusError, Measurement
+import reach_census_providers as providers
 from weekly_reach_census import run
+
+
+NON_HUMAN = "This UniProt accession is non-human. BioMCP covers reviewed human proteins only."
+
+
+def usage(message):
+    return 2, {"status": "usage", "error": {"code": "usage.arguments", "message": message}}
+
+
+class FakeBinary(Census):
+    """Runs the real census transport against canned BioMCP exits and envelopes."""
+
+    def __init__(self, answer):
+        super().__init__("biomcp", "/nonexistent-census-home")
+        self.answer = answer
+
+    def pace(self):
+        pass
+
+    def native(self, url, params, headers=None, payload=None):
+        if "uniprot" in url:
+            rows = [{"primaryAccession": f"{params['query']}-{index}"} for index in range(3)]
+            return {"results": rows}, {"x-total-results": "3"}
+        rows = [{"variant_id": "X-10-CT-C", "exome": {"ac": 1}, "genome": None}]
+        return {"data": {"gene": {"variants": rows}}}, {}
+
+    def read_reply(self, args, *options):
+        code, envelope = self.answer(args)
+        result = subprocess.CompletedProcess(args, code, json.dumps(envelope).encode(), b"")
+        with patch("reach_census_common.subprocess.run", return_value=result):
+            return super().read_reply(args, *options)
+
+
+def protein(reviewed, refusal):
+    def answer(args):
+        accession = args[-1]
+        if accession.startswith(reviewed):
+            return 0, {"status": "complete", "result": {"items": [
+                {"header": {"protein": {"accession": accession}}}]}}
+        return refusal
+    return answer
 
 
 class WeeklyReachCensusTest(unittest.TestCase):
@@ -24,3 +68,72 @@ class WeeklyReachCensusTest(unittest.TestCase):
 
         self.assertIn("FAIL example/rare records: reached 2/4, below floor 3/4",
                       output.getvalue())
+
+    def test_out_of_scope_protein_refusal_counts_as_unreached(self):
+        census = FakeBinary(protein("reviewed:true", usage(NON_HUMAN)))
+        measured = dict(providers.uniprot(census))
+
+        self.assertEqual(sorted(measured), ["mouse", "reviewed-human",
+                                            "reviewed-human-no-gene", "unreviewed-human"])
+        self.assertEqual(measured["reviewed-human"], Measurement(3, 3, 3))
+        self.assertEqual(measured["reviewed-human-no-gene"], Measurement(3, 3, 3))
+        self.assertEqual(measured["unreviewed-human"], Measurement(3, 0, 3))
+        self.assertEqual(measured["mouse"], Measurement(3, 0, 3))
+
+    def test_other_usage_errors_still_reject_census_arguments(self):
+        for refusal in (usage("unknown command; use the suggested help command"),
+                        (2, {"status": "usage", "error": {"code": "usage.other",
+                                                          "message": NON_HUMAN}}),
+                        (2, {"status": "complete", "result": {"items": []}})):
+            census = FakeBinary(protein("reviewed:true", refusal))
+            output = StringIO()
+            with (patch.dict("weekly_reach_census.SOURCES", uniprot=providers.uniprot),
+                  redirect_stdout(output)):
+                self.assertEqual(run(census, ["uniprot"], None), 1)
+            self.assertIn("FAIL uniprot: census incomplete (BioMCP rejected census arguments)",
+                          output.getvalue())
+
+    def test_failed_source_request_is_an_outage_not_a_miss(self):
+        def answer(args):
+            return 4, {"status": "failed", "sources": [
+                {"source": "car", "state": "failed", "reason": "rejected"}],
+                "result": {"population": {"state": "unavailable", "reason": "rejected"}}}
+
+        output = StringIO()
+        with (patch.dict("weekly_reach_census.SOURCES", gnomad=providers.gnomad),
+              patch("reach_census_common.time.sleep"), redirect_stdout(output)):
+            self.assertEqual(run(FakeBinary(answer), ["gnomad"], None), 1)
+
+        self.assertIn("FAIL gnomad: census incomplete (BioMCP could not observe the source: "
+                      "exit 4)", output.getvalue())
+        self.assertNotIn('"class"', output.getvalue())
+
+    def test_failed_reply_where_every_source_answered_not_found_is_a_miss(self):
+        sources = [{"source": name, "state": "failed", "reason": "not-found"}
+                   for name in ("mychem", "chembl", "unii")]
+        census = FakeBinary(lambda args: (4, {"status": "failed", "sources": sources}))
+        self.assertEqual(census.reply(("get", "drug", "NELARABINE"))["status"], "failed")
+
+        sources = [*sources, {"source": "ndc", "state": "failed", "reason": "bad-reply"}]
+        census = FakeBinary(lambda args: (4, {"status": "failed", "sources": sources}))
+        with patch("reach_census_common.time.sleep"):
+            with self.assertRaisesRegex(CensusError, "could not observe the source: exit 4"):
+                census.reply(("get", "drug", "NELARABINE"))
+
+    def test_population_miss_names_its_stage(self):
+        def answer(args):
+            return 1, {"status": "absent", "sources": [{"source": "gnomad", "state": "ok"}],
+                       "result": {"population": {"state": "empty", "source": "gnomad"}}}
+
+        output = StringIO()
+        with redirect_stdout(output):
+            measured = dict(providers.gnomad(FakeBinary(answer)))
+
+        self.assertEqual(measured["sex-chromosome/other-small-variant/exome-only"],
+                         Measurement(1, 0, 1))
+        self.assertIn('"miss": "X-10-CT-C", "status": "absent", "section": "empty"',
+                      output.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
