@@ -7420,6 +7420,19 @@
           },
           "type": "array"
         },
+        "near": {
+          "description": "When no CIViC profile has the input's name, gets for the profiles whose names start with\nit; offered as next steps, never read in its place (1252).",
+          "items": {
+            "$ref": "#/$defs/Reply_VariantGet"
+          },
+          "type": "array"
+        },
+        "near_total": {
+          "description": "CIViC profile names `near` was chosen from; more than its length means the list was cut.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
         "next": {
           "anyOf": [
             {
