@@ -149,7 +149,7 @@ pub use variant_assertions::{
 mod variant_civic;
 pub use variant_civic::{
     CivicClaimPage, CivicCondition, CivicFeatureType, CivicMember, CivicMembership,
-    CivicNativeClaim, CivicProfile, CivicStatement, CivicTherapy, VariantCivic,
+    CivicNativeClaim, CivicProfile, CivicProfileName, CivicStatement, CivicTherapy, VariantCivic,
 };
 mod variant_hotspots;
 pub use variant_hotspots::{HotspotAlternate, HotspotMembership, HotspotRecord, VariantHotspots};
