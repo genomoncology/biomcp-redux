@@ -35,7 +35,12 @@ fn check() -> Result<(), String> {
         if code != Some(2) {
             return Err(format!("usage exit differs: {value}"));
         }
-        super::next_values::check(&Value::from(case.args.clone()), &value, registry.words())?;
+        super::next_values::check(
+            &Value::from(case.args.clone()),
+            &value,
+            registry.words(),
+            None,
+        )?;
         validate(&env, case, &value)?;
         expected.push(value);
     }

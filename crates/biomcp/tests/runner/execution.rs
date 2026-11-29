@@ -31,7 +31,7 @@ pub(super) fn run_step(
     if let (Some(cli), Some(args)) = (&cli, &step.run) {
         names_argument(cli, args)?;
         line_breaks_read_as_text(cli)?;
-        next_values::check(&Value::from(args.clone()), cli, registry.words())?;
+        next_values::check(&Value::from(args.clone()), cli, registry.words(), replay)?;
     }
     let mut answer = if let Some(args) = &step.mcp {
         Some(run_mcp(
@@ -46,11 +46,14 @@ pub(super) fn run_step(
     } else {
         cli
     };
+    if let (Some(args), Some(result)) = (&step.mcp, &answer) {
+        next_values::check(&Value::from(args.clone()), result, registry.words(), replay)?;
+    }
     if let Some(call) = &step.mcp_call {
         let value = named(call, step, environment, expectations, &globals)?;
         names_argument(&value, &call.name)?;
         line_breaks_read_as_text(&value)?;
-        next_values::check(&call.arguments, &value, registry.words())?;
+        next_values::check(&call.arguments, &value, registry.words(), replay)?;
         answer = Some(value);
     }
     answer.ok_or_else(|| "step requires run, mcp or mcp_call".into())
@@ -96,7 +99,6 @@ fn run_mcp(
     }
     names_argument(&result, args)?;
     line_breaks_read_as_text(&result)?;
-    next_values::check(&Value::from(args.to_vec()), &result, registry.words())?;
     if let Some(cli) = cli {
         if typed {
             parity(
