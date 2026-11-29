@@ -4,10 +4,11 @@
 //! minimum, such as `--civic-profile 1`, sends them to the wrong record (1251, 1255). Each
 //! word a step carries must appear in the call, in BioMCP's reply outside its steps, or,
 //! unless it is a bare number, in the source replies the case recorded. Not checked:
-//! command vocabulary the schemas list (sources, sections, kinds) and label headings;
-//! bracketed placeholders such as `<N>`; state BioMCP mints for a continuation (`MINTED`);
-//! help steps, which only name commands; and bare numbers outside record selectors, which
-//! size, place or code a read (limits, offsets, pages, SEER codes) rather than choose it.
+//! command vocabulary the schemas list (sources, sections, kinds), label headings and
+//! `--fields` names; bracketed placeholders such as `<N>`; state BioMCP mints for a
+//! continuation (`MINTED`); help steps, which only name commands; and bare numbers outside
+//! record selectors, which size, place or code a read (limits, offsets, pages, SEER codes)
+//! rather than choose it.
 use serde_json::Value;
 use std::{collections::BTreeSet, path::Path};
 
@@ -19,6 +20,9 @@ const MINTED: &[&str] = &[
     "civic_cursor",
     "pool",
 ];
+
+/// Options whose words name the reply's own fields, which its schema defines.
+const FIELD_NAMES: &[&str] = &["fields"];
 
 /// Fail when a step in `reply` carries a value found in neither the call nor the replies.
 pub(super) fn check(
@@ -43,7 +47,10 @@ pub(super) fn check(
     for step in steps {
         for (option, value) in values(step) {
             // A fill-in such as `<text>` is a placeholder by its brackets, as in `options`.
-            if MINTED.contains(&option.as_str()) || value.starts_with('<') && value.ends_with('>') {
+            if MINTED.contains(&option.as_str())
+                || FIELD_NAMES.contains(&option.as_str())
+                || value.starts_with('<') && value.ends_with('>')
+            {
                 continue;
             }
             for word in value.split([' ', ',']).map(str::to_lowercase) {
