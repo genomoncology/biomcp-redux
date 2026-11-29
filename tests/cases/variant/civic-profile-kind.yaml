@@ -4,6 +4,9 @@
   "story": "A CIViC profile named by exact name or ID pages one claim kind without a profile number, and a matching profile number still works. A profile number that is not the input's is refused with the input's own profile ID, or with both options when no profile has the input's name, never answered as a complete empty page; an allele whose every candidate lacks the profile is refused naming the input and the profile, while an allele the profile carries still pages it; and no refusal offers an example profile number.",
   "verified": "CIViC CC0 https://civicdb.org/releases/licensing. Public keyless replies recorded 2026-11-28 by biomcp --record in pm job j49150: the SRSF2 MUTATION profile is 591 with one evidence item, EID1514 (Acute Myeloid Leukemia). The miss for the name SRSF2 MUTATIONS was recorded 2026-11-29 the same way in pm job j49743: CIViC returned no profile. The allele cases (CA123643 and rs113488022 with profiles 1 and 12, MyVariant identity for rs113488022) were recorded 2026-11-29 the same way in pm job j49833: profile 12 BRAF V600E carries CA123643, profile 1 carries none of the rs113488022 candidates.",
   "replay": "variant/civic-profile-kind",
+  "config": {
+    "mcp_tool_mode": "typed"
+  },
   "steps": [
     {
       "run": [
@@ -170,7 +173,7 @@
         "arguments": {
           "action": "get",
           "get": {
-            "input": "SRSF2 MUTATIONS",
+            "id": "SRSF2 MUTATIONS",
             "section": [
               "civic"
             ],
