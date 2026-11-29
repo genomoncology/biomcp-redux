@@ -104,10 +104,11 @@
           }
         }
       },
-      "exit": 4,
-      "is_error": true,
+      "exit": 1,
+      "is_error": false,
       "expect": {
-        "/status": "failed",
+        "/status": "absent",
+        "/sources/*/reason": {"equals": ["not-found"]},
         "/result/population/state": "unavailable",
         "/result/population/reason": "not-found",
         "/result/population": {"omits": ["record"]}

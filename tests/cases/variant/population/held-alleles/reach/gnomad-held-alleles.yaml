@@ -45,16 +45,19 @@ steps:
       /result/population/data/variant: 17-43057062-T-TG
       /result/population/data/exome/ac: 101
   - run: [variant, population, 17-7673174-A-T, --build, GRCh37]
-    exit: 4
+    exit: 1
     expect:
-      /status: failed
+      /status: absent
       /sources/*/source: {equals: [myvariant]}
+      /sources/*/reason: {equals: [not-found]}
       /result/population/state: unavailable
       /result/population/reason: not-found
   - run: [get, variant, 17-7673174-A-T, population, --build, GRCh37]
-    exit: 4
+    exit: 1
     expect:
-      /status: failed
+      /status: absent
+      /sources/*/source: {equals: [myvariant]}
+      /sources/*/reason: {equals: [not-found]}
       /result/resolution: unavailable
       /result/candidates/0/sections/population/state: unavailable
       /result/candidates/0/sections/population/reason: not-found

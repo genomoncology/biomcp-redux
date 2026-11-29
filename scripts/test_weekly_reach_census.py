@@ -117,11 +117,14 @@ class WeeklyReachCensusTest(unittest.TestCase):
                       "exit 4)", output.getvalue())
         self.assertNotIn('"class"', output.getvalue())
 
-    def test_failed_reply_where_every_source_answered_not_found_is_a_miss(self):
+    def test_every_source_answered_not_found_is_a_miss_with_either_exit(self):
         sources = [{"source": name, "state": "failed", "reason": "not-found"}
                    for name in ("mychem", "chembl", "unii")]
-        census = FakeBinary(lambda args: (4, {"status": "failed", "sources": sources}))
-        self.assertEqual(census.reply(("get", "drug", "NELARABINE"))["status"], "failed")
+        for code, status in ((1, "absent"), (4, "failed")):
+            with self.subTest(code=code):
+                reply = {"status": status, "sources": sources}
+                census = FakeBinary(lambda args: (code, reply))
+                self.assertEqual(census.reply(("get", "drug", "NELARABINE")), reply)
 
         sources = [*sources, {"source": "ndc", "state": "failed", "reason": "bad-reply"}]
         census = FakeBinary(lambda args: (4, {"status": "failed", "sources": sources}))

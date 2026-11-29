@@ -1,6 +1,7 @@
 # 1262 — all-not-found-is-absent
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 65d5af71711b7e8bed6c362275910bf5be0fdaf6
 
 Milestone: 10
 
