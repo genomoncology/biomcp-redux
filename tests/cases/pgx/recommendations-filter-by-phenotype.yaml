@@ -168,7 +168,7 @@
       "expect": {
         "/status": "usage",
         "/error/option": "--phenotype",
-        "/error/message": "--phenotype filters one drug's CPIC recommendation table; add --drug-id, such as --drug-id RxNorm:32968"
+        "/error/message": "--phenotype filters one drug's CPIC recommendation table; add --drug-id <DRUGID> with the drug's CPIC key, which search pgx --gene <SYMBOL> --source cpic lists"
       },
       "max_bytes": 600
     }

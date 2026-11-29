@@ -1,6 +1,6 @@
 {
   "feature": "drug-fda-withdrawn-approvals",
-  "story": "An empty withdrawal search offers a runnable example by year that keeps the page size.",
+  "story": "An empty withdrawal search is refused with the query form and help, never with an example search a caller could take as theirs.",
   "live_check": "Replay only",
   "replay": "drug/fda-withdrawn-approvals",
   "steps": [
@@ -16,21 +16,17 @@
       "is_error": true,
       "expect": {
         "/status": "usage",
-        "/next/0/args": {
-          "includes": "2026"
-        }
+        "/error/message": "search FDA withdrawals by drug, indication or withdrawal year: search drug <TEXT> --source fda-withdrawn-approvals",
+        "/next": {
+          "count": 1
+        },
+        "/next/0/args": [
+          "help",
+          "search",
+          "drug"
+        ]
       },
       "exit": 2
-    },
-    {
-      "follow": "configure",
-      "expect": {
-        "/status": "complete",
-        "/query/query": "2026",
-        "/query/limit": 50,
-        "/page/total": 3,
-        "/result/items/0/drug": "Zepzelca (lurbinectedin)"
-      }
     },
     {
       "mcp_call": {
@@ -46,17 +42,11 @@
       "is_error": true,
       "expect": {
         "/status": "usage",
-        "/next/0/arguments/search/query": "2026"
-      }
-    },
-    {
-      "follow": "configure",
-      "expect": {
-        "/status": "complete",
-        "/query/query": "2026",
-        "/query/limit": 50,
-        "/page/total": 3,
-        "/result/items/0/drug": "Zepzelca (lurbinectedin)"
+        "/error/message": "search FDA withdrawals by drug, indication or withdrawal year: search drug <TEXT> --source fda-withdrawn-approvals",
+        "/next": {
+          "count": 1
+        },
+        "/next/0/name": "help"
       }
     }
   ],
