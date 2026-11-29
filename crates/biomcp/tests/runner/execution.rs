@@ -4,6 +4,8 @@ use super::{
     schema,
 };
 use std::{io::Write, process::Stdio};
+#[path = "next_values.rs"]
+pub(super) mod next_values;
 pub(super) fn run_step(
     step: &Step,
     environment: &launch::Environment,
@@ -28,9 +30,10 @@ pub(super) fn run_step(
             )
         })
         .transpose()?;
-    if let Some(cli) = &cli {
-        names_argument(cli, &step.run)?;
+    if let (Some(cli), Some(args)) = (&cli, &step.run) {
+        names_argument(cli, args)?;
         line_breaks_read_as_text(cli)?;
+        next_values::check(&Value::from(args.clone()), cli, registry.words(), replay)?;
     }
     let mut answer = if let Some(args) = &step.mcp {
         Some(run_mcp(
@@ -45,10 +48,14 @@ pub(super) fn run_step(
     } else {
         cli
     };
+    if let (Some(args), Some(result)) = (&step.mcp, &answer) {
+        next_values::check(&Value::from(args.clone()), result, registry.words(), replay)?;
+    }
     if let Some(call) = &step.mcp_call {
         let value = named(call, step, environment, expectations, &globals)?;
         names_argument(&value, &call.name)?;
         line_breaks_read_as_text(&value)?;
+        next_values::check(&call.arguments, &value, registry.words(), replay)?;
         answer = Some(value);
     }
     answer.ok_or_else(|| "step requires run, mcp or mcp_call".into())

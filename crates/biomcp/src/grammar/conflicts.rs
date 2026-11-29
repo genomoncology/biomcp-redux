@@ -14,7 +14,10 @@ pub(super) fn invalid(
     let (message, next) = next(via, path, value, cause, projection)?;
     let mut arguments = super::validation::checked(path.0, path.1, value, cause)?;
     arguments.message = Some(message);
-    arguments.next = next;
+    // A refusal with no runnable correction keeps help; it never offers an example value.
+    if !next.is_empty() {
+        arguments.next = next;
+    }
     Some(super::ParseInvalid {
         usage: Some(UsageError::Arguments(arguments)),
         ..super::ParseInvalid::default()
@@ -29,19 +32,19 @@ fn next(
     projection: &[String],
 ) -> Option<(ErrorMessage, Vec<Step>)> {
     let mut fields = value.as_object()?.clone();
-    let (message, examples): (_, &[&str]) = match path {
-        ("get", "drug") => (drug(&mut fields, cause)?, &[]),
+    let message = match path {
+        ("get", "drug") => drug(&mut fields, cause)?,
         ("get", "diagnostic") if exact(cause, &["supplement", "section"]) => {
             remove(
                 &mut fields,
                 &["section", "find", "section_limit", "section_offset"],
             );
-            (ErrorMessage::PmaSupplementRead, &[])
+            ErrorMessage::PmaSupplementRead
         }
-        ("search", "drug") if empty_withdrawals(&fields, cause) => (
-            ErrorMessage::DrugWithdrawalQuery,
-            &["2026", "tazemetostat", "epithelioid sarcoma"],
-        ),
+        // Any search word here would be an example a caller could copy as theirs (1255).
+        ("search", "drug") if empty_withdrawals(&fields, cause) => {
+            return Some((ErrorMessage::DrugWithdrawalQuery, Vec::new()));
+        }
         _ => return None,
     };
     let step = |fields| {
@@ -56,17 +59,7 @@ fn next(
         crate::fields::carry_to_correction(&request, projection, &mut step);
         Some(step)
     };
-    if examples.is_empty() {
-        return Some((message, vec![step(fields)?]));
-    }
-    let steps = examples
-        .iter()
-        .filter_map(|example| {
-            fields.insert("query".into(), json!(example));
-            step(fields.clone())
-        })
-        .collect::<Vec<_>>();
-    (!steps.is_empty()).then_some((message, steps))
+    Some((message, vec![step(fields)?]))
 }
 
 fn drug(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<ErrorMessage> {
