@@ -1,6 +1,7 @@
 # 1256 — first-read-timeout-not-busy
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 0ccb60bbb32d617f4ba77b2cd23bfc94b4302577
 
 Milestone: 10
 
