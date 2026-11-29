@@ -146,4 +146,3 @@ fn checked(id: u64) -> Result<Named, RequestError> {
         Err(failure(Reason::BadReply))
     }
 }
-
