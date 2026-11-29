@@ -2,7 +2,7 @@
   "feature": "variant-civic",
   "live_check": "public",
   "story": "--evidence-significance asks CIViC for one evidence significance before paging, so the profile's evidence total counts only matching items.",
-  "verified": "CIViC CC0 https://civicdb.org/releases/licensing. Public keyless replies recorded 2026-11-16 by biomcp --record in pm job j41999 for CA090928 (EGFR T790M, profile 34): 18 resistance items of the profile's 46, first EID238 (PMID 25668228). CIViC's live schema lists significance:EvidenceSignificance among evidenceItems arguments (pm job j41984). No clinical meaning is inferred.",
+  "verified": "CIViC CC0 https://civicdb.org/releases/licensing. Public keyless replies recorded 2026-11-16 by biomcp --record in pm job j41999 for CA090928 (EGFR T790M, profile 34): 18 resistance items of the profile's 46, first EID238 (PMID 25668228). CIViC's live schema lists significance:EvidenceSignificance among evidenceItems arguments (pm job j41984). No clinical meaning is inferred. The list of every profile holding the allele, which orders the section's profiles, was recorded 2026-11-29 by biomcp --record in pm job j49961.",
   "replay": "variant/civic-significance",
   "steps": [
     {

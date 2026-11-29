@@ -24,6 +24,7 @@ pub(super) fn empty() -> Mapped<VariantCivic> {
         value: VariantCivic {
             total: 0,
             profiles: Box::default(),
+            allele_profiles: Box::default(),
             page: bounds(0, 0, 0),
             next: None,
         },
@@ -78,6 +79,7 @@ pub(super) fn page(
         value: VariantCivic {
             total: page.total,
             profiles: profiles.into(),
+            allele_profiles: Box::default(),
             page,
             next,
         },

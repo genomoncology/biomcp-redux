@@ -1426,6 +1426,37 @@
       ],
       "type": "object"
     },
+    "Reply_CivicProfileName": {
+      "description": "One CIViC profile named without its claims.",
+      "properties": {
+        "compound": {
+          "description": "Native complex-profile flag; `false` marks a single-variant profile.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Native profile ID, usable as `civic_profile`."
+        },
+        "label": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whole source profile label, including its logical expression."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
     "Reply_CivicProfile_VariantGet": {
       "description": "One source molecular profile, preserving compound expressions.",
       "properties": {
@@ -7382,6 +7413,13 @@
     "Reply_VariantCivic": {
       "description": "CIViC molecular profiles with their original membership and separate source claims.",
       "properties": {
+        "allele_profiles": {
+          "description": "Every profile holding the joined allele, in the order `profiles` pages, when more than\none does; the section offset N opens entry N with its claims.",
+          "items": {
+            "$ref": "#/$defs/Reply_CivicProfileName"
+          },
+          "type": "array"
+        },
         "next": {
           "anyOf": [
             {
@@ -7398,7 +7436,7 @@
           "description": "Disclosure bounds for this section."
         },
         "profiles": {
-          "description": "Source profiles in native order; name candidates carry no attached statements.",
+          "description": "Source profiles; on an allele join, single-variant profiles come first and the rest\nkeep native order. Name candidates carry no attached statements.",
           "items": {
             "$ref": "#/$defs/Reply_CivicProfile_VariantGet"
           },

@@ -4,7 +4,7 @@
   "url": "https://civicdb.org/api/graphql",
   "post": {
     "request_content_type": "application/json",
-    "request_body_sha256": "f0fa7cf6eee5d0d15be9d8a834b14c0e0aedbd44965c16d9856902dae0a694b7"
+    "request_body_sha256": "dc2ea8282b1a042c1439f58fcf181b094da3b2f311e9437d750d9d07c9ceb568"
   },
   "exchanges": [
     {
@@ -17,7 +17,7 @@
         "value": {
           "data": {
             "molecularProfiles": {
-              "totalCount": 2,
+              "totalCount": 1,
               "nodes": [
                 {
                   "id": 121,
@@ -61,7 +61,7 @@
               ],
               "pageInfo": {
                 "hasNextPage": false,
-                "endCursor": null
+                "endCursor": "MQ"
               }
             }
           }

@@ -1,6 +1,7 @@
 # 1254 — civic-allele-route-exact-profile-first
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 3283cdd0dcd622f1e0c6225cfc549f7df24b6c68
 
 Milestone: 10
 

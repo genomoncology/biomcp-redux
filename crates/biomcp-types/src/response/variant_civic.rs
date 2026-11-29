@@ -8,14 +8,33 @@ pub struct VariantCivic {
     /// Rows in the whole section, equal to `page.total`; the count to report (1026).
     #[serde(default)]
     pub total: u64,
-    /// Source profiles in native order; name candidates carry no attached statements.
+    /// Source profiles; on an allele join, single-variant profiles come first and the rest
+    /// keep native order. Name candidates carry no attached statements.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub profiles: Box<[CivicProfile]>,
+    /// Every profile holding the joined allele, in the order `profiles` pages, when more than
+    /// one does; the section offset N opens entry N with its claims.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub allele_profiles: Box<[CivicProfileName]>,
     /// Disclosure bounds for this section.
     pub page: PageInfo,
     /// Continue this section without changing the input or source selectors.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next: Option<VariantGet>,
+}
+
+/// One CIViC profile named without its claims.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct CivicProfileName {
+    /// Native profile ID, usable as `civic_profile`.
+    pub id: Text,
+    /// Whole source profile label, including its logical expression.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<Text>,
+    /// Native complex-profile flag; `false` marks a single-variant profile.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compound: Option<bool>,
 }
 
 /// One source molecular profile, preserving compound expressions.
