@@ -1,13 +1,13 @@
 //! Every record a next step or a correction names comes from the request or the reply.
 //!
 //! Models copy a suggested call exactly, so a step that carries an example ID or a schema
-//! minimum, such as `--civic-profile 1`, sends them to the wrong record (1251, 1255). A
-//! step's words must appear in the call, in BioMCP's reply outside its steps, or, unless a
-//! bare number, in the source replies the case recorded. Not checked: command vocabulary the schemas list
-//! (sources, sections, kinds); bracketed placeholders such as `<N>`; state BioMCP mints for a
-//! continuation (`MINTED`); help steps, which only name commands; and bare numbers outside
-//! record selectors, which size, place or code a read (limits, offsets, pages, SEER codes)
-//! rather than choose its record.
+//! minimum, such as `--civic-profile 1`, sends them to the wrong record (1251, 1255). Each
+//! word a step carries must appear in the call, in BioMCP's reply outside its steps, or,
+//! unless it is a bare number, in the source replies the case recorded. Not checked:
+//! command vocabulary the schemas list (sources, sections, kinds) and label headings;
+//! bracketed placeholders such as `<N>`; state BioMCP mints for a continuation (`MINTED`);
+//! help steps, which only name commands; and bare numbers outside record selectors, which
+//! size, place or code a read (limits, offsets, pages, SEER codes) rather than choose it.
 use serde_json::Value;
 use std::{collections::BTreeSet, path::Path};
 
@@ -35,37 +35,88 @@ pub(super) fn check(
     let mut known = String::new();
     text(request, false, &mut known);
     text(reply, true, &mut known);
-    let mut recorded = None;
+    let mut sources = Sources {
+        known: &known,
+        replay,
+        recorded: None,
+    };
     for step in steps {
         for (option, value) in values(step) {
             // A fill-in such as `<text>` is a placeholder by its brackets, as in `options`.
             if MINTED.contains(&option.as_str()) || value.starts_with('<') && value.ends_with('>') {
                 continue;
             }
-            for word in value.split([' ', ',']) {
-                let word = word
-                    .trim_matches(|c: char| !c.is_alphanumeric())
-                    .to_lowercase();
-                let bare_number = word.chars().all(|c| c.is_ascii_digit());
-                if word.is_empty()
-                    || vocabulary.contains(&word)
-                    || bare_number && !selects_record(&option)
-                    || found(&known, &word, bare_number)
-                    // Every source reply holds small numbers, so an ID number must be shown.
-                    || !bare_number
-                        && recorded
-                            .get_or_insert_with(|| replies(replay))
-                            .contains(&word)
-                {
-                    continue;
+            for word in value.split([' ', ',']).map(str::to_lowercase) {
+                if !sources.carries(&word, &option, vocabulary) {
+                    return Err(format!(
+                        "next step carries {word:?}, found in neither the request nor the reply: {step}"
+                    ));
                 }
-                return Err(format!(
-                    "next step carries {word:?}, found in neither the request nor the reply: {step}"
-                ));
             }
         }
     }
     Ok(())
+}
+
+/// Where a step's words may come from: the call and BioMCP's reply, then the recorded
+/// source replies, read once and only when needed.
+struct Sources<'a> {
+    known: &'a str,
+    replay: Option<&'a Path>,
+    recorded: Option<String>,
+}
+
+impl Sources<'_> {
+    /// A word is vocabulary or shown whole, or each of its letter and digit runs is: an ID
+    /// such as `NDA213246` may join an application type and number the reply lists apart.
+    fn carries(&mut self, word: &str, option: &str, vocabulary: &BTreeSet<String>) -> bool {
+        let word = word.trim_matches(|c: char| !c.is_alphanumeric());
+        if word.is_empty()
+            || vocabulary.contains(word)
+            || biomcp_types::openfda_label_field(word).is_some()
+        {
+            return true;
+        }
+        if word.chars().all(|c| c.is_ascii_digit()) {
+            // Every source reply holds small numbers, so an ID number must be shown.
+            return !selects_record(option) || number(self.known, word);
+        }
+        self.known.contains(word)
+            || self.recorded().contains(word)
+            || runs(word).all(|run| {
+                if run.chars().all(|c| c.is_ascii_digit()) {
+                    number(self.known, run) || number(self.recorded(), run)
+                } else {
+                    run.chars().count() < 3
+                        || self.known.contains(run)
+                        || self.recorded().contains(run)
+                }
+            })
+    }
+
+    fn recorded(&mut self) -> &str {
+        let replay = self.replay;
+        self.recorded.get_or_insert_with(|| replies(replay))
+    }
+}
+
+/// The runs of letters and of digits in a word, without the marks between them.
+fn runs(word: &str) -> impl Iterator<Item = &str> {
+    word.split(|c: char| !c.is_alphanumeric())
+        .flat_map(|part| {
+            let mut runs = Vec::new();
+            let mut start = 0;
+            for (at, c) in part.char_indices().skip(1) {
+                let before = part.get(..at).and_then(|head| head.chars().next_back());
+                if before.is_some_and(|b| b.is_ascii_digit() != c.is_ascii_digit()) {
+                    runs.extend(part.get(start..at));
+                    start = at;
+                }
+            }
+            runs.extend(part.get(start..));
+            runs
+        })
+        .filter(|run| !run.is_empty())
 }
 
 /// A positional input, or an option that names one record by its ID, index or profile.
@@ -76,23 +127,20 @@ fn selects_record(option: &str) -> bool {
             .any(|end| option.ends_with(end))
 }
 
-/// A bare number must stand alone in the text; other words may sit inside a longer value.
-fn found(text: &str, word: &str, bare_number: bool) -> bool {
-    if !bare_number {
-        return text.contains(word);
-    }
-    text.match_indices(word).any(|(at, _)| {
+/// A number shown on its own, not as digits inside a longer number.
+fn number(text: &str, digits: &str) -> bool {
+    text.match_indices(digits).any(|(at, _)| {
         let before = text.get(..at).and_then(|head| head.chars().next_back());
         let after = text
-            .get(at + word.len()..)
+            .get(at + digits.len()..)
             .and_then(|tail| tail.chars().next());
         [before, after]
             .into_iter()
-            .all(|c| c.is_none_or(|c| !c.is_ascii_alphanumeric()))
+            .all(|c| c.is_none_or(|c| !c.is_ascii_digit()))
     })
 }
 
-/// Lower-case scalars, one per line, skipping steps when they are the reply's own.
+/// Lower-case scalars and field names, one per line, skipping steps when they are the reply's own.
 fn text(value: &Value, skip_steps: bool, out: &mut String) {
     match value {
         Value::String(item) => {
@@ -107,6 +155,9 @@ fn text(value: &Value, skip_steps: bool, out: &mut String) {
         Value::Object(fields) => {
             for (name, item) in fields {
                 if !(skip_steps && name == "next") {
+                    // Field names count too: `--fields` names them.
+                    out.push_str(&name.to_lowercase());
+                    out.push('\n');
                     text(item, skip_steps, out);
                 }
             }

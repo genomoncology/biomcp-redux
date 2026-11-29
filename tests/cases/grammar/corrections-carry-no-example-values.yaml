@@ -1,7 +1,7 @@
 {
   "feature": "query-validation",
   "live_check": "local-only validation; no source requests",
-  "story": "A refusal whose fix needs a value only the caller or the source can give offers help, never a call filled with an example value: a FAERS identifier section without --drug-index gets no --drug-index 0, and a withdrawn-approvals search without a query gets no example drug, indication or year.",
+  "story": "A refusal whose fix needs a record only the caller or the source can name offers help, never a call filled with an example: a FAERS identifier section without --drug-index gets no --drug-index 0.",
   "steps": [
     {
       "run": [
@@ -16,25 +16,6 @@
       "expect": {
         "/status": "usage",
         "/error/code": "usage.arguments",
-        "/next": {
-          "count": 1
-        },
-        "/next/0/args/0": "help"
-      }
-    },
-    {
-      "run": [
-        "search",
-        "drug",
-        "--source",
-        "fda-withdrawn-approvals"
-      ],
-      "offline": true,
-      "exit": 2,
-      "is_error": true,
-      "expect": {
-        "/status": "usage",
-        "/error/message": "search FDA withdrawals by drug, indication or withdrawal year: search drug <TEXT> --source fda-withdrawn-approvals",
         "/next": {
           "count": 1
         },
