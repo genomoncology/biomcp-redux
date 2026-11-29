@@ -2,8 +2,8 @@
 //!
 //! Models copy a suggested call exactly, so a step that carries an example ID or a schema
 //! minimum, such as `--civic-profile 1`, sends them to the wrong record (1251, 1255). A
-//! step's words must appear in the call, in BioMCP's reply outside its steps, or in the
-//! source replies the case recorded. Not checked: command vocabulary the schemas list
+//! step's words must appear in the call, in BioMCP's reply outside its steps, or, unless a
+//! bare number, in the source replies the case recorded. Not checked: command vocabulary the schemas list
 //! (sources, sections, kinds); bracketed placeholders such as `<N>`; state BioMCP mints for a
 //! continuation (`MINTED`); help steps, which only name commands; and bare numbers outside
 //! record selectors, which size, place or code a read (limits, offsets, pages, SEER codes)
@@ -51,11 +51,11 @@ pub(super) fn check(
                     || vocabulary.contains(&word)
                     || bare_number && !selects_record(&option)
                     || found(&known, &word, bare_number)
-                    || found(
-                        recorded.get_or_insert_with(|| replies(replay)),
-                        &word,
-                        bare_number,
-                    )
+                    // Every source reply holds small numbers, so an ID number must be shown.
+                    || !bare_number
+                        && recorded
+                            .get_or_insert_with(|| replies(replay))
+                            .contains(&word)
                 {
                     continue;
                 }

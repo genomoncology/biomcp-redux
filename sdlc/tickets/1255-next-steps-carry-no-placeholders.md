@@ -23,3 +23,15 @@ Found in a run of all 100 items of the public CIViC MCP benchmark (Schimmelpfenn
 ## Keeps
 
 - Keeps: help examples, which are documentation and may use example values.
+
+## Audit
+
+Each next step and error suggestion found carrying a value from neither the call nor the reply, and its fix:
+
+- Corrections filled a missing integer option with its schema minimum (`grammar/recovery.rs` `candidates`): `--civic-profile 1` (fixed by name in 1251) and `--drug-index 0` for a FAERS identifier section, the one other field reachable. The minimum is no longer offered for any field; help stays.
+- `search drug --source fda-withdrawn-approvals` with no query offered three calls with example words (`2026`, `tazemetostat`, `epithelioid sarcoma`) (`grammar/conflicts.rs`). It now offers help, and its message gives the form with `<TEXT>`.
+- Refusal text that told the caller to add an example value now gives a placeholder: `--drug-id RxNorm:32968` (PGx phenotype filter), `--received-from 2021 --received-to 2025` (adverse-event received counts), `HP:0001263,HP:0001250` (phenotype set options), `--gene BRAF --protein V600E` and `--gene PTEN --coding c.333G>T` (get variant identifier).
+
+Kept: labelled examples in refusal text that name what they are (`C3224 (melanoma)`, `RxNorm:32968 for clopidogrel`, per 1007); the unsent `LabelSectionMissing` text; the article outline's `--find <text>` fill-in, which is a bracketed placeholder; limits, offsets, pages and cursors, which size or place a read rather than choose its record.
+
+Proof: `crates/biomcp/tests/runner/next_values.rs` checks every step of every recorded case and every generated correction in `argument_recovery.json`.
