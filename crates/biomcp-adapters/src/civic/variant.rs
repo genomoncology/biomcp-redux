@@ -1,7 +1,5 @@
 //! Molecular-profile lookups use source allele identities, never name-derived equivalence.
-use super::{
-    GENES, MEMBER_FEATURE, variant_map as map, variant_profile::Named, variant_raw as raw,
-};
+use super::{GENES, MEMBER_FEATURE, Named, variant_map as map, variant_raw as raw};
 use crate::Mapped;
 use biodata::{Text, VariantId};
 use biomcp_fetch::Input;
