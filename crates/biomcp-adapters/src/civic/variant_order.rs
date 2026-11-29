@@ -88,7 +88,8 @@ pub(super) fn page(
     let shown = mapped.value.profiles.len();
     mapped.value.total = total;
     mapped.value.page = bounds(offset, shown, total);
-    mapped.value.next = (u64::from(offset) + 1 < total).then(|| query.at_section_offset(offset + 1));
+    mapped.value.next =
+        (u64::from(offset) + 1 < total).then(|| query.at_section_offset(offset + 1));
     mapped.value.allele_profiles = order.into();
     Ok(mapped)
 }
