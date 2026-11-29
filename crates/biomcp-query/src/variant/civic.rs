@@ -125,13 +125,7 @@ pub(super) fn profile_check(
     let (argument, valid_values) = match (found, error) {
         (_, Some(error)) => return Some(ProfileCheck::Failed(Box::new((source, error)))),
         (Ok(ProfileMatch::Other(id)), None) => ("--civic-profile", Ok(vec![id])),
-        (Ok(ProfileMatch::Missing), None) => (
-            "input",
-            ["input", "--civic-profile"]
-                .into_iter()
-                .map(biodata::Text::new)
-                .collect::<Result<Vec<_>, _>>(),
-        ),
+        (Ok(ProfileMatch::Missing), None) => ("input", both()),
         _ => return None,
     };
     let valid_values = match valid_values {
@@ -147,6 +141,26 @@ pub(super) fn profile_check(
             return Some(ProfileCheck::Failed(Box::new((source, error))));
         }
     };
+    Some(ProfileCheck::Refused(Box::new(refused(
+        argument,
+        valid_values,
+        vec![source],
+    ))))
+}
+
+/// The input and `--civic-profile`, named together when the profile does not belong to the input.
+fn both() -> Result<Vec<biodata::Text>, biodata::Error> {
+    ["input", "--civic-profile"]
+        .into_iter()
+        .map(biodata::Text::new)
+        .collect()
+}
+
+fn refused(
+    argument: &str,
+    valid_values: Vec<biodata::Text>,
+    sources: Vec<SourceOutcome>,
+) -> crate::Outcome {
     let mut out = status::ready(biomcp_types::ReplyData::Usage(
         biomcp_types::UsageError::Arguments(biomcp_types::UsageArguments {
             argument: Some(argument.into()),
@@ -159,6 +173,44 @@ pub(super) fn profile_check(
             next: Vec::new(),
         }),
     ));
-    out.sources.push(source);
-    Some(ProfileCheck::Refused(Box::new(out)))
+    out.sources = sources;
+    out
+}
+
+/// An allele input whose every candidate CIViC read came back without the selected profile is
+/// refused naming the input and `--civic-profile`, never answered as an empty page (1251). With
+/// the profile selected, the CIViC read of a candidate that has a CAid is unavailable for want of
+/// a join only when that profile carries neither the allele nor its protein change. `complete`
+/// says every candidate is on this page, so a profile of a candidate on another page is never
+/// refused.
+pub(super) fn allele_refusal(
+    query: &VariantGet,
+    candidates: &[VariantHeader],
+    sources: &[SourceOutcome],
+    complete: bool,
+) -> Option<crate::Outcome> {
+    query.civic_profile()?;
+    let mismatched = |candidate: &VariantHeader| {
+        biomcp_adapters::civic::allele(candidate).is_some()
+            && matches!(
+                candidate.sections.as_ref().and_then(|s| s.civic.as_ref()),
+                Some(Section::Unavailable {
+                    source: Source::Civic,
+                    reason: Reason::NoJoinId,
+                })
+            )
+    };
+    if !complete
+        || query.input().namespace() == VariantNamespace::CivicProfile
+        || candidates.is_empty()
+        || !candidates.iter().all(mismatched)
+    {
+        return None;
+    }
+    let sources = sources
+        .iter()
+        .filter(|source| source.source == Source::Civic)
+        .cloned()
+        .collect();
+    Some(refused("input", both().ok()?, sources))
 }

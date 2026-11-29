@@ -46,14 +46,7 @@ pub fn variant(
             _ => Ok(map::empty()),
         };
     }
-    let allele = candidate
-        .identity
-        .ids
-        .iter()
-        .chain(candidate.requested.iter())
-        .find(|id| matches!(id, VariantId::Ca(_)))
-        .map(ToString::to_string)
-        .ok_or_else(|| failure(Reason::NoJoinId))?;
+    let allele = allele(candidate).ok_or_else(|| failure(Reason::NoJoinId))?;
     let exact_query = query
         .for_candidate(allele.parse().map_err(|_| failure(Reason::BadReply))?)
         .map_err(|_| failure(Reason::BadReply))?;
@@ -96,6 +89,16 @@ pub fn variant(
         code: biomcp_types::ProblemCode::ValueUnknown,
     });
     Ok(exact)
+}
+/// The CAid an allele candidate joins CIViC profiles by; `None` when it has none.
+pub fn allele(candidate: &VariantHeader) -> Option<String> {
+    candidate
+        .identity
+        .ids
+        .iter()
+        .chain(candidate.requested.iter())
+        .find(|id| matches!(id, VariantId::Ca(_)))
+        .map(ToString::to_string)
 }
 /// The CIViC profile a profile-ID or exact-name input names; `None` when no profile has that name.
 pub fn profile_id(leg: &Leg<'_>, query: &VariantGet) -> Result<Option<u64>, RequestError> {

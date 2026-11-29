@@ -28,6 +28,11 @@ pub(super) fn correction(
             Some(Value::from(arg))
         })
         .collect::<Vec<_>>();
+    // A refusal that names no dropped option, such as the input beside a CIViC profile that is
+    // not its own, has no correction: the same call would be refused again (1251).
+    if values.len() == args.len() {
+        return None;
+    }
     translate(root, &values, tools)
 }
 pub(super) fn translate(

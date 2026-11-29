@@ -78,6 +78,9 @@ pub(super) fn get(
         }
         None => super::sections::apply(cx, query, &mut candidates, &mut deadline, None),
     };
+    if let Some(refused) = super::civic::allele_refusal(query, &candidates, &sources, true) {
+        return refused;
+    }
     let status = status(&sources, incomplete);
     let next = super::next(
         cx.fetch,

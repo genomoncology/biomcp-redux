@@ -81,6 +81,14 @@ fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut biomcp_fetch::Deadli
         &mut resolution,
         found.reason,
     );
+    let every_candidate = page
+        .as_ref()
+        .is_none_or(|page| page.offset == 0 && u64::from(page.returned) == page.total);
+    if let Some(refused) =
+        civic::allele_refusal(query, &candidates, &section_sources, every_candidate)
+    {
+        return refused;
+    }
     sources.extend(section_sources);
     problems.extend(section_problems);
     local = local.or(section_error);
