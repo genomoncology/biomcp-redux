@@ -45,7 +45,7 @@ pub fn variant(
             Named::Profile(id) if query.civic_profile().is_none_or(|profile| profile == id) => {
                 profiles(leg, query, None, Some(id))
             }
-            Named::Near(names) => Ok(map::near(query, &names)),
+            Named::Near { names, total } => Ok(map::near(query, &names, total)),
             Named::Profile(_) => Ok(map::empty()),
         };
     }
@@ -130,7 +130,7 @@ pub fn other_profile(leg: &Leg<'_>, query: &VariantGet) -> Result<ProfileMatch, 
         Named::Profile(id) => Text::new(&id.to_string())
             .map(ProfileMatch::Other)
             .map_err(|_| failure(Reason::BadReply)),
-        Named::Near(_) => Ok(ProfileMatch::Missing),
+        Named::Near { .. } => Ok(ProfileMatch::Missing),
     }
 }
 fn profiles(

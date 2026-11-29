@@ -20,6 +20,12 @@ pub struct VariantCivic {
     /// it; offered as next steps, never read in its place (1252).
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub near: Box<[VariantGet]>,
+    /// CIViC profile names `near` was chosen from; more than its length means the list was cut.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub near_total: u64,
+}
+fn is_zero(value: &u64) -> bool {
+    *value == 0
 }
 
 /// One source molecular profile, preserving compound expressions.

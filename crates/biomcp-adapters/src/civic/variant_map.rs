@@ -27,14 +27,16 @@ pub(super) fn empty() -> Mapped<VariantCivic> {
             page: bounds(0, 0, 0),
             next: None,
             near: Box::default(),
+            near_total: 0,
         },
         problems: Vec::new(),
     }
 }
-/// An empty page offering the profiles whose names start with the input; a name that makes no
-/// valid get is reported as a problem, so every offered get runs (1252).
-pub(super) fn near(query: &VariantGet, names: &[Box<str>]) -> Mapped<VariantCivic> {
+/// An empty page offering the profiles whose names start with the input, out of `total`; a name
+/// that makes no valid get is reported as a problem, so every offered get runs (1252).
+pub(super) fn near(query: &VariantGet, names: &[Box<str>], total: u64) -> Mapped<VariantCivic> {
     let mut mapped = empty();
+    mapped.value.near_total = total;
     let mut cx = Problems {
         source: Source::Civic,
         record: None,
@@ -100,6 +102,7 @@ pub(super) fn page(
             page,
             next,
             near: Box::default(),
+            near_total: 0,
         },
         problems: cx.list,
     })
