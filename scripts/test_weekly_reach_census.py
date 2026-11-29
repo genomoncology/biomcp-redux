@@ -6,7 +6,7 @@ import subprocess
 import unittest
 from unittest.mock import patch
 
-from reach_census_common import Census, Measurement
+from reach_census_common import Census, CensusError, Measurement
 import reach_census_providers as providers
 from weekly_reach_census import run
 
@@ -107,6 +107,18 @@ class WeeklyReachCensusTest(unittest.TestCase):
         self.assertIn("FAIL gnomad: census incomplete (BioMCP could not observe the source: "
                       "exit 4)", output.getvalue())
         self.assertNotIn('"class"', output.getvalue())
+
+    def test_partial_reply_with_a_failed_source_is_an_outage_not_a_miss(self):
+        section = {"result": {"targets": {"state": "unavailable", "reason": "bad-reply"}}}
+        census = FakeBinary(lambda args: (0, {"status": "partial", **section, "sources": [
+            {"source": "chembl", "state": "failed", "reason": "bad-reply"}]}))
+        with patch("reach_census_common.time.sleep"):
+            with self.assertRaisesRegex(CensusError, "could not observe the source: partial"):
+                census.reply(("get", "drug", "CHEMBL1", "targets"))
+
+        absent = FakeBinary(lambda args: (0, {"status": "partial", **section, "sources": [
+            {"source": "chembl", "state": "failed", "reason": "not-found"}]}))
+        self.assertEqual(absent.reply(("get", "drug", "CHEMBL1", "targets"))["status"], "partial")
 
     def test_population_miss_names_its_stage(self):
         def answer(args):

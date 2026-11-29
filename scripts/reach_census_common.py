@@ -116,6 +116,12 @@ class Census:
             raise TransientSourceError("BioMCP could not observe the source: exit 4")
         if process.returncode == 5:
             raise CensusError("BioMCP could not observe the source: exit 5")
+        # A partial reply whose source request failed is an outage too, not a reach miss;
+        # only a source's own not-found answer is an observation.
+        if reply.get("status") == "partial" and any(
+                source.get("state") == "failed" and source.get("reason") != "not-found"
+                for source in reply.get("sources", [])):
+            raise TransientSourceError("BioMCP could not observe the source: partial reply")
         return reply
 
 
