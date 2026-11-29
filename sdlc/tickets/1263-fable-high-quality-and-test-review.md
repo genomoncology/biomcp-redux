@@ -6,7 +6,7 @@ Milestone: 10
 
 ## Outcome
 
-A fresh Fable reviewer at high effort reads one pinned snapshot of main, taken after every ticket listed under "Starts after" has landed. It returns a weighed review of code quality and test trust, using `sdlc/planning/source-design.md` as its rubric, and it updates that document with what it finds. Each finding says whether it blocks 1.0. The owner tickets the blocking ones.
+A fresh Fable reviewer at high effort reads one pinned snapshot of main, taken after every ticket listed under "Depends on" has landed. It returns a weighed review of code quality and test trust, using `sdlc/planning/source-design.md` as its rubric, and it updates that document with what it finds. Each finding says whether it blocks 1.0. The owner tickets the blocking ones.
 
 The review covers:
 
