@@ -57,6 +57,25 @@ class WeeklyReachCensusTest(unittest.TestCase):
         self.assertEqual(measured["unreviewed-human"], Measurement(3, 0, 3))
         self.assertEqual(measured["mouse"], Measurement(3, 0, 3))
 
+    def test_population_miss_names_its_stage(self):
+        class Census:
+            def native(self, url, params, headers, payload):
+                rows = [{"variant_id": "X-10-CT-C", "exome": {"ac": 1}, "genome": None}]
+                return {"data": {"gene": {"variants": rows}}}, {}
+
+            def reply(self, args):
+                return {"status": "complete", "sources": [{"source": "gnomad", "state": "ok"}],
+                        "result": {"population": {"state": "empty", "source": "gnomad"}}}
+
+        output = StringIO()
+        with redirect_stdout(output):
+            measured = dict(providers.gnomad(Census()))
+
+        self.assertEqual(measured["sex-chromosome/other-small-variant/exome-only"],
+                         Measurement(1, 0, 1))
+        self.assertIn('"miss": "X-10-CT-C", "status": "complete", "section": "empty"',
+                      output.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
