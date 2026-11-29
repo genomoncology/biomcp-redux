@@ -85,8 +85,9 @@ impl Sources<'_> {
             return true;
         }
         if word.chars().all(|c| c.is_ascii_digit()) {
-            // Every source reply holds small numbers, so an ID number must be shown.
-            return !selects_record(option) || number(self.known, word);
+            // Every source reply holds small numbers, and a rule such as `integer >= 0` holds
+            // its bound, so an ID number must be a whole value of the call or the reply.
+            return !selects_record(option) || self.known.lines().any(|line| line == word);
         }
         self.known.contains(word)
             || self.recorded().contains(word)
