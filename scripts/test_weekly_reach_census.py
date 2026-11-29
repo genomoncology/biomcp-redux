@@ -120,6 +120,18 @@ class WeeklyReachCensusTest(unittest.TestCase):
             {"source": "chembl", "state": "failed", "reason": "not-found"}]}))
         self.assertEqual(absent.reply(("get", "drug", "CHEMBL1", "targets"))["status"], "partial")
 
+    def test_failed_reply_where_every_source_answered_not_found_is_a_miss(self):
+        sources = [{"source": name, "state": "failed", "reason": "not-found"}
+                   for name in ("mychem", "chembl", "unii")]
+        census = FakeBinary(lambda args: (4, {"status": "failed", "sources": sources}))
+        self.assertEqual(census.reply(("get", "drug", "NELARABINE"))["status"], "failed")
+
+        sources = [*sources, {"source": "ndc", "state": "failed", "reason": "bad-reply"}]
+        census = FakeBinary(lambda args: (4, {"status": "failed", "sources": sources}))
+        with patch("reach_census_common.time.sleep"):
+            with self.assertRaisesRegex(CensusError, "could not observe the source: exit 4"):
+                census.reply(("get", "drug", "NELARABINE"))
+
     def test_population_miss_names_its_stage(self):
         def answer(args):
             return 1, {"status": "absent", "sources": [{"source": "gnomad", "state": "ok"}],
