@@ -75,7 +75,12 @@ pub(super) fn named(leg: &Leg<'_>, name: &Text) -> Result<Named, RequestError> {
             .nodes
             .iter()
             .find(|profile| profile.name.trim() == name.as_str())
-            .or_else(|| profiles.nodes.iter().find(|profile| folded(profile) == wanted));
+            .or_else(|| {
+                profiles
+                    .nodes
+                    .iter()
+                    .find(|profile| folded(profile) == wanted)
+            });
         if let Some(profile) = found {
             return if raw::id(profile.id) {
                 Ok(Named::Profile(profile.id))
