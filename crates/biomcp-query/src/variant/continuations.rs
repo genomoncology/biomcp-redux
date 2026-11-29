@@ -93,19 +93,7 @@ pub(super) fn collect(
             );
         }
         if let Some(civic) = data(sections.civic.as_ref()) {
-            for profile in &civic.profiles {
-                for query in [&profile.evidence_page.next, &profile.assertion_page.next]
-                    .into_iter()
-                    .flatten()
-                {
-                    push(
-                        next,
-                        StepKind::Page,
-                        &super::next_sources(fetch, query),
-                        Request::GetVariant(query.clone()),
-                    );
-                }
-            }
+            civic_steps(fetch, civic, next);
         }
         if let Some(alphagenome) = data(sections.alphagenome.as_ref()) {
             for query in alphagenome
@@ -121,6 +109,31 @@ pub(super) fn collect(
                 );
             }
         }
+    }
+}
+/// Near-name profiles to choose among, then each profile's claim pages.
+fn civic_steps(
+    fetch: &biomcp_fetch::Fetch,
+    civic: &biomcp_types::VariantCivic,
+    next: &mut Vec<crate::next::Step>,
+) {
+    let near = civic
+        .near
+        .iter()
+        .map(|query| (StepKind::Disambiguate, query));
+    let pages = civic
+        .profiles
+        .iter()
+        .flat_map(|profile| [&profile.evidence_page.next, &profile.assertion_page.next])
+        .flatten()
+        .map(|query| (StepKind::Page, query));
+    for (kind, query) in near.chain(pages) {
+        push(
+            next,
+            kind,
+            &super::next_sources(fetch, query),
+            Request::GetVariant(query.clone()),
+        );
     }
 }
 fn data<T>(section: Option<&Section<T>>) -> Option<&T> {

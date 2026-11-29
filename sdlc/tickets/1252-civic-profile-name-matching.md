@@ -1,6 +1,7 @@
 # 1252 — civic-profile-name-matching
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 044492d4e087dc716b77686cf006ae81462982ab
 
 Milestone: 10
 

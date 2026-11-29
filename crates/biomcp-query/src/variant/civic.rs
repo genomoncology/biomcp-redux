@@ -62,7 +62,7 @@ pub(super) fn section(
         Ok(mapped) => (
             if no_join {
                 Section::unavailable(Source::Civic, Reason::NoJoinId)
-            } else if mapped.value.profiles.is_empty() {
+            } else if mapped.value.profiles.is_empty() && mapped.value.near.is_empty() {
                 Section::Empty {
                     source: Source::Civic,
                     record: None,

@@ -417,6 +417,18 @@ impl VariantGet {
         fields.offset = 0;
         fields.try_into()
     }
+    /// Get the CIViC profile with this name, keeping the claim kind and filters; the selected
+    /// profile, cursor and section offset belong to the old input and are dropped (1252).
+    pub fn for_profile_name(&self, name: &str) -> Result<Self, super::gene::QueryInvalid> {
+        let mut fields = self.0.clone();
+        fields.input =
+            VariantInput::lookup(name).map_err(|_| super::gene::QueryInvalid::new(&["input"]))?;
+        fields.civic_profile = None;
+        fields.civic_cursor = None;
+        fields.section_offset = 0;
+        fields.offset = 0;
+        fields.try_into()
+    }
     /// Select an assembly through the same checked request boundary.
     pub fn with_build(&self, build: Build) -> Result<Self, super::gene::QueryInvalid> {
         let mut fields = self.0.clone();

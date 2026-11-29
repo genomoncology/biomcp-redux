@@ -21,6 +21,16 @@ pub struct VariantCivic {
     /// Continue this section without changing the input or source selectors.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next: Option<VariantGet>,
+    /// When no CIViC profile has the input's name, gets for the profiles whose names start with
+    /// it; offered as next steps, never read in its place (1252).
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub near: Box<[VariantGet]>,
+    /// CIViC profile names `near` was chosen from; more than its length means the list was cut.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub near_total: u64,
+}
+fn is_zero(value: &u64) -> bool {
+    *value == 0
 }
 
 /// One CIViC profile named without its claims.
