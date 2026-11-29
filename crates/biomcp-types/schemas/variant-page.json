@@ -7389,6 +7389,12 @@
           },
           "type": "array"
         },
+        "near_total": {
+          "description": "CIViC profile names `near` was chosen from; more than its length means the list was cut.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
         "next": {
           "anyOf": [
             {
