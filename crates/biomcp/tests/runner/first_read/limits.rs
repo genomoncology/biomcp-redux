@@ -1,8 +1,11 @@
 //! Features gene-constraint and disease-gene-validity: a first read stopped by the local size
 //! or time limit names that limit and offers the sync that fills the bundle, never `syncing` (1247),
-//! and a timed-out one never reports the store busy (1256).
+//! and a timed-out one never reports the store busy (1256). Over typed MCP that sync is a `biomcp`
+//! tool call (1258).
 use super::{Check, Stub, configured, invoke, words};
-use crate::runner::{configuration::cached, launch::fixtures, transcript};
+use crate::runner::{
+    configuration::cached, launch::fixtures, mcp::request, publication::Peer, transcript,
+};
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 
@@ -36,6 +39,10 @@ pub(super) fn trials() -> Vec<Trial> {
         transcript::trial("gene-constraint/timed-out-first-read-asks-for-sync", || {
             constraint_timed_out().map_err(Into::into)
         }),
+        transcript::trial(
+            "gene-constraint/typed-mcp-oversized-read-offers-a-sync-call",
+            || constraint_over_mcp().map_err(Into::into),
+        ),
         transcript::trial(
             "disease-gene-validity/oversized-first-read-asks-for-sync",
             || validity_oversized().map_err(Into::into),
@@ -104,6 +111,73 @@ fn constraint_oversized() -> Check {
         CONSTRAINT,
         |reply| reply.to_string().contains("ENST00000269305"),
     )
+}
+
+/// Over typed MCP, the oversized read's first next step is the `biomcp` tool's sync call, and
+/// following it lets the same read answer with v4.1 MANE Select values (1258).
+fn constraint_over_mcp() -> Check {
+    let bodies = constraint_bodies()?;
+    let stub = Stub::for_sources(
+        &["storage.googleapis.com"],
+        |_| "text/tab-separated-values",
+        move |request| served(&bodies, request),
+    )?;
+    // The recorded v4.1 table is a few hundred bytes, over this first-read limit. The gene
+    // names are already local, so only the constraint table is missing.
+    let (env, stub) = configured(stub, json!({"auto_sync_max_bytes":100}))?;
+    invoke(&env, words(&["sync", "hgnc"]), 0)?;
+    let read = request(
+        json!("read"),
+        "tools/call",
+        json!({"name":"gene","arguments":{"action":"get","get":{"id":"TP53",
+            "section":"constraint","constraint_release":"v4.1","section_only":true}}}),
+    );
+    let mut server = Peer::with_globals(&env, &["--tool-mode".into(), "typed".into()])?;
+    let result = (|| {
+        server.send(&read)?;
+        let first = typed(&server.next()?)?;
+        let sync = json!({"kind":"sync","name":"biomcp",
+            "arguments":{"args":CONSTRAINT_SYNC}});
+        let gnomad = first
+            .get("sources")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .find(|outcome| outcome.get("source") == Some(&json!("gnomad")));
+        if gnomad.and_then(|outcome| outcome.get("reason")) != Some(&json!("too-large"))
+            || first.pointer("/next/0") != Some(&sync)
+        {
+            return Err(format!("expected the MCP sync call first: {first}"));
+        }
+        let mut call = sync;
+        call.as_object_mut().ok_or("call")?.remove("kind");
+        server.send(&request(json!("sync"), "tools/call", call))?;
+        let synced = typed(&server.next()?)?;
+        if synced.get("status") != Some(&json!("complete")) {
+            return Err(format!("the MCP sync failed: {synced}"));
+        }
+        server.send(&read)?;
+        let again = typed(&server.next()?)?;
+        let data = again.pointer("/result/items/0/sections/constraint/data");
+        if again.get("status") != Some(&json!("complete"))
+            || data.and_then(|data| data.get("version")) != Some(&json!("v4.1"))
+            || data.and_then(|data| data.get("transcript")) != Some(&json!("ENST00000269305"))
+            || data.and_then(|data| data.get("loeuf")) != Some(&json!(0.42))
+        {
+            return Err(format!("the sync did not serve the MCP read: {again}"));
+        }
+        Ok(())
+    })();
+    let stopped = server.finish();
+    let fixture = stub.finish().map(drop);
+    result.and(stopped).and(fixture)
+}
+
+fn typed(reply: &Value) -> Result<Value, String> {
+    reply
+        .pointer("/result/structuredContent")
+        .cloned()
+        .ok_or_else(|| format!("missing typed reply: {reply}"))
 }
 
 /// The gnomAD publisher never answers, so the first read runs out of time.

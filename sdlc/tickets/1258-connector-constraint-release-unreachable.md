@@ -1,6 +1,7 @@
 # 1258 — connector-constraint-release-unreachable
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 4e71470844f630255339c028667a976c5670bb97
 
 Milestone: 10
 

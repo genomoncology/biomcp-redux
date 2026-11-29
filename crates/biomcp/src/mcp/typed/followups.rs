@@ -38,7 +38,9 @@ pub(super) fn project(
                 }
                 return None;
             };
-            let mut call = super::summary::translate(root, &args, tools)?;
+            let Some(mut call) = super::summary::translate(root, &args, tools) else {
+                return sync(root, words, tools);
+            };
             if let Some(chosen) = chosen_fields(words) {
                 let arguments = call.get_mut("arguments")?.as_object_mut()?;
                 arguments.insert("fields".into(), chosen);
@@ -98,6 +100,26 @@ fn refresh(
         return None;
     }
     Some(json!({"kind":"fresh","name":"biomcp","arguments":{"args":words}}))
+}
+
+/// No typed tool syncs a bundle, so a sync step becomes the general `biomcp` tool's call where
+/// this transport permits sync; elsewhere the step is left out (1258).
+fn sync(
+    root: &crate::grammar::Root,
+    words: &[Value],
+    tools: &super::grouping::Catalog,
+) -> Option<Value> {
+    let args = words
+        .iter()
+        .map(|word| word.as_str().map(std::ffi::OsString::from))
+        .collect::<Option<Vec<_>>>()?;
+    let mut parsed = crate::grammar::parse(root, &args).ok()?;
+    if !matches!(parsed.action, Some(biomcp_query::Action::Sync { .. }))
+        || !tools.permits(&mut parsed)
+    {
+        return None;
+    }
+    Some(json!({"kind":"sync","name":"biomcp","arguments":{"args":words}}))
 }
 
 /// The typed call for command words, with any carried `--fields=a,b` as its `fields` list.
