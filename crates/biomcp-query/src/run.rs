@@ -123,13 +123,16 @@ pub fn run_with_arm_projection(
         Request::SearchGene(query) => gene::search::search(cx, query),
     };
     crate::publish::finish(&mut out, request);
+    crate::status::settle_get(&mut out, request);
     out
 }
 /// Run the parts of a several-section drug get, in order; parts that read one record share it.
 pub fn run_drug_parts(cx: &Ctx<'_>, parts: &[biomcp_types::DrugGet]) -> Vec<Outcome> {
     let mut outcomes = crate::drug::get_parts(cx, parts);
     for (part, out) in parts.iter().zip(&mut outcomes) {
-        crate::publish::finish(out, &Request::GetDrug(part.clone()));
+        let request = Request::GetDrug(part.clone());
+        crate::publish::finish(out, &request);
+        crate::status::settle_get(out, &request);
     }
     outcomes
 }
