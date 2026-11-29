@@ -202,10 +202,16 @@ def protein_sample(census, query, label, probe):
                        int(headers["x-total-results"]))
 
 
+# BioMCP refuses these accessions as outside its reviewed human scope; they stay unreached.
+PROTEIN_SCOPE_REFUSALS = frozenset({
+    "This UniProt accession is non-human. BioMCP covers reviewed human proteins only.",
+    "This UniProt accession is unreviewed. BioMCP covers reviewed human proteins only.",
+})
+
+
 def uniprot(census):
     def probe(accession):
-        # Out-of-scope accessions are refused as usage, which leaves them unreached.
-        reply = census.reply(("get", "protein", accession), allow_usage=True)
+        reply = census.reply(("get", "protein", accession), refusals=PROTEIN_SCOPE_REFUSALS)
         items = read(reply, "result", "items") or []
         return any(read(item, "header", "protein", "accession") == accession for item in items)
 

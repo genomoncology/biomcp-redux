@@ -80,16 +80,17 @@ class Census:
                 return content, response.headers
             return (json.loads(content) if content.strip() else None), response.headers
 
-    def reply(self, args, record=False, allow_usage=False):
+    def reply(self, args, record=False, allow_usage=False, refusals=frozenset()):
+        """Return one reply; a usage exit passes only with allow_usage or a named refusal."""
         try:
-            return self.read_reply(args, record, allow_usage)
+            return self.read_reply(args, record, allow_usage, refusals)
         except (TransientSourceError, subprocess.TimeoutExpired):
             if record:
                 raise
             time.sleep(RETRY_WAIT)
-        return self.read_reply(args, record, allow_usage)
+        return self.read_reply(args, record, allow_usage, refusals)
 
-    def read_reply(self, args, record, allow_usage):
+    def read_reply(self, args, record, allow_usage, refusals=frozenset()):
         self.pace()
         command = [self.executable, "--format", "json"]
         if record:
@@ -101,7 +102,7 @@ class Census:
         reply = json.loads(process.stdout)
         if not isinstance(reply, dict) or "status" not in reply:
             raise CensusError("malformed BioMCP envelope")
-        if process.returncode == 2 and not allow_usage:
+        if process.returncode == 2 and not (allow_usage or refused(reply, refusals)):
             raise CensusError("BioMCP rejected census arguments")
         for source in reply.get("sources", []):
             reason = source.get("reason")
@@ -110,7 +111,19 @@ class Census:
             if reason in {"rate-limited", "disabled", "offline", "no-key", "tls", "proxy",
                           "local-quota"}:
                 raise CensusError(f"BioMCP could not observe the source: {reason}")
+        # Exit 4 is a failed source request and exit 5 a local failure: neither is a reach miss.
+        if process.returncode == 4:
+            raise TransientSourceError("BioMCP could not observe the source: exit 4")
+        if process.returncode == 5:
+            raise CensusError("BioMCP could not observe the source: exit 5")
         return reply
+
+
+def refused(reply, messages):
+    """Match only a usage refusal whose fixed BioMCP message the caller names."""
+    error = reply.get("error") or {}
+    return (reply.get("status") == "usage" and error.get("code") == "usage.arguments"
+            and error.get("message") in messages)
 
 
 def offsets(label, total, count=SAMPLE_SIZE):
