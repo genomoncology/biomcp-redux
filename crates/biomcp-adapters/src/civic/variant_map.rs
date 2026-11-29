@@ -31,19 +31,15 @@ pub(super) fn empty() -> Mapped<VariantCivic> {
         problems: Vec::new(),
     }
 }
-/// An empty page offering the profiles whose names start with the input (1252).
+/// An empty page offering the profiles whose names start with the input; a name that makes no
+/// valid get is left out, so every offered get runs (1252).
 pub(super) fn near(query: &VariantGet, names: &[Text]) -> Mapped<VariantCivic> {
     let mut mapped = empty();
-    mapped.value.near = near_gets(query, names);
-    mapped
-}
-/// Gets for near-match profile names; a name that makes no valid get is left out, so every
-/// offered get runs.
-pub(super) fn near_gets(query: &VariantGet, names: &[Text]) -> Box<[VariantGet]> {
-    names
+    mapped.value.near = names
         .iter()
         .filter_map(|name| query.for_profile_name(name).ok())
-        .collect()
+        .collect();
+    mapped
 }
 pub(super) fn page(
     raw: raw::Connection<raw::Profile>,

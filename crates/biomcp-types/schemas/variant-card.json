@@ -7403,6 +7403,13 @@
     "Reply_VariantCivic": {
       "description": "CIViC molecular profiles with their original membership and separate source claims.",
       "properties": {
+        "near": {
+          "description": "When no CIViC profile has the input's name, gets for the profiles whose names start with\nit; offered as next steps, never read in its place (1252).",
+          "items": {
+            "$ref": "#/$defs/Reply_VariantGet"
+          },
+          "type": "array"
+        },
         "next": {
           "anyOf": [
             {

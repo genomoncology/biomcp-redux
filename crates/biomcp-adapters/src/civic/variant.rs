@@ -115,9 +115,8 @@ pub enum ProfileMatch {
     Same,
     /// The input names another profile, whose ID this carries.
     Other(Text),
-    /// No CIViC profile has the input's name, so no selected profile belongs to it; these gets
-    /// name the profiles whose names start with the input.
-    Missing(Box<[VariantGet]>),
+    /// No CIViC profile has the input's name, so no selected profile belongs to it.
+    Missing,
 }
 /// Check a selected `civic_profile` against the profile the input names.
 pub fn other_profile(leg: &Leg<'_>, query: &VariantGet) -> Result<ProfileMatch, RequestError> {
@@ -129,7 +128,7 @@ pub fn other_profile(leg: &Leg<'_>, query: &VariantGet) -> Result<ProfileMatch, 
         Named::Profile(id) => Text::new(&id.to_string())
             .map(ProfileMatch::Other)
             .map_err(|_| failure(Reason::BadReply)),
-        Named::Near(names) => Ok(ProfileMatch::Missing(map::near_gets(query, &names))),
+        Named::Near(_) => Ok(ProfileMatch::Missing),
     }
 }
 fn profiles(
