@@ -6,7 +6,9 @@ import re
 from xml.etree import ElementTree
 
 from gene_validity_reach import probes as validity_probes
-from reach_census_common import MAX_SOURCE_BYTES, CensusError, read, sample_rows, source_page
+from reach_census_common import (
+    MAX_SOURCE_BYTES, CensusError, read, sample_rows, section_reached, source_page,
+)
 
 CTGOV = "https://clinicaltrials.gov/api/v2"
 CPIC = "https://api.cpicpgx.org/v1"
@@ -245,6 +247,14 @@ def interpro(census):
                                        database, probe)
 
 
+def drug_section_reached(census, identifier, section, source, probe):
+    def check(reply):
+        return section_reached(reply, probe(reply), source, read(reply, "result", section))
+
+    return census.reply(("get", "drug", identifier, section, "--source", source,
+                         "--section-limit", "1"), check=check)
+
+
 def opentargets(census):
     groups = defaultdict(list)
     for query in ("antibody", "inhibitor", "acetate", "insulin"):
@@ -260,9 +270,10 @@ def opentargets(census):
     for label, frame in groups.items():
         def probe(row):
             identifier = row["id"]
-            reply = census.reply(("get", "drug", identifier, "indications",
-                                  "--source", "opentargets", "--section-limit", "1"))
-            return read(reply, "result", "identity", "id") == identifier
+            return drug_section_reached(
+                census, identifier, "indications", "opentargets",
+                lambda reply: read(reply, "result", "identity", "id") == identifier,
+            )
 
         yield label, sample_rows(label, frame["hits"], probe, frame["total"])
 
@@ -328,10 +339,11 @@ def gnomad(census):
             groups[f"{region}/{kind}/{dataset}"].add(identifier)
 
     def probe(identifier):
-        reply = census.reply(("variant", "population", identifier))
-        section = read(reply, "result", "population") or {}
-        reached = read(section, "data", "variant") == identifier
-        if not reached:
+        def check(reply):
+            section = read(reply, "result", "population") or {}
+            reached = read(section, "data", "variant") == identifier
+            if section_reached(reply, reached, "gnomad", section):
+                return True
             # Name a miss by enumerated states only, so a drop can be traced to its stage.
             print(json.dumps({"source": "gnomad", "miss": identifier,
                               "status": reply.get("status"), "section": section.get("state"),
@@ -339,7 +351,9 @@ def gnomad(census):
                               "mapped": read(section, "data", "variant"),
                               "sources": [[row.get("source"), row.get("state"), row.get("reason")]
                                           for row in reply.get("sources", [])]}), flush=True)
-        return reached
+            return False
+
+        return census.reply(("variant", "population", identifier), check=check)
 
     for label, identifiers in sorted(groups.items()):
         yield label, sample_rows(label, sorted(identifiers), probe)

@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from reach_census_common import Census, CensusError, Measurement
 import reach_census_providers as providers
-from weekly_reach_census import run
+from weekly_reach_census import CHEMBL, mychem, run
 
 
 NON_HUMAN = "This UniProt accession is non-human. BioMCP covers reviewed human proteins only."
@@ -29,6 +29,15 @@ class FakeBinary(Census):
         pass
 
     def native(self, url, params, headers=None, payload=None):
+        if url == providers.OPEN_TARGETS:
+            return {"data": {"search": {"total": 1, "hits": [{"id": "CHEMBL941"}]}}}, {}
+        if url.startswith(CHEMBL + "/"):
+            endpoint = url.removeprefix(CHEMBL + "/").removesuffix(".json")
+            child = {"molecule_chembl_id": "CHEMBL941",
+                     "parent_molecule_chembl_id": "CHEMBL942", "mec_id": 1}
+            rows = [] if endpoint == "molecule" else [child]
+            return {"page_meta": {"total_count": len(rows), "offset": params["offset"]},
+                    endpoint + "s": rows}, {}
         if "uniprot" in url:
             rows = [{"primaryAccession": f"{params['query']}-{index}"} for index in range(3)]
             return {"results": rows}, {"x-total-results": "3"}
@@ -136,6 +145,76 @@ class WeeklyReachCensusTest(unittest.TestCase):
                          Measurement(1, 0, 1))
         self.assertIn('"miss": "X-10-CT-C", "status": "absent", "section": "empty"',
                       output.getvalue())
+
+    def test_partial_indications_miss_with_relevant_failure_is_an_outage(self):
+        failure = {"source": "opentargets", "reason": "bad-reply"}
+        for result, sources in (
+            ({}, [dict(failure, state="failed")]),
+            ({"indications": dict(failure, state="unavailable")}, []),
+        ):
+            reply = {"status": "partial", "result": result, "sources": sources}
+            output = StringIO()
+            with self.subTest(reply=reply), redirect_stdout(output):
+                self.assertEqual(run(FakeBinary(lambda _: (0, reply)), ["opentargets"], None), 1)
+                self.assertIn("FAIL opentargets: census incomplete "
+                              "(BioMCP could not observe the source: partial section)",
+                              output.getvalue())
+                self.assertNotIn('"class"', output.getvalue())
+
+    def test_partial_indications_checks_ignore_unrelated_failures(self):
+        failed = {"source": "opentargets", "state": "failed", "reason": "bad-reply"}
+        unrelated = {"source": "mychem", "state": "failed", "reason": "unavailable"}
+        for result, relevant, reached in (
+            ({"identity": {"id": "CHEMBL941"}}, failed, 1),
+            ({}, dict(failed, reason="not-found"), 0),
+            ({}, {"source": "opentargets", "state": "ok"}, 0),
+        ):
+            reply = {"status": "partial", "result": result, "sources": [relevant, unrelated]}
+            with self.subTest(reply=reply), patch("reach_census_common.time.sleep"):
+                measured = dict(providers.opentargets(FakeBinary(lambda _: (0, reply))))
+                self.assertEqual(measured["antibody"], Measurement(1, reached, 1))
+
+    def test_chembl_section_checks_report_outages_in_place_of_misses(self):
+        for identifier, section, label in (
+            ("CHEMBL941", "targets", "mechanism"),
+            ("CHEMBL941", "indications", "drug_indication"),
+            ("CHEMBL942", "targets", "child-only mechanisms"),
+        ):
+            def answer(args):
+                if args[2:4] == (identifier, section):
+                    return 0, {"status": "partial", "sources": [
+                        {"source": "chembl", "state": "failed", "reason": "bad-reply"}]}
+                return 0, {"status": "complete", "result": {args[3]: {"state": "data"}}}
+
+            output = StringIO()
+            with self.subTest(label=label), redirect_stdout(output):
+                self.assertEqual(run(FakeBinary(answer), ["chembl"], None), 1)
+                self.assertIn("FAIL chembl: census incomplete "
+                              "(BioMCP could not observe the source: partial section)",
+                              output.getvalue())
+                self.assertNotIn(f'"class": "{label}"', output.getvalue())
+
+    def test_name_check_misses_are_outages_only_when_mychem_failed(self):
+        molecule = {"molecule_chembl_id": "CHEMBL941", "pref_name": "IMATINIB"}
+        unrelated = {"source": "unii", "state": "failed", "reason": "unavailable"}
+        for name, reason, reached in (
+            ("IMATINIB", "bad-reply", 1),
+            ("OTHER", "not-found", 0),
+            ("OTHER", "bad-reply", None),
+        ):
+            reply = {"status": "partial", "result": {"header": {"id": "CHEMBL941", "name": name}},
+                     "sources": [{"source": "mychem", "state": "failed", "reason": reason},
+                                 unrelated]}
+            census = FakeBinary(lambda _: (0, reply))
+            census.native = lambda *_: ({"page_meta": {"total_count": 1},
+                                         "molecules": [molecule]}, {})
+            with self.subTest(name=name, reason=reason), patch("reach_census_common.time.sleep"):
+                if reached is None:
+                    with self.assertRaisesRegex(CensusError, "partial section"):
+                        dict(mychem(census))
+                else:
+                    for measured in dict(mychem(census)).values():
+                        self.assertEqual(measured, Measurement(1, reached, 1))
 
 
 if __name__ == "__main__":

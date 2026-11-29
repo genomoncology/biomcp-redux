@@ -1,6 +1,7 @@
 # 1261 — census-section-failure-is-outage
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 2364b20f972a18990d110b21cf3c9097e712c9f3
 
 Milestone: 10
 

@@ -80,17 +80,17 @@ class Census:
                 return content, response.headers
             return (json.loads(content) if content.strip() else None), response.headers
 
-    def reply(self, args, record=False, allow_usage=False, refusals=frozenset()):
-        """Return one reply; a usage exit passes only with allow_usage or a named refusal."""
+    def reply(self, args, record=False, allow_usage=False, refusals=frozenset(), *, check=None):
+        """Return the reply or the supplied section check's result."""
         try:
-            return self.read_reply(args, record, allow_usage, refusals)
+            return self.read_reply(args, record, allow_usage, refusals, check)
         except (TransientSourceError, subprocess.TimeoutExpired):
             if record:
                 raise
             time.sleep(RETRY_WAIT)
-        return self.read_reply(args, record, allow_usage, refusals)
+        return self.read_reply(args, record, allow_usage, refusals, check)
 
-    def read_reply(self, args, record, allow_usage, refusals=frozenset()):
+    def read_reply(self, args, record, allow_usage, refusals, check):
         self.pace()
         command = [self.executable, "--format", "json"]
         if record:
@@ -104,23 +104,50 @@ class Census:
             raise CensusError("malformed BioMCP envelope")
         if process.returncode == 2 and not (allow_usage or refused(reply, refusals)):
             raise CensusError("BioMCP rejected census arguments")
-        for source in reply.get("sources", []):
-            reason = source.get("reason")
-            if reason in {"deadline-exceeded", "unavailable"}:
-                raise TransientSourceError(f"BioMCP could not observe the source: {reason}")
-            if reason in {"rate-limited", "disabled", "offline", "no-key", "tls", "proxy",
-                          "local-quota"}:
-                raise CensusError(f"BioMCP could not observe the source: {reason}")
+        # The check decides which source matters when a partial reply misses.
+        if check is not None and process.returncode == 0 and reply["status"] == "partial":
+            return check(reply)
+        sources = reply.get("sources", [])
+        for source in sources:
+            check_source_access(source.get("reason"))
         if process.returncode == 5:
             raise CensusError("BioMCP could not observe the source: exit 5")
         # A failed source request (exit 4) is an outage, not a reach miss. A source's own
         # not-found answer is an observation, so a failed reply in which every source
         # answered not-found stays a miss.
-        failed = [source.get("reason") for source in reply.get("sources", [])
+        failed = [source.get("reason") for source in sources
                   if source.get("state") == "failed"]
         if process.returncode == 4 and (not failed or any(r != "not-found" for r in failed)):
             raise TransientSourceError("BioMCP could not observe the source: exit 4")
-        return reply
+        return reply if check is None else check(reply)
+
+
+def check_source_access(reason):
+    if reason in {"deadline-exceeded", "unavailable"}:
+        raise TransientSourceError(f"BioMCP could not observe the source: {reason}")
+    if reason in {"rate-limited", "disabled", "offline", "no-key", "tls", "proxy",
+                  "local-quota"}:
+        raise CensusError(f"BioMCP could not observe the source: {reason}")
+
+
+def section_reached(reply, reached, source, section):
+    """On a partial miss, check the requested section and its own source outcomes."""
+    if reached or reply["status"] != "partial":
+        return reached
+    failures = []
+    for outcome in reply.get("sources", []):
+        if outcome.get("source") == source:
+            reason = outcome.get("reason")
+            check_source_access(reason)
+            if outcome.get("state") == "failed":
+                failures.append(reason)
+    if section and section.get("state") == "unavailable":
+        reason = section.get("reason")
+        check_source_access(reason)
+        failures.append(reason)
+    if any(reason != "not-found" for reason in failures):
+        raise CensusError("BioMCP could not observe the source: partial section")
+    return False
 
 
 def refused(reply, messages):
