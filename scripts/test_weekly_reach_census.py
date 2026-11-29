@@ -4,8 +4,29 @@ from io import StringIO
 import unittest
 from unittest.mock import patch
 
-from reach_census_common import Measurement
+from reach_census_common import CensusError, Measurement
+import reach_census_providers as providers
 from weekly_reach_census import run
+
+
+class ScopeRefusingCensus:
+    """Answers like the binary: an out-of-scope protein is a usage refusal (exit 2)."""
+
+    def __init__(self, reviewed):
+        self.reviewed = reviewed
+
+    def native(self, url, params):
+        rows = [{"primaryAccession": f"{params['query']}-{index}"} for index in range(3)]
+        return {"results": rows}, {"x-total-results": "3"}
+
+    def reply(self, args, record=False, allow_usage=False):
+        accession = args[-1]
+        if accession.startswith(self.reviewed):
+            return {"status": "complete", "result": {"items": [
+                {"header": {"protein": {"accession": accession}}}]}}
+        if not allow_usage:
+            raise CensusError("BioMCP rejected census arguments")
+        return {"status": "usage", "error": {"code": "usage.arguments"}}
 
 
 class WeeklyReachCensusTest(unittest.TestCase):
@@ -24,3 +45,18 @@ class WeeklyReachCensusTest(unittest.TestCase):
 
         self.assertIn("FAIL example/rare records: reached 2/4, below floor 3/4",
                       output.getvalue())
+
+    def test_out_of_scope_protein_refusal_counts_as_unreached(self):
+        census = ScopeRefusingCensus("reviewed:true")
+        measured = dict(providers.uniprot(census))
+
+        self.assertEqual(sorted(measured), ["mouse", "reviewed-human",
+                                            "reviewed-human-no-gene", "unreviewed-human"])
+        self.assertEqual(measured["reviewed-human"], Measurement(3, 3, 3))
+        self.assertEqual(measured["reviewed-human-no-gene"], Measurement(3, 3, 3))
+        self.assertEqual(measured["unreviewed-human"], Measurement(3, 0, 3))
+        self.assertEqual(measured["mouse"], Measurement(3, 0, 3))
+
+
+if __name__ == "__main__":
+    unittest.main()

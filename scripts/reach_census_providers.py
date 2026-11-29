@@ -204,7 +204,9 @@ def protein_sample(census, query, label, probe):
 
 def uniprot(census):
     def probe(accession):
-        items = read(census.reply(("get", "protein", accession)), "result", "items") or []
+        # Out-of-scope accessions are refused as usage, which leaves them unreached.
+        reply = census.reply(("get", "protein", accession), allow_usage=True)
+        items = read(reply, "result", "items") or []
         return any(read(item, "header", "protein", "accession") == accession for item in items)
 
     for label, query in (
