@@ -124,15 +124,28 @@ pub(super) fn profile_check(
     let source = status::source(Source::Civic, leg.finish(), error);
     let (argument, valid_values) = match (found, error) {
         (_, Some(error)) => return Some(ProfileCheck::Failed(Box::new((source, error)))),
-        (Ok(ProfileMatch::Other(id)), None) => ("--civic-profile", vec![id]),
+        (Ok(ProfileMatch::Other(id)), None) => ("--civic-profile", Ok(vec![id])),
         (Ok(ProfileMatch::Missing), None) => (
             "input",
             ["input", "--civic-profile"]
                 .into_iter()
-                .filter_map(|name| biodata::Text::new(name).ok())
-                .collect(),
+                .map(biodata::Text::new)
+                .collect::<Result<Vec<_>, _>>(),
         ),
         _ => return None,
+    };
+    let valid_values = match valid_values {
+        Ok(values) => values,
+        Err(_) => {
+            let error = RequestError::from(biomcp_fetch::SourceError {
+                source: Source::Civic,
+                reason: Reason::BadReply,
+                status: None,
+                tls_cause: None,
+                retry_after: None,
+            });
+            return Some(ProfileCheck::Failed(Box::new((source, error))));
+        }
     };
     let mut out = status::ready(biomcp_types::ReplyData::Usage(
         biomcp_types::UsageError::Arguments(biomcp_types::UsageArguments {
