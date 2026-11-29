@@ -79,7 +79,8 @@ singleton! {
  DrugLabelFindPaging => "a label match returns bounded excerpts without section paging. Next searches the same \
   current label sections for the same text.",
  PmaSupplementRead => "next reads the named PMA supplement card. Summary text and --find are available on the base PMA only.",
- DrugWithdrawalQuery => "search FDA withdrawals by drug, indication or withdrawal year. Next gives one example of each.",
+ DrugWithdrawalQuery => "search FDA withdrawals by drug, indication or withdrawal year: search drug <TEXT> \
+ --source fda-withdrawn-approvals",
  LabelSectionMissing => "add --label-section NAME with NAME from valid_values; example: biomcp get drug imatinib label \
  --label-section indications_and_usage",
  McpSync => "sync is unavailable over MCP; run it from the command line",
@@ -117,7 +118,7 @@ singleton! {
             is not supported",
         FaersQueryLength => "FAERS_QUERY_MAX_BYTES is 4096 bytes for the escaped native query including filters; use fewer or shorter --drug names",
         AdverseReceivedCounts => "--aggregate received-year or received-month needs --received-from and --received-to; \
-            example: --aggregate received-year --received-from 2021 --received-to 2025",
+            use: --aggregate received-year --received-from <YYYY> --received-to <YYYY>",
         AdverseText => "use: search adverse-event <TEXT>; text stays literal",
         AdverseOutcome => "--outcome is retired; use --serious death or --serious hospitalization for report flags and \
             reactions for native outcomes; the old hospitalization and disability mappings were wrong",
@@ -157,15 +158,16 @@ singleton! {
         PgxFrequencies => "frequency pages are deferred because no harvested question needs them", PgxSection => "name one PGx section per request",
         PgxSectionLimit => "use: --section-limit", PgxSectionOffset => "use: --section-offset",
         PgxSource => "choose --source cpic for search, the gene card, recommendations, guidelines or diplotype; annotations requires --source clinpgx",
-        PgxPhenotype => "--phenotype filters one drug's CPIC recommendation table; add --drug-id, such as --drug-id RxNorm:32968",
+        PgxPhenotype => "--phenotype filters one drug's CPIC recommendation table; add --drug-id <DRUGID> \
+            with the drug's CPIC key, which search pgx --gene <SYMBOL> --source cpic lists",
         PgxDrugId => "--drug-id takes CPIC's drug key, not a drug name, such as --drug-id RxNorm:32968 for clopidogrel; \
             search pgx --gene <SYMBOL> --source cpic lists each drug's drugid",
         PgxPhase => "unphased variants cannot select a diplotype; --diplotype requires an unchanged declared expression",
         Pharmgkb => "pharmgkb is retired; use: clinpgx",
         NciDisease => "NCI disease filters require an NCIt identifier such as C3224 (melanoma); use --keyword for free text",
         VariantIdentifier => "get variant needs an rsID, CAid, ClinVar Variation ID or reference-qualified HGVS; chromosome \
-            notation needs --build; use search variant --gene BRAF --protein V600E or \
-            search variant --gene PTEN --coding c.333G>T for gene shorthand",
+            notation needs --build; for gene shorthand use search variant --gene <SYMBOL> --protein <CHANGE> \
+            or --coding <CHANGE>",
         VariantBuild => "renamed; use: --build", VariantProtein => "renamed; use: --protein with --gene",
         VariantPredict => "renamed; use: get variant <ID> predict", VariantPopulation => "use: variant population <ID> --detail",
         VariantStructure => "deferred; use: get gene <SYMBOL> protein",
@@ -242,7 +244,7 @@ singleton! {
         PhenotypeHpoHierarchy => "HPO serves term records. Use Monarch for the hierarchy section.",
         PhenotypeHpoGenes => "HPO serves term records. Use Monarch for the genes section.",
         PhenotypeSetOptions => "--group, --metric and --search-mode rank genes or diseases for HP IDs only; give the text \
-            as HP IDs separated by commas, such as: search phenotype HP:0001263,HP:0001250 --group genes",
+            as HP IDs separated by commas: search phenotype <HP:ID>,<HP:ID> --group genes",
         PhenotypeSetOffset => "Monarch returns one ranked list of at most 50 rows for a set of HP IDs and has no further \
             pages; drop --offset and raise --limit up to 50",
         PhenotypeSetEmpty => "Monarch ranked nothing for this set, which it does when it knows none of the IDs; check \

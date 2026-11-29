@@ -4,7 +4,7 @@
 //! minimum, such as `--civic-profile 1`, sends them to the wrong record (1251, 1255). A
 //! step's words must appear in the call, in BioMCP's reply outside its steps, or in the
 //! source replies the case recorded. Not checked: command vocabulary the schemas list
-//! (sources, sections, kinds); option placeholders such as `<N>`; state BioMCP mints for a
+//! (sources, sections, kinds); bracketed placeholders such as `<N>`; state BioMCP mints for a
 //! continuation (`MINTED`); help steps, which only name commands; and bare numbers outside
 //! record selectors, which size, place or code a read (limits, offsets, pages, SEER codes)
 //! rather than choose its record.
@@ -38,7 +38,8 @@ pub(super) fn check(
     let mut recorded = None;
     for step in steps {
         for (option, value) in values(step) {
-            if MINTED.contains(&option.as_str()) {
+            // A fill-in such as `<text>` is a placeholder by its brackets, as in `options`.
+            if MINTED.contains(&option.as_str()) || value.starts_with('<') && value.ends_with('>') {
                 continue;
             }
             for word in value.split([' ', ',']) {

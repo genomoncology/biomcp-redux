@@ -366,7 +366,7 @@
       "exit": 2,
       "expect": {
         "/status": "usage",
-        "/error/message": "--aggregate received-year or received-month needs --received-from and --received-to; example: --aggregate received-year --received-from 2021 --received-to 2025"
+        "/error/message": "--aggregate received-year or received-month needs --received-from and --received-to; use: --aggregate received-year --received-from <YYYY> --received-to <YYYY>"
       }
     },
     {
