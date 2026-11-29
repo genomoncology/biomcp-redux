@@ -1,7 +1,7 @@
 use crate::{Ctx, status};
 
-use biomcp_fetch::{Deadline, RequestError};
 use biomcp_adapters::civic::ProfileMatch;
+use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
     CivicMembership, Problem, Reason, Section, Source, SourceOutcome, SourceStatus, VariantCivic,
     VariantGet, VariantHeader, VariantNamespace,
