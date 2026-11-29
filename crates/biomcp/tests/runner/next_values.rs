@@ -100,13 +100,20 @@ impl Sources<'_> {
                 || self.known.lines().any(|line| line == word)
                 || word.len() > 2 && (number(self.known, word) || number(self.recorded(), word));
         }
+        // In an ID that joins letters and digits, the digits name the record and must be shown;
+        // a prefix of up to three letters, such as `BLA` or `chr`, names only its kind.
+        let numbered = word.chars().any(|c| c.is_ascii_digit());
         shown(self.known, word)
             || shown(self.recorded(), word)
             || runs(word).all(|run| {
                 if run.chars().all(|c| c.is_ascii_digit()) {
                     number(self.known, run) || number(self.recorded(), run)
                 } else {
-                    run.chars().count() < 3 || shown(self.known, run) || shown(self.recorded(), run)
+                    let letters = run.chars().count();
+                    letters < 3
+                        || numbered && letters == 3
+                        || spelled(self.known, run)
+                        || spelled(self.recorded(), run)
                 }
             })
     }
@@ -153,6 +160,11 @@ fn number(text: &str, digits: &str) -> bool {
 /// A word shown on its own, not as letters or digits inside a longer word.
 fn shown(text: &str, word: &str) -> bool {
     bounded(text, word, char::is_alphanumeric)
+}
+
+/// A run of letters shown on its own, not inside a longer run of letters.
+fn spelled(text: &str, letters: &str) -> bool {
+    bounded(text, letters, char::is_alphabetic)
 }
 
 /// `part` occurs in `text` with no `joins` character directly before or after it.
@@ -278,6 +290,11 @@ fn values(step: &Value) -> Vec<(String, String)> {
     }
     if let Some(arguments) = step.get("arguments") {
         scalars("", arguments, &mut values);
+    }
+    // A save step's name is a label BioMCP shortens from the call it saves, and that call's
+    // own values are checked.
+    if step.get("kind").and_then(Value::as_str) == Some("save") {
+        values.retain(|(option, _)| option != "name");
     }
     if let Some(options) = step.get("options").and_then(Value::as_object) {
         for (name, value) in options {
