@@ -2,8 +2,10 @@
 //!
 //! Models copy a suggested call exactly, so a step that carries an example ID or a schema
 //! minimum, such as `--civic-profile 1`, sends them to the wrong record (1251, 1255). Each
-//! word a step carries must appear in the call, in BioMCP's reply outside its steps, or,
-//! unless it is a bare number, in the source replies the case recorded. Not checked:
+//! word a step carries must appear on its own in the call, in BioMCP's reply outside its
+//! steps, or, unless it is a bare number, in the recorded replies of a source the reply names.
+//! A refusal made before any source is read names none, so an example drawn from the case's
+//! recordings fails. Not checked:
 //! command vocabulary the schemas list (sources, sections, kinds), label headings and
 //! `--fields` names; bracketed placeholders such as `<N>`; state BioMCP mints for a
 //! continuation (`MINTED`); help steps, which only name commands; and bare numbers outside
@@ -39,9 +41,12 @@ pub(crate) fn check(
     let mut known = String::new();
     text(request, false, &mut known);
     text(reply, true, &mut known);
+    let mut read = BTreeSet::new();
+    named_sources(reply, false, &mut read);
     let mut sources = Sources {
         known: &known,
         replay,
+        read: &read,
         recorded: None,
     };
     for step in steps {
@@ -68,15 +73,17 @@ pub(crate) fn check(
 }
 
 /// Where a step's words may come from: the call and BioMCP's reply, then the recorded
-/// source replies, read once and only when needed.
+/// replies of the sources the reply names, read once and only when needed.
 struct Sources<'a> {
     known: &'a str,
     replay: Option<&'a Path>,
+    read: &'a BTreeSet<String>,
     recorded: Option<String>,
 }
 
 impl Sources<'_> {
-    /// A word is vocabulary or shown whole, or each of its letter and digit runs is: an ID
+    /// A word is vocabulary or shown on its own, not inside a longer word (`met` is not in
+    /// `metastatic`), or each of its letter and digit runs is: an ID
     /// such as `NDA213246` may join an application type and number the reply lists apart.
     fn carries(&mut self, word: &str, option: &str, vocabulary: &BTreeSet<String>) -> bool {
         let word = word.trim_matches(|c: char| !c.is_alphanumeric());
@@ -93,22 +100,20 @@ impl Sources<'_> {
                 || self.known.lines().any(|line| line == word)
                 || word.len() > 2 && (number(self.known, word) || number(self.recorded(), word));
         }
-        self.known.contains(word)
-            || self.recorded().contains(word)
+        shown(self.known, word)
+            || shown(self.recorded(), word)
             || runs(word).all(|run| {
                 if run.chars().all(|c| c.is_ascii_digit()) {
                     number(self.known, run) || number(self.recorded(), run)
                 } else {
-                    run.chars().count() < 3
-                        || self.known.contains(run)
-                        || self.recorded().contains(run)
+                    run.chars().count() < 3 || shown(self.known, run) || shown(self.recorded(), run)
                 }
             })
     }
 
     fn recorded(&mut self) -> &str {
-        let replay = self.replay;
-        self.recorded.get_or_insert_with(|| replies(replay))
+        let (replay, read) = (self.replay, self.read);
+        self.recorded.get_or_insert_with(|| replies(replay, read))
     }
 }
 
@@ -131,9 +136,10 @@ fn runs(word: &str) -> impl Iterator<Item = &str> {
         .filter(|run| !run.is_empty())
 }
 
-/// A positional input, or an option that names one record by its ID, index or profile.
+/// A positional input, its typed spelling (`query`, `input`, `id`), or an option that names
+/// one record by its ID, index or profile.
 fn selects_record(option: &str) -> bool {
-    matches!(option, "" | "id" | "input")
+    matches!(option, "" | "id" | "input" | "query")
         || ["_id", "_index", "_profile"]
             .iter()
             .any(|end| option.ends_with(end))
@@ -141,15 +147,46 @@ fn selects_record(option: &str) -> bool {
 
 /// A number shown on its own, not as digits inside a longer number.
 fn number(text: &str, digits: &str) -> bool {
-    text.match_indices(digits).any(|(at, _)| {
+    bounded(text, digits, |c| c.is_ascii_digit())
+}
+
+/// A word shown on its own, not as letters or digits inside a longer word.
+fn shown(text: &str, word: &str) -> bool {
+    bounded(text, word, char::is_alphanumeric)
+}
+
+/// `part` occurs in `text` with no `joins` character directly before or after it.
+fn bounded(text: &str, part: &str, joins: impl Fn(char) -> bool) -> bool {
+    text.match_indices(part).any(|(at, _)| {
         let before = text.get(..at).and_then(|head| head.chars().next_back());
         let after = text
-            .get(at + digits.len()..)
+            .get(at + part.len()..)
             .and_then(|tail| tail.chars().next());
         [before, after]
             .into_iter()
-            .all(|c| c.is_none_or(|c| !c.is_ascii_digit()))
+            .all(|c| c.is_none_or(|c| !joins(c)))
     })
+}
+
+/// The sources a reply names outside its steps, lower-cased: the text under each `source`
+/// or `sources` field.
+fn named_sources(value: &Value, named: bool, out: &mut BTreeSet<String>) {
+    match value {
+        Value::String(source) if named => {
+            out.insert(source.to_lowercase());
+        }
+        Value::Object(fields) => {
+            for (name, item) in fields {
+                if name != "next" {
+                    named_sources(item, matches!(name.as_str(), "source" | "sources"), out);
+                }
+            }
+        }
+        Value::Array(items) => items
+            .iter()
+            .for_each(|item| named_sources(item, named, out)),
+        _ => {}
+    }
 }
 
 /// Lower-case scalars and field names, one per line, skipping steps when they are the reply's own.
@@ -178,8 +215,9 @@ fn text(value: &Value, skip_steps: bool, out: &mut String) {
     }
 }
 
-/// Every recorded source reply of the case, lower-cased.
-fn replies(replay: Option<&Path>) -> String {
+/// The case's recorded replies of the named sources, lower-cased. Each source records under
+/// its own folder, and a source read through another endpoint under `<source>-<endpoint>`.
+fn replies(replay: Option<&Path>, named: &BTreeSet<String>) -> String {
     fn read(path: &Path, out: &mut String) {
         if path.is_dir() {
             for entry in std::fs::read_dir(path).into_iter().flatten().flatten() {
@@ -190,8 +228,21 @@ fn replies(replay: Option<&Path>) -> String {
         }
     }
     let mut out = String::new();
-    if let Some(path) = replay {
-        read(path, &mut out);
+    for entry in replay
+        .and_then(|path| std::fs::read_dir(path).ok())
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        let folder = entry.file_name().to_string_lossy().to_lowercase();
+        if named.iter().any(|source| {
+            folder == *source
+                || folder
+                    .strip_prefix(source.as_str())
+                    .is_some_and(|rest| rest.starts_with('-'))
+        }) {
+            read(&entry.path(), &mut out);
+        }
     }
     out
 }
