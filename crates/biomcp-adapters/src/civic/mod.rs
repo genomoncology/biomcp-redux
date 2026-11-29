@@ -13,6 +13,7 @@ mod variant;
 mod variant_claims;
 mod variant_filter;
 mod variant_map;
+mod variant_order;
 mod variant_profile;
 mod variant_protein;
 mod variant_raw;

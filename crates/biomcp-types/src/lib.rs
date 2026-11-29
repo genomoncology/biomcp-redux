@@ -104,9 +104,9 @@ pub use response::{
 };
 pub use response::{
     CivicClaimPage, CivicCondition, CivicFeatureType, CivicMember, CivicMembership,
-    CivicNativeClaim, CivicProfile, CivicStatement, CivicTherapy, HotspotAlternate,
-    HotspotMembership, HotspotRecord, OncokbCitation, OncokbConcept, OncokbVariantRecord,
-    VariantCivic, VariantHotspots, VariantOncokb, VariantSections,
+    CivicNativeClaim, CivicProfile, CivicProfileName, CivicStatement, CivicTherapy,
+    HotspotAlternate, HotspotMembership, HotspotRecord, OncokbCitation, OncokbConcept,
+    OncokbVariantRecord, VariantCivic, VariantHotspots, VariantOncokb, VariantSections,
 };
 pub use response::{
     ConfigurationHealth, ConfigurationNotice, ConfigurationNoticeCode, ConfigurationVariable,

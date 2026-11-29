@@ -133,7 +133,20 @@ pub fn other_profile(leg: &Leg<'_>, query: &VariantGet) -> Result<ProfileMatch, 
         Named::Near { .. } => Ok(ProfileMatch::Missing),
     }
 }
+/// An allele join with no selected profile pages its profiles single-variant first.
 fn profiles(
+    leg: &Leg<'_>,
+    query: &VariantGet,
+    allele: Option<&str>,
+    profile: Option<u64>,
+) -> Result<Mapped<VariantCivic>, RequestError> {
+    match (allele, profile) {
+        (Some(allele), None) => super::variant_order::page(leg, query, allele),
+        _ => read(leg, query, allele, profile),
+    }
+}
+/// One profile page in CIViC's native order, or the selected profile.
+pub(super) fn read(
     leg: &Leg<'_>,
     query: &VariantGet,
     allele: Option<&str>,
