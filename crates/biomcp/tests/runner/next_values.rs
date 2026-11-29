@@ -50,6 +50,8 @@ pub(crate) fn check(
             if MINTED.contains(&option.as_str())
                 || FIELD_NAMES.contains(&option.as_str())
                 || value.starts_with('<') && value.ends_with('>')
+                // A whole value of the call or reply, such as a DOI with a comma, is its own.
+                || known.lines().any(|line| line == value.to_lowercase())
             {
                 continue;
             }
@@ -85,9 +87,11 @@ impl Sources<'_> {
             return true;
         }
         if word.chars().all(|c| c.is_ascii_digit()) {
-            // Every source reply holds small numbers, and a rule such as `integer >= 0` holds
-            // its bound, so an ID number must be a whole value of the call or the reply.
-            return !selects_record(option) || self.known.lines().any(|line| line == word);
+            // Every reply holds small numbers, and a rule such as `integer >= 0` holds its
+            // bound, so a one- or two-digit ID must be a whole value of the call or the reply.
+            return !selects_record(option)
+                || self.known.lines().any(|line| line == word)
+                || word.len() > 2 && (number(self.known, word) || number(self.recorded(), word));
         }
         self.known.contains(word)
             || self.recorded().contains(word)
