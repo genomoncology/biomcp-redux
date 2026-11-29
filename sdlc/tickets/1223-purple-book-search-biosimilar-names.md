@@ -1,6 +1,7 @@
 # 1223 — purple-book-search-biosimilar-names
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 73a4cc79ab22b8e43f6029b76f2ab0ce1519e76d
 
 Milestone: 10
 

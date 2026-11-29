@@ -204,6 +204,7 @@ dependencies = [
  "biomcp-types",
  "clap",
  "comrak",
+ "csv",
  "ctrlc",
  "httparse",
  "jsonschema",
