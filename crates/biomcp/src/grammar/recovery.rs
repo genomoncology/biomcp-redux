@@ -70,6 +70,10 @@ pub(super) fn corrected(
                 return Some((step, false));
             }
         }
+        // A CIViC profile ID comes from the source, never from the schema minimum (1251).
+        if *name == "civic_profile" {
+            continue;
+        }
         let missing = value.get(*name).is_none() || allow_omission;
         let defaulted = missing && property.get("default").is_some();
         // A PGx selector may leave just one provider when the supplied source name is unknown.

@@ -104,16 +104,26 @@ pub fn profile_id(leg: &Leg<'_>, query: &VariantGet) -> Result<Option<u64>, Requ
         Err(_) => super::variant_profile::exact_id(leg, query.input().text()),
     }
 }
-/// The input's own profile ID when the selected `civic_profile` is a different profile.
-pub fn other_profile(leg: &Leg<'_>, query: &VariantGet) -> Result<Option<Text>, RequestError> {
+/// How a selected `civic_profile` stands against the profile the input names.
+pub enum ProfileMatch {
+    /// No profile is selected, or the selected profile is the input's.
+    Same,
+    /// The input names another profile, whose ID this carries.
+    Other(Text),
+    /// No CIViC profile has the input's exact name, so no selected profile belongs to it.
+    Missing,
+}
+/// Check a selected `civic_profile` against the profile the input names.
+pub fn other_profile(leg: &Leg<'_>, query: &VariantGet) -> Result<ProfileMatch, RequestError> {
     let Some(selected) = query.civic_profile() else {
-        return Ok(None);
+        return Ok(ProfileMatch::Same);
     };
     match profile_id(leg, query)? {
-        Some(id) if id != selected => Text::new(&id.to_string())
-            .map(Some)
+        Some(id) if id == selected => Ok(ProfileMatch::Same),
+        Some(id) => Text::new(&id.to_string())
+            .map(ProfileMatch::Other)
             .map_err(|_| failure(Reason::BadReply)),
-        _ => Ok(None),
+        None => Ok(ProfileMatch::Missing),
     }
 }
 fn profiles(
