@@ -167,9 +167,10 @@ pub(crate) fn get(out: &mut Outcome, items: impl Iterator<Item = Status>) {
     }
 }
 
-/// Settle a get after its fallback reads have had a chance to recover the record.
+/// Settle a record read after its fallback reads have had a chance to recover the record.
+/// A search keeps its own rule, where providers that return nothing still answered.
 pub(crate) fn settle_get(out: &mut Outcome, request: &Request) {
-    if request.path().0 == "get"
+    if request.path().0 != "search"
         && out.status == Status::Failed
         && out.local.is_none()
         && !out.dropped
