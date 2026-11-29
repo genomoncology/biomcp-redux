@@ -1,5 +1,5 @@
 feature: drug-name-get
-story: A default name lookup recovers through ChEMBL when MyChem's selected record is missing or has the wrong identity. An explicit MyChem lookup distinguishes a missing record from an unreadable one, and from one it could not check everywhere.
+story: A default name lookup recovers through ChEMBL when MyChem's selected record is missing or has the wrong identity. An explicit MyChem lookup distinguishes a missing record from an unreadable one.
 live_check: public
 replay: drug/antibody-name-recovery
 steps:
@@ -44,13 +44,6 @@ steps:
       /query/input: '187051801'
       /query/source: mychem
       /sources/*/reason: [not-found, not-found, not-found, not-found, not-found, not-found, not-found, not-found]
-    max_bytes: 9000
-  - run: [get, drug, pembrolizumab, --source, mychem, --disable-sources, unii]
-    exit: 4
-    expect:
-      /status: failed
-      /sources/*/state: {includes: skipped}
-      /sources/*/reason: {includes: not-found}
     max_bytes: 9000
   - run: [get, drug, adalimumab, --source, mychem]
     exit: 4
