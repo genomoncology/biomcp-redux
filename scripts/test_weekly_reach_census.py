@@ -29,6 +29,8 @@ class FakeBinary(Census):
         pass
 
     def native(self, url, params, headers=None, payload=None):
+        if url == providers.OPEN_TARGETS:
+            return {"data": {"search": {"total": 1, "hits": [{"id": "CHEMBL941"}]}}}, {}
         if "uniprot" in url:
             rows = [{"primaryAccession": f"{params['query']}-{index}"} for index in range(3)]
             return {"results": rows}, {"x-total-results": "3"}
@@ -133,6 +135,34 @@ class WeeklyReachCensusTest(unittest.TestCase):
                          Measurement(1, 0, 1))
         self.assertIn('"miss": "X-10-CT-C", "status": "absent", "section": "empty"',
                       output.getvalue())
+
+    def test_partial_indications_miss_with_relevant_failure_is_an_outage(self):
+        failure = {"source": "opentargets", "reason": "bad-reply"}
+        for result, sources in (
+            ({}, [dict(failure, state="failed")]),
+            ({"indications": dict(failure, state="unavailable")}, []),
+        ):
+            reply = {"status": "partial", "result": result, "sources": sources}
+            output = StringIO()
+            with self.subTest(reply=reply), redirect_stdout(output):
+                self.assertEqual(run(FakeBinary(lambda _: (0, reply)), ["opentargets"], None), 1)
+                self.assertIn("FAIL opentargets: census incomplete "
+                              "(BioMCP could not observe the source: partial section)",
+                              output.getvalue())
+                self.assertNotIn('"class"', output.getvalue())
+
+    def test_partial_indications_checks_ignore_unrelated_failures(self):
+        failed = {"source": "opentargets", "state": "failed", "reason": "bad-reply"}
+        unrelated = {"source": "mychem", "state": "failed", "reason": "unavailable"}
+        for result, relevant, reached in (
+            ({"identity": {"id": "CHEMBL941"}}, failed, 1),
+            ({}, dict(failed, reason="not-found"), 0),
+            ({}, {"source": "opentargets", "state": "ok"}, 0),
+        ):
+            reply = {"status": "partial", "result": result, "sources": [relevant, unrelated]}
+            with self.subTest(reply=reply), patch("reach_census_common.time.sleep"):
+                measured = dict(providers.opentargets(FakeBinary(lambda _: (0, reply))))
+                self.assertEqual(measured["antibody"], Measurement(1, reached, 1))
 
 
 if __name__ == "__main__":
