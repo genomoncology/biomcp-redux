@@ -104,9 +104,10 @@ impl VariantInput {
         Self::new(value).or_else(|_| Self::civic_profile(value))
     }
 
+    /// A profile name matches after trimming whitespace on both sides (1252).
     fn civic_profile(value: &str) -> Result<Self, Error> {
         let text = crate::Text::new(value).map_err(|_| Error::VariantInputInvalid)?;
-        if text.as_str() != value || value.len() > Self::MAX_BYTES {
+        if value.len() > Self::MAX_BYTES {
             return Err(Error::VariantInputInvalid);
         }
         Ok(Self {
