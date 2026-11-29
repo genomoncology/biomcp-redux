@@ -32,13 +32,21 @@ pub(super) fn empty() -> Mapped<VariantCivic> {
     }
 }
 /// An empty page offering the profiles whose names start with the input; a name that makes no
-/// valid get is left out, so every offered get runs (1252).
-pub(super) fn near(query: &VariantGet, names: &[Text]) -> Mapped<VariantCivic> {
+/// valid get is reported as a problem, so every offered get runs (1252).
+pub(super) fn near(query: &VariantGet, names: &[Box<str>]) -> Mapped<VariantCivic> {
     let mut mapped = empty();
+    let mut cx = Problems {
+        source: Source::Civic,
+        record: None,
+        list: Vec::new(),
+    };
     mapped.value.near = names
         .iter()
-        .filter_map(|name| query.for_profile_name(name).ok())
+        .filter_map(|name| {
+            cx.optional("molecular_profile.name", Some(query.for_profile_name(name)))
+        })
         .collect();
+    mapped.problems = cx.list;
     mapped
 }
 pub(super) fn page(

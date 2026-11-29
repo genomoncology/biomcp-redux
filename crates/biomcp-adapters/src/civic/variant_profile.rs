@@ -39,7 +39,7 @@ pub enum Named {
     /// The profile whose name matches the input.
     Profile(u64),
     /// No profile name matches; these profile names start with the input, at most ten.
-    Near(Box<[Text]>),
+    Near(Box<[Box<str>]>),
 }
 /// The most near-match profile names one reply offers.
 const NEAR: usize = 10;
@@ -93,7 +93,7 @@ pub(super) fn named(leg: &Leg<'_>, name: &Text) -> Result<Named, RequestError> {
                 .nodes
                 .iter()
                 .filter(|profile| folded(profile).starts_with(&wanted))
-                .filter_map(|profile| Text::new(&profile.name).ok()),
+                .map(|profile| profile.name.as_str().into()),
         );
         if !profiles.page_info.has_next_page {
             near.truncate(NEAR);
