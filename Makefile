@@ -181,6 +181,7 @@ docs-check:
 	$(PYTHON) scripts/test_trials.py
 	$(PYTHON) scripts/test_cache_process_load.py
 	$(PYTHON) scripts/test_nightly_live_check.py
+	$(PYTHON) scripts/test_weekly_reach_census.py
 	$(PYTHON) -m unittest release.test_checks.ReviewedPublicHistory release.test_checks.ReviewedSiblingHistory release.test_security
 
 # Release fixtures use local files, stubs and loopback servers.
