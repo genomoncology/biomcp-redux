@@ -113,15 +113,13 @@ class Census:
                 raise CensusError(f"BioMCP could not observe the source: {reason}")
         if process.returncode == 5:
             raise CensusError("BioMCP could not observe the source: exit 5")
-        # A failed source request is an outage, not a reach miss, whether it ends the reply
-        # (exit 4) or leaves it partial. A source's own not-found answer is an observation,
-        # so a failed reply in which every source answered not-found stays a miss.
+        # A failed source request (exit 4) is an outage, not a reach miss. A source's own
+        # not-found answer is an observation, so a failed reply in which every source
+        # answered not-found stays a miss.
         failed = [source.get("reason") for source in reply.get("sources", [])
                   if source.get("state") == "failed"]
         if process.returncode == 4 and (not failed or any(r != "not-found" for r in failed)):
             raise TransientSourceError("BioMCP could not observe the source: exit 4")
-        if reply.get("status") == "partial" and any(r != "not-found" for r in failed):
-            raise TransientSourceError("BioMCP could not observe the source: partial reply")
         return reply
 
 
