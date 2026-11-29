@@ -1,6 +1,7 @@
 # 1259 — weekly-census-uniprot-and-gnomad-sex-chromosome
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: b507daf16f084d1bec242ca8af828906ce742bf2
 
 Milestone: 10
 

@@ -202,9 +202,17 @@ def protein_sample(census, query, label, probe):
                        int(headers["x-total-results"]))
 
 
+# BioMCP refuses these accessions as outside its reviewed human scope; they stay unreached.
+PROTEIN_SCOPE_REFUSALS = frozenset({
+    "This UniProt accession is non-human. BioMCP covers reviewed human proteins only.",
+    "This UniProt accession is unreviewed. BioMCP covers reviewed human proteins only.",
+})
+
+
 def uniprot(census):
     def probe(accession):
-        items = read(census.reply(("get", "protein", accession)), "result", "items") or []
+        reply = census.reply(("get", "protein", accession), refusals=PROTEIN_SCOPE_REFUSALS)
+        items = read(reply, "result", "items") or []
         return any(read(item, "header", "protein", "accession") == accession for item in items)
 
     for label, query in (
@@ -321,7 +329,17 @@ def gnomad(census):
 
     def probe(identifier):
         reply = census.reply(("variant", "population", identifier))
-        return read(reply, "result", "population", "data", "variant") == identifier
+        section = read(reply, "result", "population") or {}
+        reached = read(section, "data", "variant") == identifier
+        if not reached:
+            # Name a miss by enumerated states only, so a drop can be traced to its stage.
+            print(json.dumps({"source": "gnomad", "miss": identifier,
+                              "status": reply.get("status"), "section": section.get("state"),
+                              "reason": section.get("reason"),
+                              "mapped": read(section, "data", "variant"),
+                              "sources": [[row.get("source"), row.get("state"), row.get("reason")]
+                                          for row in reply.get("sources", [])]}), flush=True)
+        return reached
 
     for label, identifiers in sorted(groups.items()):
         yield label, sample_rows(label, sorted(identifiers), probe)
