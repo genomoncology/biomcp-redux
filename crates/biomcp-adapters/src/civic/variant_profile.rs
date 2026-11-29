@@ -42,7 +42,7 @@ pub enum Named {
     Near(Box<[Text]>),
 }
 /// The most near-match profile names one reply offers.
-pub const NEAR: usize = 10;
+const NEAR: usize = 10;
 
 /// Find the profile a name names. Names match after trimming whitespace on both sides and
 /// ignoring letter case; a name that matches with its case is preferred (1252). With no match,
