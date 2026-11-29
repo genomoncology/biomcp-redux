@@ -17,7 +17,9 @@ from urllib.error import HTTPError, URLError
 from xml.etree.ElementTree import ParseError
 
 from nightly_live_check import build
-from reach_census_common import Census, CensusError, Measurement, offsets, read, sample_rows, source_page
+from reach_census_common import (
+    Census, CensusError, Measurement, offsets, read, sample_rows, section_reached, source_page,
+)
 import reach_census_providers as providers
 from chembl_reach_census import MECHANISMS, child_only_parents
 
@@ -166,10 +168,10 @@ def chembl(census):
             return body["page_meta"]["total_count"], next(iter(body[endpoint + "s"]), None)
 
         def probe(row):
-            identifier = row["molecule_chembl_id"]
-            reply = census.reply(("get", "drug", identifier, section, "--source",
-                                  "chembl", "--section-limit", "1"))
-            return read(reply, "result", section, "state") == "data"
+            return providers.drug_section_reached(
+                census, row["molecule_chembl_id"], section, "chembl",
+                lambda reply: read(reply, "result", section, "state") == "data",
+            )
 
         yield endpoint, source_page(census, endpoint, fetch, probe)
 
@@ -179,10 +181,12 @@ def chembl(census):
     parents = sorted(families)
     for index in sample:
         parent = parents[index]
-        reply = census.reply(("get", "drug", parent, "targets", "--source",
-                              "chembl", "--section-limit", "1"))
-        records = read(reply, "result", "targets", "data", "records") or []
-        reached += any(read(row, "drug", "id") in families[parent] for row in records)
+
+        def check(reply):
+            records = read(reply, "result", "targets", "data", "records") or []
+            return any(read(row, "drug", "id") in families[parent] for row in records)
+
+        reached += providers.drug_section_reached(census, parent, "targets", "chembl", check)
     yield "child-only mechanisms", Measurement(len(parents), reached, len(sample))
 
 
@@ -208,9 +212,15 @@ def fda(census):
         ("large-pma", ("get", "diagnostic", "P890003", "--source", "fda-pma"),
          ("result", "header", "pma_number")),
     ):
-        reply = census.reply(command, record=True)
-        reached = int(bool(read(reply, *path)))
-        yield label, Measurement(1, reached, 1)
+        if label == "cell-therapy-label":
+            def check(reply):
+                return section_reached(reply, bool(read(reply, *path)), "openfda-label",
+                                       read(reply, "result", "label"))
+
+            reached = census.reply(command, record=True, check=check)
+        else:
+            reached = bool(read(census.reply(command, record=True), *path))
+        yield label, Measurement(1, int(reached), 1)
 
 
 SOURCES = {

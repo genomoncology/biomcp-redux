@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from reach_census_common import Census, CensusError, Measurement
 import reach_census_providers as providers
-from weekly_reach_census import run
+from weekly_reach_census import CHEMBL, run
 
 
 NON_HUMAN = "This UniProt accession is non-human. BioMCP covers reviewed human proteins only."
@@ -31,6 +31,13 @@ class FakeBinary(Census):
     def native(self, url, params, headers=None, payload=None):
         if url == providers.OPEN_TARGETS:
             return {"data": {"search": {"total": 1, "hits": [{"id": "CHEMBL941"}]}}}, {}
+        if url.startswith(CHEMBL + "/"):
+            endpoint = url.removeprefix(CHEMBL + "/").removesuffix(".json")
+            child = {"molecule_chembl_id": "CHEMBL941",
+                     "parent_molecule_chembl_id": "CHEMBL942", "mec_id": 1}
+            rows = [] if endpoint == "molecule" else [child]
+            return {"page_meta": {"total_count": len(rows), "offset": params["offset"]},
+                    endpoint + "s": rows}, {}
         if "uniprot" in url:
             rows = [{"primaryAccession": f"{params['query']}-{index}"} for index in range(3)]
             return {"results": rows}, {"x-total-results": "3"}
@@ -163,6 +170,26 @@ class WeeklyReachCensusTest(unittest.TestCase):
             with self.subTest(reply=reply), patch("reach_census_common.time.sleep"):
                 measured = dict(providers.opentargets(FakeBinary(lambda _: (0, reply))))
                 self.assertEqual(measured["antibody"], Measurement(1, reached, 1))
+
+    def test_chembl_section_checks_report_outages_in_place_of_misses(self):
+        for identifier, section, label in (
+            ("CHEMBL941", "targets", "mechanism"),
+            ("CHEMBL941", "indications", "drug_indication"),
+            ("CHEMBL942", "targets", "child-only mechanisms"),
+        ):
+            def answer(args):
+                if args[2:4] == (identifier, section):
+                    return 0, {"status": "partial", "sources": [
+                        {"source": "chembl", "state": "failed", "reason": "bad-reply"}]}
+                return 0, {"status": "complete", "result": {args[3]: {"state": "data"}}}
+
+            output = StringIO()
+            with self.subTest(label=label), redirect_stdout(output):
+                self.assertEqual(run(FakeBinary(answer), ["chembl"], None), 1)
+                self.assertIn("FAIL chembl: census incomplete "
+                              "(BioMCP could not observe the source: partial section)",
+                              output.getvalue())
+                self.assertNotIn(f'"class": "{label}"', output.getvalue())
 
 
 if __name__ == "__main__":
