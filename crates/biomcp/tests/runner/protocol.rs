@@ -69,7 +69,7 @@ pub(super) fn trials() -> Vec<Trial> {
     trials.push(transcript_trial("mcp-parity/tool-metadata", || {
         tool_metadata::check().map_err(Into::into)
     }));
-    trials.push(purple_book::trial());
+    trials.extend(purple_book::trials());
     trials.extend(recent_parity::trials());
     trials.extend(hosted_surface::trials());
     trials.extend(typed::trials());

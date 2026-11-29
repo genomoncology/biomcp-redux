@@ -31,6 +31,7 @@ serde-saphyr.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
+csv.workspace = true
 same-file = "=1.0.6"
 biomcp-test-support.workspace = true
 biomcp-adapters.workspace = true

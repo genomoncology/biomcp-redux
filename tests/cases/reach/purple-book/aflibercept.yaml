@@ -1,7 +1,7 @@
 {
   "feature": "drug-purple-book",
   "live_check": "Offline shipped roster.",
-  "story": "The shipped Purple Book roster returns every AFLIBERCEPT biosimilar application and its presentation count.",
+  "story": "The shipped Purple Book roster returns every AFLIBERCEPT biosimilar application, each other license with that proper name, and their presentation counts.",
   "steps": [
     {
       "run": [
@@ -14,11 +14,12 @@
       ],
       "expect": {
         "/status": "complete",
-        "/page/total": 6,
+        "/page/total": 7,
         "/result/items/*/bla": [
           "BLA761274",
           "BLA761298",
           "BLA761350",
+          "BLA761355",
           "BLA761377",
           "BLA761378",
           "BLA761382"
@@ -26,6 +27,7 @@
         "/result/items/*/presentation_count": [
           3,
           3,
+          1,
           1,
           2,
           3,
