@@ -174,6 +174,50 @@ fn import() -> Result<(), Box<dyn std::error::Error>> {
     {
         return Err(format!("the import did not index the biosimilar BLA: {product}").into());
     }
+    legacy_import(&env, &file, &release, &sync, &offline)
+}
+
+/// An earlier version stored only biosimilars, dated by month and indexed by
+/// reference names. Its rows stay readable, and the same month can replace them.
+fn legacy_import(
+    env: &Environment,
+    file: &std::path::Path,
+    release: &str,
+    sync: &[String],
+    offline: &[String],
+) -> Result<(), Box<dyn std::error::Error>> {
+    let db = crate::runner::bundle_sync::database(env)?;
+    db.execute_batch(
+        "DELETE FROM bundle_row WHERE bundle='purple-book' AND row->>'$.row.license_type'='351(a)';
+         UPDATE bundle_row SET row=json_set(row,'$.date','2026-11') WHERE bundle='purple-book';
+         DELETE FROM bundle_key WHERE bundle='purple-book';",
+    )?;
+    drop(db);
+    let search = ["search", "drug", "etanercept", "--source", "purple-book"].map(str::to_owned);
+    let legacy = command(env, &search, offline, 0)?;
+    if legacy.pointer("/page/total").and_then(Value::as_u64) != Some(1)
+        || !notice(&legacy).contains("This import contains only biosimilars")
+    {
+        return Err(
+            format!("a biosimilar-only import did not ask for a reimport: {legacy}").into(),
+        );
+    }
+    fs::write(file, release)?;
+    let reimported = command(env, sync, offline, 0)?;
+    if reimported
+        .pointer("/result/data_date")
+        .and_then(Value::as_str)
+        != Some("2026-11")
+    {
+        return Err(format!(
+            "the same month did not replace a biosimilar-only import: {reimported}"
+        )
+        .into());
+    }
+    let full = command(env, &search, offline, 0)?;
+    if notice(&full).contains("only biosimilars") {
+        return Err(format!("a complete reimport still reads as biosimilar-only: {full}").into());
+    }
     Ok(())
 }
 
