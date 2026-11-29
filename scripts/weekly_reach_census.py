@@ -148,12 +148,17 @@ def chembl_molecules(census, by_name):
         def probe(row):
             identifier = row["molecule_chembl_id"]
             if by_name:
-                reply = census.reply(("get", "drug", row["pref_name"]), allow_usage=True)
-                header = read(reply, "result", "header") or {}
-                names = [header.get("name") or "", *(read(reply, "result", "alternate_names") or [])]
-                return bool(header.get("id")) and row["pref_name"].casefold() in {
-                    name.casefold() for name in names
-                }
+                def check(reply):
+                    header = read(reply, "result", "header") or {}
+                    names = [header.get("name") or "",
+                             *(read(reply, "result", "alternate_names") or [])]
+                    reached = bool(header.get("id")) and row["pref_name"].casefold() in {
+                        name.casefold() for name in names
+                    }
+                    return section_reached(reply, reached, "mychem", None)
+
+                return census.reply(("get", "drug", row["pref_name"]), allow_usage=True,
+                                    check=check)
             reply = census.reply(("get", "drug", identifier, "--source", "chembl"))
             return read(reply, "result", "header", "id") == identifier
 

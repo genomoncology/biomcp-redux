@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from reach_census_common import Census, CensusError, Measurement
 import reach_census_providers as providers
-from weekly_reach_census import CHEMBL, run
+from weekly_reach_census import CHEMBL, mychem, run
 
 
 NON_HUMAN = "This UniProt accession is non-human. BioMCP covers reviewed human proteins only."
@@ -190,6 +190,28 @@ class WeeklyReachCensusTest(unittest.TestCase):
                               "(BioMCP could not observe the source: partial section)",
                               output.getvalue())
                 self.assertNotIn(f'"class": "{label}"', output.getvalue())
+
+    def test_name_check_misses_are_outages_only_when_mychem_failed(self):
+        molecule = {"molecule_chembl_id": "CHEMBL941", "pref_name": "IMATINIB"}
+        unrelated = {"source": "unii", "state": "failed", "reason": "unavailable"}
+        for name, reason, reached in (
+            ("IMATINIB", "bad-reply", 1),
+            ("OTHER", "not-found", 0),
+            ("OTHER", "bad-reply", None),
+        ):
+            reply = {"status": "partial", "result": {"header": {"id": "CHEMBL941", "name": name}},
+                     "sources": [{"source": "mychem", "state": "failed", "reason": reason},
+                                 unrelated]}
+            census = FakeBinary(lambda _: (0, reply))
+            census.native = lambda *_: ({"page_meta": {"total_count": 1},
+                                         "molecules": [molecule]}, {})
+            with self.subTest(name=name, reason=reason), patch("reach_census_common.time.sleep"):
+                if reached is None:
+                    with self.assertRaisesRegex(CensusError, "partial section"):
+                        dict(mychem(census))
+                else:
+                    for measured in dict(mychem(census)).values():
+                        self.assertEqual(measured, Measurement(1, reached, 1))
 
 
 if __name__ == "__main__":
