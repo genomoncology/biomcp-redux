@@ -8,15 +8,7 @@ Milestone: 10
 
 A fresh Fable reviewer at high effort reads one pinned snapshot of main, taken after every ticket listed under "Starts after" has landed. It returns a weighed review of code quality and test trust, using `sdlc/planning/source-design.md` as its rubric, and it updates that document with what it finds. Each finding says whether it blocks 1.0. The owner tickets the blocking ones.
 
-## Why
-
-The source reach census and the CIViC benchmark found routes designed from BioMCP's commands outward rather than from each source's records inward, and tests that passed because they used famous records ([source reach census](../records/2026-11-27-source-reach-census.md), Lessons 1, 7 and 9). The fixes for those have landed, so the review checks whether the design process now holds across all sources, and whether the tests would catch the pattern if it came back.
-
-## Starts after
-
-- Starts after: 1252 (CIViC profile name matching), 1255 (next steps carry no placeholders), 1261 (a census section failure is an outage) and 1262 (all not-found is absent) have landed. If the review finds a blocking bug, its fix lands and the affected area is rechecked; there is no second full review.
-
-## Scope
+The review covers:
 
 1. **Design rubric, source by source.** For every source, grade each step of `sdlc/planning/source-design.md`:
    - record types with counts, and a route or "no route" for each;
@@ -43,6 +35,14 @@ The source reach census and the CIViC benchmark found routes designed from BioMC
 5. **Reply honesty.** Every reply status (`complete`, `partial`, `empty`, failure reasons) matches what was actually asked of each source, including stored-release and first-download paths.
 6. **Code quality.** Duplicated mapping logic across sources, dead routes left by the reach fixes, and files at their size limits that will force the next change to raise a limit.
 7. **Docs against code.** Help text, `docs/` and the typed catalog claim nothing the code doesn't do.
+
+## Why
+
+The source reach census and the CIViC benchmark found routes designed from BioMCP's commands outward rather than from each source's records inward, and tests that passed because they used famous records ([source reach census](../records/2026-11-27-source-reach-census.md), Lessons 1, 7 and 9). The fixes for those have landed, so the review checks whether the design process now holds across all sources, and whether the tests would catch the pattern if it came back.
+
+## Depends on
+
+- Depends on: 1252 (CIViC profile name matching), 1255 (next steps carry no placeholders), 1261 (a census section failure is an outage) and 1262 (all not-found is absent) have landed. If the review finds a blocking bug, its fix lands and the affected area is rechecked; there is no second full review.
 
 ## Proof
 
