@@ -38,7 +38,7 @@ impl Reply for Response {
 pub enum Named {
     /// The profile whose name matches the input.
     Profile(u64),
-    /// No profile name matches; these profile names start with the input, at most [`NEAR`].
+    /// No profile name matches; these profile names start with the input, at most ten.
     Near(Box<[Text]>),
 }
 /// The most near-match profile names one reply offers.
