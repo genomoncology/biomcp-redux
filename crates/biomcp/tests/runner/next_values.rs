@@ -25,7 +25,7 @@ const MINTED: &[&str] = &[
 const FIELD_NAMES: &[&str] = &["fields"];
 
 /// Fail when a step in `reply` carries a value found in neither the call nor the replies.
-pub(super) fn check(
+pub(crate) fn check(
     request: &Value,
     reply: &Value,
     vocabulary: &BTreeSet<String>,

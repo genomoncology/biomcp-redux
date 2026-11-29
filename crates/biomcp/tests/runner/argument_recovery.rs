@@ -35,7 +35,7 @@ fn check() -> Result<(), String> {
         if code != Some(2) {
             return Err(format!("usage exit differs: {value}"));
         }
-        super::next_values::check(
+        super::execution::next_values::check(
             &Value::from(case.args.clone()),
             &value,
             registry.words(),

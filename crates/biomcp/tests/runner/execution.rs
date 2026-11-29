@@ -1,9 +1,11 @@
 //! Execute canonical case steps and assert their actual emitted bytes.
 use super::{
-    Step, Value, assertions, launch, mcp, next_values, pathway_budgets, protocol::typed_followups,
-    research, schema,
+    Step, Value, assertions, launch, mcp, pathway_budgets, protocol::typed_followups, research,
+    schema,
 };
 use std::{io::Write, process::Stdio};
+#[path = "next_values.rs"]
+pub(super) mod next_values;
 pub(super) fn run_step(
     step: &Step,
     environment: &launch::Environment,
