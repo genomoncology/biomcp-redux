@@ -105,6 +105,7 @@ pub fn profile_id(leg: &Leg<'_>, query: &VariantGet) -> Result<Option<u64>, Requ
     }
 }
 /// How a selected `civic_profile` stands against the profile the input names.
+#[derive(Debug)]
 pub enum ProfileMatch {
     /// No profile is selected, or the selected profile is the input's.
     Same,
