@@ -1,7 +1,7 @@
 //! Execute canonical case steps and assert their actual emitted bytes.
 use super::{
-    Step, Value, assertions, launch, mcp, pathway_budgets, protocol::typed_followups, research,
-    schema,
+    Step, Value, assertions, launch, mcp, next_values, pathway_budgets, protocol::typed_followups,
+    research, schema,
 };
 use std::{io::Write, process::Stdio};
 pub(super) fn run_step(
@@ -28,9 +28,10 @@ pub(super) fn run_step(
             )
         })
         .transpose()?;
-    if let Some(cli) = &cli {
-        names_argument(cli, &step.run)?;
+    if let (Some(cli), Some(args)) = (&cli, &step.run) {
+        names_argument(cli, args)?;
         line_breaks_read_as_text(cli)?;
+        next_values::check(&Value::from(args.clone()), cli, registry.words())?;
     }
     let mut answer = if let Some(args) = &step.mcp {
         Some(run_mcp(
@@ -49,6 +50,7 @@ pub(super) fn run_step(
         let value = named(call, step, environment, expectations, &globals)?;
         names_argument(&value, &call.name)?;
         line_breaks_read_as_text(&value)?;
+        next_values::check(&call.arguments, &value, registry.words())?;
         answer = Some(value);
     }
     answer.ok_or_else(|| "step requires run, mcp or mcp_call".into())
@@ -94,6 +96,7 @@ fn run_mcp(
     }
     names_argument(&result, args)?;
     line_breaks_read_as_text(&result)?;
+    next_values::check(&Value::from(args.to_vec()), &result, registry.words())?;
     if let Some(cli) = cli {
         if typed {
             parity(

@@ -19,6 +19,7 @@ pub(super) struct Registry {
     artifacts: BTreeMap<String, Value>,
     retriever: Memory,
     validators: BTreeMap<String, Compiled>,
+    words: BTreeSet<String>,
 }
 
 impl Registry {
@@ -76,10 +77,15 @@ impl Registry {
             .keys()
             .map(|id| (id.clone(), Compiled::new()))
             .collect();
+        let mut words = BTreeSet::new();
+        artifacts
+            .values()
+            .for_each(|value| choices(value, &mut words));
         Ok(Self {
             artifacts,
             retriever,
             validators,
+            words,
         })
     }
 
@@ -90,6 +96,12 @@ impl Registry {
             .keys()
             .try_for_each(|id| self.validator(id).map(|_| ()))
     }
+    }
+
+    /// Every listed choice and constant the schemas name that is a word, not a bare number,
+    /// in lower case: command vocabulary such as sources, sections and kinds.
+    pub(super) fn words(&self) -> &BTreeSet<String> {
+        &self.words
     }
 
     fn validator(&self, id: &str) -> Result<&Validator, String> {
@@ -270,6 +282,32 @@ fn reject_nulls(value: &Value, path: &str, schema: &str) -> Result<(), String> {
         _ => {}
     }
     Ok(())
+}
+
+fn choices(value: &Value, words: &mut BTreeSet<String>) {
+    match value {
+        Value::Object(fields) => {
+            for (name, item) in fields {
+                match (name.as_str(), item) {
+                    ("enum", Value::Array(items)) => {
+                        items.iter().for_each(|item| word(item, words))
+                    }
+                    ("const", item) => word(item, words),
+                    _ => choices(item, words),
+                }
+            }
+        }
+        Value::Array(items) => items.iter().for_each(|item| choices(item, words)),
+        _ => {}
+    }
+}
+
+fn word(value: &Value, words: &mut BTreeSet<String>) {
+    if let Some(text) = value.as_str()
+        && !text.chars().all(|c| c.is_ascii_digit())
+    {
+        words.insert(text.to_lowercase());
+    }
 }
 
 #[derive(Clone)]

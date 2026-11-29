@@ -26,6 +26,7 @@ mod faers_names;
 mod faers_search;
 mod fields_sweep;
 mod native_fields;
+mod next_values;
 #[path = "../support/pool_contracts.rs"]
 mod pool_contract;
 #[path = "../support/synthetic_contracts.rs"]
