@@ -62,7 +62,7 @@ pub(super) fn section(
         Ok(mapped) => (
             if no_join {
                 Section::unavailable(Source::Civic, Reason::NoJoinId)
-            } else if mapped.value.profiles.is_empty() {
+            } else if mapped.value.profiles.is_empty() && mapped.value.near.is_empty() {
                 Section::Empty {
                     source: Source::Civic,
                     record: None,
@@ -122,10 +122,10 @@ pub(super) fn profile_check(
     let found = biomcp_adapters::civic::other_profile(&leg, query);
     let error = found.as_ref().err().copied();
     let source = status::source(Source::Civic, leg.finish(), error);
-    let (argument, valid_values) = match (found, error) {
+    let (argument, valid_values, near) = match (found, error) {
         (_, Some(error)) => return Some(ProfileCheck::Failed(Box::new((source, error)))),
-        (Ok(ProfileMatch::Other(id)), None) => ("--civic-profile", Ok(vec![id])),
-        (Ok(ProfileMatch::Missing), None) => ("input", both()),
+        (Ok(ProfileMatch::Other(id)), None) => ("--civic-profile", Ok(vec![id]), Box::default()),
+        (Ok(ProfileMatch::Missing(near)), None) => ("input", both(), near),
         _ => return None,
     };
     let valid_values = match valid_values {
@@ -141,11 +141,23 @@ pub(super) fn profile_check(
             return Some(ProfileCheck::Failed(Box::new((source, error))));
         }
     };
-    Some(ProfileCheck::Refused(Box::new(refused(
-        argument,
-        valid_values,
-        vec![source],
-    ))))
+    let mut out = refused(argument, valid_values, vec![source]);
+    out.next = near_steps(cx.fetch, &near);
+    Some(ProfileCheck::Refused(Box::new(out)))
+}
+
+/// Offer the gets for profiles whose names start with an input no profile name matches (1252).
+fn near_steps(fetch: &biomcp_fetch::Fetch, near: &[VariantGet]) -> Vec<crate::next::Step> {
+    near.iter()
+        .map(|near| {
+            crate::next::Step::run(
+                biomcp_types::StepKind::Disambiguate,
+                &super::next_sources(fetch, near),
+                biomcp_types::Request::GetVariant(near.clone()),
+                false,
+            )
+        })
+        .collect()
 }
 
 /// The input and `--civic-profile`, named together when the profile does not belong to the input.

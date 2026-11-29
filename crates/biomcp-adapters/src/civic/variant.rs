@@ -1,5 +1,5 @@
 //! Molecular-profile lookups use source allele identities, never name-derived equivalence.
-use super::{GENES, MEMBER_FEATURE, variant_map as map, variant_raw as raw};
+use super::{GENES, MEMBER_FEATURE, variant_map as map, variant_profile::Named, variant_raw as raw};
 use crate::Mapped;
 use biodata::{Text, VariantId};
 use biomcp_fetch::Input;
@@ -40,10 +40,11 @@ pub fn variant(
 ) -> Result<Mapped<VariantCivic>, RequestError> {
     if query.input().namespace() == VariantNamespace::CivicProfile {
         return match profile_id(leg, query)? {
-            Some(id) if query.civic_profile().is_none_or(|profile| profile == id) => {
+            Named::Profile(id) if query.civic_profile().is_none_or(|profile| profile == id) => {
                 profiles(leg, query, None, Some(id))
             }
-            _ => Ok(map::empty()),
+            Named::Near(names) => Ok(map::near(query, &names)),
+            Named::Profile(_) => Ok(map::empty()),
         };
     }
     let allele = allele(candidate).ok_or_else(|| failure(Reason::NoJoinId))?;
@@ -100,11 +101,11 @@ pub fn allele(candidate: &VariantHeader) -> Option<String> {
         .find(|id| matches!(id, VariantId::Ca(_)))
         .map(ToString::to_string)
 }
-/// The CIViC profile a profile-ID or exact-name input names; `None` when no profile has that name.
-pub fn profile_id(leg: &Leg<'_>, query: &VariantGet) -> Result<Option<u64>, RequestError> {
+/// The CIViC profile a profile-ID or name input names, or the near names when none matches.
+pub fn profile_id(leg: &Leg<'_>, query: &VariantGet) -> Result<Named, RequestError> {
     match query.input().as_str().parse() {
-        Ok(id) => Ok(Some(id)),
-        Err(_) => super::variant_profile::exact_id(leg, query.input().text()),
+        Ok(id) => Ok(Named::Profile(id)),
+        Err(_) => super::variant_profile::named(leg, query.input().text()),
     }
 }
 /// How a selected `civic_profile` stands against the profile the input names.
@@ -114,8 +115,9 @@ pub enum ProfileMatch {
     Same,
     /// The input names another profile, whose ID this carries.
     Other(Text),
-    /// No CIViC profile has the input's exact name, so no selected profile belongs to it.
-    Missing,
+    /// No CIViC profile has the input's name, so no selected profile belongs to it; these gets
+    /// name the profiles whose names start with the input.
+    Missing(Box<[VariantGet]>),
 }
 /// Check a selected `civic_profile` against the profile the input names.
 pub fn other_profile(leg: &Leg<'_>, query: &VariantGet) -> Result<ProfileMatch, RequestError> {
@@ -123,11 +125,11 @@ pub fn other_profile(leg: &Leg<'_>, query: &VariantGet) -> Result<ProfileMatch, 
         return Ok(ProfileMatch::Same);
     };
     match profile_id(leg, query)? {
-        Some(id) if id == selected => Ok(ProfileMatch::Same),
-        Some(id) => Text::new(&id.to_string())
+        Named::Profile(id) if id == selected => Ok(ProfileMatch::Same),
+        Named::Profile(id) => Text::new(&id.to_string())
             .map(ProfileMatch::Other)
             .map_err(|_| failure(Reason::BadReply)),
-        None => Ok(ProfileMatch::Missing),
+        Named::Near(names) => Ok(ProfileMatch::Missing(map::near_gets(query, &names))),
     }
 }
 fn profiles(

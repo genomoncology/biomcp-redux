@@ -16,6 +16,10 @@ pub struct VariantCivic {
     /// Continue this section without changing the input or source selectors.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next: Option<VariantGet>,
+    /// When no CIViC profile has the input's name, gets for the profiles whose names start with
+    /// it; offered as next steps, never read in its place (1252).
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub near: Box<[VariantGet]>,
 }
 
 /// One source molecular profile, preserving compound expressions.

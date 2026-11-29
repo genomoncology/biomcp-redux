@@ -93,6 +93,14 @@ pub(super) fn collect(
             );
         }
         if let Some(civic) = data(sections.civic.as_ref()) {
+            for query in &civic.near {
+                push(
+                    next,
+                    StepKind::Disambiguate,
+                    &super::next_sources(fetch, query),
+                    Request::GetVariant(query.clone()),
+                );
+            }
             for profile in &civic.profiles {
                 for query in [&profile.evidence_page.next, &profile.assertion_page.next]
                     .into_iter()

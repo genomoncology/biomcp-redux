@@ -1,4 +1,4 @@
-//! Resolve an exact CIViC profile name through the source's substring search.
+//! Resolve a CIViC profile name through the source's substring search.
 use super::{GENES, variant::failure, variant_raw as raw};
 use biodata::Text;
 use biomcp_fetch::{BadReply, Input, Leg, Read, Reply, RequestError};
@@ -33,7 +33,23 @@ impl Reply for Response {
     }
 }
 
-pub(super) fn exact_id(leg: &Leg<'_>, name: &Text) -> Result<Option<u64>, RequestError> {
+/// What a profile name input names in CIViC.
+#[derive(Debug)]
+pub enum Named {
+    /// The profile whose name matches the input.
+    Profile(u64),
+    /// No profile name matches; these profile names start with the input, at most [`NEAR`].
+    Near(Box<[Text]>),
+}
+/// The most near-match profile names one reply offers.
+pub const NEAR: usize = 10;
+
+/// Find the profile a name names. Names match after trimming whitespace on both sides and
+/// ignoring letter case; a name that matches with its case is preferred (1252). With no match,
+/// the profile names that start with the input are offered, never substituted.
+pub(super) fn named(leg: &Leg<'_>, name: &Text) -> Result<Named, RequestError> {
+    let wanted = name.as_str().to_lowercase();
+    let mut near = Vec::new();
     let mut after = None;
     loop {
         let body = serde_json::json!({
@@ -54,19 +70,29 @@ pub(super) fn exact_id(leg: &Leg<'_>, name: &Text) -> Result<Option<u64>, Reques
         if !profiles.progresses(after.as_ref()) {
             return Err(failure(Reason::BadReply));
         }
-        if let Some(profile) = profiles
+        let folded = |profile: &Profile| profile.name.trim().to_lowercase();
+        let found = profiles
             .nodes
-            .into_iter()
-            .find(|profile| profile.name == name.as_str())
-        {
+            .iter()
+            .find(|profile| profile.name.trim() == name.as_str())
+            .or_else(|| profiles.nodes.iter().find(|profile| folded(profile) == wanted));
+        if let Some(profile) = found {
             return if raw::id(profile.id) {
-                Ok(Some(profile.id))
+                Ok(Named::Profile(profile.id))
             } else {
                 Err(failure(Reason::BadReply))
             };
         }
+        near.extend(
+            profiles
+                .nodes
+                .iter()
+                .filter(|profile| folded(profile).starts_with(&wanted))
+                .filter_map(|profile| Text::new(&profile.name).ok()),
+        );
         if !profiles.page_info.has_next_page {
-            return Ok(None);
+            near.truncate(NEAR);
+            return Ok(Named::Near(near.into()));
         }
         after = profiles.page_info.end_cursor;
     }
