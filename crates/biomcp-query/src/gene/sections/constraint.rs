@@ -142,10 +142,12 @@ fn from_release(
                     | Reason::NotFound
                     | Reason::Offline
             ) {
-                let bundle = crate::Bundle::gnomad_constraint(release);
+                // The reply's sync step names the call that fills the table on each transport
+                // that permits it; prose naming a command would mislead MCP and hosted callers (1258).
                 source.notices.push(SourceNotice::RequestGuidance {
                     data_date: None,
-                    message: format!("gnomAD {release} constraint table is unavailable locally. Run biomcp sync {}.", bundle.name()).into(),
+                    message: format!("gnomAD {release} constraint table is unavailable locally.")
+                        .into(),
                     retry_after_seconds: None,
                 });
             }

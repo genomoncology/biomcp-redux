@@ -17,7 +17,7 @@
         "/status": "partial",
         "/result/items/0/sections/constraint/reason": "syncing",
         "/sources/*/notices/*/message": {
-          "includes": "gnomAD v4.1 constraint table is unavailable locally. Run biomcp sync gnomad-constraint-v4.1."
+          "includes": "gnomAD v4.1 constraint table is unavailable locally."
         }
       }
     },
