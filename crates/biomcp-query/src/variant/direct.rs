@@ -68,8 +68,19 @@ pub(super) fn get(
     mut deadline: Deadline<'_>,
 ) -> Outcome {
     let mut candidates = vec![candidate(query, source)];
-    let (sources, mut problems, local, incomplete) =
-        super::sections::apply(cx, query, &mut candidates, &mut deadline, None);
+    let checked = (source == Source::Civic && !cx.fetch.disabled(source))
+        .then(|| super::civic::profile_check(cx, query, deadline))
+        .flatten();
+    let (sources, mut problems, local, incomplete) = match checked {
+        Some(super::civic::ProfileCheck::Refused(refused)) => return *refused,
+        Some(super::civic::ProfileCheck::Failed(found)) => {
+            super::sections::failed_civic(&mut candidates, *found)
+        }
+        None => super::sections::apply(cx, query, &mut candidates, &mut deadline, None),
+    };
+    if let Some(refused) = super::civic::mismatch(query, &candidates, &sources, None) {
+        return refused;
+    }
     let status = status(&sources, incomplete);
     let next = super::next(
         cx.fetch,

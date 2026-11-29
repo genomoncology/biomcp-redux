@@ -1,5 +1,6 @@
 use crate::{Ctx, status};
 
+use biomcp_adapters::civic::ProfileMatch;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
     CivicMembership, Problem, Reason, Section, Source, SourceOutcome, SourceStatus, VariantCivic,
@@ -89,4 +90,130 @@ pub(super) fn section(
         error.and_then(status::local),
         dropped,
     )
+}
+
+/// The exact-name profile lookup a selected `civic_profile` is checked against.
+pub(super) enum ProfileCheck {
+    /// The selected profile is not the input's; the reply names the input's profile or both options.
+    Refused(Box<crate::Outcome>),
+    /// The lookup failed; the CIViC section reports that failure.
+    Failed(Box<(SourceOutcome, RequestError)>),
+}
+
+/// A selected profile that is not the one an exact-name input names is refused with the input's
+/// own profile ID, or with both options when no profile has that name, never answered as a
+/// complete empty page (1251). Numeric inputs are refused before any source is read. `None`
+/// means the section reads as usual.
+pub(super) fn profile_check(
+    cx: &Ctx<'_>,
+    query: &VariantGet,
+    deadline: Deadline<'_>,
+) -> Option<ProfileCheck> {
+    query.civic_profile()?;
+    if query.input().namespace() != VariantNamespace::CivicProfile
+        || query.input().as_str().parse::<u64>().is_ok()
+    {
+        return None;
+    }
+    let leg = cx
+        .fetch
+        .leg(&biomcp_adapters::civic::SPEC, deadline)
+        .fresh(cx.fresh);
+    let found = biomcp_adapters::civic::other_profile(&leg, query);
+    let error = found.as_ref().err().copied();
+    let source = status::source(Source::Civic, leg.finish(), error);
+    let (argument, valid_values) = match (found, error) {
+        (_, Some(error)) => return Some(ProfileCheck::Failed(Box::new((source, error)))),
+        (Ok(ProfileMatch::Other(id)), None) => ("--civic-profile", Ok(vec![id])),
+        (Ok(ProfileMatch::Missing), None) => ("input", both()),
+        _ => return None,
+    };
+    let valid_values = match valid_values {
+        Ok(values) => values,
+        Err(_) => {
+            let error = RequestError::from(biomcp_fetch::SourceError {
+                source: Source::Civic,
+                reason: Reason::BadReply,
+                status: None,
+                tls_cause: None,
+                retry_after: None,
+            });
+            return Some(ProfileCheck::Failed(Box::new((source, error))));
+        }
+    };
+    Some(ProfileCheck::Refused(Box::new(refused(
+        argument,
+        valid_values,
+        vec![source],
+    ))))
+}
+
+/// The input and `--civic-profile`, named together when the profile does not belong to the input.
+fn both() -> Result<Vec<biodata::Text>, biodata::Error> {
+    ["input", "--civic-profile"]
+        .into_iter()
+        .map(biodata::Text::new)
+        .collect()
+}
+
+fn refused(
+    argument: &str,
+    valid_values: Vec<biodata::Text>,
+    sources: Vec<SourceOutcome>,
+) -> crate::Outcome {
+    let mut out = status::ready(biomcp_types::ReplyData::Usage(
+        biomcp_types::UsageError::Arguments(biomcp_types::UsageArguments {
+            argument: Some(argument.into()),
+            message: Some(if argument == "input" {
+                biomcp_types::ErrorMessage::ArgumentCombination
+            } else {
+                biomcp_types::ErrorMessage::ArgumentValue
+            }),
+            valid_values: Some(valid_values.into()),
+            next: Vec::new(),
+        }),
+    ));
+    out.sources = sources;
+    out
+}
+
+/// An allele input whose every candidate CIViC read came back without the selected profile is
+/// refused naming the input and `--civic-profile`, never answered as an empty page (1251). With
+/// the profile selected, the CIViC read of a candidate that has a CAid is unavailable for want of
+/// a join only when that profile carries neither the allele nor its protein change. A candidate
+/// `page` that leaves some candidates out is never refused, since one of them may carry it.
+pub(super) fn mismatch(
+    query: &VariantGet,
+    candidates: &[VariantHeader],
+    sources: &[SourceOutcome],
+    page: Option<&biomcp_types::PageInfo>,
+) -> Option<crate::Outcome> {
+    query.civic_profile()?;
+    let complete =
+        page.is_none_or(|page| page.offset == 0 && u64::from(page.returned) == page.total);
+    let mismatched = |candidate: &VariantHeader| {
+        biomcp_adapters::civic::allele(candidate).is_some()
+            && matches!(
+                candidate.sections.as_ref().and_then(|s| s.civic.as_ref()),
+                Some(Section::Unavailable {
+                    source: Source::Civic,
+                    reason: Reason::NoJoinId,
+                })
+            )
+    };
+    if !complete
+        || query.input().namespace() == VariantNamespace::CivicProfile
+        || candidates.is_empty()
+        || !candidates.iter().all(mismatched)
+    {
+        return None;
+    }
+    let sources = sources
+        .iter()
+        .filter(|source| source.source == Source::Civic)
+        .cloned()
+        .collect();
+    // The refusal stands even if its option names could not be listed.
+    let values = both().unwrap_or_default();
+    Some(refused("input", values, sources))
 }

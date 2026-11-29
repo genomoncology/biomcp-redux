@@ -1,6 +1,7 @@
 # 1251 — civic-kind-without-profile
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 01a12b3508abfac44c53a41a6444abbda7cc6484
 
 Milestone: 10
 

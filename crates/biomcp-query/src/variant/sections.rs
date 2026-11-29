@@ -293,3 +293,18 @@ pub(super) fn selected(query: &VariantGet) -> impl Iterator<Item = VariantSectio
         query.sections().contains(section) || query.sections().contains(&VariantSection::All)
     })
 }
+
+/// The CIViC section of a profile input whose profile lookup failed before the section read.
+pub(super) fn failed_civic(
+    candidates: &mut [VariantHeader],
+    (source, error): (SourceOutcome, RequestError),
+) -> (Vec<SourceOutcome>, Vec<Problem>, Option<RequestError>, bool) {
+    let reason = crate::status::reason(error).unwrap_or(Reason::Unavailable);
+    for candidate in candidates {
+        candidate.sections = Some(Box::new(VariantSections {
+            civic: Some(Section::unavailable(Source::Civic, reason)),
+            ..VariantSections::default()
+        }));
+    }
+    (vec![source], Vec::new(), crate::status::local(error), false)
+}

@@ -39,25 +39,14 @@ pub fn variant(
     candidate: &VariantHeader,
 ) -> Result<Mapped<VariantCivic>, RequestError> {
     if query.input().namespace() == VariantNamespace::CivicProfile {
-        let id = match query.input().as_str().parse() {
-            Ok(id) => Some(id),
-            Err(_) => super::variant_profile::exact_id(leg, query.input().text())?,
-        };
-        return match id {
+        return match profile_id(leg, query)? {
             Some(id) if query.civic_profile().is_none_or(|profile| profile == id) => {
                 profiles(leg, query, None, Some(id))
             }
             _ => Ok(map::empty()),
         };
     }
-    let allele = candidate
-        .identity
-        .ids
-        .iter()
-        .chain(candidate.requested.iter())
-        .find(|id| matches!(id, VariantId::Ca(_)))
-        .map(ToString::to_string)
-        .ok_or_else(|| failure(Reason::NoJoinId))?;
+    let allele = allele(candidate).ok_or_else(|| failure(Reason::NoJoinId))?;
     let exact_query = query
         .for_candidate(allele.parse().map_err(|_| failure(Reason::BadReply))?)
         .map_err(|_| failure(Reason::BadReply))?;
@@ -100,6 +89,46 @@ pub fn variant(
         code: biomcp_types::ProblemCode::ValueUnknown,
     });
     Ok(exact)
+}
+/// The CAid an allele candidate joins CIViC profiles by; `None` when it has none.
+pub fn allele(candidate: &VariantHeader) -> Option<String> {
+    candidate
+        .identity
+        .ids
+        .iter()
+        .chain(candidate.requested.iter())
+        .find(|id| matches!(id, VariantId::Ca(_)))
+        .map(ToString::to_string)
+}
+/// The CIViC profile a profile-ID or exact-name input names; `None` when no profile has that name.
+pub fn profile_id(leg: &Leg<'_>, query: &VariantGet) -> Result<Option<u64>, RequestError> {
+    match query.input().as_str().parse() {
+        Ok(id) => Ok(Some(id)),
+        Err(_) => super::variant_profile::exact_id(leg, query.input().text()),
+    }
+}
+/// How a selected `civic_profile` stands against the profile the input names.
+#[derive(Debug)]
+pub enum ProfileMatch {
+    /// No profile is selected, or the selected profile is the input's.
+    Same,
+    /// The input names another profile, whose ID this carries.
+    Other(Text),
+    /// No CIViC profile has the input's exact name, so no selected profile belongs to it.
+    Missing,
+}
+/// Check a selected `civic_profile` against the profile the input names.
+pub fn other_profile(leg: &Leg<'_>, query: &VariantGet) -> Result<ProfileMatch, RequestError> {
+    let Some(selected) = query.civic_profile() else {
+        return Ok(ProfileMatch::Same);
+    };
+    match profile_id(leg, query)? {
+        Some(id) if id == selected => Ok(ProfileMatch::Same),
+        Some(id) => Text::new(&id.to_string())
+            .map(ProfileMatch::Other)
+            .map_err(|_| failure(Reason::BadReply)),
+        None => Ok(ProfileMatch::Missing),
+    }
 }
 fn profiles(
     leg: &Leg<'_>,

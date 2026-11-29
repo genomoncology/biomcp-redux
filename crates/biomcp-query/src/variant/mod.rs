@@ -81,26 +81,20 @@ fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut biomcp_fetch::Deadli
         &mut resolution,
         found.reason,
     );
+    if let Some(refused) = civic::mismatch(query, &candidates, &section_sources, page.as_ref()) {
+        return refused;
+    }
     sources.extend(section_sources);
     problems.extend(section_problems);
     local = local.or(section_error);
-    let mut next = next(
-        cx.fetch,
+    let next = steps(
+        cx,
         query,
         resolution,
-        &candidates,
-        page.as_ref(),
-        &mut problems,
-    );
-    next.extend(continuations::alternate_build(
-        cx.fetch,
-        query,
-        resolution,
+        (&candidates, page.as_ref()),
         &mut sources,
         &mut problems,
-    ));
-    next.extend(oncokb::next(query, &sources));
-    next.extend(alphagenome::next(&sources));
+    );
     crate::status::finish(
         [overall(resolution, dropped || incomplete, &sources)],
         crate::status::Parts {
@@ -122,6 +116,24 @@ fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut biomcp_fetch::Deadli
             local,
         },
     )
+}
+/// The reply's steps: candidate and page steps, then another build, an OncoKB key or an
+/// AlphaGenome key when the sources' outcomes call for one.
+fn steps(
+    cx: &Ctx<'_>,
+    query: &VariantGet,
+    resolution: VariantResolution,
+    (candidates, page): (&[VariantHeader], Option<&biomcp_types::PageInfo>),
+    sources: &mut [biomcp_types::SourceOutcome],
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> Vec<crate::next::Step> {
+    let mut next = next(cx.fetch, query, resolution, candidates, page, problems);
+    next.extend(continuations::alternate_build(
+        cx.fetch, query, resolution, sources, problems,
+    ));
+    next.extend(oncokb::next(query, sources));
+    next.extend(alphagenome::next(sources));
+    next
 }
 fn transcript_gene_mismatch(query: &VariantGet, candidates: &[VariantHeader]) -> bool {
     let Some((reference, gene)) = query.input().reference_gene() else {
