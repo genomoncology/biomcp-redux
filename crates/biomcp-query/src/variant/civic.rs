@@ -212,5 +212,9 @@ pub(super) fn allele_refusal(
         .filter(|source| source.source == Source::Civic)
         .cloned()
         .collect();
-    Some(refused("input", both().ok()?, sources))
+    match both() {
+        Ok(values) => Some(refused("input", values, sources)),
+        // Without the refusal's values the reply stays the partial page it already is.
+        Err(_) => None,
+    }
 }
