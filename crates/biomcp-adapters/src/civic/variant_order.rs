@@ -61,7 +61,12 @@ pub(super) fn page(
     } else {
         None
     };
-    let order = listing(leg, allele)?;
+    let mut cx = crate::mapped::Problems {
+        source: biomcp_types::Source::Civic,
+        record: None,
+        list: Vec::new(),
+    };
+    let order = listing(leg, allele, &mut cx)?;
     let total = order.len() as u64;
     let mut mapped = match order.get(offset as usize) {
         None => super::variant_map::empty(),
@@ -91,11 +96,17 @@ pub(super) fn page(
     mapped.value.next =
         (u64::from(offset) + 1 < total).then(|| query.at_section_offset(offset + 1));
     mapped.value.allele_profiles = order.into();
+    mapped.problems.append(&mut cx.list);
     Ok(mapped)
 }
 
 /// Every profile holding the allele: single-variant profiles first, each group in native order.
-fn listing(leg: &Leg<'_>, allele: &str) -> Result<Vec<CivicProfileName>, RequestError> {
+/// A name that cannot be admitted is reported as a problem on that profile.
+fn listing(
+    leg: &Leg<'_>,
+    allele: &str,
+    cx: &mut crate::mapped::Problems,
+) -> Result<Vec<CivicProfileName>, RequestError> {
     let mut after: Option<Text> = None;
     let mut rows = Vec::new();
     loop {
@@ -120,11 +131,15 @@ fn listing(leg: &Leg<'_>, allele: &str) -> Result<Vec<CivicProfileName>, Request
             if !raw::id(profile.id) {
                 return Err(failure(Reason::BadReply));
             }
+            let id = crate::mapped::record(profile.id).ok_or_else(|| failure(Reason::BadReply))?;
+            cx.record = Some(id.clone());
+            let label = cx.optional(
+                "name",
+                profile.name.map(|name| crate::mapped::source_text(&name)),
+            );
             rows.push(CivicProfileName {
-                id: crate::mapped::record(profile.id).ok_or_else(|| failure(Reason::BadReply))?,
-                label: profile
-                    .name
-                    .and_then(|name| crate::native_text::admit(&name).ok()),
+                id,
+                label,
                 compound: profile.is_complex,
             });
         }
