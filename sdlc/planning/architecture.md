@@ -36,6 +36,8 @@ The command reference owns the public command inventory. This file carries no se
 
 `crates/biomcp-adapters/src/decl.rs` defines `SourceDecl` and an exhaustive `decl(Source)` dispatcher. Each source module owns its declaration and `SourceSpec`. The declaration carries display and discovery order, probe behavior, bundles, carried components, auxiliary policies, guidance and credential registration. The adapter registry derives its views from these declarations.
 
+Before adding or changing a source, or designing an entity, work through [source and entity design](source-design.md), which starts from the source's own record types.
+
 | Rule | Owner | Enforcement |
 | --- | --- | --- |
 | Each concrete source policy has one matching declaration and publisher terms. | Adapter source declarations | Check: `crates/biomcp/tests/ratchets/source_declarations.rs`; Check: `crates/biomcp/tests/ratchets/source_declaration_proof.rs` |
