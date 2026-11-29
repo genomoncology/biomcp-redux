@@ -1,5 +1,8 @@
 use biomcp_fetch::{LegReport, RequestError};
-use biomcp_types::{PageInfo, Problem, ReplyData, Source, SourceOutcome, SourceState, Status};
+use biomcp_types::{
+    PageInfo, Problem, Reason, ReplyData, Request, Source, SourceOutcome, SourceState,
+    SourceStatus, Status,
+};
 /// Query result before the interface adds its typed envelope and next spelling.
 #[derive(Debug)]
 pub struct Outcome {
@@ -161,6 +164,23 @@ pub(crate) fn get(out: &mut Outcome, items: impl Iterator<Item = Status>) {
     out.status = status(items);
     if out.status == Status::Complete {
         item(out, true, false, false);
+    }
+}
+
+/// Settle a record read after its fallback reads have had a chance to recover the record.
+/// A search keeps its own rule, where providers that return nothing still answered.
+pub(crate) fn settle_get(out: &mut Outcome, request: &Request) {
+    if request.path().0 != "search"
+        && out.status == Status::Failed
+        && out.local.is_none()
+        && !out.dropped
+        && !out.sources.is_empty()
+        && out
+            .sources
+            .iter()
+            .all(|source| source.status() == SourceStatus::Failed(Some(Reason::NotFound)))
+    {
+        out.status = Status::Absent;
     }
 }
 
