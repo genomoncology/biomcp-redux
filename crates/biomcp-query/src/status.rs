@@ -1,7 +1,7 @@
 use biomcp_fetch::{LegReport, RequestError};
 use biomcp_types::{
-    PageInfo, Problem, Reason, ReplyData, Request, Source, SourceOutcome, SourceState, SourceStatus,
-    Status,
+    PageInfo, Problem, Reason, ReplyData, Request, Source, SourceOutcome, SourceState,
+    SourceStatus, Status,
 };
 /// Query result before the interface adds its typed envelope and next spelling.
 #[derive(Debug)]
