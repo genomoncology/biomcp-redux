@@ -180,16 +180,17 @@ fn refused(
 /// An allele input whose every candidate CIViC read came back without the selected profile is
 /// refused naming the input and `--civic-profile`, never answered as an empty page (1251). With
 /// the profile selected, the CIViC read of a candidate that has a CAid is unavailable for want of
-/// a join only when that profile carries neither the allele nor its protein change. `complete`
-/// says every candidate is on this page, so a profile of a candidate on another page is never
-/// refused.
-pub(super) fn allele_refusal(
+/// a join only when that profile carries neither the allele nor its protein change. A candidate
+/// `page` that leaves some candidates out is never refused, since one of them may carry it.
+pub(super) fn mismatch(
     query: &VariantGet,
     candidates: &[VariantHeader],
     sources: &[SourceOutcome],
-    complete: bool,
+    page: Option<&biomcp_types::PageInfo>,
 ) -> Option<crate::Outcome> {
     query.civic_profile()?;
+    let complete =
+        page.is_none_or(|page| page.offset == 0 && u64::from(page.returned) == page.total);
     let mismatched = |candidate: &VariantHeader| {
         biomcp_adapters::civic::allele(candidate).is_some()
             && matches!(
