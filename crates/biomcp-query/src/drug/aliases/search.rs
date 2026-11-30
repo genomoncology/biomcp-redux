@@ -4,7 +4,10 @@ use super::{
     name_evidence::recovery,
     named_get::{hint, notice},
 };
-use crate::drug::resolve::{lookup_deadline, within};
+use crate::drug::{
+    cber,
+    resolve::{lookup_deadline, within},
+};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_types::{DrugNameSelector, DrugSearch, DrugSource, Request};
@@ -12,13 +15,16 @@ use biomcp_types::{DrugNameSelector, DrugSearch, DrugSource, Request};
 pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let deadline = lookup_deadline(cx);
     let mut out = search_spelling(cx, query);
-    // --exact-term searches the typed text only, so no other source's name stands in for it.
-    if query.exact_term() || query.offset() != 0 || !zero(&out, query.source()) {
+    if query.offset() != 0 || !zero(&out, query.source()) {
         return out;
     }
     let Some(input) = query.query() else {
         return out;
     };
+    // Coverage guidance does not substitute a different name into the search.
+    if cber::search_miss(cx, query, input, &mut out) || query.exact_term() {
+        return out;
+    }
     let (found, stated, evidence) = with_aliases(
         &within(cx, deadline.remaining()),
         input,
