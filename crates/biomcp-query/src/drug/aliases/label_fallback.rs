@@ -89,8 +89,9 @@ impl LabelFallback {
             out,
             DrugSource::OpenfdaLabel,
             format!(
-                "openFDA did not resolve {input:?} by name. No label could be verified for its application. Search openFDA labels for {input:?} to find candidates, which may include combination products.",
-                input = input.as_str(),
+                "openFDA could not verify a label for {:?}. Search openFDA labels for that name \
+                 to find candidates, including possible combination products.",
+                input.as_str(),
             ),
         );
         if let Some(search) = crate::next::checked(
