@@ -216,7 +216,7 @@ fn reopen_and_import(
 }
 
 #[test]
-fn complete_part_recovers_from_an_unsatisfiable_resume() {
+fn an_invalid_complete_legacy_part_is_replaced_without_a_range_request() {
     let server = support::Server::new();
     let bundle = declared(&server);
     let dir = tempfile::tempdir().unwrap();
@@ -251,11 +251,6 @@ fn complete_part_recovers_from_an_unsatisfiable_resume() {
     .unwrap();
     std::thread::scope(|scope| {
         let call = scope.spawn(|| fetch.sync(&bundle));
-        let request = server.next();
-        let headers = request.text.to_ascii_lowercase();
-        assert!(headers.contains(&format!("range: bytes={}-", invalid.len())));
-        assert!(headers.contains("if-match: \"one\""));
-        request.respond(416, "", "");
         let request = server.next();
         let headers = request.text.to_ascii_lowercase();
         assert!(!headers.contains("range:"));

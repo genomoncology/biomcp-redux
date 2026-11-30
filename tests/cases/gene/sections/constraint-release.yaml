@@ -15,7 +15,7 @@
       ],
       "expect": {
         "/status": "partial",
-        "/result/items/0/sections/constraint/reason": "syncing",
+        "/result/items/0/sections/constraint/reason": "offline",
         "/sources/*/notices/*/message": {
           "includes": "gnomAD v4.1 constraint table is unavailable locally."
         }

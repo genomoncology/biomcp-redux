@@ -34,6 +34,7 @@ struct FirstFailure {
     until: i64,
     /// The local size or time limit that stopped the fetch. Nothing is syncing then (1247).
     limit: Option<Limit>,
+    reason: Option<Reason>,
     publisher_status: Option<u16>,
     publisher_until: Option<i64>,
 }
@@ -70,7 +71,7 @@ impl FirstFailure {
         let reason = match (self.publisher_status, self.limit) {
             (Some(status), _) => crate::retry::status_reason(status),
             (None, Some(limit)) => limit.reason(),
-            (None, None) => fallback,
+            (None, None) => self.reason.unwrap_or(fallback),
         };
         let mut error = leg.failure(reason, self.publisher_status);
         // The rate-limit guidance already carries the timing. Keep the first-fetch context alongside it.
@@ -113,7 +114,7 @@ impl Cache {
             let current = now();
             let previous = tx
                 .query_row(
-                    "SELECT until,failure,publisher_status,publisher_until,first_limit FROM bundle_first_read
+                    "SELECT until,failure,publisher_status,publisher_until,first_limit,reason FROM bundle_first_read
                  WHERE name=?1 AND (until>?2 OR publisher_until>?2)",
                     (name, current),
                     |r| {
@@ -125,6 +126,8 @@ impl Cache {
                                 publisher_status: r.get(2)?,
                                 publisher_until: r.get(3)?,
                                 limit: Limit::from_code(r.get(4)?),
+                                reason: r.get::<_, Option<String>>(5)?
+                                    .and_then(|reason| serde_json::from_str(&reason).ok()),
                             }),
                             None => Admission::Waiting,
                         })
@@ -141,7 +144,7 @@ impl Cache {
                 .saturating_add(3);
             tx.execute(
                 "INSERT INTO bundle_first_read(name,until) VALUES(?1,?2) ON CONFLICT(name)
-                 DO UPDATE SET until=?2,failure=NULL,publisher_status=NULL,publisher_until=NULL,first_limit=NULL",
+                 DO UPDATE SET until=?2,failure=NULL,publisher_status=NULL,publisher_until=NULL,first_limit=NULL,reason=NULL",
                 (name, until),
             )
             .map_err(db_error)?;
@@ -178,11 +181,27 @@ impl Leg<'_> {
         let Err(error) = fetch(&size) else {
             return Ok(());
         };
+        if matches!(error, RequestError::Source(source) if source.reason == Reason::Syncing) {
+            cache.write_sql(Deadline::start(Duration::from_secs(1), None), |c| {
+                c.execute(
+                    "DELETE FROM bundle_first_read WHERE name=?1 AND until=?2 AND failure IS NULL",
+                    (bundle.name, claim),
+                )
+                .map(drop)
+                .map_err(db_error)
+            })?;
+            return Err(error);
+        }
         let failure = self.first_failure(error, size);
         // Persist the failure even when the download used all of its time.
-        cache.write_sql(Deadline::start(Duration::from_secs(1), None), |c| {
+        let reason = failure
+            .reason
+            .map(|reason| serde_json::to_string(&reason))
+            .transpose()
+            .map_err(|_| CacheError::Encoding)?;
+        let updated = cache.write_sql(Deadline::start(Duration::from_secs(1), None), |c| {
             c.execute(
-                "UPDATE bundle_first_read SET until=?3,failure=?4,publisher_status=?5,publisher_until=?6,first_limit=?7
+                "UPDATE bundle_first_read SET until=?3,failure=?4,publisher_status=?5,publisher_until=?6,first_limit=?7,reason=?8
                  WHERE name=?1 AND until=?2 AND failure IS NULL",
                 params![
                     bundle.name,
@@ -192,13 +211,21 @@ impl Leg<'_> {
                     failure.publisher_status,
                     failure.publisher_until,
                     failure.limit.map(|limit| limit as i64),
+                    reason,
                 ],
             ).map(drop).map_err(db_error)
-        })?;
+        });
         let timed_out = failure.limit == Some(Limit::Time);
+        if !timed_out || updated != Err(CacheError::Busy) {
+            updated?;
+        }
         let reported = failure.report(self, failure_reason);
         match error {
-            RequestError::Source(_) => Err(reported.into()),
+            RequestError::Source(source) => Err(crate::SourceError {
+                tls_cause: source.tls_cause,
+                ..reported
+            }
+            .into()),
             // An expired budget makes the store's next step answer busy, but no caller holds it (1256).
             RequestError::Cache(CacheError::Busy) if timed_out => Err(reported.into()),
             local => Err(local),
@@ -207,7 +234,13 @@ impl Leg<'_> {
 
     fn first_failure(&self, error: RequestError, size: Size) -> FirstFailure {
         let current = now();
-        let publisher = publisher_refusal(error);
+        let reason = match error {
+            RequestError::Source(error) => Some(error.reason),
+            _ => None,
+        };
+        let publisher = (reason != Some(Reason::DeadlineExceeded))
+            .then(|| publisher_refusal(error))
+            .flatten();
         let bytes = size
             .0
             .get()
@@ -228,7 +261,9 @@ impl Leg<'_> {
                 RequestError::Source(source) if source.reason == Reason::DeadlineExceeded => {
                     Some(Limit::Time)
                 }
-                _ if self.budget().expired() => Some(Limit::Time),
+                RequestError::Cache(CacheError::Busy) if self.budget().expired() => {
+                    Some(Limit::Time)
+                }
                 _ => None,
             };
             let reason = match limit {
@@ -242,6 +277,7 @@ impl Leg<'_> {
             until: current.saturating_add(self.fetch.config.auto_sync_retry_seconds.into()),
             message,
             limit,
+            reason,
             publisher_status: publisher.map(|(status, _)| status),
             publisher_until: publisher.and_then(|(_, delay)| delay).map(|delay| {
                 let seconds = delay
@@ -252,7 +288,7 @@ impl Leg<'_> {
         }
     }
 
-    fn first_notice(&self, message: String, retry_after_seconds: Option<u64>) {
+    pub(super) fn first_notice(&self, message: String, retry_after_seconds: Option<u64>) {
         let notice = SourceNotice::RequestGuidance {
             message: message.into(),
             retry_after_seconds,

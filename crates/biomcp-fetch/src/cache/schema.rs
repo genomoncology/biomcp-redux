@@ -220,7 +220,7 @@ fn create_transport_schema(tx: &Transaction<'_>) -> Result<(), CacheError> {
     tx.execute_batch(
         "CREATE TABLE IF NOT EXISTS bundle_first_read(
             name TEXT PRIMARY KEY, until INTEGER NOT NULL, failure TEXT,
-            publisher_status INTEGER, publisher_until INTEGER, first_limit INTEGER);
+            publisher_status INTEGER, publisher_until INTEGER, first_limit INTEGER, reason TEXT);
          CREATE TRIGGER IF NOT EXISTS first_read_published AFTER INSERT ON bundle BEGIN
              DELETE FROM bundle_first_read WHERE name=NEW.name;
          END;",
