@@ -6,13 +6,11 @@ pub(super) fn run(
     fetch: &biomcp_fetch::Fetch,
     bundle: Bundle,
     encoding: Encoding,
-    hosted: bool,
 ) -> io::Result<Outcome> {
     finish_bundle(
         fetch,
         bundle,
         encoding,
-        hosted,
         biomcp_query::sources::sync(fetch, bundle),
     )
 }
@@ -20,13 +18,11 @@ pub(super) fn run_file(
     fetch: &biomcp_fetch::Fetch,
     path: &std::path::Path,
     encoding: Encoding,
-    hosted: bool,
 ) -> io::Result<Outcome> {
     finish_bundle(
         fetch,
         Bundle::PURPLE_BOOK,
         encoding,
-        hosted,
         biomcp_query::sources::sync_purple_book(fetch, Some(path)),
     )
 }
@@ -34,50 +30,45 @@ fn finish_bundle(
     fetch: &biomcp_fetch::Fetch,
     bundle: Bundle,
     encoding: Encoding,
-    hosted: bool,
     reply: biomcp_query::sources::BundleReply,
 ) -> io::Result<Outcome> {
-    let sync = SyncContext {
-        bundle,
-        encoding,
-        limit: fetch.sync_budget(),
-        hosted,
-    };
     match reply {
-        biomcp_query::sources::BundleReply::Manual(result, notice) => {
-            finish(sync, result, false, Some(notice))
-        }
+        biomcp_query::sources::BundleReply::Manual(result, notice) => finish(
+            bundle,
+            result,
+            false,
+            encoding,
+            Some(notice),
+            fetch.sync_budget(),
+        ),
         biomcp_query::sources::BundleReply::Standard(result, stale) => {
             let date_notice = result
                 .as_ref()
                 .ok()
                 .and_then(|mapped| mapped.value.data_date.as_deref())
                 .map(|date| fetch.data_date_notice(date));
-            finish(sync, result, stale, date_notice)
+            finish(
+                bundle,
+                result,
+                stale,
+                encoding,
+                date_notice,
+                fetch.sync_budget(),
+            )
         }
         biomcp_query::sources::BundleReply::WikiPathways(result) => {
-            finish(sync, result, false, None)
+            finish(bundle, result, false, encoding, None, fetch.sync_budget())
         }
     }
 }
-struct SyncContext {
-    bundle: Bundle,
-    encoding: Encoding,
-    limit: std::time::Duration,
-    hosted: bool,
-}
 fn finish<T: biomcp_types::ResponseBody<Query = biomcp_types::SyncQuery>>(
-    sync: SyncContext,
+    bundle: Bundle,
     result: Result<biomcp_query::sources::Mapped<T>, biomcp_fetch::RequestError>,
     stale: bool,
+    encoding: Encoding,
     date_notice: Option<biomcp_types::SourceNotice>,
+    limit: std::time::Duration,
 ) -> io::Result<Outcome> {
-    let SyncContext {
-        bundle,
-        encoding,
-        limit,
-        hosted,
-    } = sync;
     let source = bundle_source(bundle);
     let refusals = result
         .as_ref()
@@ -133,7 +124,8 @@ fn finish<T: biomcp_types::ResponseBody<Query = biomcp_types::SyncQuery>>(
         .iter()
         .map(|step| crate::spell::step(step.0, &step.1))
         .collect::<Result<Vec<_>, _>>()?;
-    if !hosted && reason == Some(biomcp_types::Reason::DeadlineExceeded) {
+    // Hosted and HTTP servers refuse sync before it runs, so this step is only offered where it works.
+    if reason == Some(biomcp_types::Reason::DeadlineExceeded) {
         envelope.next.push(crate::spell::step(
             biomcp_types::StepKind::Sync,
             &biomcp_query::Action::Sync { bundle },
