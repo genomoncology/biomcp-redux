@@ -67,7 +67,7 @@
         "/sources/0/reason": "rejected",
         "/sources/0/notices/0/kind": "request-guidance",
         "/sources/0/notices/0/message": "FDA refused the download of http://www.accessdata.fda.gov/drugsatfda_docs/appletter/2020/021588Orig1s056,s057ltr.pdf with HTTP 404 Not Found when BioMCP asked for the PDF. FDA has refused PDFs that open in a browser, so this does not show that the document is missing; open the URL to check.",
-        "": {"omits": ["next"]}
+        "/next/*/kind": {"excludes": "fresh"}
       },
       "max_bytes": 4000
     }

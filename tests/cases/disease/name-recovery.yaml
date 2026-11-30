@@ -9,9 +9,10 @@ steps:
     expect:
       /error/code: usage.retired
       /next/0/kind: configure
+      /next/0/args: {includes_all_of: [search, disease, Huntington disease]}
   - follow: configure
     expect:
       /status: complete
-      /query/query: Huntington disease
+      /result/items/0/concept/id: MONDO:0007739
       /next/0/kind: disambiguate
       /next/0/args: {includes: 'MONDO:0007739'}
