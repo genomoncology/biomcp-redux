@@ -120,7 +120,12 @@ pub(crate) fn finish(fetch: &biomcp_fetch::Fetch, result: &mut Outcome) {
         }
         // Some navigation steps inherit the caller's global freshness. Keep
         // the navigation without suggesting a cache bypass after a refusal.
-        if !can_retry && let Action::Run { fresh, .. } = &mut step.1 {
+        // A usage refusal's correction keeps its own freshness: a rejected
+        // continuation restarts past the cached first page that holds its cursor.
+        if !can_retry
+            && !matches!(result.body, ReplyData::Usage(_))
+            && let Action::Run { fresh, .. } = &mut step.1
+        {
             *fresh = false;
         }
         true
