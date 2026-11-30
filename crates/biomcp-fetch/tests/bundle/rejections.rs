@@ -111,7 +111,7 @@ fn obsolete_predecessor_is_skipped_without_reading_its_bundle() {
         fetch.leg(bundle.spec, fetch.deadline(Duration::from_secs(2)))
             .stored_rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF")),
         Err(biomcp_fetch::RequestError::Source(problem))
-            if problem.reason == biomcp_types::Reason::Syncing
+            if problem.reason == biomcp_types::Reason::Unavailable
     ));
     assert_eq!(std::fs::read(path).unwrap(), before);
 }
