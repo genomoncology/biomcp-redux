@@ -100,6 +100,19 @@
             "null"
           ]
         },
+        "valid_values_by_source": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            "type": "array"
+          },
+          "description": "Accepted gene-validity classification labels by publisher.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "value": {
           "anyOf": [
             {
