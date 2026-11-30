@@ -1,6 +1,7 @@
 # 1268 — ddinter-unresolved-partner-partial
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: c1100ea006625112cb1b39084b423c1ab6d69362
 
 Milestone: 10
 
