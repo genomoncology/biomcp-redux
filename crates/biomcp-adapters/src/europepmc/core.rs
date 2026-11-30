@@ -1,6 +1,5 @@
 //! Checked Europe PMC core records and their JATS document boundary.
-use super::SPEC;
-mod fragment;
+use super::{SPEC, fragment::fragment};
 use crate::native_text::NativeText;
 use crate::{
     Mapped,
@@ -10,7 +9,6 @@ use crate::{
 use crate::{jats, pmc_oa};
 use biodata::{Doi, EuropePmcId, PartialDate, Pmcid, Pmid, Text};
 use biomcp_fetch::Input;
-use fragment::fragment;
 
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, Reply, ReplyMetadata, RequestError};
 use biomcp_types::{AbstractPart, Article};
