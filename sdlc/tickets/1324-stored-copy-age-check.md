@@ -4,6 +4,8 @@ Status: OPEN.
 
 Milestone: 10
 
+Depends on: 1323
+
 ## Outcome
 
 A check run by the census or the nightly live check fails, naming the source and the copy's date, when a stored bundle that hosted mode allows is older than that source's refresh period.
