@@ -20,6 +20,7 @@ CACHE_PROCESS_AT_ONCE = 4
 HANG_GUARD_SECONDS = 3600
 CACHE_PROCESS = 'cache_process::concurrent_first_opens_and_distinct_writes_survive_into_a_new_process'
 FETCH_TESTS = ('cache', 'retries', 'transport', 'quotas', 'grpc_worker', 'grpc_persistence', 'bundle')
+QUERY_TESTS = ('article_search', 'gene_resolution')
 PYTHON_MODULES = (
     'release.test_toolchain', 'release.test_tools', 'release.test_linux', 'release.test_mutations',
     'release.test_installer', 'release.test_checks', 'release.test_gate', 'release.test_windows',
@@ -34,12 +35,33 @@ PYTHON_SCRIPTS = (
 )
 CASE_TRIALS = (
     'adverse-event-get/late-store-lock-keeps-fetched-faers-record',
+    'article-fulltext/article/fulltext/pmid-detail-deadline.yaml',
+    'article-search/article/search/europepmc-deadline-recovery.yaml',
     'article-search/current-store-opens-without-write-lock',
     'article-search/late-store-lock-keeps-fetched-items',
+    'bundle-sync-time-limit/drug/sync-time-limit-raised.yaml',
+    'bundle-sync-time-limit/drug/sync-time-limit.yaml',
     'cache-resilience/checked-gene-survives-write-contention',
     'cache-resilience/checked-protein-command-survives-write-contention',
+    'cache-resilience/late-store-lock-keeps-fetched-application-number',
+    'cache-resilience/late-store-lock-keeps-fetched-devices',
+    'cache-resilience/late-store-lock-keeps-fetched-drugs',
+    'cache-resilience/late-store-lock-keeps-fetched-narrative',
+    'cache-resilience/late-store-lock-keeps-fetched-package-ndc',
+    'cache-resilience/late-store-lock-keeps-fetched-product-ndc',
+    'cache-resilience/late-store-lock-keeps-fetched-reactions',
+    'cache-resilience/late-store-lock-keeps-fetched-rxcui',
+    'cache-resilience/late-store-lock-keeps-fetched-spl-id',
+    'cache-resilience/late-store-lock-keeps-fetched-spl-set-id',
+    'cache-resilience/late-store-lock-keeps-fetched-unii',
     'cache-resilience/stale-replies-survive-unrelated-write-until-grace',
+    'disease-seer/disease/seer-slow.yaml',
+    'drug-name-search/search/drug-names/budget-label.yaml',
+    'drug-name-search/search/drug-names/budget.yaml',
     'drug-name-search/slow-lookup-stays-complete-at-once',
+    'drug-who-medicines/drug/who-pq-chembl-stalled.yaml',
+    'gene-clinvar/gene/sections/clinvar-budget.yaml',
+    'gene-protein/gene/sections/sequential-sources.yaml',
     'gene-sections/bundle-etag-refresh',
     'gene-sections/bundle-modified-refresh',
     'gene-sections/bundle-rate-limit-deadline',
@@ -55,14 +77,27 @@ CASE_TRIALS = (
     'mcp-call-queue/stdio-full-queue-refuses-at-once',
     'mcp-call-queue/stdio-wait-ends-at-call-deadline',
     'mcp-hosted/replay-partial-at-deadline',
+    'mcp-http/catalog-cache-fields',
+    'mcp-http/configured-capacity-and-refusals',
     'mcp-http/framing-resource-deadlines-and-shutdown',
+    'mcp-http/host-origin-method-and-metadata-boundaries',
+    'mcp-http/http-command-refusal-reasons',
     'mcp-http/ignored-interrupt-keeps-serving',
     'mcp-http/local-health-and-discovery',
+    'mcp-http/refuse-maintenance-and-fresh-before-effects',
     'mcp-http/revisions-parity-and-concurrent-identities',
+    'mcp-http/saved-work-disabled',
+    'mcp-http/start-errors',
     'mcp-http/storage-refusal-and-nonlocal-bind',
+    'mcp-http/tool-dialects-and-transport-annotations',
     'mcp-parity/cancel-preserves-another-active-call',
     'mcp-parity/cancel-stops-work-and-frees-capacity',
+    'mcp-parity/cancellation-suppresses-later-output',
     'mcp-parity/oversized-frame-drains-active-call',
+    'protein-search/protein/sequential-sources.yaml',
+    'vaers-summary/adverse-event/vaers-slow-reply-hosted.yaml',
+    'vaers-summary/adverse-event/vaers-slow-reply.yaml',
+    'variant-identity/variant/normalize-transcript-fit-deadline.yaml',
 )
 TOOL_TRIALS = (
     'cache-resilience/hgnc-first-snapshot-recovers',
@@ -76,6 +111,7 @@ def checks():
     python = sys.executable
     listed = {'first-open': None, 'cache-process': None}
     listed.update({f'fetch/{name}': ('fetch', name) for name in FETCH_TESTS})
+    listed.update({f'query/{name}': ('query', name) for name in QUERY_TESTS})
     listed.update({f'python/{name}': [python, '-m', 'unittest', name] for name in PYTHON_MODULES})
     listed.update({f'python/{name}': ['env', 'PYTHONPATH=.', python, f'scripts/{name}.py'] for name in PYTHON_SCRIPTS})
     listed.update({f'cases/{name}': ('cases', name) for name in CASE_TRIALS})
@@ -106,7 +142,7 @@ def command(name, spec, built, binary):
     if isinstance(spec, list):
         return spec
     kind, value = spec
-    if kind == 'fetch':
+    if kind in ('fetch', 'query'):
         return [built[value], '--test-threads', '2']
     if kind == 'cases':
         return [built['cases'], value, '--exact']
