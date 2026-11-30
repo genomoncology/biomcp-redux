@@ -141,7 +141,7 @@ The counted ledger records the shipped literal term search under the reused spel
 <!-- parity-accounting -->
 | 0.9 leaf command | Command outcome | Ported or renamed options | Dropped options | Deferred options | Undecided options | Ruling |
 | --- | --- | --- | --- | --- | --- | --- |
-| `search phenotype` | Ported or renamed | — | `--limit`, `--offset` | — | — | Literal Monarch term discovery ships under this spelling. Drop symptom-to-disease ranking and automatic HPO resolution; literal Monarch term discovery and explicit source associations have independent contracts. Similarity stays deferred. |
+| `search phenotype` | Ported or renamed | `--limit`, `--offset` | — | — | — | Literal Monarch term discovery supports limit and offset. Drop symptom-to-disease ranking and automatic HPO resolution; literal Monarch term discovery and explicit source associations have independent contracts. Similarity stays deferred. |
 <!-- /parity-accounting -->
 
 The complete closed public-issue inventory returned 57 issues. No issue title or body contained phenotype, Monarch or HPO. The investigation must preserve the inventory and filter as external evidence; this means zero entity-specific closed issues were found, not that general transport, cache or MCP issues cease to apply.

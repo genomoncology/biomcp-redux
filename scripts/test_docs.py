@@ -36,12 +36,13 @@ if sys.argv[1] == "sync":
     print(json.dumps({"status": "complete", "result": {"rows": 1}}))
     sys.exit(0)
 tools = []
-for name in %s:
+single = "--tool-mode" in sys.argv and sys.argv[sys.argv.index("--tool-mode") + 1] == "single"
+for name in (["biomcp", "search", "fetch"] if single else %s):
     schema = {"type": "object", "required": ["action"], "additionalProperties": False,
               "properties": {"action": {"enum": ACTIONS},
                              "get": {"type": "object", "properties": {"id": {"type": ["array", "string"]}}},
                              "search": {"type": "object"}}}
-    tools.append({"name": name, "inputSchema": schema})
+    tools.append({"name": name, "inputSchema": schema, "annotations": {"readOnlyHint": name != "biomcp"}})
 for line in sys.stdin:
     message = json.loads(line)
     if message.get("method") == "tools/list":
@@ -81,6 +82,16 @@ def tools_check(root, readme, original_readme):
                                  capture_output=True, text=True, check=False)
     result = run()
     assert result.returncode == 0, result.stderr
+    for filename, tool_name in (("manifest.json", None), ("server.json", None), ("manifest.json", "biomcp")):
+        path = root / filename
+        original = path.read_text()
+        package = json.loads(original)
+        target = next(tool for tool in package["tools"] if tool["name"] == tool_name) if tool_name else package
+        target["description"] = "Read-only biomedical evidence retrieval."
+        path.write_text(json.dumps(package))
+        result = run()
+        assert result.returncode != 0 and f"{filename}: read-only description conflicts" in result.stderr, result
+        path.write_text(original)
     readme.write_text(original_readme.replace('`{"action":"get","get":{"id":"BRAF"}}`', '`{"action":"get","get":{"id":5}}`'))
     result = run()
     assert result.returncode != 0 and "fails its schema" in result.stderr, result
@@ -110,6 +121,14 @@ def commercial_check(root, readme, original_readme):
         config.write_text(changed)
         result = check(root)
         assert result.returncode != 0 and "local source exclusions" in result.stderr, result
+    config.write_text(original)
+    for changed in (
+        re.sub(r"(?m)^\| `ncbi_email` \|.*\n", "", original, count=1),
+        original.replace("| `format` |", "| `format`, `invented_key` |", 1),
+    ):
+        config.write_text(changed)
+        result = check(root)
+        assert result.returncode != 0 and "configuration keys differ" in result.stderr, result
     config.write_text(original)
 
 
@@ -150,8 +169,10 @@ def main():
             "sdlc/planning/architecture.md",
             "sdlc/planning/parity-0.9.3.json",
             "manifest.json",
+            "server.json",
             "crates/biomcp/src/mcp/protocol.rs",
             "crates/biomcp/src/mcp/research.rs",
+            "crates/biomcp/src/config/file.rs",
         ):
             target = root / name
             target.parent.mkdir(parents=True, exist_ok=True)
