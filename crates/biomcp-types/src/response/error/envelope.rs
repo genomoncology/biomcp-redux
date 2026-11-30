@@ -65,9 +65,14 @@ impl From<crate::UsageError> for ErrorEnvelope {
                 let values = by_source
                     .values()
                     .flatten()
-                    .cloned()
+                    .map(crate::Text::as_str)
                     .collect::<std::collections::BTreeSet<_>>();
-                out.error.valid_values = Some(values.into_iter().collect());
+                out.error.valid_values = Some(
+                    values
+                        .into_iter()
+                        .filter_map(|value| crate::Text::new(value).ok())
+                        .collect(),
+                );
                 out.error.valid_values_by_source = Some(by_source);
             }
             exclusion @ UsageError::SourceExclusion { .. } => out.error.exclusion(exclusion),
