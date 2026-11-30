@@ -279,4 +279,3 @@ fn body(
     }
     .with_query(query.clone())
 }
-
