@@ -69,15 +69,16 @@ fn registry(broad: bool) -> Result<(Stub, mpsc::Receiver<String>), String> {
             } else {
                 0
             };
-            let row = |id: &str| {
+            let row = |id: &str, condition: &str| {
                 json!({"protocolSection":{"identificationModule":{"nctId":id,
             "briefTitle":"Synthetic bound cursor"},"statusModule":{"overallStatus":"RECRUITING"},
-            "conditionsModule":{"conditions":["Other condition"]}}})
+            "conditionsModule":{"conditions":[condition]}}})
             };
+            let other = "Other condition";
             let rows = match position {
-                0 => vec![row("NCT00000001"), row("invalid")],
-                2 => vec![row("NCT00000003"), row("NCT00000004")],
-                _ => vec![row("invalid"), row("invalid")],
+                0 => vec![row("NCT00000001", other), row("invalid", other)],
+                2 => vec![row("NCT00000003", other), row("NCT00000004", "Pancreatic")],
+                _ => vec![row("invalid", other), row("invalid", other)],
             };
             Ok(
                 json!({"totalCount":8,"studies":rows,"nextPageToken":match position {
