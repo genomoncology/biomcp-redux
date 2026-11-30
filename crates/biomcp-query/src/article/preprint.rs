@@ -1,9 +1,9 @@
-//! Europe PMC owns preprint cards and document fetching; section dispatch stays shared.
+//! Europe PMC fallback cards and preprint documents.
 use crate::{Ctx, Outcome, status};
 
-use biomcp_adapters::europepmc;
-use biomcp_fetch::Deadline;
-use biomcp_types::ArticleInput;
+use biomcp_adapters::{Mapped, europepmc};
+use biomcp_fetch::{Deadline, Leg, ReplyMetadata, RequestError};
+use biomcp_types::{Article, ArticleCardItem, ArticleInput};
 use biomcp_types::{
     ArticleMatch, ArticleResolution, ReplyData, Section, Source, SourceState, Status,
 };
@@ -17,16 +17,17 @@ pub(super) fn cards<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Out
     let leg = cx.fetch.leg(&europepmc::SPEC, *deadline).fresh(cx.fresh);
     let started = leg.remaining();
     let mut error = None;
+    let mut resolved = Vec::new();
     let mut used = false;
     for item in &mut cards.items {
-        let ArticleInput::EuropePmc(id) = &item.input else {
+        let Some(result) = lookup(&leg, item) else {
             continue;
         };
         used = true;
-        match europepmc::core(&leg, id) {
-            Ok((card, metadata)) => {
+        match result {
+            Ok(Some((card, metadata))) => {
                 out.problems.extend(card.problems);
-                item.status = crate::status::item_status(true, false, false);
+                item.status = Status::Complete;
                 item.answer = Some(ArticleResolution::Resolved {
                     card: Box::new(card.value.card()),
                     r#match: ArticleMatch {
@@ -34,11 +35,13 @@ pub(super) fn cards<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Out
                     },
                     fetched: metadata.fetched.and_then(|value| u64::try_from(value).ok()),
                 });
+                resolved.push(item);
             }
+            Ok(None) => {}
             Err(e) => {
                 error.get_or_insert(e);
                 out.local = out.local.or(status::local(e));
-                item.status = crate::status::item_status(false, true, false);
+                item.status = Status::Failed;
                 item.answer = None;
             }
         }
@@ -47,12 +50,8 @@ pub(super) fn cards<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Out
     let source = status::source(Source::EuropePmc, leg.finish(), error);
     if used {
         if source.state == SourceState::Stale {
-            for item in &mut cards.items {
-                if matches!(item.input, ArticleInput::EuropePmc(_))
-                    && item.status == Status::Complete
-                {
-                    item.status = crate::status::item_status(true, false, true);
-                }
+            for item in resolved {
+                item.status = Status::Partial;
             }
         }
         out.sources.push(source);
@@ -60,6 +59,19 @@ pub(super) fn cards<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Out
         status::get(out, [state].into_iter());
     }
 }
+
+type CardLookup = Result<Option<(Mapped<Article>, ReplyMetadata)>, RequestError>;
+
+fn lookup(leg: &Leg<'_>, item: &ArticleCardItem) -> Option<CardLookup> {
+    match &item.input {
+        ArticleInput::EuropePmc(id) => Some(europepmc::core(leg, id).map(Some)),
+        ArticleInput::Doi(doi) if item.status == Status::Absent => {
+            Some(europepmc::by_doi(leg, doi))
+        }
+        _ => None,
+    }
+}
+
 pub(super) fn fulltext<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Outcome) {
     let ReplyData::ArticleCards {
         body: Some(cards), ..
@@ -118,8 +130,9 @@ pub(super) fn fulltext<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut 
     if used {
         if source.state == SourceState::Stale {
             for item in &mut cards.items {
-                if matches!(item.input, ArticleInput::EuropePmc(_))
-                    && item.status == Status::Complete
+                if item.status == Status::Complete
+                    && matches!(&item.answer, Some(ArticleResolution::Resolved { card, .. })
+                        if card.europepmc_id.is_some())
                 {
                     item.status = crate::status::item_status(true, false, true);
                 }
@@ -130,7 +143,7 @@ pub(super) fn fulltext<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut 
             .iter_mut()
             .find(|s| s.source == Source::EuropePmc)
         {
-            *previous = source;
+            status::retain_source_state(previous, &source);
         } else {
             out.sources.push(source);
         }
