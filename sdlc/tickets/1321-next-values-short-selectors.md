@@ -1,6 +1,6 @@
 # 1321 — next-values-short-selectors
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1316
 
 Milestone: 10
 

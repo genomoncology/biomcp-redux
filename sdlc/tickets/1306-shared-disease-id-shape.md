@@ -1,6 +1,6 @@
 # 1306 — shared-disease-id-shape
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1304
 
 Milestone: 10
 

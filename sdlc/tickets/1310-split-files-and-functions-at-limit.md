@@ -1,6 +1,6 @@
 # 1310 — split-files-and-functions-at-limit
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1309
 
 Milestone: 10
 
