@@ -68,7 +68,8 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
                 if coverage.is_empty() {
                     source.notices.push(order_notice(selected));
                 }
-                if let Some(notice) = unlisted_notice(source.source, &result.rows.value) {
+                let labels = result.rows.value.iter().filter_map(classification_of);
+                if let Some(notice) = unlisted_notice(source.source, labels.map(Text::as_str)) {
                     source.notices.push(notice);
                 }
                 let matched = result.rows.value.len() as u64;
@@ -196,10 +197,11 @@ fn order_notice(selected: &[Source]) -> SourceNotice {
     guidance(message.into())
 }
 
-fn unlisted_notice(source: Source, rows: &[DiseaseCuration]) -> Option<SourceNotice> {
-    let mut unlisted: Vec<&str> = rows
-        .iter()
-        .filter_map(|row| classification_of(row).map(Text::as_str))
+fn unlisted_notice<'a>(
+    source: Source,
+    labels: impl Iterator<Item = &'a str>,
+) -> Option<SourceNotice> {
+    let mut unlisted: Vec<&str> = labels
         .filter(|label| !validity_classification::is_listed(source, label))
         .collect();
     unlisted.sort_unstable();
@@ -282,28 +284,15 @@ fn body(
 mod tests {
     use super::*;
 
-    fn gencc(classification: &str) -> DiseaseCuration {
-        serde_json::from_value(serde_json::json!({
-            "source": "gencc",
-            "gene_id": "HGNC:7127",
-            "assertion": {"id": "SGC-1", "version": "1", "classification": classification},
-        }))
-        .unwrap()
-    }
-
     #[test]
     fn a_label_missing_from_the_publisher_list_is_named() {
-        let rows = [
-            gencc("Refuted Evidence"),
-            gencc("Refuted"),
-            gencc("Refuted"),
-        ];
+        let labels = ["Refuted Evidence", "Refuted", "Refuted"];
         let Some(SourceNotice::RequestGuidance { message, .. }) =
-            unlisted_notice(Source::Gencc, &rows)
+            unlisted_notice(Source::Gencc, labels.into_iter())
         else {
             panic!("an unlisted GenCC label must be reported");
         };
         assert!(message.contains("accept yet: Refuted."));
-        assert!(unlisted_notice(Source::Gencc, &rows[..1]).is_none());
+        assert!(unlisted_notice(Source::Gencc, labels[..1].iter().copied()).is_none());
     }
 }
