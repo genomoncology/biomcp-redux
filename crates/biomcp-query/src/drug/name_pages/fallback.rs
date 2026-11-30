@@ -2,7 +2,9 @@
 use super::native::{NativePage, native_names, plain};
 use crate::drug::resolve::{Rank, lookup_deadline, within};
 use crate::{Ctx, Outcome};
-use biomcp_types::{DrugGet, DrugHeader, DrugNameMatch, DrugSearch, ReplyData, StepKind};
+use biomcp_types::{
+    DrugGet, DrugHeader, DrugNameMatch, DrugPage, DrugSearch, ReplyBody, ReplyData, StepKind,
+};
 
 pub(in crate::drug::resolve) fn discover(
     cx: &Ctx<'_>,
@@ -71,6 +73,11 @@ pub(in crate::drug::resolve) fn ema(
     get: &DrugGet,
     query: &DrugSearch,
 ) -> (Outcome, Vec<(Rank, DrugHeader)>) {
+    if biomcp_adapters::ema::is_veterinary(get.input().as_str()) {
+        let mut out = crate::status::empty(DrugPage::into_reply(query.clone(), None));
+        crate::drug::ema::scope_notice(&mut out, true);
+        return (out, Vec::new());
+    }
     let mut veterinary = false;
     let (mut out, candidates) = native_names(cx, query, &biomcp_adapters::ema::SPEC, |leg, _| {
         let found = biomcp_adapters::ema::search_names(leg, get.input().as_str())?;

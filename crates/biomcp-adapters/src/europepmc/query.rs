@@ -61,7 +61,7 @@ fn term(query: &ArticleSearch) -> String {
 }
 
 // Structured selectors are literal field values, not additional query syntax.
-fn field(value: &str) -> String {
+pub(super) fn field(value: &str) -> String {
     if value
         .bytes()
         .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_'))

@@ -13,18 +13,6 @@ pub(super) fn scope_get(query: &DrugGet, mut out: Outcome) -> Outcome {
     out
 }
 
-pub(super) fn veterinary_input(query: &DrugGet) -> Option<Outcome> {
-    if query.source() != biomcp_types::DrugSource::Ema
-        || !ema::is_veterinary(query.input().as_str())
-    {
-        return None;
-    }
-    let mut out = empty(get_body(query));
-    scope_notice(&mut out, true);
-    status::item(&mut out, false, false, false);
-    Some(out)
-}
-
 pub(super) fn scope_only(out: &Outcome) -> bool {
     out.sources
         .iter()
