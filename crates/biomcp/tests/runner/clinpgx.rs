@@ -92,10 +92,12 @@ fn both(env: &Environment, args: Vec<String>, exit: i32) -> Result<Value, String
     }
     Ok(cli)
 }
-fn scenario(name: &'static str) -> Check {
-    let native = native(name)?;
-    let original = native.clone();
-    let stub = Stub::for_sources(
+pub(super) fn clinical_stub() -> Result<Stub, String> {
+    source_stub("clinical", native("clinical")?)
+}
+
+fn source_stub(name: &'static str, native: Value) -> Result<Stub, String> {
+    Stub::for_sources(
         &["api.clinpgx.org", "storage.googleapis.com"],
         |request| {
             if request.contains("hgnc_complete_set.txt") {
@@ -115,7 +117,12 @@ fn scenario(name: &'static str) -> Check {
             request_matches(name, request)?;
             Ok(native.to_string())
         },
-    )?;
+    )
+}
+
+fn scenario(name: &'static str) -> Check {
+    let original = native(name)?;
+    let stub = source_stub(name, original.clone())?;
     let env = environment(&stub)?;
     let args = args(name);
     let record = env.root().join("record");
