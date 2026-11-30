@@ -3,6 +3,7 @@ use crate::native_text::NativeText;
 use biomcp_fetch::{Input, Read};
 mod access;
 mod core;
+mod fragment;
 use crate::{
     mapped::{Problems, record},
     quotas,
