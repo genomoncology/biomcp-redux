@@ -27,7 +27,11 @@
             "source": "oncokb",
             "state": "skipped",
             "reason": "no-key",
-            "use": "licensed"
+            "use": "licensed",
+            "notices": [{
+              "kind": "request-guidance",
+              "message": "An OncoKB key enables variant classifications and therapeutic, diagnostic and prognostic evidence, with tumor-type context when supplied."
+            }]
           }
         },
         "/next/*/args": {
