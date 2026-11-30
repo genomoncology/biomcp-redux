@@ -1,6 +1,7 @@
 # 1265 — stop-gain-three-letter-star
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 53cbd5c5cda254d95d7b545e7497e8d9908153af
 
 Milestone: 10
 
