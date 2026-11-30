@@ -1,6 +1,6 @@
 # 1313 — tighten-ratchet-slack
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1311
 
 Milestone: 10
 

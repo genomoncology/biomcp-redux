@@ -1,6 +1,6 @@
 # 1317 — alphagenome-bad-reply
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1283
 
 Milestone: 10
 
