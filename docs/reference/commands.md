@@ -3381,7 +3381,7 @@ Choices ignore case. Replies use listed spelling.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--age-range`: Source age-range code. Value form: string; example: 1.
-- `--classification`: Exact gene validity classification. Value form: string; example: limited.
+- `--classification`: Exact gene validity classification. Value form: string; example: refuted.
 - `--dataset`: Requested dataset code. Value form: string; example: 4.
 - `id`: Disease CURIE, SEER site code or name, or exact curation name.
 Form: get disease ID SECTION; not --id.
