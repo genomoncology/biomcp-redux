@@ -25,7 +25,12 @@ pub(super) fn for_query(cx: &Ctx<'_>, query: &DrugGet) -> Option<CberProduct> {
 }
 
 /// Explain a confirmed zero on the first Drugs@FDA page for a named product.
-pub(super) fn search_miss(cx: &Ctx<'_>, query: &DrugSearch, name: &Text, out: &mut Outcome) -> bool {
+pub(super) fn search_miss(
+    cx: &Ctx<'_>,
+    query: &DrugSearch,
+    name: &Text,
+    out: &mut Outcome,
+) -> bool {
     // A sponsor filter or date window can also produce a zero.
     if query.source() != DrugSource::Drugsfda
         || query.applicant().is_some()
