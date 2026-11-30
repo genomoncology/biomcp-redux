@@ -1,6 +1,6 @@
 //! A WHO name lookup needs a current copy to establish a miss.
 use super::{Check, Environment, command, fixtures, stale_failure};
-use crate::runner::action;
+use crate::runner::{action, research, response_cases::copy_capture};
 use serde_json::{Value, json};
 
 pub(super) fn market() -> Check {
@@ -90,6 +90,51 @@ pub(super) fn essential_medicines() -> Check {
         return Err(format!(
             "WHO eEML fresh read did not repeat the lookup: {current}"
         ));
+    }
+    Ok(())
+}
+
+pub(super) fn stale_alias_miss() -> Check {
+    let env = Environment::new().map_err(|e| e.to_string())?;
+    env.config(&json!({"mcp_tool_mode": "typed"}))
+        .map_err(|e| e.to_string())?;
+    let name = "lopinavir/ritonavir";
+    let who = ["get", "drug", name, "essential-medicines", "--source", "who-eml"]
+        .map(str::to_owned);
+    let capture = "drug/who-eml-failed-lookup";
+    let current = env.root().join("current");
+    copy_capture(capture, &current, |source, record| {
+        if source == "mychem" && record["exchanges"][0]["status"] == 400 {
+            record["exchanges"][0] = json!({
+                "status": 200,
+                "content_type": "application/json",
+                "body": {"kind": "json", "value": {"total": 0, "hits": []}}
+            });
+            crate::runner::response_cases::cache_acquisition(
+                record,
+                crate::runner::response_cases::CACHE_ACQUIRED,
+            );
+        }
+    })
+    .map_err(|e| e.to_string())?;
+    command(&env, &who, &env.globals(Some(&current), false), 1)?;
+    super::names::expire(env.root(), "mychem")?;
+
+    let rejected = fixtures().join("replies").join(capture);
+    let globals = env.globals(Some(&rejected), false);
+    let plain = ["get", "drug", name].map(str::to_owned);
+    let who_arguments = json!({"id": name, "section": "essential-medicines", "source": "who-eml"});
+    for (args, get) in [(&who[..], who_arguments), (&plain[..], json!({"id": name}))] {
+        let cli = command(&env, args, &globals, 4)?;
+        stale_failure(&cli, "mychem", Some("failed"))?;
+        let mcp = research::call_checked(
+            &env,
+            "drug",
+            json!({"action": "get", "get": get}),
+            &globals,
+            Some(true),
+        )?;
+        stale_failure(&mcp, "mychem", Some("failed"))?;
     }
     Ok(())
 }
