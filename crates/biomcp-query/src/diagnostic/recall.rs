@@ -123,16 +123,27 @@ pub(super) fn get(cx: &Ctx<'_>, q: &DiagnosticGet, id: &biodata::DeviceRecallNum
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&adapter::SPEC, deadline).fresh(cx.fresh);
     let mut error = None;
-    match adapter::get(&leg, id) {
+    let recall = adapter::get(&leg, id);
+    let missing_recall = matches!(&recall, Ok(None));
+    let card = if missing_recall {
+        adapter::enforcement_only(&leg, id)
+    } else {
+        recall
+    };
+    let mut enforcement_only = false;
+    match card {
         Ok(Some(mut mapped)) => {
-            crate::status::item(&mut out, true, false, false);
+            enforcement_only = missing_recall;
+            crate::status::item(&mut out, true, false, enforcement_only);
             out.include_refusals(mapped.refusals);
             out.problems.append(&mut mapped.problems);
-            match adapter::enforcement(&leg, id, &mut mapped.value) {
-                Ok(mut problems) => out.problems.append(&mut problems),
-                Err(failure) => {
-                    error = Some(failed(&mut out, Some(q.record().clone()), failure));
-                    crate::status::item(&mut out, true, false, true);
+            if !enforcement_only {
+                match adapter::enforcement(&leg, id, &mut mapped.value) {
+                    Ok(mut problems) => out.problems.append(&mut problems),
+                    Err(failure) => {
+                        error = Some(failed(&mut out, Some(q.record().clone()), failure));
+                        crate::status::item(&mut out, true, false, true);
+                    }
                 }
             }
             if let Some(code) = &mapped.value.header.product_code
@@ -165,6 +176,11 @@ pub(super) fn get(cx: &Ctx<'_>, q: &DiagnosticGet, id: &biodata::DeviceRecallNum
         Err(failure) => error = Some(failed(&mut out, Some(q.record().clone()), failure)),
     }
     finish(&mut out, leg, error);
+    if enforcement_only && let Some(source) = out.sources.last_mut() {
+        source.notices.push(guidance(
+            "No exact openFDA device recall record was found. This card shows the exact openFDA device enforcement record.".into(),
+        ));
+    }
     command.finish(deadline.remaining());
     out
 }
