@@ -48,30 +48,49 @@ fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut biomcp_fetch::Deadli
     if let Some(source) = direct::source(cx.fetch, query) {
         return direct::get(cx, query, source, *deadline);
     }
-    let found = identity::for_get(cx, query, *deadline);
-    let resolver = found.resolver.unwrap_or_else(|| source(query).source);
+    let mut found = identity::for_get(cx, query, *deadline);
     *deadline = deadline.after_stage(found.elapsed);
+    if query.input().namespace() == VariantNamespace::ClinVar && found.rows.is_empty() {
+        return clinvar::fallback(cx, query, deadline, found);
+    }
+    let resolver = found.resolver.unwrap_or_else(|| source(query).source);
     let mut resolution = identity_resolution(&found);
-    let mut dropped = found.dropped;
-    let mut problems = found.problems;
-    let mut candidates = found.rows;
-    let mut rejection = found.rejection;
-    let mut sources = found.sources;
-    let mut local = found.local;
     if query.sections().is_empty()
         && resolver == Source::AlleleRegistry
         && resolution == VariantResolution::Resolved
     {
-        let (source, error) = enrich(cx, deadline, &mut candidates, &mut problems, &mut dropped);
-        sources.push(source);
-        local = local.or(error);
+        let (source, error) = enrich(
+            cx,
+            deadline,
+            &mut found.rows,
+            &mut found.problems,
+            &mut found.dropped,
+        );
+        found.sources.push(source);
+        found.local = found.local.or(error);
     }
-    if transcript_gene_mismatch(query, &candidates) {
-        candidates.clear();
+    let mut rejection = found.rejection;
+    if transcript_gene_mismatch(query, &found.rows) {
+        found.rows.clear();
         resolution = VariantResolution::Rejected;
         rejection = Text::new("transcript_gene_mismatch").ok();
     }
-    match_transcripts(query, &mut candidates);
+    found.rejection = rejection;
+    match_transcripts(query, &mut found.rows);
+    finish_get(cx, query, deadline, found, resolver, resolution)
+}
+
+fn finish_get<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    deadline: &mut biomcp_fetch::Deadline<'a>,
+    found: identity::Identity,
+    resolver: Source,
+    mut resolution: VariantResolution,
+) -> Outcome {
+    let mut candidates = found.rows;
+    let mut sources = found.sources;
+    let mut problems = found.problems;
     let page = candidate_page(query, resolution, &mut candidates);
     let (section_sources, section_problems, section_error, incomplete) = sections::apply_resolved(
         cx,
@@ -86,7 +105,7 @@ fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut biomcp_fetch::Deadli
     }
     sources.extend(section_sources);
     problems.extend(section_problems);
-    local = local.or(section_error);
+    let local = found.local.or(section_error);
     let next = steps(
         cx,
         query,
@@ -96,16 +115,16 @@ fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut biomcp_fetch::Deadli
         &mut problems,
     );
     crate::status::finish(
-        [overall(resolution, dropped || incomplete, &sources)],
+        [overall(resolution, found.dropped || incomplete, &sources)],
         crate::status::Parts {
-            dropped,
+            dropped: found.dropped,
             body: reply(
                 query,
                 VariantCard {
                     resolution,
                     source: resolver,
                     candidates: candidates.into(),
-                    rejection,
+                    rejection: found.rejection,
                 },
                 &sources,
             ),
