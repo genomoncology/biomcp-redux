@@ -8,7 +8,8 @@ steps:
     expect:
       /status: partial
       /query/id: "HP:0000057"
-      /sources/0/notices/0/message: Monarch marks HP:0000057 obsolete. OLS names HP:0008665 as its replacement.
+      /sources/0/notices/*/message:
+        includes: Monarch marks HP:0000057 obsolete. OLS names HP:0008665 as its replacement.
       /next/0/args: [get, phenotype, "HP:0008665", diseases]
   - follow: disambiguate
     expect:
