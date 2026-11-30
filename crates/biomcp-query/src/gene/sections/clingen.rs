@@ -86,15 +86,21 @@ pub(super) fn run(
     }
 }
 
-fn section(data: ClinGenGene, details: &mut SourceOutcome) -> Section<ClinGenGene> {
+/// Every part status the section reports: validity, dosage, dosage evidence and actionability.
+pub(super) fn parts(data: &ClinGenGene) -> impl Iterator<Item = &SourceOutcome> {
     let actionability = data
         .actionability
         .iter()
         .flat_map(|value| [&value.adult.status, &value.pediatric.status]);
-    let parts = data.dosage_evidence_status.iter().chain(actionability);
-    let mut disabled = data.validity_status.reason == Some(Reason::Disabled)
-        && data.dosage_status.reason == Some(Reason::Disabled);
-    for part in parts {
+    [&data.validity_status, &data.dosage_status]
+        .into_iter()
+        .chain(&data.dosage_evidence_status)
+        .chain(actionability)
+}
+
+fn section(data: ClinGenGene, details: &mut SourceOutcome) -> Section<ClinGenGene> {
+    let mut disabled = true;
+    for part in parts(&data) {
         disabled &= part.reason == Some(Reason::Disabled);
         if part.state != SourceState::Ok {
             status::retain_source_state(details, part);
