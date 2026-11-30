@@ -32,43 +32,47 @@ fn finish_bundle(
     encoding: Encoding,
     reply: biomcp_query::sources::BundleReply,
 ) -> io::Result<Outcome> {
+    let sync = SyncContext {
+        bundle,
+        encoding,
+        limit: fetch.sync_budget(),
+        hosted: fetch.is_hosted(),
+    };
     match reply {
-        biomcp_query::sources::BundleReply::Manual(result, notice) => finish(
-            bundle,
-            result,
-            false,
-            encoding,
-            Some(notice),
-            fetch.sync_budget(),
-        ),
+        biomcp_query::sources::BundleReply::Manual(result, notice) => {
+            finish(sync, result, false, Some(notice))
+        }
         biomcp_query::sources::BundleReply::Standard(result, stale) => {
             let date_notice = result
                 .as_ref()
                 .ok()
                 .and_then(|mapped| mapped.value.data_date.as_deref())
                 .map(|date| fetch.data_date_notice(date));
-            finish(
-                bundle,
-                result,
-                stale,
-                encoding,
-                date_notice,
-                fetch.sync_budget(),
-            )
+            finish(sync, result, stale, date_notice)
         }
         biomcp_query::sources::BundleReply::WikiPathways(result) => {
-            finish(bundle, result, false, encoding, None, fetch.sync_budget())
+            finish(sync, result, false, None)
         }
     }
 }
-fn finish<T: biomcp_types::ResponseBody<Query = biomcp_types::SyncQuery>>(
+struct SyncContext {
     bundle: Bundle,
+    encoding: Encoding,
+    limit: std::time::Duration,
+    hosted: bool,
+}
+fn finish<T: biomcp_types::ResponseBody<Query = biomcp_types::SyncQuery>>(
+    sync: SyncContext,
     result: Result<biomcp_query::sources::Mapped<T>, biomcp_fetch::RequestError>,
     stale: bool,
-    encoding: Encoding,
     date_notice: Option<biomcp_types::SourceNotice>,
-    limit: std::time::Duration,
 ) -> io::Result<Outcome> {
+    let SyncContext {
+        bundle,
+        encoding,
+        limit,
+        hosted,
+    } = sync;
     let source = bundle_source(bundle);
     let refusals = result
         .as_ref()
@@ -134,6 +138,12 @@ fn finish<T: biomcp_types::ResponseBody<Query = biomcp_types::SyncQuery>>(
         .iter()
         .map(|step| crate::spell::step(step.0, &step.1))
         .collect::<Result<Vec<_>, _>>()?;
+    if !hosted && reason == Some(biomcp_types::Reason::DeadlineExceeded) {
+        envelope.next.push(crate::spell::step(
+            biomcp_types::StepKind::Sync,
+            &biomcp_query::Action::Sync { bundle },
+        )?);
+    }
     crate::incomplete::settle(&mut envelope, Vec::new());
     encoding.encode(
         envelope,

@@ -14,7 +14,7 @@ pub(super) fn exchange<R: Row>(
         let permit = leg
             .acquire_quota()
             .map_err(|delay| leg.quota_failure(delay))?
-            .ok_or_else(|| leg.failure(Reason::Syncing, None))?;
+            .ok_or_else(|| leg.failure(Reason::DeadlineExceeded, None))?;
         let exchange = leg
             .fetch
             .recordings
@@ -68,7 +68,7 @@ pub(super) fn retry(
         leg.budget(),
     ) {
         if status != 429 {
-            error.reason = Reason::Syncing;
+            error.reason = Reason::DeadlineExceeded;
         }
         return Err(error.into());
     }

@@ -3,7 +3,7 @@ use super::{
     store::{self, Meta, Part},
 };
 use crate::{
-    CacheError, Deadline, Leg, Mode, RequestError,
+    CacheError, Leg, Mode, RequestError,
     declaration::Method,
     prepared::Prepared,
     record::{Body, Exchange},
@@ -14,6 +14,9 @@ use std::{
     io::{Read, Seek, Write},
     time::{Duration, Instant},
 };
+pub(super) mod part;
+use part::{conditional, finish_failed, header, range, reset, resume, strong};
+
 struct Transfer<'a> {
     holder: &'a str,
     file: &'a mut tempfile::NamedTempFile,
@@ -54,7 +57,7 @@ impl Leg<'_> {
                 .as_ref()
                 .is_some_and(|m| m.bytes > self.fetch.config.auto_sync_max_bytes)
         {
-            return Err(self.failure(Reason::Syncing, None).into());
+            return Err(self.failure(Reason::TooLarge, None).into());
         }
         fs::create_dir_all(&cache.1).map_err(|_| CacheError::Filesystem)?;
         let mut file = store::create_part(&cache.1)?;
@@ -72,7 +75,9 @@ impl Leg<'_> {
                 .saturating_add(1),
         );
         let prior = match cache.claim(b.name, &url, &holder, &path, lease, self.budget()) {
-            Err(CacheError::Busy) => return Err(self.failure(Reason::Syncing, None).into()),
+            Err(CacheError::Busy) if cache.syncing(b.name, self.budget())? => {
+                return Err(self.failure(Reason::Syncing, None).into());
+            }
             result => result?,
         };
         let mut part = Part {
@@ -85,33 +90,46 @@ impl Leg<'_> {
             prior,
             &mut part,
             &mut file,
-            !record && matches!(b.format, super::RowFormat::Tsv),
+            !record,
+            matches!(b.format, super::RowFormat::Tsv),
         )?;
+        let complete = part.complete();
         let mut transfer = Transfer {
             holder: &holder,
             file: &mut file,
             part: &mut part,
             auto,
             downloaded_bytes: 0,
-            complete: false,
+            complete,
             started: Instant::now(),
         };
-        let result = self.download(b, &url, &mut transfer, old.as_ref());
+        let result = self.name_busy(if complete {
+            self.finish_download(b, &mut transfer, &url, None)
+        } else {
+            self.download(b, &url, &mut transfer, old.as_ref())
+        });
         if let Some(size) = size {
             size.set(transfer.known_size());
         }
-        if result.is_err() {
-            let discard = transfer.complete || part.total.is_some_and(|n| n > MAX_BUNDLE_BYTES);
-            finish_failed(cache, b.name, &holder, &part, file, discard)?;
-        }
-        match result {
-            Err(RequestError::Source(error))
-                if size.is_none() && error.reason == Reason::TooLarge =>
-            {
-                Err(self.failure(Reason::Syncing, error.status).into())
+        if let Err(error) = result {
+            let keep_complete = transfer.complete
+                && !matches!(error,
+                RequestError::Source(source) if matches!(source.reason, Reason::BadReply | Reason::TooLarge));
+            if keep_complete {
+                part.total = Some(part.bytes);
             }
-            result => result,
+            let discard = !keep_complete
+                && (transfer.complete
+                    || part.complete()
+                    || !matches!(b.format, super::RowFormat::Tsv)
+                    || !strong(part.etag.as_deref())
+                    || part.total.is_some_and(|n| n > MAX_BUNDLE_BYTES));
+            let cleanup = finish_failed(cache, b.name, &holder, &part, file, discard);
+            if !matches!(error, RequestError::Source(_)) {
+                cleanup?;
+            }
         }
+        result
     }
     fn replay_bundle<R: Row>(&self, b: &Bundle<R>) -> Result<BundleSync, RequestError> {
         let cache = self.bundle_cache()?;
@@ -164,7 +182,7 @@ impl Leg<'_> {
             let permit = self
                 .acquire_quota()
                 .map_err(|delay| self.quota_failure(delay))?
-                .ok_or_else(|| self.failure(Reason::Syncing, None))?;
+                .ok_or_else(|| self.failure(Reason::DeadlineExceeded, None))?;
             t.started = Instant::now();
             let response = self.wire_call(&prepared, b.format.media(), &headers);
             match response {
@@ -199,7 +217,7 @@ impl Leg<'_> {
                     if !crate::retry::retry_error(&error) || attempt + 1 == crate::retry::ATTEMPTS {
                         let mut failure = self.failure(
                             if self.budget().expired() {
-                                Reason::Syncing
+                                Reason::DeadlineExceeded
                             } else {
                                 crate::tls::reason(&error)
                             },
@@ -212,12 +230,12 @@ impl Leg<'_> {
                         crate::retry::backoff(&prepared.identity, attempt),
                         self.budget(),
                     ) {
-                        return Err(self.failure(Reason::Syncing, None).into());
+                        return Err(self.failure(Reason::DeadlineExceeded, None).into());
                     }
                 }
             }
         }
-        Err(self.failure(Reason::Syncing, None).into())
+        Err(self.failure(Reason::BadReply, None).into())
     }
     fn observe_bundle_status(
         &self,
@@ -248,7 +266,7 @@ impl Leg<'_> {
             .bundle_cache()?
             .publish(b, Some(holder), &m, None, self.budget())?
         {
-            return Err(self.failure(Reason::Syncing, None).into());
+            return Err(self.failure(Reason::Unavailable, None).into());
         }
         Ok(BundleSync::Published(store::info(b, &m)))
     }
@@ -258,38 +276,51 @@ impl Leg<'_> {
         t: &mut Transfer<'_>,
         response: &mut ureq::http::Response<ureq::Body>,
     ) -> Result<BundleSync, RequestError> {
-        let status = response.status().as_u16();
         self.validate_range(t, response)?;
-        if !matches!(b.format, super::RowFormat::Tsv) {
-            t.part.etag = None;
-        }
         self.stream(t, response, R::MAX_BYTES)?;
         t.complete = true;
+        let url = format!("{}{}", self.spec.base.trim_end_matches('/'), b.path);
+        self.finish_download(b, t, &url, Some(response))
+    }
+
+    fn finish_download<R: Row>(
+        &self,
+        b: &Bundle<R>,
+        t: &mut Transfer<'_>,
+        url: &str,
+        response: Option<&ureq::http::Response<ureq::Body>>,
+    ) -> Result<BundleSync, RequestError> {
+        let status = response.map_or(200, |response| response.status().as_u16());
+        let limit = self.transfer_limit(t.auto, R::MAX_BYTES);
+        if t.part.bytes > limit {
+            return Err(self.failure(Reason::TooLarge, None).into());
+        }
         t.file.flush().map_err(|_| CacheError::Filesystem)?;
         t.file.rewind().map_err(|_| CacheError::Filesystem)?;
         let mut body = Vec::new();
         t.file
             .read_to_end(&mut body)
             .map_err(|_| CacheError::Filesystem)?;
-        let url = format!("{}{}", self.spec.base.trim_end_matches('/'), b.path);
-        self.observe_bundle(
-            (&crate::retry::identity(&url), &url),
-            Some(status),
-            &body,
-            b.format,
-            t.started.elapsed(),
-        );
+        if response.is_some() {
+            self.observe_bundle(
+                (&crate::retry::identity(url), url),
+                Some(status),
+                &body,
+                b.format,
+                t.started.elapsed(),
+            );
+        }
         let rows = parse::rows::<R>(&body, b.format)
             .map_err(|_| self.failure(Reason::BadReply, Some(status)))?;
         if self.budget().expired() {
-            return Err(self.failure(Reason::Syncing, None).into());
+            return Err(self.failure(Reason::DeadlineExceeded, None).into());
         }
         let mut meta = meta(
             b,
             t.part.bytes,
             rows.len() as u64,
-            header(response, "etag"),
-            header(response, "last-modified"),
+            t.part.etag.clone(),
+            response.and_then(|response| header(response, "last-modified")),
         );
         meta.rejections = rows.rejections.clone();
         provenance(&mut meta, &body);
@@ -306,13 +337,12 @@ impl Leg<'_> {
                 retry_after_ms: None,
                 body: Body::capture_bundle(body).map_err(RequestError::Recording)?,
             };
-            let url = format!("{}{}", self.spec.base.trim_end_matches('/'), b.path);
             self.fetch
                 .recordings
                 .append_bundle(
                     self.spec.source,
-                    &crate::retry::identity(&url),
-                    &url,
+                    &crate::retry::identity(url),
+                    url,
                     exchange,
                 )
                 .map_err(RequestError::Recording)?;
@@ -345,7 +375,7 @@ impl Leg<'_> {
             });
         }
         if !cache.publish(b, holder, meta, Some(rows), self.budget())? {
-            return Err(self.failure(Reason::Syncing, None).into());
+            return Err(self.failure(Reason::Unavailable, None).into());
         }
         let mut info = store::info(b, meta);
         info.downloaded_bytes = downloaded_bytes;
@@ -391,12 +421,7 @@ impl Leg<'_> {
         source_limit: u64,
     ) -> Result<(), RequestError> {
         let status = response.status().as_u16();
-        let limit = if t.auto {
-            self.fetch.config.auto_sync_max_bytes.min(MAX_BUNDLE_BYTES)
-        } else {
-            MAX_BUNDLE_BYTES
-        }
-        .min(source_limit);
+        let limit = self.transfer_limit(t.auto, source_limit);
         if t.part.total.is_some_and(|n| n > limit) {
             return Err(self.failure(Reason::TooLarge, Some(status)).into());
         }
@@ -404,12 +429,12 @@ impl Leg<'_> {
         let mut buffer = [0u8; 16 * 1024];
         loop {
             if self.budget().expired() {
-                return Err(self.failure(Reason::Syncing, Some(status)).into());
+                return Err(self.failure(Reason::DeadlineExceeded, Some(status)).into());
             }
             let n = reader.read(&mut buffer).map_err(|_| {
                 self.failure(
                     if self.budget().expired() {
-                        Reason::Syncing
+                        Reason::DeadlineExceeded
                     } else {
                         Reason::BadReply
                     },
@@ -436,40 +461,14 @@ impl Leg<'_> {
         }
         Ok(())
     }
-}
-fn reset(file: &mut tempfile::NamedTempFile, part: &mut Part) -> Result<(), CacheError> {
-    use std::io::{Seek, SeekFrom};
-    file.as_file_mut()
-        .set_len(0)
-        .map_err(|_| CacheError::Filesystem)?;
-    file.seek(SeekFrom::Start(0))
-        .map_err(|_| CacheError::Filesystem)?;
-    part.bytes = 0;
-    part.etag = None;
-    part.total = None;
-    Ok(())
-}
-fn strong(etag: Option<&str>) -> bool {
-    etag.is_some_and(|e| {
-        e.starts_with('"')
-            && e.ends_with('"')
-            && e.len() > 2
-            && !e.contains('\r')
-            && !e.contains('\n')
-    })
-}
-fn header(response: &ureq::http::Response<ureq::Body>, name: &str) -> Option<String> {
-    response
-        .headers()
-        .get(name)
-        .and_then(|v| v.to_str().ok())
-        .map(str::to_owned)
-}
-fn range(value: &str) -> Option<(u64, u64, u64)> {
-    let (span, total) = value.strip_prefix("bytes ")?.split_once('/')?;
-    let (start, end) = span.split_once('-')?;
-    let (start, end, total) = (start.parse().ok()?, end.parse().ok()?, total.parse().ok()?);
-    (start <= end && end < total).then_some((start, end, total))
+    fn transfer_limit(&self, auto: bool, source_limit: u64) -> u64 {
+        let limit = if auto {
+            self.fetch.config.auto_sync_max_bytes.min(MAX_BUNDLE_BYTES)
+        } else {
+            MAX_BUNDLE_BYTES
+        };
+        limit.min(source_limit)
+    }
 }
 fn fresh_until<R: Row>(b: &Bundle<R>) -> i64 {
     crate::cache::now()
@@ -494,73 +493,8 @@ fn meta<R: Row>(
     }
 }
 
-fn conditional(part: &Part, old: Option<&Meta>) -> Result<Vec<(&'static str, String)>, CacheError> {
-    let mut headers = Vec::new();
-    if part.bytes > 0 {
-        headers.push(("Range", format!("bytes={}-", part.bytes)));
-        headers.push(("If-Match", part.etag.clone().ok_or(CacheError::Internal)?));
-    } else if let Some(old) = old {
-        if let Some(etag) = &old.etag {
-            headers.push(("If-None-Match", etag.clone()));
-        } else if let Some(date) = &old.modified {
-            headers.push(("If-Modified-Since", date.clone()));
-        }
-    }
-    Ok(headers)
-}
-
-fn resume(
-    prior: Option<Part>,
-    part: &mut Part,
-    file: &mut tempfile::NamedTempFile,
-    allowed: bool,
-) -> Result<(), CacheError> {
-    if let Some(prior) = prior {
-        if allowed
-            && strong(prior.etag.as_deref())
-            && prior.bytes > 0
-            && let Ok(input) = fs::File::open(&prior.path)
-        {
-            let copied = std::io::copy(&mut input.take(prior.bytes), file)
-                .map_err(|_| CacheError::Filesystem)?;
-            if copied == prior.bytes {
-                part.bytes = copied;
-                part.etag = prior.etag;
-                part.total = prior.total;
-            } else {
-                reset(file, part)?;
-            }
-        }
-        // claim transfers the validated predecessor's file to this holder.
-        if let Err(error) = fs::remove_file(prior.path)
-            && error.kind() != std::io::ErrorKind::NotFound
-        {
-            return Err(CacheError::Filesystem);
-        }
-    }
-    Ok(())
-}
-
 fn provenance(meta: &mut Meta, body: &[u8]) {
     let hex = super::bundle_sha256(body);
     meta.content_revision = Some(format!("sha256:{hex}"));
     meta.retrieved_at = crate::cache::timestamp();
-}
-
-/// Keep resumable bytes only after this holder stored their matching metadata.
-fn finish_failed(
-    cache: &crate::cache::Cache,
-    name: &str,
-    holder: &str,
-    part: &Part,
-    file: tempfile::NamedTempFile,
-    discard: bool,
-) -> Result<(), RequestError> {
-    let cleanup = Deadline::start(Duration::from_secs(1), None);
-    if discard {
-        cache.discard(name, holder, cleanup)?;
-    } else if cache.retain(name, holder, part, cleanup)? {
-        file.keep().map_err(|_| CacheError::Filesystem)?;
-    }
-    Ok(())
 }

@@ -260,7 +260,7 @@ fn offline() -> Check {
     ]);
     let reply = invoke(&env, search, 4)?;
     let requests = stub.finish()?;
-    if reply.pointer("/sources/0/state") != Some(&json!("syncing"))
+    if reply.pointer("/sources/0/reason") != Some(&json!("offline"))
         || reply.pointer("/next/0/args") != Some(&json!(["sync", "fda-cdx"]))
         || !requests.is_empty()
     {

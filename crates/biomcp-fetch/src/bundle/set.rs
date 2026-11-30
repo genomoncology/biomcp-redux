@@ -5,6 +5,8 @@ use biomcp_types::Reason;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::marker::PhantomData;
+mod parts;
+use parts::Parts;
 
 /// One independently published part of a complete replacement set.
 #[derive(Clone, Copy, Debug)]
@@ -71,7 +73,7 @@ impl Fetch {
     /// Download and check every part, then atomically replace the complete stored set.
     pub fn sync_set<R: Row>(&self, set: &BundleSet<R>) -> Result<BundleInfo, RequestError> {
         let leg = self.sync_leg(set.spec);
-        let mut info = leg.publish_set(set, None)?;
+        let mut info = leg.name_busy(leg.publish_set(set, None))?;
         info.downloaded_bytes = leg.finish().downloaded_bytes;
         Ok(info)
     }
@@ -83,6 +85,18 @@ impl crate::Leg<'_> {
         &self,
         set: &BundleSet<R>,
         auto: Option<&super::first::Size>,
+    ) -> Result<BundleInfo, RequestError> {
+        let mut parts = Parts::default();
+        let result = self.publish_set_with_parts(set, auto, &mut parts);
+        parts.finish(self, result.is_ok());
+        result
+    }
+
+    fn publish_set_with_parts<R: Row>(
+        &self,
+        set: &BundleSet<R>,
+        auto: Option<&super::first::Size>,
+        downloads: &mut Parts,
     ) -> Result<BundleInfo, RequestError> {
         let leg = self;
         let bundle = set.stored();
@@ -108,7 +122,7 @@ impl crate::Leg<'_> {
                 return Err(leg.failure(biomcp_types::Reason::TooLarge, None).into());
             }
             let total = auto.filter(|_| index + 1 == set.parts.len());
-            let body = part_body(leg, set, part, format, ceiling, |length| {
+            let body = part_body(leg, set, part, downloads, ceiling, |length| {
                 if let Some(size) = total {
                     size.set(bytes.checked_add(length));
                 }
@@ -126,9 +140,12 @@ impl crate::Leg<'_> {
             revision.update(part.path.as_bytes());
             revision.update((body.len() as u64).to_be_bytes());
             revision.update(&body);
-            let rows = parse::part_rows::<R>(&body, format, part.name)
-                .map_err(|_| leg.failure(biomcp_types::Reason::BadReply, Some(200)))?;
+            let rows = parse::part_rows::<R>(&body, format, part.name).map_err(|_| {
+                downloads.reject_last();
+                leg.failure(Reason::BadReply, Some(200))
+            })?;
             if streamed && rows.is_empty() {
+                downloads.reject_last();
                 return Err(leg
                     .failure(biomcp_types::Reason::BadReply, Some(200))
                     .into());
@@ -139,8 +156,11 @@ impl crate::Leg<'_> {
             }));
             append_part(&mut complete, part, rows.rows)?;
         }
-        if set.parts.is_empty() || leg.budget().expired() {
-            return Err(leg.failure(biomcp_types::Reason::Syncing, None).into());
+        if set.parts.is_empty() {
+            return Err(leg.failure(Reason::BadReply, None).into());
+        }
+        if leg.budget().expired() {
+            return Err(leg.failure(Reason::DeadlineExceeded, None).into());
         }
         let metadata = store::Meta {
             rejections,
@@ -168,10 +188,11 @@ fn part_body<R: Row>(
     leg: &crate::Leg<'_>,
     set: &BundleSet<R>,
     part: &BundlePart,
-    format: RowFormat,
+    downloads: &mut Parts,
     ceiling: Option<u64>,
     part_length: impl Fn(u64),
 ) -> Result<Vec<u8>, RequestError> {
+    let format = part.format.unwrap_or(set.format);
     let limit = match format {
         RowFormat::NativeCsv { max_bytes } => max_bytes.min(super::MAX_BUNDLE_BYTES),
         RowFormat::StreamedXml { max_bytes, .. } => max_bytes.min(super::MAX_STREAMED_BYTES),
@@ -197,10 +218,12 @@ fn part_body<R: Row>(
     };
     let mut read = read;
     read.part_length = ceiling.map(|_| &part_length as &dyn Fn(u64));
-    let body = leg
-        .call(&endpoint, crate::Input::Params(&[]), read)?
-        .value
-        .0;
+    let body = downloads.read(leg, set, part, limit, || {
+        Ok(leg
+            .call(&endpoint, crate::Input::Params(&[]), read)?
+            .value
+            .0)
+    })?;
     part_length(body.len() as u64);
     Ok(body)
 }
@@ -229,7 +252,7 @@ impl crate::Leg<'_> {
         set: &BundleSet<R>,
         find: super::Find<'_>,
     ) -> Result<(Vec<SetRow<R>>, BundleInfo), RequestError> {
-        self.read_set_rows(set, find, Reason::Syncing)
+        self.read_set_rows(set, find, Reason::Unavailable)
     }
 
     /// Read a complete set and report a finished first-fetch failure as unavailable.
