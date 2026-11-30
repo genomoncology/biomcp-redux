@@ -1,4 +1,6 @@
 //! Page independent ClinGen and GenCC disease validity assertions.
+mod classification;
+
 use super::page::{empty, page_info, run, slice};
 use crate::{Action, Bundle, Ctx, Outcome, status};
 use biodata::Text;
@@ -30,6 +32,9 @@ static PUBLISHERS: [Publisher; 2] = [
 ];
 
 pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outcome {
+    if let Some(error) = query.classification().and_then(classification::refusal) {
+        return empty(biomcp_types::ReplyData::Usage(error));
+    }
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let mut out = empty(body(query, Vec::new(), Vec::new()));
@@ -56,6 +61,9 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
                 source.notices.push(guidance(
                     "Coverage excludes curations for descendant diseases.".into(),
                 ));
+                if coverage.is_empty() {
+                    source.notices.push(order_notice(selected));
+                }
                 let matched = result.rows.value.len() as u64;
                 let before = rows.len();
                 rows.extend(
@@ -166,6 +174,15 @@ fn guidance(message: String) -> SourceNotice {
         message: message.into(),
         retry_after_seconds: None,
     }
+}
+
+fn order_notice(selected: &[Source]) -> SourceNotice {
+    let message = if selected.len() > 1 {
+        "Rows are ordered by publisher, ClinGen first and then GenCC, in each publisher's export order."
+    } else {
+        "Rows follow the publisher's export order."
+    };
+    guidance(message.into())
 }
 
 impl Publisher {

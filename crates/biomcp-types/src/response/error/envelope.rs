@@ -20,6 +20,9 @@ struct ErrorDetail {
     value: Option<crate::Text>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     valid_values: Option<Box<[crate::Text]>>,
+    /// Accepted gene-validity classification labels by publisher.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    valid_values_by_source: Option<std::collections::BTreeMap<String, Box<[crate::Text]>>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     count: Option<u64>,
     /// Chosen `--fields` names with no field to place them in, which the next call leaves out.
@@ -56,6 +59,17 @@ impl From<crate::UsageError> for ErrorEnvelope {
         );
         match usage {
             UsageError::Arguments(arguments) => out.next = out.error.arguments(arguments),
+            UsageError::DiseaseValidityClassification { by_source } => {
+                out.error.option = Some("--classification".into());
+                out.error.message = ErrorMessage::ArgumentValue.into();
+                let values = by_source
+                    .values()
+                    .flatten()
+                    .cloned()
+                    .collect::<std::collections::BTreeSet<_>>();
+                out.error.valid_values = Some(values.into_iter().collect());
+                out.error.valid_values_by_source = Some(by_source);
+            }
             exclusion @ UsageError::SourceExclusion { .. } => out.error.exclusion(exclusion),
             UsageError::Schema => {
                 out.error.code = ErrorCode::SchemaUsage;
@@ -230,6 +244,7 @@ impl ErrorEnvelope {
                 option: None,
                 value: None,
                 valid_values: None,
+                valid_values_by_source: None,
                 count: None,
                 unplaced: None,
                 code,
