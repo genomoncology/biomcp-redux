@@ -14,7 +14,7 @@
       "exit": 2,
       "is_error": true,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/message": "value not accepted: give error.option a value valid_values accepts",
         "/error/option": "--limit",
         "/next/0/args": [
@@ -36,7 +36,7 @@
       "exit": 2,
       "is_error": true,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/message": "value not accepted: give error.option a value valid_values accepts",
         "/error/option": "--offset",
         "/next/0/args": [

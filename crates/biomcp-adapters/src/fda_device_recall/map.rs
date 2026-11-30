@@ -64,19 +64,16 @@ pub(super) fn mapped(row: raw::Record) -> Mapped<DeviceRecallCard> {
     Mapped {
         refusals: crate::Refusal::None,
         value: DeviceRecallCard {
-            header,
-            reason,
             root_cause,
-            product_description,
             distribution_pattern,
-            classification: None,
-            voluntary_mandated: None,
-            initial_firm_notification: None,
-            product_quantity: None,
-            classified: None,
-            reported: None,
             k_numbers,
             pma_numbers,
+            ..Row {
+                header,
+                product_description,
+                reason,
+            }
+            .card()
         },
         problems,
     }
@@ -132,6 +129,25 @@ pub(super) struct Row {
     product_description: Option<Text>,
     reason: Option<Text>,
 }
+impl Row {
+    fn card(self) -> DeviceRecallCard {
+        DeviceRecallCard {
+            header: self.header,
+            reason: self.reason,
+            root_cause: None,
+            product_description: self.product_description,
+            distribution_pattern: None,
+            classification: None,
+            voluntary_mandated: None,
+            initial_firm_notification: None,
+            product_quantity: None,
+            classified: None,
+            reported: None,
+            k_numbers: None,
+            pma_numbers: None,
+        }
+    }
+}
 /// The compact search row of one native recall record.
 pub(super) fn row(row: raw::Record, problems: &mut Vec<Problem>) -> Row {
     let row = mapped(row);
@@ -163,6 +179,17 @@ pub(super) fn bare(class: &mut raw::Enforcement, problems: &mut Vec<Problem>) ->
         },
         product_description: None,
         reason,
+    }
+}
+/// A card backed only by an exact enforcement record.
+pub(super) fn enforcement_card(mut row: raw::Enforcement) -> Mapped<DeviceRecallCard> {
+    let mut problems = Vec::new();
+    let mut value = bare(&mut row, &mut problems).card();
+    problems.extend(enforcement(row, &mut value));
+    Mapped {
+        refusals: crate::Refusal::None,
+        value,
+        problems,
     }
 }
 /// One search row; a row without an enforcement record states no classification.

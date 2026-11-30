@@ -161,7 +161,7 @@
         "TP53"
       ],
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       },
       "exit": 2,
@@ -177,7 +177,7 @@
         "c.1799T>A"
       ],
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       },
       "exit": 2,
@@ -191,7 +191,7 @@
         "BRAF V600bogus"
       ],
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       },
       "exit": 2,

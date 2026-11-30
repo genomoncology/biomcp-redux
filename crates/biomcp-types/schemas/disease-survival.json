@@ -245,7 +245,7 @@
               "type": "null"
             }
           ],
-          "description": "Omit for the identity card.",
+          "description": "Omit for the card.",
           "x-positional": 1
         },
         "section_limit": {
@@ -257,7 +257,7 @@
         },
         "section_offset": {
           "default": 0,
-          "description": "Section row offset.",
+          "description": "Row offset.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
@@ -275,7 +275,7 @@
         },
         "source": {
           "$ref": "#/$defs/Reply_SharedDiseaseSource",
-          "description": "Default MyDisease, or both sources for gene validity."
+          "description": "Default MyDisease. Gene validity uses both."
         },
         "source_title_prefix": {
           "description": "Match publisher titles starting with ID text. Gene validity only.",
@@ -321,8 +321,8 @@
         " Publisher synonyms.",
         " Native cross-references. Use --source ols for publisher-supplied target URLs.",
         " Parent terms.",
-        " Gene associations.",
-        " Phenotype associations.",
+        " Includes descendant diseases.",
+        " Includes descendants and negated rows.",
         " Incidence by stage.",
         " Annual survival.",
         " Orphanet prevalence, onset and inheritance.",
