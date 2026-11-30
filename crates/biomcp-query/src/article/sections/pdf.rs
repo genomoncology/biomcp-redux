@@ -97,7 +97,10 @@ fn save_step(input: &ArticleInput, section: &Section<PdfLink>, out: &mut Outcome
 /// A provider can label an HTML article page as an open PDF.
 fn download_candidate(input: &ArticleInput, url: &str) -> bool {
     use biomcp_adapters::pdf::publisher;
-    if matches!(input, ArticleInput::EuropePmc(_)) || publisher::europepmc(url) {
+    if matches!(input, ArticleInput::EuropePmc(_))
+        || publisher::europepmc(url)
+        || semantic_scholar::PUBLISHER.download(url).is_err()
+    {
         return false;
     }
     let Some(host) = publisher::host(url) else {
