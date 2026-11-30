@@ -34,6 +34,10 @@ fn fresh(step: &Value) -> bool {
         || ["/args", "/arguments/args"].iter().any(|path| {
             step.pointer(path)
                 .and_then(Value::as_array)
-                .is_some_and(|args| args.iter().any(|arg| arg.as_str() == Some("--fresh")))
+                .is_some_and(|args| {
+                    args.iter()
+                        .take_while(|arg| arg.as_str() != Some("--"))
+                        .any(|arg| arg.as_str() == Some("--fresh"))
+                })
         })
 }

@@ -58,9 +58,18 @@ fn fetch(
         .map(|id| ctgov::detail::get_with_alias(&leg, *id))
         .collect();
     let version = rows.iter().any(Result::is_ok).then(|| ctgov::version(&leg));
-    let error = rows
-        .iter()
-        .find_map(|r| r.as_ref().err().copied().filter(|e| !not_found(*e)))
+    let mut errors = rows.iter().filter_map(|row| {
+        row.as_ref()
+            .err()
+            .copied()
+            .filter(|error| !not_found(*error))
+    });
+    // Each unread trial retains its own reason. The source row names the
+    // interruption the batch can recover from when it offers a retry.
+    let error = errors
+        .clone()
+        .find(|error| status::reason(*error).is_some_and(biomcp_types::Reason::allows_retry))
+        .or_else(|| errors.next())
         .or_else(|| version.as_ref().and_then(|v| v.as_ref().err().copied()));
     let source = status::source(Source::ClinicalTrialsGov, leg.finish(), error);
     out.local = error.and_then(status::local);
