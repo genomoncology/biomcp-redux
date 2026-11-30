@@ -88,14 +88,10 @@ impl From<crate::UsageError> for ErrorEnvelope {
                 out.error.count = Some(cap);
             }
             UsageError::BiomarkerTooBroad => {
-                out.error.code = ErrorCode::TooBroad;
-                out.error.message = ErrorMessage::BiomarkerTooBroad.into();
-                out.error.source = Some(crate::Source::Nci);
+                out.error.nci_too_broad(ErrorMessage::BiomarkerTooBroad);
             }
             UsageError::OrganizationTooBroad => {
-                out.error.code = ErrorCode::TooBroad;
-                out.error.message = ErrorMessage::OrganizationTooBroad.into();
-                out.error.source = Some(crate::Source::Nci);
+                out.error.nci_too_broad(ErrorMessage::OrganizationTooBroad);
             }
             UsageError::UnsupportedAdverseEvent => {}
             UsageError::TextPositionError(option) => out.error.option = Some(option.into()),
@@ -250,6 +246,12 @@ impl ErrorEnvelope {
 }
 
 impl ErrorDetail {
+    fn nci_too_broad(&mut self, message: ErrorMessage) {
+        self.code = ErrorCode::TooBroad;
+        self.message = message.into();
+        self.source = Some(crate::Source::Nci);
+    }
+
     fn disease_validity_classification(
         &mut self,
         by_source: std::collections::BTreeMap<String, Box<[crate::Text]>>,
