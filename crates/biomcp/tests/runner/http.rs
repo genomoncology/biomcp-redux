@@ -210,7 +210,10 @@ impl Server {
         if let Err(error) = socket.take(1024 * 1024).read_to_end(&mut bytes)
             && error.kind() != std::io::ErrorKind::ConnectionReset
         {
-            return Err(format!("HTTP response read after {} bytes: {error}", bytes.len()));
+            return Err(format!(
+                "HTTP response read after {} bytes: {error}",
+                bytes.len()
+            ));
         }
         let response = String::from_utf8(bytes).map_err(|e| e.to_string())?;
         let (headers, body) = response
