@@ -52,21 +52,7 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
             )))];
         }
     };
-    let (mut discovery, mut candidates) = if query.source() == DrugSource::Drugsfda {
-        name_pages::fda(cx, query.input(), &search)
-    } else if query.source() == DrugSource::OpenfdaLabel {
-        name_pages::label(cx, query, &search, product)
-    } else if query.source() == DrugSource::Mychem {
-        let (out, candidates, stopped) = name_pages::mychem(cx, query, &search);
-        *unsettled = stopped;
-        (out, candidates)
-    } else if query.source() == DrugSource::Chembl {
-        name_pages::chembl(cx, query, &search)
-    } else if query.source() == DrugSource::Ema {
-        name_pages::ema(cx, query, &search)
-    } else {
-        name_pages::discover(cx, &search)
-    };
+    let (mut discovery, mut candidates) = discover(cx, query, &search, product, unsettled);
     if crate::drug::ema::scope_only(&discovery) {
         return vec![crate::drug::ema::scope_get(query, discovery)];
     }
@@ -122,6 +108,27 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
             out
         })
         .collect()
+}
+
+fn discover(
+    cx: &Ctx<'_>,
+    query: &DrugGet,
+    search: &DrugSearch,
+    product: Option<biomcp_adapters::purple_book::CberProduct>,
+    unsettled: &mut bool,
+) -> (Outcome, Vec<(Rank, DrugHeader)>) {
+    match query.source() {
+        DrugSource::Drugsfda => name_pages::fda(cx, query.input(), search),
+        DrugSource::OpenfdaLabel => name_pages::label(cx, query, search, product),
+        DrugSource::Mychem => {
+            let (out, candidates, stopped) = name_pages::mychem(cx, query, search);
+            *unsettled = stopped;
+            (out, candidates)
+        }
+        DrugSource::Chembl => name_pages::chembl(cx, query, search),
+        DrugSource::Ema => name_pages::ema(cx, query, search),
+        _ => name_pages::discover(cx, search),
+    }
 }
 
 fn unresolved(query: &DrugGet, mut discovery: Outcome) -> Outcome {
