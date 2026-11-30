@@ -286,8 +286,13 @@ unused-dependencies:
 # release and for touched checks: make stress STRESS_ARGS="--only fetch/retries".
 .PHONY: stress
 stress:
+ifeq ($(filter --list,$(STRESS_ARGS)),)
 	mkdir -p target/stress
-	cargo build --locked -p biomcp -p biomcp-fetch --bin biomcp --test cases --test tools --test cache --test retries --test transport --test quotas --test grpc_worker --test grpc_persistence --test bundle --message-format=json > target/stress/build.jsonl
+	cargo build --locked -p biomcp -p biomcp-fetch -p biomcp-query --bin biomcp \
+		--test cases --test tools --test cache --test retries --test transport --test quotas \
+		--test grpc_worker --test grpc_persistence --test bundle --test article_search --test gene_resolution \
+		--message-format=json > target/stress/build.jsonl
+endif
 	$(PYTHON) scripts/cache_process_load.py target/stress/build.jsonl $(STRESS_ARGS)
 
 .PHONY: hosted-http-load
