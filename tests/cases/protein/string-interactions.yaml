@@ -17,6 +17,7 @@
       "exit": 0,
       "expect": {
         "/status": "complete",
+        "/sources/*/notices/*/message": {"includes": "BioMCP shows up to 25 partners per card. The total counts STRING partners at or above the stated minimum score."},
         "/result/items/0/header/protein/accession": "Q14191",
         "/result/items/0/sections/interactions/source": "string-db",
         "/result/items/0/sections/interactions/data/total": 313,

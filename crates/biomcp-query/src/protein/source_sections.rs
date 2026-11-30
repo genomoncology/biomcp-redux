@@ -126,8 +126,14 @@ fn interactions(
         string_db::partners(&leg, &id)
     };
     let error = result.as_ref().err().copied();
-    out.sources
-        .push(status::source(Source::StringDb, leg.finish(), error));
+    let mut source = status::source(Source::StringDb, leg.finish(), error);
+    if error.is_none() {
+        source.guide(format!(
+            "BioMCP shows up to {} partners per card. The total counts STRING partners at or above the stated minimum score.",
+            ProteinGet::MAX_SECTION_LIMIT
+        ));
+    }
+    out.sources.push(source);
     let section = match result {
         Ok(Some(mut data)) => {
             data.items = data

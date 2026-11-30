@@ -7,6 +7,7 @@
     {
       "run": ["variant", "assertions", "CA16609653", "--source", "erepo"],
       "expect": {
+        "/sources/*/notices/*/message": {"includes": "Evidence Repository lookup excludes assertions without a ClinGen Allele Registry ID."},
         "/status": "complete",
         "": {"omits": ["problems"]},
         "/result/total": 1,

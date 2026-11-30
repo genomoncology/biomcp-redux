@@ -12,6 +12,7 @@
         "clingen"
       ],
       "expect": {
+        "/result/items/0/sections/clingen/data/dosage_evidence_status/notices/*/message": {"includes": "Detailed ClinGen dosage evidence could not be read."},
         "/result/items/0/sections/clingen/state": "data",
         "/result/items/0/sections/clingen/data/haploinsufficiency": "Sufficient Evidence for Haploinsufficiency",
         "/result/items/0/sections/clingen/data/triplosensitivity": "No Evidence for Triplosensitivity",

@@ -5,6 +5,13 @@
   "replay": "orcid/visibility",
   "steps": [
     {
+      "run": ["get", "author", "orcid:0000-0000-0000-0925"],
+      "expect": {
+        "/status": "complete",
+        "/sources/0/notices/0/message": "ORCID cards show the public name only. Author papers lists public works; employment and funding are outside these routes. Each ORCID reply is limited to 8 MiB."
+      }
+    },
+    {
       "run": [
         "author",
         "papers",

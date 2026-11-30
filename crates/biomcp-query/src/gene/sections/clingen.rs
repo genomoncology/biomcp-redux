@@ -76,10 +76,14 @@ pub(super) fn run(
             )
         })
         .collect();
+    let mut source = status::source(GeneSection::ClinGen.source(), report, error);
+    if !single_gene {
+        source.guide("ClinGen actionability is read only for a single-gene request.");
+    }
     SectionResult {
         dropped,
         values,
-        source: status::source(GeneSection::ClinGen.source(), report, error),
+        source,
         problems,
         local,
     }
@@ -111,14 +115,31 @@ fn dosage_evidence(
     dropped: &mut bool,
 ) -> (clingen::Evidence, Option<SourceOutcome>) {
     let Some(id) = gene.entrez_id else {
-        return (clingen::Evidence::default(), None);
+        let mut source = biomcp_adapters::registry::outcome(
+            GeneSection::ClinGen.source(),
+            biomcp_types::SourceStatus::Skipped(Some(biomcp_types::Reason::NoJoinId)),
+        );
+        source.guide("Detailed ClinGen dosage evidence requires a matching NCBI Gene ID.");
+        return (clingen::Evidence::default(), Some(source));
     };
     let result = clingen::evidence(leg, id);
-    let source = status::source(
+    let mut source = status::source(
         GeneSection::ClinGen.source(),
         leg.take_report(),
         result.as_ref().err().copied(),
     );
+    match &result {
+        Ok(mapped)
+            if mapped.value.haploinsufficiency.is_none()
+                && mapped.value.triplosensitivity.is_none() =>
+        {
+            source.guide(
+                "The ClinGen reply supplies no detailed dosage evidence block for this gene.",
+            );
+        }
+        Err(_) => source.guide("Detailed ClinGen dosage evidence could not be read."),
+        _ => {}
+    }
     let evidence = result
         .map(|mapped| {
             *dropped |= mapped.refusals == biomcp_adapters::Refusal::Refused;

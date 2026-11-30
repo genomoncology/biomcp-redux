@@ -80,6 +80,13 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
             };
             source.notices.push(guidance(message));
         }
+        if out.page.is_some() {
+            source.guide(if q.classification().is_some() {
+                "Newest enforcement recall initiation date first."
+            } else {
+                "Newest device recall event initiation date first."
+            });
+        }
         if unmatched.0 > 0 {
             source
                 .notices

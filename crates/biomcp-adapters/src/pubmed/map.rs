@@ -208,7 +208,14 @@ fn date(s: &str) -> Result<PartialDate, biomcp_fetch::BadReply> {
         .ok_or(biomcp_fetch::BadReply)?
         .parse()
         .map_err(|_| biomcp_fetch::BadReply)?;
-    let month = words.next().map(month).transpose()?;
+    let month = words.next();
+    if let Some(period) = month
+        && words.clone().next().is_none()
+        && is_period(period)
+    {
+        return PartialDate::new(year, None, None).map_err(|_| biomcp_fetch::BadReply);
+    }
+    let month = month.map(self::month).transpose()?;
     let day = words
         .next()
         .map(str::parse)
@@ -218,6 +225,14 @@ fn date(s: &str) -> Result<PartialDate, biomcp_fetch::BadReply> {
         return Err(biomcp_fetch::BadReply);
     }
     PartialDate::new(year, month, day).map_err(|_| biomcp_fetch::BadReply)
+}
+fn is_period(value: &str) -> bool {
+    matches!(value, "Spring" | "Summer" | "Fall" | "Autumn" | "Winter")
+        || value.split_once('-').is_some_and(|(first, last)| {
+            [first, last]
+                .into_iter()
+                .all(|part| part.bytes().all(|b| b.is_ascii_alphabetic()) && month(part).is_ok())
+        })
 }
 pub(super) fn month(value: &str) -> Result<u8, biomcp_fetch::BadReply> {
     if let Ok(month) = value.parse() {

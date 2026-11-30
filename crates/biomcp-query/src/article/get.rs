@@ -279,8 +279,16 @@ fn unchecked(article: &Article) -> bool {
 
 fn sources(
     query: &ArticleGet,
-    source: biomcp_types::SourceOutcome,
+    mut source: biomcp_types::SourceOutcome,
 ) -> Vec<biomcp_types::SourceOutcome> {
+    if query
+        .input()
+        .iter()
+        .any(|input| matches!(input, ArticleInput::Doi(_)))
+    {
+        source
+            .guide("DOI lookup tries PubMed first and checks Europe PMC when PubMed has no match.");
+    }
     if query
         .input()
         .iter()

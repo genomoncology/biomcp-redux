@@ -39,7 +39,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &AuthorGet) -> Outcome {
                 crate::status::item_status(false, true, false)
             }
         };
-        let outcome = status::source(
+        let mut outcome = status::source(
             source,
             leg.finish(),
             super::source_error(reply.as_ref().err().copied()),
@@ -50,6 +50,12 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &AuthorGet) -> Outcome {
         if let Some(existing) = out.sources.iter_mut().find(|s| s.source == source) {
             status::retain_source_state(existing, &outcome);
         } else {
+            if source == Source::Orcid {
+                outcome.guide(format!(
+                    "ORCID cards show the public name only. Author papers lists public works; employment and funding are outside these routes. Each ORCID reply is limited to {} MiB.",
+                    biomcp_adapters::orcid::MAX_BODY_MIB
+                ));
+            }
             out.sources.push(outcome);
         }
         let card = reply.ok().and_then(|mapped| {

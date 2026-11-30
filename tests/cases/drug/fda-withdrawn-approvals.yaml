@@ -19,6 +19,7 @@
         "fda-withdrawn-approvals"
       ],
       "expect": {
+        "/sources/*/notices/*/message": {"includes": "This list covers withdrawn FDA accelerated oncology approvals only."},
         "/page/total": 2,
         "/sources/0/source": "fda-withdrawn-approvals",
         "/result/items/0/drug": "Tazverik (tazemetostat)",

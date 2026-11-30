@@ -17,7 +17,7 @@ steps:
       /result/identity/id: "13"
       /result/identity/name: acetylsalicylic acid
       /page/total: 7
-      /sources/0/notices/0/message: 'mychem record BSYNRYMUTXBXSQ-UHFFFAOYSA-N supplies the name "Acetylsalicylic acid" for "aspirin"; the eEML lists that name.'
+      /sources/0/notices/1/message: 'mychem record BSYNRYMUTXBXSQ-UHFFFAOYSA-N supplies the name "Acetylsalicylic acid" for "aspirin"; the eEML lists that name.'
     max_bytes: 6000
   - run: [get, drug, acetaminophen, essential-medicines, --source, who-eml, --section-limit, "1"]
     expect:

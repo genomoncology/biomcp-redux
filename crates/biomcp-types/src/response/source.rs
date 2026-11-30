@@ -55,6 +55,15 @@ impl SourceOutcome {
         }
     }
 
+    /// Attach a source-specific explanation of the requested data's scope.
+    pub fn guide(&mut self, message: impl Into<Box<str>>) {
+        self.notices.push(SourceNotice::RequestGuidance {
+            data_date: None,
+            message: message.into(),
+            retry_after_seconds: None,
+        });
+    }
+
     /// Replace state and reason together.
     ///
     /// Individual fields remain read-only, including on a mutable outcome.

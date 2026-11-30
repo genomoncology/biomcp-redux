@@ -330,9 +330,15 @@ fn truncated(sources: &[biomcp_types::SourceOutcome]) -> bool {
         s.count
             .zip(s.retrieved_count)
             .is_some_and(|(count, fetched)| count > u64::from(fetched))
-            || s.notices
-                .iter()
-                .any(|n| matches!(n, biomcp_types::SourceNotice::GraphTruncated { .. }))
+            || s.notices.iter().any(|n| match n {
+                biomcp_types::SourceNotice::GraphTruncated { .. } => true,
+                biomcp_types::SourceNotice::RequestGuidance { message, .. }
+                    if s.source == Source::LitSense =>
+                {
+                    message.as_ref() == biomcp_adapters::litsense::cap_notice()
+                }
+                _ => false,
+            })
     })
 }
 /// At the end of the read window, say why rows a source matched past it have no page step.
