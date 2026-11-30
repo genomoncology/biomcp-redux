@@ -1,0 +1,17 @@
+feature: disease-ols
+live_check: public
+story: An exact disease read given a name offers ontology search with the same name.
+replay: disease/name-recovery
+steps:
+  - run: [get, disease, Huntington disease]
+    exit: 2
+    is_error: true
+    expect:
+      /error/code: usage.retired
+      /next/0/kind: configure
+  - follow: configure
+    expect:
+      /status: complete
+      /query/query: Huntington disease
+      /next/0/kind: disambiguate
+      /next/0/args: {includes: 'MONDO:0007739'}
