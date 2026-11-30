@@ -1,6 +1,7 @@
 # 1264 — clinvar-id-get-asks-clinvar
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 4f31e528217937553445f9d5620255f0b1d95aab
 
 Milestone: 10
 
