@@ -303,7 +303,7 @@ mod tests {
         else {
             panic!("an unlisted GenCC label must be reported");
         };
-        assert!(message.as_str().contains("accept yet: Refuted."));
+        assert!(message.contains("accept yet: Refuted."));
         assert!(unlisted_notice(Source::Gencc, &rows[..1]).is_none());
     }
 }
