@@ -25,12 +25,14 @@ steps:
   - run: [get, disease, 'MONDO:0016248', gene-validity, --classification, refuted]
     expect:
       /status: complete
+      /query/classification: Refuted
       /page/total: 3
       /sources/*/count: [3, 0]
       /result/items/*/assertion/classification: [Refuted, Refuted, Refuted]
-  - run: [get, disease, 'MONDO:0016248', gene-validity, --classification, Refuted Evidence]
+  - run: [get, disease, 'MONDO:0016248', gene-validity, --classification, refuted evidence]
     expect:
       /status: complete
+      /query/classification: Refuted Evidence
       /page/total: 3
       /sources/*/count: [0, 3]
       /result/items/*/assertion/classification: [Refuted Evidence, Refuted Evidence, Refuted Evidence]

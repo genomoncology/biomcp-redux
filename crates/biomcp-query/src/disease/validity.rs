@@ -31,12 +31,12 @@ static PUBLISHERS: [Publisher; 2] = [
 ];
 
 pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outcome {
-    if let Some(error) = query
-        .classification()
-        .and_then(validity_classification::refusal)
-    {
-        return empty(biomcp_types::ReplyData::Usage(error));
-    }
+    let listed = query.classification().map(validity_classification::listed);
+    let query = &match listed {
+        Some(Err(error)) => return empty(biomcp_types::ReplyData::Usage(error)),
+        Some(Ok(label)) => query.with_classification(label),
+        None => query.clone(),
+    };
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let mut out = empty(body(query, Vec::new(), Vec::new()));
@@ -65,6 +65,9 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
                 ));
                 if coverage.is_empty() {
                     source.notices.push(order_notice(selected));
+                }
+                if let Some(notice) = unlisted_notice(source.source, &result.rows.value) {
+                    source.notices.push(notice);
                 }
                 let matched = result.rows.value.len() as u64;
                 let before = rows.len();
@@ -191,6 +194,22 @@ fn order_notice(selected: &[Source]) -> SourceNotice {
     guidance(message.into())
 }
 
+fn unlisted_notice(source: Source, rows: &[DiseaseCuration]) -> Option<SourceNotice> {
+    let mut unlisted: Vec<&str> = rows
+        .iter()
+        .filter_map(|row| classification_of(row).map(Text::as_str))
+        .filter(|label| !validity_classification::is_listed(source, label))
+        .collect();
+    unlisted.sort_unstable();
+    unlisted.dedup();
+    (!unlisted.is_empty()).then(|| {
+        guidance(format!(
+            "The export uses classification labels that --classification does not accept yet: {}. These rows are returned when --classification is not given.",
+            unlisted.join(", ")
+        ))
+    })
+}
+
 impl Publisher {
     fn fetch(
         &self,
@@ -218,15 +237,18 @@ fn refresh(out: &mut Outcome, bundle: Bundle) {
 }
 
 fn matches(query: &DiseaseGet, row: &DiseaseCuration) -> bool {
-    let (classification, submitter) = match row {
-        DiseaseCuration::ClinGen { assertion: row, .. } => {
-            (row.classification.as_ref(), row.expert_panel.as_ref())
-        }
-        DiseaseCuration::Gencc { assertion: row, .. } => {
-            (row.classification.as_ref(), row.submitter.as_ref())
-        }
+    let submitter = match row {
+        DiseaseCuration::ClinGen { assertion: row, .. } => row.expert_panel.as_ref(),
+        DiseaseCuration::Gencc { assertion: row, .. } => row.submitter.as_ref(),
     };
-    same(query.classification(), classification) && same(query.submitter(), submitter)
+    same(query.classification(), classification_of(row)) && same(query.submitter(), submitter)
+}
+
+fn classification_of(row: &DiseaseCuration) -> Option<&Text> {
+    match row {
+        DiseaseCuration::ClinGen { assertion: row, .. } => row.classification.as_ref(),
+        DiseaseCuration::Gencc { assertion: row, .. } => row.classification.as_ref(),
+    }
 }
 
 fn same(requested: Option<&Text>, stated: Option<&Text>) -> bool {
@@ -252,4 +274,30 @@ fn body(
         coverage: coverage.into(),
     }
     .with_query(query.clone())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn gencc(classification: &str) -> DiseaseCuration {
+        serde_json::from_value(serde_json::json!({
+            "source": "gencc",
+            "gene_id": "HGNC:7127",
+            "assertion": {"id": "SGC-1", "version": "1", "classification": classification},
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn a_label_missing_from_the_publisher_list_is_named() {
+        let rows = [gencc("Refuted Evidence"), gencc("Refuted"), gencc("Refuted")];
+        let Some(SourceNotice::RequestGuidance { message, .. }) =
+            unlisted_notice(Source::Gencc, &rows)
+        else {
+            panic!("an unlisted GenCC label must be reported");
+        };
+        assert!(message.as_str().contains("accept yet: Refuted."));
+        assert!(unlisted_notice(Source::Gencc, &rows[..1]).is_none());
+    }
 }
