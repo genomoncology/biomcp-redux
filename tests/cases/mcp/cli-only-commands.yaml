@@ -7,25 +7,25 @@ steps:
     is_error: true
     expect:
       /error/code: usage.mcp_unavailable
-      /error/message: version is a CLI command; run biomcp version from the command line
+      /error/message: version is a CLI command. Run biomcp version from the command line
   - mcp: [skill, render]
     offline: true
     is_error: true
     expect:
       /error/code: usage.mcp_unavailable
-      /error/message: skill is a CLI command; use help skill render to read the guide over MCP
+      /error/message: skill is a CLI command. Use help skill render to read the guide over MCP
   - mcp: [mcp-config]
     offline: true
     is_error: true
     expect:
       /error/code: usage.mcp_unavailable
-      /error/message: mcp-config is a CLI command; run biomcp mcp-config from the command line
+      /error/message: mcp-config is a CLI command. Run biomcp mcp-config from the command line
   - mcp: [source, list]
     offline: true
     is_error: true
     expect:
       /error/code: usage.mcp_unavailable
-      /error/message: source list is a CLI command; run biomcp source list from the command line
+      /error/message: source list is a CLI command. Run biomcp source list from the command line
   - mcp: [--offline, saved, show]
     is_error: true
     expect:
