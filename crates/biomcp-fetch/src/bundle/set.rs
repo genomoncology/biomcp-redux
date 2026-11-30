@@ -177,7 +177,15 @@ impl crate::Leg<'_> {
             )),
             retrieved_at: Some(crate::cache::now()),
         };
-        cache.publish(&bundle, None, &metadata, Some(&complete), leg.budget())?;
+        if !cache.publish(
+            &bundle,
+            downloads.holder(),
+            &metadata,
+            Some(&complete),
+            leg.budget(),
+        )? {
+            return Err(leg.failure(Reason::Unavailable, None).into());
+        }
         Ok(store::info(&bundle, &metadata))
     }
 }

@@ -12,6 +12,10 @@ use std::io::{Read, Seek, Write};
 pub(super) struct Parts(Vec<PartFile>);
 
 impl Parts {
+    pub(super) fn holder(&self) -> Option<&str> {
+        self.0.first().map(|download| download.holder.as_str())
+    }
+
     pub(super) fn read<R: Row>(
         &mut self,
         leg: &Leg<'_>,
