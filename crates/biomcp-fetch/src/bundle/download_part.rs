@@ -1,5 +1,7 @@
-use super::{Meta, Part};
-use crate::{CacheError, Deadline, RequestError};
+//! Own a bundle transfer file and reuse the previous holder’s recorded bytes.
+use super::store::{Meta, Part, create_part};
+use crate::{CacheError, Deadline, Leg, RequestError, cache::Cache};
+use biomcp_types::Reason;
 use std::{
     fs,
     io::{Read, Seek, SeekFrom},
@@ -57,7 +59,7 @@ pub(super) fn conditional(
     Ok(headers)
 }
 
-pub(in crate::bundle) fn resume(
+fn resume(
     prior: Option<Part>,
     part: &mut Part,
     file: &mut tempfile::NamedTempFile,
@@ -89,20 +91,71 @@ pub(in crate::bundle) fn resume(
     Ok(())
 }
 
-/// Keep resumable bytes only after this holder stored their matching metadata.
-pub(in crate::bundle) fn finish_failed(
-    cache: &crate::cache::Cache,
-    name: &str,
-    holder: &str,
-    part: &Part,
-    file: tempfile::NamedTempFile,
-    discard: bool,
-) -> Result<(), RequestError> {
-    let cleanup = Deadline::start(Duration::from_secs(1), None);
-    if discard {
-        cache.discard(name, holder, cleanup)?;
-    } else if cache.retain(name, holder, part, cleanup)? {
-        file.keep().map_err(|_| CacheError::Filesystem)?;
+pub(super) struct PartFile {
+    name: String,
+    pub holder: String,
+    pub file: tempfile::NamedTempFile,
+    pub part: Part,
+}
+
+impl PartFile {
+    pub(super) fn claim(
+        leg: &Leg<'_>,
+        name: &str,
+        url: &str,
+        reuse: bool,
+        resume_tsv: bool,
+    ) -> Result<Self, RequestError> {
+        let cache = leg.bundle_cache()?;
+        fs::create_dir_all(&cache.1).map_err(|_| CacheError::Filesystem)?;
+        let file = create_part(&cache.1)?;
+        let holder = file
+            .path()
+            .file_name()
+            .ok_or(CacheError::Internal)?
+            .to_string_lossy()
+            .into_owned();
+        let path = file.path().to_string_lossy().into_owned();
+        let lease = crate::cache::now().saturating_add(
+            i64::try_from(leg.fetch.config.sync_budget.as_secs())
+                .unwrap_or(i64::MAX)
+                .saturating_add(1),
+        );
+        let prior = match cache.claim(name, url, &holder, &path, lease, leg.budget()) {
+            Err(CacheError::Busy) if cache.syncing(name, leg.budget())? => {
+                return Err(leg.failure(Reason::Syncing, None).into());
+            }
+            result => result?,
+        };
+        let mut download = Self {
+            name: name.to_owned(),
+            holder,
+            file,
+            part: Part {
+                path,
+                bytes: 0,
+                etag: None,
+                total: None,
+            },
+        };
+        resume(
+            prior,
+            &mut download.part,
+            &mut download.file,
+            reuse,
+            resume_tsv,
+        )?;
+        Ok(download)
     }
-    Ok(())
+
+    /// Release the lease, retaining the file only for a matching transfer.
+    pub(super) fn finish(mut self, cache: &Cache, discard: bool) -> Result<(), RequestError> {
+        let cleanup = Deadline::start(Duration::from_secs(1), None);
+        if discard {
+            cache.discard(&self.name, &self.holder, cleanup)?;
+        } else if cache.retain(&self.name, &self.holder, &self.part, cleanup)? {
+            self.file.disable_cleanup(true);
+        }
+        Ok(())
+    }
 }

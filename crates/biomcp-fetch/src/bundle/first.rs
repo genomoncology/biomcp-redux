@@ -194,6 +194,17 @@ impl Leg<'_> {
         let Err(error) = fetch(&size) else {
             return Ok(());
         };
+        if matches!(error, RequestError::Source(source) if source.reason == Reason::Syncing) {
+            cache.write_sql(Deadline::start(Duration::from_secs(1), None), |c| {
+                c.execute(
+                    "DELETE FROM bundle_first_read WHERE name=?1 AND until=?2 AND failure IS NULL",
+                    (bundle.name, claim),
+                )
+                .map(drop)
+                .map_err(db_error)
+            })?;
+            return Err(error);
+        }
         let failure = self.first_failure(error, size);
         // Persist the failure even when the download used all of its time.
         let reason = failure
@@ -290,7 +301,7 @@ impl Leg<'_> {
         }
     }
 
-    fn first_notice(&self, message: String, retry_after_seconds: Option<u64>) {
+    pub(super) fn first_notice(&self, message: String, retry_after_seconds: Option<u64>) {
         let notice = SourceNotice::RequestGuidance {
             message: message.into(),
             retry_after_seconds,

@@ -1,5 +1,8 @@
+//! Transfer and publish a single checked bundle.
 use super::{
-    Bundle, BundleSync, MAX_BUNDLE_BYTES, Row, parse,
+    Bundle, BundleSync, MAX_BUNDLE_BYTES, Row,
+    download_part::{PartFile, conditional, header, range, reset, strong},
+    parse,
     store::{self, Meta, Part},
 };
 use crate::{
@@ -10,12 +13,9 @@ use crate::{
 };
 use biomcp_types::Reason;
 use std::{
-    fs,
     io::{Read, Seek, Write},
     time::{Duration, Instant},
 };
-pub(super) mod part;
-use part::{conditional, finish_failed, header, range, reset, resume, strong};
 
 struct Transfer<'a> {
     holder: &'a str,
@@ -59,45 +59,19 @@ impl Leg<'_> {
         {
             return Err(self.failure(Reason::TooLarge, None).into());
         }
-        fs::create_dir_all(&cache.1).map_err(|_| CacheError::Filesystem)?;
-        let mut file = store::create_part(&cache.1)?;
-        let holder = file
-            .path()
-            .file_name()
-            .ok_or(CacheError::Internal)?
-            .to_string_lossy()
-            .into_owned();
-        let path = file.path().to_string_lossy().into_owned();
         let url = format!("{}{}", self.spec.base.trim_end_matches('/'), b.path);
-        let lease = crate::cache::now().saturating_add(
-            i64::try_from(self.fetch.config.sync_budget.as_secs())
-                .unwrap_or(i64::MAX)
-                .saturating_add(1),
-        );
-        let prior = match cache.claim(b.name, &url, &holder, &path, lease, self.budget()) {
-            Err(CacheError::Busy) if cache.syncing(b.name, self.budget())? => {
-                return Err(self.failure(Reason::Syncing, None).into());
-            }
-            result => result?,
-        };
-        let mut part = Part {
-            path,
-            bytes: 0,
-            etag: None,
-            total: None,
-        };
-        resume(
-            prior,
-            &mut part,
-            &mut file,
+        let mut download = PartFile::claim(
+            self,
+            b.name,
+            &url,
             !record,
             matches!(b.format, super::RowFormat::Tsv),
         )?;
-        let complete = part.complete();
+        let complete = download.part.complete();
         let mut transfer = Transfer {
-            holder: &holder,
-            file: &mut file,
-            part: &mut part,
+            holder: &download.holder,
+            file: &mut download.file,
+            part: &mut download.part,
             auto,
             downloaded_bytes: 0,
             complete,
@@ -112,19 +86,20 @@ impl Leg<'_> {
             size.set(transfer.known_size());
         }
         if let Err(error) = result {
-            let keep_complete = transfer.complete
-                && !matches!(error,
-                RequestError::Source(source) if matches!(source.reason, Reason::BadReply | Reason::TooLarge));
+            let complete = transfer.complete;
+            let part = &mut download.part;
+            let keep_complete = complete
+                && !matches!(error, RequestError::Source(source) if source.reason == Reason::BadReply);
             if keep_complete {
                 part.total = Some(part.bytes);
             }
             let discard = !keep_complete
-                && (transfer.complete
+                && (complete
                     || part.complete()
                     || !matches!(b.format, super::RowFormat::Tsv)
                     || !strong(part.etag.as_deref())
                     || part.total.is_some_and(|n| n > MAX_BUNDLE_BYTES));
-            let cleanup = finish_failed(cache, b.name, &holder, &part, file, discard);
+            let cleanup = download.finish(cache, discard);
             if !matches!(error, RequestError::Source(_)) {
                 cleanup?;
             }
@@ -428,6 +403,9 @@ impl Leg<'_> {
         let mut reader = response.body_mut().as_reader();
         let mut buffer = [0u8; 16 * 1024];
         loop {
+            if t.part.total == Some(t.part.bytes) {
+                break;
+            }
             if self.budget().expired() {
                 return Err(self.failure(Reason::DeadlineExceeded, Some(status)).into());
             }

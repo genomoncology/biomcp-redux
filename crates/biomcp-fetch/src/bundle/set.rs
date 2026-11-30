@@ -1,12 +1,11 @@
 //! Complete multi-file publication through the ordinary checked-byte transport.
+use super::set_downloads::Parts;
 use super::{Bundle, BundleInfo, Row, RowFormat, parse, store};
 use crate::{Fetch, Freshness, RequestError, SourceSpec};
 use biomcp_types::Reason;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::marker::PhantomData;
-mod parts;
-use parts::Parts;
 
 /// One independently published part of a complete replacement set.
 #[derive(Clone, Copy, Debug)]

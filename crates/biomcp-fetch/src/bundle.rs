@@ -1,5 +1,6 @@
 //! Indexed published TSV files, independent of individual reply cache entries.
 mod download;
+mod download_part;
 pub(crate) mod first;
 mod manual;
 mod native;
@@ -9,6 +10,7 @@ mod read;
 pub(crate) mod refresh;
 mod replay;
 mod set;
+mod set_downloads;
 mod streamed;
 mod transfer;
 pub use set::{BundlePart, BundleSet, SetRow};

@@ -201,6 +201,10 @@ impl Leg<'_> {
         if crate::retry::wait(std::time::Duration::from_millis(10), self.budget()) {
             Ok(())
         } else {
+            self.first_notice(
+                "The read ran out of time waiting for synchronization to finish.".into(),
+                None,
+            );
             Err(self.failure(Reason::DeadlineExceeded, None).into())
         }
     }
