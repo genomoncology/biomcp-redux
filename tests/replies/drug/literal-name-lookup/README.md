@@ -1,7 +1,8 @@
 # Literal drug-name lookup
 
 BioMCP recorded these public MyChem.info GET replies on 2026-11-30 in job
-j50657. The two spellings of each name use their own recorded searches.
+j50657. The upper- and lower-case cases replay separate searches so a changed request
+spelling misses its recording. The exact record replies are shared across cases.
 The projections retain request and exchange metadata, the search hit IDs,
 scores and order, and the identity fields needed for the named records.
 The three not-found bodies are unchanged.
