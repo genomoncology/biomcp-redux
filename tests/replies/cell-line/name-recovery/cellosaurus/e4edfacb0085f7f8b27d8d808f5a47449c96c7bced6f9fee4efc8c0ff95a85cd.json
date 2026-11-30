@@ -10,8 +10,8 @@
       "delay_ms": 363,
       "retry_after_ms": null,
       "body": {
-        "kind": "sidecar",
-        "value": "e4edfacb0085f7f8b27d8d808f5a47449c96c7bced6f9fee4efc8c0ff95a85cd-0.bin"
+        "kind": "text",
+        "value": "##   query.q: idsy:\"HeLa\"\n##   query.defType: edismax\n##   query.indent: True\n##   query.qf: ac^16 id^16 sy^8 text\n##   query.fl: ac\n##   query.pf: ac^160 id^160 sy^80 text\n##   query.start: 0\n##   query.q.op: AND\n##   query.sort: score desc\n##   query.rows: 0\n##   query.wt: json\n##   query.fields: ac\n##   query.format: txt\n##   QTime: 0\n##   response.numFound: 2355\n\n"
       }
     }
   ]
