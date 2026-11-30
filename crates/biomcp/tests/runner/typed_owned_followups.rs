@@ -187,36 +187,37 @@ fn fresh() -> Result<(), String> {
     let env = Environment::new().map_err(|e| e.to_string())?;
     env.config(&json!({"mcp_tool_mode":"typed","mcp_typed_output_schema":true}))
         .map_err(|e| e.to_string())?;
-    // An unavailable source is a reason a forced re-read can change; offline is not.
-    let globals = env.globals(
-        Some(&fixtures().join("replies/article/annotations/synthetic-500")),
-        false,
-    );
-    let mut args = globals.clone();
-    args.extend(["get", "article", "33123537", "annotations"].map(str::to_owned));
     let output = env
-        .command(env!("CARGO_BIN_EXE_biomcp"), &args)
+        .command(
+            env!("CARGO_BIN_EXE_biomcp"),
+            &["get", "gene", "BRAF", "--offline"].map(str::to_owned),
+        )
         .output()
         .map_err(|e| e.to_string())?;
     let cli: Value = serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;
-    if !cli
-        .get("next")
-        .and_then(Value::as_array)
-        .is_some_and(|steps| steps.iter().any(|step| step["kind"] == "fresh"))
-    {
-        return Err(format!("CLI supplied no force-refresh witness: {cli}"));
+    // Offline is a local setting that a forced re-read cannot change, so neither surface
+    // offers one; the CLI still names its recovery.
+    let steps = cli.get("next").and_then(Value::as_array);
+    if steps.is_none_or(|steps| {
+        steps
+            .iter()
+            .any(|step| step.get("kind") == Some(&json!("fresh")))
+            || !steps
+                .iter()
+                .any(|step| step.get("kind") == Some(&json!("sync")))
+    }) {
+        return Err(format!(
+            "CLI offline recovery offered a fresh read or no sync: {cli}"
+        ));
     }
     let replies = exchange_with_globals(
         &env,
         &[request(
             json!(1),
             "tools/call",
-            crate::runner::protocol::typed_catalog::entity(
-                "get_article",
-                json!({"input":["33123537"],"sections":["annotations"]}),
-            ),
+            crate::runner::protocol::typed_catalog::entity("get_gene", json!({"input":["BRAF"]})),
         )],
-        &globals,
+        &["--offline".into()],
     )?;
     let value = replies
         .first()
