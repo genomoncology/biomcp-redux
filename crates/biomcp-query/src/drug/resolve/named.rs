@@ -39,6 +39,13 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
     let Some(query) = queries.first() else {
         return Vec::new();
     };
+    if query.source() == DrugSource::Ema
+        && biomcp_adapters::ema::is_veterinary(query.input().as_str())
+    {
+        let mut out = status::empty(DrugCard::into_reply(query.clone(), None));
+        crate::drug::ema::scope_notice(&mut out, true);
+        return vec![crate::drug::ema::scope_get(query, out)];
+    }
     let product = cber::for_query(cx, query);
     let deadline = lookup_deadline(cx);
     let search = match DrugSearch::named(query.input().clone(), query.source(), 50) {
@@ -64,6 +71,9 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
     } else {
         name_pages::discover(cx, &search)
     };
+    if crate::drug::ema::scope_only(&discovery) {
+        return vec![crate::drug::ema::scope_get(query, discovery)];
+    }
     if unanswered(&discovery, candidates.is_empty()) {
         return queries
             .iter()

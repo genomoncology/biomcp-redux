@@ -2,6 +2,7 @@
 mod map;
 mod raw;
 mod referrals;
+mod scope;
 use biodata::DrugId;
 use biomcp_fetch::{
     Bundle, Fetch, Find, Freshness, KeyKind, KeyUse, Leg, RequestError, RowFormat, SourceSpec,
@@ -9,6 +10,7 @@ use biomcp_fetch::{
 };
 use biomcp_types::Source;
 use biomcp_types::{DrugCard, DrugHeader, DrugRecords, DrugRegulatory, Section};
+pub use scope::{is_veterinary, veterinary_notice};
 use std::marker::PhantomData;
 use std::time::Duration;
 /// Publisher policy shared by health, request admission and response outcomes.
@@ -52,24 +54,31 @@ pub fn sync(fetch: &Fetch) -> Result<crate::Mapped<biomcp_types::SyncResult>, Re
     Ok(sync)
 }
 /// Literal medicine-name candidates in native bundle order; reads never refresh the bundle.
-pub fn search(leg: &Leg<'_>, query: &str) -> Result<crate::Mapped<Vec<DrugHeader>>, RequestError> {
+pub fn search(leg: &Leg<'_>, query: &str) -> Result<NameMatches<DrugHeader>, RequestError> {
     let (rows, _) = leg.stored_rows(&MEDICINES, Find::Words(query))?;
-    let found = name_headers(&rows, query, false);
-    Ok(crate::Mapped {
-        refusals: found.refusals,
-        value: found.value.into_iter().map(|(header, _)| header).collect(),
-        problems: found.problems,
+    let NameMatches { rows, veterinary } = name_headers(&rows, query, false);
+    Ok(NameMatches {
+        rows: crate::Mapped {
+            refusals: rows.refusals,
+            value: rows.value.into_iter().map(|(header, _)| header).collect(),
+            problems: rows.problems,
+        },
+        veterinary,
     })
+}
+/// The in-scope results of a name lookup and whether it matched veterinary products.
+pub struct NameMatches<T> {
+    /// Human-health records and their mapping diagnostics.
+    pub rows: crate::Mapped<Vec<T>>,
+    /// At least one veterinary match was excluded.
+    pub veterinary: bool,
 }
 /// A name match with its `marketing_authorisation_date`, absent when blank or unreadable.
 pub type Authorised = (DrugHeader, Option<biodata::PartialDate>);
 /// Resolve names from the existing local rows, including snapshots whose older word index omitted generic fields.
 /// Native ID lookup remains indexed; reads never refresh or modify a stored snapshot.
 /// Each match comes with its authorisation date.
-pub fn search_names(
-    leg: &Leg<'_>,
-    query: &str,
-) -> Result<crate::Mapped<Vec<Authorised>>, RequestError> {
+pub fn search_names(leg: &Leg<'_>, query: &str) -> Result<NameMatches<Authorised>, RequestError> {
     let (rows, _) = leg.stored_rows(&MEDICINES, Find::Prefix(KeyKind::Id, ""))?;
     Ok(name_headers(&rows, query, true))
 }
@@ -77,8 +86,9 @@ fn name_headers(
     rows: &[raw::Medicine],
     query: &str,
     only_matches: bool,
-) -> crate::Mapped<Vec<Authorised>> {
+) -> NameMatches<Authorised> {
     let mut problems = fields(None);
+    let mut veterinary = false;
     let value = rows
         .iter()
         .filter_map(|row| {
@@ -104,6 +114,10 @@ fn name_headers(
             if only_matches && matched.is_none() {
                 return None;
             }
+            if is_veterinary(row.record.as_str()) {
+                veterinary = true;
+                return None;
+            }
             problems.record = Some(row.record.clone());
             let mut header = map::header(row, &mut problems);
             header.matched_name = matched;
@@ -115,10 +129,13 @@ fn name_headers(
             Some((header, authorised))
         })
         .collect();
-    crate::Mapped {
-        refusals: crate::Refusal::None,
-        value,
-        problems: problems.list,
+    NameMatches {
+        rows: crate::Mapped {
+            refusals: crate::Refusal::None,
+            value,
+            problems: problems.list,
+        },
+        veterinary,
     }
 }
 fn exact(leg: &Leg<'_>, id: &DrugId) -> Result<Option<raw::Medicine>, RequestError> {
