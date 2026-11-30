@@ -1,6 +1,6 @@
 # 1277 — icite-null-citing-list-empty
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1287
 
 Milestone: 10
 
