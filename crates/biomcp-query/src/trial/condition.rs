@@ -133,7 +133,10 @@ fn obsolete(query: &TrialSearch, out: &mut Outcome, card: &biomcp_types::Disease
             retry_after_seconds: None,
         });
     }
-    for id in replacements.iter().filter(|target| *target != id) {
+    for id in replacements
+        .iter()
+        .filter(|target| *target != id && *target != &card.requested_id)
+    {
         if let Some(request) = crate::next::checked(
             query.with_replacement_condition(id.clone()),
             Source::MyDisease,

@@ -23,6 +23,7 @@ pub(super) fn monarch(cx: &Ctx<'_>, deadline: Deadline<'_>, q: &PhenotypeGet, ou
     let error = reply.as_ref().err().copied();
     out.sources
         .push(status::source(Source::Ols, leg.finish(), error));
+    super::problem(out, Source::Ols, q.id().as_str().parse().ok());
     let ids = match reply {
         Ok(Some(page)) if page.obsolete => {
             out.problems.extend(page.problems);
