@@ -84,17 +84,7 @@ fn finish<T: biomcp_types::ResponseBody<Query = biomcp_types::SyncQuery>>(
         _ => None,
     });
     let reason = source_error.map(|error| error.reason);
-    let source_status = if reason == Some(biomcp_types::Reason::Disabled) {
-        biomcp_types::SourceStatus::Skipped(reason)
-    } else if stale {
-        biomcp_types::SourceStatus::Stale(reason)
-    } else if result.is_ok() {
-        biomcp_types::SourceStatus::Ok
-    } else if reason == Some(biomcp_types::Reason::Syncing) {
-        biomcp_types::SourceStatus::Syncing
-    } else {
-        biomcp_types::SourceStatus::Failed(reason)
-    };
+    let source_status = sync_source_status(reason, stale, result.is_ok());
     let local_error = super::local::kind(result.as_ref().err().copied());
     let mut problems = Vec::new();
     let value = result.ok().map(|mapped| {
@@ -134,6 +124,13 @@ fn finish<T: biomcp_types::ResponseBody<Query = biomcp_types::SyncQuery>>(
         .iter()
         .map(|step| crate::spell::step(step.0, &step.1))
         .collect::<Result<Vec<_>, _>>()?;
+    // Hosted and HTTP servers refuse sync before it runs, so only a working sync sees this.
+    if reason == Some(biomcp_types::Reason::DeadlineExceeded) {
+        envelope.next.push(crate::spell::step(
+            biomcp_types::StepKind::Sync,
+            &biomcp_query::Action::Sync { bundle },
+        )?);
+    }
     crate::incomplete::settle(&mut envelope, Vec::new());
     encoding.encode(
         envelope,
@@ -143,6 +140,24 @@ fn finish<T: biomcp_types::ResponseBody<Query = biomcp_types::SyncQuery>>(
             status.into()
         },
     )
+}
+
+fn sync_source_status(
+    reason: Option<biomcp_types::Reason>,
+    stale: bool,
+    success: bool,
+) -> biomcp_types::SourceStatus {
+    if reason == Some(biomcp_types::Reason::Disabled) {
+        biomcp_types::SourceStatus::Skipped(reason)
+    } else if stale {
+        biomcp_types::SourceStatus::Stale(reason)
+    } else if success {
+        biomcp_types::SourceStatus::Ok
+    } else if reason == Some(biomcp_types::Reason::Syncing) {
+        biomcp_types::SourceStatus::Syncing
+    } else {
+        biomcp_types::SourceStatus::Failed(reason)
+    }
 }
 
 /// Name the limit a sync ran out of and the setting that raises it (0951).

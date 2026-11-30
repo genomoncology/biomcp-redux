@@ -61,8 +61,10 @@ impl Step {
 /// A local copy needs an explicit sync: it is stale, being synced, or its first read hit the
 /// local size or time limit, which a retry of the same read cannot pass (1247).
 pub(crate) fn wants_sync(source: &biomcp_types::SourceOutcome) -> bool {
-    use biomcp_types::SourceState;
-    matches!(source.state, SourceState::Stale | SourceState::Syncing) || over_limit(source)
+    use biomcp_types::{Reason, SourceState};
+    matches!(source.state, SourceState::Stale | SourceState::Syncing)
+        || source.reason == Some(Reason::Offline)
+        || over_limit(source)
 }
 
 /// A bundle's first read stopped at the local size or time limit; nothing is syncing.
