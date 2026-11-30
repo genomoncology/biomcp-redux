@@ -84,6 +84,14 @@ pub(crate) fn http_capacity(
     Ok((calls, connections))
 }
 
+pub(crate) fn hosted_bundle_refresh(settings: &Settings) -> Option<Option<std::time::Duration>> {
+    let file = configured(settings).ok().flatten()?;
+    file.hosted_bundle_refresh.unwrap_or(false).then(|| {
+        file.hosted_bundle_refresh_interval_seconds
+            .map(|seconds| std::time::Duration::from_secs(seconds.get().into()))
+    })
+}
+
 pub(crate) fn hosted_max_use(
     settings: &Settings,
 ) -> Result<crate::command::DeclaredUse, ConfigError> {

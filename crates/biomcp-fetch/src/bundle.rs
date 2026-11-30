@@ -9,6 +9,8 @@ mod publish;
 mod read;
 pub(crate) mod refresh;
 mod replay;
+mod scheduled;
+pub use scheduled::ScheduledBundle;
 mod set;
 mod set_downloads;
 mod streamed;
@@ -181,6 +183,8 @@ pub enum Find<'a> {
     PrefixOrUnindexed(KeyKind, &'a str),
     /// Literal words combined with AND.
     Words(&'a str),
+    /// Return both selections in order from the same snapshot.
+    Then(&'a Find<'a>, &'a Find<'a>),
 }
 /// Public bundle metadata contains no local filenames or provider diagnostics.
 #[derive(Clone, Debug)]

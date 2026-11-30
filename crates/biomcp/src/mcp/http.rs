@@ -90,8 +90,13 @@ pub(crate) fn serve(
         .map_err(|error| StartError::Configuration(error.into()))?;
     let hosted_max_use = crate::config::hosted_max_use(&settings)
         .map_err(|error| StartError::Configuration(error.into()))?;
-    let fetch = crate::config::fetch(&globals, &settings)
-        .map(|fetch| Arc::new(fetch.with_background_refresh()));
+    let fetch = crate::config::fetch(&globals, &settings).map(|fetch| {
+        Arc::new(if globals.hosted {
+            fetch
+        } else {
+            fetch.with_background_refresh()
+        })
+    });
     if let Err(error) = &fetch
         && error.blocks_server_startup()
     {
@@ -135,11 +140,33 @@ pub(crate) fn serve(
     ready.push(b'\n');
     std::io::Write::write_all(&mut std::io::stderr().lock(), &ready)
         .map_err(|_| StartError::Local)?;
+    let _refresh = start_refresh(&service)?;
     connections::run(listener, service, stopped).map_err(|error| {
         record(Err(error));
         StartError::Local
     })
 }
+fn start_refresh(
+    service: &Service,
+) -> Result<Option<crate::command::hosted_refresh::Refresh>, StartError> {
+    let globals = &service.globals;
+    if !globals.hosted || globals.offline || globals.replay.is_some() || globals.record.is_some() {
+        return Ok(None);
+    }
+    let Some(interval) = crate::config::hosted_bundle_refresh(&service.settings) else {
+        return Ok(None);
+    };
+    let Ok(fetch) = &service.fetch else {
+        return Ok(None);
+    };
+    crate::command::hosted_refresh::Refresh::start(fetch, interval, service.hosted_max_use)
+        .map(Some)
+        .map_err(|error| {
+            record(Err(error));
+            StartError::Local
+        })
+}
+
 fn cli_host(host: &str) -> Result<Authority, StartError> {
     Authority::parse(host).ok_or_else(|| {
         let message = format!(

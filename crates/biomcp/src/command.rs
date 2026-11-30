@@ -10,6 +10,7 @@ pub(crate) use context::Context;
 pub(crate) use encoding::{Encoding, Outcome};
 pub(crate) use recheck::recheck;
 mod hosted_keys;
+pub(crate) mod hosted_refresh;
 pub(crate) mod hosted_use;
 pub(crate) use hosted_use::{DeclaredUse, EXCLUDE_HEADER};
 pub(crate) mod local;

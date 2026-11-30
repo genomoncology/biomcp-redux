@@ -1,6 +1,7 @@
 //! Stored FDA companion diagnostic tables with source-owned association selectors.
 mod biomarker;
 mod bundle;
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = bundle::SCHEDULED;
 mod date;
 mod html;
 mod identity;

@@ -346,6 +346,11 @@ fn has_key_kind(c: &Connection, name: &str, key: KeyKind) -> Result<bool, CacheE
 
 fn selected_rows(c: &Connection, name: &str, find: Find<'_>) -> Result<Vec<String>, CacheError> {
     let (query, a, b, k) = match find {
+        Find::Then(first, second) => {
+            let mut rows = selected_rows(c, name, *first)?;
+            rows.extend(selected_rows(c, name, *second)?);
+            return Ok(rows);
+        }
         Find::AnyExact(k, values) => (
             "SELECT row FROM bundle_row WHERE bundle=?1 AND n IN(SELECT n FROM bundle_key WHERE bundle=?1 AND \
                 kind=?4 AND key IN(SELECT value FROM json_each(?2))) ORDER BY n",
