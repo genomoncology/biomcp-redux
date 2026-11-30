@@ -96,7 +96,19 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
         out.sources.push(source);
     }
     let (items, total) = slice(rows, query);
-    for source in &mut out.sources {
+    count_returned(&mut out.sources, &items);
+    let returned = items.len() as u32;
+    out.page = Some(page_info(query.section_offset(), returned, total));
+    out.next
+        .extend(next_page(cx, query, selected, returned, total));
+    out.body = body(query, items, coverage);
+    status::search_for(&mut out, selected);
+    command.finish(deadline.remaining());
+    out
+}
+
+fn count_returned(sources: &mut [SourceOutcome], items: &[DiseaseCuration]) {
+    for source in sources {
         if source.count.is_some() {
             source.retrieved_count = Some(
                 items
@@ -106,14 +118,6 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
             );
         }
     }
-    let returned = items.len() as u32;
-    out.page = Some(page_info(query.section_offset(), returned, total));
-    out.next
-        .extend(next_page(cx, query, selected, returned, total));
-    out.body = body(query, items, coverage);
-    status::search_for(&mut out, selected);
-    command.finish(deadline.remaining());
-    out
 }
 
 fn next_page(

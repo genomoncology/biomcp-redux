@@ -60,20 +60,7 @@ impl From<crate::UsageError> for ErrorEnvelope {
         match usage {
             UsageError::Arguments(arguments) => out.next = out.error.arguments(arguments),
             UsageError::DiseaseValidityClassification { by_source } => {
-                out.error.option = Some("--classification".into());
-                out.error.message = ErrorMessage::ArgumentValue.into();
-                let values = by_source
-                    .values()
-                    .flatten()
-                    .map(crate::Text::as_str)
-                    .collect::<std::collections::BTreeSet<_>>();
-                out.error.valid_values = Some(
-                    values
-                        .into_iter()
-                        .filter_map(|value| crate::Text::new(value).ok())
-                        .collect(),
-                );
-                out.error.valid_values_by_source = Some(by_source);
+                out.error.disease_validity_classification(by_source);
             }
             exclusion @ UsageError::SourceExclusion { .. } => out.error.exclusion(exclusion),
             UsageError::Schema => {
@@ -263,6 +250,18 @@ impl ErrorEnvelope {
 }
 
 impl ErrorDetail {
+    fn disease_validity_classification(
+        &mut self,
+        by_source: std::collections::BTreeMap<String, Box<[crate::Text]>>,
+    ) {
+        let mut values: Vec<_> = by_source.values().flatten().cloned().collect();
+        values.sort_unstable_by(|left, right| left.as_str().cmp(right.as_str()));
+        values.dedup();
+        self.source_selector(None, "--classification".into(), values.into());
+        self.message = ErrorMessage::ArgumentValue.into();
+        self.valid_values_by_source = Some(by_source);
+    }
+
     fn exclusion(&mut self, usage: UsageError) {
         if let UsageError::SourceExclusion {
             value,
