@@ -1,5 +1,6 @@
 //! Persistent servers reload credential snapshots, verified at the local TLS wire.
 use super::{key_registration::invoke, launch::Environment, mcp, network_stub::Stub};
+use biomcp_test_support::wait::machine_wait;
 use serde_json::{Value, json};
 use std::{
     io::{BufRead, BufReader, Write},
@@ -42,7 +43,7 @@ impl Client {
                 input.write_all(b"\n").map_err(|e| e.to_string())?;
                 input.flush().map_err(|e| e.to_string())?;
                 let line = replies
-                    .recv_timeout(Duration::from_secs(20))
+                    .recv_timeout(machine_wait(Duration::from_secs(20)))
                     .map_err(|_| "key reload reply watchdog")??;
                 super::mcp::readable(serde_json::from_str(&line).map_err(|e| e.to_string())?)
             }

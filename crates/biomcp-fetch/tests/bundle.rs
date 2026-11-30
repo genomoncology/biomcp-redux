@@ -5,6 +5,7 @@
     reason = "Fixture failures fail the contract"
 )]
 use biomcp_fetch::Input;
+use biomcp_test_support::wait::machine_wait;
 
 use biomcp_test_support::environment as child_environment;
 mod support;
@@ -198,7 +199,7 @@ impl Child {
         }
     }
     fn finish(&mut self) {
-        let end = std::time::Instant::now() + Duration::from_secs(15);
+        let end = std::time::Instant::now() + machine_wait(Duration::from_secs(15));
         loop {
             if let Some(status) = self.process.try_wait().unwrap() {
                 let mut output = String::new();

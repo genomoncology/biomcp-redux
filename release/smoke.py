@@ -13,6 +13,11 @@ import tempfile
 import time
 import threading
 
+if __package__:
+    from .test_wait import machine_wait
+else:
+    from test_wait import machine_wait
+
 SCHEMA_ID = "biomcp.problem/2"
 
 
@@ -78,7 +83,7 @@ def cache_first_opens(binary, root):
     configuration = root / "config/biomcp"
     configuration.mkdir()
     (configuration / "config.json").write_text(json.dumps({"disable_sources": ["open", "noncommercial", "licensed"]}))
-    barrier = threading.Barrier(9, timeout=60)
+    barrier = threading.Barrier(9, timeout=machine_wait(60))
     for index in range(8):
         (root / f"{index:02}-sqlite.jsonl").write_bytes(b"")
 
@@ -89,7 +94,7 @@ def cache_first_opens(binary, root):
         with (root / f"{index:02}.stdout").open("wb") as stdout, (root / f"{index:02}.stderr").open("wb") as stderr:
             try:
                 result = subprocess.run([str(binary), "health", "--offline"], env=local,
-                                        stdout=stdout, stderr=stderr, timeout=60)
+                                        stdout=stdout, stderr=stderr, timeout=machine_wait(60))
                 status = result.returncode
             except subprocess.TimeoutExpired:
                 status = "watchdog"
@@ -124,7 +129,7 @@ def smoke(binary, runner, fixtures, version, server_args=("serve",), timeout=Non
         runner = Path(runner).resolve()
         fixtures = Path(fixtures).resolve()
         def command(args):
-            result = subprocess.run([str(binary)] + args, env=env, cwd=root, capture_output=True, timeout=60)
+            result = subprocess.run([str(binary)] + args, env=env, cwd=root, capture_output=True, timeout=machine_wait(60))
             if result.returncode or result.stderr:
                 raise ValueError("installed command failed: " + result.stdout.decode() + result.stderr.decode())
             return json.loads(result.stdout)
@@ -197,7 +202,7 @@ def mcp_probe(command, env, root, version, call_args=None):
         {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
         {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "biomcp", "arguments": {"args": call_args}}},
     ]
-    result = subprocess.run(command, input="".join(json.dumps(f) + "\n" for f in frames), env=env, cwd=root, capture_output=True, text=True, timeout=60)
+    result = subprocess.run(command, input="".join(json.dumps(f) + "\n" for f in frames), env=env, cwd=root, capture_output=True, text=True, timeout=machine_wait(60))
     replies = [json.loads(line) for line in result.stdout.splitlines()]
     require(result.returncode == 0 and not result.stderr, "MCP process failed: " + result.stderr)
     require(len(replies) == 3 and {r["id"] for r in replies} == {1, 2, 3}, "MCP response IDs differ")

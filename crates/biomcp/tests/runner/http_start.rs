@@ -1,5 +1,6 @@
 //! Start one isolated HTTP process and retain its validated readiness address.
 use super::{Environment, Server};
+use biomcp_test_support::wait::machine_wait;
 use serde_json::Value;
 #[cfg(unix)]
 use serde_json::json;
@@ -144,7 +145,7 @@ impl Server {
             }
         }));
         let event = receiver
-            .recv_timeout(HTTP_STARTUP_GUARD)
+            .recv_timeout(machine_wait(HTTP_STARTUP_GUARD))
             .map_err(|_| "HTTP readiness event timed out")?
             .map_err(|e| e.to_string())?;
         let event: Value =

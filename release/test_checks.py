@@ -14,6 +14,8 @@ from unittest.mock import patch
 from release import secrets as history_scan
 from release.smoke import SCHEMA_ID, environment, later_suite_timeout
 
+from release.test_wait import machine_wait
+
 
 class ReviewedPublicHistory(unittest.TestCase):
     """Exercise the real append ancestry when its safe scan receipt is supplied."""
@@ -179,7 +181,7 @@ else:
             tool.chmod(0o755)
             script = "from release.smoke import smoke\nimport json, sys\nprint(json.dumps(smoke(*sys.argv[1:])))"
             result = subprocess.run([sys.executable, "-O", "-c", script, str(binary), str(runner), str(root), "1"],
-                                    capture_output=True, text=True, timeout=30)
+                                    capture_output=True, text=True, timeout=machine_wait(30))
             self.assertEqual(result.returncode, 0, result.stderr)
             completed = json.loads(result.stdout.splitlines()[-1])
             commands = [json.loads(line) for line in log.read_text().splitlines()]
@@ -191,7 +193,7 @@ else:
             self.assertEqual(completed["timeout_seconds"], later_suite_timeout(completed["elapsed_seconds"]))
             tool.unlink()
             missing = subprocess.run([sys.executable, "-O", "-c", script, str(binary), str(runner), str(root), "1"],
-                                     capture_output=True, text=True, timeout=30)
+                                     capture_output=True, text=True, timeout=machine_wait(30))
             self.assertNotEqual(missing.returncode, 0)
             self.assertIn("tool-runner", missing.stderr)
 
@@ -233,7 +235,7 @@ else:
                         binary.write_text(f"#!{sys.executable}\nimport json, sys\nprint(json.dumps({{'$id': sys.argv[2]}}) if sys.argv[1] == 'schema' else {output!r})\n")
                     script = "from release.smoke import *\nimport sys\nroot = Path(sys.argv[2])\n" + call
                     result = subprocess.run([sys.executable, "-O", "-c", script, str(binary), str(root)],
-                                            capture_output=True, text=True, timeout=30)
+                                            capture_output=True, text=True, timeout=machine_wait(30))
                     self.assertNotEqual(result.returncode, 0, result.stdout)
                     self.assertIn(message, result.stderr)
 

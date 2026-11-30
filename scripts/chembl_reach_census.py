@@ -11,6 +11,12 @@ from urllib.request import urlopen
 
 from nightly_live_check import PASSED_ENVIRONMENT, build
 
+import sys as _sys
+from pathlib import Path as _Path
+
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait  # noqa: E402
+
 MECHANISMS = 'https://www.ebi.ac.uk/chembl/api/data/mechanism.json'
 PAGE_SIZE = 100
 MOLECULE = re.compile(r'CHEMBL[0-9]+\Z')
@@ -59,7 +65,7 @@ def check_parent(executable, environment, parent, forms):
     reply = subprocess.run(
         [executable, '--format', 'json', 'get', 'drug', parent, 'targets',
          '--source', 'chembl', '--section-limit', '1'],
-        env=environment, capture_output=True, check=False, timeout=45,
+        env=environment, capture_output=True, check=False, timeout=machine_wait(45),
     )
     document = json.loads(reply.stdout)
     section = (document.get('result') or {}).get('targets') or {}

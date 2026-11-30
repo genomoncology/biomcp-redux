@@ -11,6 +11,12 @@ import subprocess
 import sys
 import time
 
+import sys as _sys
+from pathlib import Path as _Path
+
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'target/stress'
 LOAD_PER_CORE = 1.5
@@ -171,7 +177,7 @@ def run_once(name, argv, path):
     with path.open('wb') as output:
         try:
             status = subprocess.run(argv, cwd=ROOT, env=env, stdout=output, stderr=subprocess.STDOUT,
-                                    timeout=HANG_GUARD_SECONDS).returncode
+                                    timeout=machine_wait(HANG_GUARD_SECONDS)).returncode
         except subprocess.TimeoutExpired:
             status = 'hang-guard'
     # A libtest filter that matches nothing exits 0, so a check that ran no test fails.

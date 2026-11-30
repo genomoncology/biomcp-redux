@@ -1,6 +1,7 @@
 use super::resume::answer_resume;
 use super::*;
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
 
 #[test]
 fn auto_download_limit_keeps_owned_part_and_offline_miss_stays_offline() {
@@ -172,7 +173,7 @@ fn wait_for_file_of(folder: &std::path::Path, bytes: u64) {
     let started = std::time::Instant::now();
     while !holds_file_of(folder, bytes) {
         assert!(
-            started.elapsed() < Duration::from_secs(30),
+            started.elapsed() < machine_wait(Duration::from_secs(30)),
             "no {bytes}-byte transfer file"
         );
         std::thread::sleep(Duration::from_millis(5));
@@ -465,7 +466,9 @@ fn replay_external_writer_stays_external_while_an_admission_owner_does_no_sql() 
                 // This watchdog is shorter than the frozen replay budget. A held
                 // no-SQL owner must not turn an external refusal into that wait.
                 assert!(matches!(
-                    result.recv_timeout(Duration::from_secs(30)).unwrap(),
+                    result
+                        .recv_timeout(machine_wait(Duration::from_secs(30)))
+                        .unwrap(),
                     Err(RequestError::Cache(CacheError::Busy))
                 ));
                 Ok(worker)

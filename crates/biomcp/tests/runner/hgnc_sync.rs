@@ -3,6 +3,7 @@ use super::{
     bundle_wait::wait_for_reader, configuration::invoke, launch::Environment, network_stub::Stub,
 };
 use crate::runner::transcript::trial as transcript_trial;
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::{
@@ -129,7 +130,7 @@ impl Pending {
             .stderr(Stdio::null())
             .spawn()
             .map_err(|e| e.to_string())?;
-        let end = Instant::now() + Duration::from_secs(15);
+        let end = Instant::now() + machine_wait(Duration::from_secs(15));
         loop {
             match listener.accept() {
                 Ok((socket, _)) => {
@@ -227,7 +228,7 @@ fn fresh_wait(env: &Environment, pending: &mut Pending) -> Check {
         waiting?;
         complete(
             completion
-                .recv_timeout(Duration::from_secs(15))
+                .recv_timeout(machine_wait(Duration::from_secs(15)))
                 .map_err(|e| e.to_string())??,
         )
     })
@@ -332,7 +333,7 @@ tool_only! {
                         ));
                     });
                     // A watchdog only: the read ends with its own short budget.
-                    Ok(completion.recv_timeout(Duration::from_secs(30)))
+                    Ok(completion.recv_timeout(machine_wait(Duration::from_secs(30))))
                 })
                 .map_err(|e| e.to_string())
         })?

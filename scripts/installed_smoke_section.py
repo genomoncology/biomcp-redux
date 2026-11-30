@@ -13,6 +13,12 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from release.artifacts import inspect
 
+import sys as _sys
+from pathlib import Path as _Path
+
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait  # noqa: E402
+
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -82,7 +88,7 @@ def observe(child, stopped, errors, path):
 def cleanup(pid):
     try:
         os.killpg(pid, signal.SIGTERM)
-        deadline = time.monotonic() + 2
+        deadline = time.monotonic() + machine_wait(2)
         while time.monotonic() < deadline:
             os.killpg(pid, 0)
             time.sleep(0.1)

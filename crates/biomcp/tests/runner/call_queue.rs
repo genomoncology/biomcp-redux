@@ -2,6 +2,7 @@
 //! A blocked settings read holds a slot: every call rereads its credentials from that file.
 use super::{launch::Environment, mcp::request};
 use crate::runner::transcript::trial as transcript_trial;
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 
@@ -186,7 +187,7 @@ fn turn(hosted: bool) -> Result<(), String> {
     writer.write_all(b"{}").map_err(|e| e.to_string())?;
     drop(writer);
     waiting
-        .set_read_timeout(Some(Duration::from_secs(60)))
+        .set_read_timeout(Some(machine_wait(Duration::from_secs(60))))
         .map_err(|e| e.to_string())?;
     waiting
         .read_to_end(&mut response)
@@ -230,7 +231,7 @@ fn hosted_deadline() -> Result<(), String> {
     let sent = std::time::Instant::now();
     let mut waiting = send(server.address, &call(2, json!(["help"])))?;
     waiting
-        .set_read_timeout(Some(std::time::Duration::from_secs(90)))
+        .set_read_timeout(Some(machine_wait(std::time::Duration::from_secs(90))))
         .map_err(|e| e.to_string())?;
     let mut response = String::new();
     std::io::Read::read_to_string(&mut waiting, &mut response)
@@ -284,7 +285,7 @@ fn hosted_left() -> Result<(), String> {
         .lock()
         .map_err(|_| "diagnostic receiver poisoned")?;
     let line = diagnostics
-        .recv_timeout(std::time::Duration::from_secs(60))
+        .recv_timeout(machine_wait(std::time::Duration::from_secs(60)))
         .map_err(|_| "the call whose client left kept its place")?;
     let event: Value = serde_json::from_str(&line).map_err(|e| format!("{e}: {line}"))?;
     if event.get("event") != Some(&json!("mcp_call"))
@@ -358,7 +359,7 @@ impl Stdio {
     }
     fn reply(&self) -> Result<Value, String> {
         self.replies
-            .recv_timeout(std::time::Duration::from_secs(90))
+            .recv_timeout(machine_wait(std::time::Duration::from_secs(90)))
             .map_err(|_| "no reply from the stdio server".to_string())?
     }
     /// Send a call that blocks reading settings, and return once it holds its slot.
@@ -384,7 +385,7 @@ impl Stdio {
         .map_err(|e| e.to_string())?;
         self.send("held", json!(["get", "gene", "KRAS", "--offline"]))?;
         // A writer cannot open until the held call has opened the FIFO for reading.
-        let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        let end = std::time::Instant::now() + machine_wait(std::time::Duration::from_secs(60));
         loop {
             match std::fs::OpenOptions::new()
                 .write(true)

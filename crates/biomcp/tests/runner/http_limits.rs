@@ -1,5 +1,6 @@
 //! Hostile HTTP framing, request budgets, connection capacity and process ownership.
 use super::http::Server;
+use biomcp_test_support::wait::machine_wait;
 use std::{
     io::{Read, Write},
     net::{SocketAddr, TcpStream},
@@ -9,7 +10,7 @@ type Check = Result<(), String>;
 fn closed(address: SocketAddr, data: &[u8]) -> Check {
     let mut socket = TcpStream::connect(address).map_err(|e| e.to_string())?;
     socket
-        .set_read_timeout(Some(Duration::from_secs(4)))
+        .set_read_timeout(Some(machine_wait(Duration::from_secs(4))))
         .map_err(|e| e.to_string())?;
     socket.write_all(data).map_err(|e| e.to_string())?;
     let mut byte = [0];
@@ -62,7 +63,7 @@ pub(super) fn check() -> Check {
     }
     slow_header(server.address)?;
     let mut held = TcpStream::connect(server.address).map_err(|e| e.to_string())?;
-    held.set_read_timeout(Some(Duration::from_secs(4)))
+    held.set_read_timeout(Some(machine_wait(Duration::from_secs(4))))
         .map_err(|e| e.to_string())?;
     server.stop()?;
     let mut byte = [0];
@@ -84,7 +85,7 @@ fn slow_header(address: SocketAddr) -> Check {
     let mut slow = TcpStream::connect(address).map_err(|e| e.to_string())?;
     // Keep the socket timeout beyond the asserted bound so EOF proves closure.
     // The server budget is two seconds; allow scheduler delay under coverage.
-    slow.set_read_timeout(Some(Duration::from_secs(10)))
+    slow.set_read_timeout(Some(machine_wait(Duration::from_secs(10))))
         .map_err(|e| e.to_string())?;
     slow.write_all(b"GET /health HTTP/1.1\r\nX-Slow: ")
         .map_err(|e| e.to_string())?;
@@ -136,7 +137,7 @@ pub(super) fn early_close_proof() -> Check {
     let address = listener.local_addr().map_err(|e| e.to_string())?;
     let peer = std::thread::spawn(move || -> std::io::Result<()> {
         let (mut socket, _) = listener.accept()?;
-        socket.set_read_timeout(Some(Duration::from_secs(4)))?;
+        socket.set_read_timeout(Some(machine_wait(Duration::from_secs(4))))?;
         super::socket_read::read(&mut socket, &mut [0; 1024])?;
         socket.shutdown(std::net::Shutdown::Both)
     });
@@ -156,7 +157,7 @@ fn chunked() -> Check {
                     \"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}";
     let mut socket = TcpStream::connect(server.address).map_err(|e| e.to_string())?;
     socket
-        .set_read_timeout(Some(Duration::from_secs(4)))
+        .set_read_timeout(Some(machine_wait(Duration::from_secs(4))))
         .map_err(|e| e.to_string())?;
     let head = format!(
         "POST /mcp HTTP/1.1\r\nHost: {}\r\nTransfer-Encoding: chunked\r\nContent-Type: \
@@ -327,7 +328,7 @@ fn dropped_peer() -> Check {
         .diagnostics
         .lock()
         .map_err(|_| "HTTP diagnostics receiver poisoned")?
-        .recv_timeout(Duration::from_secs(5))
+        .recv_timeout(machine_wait(Duration::from_secs(5)))
         .map_err(|_| "dropped HTTP peer was not recorded")?;
     if event != "biomcp: HTTP connection failed (InvalidData)" {
         return Err(format!("unsafe or missing connection diagnostic: {event}"));
@@ -432,7 +433,7 @@ fn refused_call_diagnostic(server: &Server) -> Check {
         .lock()
         .map_err(|_| "diagnostic receiver poisoned")?;
     let event = diagnostics
-        .recv_timeout(Duration::from_secs(60))
+        .recv_timeout(machine_wait(Duration::from_secs(60)))
         .map_err(|e| e.to_string())?;
     let event: serde_json::Value = serde_json::from_str(&event).map_err(|e| e.to_string())?;
     if event.get("event") != Some(&serde_json::json!("mcp_call"))
@@ -520,7 +521,7 @@ pub(super) fn hold_settings_reader(
         )
         .map_err(|e| e.to_string())?;
     // A writer cannot open until this call has opened the fresh FIFO for reading.
-    let end = Instant::now() + Duration::from_secs(60);
+    let end = Instant::now() + machine_wait(Duration::from_secs(60));
     loop {
         match std::fs::OpenOptions::new()
             .write(true)

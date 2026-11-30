@@ -10,6 +10,8 @@ import tempfile
 import time
 import unittest
 
+from release.test_wait import machine_wait
+
 ROOT = Path(__file__).resolve().parents[1]
 CARGO = r'''import json, os, pathlib, re, sys, time
 args = sys.argv[1:]
@@ -85,7 +87,7 @@ class ReadyChild(subprocess.Popen):
         if not self.expired and self.args[0] == 'cargo' and '--shard' in self.args:
             self.expired = True
             ready = [pathlib.Path(path) for path in json.loads(os.environ['DEADLINE_READY'])]
-            guard = time.monotonic() + 15
+            guard = time.monotonic() + float(os.environ['MUTATION_TEST_READY_SECONDS'])
             while not all(path.exists() for path in ready):
                 if self.poll() is not None or time.monotonic() >= guard:
                     raise RuntimeError('Native child never became ready')
@@ -109,7 +111,7 @@ class MutationCommands(unittest.TestCase):
         self.root = Path(self.directory.name)
         release = self.root / 'release'
         release.mkdir()
-        for name in ('mutations.py', 'toolchain.py', 'toolchain.json', 'rehearse.py'):
+        for name in ('mutations.py', 'toolchain.py', 'toolchain.json', 'rehearse.py', 'test_wait.py'):
             shutil.copyfile(ROOT / 'release' / name, release / name)
         binary = self.root / 'bin'
         binary.mkdir()
@@ -158,7 +160,7 @@ class MutationCommands(unittest.TestCase):
 
     def call(self, *args, ok=True):
         result = subprocess.run([sys.executable, self.script, *map(str, args)], cwd=self.root,
-                                env=self.env, capture_output=True, text=True, timeout=15)
+                                env=self.env, capture_output=True, text=True, timeout=machine_wait(15))
         if ok:
             self.assertEqual(result.returncode, 0, result.stderr)
         else:
@@ -176,6 +178,7 @@ class MutationCommands(unittest.TestCase):
     def deadline_runner(self, *ready):
         runner = self.root / 'deadline-runner.py'
         runner.write_text(DEADLINE_RUNNER)
+        self.env['MUTATION_TEST_READY_SECONDS'] = str(machine_wait(15))
         self.env['DEADLINE_READY'] = json.dumps([str(path) for path in ready])
         return [sys.executable, str(runner), self.script]
 
@@ -199,7 +202,7 @@ class MutationCommands(unittest.TestCase):
                                   stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
         self.addCleanup(runner.stderr.close)
         self.addCleanup(lambda: runner.poll() is None and runner.kill())
-        deadline = time.monotonic() + 15
+        deadline = time.monotonic() + machine_wait(15)
         while not all((self.root / name).exists() for name in ('nested-ready', 'nested-pid')):
             if runner.poll() is not None or time.monotonic() >= deadline:
                 self.fail('Native descendant never became ready')
@@ -213,11 +216,12 @@ class MutationCommands(unittest.TestCase):
         self.addCleanup(cleanup)
         if cancel:
             runner.terminate()
-        _, error = runner.communicate(timeout=15)
+        _, error = runner.communicate(timeout=machine_wait(15))
         self.assertEqual(runner.returncode, 143 if cancel else 0, error)
         if not cancel:
             self.assert_shared_deadline_wait()
         # A separate native Cargo group must not outlive its runner.
+        deadline = time.monotonic() + machine_wait(15)
         while time.monotonic() < deadline:
             try:
                 os.kill(child, 0)
@@ -393,7 +397,7 @@ class MutationCommands(unittest.TestCase):
         self.env['FAKE_MODE'] = 'interrupted'
         command = self.deadline_runner(self.output / 'shard-0/mutants.out/outcomes.json')
         subprocess.run([*command, 'shard', '--plan', str(self.plan), '--index', '0'],
-                       cwd=self.root, env=self.env, capture_output=True, text=True, timeout=15)
+                       cwd=self.root, env=self.env, capture_output=True, text=True, timeout=machine_wait(15))
         outcomes = self.output / 'shard-0/mutants.out/outcomes.json'
         rows = json.loads(outcomes.read_text())['outcomes']
         outcomes.write_text(json.dumps(dict(outcomes=[
@@ -429,7 +433,7 @@ class MutationCommands(unittest.TestCase):
             if broken:
                 (self.output / 'shard-0/command.json').unlink()
             result = subprocess.run(command, cwd=self.root, env=self.env,
-                                    capture_output=True, text=True, timeout=15)
+                                    capture_output=True, text=True, timeout=machine_wait(15))
             self.assertEqual(result.returncode, int(broken), result.stderr)
             self.assertEqual(json.loads(stage.read_text()),
                              [dict(stage='mutation', exit=int(broken))])
@@ -452,7 +456,7 @@ class MutationCommands(unittest.TestCase):
         self.env['FAKE_MODE'] = 'interrupted'
         command = self.deadline_runner(self.output / 'shard-0/mutants.out/outcomes.json')
         result = subprocess.run([*command, 'shard', '--plan', str(self.plan), '--index', '0'],
-                                cwd=self.root, env=self.env, capture_output=True, text=True, timeout=15)
+                                cwd=self.root, env=self.env, capture_output=True, text=True, timeout=machine_wait(15))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assert_shared_deadline_wait()
         self.call('collect', '--plan', self.plan)

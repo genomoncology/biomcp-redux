@@ -11,6 +11,12 @@ from pathlib import Path
 
 from mcp import Client, StdioServerParameters
 
+import sys as _sys
+from pathlib import Path as _Path
+
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from release.test_wait import machine_wait  # noqa: E402
+
 CURRENT = "2026-07-28"
 LEGACY = "2025-11-25"
 TYPESCRIPT = "@modelcontextprotocol/client"
@@ -20,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 
 async def check_python(case, mode, revision):
     server = StdioServerParameters(**case["server"])
-    async with Client(server, mode=mode, read_timeout_seconds=15) as client:
+    async with Client(server, mode=mode, read_timeout_seconds=machine_wait(15)) as client:
         assert client.protocol_version == revision, client.protocol_version
         call = case["call"]
         listing = await client.list_tools()

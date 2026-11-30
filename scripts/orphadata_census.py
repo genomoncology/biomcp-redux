@@ -16,6 +16,12 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
+import sys as _sys
+from pathlib import Path as _Path
+
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait  # noqa: E402
+
 
 PRODUCT1 = 'https://www.orphadata.com/data/xml/en_product1.xml'
 MYDISEASE = 'https://mydisease.info/v1/disease/ORPHANET%3A{}?fields=mondo%2Cdisease_ontology'
@@ -57,7 +63,7 @@ def capture(folder, source, url, status, media, kind, body):
 
 
 def invoke(command, *args):
-    run = subprocess.run([*command, *args], capture_output=True, timeout=60, check=False)
+    run = subprocess.run([*command, *args], capture_output=True, timeout=machine_wait(60), check=False)
     return run.returncode, json.loads(run.stdout)
 
 

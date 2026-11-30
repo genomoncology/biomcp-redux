@@ -15,6 +15,8 @@ from release.test_licenses import write_payloads
 
 from release.artifacts import binary_archive, platform_tag, wheel
 
+from release.test_wait import machine_wait
+
 
 CANDIDATE = r'''import json, os, pathlib, sys
 args = sys.argv[1:]
@@ -80,7 +82,7 @@ class TimeoutConfiguration(unittest.TestCase):
                 with self.subTest(variable=variable, value=value):
                     env = dict(os.environ, **{variable: value})
                     result = subprocess.run([sys.executable, '-c', script], env=env,
-                                            capture_output=True, text=True, timeout=15)
+                                            capture_output=True, text=True, timeout=machine_wait(15))
                     if value == '0.1':
                         self.assertEqual(result.returncode, 0, result.stderr)
                     else:
@@ -130,7 +132,7 @@ else:
 """
         with tempfile.TemporaryDirectory() as directory:
             result = subprocess.run([sys.executable, '-c', script, directory],
-                                    capture_output=True, text=True, timeout=60)
+                                    capture_output=True, text=True, timeout=machine_wait(60))
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_archive_bootstrap_preserves_tooling_and_product_identity(self):
@@ -270,7 +272,7 @@ else:
                 env['PATH'] = os.defpath
                 result = subprocess.run([sys.executable, 'release/gate.py', '--prepared', '--artifacts', str(output),
                                          '--scratch', str(scratch), '--python', str(selected_python)], env=env,
-                                        capture_output=True, text=True, timeout=120)
+                                        capture_output=True, text=True, timeout=machine_wait(120))
                 if fail:
                     self.assertNotEqual(result.returncode, 0)
                     message = ('unexpected desktop bundle members' if fail in ('LICENSE', 'THIRD-PARTY-NOTICES.txt', 'unexpected')

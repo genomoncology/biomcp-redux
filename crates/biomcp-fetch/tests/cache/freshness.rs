@@ -1,5 +1,6 @@
 use super::*;
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
 #[path = "absence.rs"]
 mod absence;
 
@@ -498,7 +499,7 @@ fn busy_read_is_a_miss_before_the_live_deadline() {
                 // not spend the source budget waiting for the cache connection.
                 server
                     .requests
-                    .recv_timeout(Duration::from_secs(10))
+                    .recv_timeout(machine_wait(Duration::from_secs(10)))
                     .unwrap()
                     .ok();
                 Ok(worker)

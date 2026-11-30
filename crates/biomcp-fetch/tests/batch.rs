@@ -6,6 +6,7 @@
     reason = "Scoped public API tests use checked local fixtures; setup and worker failures must fail the test"
 )]
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
 
 mod support;
 use biomcp_fetch::{Fetch, FetchConfig, KeyUse, Quota, Rate, RequestError, SourceKey};
@@ -84,13 +85,18 @@ fn worker_bound_and_inline_nesting_hold_across_multiple_chunks() {
                 });
                 let (release, wait) = mpsc::channel();
                 sent.send((worker, release)).unwrap();
-                wait.recv_timeout(Duration::from_secs(30)).unwrap();
+                wait.recv_timeout(machine_wait(Duration::from_secs(30)))
+                    .unwrap();
                 nested.into_iter().collect::<Result<Vec<_>, _>>()
             })
         });
         // Every admitted worker overlaps, without assuming which one arrived first.
         let held: Vec<_> = (0..biomcp_fetch::MAX_BATCH_WORKERS)
-            .map(|_| receive.recv_timeout(Duration::from_secs(30)).unwrap())
+            .map(|_| {
+                receive
+                    .recv_timeout(machine_wait(Duration::from_secs(30)))
+                    .unwrap()
+            })
             .collect();
         let mut threads = HashSet::new();
         for (id, release) in held {
@@ -98,7 +104,9 @@ fn worker_bound_and_inline_nesting_hold_across_multiple_chunks() {
             release.send(()).unwrap();
         }
         for _ in biomcp_fetch::MAX_BATCH_WORKERS..chunks.len() {
-            let (id, release) = receive.recv_timeout(Duration::from_secs(30)).unwrap();
+            let (id, release) = receive
+                .recv_timeout(machine_wait(Duration::from_secs(30)))
+                .unwrap();
             threads.insert(id);
             release.send(()).unwrap();
         }
@@ -190,7 +198,9 @@ fn panic_propagates_only_after_other_workers_finish() {
                 })
             }))
         });
-        receive.recv_timeout(Duration::from_secs(30)).unwrap();
+        receive
+            .recv_timeout(machine_wait(Duration::from_secs(30)))
+            .unwrap();
         server.next().ok();
         assert!(worker.join().unwrap().is_err());
         assert_eq!(done.load(Ordering::SeqCst), 1);

@@ -4,6 +4,7 @@
     reason = "Fixture setup and worker failures must fail the contract test"
 )]
 use biomcp_fetch::{BadReply, KeyUse, Quota, Reply, SourceSpec};
+use biomcp_test_support::wait::machine_wait;
 use serde::Deserialize;
 use std::{
     io::{Read, Write},
@@ -65,7 +66,8 @@ impl<T> Request<T> {
 // that are unused in sibling targets sharing this server fixture.
 impl<T> Read for Request<T> {
     fn read(&mut self, bytes: &mut [u8]) -> std::io::Result<usize> {
-        self.peer.set_read_timeout(Some(Duration::from_secs(30)))?;
+        self.peer
+            .set_read_timeout(Some(machine_wait(Duration::from_secs(30))))?;
         self.peer.read(bytes)
     }
 }
@@ -77,7 +79,7 @@ pub(super) struct Server<T = ()> {
 }
 impl<T: Default + Send + 'static> Server<T> {
     pub(super) fn new() -> Self {
-        Self::with_reply_timeout(Duration::from_secs(10))
+        Self::with_reply_timeout(machine_wait(Duration::from_secs(10)))
     }
     pub(super) fn with_reply_timeout(reply_timeout: Duration) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -88,7 +90,7 @@ impl<T: Default + Send + 'static> Server<T> {
             for stream in listener.incoming() {
                 let mut stream = stream.unwrap();
                 stream
-                    .set_read_timeout(Some(Duration::from_secs(10)))
+                    .set_read_timeout(Some(machine_wait(Duration::from_secs(10))))
                     .unwrap();
                 let mut bytes = Vec::new();
                 let mut byte = [0];
@@ -141,7 +143,8 @@ impl<T: Default + Send + 'static> Server<T> {
                     if let Ok(response) = receive.recv_timeout(reply_timeout) {
                         let _ = stream.write_all(&response.bytes);
                         if let Some(continuation) = response.continuation
-                            && let Ok(bytes) = continuation.recv_timeout(Duration::from_secs(10))
+                            && let Ok(bytes) =
+                                continuation.recv_timeout(machine_wait(Duration::from_secs(10)))
                         {
                             let _ = stream.write_all(&bytes);
                         }
@@ -159,7 +162,10 @@ impl<T: Default + Send + 'static> Server<T> {
         }
     }
     pub(super) fn next(&self) -> Request<T> {
-        let request = self.requests.recv_timeout(Duration::from_secs(10)).unwrap();
+        let request = self
+            .requests
+            .recv_timeout(machine_wait(Duration::from_secs(10)))
+            .unwrap();
         if request.text.starts_with("GET ") || request.text.starts_with("HEAD ") {
             assert!(
                 request.body.is_empty(),
@@ -186,7 +192,7 @@ impl<T: Default + Send + 'static> Server<T> {
             base: self.base,
             key,
             quota,
-            deadline: Duration::from_secs(10),
+            deadline: machine_wait(Duration::from_secs(10)),
             command_budget: None,
         }))
     }

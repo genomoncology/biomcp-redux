@@ -1,3 +1,4 @@
+use biomcp_test_support::wait::machine_wait;
 use std::{
     io::{self, Read},
     process::{Child, ExitStatus},
@@ -31,7 +32,7 @@ impl Process {
 
     pub(super) fn finish(mut self) -> Result<(ExitStatus, Vec<u8>, Vec<u8>), String> {
         let started = Instant::now();
-        let deadline = started + WATCHDOG;
+        let deadline = started + machine_wait(WATCHDOG);
         let status = loop {
             if let Some(status) = self.child.try_wait().map_err(|e| e.to_string())? {
                 break status;

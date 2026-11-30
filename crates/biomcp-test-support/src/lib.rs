@@ -11,3 +11,4 @@ pub mod readers;
 pub mod recordings;
 pub mod replay;
 pub mod value;
+pub mod wait;

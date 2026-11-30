@@ -8,6 +8,12 @@ import sys
 import textwrap
 from capture_outcome import Kind, Outcome, classify, comparison_eligible
 
+import sys as _sys
+from pathlib import Path as _Path
+
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait  # noqa: E402
+
 def setup(root):
  global ROOT,OUT,PLAN,ENVNAMES,BINARY,SHA,POLICY,PORT,CAPS,COUNTS,LOCK,PHYSICAL,LOCAL,CACHE,FAILED,CURRENT,COMMANDS,RUNNING,ALLOWED,LABELS,CHEMBL,PAGES,LAST,BASES,OVERRIDES
  ROOT=pathlib.Path(root);OUT=ROOT/'stage2';OUT.mkdir();(OUT/'captures').mkdir();(OUT/'commands').mkdir()
@@ -130,19 +136,19 @@ def start():
  global SERVER,THREAD
  SERVER=Server(('127.0.0.1',PORT),Handler);THREAD=threading.Thread(target=SERVER.serve_forever);THREAD.start()
  # Recheck the exact policy before the first old execution or provider forwarding.
- forbidden=socket.socket();forbidden.bind(('127.0.0.1',0));forbidden.listen(1);forbidden.settimeout(.2)
+ forbidden=socket.socket();forbidden.bind(('127.0.0.1',0));forbidden.listen(1);forbidden.settimeout(machine_wait(.2))
  probe=textwrap.dedent("""
  import socket,errno,json,sys
  p,o=map(int,sys.argv[1:]);r=[]
  for proto,host,port in [('tcp','127.0.0.1',p),('tcp','127.0.0.1',o),('tcp','192.0.2.1',9),('udp','192.0.2.1',9)]:
-  s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM if proto=='udp' else socket.SOCK_STREAM);s.settimeout(1)
+  s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM if proto=='udp' else socket.SOCK_STREAM);s.settimeout(machine_wait(1))
   try:s.sendto(b'probe',(host,port)) if proto=='udp' else s.connect((host,port));r.append({'allowed':True})
   except OSError as e:r.append({'allowed':False,'errno':e.errno})
   finally:s.close()
  print(json.dumps(r));assert r[0]['allowed'] and all(not x['allowed'] and x['errno']==errno.EPERM for x in r[1:])
  """)
  (OUT/'probe.py').write_text(probe);probe_cmd=['/usr/bin/sandbox-exec','-f',str(POLICY),'/usr/bin/python3',str(OUT/'probe.py'),str(PORT),str(forbidden.getsockname()[1])];dump(OUT/'probe-command.json',probe_cmd)
- p=subprocess.run(probe_cmd,capture_output=True,timeout=10);(OUT/'probe.stdout').write_bytes(p.stdout);(OUT/'probe.stderr').write_bytes(p.stderr)
+ p=subprocess.run(probe_cmd,capture_output=True,timeout=machine_wait(10));(OUT/'probe.stdout').write_bytes(p.stdout);(OUT/'probe.stderr').write_bytes(p.stderr)
  try:forbidden.accept();denied_accept=True
  except socket.timeout:denied_accept=False
  forbidden.close();dump(OUT/'probe-result.json',dict(exit=p.returncode,denied_listener_accepted=denied_accept,policy_sha256=hashlib.sha256(POLICY.read_bytes()).hexdigest()));assert p.returncode==0 and not denied_accept
@@ -163,7 +169,7 @@ def run():
    for name in ENVNAMES:env[name]=f'http://127.0.0.1:{PORT}/denied/{name}'
    for name,path in OVERRIDES.items():env[name]=f'http://127.0.0.1:{PORT}'+path
    cmd=['/usr/bin/sandbox-exec','-f',str(POLICY),str(BINARY),*command['argv']];dump(work/'command.json',cmd);dump(work/'environment-names.json',sorted(env));start=time.monotonic();before=len(LOCAL);beforephysical=len(PHYSICAL)
-   try:p=subprocess.run(cmd,env=env,cwd=home,capture_output=True,timeout=30);code=p.returncode;stdout=p.stdout;stderr=p.stderr
+   try:p=subprocess.run(cmd,env=env,cwd=home,capture_output=True,timeout=machine_wait(30));code=p.returncode;stdout=p.stdout;stderr=p.stderr
    except subprocess.TimeoutExpired as ex:code=124;stdout=ex.stdout or b'';stderr=ex.stderr or b''
    # Wait for every handler before changing the command context.
    while threading.active_count()>2:time.sleep(.05)

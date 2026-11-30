@@ -1,4 +1,5 @@
 //! Own an event-driven local TLS HTTP/2 peer with synthetic protobuf messages.
+use crate::wait::machine_wait;
 use biomcp_fetch::{Certificates, KeyUse, Network, SourceSpec, Terms};
 #[expect(
     clippy::disallowed_types,
@@ -229,7 +230,9 @@ impl Fixture {
     }
     /// Wait for the next observed transport event.
     pub fn received(&self) -> Check<Seen> {
-        Ok(self.events.recv_timeout(Duration::from_secs(5))?)
+        Ok(self
+            .events
+            .recv_timeout(machine_wait(Duration::from_secs(5)))?)
     }
     /// Wait until a response message has been written.
     pub fn wait_message(&self) -> Check {
@@ -436,7 +439,7 @@ impl Call {
             thread: Some(thread),
             end: std::time::Instant::now(),
         };
-        call.end = start.recv_timeout(Duration::from_secs(5))?;
+        call.end = start.recv_timeout(machine_wait(Duration::from_secs(5)))?;
         Ok(call)
     }
     /// Report whether the owned caller has completed.

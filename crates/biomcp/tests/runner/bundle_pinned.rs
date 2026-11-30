@@ -4,6 +4,7 @@ use super::{
     bundle_wait::native_body, configuration::invoke, http::Server, launch::Environment,
     mcp::request, network_stub::Stub,
 };
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::{fs, sync::mpsc, time::Duration};
@@ -75,7 +76,7 @@ fn read() -> Result<(), String> {
             _ => Err(format!("hosted reply did not state the copy date: {reply}")),
         });
     let admitted = admission
-        .recv_timeout(Duration::from_secs(15))
+        .recv_timeout(machine_wait(Duration::from_secs(15)))
         .map_err(|e| format!("owned refresh was not admitted: {e}"));
     let stopped = server.stop();
     let fixture = stub.finish().and_then(|requests| {

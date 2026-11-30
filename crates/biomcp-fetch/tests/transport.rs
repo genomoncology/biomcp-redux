@@ -4,6 +4,7 @@ use biomcp_fetch::{
     Arg, BadReply, Credential, Fetch, FetchConfig, KeyPlace, KeyUse, Reply, Secret, SecretName,
     SourceSpec,
 };
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{Reason, Source};
 use serde::Deserialize;
 use std::{
@@ -62,7 +63,7 @@ impl Stub {
             for stream in listener.incoming() {
                 let mut stream = stream.unwrap();
                 stream
-                    .set_read_timeout(Some(Duration::from_secs(10)))
+                    .set_read_timeout(Some(machine_wait(Duration::from_secs(10))))
                     .unwrap();
                 let mut request = Vec::new();
                 let mut byte = [0];

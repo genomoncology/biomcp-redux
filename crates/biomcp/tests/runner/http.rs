@@ -1,6 +1,7 @@
 //! MCP HTTP through the actual process and isolated local sockets.
 use super::launch::Environment;
 use crate::runner::transcript::trial as transcript_trial;
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::{
@@ -98,7 +99,7 @@ impl Server {
         // Native Windows console Ctrl-C is exercised by the platform rehearsal.
         #[cfg(windows)]
         self.child.kill().map_err(|e| e.to_string())?;
-        let end = std::time::Instant::now() + Duration::from_secs(5);
+        let end = std::time::Instant::now() + machine_wait(Duration::from_secs(5));
         loop {
             if let Some(status) = self.child.try_wait().map_err(|e| e.to_string())? {
                 if cfg!(unix) && !status.success() {
@@ -188,7 +189,7 @@ impl Server {
     ) -> Result<(u16, Option<Value>, String), String> {
         let mut socket = TcpStream::connect(self.address).map_err(|e| e.to_string())?;
         socket
-            .set_read_timeout(Some(Duration::from_secs(5)))
+            .set_read_timeout(Some(machine_wait(Duration::from_secs(5))))
             .map_err(|e| e.to_string())?;
         let wire = format!(
             "{method} {path} HTTP/1.1\r\nHost: {host}\r\n{headers}Connection: close\r\nContent-Length: {}\r\n\r\n{body}",

@@ -2,6 +2,7 @@
 
 use biomcp_fetch::{BadReply, Reply};
 use biomcp_fetch::{Fetch, FetchConfig, Input, KeyUse, Read, RequestError, SourceSpec};
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{Reason, Source};
 use flate2::{Compression, write::GzEncoder};
 use serde::Deserialize;
@@ -104,7 +105,7 @@ fn read(encoded: bool, body: Vec<u8>, limit: u64) -> (Result<String, RequestErro
         .map(|received| received.value.answer);
     (
         result,
-        seen.recv_timeout(Duration::from_secs(10))
+        seen.recv_timeout(machine_wait(Duration::from_secs(10)))
             .unwrap_or_default(),
     )
 }

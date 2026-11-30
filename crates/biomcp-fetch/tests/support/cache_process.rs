@@ -5,6 +5,7 @@
     reason = "Fixture setup, child processes and failed source assertions must abort the contract test"
 )]
 use biomcp_fetch::Input;
+use biomcp_test_support::wait::machine_wait;
 
 use biomcp_test_support::evidence;
 
@@ -55,7 +56,7 @@ impl Worker {
             .stderr(Stdio::piped())
             .spawn()
             .unwrap();
-        let end = Instant::now() + Duration::from_secs(15);
+        let end = Instant::now() + machine_wait(Duration::from_secs(15));
         let control = loop {
             match listener.accept() {
                 Ok((stream, _)) => break stream,
@@ -75,8 +76,8 @@ impl Worker {
         };
         if let Err(error) = control
             .set_nonblocking(false)
-            .and_then(|()| control.set_read_timeout(Some(Duration::from_secs(15))))
-            .and_then(|()| control.set_write_timeout(Some(Duration::from_secs(15))))
+            .and_then(|()| control.set_read_timeout(Some(machine_wait(Duration::from_secs(15)))))
+            .and_then(|()| control.set_write_timeout(Some(machine_wait(Duration::from_secs(15)))))
         {
             failure(&mut process, &format!("control settings: {error}"));
         }
@@ -246,7 +247,7 @@ fn child() {
     let base = Box::leak(std::env::var("CACHE_BASE").unwrap().into_boxed_str());
     let mut control = TcpStream::connect(std::env::var("CACHE_CONTROL").unwrap()).unwrap();
     control
-        .set_read_timeout(Some(Duration::from_secs(15)))
+        .set_read_timeout(Some(machine_wait(Duration::from_secs(15))))
         .unwrap();
     event(&mut control, b'S');
     control.write_all(b"O").unwrap();

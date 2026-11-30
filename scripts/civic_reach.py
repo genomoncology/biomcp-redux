@@ -11,6 +11,12 @@ import subprocess
 import tempfile
 from urllib.request import urlopen
 
+import sys as _sys
+from pathlib import Path as _Path
+
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait  # noqa: E402
+
 NIGHTLY = "https://civicdb.org/downloads/nightly/nightly-"
 KINDS = ("gene_with_caid", "gene_without_caid", "factor", "fusion", "region")
 ROUTES = ("variant", "drug", "profile", "any")
@@ -39,7 +45,7 @@ def index(rows, key):
 def source_route(binary, env, command, *, optional=False):
     result = subprocess.run(
         [binary, "--offline", "--format", "json", "get", *command],
-        env=env, capture_output=True, check=False, timeout=30,
+        env=env, capture_output=True, check=False, timeout=machine_wait(30),
     )
     body = json.loads(result.stdout)
     if result.returncode == 2 and body.get("error", {}).get("code") == "usage.arguments":
@@ -54,7 +60,7 @@ def replay_evidence(binary, env, case, collection):
     replay = str(Path("tests/replies") / case["replay"])
     result = subprocess.run(
         [binary, "--format", "json", "--replay", replay, *case["steps"][0]["run"]],
-        env=env, capture_output=True, check=True, timeout=30,
+        env=env, capture_output=True, check=True, timeout=machine_wait(30),
     )
     node = json.loads(result.stdout)["result"]
     for part in collection.split("/"):

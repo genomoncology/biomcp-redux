@@ -1,5 +1,6 @@
 //! Exercise the real cancellation supervisor against a started, deliberately stalled resolver.
 use super::{Stop, bounded};
+use biomcp_test_support::wait::machine_wait;
 #[expect(
     clippy::disallowed_types,
     reason = "Import only the counter or cell owned by this test fixture"
@@ -61,5 +62,6 @@ fn stalled_dns_returns_at_deadline_without_starting_a_stream() {
     runtime.shutdown_timeout(Duration::ZERO);
     // The one approved detached system lookup finishes after its controlled release.
     release.send(()).unwrap();
-    done.recv_timeout(Duration::from_secs(5)).unwrap();
+    done.recv_timeout(machine_wait(Duration::from_secs(5)))
+        .unwrap();
 }
