@@ -50,7 +50,10 @@
         "/result/items/0/association/object/id": "MONDO:0007363",
         "/sources/0/source": "mydisease",
         "/sources/0/notices/0/message": "ORPHA:115 was read as MONDO:0007363, the MONDO record whose cross-reference mydisease:mondo.xrefs.orphanet states ORPHANET:115; a MONDO cross-reference may be broader than the code asked for.",
-        "/sources/1/source": "monarch"
+        "/sources/1/source": "monarch",
+        "/sources/1/notices/*/message": {
+          "includes": "Monarch includes gene associations for descendant diseases."
+        }
       }
     },
     {

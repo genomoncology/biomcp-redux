@@ -8,9 +8,9 @@ biodata::wire_enum! { described
         Xrefs => "xrefs",
         /// Parent terms.
         Hierarchy => "hierarchy",
-        /// Gene associations.
+        /// Includes descendant diseases.
         Genes => "genes",
-        /// Phenotype associations.
+        /// Includes descendants and negated rows.
         Phenotypes => "phenotypes",
         /// Incidence by stage.
         Incidence => "incidence",
