@@ -52,6 +52,9 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
         }
     };
     let (mut discovery, mut candidates) = discover(cx, query, &search, product, unsettled);
+    if crate::drug::ema::scope_only(&discovery) {
+        return vec![crate::drug::ema::scope_get(query, discovery)];
+    }
     if unanswered(&discovery, candidates.is_empty()) {
         return queries
             .iter()
