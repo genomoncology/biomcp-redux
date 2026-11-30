@@ -1,5 +1,6 @@
 //! Checked Europe PMC core records and their JATS document boundary.
 use super::SPEC;
+mod fragment;
 use crate::native_text::NativeText;
 use crate::{
     Mapped,
@@ -9,6 +10,7 @@ use crate::{
 use crate::{jats, pmc_oa};
 use biodata::{Doi, EuropePmcId, PartialDate, Pmcid, Pmid, Text};
 use biomcp_fetch::Input;
+use fragment::fragment;
 
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, Reply, ReplyMetadata, RequestError};
 use biomcp_types::{AbstractPart, Article};
@@ -153,25 +155,10 @@ pub(super) fn article(
         .and_then(|journal| p.source_field("journal", journal.title))
         .or(publisher);
     let doi = p.field("doi", raw.doi);
-    let identity = preprint
-        .clone()
-        .map(biomcp_types::ArticleInput::EuropePmc)
-        .or_else(|| doi.clone().map(biomcp_types::ArticleInput::Doi));
     let value = Article {
         book_title: None,
         bookshelf_url: None,
-        text_withheld: if leg.disabled_use(biomcp_types::Use::PerRecord)
-            && !crate::article_rights::permitted(
-                raw.license
-                    .as_ref()
-                    .and_then(Field::as_ref)
-                    .map(|code| pmc_oa::license(code)),
-                true,
-            ) {
-            identity.as_ref().map(crate::article_rights::text_withheld)
-        } else {
-            None
-        },
+        text_withheld: withheld(leg, raw.license.as_ref(), preprint.as_ref(), doi.as_ref()),
         europepmc_id: preprint,
         pmid: p.field("pmid", raw.pmid),
         doi,
@@ -194,6 +181,29 @@ pub(super) fn article(
         meta,
     ))
 }
+fn withheld(
+    leg: &Leg<'_>,
+    license: Option<&Field<String>>,
+    preprint: Option<&EuropePmcId>,
+    doi: Option<&Doi>,
+) -> Option<biomcp_types::WithheldArticleText> {
+    use biomcp_types::ArticleInput;
+    let license = license
+        .and_then(Field::as_ref)
+        .map(|code| pmc_oa::license(code));
+    if !leg.disabled_use(biomcp_types::Use::PerRecord)
+        || crate::article_rights::permitted(license, true)
+    {
+        return None;
+    }
+    preprint
+        .cloned()
+        .map(ArticleInput::EuropePmc)
+        .or_else(|| doi.cloned().map(ArticleInput::Doi))
+        .as_ref()
+        .map(crate::article_rights::text_withheld)
+}
+
 /// Read JATS with the license owned by its core record, rather than inferring license XML.
 pub fn read(
     leg: &Leg<'_>,
@@ -259,45 +269,4 @@ pub fn read(
         value: Some(value),
         problems: p.list,
     })
-}
-
-// Europe PMC abstractText is an HTML fragment. A comparison such as p<0.001 is
-// text, not a tag; escape that literal before the checked XML boundary. Broken
-// tags still fail that boundary, and no markup or decoded text is discarded.
-fn fragment(mut html: &str) -> Result<String, BadReply> {
-    let mut xml = String::from("<abstract>");
-    while let Some(start) = html.find('<') {
-        xml.push_str(&html[..start]);
-        html = &html[start..];
-        if !html
-            .as_bytes()
-            .get(1)
-            .is_some_and(|c| c.is_ascii_alphabetic() || matches!(c, b'/' | b'!' | b'?'))
-        {
-            xml.push_str("&lt;");
-            html = &html[1..];
-            continue;
-        }
-        // Consume a whole markup event, so comparisons in CDATA stay literal
-        // and malformed attributes cannot be repaired into accepted markup.
-        let mut reader = quick_xml::Reader::from_str(html);
-        reader.config_mut().check_end_names = false;
-        reader.config_mut().allow_unmatched_ends = true;
-        match reader.read_event().map_err(|_| BadReply)? {
-            quick_xml::events::Event::Start(tag) | quick_xml::events::Event::Empty(tag) => {
-                for attribute in tag.attributes() {
-                    if attribute.map_err(|_| BadReply)?.value.contains('<') {
-                        return Err(BadReply);
-                    }
-                }
-            }
-            _ => {}
-        }
-        let end = reader.buffer_position() as usize;
-        xml.push_str(&html[..end]);
-        html = &html[end..];
-    }
-    xml.push_str(html);
-    xml.push_str("</abstract>");
-    Ok(xml)
 }
