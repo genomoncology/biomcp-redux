@@ -170,12 +170,14 @@ fn pivots(out: &mut Outcome, rows: &[OrcidWorkGroup]) {
                 &mut out.problems,
             )
             .map(biomcp_types::ArticleInput::Pmid),
-            Some("doi") => crate::next::checked(
+            // DOI-only works stay listed without a step: article reads by DOI often end
+            // absent or time out.
+            Some("pmc") => crate::next::checked(
                 id.id.as_str().parse(),
                 biomcp_types::Source::Orcid,
                 &mut out.problems,
             )
-            .map(biomcp_types::ArticleInput::Doi),
+            .map(biomcp_types::ArticleInput::Pmcid),
             _ => None,
         };
         if let Some(input) = input
