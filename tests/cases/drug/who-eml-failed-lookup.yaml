@@ -1,0 +1,15 @@
+feature: drug-who-eml
+story: An empty WHO eEML search cannot establish absence when a lookup for other names failed.
+live_check: Recorded only because the name lookup rejection can change.
+replay: drug/who-eml-failed-lookup
+steps:
+  - run: [get, drug, lopinavir/ritonavir, essential-medicines, --source, who-eml]
+    exit: 4
+    expect:
+      /status: failed
+      /query/input: lopinavir/ritonavir
+      /sources/0/source: who-eml
+      /sources/0/state: ok
+      /sources/1/source: mychem
+      /sources/1/state: failed
+      /sources/1/reason: rejected
