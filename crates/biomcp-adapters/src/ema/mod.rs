@@ -67,6 +67,7 @@ pub fn search(leg: &Leg<'_>, query: &str) -> Result<NameMatches<DrugHeader>, Req
     })
 }
 /// The in-scope results of a name lookup and whether it matched veterinary products.
+#[derive(Debug)]
 pub struct NameMatches<T> {
     /// Human-health records and their mapping diagnostics.
     pub rows: crate::Mapped<Vec<T>>,
