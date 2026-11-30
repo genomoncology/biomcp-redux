@@ -19,16 +19,20 @@ pub(super) fn run(
     let mut local = None;
     let mut dropped = false;
     let mut problems = Vec::new();
-    let mut source = status::source(GeneSection::ClinGen.source(), LegReport::default(), None);
+    let mut error = None;
+    let mut report = LegReport::default();
+    let source = GeneSection::ClinGen.source();
+    let mut details = status::source(source, LegReport::default(), None);
     let values = genes
         .iter()
         .map(|(id, gene)| {
             let validity = clingen::validity(&leg, *id, &gene.symbol);
             let validity_error = validity.as_ref().err().copied();
-            let validity_status = part_status(&leg, validity_error);
+            let validity_status = part_status(&leg, validity_error, &mut report);
             let dosage = clingen::dosage(&leg, *id, &gene.symbol);
             let dosage_error = dosage.as_ref().err().copied();
-            let dosage_status = part_status(&leg, dosage_error);
+            let dosage_status = part_status(&leg, dosage_error, &mut report);
+            error = dosage_error.or(validity_error).or(error);
             local = local
                 .or(validity_error.and_then(status::local))
                 .or(dosage_error.and_then(status::local));
@@ -65,9 +69,14 @@ pub(super) fn run(
                 actionability: single_gene
                     .then(|| Box::new(read_actionability(cx, deadline, gene))),
             };
-            (*id, SectionValue::ClinGen(section(data, &mut source)))
+            (*id, SectionValue::ClinGen(section(data, &mut details)))
         })
         .collect();
+    let mut source = status::source(source, report, error);
+    // Keep the validity and dosage reason when either summary read was incomplete.
+    if source.state == SourceState::Ok {
+        status::retain_source_state(&mut source, &details);
+    }
     SectionResult {
         dropped,
         values,
@@ -77,27 +86,25 @@ pub(super) fn run(
     }
 }
 
-fn section(data: ClinGenGene, source: &mut SourceOutcome) -> Section<ClinGenGene> {
+fn section(data: ClinGenGene, details: &mut SourceOutcome) -> Section<ClinGenGene> {
     let actionability = data
         .actionability
         .iter()
         .flat_map(|value| [&value.adult.status, &value.pediatric.status]);
-    let parts = [&data.validity_status, &data.dosage_status]
-        .into_iter()
-        .chain(data.dosage_evidence_status.iter())
-        .chain(actionability);
-    let mut disabled = true;
+    let parts = data.dosage_evidence_status.iter().chain(actionability);
+    let mut disabled = data.validity_status.reason == Some(Reason::Disabled)
+        && data.dosage_status.reason == Some(Reason::Disabled);
     for part in parts {
         disabled &= part.reason == Some(Reason::Disabled);
-        if part.state != SourceState::Ok || source.state == SourceState::Ok {
-            status::retain_source_state(source, part);
+        if part.state != SourceState::Ok {
+            status::retain_source_state(details, part);
         }
     }
     if disabled {
-        Section::unavailable(source.source, Reason::Disabled)
+        Section::unavailable(details.source, Reason::Disabled)
     } else {
         Section::Data {
-            source: source.source,
+            source: details.source,
             data,
         }
     }
@@ -147,6 +154,16 @@ fn dosage_evidence(
     (evidence, Some(source))
 }
 
-fn part_status(leg: &Leg<'_>, error: Option<RequestError>) -> SourceOutcome {
-    status::source(GeneSection::ClinGen.source(), leg.take_report(), error)
+fn part_status(
+    leg: &Leg<'_>,
+    error: Option<RequestError>,
+    combined: &mut LegReport,
+) -> SourceOutcome {
+    let report = leg.take_report();
+    combined.stale |= report.stale;
+    combined.failures.extend(report.failures.iter().copied());
+    combined
+        .cache_problems
+        .extend(report.cache_problems.iter().copied());
+    status::source(GeneSection::ClinGen.source(), report, error)
 }
