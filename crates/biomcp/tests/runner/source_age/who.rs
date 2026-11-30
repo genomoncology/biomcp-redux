@@ -99,13 +99,23 @@ pub(super) fn stale_alias_miss() -> Check {
     env.config(&json!({"mcp_tool_mode": "typed"}))
         .map_err(|e| e.to_string())?;
     let name = "lopinavir/ritonavir";
-    let who = ["get", "drug", name, "essential-medicines", "--source", "who-eml"]
-        .map(str::to_owned);
+    let who = [
+        "get",
+        "drug",
+        name,
+        "essential-medicines",
+        "--source",
+        "who-eml",
+    ]
+    .map(str::to_owned);
     let capture = "drug/who-eml-failed-lookup";
     let current = env.root().join("current");
     copy_capture(capture, &current, |source, record| {
-        if source == "mychem" && record["exchanges"][0]["status"] == 400 {
-            record["exchanges"][0] = json!({
+        if source == "mychem"
+            && let Some(exchange) = record.pointer_mut("/exchanges/0")
+            && exchange.get("status") == Some(&json!(400))
+        {
+            *exchange = json!({
                 "status": 200,
                 "content_type": "application/json",
                 "delay_ms": 0,
@@ -125,9 +135,15 @@ pub(super) fn stale_alias_miss() -> Check {
     let globals = env.globals(Some(&rejected), false);
     let plain = ["get", "drug", name].map(str::to_owned);
     let who_arguments = json!({"id": name, "section": "essential-medicines", "source": "who-eml"});
-    for (args, get) in [(&who[..], who_arguments), (&plain[..], json!({"id": name}))] {
+    for (args, get) in [
+        (who.as_slice(), who_arguments),
+        (plain.as_slice(), json!({"id": name})),
+    ] {
         let cli = command(&env, args, &globals, 4)?;
         stale_failure(&cli, "mychem", Some("failed"))?;
+        if get.get("source").is_some() && cli.pointer("/sources/0/state") != Some(&json!("ok")) {
+            return Err(format!("expected a current WHO eEML miss: {cli}"));
+        }
         let mcp = research::call_checked(
             &env,
             "drug",
