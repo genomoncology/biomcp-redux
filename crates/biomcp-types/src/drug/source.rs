@@ -262,10 +262,7 @@ impl DrugSource {
             return false;
         }
         let value = input.to_string();
-        value.len() == 10
-            && value
-                .bytes()
-                .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
+        self.name_or_key(&value)
             || value.bytes().all(|b| b.is_ascii_digit() || b == b'-')
                 && value.bytes().any(|b| b.is_ascii_digit())
             || value.len() == 27
@@ -275,5 +272,16 @@ impl DrugSource {
             || value.starts_with("CHEMBL")
             || value.starts_with("DB") && value[2..].bytes().all(|b| b.is_ascii_digit())
             || value.bytes().all(|b| b.is_ascii_digit())
+    }
+}
+
+impl DrugSource {
+    /// Unprefixed MyChem keys share their spelling with some drug names.
+    pub(super) fn name_or_key(self, value: &str) -> bool {
+        self == Self::Mychem
+            && value.len() == 10
+            && value
+                .bytes()
+                .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
     }
 }
