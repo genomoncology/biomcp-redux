@@ -48,7 +48,7 @@ pub(crate) fn settle<B: ResponseBody>(envelope: &mut Envelope<B>, named: Vec<Inc
         let fallback = envelope.sources.first().map(|row| row.source);
         walk(&result, "/result".into(), fallback, &mut marks);
     }
-    if envelope.status == Status::Complete && (!found.is_empty() || marks.unread_section) {
+    if envelope.status == Status::Complete && (!found.is_empty() || marks.unread) {
         envelope.status = Status::Partial;
     }
     if envelope.status != Status::Partial {
@@ -104,8 +104,8 @@ pub(crate) fn projected_purpose(reply: &mut Value) {
 struct Marks {
     /// Nodes marked missing.
     missing: Vec<Incomplete>,
-    /// At least one requested section was skipped or unavailable.
-    unread_section: bool,
+    /// A requested section was skipped or unavailable, or a nested source failed.
+    unread: bool,
 }
 
 /// A record or field the source sent but BioMCP refused: one entry per source and code.
@@ -165,8 +165,11 @@ fn walk(value: &Value, at: String, source: Option<Source>, marks: &mut Marks) {
                     .get("reason")
                     .and_then(|value| serde_json::from_value(value.clone()).ok());
                 // A nested source outcome carries `use` and can describe an optional read.
-                marks.unread_section |=
-                    matches!(state, "skipped" | "unavailable") && !map.contains_key("use");
+                marks.unread |= if map.contains_key("use") {
+                    state == "failed"
+                } else {
+                    matches!(state, "skipped" | "unavailable")
+                };
                 marks.missing.extend(entry(at, source, reason));
                 return;
             }
