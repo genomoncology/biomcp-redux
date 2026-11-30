@@ -88,10 +88,6 @@ impl<'a> Store<'a> {
                 .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
                 .map_err(|error| db(error))?;
             biomcp_fetch::check_owners(&tx, &[OWNER])?;
-            tx.execute_batch(&format!("DROP TABLE IF EXISTS {table}"))
-                        .map_err(|error| db(error))?;
-                }
-            }
             tx.execute_batch(include_str!("schema.sql"))
                 .map_err(|error| db(error))?;
             tx.execute(
