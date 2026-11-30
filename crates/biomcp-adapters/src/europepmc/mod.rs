@@ -3,6 +3,7 @@ use crate::native_text::NativeText;
 use biomcp_fetch::{Input, Read};
 mod access;
 mod core;
+mod fragment;
 use crate::{
     mapped::{Problems, record},
     quotas,
@@ -17,6 +18,8 @@ use biomcp_fetch::{
 use biomcp_types::ArticleHeader;
 use biomcp_types::{ArticleItem, ArticleKey, ArticleSort, Source};
 pub use core::{core, read};
+mod doi;
+pub use doi::by_doi;
 use serde::Deserialize;
 use std::time::Duration;
 /// Public search policy with a conservative local quota.
@@ -50,18 +53,7 @@ pub struct Search {
 }
 /// Fetch one metadata page in the requested provider order.
 pub fn search(leg: &Leg<'_>, term: &str, sort: ArticleSort) -> Result<Search, RequestError> {
-    let mut args = vec![
-        ("query", Arg::Text(term)),
-        ("format", Arg::Text("json")),
-        ("resultType", Arg::Text("lite")),
-        ("pageSize", Arg::Num(100)),
-    ];
-    if sort == ArticleSort::Date {
-        args.push(("sort", Arg::Text("FIRST_PDATE_D desc")));
-    }
-    let raw = leg
-        .call(&SEARCH, Input::Params(&args), Read::<Raw>::json())?
-        .value;
+    let raw = search_rows(leg, term, sort)?;
     let mut problems = Vec::new();
     let mut refusals = crate::Refusal::None;
     let items = raw
@@ -84,6 +76,20 @@ pub fn search(leg: &Leg<'_>, term: &str, sort: ArticleSort) -> Result<Search, Re
         items,
         problems,
     })
+}
+fn search_rows(leg: &Leg<'_>, term: &str, sort: ArticleSort) -> Result<Raw, RequestError> {
+    let mut args = vec![
+        ("query", Arg::Text(term)),
+        ("format", Arg::Text("json")),
+        ("resultType", Arg::Text("lite")),
+        ("pageSize", Arg::Num(100)),
+    ];
+    if sort == ArticleSort::Date {
+        args.push(("sort", Arg::Text("FIRST_PDATE_D desc")));
+    }
+    Ok(leg
+        .call(&SEARCH, Input::Params(&args), Read::<Raw>::json())?
+        .value)
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
