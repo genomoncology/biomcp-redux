@@ -169,21 +169,20 @@ fn disclose(query: &AdverseEventSearch, saved: &Saved, out: &mut Outcome) {
         return;
     };
     let widened = saved.names.len() > typed(query).len();
-    // When the lookup supplied no alternatives, input and names already show what was sent.
-    let message = if !widened
+    // The query and native expression already identify one unchanged name.
+    if saved.names.len() == 1
         && !saved.rejected
-        && !saved.unsettled.is_empty()
+        && saved.unsettled.is_empty()
         && saved.left_out.is_empty()
     {
-        saved.unsettled.join(". ")
-    } else {
-        search_names::compact(
-            COUNTS_ONCE,
-            (widened, saved.rejected),
-            &saved.unsettled,
-            &saved.left_out,
-        )
-    };
+        return;
+    }
+    let message = search_names::compact(
+        COUNTS_ONCE,
+        (widened, saved.rejected),
+        &saved.unsettled,
+        &saved.left_out,
+    );
     if let Some(source) = out
         .sources
         .iter_mut()

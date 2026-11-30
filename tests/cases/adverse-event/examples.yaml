@@ -16,6 +16,7 @@
       "expect": {
         "/status": "complete",
         "/result/sort": "receipt-desc",
+        "/sources/0/notices/*/kind": {"excludes": "drug-name-search"},
         "/result/items/0/id": "100",
         "/result/items": {
           "count": 5
