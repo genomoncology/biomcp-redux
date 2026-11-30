@@ -84,46 +84,36 @@ fn rejected_rows_preserve_siblings_and_survive_revalidation_and_reuse() {
 }
 
 #[test]
-fn opening_older_bundle_metadata_keeps_rows_without_rejections() {
+fn obsolete_predecessor_is_skipped_without_reading_its_bundle() {
     let server = support::Server::new();
     let bundle = declared(&server);
     let directory = tempfile::tempdir().unwrap();
-    let path = directory.path().join("cache.sqlite");
+    let path = directory.path().join("old.sqlite");
     let fetch = cached(&path);
     sync_reply(&fetch, &bundle, &server, 200, "", TSV).unwrap();
     drop(fetch);
-    let database = rusqlite::Connection::open(&path).unwrap();
-    database
-        .execute_batch("DROP TABLE bundle_rejection;
-            UPDATE meta SET version=4 WHERE owner='biomcp-fetch';
-            INSERT INTO reply(key,source,url,status,content_type,body,fetched_at,fresh_until)
-                VALUES(x'01','test','https://example.test/retained',200,'application/octet-stream',x'00ff',12,34);
-            CREATE TABLE foreign_data(value TEXT);
-            INSERT INTO foreign_data VALUES('retained foreign bytes');
-            INSERT INTO meta VALUES('foreign-owner',99);")
+    rusqlite::Connection::open(&path)
+        .unwrap()
+        .execute_batch(
+            "DROP TABLE bundle_rejection;
+            UPDATE meta SET version=4 WHERE owner='biomcp-fetch';",
+        )
         .unwrap();
-    drop(database);
-    let imported = Fetch::open(FetchConfig {
-        cache: Some(directory.path().join("next.sqlite")),
+    let before = std::fs::read(&path).unwrap();
+    let fetch = Fetch::open(FetchConfig {
+        cache: Some(directory.path().join("current.sqlite")),
+        mode: biomcp_fetch::Mode::Offline,
         cache_predecessors: vec![path.clone()],
         ..Default::default()
     })
     .unwrap();
-    let (rows, metadata) = imported
-        .leg(bundle.spec, imported.deadline(Duration::from_secs(2)))
-        .stored_rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF"))
-        .unwrap();
-    assert_eq!(rows.len(), 1);
-    assert!(metadata.rejections.is_empty());
-    drop(imported);
-    let reopened = cached(&path);
-    let leg = reopened.leg(bundle.spec, reopened.deadline(Duration::from_secs(2)));
-    let (rows, metadata) = leg
-        .stored_rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF"))
-        .unwrap();
-    assert_eq!(rows.len(), 1);
-    assert!(metadata.rejections.is_empty());
-    retained_legacy_state(&path);
+    assert!(matches!(
+        fetch.leg(bundle.spec, fetch.deadline(Duration::from_secs(2)))
+            .stored_rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF")),
+        Err(biomcp_fetch::RequestError::Source(problem))
+            if problem.reason == biomcp_types::Reason::Syncing
+    ));
+    assert_eq!(std::fs::read(path).unwrap(), before);
 }
 
 #[test]
@@ -222,57 +212,6 @@ fn reopen_and_import(
     assert_eq!(
         revalidated.rejections, expected,
         "A 304 retains every rejection"
-    );
-}
-
-fn retained_legacy_state(path: &std::path::Path) {
-    let database = rusqlite::Connection::open(path).unwrap();
-    assert_eq!(
-        database
-            .query_row(
-                "SELECT body,fetched_at,fresh_until FROM reply WHERE key=x'01'",
-                [],
-                |row| {
-                    Ok((
-                        row.get::<_, Vec<u8>>(0)?,
-                        row.get::<_, i64>(1)?,
-                        row.get::<_, i64>(2)?,
-                    ))
-                }
-            )
-            .unwrap(),
-        (vec![0, 255], 12, 34),
-        "Migration retains cached reply bytes and timestamps"
-    );
-    assert_eq!(
-        database
-            .query_row("SELECT value FROM foreign_data", [], |row| row
-                .get::<_, String>(0))
-            .unwrap(),
-        "retained foreign bytes",
-        "Migration retains foreign tables"
-    );
-    assert_eq!(
-        database
-            .query_row(
-                "SELECT version FROM meta WHERE owner='foreign-owner'",
-                [],
-                |row| row.get::<_, u32>(0)
-            )
-            .unwrap(),
-        99,
-        "Migration retains foreign owner metadata"
-    );
-    assert_eq!(
-        database
-            .query_row(
-                "SELECT version FROM meta WHERE owner='biomcp-fetch'",
-                [],
-                |row| row.get::<_, u32>(0)
-            )
-            .unwrap(),
-        biomcp_fetch::VERSION,
-        "Migration updates the transport owner"
     );
 }
 

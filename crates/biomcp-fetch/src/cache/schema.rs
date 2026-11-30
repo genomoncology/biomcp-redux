@@ -8,42 +8,48 @@ pub struct SchemaOwner {
     pub name: &'static str,
     /// Expected schema version.
     pub version: u32,
-    /// Older versions that this owner explicitly migrates in place.
-    pub migratable_versions: &'static [u32],
     /// Tables that must not exist without this owner's metadata.
     pub tables: &'static [&'static str],
 }
 /// Validate declared owners in one snapshot without changing journal mode or tables.
 /// Existing transactions remain owned by the caller.
 pub fn check_owners(connection: &Connection, owners: &[SchemaOwner]) -> Result<(), CacheError> {
-    check_owners_at(connection, "main", owners, None)
+    check_owners_at(connection, "main", owners.iter().copied(), false).map(|_| ())
 }
+// An older schema is eligible for rebuilding only in the active file.
 fn check_owners_at(
     connection: &Connection,
     schema: &str,
-    owners: &[SchemaOwner],
-    transport: Option<SchemaOwner>,
-) -> Result<(), CacheError> {
+    owners: impl Iterator<Item = SchemaOwner>,
+    allow_older: bool,
+) -> Result<bool, CacheError> {
     let validate = |connection: &Connection| {
-        validate_owners(connection, schema, owners)?;
-        if let Some(owner) = transport {
-            validate_owners(connection, schema, &[owner])?;
+        let mut older = false;
+        for (owner, version) in owner_versions(connection, schema, owners)? {
+            if let Some(version) = version {
+                if version > owner.version || (!allow_older && version < owner.version) {
+                    return Err(CacheError::Version);
+                }
+                older |= version < owner.version;
+            }
         }
-        Ok(())
+        Ok(older)
     };
     if !connection.is_autocommit() {
         return validate(connection);
     }
     let transaction = Transaction::new_unchecked(connection, TransactionBehavior::Deferred)
         .map_err(|error| db_error(error))?;
-    validate(&transaction)?;
-    transaction.commit().map_err(|error| db_error(error))
+    let older = validate(&transaction)?;
+    transaction.commit().map_err(|error| db_error(error))?;
+    Ok(older)
 }
-fn validate_owners(
+
+fn owner_versions(
     connection: &Connection,
     schema: &str,
-    owners: &[SchemaOwner],
-) -> Result<(), CacheError> {
+    owners: impl Iterator<Item = SchemaOwner>,
+) -> Result<Vec<(SchemaOwner, Option<u32>)>, CacheError> {
     let has_meta: bool = connection
         .query_row(
             &format!("SELECT EXISTS(SELECT 1 FROM {schema}.sqlite_master WHERE name='meta')"),
@@ -51,40 +57,39 @@ fn validate_owners(
             |r| r.get(0),
         )
         .map_err(|error| db_error(error))?;
-    for owner in owners {
-        let version: Option<u32> = if has_meta {
-            connection
-                .query_row(
-                    &format!("SELECT version FROM {schema}.meta WHERE owner=?1"),
-                    [owner.name],
-                    |r| r.get(0),
-                )
-                .optional()
-                .map_err(|error| version_error(error))?
-        } else {
-            None
-        };
-        if version.is_some_and(|v| v != owner.version && !owner.migratable_versions.contains(&v)) {
-            return Err(CacheError::Version);
-        }
-        if version.is_none() {
-            for table in owner.tables {
-                let orphan: bool = connection
+    owners
+        .map(|owner| {
+            let version: Option<u32> = if has_meta {
+                connection
                     .query_row(
-                        &format!(
-                            "SELECT EXISTS(SELECT 1 FROM {schema}.sqlite_master WHERE name=?1)"
-                        ),
-                        [table],
+                        &format!("SELECT version FROM {schema}.meta WHERE owner=?1"),
+                        [owner.name],
                         |r| r.get(0),
                     )
-                    .map_err(|error| db_error(error))?;
-                if orphan {
-                    return Err(CacheError::Version);
+                    .optional()
+                    .map_err(|error| version_error(error))?
+            } else {
+                None
+            };
+            if version.is_none() {
+                for table in owner.tables {
+                    let orphan: bool = connection
+                        .query_row(
+                            &format!(
+                                "SELECT EXISTS(SELECT 1 FROM {schema}.sqlite_master WHERE name=?1)"
+                            ),
+                            [table],
+                            |r| r.get(0),
+                        )
+                        .map_err(|error| db_error(error))?;
+                    if orphan {
+                        return Err(CacheError::Version);
+                    }
                 }
             }
-        }
-    }
-    Ok(())
+            Ok((owner, version))
+        })
+        .collect()
 }
 #[track_caller]
 fn version_error(error: rusqlite::Error) -> CacheError {
@@ -99,133 +104,122 @@ fn version_error(error: rusqlite::Error) -> CacheError {
 const TRANSPORT_OWNER: SchemaOwner = SchemaOwner {
     name: OWNER,
     version: VERSION,
-    migratable_versions: &[1, 2, 3, 4, 5, 6, 7, 8],
     tables: &[
         "reply",
-        "reply_fresh",
         "reply_bytes",
         "bundle",
         "bundle_sync",
         "bundle_first_read",
         "bundle_row",
         "bundle_key",
-        "bundle_key_find",
         "bundle_words",
         "bundle_content",
         "bundle_rejection",
     ],
 };
+fn with_transport(owners: &[SchemaOwner]) -> impl Iterator<Item = SchemaOwner> + '_ {
+    owners.iter().copied().chain([TRANSPORT_OWNER])
+}
+
 pub(crate) fn check_current_owners(
     connection: &Connection,
     owners: &[SchemaOwner],
 ) -> Result<(), CacheError> {
-    check_owners_at(
-        connection,
-        "main",
-        owners,
-        Some(SchemaOwner {
-            migratable_versions: &[],
-            ..TRANSPORT_OWNER
-        }),
-    )
+    check_owners_at(connection, "main", with_transport(owners), false).map(|_| ())
 }
-pub(crate) fn check_predecessor(
+
+pub(crate) fn predecessor_is_current(
     connection: &Connection,
     owners: &[SchemaOwner],
-) -> Result<(), CacheError> {
-    check_owners_at(connection, "predecessor", owners, Some(TRANSPORT_OWNER))
+) -> Result<bool, CacheError> {
+    check_owners_at(connection, "predecessor", with_transport(owners), true).map(|older| !older)
 }
 
 impl Cache {
-    pub(super) fn initialize(connection: &mut Connection) -> Result<(), CacheError> {
-        let has_meta: bool = connection
-            .query_row(
-                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name='meta')",
-                [],
-                |row| row.get(0),
-            )
-            .map_err(|error| db_error(error))?;
-        if has_meta
-            && connection
-                .query_row("SELECT version FROM meta WHERE owner=?1", [OWNER], |row| {
-                    row.get::<_, u32>(0)
-                })
-                .optional()
-                .map_err(|error| version_error(error))?
-                == Some(VERSION)
-        {
+    pub(super) fn initialize(
+        connection: &mut Connection,
+        owners: &[SchemaOwner],
+    ) -> Result<(), CacheError> {
+        let read = connection.transaction().map_err(db_error)?;
+        let versions = owner_versions(&read, "main", with_transport(owners))?;
+        read.commit().map_err(db_error)?;
+        if !needs_setup(&versions)? {
             return Ok(());
         }
+
         let tx = connection
             .transaction_with_behavior(TransactionBehavior::Immediate)
-            .map_err(|error| db_error(error))?;
-        let meta_exists: bool = tx
-            .query_row(
-                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name='meta')",
-                [],
-                |r| r.get(0),
-            )
-            .map_err(|error| db_error(error))?;
-        let version: Option<u32> = if meta_exists {
-            tx.query_row("SELECT version FROM meta WHERE owner=?1", [OWNER], |r| {
-                r.get(0)
-            })
-            .optional()
-            .map_err(|error| version_error(error))?
-        } else {
-            None
-        };
-        check_owners(&tx, &[TRANSPORT_OWNER])?;
-        create_reply_schema(&tx, version)?;
-        crate::bundle::store::initialize(&tx)?;
-        tx.execute_batch(
-            "CREATE TABLE IF NOT EXISTS bundle_first_read(name TEXT PRIMARY KEY, until INTEGER NOT NULL, failure TEXT);
-             CREATE TRIGGER IF NOT EXISTS first_read_published AFTER INSERT ON bundle BEGIN
-                 DELETE FROM bundle_first_read WHERE name=NEW.name;
-             END;",
-        ).map_err(db_error)?;
-        add_first_read_backoff(&tx)?;
-        tx.execute(
-            "INSERT INTO meta(owner,version) VALUES (?1,?2) ON CONFLICT(owner) DO UPDATE SET version=excluded.version",
-            (OWNER, VERSION),
-        )
-        .map_err(|error| db_error(error))?;
-        tx.commit().map_err(|error| db_error(error))
+            .map_err(db_error)?;
+        let versions = owner_versions(&tx, "main", with_transport(owners))?;
+        needs_setup(&versions)?;
+        let transport_needs_schema = versions
+            .iter()
+            .any(|(owner, version)| owner.name == OWNER && *version != Some(VERSION));
+        let mut rebuilt = Vec::new();
+        for (owner, version) in versions {
+            if version.is_some_and(|version| version < owner.version) {
+                clear_owner(&tx, owner)?;
+                rebuilt.push(owner.name);
+            }
+        }
+        if transport_needs_schema {
+            create_transport_schema(&tx)?;
+        }
+        tx.commit().map_err(db_error)?;
+        for owner in rebuilt {
+            use std::io::Write;
+            let _ = writeln!(
+                std::io::stderr().lock(),
+                "biomcp: cleared outdated {owner} cache tables; they will be rebuilt as needed"
+            );
+        }
+        Ok(())
     }
 }
 
-fn add_first_read_backoff(tx: &Transaction<'_>) -> Result<(), CacheError> {
-    let installed: bool = tx.query_row(
-        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('bundle_first_read') WHERE name='publisher_status')",
-        [],
-        |row| row.get(0),
-    ).map_err(db_error)?;
-    if !installed {
-        tx.execute_batch(
-            "ALTER TABLE bundle_first_read ADD COLUMN publisher_status INTEGER;
-                          ALTER TABLE bundle_first_read ADD COLUMN publisher_until INTEGER;",
-        )
-        .map_err(db_error)?;
+fn needs_setup(versions: &[(SchemaOwner, Option<u32>)]) -> Result<bool, CacheError> {
+    let mut needed = false;
+    for &(owner, version) in versions {
+        if version.is_some_and(|version| version > owner.version) {
+            return Err(CacheError::Version);
+        }
+        needed |= version.is_some_and(|version| version < owner.version)
+            || (owner.name == OWNER && version.is_none());
     }
-    let limited: bool = tx.query_row(
-        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('bundle_first_read') WHERE name='first_limit')",
-        [],
-        |row| row.get(0),
-    ).map_err(db_error)?;
-    if !limited {
-        tx.execute(
-            "ALTER TABLE bundle_first_read ADD COLUMN first_limit INTEGER",
-            [],
-        )
-        .map_err(db_error)?;
+    Ok(needed)
+}
+
+fn clear_owner(tx: &Transaction<'_>, owner: SchemaOwner) -> Result<(), CacheError> {
+    for table in owner.tables.iter().rev() {
+        tx.execute_batch(&format!("DROP TABLE IF EXISTS {table}"))
+            .map_err(db_error)?;
     }
+    tx.execute("DELETE FROM meta WHERE owner=?1", [owner.name])
+        .map_err(db_error)?;
     Ok(())
 }
 
-/// The local cache upgrades its own tables in place, so a new BioMCP keeps a user's cached
-/// replies. The cache is local working state, not a CLI or MCP format, which the
-/// no-compatibility ruling (sdlc/decisions/2026-11-01-no-backwards-compatibility.md) covers.
-fn create_reply_schema(tx: &Transaction<'_>, version: Option<u32>) -> Result<(), CacheError> {
+fn create_transport_schema(tx: &Transaction<'_>) -> Result<(), CacheError> {
+    create_reply_schema(tx)?;
+    crate::bundle::store::initialize(tx)?;
+    tx.execute_batch(
+        "CREATE TABLE IF NOT EXISTS bundle_first_read(
+            name TEXT PRIMARY KEY, until INTEGER NOT NULL, failure TEXT,
+            publisher_status INTEGER, publisher_until INTEGER, first_limit INTEGER);
+         CREATE TRIGGER IF NOT EXISTS first_read_published AFTER INSERT ON bundle BEGIN
+             DELETE FROM bundle_first_read WHERE name=NEW.name;
+         END;",
+    )
+    .map_err(db_error)?;
+    tx.execute(
+        "INSERT OR IGNORE INTO meta(owner,version) VALUES (?1,?2)",
+        (OWNER, VERSION),
+    )
+    .map_err(db_error)?;
+    Ok(())
+}
+
+fn create_reply_schema(tx: &Transaction<'_>) -> Result<(), CacheError> {
     tx.execute_batch(
         "CREATE TABLE IF NOT EXISTS meta (owner TEXT PRIMARY KEY, version INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS reply (
@@ -235,15 +229,6 @@ fn create_reply_schema(tx: &Transaction<'_>, version: Option<u32>) -> Result<(),
             CREATE INDEX IF NOT EXISTS reply_fresh ON reply (fresh_until);",
     )
     .map_err(|error| db_error(error))?;
-    if version == Some(1) {
-        tx.execute("ALTER TABLE reply ADD COLUMN content_range TEXT", [])
-            .map_err(|error| db_error(error))?;
-    }
-    if matches!(version, Some(1 | 2)) {
-        tx.execute("ALTER TABLE reply ADD COLUMN pagination TEXT", [])
-            .map_err(|error| db_error(error))?;
-    }
-    // Version 6 keeps the stored reply bytes in one row for the cache ceiling (1001).
     // Each row counts length(body)+length(url)+64, matching ROW_OVERHEAD. Writes to reply must
     // use insert-or-update or delete, never INSERT OR REPLACE: with recursive triggers off,
     // the rows it replaces fire no delete trigger.
