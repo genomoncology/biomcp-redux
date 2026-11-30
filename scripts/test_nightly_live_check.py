@@ -57,7 +57,7 @@ NO_ITEMS = {'schema': 'biomcp.cell-line-page/1', 'status': 'complete', 'page': N
 EMPTY_ITEMS = {'schema': 'biomcp.pathway-page/1', 'status': 'complete', 'page': None,
                'result': {'items': [], 'page': {'offset': 0, 'returned': 0, 'total': 0}},
                'sources': [{'source': 'reactome', 'state': 'ok'}]}
-USAGE = {'schema': 'biomcp.error/4', 'status': 'usage',
+USAGE = {'schema': 'biomcp.error/5', 'status': 'usage',
          'error': {'code': 'usage.arguments', 'message': 'expected a supported command'}}
 PARTIAL = {'schema': 'biomcp.gene-cards/14', 'status': 'partial',
            'sources': [{'source': 'hgnc', 'state': 'ok'},

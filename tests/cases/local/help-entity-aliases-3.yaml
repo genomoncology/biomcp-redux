@@ -37,7 +37,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       }
     },
@@ -71,7 +71,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       }
     },
@@ -105,7 +105,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       }
     },
@@ -139,7 +139,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       }
     },
@@ -173,7 +173,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       }
     },
@@ -207,7 +207,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       }
     },
@@ -241,7 +241,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       }
     },
@@ -279,7 +279,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       }
     },
@@ -313,7 +313,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       }
     },
@@ -347,7 +347,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       }
     }
