@@ -149,39 +149,30 @@ fn keep_section_snapshot(
 fn failure(reason: Option<biomcp_types::Reason>) -> biomcp_types::TrialItemFailure {
     use biomcp_types::Reason;
     const AGAIN: &str = "Read it again on its own or in smaller batches.";
-    let (cause, again) = match reason {
-        Some(Reason::DeadlineExceeded) => (
-            "BioMCP's own time limit for this command ran out before this trial was read.",
-            true,
-        ),
-        Some(Reason::LocalQuota) => (
-            "BioMCP's own request pacing for ClinicalTrials.gov left no time to read this trial.",
-            true,
-        ),
-        Some(Reason::TooLarge) => (
-            "ClinicalTrials.gov's reply for this trial was larger than BioMCP's reply cap.",
-            false,
-        ),
-        Some(Reason::Disabled | Reason::Offline | Reason::NoKey | Reason::Tls | Reason::Proxy) => (
-            "A local BioMCP setting stopped the request for this trial; reading it again will not help until the setting changes.",
-            false,
-        ),
-        Some(Reason::BadReply) => (
-            "ClinicalTrials.gov answered for this trial, but BioMCP could not use the reply.",
-            false,
-        ),
-        Some(Reason::RateLimited) => (
-            "ClinicalTrials.gov limited the request rate before this trial was read; wait a moment first.",
-            true,
-        ),
-        Some(Reason::ReplayMiss) => ("No recorded reply matched this trial's request.", false),
-        Some(_) => ("ClinicalTrials.gov did not return this trial.", true),
-        None => (
-            "A local error in BioMCP stopped this trial from being read.",
-            true,
-        ),
+    let cause = match reason {
+        Some(Reason::DeadlineExceeded) => {
+            "BioMCP's own time limit for this command ran out before this trial was read."
+        }
+        Some(Reason::LocalQuota) => {
+            "BioMCP's own request pacing for ClinicalTrials.gov left no time to read this trial."
+        }
+        Some(Reason::TooLarge) => {
+            "ClinicalTrials.gov's reply for this trial was larger than BioMCP's reply cap."
+        }
+        Some(Reason::Disabled | Reason::Offline | Reason::NoKey | Reason::Tls | Reason::Proxy) => {
+            "A local BioMCP setting stopped the request for this trial; reading it again will not help until the setting changes."
+        }
+        Some(Reason::BadReply) => {
+            "ClinicalTrials.gov answered for this trial, but BioMCP could not use the reply."
+        }
+        Some(Reason::RateLimited) => {
+            "ClinicalTrials.gov limited the request rate before this trial was read; wait a moment first."
+        }
+        Some(Reason::ReplayMiss) => "No recorded reply matched this trial's request.",
+        Some(_) => "ClinicalTrials.gov did not return this trial.",
+        None => "A local error in BioMCP stopped this trial from being read.",
     };
-    let problem = if again {
+    let problem = if reason.is_some_and(Reason::allows_retry) {
         format!("{cause} {AGAIN}")
     } else {
         cause.to_owned()
@@ -193,7 +184,7 @@ fn failure(reason: Option<biomcp_types::Reason>) -> biomcp_types::TrialItemFailu
     }
 }
 /// A batch item that failed carries only its input and status; name each one, its reason
-/// and a retry, so a missing card or section never reads as an empty one.
+/// and retry only the items whose source reason can change on another read.
 fn say_unread(
     query: &TrialGet,
     unread: &[(NctId, Option<biomcp_types::Reason>)],
