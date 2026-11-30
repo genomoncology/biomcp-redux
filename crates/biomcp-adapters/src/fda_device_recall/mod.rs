@@ -282,5 +282,14 @@ pub fn enforcement(
         .map(|row| row.map_or_else(Vec::new, |row| map::enforcement(row, card)))
 }
 
+/// Read an exact enforcement record as a card when its recall record is missing.
+pub fn enforcement_only(
+    leg: &Leg<'_>,
+    id: &DeviceRecallNumber,
+) -> Result<Option<crate::mapped::Mapped<DeviceRecallCard>>, Failure> {
+    exact::<raw::Enforcement>(leg, ENFORCEMENT, "recall_number", id)
+        .map(|row| row.map(map::enforcement_card))
+}
+
 /// Complete source policy and command declaration.
 pub(crate) mod decl;

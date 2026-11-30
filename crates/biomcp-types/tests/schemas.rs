@@ -115,7 +115,7 @@ fn registry() -> Vec<Contract> {
     let mut contracts = contracts! {
         HttpHealth => ("http-health", "biomcp.http-health/2"),
         Markdown => ("markdown", "biodata.markdown/2"),
-        ErrorEnvelope => ("error", "biomcp.error/4"),
+        ErrorEnvelope => ("error", "biomcp.error/5"),
         CellLineSearch => ("cell-line-search-query", "biomcp.cell-line-search-query/2", query),
         Request => ("request", "biomcp.request/32", query),
         HgncId => ("hgnc-id", "biodata.hgnc-id/2"),

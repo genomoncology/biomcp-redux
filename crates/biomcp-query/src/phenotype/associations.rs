@@ -26,8 +26,9 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
         .copied()
         .or(held.flatten().filter(|e| !unknown(e)));
     let mut out = empty(body(q, Vec::new(), Box::default(), None));
-    out.sources
-        .push(status::source(Source::Monarch, leg.finish(), error));
+    let mut source = status::source(Source::Monarch, leg.finish(), error);
+    source.notices.push(monarch::phenotype_scope());
+    out.sources.push(source);
     out.local = error.and_then(status::local);
     if let Ok(page) = reply {
         out.include_refusals(page.refusals);

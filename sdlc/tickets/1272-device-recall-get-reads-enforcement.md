@@ -1,6 +1,7 @@
 # 1272 — device-recall-get-reads-enforcement
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 9880adb6c37f4aa585902cc43fdfd0bce12e4be8
 
 Milestone: 10
 

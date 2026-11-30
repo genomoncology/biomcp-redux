@@ -175,7 +175,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.unknown_command",
         "/next/0/args": [
           "help",
@@ -193,7 +193,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.unknown_command",
         "/next/0/args": [
           "help",
@@ -208,7 +208,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.unknown_command",
         "/next/0/args": [
           "help"
@@ -222,7 +222,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.unknown_command",
         "/next/0/args": [
           "help"
@@ -237,7 +237,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.unknown_command",
         "/next/0/args": [
           "help"
@@ -251,7 +251,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.unknown_command",
         "/next/0/args": [
           "help",
@@ -267,7 +267,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.unknown_command",
         "/next/0/args": [
           "help",
@@ -284,7 +284,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.unknown_command",
         "/next/0/args": [
           "help",

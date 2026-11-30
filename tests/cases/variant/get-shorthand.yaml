@@ -245,7 +245,7 @@
         "mutalyzer"
       ],
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       },
       "exit": 2,
@@ -258,7 +258,7 @@
         "BRAF V600="
       ],
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments"
       },
       "exit": 2,

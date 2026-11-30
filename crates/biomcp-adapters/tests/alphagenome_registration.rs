@@ -23,20 +23,15 @@ fn restricted_source_requires_its_own_key_before_any_provider_request()
         mode: biomcp_fetch::Mode::Offline,
         ..Default::default()
     })?;
-    let request = biomcp_adapters::alphagenome::DnaseRequest::human_lung_all_folds(
+    let request = biomcp_adapters::alphagenome::ScoreRequest::human_legacy(
         biodata::Build::GRCh38,
-        "chr7",
-        140745143..140761527,
+        "7".parse().unwrap(),
         140753336,
         "A",
         "T",
     )?;
     let leg = fetch.leg(&SPEC, fetch.deadline(std::time::Duration::from_secs(1)));
-    let result = leg.grpc_checked(
-        &biomcp_adapters::alphagenome::PREDICT_VARIANT,
-        request.bytes(),
-        |limits| request.decoder(limits),
-    );
+    let result = biomcp_adapters::alphagenome::score(&leg, &request);
     assert!(
         matches!(result,Err(biomcp_fetch::RequestError::Source(error)) if error.reason == Reason::NoKey && error.source == source)
     );
