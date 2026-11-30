@@ -138,7 +138,10 @@ pub(super) fn word_notice(
             "and may expand synonyms."
         ).into(),
     });
-    let registered = page.items.iter().find_map(|row| row.conditions.items.first());
+    let registered = page
+        .items
+        .iter()
+        .find_map(|row| row.conditions.items.first());
     if !query.count_only()
         && let Some(registered) = registered
         && let Some(query) = query.exact_condition_search(registered.clone())
