@@ -31,7 +31,9 @@ static PUBLISHERS: [Publisher; 2] = [
 ];
 
 pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outcome {
-    let listed = query.classification().map(validity_classification::listed);
+    let listed = query
+        .classification()
+        .map(|label| validity_classification::listed(label, selected));
     let query = &match listed {
         Some(Err(error)) => return empty(biomcp_types::ReplyData::Usage(error)),
         Some(Ok(label)) => query.with_classification(label),

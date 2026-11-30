@@ -1,5 +1,5 @@
 feature: disease-gene-validity
-story: A classification typo is refused with each publisher's labels. Refuted and Refuted Evidence select their respective publisher's rows, and paging states the publisher and export order.
+story: A classification typo, or a label only the unselected publisher uses, is refused with each selected publisher's labels. Refuted and Refuted Evidence select their respective publisher's rows, and paging states the publisher and export order.
 live_check: Excerpts of public ClinGen and GenCC exports.
 replay: disease/gene-validity-classifications
 steps:
@@ -12,6 +12,14 @@ steps:
         [Definitive, Disputed, Limited, Moderate, No Known Disease Relationship, Refuted, Strong]
       /error/valid_values_by_source/gencc:
         [Animal Model Only, Definitive, Disputed Evidence, Limited, Moderate, No Known Disease Relationship, Refuted Evidence, Strong, Supportive]
+  - run: [get, disease, 'MONDO:0016248', gene-validity, --source, gencc, --classification, Refuted]
+    exit: 2
+    expect:
+      /status: usage
+      /error/option: --classification
+      /error/valid_values_by_source:
+        equals:
+          gencc: [Animal Model Only, Definitive, Disputed Evidence, Limited, Moderate, No Known Disease Relationship, Refuted Evidence, Strong, Supportive]
   - run: [sync, gencc]
     expect:
       /status: complete

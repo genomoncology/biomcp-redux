@@ -36,16 +36,19 @@ const GENCC: &[Label] = labels![
 
 const VOCABULARIES: [(Source, &[Label]); 2] = [(Source::ClinGen, CLINGEN), (Source::Gencc, GENCC)];
 
-/// The listed spelling of a requested label, or a refusal naming each publisher's labels.
-pub(super) fn listed(value: &Text) -> Result<Text, UsageError> {
-    VOCABULARIES
-        .iter()
-        .flat_map(|(_, labels)| *labels)
+/// The listed spelling of a requested label, or a refusal naming each selected publisher's labels.
+pub(super) fn listed(value: &Text, selected: &[Source]) -> Result<Text, UsageError> {
+    let vocabularies = || {
+        VOCABULARIES
+            .into_iter()
+            .filter(|(source, _)| selected.contains(source))
+    };
+    vocabularies()
+        .flat_map(|(_, labels)| labels)
         .find(|(label, _)| value.as_str().eq_ignore_ascii_case(label))
         .map(|(_, text)| text())
         .ok_or_else(|| UsageError::DiseaseValidityClassification {
-            by_source: VOCABULARIES
-                .into_iter()
+            by_source: vocabularies()
                 .map(|(source, labels)| {
                     let labels = labels.iter().map(|(_, text)| text()).collect();
                     (source.to_string(), labels)
