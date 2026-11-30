@@ -240,8 +240,10 @@ pub(crate) fn execute(
         Action::StoreClean => maintenance::clean(fetch, encoding),
         Action::Health => maintenance::health(fetch, crate::config::budget(settings), encoding),
         Action::KeyHelp(source) => key_help(source, encoding),
-        Action::Sync { bundle } => sync::run(fetch, bundle, encoding),
-        Action::SyncPurpleBookFile { path } => sync::run_file(fetch, &path, encoding),
+        Action::Sync { bundle } => sync::run(fetch, bundle, encoding, globals.hosted),
+        Action::SyncPurpleBookFile { path } => {
+            sync::run_file(fetch, &path, encoding, globals.hosted)
+        }
         Action::Run {
             request: Request::GetDrug(query),
             fresh,

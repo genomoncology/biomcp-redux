@@ -6,11 +6,13 @@ pub(super) fn run(
     fetch: &biomcp_fetch::Fetch,
     bundle: Bundle,
     encoding: Encoding,
+    hosted: bool,
 ) -> io::Result<Outcome> {
     finish_bundle(
         fetch,
         bundle,
         encoding,
+        hosted,
         biomcp_query::sources::sync(fetch, bundle),
     )
 }
@@ -18,11 +20,13 @@ pub(super) fn run_file(
     fetch: &biomcp_fetch::Fetch,
     path: &std::path::Path,
     encoding: Encoding,
+    hosted: bool,
 ) -> io::Result<Outcome> {
     finish_bundle(
         fetch,
         Bundle::PURPLE_BOOK,
         encoding,
+        hosted,
         biomcp_query::sources::sync_purple_book(fetch, Some(path)),
     )
 }
@@ -30,13 +34,14 @@ fn finish_bundle(
     fetch: &biomcp_fetch::Fetch,
     bundle: Bundle,
     encoding: Encoding,
+    hosted: bool,
     reply: biomcp_query::sources::BundleReply,
 ) -> io::Result<Outcome> {
     let sync = SyncContext {
         bundle,
         encoding,
         limit: fetch.sync_budget(),
-        hosted: fetch.is_hosted(),
+        hosted,
     };
     match reply {
         biomcp_query::sources::BundleReply::Manual(result, notice) => {

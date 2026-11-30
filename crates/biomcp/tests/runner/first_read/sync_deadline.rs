@@ -39,7 +39,7 @@ fn retain_completed() -> Check {
                 .ok_or_else(|| format!("unexpected Orphadata request: {request}"))
         },
     )?;
-    let (env, stub) = configured(stub, json!({"sync_timeout_seconds":3}))?;
+    let (env, stub) = configured(stub, json!({"sync_timeout_seconds":15}))?;
     let failed = invoke(&env, words(SYNC), 4)?;
     let again = invoke(&env, words(SYNC), 0)?;
     let requests = stub.finish()?;

@@ -403,10 +403,10 @@ impl Leg<'_> {
         let mut reader = response.body_mut().as_reader();
         let mut buffer = [0u8; 16 * 1024];
         loop {
-            if t.part.total == Some(t.part.bytes) {
-                break;
-            }
             if self.budget().expired() {
+                if t.part.total == Some(t.part.bytes) {
+                    break;
+                }
                 return Err(self.failure(Reason::DeadlineExceeded, Some(status)).into());
             }
             let n = reader.read(&mut buffer).map_err(|_| {
