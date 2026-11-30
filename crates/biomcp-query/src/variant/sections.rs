@@ -185,16 +185,7 @@ fn read<'a>(
         ($field:ident, $read:expr) => {
             sections.$field = Some(collected.keep(permitted(cx, section, || {
                 if archive_only {
-                    (
-                        Section::unavailable(
-                            source(section).unwrap_or(Source::MyVariant),
-                            Reason::NoJoinId,
-                        ),
-                        Vec::new(),
-                        Vec::new(),
-                        None,
-                        false,
-                    )
+                    no_join(section)
                 } else {
                     $read
                 }
@@ -268,6 +259,19 @@ impl Collected {
         )
     }
 }
+fn no_join<T>(section: VariantSection) -> Result<T> {
+    (
+        Section::unavailable(
+            source(section).unwrap_or(Source::MyVariant),
+            Reason::NoJoinId,
+        ),
+        Vec::new(),
+        Vec::new(),
+        None,
+        false,
+    )
+}
+
 pub(super) fn source(section: VariantSection) -> Option<Source> {
     section.direct_source()
 }
