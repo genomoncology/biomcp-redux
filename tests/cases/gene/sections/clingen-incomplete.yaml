@@ -17,6 +17,7 @@ steps:
     /sources/2/source: clingen
     /sources/2/state: failed
     /sources/2/reason: unavailable
+    /result/items/0/status: partial
     /result/items/0/sections/clingen/state: data
     /result/items/0/sections/clingen/data/validity_status/state: ok
     /result/items/0/sections/clingen/data/dosage_status/state: ok
