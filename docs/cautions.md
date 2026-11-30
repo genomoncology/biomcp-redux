@@ -173,6 +173,8 @@ A FAERS card, drug row or reaction row keeps every source code and puts the word
 
 HGNC and ClinGen reads can synchronize absent or stale bundles under `auto_sync_max_bytes`. Other stored sources, such as EMA, WHO, FDA companion diagnostics, Orphadata and cBioPortal studies, fetch a missing bundle on a live first read under the same limit and never refresh a stored one on read. Offline mode and replay never download. A missing bundle over the limit, such as GTR, offers an explicit sync command; stale stored rows remain readable with a stale marker. A hosted server answers from its stored copy past the refresh date without the stale marker, and the reply states the date that copy was retrieved.
 
+EMA's medicines file also lists veterinary medicines, whose product numbers start `EMEA/V/C/`. They are out of scope: EMA searches and name lookups leave them out of rows and totals and add a notice saying so, and a lookup whose only EMA matches are veterinary, or a veterinary product number, says `absent` with the EMA source `skipped` for `out-of-scope` and offers no next step.
+
 EMA's medicines file holds some `?` characters where a symbol such as `≥` was lost before publication, as in `?10 g/dl`. They cannot be told from a real question mark, so EMA indications show them as published.
 
 ## GTR search
