@@ -251,7 +251,7 @@ fn query_schema(env: &Environment, args: &[String]) -> Result<Value, String> {
 fn mcp_expected(input: &Value, cli: Value, single: &Result<Value, String>) -> Value {
     let refusal = json!({"error":{"code":"usage.arguments",
         "message":"expected a supported command with checked arguments"},
-        "schema":"biomcp.error/4","status":"usage"});
+        "schema":"biomcp.error/5","status":"usage"});
     if input.get("replace") == Some(&json!(true))
         && cli.pointer("/query/replace") == Some(&json!(true))
         && cli.get("status") == Some(&json!("complete"))

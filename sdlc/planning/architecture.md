@@ -234,7 +234,6 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-adapters/src/who_eml/matching_tests.rs` | Check all WHO eEML names against the private matcher with one pinned source snapshot. |
 | `crates/biomcp-adapters/src/who_pq/raw_tests.rs` | Map blank, WHO-format and unreadable Date of Prequalification cells through the private row type without inventing a source export. |
 | `crates/biomcp-fetch/src/xml_tests.rs` | Cover inline XML markup and decoder limits with many tiny inputs. |
-| `crates/biomcp-adapters/tests/alphagenome.rs` | Exercise the selected request encoding and complete bounded envelopes through the public protocol API. |
 | `crates/biomcp-fetch/tests/alphagenome.rs` | Exercise required-key routing through a synthetic stream. |
 | `crates/biomcp-fetch/tests/alphagenome/routing.rs` | Exercise required-key admission and placeholder credential routing through a local TLS stream. |
 | `crates/biomcp-adapters/tests/score_variant.rs` | Exercise the ruled scoring request and complete scorer admission through the public protocol API. |
