@@ -43,7 +43,7 @@ full-suite:
 .PHONY: pre-job check-cheap proof tool-proofs changed-tool-proofs gate-stage-check
 pre-job:
 ifeq ($(BIOMCP_LANDING_GATE),1)
-	+$(PYTHON) scripts/timed_stage.py script-tests $(MAKE) --no-print-directory script-tests
+	+$(PYTHON) scripts/timed_stage.py script-tests $(MAKE) --no-print-directory BIOMCP_LANDING_GATE= script-tests
 endif
 	+$(MAKE) --no-print-directory check-cheap
 ifeq ($(BIOMCP_LANDING_GATE),1)
