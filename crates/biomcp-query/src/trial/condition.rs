@@ -125,7 +125,8 @@ fn assign(out: &mut Outcome, resolution: TrialConditionResolution) {
 
 /// A lexical mismatch does not establish why the registry matched a record.
 pub(super) fn word_notice(
-    query: &biomcp_types::TrialSearch,
+    query: &TrialSearch,
+    page: &biomcp_adapters::ctgov::SearchPage,
     fresh: bool,
     source: &mut biomcp_types::SourceOutcome,
     outcome: &mut super::Outcome,
@@ -137,7 +138,11 @@ pub(super) fn word_notice(
             "and may expand synonyms."
         ).into(),
     });
-    if let Some(query) = query.exact_condition_search() {
+    let registered = page.items.iter().find_map(|row| row.conditions.items.first());
+    if !query.count_only()
+        && let Some(registered) = registered
+        && let Some(query) = query.exact_condition_search(registered.clone())
+    {
         outcome.next.push(crate::next::Step::new(
             biomcp_types::StepKind::Disambiguate,
             &[query.source().source()],
