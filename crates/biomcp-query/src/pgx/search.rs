@@ -101,15 +101,17 @@ fn clinical(
     let chemical = match query.drug() {
         Some(drug) if query.variant().is_none() && !cx.fetch.disabled(Source::Cpic) => {
             let cpic_leg = cx.fetch.leg(&cpic::SPEC, deadline).fresh(cx.fresh);
-            let found = cpic::clinpgx_drug(&cpic_leg, drug.as_str());
-            if let Err(error) = found {
-                return (
-                    finish(cpic_leg, Err(error), body(vec![], 0), Source::Cpic),
-                    0,
-                );
-            }
+            let chemical = match cpic::clinpgx_drug(&cpic_leg, drug.as_str()) {
+                Ok(chemical) => chemical,
+                Err(error) => {
+                    return (
+                        finish(cpic_leg, Err(error), body(vec![], 0), Source::Cpic),
+                        0,
+                    );
+                }
+            };
             lookup = Some(status::source(Source::Cpic, cpic_leg.finish(), None));
-            found.ok().flatten()
+            chemical
         }
         _ => None,
     };
