@@ -136,7 +136,16 @@ pub(crate) fn predecessor_is_current(
     connection: &Connection,
     owners: &[SchemaOwner],
 ) -> Result<bool, CacheError> {
-    check_owners_at(connection, "predecessor", with_transport(owners), true).map(|older| !older)
+    // Only transport tables are copied. An older query schema does not make
+    // a current transport schema unreadable.
+    check_owners_at(connection, "predecessor", owners.iter().copied(), true)?;
+    check_owners_at(
+        connection,
+        "predecessor",
+        [TRANSPORT_OWNER].into_iter(),
+        true,
+    )
+    .map(|older| !older)
 }
 
 impl Cache {

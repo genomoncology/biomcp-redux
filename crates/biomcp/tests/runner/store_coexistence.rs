@@ -43,10 +43,7 @@ fn files(env: &Environment) -> Check<(PathBuf, PathBuf)> {
             ..Default::default()
         })?);
     }
-    Connection::open(&old)?.execute(
-        "INSERT INTO meta VALUES ('biomcp-query',?1)",
-        [biomcp_query::store::OWNER.version],
-    )?;
+    Connection::open(&old)?.execute("INSERT INTO meta VALUES ('biomcp-query',4)", [])?;
     Ok((old, current))
 }
 fn seed(path: &Path, label: &str, retrieved: i64) -> Check {
