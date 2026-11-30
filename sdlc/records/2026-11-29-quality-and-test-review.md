@@ -7,20 +7,20 @@ Ticket [1263](../tickets/1263-fable-high-quality-and-test-review.md). A read-onl
 - **Snapshot:** main at `f03a232ab0825d56a86647bbe5b50a4161111f9b`, BioMCP 1.0.0, debug build. Nothing else was read. Every build, test and BioMCP command ran through `pm job` under this ticket, on the build machine and, for the load runs, on a slower four-core Linux machine.
 - **Reviewers:** one lead (Fable, high effort), twelve fresh sub-reviewers and one fresh weigher. Seven sub-reviewers graded the rubric, one cluster of sources each; five took the ticket's other areas (next steps on every surface, test trust, reply honesty, code quality, docs against code). Each got the raw scope and no suspicions. The split was for coverage: 68 source rows by nine steps, three surfaces and about 2,700 test runs are more than one pass holds.
 - **Evidence:** about 80 jobs. Probes ran live against the public sources with a private, empty configuration and cache. Records were sampled by class from each source, away from the records the fixtures lean on. Where an open source has its own API, the reviewers compared BioMCP's answer with a small direct read. FDA sites were never fetched directly, so every FDA total here is BioMCP's own.
-- **Checked by the lead:** every finding marked "lead reproduced" below was run again by the lead (jobs j50289, j50360, j50371, j50372, j50375, j50379, j50388) and its cause read in the code. The others rest on one sub-reviewer's run and say so.
+- **Checked by the lead:** every finding marked "lead reproduced" below was run again by the lead (jobs j50289, j50360, j50371, j50372, j50375, j50379, j50388, j50394) and its cause read in the code. The others rest on one sub-reviewer's run and say so.
 - **Keys:** the job environment carried keys for NCBI, Semantic Scholar, NCI and AlphaGenome. Reviewers unset them for the no-key probes; seven keyed AlphaGenome calls were made before that was noticed. No key value was printed.
 - **Not judged:** clinical or biological correctness. Those questions are listed at the end for a clinical reviewer.
 
 ## Verdict
 
-**Ready after the listed fixes.** The census fixes hold: every witness from tickets 1202 to 1262 that the reviewers ran again now answers as its ticket says, except the three noted under F17. Typed and compact next steps parse and run on every surface (0 refused of 802 followed). The landing gate can fail, and the three timing fixes of 1246, 1250 and 1257 hold under load.
+**Ready after the listed fixes.** The census fixes hold where they were aimed: the reviewers ran the witnesses of 33 of the tickets from 1202 to 1262 again, and each answers as its ticket says. Four fixes stop short of their stated outcome: 1208 for the ClinGen section (F6), 1256 for a first read that times out (F17), 1262 for its own witness (F4), and the fixes of 1219, 1224, 1228 and 1238, which each mended one route and left its siblings (F9, F18). Typed and compact next steps parse and run on every surface (0 refused of 802 followed). The landing gate can fail, and the three timing fixes of 1246, 1250 and 1257 hold under load.
 
 But the two questions the ticket asks get the answer "not yet":
 
 1. **Does the design process hold across all sources?** No. One source of 68 meets all nine steps (the Purple Book). The census's failure shape, "could not look" reported as "nothing there", is still present in new places: 15 sources fail step 3. A second shape is as common and was not in the census: the source answered "nothing" or "not this one" in its own words, and BioMCP reports a failure (15 sources fail step 4).
-2. **Would the tests catch the pattern if it came back?** Mostly not. Sixteen findings below are wrong results that the landing gate passes today, six of them pinned as correct by a test. The general status check cannot see `absent`, `failed` with every source `ok`, a skipped row whose reason is a failure, or a nested section status. A third of the weekly census floors cannot fail.
+2. **Would the tests catch the pattern if it came back?** Mostly not. Every blocking finding below is a wrong result that the landing gate passes today, and several tests assert one of the faults as correct (F19). The general status check cannot see `absent`, `failed` with every source `ok`, a skipped row for a source the caller asked for, or a nested section status. A third of the weekly census classes are recorded at zero reach and pass at any measured reach.
 
-Sixteen findings block 1.0 in the reviewer's judgment. Each is a wrong result on a path a user or an agent reaches, and each has a small fix (an hour to two days). The weigher's rulings are in [Weighing](#weighing).
+**Twelve findings block 1.0.** Each is a wrong result on a path BioMCP teaches or offers, and each has a contained fix; the weigher put the whole set at six to eight developer days, mostly in parallel. The reviewer first marked sixteen. A fresh weigher checked each against the code and the recorded decisions, kept twelve (F5 and F13 only in part) and lowered four; [Weighing](#weighing) gives each ruling and the questions left for the owner. The table and the findings below show the weighed result and say where the two differed.
 
 ## What blocks, why, and the smallest fix
 
@@ -29,21 +29,19 @@ Sixteen findings block 1.0 in the reviewer's judgment. Each is a wrong result on
 | # | What blocks | Why it is a wrong result | Smallest fix | Run by |
 | --- | --- | --- | --- | --- |
 | F1 | `get variant clinvar:N` or `VCV…` never asks ClinVar | A record ClinVar holds reads `absent`, or `failed` with every source `ok`; 14 of 20 records drawn by type did not come back `complete` | When identity finds nothing for a ClinVar ID, read the ClinVar record and return it as an unresolved candidate (about a day) | Lead |
-| F2 | Stop-gain protein changes are never found | `search variant --gene FANCM --protein 'Q1701*'` is `complete` with 0 rows; the source spells it `p.Gln1701*`, which is not one of the four forms searched | Add the three-letter form ending in `*` (under an hour) | Lead |
-| F3 | `--exact-condition` is case-sensitive, and BioMCP's own next step sends lower-case text into it | "breast cancer" finds 0 trials, "Breast Cancer" 13,680 | Build the step from a registered spelling in the returned rows; say so in help (half a day) | Lead |
-| F4 | A drug name typed in capitals reads `absent` | `get drug NELARABINE` is `absent`; `nelarabine` is `complete` | Fold case, or fall back through ChEMBL before `absent` (half a day) | Lead |
-| F5 | DDInter says "no pair" when it could not look | An unresolved `--partner` is `complete` with 0 pairs; a salt or brand name is `absent` though help promises the salt form | `partial` with an entry for the unresolved name; strip one salt word from the input (hours) | Lead |
+| F2 | Stop-gain protein changes are never found | `search variant --gene FANCM --protein 'Q1701*'` is `complete` with 0 rows; the source spells it `p.Gln1701*`, which is not one of the four forms searched | Add the three-letter form ending in `*` (under an hour) | Lead, weigher |
+| F3 | `--exact-condition` is case-sensitive, and BioMCP's own next step sends lower-case text into it | "breast cancer" finds 0 trials, "Breast Cancer" 13,680 | Offer the step only with a registered condition spelling from a returned row; say in help that the match is case-sensitive (two to four hours) | Lead |
+| F4 | A drug name of ten capital letters or digits is read as an ID | `get drug NELARABINE` is `absent`; `nelarabine` is `complete` | Try an input that fits both the name and the ID grammar both ways (two to four hours) | Lead, weigher |
+| F5 | DDInter says "no pair" when it could not resolve the partner | `--partner Coumadin` is `complete` with 0 pairs beside a notice that it cannot tell | `partial` with an entry for the unresolved name (an hour) | Lead, weigher |
 | F6 | The ClinGen gene section is `complete` when ClinGen was not read | Disabled, or an actionability or dosage-evidence read failed: the reply still says `complete` | Roll the four part statuses into the section, its source row and `incomplete` (about 20 lines) | Lead, sub |
-| F7 | `get article <DOI>` asks PubMed only | A DOI that Europe PMC or Semantic Scholar holds reads `absent`; `author papers` pivots lead there | Ask Europe PMC before `absent`, or reply `partial` naming the sources not asked (hours to two days) | Lead |
-| F8 | Adverse-event search is `complete` when the drug-name lookup failed | imatinib: 45,876 reports under `complete` against 67,898 with names expanded | Add a missing entry when the lookup is unsettled on this path (small) | Sub |
-| F9 | Obsolete IDs read as "nothing there" | `get phenotype HP:0000057 diseases` is `complete` with 0 (its replacement has 71); a trial search by an obsolete MONDO ID searches the words "obsolete …" and finds 0 | Apply the disease route's obsolete rule to these routes (about a day) | Lead |
+| F7 | `get article <DOI>` asks PubMed only | A DOI that Europe PMC holds reads `absent`; `author papers` steps lead there | Ask Europe PMC by DOI before `absent` (one to two days) | Lead |
+| F9 | Obsolete IDs read as "nothing there" | `get phenotype HP:0000057 diseases` is `complete` with 0 (its replacement has 71); a trial search by an obsolete MONDO ID searches the words "obsolete …" and finds 0 | Apply the disease route's obsolete rule to these routes (about a day) | Lead, weigher |
 | F10 | A `get` that the search itself offers returns `absent` | Device recall rows held only in the enforcement dataset | Read the enforcement record when the recall record is missing (half a day) | Lead |
-| F11 | WHO Essential Medicines: `lopinavir/ritonavir` reads `absent` beside a failed lookup row | The list holds "lopinavir + ritonavir"; a failed helper must not read as absence | A failed helper makes the reply `partial` or `failed` (hours) | Lead |
-| F12 | iCite: an uncited paper fails, and the article card offers that call | `article citations 30010954` is `failed bad-reply`; about one PMID in five is uncited | Read a null citing list as empty and a missing row as `absent` (half a day) | Lead |
-| F13 | Three next steps run but cannot deliver | A candidate step with no assembly; a `pubmed,litvar` step that never asks PubMed; an EMA veterinary ID the route cannot read | Carry the build; run the other sources; accept `EMEA/V/C/` (hours each) | Lead |
-| F14 | An ingredient sold only in a combination reads as having no label | `get drug sacubitril label` is `absent`; the suggested name search returns unrelated labels | Return the combination labels as candidates, `partial` (about a day) | Lead |
-| F15 | ClinPGx matches letter case exactly | `search pgx --drug Warfarin --source clinpgx` is `failed not-found`; `warfarin` returns 90 rows | Normalise the gene symbol and drug name before asking (small) | Lead |
-| F16 | GTR cannot be set up at the default sync limit on a slow link, and the reply says `syncing` | `sync gtr` failed 5 of 5 at 120 seconds with no notice; the docs' own typed example needs it | Report a spent sync budget as `deadline-exceeded` so the existing notice fires; keep a finished download (half a day to a day) | Sub (two) |
+| F11 | WHO Essential Medicines: `lopinavir/ritonavir` reads `absent` beside a failed lookup row | The list holds "lopinavir + ritonavir"; the docs say a failed lookup makes the reply `failed`, not `absent` | Let a failed lookup outrank "not found" (two hours) | Lead, weigher |
+| F13 | A next step for a variant candidate carries no assembly | The step searches the hg19 index for a GRCh38 ID and finds 0 | Carry the reply's build in the step (an hour) | Lead |
+| F16 | `sync gtr` runs out of time at the default limit and says `syncing` | It failed on every fresh store tried, with no notice and no next step; the docs' typed example needs it | Report a spent sync budget as `deadline-exceeded` so the existing notice fires; set GTR's default from a release-build timing (two hours and one measurement) | Two subs, weigher |
+
+Marked blocking by the reviewer and lowered by the weigher: F8 (a documented choice, not a defect), F12 (a loud failure, fixed cheaply), the salt-name half of F5, two of the three steps in F13, F14 (first a question for a clinical reviewer) and F15. Each finding says why.
 
 ## Findings in rank order
 
@@ -77,34 +75,36 @@ Confirmed defect. High. **Blocks:** a next step BioMCP offers returns a false ze
 - `biomcp search trial --condition "breast cancer" --exact-condition --count-only` returns `complete`, total 0. With `"Breast Cancer"` the total is 13,680 (j50379). The registry's exact operator is case-sensitive.
 - Every condition search that carries the word-mismatch notice offers the caller's text unchanged with `--exact-condition`: `biomcp search trial --condition "neuronal ceroid lipofuscinosis" --limit 1` offers `search trial --condition "neuronal ceroid lipofuscinosis" --exact-condition --limit 1`, which finds 0 where the registered spelling finds 29.
 - `tests/cases/trial/wider-zero.yaml` asserts that step and never runs it.
-- Fix: build the step from a registered condition spelling in the returned rows, or try the registry's spelling before replying zero; state the rule in help. Half a day and a case that runs the step.
+- Fix: offer the step only with a registered condition spelling taken from a returned row, and state in help that the match is case-sensitive. Retrying with altered text would break the no-text-heuristics decision. Two to four hours and a case that runs the step.
 
-### F4. A drug name typed in capitals reads as absent
+### F4. A drug name of ten capital letters is read as an ID
 
 Confirmed defect. High. **Blocks:** "no source holds it" for a drug every source holds.
 
 - `biomcp get drug NELARABINE` returns `absent`, exit 1, all eight identity rows `not-found`. `nelarabine` and `Nelarabine` return `complete`. `AVOBENZONE` is `absent` while `biomcp search drug AVOBENZONE` lists it first (j50372).
+- Cause, found by the weigher: `crates/biomcp-types/src/drug/source.rs`, `native_id`, treats any ten-character string of capitals and digits as a MyChem.info key, so the name is asked as an ID and never as a name. Both witnesses have ten letters. IMATINIB, OSIMERTINIB, METFORMIN, WARFARIN and TAMOXIFEN in capitals return `complete` (j50396). The reviewer's first reading, that capitals in general fail, was wrong.
+- `PEMBROLIZUMAB` in capitals is also `absent` (j50396). It has 13 letters, so it has a second cause that nobody has found.
 - ChEMBL and FDA write preferred names in capitals, so an agent that copies a name from another reply meets this.
 - Ticket 1262 used NELARABINE as its witness and changed the word from `failed` to `absent` without finding why the match failed. The weekly MyChem floors of 7 in 8 in five classes record these misses as the bar.
-- Fix: fold case for the exact-name query, or retry through ChEMBL before `absent` as the antibody fix (1206) does. Half a day with upper-case reach cases.
-- Uncertain: the cause inside the MyChem.info query, and the share of names affected (the census saw about one in eight upper-case names).
+- Fix: when an input fits both the name and the ID grammar, try it both ways; do not fold case. Find the PEMBROLIZUMAB cause. Two to four hours with upper-case reach cases.
+- Uncertain: the second cause, and the share of names affected (the census saw about one in eight upper-case names).
 
-### F5. DDInter says "no pair" when it could not look
+### F5. DDInter says "no pair" when it could not resolve the partner
 
 Confirmed defect. High. **Blocks:** an interaction lookup reads clean when the question was never put.
 
-- After `biomcp sync ddinter`: `biomcp get drug osimertinib interactions --source ddinter --partner Coumadin` returns `complete`, total 0, with a notice "Could not resolve" and a hint that the reply "cannot say whether they list the pair". `--partner warfarin` returns the Moderate pair (j50379).
-- `biomcp get drug "warfarin sodium" interactions --source ddinter` returns `absent`. Help for the drug input says generic names accept one trailing salt word.
+- After `biomcp sync ddinter`: `biomcp get drug osimertinib interactions --source ddinter --partner Coumadin` returns `complete`, total 0, with a notice "Could not resolve" and a hint that the reply "cannot say whether they list the pair". `--partner warfarin` returns the Moderate pair (j50379, j50396).
 - `tests/cases/drug/ddinter-pair.yaml` expects `complete` for an unknown partner.
-- Cause: `crates/biomcp-query/src/drug/ddinter.rs` sets the status from the anchor drug only; `crates/biomcp-types/src/drug/name_match.rs` strips a salt word from the source's name, never from the input.
-- Fix: `partial` with an `incomplete` entry when the partner is unresolved; strip one salt word from the input. Hours.
+- Cause: `crates/biomcp-query/src/drug/ddinter.rs` sets the status from the anchor drug only.
+- Fix: `partial` with an `incomplete` entry when the partner is unresolved. About an hour.
+- **Does not block, lowered by the weigher:** `biomcp get drug "warfarin sodium" interactions --source ddinter` returns `absent`. Help says "Generic names accept one trailing salt or ester term". The weigher read that line as describing the match against a source name that carries a salt word (ticket 1210), not a promise to strip the caller's. The code does what was designed; the help line should say which side it means.
 
 ### F6. The ClinGen gene section is `complete` when ClinGen was not read
 
 Confirmed defect. High. **Blocks:** an empty ClinGen answer under `complete`.
 
 - `biomcp get gene FGF23 clingen --disable-sources clingen` returns `complete`; the source row is `skipped`, `disabled`, and the section is `data` with every part skipped. The same call with GenCC disabled is `partial` (j50371).
-- With the actionability host unreachable, `biomcp get gene BRAF clingen --fresh` returns `complete` with the source row `ok`, while both actionability contexts inside the section say `failed`. A sub-reviewer saw this five times, on the command line, the typed tool, the stale path and the Markdown view.
+- With the actionability host unreachable, `biomcp get gene BRAF clingen --fresh` returns `complete` with the source row `ok`, while both actionability contexts inside the section say `failed`. A sub-reviewer saw this five times, on the command line, the typed tool, the stale path and the Markdown view; the lead saw `complete` and the `ok` row for `get gene PTEN clingen --fresh` with that host cut off (j50394).
 - Cause: `crates/biomcp-query/src/gene/sections/clingen.rs` always builds a data section and takes the source error from validity and dosage only. `crates/biomcp/src/incomplete.rs` does not count a nested status row that carries `use`.
 - This breaks the outcome of ticket 1208.
 - Fix: roll the four part statuses into the section state, the source row and `incomplete`, and count a nested failed row in the envelope. About 20 lines and one case where the actionability read fails.
@@ -116,18 +116,17 @@ Confirmed defect. High. **Blocks:** a paper BioMCP can show reads as absent by i
 - `biomcp get article PPR1191464` returns a card whose DOI is `10.22541/au.173561968.84978762/v1`. `biomcp get article 10.22541/au.173561968.84978762/v1` returns `absent`, exit 1, with only a PubMed row (j50379).
 - `author papers` replies for ORCID and Semantic Scholar authors offer `get article <DOI>` steps that end the same way (sub-reviewer).
 - Cause: `crates/biomcp-query/src/article/get.rs` resolves identifiers through PubMed only; Europe PMC is read only for `PPR` inputs.
-- Fix: ask Europe PMC by DOI before `absent` (one to two days), or reply `partial` naming the sources not asked (hours).
+- Fix: ask Europe PMC by DOI before `absent`. Europe PMC is already a source, so this is no text heuristic. One to two days.
 - Uncertain: the share of DOIs PubMed lacks.
 
-### F8. Adverse-event search is `complete` when the drug-name lookup failed
+### F8. Adverse-event search stays `complete` when the drug-name lookup fails
 
-Confirmed defect; breaks a recorded choice. High, on a narrow path (a name source must be down). **Blocks:** a count a third short under `complete`.
+A documented choice, not a defect. Medium. **Does not block.** The reviewer marked it blocking; the weigher showed the docs state it.
 
-- With the two name sources unreachable, `biomcp search adverse-event imatinib --limit 1 --fresh` returns `complete`, total 45,876; live it returns 67,898, searching Gleevec and Glivec too. The name rows read `skipped`, and a notice says the names were not expanded (sub-reviewer, two jobs).
-- Ticket 0832 kept `partial` for adverse-event and label searches, and `docs/cautions.md` allows `complete` after a failed expansion only for article and trial searches.
-- Cause: `crates/biomcp-query/src/drug/search_names.rs`, `unexpanded()`, rewrites failed lookup rows to `skipped`, which every status rule ignores.
-- Related, not blocking: when a later name source answers, the earlier failed rows vanish from `sources` (nivolumab: 99,269 against 99,323).
-- Fix: add a missing entry when the lookup is unsettled on the adverse-event and label paths. Small.
+- With the two name sources unreachable, `biomcp search adverse-event imatinib --limit 1 --fresh` returns `complete`, total 45,876; live it returns 67,898, searching Gleevec and Glivec too. The name rows read `skipped`, and a notice says "name lookup unfinished; typed only" (sub-reviewer, two jobs; lead, j50394).
+- `docs/cautions.md` says so: "A name lookup that does not finish is listed as skipped; the search then covers the typed names and stays complete." Ticket 0830 chose it. The reviewer had read ticket 0832's older line as the rule.
+- What is left is a question for the owner, not a fix: a count a third short reads `complete`, and only the notice says why. A caller that reads the status and the total, and not the notices, is misled.
+- A side item that is a defect, deferred: when a later name source answers, the earlier failed rows vanish from `sources` (nivolumab: 99,269 against 99,323).
 
 ### F9. Obsolete IDs read as "nothing there"
 
@@ -151,12 +150,12 @@ Confirmed defect. Medium to High. **Blocks:** a suggested call answers "nothing 
 Confirmed defect. Medium to High. **Blocks:** "not on the list" for a listed medicine, beside a failed lookup row.
 
 - `biomcp get drug lopinavir/ritonavir essential-medicines --source who-eml` returns `absent` with `mychem failed rejected`. `"lopinavir + ritonavir"` returns medicine 453 (j50372).
-- Ticket 1262 kept `failed` for a reply in which a source failed for another reason; this route does not.
-- Fix: a failed helper makes the reply `partial` or `failed`. Do not rewrite the text; the no-text-heuristics decision stands. Hours.
+- `docs/cautions.md` says a get that finds nothing while a lookup that could have resolved the name failed is `failed`, not `absent`. The weigher traced it to `crates/biomcp-query/src/status.rs`, which ranks "not found" ahead of "a source failed".
+- Fix: let the failed lookup outrank "not found". Do not rewrite the text; the no-text-heuristics decision stands. About two hours.
 
 ### F12. iCite: an uncited paper fails, and the card offers that call
 
-Confirmed defect. Medium to High. **Blocks:** an offered step that fails for a common class.
+Confirmed defect. Medium to High. **Does not block** after weighing: the failure is loud, like those in F18. The reviewer marked it blocking because the article card offers the failing call. Fix it with the blocking batch; it is cheap.
 
 - `biomcp article citations 30010954` returns `failed`, `bad-reply`, exit 4, and a `--fresh` step. `biomcp get article 30010954 --section citations` returns `cited_by: 0`, `complete`, and offers `article citations 30010954` (j50379).
 - iCite writes a null citing list for an uncited paper. In a sample of 180 PMIDs, 35 of the 175 it holds were uncited.
@@ -164,36 +163,35 @@ Confirmed defect. Medium to High. **Blocks:** an offered step that fails for a c
 
 ### F13. Three next steps run but cannot deliver
 
-Confirmed defects. Medium. **Blocks:** each is a suggested call that asks something other than what the reply offered.
+Confirmed defects. Medium. **The first blocks;** the other two do not.
 
-- **No assembly.** `biomcp get variant rs35054928` offers `search variant --query '_id:"chr10\:g.121580919del"' --source myvariant`. With no `--build`, MyVariant.info uses its hg19 index: the step returned 0 rows for the sub-reviewer and timed out for the lead. With `--build GRCh38` it finds the record (j50375). Cause: `VariantSearch::source_record` sets no build.
-- **PubMed dropped.** `biomcp search article --gene EGFR --variant c.2235_2249del` returns PubMed's 6 papers and offers `--source pubmed,litvar`. That step returns `partial`, 0 items and three LitVar candidates, with no PubMed row (j50379).
-- **EMA veterinary IDs.** `biomcp get drug Kexxtone regulatory --source ema` offers `get drug EMEA/V/C/000131 --source ema`. EMA IDs of that form return `failed` with a `--fresh` step that fails again (j50372). EMA's file holds 400 of them (14.5%).
-- Fix: carry the reply's build; run the other requested sources beside the LitVar candidates; accept `EMEA/V/C/`. Hours each.
+- **No assembly (blocks).** `biomcp get variant rs35054928` offers `search variant --query '_id:"chr10\:g.121580919del"' --source myvariant`. With no `--build`, MyVariant.info uses its hg19 index: the step returned 0 rows for the sub-reviewer and timed out for the lead. With `--build GRCh38` it finds the record (j50375). Cause: `VariantSearch::source_record` sets no build. Fix: carry the reply's build. An hour.
+- **PubMed dropped (does not block: the reply is honestly `partial`).** `biomcp search article --gene EGFR --variant c.2235_2249del` returns PubMed's 6 papers and offers `--source pubmed,litvar`. That step returns `partial`, 0 items and three LitVar candidates, with no PubMed row (j50379). Fix: run the other requested sources beside the LitVar candidates. Hours.
+- **EMA veterinary IDs (does not block: a loud failure on records outside the human-health scope).** `biomcp get drug Kexxtone regulatory --source ema` offers `get drug EMEA/V/C/000131 --source ema`. EMA IDs of that form return `failed` with a `--fresh` step that fails again (j50372). EMA's file holds 400 of them (14.5%). Fix: say on both routes that veterinary products are out of scope and offer no step, or accept the ID form; the owner chooses the scope.
 
 ### F14. An ingredient sold only in a combination reads as having no label
 
-Confirmed defect. Medium. **Blocks:** borderline; the notices explain, but the status is `absent`.
+Partly confirmed. Medium. **Does not block** after weighing: the notices explain, and whether the ingredient should return the combination's label is a question for a clinical reviewer.
 
 - `biomcp get drug sacubitril label --label-section boxed_warning` returns `absent`. Its notice suggests the name "Sacubitrilo", and that search returns 983 free-text hits led by an unrelated drug (sub-reviewer). `search drug sacubitril --source openfda-label` returns the combination's labels.
-- Fix: return the combination labels as candidates and make the reply `partial`. About a day.
+- Fix now: point the notice at `search drug sacubitril --source openfda-label`, which works. Returning the combination labels as candidates waits for the clinical answer.
 
 ### F15. ClinPGx matches letter case exactly
 
-Confirmed inconsistency. Medium. **Blocks:** borderline; the usual spelling of a drug name fails.
+Confirmed inconsistency. Medium. **Does not block** after weighing: a loud failure with a working lower-case form.
 
-- `biomcp search pgx --drug Warfarin --source clinpgx` returns `failed`, `not-found`, exit 4, with a `--fresh` step. `warfarin` returns 90 rows (j50375). `get pgx annotations --gene nudt15` is `absent`. CPIC accepts either case, and help says choices ignore case.
-- Fix: normalise the symbol and name before asking, and report no match as `absent`. Small.
+- `biomcp search pgx --drug Warfarin --source clinpgx` returns `failed`, `not-found`, exit 4, with a `--fresh` step. `warfarin` returns 90 rows (j50375). `get pgx annotations --gene nudt15` is `absent`. CPIC accepts either case.
+- Fix: resolve the gene through HGNC before asking, and report no match as `absent`, with no `--fresh` step. Hours.
 
-### F16. GTR cannot be set up at the default sync limit on a slow link
+### F16. `sync gtr` runs out of time at the default limit and says `syncing`
 
-Confirmed defect. High where it applies. **Blocks:** the docs' typed `diagnostic` example needs GTR, the first read fails, and the only next step fails with no way out.
+Confirmed defect. High. **Blocks,** unless a release build finishes inside the limit: the docs' typed `diagnostic` example needs GTR, the first read fails, and the only next step fails with no way out.
 
-- On a fresh store `biomcp search diagnostic --gene BRCA1 --source gtr` fails with `deadline-exceeded` and offers `sync gtr`. `biomcp sync gtr` then returned `failed`, state `syncing`, reason `syncing`, no notice, 5 times of 5 for one sub-reviewer and on four stores for another, on all three surfaces. With `sync_timeout_seconds` raised it finished in about 160 seconds (245 MB).
-- `docs/configuration.md` says a sync that runs out of time fails with `deadline-exceeded` and names the limit, and that only a sync really running reads `syncing`.
+- On a fresh store `biomcp search diagnostic --gene BRCA1 --source gtr` fails with `deadline-exceeded` and offers `sync gtr`. `biomcp sync gtr` then returned `failed`, state `syncing`, reason `syncing`, no notice and no next step: 5 times of 5 for one sub-reviewer, on four stores and all three surfaces for another, and for the weigher at 132 seconds on an empty store (j50395). With `sync_timeout_seconds` raised it finished in about 160 seconds (245 MB).
+- `docs/configuration.md` says a sync that runs out of time fails with `deadline-exceeded` and names the limit, and that only a sync really running reads `syncing`. It also warns that a slow link can need more than 120 seconds, so the slowness is a stated limit; the wrong reason and the missing notice are the defect.
 - Cause: `crates/biomcp-fetch/src/bundle/download.rs` maps a spent budget to the reason `syncing`; `crates/biomcp/src/command/sync.rs` adds the time-limit notice only for `deadline-exceeded`; a finished download is thrown away when a later step fails.
-- Fix: map a spent budget to `deadline-exceeded`, keep a finished download, and consider a larger GTR default. Half a day to a day.
-- Uncertain: the build machine was loaded and the binary was a debug build. A fast link and a release build may finish inside 120 seconds.
+- Fix: map a spent budget to `deadline-exceeded`, keep a finished download, and set GTR's default from a release-build timing. Two hours and one measurement.
+- Uncertain: every run was a debug build on a loaded machine. Nobody timed a release build, and that decides whether the default itself is too short.
 
 ### F17. First reads and syncs report the wrong cause
 
@@ -233,9 +231,9 @@ Fix: map each source's "nothing" and "not this one" forms on purpose; apply a sc
 
 Design gaps and confirmed gaps in gate trust. Medium. Does not block.
 
-- **Weekly census floors.** 67 of 215 classes have a floor of zero and 2 have `[0, 0]`; `compare()` in `scripts/weekly_reach_census.py` cannot fail them. Most zeros are the human-only scope. Three FDA classes are zero though their fixes landed and their witnesses now answer (`search drug Zarxio --source purple-book`, `get drug Kymriah label --label-section boxed_warning`, `get diagnostic P890003 --source fda-pma`; lead, j50289). The two `[0, 0]` ClinVar classes use terms ClinVar does not know; the right term for one, "no classification for the single variant", has 715 records and is the class behind ticket 1205's second witness. Two gnomAD floors stand at 2 of 8 where reach today is 13 of 13. The InterPro `unintegrated` probe counts a protein with no such signature as reached. The ClinPGx gene-less classes probe by accession, a route that cannot miss, not by the variant and drug routes that 1218 added. The Reactome and WikiPathways probes accept any usage refusal.
+- **Weekly census floors.** 67 of 215 classes have a floor of zero reached and 2 have `[0, 0]`; `compare()` in `scripts/weekly_reach_census.py` passes them at any measured reach, and fails them only if the class is not sampled at all. Most zeros are the human-only scope. Three FDA classes are zero though their fixes landed and their witnesses now answer (`search drug Zarxio --source purple-book`, `get drug Kymriah label --label-section boxed_warning`, `get diagnostic P890003 --source fda-pma`; lead, j50289). The two `[0, 0]` ClinVar classes use terms ClinVar does not know; the right term for one, "no classification for the single variant", has 715 records and is the class behind ticket 1205's second witness. Two gnomAD floors stand at 2 of 8 where reach today is 13 of 13. The InterPro `unintegrated` probe counts a protein with no such signature as reached. The ClinPGx gene-less classes probe by accession, a route that cannot miss, not by the variant and drug routes that 1218 added. The Reactome and WikiPathways probes accept any usage refusal.
 - **CIViC reach floor.** `scripts/civic_reach.py` replays two fixtures and one profile probe, then counts every accepted item with an allele ID or a therapy as reached. It records field counts, not observed reach, so a route that drops records would not move it.
-- **Status check.** `crates/biomcp/tests/runner/status_words.rs` checks `complete` and `partial` only. It passes `absent` beside a failed row (F11), `failed` with every source `ok` (F18), `complete` beside a skipped row whose reason is a failure (F8), a nested failed status (F6), and a `partial` reply that names one gap while a requested source is missing from `sources` (F13).
+- **Status check.** `crates/biomcp/tests/runner/status_words.rs` checks `complete` and `partial` only. It passes `absent` beside a failed row (F11), `failed` with every source `ok` (F18), `complete` beside a skipped row for a source the caller asked for (F6), a nested failed status (F6), and a `partial` reply that names one gap while a requested source is missing from `sources` (F13).
 - **Tests that pin the limit.** `drug/ddinter-pair.yaml` (F5), `trial/wider-zero.yaml` (F3), `pathway/wikipathways-missing.yaml` (F17), `protein/examples.yaml` (a synthetic reply says EGFR is in complex CPX-715; live it is not), `variant/search-shorthand` steps 5 to 7 (`complete`, 0, no notice), `adverse-event/received-counts.yaml` step 12 (`complete`, 0 for a month the publisher has only partly released, while the aggregate for the same month is `partial`). Of 75 case steps that expect `complete` with an empty result, 29 assert no notice, hint or reason.
 - **Expectations written from BioMCP's output.** `scripts/refresh_help_cases.py` sets each help ceiling to the measured size plus 15% and overwrites description expectations with the output. The 9,000-byte cap that ticket 1121 chose is encoded nowhere.
 - **Fixture concentration.** Of 1,037 cases: BRAF in 56, melanoma 54, EGFR 31, KRAS 29, imatinib 27, pembrolizumab 25. Of 91 reach cases, 44 are the Purple Book, 23 ClinVar, 10 CPIC. No article source, no disease source but ClinGen and GenCC, and no device or adverse-event source has a reach case or a weekly class.
@@ -289,8 +287,8 @@ Inconsistencies. Low to Medium. Does not block.
 - `manifest.json` and `server.json` say "read-only"; three tools carry `readOnlyHint: false` and stdio allows `store clean`, saves and `sync`.
 - `help study` says study covers GWAS studies; `get study GCST000035` is `absent` and names no route to `get gwas`.
 - `docs/configuration.md` lists no table of config keys; `ncbi_email` appears only in the release notes.
-- `docs/reference/commands.md` shows usage blocks the binary never prints.
-- On the MCP surfaces, six error messages give command-line syntax, one with a placeholder where the request held the real value.
+- `docs/reference/commands.md` is generated and matches the grammar, but it shows `Usage:` and `Options:` blocks while `biomcp --help` prints JSON; the page does not say so.
+- On the MCP surfaces, six error messages give command-line syntax. Ticket 1255 chose to keep bracketed fill-ins in refusal text, so this is a docs note, not a defect.
 
 ### F24. Code quality
 
@@ -309,7 +307,7 @@ Low. Does not block.
 - `get disease "Huntington disease"` says "use: search disease" and offers a gene-validity call.
 - `get article 19282848 pdf` offers a save that fails as `not-pdf`; a search over 10,000 PMIDs offers `--sort citations`, which is refused; `article text … --find "<text>"` runs literally (kept by 1255).
 - PubMed season and month-range dates are dropped from search rows and kept by `get`.
-- WikiPathways WP5098 loses all 123 nodes to two odd entries in the publisher's file; the offline floor is built from a different export and cannot see it.
+- `pathway genes WP5098` fails with `bad-reply` on two odd entries in the publisher's file, as ticket 1215 already noted; the offline floor is built from a different export and cannot see it.
 - A batch `get` with one absent input is `complete` at the top level.
 - `next_values.rs` accepts a one- or two-digit record selector whenever any number in the reply equals it.
 
@@ -475,15 +473,16 @@ One sub-reviewer seeded every entity tool, and the commands without one, with a 
 The sub-reviewer cut sources off one at a time and read the status on each surface.
 
 - **Holds.** Every simulated outage on a live read came back `failed` or `partial` with the true reason. A stale cached answer is marked `stale` and makes the reply `partial`. All four witnesses of ticket 1208 are now `partial`. Ticket 1262's rule (not found everywhere is `absent`, exit 1) holds for genes and variants. Truncated article pools are flagged.
-- **Does not hold.** F5, F6, F8 and F11 (a status that hides a lookup that did not happen), F17 (first reads and syncs that name the wrong cause), and the dropped name-source rows under F8.
+- **Does not hold.** F5, F6 and F11 (a status that hides a lookup that did not happen), F17 (first reads and syncs that name the wrong cause), and the dropped name-source rows under F8. F8 itself is a documented exception to the rule.
 - **Stored releases and first downloads.** A stored bundle that is present answers honestly and states its data date. The faults are all on the path where the bundle is missing or the download fails (F16, F17).
 
 ## What changed in the design document
 
 [Source and entity design](../planning/source-design.md) was updated with this record.
 
-- **Corrected.** Step 1's check: a floor of zero cannot fail, and floors are not raised when a fix lands. Step 2's check: the CIViC floor counts field values, not observed reach, and one weekly class probes by accession. Step 3's check: what `status_words.rs` does not see. Step 7's check: some reach fixtures are synthetic or built from a different export. Step 9's check: `next_values.rs` exists and what it exempts; no check covers the compact catalog or runs a command-line step.
+- **Corrected.** Step 1's check: a floor of zero reached passes at any measured reach, and floors are not raised when a fix lands. Step 2's check: the CIViC floor counts field values, not observed reach, and one weekly class probes by accession. Step 3's check: what `status_words.rs` does not see. Step 7's check: some reach fixtures are synthetic or built from a different export. Step 9's check: `next_values.rs` exists and what it exempts; no check covers the compact catalog or runs a command-line step.
 - **Added.** Steps 10 to 14: a fix covers every route to the source; map the source's own "nothing" and "not this one" on purpose; the caller's spelling of a name or ID is a join key; ask the record's own source before `absent`; a section built from several reads reports the worst of them. Step 9 gained two rules: a step carries the context it needs, and no retry is offered for a reason that cannot change.
+- **Added, outside the steps.** Three rules for the work itself: a change of status word is not a reach fix; a floor comes from a passing measurement, rises with the fix and is never zero; a table that translates spellings needs a test per class.
 - **A recommended check for every step without one,** with its cost, or the reason individual cases are enough.
 
 ## Strengths
@@ -508,7 +507,9 @@ The sub-reviewer cut sources off one at a time and read the status on each surfa
 - Whether the expectations of the 1,037 cases are right beyond the samples named.
 - `make stress` itself and the whole landing gate under load.
 - Every section of every entity: each source got a few dozen sampled commands.
-- F8 and F16, the failed-read half of F6 and the suggested-search half of F14 rest on sub-reviewers' runs; the lead read the code and did not run them again.
+- F16 and the suggested-search half of F14 rest on sub-reviewers' and the weigher's runs; the lead read the code and did not run them again.
+- A release-build timing of `sync gtr`, which decides how F16's default is set.
+- Why `PEMBROLIZUMAB` in capitals reads `absent` (F4).
 
 ## Questions for a clinical reviewer
 
@@ -529,3 +530,75 @@ None of these was judged here.
 - WHO emergency-use listings for mpox appear among prequalified diagnostics. Is the label clear?
 - A contaminated or misidentified cell line carries no warning in search rows, and a superseded GTR test version carries none either.
 
+## Weighing
+
+A fresh agent that wrote neither the review nor the code weighed every finding: it read the cited code, the decisions in `sdlc/decisions/`, the tickets that chose each behaviour and the ideas already declined, and ran two jobs of its own (j50395, j50396). No declined idea covers any finding here. It supports the verdict "ready after the listed fixes".
+
+| Finding | Holds? | Decision or ticket that bears on it | Recommendation | Blocks 1.0 |
+| --- | --- | --- | --- | --- |
+| F1 ClinVar ID never asks ClinVar | Confirmed | Variant rulings: a ClinVar Variation ID is a valid `get` input | Accept. The ClinVar files are at their line limit, so a split may come first | Yes |
+| F2 stop-gain spelling | Confirmed, run again | No-text-heuristics allows a typed HGVS parse | Accept | Yes |
+| F3 `--exact-condition` case | Confirmed | No-text-heuristics forbids retrying with altered text | Accept the cheaper fix: offer the step only with a registered spelling | Yes |
+| F4 ten-capital drug name | Confirmed; cause corrected | No-text-heuristics: do not fold case | Accept the corrected fix | Yes |
+| F5 DDInter unresolved partner | Confirmed, run again | Ticket 1208; `docs/cautions.md` | Accept | Yes |
+| F5 salt word on the input | Partly; help is ambiguous | Ticket 1210 | Reject the code change; reword help | No |
+| F6 ClinGen section | Confirmed | Ticket 1208 | Accept | Yes |
+| F7 DOI asks PubMed only | Confirmed | None; Europe PMC is already a source | Accept | Yes |
+| F8 adverse-event `complete` after a failed name lookup | A documented choice | Ticket 0830; `docs/cautions.md` | Reject as a defect; defer the vanished rows | No |
+| F9 obsolete IDs | Confirmed, run again | Ticket 1224's rule, extended to every route | Accept | Yes |
+| F10 device-recall `get` | Confirmed | None | Accept the full fix | Yes |
+| F11 WHO list `absent` beside a failed lookup | Confirmed, run again | `docs/cautions.md` says this reads `failed` | Accept | Yes |
+| F12 iCite uncited paper | Confirmed, run again | Same class as F18 | Accept as cheap | No: a loud failure |
+| F13 step with no assembly | Confirmed | None | Accept | Yes |
+| F13 step that drops PubMed | Reviewer's run; reply is `partial` | None | Accept as cheap | No |
+| F13 EMA veterinary ID | Confirmed | Scope is human health | Say "out of scope" on both routes; offer no step | No |
+| F14 combination-only ingredient | Partly | No-text-heuristics | Defer to the clinical reviewer; fix the suggested search now | No |
+| F15 ClinPGx letter case | Confirmed | No-text-heuristics | Cheaper fix: resolve the gene through HGNC; `absent` for no match | No |
+| F16 `sync gtr` at the default limit | Confirmed, run again | `docs/configuration.md` promises `deadline-exceeded` and a notice | Accept the mapping; set the default from a measurement | Yes, unless a release build finishes inside the limit |
+| F17 `busy` and `syncing` for the wrong cause | Confirmed in code | Ticket 1256's stated outcome | Accept with F16 | No |
+| F18 "nothing" read as failure | Partly; some rows are deliberate deferrals (the DrugBank ID, by ticket 1206) | Design step 10 | Accept one rule now: no `--fresh` step for a reason that cannot change. Map each source when it is next touched | No |
+| F19 zero floors | Partly: an unsampled class still fails | Ticket 1259 holds floors only for classes the source no longer serves | Accept: raise the three FDA floors, fix the two ClinVar terms | No |
+| F19 status check | Confirmed | None | Accept with the blocking batch; watch for a proof spiral, since it may surface more failing cases | No |
+| F19 tests that pin a fault | Confirmed | None | Accept inside each fix | No |
+| F19 help ceilings, `make stress` gaps, ratchet slack | Confirmed | Ratchets are enforced by lint | Accept as cheap | No |
+| F19 fixture concentration, CIViC floor | Confirmed | None | Defer until the source is next changed | No |
+| F20 two timing tests | Reviewer's runs | A release finds no bugs; a repeat needs a root cause analysis | Accept before the release cut | No: test, not product |
+| F21 routes disagree | Plausible, not run again | None | Accept the cheap ones (refuse classification words neither source uses; state the search assembly; a page step from the gene card); document the rest | No |
+| F22 unstated limits | Plausible | None | Accept the cheap ones (LitSense cap, "NIH-funded" wording); defer the rest | No |
+| F23 package says "read-only", upgrade guide, grammar claim, config keys | Confirmed | Release notes rule | Accept | No |
+| F23 command-line syntax in MCP error text | Partly | Ticket 1255 kept it | Reject | No |
+| F24 duplicated mapping, files at limits | Confirmed in part | Least code, easy upkeep | Defer until the next fix in each file | No |
+| F24 unsent refusal messages | Confirmed | No backwards compatibility | Accept as hygiene, or defer | No |
+| F24 cache migrations | Confirmed; the code claims an exemption | Contested | Question for the owner | No |
+| F25 small items | Mixed; AlphaGenome unconfirmed | Ticket 1255 keeps the literal `--find` | Defer, but fix the two cheap steps (`--sort citations`, the PDF save) | No |
+
+### What the weigher corrected
+
+- **F4.** Capitals in general do not fail; a ten-character string of capitals is read as an ID. The finding now says so.
+- **F8.** The behaviour is documented. The reviewer had cited an older ticket line.
+- **F5.** The help line about salt words describes the source side of the match.
+- **F12 and F15.** Loud failures, the class the review itself rates as not blocking under F18.
+- **F16.** More common than the review first said: it also fails on the build machine.
+- **F19.** "A zero floor cannot fail" was too strong; an unsampled class still fails.
+- **F23 and F25.** The command reference and the WikiPathways item were worded more strongly than the evidence.
+
+### Questions for the owner
+
+1. **Do the non-blocking defects go into 1.0?** The decision "1.0 ships every known fix" (2026-10-27) points one way; this ticket's Defers line, which tickets only blocking findings, points the other. Options: blockers only (about a week and a half); blockers and the items marked "accept as cheap" (three to four days more); everything (two to four weeks more). The weigher recommends the middle option, and narrowing the older decision to match.
+2. **Does "no backwards compatibility" cover the local cache and store?** A code comment exempts them; the decision says no readers or migrations. Options: drop the pre-1.0 migrations and rebuild a cache whose version does not match, or keep them and record the exemption. The weigher recommends dropping them for the cache, and asks whether saved work must survive upgrades after 1.0.
+3. **May a census floor be raised to the measured level when a fix lands,** with lowering still needing a ruling? Recommended: yes.
+4. **Are EMA veterinary products in scope?** Recommended: no, with the reply saying so.
+5. **Should an adverse-event count stay `complete` when the name lookup did not finish (F8)?** It is the documented rule. Options: leave it, at no cost, with the notice carrying the caveat; or make it `partial`, a small change that rewrites a documented rule and its cases. The reviewer recommends `partial`, because the total is the answer a caller reads; the weigher recommends leaving it.
+
+### Calls that came up more than once, as stances the owner could adopt
+
+- A next step BioMCP offers must deliver what it promises. A step that returns an empty `complete` or `absent` while the source holds the record blocks a release.
+- When a helper lookup fails or cannot resolve (a name, an alias, a partner, one read of several), the reply is never `complete` or `absent`, except where the docs state otherwise.
+- A fix covers every route to its source, and its ticket names those routes.
+- Letter-case and spelling problems are fixed with the source's own matching or the ID grammar, never by rewriting or retrying the caller's text.
+- A loud failure where the source said "nothing" or "out of scope" does not block, but it never offers a retry for a reason that cannot change.
+- A fix ticket updates any test that asserts the old limit as correct.
+
+### What the weigher did not check
+
+It read the code for F1, F3, F6, F7, F10, F13, F17, F18, F20, F21 and F22 without running them again. It timed no release build of `sync gtr`, did not find the second cause in F4, and did not check the upgrade guide's four options.
