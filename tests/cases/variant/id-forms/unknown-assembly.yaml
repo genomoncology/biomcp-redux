@@ -2,7 +2,7 @@
   "feature": "variant-identity",
   "live_check": "synthetic metadata omission over an existing public ID",
   "replay": "variant/id-unknown",
-  "story": "A ClinVar fallback preserves unknown source assembly and an unavailable CA join names its accepted form and converting command.",
+  "story": "A ClinVar fallback searches the index that returned the candidate while keeping its coordinate assembly unknown, and an unavailable CA join names its accepted form and converting command.",
   "steps": [
     {
       "run": [
@@ -15,6 +15,18 @@
         "/result/candidates/0/identity/representations/0": {
           "omits": [
             "build"
+          ]
+        },
+        "/next/0/kind": "disambiguate",
+        "/next/0/args": {
+          "includes_all_of": [
+            "search",
+            "variant",
+            "--query",
+            "--source",
+            "myvariant",
+            "--build",
+            "GRCh37"
           ]
         },
         "/problems/*/field": {

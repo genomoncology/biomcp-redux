@@ -19,9 +19,7 @@ pub(super) fn get<'a>(
     let Some(body) = body.take() else {
         return out;
     };
-    // Without an explicit assembly, MyVariant searches its hg19 index.
-    let build = search.build().unwrap_or(biodata::Build::GRCh37);
-    let mut actions = followups(cx, query, &body.items, build, &mut out);
+    let mut actions = followups(cx, query, &body.items, body.build, &mut out);
     let mut resolution = classify(&body, &out, &actions);
     if resolution == VariantResolution::Resolved && !query.sections().is_empty() {
         if let Some(candidate) = exact_choice(&actions)
@@ -123,14 +121,12 @@ fn followups(
     cx: &Ctx<'_>,
     query: &VariantGet,
     candidates: &[biomcp_types::VariantHeader],
-    build: biodata::Build,
+    build: Option<biodata::Build>,
     out: &mut Outcome,
 ) -> Vec<Step> {
     let mut actions = Vec::new();
     for row in candidates {
-        if let Some((request, source)) =
-            super::identity::choice(row, Some(build), &mut out.problems)
-        {
+        if let Some((request, source)) = super::identity::choice(row, build, &mut out.problems) {
             let (request, sources) = preserve(cx, query, request, source, &mut out.problems);
             actions.push(Step::run(StepKind::Disambiguate, &sources, request, false));
         }
