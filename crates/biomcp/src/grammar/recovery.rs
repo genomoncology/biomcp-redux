@@ -160,6 +160,17 @@ pub(super) fn fixed(
     value: &Value,
     cause: &biomcp_types::QueryInvalid,
 ) -> Option<Step> {
+    if path == ("get", "cell-line") && matches!(cause.arguments(), [name] if name.as_ref() == "id")
+    {
+        let name = value.get("id")?.as_str()?;
+        if !name.contains(':') && !name.to_ascii_uppercase().starts_with("CVCL_") {
+            return checked(
+                Rewrite::SearchCellLine,
+                ("search", "cell-line"),
+                serde_json::json!({"query": name}),
+            );
+        }
+    }
     let fda_dsc = biomcp_types::DrugSource::FdaDsc;
     if path == ("get", "drug")
         && matches!(cause.arguments(), [name] if name.as_ref() == "input")

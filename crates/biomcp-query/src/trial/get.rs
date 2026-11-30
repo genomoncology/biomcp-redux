@@ -210,8 +210,20 @@ fn say_unread(
             None => format!("{id} (local error)"),
         })
         .collect();
+    let ids: Vec<NctId> = unread
+        .iter()
+        .filter(|(_, reason)| reason.is_some_and(biomcp_types::Reason::allows_retry))
+        .map(|(id, _)| *id)
+        .collect();
+    let guidance = if ids.len() == unread.len() {
+        "; read them again with the fresh step, or in smaller batches."
+    } else if !ids.is_empty() {
+        ". The fresh step retries only the trials with a recoverable source reason."
+    } else {
+        "."
+    };
     let message = format!(
-        "Not read in this batch: {}. These trials carry no card or sections in this reply; read them again with the fresh step, or in smaller batches.",
+        "Not read in this batch: {}. These trials carry no card or sections in this reply{guidance}",
         named.join(", ")
     );
     if let Some(source) = out
@@ -227,7 +239,9 @@ fn say_unread(
                 retry_after_seconds: None,
             });
     }
-    let ids: Vec<NctId> = unread.iter().map(|(id, _)| *id).collect();
+    if ids.is_empty() {
+        return;
+    }
     out.next.insert(
         0,
         crate::next::Step::run(

@@ -154,7 +154,8 @@ fn parse_arguments(
             let outcome = if let Some(message) = retired
                 && (!cause.prefer_argument_error || message == biomcp_types::ErrorMessage::PgxText)
             {
-                let next = crate::retired::steps(root, canonical.as_deref().unwrap_or(args));
+                let next =
+                    crate::retired::steps(root, canonical.as_deref().unwrap_or(args), message);
                 usage_envelope(UsageError::Retired(message, next), encoding)
             } else {
                 parse_refusal(root, args, cause, encoding)
@@ -164,7 +165,7 @@ fn parse_arguments(
     };
     match retired {
         Some(message) => {
-            let next = crate::retired::steps(root, canonical.as_deref().unwrap_or(args));
+            let next = crate::retired::steps(root, canonical.as_deref().unwrap_or(args), message);
             Ok(Err(usage_envelope(
                 UsageError::Retired(message, next),
                 encoding,

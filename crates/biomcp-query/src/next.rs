@@ -108,6 +108,7 @@ pub(crate) fn finish(fetch: &biomcp_fetch::Fetch, result: &mut Outcome) {
     result.next.retain(|step| {
         !matches!(step.1, Action::NetworkHelp(_))
             && !step.2.iter().any(|source| fetch.disabled(*source))
+            && (step.0 != StepKind::Fresh || retry_allowed(step, &result.sources))
     });
     let has_more = result
         .page
@@ -127,6 +128,22 @@ pub(crate) fn finish(fetch: &biomcp_fetch::Fetch, result: &mut Outcome) {
             Some(has_more || u64::from(page.offset) + u64::from(page.returned) < page.total),
         ),
     }
+}
+
+// A retry may repair one source in a mixed reply. A known permanent reason
+// only vetoes retries that have no recoverable source among their targets.
+fn retry_allowed(step: &Step, sources: &[biomcp_types::SourceOutcome]) -> bool {
+    let relevant = sources
+        .iter()
+        .filter(|source| step.2.is_empty() || step.2.contains(&source.source));
+    relevant.clone().any(|source| {
+        source.reason.map_or(
+            source.state == biomcp_types::SourceState::Stale,
+            biomcp_types::Reason::allows_retry,
+        )
+    }) || !relevant
+        .filter_map(|source| source.reason)
+        .any(|reason| !reason.allows_retry())
 }
 
 #[derive(Debug)]

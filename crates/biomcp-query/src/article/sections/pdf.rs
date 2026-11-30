@@ -5,8 +5,8 @@ use biomcp_adapters::semantic_scholar;
 use biomcp_fetch::{Deadline, RequestError, SourceError};
 use biomcp_types::ArticleInput;
 use biomcp_types::{
-    ArticleGet, ArticlePdf, ArticleResolution, ArticleSectionWord, OpenAccessStatus, PdfLink,
-    Reason, ReplyData, Request, Section, Source, StepKind,
+    ArticleGet, ArticleResolution, ArticleSectionWord, OpenAccessStatus, PdfLink, Reason,
+    ReplyData, Request, Section, Source, StepKind,
 };
 
 pub(super) fn run<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Outcome) {
@@ -42,25 +42,8 @@ pub(super) fn run<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Outco
                 )
             }
         };
-        if matches!(section, Section::Data { .. }) && out.next.len() < 5 {
-            let name = ArticlePdf::filename(&input);
-            if let Some(save) = crate::next::checked(
-                Text::new(&name),
-                biomcp_types::Source::SemanticScholar,
-                &mut out.problems,
-            ) {
-                out.next.push(crate::next::Step::run(
-                    StepKind::Section,
-                    &[biomcp_types::Source::SemanticScholar],
-                    Request::ArticlePdf(ArticlePdf {
-                        input,
-                        save,
-                        replace: false,
-                    }),
-                    false,
-                ));
-            }
-        }
+        // Semantic Scholar supplies a publisher URL. The explicit download
+        // verifies the file, so this metadata read cannot promise a save.
         let ReplyData::ArticleCards {
             body: Some(cards), ..
         } = &mut out.body

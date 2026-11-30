@@ -2,6 +2,7 @@
 use serde_json::Value;
 
 pub(super) fn check(reply: &Value) -> Result<(), String> {
+    super::retry_steps::check(reply)?;
     let status = reply.get("status").and_then(Value::as_str);
     let failed = reply
         .get("sources")

@@ -117,6 +117,12 @@ pub(super) fn apply<'a>(
     items.sort_by_key(|item| std::cmp::Reverse(item.cited_by));
     Ok(true)
 }
+/// A broad pool may still fit when some of its items have no PMID.
+pub(super) fn can_suggest(pool: &crate::store::Pool, store: &crate::store::Store<'_>) -> bool {
+    pool.info.size as usize <= MAX_PMIDS
+        || store.has_more_pmids(pool.info.id.as_str(), MAX_PMIDS) == Ok(false)
+}
+
 pub(super) fn refuse(count: usize, out: &mut Outcome) -> bool {
     if count <= MAX_PMIDS {
         return false;
