@@ -8,7 +8,8 @@ use biomcp_adapters::purple_book::CberProduct;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     DrugCard, DrugGet, DrugHeader, DrugNameMatch, DrugNameResolution, DrugSearch, DrugSource,
-    ReplyData, Request, SourceState, Status, Step, StepKind, UsageArguments, UsageError,
+    Reason, ReplyData, Request, Source, SourceState, Status, Step, StepKind, UsageArguments,
+    UsageError,
 };
 use std::cmp::Reverse;
 
@@ -135,6 +136,16 @@ fn discover(
     }
 }
 
+/// Whether MyChem answered every attempted native read with a definite miss.
+pub(in crate::drug) fn mychem_not_found(parts: &[Outcome]) -> bool {
+    !parts.is_empty()
+        && parts.iter().all(|part| {
+            part.sources.first().is_some_and(|source| {
+                source.source == Source::Mychem && source.reason == Some(Reason::NotFound)
+            })
+        })
+}
+
 /// MyChem's search index can name records its exact endpoint no longer serves.
 fn recover_mychem(
     query: &DrugGet,
@@ -142,10 +153,10 @@ fn recover_mychem(
     primary: Vec<Outcome>,
     read: impl Fn(&DrugId) -> Result<Vec<Outcome>, biomcp_types::QueryInvalid>,
 ) -> Result<(Vec<Outcome>, usize), biomcp_types::QueryInvalid> {
-    if query.source() == DrugSource::Mychem && super::mychem_not_found(&primary) {
+    if query.source() == DrugSource::Mychem && mychem_not_found(&primary) {
         for (index, (_, candidate)) in candidates.iter().enumerate().skip(1) {
             let parts = read(&candidate.id)?;
-            if !super::mychem_not_found(&parts) {
+            if !mychem_not_found(&parts) {
                 return Ok((parts, index));
             }
         }
