@@ -118,7 +118,7 @@ fn download_candidate(input: &ArticleInput, url: &str) -> bool {
         "www.ncbi.nlm.nih.gov" => path.strip_prefix("pmc/articles/"),
         _ => None,
     };
-    !article_id.is_some_and(|id| id.parse::<biodata::Pmcid>().is_ok())
+    article_id.is_none_or(|id| id.parse::<biodata::Pmcid>().is_err())
 }
 
 /// A paper with a PMCID or a Europe PMC preprint ID may have open text without
