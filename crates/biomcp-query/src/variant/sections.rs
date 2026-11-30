@@ -89,7 +89,7 @@ pub(super) fn apply_unresolved<'a>(
 }
 
 fn apply_sections<'a>(
-    cx: &Ctx<'a>,
+    cx: &Ctx<'_>,
     query: &VariantGet,
     candidates: &mut [VariantHeader],
     deadline: &mut Deadline<'a>,
