@@ -42,6 +42,9 @@
       "expect": {
         "/status": "complete",
         "/page/total": 91,
+        "/sources/0/notices": {
+          "count": 2
+        },
         "/sources/0/notices/*/kind": {
           "excludes": "drug-name-search"
         }
