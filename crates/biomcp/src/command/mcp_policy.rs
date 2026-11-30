@@ -2,7 +2,25 @@
 use biomcp_query::Action;
 use biomcp_types::{ErrorMessage, Request, UsageError};
 
+pub(crate) fn saved_refusal(
+    root: &crate::grammar::Root,
+    args: &[std::ffi::OsString],
+) -> Option<UsageError> {
+    (crate::grammar::command_words(root, args).next() == Some("saved"))
+        .then_some(UsageError::McpUnavailable(ErrorMessage::McpSaved))
+}
+
 pub(crate) fn refusal(parsed: &crate::grammar::Parsed, http: bool) -> Option<UsageError> {
+    if let Some(command) = &parsed.housekeeping {
+        use crate::housekeeping::Command;
+        let message = match command {
+            Command::Version { .. } => ErrorMessage::McpVersion,
+            Command::Skill(_) => ErrorMessage::McpSkill,
+            Command::McpConfig { .. } => ErrorMessage::McpConfig,
+            Command::SourceList => ErrorMessage::McpSourceList,
+        };
+        return Some(UsageError::McpUnavailable(message));
+    }
     let globals = &parsed.globals;
     let action = parsed.action.as_ref();
     if globals.hosted

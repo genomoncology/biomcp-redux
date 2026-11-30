@@ -6,13 +6,14 @@ import subprocess
 import sys
 import json
 import shlex
+import tempfile
 from pathlib import Path
 
 import configuration_examples
 from parity import LEDGER_END, LEDGER_START, UPGRADE_END, UPGRADE_START, rows, table, upgrade
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from release.tools import check as check_manifest_tools  # noqa: E402
+from release.tools import check as check_manifest_tools, check_read_only  # noqa: E402
 
 
 def architecture(root):
@@ -180,20 +181,23 @@ def example_calls(root):
     return found
 
 
-def catalog(executable):
-    """Ask the installed server for the typed tool list, as an MCP client does."""
+def catalog(executable, mode="typed"):
+    """Ask the installed stdio server for its tool list, as an MCP client does."""
     frames = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
                   "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "docs", "version": "1"}}},
               {"jsonrpc": "2.0", "method": "notifications/initialized"},
               {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}]
-    reply = subprocess.run([str(executable), "serve", "--tool-mode", "typed", "--offline"], check=False,
-                           input="".join(json.dumps(frame) + "\n" for frame in frames),
-                           capture_output=True, text=True, timeout=60)
+    with tempfile.TemporaryDirectory() as scratch:
+        directory = Path(scratch)
+        reply = subprocess.run([str(executable.resolve()), "serve", "--tool-mode", mode, "--offline"],
+                               cwd=directory, env=configuration_examples.isolated_environment(directory),
+                               input="".join(json.dumps(frame) + "\n" for frame in frames),
+                               capture_output=True, text=True, timeout=60, check=False)
     for line in reply.stdout.splitlines():
         message = json.loads(line)
         if message.get("id") == 2:
             return {tool["name"]: tool for tool in message["result"]["tools"]}
-    raise ValueError(f"typed server returned no tool list: {reply.stderr}")
+    raise ValueError(f"{mode} server returned no tool list: {reply.stderr}")
 
 ANNOTATIONS = {"$schema", "$id", "$defs", "title", "description", "default", "examples", "deprecated", "readOnly",
                "format"}
@@ -266,6 +270,7 @@ def schema_errors(schema, value, root, path="$"):
 
 def validate_examples(root, executable):
     """Check the served schemas and run the configuration guide examples."""
+    check_read_only(root, catalog(executable, "single"))
     tools = catalog(executable)
     if set(tools) != ENTITY_TOOLS | SHARED_TOOLS:
         raise ValueError(f"typed server offers {sorted(tools)}, not the 13 entity tools and the shared tools")

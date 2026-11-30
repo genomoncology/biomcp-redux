@@ -1,0 +1,33 @@
+feature: mcp-parity
+live_check: Local command validation, with no source requests.
+story: The CLI argument tool points to the command line for local commands and to the typed saved tool for saved work.
+steps:
+  - mcp: [version]
+    offline: true
+    is_error: true
+    expect:
+      /error/code: usage.mcp_unavailable
+      /error/message: version is a CLI command; run biomcp version from the command line
+  - mcp: [skill, render]
+    offline: true
+    is_error: true
+    expect:
+      /error/code: usage.mcp_unavailable
+      /error/message: skill is a CLI command; use help skill render to read the guide over MCP
+  - mcp: [mcp-config]
+    offline: true
+    is_error: true
+    expect:
+      /error/code: usage.mcp_unavailable
+      /error/message: mcp-config is a CLI command; run biomcp mcp-config from the command line
+  - mcp: [source, list]
+    offline: true
+    is_error: true
+    expect:
+      /error/code: usage.mcp_unavailable
+      /error/message: source list is a CLI command; run biomcp source list from the command line
+  - mcp: [--offline, saved, show]
+    is_error: true
+    expect:
+      /error/code: usage.mcp_unavailable
+      /error/message: use the saved tool in typed MCP mode or run biomcp saved from the command line

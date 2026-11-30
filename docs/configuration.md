@@ -12,6 +12,29 @@ Every source and component field is enabled by default, including noncommercial 
 
 BioMCP reads `$XDG_CONFIG_HOME/biomcp/config.json` or `~/.config/biomcp/config.json` on Unix, and `%APPDATA%/biomcp/config.json` on Windows. Use `--config PATH` for another file. Source names and the `noncommercial` and `licensed` groups also work with `--disable-sources`. Configuration and command exclusions combine. Exclusions also prevent disabled data from returning through cache, replay or stored collections.
 
+## Configuration keys
+
+| Key | Purpose |
+| --- | --- |
+| `format` | Default CLI output, `json` or `md`. |
+| `disable_sources` | [Local source exclusions](#local-source-exclusions). |
+| `keys` | Provider API keys by name. Use `biomcp key set NAME` to store a key and `biomcp key list` to see supported names. |
+| `ncbi_email` | Optional email address identifying requests to NCBI E-utilities. |
+| `ca_bundle`, `proxy` | Additional PEM trust certificates and explicit HTTP or HTTPS proxy. See `biomcp help network`. |
+| `http.allowed_hosts` | Host header allowlist for the HTTP listener. |
+| `reply_cache_max_bytes`, `source_data_max_age_days` | [Reply cache size and publisher data age](#cache-and-store-folders). |
+| `auto_sync_max_bytes`, `auto_sync_retry_seconds` | Missing-bundle download size and retry delay. |
+| `command_timeout_seconds`, `sync_timeout_seconds` | [Command and sync budgets](#command-deadlines-and-drug-approvals). |
+| `pdf_memory_limit_mib` | [Memory cap per PDF reader](#cache-and-store-folders). |
+| `pdf_max_reads`, `pdf_slot_wait_seconds` | [Hosted PDF concurrency and queue wait](#http-capacity). |
+| `source_pacing` | [Provider request pacing](#source-pacing). |
+| `article_access_lookup`, `drug_approvals_limit`, `drug_label_bytes`, `drug_search_name_limit`, `transcript_fit_seconds` | [Lookup, page, text and transcript-fit budgets](#command-deadlines-and-drug-approvals). |
+| `mcp_catalog`, `mcp_tool_mode`, `mcp_skills` | [Tool discovery, tool mode and skill availability](#mcp-tools). |
+| `mcp_typed_output_schema`, `mcp_typed_enum_limit`, `mcp_typed_tool_limit`, `mcp_typed_definition_bytes` | [Typed schema and catalog settings](#mcp-tools). |
+| `mcp_reply_form` | [Placement of JSON in MCP replies](#mcp-reply-form). |
+| `http_max_calls`, `http_max_connections`, `mcp_max_calls`, `mcp_queue_max_calls`, `mcp_queue_wait_seconds` | [HTTP and stdio capacity and queues](#http-capacity). |
+| `hosted_max_use` | [Highest declared use allowed in hosted mode](#hosted-servers). |
+
 ## Cache and store folders
 
 Publisher dataset dates are disclosed separately from retrieval and record event dates. `source_data_max_age_days` sets the age after which a supplied dataset date is flagged as old (default 365 days). A missing publisher date stays unknown; a recent retrieval never establishes a recent dataset release. The flag describes age and does not change the publisher's values or imply that a historical event is wrong. Stored continuations retain the publisher date and reassess its age using the current setting. OncoKB's release date is assessed as `YYYY-MM-DD`; its annotation keeps the original `MM/DD/YYYY` text. Open Targets publishes a year and month, shown as `YYYY-MM` with no age claim.
@@ -48,11 +71,15 @@ BioMCP rejects JSON-RPC batches with `{"jsonrpc":"2.0","id":null,"error":{"code"
 | `pathway` | Pathways, with their genes and events | `search`, `get`, `genes`, `events` | `{"action":"search","search":{"query":"MAPK"}}` |
 | `phenotype` | Phenotype terms | `search`, `get` | `{"action":"search","search":{"query":"seizure"}}` |
 | `adverse_event` | Adverse event reports | `search`, `get` | `{"action":"search","search":{"drug":["imatinib"]}}` |
-| `diagnostic` | Diagnostic tests and devices | `search`, `get` | `{"action":"search","search":{"gene":"BRCA1","source":"gtr"}}` |
+| `diagnostic` | Diagnostic tests and devices | `search`, `get` | `{"action":"search","search":{"gene":"BRCA1","source":"gtr"}}`. On a fresh store, run `biomcp sync gtr` first. |
 | `cell_line` | Cell lines, with an assay count | `search`, `get`, `assays` | `{"action":"search","search":{"query":"A375"}}` |
-| `study` | cBioPortal studies, and GWAS Catalog studies through the GWAS views | `search`, `get`, `gwas`, `gwas_get` | `{"action":"search","search":{"query":"melanoma"}}` |
+| `study` | cBioPortal studies, and GWAS Catalog studies through the GWAS views | `search`, `get`, `gwas`, `gwas_get` | `{"action":"search","search":{"query":"melanoma"}}`. Run `biomcp sync cbioportal-studies` if the first read cannot install the catalog. |
 
-`help` supplies command contracts and examples, and the `biomcp` tool retains the complete CLI grammar. Research `search` and `fetch` remain available. Typed calls return the JSON reply alone, with no summary line. Set `"mcp_tool_mode": "typed"` in configuration for the same behavior. The flag overrides configuration. `single` remains the default and keeps the CLI-argument tool and research compatibility tools. Hosted restrictions apply in either mode, and hidden sources disappear from each action's schema. Typed mode follows `mcp_reply_form`. The result cap counts the JSON value once in either tool mode. Typed `next` entries carry `kind`, `name` and `arguments`, where `name` is an entity tool and `arguments` holds its `action` and action object. No entity tool syncs a bundle, so a `sync` step names the `biomcp` tool with the sync command's words, such as `{"args":["sync","gnomad-constraint-v4.1"]}`; HTTP and hosted replies, which refuse sync, leave that step out. Sections use the command's `section` field inside the action object. A section step, a section page's own call, and a refusal's corrected call may also carry `options`: the other arguments that call takes, under the action's own names, each with a placeholder such as `<YYYY-MM-DD>` to fill in. The CLI step carries the same `options` keyed by flag, such as `--decision-from`. Replies omit inherited CLI globals and server paths from these calls, and omit suggestions that the effective catalog cannot execute. Earlier typed tool names are retired; the [release notes](../release/notes.md#typed-tool-names-for-0x-and-hosted-users) map each to its new tool and action.
+`help` supplies command contracts and examples. The `biomcp` tool takes CLI-style argument words in `args` for queries, help and supported maintenance commands. Run `version`, `skill`, `mcp-config` and `source list` from the command line. For the skill in MCP use `help skill render`. Use the typed `saved` tool for saved work in MCP, or `biomcp saved` at the command line. Research `search` and `fetch` remain available.
+
+Some MCP error messages show CLI syntax, including bracketed placeholders. Fill in the values and pass the command words in the `biomcp` tool's `args` without the executable name, or map them to the typed tool's action and fields. Use the reply's `next` call when it supplies one. Commands reserved for the CLI must run there.
+
+Typed calls return the JSON reply alone, with no summary line. Set `"mcp_tool_mode": "typed"` in configuration for the same behavior. The flag overrides configuration. `single` remains the default and keeps the CLI-argument tool and research compatibility tools. Hosted restrictions apply in either mode, and hidden sources disappear from each action's schema. Typed mode follows `mcp_reply_form`. The result cap counts the JSON value once in either tool mode. Typed `next` entries carry `kind`, `name` and `arguments`, where `name` is an entity tool and `arguments` holds its `action` and action object. No entity tool syncs a bundle, so a `sync` step names the `biomcp` tool with the sync command's words, such as `{"args":["sync","gnomad-constraint-v4.1"]}`; HTTP and hosted replies, which refuse sync, leave that step out. Sections use the command's `section` field inside the action object. A section step, a section page's own call, and a refusal's corrected call may also carry `options`: the other arguments that call takes, under the action's own names, each with a placeholder such as `<YYYY-MM-DD>` to fill in. The CLI step carries the same `options` keyed by flag, such as `--decision-from`. Replies omit inherited CLI globals and server paths from these calls, and omit suggestions that the effective catalog cannot execute. Earlier typed tool names are retired; the [release notes](../release/notes.md#typed-tool-names-for-0x-and-hosted-users) map each to its new tool and action.
 
 Start `biomcp serve --tool-mode typed --catalog compact` to list just `search_tools` and `call_tool` for any MCP client.
 Set `"mcp_catalog": "compact"` in configuration for the same behavior. The flag overrides the setting.
