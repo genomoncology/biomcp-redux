@@ -57,8 +57,8 @@ pub(super) fn resolve<'a>(
         Ok(mapped) => {
             out.include_refusals(mapped.refusals);
             out.problems.extend(mapped.problems);
-            if mapped.value.card.obsolete == Some(true) {
-                obsolete(query, out, &mapped.value.card);
+            if let Some(stated) = crate::disease::mydisease::obsolete(&mapped.value.card) {
+                obsolete(query, out, &mapped.value.card, &stated);
                 identify(mapped.value, &mut resolution);
                 assign(out, resolution);
                 return None;
@@ -114,21 +114,15 @@ fn identify(annotation: mydisease::Annotation, resolution: &mut TrialConditionRe
         .collect();
 }
 
-fn obsolete(query: &TrialSearch, out: &mut Outcome, card: &biomcp_types::DiseaseCard) {
+fn obsolete(
+    query: &TrialSearch,
+    out: &mut Outcome,
+    card: &biomcp_types::DiseaseCard,
+    stated: &str,
+) {
     let replacements = card.replaced_by.as_deref().unwrap_or_default();
     let id = &card.returned_id;
-    let message = if replacements.is_empty() {
-        format!(
-            "MONDO marks {id} obsolete and names no replacement. The trial registry was not searched."
-        )
-    } else {
-        let names: Vec<_> = replacements.iter().map(ToString::to_string).collect();
-        format!(
-            "MONDO marks {id} obsolete and names {} as its replacement. The trial registry was \
-             not searched.",
-            names.join(", ")
-        )
-    };
+    let message = format!("{stated} The trial registry was not searched.");
     if let Some(source) = out.sources.last_mut() {
         source.notices.push(SourceNotice::RequestGuidance {
             data_date: None,
