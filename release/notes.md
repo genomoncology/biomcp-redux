@@ -30,7 +30,7 @@ The [upgrade table](https://github.com/genomoncology/biomcp/blob/main/sdlc/plann
 
 ## Error reply schema
 
-CLI and MCP error replies use `biomcp.error/5`. Update validators that pin the release-candidate schema ID. The schema lists the error messages that BioMCP can emit.
+CLI and MCP error replies use `biomcp.error/5`. Update validators that pin the earlier schema ID. The schema lists the error messages that BioMCP can emit.
 
 ## Drug indications, UniProt features and GTR relations
 
