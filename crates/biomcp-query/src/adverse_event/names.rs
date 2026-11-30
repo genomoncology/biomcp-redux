@@ -198,9 +198,10 @@ fn disclose(query: &AdverseEventSearch, saved: &Saved, out: &mut Outcome) {
         });
         if unfinished && out.status() != Status::Failed {
             status::item(out, true, false, true);
-            if let Ok(at) = format!("/sources/{index}/notices/{notice}").parse() {
-                status::missing(out, at, Source::Faers, None);
-            }
+            let at = format!("/sources/{index}/notices/{notice}")
+                .parse()
+                .unwrap_or_else(|_| biodata::text!("/sources"));
+            status::missing(out, at, Source::Faers, None);
         }
     }
 }
