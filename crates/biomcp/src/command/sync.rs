@@ -124,7 +124,7 @@ fn finish<T: biomcp_types::ResponseBody<Query = biomcp_types::SyncQuery>>(
         .iter()
         .map(|step| crate::spell::step(step.0, &step.1))
         .collect::<Result<Vec<_>, _>>()?;
-    // Hosted and HTTP servers refuse sync before it runs, so this step is only offered where it works.
+    // Hosted and HTTP servers refuse sync before it runs, so only a working sync sees this.
     if reason == Some(biomcp_types::Reason::DeadlineExceeded) {
         envelope.next.push(crate::spell::step(
             biomcp_types::StepKind::Sync,
