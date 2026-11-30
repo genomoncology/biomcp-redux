@@ -410,7 +410,7 @@ impl VariantSearch {
                 .0
                 .protein
                 .as_ref()
-                .is_some_and(|p| p.forms().iter().any(|form| form == notation))
+                .is_some_and(|p| p.snpeff_forms().any(|form| form == notation))
     }
     /// Exact source query, using checked protein spellings for SnpEff substitutions.
     pub fn source_query(&self) -> String {
@@ -434,8 +434,9 @@ impl VariantSearch {
             (Some(region), _, _) => region.to_string(),
             (_, Some(gene), Some(protein)) => {
                 let forms = protein
-                    .forms()
+                    .snpeff_forms()
                     .map(|p| format!("\"{}\"", literal(&p)))
+                    .collect::<Vec<_>>()
                     .join(" OR ");
                 format!(
                     "snpeff.ann.genename:{} AND snpeff.ann.hgvs_p:({forms})",
