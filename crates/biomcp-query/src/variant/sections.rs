@@ -76,6 +76,26 @@ pub(super) fn apply<'a>(
     deadline: &mut Deadline<'a>,
     population_reason: Option<Reason>,
 ) -> (Vec<SourceOutcome>, Vec<Problem>, Option<RequestError>, bool) {
+    apply_sections(cx, query, candidates, deadline, population_reason, false)
+}
+
+pub(super) fn apply_unresolved<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    candidates: &mut [VariantHeader],
+    deadline: &mut Deadline<'a>,
+) -> (Vec<SourceOutcome>, Vec<Problem>, Option<RequestError>, bool) {
+    apply_sections(cx, query, candidates, deadline, None, true)
+}
+
+fn apply_sections<'a>(
+    cx: &Ctx<'_>,
+    query: &VariantGet,
+    candidates: &mut [VariantHeader],
+    deadline: &mut Deadline<'a>,
+    population_reason: Option<Reason>,
+    archive_only: bool,
+) -> (Vec<SourceOutcome>, Vec<Problem>, Option<RequestError>, bool) {
     let mut collected = Collected::default();
     for candidate in candidates {
         let mut sections = candidate
@@ -89,8 +109,17 @@ pub(super) fn apply<'a>(
         let jobs: Vec<Box<dyn FnOnce() -> Completed<'a> + Send + '_>> = selected(query)
             .filter(|section| *section != VariantSection::Clinvar || !existing_clinvar)
             .map(|section| {
-                Box::new(move || read(cx, query, candidate_ref, origin, population_reason, section))
-                    as Box<dyn FnOnce() -> Completed<'a> + Send + '_>
+                Box::new(move || {
+                    read(
+                        cx,
+                        query,
+                        candidate_ref,
+                        origin,
+                        population_reason,
+                        section,
+                        archive_only,
+                    )
+                }) as Box<dyn FnOnce() -> Completed<'a> + Send + '_>
             })
             .collect();
         for (result, mut more, completed) in crate::fan_out::run(jobs) {
@@ -145,6 +174,7 @@ fn read<'a>(
     mut deadline: Deadline<'a>,
     population_reason: Option<Reason>,
     section: VariantSection,
+    archive_only: bool,
 ) -> Completed<'a> {
     // Provider continuations carry only the section whose page advanced.
     let query = &query.for_section(section);
@@ -153,7 +183,13 @@ fn read<'a>(
     let candidates = std::slice::from_ref(candidate);
     macro_rules! attach {
         ($field:ident, $read:expr) => {
-            sections.$field = Some(collected.keep(permitted(cx, section, || $read)))
+            sections.$field = Some(collected.keep(permitted(cx, section, || {
+                if archive_only {
+                    no_join(section)
+                } else {
+                    $read
+                }
+            })))
         };
     }
     match section {
@@ -223,6 +259,19 @@ impl Collected {
         )
     }
 }
+fn no_join<T>(section: VariantSection) -> Result<T> {
+    (
+        Section::unavailable(
+            source(section).unwrap_or(Source::MyVariant),
+            Reason::NoJoinId,
+        ),
+        Vec::new(),
+        Vec::new(),
+        None,
+        false,
+    )
+}
+
 pub(super) fn source(section: VariantSection) -> Option<Source> {
     section.direct_source()
 }
