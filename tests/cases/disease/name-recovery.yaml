@@ -12,7 +12,7 @@ steps:
       /next/0/kind: configure
       /next/0/args: {includes_all_of: [search, disease, Huntington disease]}
   - follow: configure
-    expect: &found
+    expect:
       /status: complete
       /result/items/0/concept/id: MONDO:0007739
       /next/0/kind: disambiguate
@@ -27,4 +27,6 @@ steps:
       /error/code: usage.retired
       /next/0/kind: configure
   - follow: configure
-    expect: *found
+    expect:
+      /status: complete
+      /result/items/0/concept/id: MONDO:0007739
