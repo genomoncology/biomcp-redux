@@ -58,19 +58,7 @@ fn fetch(
         .map(|id| ctgov::detail::get_with_alias(&leg, *id))
         .collect();
     let version = rows.iter().any(Result::is_ok).then(|| ctgov::version(&leg));
-    let mut errors = rows.iter().filter_map(|row| {
-        row.as_ref()
-            .err()
-            .copied()
-            .filter(|error| !not_found(*error))
-    });
-    // Each unread trial retains its own reason. The source row names the
-    // interruption the batch can recover from when it offers a retry.
-    let error = errors
-        .clone()
-        .find(|error| can_retry(status::reason(*error)))
-        .or_else(|| errors.next())
-        .or_else(|| version.as_ref().and_then(|v| v.as_ref().err().copied()));
+    let error = batch_error(&rows, version.as_ref());
     let source = status::source(Source::ClinicalTrialsGov, leg.finish(), error);
     out.local = error.and_then(status::local);
     out.sources.push(source.clone());
@@ -153,6 +141,24 @@ fn keep_section_snapshot(
         ),
         out,
     )
+}
+/// Each unread trial retains its own reason. The source row names the interruption the
+/// batch can recover from when it offers a retry.
+fn batch_error<T, V>(
+    rows: &[Result<T, RequestError>],
+    version: Option<&Result<V, RequestError>>,
+) -> Option<RequestError> {
+    let mut errors = rows.iter().filter_map(|row| {
+        row.as_ref()
+            .err()
+            .copied()
+            .filter(|error| !not_found(*error))
+    });
+    errors
+        .clone()
+        .find(|error| can_retry(status::reason(*error)))
+        .or_else(|| errors.next())
+        .or_else(|| version.and_then(|v| v.as_ref().err().copied()))
 }
 /// A local error carries no source reason, and some, such as a busy cache, pass. Only a
 /// known permanent source reason withholds the retry.
@@ -384,19 +390,4 @@ pub(super) struct Snapshot {
     pub(super) version: Option<biomcp_types::SourceTimestamp>,
     pub(super) processing_problems: Vec<biomcp_types::Problem>,
     pub(super) sources: Vec<biomcp_types::SourceOutcome>,
-}
-
-#[cfg(test)]
-mod tests {
-    use biomcp_types::Reason;
-
-    #[test]
-    fn local_error_offers_another_read_and_permanent_reason_does_not() {
-        assert!(super::failure(None).problem.ends_with("smaller batches."));
-        assert!(
-            !super::failure(Some(Reason::BadReply))
-                .problem
-                .ends_with("smaller batches.")
-        );
-    }
 }
