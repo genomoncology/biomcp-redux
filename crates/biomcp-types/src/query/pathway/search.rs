@@ -85,6 +85,19 @@ impl TryFrom<SearchFields> for PathwaySearch {
     }
 }
 impl PathwaySearch {
+    /// Search Reactome's human pathways for a gene.
+    pub fn for_gene(gene: GeneInput, limit: u32) -> Result<Self, QueryInvalid> {
+        Self::try_from(SearchFields {
+            query: None,
+            gene: Some(gene),
+            top_level: false,
+            source: default_sources(),
+            limit,
+            offset: 0,
+            pool: None,
+            fresh: false,
+        })
+    }
     /// Literal positional text.
     pub fn query(&self) -> Option<&Text> {
         self.0.query.as_ref()

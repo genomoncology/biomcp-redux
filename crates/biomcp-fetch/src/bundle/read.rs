@@ -1,6 +1,7 @@
 //! Read admitted bundle rows from the selected store.
 use super::{Bundle, BundleInfo, Find, Row, store};
-use crate::{Leg, Mode, RequestError};
+use crate::{CacheError, Leg, Mode, RequestError};
+use biomcp_types::Reason;
 impl Leg<'_> {
     /// Inspect the admitted publisher dataset date without synchronization or a full row scan.
     pub fn stored_data_date<R: Row>(
@@ -37,7 +38,7 @@ impl Leg<'_> {
 
     /// Find checked rows, synchronizing absent or stale data when policy permits.
     pub fn rows<R: Row>(&self, bundle: &Bundle<R>, find: Find<'_>) -> Result<Vec<R>, RequestError> {
-        self.name_busy(
+        self.report_read_deadline(
             self.prepare_rows(bundle)
                 .and_then(|cache| decode(cache.bundle_rows(bundle.name, find, self.budget())?)),
         )
@@ -48,10 +49,10 @@ impl Leg<'_> {
         bundle: &Bundle<R>,
         find: Find<'_>,
     ) -> Result<(Vec<R>, BundleInfo), RequestError> {
-        self.name_busy(self.prepare_rows(bundle).and_then(|cache| {
+        self.report_read_deadline(self.prepare_rows(bundle).and_then(|cache| {
             let snapshot = cache
                 .stored_bundle(bundle.name, find, self.budget())?
-                .ok_or_else(|| self.failure(biomcp_types::Reason::Syncing, None))?;
+                .ok_or_else(|| self.failure(Reason::Unavailable, None))?;
             Ok((decode(snapshot.rows)?, store::info(bundle, &snapshot.meta)))
         }))
     }
@@ -200,7 +201,11 @@ impl Leg<'_> {
         if crate::retry::wait(std::time::Duration::from_millis(10), self.budget()) {
             Ok(())
         } else {
-            Err(self.failure(biomcp_types::Reason::Syncing, None).into())
+            self.first_notice(
+                "The read ran out of time waiting for synchronization to finish.".into(),
+                None,
+            );
+            Err(self.failure(Reason::DeadlineExceeded, None).into())
         }
     }
     /// Read the last validated local bundle; a stored copy is never refreshed on read.
@@ -211,11 +216,12 @@ impl Leg<'_> {
         bundle: &Bundle<R>,
         find: Find<'_>,
     ) -> Result<(Vec<R>, BundleInfo), RequestError> {
-        self.name_busy(
-            self.read_stored_rows(bundle, find, biomcp_types::Reason::Syncing, |size| {
-                self.sync_for_read(bundle, Some(size)).map(drop)
-            }),
-        )
+        self.report_read_deadline(self.read_stored_rows(
+            bundle,
+            find,
+            Reason::Unavailable,
+            |size| self.sync_for_read(bundle, Some(size)).map(drop),
+        ))
     }
     pub(super) fn read_stored_rows<R: Row>(
         &self,
@@ -247,8 +253,16 @@ impl Leg<'_> {
             self.first_fetch(bundle, failure_reason, first)?;
             snapshot = cache.stored_bundle(bundle.name, find, self.budget())?;
         }
-        let store::StoredBundle { meta, rows, sample } =
-            snapshot.ok_or_else(|| self.failure(biomcp_types::Reason::Syncing, None))?;
+        let store::StoredBundle { meta, rows, sample } = snapshot.ok_or_else(|| {
+            self.failure(
+                if matches!(self.fetch.mode, Mode::Replay { .. } | Mode::Offline) {
+                    Reason::Offline
+                } else {
+                    failure_reason
+                },
+                None,
+            )
+        })?;
         let rows = decode(rows)?;
         if meta.fresh_until <= crate::cache::now() {
             self.past_refresh(meta.retrieved_at);
@@ -260,20 +274,36 @@ impl Leg<'_> {
         }
         Ok((rows, info))
     }
-    // A busy store stays a local error, and the leg also names why the read stopped:
-    // its deadline ran out, or another writer held the bundle store.
-    pub(super) fn name_busy<T>(&self, result: Result<T, RequestError>) -> Result<T, RequestError> {
-        if matches!(result, Err(RequestError::Cache(crate::CacheError::Busy))) {
-            let reason = if self.budget().expired() {
-                biomcp_types::Reason::DeadlineExceeded
-            } else {
-                biomcp_types::Reason::Syncing
-            };
-            self.report
+    pub(super) fn report_read_deadline<T>(
+        &self,
+        result: Result<T, RequestError>,
+    ) -> Result<T, RequestError> {
+        let result = self.name_busy(result);
+        if matches!(result, Err(RequestError::Source(error)) if error.reason == Reason::DeadlineExceeded)
+        {
+            let mut report = self
+                .report
                 .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .failures
-                .push(self.failure(reason, None));
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if report.data_notices.is_empty() {
+                report
+                    .data_notices
+                    .push(biomcp_types::SourceNotice::RequestGuidance {
+                        message:
+                            "The bundle read ran out of time at its command or source time limit."
+                                .into(),
+                        data_date: None,
+                        retry_after_seconds: None,
+                    });
+            }
+        }
+        result
+    }
+
+    // SQLite also uses Busy when the caller has no time left for store access.
+    pub(super) fn name_busy<T>(&self, result: Result<T, RequestError>) -> Result<T, RequestError> {
+        if matches!(result, Err(RequestError::Cache(CacheError::Busy))) && self.budget().expired() {
+            return Err(self.failure(Reason::DeadlineExceeded, None).into());
         }
         result
     }

@@ -19,7 +19,7 @@ fn auto_download_limit_keeps_owned_part_and_offline_miss_stays_offline() {
         let call = scope.spawn(|| leg.rows(&b, Find::Words("kinase")));
         server.next().respond(200, "ETag: \"one\"\r\n", TSV);
         assert!(
-            matches!(call.join().unwrap(),Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::Syncing)
+            matches!(call.join().unwrap(),Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::TooLarge)
         );
     });
     assert_eq!(
@@ -44,7 +44,7 @@ Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::Of
 #[test]
 fn interrupted_download_resumes_only_the_same_representation() {
     for scenario in [
-        "safe", "ignored", "changed", "offset", "total", "missing", "412", "moved",
+        "safe", "ignored", "changed", "offset", "total", "missing", "412", "416", "moved",
     ] {
         let server = support::Server::new();
         let b = declared(&server);
@@ -83,7 +83,7 @@ fn interrupted_download_resumes_only_the_same_representation() {
             assert!(!lower.contains("if-range"));
             answer_resume(&server, request, scenario, cut);
             let result = call.join().unwrap();
-            if ["safe", "ignored", "412", "moved"].contains(&scenario) {
+            if ["safe", "ignored", "412", "416", "moved"].contains(&scenario) {
                 assert_download(result.unwrap(), scenario, cut);
             } else {
                 assert!(result.is_err());
@@ -212,7 +212,7 @@ fn a_stalled_body_keeps_its_partial_bytes_and_resumes_within_a_new_budget() {
         wait_for_file_of(dir.path(), cut as u64);
         cancel.cancel();
         assert!(
-            matches!(call.join().unwrap(),Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::Syncing)
+            matches!(call.join().unwrap(),Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::DeadlineExceeded)
         );
         drop(release);
     });
