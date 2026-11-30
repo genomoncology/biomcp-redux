@@ -90,7 +90,7 @@ The `value.unknown` membership and method problems identify facts the structured
 
 ## Orphanet prevalence
 
-`get disease ORPHA:699029` uses the Orphadata disorder catalog when MyDisease finds no MONDO mapping. The card carries Orphadata's name, disorder type and release. If MyDisease returns an unusable record, the Orphadata card is partial and lists the MyDisease failure. Run `sync orphadata --xrefs` to install or refresh the catalog when the first read reaches the automatic download limit. Read the prevalence section directly with `get disease ORPHA:699029 prevalence`.
+`get disease ORPHA:699029` uses the Orphadata disorder catalog when MyDisease finds no MONDO mapping. The card carries Orphadata's name, disorder type and release. If MyDisease returns an unusable record, the Orphadata card is partial and lists the MyDisease failure. On a fresh store, run `biomcp sync orphadata --xrefs` to prime the catalog and cross-references before these examples. Read the prevalence section directly with `get disease ORPHA:699029 prevalence`.
 
 `get disease MONDO:0016512 prevalence --source orphadata` reads Orphanet's prevalence estimates, average age of onset and type of inheritance from a local copy of two Orphadata files, `en_product9_prev.xml` and `en_product9_ages.xml`. Run `sync orphadata` to install or refresh them; a live first read fetches a missing copy under `auto_sync_max_bytes`, reads never refresh a stored copy, and offline and replay never fetch. A MONDO or DOID concept reaches Orphanet only through the Orphanet cross-references MONDO states for it, which the reply lists under `links`; BioMCP adds no name or ontology matching. A MONDO Orphanet link can name a related or broader Orphanet entity, such as a clinical subtype, so each item carries Orphanet's own label and disorder type. A concept without an Orphanet link returns no rows and marks `orphadata` skipped with `no-join-id`. `Orphanet:2322` reads one disorder directly.
 
@@ -285,7 +285,7 @@ Each source keeps its own outcome and release dates. Composite reads never reque
 
 ## GenCC submissions
 
-`get gene ODC1 gencc` reads the local GenCC bundle by HGNC identity. A live first read fetches a missing bundle under `auto_sync_max_bytes`; run `sync gencc` to refresh it. Reads never refresh a stored copy, offline and replay never fetch, and reads keep stale rows and mark the source stale. Health checks report publisher reachability and local bundle readiness separately.
+`get gene ODC1 gencc` reads the local GenCC bundle by HGNC identity. A live first read tries to fetch a missing bundle within its read budget and `auto_sync_max_bytes`. Run `biomcp sync gencc` first on a fresh store if the automatic fetch cannot finish, or to refresh a stored copy. Reads never refresh a stored copy, offline and replay never fetch, and reads keep stale rows and mark the source stale. Health checks report publisher reachability and local bundle readiness separately.
 
 Each record keeps GenCC's submission ID, version, submitter, disease, inheritance, classification and dates in file order. BioMCP neither merges submissions nor ranks classifications. An empty section means the stored export contains no matching rows.
 
