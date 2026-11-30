@@ -27,11 +27,13 @@ fn at_once() -> Result<(), String> {
     // search still has to complete on the typed term with all enrichment intact.
     copy_capture("search/drug-names-budget", &recordings, |source, reply| {
         if source == "mychem"
-            && reply["url"]
-                .as_str()
+            && reply
+                .get("url")
+                .and_then(Value::as_str)
                 .is_some_and(|url| url.contains("q=%22Canonical%20therapy%22"))
+            && let Some(delay) = reply.pointer_mut("/exchanges/0/delay_ms")
         {
-            reply["exchanges"][0]["delay_ms"] = json!(COMMAND_SECONDS * 1_000);
+            *delay = json!(COMMAND_SECONDS * 1_000);
         }
     })
     .map_err(|e| e.to_string())?;
