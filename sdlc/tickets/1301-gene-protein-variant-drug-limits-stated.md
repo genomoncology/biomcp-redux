@@ -1,6 +1,6 @@
 # 1301 — gene-protein-variant-drug-limits-stated
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1299
 
 Milestone: 10
 
