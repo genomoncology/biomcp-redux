@@ -35,13 +35,17 @@ pub(crate) fn lookup(cx: &Ctx<'_>, query: &VariantGet) -> Outcome {
     let mut deadline = command.deadline();
     let out = match query.shorthand_search() {
         Some(search) => shorthand::get(cx, query, &search, &mut deadline),
-        None => get(cx, query, &mut deadline),
+        None => route(cx, query, &mut deadline),
     };
     command.finish(deadline.remaining());
     out
 }
 
-fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut biomcp_fetch::Deadline<'a>) -> Outcome {
+fn route<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    deadline: &mut biomcp_fetch::Deadline<'a>,
+) -> Outcome {
     if query.input().clinvar_archive_lookup() {
         return clinvar::get(cx, query, deadline);
     }
@@ -53,10 +57,10 @@ fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut biomcp_fetch::Deadli
     if query.input().namespace() == VariantNamespace::ClinVar && found.rows.is_empty() {
         return clinvar::fallback(cx, query, deadline, found);
     }
-    get_with_identity(cx, query, deadline, found)
+    get(cx, query, deadline, found)
 }
 
-fn get_with_identity<'a>(
+fn get<'a>(
     cx: &Ctx<'a>,
     query: &VariantGet,
     deadline: &mut biomcp_fetch::Deadline<'a>,
