@@ -10,9 +10,13 @@ Depends on: 1282
 
 Each of these sources' own "nothing" and "not this one" answers is mapped on purpose: an empty answer reads `complete` with zero or `absent`, an out-of-scope record reads as a scope refusal that names the scope, on every route to the source, and none offers a retry that cannot succeed. Sources: ClinVar, ClinGen Allele Registry, CIViC, Cancer Hotspots, gnomAD, cBioPortal, AlphaGenome, MyVariant.info.
 
+From 1317: AlphaGenome answers SNVs it should score, or names the real cause when it cannot, instead of `bad-reply`.
+
 ## Why
 
 Finding F18 (and the matching rubric grades for steps 3, 4 and 6) of the [quality and test review](../records/2026-11-29-quality-and-test-review.md); ruled in [fix every review finding](../decisions/2026-11-30-fix-every-review-finding.md): the source said "nothing" or "not this one", and BioMCP says it failed.
+
+From 1317: Finding F25 of the [quality and test review](../records/2026-11-29-quality-and-test-review.md); ruled in [fix every review finding](../decisions/2026-11-30-fix-every-review-finding.md).
 
 ## Evidence
 
@@ -25,18 +29,21 @@ Finding F18 (and the matching rubric grades for steps 3, 4 and 6) of the [qualit
 - cBioPortal: `variant recurrence 'NC_000023.10:g.76814303_76814306del' --source cbioportal --gene ATRX --study lgg_tcga_pan_can_atlas_2018 --profile lgg_tcga_pan_can_atlas_2018_mutations --sample-set lgg_tcga_pan_can_atlas_2018_all --build GRCh37`.
 - MyVariant.info: `get variant clinvar:563563 all`.
 - Depends on ticket 1282 for the no-retry rule; this ticket maps the reasons. A scope fix covers every route to the source (design step 10).
+- (1317) AlphaGenome returned `bad-reply` for 3 of 5 SNVs tried with a key; cause not diagnosed. The key is in the job environment as `ALPHAGENOME_API_KEY`; never print it.
+- Merged from 1317 (coordinator, 2026-11-30): same files or pattern; each folded ticket's outcome, evidence and proof is carried here.
 
 ## Proof
 
 - Proof: Outside-in cases on recorded replies, one per witness above, each showing the mapped outcome; each fails on main.
+- Proof: (1317) The cause named with its request and reply (key redacted); an outside-in case on a recorded reply that fails on main.
 
 ## Starts from
 
-- Starts from: the adapters under `crates/biomcp-adapters/src/` for each source and `crates/biomcp-query/src/variant/`. ClinVar files are at their 300-line limit: split first. Never raise a size, line or catalog limit to fit the fix; split code instead.
+- Starts from: the adapters under `crates/biomcp-adapters/src/` for each source and `crates/biomcp-query/src/variant/`. ClinVar files are at their 300-line limit: split first. Never raise a size, line or catalog limit to fit the fix; split code instead.; (1317) the AlphaGenome adapter.
 
 ## Keeps
 
-- Keeps: Real outages still read `failed` with their reason.
+- Keeps: Real outages still read `failed` with their reason.; (1317) Working SNV replies.
 
 ## Defers
 
@@ -44,4 +51,4 @@ Finding F18 (and the matching rubric grades for steps 3, 4 and 6) of the [qualit
 
 ## Changes
 
-- Changes: `crates/biomcp-adapters/src/{clinvar,car,civic,hotspots,gnomad,cbioportal,alphagenome,myvariant}/`, variant cases.
+- Changes: `crates/biomcp-adapters/src/{clinvar,car,civic,hotspots,gnomad,cbioportal,alphagenome,myvariant}/`, variant cases.; (1317) `crates/biomcp-adapters/src/alphagenome/`, variant cases.

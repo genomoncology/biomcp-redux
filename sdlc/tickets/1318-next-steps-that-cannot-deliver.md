@@ -1,6 +1,6 @@
 # 1318 — next-steps-that-cannot-deliver
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1282
 
 Milestone: 10
 
