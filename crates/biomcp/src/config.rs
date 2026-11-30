@@ -1,6 +1,6 @@
 //! The process argument and settings boundary.
 mod mcp;
-pub(crate) use mcp::{mcp_catalog, mcp_skills, mcp_typed_budget};
+pub(crate) use mcp::{hosted_bundle_refresh, mcp_catalog, mcp_skills, mcp_typed_budget};
 pub(crate) mod credentials;
 pub(crate) mod key_file;
 mod pacing;
@@ -82,14 +82,6 @@ pub(crate) fn http_capacity(
         return Err(ConfigError::field("http_max_connections"));
     }
     Ok((calls, connections))
-}
-
-pub(crate) fn hosted_bundle_refresh(settings: &Settings) -> Option<Option<std::time::Duration>> {
-    let file = configured(settings).ok().flatten()?;
-    file.hosted_bundle_refresh.unwrap_or(false).then(|| {
-        file.hosted_bundle_refresh_interval_seconds
-            .map(|seconds| std::time::Duration::from_secs(seconds.get().into()))
-    })
 }
 
 pub(crate) fn hosted_max_use(

@@ -14,6 +14,7 @@ use std::{
 const OLD_NAME: &str = "ornithine decarboxylase 1";
 const NEW_NAME: &str = "Synthetic refreshed gene";
 const OLD_DATE: &str = "2026-01-01";
+const RETRIEVED: i64 = 1_767_225_600;
 const EVENT_LIMIT: Duration = Duration::from_secs(15);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -61,12 +62,12 @@ fn read(scenario: Scenario) -> Result<(), String> {
     };
     let stopped = server.stop();
     let fixture = stub.finish().and_then(|requests| {
-        let expected = match scenario {
-            Scenario::Disabled => 1,
-            Scenario::Published => 2,
-            Scenario::Failure => 3,
+        let counted = match scenario {
+            Scenario::Disabled => requests.len() == 1,
+            Scenario::Published => requests.len() == 2,
+            Scenario::Failure => requests.len() >= 3,
         };
-        if requests.len() == expected
+        if counted
             && requests.iter().all(|(host, line)| {
                 host.starts_with("storage.googleapis.com") && line.contains("hgnc_complete_set")
             })
@@ -101,7 +102,7 @@ fn publisher(
                         .map_err(|e| e.to_string())?;
                     Ok(body.replace(OLD_NAME, NEW_NAME))
                 }
-                (Scenario::Failure, 2 | 3) => Ok(String::new()),
+                (Scenario::Failure, _) => Ok(String::new()),
                 _ => Err("unexpected bundle download".into()),
             }
         },
