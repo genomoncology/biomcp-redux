@@ -4,7 +4,7 @@ The condition, biomarker, intervention, status, phase, combined-phase, study-typ
 
 A local TLS server accepted only the exact captured method, host, path and parameter map. The actual CLI generated each recording with `--record` in a new empty directory. The recording's fetch time measures local delivery. It does not establish a new public-source fetch or the original snapshot's retrieval time. The original JSON values were preserved; the transport owns request encoding, canonical URLs, hashes and envelopes.
 
-The exact-conjunction, count-only and continuation requests were missing from the original investigation identities. The actual CLI recorded each once from the public source on 2026-10-24. The continuation response omits `totalCount`; the separate native count-only response supplies the total. The walk directory combines these unchanged transport recordings with the first-page snapshot.
+The exact-conjunction, count-only and continuation requests were missing from the original investigation identities. The actual CLI recorded each once from the public source on 2026-10-24. The continuation response omits `totalCount`; the separate native count-only response supplies the total.
 
 ClinicalTrials.gov data are public registry data subject to the publisher's attribution and source-date terms. Text matching and structured filters support discovery. These cases make no clinical eligibility claim.
 
