@@ -67,5 +67,4 @@ steps:
     exit: 1
     expect:
       /status: absent
-      /result/page/total: 0
-      "": {omits: [next]}
+      "": {omits: [result, next]}

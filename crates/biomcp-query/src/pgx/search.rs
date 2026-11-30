@@ -5,7 +5,7 @@ use biomcp_adapters::{clinpgx, cpic};
 use biomcp_fetch::Leg;
 use biomcp_types::{
     PgxDiscovery, PgxHeader, PgxPage, PgxSearch, PgxSearchHeader, PgxSource, PgxTotalKind,
-    ReplyBody, Request,
+    ReplyBody, Request, Status,
 };
 
 pub(crate) fn search(cx: &Ctx<'_>, query: &PgxSearch) -> Outcome {
@@ -108,6 +108,9 @@ fn clinical(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32) {
     out.include_refusals(refusals);
     if answered {
         super::clinpgx_identity::collection_status(&mut out, total);
+        if out.status() == Status::Absent {
+            out.body = PgxDiscovery::into_reply(query.clone(), None);
+        }
     }
     status::append(&mut out.problems, problems);
     (out, consumed)
