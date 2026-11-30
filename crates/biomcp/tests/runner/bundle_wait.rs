@@ -215,7 +215,11 @@ fn reader_waiting(path: &std::path::Path) -> bool {
         .any(|event| event.get("role") == Some(&json!("bundle-wait")))
 }
 
-fn read_result(env: &Environment, observations: &std::path::Path) -> Result<Value, String> {
+fn read_result(
+    env: &Environment,
+    observations: &std::path::Path,
+    expires: bool,
+) -> Result<Value, String> {
     let output = env
         .command(
             env!("CARGO_BIN_EXE_biomcp"),
