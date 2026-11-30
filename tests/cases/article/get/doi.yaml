@@ -3,6 +3,14 @@ story: PubMed gets the first DOI lookup. Europe PMC resolves a PubMed miss, and 
 live_check: public
 replay: article/get/doi
 steps:
+  - run: [get, article, 10.22541/au.173561968.84978762/v1]
+    expect:
+      /status: complete
+      /result/items/0/answer/match/kind: doi
+      /result/items/0/answer/card/doi: 10.22541/au.173561968.84978762/v1
+      /result/items/0/answer/card/europepmc_id: PPR1191464
+      /sources/*/source: [pubmed, europepmc]
+      /sources/*/state: [ok, ok]
   - run: [get, article, 10.3389/fcell.2020.573599]
     expect:
       /status: complete
