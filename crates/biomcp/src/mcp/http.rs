@@ -126,6 +126,10 @@ pub(crate) fn serve(
         root,
         settings,
     });
+    run(listener, service)
+}
+
+fn run(listener: TcpListener, service: Arc<Service>) -> Result<(), StartError> {
     let (stop, stopped) = std::sync::mpsc::sync_channel(1);
     // This standalone server owns shutdown, including inherited ignored signals.
     ctrlc::set_handler(move || {
@@ -135,7 +139,7 @@ pub(crate) fn serve(
         crate::output::diagnostic(b"biomcp: could not install HTTP shutdown handler\n");
         StartError::Local
     })?;
-    let mut ready = serde_json::to_vec(&json!({"listening":address.to_string()}))
+    let mut ready = serde_json::to_vec(&json!({"listening":service.address.to_string()}))
         .map_err(|_| StartError::Local)?;
     ready.push(b'\n');
     std::io::Write::write_all(&mut std::io::stderr().lock(), &ready)

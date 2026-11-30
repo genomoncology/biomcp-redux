@@ -415,13 +415,24 @@ fn selected_rows(c: &Connection, name: &str, find: Find<'_>) -> Result<Vec<Strin
         }
     };
 
+    query_rows(c, name, query, a, b, k)
+}
+
+fn query_rows(
+    c: &Connection,
+    name: &str,
+    query: &str,
+    a: String,
+    b: Option<String>,
+    kind: u8,
+) -> Result<Vec<String>, CacheError> {
     let mut q = c.prepare(query).map_err(|error| db_error(error))?;
     let count = q.parameter_count();
     let mut out = Vec::new();
     let mut rows = match count {
         1 => q.query(params![name]),
         2 => q.query(params![name, a]),
-        _ => q.query(params![name, a, b, k]),
+        _ => q.query(params![name, a, b, kind]),
     }
     .map_err(|error| db_error(error))?;
     while let Some(row) = rows.next().map_err(|error| db_error(error))? {
