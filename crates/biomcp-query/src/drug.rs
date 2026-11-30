@@ -251,7 +251,7 @@ fn get_mychem(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     };
     let deadline = resolve::lookup_deadline(cx);
     let native = read_mychem(cx, query);
-    if native.status() != biomcp_types::Status::Absent {
+    if native.sources.first().and_then(|s| s.reason) != Some(biomcp_types::Reason::NotFound) {
         return native;
     }
     let named = aliases::get(&resolve::within(cx, deadline.remaining()), &name);
