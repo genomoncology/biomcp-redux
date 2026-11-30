@@ -25,6 +25,8 @@ Findings F16 (blocks 1.0) and F17 of the [quality and test review](../records/20
 - Proof: Outside-in cases: a sync whose budget is spent returns `deadline-exceeded` with the notice and a next step; a timed-out first read returns no `busy` and no exit 5; a failed download reports its cause, not `syncing`.
 - Proof: one release-build timing of `sync gtr` through `pm job`, recorded in this ticket with the chosen default and margin; a fresh-store `sync gtr` at the new default completes.
 
+Release-build timing, job `j50654` on `5cfb34b7c`: a fresh-store `sync gtr` completed in 46.04 seconds (exit 0), publishing 781,366 rows after downloading 244,641,905 bytes. The existing 120-second default leaves 73.96 seconds above the observed total wall time, so retain it and keep `sync_timeout_seconds` as the override.
+
 ## Starts from
 
 - Starts from: `crates/biomcp-fetch/src/bundle/download.rs`, `crates/biomcp/src/command/sync.rs`, ticket 1256's first-read path, `tests/cases/pathway/wikipathways-missing.yaml`.
