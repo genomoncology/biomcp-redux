@@ -62,6 +62,8 @@
             "ancestors"
           ]
         },
+        "/result/commands/0/sections/3/description": "Monarch's direct links from diseases to this phenotype.",
+        "/result/commands/0/sections/4/description": "Monarch's direct links from human genes to this phenotype.",
         "/status": "complete"
       },
       "max_bytes": 2796,
