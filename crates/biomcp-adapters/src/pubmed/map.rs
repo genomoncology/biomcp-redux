@@ -202,6 +202,14 @@ fn publication_types(value: Option<Field<Vec<Field<String>>>>, context: &mut Pro
         .collect()
 }
 fn date(s: &str) -> Result<PartialDate, biomcp_fetch::BadReply> {
+    let (year, period, day) = date_parts(s)?;
+    if period.is_some_and(is_period) {
+        return PartialDate::new(year, None, None).map_err(|_| biomcp_fetch::BadReply);
+    }
+    let month = period.map(month).transpose()?;
+    PartialDate::new(year, month, day).map_err(|_| biomcp_fetch::BadReply)
+}
+fn date_parts(s: &str) -> Result<(u16, Option<&str>, Option<u8>), biomcp_fetch::BadReply> {
     let mut words = s.split_whitespace();
     let year = words
         .next()
@@ -209,29 +217,33 @@ fn date(s: &str) -> Result<PartialDate, biomcp_fetch::BadReply> {
         .parse()
         .map_err(|_| biomcp_fetch::BadReply)?;
     let month = words.next();
-    if let Some(period) = month
-        && words.clone().next().is_none()
-        && is_period(period)
-    {
-        return PartialDate::new(year, None, None).map_err(|_| biomcp_fetch::BadReply);
-    }
-    let month = month.map(self::month).transpose()?;
     let day = words
         .next()
         .map(str::parse)
         .transpose()
         .map_err(|_| biomcp_fetch::BadReply)?;
-    if words.next().is_some() {
+    if words.next().is_some() || day.is_some_and(|day| !(1..=31).contains(&day)) {
         return Err(biomcp_fetch::BadReply);
     }
-    PartialDate::new(year, month, day).map_err(|_| biomcp_fetch::BadReply)
+    Ok((year, month, day))
+}
+/// Retain the stated year for a season or month range, the shared precision of the period.
+pub(super) fn period_date(s: &str) -> Option<PartialDate> {
+    let (year, period, _) = date_parts(s).ok()?;
+    is_period(period?)
+        .then(|| PartialDate::new(year, None, None).ok())
+        .flatten()
 }
 fn is_period(value: &str) -> bool {
-    matches!(value, "Spring" | "Summer" | "Fall" | "Autumn" | "Winter")
+    const SEASONS: &[&str] = &["Spring", "Summer", "Fall", "Autumn", "Winter"];
+    SEASONS.iter().any(|name| name.eq_ignore_ascii_case(value))
         || value.split_once('-').is_some_and(|(first, last)| {
-            [first, last]
-                .into_iter()
-                .all(|part| part.bytes().all(|b| b.is_ascii_alphabetic()) && month(part).is_ok())
+            first.len() == 3
+                && last.len() == 3
+                && month(first)
+                    .ok()
+                    .zip(month(last).ok())
+                    .is_some_and(|(a, b)| a <= b)
         })
 }
 pub(super) fn month(value: &str) -> Result<u8, biomcp_fetch::BadReply> {

@@ -183,7 +183,8 @@ fn finish(out: &mut Outcome, leg: Leg<'_>, source: Source, error: Option<Request
         outcome.retrieved_count = Some(page.returned);
     }
     if source == Source::Opentargets {
-        outcome.guide("Open Targets here covers drug records, their mechanisms, targets and indication phases. It offers no standalone target or disease search.");
+        outcome.guide("Open Targets here covers drug records, their mechanisms, targets and indication phases. \
+             It offers no standalone target or disease search.");
     }
     out.sources.push(outcome);
     if out.status() == Status::Complete {

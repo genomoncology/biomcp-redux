@@ -15,7 +15,8 @@ pub(super) fn section(cx: &Ctx<'_>, q: &StudyGet, deadline: Deadline<'_>, out: &
     if matches!(&out.body, ReplyData::StudyCopyNumber { body: Some(_), .. })
         && let Some(source) = out.sources.last_mut()
     {
-        source.guide("One gene and one discrete profile. Counts cover high-level amplification (+2) and deep deletion (-2) only; the denominator is the profile sample count.");
+        source.guide("One gene and one discrete profile. Counts cover high-level amplification (+2) and deep deletion (-2) only; \
+             the denominator is the profile sample count.");
     }
 }
 fn counts(leg: &Leg<'_>, q: &StudyGet, out: &mut Outcome) -> Result<(), RequestError> {

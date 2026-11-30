@@ -75,18 +75,7 @@ fn execute<'a>(
 ) -> Result<(), RequestError> {
     let mut store = Store::open(cx.fetch.cache_access()?, *deadline)?;
     let bytes = serde_json::to_vec(&query.identity()).map_err(|_| CacheError::Encoding)?;
-    let mut keys = pool::key(cx, b"biomcp.article_page/1\0", &bytes)?;
-    if !query.exact_term() && query.drug_name_input().is_some() {
-        use sha2::{Digest, Sha256};
-        keys.current = Sha256::digest(
-            [
-                b"biomcp.drug_name_current/2\0".as_slice(),
-                keys.current.as_slice(),
-            ]
-            .concat(),
-        )
-        .into();
-    }
+    let keys = search_keys(cx, &bytes)?;
     let key = keys.identity;
     let explicit = query.pool().map(Text::as_str);
     let stored = if cx.fresh && explicit.is_none() {
@@ -132,6 +121,16 @@ fn execute<'a>(
     }
     *deadline = store.deadline();
     result
+}
+/// Rebuild the default view from cached provider responses after the date and source-limit changes.
+fn search_keys(cx: &Ctx<'_>, bytes: &[u8]) -> Result<pool::Keys, CacheError> {
+    use sha2::{Digest, Sha256};
+    let mut keys = pool::key(cx, b"biomcp.article_page/1\0", bytes)?;
+    let mut current = Sha256::new();
+    current.update(b"biomcp.article_search_current/2\0");
+    current.update(keys.current);
+    keys.current = current.finalize().into();
+    Ok(keys)
 }
 /// Fetch and store a new pool. `None` means the reply is already complete in `out`.
 fn fetch_pool<'a>(

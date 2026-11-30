@@ -39,7 +39,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &AuthorGet) -> Outcome {
                 crate::status::item_status(false, true, false)
             }
         };
-        let mut outcome = status::source(
+        let outcome = status::source(
             source,
             leg.finish(),
             super::source_error(reply.as_ref().err().copied()),
@@ -47,17 +47,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &AuthorGet) -> Outcome {
         if outcome.state == SourceState::Stale && state == Status::Complete {
             state = crate::status::item_status(true, false, true);
         }
-        if let Some(existing) = out.sources.iter_mut().find(|s| s.source == source) {
-            status::retain_source_state(existing, &outcome);
-        } else {
-            if source == Source::Orcid {
-                outcome.guide(format!(
-                    "ORCID cards show the public name only. Author papers lists public works; employment and funding are outside these routes. Each ORCID reply is limited to {} MiB.",
-                    biomcp_adapters::orcid::MAX_BODY_MIB
-                ));
-            }
-            out.sources.push(outcome);
-        }
+        keep_source(&mut out, outcome);
         let card = reply.ok().and_then(|mapped| {
             out.include_refusals(mapped.refusals);
             out.problems.extend(mapped.problems);
@@ -89,6 +79,21 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &AuthorGet) -> Outcome {
     out.next.truncate(5);
     command.finish(deadline.remaining());
     out
+}
+
+fn keep_source(out: &mut Outcome, mut outcome: biomcp_types::SourceOutcome) {
+    if let Some(existing) = out.sources.iter_mut().find(|s| s.source == outcome.source) {
+        status::retain_source_state(existing, &outcome);
+        return;
+    }
+    if outcome.source == Source::Orcid {
+        outcome.guide(format!(
+            "ORCID cards show the public name only. Author papers lists public works; \
+             employment and funding are outside these routes. Each ORCID reply is limited to {} MiB.",
+            biomcp_adapters::orcid::MAX_BODY_MIB
+        ));
+    }
+    out.sources.push(outcome);
 }
 
 fn cards(query: &AuthorGet, items: Vec<AuthorCardItem>) -> biomcp_types::ReplyData {

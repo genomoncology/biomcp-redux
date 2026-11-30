@@ -178,6 +178,7 @@ fn source(
     error: Option<biomcp_fetch::RequestError>,
 ) -> biomcp_types::SourceOutcome {
     let mut report = status::source(Source::WhoEml, leg.finish(), error);
-    report.guide("Electronic WHO model lists cover listed medicines, excluding rejected applications and delisted medicines. Official WHO PDFs are authoritative.");
+    report.guide("Electronic WHO model lists cover listed medicines, excluding rejected applications and delisted medicines. \
+         Official WHO PDFs are authoritative.");
     report
 }
