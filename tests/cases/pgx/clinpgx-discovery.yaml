@@ -60,11 +60,12 @@ steps:
     expect:
       /status: absent
       /result/page/total: 0
-      /sources/*/reason: {includes_all_of: [no-join-id]}
-      /next/*/kind: {excludes: fresh}
+      /sources/1/source: clinpgx
+      /sources/1/reason: no-join-id
+      "": {omits: [next]}
   - run: [search, pgx, --drug, not-a-real-drug, --source, clinpgx]
     exit: 1
     expect:
       /status: absent
       /result/page/total: 0
-      /next/*/kind: {excludes: fresh}
+      "": {omits: [next]}
