@@ -120,6 +120,8 @@ fn finish(
         bool,
     ),
 ) -> Outcome {
+    // A refused identity row still leaves the reply incomplete when ClinVar supplies the record.
+    let dropped = dropped || identity.dropped;
     let mut sources = identity.sources;
     let mut problems = identity.problems;
     sources.extend(section_sources);
