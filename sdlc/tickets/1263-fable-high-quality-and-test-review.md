@@ -1,6 +1,7 @@
 # 1263 — fable-high-quality-and-test-review
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: f4b710d0f438caab5baad745e51f29efbd5ecfd6
 
 Milestone: 10
 
@@ -43,6 +44,14 @@ The source reach census and the CIViC benchmark found routes designed from BioMC
 ## Depends on
 
 - Depends on: 1252 (CIViC profile name matching), 1255 (next steps carry no placeholders), 1261 (a census section failure is an outage) and 1262 (all not-found is absent) have landed. If the review finds a blocking bug, its fix lands and the affected area is rechecked; there is no second full review.
+
+## Evidence
+
+- Record: [quality and test review, 2026-11-29](../records/2026-11-29-quality-and-test-review.md), on main at `f03a232ab0825d56a86647bbe5b50a4161111f9b`. One lead, twelve fresh sub-reviewers and a fresh weigher; about 80 `pm job` runs, with the suspect timing tests run under load on two machines.
+- Verdict: ready after the listed fixes. Twelve findings block 1.0 after weighing (F1 to F7, F9 to F11, F13 and F16 in the record, F5 and F13 in part); the record gives the smallest fix for each, every other finding marked as not blocking, and five questions for the owner.
+- Rubric: 68 source rows graded on the nine steps; one source meets all nine. The record names the sources that fail each step with the command that shows it.
+- [Source and entity design](../planning/source-design.md) now corrects the checks named for steps 1, 2, 3, 7 and 9, adds steps 10 to 14, and recommends a check with its cost for every step that has none.
+- No fix ticket was filed; the owner does that from the record.
 
 ## Proof
 
