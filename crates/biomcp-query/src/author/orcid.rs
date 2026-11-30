@@ -110,7 +110,7 @@ fn present(
     id: &OrcidId,
     out: &mut Outcome,
     groups: Box<[OrcidWorkGroup]>,
-    source: SourceOutcome,
+    mut source: SourceOutcome,
     pool: Option<crate::store::Pool>,
 ) {
     let total = groups.len() as u64;
@@ -145,6 +145,10 @@ fn present(
         let unavailable = source.state == SourceState::Stale;
         crate::status::item(out, true, false, unavailable);
     };
+    source.guide(format!(
+        "ORCID works include public records only, up to {} MiB per source reply.",
+        orcid::MAX_BODY_MIB
+    ));
     out.sources = vec![source];
     out.body = (OrcidWorks {
         collection_scope: OrcidWorksScope::WholePublicWorksReply,

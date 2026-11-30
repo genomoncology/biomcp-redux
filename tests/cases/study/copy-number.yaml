@@ -19,7 +19,7 @@
       "expect": {
         "/schema": "biomcp.study-copy-number/1",
         "/status": "complete",
-        "/sources/*/notices/*/message": {"includes": "One gene and one discrete profile. Counts cover high-level amplification (+2) and deep deletion (-2) only; the denominator is the profile sample count."},
+        "/sources/*/notices/*/message": {"includes": "One gene and one discrete profile. Counts cover high-level amplification (+2) and deep deletion (-2) only. The denominator is the profile sample count."},
         "/result/study_id": "brca_tcga",
         "/result/molecular_profile_id": "brca_tcga_gistic",
         "/result/entrez_gene_id": "2064",

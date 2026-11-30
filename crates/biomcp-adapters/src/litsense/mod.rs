@@ -136,11 +136,17 @@ impl Reply for Sentences {
     }
 }
 
-/// Describe the provider window when the source returned a full batch of sentences.
-pub fn cap_notice() -> String {
-    format!(
-        "LitSense returned its top {MAX_SENTENCES} sentences. The page total counts distinct articles in that window; more may match."
-    )
+/// Describe the provider window and say when a full batch may leave articles out.
+pub fn window_notice(capped: bool) -> String {
+    if capped {
+        format!(
+            "LitSense returned its top {MAX_SENTENCES} sentences. The page total counts distinct articles in that window. More articles may match."
+        )
+    } else {
+        format!(
+            "LitSense returns up to {MAX_SENTENCES} sentences. BioMCP keeps the first sentence per article."
+        )
+    }
 }
 
 /// Search typed article selectors with the original provider word composition.

@@ -88,8 +88,8 @@ fn keep_source(out: &mut Outcome, mut outcome: biomcp_types::SourceOutcome) {
     }
     if outcome.source == Source::Orcid {
         outcome.guide(format!(
-            "ORCID cards show the public name only. Author papers lists public works; \
-             employment and funding are outside these routes. Each ORCID reply is limited to {} MiB.",
+            "ORCID cards show the public name only. Author papers lists public works. \
+             Employment and funding are outside these routes. Each ORCID reply is limited to {} MiB.",
             biomcp_adapters::orcid::MAX_BODY_MIB
         ));
     }

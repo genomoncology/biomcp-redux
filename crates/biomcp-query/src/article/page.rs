@@ -335,7 +335,7 @@ fn truncated(sources: &[biomcp_types::SourceOutcome]) -> bool {
                 biomcp_types::SourceNotice::RequestGuidance { message, .. }
                     if s.source == Source::LitSense =>
                 {
-                    message.as_ref() == biomcp_adapters::litsense::cap_notice()
+                    message.as_ref() == biomcp_adapters::litsense::window_notice(true)
                 }
                 _ => false,
             })

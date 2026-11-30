@@ -11,4 +11,4 @@ steps:
       /page/truncated: true
       /sources/0/retrieved_count: 7
       /sources/0: {omits: [count]}
-      /sources/0/notices/0/message: "LitSense returned its top 100 sentences. The page total counts distinct articles in that window; more may match."
+      /sources/0/notices/0/message: "LitSense returned its top 100 sentences. The page total counts distinct articles in that window. More articles may match."

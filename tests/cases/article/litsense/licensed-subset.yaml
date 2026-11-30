@@ -18,6 +18,7 @@
         "/status": "complete",
         "/page/total": 7,
         "/page/truncated": false,
+        "/sources/0/notices/0/message": "LitSense returns up to 100 sentences. BioMCP keeps the first sentence per article.",
         "/sources/0/retrieved_count": 7,
         "/result/items/*/pmid": [
           "34718584",

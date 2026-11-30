@@ -25,11 +25,8 @@ pub(super) fn litsense<'a>(
         .map(|r| (r.articles.value, r.articles.problems, r.capped))
         .unwrap_or_default();
     if error.is_none() {
-        if capped {
-            outcome.guide(litsense::cap_notice());
-        } else {
-            outcome.count = Some(items.len() as u64);
-        }
+        outcome.guide(litsense::window_notice(capped));
+        outcome.count = (!capped).then_some(items.len() as u64);
         outcome.retrieved_count = Some(items.len() as u32);
     }
     ResultLeg {
