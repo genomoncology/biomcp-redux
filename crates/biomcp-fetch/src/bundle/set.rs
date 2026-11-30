@@ -139,16 +139,7 @@ impl crate::Leg<'_> {
             revision.update(part.path.as_bytes());
             revision.update((body.len() as u64).to_be_bytes());
             revision.update(&body);
-            let rows = parse::part_rows::<R>(&body, format, part.name).map_err(|_| {
-                downloads.reject_last();
-                leg.failure(Reason::BadReply, Some(200))
-            })?;
-            if streamed && rows.is_empty() {
-                downloads.reject_last();
-                return Err(leg
-                    .failure(biomcp_types::Reason::BadReply, Some(200))
-                    .into());
-            }
+            let rows = checked_part::<R>(leg, downloads, part, format, &body)?;
             rejections.extend(rows.rejections.into_iter().map(|mut rejection| {
                 rejection.reason = format!("{}: {}", part.name, rejection.reason);
                 rejection
@@ -188,6 +179,22 @@ impl crate::Leg<'_> {
         }
         Ok(store::info(&bundle, &metadata))
     }
+}
+fn checked_part<R: Row>(
+    leg: &crate::Leg<'_>,
+    downloads: &mut Parts,
+    part: &BundlePart,
+    format: RowFormat,
+    body: &[u8],
+) -> Result<parse::ParsedRows, RequestError> {
+    let parsed = parse::part_rows::<R>(body, format, part.name);
+    if let Ok(rows) = parsed
+        && (!matches!(format, RowFormat::StreamedXml { .. }) || !rows.is_empty())
+    {
+        return Ok(rows);
+    }
+    downloads.reject_last();
+    Err(leg.failure(Reason::BadReply, Some(200)).into())
 }
 /// Read one part's checked body. A streamed part is decoded once, after download,
 /// instead of once in the transport check and again for its rows.
