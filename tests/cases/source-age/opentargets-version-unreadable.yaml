@@ -17,11 +17,8 @@
         "/result/header/name": "Canonical therapy",
         "/problems/0/source": "opentargets",
         "/problems/0/field": "meta.dataVersion",
-        "/sources/0": {
-          "omits": [
-            "notices"
-          ]
-        }
+        "/sources/0/notices": {"count": 1},
+        "/sources/0/notices/0": {"omits": ["data_date"]}
       }
     }
   ]

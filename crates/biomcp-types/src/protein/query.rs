@@ -172,7 +172,7 @@ struct GetFields {
     section: Box<[ProteinSection]>,
     /// First-page row limit; function keeps one whole native text record and does not page its paragraphs.
     #[serde(default = "limit")]
-    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 25)))]
+    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = ProteinGet::MAX_SECTION_LIMIT)))]
     section_limit: u32,
 }
 crate::query::validation::checked_query!(ProteinGet, GetFields);
@@ -182,13 +182,16 @@ impl TryFrom<GetFields> for ProteinGet {
         if !(1..=20).contains(&v.input.len()) {
             return Err(QueryInvalid::new(&["input"]));
         }
-        if !(1..=25).contains(&v.section_limit) {
+        if !(1..=Self::MAX_SECTION_LIMIT).contains(&v.section_limit) {
             return Err(QueryInvalid::new(&["section_limit"]));
         }
         Ok(Self(v))
     }
 }
 impl ProteinGet {
+    /// Maximum number of rows per protein section.
+    pub const MAX_SECTION_LIMIT: u32 = 25;
+
     /// Build a default card request without inferring an accession.
     pub fn new(input: Box<[ProteinInput]>) -> Result<Self, QueryInvalid> {
         GetFields {

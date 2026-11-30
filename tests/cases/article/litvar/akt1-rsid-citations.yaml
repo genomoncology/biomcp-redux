@@ -18,6 +18,7 @@
       ],
       "max_bytes": 6398,
       "expect": {
+        "/sources/*/notices/*/message": {"includes": "LitVar searches one exact variant. BioMCP keeps at most 9999 publication IDs in source order."},
         "/status": "complete",
         "/page/total": 1590
       }

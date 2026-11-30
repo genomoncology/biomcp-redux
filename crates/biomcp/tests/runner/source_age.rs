@@ -40,6 +40,9 @@ pub(super) fn trials() -> Vec<libtest_mimic::Trial> {
         crate::runner::transcript::trial("source-data-age/stale-who-eml-name", || {
             who::essential_medicines().map_err(Into::into)
         }),
+        crate::runner::transcript::trial("drug-who-eml/stale-alias-miss", || {
+            who::stale_alias_miss().map_err(Into::into)
+        }),
         crate::runner::transcript::trial("source-data-age/stale-ema-market", || {
             market().map_err(Into::into)
         }),

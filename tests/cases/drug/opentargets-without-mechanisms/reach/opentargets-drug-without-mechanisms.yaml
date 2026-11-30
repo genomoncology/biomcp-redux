@@ -8,6 +8,7 @@
     {
       "run": ["get", "drug", "CHEMBL3301579", "indications", "--source", "opentargets"],
       "expect": {
+        "/sources/*/notices/*/message": {"includes": "BioMCP reads Open Targets drug records, their mechanisms, targets and indication phases. It has no Open Targets target or disease search."},
         "/status": "complete",
         "/result/identity/id": "CHEMBL3301579",
         "/page/total": 1,
