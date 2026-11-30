@@ -32,7 +32,7 @@ pub(super) fn native_names(
     cx: &Ctx<'_>,
     query: &DrugSearch,
     spec: &'static biomcp_fetch::SourceSpec,
-    read: impl Fn(&biomcp_fetch::Leg<'_>, u32) -> Result<NativePage, biomcp_fetch::RequestError>,
+    read: impl FnMut(&biomcp_fetch::Leg<'_>, u32) -> Result<NativePage, biomcp_fetch::RequestError>,
 ) -> (Outcome, Vec<(Rank, DrugHeader)>) {
     let (out, candidates, _) = native_pages(cx, query, spec, read);
     (out, candidates)
@@ -42,7 +42,7 @@ fn native_pages(
     cx: &Ctx<'_>,
     query: &DrugSearch,
     spec: &'static biomcp_fetch::SourceSpec,
-    read: impl Fn(&biomcp_fetch::Leg<'_>, u32) -> Result<NativePage, biomcp_fetch::RequestError>,
+    mut read: impl FnMut(&biomcp_fetch::Leg<'_>, u32) -> Result<NativePage, biomcp_fetch::RequestError>,
 ) -> (Outcome, Vec<(Rank, DrugHeader)>, Option<Read>) {
     let mut out = status::empty(biomcp_types::DrugPage::into_reply(query.clone(), None));
     let command = cx.fetch.command_deadline(cx.budget);

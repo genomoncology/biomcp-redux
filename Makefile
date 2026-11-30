@@ -41,7 +41,11 @@ full-suite:
 
 # Keep these sequential even when the caller uses make -j.
 .PHONY: pre-job check-cheap proof tool-proofs changed-tool-proofs gate-stage-check
-pre-job: check-cheap
+pre-job:
+ifeq ($(BIOMCP_LANDING_GATE),1)
+	+$(PYTHON) scripts/timed_stage.py script-tests $(MAKE) --no-print-directory BIOMCP_LANDING_GATE= script-tests
+endif
+	+$(MAKE) --no-print-directory check-cheap
 ifeq ($(BIOMCP_LANDING_GATE),1)
 	+$(PYTHON) scripts/timed_stage.py release-tests $(MAKE) --no-print-directory release-tests
 	+$(PYTHON) scripts/timed_stage.py mcp-interop $(MAKE) --no-print-directory mcp-interop
@@ -170,6 +174,12 @@ docs-check:
 	$(PYTHON) -m unittest $(RELEASE_TEST_SUITES)
 	+$(MAKE) --no-print-directory first-read-check
 	+$(MAKE) --no-print-directory rights
+	+$(MAKE) --no-print-directory script-tests
+	$(PYTHON) -m unittest release.test_checks.ReviewedPublicHistory release.test_checks.ReviewedSiblingHistory release.test_security
+
+# Run the same script checks in the landing gate and standalone docs check.
+.PHONY: script-tests
+script-tests:
 	$(PYTHON) scripts/test_docs.py
 	$(PYTHON) scripts/test_source_capture.py
 	$(PYTHON) scripts/test_source_capture_plan.py
@@ -182,7 +192,6 @@ docs-check:
 	$(PYTHON) scripts/test_cache_process_load.py
 	$(PYTHON) scripts/test_nightly_live_check.py
 	$(PYTHON) scripts/test_weekly_reach_census.py
-	$(PYTHON) -m unittest release.test_checks.ReviewedPublicHistory release.test_checks.ReviewedSiblingHistory release.test_security
 
 # Release fixtures use local files, stubs and loopback servers.
 RELEASE_TEST_SUITES = release.test_linux release.test_artifacts.ReleaseCommands \
@@ -277,8 +286,13 @@ unused-dependencies:
 # release and for touched checks: make stress STRESS_ARGS="--only fetch/retries".
 .PHONY: stress
 stress:
+ifeq ($(filter --list,$(STRESS_ARGS)),)
 	mkdir -p target/stress
-	cargo build --locked -p biomcp -p biomcp-fetch --bin biomcp --test cases --test tools --test cache --test retries --test transport --test quotas --test grpc_worker --test grpc_persistence --test bundle --message-format=json > target/stress/build.jsonl
+	cargo build --locked -p biomcp -p biomcp-fetch -p biomcp-query --bin biomcp \
+		--test cases --test tools --test cache --test retries --test transport --test quotas \
+		--test grpc_worker --test grpc_persistence --test bundle --test article_search --test gene_resolution \
+		--message-format=json > target/stress/build.jsonl
+endif
 	$(PYTHON) scripts/cache_process_load.py target/stress/build.jsonl $(STRESS_ARGS)
 
 .PHONY: hosted-http-load
