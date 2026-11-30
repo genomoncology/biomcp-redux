@@ -1,7 +1,7 @@
 {
   "live_check": "local-only command help, validation or stored-state behavior; no recorded source replies",
   "feature": "saved-work",
-  "story": "A caller keeps gene IDs in a named list, adds and removes items, keeps the list across store clean, exports it and deletes it; MCP still has no saved command.",
+  "story": "A caller keeps gene IDs in a named list, adds and removes items, keeps the list across store clean, exports it and deletes it. The CLI argument tool directs MCP callers to the typed saved tool.",
   "steps": [
     {
       "run": [
@@ -242,7 +242,7 @@
       ],
       "is_error": true,
       "expect": {
-        "/error/code": "usage.unknown_command"
+        "/error/code": "usage.mcp_unavailable"
       }
     },
     {

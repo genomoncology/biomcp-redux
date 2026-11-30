@@ -73,7 +73,7 @@ pub(crate) const ENTITY_TOOLS: &[EntityTool] = &[
             r#"{"id":"rs113488022"}"#,
         ],
         "get takes an rsID, ClinVar ID or HGVS; for a name like BRAF V600E use search with \
-         gene and protein, not query. Not for gene-level facts (use gene)",
+         query or gene and protein. Not for gene-level facts (use gene)",
     ),
     (
         "disease",
@@ -266,8 +266,8 @@ pub(crate) const ENTITY_TOOLS: &[EntityTool] = &[
     ),
     (
         "study",
-        "Cancer genomics cohort studies and GWAS studies: find a cohort; read its \
-         molecular profiles, sample lists, mutations and structural variants",
+        "Find and read cBioPortal cancer genomics cohorts, molecular profiles, samples, mutations \
+         and structural variants. For GWAS Catalog studies use gwas_get (CLI: get gwas ID)",
         &[
             ("search", "search_study", ""),
             ("get", "get_study", ""),

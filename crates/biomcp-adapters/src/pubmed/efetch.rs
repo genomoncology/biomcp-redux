@@ -269,15 +269,17 @@ pub(super) fn pubdate(
     problems: &mut Problems,
 ) -> Result<Option<PartialDate>, BadReply> {
     let Some(node) = node else { return Ok(None) };
-    // Do not infer date components from native MedlineDate prose.
     let Some(year) = node.value(&["Year"])? else {
-        return Ok(problems.required(field, None));
+        return Ok(match node.value(&["MedlineDate"])? {
+            Some(value) => problems.optional(field, Some(super::date::period_date(&value))),
+            None => problems.required(field, None),
+        });
     };
     let month = node.value(&["Month"])?;
     let day = node.value(&["Day"])?;
     let value = (|| {
         let year = year.parse().map_err(|_| BadReply)?;
-        let month = month.as_deref().map(super::map::month).transpose()?;
+        let month = month.as_deref().map(super::date::month).transpose()?;
         let day = day
             .as_deref()
             .map(str::parse)

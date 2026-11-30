@@ -42,10 +42,11 @@ fn references() -> Check {
         };
         let (stub, fetch) = stubbed("api.clinpgx.org", json!({"status":"success","data":rows}))?;
         let leg = fetch.leg(&clinpgx::SPEC, fetch.deadline(Duration::from_secs(20)));
-        let query = serde_json::from_value(
-            json!({"gene":"DPYD","source":"clinpgx","section":"annotations","kind":"guideline"}),
+        let mapped = clinpgx::references(
+            &leg,
+            Some(biomcp_types::PgxAnnotationKind::Guideline),
+            &biodata::GeneSymbol::new("DPYD")?,
         )?;
-        let mapped = clinpgx::references(&leg, &query)?;
         let expected = if case == "identity" {
             Refusal::Refused
         } else {

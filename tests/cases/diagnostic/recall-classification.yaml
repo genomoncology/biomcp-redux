@@ -46,7 +46,7 @@
           "count": 1
         },
         "/sources/0/notices/*/message": {
-          "includes": "1 of 5 returned rows have no exact openFDA device enforcement record and show no classification."
+          "includes_all_of": ["1 of 5 returned rows have no exact openFDA device enforcement record and show no classification.", "Newest device recall event initiation date first."]
         }
       }
     },
@@ -100,7 +100,7 @@
           "includes": "page"
         },
         "/sources/0/notices/*/message": {
-          "includes": "--classification selects openFDA device enforcement records: the total counts enforcement records, and --manufacturer and the initiation dates match enforcement fields."
+          "includes_all_of": ["--classification selects openFDA device enforcement records: the total counts enforcement records, and --manufacturer and the initiation dates match enforcement fields.", "Newest enforcement recall initiation date first."]
         }
       }
     },

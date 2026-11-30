@@ -33,7 +33,7 @@
           "SYN-RF01"
         ],
         "/sources/0/source": "who-pq",
-        "/sources/0/notices/0/message": "The search for \"rifampicin\" returned no rows. chembl record CHEMBL374478 supplies the name \"RIFAMPIN\"; tried the selected source with that name. Returned rows and totals belong to the selected source."
+        "/sources/0/notices/1/message": "The search for \"rifampicin\" returned no rows. chembl record CHEMBL374478 supplies the name \"RIFAMPIN\"; tried the selected source with that name. Returned rows and totals belong to the selected source."
       },
       "max_bytes": 40000
     }
