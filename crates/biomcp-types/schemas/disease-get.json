@@ -169,7 +169,7 @@
     },
     "source": {
       "$ref": "#/$defs/SharedDiseaseSource",
-      "description": "Default MyDisease, or both sources for gene validity; help get disease\nDefault MyDisease. Gene validity uses both."
+      "description": "Default MyDisease. Gene validity uses both; help get disease\nDefault MyDisease. Gene validity uses both."
     },
     "source_title_prefix": {
       "description": "Match publisher titles starting with ID text. Gene validity only.",

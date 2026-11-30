@@ -3362,7 +3362,7 @@ Options:
           [possible values: true, false]
 
       --source <source>
-          Default MyDisease, or both sources for gene validity; help get disease
+          Default MyDisease. Gene validity uses both; help get disease
           Default MyDisease. Gene validity uses both.
 
       --source-title-prefix[=<source_title_prefix>]

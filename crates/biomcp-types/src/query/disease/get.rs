@@ -195,7 +195,7 @@ impl DiseaseGet {
     pub fn section_limit(&self) -> u32 {
         self.fields.section_limit.unwrap_or_else(default_limit)
     }
-    /// Row offset.
+    /// Section row offset.
     pub fn section_offset(&self) -> u32 {
         self.fields.section_offset
     }
