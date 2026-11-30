@@ -2,7 +2,8 @@
 use super::SPEC;
 use crate::{Mapped, mapped::Problems, pgx_sources::Native as NativeRow, raw::Field};
 use biodata::{
-    ClinPgxAccession, GeneSymbol, PgxAnnotationDetail, PgxAnnotationHeader, PgxAnnotationReference};
+    ClinPgxAccession, GeneSymbol, PgxAnnotationDetail, PgxAnnotationHeader, PgxAnnotationReference,
+};
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, Reply, RequestError};
 use biomcp_fetch::{Input, Read};
 use biomcp_types::{PgxAnnotationGet, PgxAnnotationKind, PgxGet, PgxSearch, Reason};
