@@ -16,7 +16,6 @@ pub struct SchemaOwner {
 pub fn check_owners(connection: &Connection, owners: &[SchemaOwner]) -> Result<(), CacheError> {
     check_owners_at(connection, "main", owners.iter().copied(), false).map(|_| ())
 }
-// An older schema is eligible for rebuilding only in the active file.
 fn check_owners_at(
     connection: &Connection,
     schema: &str,
@@ -72,13 +71,18 @@ fn owner_versions(
                 None
             };
             if version.is_none() {
-                for table in owner.tables {
+                let indexes: &[_] = if owner.name == OWNER {
+                    &["reply_fresh", "bundle_key_find"]
+                } else {
+                    &[]
+                };
+                for name in owner.tables.iter().chain(indexes) {
                     let orphan: bool = connection
                         .query_row(
                             &format!(
                                 "SELECT EXISTS(SELECT 1 FROM {schema}.sqlite_master WHERE name=?1)"
                             ),
-                            [table],
+                            [name],
                             |r| r.get(0),
                         )
                         .map_err(|error| db_error(error))?;
@@ -151,7 +155,9 @@ impl Cache {
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(db_error)?;
         let versions = owner_versions(&tx, "main", with_transport(owners))?;
-        needs_setup(&versions)?;
+        if !needs_setup(&versions)? {
+            return Ok(());
+        }
         let transport_needs_schema = versions
             .iter()
             .any(|(owner, version)| owner.name == OWNER && *version != Some(VERSION));
@@ -212,7 +218,7 @@ fn create_transport_schema(tx: &Transaction<'_>) -> Result<(), CacheError> {
     )
     .map_err(db_error)?;
     tx.execute(
-        "INSERT OR IGNORE INTO meta(owner,version) VALUES (?1,?2)",
+        "INSERT INTO meta(owner,version) VALUES (?1,?2)",
         (OWNER, VERSION),
     )
     .map_err(db_error)?;
@@ -234,7 +240,7 @@ fn create_reply_schema(tx: &Transaction<'_>) -> Result<(), CacheError> {
     // the rows it replaces fire no delete trigger.
     tx.execute_batch(
         "CREATE TABLE IF NOT EXISTS reply_bytes (id INTEGER PRIMARY KEY CHECK (id=0), total INTEGER NOT NULL);
-        INSERT OR IGNORE INTO reply_bytes VALUES (0, (SELECT coalesce(sum(length(body)+length(url)+64),0) FROM reply));
+        INSERT INTO reply_bytes VALUES (0, 0);
         CREATE TRIGGER IF NOT EXISTS reply_bytes_insert AFTER INSERT ON reply BEGIN
             UPDATE reply_bytes SET total=total+length(NEW.body)+length(NEW.url)+64; END;
         CREATE TRIGGER IF NOT EXISTS reply_bytes_delete AFTER DELETE ON reply BEGIN
