@@ -62,9 +62,12 @@ pub(super) fn conditional(
 /// The second its bytes were retrieved, when a completed file is still fresh enough to publish.
 fn retrieved_while_fresh(file: &fs::File, fresh: Freshness) -> Option<(SystemTime, i64)> {
     let modified = file.metadata().ok()?.modified().ok()?;
-    let retrieved = i64::try_from(modified.duration_since(UNIX_EPOCH).ok()?.as_secs()).ok()?;
+    let now = crate::cache::now();
+    let retrieved = i64::try_from(modified.duration_since(UNIX_EPOCH).ok()?.as_secs())
+        .ok()?
+        .min(now);
     let window = i64::try_from(fresh.seconds()?).ok()?;
-    (retrieved.saturating_add(window) > crate::cache::now()).then_some((modified, retrieved))
+    (retrieved.saturating_add(window) > now).then_some((modified, retrieved))
 }
 
 fn resume(
