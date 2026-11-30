@@ -18,12 +18,12 @@ Findings F16 (blocks 1.0) and F17 of the [quality and test review](../records/20
 - F16 cause: `crates/biomcp-fetch/src/bundle/download.rs` maps a spent budget to `syncing`; `crates/biomcp/src/command/sync.rs` adds the time-limit notice only for `deadline-exceeded`; a finished download is thrown away when a later step fails.
 - F17: `get disease MONDO:0016248 gene-validity --classification refuted` on a store with no GenCC copy returned `partial`, `local_error: busy`, exit 5, GenCC `deadline-exceeded` (j50371); `get gene ODC1 gencc` the same; a fresh `get gene BRAF` with a two-second budget exits 5 on the HGNC path.
 - F17: with the publisher unreachable, seven bundles read `state: syncing` beside a notice that the fetch failed; `tests/cases/pathway/wikipathways-missing.yaml` asserts `syncing` for a store with no copy (correct it).
-- PM decision (2026-11-30): this ticket does not raise any default time limit. Time one release-build `sync gtr` through `pm job` on the M5 and record it in the ticket. If it does not finish inside the current default, report the measurement to the PM; changing the default is a separate decision.
+- PM decision (2026-11-30, owner ruling relayed by the coordinator): a sync time limit is a configurable default, not a check. Time one release-build `sync gtr` through `pm job` on the M5 and set GTR's default sync time limit from that measurement with a stated margin; record the measurement and the margin in this ticket; keep the setting documented in `docs/configuration.md` and overridable by `sync_timeout_seconds`. Never raise a limit to make a failing test or check pass.
 
 ## Proof
 
 - Proof: Outside-in cases: a sync whose budget is spent returns `deadline-exceeded` with the notice and a next step; a timed-out first read returns no `busy` and no exit 5; a failed download reports its cause, not `syncing`.
-- Proof: One release-build timing of `sync gtr` through `pm job`, recorded in this ticket.
+- Proof: one release-build timing of `sync gtr` through `pm job`, recorded in this ticket with the chosen default and margin; a fresh-store `sync gtr` at the new default completes.
 
 ## Starts from
 
@@ -31,11 +31,11 @@ Findings F16 (blocks 1.0) and F17 of the [quality and test review](../records/20
 
 ## Keeps
 
-- Keeps: Every size and time limit; hosted mode never suggests an explicit sync.
+- Keeps: every size limit and every other time limit; the sync time limit stays overridable; hosted mode never suggests an explicit sync.
 
 ## Defers
 
-- Defers: Any change to a default time limit goes to the PM with the measurement.
+- Defers: nothing.
 
 ## Changes
 
