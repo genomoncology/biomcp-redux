@@ -6,6 +6,20 @@ This plan covers milestone 5: a useful and accurate CLI/MCP interface, bounded a
 
 Ian made agent tooling the content of 1.0, parked publication and the AWS rollout, and put one PM in charge. See [milestones 7 and 8](planning/milestones.md) for the release outcomes. On November 12 Ian set the bar for 1.0 at efficient tools and all eleven personas at A- or better, judged by a top-model review of each persona's run. Beating curl is outside that bar. [1.0 release decision](decisions/2026-11-12-1-0-is-done-when-tools-are-efficient-and-personas-reach-a-minus.md)
 
+## Now: fix every finding of the quality and test review (milestone 10)
+
+Ian, 2026-11-30: "Go ahead and fix everything" ([decision](decisions/2026-11-30-fix-every-review-finding.md)). Every finding of the [quality and test review](records/2026-11-29-quality-and-test-review.md) has a ticket, 1264 to 1321. The blocking findings come first, in the review's rank order. Developers run in parallel where their files don't collide; reviews start as each developer finishes; accepted tickets land together in batches (`pm ticket land NNNN MMMM ...`), and a failed batch is split in half.
+
+Waves by shared areas (pm keeps status; `Depends on` lines carry the hard orderings):
+
+1. Blockers on separate areas: 1264 ClinVar ID, 1265 stop-gain, 1266 exact condition, 1267 upper-case drug names, 1268 DDInter partner, 1269 ClinGen section, 1270 DOI via Europe PMC, 1275 sync budget and first-read causes; with them 1272 device recall and 1273 failed lookup over not-found.
+2. Blockers that share code with wave 1: 1271 obsolete IDs after 1266 (trial condition), 1274 variant step build after 1264 (variant routes).
+3. Separate areas, as lanes free: 1276 to 1277, 1279 to 1282, 1284, 1285, 1288, 1291, 1293, 1296 to 1298, 1303, 1304, 1308, 1311 to 1313, 1316, 1317, 1319, 1321. Drug-route tickets (1276, 1286, 1290, 1295, 1305) follow 1267; article tickets (1287, 1289, 1299, 1318) follow 1270.
+4. Built on earlier fixes: 1278 census floors and status check, 1283 variant sources, 1292 CIViC routes, 1294 search assembly, 1300 to 1302 limits and no-route statements, 1306, 1307, 1314, 1315, 1320.
+5. Splits last, so they don't collide with fixes: 1309 adapter files, 1310 files and functions at their limits.
+
+F14's clinical question and the record's other clinical questions wait for a clinical reviewer. No limit is raised to fit a fix.
+
 ## Immediate priority
 
 The November 17 persona work starts with whether the actor does the job the persona asked it to do. The bench's **1.0 persona baseline** ticket owns the matched BioMCP and code-mode runs, the frozen scoring inputs and the independent PM or SOL evidence review. Factory runs the batches, Bot keeps each run's calls, outputs, usage and leak checks, and evals holds cases, checks, batches and pins. Diagnostic runs can test an explanation while the scored baseline stays pinned.
