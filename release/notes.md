@@ -28,6 +28,10 @@ The [upgrade table](https://github.com/genomoncology/biomcp/blob/main/sdlc/plann
 - Variant normalization uses `--source`, `--hgvs` and explicit builds. Variant source assertions, population and recurrence use their named commands. No source score becomes a clinical classification.
 
 
+## Error reply schema
+
+CLI and MCP error replies use `biomcp.error/5`. Update validators that pin the earlier schema ID. The schema lists the error messages that BioMCP can emit.
+
 ## Drug indications, UniProt features and GTR relations
 
 Open Targets indication replies now give drug identity and attribution once. ChEMBL indication rows retain their own claim attribution. To retrieve FDA application events by drug name, replace `indications` with `regulatory` in the Open Targets command. The FDA lookup preserves the application events and their dates, and its reply explains the name-only match.

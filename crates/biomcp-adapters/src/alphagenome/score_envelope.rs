@@ -96,8 +96,8 @@ impl ScoreEnvelope {
         let mut metadata = None;
         wire::fields(bytes, |tag, value| {
             match tag {
-                1 if tensor.is_none() => tensor = Some(value.bytes()?),
-                2 if metadata.is_none() => metadata = Some(self.metadata(value.bytes()?)?),
+                1 if tensor.is_none() => tensor = Some(value),
+                2 if metadata.is_none() => metadata = Some(self.metadata(value)?),
                 _ => return Err(BadReply),
             }
             Ok(())
@@ -122,7 +122,6 @@ impl ScoreEnvelope {
             list: Vec::new(),
         };
         wire::fields(bytes, |tag, value| {
-            let value = value.bytes()?;
             match tag {
                 1 if !variant => {
                     if proto::Variant::decode(value).map_err(|_| BadReply)? != self.variant {

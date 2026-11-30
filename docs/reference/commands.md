@@ -2836,8 +2836,8 @@ Absent means the source identity card.
 - `synonyms`: Source synonyms.
 - `xrefs`: Source cross references.
 - `hierarchy`: Source direct parent and child links.
-- `diseases`: Source disease association rows.
-- `genes`: Source human gene association rows.
+- `diseases`: Direct disease links.
+- `genes`: Direct human gene links.
 - `ancestors`: Every ancestor term up to the ontology root, from OLS.
 
 ## biomcp get pathway
@@ -3300,7 +3300,7 @@ Arguments:
           Disease CURIE, SEER site code or name, or exact curation name.
 
   [section]
-          Omit for the identity card; help get disease
+          Omit for the card; help get disease
 
 Options:
       --age-range <age_range>
@@ -3344,7 +3344,7 @@ Options:
           Rows per page. Default 5, Monarch genes 2, phenotypes 1.
 
       --section-offset <section_offset>
-          Section row offset.
+          Row offset.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -3362,8 +3362,8 @@ Options:
           [possible values: true, false]
 
       --source <source>
-          Default MyDisease, or both sources for gene validity; help get disease
-          Default MyDisease, or both sources for gene validity.
+          Default MyDisease. Gene validity uses both; help get disease
+          Default MyDisease. Gene validity uses both.
 
       --source-title-prefix[=<source_title_prefix>]
           Match publisher titles starting with ID text. Gene validity only.
@@ -3389,22 +3389,22 @@ Form: get disease ID SECTION; not --id.
 - `--ontology`: OLS ontology. Defaults to the ID’s ontology or MONDO. Value form: string; example: mondo.
 - `--period`: Incidence period code. Value form: string; example: --period 5.
 - `--race`: Source race code. Value form: string; example: --race 1.
-- `section`: Omit for the identity card… (full rule with the sections).
+- `section`: Omit for the card… (full rule with the sections).
 Form: get disease ID SECTION; not --section.
 - `--section-limit`: Rows per page. Default 5, Monarch genes 2, phenotypes 1. Value form: integer; example: --section-limit 1.
-- `--section-offset`: Section row offset. Value form: integer; example: --section-offset 1.
+- `--section-offset`: Row offset. Value form: integer; example: --section-offset 1.
 - `--sex`: Source sex code. Value form: string; example: 3.
-- `--source`: Default MyDisease, or both sources for gene validity. Value form: string; example: seer.
+- `--source`: Default MyDisease. Gene validity uses both. Value form: string; example: seer.
 - `--source-title-prefix`: Match publisher titles starting with ID text. Gene validity only. Value form: boolean; example: --source-title-prefix.
 - `--submitter`: Exact GenCC submitter or ClinGen panel. Value form: string; example: 'Other Expert Panel'.
 
-Omit for the identity card.
+Omit for the card.
 
 - `synonyms`: Publisher synonyms.
 - `xrefs`: Source cross-references. Use --source ols for publisher-supplied target URLs.
 - `hierarchy`: Parent terms.
-- `genes`: Gene associations.
-- `phenotypes`: Phenotype associations.
+- `genes`: Includes descendant diseases.
+- `phenotypes`: Includes descendants and negated rows.
 - `incidence`: Incidence by stage.
 - `survival`: Annual survival.
 - `prevalence`: Orphanet prevalence, onset and inheritance.

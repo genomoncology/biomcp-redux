@@ -24,9 +24,11 @@ mod map;
 mod presence;
 mod raw;
 mod receive;
+mod scope;
 use biodata::Curie;
 use biomcp_fetch::{Arg, BadReply, Freshness, InputError, Leg, ReplyMetadata, RequestError};
 use biomcp_types::{DiseaseAssociationItem, DiseaseGet, DiseaseSection};
+pub use scope::{disease_scope, phenotype_scope};
 /// Native association rows with their original retrieval metadata.
 #[derive(Debug)]
 pub struct Page {
