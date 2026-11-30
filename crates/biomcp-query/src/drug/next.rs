@@ -15,6 +15,7 @@ pub(super) fn civic(
     let Section::Data { data, .. } = &mut body.civic else {
         return;
     };
+    let has_key = fetch.has_key(biomcp_fetch::SecretName::OncokbApiKey);
     for stream in [&mut data.evidence, &mut data.assertions]
         .into_iter()
         .flatten()
@@ -48,7 +49,7 @@ pub(super) fn civic(
             .into_iter()
             .filter_map(|(field, present)| (!present).then_some(field))
             .collect();
-            if gene.is_none() {
+            if !has_key || gene.is_none() {
                 continue;
             }
             let Some((variant, build, tumor)) =

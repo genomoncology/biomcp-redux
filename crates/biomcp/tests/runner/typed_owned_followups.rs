@@ -195,12 +195,20 @@ fn fresh() -> Result<(), String> {
         .output()
         .map_err(|e| e.to_string())?;
     let cli: Value = serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;
-    if !cli
-        .get("next")
-        .and_then(Value::as_array)
-        .is_some_and(|steps| steps.iter().any(|step| step["kind"] == "fresh"))
-    {
-        return Err(format!("CLI supplied no force-refresh witness: {cli}"));
+    // Offline is a local setting that a forced re-read cannot change, so neither surface
+    // offers one; the CLI still names its recovery.
+    let steps = cli.get("next").and_then(Value::as_array);
+    if steps.is_none_or(|steps| {
+        steps
+            .iter()
+            .any(|step| step.get("kind") == Some(&json!("fresh")))
+            || !steps
+                .iter()
+                .any(|step| step.get("kind") == Some(&json!("sync")))
+    }) {
+        return Err(format!(
+            "CLI offline recovery offered a fresh read or no sync: {cli}"
+        ));
     }
     let replies = exchange_with_globals(
         &env,

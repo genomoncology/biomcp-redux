@@ -117,7 +117,7 @@
         "/status": "failed",
         "/query/input": "Broken name",
         "/query/section": ["approvals"],
-        "/next/0/kind": "fresh",
+        "": {"omits": ["next"]},
         "/query/source": "drugsfda"
       },
       "max_bytes": 9000

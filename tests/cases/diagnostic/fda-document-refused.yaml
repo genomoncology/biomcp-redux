@@ -22,18 +22,7 @@
         "/sources/0/reason": "rejected",
         "/sources/0/notices/0/kind": "request-guidance",
         "/sources/0/notices/0/message": "FDA refused the download of https://www.accessdata.fda.gov/cdrh_docs/pdf17/P170019B.pdf with HTTP 404 Not Found when BioMCP asked for the PDF. FDA has refused PDFs that open in a browser, so this does not show that the document is missing; open the URL to check.",
-        "/next/*/kind": [
-          "fresh"
-        ],
-        "/next/0/args": [
-          "get",
-          "diagnostic",
-          "P170019",
-          "summary",
-          "--source",
-          "fda-pma",
-          "--fresh"
-        ]
+        "": {"omits": ["next"]}
       },
       "max_bytes": 2000
     },
@@ -55,18 +44,7 @@
         "/sources/0/reason": "rejected",
         "/sources/0/notices/0/kind": "request-guidance",
         "/sources/0/notices/0/message": "FDA refused the download of https://www.accessdata.fda.gov/cdrh_docs/pdf15/P150047B.pdf with HTTP 406 Not Acceptable when BioMCP asked for the PDF. FDA has refused PDFs that open in a browser, so this does not show that the document is missing; open the URL to check.",
-        "/next/*/kind": [
-          "fresh"
-        ],
-        "/next/0/args": [
-          "get",
-          "diagnostic",
-          "P150047",
-          "summary",
-          "--source",
-          "fda-pma",
-          "--fresh"
-        ]
+        "": {"omits": ["next"]}
       },
       "max_bytes": 2000
     },
@@ -89,9 +67,7 @@
         "/sources/0/reason": "rejected",
         "/sources/0/notices/0/kind": "request-guidance",
         "/sources/0/notices/0/message": "FDA refused the download of http://www.accessdata.fda.gov/drugsatfda_docs/appletter/2020/021588Orig1s056,s057ltr.pdf with HTTP 404 Not Found when BioMCP asked for the PDF. FDA has refused PDFs that open in a browser, so this does not show that the document is missing; open the URL to check.",
-        "/next/*/kind": {
-          "includes": "fresh"
-        }
+        "/next/*/kind": {"excludes": "fresh"}
       },
       "max_bytes": 4000
     }

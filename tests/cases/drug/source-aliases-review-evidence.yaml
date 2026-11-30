@@ -31,7 +31,7 @@
         "/page/total": 0,
         "/page/returned": 0,
         "/status": "partial",
-        "/next/0/kind": "fresh",
+        "": {"omits": ["next"]},
         "/incomplete/*/source": {
           "equals": [
             "mychem",
@@ -63,15 +63,7 @@
         "/status": "failed",
         "/query/input": "EX-66",
         "/query/source": "opentargets",
-        "/next/0/kind": "fresh",
-        "/next/0/args": [
-          "get",
-          "drug",
-          "EX-66",
-          "--source",
-          "opentargets",
-          "--fresh"
-        ]
+        "": {"omits": ["next"]}
       },
       "exit": 4,
       "is_error": true
