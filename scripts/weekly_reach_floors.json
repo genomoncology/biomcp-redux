@@ -138,15 +138,15 @@
     "unintegrated": [2, 8]
   },
   "mychem": {
-    "approved-antibody": [7, 8],
+    "approved-antibody": [8, 8],
     "approved-protein": [8, 8],
-    "approved-small-molecule": [7, 8],
+    "approved-small-molecule": [8, 8],
     "natural-product": [8, 8],
     "phase-0.5": [8, 8],
     "phase-1": [8, 8],
-    "phase-2": [7, 8],
-    "phase-3": [7, 8],
-    "withdrawn": [7, 8]
+    "phase-2": [8, 8],
+    "phase-3": [8, 8],
+    "withdrawn": [8, 8]
   },
   "opentargets": {
     "acetate": [8, 8],

@@ -1,6 +1,7 @@
 # 1267 — ten-capital-drug-name-both-ways
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 44cad931541539ef1fcf3d30f09061dd49cdb33b
 
 Milestone: 10
 
