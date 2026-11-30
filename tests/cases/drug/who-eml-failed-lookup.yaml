@@ -20,6 +20,7 @@ steps:
         action: get
         get: {id: lopinavir/ritonavir, section: essential-medicines, source: who-eml}
     exit: 4
+    is_error: true
     expect:
       /status: failed
       /sources/1/source: mychem
