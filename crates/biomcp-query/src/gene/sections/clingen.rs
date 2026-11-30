@@ -4,8 +4,8 @@ use biodata::{Gene, HgncId};
 use biomcp_adapters::clingen::{self, actionability};
 use biomcp_fetch::{Deadline, Leg, LegReport, RequestError};
 use biomcp_types::{
-    ClinGenActionability, ClinGenActionabilityContext, ClinGenGene, GeneSection, Section,
-    SourceOutcome,
+    ClinGenActionability, ClinGenActionabilityContext, ClinGenGene, GeneSection, Reason, Section,
+    SourceOutcome, SourceState,
 };
 
 pub(super) fn run(
@@ -21,6 +21,8 @@ pub(super) fn run(
     let mut problems = Vec::new();
     let mut error = None;
     let mut report = LegReport::default();
+    let source = GeneSection::ClinGen.source();
+    let mut details = status::source(source, LegReport::default(), None);
     let values = genes
         .iter()
         .map(|(id, gene)| {
@@ -67,16 +69,14 @@ pub(super) fn run(
                 actionability: single_gene
                     .then(|| Box::new(read_actionability(cx, deadline, gene))),
             };
-            (
-                *id,
-                SectionValue::ClinGen(Section::Data {
-                    source: GeneSection::ClinGen.source(),
-                    data,
-                }),
-            )
+            (*id, SectionValue::ClinGen(section(data, &mut details)))
         })
         .collect();
-    let mut source = status::source(GeneSection::ClinGen.source(), report, error);
+    let mut source = status::source(source, report, error);
+    // Keep the validity and dosage reason when either summary read was incomplete.
+    if source.state == SourceState::Ok {
+        status::retain_source_state(&mut source, &details);
+    }
     if !single_gene {
         source.guide("ClinGen actionability is read only for a single-gene request.");
     }
@@ -86,6 +86,36 @@ pub(super) fn run(
         source,
         problems,
         local,
+    }
+}
+
+/// Every part status the section reports: validity, dosage, dosage evidence and actionability.
+pub(super) fn parts(data: &ClinGenGene) -> impl Iterator<Item = &SourceOutcome> {
+    let actionability = data
+        .actionability
+        .iter()
+        .flat_map(|value| [&value.adult.status, &value.pediatric.status]);
+    [&data.validity_status, &data.dosage_status]
+        .into_iter()
+        .chain(&data.dosage_evidence_status)
+        .chain(actionability)
+}
+
+fn section(data: ClinGenGene, details: &mut SourceOutcome) -> Section<ClinGenGene> {
+    let mut disabled = true;
+    for part in parts(&data) {
+        disabled &= part.reason == Some(Reason::Disabled);
+        if part.state != SourceState::Ok {
+            status::retain_source_state(details, part);
+        }
+    }
+    if disabled {
+        Section::unavailable(details.source, Reason::Disabled)
+    } else {
+        Section::Data {
+            source: details.source,
+            data,
+        }
     }
 }
 

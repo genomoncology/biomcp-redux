@@ -133,7 +133,7 @@ fn search<'a>(
     };
     if let Ok(page) = result {
         if page.condition_word_mismatch {
-            condition::word_notice(query, cx.fresh, &mut source, &mut outcome);
+            condition::word_notice(query, &page, cx.fresh, &mut source, &mut outcome);
         }
         page_notices(searched, gene.as_deref(), &page, &mut source);
         // The registry's token belongs to the request that was sent, so the next page repeats it.

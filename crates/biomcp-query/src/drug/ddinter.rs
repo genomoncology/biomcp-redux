@@ -93,11 +93,15 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
             found
         })
     };
-    let error = result.as_ref().err().copied();
+    let (found, error) = match result {
+        Ok(found) => (Some(found), None),
+        Err(error) => (None, Some(error)),
+    };
     out.local = error.and_then(status::local);
     out.sources.push(source(leg, error));
-    if let Ok(found) = result {
-        status::item(&mut out, found, false, false);
+    if let Some(found) = found {
+        let unavailable = !out.incomplete.is_empty();
+        status::item(&mut out, found, false, unavailable);
     }
     sync_step(&mut out);
     // The partner's other-source lookups join the reply after DDInter's own outcome.
@@ -165,7 +169,13 @@ fn read_interactions(
     out.problems.extend(body.problems);
     let body = body.value;
     let found = body.is_some();
-    if unanswered {
+    if unanswered && query.partner().is_some() {
+        status::missing(
+            out,
+            biodata::text!("/query/partner"),
+            Source::Ddinter,
+            Some(biomcp_types::Reason::NotFound),
+        );
         partner_search(query, cx.fresh, out);
     }
     out.body = biomcp_types::DrugInteractions::into_reply(

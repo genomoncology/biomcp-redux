@@ -2,7 +2,7 @@
   "live_check": "public",
   "feature": "gene-clingen",
   "story": "ClinGen reports the published numeric scores and separate supporting papers for SCN2A, including two PubMed IDs in one source cell.",
-  "replay": "gene/clingen",
+  "replay": "gene/clingen-actionability",
   "steps": [
     {
       "run": [

@@ -37,6 +37,7 @@ pub fn search(leg: &Leg<'_>, term: &str) -> Result<Mapped<Vec<ArticleItem>>, Req
 }
 
 /// One bounded batch before and after deduplication by PMID.
+#[derive(Debug)]
 pub struct Search {
     /// First sentence per paper, in the original order.
     pub articles: Mapped<Vec<ArticleItem>>,

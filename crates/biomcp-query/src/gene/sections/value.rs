@@ -8,14 +8,12 @@ impl SectionValue {
             Self::Protein(value) => matches!(value, Section::Unavailable { .. }),
             Self::Civic(value) => matches!(value, Section::Unavailable { .. }),
             Self::ClinGen(Section::Data { data, .. }) => {
-                [&data.validity_status, &data.dosage_status]
-                    .into_iter()
-                    .any(|outcome| {
-                        matches!(
-                            outcome.state,
-                            SourceState::Failed | SourceState::Stale | SourceState::Syncing
-                        )
-                    })
+                super::clingen::parts(data).any(|outcome| {
+                    matches!(
+                        outcome.state,
+                        SourceState::Failed | SourceState::Stale | SourceState::Syncing
+                    )
+                })
             }
             Self::ClinGen(value) => matches!(value, Section::Unavailable { .. }),
             Self::Gencc(value) => matches!(value, Section::Unavailable { .. }),
