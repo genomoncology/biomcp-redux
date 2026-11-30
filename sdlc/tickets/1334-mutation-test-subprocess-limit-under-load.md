@@ -1,6 +1,6 @@
 # 1334 — mutation-test-subprocess-limit-under-load
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1335
 
 Milestone: 10
 
