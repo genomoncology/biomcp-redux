@@ -141,7 +141,8 @@
       ],
       "expect": {
         "/status": "partial",
-        "/incomplete/0": {"equals": {"at": "DDInter9099", "source": "ddinter", "reason": "not-found"}},
+        "/query/partner": "DDInter9099",
+        "/incomplete/0": {"equals": {"at": "/query/partner", "source": "ddinter", "reason": "not-found"}},
         "/result/interactions/data/total": 0,
         "/result": {
           "omits": [
