@@ -22,6 +22,12 @@ Finding F20 of the [quality and test review](../records/2026-11-29-quality-and-t
 
 - Proof: Each test passes in a loop of repeated runs alongside the rest of its test binary under load on the M5 through `pm job`, with the loop count and job reported; the root cause of the framing failure is named with its evidence.
 
+## HTTP root cause analysis
+
+The same trial has four documented failures across tickets. The [November 5 timing review](../records/2026-11-05-timing-tests-under-load.md) traces 0103 (j10684) to measuring cleanup as part of socket close time, 0286 to a close-time bound sensitive to coverage and parallel load, and 0622 (j29497) to socket reads interrupted by signals under emulation. The first two were elapsed-time measurement problems. The third had a distinct cause and was fixed in the shared socket read helper.
+
+In F20, j50299 reported `configured capacity: fifth connection escaped connection cap: 200`. Two tool calls held their slots through FIFO readers. The first unfinished header started its two-second read lifetime before a successful list request and a third tool call that waits one second for queue admission. Scheduler delay and the two intervening requests could leave the first header expired when the fifth connection arrived. The test had no guarantee that four connections still occupied capacity at that point. Check the queued-call refusal first, then open the unfinished headers immediately before the capacity probes. The refusal, admission, and health assertions still exercise their original limits.
+
 ## Starts from
 
 - Starts from: The two tests and ticket 1250's change in `crates/biomcp-query/tests/article_search.rs`.
