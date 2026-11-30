@@ -25,6 +25,9 @@ struct Saved {
     /// FAERS refused the query holding the other names, so only the typed names were searched.
     #[serde(default)]
     rejected: bool,
+    /// A name lookup failed and no later source gave names, so the count may miss records.
+    #[serde(default)]
+    unfinished: bool,
 }
 
 pub(super) fn search<'a>(
@@ -127,9 +130,11 @@ fn resolve<'a>(cx: &Ctx<'a>, query: &AdverseEventSearch, deadline: &mut Deadline
     let mut omitted = 0;
     let mut unsettled = Vec::new();
     let mut left_out = Vec::new();
+    let mut unfinished = false;
     search_names::bounded(deadline, |lookup| {
         for input in query.text().into_iter().chain(query.drug()) {
             let found = search_names::resolve(cx, input, &mut out, lookup, search_names::openfda);
+            unfinished |= found.failed;
             unsettled.extend(found.unsettled.map(str::to_owned));
             left_out.extend(found.left_out);
             for name in found.names {
@@ -161,6 +166,7 @@ fn resolve<'a>(cx: &Ctx<'a>, query: &AdverseEventSearch, deadline: &mut Deadline
         unsettled,
         left_out,
         rejected: false,
+        unfinished,
     }
 }
 
@@ -170,10 +176,7 @@ fn disclose(query: &AdverseEventSearch, saved: &Saved, out: &mut Outcome) {
         return;
     };
     let widened = saved.names.len() > typed(query).len();
-    let unfinished = saved
-        .unsettled
-        .iter()
-        .any(|note| note == search_names::UNFINISHED);
+    let unfinished = saved.unfinished;
     let mut message = search_names::compact(
         COUNTS_ONCE,
         (widened, saved.rejected),
