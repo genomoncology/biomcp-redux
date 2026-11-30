@@ -266,9 +266,7 @@ fn read(
     let error = result.as_ref().err().copied();
     let mut outcome = status::source(spec.source, leg.finish(), error);
     if spec.source == biomcp_types::Source::Erepo {
-        outcome.guide(
-            "Evidence Repository lookup excludes assertions without a ClinGen Allele Registry ID.",
-        );
+        outcome.guide("Excludes assertions without a CAid.");
     }
     let mut dropped = false;
     let mut problems = Vec::new();

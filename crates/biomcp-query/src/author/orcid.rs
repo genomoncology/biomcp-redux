@@ -146,7 +146,7 @@ fn present(
         crate::status::item(out, true, false, unavailable);
     };
     source.guide(format!(
-        "ORCID works include public records only, up to {} MiB per source reply.",
+        "ORCID returns public works. Reply cap {} MiB.",
         orcid::MAX_BODY_MIB
     ));
     out.sources = vec![source];

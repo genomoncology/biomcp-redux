@@ -55,8 +55,11 @@ impl SourceOutcome {
         }
     }
 
-    /// Attach a source-specific explanation of the requested data's scope.
+    /// Explain the source's scope while reserving disabled-source notices for policy guidance.
     pub fn guide(&mut self, message: impl Into<Box<str>>) {
+        if self.reason == Some(crate::Reason::Disabled) {
+            return;
+        }
         self.notices.push(SourceNotice::RequestGuidance {
             data_date: None,
             message: message.into(),

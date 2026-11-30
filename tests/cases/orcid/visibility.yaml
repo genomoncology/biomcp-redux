@@ -21,7 +21,7 @@
       "is_error": false,
       "expect": {
         "/status": "complete",
-        "/sources/0/notices/0/message": "ORCID works include public records only, up to 8 MiB per source reply.",
+        "/sources/0/notices/0/message": "ORCID returns public works. Reply cap 8 MiB.",
         "/result/collection_scope": "whole-public-works-reply",
         "/result/observed_groups": 1,
         "/result/groups/0/assertions/1/put_code": 2,
