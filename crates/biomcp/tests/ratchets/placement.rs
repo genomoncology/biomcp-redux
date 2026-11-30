@@ -300,10 +300,6 @@ const ALLOWED: &[(&str, &str)] = &[
         "Cover inline XML markup and decoder limits with many tiny inputs.",
     ),
     (
-        "crates/biomcp-adapters/tests/alphagenome.rs",
-        "Exercise the selected request encoding and complete bounded envelopes through the public protocol API.",
-    ),
-    (
         "crates/biomcp-fetch/tests/alphagenome.rs",
         "Exercise required-key routing through a synthetic stream.",
     ),

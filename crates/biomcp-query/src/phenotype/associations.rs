@@ -29,8 +29,9 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
         .copied()
         .or(held.and_then(Result::err).filter(|e| !unknown(e)));
     let mut out = empty(body(q, Vec::new(), Box::default(), None));
-    out.sources
-        .push(status::source(Source::Monarch, leg.finish(), error));
+    let mut source = status::source(Source::Monarch, leg.finish(), error);
+    source.notices.push(monarch::phenotype_scope());
+    out.sources.push(source);
     out.local = error.and_then(status::local);
     if matches!(held, Some(Ok(true))) {
         super::obsolete::monarch(cx, deadline, q, &mut out);

@@ -1,6 +1,7 @@
 # 1308 — delete-unsent-messages-and-dead-routes
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: e9fd0c5bff0fead3a0fb60dba18ca61b09e549bc
 
 Milestone: 10
 

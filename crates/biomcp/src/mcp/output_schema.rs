@@ -33,7 +33,7 @@ fn replies(root: &crate::grammar::Root, name: &str) -> io::Result<BTreeSet<Strin
 
 pub(super) fn for_tool(root: &crate::grammar::Root, name: &str) -> io::Result<Value> {
     let ids = replies(root, name)?;
-    let mut branches = vec![envelope(ids)?, shape(&canonical("biomcp.error/4")?)?];
+    let mut branches = vec![envelope(ids)?, shape(&canonical("biomcp.error/5")?)?];
     if name == "biomcp" {
         branches.push(json!({"properties":{
             "$id":{"type":"string","pattern":"^(biomcp|biodata)\\.[a-z0-9_-]+/[1-9][0-9]*$"},
