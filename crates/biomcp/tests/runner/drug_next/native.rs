@@ -123,13 +123,14 @@ fn check(
         &root.join(format!("keyless-{stream}")),
     )?;
     let path = format!("/result/civic/data/{stream}/records/0/oncokb_lookup");
-    let has_step = without_key["next"]
-        .as_array()
+    let has_step = without_key
+        .get("next")
+        .and_then(Value::as_array)
         .into_iter()
         .flatten()
         .any(|step| {
-            step["args"]
-                .as_array()
+            step.get("args")
+                .and_then(Value::as_array)
                 .into_iter()
                 .flatten()
                 .any(|word| word == "oncokb")
