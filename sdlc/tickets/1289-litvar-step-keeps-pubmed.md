@@ -1,6 +1,6 @@
 # 1289 — litvar-step-keeps-pubmed
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1287
 
 Milestone: 10
 
