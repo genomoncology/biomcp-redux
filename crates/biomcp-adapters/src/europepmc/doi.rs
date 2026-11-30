@@ -21,8 +21,11 @@ pub fn by_doi(
             continue;
         }
         let id = row.local_id().map_err(|_| bad_reply())?;
-        let preprint = (row.source == "PPR").then_some(id);
-        let (card, metadata) = core::article(leg, &row.source, &row.id, preprint)?;
+        let (card, metadata) = if row.source == "PPR" {
+            core::core(leg, &id)?
+        } else {
+            core::article(leg, &row.source, &row.id, None)?
+        };
         if card.value.doi.as_ref() != Some(doi) {
             return Err(bad_reply());
         }
