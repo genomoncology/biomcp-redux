@@ -318,8 +318,8 @@
         " Native synonyms.",
         " Native cross references.",
         " Native direct parent and child links.",
-        " Native disease association rows.",
-        " Native human gene association rows.",
+        " Monarch's direct links from diseases to this phenotype.",
+        " Monarch's direct links from human genes to this phenotype.",
         " Every ancestor term up to the ontology root, from OLS."
       ]
     },

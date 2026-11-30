@@ -455,8 +455,8 @@
         " Publisher synonyms.",
         " Native cross-references. Use --source ols for publisher-supplied target URLs.",
         " Parent terms.",
-        " Gene associations.",
-        " Phenotype associations.",
+        " Monarch gene associations include descendant diseases.",
+        " Monarch phenotype associations include descendant diseases and retain negated rows.",
         " Incidence by stage.",
         " Annual survival.",
         " Orphanet prevalence, onset and inheritance.",
@@ -889,8 +889,8 @@
         " Native synonyms.",
         " Native cross references.",
         " Native direct parent and child links.",
-        " Native disease association rows.",
-        " Native human gene association rows.",
+        " Monarch's direct links from diseases to this phenotype.",
+        " Monarch's direct links from human genes to this phenotype.",
         " Every ancestor term up to the ontology root, from OLS."
       ]
     },

@@ -2836,8 +2836,8 @@ Absent means the source identity card.
 - `synonyms`: Source synonyms.
 - `xrefs`: Source cross references.
 - `hierarchy`: Source direct parent and child links.
-- `diseases`: Source disease association rows.
-- `genes`: Source human gene association rows.
+- `diseases`: Monarch's direct links from diseases to this phenotype.
+- `genes`: Monarch's direct links from human genes to this phenotype.
 - `ancestors`: Every ancestor term up to the ontology root, from OLS.
 
 ## biomcp get pathway
@@ -3403,8 +3403,8 @@ Omit for the identity card.
 - `synonyms`: Publisher synonyms.
 - `xrefs`: Source cross-references. Use --source ols for publisher-supplied target URLs.
 - `hierarchy`: Parent terms.
-- `genes`: Gene associations.
-- `phenotypes`: Phenotype associations.
+- `genes`: Monarch gene associations include descendant diseases.
+- `phenotypes`: Monarch phenotype associations include descendant diseases and retain negated rows.
 - `incidence`: Incidence by stage.
 - `survival`: Annual survival.
 - `prevalence`: Orphanet prevalence, onset and inheritance.
