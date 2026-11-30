@@ -177,9 +177,9 @@ impl DrugGet {
             implicit_source: self.implicit_source,
         })
     }
-    /// Whether this input requires exact source name resolution.
+    /// Whether this input can require exact source name resolution.
     pub fn is_name(&self) -> bool {
-        self.native_id == NativeDrugId::Name
+        matches!(self.native_id, NativeDrugId::Name | NativeDrugId::NameOrKey)
     }
     /// Interpret an unresolved MyChem key candidate as the original, literal name.
     pub fn name_candidate(&self) -> Option<Self> {

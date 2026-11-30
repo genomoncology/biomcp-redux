@@ -5,7 +5,7 @@ use super::{
     name_evidence::{Evidence, recovery},
 };
 use crate::drug::resolve::{lookup_deadline, within};
-use crate::drug::{fork, resolve};
+use crate::drug::{fork, resolve, selected_parts};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_types::{
@@ -25,6 +25,36 @@ pub(in crate::drug) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
 /// Get every part of one drug name, resolving the name once; a name that resolves to no
 /// record answers with one outcome for all parts.
 pub(in crate::drug) fn get_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
+    let names = queries
+        .iter()
+        .map(DrugGet::name_candidate)
+        .collect::<Option<Vec<_>>>();
+    if let Some(names) = names.filter(|names| !names.is_empty()) {
+        return get_key_or_name(cx, queries, &names);
+    }
+    get_named_parts(cx, queries)
+}
+
+fn get_key_or_name(cx: &Ctx<'_>, keys: &[DrugGet], names: &[DrugGet]) -> Vec<Outcome> {
+    let deadline = lookup_deadline(cx);
+    let native = selected_parts(cx, keys);
+    // The parent get settles a not-found reply after its recovery paths have run.
+    if native.iter().any(|out| {
+        out.sources.first().and_then(|s| s.reason) != Some(biomcp_types::Reason::NotFound)
+    }) {
+        return native;
+    }
+    let named = get_named_parts(&within(cx, deadline.remaining()), names);
+    if named
+        .first()
+        .is_some_and(|out| matches!(out.body, ReplyData::Usage(_)))
+    {
+        return native;
+    }
+    named
+}
+
+fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
     let deadline = lookup_deadline(cx);
     let mut outcomes = resolve::get_parts(cx, queries);
     let Some(query) = queries.first() else {

@@ -242,26 +242,6 @@ fn selected_get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     if query.source() == DrugSource::Ddinter {
         return ddinter::get(cx, query);
     }
-    get_mychem(cx, query)
-}
-
-fn get_mychem(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
-    let Some(name) = query.name_candidate() else {
-        return read_mychem(cx, query);
-    };
-    let deadline = resolve::lookup_deadline(cx);
-    let native = read_mychem(cx, query);
-    if native.sources.first().and_then(|s| s.reason) != Some(biomcp_types::Reason::NotFound) {
-        return native;
-    }
-    let named = aliases::get(&resolve::within(cx, deadline.remaining()), &name);
-    if matches!(named.body, biomcp_types::ReplyData::Usage(_)) {
-        return native;
-    }
-    named
-}
-
-fn read_mychem(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     let xrefs = matches!(query.sections(), [biomcp_types::DrugSection::Xrefs]);
     let mut out = empty(if xrefs {
         biomcp_types::DrugXrefs::into_reply(query.clone(), None)
