@@ -393,6 +393,9 @@ fn tool_using(args: &[OsString], context: Context<'_>, allow_save: bool) -> io::
     if let Some(flag) = refused {
         return usage_envelope(UsageError::argument(flag.into()), Encoding::Mcp);
     }
+    if let Some(error) = mcp_policy::saved_refusal(context.root, args) {
+        return usage_envelope(error, Encoding::Mcp);
+    }
     dispatch_using(
         context.root,
         context.settings,

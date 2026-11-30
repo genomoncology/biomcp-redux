@@ -126,7 +126,12 @@ fn unavailable(reason: Reason) -> super::sections::Result<VariantOncokb> {
     )
 }
 fn source(status: biomcp_types::SourceStatus) -> SourceOutcome {
-    biomcp_adapters::registry::outcome(Source::Oncokb, status)
+    let mut outcome = biomcp_adapters::registry::outcome(Source::Oncokb, status);
+    if outcome.reason == Some(Reason::NoKey) {
+        outcome.guide("With a key, genomic HGVS, assembly and tumor type, OncoKB can return variant classifications \
+             and therapeutic, diagnostic and prognostic evidence.");
+    }
+    outcome
 }
 
 pub(super) fn input_genomic(query: &VariantGet, build: Build) -> Option<String> {

@@ -34,6 +34,22 @@ def check(root):
         raise ValueError("desktop manifest tools differ from server source declarations")
 
 
+def check_read_only(root, tools):
+    def claims_read_only(description):
+        return re.search(r"\bread[-\s]?only\b", description, re.IGNORECASE)
+
+    writes = {name for name, tool in tools.items()
+              if tool["annotations"]["readOnlyHint"] is False}
+    manifest = json.loads((root / "manifest.json").read_text())
+    server = json.loads((root / "server.json").read_text())
+    for filename, package in (("manifest.json", manifest), ("server.json", server)):
+        if writes and claims_read_only(package["description"]):
+            raise ValueError(f"{filename}: read-only description conflicts with tools {sorted(writes)}")
+    for tool in manifest["tools"]:
+        if tool["name"] in writes and claims_read_only(tool["description"]):
+            raise ValueError(f"manifest.json: read-only description conflicts with tool {tool['name']}")
+
+
 def candidate(binary):
     # Reuse the installed gate's isolated environment; tools/list makes no source calls.
     if __package__:

@@ -55,6 +55,18 @@ impl SourceOutcome {
         }
     }
 
+    /// Explain the source's scope while reserving disabled-source notices for policy guidance.
+    pub fn guide(&mut self, message: impl Into<Box<str>>) {
+        if self.reason == Some(crate::Reason::Disabled) {
+            return;
+        }
+        self.notices.push(SourceNotice::RequestGuidance {
+            data_date: None,
+            message: message.into(),
+            retry_after_seconds: None,
+        });
+    }
+
     /// Replace state and reason together.
     ///
     /// Individual fields remain read-only, including on a mutable outcome.

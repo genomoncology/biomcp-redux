@@ -1,6 +1,7 @@
 use super::{empty, searched, unsupported};
 use crate::{Action, Bundle, Ctx, Outcome, status};
 use biomcp_adapters::ddinter;
+use biomcp_fetch::RequestError;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     DrugGet, DrugInteractions, DrugPage, DrugSearch, DrugSection, DrugSource, PageInfo, Request,
@@ -41,6 +42,7 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         };
         searched(query, cx.fresh, page, &mut out);
     }
+    export_date(&mut out, error);
     sync_step(&mut out);
     command.finish(deadline.remaining());
     out
@@ -104,6 +106,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
         let unavailable = !out.incomplete.is_empty();
         status::item(&mut out, found, false, unavailable);
     }
+    export_date(&mut out, error);
     sync_step(&mut out);
     // The partner's other-source lookups join the reply after DDInter's own outcome.
     if let Some(aliased) = aliased {
@@ -274,5 +277,26 @@ fn sync_step(out: &mut Outcome) {
                 bundle: Bundle::DDINTER,
             },
         ));
+    }
+}
+
+fn export_date(out: &mut Outcome, error: Option<RequestError>) {
+    if error.is_none()
+        && let Some(report) = out
+            .sources
+            .iter_mut()
+            .find(|source| source.source == Source::Ddinter)
+    {
+        report
+            .notices
+            .push(biomcp_types::SourceNotice::RequestGuidance {
+                data_date: Some(ddinter::EXPORT_DATE.into()),
+                message: format!(
+                    "DDInter's legacy v1.0 export was last updated on {}.",
+                    ddinter::EXPORT_DATE
+                )
+                .into(),
+                retry_after_seconds: None,
+            });
     }
 }

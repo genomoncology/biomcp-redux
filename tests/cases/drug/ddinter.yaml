@@ -31,6 +31,7 @@
       ],
       "expect": {
         "/status": "complete",
+        "/sources/*/notices/*/data_date": {"includes": "2020-09-04"},
         "/result/interactions/data/total": 4,
         "/result/interactions/data/records/0/partner/id": "DDInter9005",
         "/result/interactions/data/offset": 1

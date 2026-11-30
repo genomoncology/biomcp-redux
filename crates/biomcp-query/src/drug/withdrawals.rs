@@ -56,6 +56,9 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
         Err(error) => Some(error),
     };
     fda_list::source(SOURCE, &mut out, report, error);
+    if let Some(source) = out.sources.last_mut() {
+        source.guide("This list covers withdrawn FDA accelerated oncology approvals only.");
+    }
     command.finish(deadline.remaining());
     out
 }

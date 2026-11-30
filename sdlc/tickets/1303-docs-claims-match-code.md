@@ -1,6 +1,7 @@
 # 1303 — docs-claims-match-code
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 2a6e32ad3db41bc7e047c0e13e04c304e0e92fac
 
 Milestone: 10
 

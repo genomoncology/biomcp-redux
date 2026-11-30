@@ -18,6 +18,7 @@ pub(super) fn search<'a>(
         reaction_match: query
             .reaction()
             .map(|_| biomcp_types::AdverseEventReactionMatch::PhraseMatch),
+        sort: None,
         source_query: query.faers_expression().into_boxed_str(),
         source_updated: None,
         fetched: None,
@@ -79,6 +80,7 @@ pub(super) fn received<'a>(
         reaction_match: query
             .reaction()
             .map(|_| biomcp_types::AdverseEventReactionMatch::PhraseMatch),
+        sort: None,
         source_query: source_query.into_boxed_str(),
         source_updated: None,
         fetched: None,

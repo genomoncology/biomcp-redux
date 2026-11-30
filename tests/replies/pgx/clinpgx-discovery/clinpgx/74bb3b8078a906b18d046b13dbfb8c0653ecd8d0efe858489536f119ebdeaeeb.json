@@ -1,7 +1,7 @@
 {
   "method": "GET",
   "source": "clinpgx",
-  "url": "https://api.clinpgx.org/v1/data/clinicalAnnotation?relatedChemicals.name=warfarin&view=min",
+  "url": "https://api.clinpgx.org/v1/data/clinicalAnnotation?relatedChemicals.accessionId=PA451906&view=min",
   "exchanges": [
     {
       "fetched": 1795737600,
@@ -28,7 +28,7 @@
               },
               "relatedChemicals": [
                 {
-                  "id": "PA100600",
+                  "id": "PA451906",
                   "name": "warfarin"
                 }
               ]
@@ -52,7 +52,7 @@
               },
               "relatedChemicals": [
                 {
-                  "id": "PA100600",
+                  "id": "PA451906",
                   "name": "warfarin"
                 }
               ]
@@ -76,7 +76,7 @@
               },
               "relatedChemicals": [
                 {
-                  "id": "PA100600",
+                  "id": "PA451906",
                   "name": "warfarin"
                 }
               ]
@@ -100,7 +100,7 @@
               },
               "relatedChemicals": [
                 {
-                  "id": "PA100600",
+                  "id": "PA451906",
                   "name": "warfarin"
                 }
               ]

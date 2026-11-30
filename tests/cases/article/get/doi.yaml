@@ -18,6 +18,7 @@ steps:
       /result/items/0/answer/card/doi: 10.3389/fcell.2020.573599
       /result/items/0/answer/card/pmid: "33123537"
       /sources/*/source: [pubmed]
+      /sources/0/notices/0/message: DOI lookup tries PubMed first and checks Europe PMC when PubMed has no match.
   - run: [get, article, 10.1000/biomcp-unregistered-article]
     exit: 1
     expect:
