@@ -134,7 +134,7 @@ pub(super) fn get(cx: &Ctx<'_>, q: &DiagnosticGet, id: &biodata::DeviceRecallNum
     match card {
         Ok(Some(mut mapped)) => {
             enforcement_only = missing_recall;
-            crate::status::item(&mut out, true, false, enforcement_only);
+            crate::status::item(&mut out, true, false, false);
             out.include_refusals(mapped.refusals);
             out.problems.append(&mut mapped.problems);
             if !enforcement_only {

@@ -47,7 +47,7 @@
         "fda-device-recall"
       ],
       "expect": {
-        "/status": "partial",
+        "/status": "complete",
         "/result/header/recall_number": "Z-0409-2027",
         "/result/classification": "Class I",
         "/result/voluntary_mandated": "Voluntary: Firm initiated",
