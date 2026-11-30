@@ -233,10 +233,11 @@ pub use adverse_event::{
     AdverseEventNarrative, AdverseEventNarrativeItem, AdverseEventPage, AdverseEventPatient,
     AdverseEventReaction, AdverseEventReactionCount, AdverseEventReactionCounts,
     AdverseEventReactionMatch, AdverseEventReactions, AdverseEventReceivedCount,
-    AdverseEventRecords, AdverseEventReporter, AdverseEventSearch, AdverseEventSection,
-    AdverseEventSerious, AdverseEventSeriousness, AdverseEventSource, AdverseEventUnmappedCode,
-    FAERS_SUSPECT_CODE, MaudeEventType, ReportUnit, VAERS_INFLUENZA, VaersCell, VaersNotice,
-    VaersRow, VaersScope, VaersSection, VaersSort, VaersSummary, vaers_vaccine_code,
+    AdverseEventRecords, AdverseEventReportSort, AdverseEventReporter, AdverseEventSearch,
+    AdverseEventSection, AdverseEventSerious, AdverseEventSeriousness, AdverseEventSource,
+    AdverseEventUnmappedCode, FAERS_SUSPECT_CODE, MaudeEventType, ReportUnit, VAERS_INFLUENZA,
+    VaersCell, VaersNotice, VaersRow, VaersScope, VaersSection, VaersSort, VaersSummary,
+    vaers_vaccine_code,
 };
 
 mod pgx;

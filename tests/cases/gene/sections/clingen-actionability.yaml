@@ -7,6 +7,8 @@ steps:
   max_bytes: 12000
   expect:
     /status: complete
+    /result/items/0/sections/clingen/data/dosage_evidence_status/notices/*/message:
+      includes: The ClinGen reply supplies no detailed dosage evidence block for this gene.
     /result/items/0/sections/clingen/data/actionability/adult/status/state: ok
     /result/items/0/sections/clingen/data/actionability/adult/curations:
       count: 1

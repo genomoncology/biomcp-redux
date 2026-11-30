@@ -29,5 +29,8 @@ pub static SPEC: SourceSpec = SourceSpec {
 
 pub(crate) use bundle::bundle_state;
 
+/// Publisher's stated update date for the legacy v1.0 partition export.
+pub const EXPORT_DATE: &str = "2020-09-04";
+
 /// Complete source policy and command declaration.
 pub(crate) mod decl;

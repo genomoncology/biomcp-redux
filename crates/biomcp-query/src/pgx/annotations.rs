@@ -20,12 +20,13 @@ fn page<T>(rows: Vec<T>) -> (Box<[T]>, PgxPageInfo) {
 }
 pub(super) fn body(
     q: &PgxGet,
+    gene: &biodata::GeneSymbol,
     clinical: Vec<biodata::PgxAnnotationHeader>,
     references: Vec<biodata::PgxAnnotationReference>,
 ) -> PgxAnnotations {
     let header = PgxHeader {
         source: PgxSource::Clinpgx,
-        gene: q.gene().clone(),
+        gene: gene.clone(),
     };
     match q.kind() {
         Some(PgxAnnotationKind::Guideline) => {
@@ -108,7 +109,8 @@ fn local_page<T>(q: &PgxGet, items: Box<[T]>, mut page: PgxPageInfo) -> (Box<[T]
 pub(super) fn get(cx: &Ctx<'_>, q: &PgxGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    let mut out = crate::status::empty((body(q, vec![], vec![])).with_query(q.clone()));
+    let empty = body(q, q.gene(), vec![], vec![]).with_query(q.clone());
+    let mut out = crate::status::empty(empty);
     match super::annotations_record::load(cx, q, deadline, &mut out) {
         Ok(Some((body, snapshot))) => {
             match snapshot.map_or_else(|| Ok(q.clone()), |t| q.with_snapshot(t)) {

@@ -76,6 +76,13 @@ AdverseEventReactionMatch {
     PhraseMatch => "phrase-match",
 }
 }
+biodata::wire_enum! {
+/// Fixed order of reported adverse-event rows.
+AdverseEventReportSort {
+    /// FDA receipt date, newest first.
+    ReceiptDesc => "receipt-desc",
+}
+}
 /// Ordered report headers; totals count reports with no population denominator.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -91,6 +98,9 @@ pub struct AdverseEventPage {
     /// Explicit analyzed reaction selector semantics when a reaction was supplied.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reaction_match: Option<AdverseEventReactionMatch>,
+    /// Fixed report order when the source orders the rows by FDA receipt date.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sort: Option<AdverseEventReportSort>,
     /// Exact literal provider expression; reaction selectors use phrase match.
     pub source_query: Box<str>,
     /// The publisher last_updated date, separate from retrieval.

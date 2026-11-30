@@ -464,13 +464,11 @@ fn prepare_litvar<'a>(
                 } else {
                     "LitVar autocomplete could not identify a single variant. Select a candidate to search its publications."
                 };
-                source
-                    .notices
-                    .push(biomcp_types::SourceNotice::RequestGuidance {
-                        data_date: None,
-                        message: message.into(),
-                        retry_after_seconds: None,
-                    });
+                source.guide(format!(
+                    "LitVar searches publications for one exact variant at a time and shows at most {} candidates for selection.",
+                    litvar::CANDIDATE_LIMIT
+                ));
+                source.guide(message);
             }
             let candidates = candidates
                 .into_iter()
@@ -520,6 +518,10 @@ fn litvar_search((leg, selected): PreparedLitvar<'_>) -> ResultLeg {
             dropped |= refusals == biomcp_adapters::Refusal::Refused;
             problems = rejected;
             outcome.term = Some(term);
+            outcome.guide(format!(
+                "LitVar searches one exact variant. BioMCP keeps at most {} publication IDs in source order.",
+                litvar::PUBLICATION_LIMIT
+            ));
             outcome.count = count;
             outcome.retrieved_count = Some(ids.len() as u32);
             ids.into_iter()

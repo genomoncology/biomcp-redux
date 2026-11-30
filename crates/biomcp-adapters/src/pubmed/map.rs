@@ -1,3 +1,4 @@
+use super::date::date;
 use super::raw::{Summary, SummaryRow, SummaryValue};
 use crate::mapped::record as record_text;
 use crate::mapped::{Problems, field_text, push_problem};
@@ -200,36 +201,6 @@ fn publication_types(value: Option<Field<Vec<Field<String>>>>, context: &mut Pro
         })
         .filter_map(|s| publication_type(s.as_str()))
         .collect()
-}
-fn date(s: &str) -> Result<PartialDate, biomcp_fetch::BadReply> {
-    let mut words = s.split_whitespace();
-    let year = words
-        .next()
-        .ok_or(biomcp_fetch::BadReply)?
-        .parse()
-        .map_err(|_| biomcp_fetch::BadReply)?;
-    let month = words.next().map(month).transpose()?;
-    let day = words
-        .next()
-        .map(str::parse)
-        .transpose()
-        .map_err(|_| biomcp_fetch::BadReply)?;
-    if words.next().is_some() {
-        return Err(biomcp_fetch::BadReply);
-    }
-    PartialDate::new(year, month, day).map_err(|_| biomcp_fetch::BadReply)
-}
-pub(super) fn month(value: &str) -> Result<u8, biomcp_fetch::BadReply> {
-    if let Ok(month) = value.parse() {
-        return Ok(month);
-    }
-    [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-    ]
-    .iter()
-    .position(|m| *m == value)
-    .and_then(|m| u8::try_from(m + 1).ok())
-    .ok_or(biomcp_fetch::BadReply)
 }
 pub(crate) fn publication_type(s: &str) -> Option<P> {
     Some(match s {

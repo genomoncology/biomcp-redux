@@ -17,6 +17,7 @@
         "1"
       ],
       "expect": {
+        "/sources/*/notices/*/message": {"includes": "Newest drug recall initiation date first."},
         "/result/items/0/recall_number": "D-0877-2026",
         "/page/total": 79
       }
