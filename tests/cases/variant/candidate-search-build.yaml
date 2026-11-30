@@ -7,11 +7,10 @@ steps:
     expect:
       /query/build: GRCh38
       /result/candidates/0/record/id: 'chr10:g.121580919del'
-      /next/0/kind: disambiguate
-      /next/0/args:
-        includes_all_of: [search, variant, --build, GRCh38, --source, myvariant, --query, '_id:"chr10\:g.121580919del"']
   - follow: disambiguate
     expect:
+      /query/query: '_id:"chr10\:g.121580919del"'
+      /query/source: myvariant
       /query/build: GRCh38
       /page/returned: 1
       /result/items/0/record/id: 'chr10:g.121580919del'
