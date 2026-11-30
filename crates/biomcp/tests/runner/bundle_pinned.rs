@@ -71,8 +71,9 @@ fn read(scenario: Scenario) -> Result<(), String> {
             Scenario::Failure => requests.len() >= 3,
         };
         if counted
-            && requests.iter().all(|(host, line)| {
-                host.starts_with("storage.googleapis.com") && line.contains("hgnc_complete_set")
+            && requests.iter().all(|(connect, request)| {
+                connect.starts_with("CONNECT storage.googleapis.com:443 ")
+                    && request.contains("hgnc_complete_set")
             })
         {
             Ok(())
