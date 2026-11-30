@@ -127,7 +127,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.arguments",
         "/error/valid_values": {
           "includes": "approvals"
@@ -148,7 +148,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/next/0/args": [
           "help",
           "drug"
@@ -166,7 +166,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.unknown_command",
         "/next/0/args": [
           "help",
@@ -180,7 +180,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/error/code": "usage.unknown_command",
         "/next/0/args": [
           "help"
@@ -194,7 +194,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/next/0/args": [
           "help",
           "get"
@@ -209,7 +209,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/schema": "biomcp.error/4",
+        "/schema": "biomcp.error/5",
         "/next/0/args": [
           "help",
           "get"

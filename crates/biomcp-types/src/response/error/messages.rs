@@ -11,8 +11,6 @@ singleton! {
  VariantNormalizeRoute => "normalization needs reference-qualified HGVS; for gene shorthand use search variant \
  --gene <SYMBOL> --coding <CHANGE> or --protein <CHANGE>, then get variant <ID>",
  GwasPositiveThreshold => "--p-value threshold must be a positive probability in scientific notation",
- // No longer sent: WhoSearchFilters replaced it, and the 1.0 schema candidate keeps the literal.
- WhoSearchArguments => "WHO PQ search requires a name or --prequalified-from/--prequalified-to date range",
  WhoSearchFilters => "WHO PQ search requires a name, --therapeutic-area or a --prequalified-from/--prequalified-to date range",
  WhoIvdYears => "WHO IVD publishes only the prequalification year; give --prequalified-from/--prequalified-to as YYYY",
  SourceSelector => "choose one of the source selector values", UnsupportedFilter => "a selected source does not support the requested filters",
@@ -23,12 +21,9 @@ singleton! {
  McpResultTooBroad => "MCP tool result exceeds the character cap in error.count; narrow \
  --limit or --section-limit, select one source or section, or fetch one exact record",
  SchemaUsage => "use biomcp schema to list known artifact IDs", Arguments => "expected a supported command with checked arguments",
- // No longer sent since 1064, which names the cause; the 1.0 schema keeps the literal.
- ArgumentGuidance => "option is missing or invalid; choose an accepted value or form and use the suggested help command",
  ArgumentMissing => "required option missing: add error.option with a value valid_values accepts",
  ArgumentNoValue => "option given without a value: give error.option a value valid_values accepts",
  ArgumentUnknown => "unknown option: this command has no error.option; run next, or use an option valid_values lists",
- ArgumentInactiveAction => "Put arguments in the action's object named in valid_values.",
  ArgumentHgvsSearch => "Unknown variant search option --hgvs. Use variant normalize --hgvs for an HGVS expression.",
  FetchUrl => "Fetch takes an ID returned by search. BioMCP cannot fetch arbitrary URLs.",
  ProteinNonHuman => "This UniProt accession is non-human. BioMCP covers reviewed human proteins only.",
@@ -81,8 +76,6 @@ singleton! {
  PmaSupplementRead => "next reads the named PMA supplement card. Summary text and --find are available on the base PMA only.",
  DrugWithdrawalQuery => "search FDA withdrawals by drug, indication or withdrawal year: search drug <TEXT> \
  --source fda-withdrawn-approvals",
- LabelSectionMissing => "add --label-section NAME with NAME from valid_values; example: biomcp get drug imatinib label \
- --label-section indications_and_usage",
  McpSync => "sync is unavailable over MCP; run it from the command line",
  McpStoreClean => "store clean is unavailable over MCP; run it from the command line", McpKey => "key is unavailable over MCP; run it from the command line",
  McpVersion => "version is a CLI command. Run biomcp version from the command line",
@@ -110,10 +103,6 @@ singleton! {
             [associations|ancestries]; bare numbers are unsupported; sections must match the resource kind; \
             --section-limit is 1..50 and --section-offset is a nonnegative integer; identities are never \
             repaired",
-        TrialSectionPool => "nonzero --offset requires --pool from the returned continuation; run the suggested \
-            first-page command, then follow its next command",
-        TrialSearchCursor => "nonzero --offset requires --next-page from the returned continuation; run the suggested \
-            first-page command, then follow its next command",
         TrialContinuationRejected => "ClinicalTrials.gov rejected this continuation request; run the suggested fresh \
             first-page search, then follow its next command",
         TrialContinuationUnavailable => "this trial continuation cannot verify its position and search selectors; run the \
@@ -128,10 +117,9 @@ singleton! {
         AdverseOutcome => "--outcome is retired; use --serious death or --serious hospitalization for report flags and \
             reactions for native outcomes; the old hospitalization and disability mappings were wrong",
         AdverseFrom => "renamed; use: --received-from", AdverseTo => "renamed; use: --received-to",
-        // Preserve the published error/1 literal; active guidance uses AdverseSeriousChoices.
         AdverseSeriousChoices => "--serious accepts any, death, hospitalization, lifethreatening, disabling, congenital-anomaly or other",
         AdverseFilter => "this adverse-event filter is not supported", AdverseFaers => "renamed; use: --source faers",
-        AdverseMaude => "use: search adverse-event <TEXT> --source maude", AdverseRecalls => "recalls are outside this entity",
+        AdverseMaude => "use: search adverse-event <TEXT> --source maude",
         AdverseDeviceRecalls => "use: search diagnostic --source fda-device-recall; covers every medical device",
         AdverseSource => "choose --source faers or --source maude",
         VaersVaccineChoices => "supported vaccines are MMR and COVID19, or one exact native influenza code; use search \
@@ -142,9 +130,6 @@ singleton! {
         VaersGet => "VAERS has no individual report get; use search adverse-event MMR --source vaers",
         AdverseVersion => "multi-version get is unproven", AdverseOutcomes => "use the card seriousness flags and the reactions section",
         AdverseConcomitant => "renamed; use: drugs", AdverseSection => "choose a named adverse-event section",
-        DiagnosticSearchSources => "choose --source gtr, who-ivd or fda-cdx for search; choose --source gtr, who-ivd, fda-pma or fda-510k for exact get",
-        DiagnosticRecallSources => "choose --source gtr, who-ivd, fda-cdx or fda-device-recall for search; \
-            choose --source gtr, who-ivd, fda-pma, fda-510k or fda-device-recall for exact get",
         DiagnosticSources => "choose --source gtr, fda-cdx, fda-pma, fda-510k, who-ivd or fda-device-recall for search; \
             choose --source gtr, who-ivd, fda-pma, fda-510k or fda-device-recall for exact get", DiagnosticType => "use: --type",
         DiagnosticCondition => "use: --condition-id MedGen:CUI with --source gtr; use an exact product card with --source who-ivd",
@@ -152,8 +137,6 @@ singleton! {
         DiagnosticRegulatory => "use: get diagnostic ID --source fda-pma; search diagnostic --source fda-cdx --device-id ID",
         DiagnosticWhoMarker => "use: search diagnostic --source who-ivd --marker TEXT",
         DiagnosticWhoType => "WHO type search is deferred; use: search diagnostic --source who-ivd --marker TEXT",
-        DiagnosticPma => "free-text PMA search is deferred; use: get diagnostic P-NUMBER --source fda-pma",
-        Diagnostic510k => "free-text 510(k) search is deferred; use: get diagnostic K-NUMBER --source fda-510k",
         DiagnosticGtrSync => "use: biomcp sync gtr", DiagnosticWhoSync => "use: biomcp sync who-ivd", DiagnosticList => "use: biomcp help diagnostic",
         PgxGene => "use: search pgx --gene <SYMBOL> --source cpic",
         PgxGet => "use: get pgx --gene <SYMBOL> [recommendations|guidelines|diplotype|annotations] --source <SOURCE>",
@@ -162,7 +145,6 @@ singleton! {
         PgxInteractions => "use: search pgx --gene <SYMBOL> --source cpic; get pgx --gene <SYMBOL> --source cpic",
         PgxFrequencies => "frequency pages are deferred because no harvested question needs them", PgxSection => "name one PGx section per request",
         PgxSectionLimit => "use: --section-limit", PgxSectionOffset => "use: --section-offset",
-        PgxSource => "choose --source cpic for search, the gene card, recommendations, guidelines or diplotype; annotations requires --source clinpgx",
         PgxPhenotype => "--phenotype filters one drug's CPIC recommendation table; add --drug-id <DRUGID> \
             with the drug's CPIC key, which search pgx --gene <SYMBOL> --source cpic lists",
         PgxDrugId => "--drug-id takes CPIC's drug key, not a drug name, such as --drug-id RxNorm:32968 for clopidogrel; \
@@ -189,25 +171,16 @@ singleton! {
         TrialFacilityRadius => "the registry cannot bind --facility and radius to one site; choose one filter",
         DeviceRecallClassificationProductCode => "--classification selects device enforcement records, which carry no product code; \
             drop --product-code, or drop --classification and read each returned row's classification",
-        // The three *Ascii messages are no longer sent (0841); removing them narrows the checked-in
-        // error schema, which needs a reviewed transition first.
-        DeviceRecallNameAscii => "openFDA refuses letters outside ASCII in a device name; spell the name in ASCII letters, \
-            such as e for é",
         DiagnosticIntendedUsePma => "--intended-use matches the FDA PMA approval-order statement and needs --source fda-pma; \
             openFDA publishes no intended-use text for 510(k) records, so select them with --product-code, \
             whose FDA classification name describes the device type",
-        DiagnosticIntendedUseAscii => "--intended-use needs ASCII text with a letter or digit, such as e for é, because openFDA \
-            refuses any non-ASCII character in a phrase",
         DiagnosticClassificationName510k => "--classification-name matches FDA's device classification name on 510(k) \
             and De Novo records and needs --source fda-510k",
         DiagnosticAggregate510k => "--aggregate product-code counts 510(k) records by FDA product code and needs --source fda-510k",
         DiagnosticGeneOrGeneId => "--gene and --gene-id each name one gene, by symbol or by NCBI GeneID; give one of them, not both",
-        DiagnosticClassificationNameAscii => "--classification-name needs ASCII text with a letter or digit, such as e for é, \
-            because openFDA refuses any non-ASCII character in a phrase",
         TrialCriteria => "retired; use: --criteria for literal registry eligibility text",
         TrialVariant => "retired; use: --variant for explicit discovery text", TrialSince => "renamed; use: --updated-since",
         TrialUntil => "renamed; use: --updated-until", TrialResults => "renamed; use: --has-results",
-        TrialPage => "renamed; use: --next-page with the opaque registry cursor",
         TrialNoExpansion => "retired; registry discovery never invents chemical aliases",
         TrialBatch => "use: get trial <NCT>... [sections]; --mode and --pdf are article-only",
         VariantTrials => "use: search trial --variant <text> for literal discovery; no eligibility judgment",
@@ -220,7 +193,6 @@ singleton! {
         DiseasePathways => "dropped; no disease-to-pathway gene fanout", DiseaseDiagnostics => "dropped; no disease diagnostic catalog fanout",
         DiseaseVariants => "dropped; use exact variant commands without disease fanout",
         DiseaseModels => "dropped; model-organism evidence is outside this disease slice",
-        DiseasePrevalence => "dropped; prevalence is not SEER incidence or survival",
         DiseasePrevalenceSource => "prevalence comes only from --source orphadata for a MONDO, DOID or Orphanet ID; \
             use: get disease <CURIE> prevalence --source orphadata",
         DiseaseGetSource => "Use --source with one of the listed sources for this disease ID and section.",
@@ -239,10 +211,7 @@ singleton! {
         DiseaseStatistic => "incidence and survival come only from --source seer for a SEER cancer site, not an ontology ID; \
             use: search disease --source seer, then get disease <SITE> incidence --source seer",
         DiseaseOpenTargets => "deferred; Open Targets disease genes have no proved current section",
-        // Retain the old error/4 wire value for legacy artifact deserialization.
-        DiseaseDrugs => "use: search drug --source chembl --indication <TEXT>; no disease synonym expansion",
         DiseaseLabelSearch => "use: search drug --source openfda-label --indication <TEXT>; no disease synonym expansion",
-        PhenotypeSet => "retired; use: search phenotype TEXT; inspect diseases and genes with: get phenotype HP:ID --source monarch",
         PhenotypeHelp => "use: help phenotype", TrialOffsetDeep => "ClinicalTrials.gov offsets reach row 5000; follow --next-page from next to go deeper",
         PhenotypeHpoSearch => "HPO term search has no proved paging contract; use: search phenotype TEXT --source monarch",
         PhenotypeHpoDiseases => "HPO serves term records. Use Monarch for the diseases section.",
@@ -270,9 +239,6 @@ singleton! {
         DrugPartnerSearch => "--interactions is retired: use get drug <ID> interactions --source ddinter.",
         DrugRegion => "--region is retired: select an explicit --source.", DrugWhoRegion => "--region who is retired: use --source who-pq.",
         DrugProductType => "--product-type is retired: WHO prequalification is outside this question bank.",
-        // Retain the old error/4 wire value for legacy artifact deserialization.
-        DrugUnproved => "drug search filters --target, --indication, --type, --atc and --pharm-class are not yet supported; \
-            select a drug identity to read source sections.",
         DrugUnsupportedFilters => "drug search filters --target, --type, --atc and --pharm-class are not yet supported; \
             select a drug identity to read source sections.",
         DrugName => "--name is retired: use search drug <TEXT> --source <SOURCE> and select a native identity.",
@@ -302,8 +268,6 @@ singleton! {
         ProteinSelector => "--disease and --existence are not yet supported because no harvested question needs these selectors",
         ProteinPage => "use: --pool and --offset from the returned continuation",
         ProteinUnreviewed => "--include-unreviewed is not yet supported because no unreviewed positive was captured",
-        ProteinString => "STRING is deferred because its mapping returns one STRING ID for the two distinct CDKN2A protein \
-            products; use: get protein <ACCESSION> complexes", // Unsent since 1029; kept for the 1.0 schema.
         StudyList => "use: search study", StudyDownload => "use: sync cbioportal-studies for metadata; get study ID files for source file references; \
             whole-study analytical installs are retired",
         StudyMutationProfile => "the mutations section reads only a mutation profile of this study; choose \

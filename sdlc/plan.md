@@ -20,6 +20,8 @@ Waves by shared areas (pm keeps status; `Depends on` lines carry the hard orderi
 
 F14's clinical question and the record's other clinical questions wait for a clinical reviewer. No limit is raised to fit a fix.
 
+Machines for this queue (coordinator, 2026-11-30): batch landing gates keep the M5; other M5 jobs run with `--load-below 10`; developer jobs run on Blue. Gator is lent until the queue drains (Jarvis, pm mail m42496): at most 2 BioMCP jobs at once with `--machine gator --cores 3 --disk 15`, focused Rust checks only, Genome first (no BioMCP job queued while a Genome job waits; stop if Genome asks). When the queue drains, clean the BioMCP build folders off Gator.
+
 ## Immediate priority
 
 The November 17 persona work starts with whether the actor does the job the persona asked it to do. The bench's **1.0 persona baseline** ticket owns the matched BioMCP and code-mode runs, the frozen scoring inputs and the independent PM or SOL evidence review. Factory runs the batches, Bot keeps each run's calls, outputs, usage and leak checks, and evals holds cases, checks, batches and pins. Diagnostic runs can test an explanation while the scored baseline stays pinned.

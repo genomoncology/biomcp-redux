@@ -187,7 +187,12 @@ pub(super) fn next(
     }
     if query.sections().is_empty()
         && !query.input().clinvar_archive_lookup()
-        && !candidates.is_empty()
+        && candidates.iter().any(|candidate| {
+            candidate
+                .sections
+                .as_ref()
+                .is_none_or(|sections| sections.clinvar.is_none())
+        })
     {
         let section = query
             .clone()

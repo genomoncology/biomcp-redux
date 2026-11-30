@@ -4,7 +4,7 @@ use super::{ScoreEnvelope, request_variant};
 use biomcp_fetch::{BadReply, InputError};
 use prost::Message;
 
-/// Publisher scoring method, independent of the earlier prediction method.
+/// Publisher scoring method.
 pub(super) const SCORE_VARIANT: &str =
     "/google.gdm.gdmscience.alphagenome.v1main.DnaModelService/ScoreVariant";
 /// Pinned scoring contract for complete-stream admission and persistent identities.
