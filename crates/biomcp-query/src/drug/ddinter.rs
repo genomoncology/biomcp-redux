@@ -93,11 +93,14 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
             found
         })
     };
-    let error = result.as_ref().err().copied();
+    let (found, error) = match result {
+        Ok(found) => (Some(found), None),
+        Err(error) => (None, Some(error)),
+    };
     out.local = error.and_then(status::local);
     out.sources
         .push(status::source(Source::Ddinter, leg.finish(), error));
-    if let Ok(found) = result {
+    if let Some(found) = found {
         let unavailable = !out.incomplete.is_empty();
         status::item(&mut out, found, false, unavailable);
     }
