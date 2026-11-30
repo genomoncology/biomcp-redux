@@ -38,7 +38,7 @@ impl Leg<'_> {
 
     /// Find checked rows, synchronizing absent or stale data when policy permits.
     pub fn rows<R: Row>(&self, bundle: &Bundle<R>, find: Find<'_>) -> Result<Vec<R>, RequestError> {
-        self.name_busy(
+        self.report_read_deadline(
             self.prepare_rows(bundle)
                 .and_then(|cache| decode(cache.bundle_rows(bundle.name, find, self.budget())?)),
         )
@@ -49,7 +49,7 @@ impl Leg<'_> {
         bundle: &Bundle<R>,
         find: Find<'_>,
     ) -> Result<(Vec<R>, BundleInfo), RequestError> {
-        self.name_busy(self.prepare_rows(bundle).and_then(|cache| {
+        self.report_read_deadline(self.prepare_rows(bundle).and_then(|cache| {
             let snapshot = cache
                 .stored_bundle(bundle.name, find, self.budget())?
                 .ok_or_else(|| self.failure(Reason::Unavailable, None))?;
@@ -216,11 +216,12 @@ impl Leg<'_> {
         bundle: &Bundle<R>,
         find: Find<'_>,
     ) -> Result<(Vec<R>, BundleInfo), RequestError> {
-        self.name_busy(
-            self.read_stored_rows(bundle, find, Reason::Unavailable, |size| {
-                self.sync_for_read(bundle, Some(size)).map(drop)
-            }),
-        )
+        self.report_read_deadline(self.read_stored_rows(
+            bundle,
+            find,
+            Reason::Unavailable,
+            |size| self.sync_for_read(bundle, Some(size)).map(drop),
+        ))
     }
     pub(super) fn read_stored_rows<R: Row>(
         &self,
@@ -273,6 +274,32 @@ impl Leg<'_> {
         }
         Ok((rows, info))
     }
+    pub(super) fn report_read_deadline<T>(
+        &self,
+        result: Result<T, RequestError>,
+    ) -> Result<T, RequestError> {
+        let result = self.name_busy(result);
+        if matches!(result, Err(RequestError::Source(error)) if error.reason == Reason::DeadlineExceeded)
+        {
+            let mut report = self
+                .report
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if report.data_notices.is_empty() {
+                report
+                    .data_notices
+                    .push(biomcp_types::SourceNotice::RequestGuidance {
+                        message:
+                            "The bundle read ran out of time at its command or source time limit."
+                                .into(),
+                        data_date: None,
+                        retry_after_seconds: None,
+                    });
+            }
+        }
+        result
+    }
+
     // SQLite also uses Busy when the caller has no time left for store access.
     pub(super) fn name_busy<T>(&self, result: Result<T, RequestError>) -> Result<T, RequestError> {
         if matches!(result, Err(RequestError::Cache(CacheError::Busy))) && self.budget().expired() {

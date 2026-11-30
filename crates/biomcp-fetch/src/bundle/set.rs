@@ -278,10 +278,11 @@ impl crate::Leg<'_> {
         find: super::Find<'_>,
         failure_reason: Reason,
     ) -> Result<(Vec<SetRow<R>>, BundleInfo), RequestError> {
-        self.name_busy(
-            self.read_stored_rows(&set.stored(), find, failure_reason, |size| {
-                self.publish_set(set, Some(size)).map(drop)
-            }),
-        )
+        self.report_read_deadline(self.read_stored_rows(
+            &set.stored(),
+            find,
+            failure_reason,
+            |size| self.publish_set(set, Some(size)).map(drop),
+        ))
     }
 }
