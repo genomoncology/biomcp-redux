@@ -1,6 +1,6 @@
 # 1305 — shared-word-and-drug-name-rules
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1304
 
 Milestone: 10
 
