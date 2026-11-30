@@ -2550,7 +2550,7 @@
           "description": "Radius.\nClinicalTrials.gov only: supply units (mi or km)."
         },
         "exact_condition": {
-          "description": "Exact condition.\nAsk ClinicalTrials.gov to restrict matching to the registered condition phrase; its support is partial.",
+          "description": "Exact condition.\nClinicalTrials.gov matches registered condition phrases case-sensitively. Support is partial.",
           "type": "boolean"
         },
         "exact_term": {

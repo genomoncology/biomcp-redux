@@ -1,6 +1,7 @@
 # 1266 — exact-condition-registered-spelling
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 3f3192ab006e8fa125203f35861aaebb5d780c9b
 
 Milestone: 10
 

@@ -1,6 +1,7 @@
 # 1269 — clingen-section-rolls-part-status
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 18b2fda9c9f26ad9601ad8bef86b62416cafa941
 
 Milestone: 10
 
