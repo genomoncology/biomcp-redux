@@ -27,8 +27,8 @@
         " Publisher synonyms.",
         " Native cross-references. Use --source ols for publisher-supplied target URLs.",
         " Parent terms.",
-        " Monarch gene associations include descendant diseases.",
-        " Monarch phenotype associations include descendant diseases and retain negated rows.",
+        " Includes descendant diseases.",
+        " Includes descendants and negated rows.",
         " Incidence by stage.",
         " Annual survival.",
         " Orphanet prevalence, onset and inheritance.",
@@ -138,9 +138,9 @@
           "type": "null"
         }
       ],
-      "description": "Omit for the identity card; help get disease",
+      "description": "Omit for the card; help get disease",
       "x-positional": 1,
-      "x-section-rule": "Omit for the identity card."
+      "x-section-rule": "Omit for the card."
     },
     "section_limit": {
       "description": "Rows per page. Default 5, Monarch genes 2, phenotypes 1.",
@@ -151,7 +151,7 @@
     },
     "section_offset": {
       "default": 0,
-      "description": "Section row offset.",
+      "description": "Row offset.",
       "format": "uint32",
       "minimum": 0,
       "type": "integer"
@@ -169,7 +169,7 @@
     },
     "source": {
       "$ref": "#/$defs/SharedDiseaseSource",
-      "description": "Default MyDisease, or both sources for gene validity; help get disease\nDefault MyDisease, or both sources for gene validity."
+      "description": "Default MyDisease, or both sources for gene validity; help get disease\nDefault MyDisease. Gene validity uses both."
     },
     "source_title_prefix": {
       "description": "Match publisher titles starting with ID text. Gene validity only.",

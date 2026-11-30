@@ -20,8 +20,8 @@
         " Native synonyms.",
         " Native cross references.",
         " Native direct parent and child links.",
-        " Monarch's direct links from diseases to this phenotype.",
-        " Monarch's direct links from human genes to this phenotype.",
+        " Direct disease links.",
+        " Direct human gene links.",
         " Every ancestor term up to the ontology root, from OLS."
       ]
     },

@@ -27,7 +27,7 @@ pub(super) struct GetFields<I = Text> {
     /// Disease CURIE, SEER site code or name, or exact curation name.
     #[cfg_attr(feature = "schema", schemars(extend("x-positional" = 0)))]
     pub(super) id: I,
-    /// Default MyDisease, or both sources for gene validity.
+    /// Default MyDisease. Gene validity uses both.
     #[serde(
         default,
         deserialize_with = "present",
@@ -46,7 +46,7 @@ pub(super) struct GetFields<I = Text> {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "DiseaseOntology"))]
     pub(super) ontology: Option<DiseaseOntology>,
-    /// Omit for the identity card.
+    /// Omit for the card.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-positional" = 1)))]
     pub(super) section: Option<DiseaseSection>,
@@ -58,7 +58,7 @@ pub(super) struct GetFields<I = Text> {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "u32", range(min = 1, max = 50)))]
     pub(super) section_limit: Option<u32>,
-    /// Section row offset.
+    /// Row offset.
     #[serde(default)]
     pub(super) section_offset: u32,
     /// Native sex code.
@@ -195,7 +195,7 @@ impl DiseaseGet {
     pub fn section_limit(&self) -> u32 {
         self.fields.section_limit.unwrap_or_else(default_limit)
     }
-    /// Section row offset.
+    /// Row offset.
     pub fn section_offset(&self) -> u32 {
         self.fields.section_offset
     }

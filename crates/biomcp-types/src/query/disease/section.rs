@@ -8,9 +8,9 @@ biodata::wire_enum! { described
         Xrefs => "xrefs",
         /// Parent terms.
         Hierarchy => "hierarchy",
-        /// Monarch gene associations include descendant diseases.
+        /// Includes descendant diseases.
         Genes => "genes",
-        /// Monarch phenotype associations include descendant diseases and retain negated rows.
+        /// Includes descendants and negated rows.
         Phenotypes => "phenotypes",
         /// Incidence by stage.
         Incidence => "incidence",

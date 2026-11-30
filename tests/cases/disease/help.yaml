@@ -72,8 +72,8 @@
           "gene-validity"
         ],
         "/result/commands/0/sections/1/description": "Source cross-references. Use --source ols for publisher-supplied target URLs.",
-        "/result/commands/0/sections/3/description": "Monarch gene associations include descendant diseases.",
-        "/result/commands/0/sections/4/description": "Monarch phenotype associations include descendant diseases and retain negated rows.",
+        "/result/commands/0/sections/3/description": "Includes descendant diseases.",
+        "/result/commands/0/sections/4/description": "Includes descendants and negated rows.",
         "/status": "complete"
       },
       "max_bytes": 3946,
