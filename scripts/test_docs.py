@@ -122,6 +122,14 @@ def commercial_check(root, readme, original_readme):
         result = check(root)
         assert result.returncode != 0 and "local source exclusions" in result.stderr, result
     config.write_text(original)
+    for changed in (
+        re.sub(r"(?m)^\| `ncbi_email` \|.*\n", "", original, count=1),
+        original.replace("| `format` |", "| `format`, `invented_key` |", 1),
+    ):
+        config.write_text(changed)
+        result = check(root)
+        assert result.returncode != 0 and "configuration keys differ" in result.stderr, result
+    config.write_text(original)
 
 
 def typed_catalog_ceiling(root):
@@ -164,6 +172,7 @@ def main():
             "server.json",
             "crates/biomcp/src/mcp/protocol.rs",
             "crates/biomcp/src/mcp/research.rs",
+            "crates/biomcp/src/config/file.rs",
         ):
             target = root / name
             target.parent.mkdir(parents=True, exist_ok=True)

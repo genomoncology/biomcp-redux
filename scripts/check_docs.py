@@ -308,6 +308,22 @@ def commercial_setup(root):
         raise ValueError("local source exclusions configuration example is invalid JSON") from error
 
 
+def config_keys(root):
+    """The configuration key table names exactly the keys the config file parser accepts."""
+    source = (root / "crates/biomcp/src/config/file.rs").read_text()
+    parser = source.split("fn diagnose(", 1)[1].split("\n}\n", 1)[0]
+    accepted = set(re.findall(r'(?:take\(&mut map, |map\s*\.remove\()"([a-z_]+)"', parser))
+    text = (root / "docs/configuration.md").read_text()
+    sections = re.findall(r"(?ms)^## Configuration keys\n(.*?)(?=^## |\Z)", text)
+    if len(sections) != 1:
+        raise ValueError("configuration needs one configuration keys section")
+    # A nested key such as http.allowed_hosts names the outer and inner parser keys.
+    documented = {part for cell in re.findall(r"(?m)^\| ([^|]+) \|", sections[0])
+                  for key in re.findall(r"`([a-z_.]+)`", cell) for part in key.split(".")}
+    if documented != accepted:
+        raise ValueError(f"configuration keys differ from the config file parser: {sorted(documented ^ accepted)}")
+
+
 def check_skill_examples(root, skill):
     examples = {tuple(shlex.split(line, comments=True)[1:])
                 for block in re.findall(r"```sh\n(.*?)```", skill, re.S)
@@ -353,6 +369,7 @@ def check(root, executable=None):
         raise ValueError("README examples differ from recorded cases")
 
     commercial = commercial_setup(root)
+    config_keys(root)
     for path in (root / "tests/cases/readme").glob("*.yaml"):
         case = json.loads(path.read_text())
         if case.get("replay") and case.get("config") != commercial:
@@ -415,5 +432,5 @@ if __name__ == "__main__":
         print(str(error), file=sys.stderr)
         sys.exit(1)
     print("Architecture check files, retired tool names, example calls, README examples, the parity ledger, "
-          "upgrade commands, feature line format, named NCIt examples and desktop manifest tools hold; public files name no internal "
+          "upgrade commands, configuration keys, feature line format, named NCIt examples and desktop manifest tools hold; public files name no internal "
           "machine or workspace path")
