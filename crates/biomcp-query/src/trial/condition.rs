@@ -3,7 +3,10 @@ use crate::{Ctx, Outcome, status};
 use biodata::{Curie, Text};
 use biomcp_adapters::mydisease;
 use biomcp_fetch::Deadline;
-use biomcp_types::{ReplyData, Source, TrialConditionResolution, TrialSearch, TrialSource};
+use biomcp_types::{
+    ReplyData, Request, Source, SourceNotice, StepKind, TrialConditionResolution, TrialSearch,
+    TrialSource,
+};
 
 pub(super) fn resolve<'a>(
     cx: &Ctx<'a>,
@@ -54,6 +57,12 @@ pub(super) fn resolve<'a>(
         Ok(mapped) => {
             out.include_refusals(mapped.refusals);
             out.problems.extend(mapped.problems);
+            if mapped.value.card.obsolete == Some(true) {
+                obsolete(query, out, &mapped.value.card);
+                identify(mapped.value, &mut resolution);
+                assign(out, resolution);
+                return None;
+            }
             resolved(query.source(), mapped.value, &mut resolution)
         }
         Err(_) => None,
@@ -74,19 +83,9 @@ fn resolved(
     annotation: mydisease::Annotation,
     resolution: &mut TrialConditionResolution,
 ) -> Option<Text> {
-    let card = annotation.card;
-    let label = card.concept.label.clone();
-    resolution.concept = Some(card.concept);
-    resolution.alias = card.alias;
-    resolution.attribution = Some(card.attribution);
-    resolution.components = card.components;
-    resolution.ncit_candidates = annotation
-        .xrefs
-        .into_iter()
-        .filter(|row| row.object.id.to_string().starts_with("NCIT:"))
-        .collect();
+    identify(annotation, resolution);
     if source == TrialSource::Ctgov {
-        return label;
+        return resolution.concept.as_ref()?.label.clone();
     }
     let choices: std::collections::BTreeSet<_> = resolution
         .ncit_candidates
@@ -102,6 +101,57 @@ fn resolved(
     resolution.selected_ncit = Some(unique);
     Some(value)
 }
+fn identify(annotation: mydisease::Annotation, resolution: &mut TrialConditionResolution) {
+    let card = annotation.card;
+    resolution.concept = Some(card.concept);
+    resolution.alias = card.alias;
+    resolution.attribution = Some(card.attribution);
+    resolution.components = card.components;
+    resolution.ncit_candidates = annotation
+        .xrefs
+        .into_iter()
+        .filter(|row| row.object.id.to_string().starts_with("NCIT:"))
+        .collect();
+}
+
+fn obsolete(query: &TrialSearch, out: &mut Outcome, card: &biomcp_types::DiseaseCard) {
+    let replacements = card.replaced_by.as_deref().unwrap_or_default();
+    let id = &card.returned_id;
+    let message = if replacements.is_empty() {
+        format!("MONDO marks {id} obsolete and names no replacement.")
+    } else {
+        let names: Vec<_> = replacements.iter().map(ToString::to_string).collect();
+        format!(
+            "MONDO marks {id} obsolete and names {} as its replacement.",
+            names.join(", ")
+        )
+    };
+    if let Some(source) = out.sources.last_mut() {
+        source.notices.push(SourceNotice::RequestGuidance {
+            data_date: None,
+            message: message.into(),
+            retry_after_seconds: None,
+        });
+    }
+    for id in replacements.iter().filter(|target| *target != id) {
+        if let Some(request) = crate::next::checked(
+            query.with_replacement_condition(id.clone()),
+            Source::MyDisease,
+            &mut out.problems,
+        ) {
+            let step = crate::next::Step::new(
+                StepKind::Disambiguate,
+                &[Source::MyDisease, query.source().source()],
+                crate::next::run(Request::SearchTrial(request)),
+            );
+            if !out.next.contains(&step) {
+                out.next.push(step);
+            }
+        }
+    }
+    status::item(out, true, false, true);
+}
+
 fn ncit_code(id: &Curie) -> Option<String> {
     let value = id.to_string();
     let (namespace, local) = value.split_once(':')?;

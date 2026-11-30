@@ -15,7 +15,10 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
     let reply = monarch::phenotype::associations::get(&leg, q);
     // An empty page reads the same for an unknown term; only the term read tells them apart.
     let held = match &reply {
-        Ok(page) if page.total == 0 => Some(monarch::phenotype::get(&leg, q).map(|_| ()).err()),
+        Ok(page) if page.total == 0 => Some(
+            monarch::phenotype::get(&leg, q)
+                .map(|record| super::obsolete::monarch_deprecated(&record.card)),
+        ),
         _ => None,
     };
     let unknown =
@@ -24,12 +27,14 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
         .as_ref()
         .err()
         .copied()
-        .or(held.flatten().filter(|e| !unknown(e)));
+        .or(held.and_then(Result::err).filter(|e| !unknown(e)));
     let mut out = empty(body(q, Vec::new(), Box::default(), None));
     out.sources
         .push(status::source(Source::Monarch, leg.finish(), error));
     out.local = error.and_then(status::local);
-    if let Ok(page) = reply {
+    if matches!(held, Some(Ok(true))) {
+        super::obsolete::monarch(cx, deadline, q, &mut out);
+    } else if let Ok(page) = reply {
         out.include_refusals(page.refusals);
         out.problems.extend(page.problems);
         let returned = page.items.len() as u32;
@@ -62,8 +67,8 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
         );
         match held {
             // Monarch holds the term: no direct associations is a complete answer.
-            None | Some(None) => crate::status::item(&mut out, true, false, false),
-            Some(Some(e)) => crate::status::item(&mut out, false, !unknown(&e), false),
+            Some(Err(e)) => crate::status::item(&mut out, false, !unknown(&e), false),
+            _ => crate::status::item(&mut out, true, false, false),
         }
     }
     problem(&mut out, Source::Monarch, q.id().as_str().parse().ok());

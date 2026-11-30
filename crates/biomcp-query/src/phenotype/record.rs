@@ -25,29 +25,53 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
     let mut out = empty(super::sections::empty(q));
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    match load(cx, q, deadline, &mut out) {
-        Ok(Some((rows, token))) => super::sections::apply(
-            &mut out,
-            q,
-            &token.map_or_else(|| q.clone(), |t| q.with_snapshot(t)),
-            rows,
-        ),
-        Ok(None) => (),
+    let obsolete = match load(cx, q, deadline, &mut out) {
+        Ok(Some((rows, token))) => apply(cx, q, deadline, &mut out, rows, token),
+        Ok(None) => false,
         Err(error) => {
             out.local = status::local(error);
             if matches!(error,RequestError::Source(e) if e.reason==Reason::NotFound) {
                 crate::status::item(&mut out, false, false, false);
             }
+            false
         }
-    }
+    };
     problem(&mut out, source(q), q.id().as_str().parse().ok());
     recovery(&mut out, Request::GetPhenotype(q.restart()));
-    if q.section() == Some(biomcp_types::PhenotypeSection::Hierarchy) {
+    if !obsolete && q.section() == Some(biomcp_types::PhenotypeSection::Hierarchy) {
         // Offered whether or not Monarch answered: OLS does not depend on it.
         super::sections::ancestors(&mut out, q);
     }
     command.finish(deadline.remaining());
     out
+}
+fn apply(
+    cx: &Ctx<'_>,
+    q: &PhenotypeGet,
+    deadline: Deadline<'_>,
+    out: &mut Outcome,
+    rows: Rows,
+    token: Option<Text>,
+) -> bool {
+    if super::obsolete::monarch_deprecated(&rows.0) {
+        super::obsolete::monarch(cx, deadline, q, out);
+        return true;
+    }
+    if let biodata::PhenotypeCard::Hpo { returned_id, .. } = &rows.0.term
+        && returned_id != q.id()
+    {
+        super::obsolete::apply(
+            out,
+            q,
+            Source::Hpo,
+            "HPO",
+            std::slice::from_ref(returned_id),
+        );
+        return true;
+    }
+    let query = token.map_or_else(|| q.clone(), |t| q.with_snapshot(t));
+    super::sections::apply(out, q, &query, rows);
+    false
 }
 pub(super) fn source(q: &PhenotypeGet) -> Source {
     match q.source() {
