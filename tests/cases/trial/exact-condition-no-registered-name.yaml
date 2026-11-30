@@ -11,4 +11,4 @@ steps:
       /result/items/0/conditions/total: 0
       /sources/0/notices/*/kind:
         includes: condition-word-mismatch
-      /next: []
+      "": {omits: [next]}
