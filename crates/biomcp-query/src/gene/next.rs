@@ -2,9 +2,9 @@ use crate::{Action, Bundle};
 use biomcp_types::Paged;
 
 use biomcp_types::{
-    GeneGet, GeneItem, GeneSearch, PageInfo, Request, SourceOutcome, SourceState, StepKind,
+    GeneGet, GeneHeader, GeneInput, GeneItem, GeneResolution, GeneSearch, PageInfo, PathwaySearch,
+    Request, Section, Source, SourceOutcome, SourceState, StepKind,
 };
-use biomcp_types::{GeneHeader, GeneResolution};
 fn retry(sources: &[biomcp_types::Source], request: Request) -> crate::next::Step {
     crate::next::Step::run(StepKind::Fresh, sources, request, true)
 }
@@ -90,6 +90,14 @@ pub(crate) fn get(
         ));
     }
     for item in items {
+        if steps.len() < 5
+            && let Some(step) = pathway_page(item, problems)
+            && !steps.contains(&step)
+        {
+            steps.push(step);
+        }
+    }
+    for item in items {
         if let Some(GeneResolution::Ambiguous { candidates }) = &item.answer {
             for candidate in candidates {
                 if let Some(step) = get_id(candidate.hgnc_id, problems)
@@ -104,6 +112,34 @@ pub(crate) fn get(
     section_steps(items, &mut steps, problems);
     steps
 }
+
+fn pathway_page(
+    item: &GeneItem,
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> Option<crate::next::Step> {
+    let Some(GeneResolution::Resolved { gene, .. }) = &item.answer else {
+        return None;
+    };
+    let Section::Data { data, .. } = item.sections.as_ref()?.pathways.as_ref()? else {
+        return None;
+    };
+    let returned = data.items.len() as u32;
+    if u64::from(returned) >= data.total {
+        return None;
+    }
+    let search = crate::next::checked(
+        PathwaySearch::for_gene(GeneInput::HgncId(gene.hgnc_id), returned),
+        Source::Reactome,
+        problems,
+    )?;
+    Some(crate::next::Step::run(
+        StepKind::Page,
+        &[Source::Hgnc, Source::Reactome],
+        Request::SearchPathway(search.at_offset(returned)),
+        false,
+    ))
+}
+
 fn section_steps(
     items: &[GeneItem],
     steps: &mut Vec<crate::next::Step>,
