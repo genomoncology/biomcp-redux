@@ -187,11 +187,15 @@ fn fresh() -> Result<(), String> {
     let env = Environment::new().map_err(|e| e.to_string())?;
     env.config(&json!({"mcp_tool_mode":"typed","mcp_typed_output_schema":true}))
         .map_err(|e| e.to_string())?;
+    // An unavailable source is a reason a forced re-read can change; offline is not.
+    let globals = env.globals(
+        Some(&fixtures().join("replies/article/annotations/synthetic-500")),
+        false,
+    );
+    let mut args = globals.clone();
+    args.extend(["get", "article", "33123537", "annotations"].map(str::to_owned));
     let output = env
-        .command(
-            env!("CARGO_BIN_EXE_biomcp"),
-            &["get", "gene", "BRAF", "--offline"].map(str::to_owned),
-        )
+        .command(env!("CARGO_BIN_EXE_biomcp"), &args)
         .output()
         .map_err(|e| e.to_string())?;
     let cli: Value = serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;
@@ -207,9 +211,12 @@ fn fresh() -> Result<(), String> {
         &[request(
             json!(1),
             "tools/call",
-            crate::runner::protocol::typed_catalog::entity("get_gene", json!({"input":["BRAF"]})),
+            crate::runner::protocol::typed_catalog::entity(
+                "get_article",
+                json!({"input":["33123537"],"sections":["annotations"]}),
+            ),
         )],
-        &["--offline".into()],
+        &globals,
     )?;
     let value = replies
         .first()
