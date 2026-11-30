@@ -16,6 +16,14 @@ impl Parts {
         self.0.first().map(|download| download.holder.as_str())
     }
 
+    /// The oldest retrieval among the parts, so a reused part never reads as newer than it is.
+    pub(super) fn retrieved_at(&self) -> i64 {
+        self.0
+            .iter()
+            .filter_map(|download| download.retrieved_at)
+            .fold(crate::cache::now(), i64::min)
+    }
+
     pub(super) fn read<R: Row>(
         &mut self,
         leg: &Leg<'_>,
@@ -38,7 +46,7 @@ impl Parts {
             format!("{}/{}", set.name, part.name)
         };
         let url = format!("{}{}", set.spec.base.trim_end_matches('/'), part.path);
-        let mut download = PartFile::claim(leg, &key, &url, true, false)?;
+        let mut download = PartFile::claim(leg, &key, &url, set.fresh, true, false)?;
         let body = read_body(&mut download, leg, limit, fetch);
         self.0.push(download);
         body

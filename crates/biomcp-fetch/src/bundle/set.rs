@@ -152,11 +152,12 @@ impl crate::Leg<'_> {
         if leg.budget().expired() {
             return Err(leg.failure(Reason::DeadlineExceeded, None).into());
         }
+        let retrieved_at = downloads.retrieved_at();
         let metadata = store::Meta {
             rejections,
             bytes,
             rows: complete.len() as u64,
-            fresh_until: crate::cache::now().saturating_add(
+            fresh_until: retrieved_at.saturating_add(
                 i64::try_from(set.fresh.seconds().unwrap_or(0)).unwrap_or(i64::MAX),
             ),
             // Publisher HTTP validators never hold a computed set digest.
@@ -166,7 +167,7 @@ impl crate::Leg<'_> {
                 "sha256:{}",
                 super::digest_hex(&revision.finalize())
             )),
-            retrieved_at: Some(crate::cache::now()),
+            retrieved_at: Some(retrieved_at),
         };
         if !cache.publish(
             &bundle,

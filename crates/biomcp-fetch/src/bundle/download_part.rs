@@ -1,11 +1,11 @@
 //! Own a bundle transfer file and reuse the previous holder’s recorded bytes.
 use super::store::{Meta, Part, create_part};
-use crate::{CacheError, Deadline, Leg, RequestError, cache::Cache};
+use crate::{CacheError, Deadline, Freshness, Leg, RequestError, cache::Cache};
 use biomcp_types::Reason;
 use std::{
     fs,
     io::{Read, Seek, SeekFrom},
-    time::Duration,
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 pub(super) fn reset(file: &mut tempfile::NamedTempFile, part: &mut Part) -> Result<(), CacheError> {
@@ -59,26 +59,50 @@ pub(super) fn conditional(
     Ok(headers)
 }
 
+/// The second its bytes were retrieved, when a completed file is still fresh enough to publish.
+fn retrieved_while_fresh(file: &fs::File, fresh: Freshness) -> Option<(SystemTime, i64)> {
+    let modified = file.metadata().ok()?.modified().ok()?;
+    let retrieved = i64::try_from(modified.duration_since(UNIX_EPOCH).ok()?.as_secs()).ok()?;
+    let window = i64::try_from(fresh.seconds()?).ok()?;
+    (retrieved.saturating_add(window) > crate::cache::now()).then_some((modified, retrieved))
+}
+
 fn resume(
     prior: Option<Part>,
-    part: &mut Part,
-    file: &mut tempfile::NamedTempFile,
+    download: &mut PartFile,
+    fresh: Freshness,
     reuse: bool,
     resume_tsv: bool,
 ) -> Result<(), CacheError> {
     if let Some(prior) = prior {
-        if reuse
-            && (prior.complete() || resume_tsv && strong(prior.etag.as_deref()) && prior.bytes > 0)
-            && let Ok(input) = fs::File::open(&prior.path)
+        let input = fs::File::open(&prior.path).ok().filter(|_| reuse);
+        // A completed file is published without asking the publisher again, so it is
+        // reused only while a copy retrieved when it was would still be fresh.
+        let retrieved = input
+            .as_ref()
+            .filter(|_| prior.complete())
+            .and_then(|input| retrieved_while_fresh(input, fresh));
+        let partial = !prior.complete() && resume_tsv && strong(prior.etag.as_deref());
+        if let Some(input) = input
+            && prior.bytes > 0
+            && (retrieved.is_some() || partial)
         {
-            let copied = std::io::copy(&mut input.take(prior.bytes), file)
+            let copied = std::io::copy(&mut input.take(prior.bytes), &mut download.file)
                 .map_err(|_| CacheError::Filesystem)?;
             if copied == prior.bytes {
-                part.bytes = copied;
-                part.etag = prior.etag;
-                part.total = prior.total;
+                download.part.bytes = copied;
+                download.part.etag = prior.etag;
+                download.part.total = prior.total;
+                if let Some((modified, at)) = retrieved {
+                    download
+                        .file
+                        .as_file()
+                        .set_modified(modified)
+                        .map_err(|_| CacheError::Filesystem)?;
+                    download.retrieved_at = Some(at);
+                }
             } else {
-                reset(file, part)?;
+                reset(&mut download.file, &mut download.part)?;
             }
         }
         // claim transfers the validated predecessor's file to this holder.
@@ -96,6 +120,8 @@ pub(super) struct PartFile {
     pub holder: String,
     pub file: tempfile::NamedTempFile,
     pub part: Part,
+    /// When a reused completed file was first retrieved.
+    pub retrieved_at: Option<i64>,
 }
 
 impl PartFile {
@@ -103,6 +129,7 @@ impl PartFile {
         leg: &Leg<'_>,
         name: &str,
         url: &str,
+        fresh: Freshness,
         reuse: bool,
         resume_tsv: bool,
     ) -> Result<Self, RequestError> {
@@ -137,14 +164,9 @@ impl PartFile {
                 etag: None,
                 total: None,
             },
+            retrieved_at: None,
         };
-        resume(
-            prior,
-            &mut download.part,
-            &mut download.file,
-            reuse,
-            resume_tsv,
-        )?;
+        resume(prior, &mut download, fresh, reuse, resume_tsv)?;
         Ok(download)
     }
 

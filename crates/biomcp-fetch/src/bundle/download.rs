@@ -25,6 +25,7 @@ struct Transfer<'a> {
     downloaded_bytes: u64,
     complete: bool,
     started: Instant,
+    retrieved_at: Option<i64>,
 }
 impl Transfer<'_> {
     fn known_size(&self) -> Option<u64> {
@@ -64,6 +65,7 @@ impl Leg<'_> {
             self,
             b.name,
             &url,
+            b.fresh,
             !record,
             matches!(b.format, super::RowFormat::Tsv),
         )?;
@@ -76,6 +78,7 @@ impl Leg<'_> {
             downloaded_bytes: 0,
             complete,
             started: Instant::now(),
+            retrieved_at: download.retrieved_at,
         };
         let result = self.name_busy(self.download_or_reuse(b, &url, &mut transfer, old.as_ref()));
         if let Some(size) = size {
@@ -252,7 +255,7 @@ impl Leg<'_> {
         old: &Meta,
     ) -> Result<BundleSync, RequestError> {
         let mut m = old.clone();
-        m.fresh_until = fresh_until(b);
+        m.fresh_until = fresh_until(b, crate::cache::now());
         if !self
             .bundle_cache()?
             .publish(b, Some(holder), &m, None, self.budget())?
@@ -315,6 +318,12 @@ impl Leg<'_> {
         );
         meta.rejections = rows.rejections.clone();
         provenance(&mut meta, &body);
+        if response.is_none()
+            && let Some(retrieved) = t.retrieved_at
+        {
+            meta.retrieved_at = Some(retrieved);
+            meta.fresh_until = fresh_until(b, retrieved);
+        }
         if matches!(self.fetch.mode, Mode::Record { .. }) {
             let exchange = Exchange {
                 rpc: None,
@@ -464,9 +473,8 @@ impl Leg<'_> {
         limit.min(source_limit)
     }
 }
-fn fresh_until<R: Row>(b: &Bundle<R>) -> i64 {
-    crate::cache::now()
-        .saturating_add(i64::try_from(b.fresh.seconds().unwrap_or(0)).unwrap_or(i64::MAX))
+fn fresh_until<R: Row>(b: &Bundle<R>, retrieved: i64) -> i64 {
+    retrieved.saturating_add(i64::try_from(b.fresh.seconds().unwrap_or(0)).unwrap_or(i64::MAX))
 }
 fn meta<R: Row>(
     b: &Bundle<R>,
@@ -479,7 +487,7 @@ fn meta<R: Row>(
         rejections: Vec::new(),
         bytes,
         rows,
-        fresh_until: fresh_until(b),
+        fresh_until: fresh_until(b, crate::cache::now()),
         etag,
         modified,
         content_revision: None,
