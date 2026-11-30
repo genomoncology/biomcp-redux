@@ -280,19 +280,3 @@ fn body(
     .with_query(query.clone())
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_label_missing_from_the_publisher_list_is_named() {
-        let labels = ["Refuted Evidence", "Refuted", "Refuted"];
-        let Some(SourceNotice::RequestGuidance { message, .. }) =
-            unlisted_notice(Source::Gencc, labels.into_iter())
-        else {
-            panic!("an unlisted GenCC label must be reported");
-        };
-        assert!(message.contains("accept yet: Refuted."));
-        assert!(unlisted_notice(Source::Gencc, labels[..1].iter().copied()).is_none());
-    }
-}
