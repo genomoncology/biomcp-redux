@@ -340,7 +340,7 @@ impl Store<'_> {
         })
     }
     /// Whether a pool contains more than the given number of PubMed identities.
-    pub(crate) fn has_more_pmids(&self, pool: &str, limit: usize) -> Result<bool, CacheError> {
+    pub(crate) fn has_more_pmids(&self, pool: &str, limit: u32) -> Result<bool, CacheError> {
         self.read(|connection| {
             self.policy()
                 .authorize(connection, super::ownership::Table::Pool, pool)?;
