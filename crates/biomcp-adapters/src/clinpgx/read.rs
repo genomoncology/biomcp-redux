@@ -1,7 +1,8 @@
 //! Native min and base tiers; complete bounded collections stay in the shared cache.
 use super::SPEC;
 use crate::{Mapped, mapped::Problems, pgx_sources::Native as NativeRow, raw::Field};
-use biodata::{GeneSymbol, PgxAnnotationDetail, PgxAnnotationHeader, PgxAnnotationReference};
+use biodata::{
+    ClinPgxAccession, GeneSymbol, PgxAnnotationDetail, PgxAnnotationHeader, PgxAnnotationReference};
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, Reply, RequestError};
 use biomcp_fetch::{Input, Read};
 use biomcp_types::{PgxAnnotationGet, PgxAnnotationKind, PgxGet, PgxSearch, Reason};
@@ -122,10 +123,14 @@ pub fn clinical(
     Ok(rows)
 }
 
-/// Clinical annotations selected by an exact rsID or drug name.
+/// Clinical annotations selected by an exact rsID, a drug accession or an exact drug name.
+///
+/// ClinPGx matches drug names case-sensitively, so a caller's name is sent as typed unless
+/// another source supplied the drug's ClinPGx accession.
 pub fn search(
     leg: &Leg<'_>,
     q: &PgxSearch,
+    chemical: Option<&ClinPgxAccession>,
 ) -> Result<Mapped<Vec<PgxAnnotationHeader>>, RequestError> {
     if let Some(variant) = q.variant() {
         let rsid = variant.to_string();
@@ -140,17 +145,30 @@ pub fn search(
             },
         );
     }
+    if let Some(chemical) = chemical {
+        return collection::<super::annotation_raw::PgxAnnotationHeader>(
+            leg,
+            super::CLINICAL_PATH,
+            ("relatedChemicals.accessionId", chemical.as_str()),
+            |row| {
+                row.related_chemicals
+                    .iter()
+                    .any(|related| &related.id == chemical)
+                    .then_some(())
+                    .ok_or("relatedChemicals")
+            },
+        );
+    }
     let drug = q
         .drug()
         .ok_or(biomcp_fetch::InputError::Serialization)?
-        .as_str()
-        .to_ascii_lowercase();
+        .as_str();
     collection::<super::annotation_raw::PgxAnnotationHeader>(
         leg,
         super::CLINICAL_PATH,
-        ("relatedChemicals.name", &drug),
+        ("relatedChemicals.name", drug),
         |row| {
-            matches_drug(row, &drug)
+            matches_drug(row, drug)
                 .then_some(())
                 .ok_or("relatedChemicals")
         },

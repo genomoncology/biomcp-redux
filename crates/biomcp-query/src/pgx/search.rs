@@ -5,7 +5,7 @@ use biomcp_adapters::{clinpgx, cpic};
 use biomcp_fetch::Leg;
 use biomcp_types::{
     PgxDiscovery, PgxHeader, PgxPage, PgxSearch, PgxSearchHeader, PgxSource, PgxTotalKind,
-    ReplyBody, Request, Status,
+    ReplyBody, Request, Source, Status,
 };
 
 pub(crate) fn search(cx: &Ctx<'_>, query: &PgxSearch) -> Outcome {
@@ -19,7 +19,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &PgxSearch) -> Outcome {
     let leg = cx.fetch.leg(spec, deadline).fresh(cx.fresh);
     let (mut out, consumed) = match source {
         PgxSource::Cpic => pairs(leg, query),
-        PgxSource::Clinpgx => clinical(leg, query),
+        PgxSource::Clinpgx => clinical(cx, deadline, leg, query),
     };
     out.next = next::steps_with(&Request::SearchPgx(query.clone()), &mut out, Some(consumed));
     command.finish(deadline.remaining());
@@ -74,7 +74,12 @@ fn pairs(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32) {
     (out, consumed)
 }
 
-fn clinical(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32) {
+fn clinical(
+    cx: &Ctx<'_>,
+    deadline: biomcp_fetch::Deadline<'_>,
+    leg: Leg<'_>,
+    query: &PgxSearch,
+) -> (Outcome, u32) {
     let header = header(query);
     let body = |items: Vec<_>, total| {
         let mut page = page_info(query.offset(), items.len(), total);
@@ -90,7 +95,22 @@ fn clinical(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32) {
     let mut total = 0;
     let mut problems = Vec::new();
     let mut refusals = biomcp_adapters::Refusal::None;
-    let reply = clinpgx::search(&leg, query).map(|rows| {
+    // ClinPGx matches drug names case-sensitively; CPIC's case-insensitive drug match supplies
+    // the ClinPGx accession when it knows the drug, and otherwise the name goes as typed.
+    let mut lookup = None;
+    let chemical = match query.drug() {
+        Some(drug) if query.variant().is_none() && !cx.fetch.disabled(Source::Cpic) => {
+            let cpic_leg = cx.fetch.leg(&cpic::SPEC, deadline).fresh(cx.fresh);
+            let found = cpic::clinpgx_drug(&cpic_leg, drug.as_str());
+            if let Err(error) = found {
+                return (finish(cpic_leg, Err(error), body(vec![], 0), Source::Cpic), 0);
+            }
+            lookup = Some(status::source(Source::Cpic, cpic_leg.finish(), None));
+            found.ok().flatten()
+        }
+        _ => None,
+    };
+    let reply = clinpgx::search(&leg, query, chemical.as_ref()).map(|rows| {
         refusals = rows.refusals;
         problems = rows.problems;
         total = rows.value.len() as u64;
@@ -105,6 +125,7 @@ fn clinical(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32) {
     });
     let answered = reply.is_ok();
     let mut out = finish(leg, reply, body(vec![], 0), query.source().source());
+    out.sources.splice(0..0, lookup);
     out.include_refusals(refusals);
     if answered {
         super::clinpgx_identity::collection_status(&mut out, total);

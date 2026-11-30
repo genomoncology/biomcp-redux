@@ -11,7 +11,14 @@
       "body": {
         "kind": "json",
         "value": {
-          "status": "error"
+          "status": "fail",
+          "data": {
+            "errors": [
+              {
+                "message": "No results matching criteria."
+              }
+            ]
+          }
         }
       }
     }

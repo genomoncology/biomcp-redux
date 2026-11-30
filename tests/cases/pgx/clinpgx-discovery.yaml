@@ -41,6 +41,12 @@ steps:
       /status: complete
       /result/page/total: 4
       /result/items/0/accessionId: PA166134655
+      /sources/*/source: {includes_all_of: [cpic, clinpgx]}
+  - run: [search, pgx, --drug, Platinum compounds, --source, clinpgx]
+    expect:
+      /status: complete
+      /result/page/total: 1
+      /result/items/0/accessionId: PA100007
   - run: [get, pgx, annotations, --gene, CYP2C9, --source, clinpgx, --section-limit, '1', --level, 1A, --drug, Warfarin]
     expect:
       /status: complete
