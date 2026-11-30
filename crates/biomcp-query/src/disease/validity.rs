@@ -1,7 +1,6 @@
 //! Page independent ClinGen and GenCC disease validity assertions.
-mod classification;
-
 use super::page::{empty, page_info, run, slice};
+use super::validity_classification;
 use crate::{Action, Bundle, Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_adapters::{CurationLookup, CurationMatches, clingen, gencc, received_date};
@@ -32,7 +31,10 @@ static PUBLISHERS: [Publisher; 2] = [
 ];
 
 pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outcome {
-    if let Some(error) = query.classification().and_then(classification::refusal) {
+    if let Some(error) = query
+        .classification()
+        .and_then(validity_classification::refusal)
+    {
         return empty(biomcp_types::ReplyData::Usage(error));
     }
     let command = cx.fetch.command_deadline(cx.budget);

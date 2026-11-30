@@ -2,8 +2,16 @@
 use biodata::Text;
 use biomcp_types::{Source, UsageError};
 
+type Label = (&'static str, fn() -> Text);
+
+macro_rules! labels {
+    ($($label:literal),+ $(,)?) => {
+        &[$(($label, || biodata::text!($label))),+]
+    };
+}
+
 // https://search.clinicalgenome.org/kb/gene-validity/download
-const CLINGEN: &[&str] = &[
+const CLINGEN: &[Label] = labels![
     "Definitive",
     "Disputed",
     "Limited",
@@ -14,7 +22,7 @@ const CLINGEN: &[&str] = &[
 ];
 
 // https://thegencc.org/statistics
-const GENCC: &[&str] = &[
+const GENCC: &[Label] = labels![
     "Animal Model Only",
     "Definitive",
     "Disputed Evidence",
@@ -26,21 +34,18 @@ const GENCC: &[&str] = &[
     "Supportive",
 ];
 
-const VOCABULARIES: [(Source, &[&str]); 2] = [(Source::ClinGen, CLINGEN), (Source::Gencc, GENCC)];
+const VOCABULARIES: [(Source, &[Label]); 2] = [(Source::ClinGen, CLINGEN), (Source::Gencc, GENCC)];
 
 pub(super) fn refusal(value: &Text) -> Option<UsageError> {
     let known = VOCABULARIES
         .iter()
         .flat_map(|(_, labels)| *labels)
-        .any(|label| value.as_str().eq_ignore_ascii_case(label));
+        .any(|(label, _)| value.as_str().eq_ignore_ascii_case(label));
     (!known).then(|| UsageError::DiseaseValidityClassification {
         by_source: VOCABULARIES
             .into_iter()
             .map(|(source, labels)| {
-                let labels = labels
-                    .iter()
-                    .filter_map(|label| Text::new(label).ok())
-                    .collect();
+                let labels = labels.iter().map(|(_, text)| text()).collect();
                 (source.to_string(), labels)
             })
             .collect(),
