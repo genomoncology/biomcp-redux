@@ -17,7 +17,7 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
     let held = match &reply {
         Ok(page) if page.total == 0 => Some(
             monarch::phenotype::get(&leg, q)
-                .map(|record| super::obsolete::monarch_deprecated(&record.card)),
+                .map(|record| super::obsolete::card(&record.card).is_some()),
         ),
         _ => None,
     };

@@ -1,5 +1,5 @@
 //! One exact term reply supplies every local section page.
-use super::{empty, problem, recovery, run};
+use super::{empty, obsolete, problem, recovery, run};
 use crate::{Ctx, Outcome, source_snapshot, status};
 use biodata::{PhenotypeHierarchyLink, PhenotypeSynonym, PhenotypeXref, Text};
 use biomcp_adapters::{hpo, monarch};
@@ -53,25 +53,24 @@ fn apply(
     rows: Rows,
     token: Option<Text>,
 ) -> bool {
-    if super::obsolete::monarch_deprecated(&rows.0) {
-        super::obsolete::monarch(cx, deadline, q, out);
-        return true;
+    match obsolete::card(&rows.0) {
+        Some(obsolete::Card::Monarch) => obsolete::monarch(cx, deadline, q, out),
+        Some(obsolete::Card::Hpo(replacement)) => {
+            obsolete::apply(
+                out,
+                q,
+                Source::Hpo,
+                "HPO",
+                std::slice::from_ref(replacement),
+            );
+        }
+        None => {
+            let query = token.map_or_else(|| q.clone(), |t| q.with_snapshot(t));
+            super::sections::apply(out, q, &query, rows);
+            return false;
+        }
     }
-    if let biodata::PhenotypeCard::Hpo { returned_id, .. } = &rows.0.term
-        && returned_id != q.id()
-    {
-        super::obsolete::apply(
-            out,
-            q,
-            Source::Hpo,
-            "HPO",
-            std::slice::from_ref(returned_id),
-        );
-        return true;
-    }
-    let query = token.map_or_else(|| q.clone(), |t| q.with_snapshot(t));
-    super::sections::apply(out, q, &query, rows);
-    false
+    true
 }
 pub(super) fn source(q: &PhenotypeGet) -> Source {
     match q.source() {
@@ -115,10 +114,15 @@ fn load(
         (saved, Some(token.clone()))
     } else {
         let saved = acquire(q, leg, out)?;
-        let token = crate::publish::keep(
-            source_snapshot::write(cx, &key(q)?, &saved, &out.sources, deadline),
-            out,
-        )?;
+        let ((card, ..), ..) = &saved;
+        let token = if obsolete::card(card).is_some() {
+            None
+        } else {
+            crate::publish::keep(
+                source_snapshot::write(cx, &key(q)?, &saved, &out.sources, deadline),
+                out,
+            )?
+        };
         (saved, token)
     };
     out.sources = saved.1;

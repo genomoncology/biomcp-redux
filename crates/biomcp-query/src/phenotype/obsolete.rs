@@ -7,14 +7,24 @@ use biomcp_types::{
     PhenotypeAncestor, PhenotypeGet, PhenotypeTermCard, Request, Source, SourceNotice, StepKind,
 };
 
-pub(super) fn monarch_deprecated(card: &PhenotypeTermCard) -> bool {
-    matches!(
-        card.term,
+pub(super) enum Card<'a> {
+    Hpo(&'a HpId),
+    Monarch,
+}
+
+pub(super) fn card(card: &PhenotypeTermCard) -> Option<Card<'_>> {
+    match &card.term {
+        biodata::PhenotypeCard::Hpo {
+            requested_id,
+            returned_id,
+            ..
+        } if requested_id != returned_id => Some(Card::Hpo(returned_id)),
         biodata::PhenotypeCard::Monarch {
             deprecated: Some(true),
             ..
-        }
-    )
+        } => Some(Card::Monarch),
+        _ => None,
+    }
 }
 
 pub(super) fn monarch(cx: &Ctx<'_>, deadline: Deadline<'_>, q: &PhenotypeGet, out: &mut Outcome) {
