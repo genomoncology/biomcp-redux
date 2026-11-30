@@ -1,6 +1,7 @@
 # 1270 — article-doi-asks-europe-pmc
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 84b7bc16224cfd9ef7134104f71ef59f6a6ec4d3
 
 Milestone: 10
 
