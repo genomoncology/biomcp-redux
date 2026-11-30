@@ -15,7 +15,7 @@ Waves by shared areas (pm keeps status; `Depends on` lines carry the hard orderi
 1. Blockers on separate areas: 1264 ClinVar ID, 1265 stop-gain, 1266 exact condition, 1267 upper-case drug names, 1268 DDInter partner, 1269 ClinGen section, 1270 DOI via Europe PMC, 1275 sync budget and first-read causes; with them 1272 device recall and 1273 failed lookup over not-found.
 2. Blockers that share code with wave 1: 1271 obsolete IDs after 1266 (trial condition), 1274 variant step build after 1264 (variant routes).
 3. Separate areas, as lanes free: 1276, 1279 to 1282, 1284, 1285, 1288, 1291, 1293, 1296 to 1298, 1302, 1303, 1308, 1312, 1316. Drug-route tickets (1276, 1286, 1290, 1295, 1304) follow 1267; article tickets (1287, 1299) follow 1270.
-4. Built on earlier fixes: 1278 census floors and status check, 1283 variant sources, 1292 CIViC routes, 1294 search assembly, 1307, 1311 test trust, 1315 reach cases, 1320.
+4. Built on earlier fixes: 1278 census floors and status check, 1283 variant sources, 1292 CIViC routes, 1294 search assembly, 1307, 1311 test trust, 1315 reach cases, 1320; 1323 hosted server refreshes its stored bundles after 1275, then 1324 stored-copy age check.
 5. Splits last, so they don't collide with fixes: 1309 files and functions at their limits.
 
 F14's clinical question and the record's other clinical questions wait for a clinical reviewer. No limit is raised to fit a fix.
