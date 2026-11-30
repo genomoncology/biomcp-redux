@@ -12,6 +12,7 @@ use biomcp_types::{
 /// MyChem rows read per page for one name. The trial-name lookup reads one page of its scoped
 /// phrase query; a name get pages free text until a page holds an exact name.
 pub(crate) const NAME_ROWS: u32 = 50;
+pub(crate) const UNFINISHED: &str = "name lookup unfinished";
 /// Lookups may spend one part in this many of what is left, so the search always keeps the rest.
 const LOOKUP_SHARE: u32 = 3;
 /// Most names sent to a provider that takes one request per name, under its request pacing.
@@ -65,8 +66,8 @@ pub(crate) fn bounded<'a, T>(
 /// second, where ChEMBL's own API takes two searches and a molecule read of seconds each, and
 /// stalls for whole lookups when it is unwell. They are not read for a name MyChem has no row for.
 /// `fit` says which names the searching provider can take, and why it cannot take the others.
-/// A lookup that does not finish never counts against the search: its sources are listed as
-/// skipped, and the notice names the term searched as typed.
+/// Failed name reads are listed as skipped. The caller decides whether an unfinished lookup
+/// leaves its search incomplete.
 #[expect(
     clippy::disallowed_methods,
     reason = "Times nested commands, which charge their own command clocks; it opens no leg (1038)"
@@ -125,6 +126,9 @@ pub(crate) fn resolve<'a>(
                 let mut listed = kept.names.clone();
                 listed.sort_by_key(lowered);
                 record_evidence(out, evidence, input, &listed, message);
+                failed.retain(|row| row.state == SourceState::Failed);
+                skip_failed(&mut failed);
+                retain_evidence(out, failed);
                 out.problems.extend(problems);
                 return Resolved {
                     left_out: kept.left_out(),
@@ -150,11 +154,7 @@ fn unexpanded(
 ) -> Resolved {
     let typed = vec![input.clone()];
     if !failed.is_empty() {
-        for source in &mut failed {
-            if source.state == SourceState::Failed {
-                source.set_status(SourceStatus::Skipped(source.reason));
-            }
-        }
+        skip_failed(&mut failed);
         let message = "Drug-name lookups did not finish, so names were not expanded; \
                        searched only the typed term. Records under the drug's other names \
                        may be missing; repeat the search to retry the lookup."
@@ -163,7 +163,7 @@ fn unexpanded(
         return Resolved {
             names: Vec::new(),
             failed: true,
-            unsettled: Some("name lookup unfinished"),
+            unsettled: Some(UNFINISHED),
             left_out: Vec::new(),
         };
     }
@@ -413,24 +413,37 @@ fn lowered(name: &Text) -> String {
 
 fn record_evidence(
     out: &mut Outcome,
-    evidence: Vec<SourceOutcome>,
+    mut evidence: Vec<SourceOutcome>,
     input: &Text,
     names: &[Text],
     message: String,
 ) {
-    let mut noted = false;
-    for mut source in evidence {
-        if !noted {
-            noted = true;
-            source.notices.push(SourceNotice::DrugNameSearch {
-                input: input.clone(),
-                names: names.to_vec().into(),
-                message: message.clone().into(),
-            });
+    if let Some(source) = evidence.first_mut() {
+        source.notices.push(SourceNotice::DrugNameSearch {
+            input: input.clone(),
+            names: names.to_vec().into(),
+            message: message.into(),
+        });
+    }
+    retain_evidence(out, evidence);
+}
+
+fn skip_failed(evidence: &mut [SourceOutcome]) {
+    for source in evidence {
+        if source.state == SourceState::Failed {
+            source.set_status(SourceStatus::Skipped(source.reason));
         }
-        if let Some(existing) = out.sources.iter_mut().find(|s| s.source == source.source) {
+    }
+}
+
+fn retain_evidence(out: &mut Outcome, evidence: Vec<SourceOutcome>) {
+    for source in evidence {
+        // MyChem can fail its own lookup and still supply ChEMBL's names on a later read.
+        if let Some(existing) = out.sources.iter_mut().find(|s| {
+            s.source == source.source
+                && (s.state == SourceState::Skipped) == (source.state == SourceState::Skipped)
+        }) {
             status::retain_source_state(existing, &source);
-            existing.notices.extend(source.notices);
         } else {
             out.sources.push(source);
         }

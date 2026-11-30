@@ -3,7 +3,8 @@ use crate::{Ctx, Outcome, drug::search_names, source_snapshot, status};
 use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
-    AdverseEventSearch, Paged, ReplyBody, ReplyData, Request, Source, SourceNotice, StepKind,
+    AdverseEventSearch, Paged, ReplyBody, ReplyData, Request, Source, SourceNotice, Status,
+    StepKind,
 };
 use serde::{Deserialize, Serialize};
 
@@ -41,10 +42,10 @@ pub(super) fn search<'a>(
             Ok(native) => {
                 let mut result = super::search(cx, &native, &sent, *deadline);
                 typed_only(cx, query, (&sent, *deadline), &mut saved, &mut result);
+                status::search_for(&mut result, &[Source::Faers]);
                 disclose(query, &saved, &mut result);
                 result.sources.extend(saved.sources);
                 result.problems.extend(saved.problems);
-                status::search_for(&mut result, &[Source::Faers]);
                 result.publish_error = out.publish_error;
                 out = result;
             }
@@ -169,22 +170,38 @@ fn disclose(query: &AdverseEventSearch, saved: &Saved, out: &mut Outcome) {
         return;
     };
     let widened = saved.names.len() > typed(query).len();
-    let message = search_names::compact(
+    let unfinished = saved
+        .unsettled
+        .iter()
+        .any(|note| note == search_names::UNFINISHED);
+    let mut message = search_names::compact(
         COUNTS_ONCE,
         (widened, saved.rejected),
         &saved.unsettled,
         &saved.left_out,
     );
-    if let Some(source) = out
+    if saved.rejected && unfinished {
+        message.push_str("; ");
+        message.push_str(search_names::UNFINISHED);
+    }
+    if let Some((index, source)) = out
         .sources
         .iter_mut()
-        .find(|source| source.source == Source::Faers)
+        .enumerate()
+        .find(|(_, source)| source.source == Source::Faers)
     {
+        let notice = source.notices.len();
         source.notices.push(SourceNotice::DrugNameSearch {
             input: input.clone(),
             names: saved.names.clone().into(),
             message: message.into(),
         });
+        if unfinished && out.status() != Status::Failed {
+            status::item(out, true, false, true);
+            if let Ok(at) = format!("/sources/{index}/notices/{notice}").parse() {
+                status::missing(out, at, Source::Faers, None);
+            }
+        }
     }
 }
 
