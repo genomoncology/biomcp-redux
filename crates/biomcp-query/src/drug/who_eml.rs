@@ -150,8 +150,9 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let result = who_eml::medicines(&leg, name.as_str());
     let error = result.as_ref().err().copied();
     out.local = error.and_then(status::local);
-    out.sources
-        .push(status::source(Source::WhoEml, leg.finish(), error));
+    let mut read = status::source(Source::WhoEml, leg.finish(), error);
+    read.guide(EML_SCOPE);
+    out.sources.push(read);
     // A failed read is already in `sources`; the reply keeps no rows.
     let hits = match result {
         Ok(hits) => hits,
@@ -173,3 +174,6 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     command.finish(deadline.remaining());
     out
 }
+
+// A get carries the same scope in its hint.
+const EML_SCOPE: &str = "eEML Model List listings only; rejected applications are left out. WHO's PDF lists are binding.";

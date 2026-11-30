@@ -388,6 +388,8 @@ fn busy_capacity(configured: bool, flags: bool) -> Check {
         writers.push(writer);
     }
     if configured {
+        // Finish the queue wait before opening headers with a two-second lifetime.
+        refuse_queued_call(&server)?;
         held.push(hold_header(&server)?);
     }
     // Every FIFO open witnesses a real admitted tool call before this probe competes.
@@ -457,7 +459,7 @@ fn hold_header(server: &Server) -> Result<TcpStream, String> {
 }
 
 #[cfg(unix)]
-fn refuse_over_capacity(server: &Server, probe: &str, held: &mut Vec<TcpStream>) -> Check {
+fn refuse_queued_call(server: &Server) -> Check {
     let call = super::mcp::request(
         serde_json::json!(10),
         "tools/call",
@@ -471,6 +473,11 @@ fn refuse_over_capacity(server: &Server, probe: &str, held: &mut Vec<TcpStream>)
     {
         return Err(format!("third tool got no timed refusal: {status} {body}"));
     }
+    Ok(())
+}
+
+#[cfg(unix)]
+fn refuse_over_capacity(server: &Server, probe: &str, held: &mut Vec<TcpStream>) -> Check {
     // Two tool connections plus two unfinished headers fill the normal budget.
     held.push(hold_header(server)?);
     let (status, body) = server.request("POST", "/mcp", probe)?;

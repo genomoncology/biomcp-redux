@@ -169,6 +169,14 @@ fn disclose(query: &AdverseEventSearch, saved: &Saved, out: &mut Outcome) {
         return;
     };
     let widened = saved.names.len() > typed(query).len();
+    // The query and native expression already identify one unchanged name.
+    if saved.names.len() == 1
+        && !saved.rejected
+        && saved.unsettled.is_empty()
+        && saved.left_out.is_empty()
+    {
+        return;
+    }
     let message = search_names::compact(
         COUNTS_ONCE,
         (widened, saved.rejected),

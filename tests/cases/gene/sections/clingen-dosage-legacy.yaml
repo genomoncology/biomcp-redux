@@ -12,6 +12,7 @@
         "clingen"
       ],
       "expect": {
+        "/result/items/0/sections/clingen/data/dosage_evidence_status/notices/*/message": {"includes": "Detailed ClinGen dosage evidence could not be read."},
         "/status": "partial",
         "/sources/2/source": "clingen",
         "/sources/2/state": "failed",

@@ -14,7 +14,7 @@ A `search article` row's `open_access` comes from the source named in `open_acce
 
 ## Partial replies and drug-name lookups
 
-An answered reply is `partial` when a requested section is `skipped` or `unavailable`, including when its source is disabled, a key is missing, or a join ID could not be established. A `not-applicable` section or an empty answer from an available source can coexist with `complete` status. A failed, stale or syncing source also makes an answered reply `partial`. The `incomplete` list gives each gap's source, reason or problem code, and a pointer to its detail in the reply. A get that finds nothing while a lookup that could have resolved the name failed says `failed`, not `absent`. A get or other record read whose every source answered `not-found` says `absent` and exits 1; a search keeps its own rule. When an article search's open-access or licence check fails, the search's own source row stays as the search left it and carries a notice naming the check, and the reply is `partial` with an entry at the first unchecked row.
+An answered reply is `partial` when a requested section is `skipped` or `unavailable`, including when its source is disabled, a key is missing, or a join ID could not be established. A `not-applicable` section or an empty answer from an available source can coexist with `complete` status. A failed, stale or syncing source also makes an answered reply `partial`. The `incomplete` list gives each gap's source, reason or problem code, and a pointer to its detail in the reply. A record read that finds nothing reports `failed` if a lookup failed, used stale data, or was still syncing. Sources skipped because they were disabled, lacked a key, or were out of scope do not by themselves turn a miss into a failure. When every source answered `not-found`, the read reports `absent` and exits 1. Searches use their own status rule. When an article search's open-access or licence check fails, the search's own source row stays as the search left it and carries a notice naming the check, and the reply is `partial` with an entry at the first unchecked row.
 
 If optional drug-name expansion cannot finish, `search article` and `search trial` can still return a complete search for the typed term. The source notices say that records under other drug names may be missing. `--exact-term` skips the expansion.
 
@@ -90,7 +90,7 @@ The `value.unknown` membership and method problems identify facts the structured
 
 ## Orphanet prevalence
 
-`get disease ORPHA:699029` uses the Orphadata disorder catalog when MyDisease finds no MONDO mapping. The card carries Orphadata's name, disorder type and release. If MyDisease returns an unusable record, the Orphadata card is partial and lists the MyDisease failure. Run `sync orphadata --xrefs` to install or refresh the catalog when the first read reaches the automatic download limit. Read the prevalence section directly with `get disease ORPHA:699029 prevalence`.
+`get disease ORPHA:699029` uses the Orphadata disorder catalog when MyDisease finds no MONDO mapping. The card carries Orphadata's name, disorder type and release. If MyDisease returns an unusable record, the Orphadata card is partial and lists the MyDisease failure. On a fresh store, run `biomcp sync orphadata --xrefs` to prime the catalog and cross-references before these examples. Read the prevalence section directly with `get disease ORPHA:699029 prevalence`.
 
 `get disease MONDO:0016512 prevalence --source orphadata` reads Orphanet's prevalence estimates, average age of onset and type of inheritance from a local copy of two Orphadata files, `en_product9_prev.xml` and `en_product9_ages.xml`. Run `sync orphadata` to install or refresh them; a live first read fetches a missing copy under `auto_sync_max_bytes`, reads never refresh a stored copy, and offline and replay never fetch. A MONDO or DOID concept reaches Orphanet only through the Orphanet cross-references MONDO states for it, which the reply lists under `links`; BioMCP adds no name or ontology matching. A MONDO Orphanet link can name a related or broader Orphanet entity, such as a clinical subtype, so each item carries Orphanet's own label and disorder type. A concept without an Orphanet link returns no rows and marks `orphadata` skipped with `no-join-id`. `Orphanet:2322` reads one disorder directly.
 
@@ -172,6 +172,8 @@ A FAERS card, drug row or reaction row keeps every source code and puts the word
 ## Local bundles
 
 HGNC and ClinGen reads can synchronize absent or stale bundles under `auto_sync_max_bytes`. Other stored sources, such as EMA, WHO, FDA companion diagnostics, Orphadata and cBioPortal studies, fetch a missing bundle on a live first read under the same limit and never refresh a stored one on read. Offline mode and replay never download. A missing bundle over the limit, such as GTR, offers an explicit sync command; stale stored rows remain readable with a stale marker. A hosted server answers from its stored copy past the refresh date without the stale marker, and the reply states the date that copy was retrieved.
+
+EMA's medicines file also lists veterinary medicines, whose product numbers start `EMEA/V/C/`. They are out of scope: EMA searches and name lookups leave them out of rows and totals and add a notice saying so, and a lookup whose only EMA matches are veterinary, or a veterinary product number, says `absent` with the EMA source `skipped` for `out-of-scope` and offers no next step.
 
 EMA's medicines file holds some `?` characters where a symbol such as `≥` was lost before publication, as in `?10 g/dl`. They cannot be told from a real question mark, so EMA indications show them as published.
 
@@ -285,7 +287,7 @@ Each source keeps its own outcome and release dates. Composite reads never reque
 
 ## GenCC submissions
 
-`get gene ODC1 gencc` reads the local GenCC bundle by HGNC identity. A live first read fetches a missing bundle under `auto_sync_max_bytes`; run `sync gencc` to refresh it. Reads never refresh a stored copy, offline and replay never fetch, and reads keep stale rows and mark the source stale. Health checks report publisher reachability and local bundle readiness separately.
+`get gene ODC1 gencc` reads the local GenCC bundle by HGNC identity. A live first read tries to fetch a missing bundle within its read budget and `auto_sync_max_bytes`. Run `biomcp sync gencc` first on a fresh store if the automatic fetch cannot finish, or to refresh a stored copy. Reads never refresh a stored copy, offline and replay never fetch, and reads keep stale rows and mark the source stale. Health checks report publisher reachability and local bundle readiness separately.
 
 Each record keeps GenCC's submission ID, version, submitter, disease, inheritance, classification and dates in file order. BioMCP neither merges submissions nor ranks classifications. An empty section means the stored export contains no matching rows.
 

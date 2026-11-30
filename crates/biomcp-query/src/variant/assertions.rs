@@ -264,7 +264,10 @@ fn read(
             .map(|mapped| (mapped.value, None, mapped.problems, mapped.refusals)),
     };
     let error = result.as_ref().err().copied();
-    let outcome = status::source(spec.source, leg.finish(), error);
+    let mut outcome = status::source(spec.source, leg.finish(), error);
+    if spec.source == biomcp_types::Source::Erepo {
+        outcome.guide("Excludes assertions without a CAid.");
+    }
     let mut dropped = false;
     let mut problems = Vec::new();
     let section = match result {

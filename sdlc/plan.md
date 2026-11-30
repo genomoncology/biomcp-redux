@@ -20,6 +20,13 @@ Waves by shared areas (pm keeps status; `Depends on` lines carry the hard orderi
 
 F14's clinical question and the record's other clinical questions wait for a clinical reviewer. No limit is raised to fit a fix.
 
+How this queue checks and lands work (coordinator, 2026-11-30):
+
+- The batch landing gate is the only full gate, and it runs the docs check. Developers and reviewers run focused checks only: format, lint on the changed crates (or the workspace lint when one crate alone reports another crate's feature-gated code), and the affected cases, including proof the fix fails on the old code. The same focused job also runs the cheap structural checks before a reviewer accepts or a developer reports: `make ratchets` (file and function size limits), `make changed-schema-release-check` and `make docs-check`, because a file over its size limit once failed a whole batch.
+- Batches are as large as the accepted work: every ticket accepted while a gate runs goes into the next batch. A failed batch is split in half, and the ticket that broke it goes back to its developer. A ticket whose change spans many routes lands alone or after the others.
+- Nothing is pushed to main while a batch gate runs; planning edits go in right after a batch lands.
+- The landing machine's cores go to batch gates first, booked explicitly, within the share agreed with the team that shares it; developer jobs run on the other build machines, and focused review jobs use the landing machine only between gates, within that share.
+
 ## Immediate priority
 
 The November 17 persona work starts with whether the actor does the job the persona asked it to do. The bench's **1.0 persona baseline** ticket owns the matched BioMCP and code-mode runs, the frozen scoring inputs and the independent PM or SOL evidence review. Factory runs the batches, Bot keeps each run's calls, outputs, usage and leak checks, and evals holds cases, checks, batches and pins. Diagnostic runs can test an explanation while the scored baseline stays pinned.

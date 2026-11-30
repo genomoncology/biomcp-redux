@@ -11,7 +11,10 @@
     },
     {
       "run": ["get", "diagnostic", "GTR000527948.3", "--source", "gtr"],
-      "expect": {"/result/header/url": "https://www.ncbi.nlm.nih.gov/gtr/tests/527948.3/"}
+      "expect": {
+        "/result/header/url": "https://www.ncbi.nlm.nih.gov/gtr/tests/527948.3/",
+        "/sources/*/notices/*/message": {"includes": "GTR marks this exact test version as superseded."}
+      }
     },
     {
       "run": ["get", "diagnostic", "GTR000527948.3", "--source", "gtr", "genes", "--section-limit", "70"],

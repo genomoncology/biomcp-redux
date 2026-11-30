@@ -1,6 +1,7 @@
 # 1312 — gate-runs-stress-and-script-tests
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 34229060bf5b24f76183c051099d94597dce21cd
 
 Milestone: 10
 

@@ -5,6 +5,13 @@
   "replay": "orcid/visibility",
   "steps": [
     {
+      "run": ["get", "author", "orcid:0000-0000-0000-0925"],
+      "expect": {
+        "/status": "complete",
+        "/sources/0/notices/0/message": "ORCID cards show the public name only. Author papers lists public works. Employment and funding are outside these routes. Each ORCID reply is limited to 8 MiB."
+      }
+    },
+    {
       "run": [
         "author",
         "papers",
@@ -14,6 +21,7 @@
       "is_error": false,
       "expect": {
         "/status": "complete",
+        "/sources/0/notices/0/message": "ORCID returns public works. Reply cap 8 MiB.",
         "/result/collection_scope": "whole-public-works-reply",
         "/result/observed_groups": 1,
         "/result/groups/0/assertions/1/put_code": 2,

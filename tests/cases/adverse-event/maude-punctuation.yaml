@@ -23,7 +23,10 @@
         "/result/items/0/id": "51243983",
         "/sources/0/state": "ok",
         "/sources/0/notices/*/message": {
-          "includes": "The search text was searched as \"infusion pump\": openFDA refuses some punctuation and every character outside ASCII."
+          "includes_all_of": [
+            "The search text was searched as \"infusion pump\": openFDA refuses some punctuation and every character outside ASCII.",
+            "MAUDE matches generic device names only. Brand searches may miss reports."
+          ]
         }
       }
     },

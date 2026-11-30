@@ -18,6 +18,7 @@
       ],
       "max_bytes": 17500,
       "expect": {
+        "/sources/*/notices/*/message": {"includes": "ClinGen actionability is read only for a single-gene request."},
         "/status": "complete",
         "/result/items/*/answer/gene/symbol": [
           "MLH1",

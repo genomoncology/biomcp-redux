@@ -14,6 +14,7 @@
       "exit": 0,
       "expect": {
         "/status": "partial",
+        "/sources/*/notices/*/message": {"includes": "With a key, genomic HGVS, assembly and tumor type, OncoKB can return variant classifications and therapeutic, diagnostic and prognostic evidence."},
         "/incomplete/0": {"equals": {
           "at": "/result/candidates/0/sections/oncokb",
           "source": "oncokb",
@@ -26,7 +27,11 @@
             "source": "oncokb",
             "state": "skipped",
             "reason": "no-key",
-            "use": "licensed"
+            "use": "licensed",
+            "notices": [{
+              "kind": "request-guidance",
+              "message": "With a key, genomic HGVS, assembly and tumor type, OncoKB can return variant classifications and therapeutic, diagnostic and prognostic evidence."
+            }]
           }
         },
         "/next/*/args": {

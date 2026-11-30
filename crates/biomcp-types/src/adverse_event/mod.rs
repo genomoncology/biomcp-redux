@@ -13,7 +13,8 @@ pub use response::{
     AdverseEventNarrative, AdverseEventNarrativeItem, AdverseEventPage, AdverseEventPatient,
     AdverseEventReaction, AdverseEventReactionCount, AdverseEventReactionCounts,
     AdverseEventReactionMatch, AdverseEventReactions, AdverseEventReceivedCount,
-    AdverseEventRecords, AdverseEventReporter, AdverseEventSeriousness, AdverseEventUnmappedCode,
+    AdverseEventRecords, AdverseEventReportSort, AdverseEventReporter, AdverseEventSeriousness,
+    AdverseEventUnmappedCode,
 };
 pub use selectors::{
     AdverseEventAggregate, AdverseEventDrugRole, AdverseEventIdentifierSection,
