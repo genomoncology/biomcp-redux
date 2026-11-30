@@ -39,9 +39,7 @@ fn get_key_or_name(cx: &Ctx<'_>, keys: &[DrugGet], names: &[DrugGet]) -> Vec<Out
     let deadline = lookup_deadline(cx);
     let native = selected_parts(cx, keys);
     // The parent get settles a not-found reply after its recovery paths have run.
-    if native.iter().any(|out| {
-        out.sources.first().and_then(|s| s.reason) != Some(biomcp_types::Reason::NotFound)
-    }) {
+    if !resolve::mychem_not_found(&native) {
         return native;
     }
     let named = get_named_parts(&within(cx, deadline.remaining()), names);

@@ -85,23 +85,32 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
         return vec![unresolved(query, discovery)];
     };
     let read = recovered.map_or_else(
-        || selected_as(&within(cx, deadline.remaining()), queries, &selected.id),
-        Ok,
+        || {
+            let read = |id| selected_as(&within(cx, deadline.remaining()), queries, id);
+            let primary = read(&selected.id)?;
+            recover_mychem(query, &candidates, primary, read)
+        },
+        |parts| Ok((parts, 0)),
     );
-    let parts = match read {
-        Ok(parts) => parts,
+    let (parts, skipped) = match read {
+        Ok(read) => read,
         Err(_) => return vec![rejected_input(query.source(), "input", discovery)],
     };
+    let candidates = candidates.get(skipped..).unwrap_or(&candidates);
+    let rank = candidates.first().map_or(rank.0, |(rank, _)| rank.0);
     parts
         .into_iter()
         .zip(queries)
         .map(|(out, query)| {
             let mut out = settled(
-                chosen_name(query, rank.0, &candidates, &discovery, out),
+                chosen_name(query, rank, candidates, &discovery, out),
                 *unsettled,
             );
+            if skipped > 0 {
+                disclose_missing_candidates(&mut out, skipped);
+            }
             if query.source() == DrugSource::Civic {
-                crate::drug::civic::matched_therapies(query, &candidates, cx.fresh, &mut out);
+                crate::drug::civic::matched_therapies(query, candidates, cx.fresh, &mut out);
             }
             if query.source() == DrugSource::OpenfdaLabel
                 && let Some(product) = product
@@ -116,6 +125,37 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
             out
         })
         .collect()
+}
+
+/// MyChem's search index can name records its exact endpoint no longer serves.
+fn recover_mychem(
+    query: &DrugGet,
+    candidates: &[(Rank, DrugHeader)],
+    primary: Vec<Outcome>,
+    read: impl Fn(&DrugId) -> Result<Vec<Outcome>, biomcp_types::QueryInvalid>,
+) -> Result<(Vec<Outcome>, usize), biomcp_types::QueryInvalid> {
+    if query.source() == DrugSource::Mychem && super::mychem_not_found(&primary) {
+        for (index, (_, candidate)) in candidates.iter().enumerate().skip(1) {
+            let parts = read(&candidate.id)?;
+            if !super::mychem_not_found(&parts) {
+                return Ok((parts, index));
+            }
+        }
+    }
+    Ok((primary, 0))
+}
+
+fn disclose_missing_candidates(out: &mut Outcome, count: usize) {
+    if let Some(source) = out.sources.first_mut() {
+        source
+            .notices
+            .push(biomcp_types::SourceNotice::RequestGuidance {
+                data_date: None,
+                retry_after_seconds: None,
+                message: format!("MyChem.info could not serve {count} higher-ranked name matches.")
+                    .into(),
+            });
+    }
 }
 
 fn unresolved(query: &DrugGet, mut discovery: Outcome) -> Outcome {
