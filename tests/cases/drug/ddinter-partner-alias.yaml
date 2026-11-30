@@ -36,7 +36,7 @@
           "DDInter9030"
         ],
         "/sources/0/source": "ddinter",
-        "/sources/0/notices/0/message": "DDInter's files name no drug \"EX-66\". mychem record KTUFNOKKBVMGRW-UHFFFAOYSA-N supplies the name \"Canonical therapy\"; the partner is DDInter's drug by that name."
+        "/sources/0/notices/1/message": "DDInter's files name no drug \"EX-66\". mychem record KTUFNOKKBVMGRW-UHFFFAOYSA-N supplies the name \"Canonical therapy\"; the partner is DDInter's drug by that name."
       },
       "max_bytes": 8000
     },
@@ -82,7 +82,7 @@
         "/query/partner": "Coumadin",
         "/incomplete/0": {"equals": {"at": "/query/partner", "source": "ddinter", "reason": "not-found"}},
         "/result/interactions/data/total": 0,
-        "/sources/0/notices/0/message": "Could not resolve \"Coumadin\" to a DDInter partner."
+        "/sources/0/notices/1/message": "Could not resolve \"Coumadin\" to a DDInter partner."
       },
       "max_bytes": 8000
     }

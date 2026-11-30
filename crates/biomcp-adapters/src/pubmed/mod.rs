@@ -1,5 +1,6 @@
 //! PubMed native search order and citation metadata, without abstracts.
 use biomcp_fetch::{Input, Read};
+mod date;
 mod efetch;
 mod efetch_book;
 #[cfg(test)]

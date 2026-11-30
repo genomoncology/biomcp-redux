@@ -31,6 +31,7 @@
         "ABC"
       ],
       "expect": {
+        "/sources/*/notices/*/message": {"includes": "Newest device recall event initiation date first."},
         "/page/total": 1,
         "/result/items/0/classification": "Class II"
       },

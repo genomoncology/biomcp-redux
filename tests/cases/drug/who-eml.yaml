@@ -193,6 +193,7 @@
       ],
       "expect": {
         "/status": "complete",
+        "/sources/0/notices/*/message": {"includes": "eEML Model List listings only; rejected applications are left out. WHO's PDF lists are binding."},
         "/result/total": 1,
         "/result/items/*/id": [
           "128"

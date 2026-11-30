@@ -78,6 +78,14 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
     if let Some(saved) = widened {
         super::widen::finish(query, saved, SEARCHED, &mut out);
     }
+    if out.page.is_some()
+        && let Some(report) = out
+            .sources
+            .iter_mut()
+            .find(|report| report.source == Source::FdaDrugRecall)
+    {
+        report.guide("Newest drug recall initiation date first.");
+    }
     command.finish(deadline.remaining());
     out
 }

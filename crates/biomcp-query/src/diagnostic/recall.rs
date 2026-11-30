@@ -69,6 +69,11 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     } else {
         status::search(&mut out);
     }
+    search_notices(&mut out, q, unmatched);
+    command.finish(deadline.remaining());
+    out
+}
+fn search_notices(out: &mut Outcome, q: &DiagnosticSearch, unmatched: (u32, u32)) {
     if let Some(source) = out.sources.last_mut() {
         if q.classification().is_some() {
             source.notices.push(guidance(CLASS_NOTICE.into()));
@@ -80,14 +85,19 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
             };
             source.notices.push(guidance(message));
         }
+        if out.page.is_some() {
+            source.guide(if q.classification().is_some() {
+                "Newest enforcement recall initiation date first."
+            } else {
+                "Newest device recall event initiation date first."
+            });
+        }
         if unmatched.0 > 0 {
             source
                 .notices
                 .push(unmatched_notice(q, unmatched.0, unmatched.1));
         }
     }
-    command.finish(deadline.remaining());
-    out
 }
 const CLASS_NOTICE: &str = "--classification selects openFDA device enforcement records: the total counts \
     enforcement records, and --manufacturer and the initiation dates match enforcement fields.";
