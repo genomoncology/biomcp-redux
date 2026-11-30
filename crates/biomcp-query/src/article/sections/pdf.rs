@@ -5,8 +5,8 @@ use biomcp_adapters::semantic_scholar;
 use biomcp_fetch::{Deadline, RequestError, SourceError};
 use biomcp_types::ArticleInput;
 use biomcp_types::{
-    ArticleGet, ArticleResolution, ArticleSectionWord, OpenAccessStatus, PdfLink, Reason,
-    ReplyData, Request, Section, Source, StepKind,
+    ArticleGet, ArticlePdf, ArticleResolution, ArticleSectionWord, OpenAccessStatus, PdfLink,
+    Reason, ReplyData, Request, Section, Source, StepKind,
 };
 
 pub(super) fn run<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Outcome) {
@@ -42,8 +42,7 @@ pub(super) fn run<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Outco
                 )
             }
         };
-        // Semantic Scholar supplies a publisher URL. The explicit download
-        // verifies the file, so this metadata read cannot promise a save.
+        save_step(&input, &section, out);
         let ReplyData::ArticleCards {
             body: Some(cards), ..
         } = &mut out.body
@@ -71,6 +70,54 @@ pub(super) fn run<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Outco
         status::get(out, [state].into_iter());
     }
 }
+fn save_step(input: &ArticleInput, section: &Section<PdfLink>, out: &mut Outcome) {
+    let Section::Data { data, .. } = section else {
+        return;
+    };
+    if out.next.len() >= 5 || !download_candidate(input, data.url.as_str()) {
+        return;
+    }
+    let name = ArticlePdf::filename(input);
+    if let Some(save) =
+        crate::next::checked(Text::new(&name), Source::SemanticScholar, &mut out.problems)
+    {
+        out.next.push(crate::next::Step::run(
+            StepKind::Section,
+            &[Source::SemanticScholar],
+            Request::ArticlePdf(ArticlePdf {
+                input: input.clone(),
+                save,
+                replace: false,
+            }),
+            false,
+        ));
+    }
+}
+
+/// A provider can label an HTML article page as an open PDF.
+fn download_candidate(input: &ArticleInput, url: &str) -> bool {
+    use biomcp_adapters::pdf::publisher;
+    if matches!(input, ArticleInput::EuropePmc(_)) || publisher::europepmc(url) {
+        return false;
+    }
+    let Some(host) = publisher::host(url) else {
+        return false;
+    };
+    let path = url
+        .split_once("://")
+        .and_then(|(_, rest)| rest.split_once('/'));
+    let path = path
+        .map(|(_, path)| path.split(['?', '#']).next().unwrap_or_default())
+        .unwrap_or_default()
+        .trim_end_matches('/');
+    let article_id = match host.as_str() {
+        "pmc.ncbi.nlm.nih.gov" => path.strip_prefix("articles/"),
+        "www.ncbi.nlm.nih.gov" => path.strip_prefix("pmc/articles/"),
+        _ => None,
+    };
+    !article_id.is_some_and(|id| id.parse::<biodata::Pmcid>().is_ok())
+}
+
 /// A paper with a PMCID or a Europe PMC preprint ID may have open text without
 /// Semantic Scholar, unless this reply already holds its `fulltext` section. The
 /// step names the paper by PMID, else Europe PMC ID, as `article::next` does; the

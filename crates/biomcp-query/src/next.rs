@@ -108,7 +108,9 @@ pub(crate) fn finish(fetch: &biomcp_fetch::Fetch, result: &mut Outcome) {
     result.next.retain(|step| {
         !matches!(step.1, Action::NetworkHelp(_))
             && !step.2.iter().any(|source| fetch.disabled(*source))
-            && (step.0 != StepKind::Fresh || retry_allowed(step, &result.sources))
+            && (step.0 != StepKind::Fresh
+                || (!matches!(result.body, ReplyData::Usage(_))
+                    && retry_allowed(step, &result.sources)))
     });
     let has_more = result
         .page
