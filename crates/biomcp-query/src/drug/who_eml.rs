@@ -18,8 +18,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     let (result, aliased) = read_listings(cx, query, &leg, deadline.remaining());
     let error = result.as_ref().err().copied();
     out.local = error.and_then(status::local);
-    let mut read = status::source(Source::WhoEml, leg.finish(), error);
-    read.guide(EML_SCOPE);
+    let read = status::source(Source::WhoEml, leg.finish(), error);
     let stale = read.state == SourceState::Stale;
     out.sources.push(read);
     if let Some(aliased) = aliased {
@@ -176,5 +175,6 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     out
 }
 
-const EML_SCOPE: &str = "Electronic WHO model lists cover listed medicines, excluding rejected applications and delisted medicines. \
-    Official WHO PDFs are authoritative.";
+// A get carries the same scope in its hint.
+const EML_SCOPE: &str =
+    "eEML Model List listings only; rejected applications are left out. WHO's PDF lists are binding.";

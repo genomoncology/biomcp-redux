@@ -19,7 +19,6 @@
         "essential-medicines"
       ],
       "expect": {
-        "/sources/*/notices/*/message": {"includes": "Electronic WHO model lists cover listed medicines, excluding rejected applications and delisted medicines. Official WHO PDFs are authoritative."},
         "/schema": "biomcp.drug-essential-medicines/1",
         "/status": "complete",
         "/result/identity/id": "479",
@@ -194,6 +193,7 @@
       ],
       "expect": {
         "/status": "complete",
+        "/sources/0/notices/*/message": {"includes": "eEML Model List listings only; rejected applications are left out. WHO's PDF lists are binding."},
         "/result/total": 1,
         "/result/items/*/id": [
           "128"
