@@ -129,7 +129,11 @@ pub(super) fn stale_alias_miss() -> Check {
     })
     .map_err(|e| e.to_string())?;
     command(&env, &who, &env.globals(Some(&current), false), 1)?;
-    super::names::expire(env.root(), "mychem")?;
+    // A later cache write can prune long-expired rows. Keep the stale reply for each call.
+    expire(
+        &env,
+        "UPDATE reply SET fresh_until=unixepoch()-1 WHERE source='mychem'",
+    )?;
 
     let rejected = fixtures().join("replies").join(capture);
     let globals = env.globals(Some(&rejected), false);
