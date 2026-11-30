@@ -4,7 +4,6 @@ Status: OPEN.
 
 Milestone: 10
 
-Depends on: 1270
 
 ## Outcome
 
@@ -26,7 +25,7 @@ From 1318: Findings F25 and step 9 of the [quality and test review](../records/2
 - (1318) CIViC drug replies offer OncoKB lookups when no key is set (all surfaces).
 - (1318) `get disease "Huntington disease"` says "use: search disease" and offers a gene-validity call; `get cell-line HeLa` suggests help where a search would serve.
 - (1318) `get article 19282848 pdf` offers a save that fails as `not-pdf`; a search over 10,000 PMIDs offers `--sort citations`, which is refused (`search article --gene ERBB2 --source pubmed --source europepmc --source semantic-scholar --source pubtator`).
-- (1318) `author papers semantic-scholar:5984202` and `author papers orcid:0000-0001-9999-9990` offer DOI steps; recheck after ticket 1270.
+- (1318) `author papers semantic-scholar:5984202` and `author papers orcid:0000-0001-9999-9990` offer DOI steps; recheck after ticket 1270 lands; if 1270 has not landed when this is built, merge main once it does before review.
 - Merged from 1318 (coordinator, 2026-11-30): same files or pattern; each folded ticket's outcome, evidence and proof is carried here.
 
 ## Proof
