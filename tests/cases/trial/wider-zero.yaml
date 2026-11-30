@@ -181,7 +181,7 @@
               "search",
               "trial",
               "--condition",
-              "gastrointestinal stromal tumor",
+              "Gastrointestinal Stromal Tumors",
               "--exact-condition",
               "--gene",
               "KIT",
