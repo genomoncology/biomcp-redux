@@ -135,12 +135,12 @@ class SchemaRelease(unittest.TestCase):
                 self.assertIn("incompatible contract", result.stdout + result.stderr)
             finally:
                 # Cargo shares local-crate artifacts across these source copies.
-                # Restore the real tree's code and embedded source paths on failure too.
+                # Newer real-tree sources make Cargo rebuild them, with the real code and
+                # source paths, the next time anything needs them, on failure too.
                 for path, content in originals.items():
                     path.write_bytes(content)
                 for path in (ROOT / "crates").rglob("*.rs"):
                     path.touch()
-                subprocess.run(schema_test, cwd=ROOT, env=environment, check=True)
 
     def test_landing_gate_compares_only_when_the_branch_changed_its_inputs(self):
         with tempfile.TemporaryDirectory() as folder:

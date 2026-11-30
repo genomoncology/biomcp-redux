@@ -1,6 +1,7 @@
 # 1281 — ema-veterinary-out-of-scope
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 5bfa49ce56ffa34d33728c9492c698d4ec12ef00
 
 Milestone: 10
 

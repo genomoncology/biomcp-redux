@@ -1,6 +1,7 @@
 # 1296 — monarch-scope-stated-and-routes-agree
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: c42fea09e39a0442fd58cd7845273ad0b2e26780
 
 Milestone: 10
 
