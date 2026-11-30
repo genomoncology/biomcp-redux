@@ -77,11 +77,7 @@ impl Leg<'_> {
             complete,
             started: Instant::now(),
         };
-        let result = self.name_busy(if complete {
-            self.finish_download(b, &mut transfer, &url, None)
-        } else {
-            self.download(b, &url, &mut transfer, old.as_ref())
-        });
+        let result = self.name_busy(self.download_or_reuse(b, &url, &mut transfer, old.as_ref()));
         if let Some(size) = size {
             size.set(transfer.known_size());
         }
@@ -106,6 +102,26 @@ impl Leg<'_> {
         }
         result
     }
+    fn download_or_reuse<R: Row>(
+        &self,
+        bundle: &Bundle<R>,
+        url: &str,
+        transfer: &mut Transfer<'_>,
+        old: Option<&Meta>,
+    ) -> Result<BundleSync, RequestError> {
+        if transfer.complete {
+            match self.finish_download(bundle, transfer, url, None) {
+                Err(RequestError::Source(error)) if error.reason == Reason::BadReply => {
+                    // Older stores can contain an unvalidated file with matching byte counts.
+                    reset(transfer.file, transfer.part)?;
+                    transfer.complete = false;
+                }
+                result => return result,
+            }
+        }
+        self.download(bundle, url, transfer, old)
+    }
+
     fn replay_bundle<R: Row>(&self, b: &Bundle<R>) -> Result<BundleSync, RequestError> {
         let cache = self.bundle_cache()?;
         // The Fetch-local import set is independent of warm case storage.
@@ -241,7 +257,7 @@ impl Leg<'_> {
             .bundle_cache()?
             .publish(b, Some(holder), &m, None, self.budget())?
         {
-            return Err(self.failure(Reason::Unavailable, None).into());
+            return Err(self.lost_transfer(b.name)?.into());
         }
         Ok(BundleSync::Published(store::info(b, &m)))
     }
@@ -350,7 +366,7 @@ impl Leg<'_> {
             });
         }
         if !cache.publish(b, holder, meta, Some(rows), self.budget())? {
-            return Err(self.failure(Reason::Unavailable, None).into());
+            return Err(self.lost_transfer(b.name)?.into());
         }
         let mut info = store::info(b, meta);
         info.downloaded_bytes = downloaded_bytes;

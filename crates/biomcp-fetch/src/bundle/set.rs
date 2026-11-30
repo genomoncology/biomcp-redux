@@ -175,7 +175,7 @@ impl crate::Leg<'_> {
             Some(&complete),
             leg.budget(),
         )? {
-            return Err(leg.failure(Reason::Unavailable, None).into());
+            return Err(leg.lost_transfer(bundle.name)?.into());
         }
         Ok(store::info(&bundle, &metadata))
     }

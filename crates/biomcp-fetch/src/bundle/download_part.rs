@@ -159,3 +159,15 @@ impl PartFile {
         Ok(())
     }
 }
+
+impl Leg<'_> {
+    pub(super) fn lost_transfer(&self, name: &str) -> Result<crate::SourceError, RequestError> {
+        let active = self.bundle_cache()?.syncing(name, self.budget())?;
+        let reason = if active {
+            Reason::Syncing
+        } else {
+            Reason::Unavailable
+        };
+        Ok(self.failure(reason, None))
+    }
+}

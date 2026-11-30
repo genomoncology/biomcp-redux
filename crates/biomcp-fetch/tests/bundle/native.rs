@@ -57,13 +57,18 @@ fn malformed_native_quotes_do_not_replace_the_prior_pair() {
         reply(&server, BODY.as_bytes());
         call.join().unwrap().unwrap();
     });
-    for malformed in [
+    for (index, malformed) in [
         "symbol\tband\tname\nBRAF\t\t\"unterminated",
         "symbol\tband\tname\nBRAF\t\t\"closed\"suffix\n",
-    ] {
+    ]
+    .into_iter()
+    .enumerate()
+    {
         std::thread::scope(|scope| {
             let call = scope.spawn(|| fetch.sync_set(&set));
-            reply(&server, &bytes);
+            if index == 0 {
+                reply(&server, &bytes);
+            }
             reply(&server, malformed.as_bytes());
             assert!(call.join().unwrap().is_err(), "accepted {malformed:?}");
         });
@@ -74,10 +79,12 @@ fn malformed_native_quotes_do_not_replace_the_prior_pair() {
         assert_eq!(rows.len(), 2);
         assert!(rows.iter().all(|r| r.value.name == "A \"quoted\" name"));
     }
-    for name in ["bare \"quote\"", ""] {
+    for (index, name) in ["bare \"quote\"", ""].into_iter().enumerate() {
         std::thread::scope(|scope| {
             let call = scope.spawn(|| fetch.sync_set(&set));
-            reply(&server, &bytes);
+            if index != 0 {
+                reply(&server, &bytes);
+            }
             let body = format!("symbol\tband\tname\r\nBRAF\t\t{name}\r\n");
             reply(&server, body.as_bytes());
             call.join().unwrap().unwrap();
