@@ -1,10 +1,10 @@
 feature: disease-gene-validity
 story: A typed MCP call with an unknown gene-validity classification is the same usage refusal as the command line, listing each publisher's labels.
-live_check: local-only argument validation with offline mode; no source requests
+live_check: local argument validation before any source request; replay of public ClinGen and GenCC excerpts
+replay: disease/gene-validity-classifications
 config: {mcp_tool_mode: typed, mcp_typed_output_schema: true}
 steps:
   - run: [get, disease, 'MONDO:0016248', gene-validity, --classification, unclassified]
-    offline: true
     exit: 2
     is_error: true
     expect: &refusal
@@ -20,6 +20,5 @@ steps:
       arguments:
         action: get
         get: {id: 'MONDO:0016248', section: gene-validity, classification: unclassified}
-    offline: true
     is_error: true
     expect: *refusal
