@@ -110,7 +110,15 @@ fn apply_sections<'a>(
             .filter(|section| *section != VariantSection::Clinvar || !existing_clinvar)
             .map(|section| {
                 Box::new(move || {
-                    read(cx, query, candidate_ref, origin, population_reason, section, archive_only)
+                    read(
+                        cx,
+                        query,
+                        candidate_ref,
+                        origin,
+                        population_reason,
+                        section,
+                        archive_only,
+                    )
                 }) as Box<dyn FnOnce() -> Completed<'a> + Send + '_>
             })
             .collect();

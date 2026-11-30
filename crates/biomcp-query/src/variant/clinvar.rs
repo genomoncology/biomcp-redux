@@ -6,8 +6,8 @@ use biomcp_adapters::{Mapped, clinvar};
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
     AssertionId, AssertionSource, Paged, Problem, QueryInvalid, Reason, Section, Source,
-    SourceNotice, SourceOutcome, SourceRecord, VariantAssertionsGet, VariantCard, VariantGet, VariantHeader,
-    VariantResolution, VariantSections,
+    SourceNotice, SourceOutcome, SourceRecord, VariantAssertionsGet, VariantCard, VariantGet,
+    VariantHeader, VariantResolution, VariantSections,
 };
 
 pub(super) fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut Deadline<'a>) -> Outcome {
@@ -43,7 +43,11 @@ fn read<'a>(
         };
         dropped = mapped.refusals == biomcp_adapters::Refusal::Refused;
         identity.problems.extend(mapped.problems);
-        candidate(query, mapped.value, &mut identity.problems)
+        let candidate = candidate(query, mapped.value, &mut identity.problems)?;
+        if fallback && candidate.is_none() && dropped {
+            return Err(biomcp_fetch::bad_reply(Source::ClinVar, None));
+        }
+        Ok(candidate)
     });
     let error = found.as_ref().err().copied();
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
@@ -82,7 +86,9 @@ fn read<'a>(
     } else {
         super::sections::apply(cx, query, &mut candidates, deadline, None)
     };
-    finish(cx, query, resolution, candidates, identity, dropped, sections)
+    finish(
+        cx, query, resolution, candidates, identity, dropped, sections,
+    )
 }
 
 fn archive(
@@ -93,11 +99,11 @@ fn archive(
         return clinvar::assertions(leg, &vcv.get().to_string(), Some(vcv), None).map(Some);
     }
     let number = match query.input().identity() {
-        Some(VariantId::ClinVarVariation(id)) => id.get(),
-        Some(VariantId::Vcv(id)) => id.get(),
+        Some(VariantId::ClinVarVariation(id)) => id.get().to_string(),
+        Some(VariantId::Vcv(id)) => id.get().to_string(),
         _ => return clinvar::by_assertion(leg, query.input()),
     };
-    clinvar::assertions(leg, &number.to_string(), None, None).map(Some)
+    clinvar::assertions(leg, &number, None, None).map(Some)
 }
 
 fn finish(
