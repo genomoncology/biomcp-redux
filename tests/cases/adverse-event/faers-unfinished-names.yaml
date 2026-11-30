@@ -1,11 +1,12 @@
 {
   "feature": "adverse-event-search",
-  "story": "FAERS marks a typed-only count partial when drug-name lookup cannot finish, and keeps an earlier failure visible when a fallback supplies names.",
+  "story": "FAERS marks a typed-only count partial when drug-name lookup cannot finish, and keeps an earlier failure visible when a fallback supplies names, on the command line and over MCP.",
   "live_check": "recorded public report replies with authored name-source outages",
   "replay": "adverse-event/faers-unfinished-names",
   "steps": [
     {
       "run": ["search", "adverse-event", "apixaban", "--limit", "1"],
+      "mcp": ["search", "adverse-event", "apixaban", "--limit", "1"],
       "expect": {
         "/status": "partial",
         "/page/total": 69029,
@@ -21,6 +22,7 @@
     },
     {
       "run": ["search", "adverse-event", "valsartan", "--limit", "1"],
+      "mcp": ["search", "adverse-event", "valsartan", "--limit", "1"],
       "expect": {
         "/status": "complete",
         "/page/total": 268039,
