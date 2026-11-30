@@ -13,7 +13,7 @@ import unittest
 from release.test_wait import machine_wait
 
 ROOT = Path(__file__).resolve().parents[1]
-CARGO = r'''import json, os, pathlib, re, sys, time
+CARGO = r'''import json, os, pathlib, re, sys, threading
 args = sys.argv[1:]
 with open('cargo-calls.jsonl', 'a') as stream:
     stream.write(json.dumps(dict(args=args, build=os.environ.get('CARGO_BUILD_JOBS'),
@@ -22,7 +22,7 @@ with open('cargo-calls.jsonl', 'a') as stream:
                                 revision=os.environ.get('BIOMCP_BUILD_REVISION'))) + '\n')
 if '--version' in args:
     if os.environ.get('FAKE_MODE') == 'version-hang':
-        time.sleep(60)
+        threading.Event().wait()
     print('cargo-mutants ' + os.environ.get('FAKE_VERSION', '27.1.0'))
     sys.exit(0)
 if args[0] == 'install':
@@ -44,8 +44,8 @@ mode = os.environ.get('FAKE_MODE', 'mixed')
 if mode == 'nested-group':
     import subprocess, signal
     child = subprocess.Popen([sys.executable, '-c',
-        'import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); '
-        'open("nested-ready", "w").write("ready"); time.sleep(60)'], start_new_session=True)
+        'import signal,threading; signal.signal(signal.SIGTERM, signal.SIG_IGN); '
+        'open("nested-ready", "w").write("ready"); threading.Event().wait()'], start_new_session=True)
     pathlib.Path('nested-pid.tmp').write_text(str(child.pid))
     pathlib.Path('nested-pid.tmp').replace('nested-pid')
     child.wait()
@@ -63,12 +63,13 @@ else:
 (output / 'outcomes.json.tmp').write_text(json.dumps(dict(outcomes=outcomes)))
 (output / 'outcomes.json.tmp').replace(output / 'outcomes.json')
 if mode == 'interrupted':
-    time.sleep(60)
+    threading.Event().wait()
 sys.exit(4 if mode == 'baseline-failure' else 2)
 '''
 
 DEADLINE_RUNNER = r'''import json, os, pathlib, runpy, subprocess, sys, time
 sys.path.insert(0, str(pathlib.Path(sys.argv[1]).parent))
+from test_wait import machine_wait
 sys.argv = sys.argv[1:]
 state = runpy.run_path(sys.argv[0])['main'].__globals__
 execute = state['execute']
@@ -87,7 +88,7 @@ class ReadyChild(subprocess.Popen):
         if not self.expired and self.args[0] == 'cargo' and '--shard' in self.args:
             self.expired = True
             ready = [pathlib.Path(path) for path in json.loads(os.environ['DEADLINE_READY'])]
-            guard = time.monotonic() + float(os.environ['MUTATION_TEST_READY_SECONDS'])
+            guard = time.monotonic() + machine_wait(15)
             while not all(path.exists() for path in ready):
                 if self.poll() is not None or time.monotonic() >= guard:
                     raise RuntimeError('Native child never became ready')
@@ -178,7 +179,6 @@ class MutationCommands(unittest.TestCase):
     def deadline_runner(self, *ready):
         runner = self.root / 'deadline-runner.py'
         runner.write_text(DEADLINE_RUNNER)
-        self.env['MUTATION_TEST_READY_SECONDS'] = str(machine_wait(15))
         self.env['DEADLINE_READY'] = json.dumps([str(path) for path in ready])
         return [sys.executable, str(runner), self.script]
 

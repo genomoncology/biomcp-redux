@@ -1,8 +1,7 @@
 //! Public transport contract against isolated local servers.
-use biomcp_fetch::Input;
 use biomcp_fetch::{
-    Arg, BadReply, Credential, Fetch, FetchConfig, KeyPlace, KeyUse, Reply, Secret, SecretName,
-    SourceSpec,
+    Arg, BadReply, Credential, Fetch, FetchConfig, Input, KeyPlace, KeyUse, Reply, Secret,
+    SecretName, SourceSpec,
 };
 use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{Reason, Source};

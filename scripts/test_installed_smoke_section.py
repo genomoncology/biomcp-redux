@@ -40,7 +40,7 @@ class InstalledSmokeTooling(unittest.TestCase):
 
     def test_observer_error_is_recorded_and_stops_owned_child(self):
         with tempfile.TemporaryDirectory() as directory:
-            child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'], start_new_session=True)
+            child = subprocess.Popen([sys.executable, '-c', 'import threading; threading.Event().wait()'], start_new_session=True)
             errors = []
             try:
                 with patch('scripts.installed_smoke_section.identities', side_effect=PermissionError):
@@ -55,7 +55,7 @@ class InstalledSmokeTooling(unittest.TestCase):
         script = """
 import os, signal, subprocess, sys
 signal.signal(signal.SIGTERM, signal.SIG_IGN)
-child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])
+child = subprocess.Popen([sys.executable, '-c', 'import threading; threading.Event().wait()'])
 print(child.pid, flush=True)
 child.wait()
 """

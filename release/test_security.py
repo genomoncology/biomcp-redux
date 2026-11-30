@@ -227,7 +227,7 @@ class Screening(unittest.TestCase):
             artifacts, tools = root / "artifacts", root / "tools"
             artifacts.mkdir()
             tools.mkdir()
-            for name in ["secrets.py", "smoke.py", "toolchain.py", "toolchain.json", "public_fixtures.py"]:
+            for name in ["secrets.py", "smoke.py", "test_wait.py", "toolchain.py", "toolchain.json", "public_fixtures.py"]:
                 shutil.copy2(ROOT / "release" / name, tools / name)
             def key():
                 return subprocess.check_output([shutil.which("openssl"), "genpkey", "-algorithm", "RSA",
@@ -495,7 +495,7 @@ class Screening(unittest.TestCase):
             tools, repo = root / "tools", root / "repo"
             tools.mkdir()
             repo.mkdir()
-            for name in ["secrets.py", "smoke.py", "toolchain.py", "toolchain.json"]:
+            for name in ["secrets.py", "smoke.py", "test_wait.py", "toolchain.py", "toolchain.json"]:
                 shutil.copy2(ROOT / "release" / name, tools / name)
             env = {**environment(root), "PATH": os.defpath, "GIT_CONFIG_NOSYSTEM": "1"}
             def git(*args):
@@ -558,7 +558,7 @@ class Screening(unittest.TestCase):
             tools, repo = root / "tools", root / "repo"
             tools.mkdir()
             repo.mkdir()
-            for name in ["secrets.py", "smoke.py", "toolchain.py", "toolchain.json"]:
+            for name in ["secrets.py", "smoke.py", "test_wait.py", "toolchain.py", "toolchain.json"]:
                 shutil.copy2(ROOT / "release" / name, tools / name)
             env = {**environment(root), "PATH": os.defpath, "GIT_CONFIG_NOSYSTEM": "1"}
             def git(*args):

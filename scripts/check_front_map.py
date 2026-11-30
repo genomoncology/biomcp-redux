@@ -85,7 +85,7 @@ def hosted_replies(binary, flags, env, frames):
                 f"http://{ready['listening']}/mcp", data=json.dumps(frame).encode(), method="POST",
                 headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
                          "MCP-Protocol-Version": "2025-11-25", "x-biomcp-use": "academic"})
-            with opener.open(request, timeout=60) as response:
+            with opener.open(request, timeout=machine_wait(60)) as response:
                 body = response.read().decode()
             data = [row[5:] for row in body.splitlines() if row.startswith("data:")]
             replies[frame["id"]] = json.loads(data[-1] if data else body)

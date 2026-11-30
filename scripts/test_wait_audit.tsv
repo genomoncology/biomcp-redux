@@ -1,0 +1,106 @@
+# File, number of sites, matched expression, classification and reason (tab separated).
+crates/biomcp-fetch/src/grpc/dns_tests.rs	1	Deadline::start(Duration::from_millis(50), None).local()	product fetch/dns-deadline: expiry must return before the DNS worker exits
+crates/biomcp-fetch/tests/bundle.rs	1	park_timeout(Duration::from_millis(1))	poll: observes readiness or cleanup at this cadence, with a separate guard
+crates/biomcp-fetch/tests/bundle/download.rs	1	sleep(Duration::from_millis(5))	poll: observes readiness or cleanup at this cadence, with a separate guard
+crates/biomcp-fetch/tests/bundle/shutdown.rs	1	park_timeout(Duration::from_millis(20))	poll: observes readiness or cleanup at this cadence, with a separate guard
+crates/biomcp-fetch/tests/grpc_worker.rs	1	sleep(leg.remaining() + Duration::from_millis(1))	product fetch/grpc_worker: holds a leg until its product deadline passes
+crates/biomcp-fetch/tests/quotas/expiry.rs	1	Deadline::start(budget, Some(&first))	product fetch/quotas: checks virtual quota and deadline ordering
+crates/biomcp-fetch/tests/quotas/expiry.rs	1	Deadline::start(budget, Some(&late))	product fetch/quotas: checks virtual quota and deadline ordering
+crates/biomcp-fetch/tests/record/command_budget.rs	1	Cancellation::with_budget(Duration::from_secs(5),	product fetch/record: verifies the fixed caller cap with virtual replay time
+crates/biomcp-fetch/tests/support/cache_process.rs	1	park_timeout(Duration::from_millis(1)),	poll: observes readiness or cleanup at this cadence, with a separate guard
+crates/biomcp-fetch/tests/support/early.rs	1	recv_timeout(Duration::from_millis(10)) {	poll: observes readiness or cleanup at this cadence, with a separate guard
+crates/biomcp-fetch/tests/support/mod.rs	1	recv_timeout(reply_timeout) {	machine forwarded: the stub receives the shared helper result from its constructor caller
+crates/biomcp-fetch/tests/support/mod.rs	1	with_reply_timeout(reply_timeout: Duration) -> Self {	fixture: declares the stub constructor budget argument
+crates/biomcp-fetch/tests/transport.rs	1	recv_timeout(Duration::from_millis(500))	product fetch/transport: distinguishes early peer arrival from scheduling after the deadline
+crates/biomcp/tests/runner/bundle_sync.rs	1	.elapsed() < Duration::from_secs(1)	product cases/gene-sections/bundle-rate-limit-deadline: early Retry-After refusal must leave time in the sync budget
+crates/biomcp/tests/runner/call_queue.rs	1	"command_timeout_seconds":120	product cases/mcp-call-queue/hosted-client-that-leaves-gives-up-its-place: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	"command_timeout_seconds":120	product cases/mcp-call-queue/stdio-full-queue-refuses-at-once: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	"command_timeout_seconds":2	product cases/mcp-call-queue/hosted-wait-ends-at-call-deadline: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	"command_timeout_seconds":2	product cases/mcp-call-queue/stdio-wait-ends-at-call-deadline: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	"command_timeout_seconds":30	product cases/mcp-call-queue/stdio-burst-over-limit-completes: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	"command_timeout_seconds":60	product cases/mcp-call-queue/hosted-call-waits-for-held-slot: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	"mcp_queue_wait_seconds":120	product cases/mcp-call-queue/hosted-client-that-leaves-gives-up-its-place: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	"mcp_queue_wait_seconds":120	product cases/mcp-call-queue/hosted-wait-ends-at-call-deadline: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	"mcp_queue_wait_seconds":120	product cases/mcp-call-queue/stdio-full-queue-refuses-at-once: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	"mcp_queue_wait_seconds":120	product cases/mcp-call-queue/stdio-wait-ends-at-call-deadline: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	"mcp_queue_wait_seconds":30	product cases/mcp-call-queue/stdio-burst-over-limit-completes: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	"mcp_queue_wait_seconds":60	product cases/mcp-call-queue/hosted-call-waits-for-held-slot: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	set_read_timeout(Some(Duration::from_millis(500)))	product cases/mcp-call-queue/hosted-call-waits-for-held-slot: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	waited < std::time::Duration::from_secs(2) || waited >= std::time::Duration::from_secs(60) {	product cases/mcp-call-queue/stdio-wait-ends-at-call-deadline: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/call_queue.rs	1	waited >= std::time::Duration::from_secs(60) {	product cases/mcp-call-queue/hosted-wait-ends-at-call-deadline: observes held-call silence or the fixed call deadline
+crates/biomcp/tests/runner/configuration.rs	1	"command_timeout_seconds":seconds	product cases/source-controls/health-honors-command-timeout: fixes the operation or queue deadline used by the test
+crates/biomcp/tests/runner/drug_name_load.rs	1	"command_timeout_seconds": COMMAND_SECONDS	product cases/drug-name-search/slow-lookup-stays-complete-at-once: fixes the operation or queue deadline used by the test
+crates/biomcp/tests/runner/first_read.rs	1	"command_timeout_seconds":2	product cases/diagnostic-cdx/first-read-timeout-names-the-wait: fixes the operation or queue deadline used by the test
+crates/biomcp/tests/runner/first_read/limits.rs	1	"command_timeout_seconds":2	product cases/disease-gene-validity/timed-out-first-read-asks-for-sync: fixes the operation or queue deadline used by the test
+crates/biomcp/tests/runner/first_read/limits.rs	1	"command_timeout_seconds":3	product cases/gene-constraint/timed-out-first-read-asks-for-sync: fixes the operation or queue deadline used by the test
+crates/biomcp/tests/runner/first_read/sync_deadline.rs	1	"sync_timeout_seconds":15	product cases/disease-orphadata/sync-deadline-retains-completed-download: fixes the operation or queue deadline used by the test
+crates/biomcp/tests/runner/held_proxy.rs	1	"mcp_queue_wait_seconds":1	product cases/mcp-parity/cancel-stops-work-and-frees-capacity: released slot must become available before held work expires
+crates/biomcp/tests/runner/held_proxy.rs	1	Instant::now() + Duration::from_secs(5)	product cases/mcp-parity/cancel-stops-work-and-frees-capacity: released slot must become available before held work expires
+crates/biomcp/tests/runner/held_proxy.rs	1	recv_timeout(end.saturating_duration_since(Instant::now()))	product cases/mcp-parity/cancel-stops-work-and-frees-capacity: released slot must become available before held work expires
+crates/biomcp/tests/runner/held_proxy.rs	1	sleep(Duration::from_millis(5))	poll: observes readiness or cleanup at this cadence, with a separate guard
+crates/biomcp/tests/runner/hgnc_sync.rs	1	park_timeout(Duration::from_millis(1))	poll: observes readiness or cleanup at this cadence, with a separate guard
+crates/biomcp/tests/runner/hosted_cancel.rs	1	"command_timeout_seconds":120	product cases/mcp-hosted/client-that-leaves-stops-running-call: fixes the operation or queue deadline used by the test
+crates/biomcp/tests/runner/hosted_cancel.rs	1	"mcp_queue_wait_seconds":60	product cases/mcp-hosted/client-that-leaves-stops-running-call: fixes the operation or queue deadline used by the test
+crates/biomcp/tests/runner/hosted_cancel.rs	1	sleep(std::time::Duration::from_millis(100))	fixture: gives the disconnected caller a head start before probing the next call
+crates/biomcp/tests/runner/hosted_cancel.rs	1	sleep(std::time::Duration::from_millis(5))	poll: observes readiness or cleanup at this cadence, with a separate guard
+crates/biomcp/tests/runner/hosted_deadline.rs	1	"command_timeout_seconds":15	product cases/mcp-hosted/replay-partial-at-deadline: fixes the operation or queue deadline used by the test
+crates/biomcp/tests/runner/http_limits.rs	2	"mcp_queue_wait_seconds":1	product cases/mcp-http/framing-resource-deadlines-and-shutdown: asserts the framing deadline or the interval during which readers remain occupied
+crates/biomcp/tests/runner/http_limits.rs	1	Instant::now() + Duration::from_secs(2)	product cases/mcp-http/framing-resource-deadlines-and-shutdown: asserts the framing deadline or the interval during which readers remain occupied
+crates/biomcp/tests/runner/http_limits.rs	1	close_elapsed > Duration::from_secs(8)	product cases/mcp-http/framing-resource-deadlines-and-shutdown: asserts the framing deadline or the interval during which readers remain occupied
+crates/biomcp/tests/runner/http_limits.rs	1	connection_elapsed < Duration::from_secs(2)	product cases/mcp-http/framing-resource-deadlines-and-shutdown: asserts the framing deadline or the interval during which readers remain occupied
+crates/biomcp/tests/runner/http_limits.rs	1	recv_timeout(Duration::from_millis(100)).is_err() {	fixture: drips bytes to distinguish the absolute header budget from idle expiry
+crates/biomcp/tests/runner/http_limits.rs	1	set_read_timeout(Some(left))	product cases/mcp-http/framing-resource-deadlines-and-shutdown: asserts the framing deadline or the interval during which readers remain occupied
+crates/biomcp/tests/runner/pdf_child.rs	1	"command_timeout_seconds": SECONDS	product cases/fda-document-text/pdf-read-stopped-at-time-limit: bounds return from an over-budget PDF read
+crates/biomcp/tests/runner/pdf_child.rs	1	sleep(Duration::from_millis(5))	poll: observes readiness or cleanup at this cadence, with a separate guard
+crates/biomcp/tests/runner/pdf_child.rs	1	took > Duration::from_secs(SECONDS) + SLACK {	product cases/fda-document-text/pdf-read-stopped-at-time-limit: bounds return from an over-budget PDF read
+crates/biomcp/tests/runner/pdf_hosted.rs	1	"command_timeout_seconds": BUDGET	product cases/mcp-hosted/pdf-waits-for-a-short-read: checks that no frame arrives while the read is held
+crates/biomcp/tests/runner/pdf_hosted.rs	1	set_read_timeout(Some(Duration::from_millis(200)))?	product cases/mcp-hosted/pdf-waits-for-a-short-read: checks that no frame arrives while the read is held
+crates/biomcp/tests/runner/pdf_hosted.rs	1	sleep(Duration::from_millis(5))	poll: observes readiness or cleanup at this cadence, with a separate guard
+crates/biomcp/tests/runner/process.rs	1	sleep(Duration::from_millis(10))	poll: observes readiness or cleanup at this cadence, with a separate guard
+crates/biomcp/tests/runner/source_age/name_recovery.rs	1	"command_timeout_seconds":1	product cases/source-data-age/name-recovery/deadline: fixes the operation or queue deadline used by the test
+crates/biomcp/tests/runner/typed_replay.rs	1	sleep(std::time::Duration::from_millis(1100))	fixture: gives the optional clock comparison a distinct coarse timestamp
+release/check_installer.py	1	timeout=30	tool policy: bounds installer download
+release/mutations.py	1	time.time() - args.baseline_seconds)	product python/release.test_mutations: uses the common qualification deadline across native calls
+release/mutations.py	1	timeout=remaining	product python/release.test_mutations: uses the common qualification deadline across native calls
+release/published.py	2	time.sleep(10)	tool policy: bounds public-channel checks and spaces observations
+release/published.py	1	timeout=30	tool policy: bounds public-channel checks and spaces observations
+release/published.py	1	timeout=300	tool policy: bounds public-channel checks and spaces observations
+release/reproduce_scan.py	1	timeout=120	tool policy: bounds security self-test source download
+release/secrets.py	1	time.sleep(DOWNLOAD_RETRY_SECONDS * (attempt + 1))	tool policy: bounds security-tool download and spaces its attempts
+release/secrets.py	1	timeout=DOWNLOAD_TIMEOUT_SECONDS	tool policy: bounds security-tool download and spaces its attempts
+release/smoke.py	1	timeout=timeout	product python/release.test_gate: applies the measured and capped installed-suite qualification policy
+release/test_gate.py	1	timeout=limit	product python/release.test_gate: feeds the installed-suite timeout policy and asserts its expiry
+release/test_mutations.py	3	time.sleep(0.01)	poll: observes readiness or cleanup at this cadence, with a separate guard
+release/test_mutations.py	1	time.time() - 1	product python/release.test_mutations: constructs elapsed or exhausted budget to verify native mutation deadline behavior
+release/test_mutations.py	1	time.time() - 600)	product python/release.test_mutations: constructs elapsed or exhausted budget to verify native mutation deadline behavior
+release/test_mutations.py	1	time.time() - 90 * 60 + remaining,	product python/release.test_mutations: constructs elapsed or exhausted budget to verify native mutation deadline behavior
+release/test_mutations.py	1	timeout=timeout	fixture: records the wait argument for a later assertion
+release/toolchain.py	2	timeout=120	tool policy: bounds pinned-tool download
+scripts/capture_baseline.py	1	time.sleep(.05)	poll: checks thread completion without an elapsed limit
+scripts/capture_baseline.py	1	timeout=20	tool policy: bounds baseline reply acquisition
+scripts/chembl_reach_census.py	2	time.sleep(1)	tool policy: bounds source I/O or spaces public requests
+scripts/chembl_reach_census.py	1	timeout=30	tool policy: bounds source I/O or spaces public requests
+scripts/civic_reach.py	1	timeout=30	tool policy: bounds source I/O
+scripts/fda_dsc_seed.py	1	time.sleep(SPACING_SECONDS)	tool policy: spaces acquisition requests
+scripts/gene_validity_reach.py	1	time.sleep(1)	tool policy: spaces census requests
+scripts/hosted_label_memory.py	1	time.sleep(0.02)	poll: observes readiness or cleanup at this cadence, with a separate guard
+scripts/installed_smoke_section.py	1	stopped.wait(20)	poll: samples process ownership until signalled to stop
+scripts/installed_smoke_section.py	1	time.sleep(0.1)	poll: observes readiness or cleanup at this cadence, with a separate guard
+scripts/nightly_live_check.py	1	time.sleep(args.pause * RETRY_WAIT)	tool policy: spaces requests and repeat observations
+scripts/nightly_live_check.py	1	time.sleep(args.pause)	tool policy: spaces requests and repeat observations
+scripts/nightly_live_check.py	1	timeout=timeout	product python/test_nightly_live_check: the live monitor reports a command timeout at its configured threshold
+scripts/reach_census_common.py	2	time.sleep(RETRY_WAIT)	tool policy: bounds source I/O or spaces requests and transient attempts
+scripts/reach_census_common.py	1	time.sleep(remaining)	tool policy: bounds source I/O or spaces requests and transient attempts
+scripts/reach_census_common.py	1	timeout=30	tool policy: bounds source I/O or spaces requests and transient attempts
+scripts/source_capture.py	1	time.sleep(plan['spacing_seconds'])	tool policy: retains the acquisition plan deadline and spacing
+scripts/source_capture.py	1	timeout=plan['deadline_seconds'] + 2	tool policy: retains the acquisition plan deadline and spacing
+tests/cases/article/fulltext/pmid-detail-deadline.yaml	1	command_timeout_seconds: 1	product cases/article-fulltext/article/fulltext/pmid-detail-deadline.yaml: exercises the configured deadline in replay
+tests/cases/drug/sync-time-limit-raised.yaml	1	"sync_timeout_seconds": 3	product cases/bundle-sync-time-limit/drug/sync-time-limit-raised.yaml: exercises the configured deadline in replay
+tests/cases/drug/sync-time-limit.yaml	1	"sync_timeout_seconds": 1	product cases/bundle-sync-time-limit/drug/sync-time-limit.yaml: exercises the configured deadline in replay
+tests/cases/drug/who-pq-chembl-stalled.yaml	1	"command_timeout_seconds": 15	product cases/drug-who-medicines/drug/who-pq-chembl-stalled.yaml: exercises the configured deadline in replay
+tests/cases/gene/sections/clinvar-budget.yaml	1	"command_timeout_seconds": 1	product cases/gene-clinvar/gene/sections/clinvar-budget.yaml: exercises the configured deadline in replay
+tests/cases/search/drug-names/budget-label.yaml	1	"command_timeout_seconds": 9	product cases/drug-name-search/search/drug-names/budget-label.yaml: exercises the configured deadline in replay
+tests/cases/search/drug-names/budget.yaml	1	"command_timeout_seconds": 2	product cases/drug-name-search/search/drug-names/budget.yaml: exercises the configured deadline in replay
+tests/cases/search/drug-names/chembl-stalled.yaml	1	"command_timeout_seconds": 9	product cases/drug-name-search/search/drug-names/chembl-stalled.yaml: exercises the configured deadline in replay
+tests/cases/search/drug-names/unknown.yaml	1	"command_timeout_seconds": 9	product cases/drug-name-search/search/drug-names/unknown.yaml: exercises the configured deadline in replay
+tests/cases/variant/normalize-transcript-fit-deadline.yaml	1	"transcript_fit_seconds": 1	product cases/variant-identity/variant/normalize-transcript-fit-deadline.yaml: exercises the configured deadline in replay

@@ -14,9 +14,9 @@ import time
 import threading
 
 if __package__:
-    from .test_wait import machine_wait
+    from .test_wait import WAIT_MULTIPLIER, machine_wait
 else:
-    from test_wait import machine_wait
+    from test_wait import WAIT_MULTIPLIER, machine_wait
 
 SCHEMA_ID = "biomcp.problem/2"
 
@@ -70,6 +70,8 @@ def environment(root):
     # Winsock needs the operating system directory, even without a console.
     if os.name == "nt" and "SystemRoot" in os.environ:
         env["SystemRoot"] = os.environ["SystemRoot"]
+    if WAIT_MULTIPLIER in os.environ:
+        env[WAIT_MULTIPLIER] = os.environ[WAIT_MULTIPLIER]
     return env
 
 
