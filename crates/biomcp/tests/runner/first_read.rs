@@ -5,6 +5,7 @@ mod gtr;
 mod limits;
 mod parity;
 mod publisher;
+mod sync_deadline;
 
 use super::{configuration::invoke, launch::Environment, network_stub::Stub};
 use libtest_mimic::Trial;
@@ -40,6 +41,7 @@ pub(super) fn trials() -> Vec<Trial> {
     trials.extend(limits::trials());
     trials.extend(parity::trials());
     trials.extend(publisher::trials());
+    trials.extend(sync_deadline::trials());
     trials
 }
 
