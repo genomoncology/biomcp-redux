@@ -27,13 +27,19 @@ pub(super) fn card(card: &PhenotypeTermCard) -> Option<Card<'_>> {
     }
 }
 
-pub(super) fn monarch(cx: &Ctx<'_>, deadline: Deadline<'_>, q: &PhenotypeGet, out: &mut Outcome) {
+pub(super) fn monarch(
+    cx: &Ctx<'_>,
+    deadline: Deadline<'_>,
+    q: &PhenotypeGet,
+    out: &mut Outcome,
+    record: Option<biodata::Text>,
+) {
     let leg = cx.fetch.leg(&ols::SPEC, deadline).fresh(cx.fresh);
     let reply = ols::ancestors(&leg, q.id());
     let error = reply.as_ref().err().copied();
     out.sources
         .push(status::source(Source::Ols, leg.finish(), error));
-    super::problem(out, Source::Ols, q.id().as_str().parse().ok());
+    super::problem(out, Source::Ols, record);
     let ids = match reply {
         Ok(Some(page)) if page.obsolete => {
             out.problems.extend(page.problems);

@@ -25,8 +25,9 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
     let mut out = empty(super::sections::empty(q));
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
+    let record: Option<Text> = q.id().as_str().parse().ok();
     let obsolete = match load(cx, q, deadline, &mut out) {
-        Ok(Some((rows, token))) => apply(cx, q, deadline, &mut out, rows, token),
+        Ok(Some((rows, token))) => apply(cx, q, deadline, &mut out, rows, token, record.clone()),
         Ok(None) => false,
         Err(error) => {
             out.local = status::local(error);
@@ -36,7 +37,7 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
             false
         }
     };
-    problem(&mut out, source(q), q.id().as_str().parse().ok());
+    problem(&mut out, source(q), record);
     recovery(&mut out, Request::GetPhenotype(q.restart()));
     if !obsolete && q.section() == Some(biomcp_types::PhenotypeSection::Hierarchy) {
         // Offered whether or not Monarch answered: OLS does not depend on it.
@@ -52,9 +53,10 @@ fn apply(
     out: &mut Outcome,
     rows: Rows,
     token: Option<Text>,
+    record: Option<Text>,
 ) -> bool {
     match obsolete::card(&rows.0) {
-        Some(obsolete::Card::Monarch) => obsolete::monarch(cx, deadline, q, out),
+        Some(obsolete::Card::Monarch) => obsolete::monarch(cx, deadline, q, out, record),
         Some(obsolete::Card::Hpo(replacement)) => {
             obsolete::apply(
                 out,

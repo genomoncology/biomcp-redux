@@ -32,47 +32,50 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
     let mut source = status::source(Source::Monarch, leg.finish(), error);
     source.notices.push(monarch::phenotype_scope());
     out.sources.push(source);
+    let record: Option<biodata::Text> = q.id().as_str().parse().ok();
     out.local = error.and_then(status::local);
-    if matches!(held, Some(Ok(true))) {
-        super::obsolete::monarch(cx, deadline, q, &mut out);
-    } else if let Ok(page) = reply {
+    if let Ok(page) = reply {
         out.include_refusals(page.refusals);
         out.problems.extend(page.problems);
-        let returned = page.items.len() as u32;
-        out.page = Some(PageInfo {
-            offset: q.section_offset(),
-            returned,
-            total: page.total,
-            pool: None,
-            truncated: None,
-        });
-        pivots(&mut out, q, &page.items);
-        if page.received > 0
-            && u64::from(q.section_offset()) + u64::from(page.received) < page.total
-        {
-            out.next.push(crate::next::Step::new(
-                StepKind::Page,
-                &[Source::Monarch],
-                run(Request::GetPhenotype(q.at_section_offset(
-                    q.section_offset().saturating_add(page.received),
-                ))),
-            ));
-        }
-        out.body = body(
-            q,
-            page.items,
-            page.components,
-            page.metadata
-                .fetched
-                .and_then(|value| u64::try_from(value).ok()),
-        );
-        match held {
-            // Monarch holds the term: no direct associations is a complete answer.
-            Some(Err(e)) => crate::status::item(&mut out, false, !unknown(&e), false),
-            _ => crate::status::item(&mut out, true, false, false),
+        if matches!(held, Some(Ok(true))) {
+            super::obsolete::monarch(cx, deadline, q, &mut out, record.clone());
+        } else {
+            let returned = page.items.len() as u32;
+            out.page = Some(PageInfo {
+                offset: q.section_offset(),
+                returned,
+                total: page.total,
+                pool: None,
+                truncated: None,
+            });
+            pivots(&mut out, q, &page.items);
+            if page.received > 0
+                && u64::from(q.section_offset()) + u64::from(page.received) < page.total
+            {
+                out.next.push(crate::next::Step::new(
+                    StepKind::Page,
+                    &[Source::Monarch],
+                    run(Request::GetPhenotype(q.at_section_offset(
+                        q.section_offset().saturating_add(page.received),
+                    ))),
+                ));
+            }
+            out.body = body(
+                q,
+                page.items,
+                page.components,
+                page.metadata
+                    .fetched
+                    .and_then(|value| u64::try_from(value).ok()),
+            );
+            match held {
+                // Monarch holds the term: no direct associations is a complete answer.
+                Some(Err(e)) => crate::status::item(&mut out, false, !unknown(&e), false),
+                _ => crate::status::item(&mut out, true, false, false),
+            }
         }
     }
-    problem(&mut out, Source::Monarch, q.id().as_str().parse().ok());
+    problem(&mut out, Source::Monarch, record);
     recovery(&mut out, Request::GetPhenotype(q.clone()));
     command.finish(deadline.remaining());
     out
