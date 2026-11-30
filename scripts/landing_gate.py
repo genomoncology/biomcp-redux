@@ -4,7 +4,7 @@ import sys
 import time
 
 # Rights, audit and secrets take seconds and need no build, so they stop a bad
-# change before the compile in pre-job. The first-read check proves the documented
+# change before pre-job runs the script tests and compiles. The first-read check proves the documented
 # examples and first read against the debug binary pre-job builds. Changed-library-tests
 # runs the library tests of the crates the branch changed, so a ticket's own tests run (0914).
 # Changed-tool-proofs runs the tooling proofs the branch changed, so a broken proof fails the
