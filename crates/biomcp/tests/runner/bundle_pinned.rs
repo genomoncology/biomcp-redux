@@ -50,7 +50,10 @@ fn read(scenario: Scenario) -> Result<(), String> {
     let mut config = json!({"proxy":format!("http://{}",stub.address),"ca_bundle":ca,
         "disable_sources":["oncokb"],"hosted_bundle_refresh":scenario != Scenario::Disabled});
     if scenario == Scenario::Failure {
-        config["hosted_bundle_refresh_interval_seconds"] = json!(2);
+        config
+            .as_object_mut()
+            .ok_or("hosted test config must be an object")?
+            .insert("hosted_bundle_refresh_interval_seconds".into(), json!(2));
     }
     env.config(&config).map_err(|e| e.to_string())?;
     invoke(&env, args(&["get", "gene", "ODC1"]), 0)?;
@@ -145,7 +148,7 @@ fn scheduled(
         event(server, "published")?;
         let after = call(server, &["get", "gene", "ODC1"])?;
         let source = checked(&after, "complete", "ok", NEW_NAME)?;
-        if !notice(source).is_some_and(|date| !date.contains(OLD_DATE))
+        if notice(source).is_none_or(|date| date.contains(OLD_DATE))
             || after.to_string().contains(OLD_NAME)
         {
             return Err(format!(
