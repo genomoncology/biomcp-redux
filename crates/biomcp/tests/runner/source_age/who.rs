@@ -108,6 +108,7 @@ pub(super) fn stale_alias_miss() -> Check {
             record["exchanges"][0] = json!({
                 "status": 200,
                 "content_type": "application/json",
+                "delay_ms": 0,
                 "body": {"kind": "json", "value": {"total": 0, "hits": []}}
             });
             crate::runner::response_cases::cache_acquisition(
