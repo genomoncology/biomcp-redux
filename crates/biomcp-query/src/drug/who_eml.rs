@@ -18,7 +18,8 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     let (result, aliased) = read_listings(cx, query, &leg, deadline.remaining());
     let error = result.as_ref().err().copied();
     out.local = error.and_then(status::local);
-    let read = source(leg, error);
+    let mut read = status::source(Source::WhoEml, leg.finish(), error);
+    read.guide(EML_SCOPE);
     let stale = read.state == SourceState::Stale;
     out.sources.push(read);
     if let Some(aliased) = aliased {
@@ -150,7 +151,9 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let result = who_eml::medicines(&leg, name.as_str());
     let error = result.as_ref().err().copied();
     out.local = error.and_then(status::local);
-    out.sources.push(source(leg, error));
+    let mut read = status::source(Source::WhoEml, leg.finish(), error);
+    read.guide(EML_SCOPE);
+    out.sources.push(read);
     // A failed read is already in `sources`; the reply keeps no rows.
     let hits = match result {
         Ok(hits) => hits,
@@ -173,12 +176,5 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     out
 }
 
-fn source(
-    leg: biomcp_fetch::Leg<'_>,
-    error: Option<biomcp_fetch::RequestError>,
-) -> biomcp_types::SourceOutcome {
-    let mut report = status::source(Source::WhoEml, leg.finish(), error);
-    report.guide("Electronic WHO model lists cover listed medicines, excluding rejected applications and delisted medicines. \
-         Official WHO PDFs are authoritative.");
-    report
-}
+const EML_SCOPE: &str = "Electronic WHO model lists cover listed medicines, excluding rejected applications and delisted medicines. \
+    Official WHO PDFs are authoritative.";

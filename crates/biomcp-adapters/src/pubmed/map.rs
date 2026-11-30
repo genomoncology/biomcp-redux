@@ -1,3 +1,4 @@
+use super::date::date;
 use super::raw::{Summary, SummaryRow, SummaryValue};
 use crate::mapped::record as record_text;
 use crate::mapped::{Problems, field_text, push_problem};
@@ -200,63 +201,6 @@ fn publication_types(value: Option<Field<Vec<Field<String>>>>, context: &mut Pro
         })
         .filter_map(|s| publication_type(s.as_str()))
         .collect()
-}
-fn date(s: &str) -> Result<PartialDate, biomcp_fetch::BadReply> {
-    let (year, period, day) = date_parts(s)?;
-    if period.is_some_and(is_period) {
-        return PartialDate::new(year, None, None).map_err(|_| biomcp_fetch::BadReply);
-    }
-    let month = period.map(month).transpose()?;
-    PartialDate::new(year, month, day).map_err(|_| biomcp_fetch::BadReply)
-}
-fn date_parts(s: &str) -> Result<(u16, Option<&str>, Option<u8>), biomcp_fetch::BadReply> {
-    let mut words = s.split_whitespace();
-    let year = words
-        .next()
-        .ok_or(biomcp_fetch::BadReply)?
-        .parse()
-        .map_err(|_| biomcp_fetch::BadReply)?;
-    let month = words.next();
-    let day = words
-        .next()
-        .map(str::parse)
-        .transpose()
-        .map_err(|_| biomcp_fetch::BadReply)?;
-    if words.next().is_some() || day.is_some_and(|day| !(1..=31).contains(&day)) {
-        return Err(biomcp_fetch::BadReply);
-    }
-    Ok((year, month, day))
-}
-/// Retain the stated year for a season or month range, the shared precision of the period.
-pub(super) fn period_date(s: &str) -> Option<PartialDate> {
-    let (year, period, _) = date_parts(s).ok()?;
-    is_period(period?)
-        .then(|| PartialDate::new(year, None, None).ok())
-        .flatten()
-}
-fn is_period(value: &str) -> bool {
-    const SEASONS: &[&str] = &["Spring", "Summer", "Fall", "Autumn", "Winter"];
-    SEASONS.iter().any(|name| name.eq_ignore_ascii_case(value))
-        || value.split_once('-').is_some_and(|(first, last)| {
-            first.len() == 3
-                && last.len() == 3
-                && month(first)
-                    .ok()
-                    .zip(month(last).ok())
-                    .is_some_and(|(a, b)| a <= b)
-        })
-}
-pub(super) fn month(value: &str) -> Result<u8, biomcp_fetch::BadReply> {
-    if let Ok(month) = value.parse() {
-        return Ok(month);
-    }
-    [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-    ]
-    .iter()
-    .position(|m| *m == value)
-    .and_then(|m| u8::try_from(m + 1).ok())
-    .ok_or(biomcp_fetch::BadReply)
 }
 pub(crate) fn publication_type(s: &str) -> Option<P> {
     Some(match s {

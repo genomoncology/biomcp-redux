@@ -37,9 +37,9 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &DiagnosticGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&gtr::SPEC, deadline);
+    let mut superseded = false;
     let result = gtr::get(&leg, q, id);
     let error = result.as_ref().err().copied();
-    let mut superseded = false;
     if let Ok(record) = result {
         let query = record
             .info

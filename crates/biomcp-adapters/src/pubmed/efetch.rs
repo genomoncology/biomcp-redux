@@ -270,17 +270,16 @@ pub(super) fn pubdate(
 ) -> Result<Option<PartialDate>, BadReply> {
     let Some(node) = node else { return Ok(None) };
     let Some(year) = node.value(&["Year"])? else {
-        let period = node
-            .value(&["MedlineDate"])?
-            .as_deref()
-            .and_then(super::map::period_date);
-        return Ok(problems.required(field, period));
+        return Ok(match node.value(&["MedlineDate"])? {
+            Some(value) => problems.optional(field, Some(super::date::period_date(&value))),
+            None => problems.required(field, None),
+        });
     };
     let month = node.value(&["Month"])?;
     let day = node.value(&["Day"])?;
     let value = (|| {
         let year = year.parse().map_err(|_| BadReply)?;
-        let month = month.as_deref().map(super::map::month).transpose()?;
+        let month = month.as_deref().map(super::date::month).transpose()?;
         let day = day
             .as_deref()
             .map(str::parse)

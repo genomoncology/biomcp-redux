@@ -1,7 +1,7 @@
 use super::{empty, searched, unsupported};
 use crate::{Action, Bundle, Ctx, Outcome, status};
 use biomcp_adapters::ddinter;
-use biomcp_fetch::{Leg, RequestError};
+use biomcp_fetch::RequestError;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     DrugGet, DrugInteractions, DrugPage, DrugSearch, DrugSection, DrugSource, PageInfo, Request,
@@ -25,7 +25,8 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let result = ddinter::search(&leg, name.as_str());
     let error = result.as_ref().err().copied();
     out.local = error.and_then(status::local);
-    out.sources.push(source(leg, error));
+    out.sources
+        .push(status::source(Source::Ddinter, leg.finish(), error));
     if let Ok(mapped) = result {
         out.include_refusals(mapped.refusals);
         out.problems.extend(mapped.problems);
@@ -41,6 +42,7 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         };
         searched(query, cx.fresh, page, &mut out);
     }
+    export_date(&mut out, error);
     sync_step(&mut out);
     command.finish(deadline.remaining());
     out
@@ -98,11 +100,13 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
         Err(error) => (None, Some(error)),
     };
     out.local = error.and_then(status::local);
-    out.sources.push(source(leg, error));
+    out.sources
+        .push(status::source(Source::Ddinter, leg.finish(), error));
     if let Some(found) = found {
         let unavailable = !out.incomplete.is_empty();
         status::item(&mut out, found, false, unavailable);
     }
+    export_date(&mut out, error);
     sync_step(&mut out);
     // The partner's other-source lookups join the reply after DDInter's own outcome.
     if let Some(aliased) = aliased {
@@ -276,16 +280,23 @@ fn sync_step(out: &mut Outcome) {
     }
 }
 
-fn source(leg: Leg<'_>, error: Option<RequestError>) -> biomcp_types::SourceOutcome {
-    let mut report = status::source(Source::Ddinter, leg.finish(), error);
-    if error.is_none() {
+fn export_date(out: &mut Outcome, error: Option<RequestError>) {
+    if error.is_none()
+        && let Some(report) = out
+            .sources
+            .iter_mut()
+            .find(|source| source.source == Source::Ddinter)
+    {
         report
             .notices
             .push(biomcp_types::SourceNotice::RequestGuidance {
-                data_date: Some("2020-09-04".into()),
-                message: "DDInter's legacy v1.0 export was last updated on 2020-09-04.".into(),
+                data_date: Some(ddinter::EXPORT_DATE.into()),
+                message: format!(
+                    "DDInter's legacy v1.0 export was last updated on {}.",
+                    ddinter::EXPORT_DATE
+                )
+                .into(),
                 retry_after_seconds: None,
             });
     }
-    report
 }

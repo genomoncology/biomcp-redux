@@ -47,7 +47,11 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &AuthorGet) -> Outcome {
         if outcome.state == SourceState::Stale && state == Status::Complete {
             state = crate::status::item_status(true, false, true);
         }
-        keep_source(&mut out, outcome);
+        if let Some(existing) = out.sources.iter_mut().find(|s| s.source == source) {
+            status::retain_source_state(existing, &outcome);
+        } else {
+            out.sources.push(outcome);
+        }
         let card = reply.ok().and_then(|mapped| {
             out.include_refusals(mapped.refusals);
             out.problems.extend(mapped.problems);
@@ -59,6 +63,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &AuthorGet) -> Outcome {
             card,
         });
     }
+    orcid_scope(&mut out);
     status::get(&mut out, items.iter().map(|i| i.status));
     recovery(cx, &mut out, Request::GetAuthor(q.clone()));
     for item in &items {
@@ -81,19 +86,18 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &AuthorGet) -> Outcome {
     out
 }
 
-fn keep_source(out: &mut Outcome, mut outcome: biomcp_types::SourceOutcome) {
-    if let Some(existing) = out.sources.iter_mut().find(|s| s.source == outcome.source) {
-        status::retain_source_state(existing, &outcome);
-        return;
-    }
-    if outcome.source == Source::Orcid {
-        outcome.guide(format!(
+fn orcid_scope(out: &mut Outcome) {
+    if let Some(source) = out
+        .sources
+        .iter_mut()
+        .find(|source| source.source == Source::Orcid)
+    {
+        source.guide(format!(
             "ORCID cards show the public name only. Author papers lists public works. \
              Employment and funding are outside these routes. Each ORCID reply is limited to {} MiB.",
             biomcp_adapters::orcid::MAX_BODY_MIB
         ));
     }
-    out.sources.push(outcome);
 }
 
 fn cards(query: &AuthorGet, items: Vec<AuthorCardItem>) -> biomcp_types::ReplyData {
