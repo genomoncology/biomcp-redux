@@ -152,7 +152,7 @@ fn refused() -> Check {
             }
             let missing = call_exit(&env, &replay, &["search", "study", "atlas"], 4)?;
             if missing.get("result").is_some()
-                || missing.pointer("/sources/0/state") != Some(&json!("syncing"))
+                || missing.pointer("/sources/0/reason") != Some(&json!("offline"))
             {
                 return Err(format!("refused refresh activated a catalog: {missing}"));
             }

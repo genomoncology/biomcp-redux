@@ -9,8 +9,8 @@ pub(super) fn answer_resume(
 ) {
     match scenario {
         "ignored" => request.respond(200, "ETag: \"two\"\r\n", TSV),
-        "412" => {
-            request.respond(412, "", "");
+        "412" | "416" => {
+            request.respond(if scenario == "412" { 412 } else { 416 }, "", "");
             let next = server.next();
             assert!(
                 !next.text.to_ascii_lowercase().contains("range:"),

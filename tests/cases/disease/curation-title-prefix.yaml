@@ -6,7 +6,7 @@ steps:
   - run: [get, disease, Fanconi anemia, gene-validity, --source-title-prefix]
     expect:
       /status: partial
-      /sources/*/state: [ok, syncing]
+      /sources/*/state: [ok, failed]
       /result/coverage/*/source: [clingen]
       /result/coverage/0/export_rows: 3
       /page/total: 2

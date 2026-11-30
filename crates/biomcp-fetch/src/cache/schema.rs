@@ -185,6 +185,7 @@ impl Cache {
              END;",
         ).map_err(db_error)?;
         add_first_read_backoff(&tx)?;
+        crate::bundle::first::initialize_reason(&tx)?;
         tx.execute(
             "INSERT INTO meta(owner,version) VALUES (?1,?2) ON CONFLICT(owner) DO UPDATE SET version=excluded.version",
             (OWNER, VERSION),
