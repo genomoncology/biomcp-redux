@@ -73,6 +73,7 @@
         "--source",
         "fda-device-recall"
       ],
+      "exit": 1,
       "expect": {
         "/status": "absent",
         "/sources/0/state": "ok"
