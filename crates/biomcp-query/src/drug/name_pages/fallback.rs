@@ -71,10 +71,10 @@ pub(in crate::drug::resolve) fn ema(
     get: &DrugGet,
     query: &DrugSearch,
 ) -> (Outcome, Vec<(Rank, DrugHeader)>) {
-    let veterinary = std::cell::Cell::new(false);
+    let mut veterinary = false;
     let (mut out, candidates) = native_names(cx, query, &biomcp_adapters::ema::SPEC, |leg, _| {
         let found = biomcp_adapters::ema::search_names(leg, get.input().as_str())?;
-        veterinary.set(found.veterinary);
+        veterinary = found.veterinary;
         let rows = found.rows;
         let candidates = rows
             .value
@@ -95,7 +95,7 @@ pub(in crate::drug::resolve) fn ema(
             refusals: rows.refusals,
         })
     });
-    if veterinary.get() {
+    if veterinary {
         crate::drug::ema::scope_notice(&mut out, candidates.is_empty());
     }
     (out, candidates)
