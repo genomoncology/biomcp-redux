@@ -9,8 +9,10 @@ use std::path::Path;
 
 /// As many searches as the agent bench ran side by side.
 const AT_ONCE: usize = 25;
-// Allow one second of command budget per competing process for wall-clock work.
-const COMMAND_SECONDS: usize = AT_ONCE;
+// Half a second of command budget per competing process for wall-clock work. It stays below
+// MyChem's 15-second source deadline, so a lookup that took the whole command would leave the
+// search nothing and fail this test.
+const COMMAND_SECONDS: usize = AT_ONCE / 2;
 const TERM: &str = "Canonical therapy";
 
 pub(super) fn trials() -> Vec<libtest_mimic::Trial> {
