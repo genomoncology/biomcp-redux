@@ -1,5 +1,6 @@
 //! Page independent ClinGen and GenCC disease validity assertions.
 use super::page::{empty, page_info, run, slice};
+use super::validity_classification;
 use crate::{Action, Bundle, Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_adapters::{CurationLookup, CurationMatches, clingen, gencc, received_date};
@@ -30,6 +31,14 @@ static PUBLISHERS: [Publisher; 2] = [
 ];
 
 pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outcome {
+    let listed = query
+        .classification()
+        .map(|label| validity_classification::listed(label, selected));
+    let query = &match listed {
+        Some(Err(error)) => return empty(biomcp_types::ReplyData::Usage(error)),
+        Some(Ok(label)) => query.with_classification(label),
+        None => query.clone(),
+    };
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let mut out = empty(body(query, Vec::new(), Vec::new()));
@@ -56,6 +65,13 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
                 source.notices.push(guidance(
                     "Coverage excludes curations for descendant diseases.".into(),
                 ));
+                if coverage.is_empty() {
+                    source.notices.push(order_notice(selected));
+                }
+                let labels = result.rows.value.iter().filter_map(classification_of);
+                if let Some(notice) = unlisted_notice(source.source, labels.map(Text::as_str)) {
+                    source.notices.push(notice);
+                }
                 let matched = result.rows.value.len() as u64;
                 let before = rows.len();
                 rows.extend(
@@ -88,7 +104,19 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
         out.sources.push(source);
     }
     let (items, total) = slice(rows, query);
-    for source in &mut out.sources {
+    count_returned(&mut out.sources, &items);
+    let returned = items.len() as u32;
+    out.page = Some(page_info(query.section_offset(), returned, total));
+    out.next
+        .extend(next_page(cx, query, selected, returned, total));
+    out.body = body(query, items, coverage);
+    status::search_for(&mut out, selected);
+    command.finish(deadline.remaining());
+    out
+}
+
+fn count_returned(sources: &mut [SourceOutcome], items: &[DiseaseCuration]) {
+    for source in sources {
         if source.count.is_some() {
             source.retrieved_count = Some(
                 items
@@ -98,14 +126,6 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
             );
         }
     }
-    let returned = items.len() as u32;
-    out.page = Some(page_info(query.section_offset(), returned, total));
-    out.next
-        .extend(next_page(cx, query, selected, returned, total));
-    out.body = body(query, items, coverage);
-    status::search_for(&mut out, selected);
-    command.finish(deadline.remaining());
-    out
 }
 
 fn next_page(
@@ -168,6 +188,32 @@ fn guidance(message: String) -> SourceNotice {
     }
 }
 
+fn order_notice(selected: &[Source]) -> SourceNotice {
+    let message = if selected.len() > 1 {
+        "Rows are ordered by publisher, ClinGen first and then GenCC, in each publisher's export order."
+    } else {
+        "Rows follow the publisher's export order."
+    };
+    guidance(message.into())
+}
+
+fn unlisted_notice<'a>(
+    source: Source,
+    labels: impl Iterator<Item = &'a str>,
+) -> Option<SourceNotice> {
+    let mut unlisted: Vec<&str> = labels
+        .filter(|label| !validity_classification::is_listed(source, label))
+        .collect();
+    unlisted.sort_unstable();
+    unlisted.dedup();
+    (!unlisted.is_empty()).then(|| {
+        guidance(format!(
+            "The export uses classification labels that --classification does not accept yet: {}. These rows are returned when --classification is not given.",
+            unlisted.join(", ")
+        ))
+    })
+}
+
 impl Publisher {
     fn fetch(
         &self,
@@ -195,15 +241,18 @@ fn refresh(out: &mut Outcome, bundle: Bundle) {
 }
 
 fn matches(query: &DiseaseGet, row: &DiseaseCuration) -> bool {
-    let (classification, submitter) = match row {
-        DiseaseCuration::ClinGen { assertion: row, .. } => {
-            (row.classification.as_ref(), row.expert_panel.as_ref())
-        }
-        DiseaseCuration::Gencc { assertion: row, .. } => {
-            (row.classification.as_ref(), row.submitter.as_ref())
-        }
+    let submitter = match row {
+        DiseaseCuration::ClinGen { assertion: row, .. } => row.expert_panel.as_ref(),
+        DiseaseCuration::Gencc { assertion: row, .. } => row.submitter.as_ref(),
     };
-    same(query.classification(), classification) && same(query.submitter(), submitter)
+    same(query.classification(), classification_of(row)) && same(query.submitter(), submitter)
+}
+
+fn classification_of(row: &DiseaseCuration) -> Option<&Text> {
+    match row {
+        DiseaseCuration::ClinGen { assertion: row, .. } => row.classification.as_ref(),
+        DiseaseCuration::Gencc { assertion: row, .. } => row.classification.as_ref(),
+    }
 }
 
 fn same(requested: Option<&Text>, stated: Option<&Text>) -> bool {
