@@ -123,7 +123,7 @@ fn reader(env: &Environment, publish: mpsc::Sender<()>, expires: bool) -> Result
         let environment = env;
         let destination = &observations;
         scope.spawn(move || {
-            let result = read_result(environment, destination);
+            let result = read_result(environment, destination, expires);
             let _ = done.send(result);
         });
         let admission = if expires {
@@ -162,13 +162,15 @@ fn reader(env: &Environment, publish: mpsc::Sender<()>, expires: bool) -> Result
                 .map_err(|e| e.to_string())??,
         };
         let valid = if expires {
+            let reached_bundle_wait = reader_waiting(&observations);
             value
                 .get("sources")
                 .and_then(Value::as_array)
                 .is_some_and(|sources| {
                     sources.iter().any(|source| {
-                        source.get("source") == Some(&json!("gencc"))
-                            && source.get("reason") == Some(&json!("deadline-exceeded"))
+                        source.get("reason") == Some(&json!("deadline-exceeded"))
+                            && (!reached_bundle_wait
+                                || source.get("source") == Some(&json!("gencc")))
                     })
                 })
         } else {
@@ -234,7 +236,8 @@ fn read_result(env: &Environment, observations: &std::path::Path) -> Result<Valu
     fs::write(env.root().join("reader-phase.json"), phase.to_string())
         .map_err(|e| e.to_string())?;
     writeln!(std::io::stdout(), "GENCC_READER_PHASE {phase}").map_err(|e| e.to_string())?;
-    if !output.status.success() || value.get("local_error").is_some() || !output.stderr.is_empty() {
+    let expected_exit = output.status.success() || expires && output.status.code() == Some(4);
+    if !expected_exit || value.get("local_error").is_some() || !output.stderr.is_empty() {
         return Err(format!(
             "reader failed: {phase}; stderr: {}; stdout: {value}",
             String::from_utf8_lossy(&output.stderr)
