@@ -115,6 +115,17 @@ impl ProteinQuery {
             format!("p.{three}"),
         ]
     }
+
+    /// Literal spellings for SnpEff, which also writes stop-gains with a three-letter residue and `*`.
+    pub(crate) fn snpeff_forms(&self) -> impl Iterator<Item = String> {
+        let star = self.to.and_then(|to| {
+            let (alternate, _) = AMINO.get(to)?;
+            let (_, residue) = AMINO.get(self.from)?;
+            (*alternate == "*").then(|| format!("{residue}{}*", self.position))
+        });
+        let prefixed = star.as_ref().map(|form| format!("p.{form}"));
+        self.forms().into_iter().chain(star).chain(prefixed)
+    }
 }
 
 impl ProteinQuery {
