@@ -17,7 +17,7 @@ use biomcp_types::{
 /// Keep the brand lookup and any research-code evidence shared across alias attempts.
 #[derive(Default)]
 pub(super) struct LabelFallback {
-    first_candidate: Option<Text>,
+    attempted: bool,
     research_names: Vec<Text>,
 }
 
@@ -32,8 +32,8 @@ impl LabelFallback {
     ) -> Option<Vec<Outcome>> {
         let input = queries.first()?.input();
         let deadline = lookup_deadline(cx);
-        if self.first_candidate.is_none() {
-            self.first_candidate = Some(name.clone());
+        if !self.attempted {
+            self.attempted = true;
             let original = applications(cx, input, true, evidence)?;
             match original.as_slice() {
                 [application] => {
@@ -82,20 +82,19 @@ impl LabelFallback {
     }
 
     pub(super) fn offer_candidate(&self, out: &mut Outcome, input: &Text, fresh: bool) {
-        let Some(name) = &self.first_candidate else {
+        if !self.attempted {
             return;
-        };
+        }
         notice(
             out,
             DrugSource::OpenfdaLabel,
             format!(
-                "openFDA did not resolve {input:?} by name. No label could be verified for its application. The name {name:?} may find candidates.",
+                "openFDA did not resolve {input:?} by name. No label could be verified for its application. Search openFDA labels for {input:?} to find candidates, which may include combination products.",
                 input = input.as_str(),
-                name = name.as_str(),
             ),
         );
         if let Some(search) = crate::next::checked(
-            DrugSearch::named(name.clone(), DrugSource::OpenfdaLabel, 10),
+            DrugSearch::named(input.clone(), DrugSource::OpenfdaLabel, 10),
             Source::OpenfdaLabel,
             &mut out.problems,
         ) {
