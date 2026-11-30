@@ -293,7 +293,11 @@ mod tests {
 
     #[test]
     fn a_label_missing_from_the_publisher_list_is_named() {
-        let rows = [gencc("Refuted Evidence"), gencc("Refuted"), gencc("Refuted")];
+        let rows = [
+            gencc("Refuted Evidence"),
+            gencc("Refuted"),
+            gencc("Refuted"),
+        ];
         let Some(SourceNotice::RequestGuidance { message, .. }) =
             unlisted_notice(Source::Gencc, &rows)
         else {
