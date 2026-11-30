@@ -26,5 +26,14 @@
       "drugsfda/5bf7741ac3b11bfaa9b8457a4212a97f7fcdefc2e35460c12cd64fd927dc75fb.json": "165652f1800ae11c9ccdef3c7a51e7d709a10badb411cc98d6d8556e13d32ea4",
       "drugsfda/d2929e88d84cead7688796ed3e43230d64897a477554e9df4bc57296804dc90b.json": "504ae0e52f9b1bde4e7bcdf2cf7ccd1f32b1d5dd5b1bb96592f4b8ec4fe25cf5"
     }
+  },
+  "nonsense_capture": {
+    "capture_job": "j51068",
+    "recorded_on_utc": "2026-11-30",
+    "command": "search drug qzxvbnt --source drugsfda",
+    "recording_sha256": {
+      "drugsfda/174b262222b477ec0ae6899b28e04d1fcb92b079d07ad4a93b8bbd5cf9cd6b95.json": "7d1473c2f37208c11466b31deb12312f43cff936f4bd2c634c4e7e14637982f6",
+      "drugsfda/3a2fd781e15f852b2c60d9bc8dc19a83ec7f3628dc29d899fc13da6dae2f7556.json": "c3366c728c31fb4fa44e3c21bf1c5487a260f7482036559bb1ac8f4879bf65b7"
+    }
   }
 }
