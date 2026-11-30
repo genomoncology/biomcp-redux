@@ -87,12 +87,13 @@ fn clinical(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32) {
         .with_query(query.clone())
     };
     let mut consumed = 0;
+    let mut total = 0;
     let mut problems = Vec::new();
     let mut refusals = biomcp_adapters::Refusal::None;
     let reply = clinpgx::search(&leg, query).map(|rows| {
         refusals = rows.refusals;
         problems = rows.problems;
-        let total = rows.value.len() as u64;
+        total = rows.value.len() as u64;
         let items: Vec<_> = rows
             .value
             .into_iter()
@@ -102,8 +103,12 @@ fn clinical(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32) {
         consumed = items.len() as u32;
         body(items, total)
     });
+    let answered = reply.is_ok();
     let mut out = finish(leg, reply, body(vec![], 0), query.source().source());
     out.include_refusals(refusals);
+    if answered {
+        super::clinpgx_identity::collection_status(&mut out, total);
+    }
     status::append(&mut out.problems, problems);
     (out, consumed)
 }

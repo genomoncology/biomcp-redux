@@ -96,9 +96,22 @@ fn scenario(name: &'static str) -> Check {
     let native = native(name)?;
     let original = native.clone();
     let stub = Stub::for_sources(
-        &["api.clinpgx.org"],
-        |_| "application/json",
+        &["api.clinpgx.org", "storage.googleapis.com"],
+        |request| {
+            if request.contains("hgnc_complete_set.txt") {
+                "text/plain"
+            } else {
+                "application/json"
+            }
+        },
         move |request| {
+            if request.contains("hgnc_complete_set.txt") {
+                return Ok(concat!(
+                    "hgnc_id\tsymbol\tname\tlocus_group\tlocus_type\tstatus\n",
+                    "HGNC:2865\tDPYD\tSynthetic DPYD\tprotein-coding gene\tgene with protein product\tApproved\n",
+                )
+                .into());
+            }
             request_matches(name, request)?;
             Ok(native.to_string())
         },
@@ -133,7 +146,7 @@ fn scenario(name: &'static str) -> Check {
     if !text.status.success() || !String::from_utf8_lossy(&text.stdout).contains("clinpgx") {
         return Err("Markdown lost source".into());
     }
-    if stub.finish()?.len() != 1 {
+    if stub.finish()?.len() != if name == "annotation" { 1 } else { 2 } {
         return Err("local page, cache, replay or disabled request opened HTTP".into());
     }
     Ok(())

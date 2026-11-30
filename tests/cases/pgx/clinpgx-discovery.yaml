@@ -36,3 +36,35 @@ steps:
       /result/page/returned: 1
       /result/items/0/accessionId: PA100002
       /next/1/args: {includes_all_of: [--level, 1A, --drug, warfarin]}
+  - run: [search, pgx, --drug, Warfarin, --source, clinpgx, --limit, '1']
+    expect:
+      /status: complete
+      /result/page/total: 4
+      /result/items/0/accessionId: PA166134655
+  - run: [get, pgx, annotations, --gene, CYP2C9, --source, clinpgx, --section-limit, '1', --level, 1A, --drug, Warfarin]
+    expect:
+      /status: complete
+      /result/page/total: 2
+      /result/items/0/accessionId: PA100002
+  - run: [get, pgx, annotations, --gene, nudt15, --source, clinpgx]
+    expect: &nudt15
+      /status: complete
+      /result/header/gene: NUDT15
+      /result/page/total: 1
+      /result/items/0/accessionId: PA100006
+      /sources/*/source: {includes_all_of: [hgnc, clinpgx]}
+  - run: [get, pgx, annotations, --gene, NUDT15, --source, clinpgx]
+    expect: *nudt15
+  - run: [get, pgx, annotations, --gene, NOTAREALGENE, --source, clinpgx]
+    exit: 1
+    expect:
+      /status: absent
+      /result/page/total: 0
+      /sources/*/reason: {includes_all_of: [no-join-id]}
+      /next/*/kind: {excludes: fresh}
+  - run: [search, pgx, --drug, not-a-real-drug, --source, clinpgx]
+    exit: 1
+    expect:
+      /status: absent
+      /result/page/total: 0
+      /next/*/kind: {excludes: fresh}
