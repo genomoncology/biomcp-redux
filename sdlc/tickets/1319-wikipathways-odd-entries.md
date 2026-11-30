@@ -1,6 +1,6 @@
 # 1319 — wikipathways-odd-entries
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1285
 
 Milestone: 10
 
