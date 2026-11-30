@@ -1,6 +1,6 @@
 # 1300 — safety-device-limits-stated
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1299
 
 Milestone: 10
 

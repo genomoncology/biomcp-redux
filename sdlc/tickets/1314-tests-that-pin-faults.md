@@ -1,6 +1,6 @@
 # 1314 — tests-that-pin-faults
 
-Status: OPEN.
+Status: WITHDRAWN. superseded by 1311
 
 Milestone: 10
 
