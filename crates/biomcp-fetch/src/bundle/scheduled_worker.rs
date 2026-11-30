@@ -1,5 +1,6 @@
-//! Hosted refreshes use server policy, store and quota state without a caller context.
-use biomcp_fetch::{Cancellation, Fetch, RequestError};
+//! Keep scheduled bundle work within the transport worker boundary.
+use super::{BundleInfo, ScheduledBundle};
+use crate::{Cancellation, Fetch, RequestError};
 use serde_json::json;
 use std::{
     io::{self, Write},
@@ -7,23 +8,29 @@ use std::{
     time::{Duration, Instant},
 };
 
-pub(crate) struct Refresh {
+/// Owns the background work until the server shuts down.
+#[derive(Debug)]
+pub struct ScheduledRefresh {
     cancel: Cancellation,
     worker: Option<JoinHandle<()>>,
 }
 
-impl Refresh {
-    pub(crate) fn start(
+impl ScheduledRefresh {
+    /// Refresh the allowed stored bundles using the server's shared store and quotas.
+    pub fn start(
         fetch: &Fetch,
+        bundles: impl Iterator<Item = &'static dyn ScheduledBundle>,
         interval: Option<Duration>,
-        max_use: super::DeclaredUse,
     ) -> io::Result<Self> {
-        let fetch = fetch.restrict_sources(super::hosted_use::disabled(Some(max_use), None));
         let (fetch, cancel) = fetch.cancellable().map_err(io::Error::other)?;
         let stop = cancel.clone();
+        let schedule = bundles
+            .filter(|bundle| !fetch.disabled(bundle.declaration().0.source))
+            .map(|bundle| (Instant::now(), bundle))
+            .collect();
         let worker = thread::Builder::new()
             .name("hosted-bundle-refresh".into())
-            .spawn(move || run(&fetch, &stop, interval))?;
+            .spawn(move || run(&fetch, &stop, interval, schedule))?;
         Ok(Self {
             cancel,
             worker: Some(worker),
@@ -31,7 +38,7 @@ impl Refresh {
     }
 }
 
-impl Drop for Refresh {
+impl Drop for ScheduledRefresh {
     fn drop(&mut self) {
         self.cancel.cancel();
         if let Some(worker) = self.worker.take() {
@@ -45,12 +52,13 @@ impl Drop for Refresh {
     }
 }
 
-fn run(fetch: &Fetch, stop: &Cancellation, interval: Option<Duration>) {
-    let mut schedule: Vec<_> = biomcp_query::sources::hosted_bundles()
-        .filter(|bundle| !fetch.disabled(bundle.declaration().0.source))
-        .map(|bundle| (Instant::now(), bundle))
-        .collect();
-    while !stop.remaining().is_zero() {
+fn run(
+    fetch: &Fetch,
+    stop: &Cancellation,
+    interval: Option<Duration>,
+    mut schedule: Vec<(Instant, &'static dyn ScheduledBundle)>,
+) {
+    while !stop.is_cancelled() {
         let Some((due, bundle)) = schedule.iter_mut().min_by_key(|(due, _)| *due) else {
             break;
         };
@@ -61,7 +69,7 @@ fn run(fetch: &Fetch, stop: &Cancellation, interval: Option<Duration>) {
         }
         let (delay, result) = bundle.refresh_if_due(fetch, interval);
         *due = Instant::now() + delay;
-        if !stop.remaining().is_zero() {
+        if !stop.is_cancelled() {
             let (spec, name, _) = bundle.declaration();
             report(spec.source, name, result);
         }
@@ -71,7 +79,7 @@ fn run(fetch: &Fetch, stop: &Cancellation, interval: Option<Duration>) {
 fn report(
     source: biomcp_types::Source,
     bundle: &str,
-    result: Result<Option<biomcp_fetch::BundleInfo>, RequestError>,
+    result: Result<Option<BundleInfo>, RequestError>,
 ) {
     let (outcome, reason, status) = match result {
         Ok(None) => return,

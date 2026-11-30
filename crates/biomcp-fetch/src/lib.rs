@@ -62,8 +62,8 @@ pub use serde_json::value::RawValue;
 pub use batch::MAX_BATCH_WORKERS;
 pub use bundle::{
     Bundle, BundleInfo, BundlePart, BundleRejection, BundleSet, BundleSync, DocumentMedia, Find,
-    KeyKind, Keys, MAX_BUNDLE_BYTES, Row, RowFormat, ScheduledBundle, SetRow, bundle_sha256,
-    decode_bundle_document, encode_bundle_row,
+    KeyKind, Keys, MAX_BUNDLE_BYTES, Row, RowFormat, ScheduledBundle, ScheduledRefresh, SetRow,
+    bundle_sha256, decode_bundle_document, encode_bundle_row,
 };
 pub use cache::sql_deadline as configure_sqlite_deadline;
 pub use cache::{CACHE_NAMESPACE_VERSION, STALE_GRACE_SECONDS, SchemaOwner, VERSION, check_owners};

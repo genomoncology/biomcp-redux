@@ -196,27 +196,7 @@ fn diagnose(bytes: &[u8]) -> Result<ConfigFile, ConfigError> {
             Ok(Http { allowed_hosts })
         })
         .transpose()?;
-    let keys = map
-        .remove("keys")
-        .filter(|v| !v.is_null())
-        .map(|value| {
-            let map = object(value, "keys")?;
-            map.into_iter()
-                .map(|(key, value)| {
-                    let field = format!("keys.{key}");
-                    if !biomcp_query::sources::keys()
-                        .iter()
-                        .any(|name| name.config() == key)
-                    {
-                        return Err(ConfigError::field(&field));
-                    }
-                    let value =
-                        serde_json::from_value(value).map_err(|_| ConfigError::field(&field))?;
-                    Ok((key, value))
-                })
-                .collect::<Result<BTreeMap<String, String>, ConfigError>>()
-        })
-        .transpose()?;
+    let keys = take_keys(&mut map)?;
     let file = ConfigFile {
         hosted_bundle_refresh: take(&mut map, "hosted_bundle_refresh")?,
         hosted_bundle_refresh_interval_seconds: take(
@@ -267,6 +247,31 @@ fn diagnose(bytes: &[u8]) -> Result<ConfigFile, ConfigError> {
     unknown(&map, "")?;
     Ok(file)
 }
+fn take_keys(
+    map: &mut Map<String, Value>,
+) -> Result<Option<BTreeMap<String, String>>, ConfigError> {
+    map.remove("keys")
+        .filter(|v| !v.is_null())
+        .map(|value| {
+            let map = object(value, "keys")?;
+            map.into_iter()
+                .map(|(key, value)| {
+                    let field = format!("keys.{key}");
+                    if !biomcp_query::sources::keys()
+                        .iter()
+                        .any(|name| name.config() == key)
+                    {
+                        return Err(ConfigError::field(&field));
+                    }
+                    let value =
+                        serde_json::from_value(value).map_err(|_| ConfigError::field(&field))?;
+                    Ok((key, value))
+                })
+                .collect::<Result<BTreeMap<String, String>, ConfigError>>()
+        })
+        .transpose()
+}
+
 pub(super) fn pdf_reader(
     file: Option<&ConfigFile>,
     hosted: bool,

@@ -38,7 +38,7 @@ impl Leg<'_> {
 
     /// Find checked rows, synchronizing absent or stale data when policy permits.
     pub fn rows<R: Row>(&self, bundle: &Bundle<R>, find: Find<'_>) -> Result<Vec<R>, RequestError> {
-        if self.fetch.hosted {
+        if self.fetch.hosted || matches!(find, Find::Then(..)) {
             return self.rows_with_info(bundle, find).map(|(rows, _)| rows);
         }
         self.report_read_deadline(

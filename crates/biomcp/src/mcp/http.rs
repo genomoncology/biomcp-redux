@@ -150,9 +150,7 @@ fn run(listener: TcpListener, service: Arc<Service>) -> Result<(), StartError> {
         StartError::Local
     })
 }
-fn start_refresh(
-    service: &Service,
-) -> Result<Option<crate::command::hosted_refresh::Refresh>, StartError> {
+fn start_refresh(service: &Service) -> Result<Option<biomcp_fetch::ScheduledRefresh>, StartError> {
     let globals = &service.globals;
     if !globals.hosted || globals.offline || globals.replay.is_some() || globals.record.is_some() {
         return Ok(None);
@@ -163,7 +161,9 @@ fn start_refresh(
     let Ok(fetch) = &service.fetch else {
         return Ok(None);
     };
-    crate::command::hosted_refresh::Refresh::start(fetch, interval, service.hosted_max_use)
+    let disabled = crate::command::hosted_use::disabled(Some(service.hosted_max_use), None);
+    let fetch = fetch.restrict_sources(disabled);
+    biomcp_fetch::ScheduledRefresh::start(&fetch, biomcp_query::sources::hosted_bundles(), interval)
         .map(Some)
         .map_err(|error| {
             record(Err(error));
