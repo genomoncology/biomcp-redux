@@ -118,11 +118,14 @@ fn obsolete(query: &TrialSearch, out: &mut Outcome, card: &biomcp_types::Disease
     let replacements = card.replaced_by.as_deref().unwrap_or_default();
     let id = &card.returned_id;
     let message = if replacements.is_empty() {
-        format!("MONDO marks {id} obsolete and names no replacement.")
+        format!(
+            "MONDO marks {id} obsolete and names no replacement. The trial registry was not searched."
+        )
     } else {
         let names: Vec<_> = replacements.iter().map(ToString::to_string).collect();
         format!(
-            "MONDO marks {id} obsolete and names {} as its replacement.",
+            "MONDO marks {id} obsolete and names {} as its replacement. The trial registry was \
+             not searched.",
             names.join(", ")
         )
     };

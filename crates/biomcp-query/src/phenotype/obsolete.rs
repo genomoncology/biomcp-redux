@@ -62,19 +62,23 @@ pub(super) fn apply(
 ) {
     let ids: Vec<_> = ids.iter().filter(|id| *id != q.id()).collect();
     let id = q.id();
-    let message = if ids.is_empty() {
+    let names = ids
+        .iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>()
+        .join(", ");
+    // HPO states no obsolete flag; it serves another term's record for the requested ID.
+    let message = if source == Source::Hpo {
+        format!("HPO returns {names} when asked for {id}.")
+    } else if ids.is_empty() {
         format!("{publisher} marks {id} obsolete. No replacement was available.")
     } else {
-        let names: Vec<_> = ids.iter().map(ToString::to_string).collect();
         let authority = if source == Source::Monarch {
             "OLS"
         } else {
             publisher
         };
-        format!(
-            "{publisher} marks {id} obsolete. {authority} names {} as its replacement.",
-            names.join(", ")
-        )
+        format!("{publisher} marks {id} obsolete. {authority} names {names} as its replacement.")
     };
     if let Some(report) = out
         .sources
