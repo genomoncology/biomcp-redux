@@ -58,6 +58,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &biodata::Curie) -> Outc
             retry_after_seconds: None,
         });
     }
+    source.notices.extend(monarch::disease_scope(query.section()));
     out.sources.push(source);
     out.local = error.and_then(status::local);
     if obsolete {

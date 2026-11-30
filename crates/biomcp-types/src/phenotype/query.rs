@@ -23,9 +23,9 @@ biodata::wire_enum! { described
         Xrefs => "xrefs",
         /// Native direct parent and child links.
         Hierarchy => "hierarchy",
-        /// Native disease association rows.
+        /// Monarch's direct links from diseases to this phenotype.
         Diseases => "diseases",
-        /// Native human gene association rows.
+        /// Monarch's direct links from human genes to this phenotype.
         Genes => "genes",
         /// Every ancestor term up to the ontology root, from OLS.
         Ancestors => "ancestors",
