@@ -22,6 +22,7 @@ enum NativeDrugId {
     Recall(biodata::DrugRecallNumber),
     Civic(std::num::NonZeroU32),
     Other,
+    NameOrKey,
     Name,
     LabelBatch(Box<[DrugId]>),
 }
@@ -147,7 +148,11 @@ impl TryFrom<GetFields> for DrugGet {
                         {
                             return Err(QueryInvalid::new(&["source", "input"]));
                         }
-                        NativeDrugId::Other
+                        if source.name_or_key(fields.input.as_str()) {
+                            NativeDrugId::NameOrKey
+                        } else {
+                            NativeDrugId::Other
+                        }
                     }
                 }
             };
@@ -176,6 +181,13 @@ impl DrugGet {
     pub fn is_name(&self) -> bool {
         self.native_id == NativeDrugId::Name
     }
+    /// Interpret an unresolved MyChem key candidate as the original, literal name.
+    pub fn name_candidate(&self) -> Option<Self> {
+        (self.native_id == NativeDrugId::NameOrKey).then(|| Self {
+            native_id: NativeDrugId::Name,
+            ..self.clone()
+        })
+    }
     /// Whether the caller requested a drug identity by name without selecting a source.
     pub fn uses_default_identity_source(&self) -> bool {
         self.implicit_source && self.sections().is_empty() && self.is_name()
@@ -196,7 +208,11 @@ impl DrugGet {
     pub fn with_native_id(&self, input: DrugId) -> Result<Self, QueryInvalid> {
         let mut fields = self.fields.clone();
         fields.input = Text::new(&input.to_string()).map_err(|_| QueryInvalid::new(&["input"]))?;
-        fields.try_into()
+        let mut get = Self::try_from(fields)?;
+        if get.native_id == NativeDrugId::NameOrKey {
+            get.native_id = NativeDrugId::Other;
+        }
+        Ok(get)
     }
     /// FDA recall identity retained by the checked boundary.
     pub fn recall_number(&self) -> Option<&biodata::DrugRecallNumber> {
