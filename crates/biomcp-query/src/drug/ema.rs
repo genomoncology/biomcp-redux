@@ -78,11 +78,14 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         Some(saved) => union(&leg, &saved.names),
         None => ema::search(&leg, name.as_str()),
     };
-    let error = result.as_ref().err().copied();
+    let (matches, error) = match result {
+        Ok(matches) => (Some(matches), None),
+        Err(error) => (None, Some(error)),
+    };
     out.local = error.and_then(status::local);
     out.sources
         .push(status::source(Source::Ema, leg.finish(), error));
-    if let Ok(ema::NameMatches { rows, veterinary }) = result {
+    if let Some(ema::NameMatches { rows, veterinary }) = matches {
         out.include_refusals(rows.refusals);
         // Later pages keep this page's names, so the snapshot is kept only for an answer.
         let sent = super::widen::retain(cx, query, widened.as_ref(), deadline, true, &mut out);
