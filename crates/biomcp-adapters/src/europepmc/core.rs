@@ -7,7 +7,7 @@ use crate::{
     raw::Field,
 };
 use crate::{jats, pmc_oa};
-use biodata::{Doi, EuropePmcId, PartialDate, Pmid, Text};
+use biodata::{Doi, EuropePmcId, PartialDate, Pmcid, Pmid, Text};
 use biomcp_fetch::Input;
 
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, Reply, ReplyMetadata, RequestError};
@@ -22,8 +22,10 @@ struct Raw {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Record {
-    id: EuropePmcId,
+    id: String,
     source: String,
+    pmcid: Option<Field<Pmcid>>,
+    journal_info: Option<Field<JournalInfo>>,
     pmid: Option<Field<Pmid>>,
     doi: Option<Field<Doi>>,
     title: Option<Field<NativeText>>,
@@ -52,19 +54,26 @@ struct Types {
 struct Publisher {
     publisher: Option<Field<NativeText>>,
 }
+#[derive(Deserialize)]
+struct JournalInfo {
+    journal: Option<Field<Journal>>,
+}
+#[derive(Deserialize)]
+struct Journal {
+    title: Option<Field<NativeText>>,
+}
 impl Reply for Raw {
     fn check(&self) -> Result<(), BadReply> {
-        if self.result.source != "PPR" || !self.result.id.to_string().starts_with("PPR") {
-            return Err(BadReply);
-        }
-        Ok(())
+        (!self.result.id.is_empty() && !self.result.source.is_empty())
+            .then_some(())
+            .ok_or(BadReply)
     }
 }
 
-fn record(leg: &Leg<'_>, id: &EuropePmcId) -> Result<(Record, ReplyMetadata), RequestError> {
+fn record(leg: &Leg<'_>, source: &str, id: &str) -> Result<(Record, ReplyMetadata), RequestError> {
     let endpoint = CORE
         .clone()
-        .with_path(format!("/article/PPR/{id}"))
+        .with_path(format!("/article/{source}/{id}"))
         .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::EuropePmc, None))?;
     let (raw, meta) = leg
         .call(
@@ -77,7 +86,7 @@ fn record(leg: &Leg<'_>, id: &EuropePmcId) -> Result<(Record, ReplyMetadata), Re
                 .filter_body(&|body| crate::article_rights::europepmc(leg, body)),
         )
         .map(|received| (received.value, received.meta))?;
-    if raw.result.id != *id {
+    if raw.result.id != id || raw.result.source != source {
         return Err(biomcp_fetch::bad_reply(
             biomcp_types::Source::EuropePmc,
             None,
@@ -90,7 +99,16 @@ pub fn core(
     leg: &Leg<'_>,
     id: &EuropePmcId,
 ) -> Result<(Mapped<Article>, ReplyMetadata), RequestError> {
-    let (raw, meta) = record(leg, id)?;
+    article(leg, "PPR", &id.to_string(), Some(id.clone()))
+}
+
+pub(super) fn article(
+    leg: &Leg<'_>,
+    source: &str,
+    id: &str,
+    preprint: Option<EuropePmcId>,
+) -> Result<(Mapped<Article>, ReplyMetadata), RequestError> {
+    let (raw, meta) = record(leg, source, id)?;
     let mut p = Problems {
         source: biomcp_types::Source::EuropePmc,
         record: provenance(id),
@@ -129,6 +147,16 @@ pub fn core(
     let publisher = p
         .field("journal", raw.book_or_report_details)
         .and_then(|r| p.source_field("journal", r.publisher));
+    let journal = p
+        .field("journal", raw.journal_info)
+        .and_then(|info| p.field("journal", info.journal))
+        .and_then(|journal| p.source_field("journal", journal.title))
+        .or(publisher);
+    let doi = p.field("doi", raw.doi);
+    let identity = preprint
+        .clone()
+        .map(biomcp_types::ArticleInput::EuropePmc)
+        .or_else(|| doi.clone().map(biomcp_types::ArticleInput::Doi));
     let value = Article {
         book_title: None,
         bookshelf_url: None,
@@ -140,18 +168,16 @@ pub fn core(
                     .map(|code| pmc_oa::license(code)),
                 true,
             ) {
-            Some(crate::article_rights::text_withheld(
-                &biomcp_types::ArticleInput::EuropePmc(raw.id.clone()),
-            ))
+            identity.as_ref().map(crate::article_rights::text_withheld)
         } else {
             None
         },
-        europepmc_id: Some(raw.id),
+        europepmc_id: preprint,
         pmid: p.field("pmid", raw.pmid),
-        doi: p.field("doi", raw.doi),
-        pmcid: None,
+        doi,
+        pmcid: p.field("pmcid", raw.pmcid),
         title: p.source_field("title", raw.title),
-        journal: publisher,
+        journal,
         date: p.field("date", raw.first_publication_date),
         electronic_date: None,
         types,
@@ -173,7 +199,7 @@ pub fn read(
     leg: &Leg<'_>,
     id: &EuropePmcId,
 ) -> Result<Mapped<Option<pmc_oa::Document>>, RequestError> {
-    let (raw, _) = record(leg, id)?;
+    let (raw, _) = record(leg, "PPR", &id.to_string())?;
     let mut p = Problems {
         source: biomcp_types::Source::EuropePmc,
         record: provenance(id),
