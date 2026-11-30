@@ -90,7 +90,8 @@ fn source_failure_retains_stale_rows_but_local_errors_do_not() {
     let report = leg.finish();
     assert!(report.stale);
     assert_eq!(report.failures[0].status, Some(500));
-    db.execute_batch("DROP TABLE bundle_key").unwrap();
+    db.execute_batch("UPDATE bundle SET fresh_until=2147483647; DROP TABLE bundle_key")
+        .unwrap();
     assert!(matches!(
         f.leg(b.spec, f.deadline(Duration::from_secs(1)))
             .rows(&b, Find::Exact(KeyKind::Symbol, "BRAF")),

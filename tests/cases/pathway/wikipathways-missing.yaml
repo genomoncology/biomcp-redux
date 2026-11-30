@@ -15,7 +15,7 @@
       "exit": 4,
       "expect": {
         "/sources/0/source": "wikipathways",
-        "/sources/0/reason": "syncing",
+        "/sources/0/reason": "offline",
         "/next/0/args": [
           "sync",
           "wikipathways"
