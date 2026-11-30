@@ -15,7 +15,7 @@
       },
       "expect": {
         "/status": "complete",
-        "/sources/*/notices/*/message": {"includes": "Newest FDA receipt date first."},
+        "/result/sort": "receipt-desc",
         "/result/items/0/id": "100",
         "/result/items": {
           "count": 5

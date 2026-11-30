@@ -54,20 +54,14 @@ fn disclose(mut out: Outcome, query: &AdverseEventSearch) -> Outcome {
     );
     crate::openfda_text::disclose(&mut out, source, named.into_iter().chain(listed));
     counts_notes(&mut out, query, names);
-    let note = match source {
-        Source::Faers if query.aggregate().is_none() => Some("Newest FDA receipt date first."),
-        Source::Maude if query.text().is_some() => {
-            Some("MAUDE matches generic device names only. Brand searches may miss reports.")
-        }
-        _ => None,
-    };
-    if let Some(note) = note
+    if source == Source::Maude
+        && query.text().is_some()
         && let Some(report) = out
             .sources
             .iter_mut()
             .find(|report| report.source == source)
     {
-        report.guide(note);
+        report.guide("MAUDE matches generic device names only. Brand searches may miss reports.");
     }
     out
 }
@@ -158,6 +152,8 @@ fn search<'a>(
                 reaction_match: query
                     .reaction()
                     .map(|_| biomcp_types::AdverseEventReactionMatch::PhraseMatch),
+                sort: (source == Source::Faers)
+                    .then_some(biomcp_types::AdverseEventReportSort::ReceiptDesc),
                 source_query: selector.into_boxed_str(),
                 source_updated: None,
                 fetched: None,
