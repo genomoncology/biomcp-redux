@@ -3,7 +3,9 @@ use biomcp_types::{DiseaseSection, SourceNotice};
 /// Scope of Monarch's disease association sections.
 pub fn disease_scope(section: Option<DiseaseSection>) -> Option<SourceNotice> {
     let message = match section {
-        Some(DiseaseSection::Genes) => "Monarch includes gene associations for descendant diseases.",
+        Some(DiseaseSection::Genes) => {
+            "Monarch includes gene associations for descendant diseases."
+        }
         Some(DiseaseSection::Phenotypes) => {
             "Monarch includes phenotype associations for descendant diseases and retains negated phenotype rows."
         }
