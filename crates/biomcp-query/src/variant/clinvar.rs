@@ -1,24 +1,40 @@
 //! Archive lookups establish ClinVar record identity independently of allele resolution.
+use super::identity::Identity;
 use crate::{Ctx, Outcome, status};
 use biodata::{ClinVarVariationId, Text, VariantId, VcvId};
-use biomcp_adapters::clinvar;
+use biomcp_adapters::{Mapped, clinvar};
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
     AssertionId, AssertionSource, Paged, Problem, QueryInvalid, Reason, Section, Source,
-    SourceNotice, SourceRecord, VariantAssertionsGet, VariantCard, VariantGet, VariantHeader,
+    SourceNotice, SourceOutcome, SourceRecord, VariantAssertionsGet, VariantCard, VariantGet, VariantHeader,
     VariantResolution, VariantSections,
 };
 
 pub(super) fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut Deadline<'a>) -> Outcome {
+    read(cx, query, deadline, None)
+}
+
+pub(super) fn fallback<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    deadline: &mut Deadline<'a>,
+    identity: Identity,
+) -> Outcome {
+    read(cx, query, deadline, Some(identity))
+}
+
+fn read<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    deadline: &mut Deadline<'a>,
+    identity: Option<Identity>,
+) -> Outcome {
     let leg = cx.fetch.leg(&clinvar::SPEC, *deadline).fresh(cx.fresh);
     let started = leg.remaining();
     let versioned = query.input().versioned_vcv();
-    let result = if let Some(vcv) = versioned {
-        clinvar::assertions(&leg, &vcv.get().to_string(), Some(vcv), None).map(Some)
-    } else {
-        clinvar::by_assertion(&leg, query.input())
-    };
-    let mut problems = Vec::new();
+    let fallback = identity.is_some();
+    let mut identity = identity.unwrap_or_default();
+    let result = archive(query, &leg);
     let mut dropped = false;
     let found_record = result.as_ref().is_ok_and(Option::is_some);
     let found = result.and_then(|mapped| {
@@ -26,18 +42,28 @@ pub(super) fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut Deadline<
             return Ok(None);
         };
         dropped = mapped.refusals == biomcp_adapters::Refusal::Refused;
-        problems = mapped.problems;
-        candidate(query, mapped.value, &mut problems)
+        identity.problems.extend(mapped.problems);
+        candidate(query, mapped.value, &mut identity.problems)
     });
     let error = found.as_ref().err().copied();
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
     let mut source = status::source(Source::ClinVar, leg.finish(), error);
     let (mut resolution, mut candidates) = match found {
-        Ok(Some(candidate)) => (VariantResolution::Resolved, vec![candidate]),
+        Ok(Some(candidate)) => (
+            if fallback {
+                VariantResolution::Unresolved
+            } else {
+                VariantResolution::Resolved
+            },
+            vec![candidate],
+        ),
         Ok(None) => (VariantResolution::Absent, Vec::new()),
+        Err(error) if fallback && status::reason(error) == Some(Reason::NotFound) => {
+            (VariantResolution::Absent, Vec::new())
+        }
         Err(_) => (VariantResolution::Unavailable, Vec::new()),
     };
-    if resolution == VariantResolution::Absent && found_record && versioned.is_none() {
+    if !fallback && resolution == VariantResolution::Absent && found_record && versioned.is_none() {
         source.notices.push(guidance(
             "ClinVar's current archive did not return a row matching the requested accession.",
         ));
@@ -49,9 +75,47 @@ pub(super) fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut Deadline<
             vcv.get()
         )));
     }
-    let mut sources = vec![source];
-    let (section_sources, section_problems, section_error, incomplete) =
-        super::sections::apply(cx, query, &mut candidates, deadline, None);
+    identity.sources.push(source);
+    identity.local = identity.local.or(error.and_then(status::local));
+    let sections = if fallback {
+        super::sections::apply_unresolved(cx, query, &mut candidates, deadline)
+    } else {
+        super::sections::apply(cx, query, &mut candidates, deadline, None)
+    };
+    finish(cx, query, resolution, candidates, identity, dropped, sections)
+}
+
+fn archive(
+    query: &VariantGet,
+    leg: &biomcp_fetch::Leg<'_>,
+) -> Result<Option<Mapped<clinvar::Assertions>>, RequestError> {
+    if let Some(vcv) = query.input().versioned_vcv() {
+        return clinvar::assertions(leg, &vcv.get().to_string(), Some(vcv), None).map(Some);
+    }
+    let number = match query.input().identity() {
+        Some(VariantId::ClinVarVariation(id)) => id.get(),
+        Some(VariantId::Vcv(id)) => id.get(),
+        _ => return clinvar::by_assertion(leg, query.input()),
+    };
+    clinvar::assertions(leg, &number.to_string(), None, None).map(Some)
+}
+
+fn finish(
+    cx: &Ctx<'_>,
+    query: &VariantGet,
+    resolution: VariantResolution,
+    candidates: Vec<VariantHeader>,
+    identity: Identity,
+    dropped: bool,
+    (section_sources, section_problems, section_error, incomplete): (
+        Vec<SourceOutcome>,
+        Vec<Problem>,
+        Option<RequestError>,
+        bool,
+    ),
+) -> Outcome {
+    let mut sources = identity.sources;
+    let mut problems = identity.problems;
     sources.extend(section_sources);
     problems.extend(section_problems);
     let next = super::next(
@@ -79,7 +143,7 @@ pub(super) fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut Deadline<
             sources,
             problems,
             next,
-            local: error.and_then(status::local).or(section_error),
+            local: identity.local.or(section_error),
             dropped,
         },
     )

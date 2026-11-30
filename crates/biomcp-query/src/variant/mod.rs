@@ -49,8 +49,20 @@ fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut biomcp_fetch::Deadli
         return direct::get(cx, query, source, *deadline);
     }
     let found = identity::for_get(cx, query, *deadline);
-    let resolver = found.resolver.unwrap_or_else(|| source(query).source);
     *deadline = deadline.after_stage(found.elapsed);
+    if query.input().namespace() == VariantNamespace::ClinVar && found.rows.is_empty() {
+        return clinvar::fallback(cx, query, deadline, found);
+    }
+    get_with_identity(cx, query, deadline, found)
+}
+
+fn get_with_identity<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    deadline: &mut biomcp_fetch::Deadline<'a>,
+    found: identity::Identity,
+) -> Outcome {
+    let resolver = found.resolver.unwrap_or_else(|| source(query).source);
     let mut resolution = identity_resolution(&found);
     let mut dropped = found.dropped;
     let mut problems = found.problems;
