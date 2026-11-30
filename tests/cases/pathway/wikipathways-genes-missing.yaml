@@ -14,7 +14,7 @@
       "exit": 4,
       "expect": {
         "/sources/0/source": "wikipathways",
-        "/sources/0/reason": "syncing"
+        "/sources/0/reason": "offline"
       },
       "max_bytes": 2000,
       "is_error": true

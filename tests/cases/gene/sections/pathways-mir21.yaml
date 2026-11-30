@@ -11,4 +11,5 @@ steps:
     /result/items/0/sections/pathways/data/total: 2
     /result/items/0/sections/pathways/data/items/*/id: [R-HSA-9725371, R-HSA-8943723]
     /sources/*/source: {includes: reactome}
+    /next/*/kind: {excludes: page}
   max_bytes: 3100

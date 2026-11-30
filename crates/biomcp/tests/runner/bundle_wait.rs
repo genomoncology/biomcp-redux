@@ -162,16 +162,17 @@ fn reader(env: &Environment, publish: mpsc::Sender<()>, expires: bool) -> Result
                 .map_err(|e| e.to_string())??,
         };
         let valid = if expires {
-            value.get("local_error") == Some(&json!("busy"))
-                || value
-                    .get("sources")
-                    .and_then(Value::as_array)
-                    .is_some_and(|sources| {
-                        sources.iter().any(|source| {
-                            source.get("source") == Some(&json!("gencc"))
-                                && source.get("reason") == Some(&json!("syncing"))
-                        })
+            let reached_bundle_wait = reader_waiting(&observations);
+            value
+                .get("sources")
+                .and_then(Value::as_array)
+                .is_some_and(|sources| {
+                    sources.iter().any(|source| {
+                        source.get("reason") == Some(&json!("deadline-exceeded"))
+                            && (!reached_bundle_wait
+                                || source.get("source") == Some(&json!("gencc")))
                     })
+                })
         } else {
             value.pointer("/result/items/0/sections/gencc/state") == Some(&json!("data"))
         };
@@ -234,17 +235,13 @@ fn read_result(
         .output()
         .map_err(|e| e.to_string())?;
     let value: Value = serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;
-    let busy = expires
-        && output.status.code() == Some(5)
-        && value.get("local_error") == Some(&json!("busy"));
     let phase = json!({"bundle_wait": reader_waiting(observations),
         "exit": output.status.code(), "local_error": value.get("local_error")});
     fs::write(env.root().join("reader-phase.json"), phase.to_string())
         .map_err(|e| e.to_string())?;
     writeln!(std::io::stdout(), "GENCC_READER_PHASE {phase}").map_err(|e| e.to_string())?;
-    if ((!output.status.success() || value.get("local_error").is_some()) && !busy)
-        || !output.stderr.is_empty()
-    {
+    let expected_exit = output.status.success() || expires && output.status.code() == Some(4);
+    if !expected_exit || value.get("local_error").is_some() || !output.stderr.is_empty() {
         return Err(format!(
             "reader failed: {phase}; stderr: {}; stdout: {value}",
             String::from_utf8_lossy(&output.stderr)

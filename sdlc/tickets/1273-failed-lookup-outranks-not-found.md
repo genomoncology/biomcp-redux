@@ -1,6 +1,7 @@
 # 1273 — failed-lookup-outranks-not-found
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 7789d9f92b4ae0acc66ba603b086c6adf72cc3cd
 
 Milestone: 10
 

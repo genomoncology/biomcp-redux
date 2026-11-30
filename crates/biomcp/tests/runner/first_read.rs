@@ -5,6 +5,7 @@ mod gtr;
 mod limits;
 mod parity;
 mod publisher;
+mod sync_deadline;
 
 use super::{configuration::invoke, launch::Environment, network_stub::Stub};
 use libtest_mimic::Trial;
@@ -40,6 +41,7 @@ pub(super) fn trials() -> Vec<Trial> {
     trials.extend(limits::trials());
     trials.extend(parity::trials());
     trials.extend(publisher::trials());
+    trials.extend(sync_deadline::trials());
     trials
 }
 
@@ -260,7 +262,7 @@ fn offline() -> Check {
     ]);
     let reply = invoke(&env, search, 4)?;
     let requests = stub.finish()?;
-    if reply.pointer("/sources/0/state") != Some(&json!("syncing"))
+    if reply.pointer("/sources/0/reason") != Some(&json!("offline"))
         || reply.pointer("/next/0/args") != Some(&json!(["sync", "fda-cdx"]))
         || !requests.is_empty()
     {

@@ -34,6 +34,10 @@ pub(super) struct Part {
     pub total: Option<u64>,
 }
 impl Part {
+    pub(super) fn complete(&self) -> bool {
+        self.bytes > 0 && self.total == Some(self.bytes)
+    }
+
     fn relocate(&mut self, folder: &std::path::Path) -> Result<(), CacheError> {
         let path = std::path::Path::new(&self.path);
         let parent = path.parent().ok_or(CacheError::Limit)?;
@@ -268,6 +272,7 @@ impl Cache {
                 }
                 if h.is_some() || u != url {
                     p.bytes = 0;
+                    p.total = None;
                 }
                 Ok(Some(p))
             }).transpose()?.flatten();
