@@ -176,5 +176,4 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
 }
 
 // A get carries the same scope in its hint.
-const EML_SCOPE: &str =
-    "eEML Model List listings only; rejected applications are left out. WHO's PDF lists are binding.";
+const EML_SCOPE: &str = "eEML Model List listings only; rejected applications are left out. WHO's PDF lists are binding.";
