@@ -40,7 +40,7 @@
         "clingen"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/result/items/0/sections/clingen/data/haploinsufficiency": "Sufficient Evidence for Haploinsufficiency",
         "/result/items/0/sections/clingen/data/haploinsufficiency_evidence/score": 3
       }

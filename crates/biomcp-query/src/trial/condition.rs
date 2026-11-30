@@ -125,7 +125,8 @@ fn assign(out: &mut Outcome, resolution: TrialConditionResolution) {
 
 /// A lexical mismatch does not establish why the registry matched a record.
 pub(super) fn word_notice(
-    query: &biomcp_types::TrialSearch,
+    query: &TrialSearch,
+    page: &biomcp_adapters::ctgov::SearchPage,
     fresh: bool,
     source: &mut biomcp_types::SourceOutcome,
     outcome: &mut super::Outcome,
@@ -137,7 +138,10 @@ pub(super) fn word_notice(
             "and may expand synonyms."
         ).into(),
     });
-    if let Some(query) = query.exact_condition_search() {
+    if !query.count_only()
+        && let Some(registered) = registered_spellings(query.condition(), page)
+        && let Some(query) = query.exact_condition_search(registered)
+    {
         outcome.next.push(crate::next::Step::new(
             biomcp_types::StepKind::Disambiguate,
             &[query.source().source()],
@@ -147,4 +151,25 @@ pub(super) fn word_notice(
             },
         ));
     }
+}
+
+/// The registered spelling of each searched condition, from the first returned row that registers it.
+///
+/// The registry's default condition match ignores letter case while its exact operator does not, so
+/// only a registered condition equal to the searched text apart from case names the same condition.
+fn registered_spellings(
+    searched: &[Text],
+    page: &biomcp_adapters::ctgov::SearchPage,
+) -> Option<Box<[Text]>> {
+    searched
+        .iter()
+        .map(|condition| {
+            let wanted = condition.as_str().to_lowercase();
+            page.items
+                .iter()
+                .flat_map(|row| &row.conditions.items)
+                .find(|registered| registered.as_str().to_lowercase() == wanted)
+                .cloned()
+        })
+        .collect()
 }

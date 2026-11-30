@@ -36,7 +36,7 @@ impl schemars::JsonSchema for DrugGetCommand {
             let original = input["description"].as_str().unwrap_or_default();
             input["description"] = format!(
                 concat!(
-                    "{original} Generic names accept one trailing salt or ester term: {}. ",
+                    "{original} A generic input can match a source name with one trailing salt or ester term: {}. ",
                     "Brands identical to their ingredient count as generic. USAN: {}"
                 ),
                 super::DrugNameMatch::SALT_OR_ESTER_WORDS.join(", "),

@@ -1,6 +1,7 @@
 # 1297 — gene-card-pathways-page-step
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 0616d59b0a2301370c080e91e442630b79f884a0
 
 Milestone: 10
 
