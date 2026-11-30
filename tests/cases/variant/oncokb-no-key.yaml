@@ -14,7 +14,7 @@
       "exit": 0,
       "expect": {
         "/status": "partial",
-        "/sources/*/notices/*/message": {"includes": "An OncoKB key enables variant classifications and therapeutic, diagnostic and prognostic evidence, with tumor-type context when supplied."},
+        "/sources/*/notices/*/message": {"includes": "With a key, genomic HGVS, assembly and tumor type, OncoKB can return variant classifications and therapeutic, diagnostic and prognostic evidence."},
         "/incomplete/0": {"equals": {
           "at": "/result/candidates/0/sections/oncokb",
           "source": "oncokb",
@@ -30,7 +30,7 @@
             "use": "licensed",
             "notices": [{
               "kind": "request-guidance",
-              "message": "An OncoKB key enables variant classifications and therapeutic, diagnostic and prognostic evidence, with tumor-type context when supplied."
+              "message": "With a key, genomic HGVS, assembly and tumor type, OncoKB can return variant classifications and therapeutic, diagnostic and prognostic evidence."
             }]
           }
         },

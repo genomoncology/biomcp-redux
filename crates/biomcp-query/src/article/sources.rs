@@ -464,17 +464,11 @@ fn prepare_litvar<'a>(
                 } else {
                     "LitVar autocomplete could not identify a single variant. Select a candidate to search its publications."
                 };
-                source
-                    .notices
-                    .push(biomcp_types::SourceNotice::RequestGuidance {
-                        data_date: None,
-                        message: message.into(),
-                        retry_after_seconds: None,
-                    });
                 source.guide(format!(
                     "LitVar searches publications for one exact variant at a time and shows at most {} candidates for selection.",
                     litvar::CANDIDATE_LIMIT
                 ));
+                source.guide(message);
             }
             let candidates = candidates
                 .into_iter()
