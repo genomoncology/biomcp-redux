@@ -169,7 +169,7 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "MyVariantQuery"))]
     query: Option<MyVariantQuery>,
-    /// Optional caller assembly sent to MyVariant; regions require it explicitly.
+    /// MyVariant assembly. Default GRCh38. Required for regions.
     #[serde(
         default,
         deserialize_with = "present",
@@ -416,6 +416,17 @@ impl VariantSearch {
     /// Assembly explicitly declared in the request.
     pub fn build(&self) -> Option<Build> {
         self.0.build
+    }
+    /// Assembly sent to the MyVariant index.
+    pub fn myvariant_build(&self) -> Build {
+        self.build().unwrap_or(super::VariantGet::DEFAULT_BUILD)
+    }
+    /// Echo the chosen assembly and carry it through MyVariant pagination.
+    pub fn with_myvariant_build(mut self) -> Self {
+        if !self.uses_clinvar_selector() {
+            self.0.build = Some(self.myvariant_build());
+        }
+        self
     }
     /// Native page size, clipped at this command's result-window boundary.
     pub fn limit(&self) -> u32 {

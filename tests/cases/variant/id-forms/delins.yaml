@@ -98,7 +98,9 @@
         "--query",
         "7-55174774-AATTAAGAGAAGCAACATC-T",
         "--source",
-        "myvariant"
+        "myvariant",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/result/source_query": "7-55174774-AATTAAGAGAAGCAACATC-T",

@@ -11,3 +11,5 @@ The complete recordings, original request metadata, capture script, certificate 
 The preserved bodies omit root chromosome and assembly coordinate objects. Search therefore retains their native IDs with an unknown assembly problem and offers no coordinate-dependent action. The explicit build in these replay commands preserves their original assembly request selector; it does not establish a returned coordinate build. Synthetic TLS cases separately prove metadata-based build labels and refusal to infer a build from the request, missing fields, or contradictory fields.
 
 The L858R and Arg117Gly directories also contain compact identity projections of the SnpEff queries captured on 2026-11-24 with the same explicit assembly. The older dbNSFP recordings preserve the historical selector results.
+
+When search changed its default to GRCh38, cases for the old MyVariant index were given explicit GRCh37 selectors. Re-keyed fixtures add `assembly=hg19` to those requests and retain the same saved response bodies.

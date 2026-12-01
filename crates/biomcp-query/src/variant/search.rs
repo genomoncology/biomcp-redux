@@ -30,6 +30,7 @@ pub(super) fn search<'a>(
     {
         return policy_error();
     }
+    let query = &query.clone().with_myvariant_build();
     let spec = if query.uses_clinvar_selector() {
         &clinvar::SPEC
     } else {

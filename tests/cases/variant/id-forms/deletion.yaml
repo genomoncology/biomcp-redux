@@ -94,7 +94,9 @@
         "--query",
         "7-117559590-ATCT-A",
         "--source",
-        "myvariant"
+        "myvariant",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/result/source_query": "7-117559590-ATCT-A",

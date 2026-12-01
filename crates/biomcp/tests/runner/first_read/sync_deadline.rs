@@ -1,5 +1,5 @@
 //! A stopped bundle transfer keeps the publisher's cause and can reuse a completed file.
-use super::{Check, Stub, bodies, configured, invoke, words};
+use super::{Check, GENCC_VALIDITY, Stub, bodies, configured, invoke, words};
 use crate::runner::transcript;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
@@ -126,14 +126,7 @@ fn keep_failure() -> Check {
         |_, bytes| bytes + 10,
     )?;
     let (env, stub) = configured(stub, json!({}))?;
-    let read = words(&[
-        "get",
-        "disease",
-        "MONDO:0019391",
-        "gene-validity",
-        "--source",
-        "gencc",
-    ]);
+    let read = words(GENCC_VALIDITY);
     let first = invoke(&env, read.clone(), 4)?;
     let again = invoke(&env, read, 4)?;
     let requests = stub.finish()?;

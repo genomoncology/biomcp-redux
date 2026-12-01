@@ -2,7 +2,6 @@
 //! The query layer reports its result-window bound without replacing native order with scroll order.
 use super::{QUERY, map, raw};
 use crate::Mapped;
-use biodata::Build;
 use biomcp_fetch::{Arg, BadReply, Leg, Reply, RequestError};
 use biomcp_fetch::{Input, Read};
 use biomcp_types::{VariantHeader, VariantSearch};
@@ -49,22 +48,14 @@ pub fn search(
     reference: &Leg<'_>,
 ) -> Result<SearchPage, RequestError> {
     let fields = super::annotation_fields(leg, FIELDS);
-    let mut args = vec![
+    let assembly = super::assembly(query.myvariant_build());
+    let args = [
         ("q", Arg::Text(term)),
         ("size", Arg::Num(u64::from(query.limit()))),
         ("from", Arg::Num(u64::from(query.offset()))),
         ("fields", Arg::Text(&fields)),
+        ("assembly", Arg::Text(assembly)),
     ];
-    if let Some(build) = query.build() {
-        args.push((
-            "assembly",
-            Arg::Text(if build == Build::GRCh38 {
-                "hg38"
-            } else {
-                "hg19"
-            }),
-        ));
-    }
     let page = leg
         .call(
             &QUERY,

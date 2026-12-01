@@ -24,7 +24,7 @@
       }
     },
     {
-      "run": ["search", "variant", "--gene", "FANCM", "--protein", "Q1701K"],
+      "run": ["search", "variant", "--gene", "FANCM", "--protein", "Q1701K", "--build", "GRCh37"],
       "expect": {
         "/status": "complete",
         "/page/returned": 1,

@@ -94,7 +94,9 @@
         "--query",
         "17-43057065-G-GG",
         "--source",
-        "myvariant"
+        "myvariant",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/result/source_query": "17-43057065-G-GG",

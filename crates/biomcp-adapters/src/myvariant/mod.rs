@@ -39,6 +39,12 @@ pub static SPEC: SourceSpec = SourceSpec {
 const QUERY: Endpoint = SPEC.get("/query").fresh(Freshness::Days(1));
 const VARIANT: Endpoint = SPEC.get("/variant").fresh(Freshness::Days(1));
 const FIELDS: &str = "_id,dbsnp.rsid,dbsnp.gene.symbol,clinvar.variant_id";
+fn assembly(build: biodata::Build) -> &'static str {
+    match build {
+        biodata::Build::GRCh38 => "hg38",
+        _ => "hg19",
+    }
+}
 /// Resolve the exact published rsID or ClinVar ID, keeping every native candidate.
 /// Pages are bounded by the provider cap and source totals, never by taking its first hit.
 pub fn lookup(
@@ -65,11 +71,7 @@ fn lookup_with(
     if query.starts_with("chr") {
         return annotation(leg, query, build, population);
     }
-    let assembly = if build == biodata::Build::GRCh38 {
-        "hg38"
-    } else {
-        "hg19"
-    };
+    let assembly = assembly(build);
     if query.starts_with("clinvar.variant_id:") && components::disabled_on_leg(leg, "clinvar") {
         return Err(biomcp_fetch::SourceError {
             source: Source::MyVariant,
@@ -137,11 +139,6 @@ fn annotation(
     build: biodata::Build,
     population: bool,
 ) -> Result<Mapped<Vec<VariantHeader>>, RequestError> {
-    let assembly = if build == biodata::Build::GRCh38 {
-        "hg38"
-    } else {
-        "hg19"
-    };
     let endpoint = VARIANT.clone().with_segments(&[PathSegment::new(id)?]);
     let fields = projection(leg, population);
     let annotation = leg
@@ -149,7 +146,7 @@ fn annotation(
             &endpoint,
             Input::Params(&[
                 ("fields", Arg::Text(&fields)),
-                ("assembly", Arg::Text(assembly)),
+                ("assembly", Arg::Text(assembly(build))),
             ]),
             Read::<raw::Annotation>::json().cache_if(&|annotation| {
                 annotation
