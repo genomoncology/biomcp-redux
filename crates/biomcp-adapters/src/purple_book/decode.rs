@@ -8,21 +8,6 @@ use serde::Deserialize;
 use std::collections::{BTreeMap, HashSet};
 
 const TITLE: &str = "Purple Book Monthly Historical Data Changes Report - ";
-pub(super) const MONTHS: [&str; 12] = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-];
-
 /// Chronological key and published human-readable release month.
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) struct ReleaseMonth {
@@ -36,11 +21,7 @@ impl ReleaseMonth {
             .strip_prefix(TITLE)
             .and_then(|value| value.split_once(' '))
             .ok_or(BadReply)?;
-        let month = MONTHS
-            .iter()
-            .position(|name| *name == month)
-            .ok_or(BadReply)?
-            + 1;
+        let month = usize::from(crate::source_date::Month::Full.parse(month)?);
         Self::new(year, month)
     }
     pub(super) fn from_key(key: &str) -> Result<Self, BadReply> {
@@ -49,9 +30,7 @@ impl ReleaseMonth {
     }
     fn new(year: &str, month: usize) -> Result<Self, BadReply> {
         let year: u16 = year.parse().map_err(|_| BadReply)?;
-        let name = MONTHS
-            .get(month.checked_sub(1).ok_or(BadReply)?)
-            .ok_or(BadReply)?;
+        let name = crate::source_date::month_name(month).ok_or(BadReply)?;
         if !(1900..=9999).contains(&year) {
             return Err(BadReply);
         }

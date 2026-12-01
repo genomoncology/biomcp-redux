@@ -42,35 +42,22 @@ impl Native {
             .date
             .split(|c: char| c.is_whitespace() || c == ',')
             .filter(|part| !part.is_empty());
-        let day = parts
-            .next()
-            .ok_or(BadReply)?
-            .parse()
-            .map_err(|_| BadReply)?;
-        let month = match parts.next().ok_or(BadReply)? {
-            "Jan" => 1,
-            "Feb" => 2,
-            "Mar" => 3,
-            "Apr" => 4,
-            "May" => 5,
-            "Jun" => 6,
-            "Jul" => 7,
-            "Aug" => 8,
-            "Sep" => 9,
-            "Oct" => 10,
-            "Nov" => 11,
-            "Dec" => 12,
-            _ => return Err(BadReply),
-        };
-        let year = parts
-            .next()
-            .ok_or(BadReply)?
-            .parse()
-            .map_err(|_| BadReply)?;
+        let (day, month, year) = (
+            parts.next().ok_or(BadReply)?,
+            parts.next().ok_or(BadReply)?,
+            parts.next().ok_or(BadReply)?,
+        );
         if parts.next().is_some() {
             return Err(BadReply);
         }
-        biodata::PartialDate::new(year, Some(month), Some(day)).map_err(|_| BadReply)
+        use crate::source_date::{Month, Year, named_date};
+        named_date(
+            year,
+            Some(month),
+            Some(day),
+            Year::Numeric,
+            Month::Abbreviated,
+        )
     }
     pub(super) fn reference(&self) -> &biodata::Text {
         &self.reference
