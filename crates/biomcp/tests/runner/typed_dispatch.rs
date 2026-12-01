@@ -84,10 +84,13 @@ pub(super) fn followups() -> Result<(), String> {
         let compact = server(replay, &[])?;
         let reply = dispatched(&compact, seed)?;
         let step = super::super::continuation(&reply, kind)?;
-        let followed = dispatched(
-            &compact,
-            json!({"name":step["name"],"arguments":step["arguments"]}),
-        )?;
+        let name = step
+            .get("name")
+            .ok_or("compact next step has no tool name")?;
+        let arguments = step
+            .get("arguments")
+            .ok_or("compact next step has no arguments")?;
+        let followed = dispatched(&compact, json!({"name":name,"arguments":arguments}))?;
         if followed.pointer(pointer) != Some(&expected) {
             return Err(format!(
                 "{replay}: {step} did not give {pointer} = {expected}: {followed}"
@@ -100,7 +103,9 @@ pub(super) fn followups() -> Result<(), String> {
 fn dispatched(server: &Server, args: Value) -> Result<Value, String> {
     let reply = call(server, "call_tool", args)?;
     let value = crate::runner::mcp::one_value(&reply)?;
-    if reply["isError"] != false || value["status"] != "complete" {
+    if reply.get("isError").and_then(Value::as_bool) != Some(false)
+        || value.get("status").and_then(Value::as_str) != Some("complete")
+    {
         return Err(format!("compact call did not complete: {value}"));
     }
     Ok(value)

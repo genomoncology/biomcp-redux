@@ -226,7 +226,9 @@ fn selector_value(reply: &Value, option: &str, word: &str) -> bool {
                     ("civic_profile", "profiles" | "allele_profiles") => {
                         row_selector(item, &["/record/id", "/id"], word)
                     }
-                    ("drug_index", "drugs") => row_selector(&item["records"], &["/index"], word),
+                    ("drug_index", "drugs") => item
+                        .get("records")
+                        .is_some_and(|rows| row_selector(rows, &["/index"], word)),
                     _ => false,
                 };
                 selected
@@ -243,10 +245,18 @@ fn selector_value(reply: &Value, option: &str, word: &str) -> bool {
                 .any(|path| row.pointer(path).is_some_and(|id| exact(id, word)))
         })
     }
-    let error = &reply["error"];
-    let option_names = error["option"].as_str().map(key);
-    (option_names.as_deref() == Some(option) && exact(&error["valid_values"], word))
-        || find(reply, option, word)
+    let correction = reply.get("error").is_some_and(|error| {
+        error
+            .get("option")
+            .and_then(Value::as_str)
+            .map(key)
+            .as_deref()
+            == Some(option)
+            && error
+                .get("valid_values")
+                .is_some_and(|values| exact(values, word))
+    });
+    correction || find(reply, option, word)
 }
 
 /// A number shown on its own, not as digits inside a longer number.
