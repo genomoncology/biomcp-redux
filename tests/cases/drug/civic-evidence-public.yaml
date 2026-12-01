@@ -33,6 +33,15 @@
           "ACCEPTED",
           "ACCEPTED",
           "ACCEPTED"
+        ],
+        "/result/civic/data/evidence/records/*/claim/record/id": [
+          "EID259",
+          "EID260",
+          "EID344",
+          "EID654",
+          "EID1221",
+          "EID1498",
+          "EID1445"
         ]
       }
     }

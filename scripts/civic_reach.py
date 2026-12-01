@@ -1,4 +1,4 @@
-"""Count accepted evidence addressable by the checkout's CIViC routes."""
+"""Check observed CIViC replay reach and historical nightly eligibility."""
 import argparse
 from collections import Counter
 import csv
@@ -18,6 +18,31 @@ BUCKETS = ("all", "with_therapy", "without_therapy") + tuple(
     name for kind in KINDS for name in (kind, f"{kind}/with_therapy", f"{kind}/without_therapy")
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+VARIANT_IDS = "/result/candidates/0/sections/civic/data/profiles/0/statements/*/record/id"
+DRUG_IDS = "/result/civic/data/evidence/records/*/claim/record/id"
+# Each case pins its evidence IDs from retained CIViC replies. Keep class names here,
+# and keep the ID lists in the ordinary cases so both checks use the same cohort.
+PROBES = {
+    "variant/native-civic": (
+        (0, "variant/gene_with_caid", VARIANT_IDS),
+    ),
+    "drug/civic-evidence-public": (
+        (0, "drug/accepted_level_a", DRUG_IDS),
+    ),
+    "reach/civic/profiles": (
+        (0, "profile/factor", VARIANT_IDS),
+        (1, "profile/factor", VARIANT_IDS),
+        (2, "profile/region_submitted", VARIANT_IDS),
+        (3, "profile/fusion", VARIANT_IDS),
+        (5, "profile/gene_without_caid", VARIANT_IDS),
+        (7, "profile/gene_without_caid", VARIANT_IDS),
+        (8, "profile/factor_submitted", VARIANT_IDS),
+        (9, "profile/factor", VARIANT_IDS),
+        (10, "drug/factor", DRUG_IDS),
+    ),
+}
+
 
 def nightly(name):
     with urlopen(f"{NIGHTLY}{name}Summaries.tsv", timeout=30) as response:
@@ -36,49 +61,91 @@ def index(rows, key):
     return result
 
 
-def source_route(binary, env, command, *, optional=False):
+def pointer_values(root, pointer):
+    nodes = [root]
+    for part in pointer[1:].split("/"):
+        values = []
+        for node in nodes:
+            if part == "*" and isinstance(node, list):
+                values.extend(node)
+            elif isinstance(node, list) and part.isdecimal() and int(part) < len(node):
+                values.append(node[int(part)])
+            elif isinstance(node, dict) and part in node:
+                values.append(node[part])
+        nodes = values
+    return nodes
+
+
+def evidence_ids(values):
+    return {value for value in values if re.fullmatch(r"EID[0-9]+", value)}
+
+
+def replay(binary, env, path, args):
     result = subprocess.run(
-        [binary, "--offline", "--format", "json", "get", *command],
+        [binary, "--format", "json", "--replay", str(path), *args],
         env=env, capture_output=True, check=False, timeout=30,
     )
-    body = json.loads(result.stdout)
-    if result.returncode == 2 and body.get("error", {}).get("code") == "usage.arguments":
-        if optional:
-            return False
-    if [row["source"] for row in body.get("sources", [])] != ["civic"]:
-        raise ValueError(f"{command}: expected a direct CIViC source route, got {body.get('status')}")
-    return True
-
-def replay_evidence(binary, env, case, collection):
-    case = json.loads((Path("tests/cases") / f"{case}.yaml").read_text())
-    replay = str(Path("tests/replies") / case["replay"])
-    result = subprocess.run(
-        [binary, "--format", "json", "--replay", replay, *case["steps"][0]["run"]],
-        env=env, capture_output=True, check=True, timeout=30,
-    )
-    node = json.loads(result.stdout)["result"]
-    for part in collection.split("/"):
-        node = node[int(part)] if isinstance(node, list) else node[part]
-    if not node.startswith("EID"):
-        raise ValueError(f"{case['replay']}: route returned no native evidence ID")
+    try:
+        return json.loads(result.stdout), result.returncode
+    except ValueError as error:
+        raise ValueError(f"{args}: expected BioMCP JSON (exit {result.returncode})") from error
 
 
+def observe_case(binary, env, name, probes, counts):
+    case = json.loads((ROOT / "tests/cases" / f"{name}.yaml").read_text())
+    path = ROOT / "tests/replies" / case["replay"]
+    reply = {}
+    failures = []
+    for index, group, pointer in probes:
+        step = case["steps"][index]
+        expected = evidence_ids(step["expect"][pointer])
+        if not expected:
+            raise ValueError(f"{name} step {index + 1}: empty observed-reach cohort")
+        args = step.get("run")
+        if args is None:
+            args = next(
+                (action["args"] for action in reply.get("next", []) if action["kind"] == step["follow"]),
+                None,
+            )
+        reply, exit_code = replay(binary, env, path, args) if args else ({}, -1)
+        observed = evidence_ids(pointer_values(reply, pointer))
+        tally = counts.setdefault(group, {"expected": set(), "returned": set()})
+        tally["expected"].update(expected)
+        tally["returned"].update(expected & observed)
+        missing = sorted(expected - observed)
+        unexpected = sorted(observed - expected)
+        if missing or unexpected or exit_code != step.get("exit", 0):
+            failures.append(
+                f"{name} step {index + 1} ({group}): missing {missing}; "
+                f"unexpected {unexpected}; exit {exit_code}"
+            )
+    return failures
 
-def route_support(binary):
+
+def observe_reach(binary):
+    counts = {}
+    failures = []
     with tempfile.TemporaryDirectory() as root:
         env = {"HOME": root, **{
             f"XDG_{kind}_HOME": str(Path(root) / kind.lower())
             for kind in ("CONFIG", "CACHE", "DATA", "STATE")
         }}
-        replay_evidence(binary, env, "variant/native-civic",
-                        "candidates/0/sections/civic/data/profiles/0/statements/0/record/id")
-        replay_evidence(binary, env, "drug/civic-evidence-public",
-                        "civic/data/evidence/records/0/claim/record/id")
-        # The exact name distinguishes this surface from an old bare ClinVar number.
-        profile = source_route(binary, env, ["variant", "MSI High", "civic"], optional=True)
-        if profile:
-            source_route(binary, env, ["variant", "5118", "civic"])
-    return True, True, profile
+        for name, probes in PROBES.items():
+            failures.extend(observe_case(binary, env, name, probes, counts))
+    measurements = {
+        group: {kind: len(ids) for kind, ids in items.items()}
+        for group, items in counts.items()
+    }
+    for route in ROUTES:
+        groups = [
+            items for group, items in counts.items()
+            if route == "any" or group.startswith(f"{route}/")
+        ]
+        measurements[route] = {
+            kind: len(set().union(*(items[kind] for items in groups)))
+            for kind in ("expected", "returned")
+        }
+    return measurements, failures
 
 
 def profile_class(members):
@@ -96,7 +163,7 @@ def profile_class(members):
     return kinds, allele
 
 
-def census(support):
+def eligibility():
     releases = [nightly(name) for name in ("ClinicalEvidence", "MolecularProfile", "Variant")]
     dates = {date for date, _ in releases}
     if len(dates) != 1:
@@ -105,7 +172,6 @@ def census(support):
     profiles = index(releases[1][1], "molecular_profile_id")
     variants = index(releases[2][1], "variant_id")
     counts = {bucket: Counter(total=0, **dict.fromkeys(ROUTES, 0)) for bucket in BUCKETS}
-    variant_route, drug_route, profile_route = support
     for row in evidence.values():
         if row["evidence_status"] != "accepted":
             continue
@@ -114,10 +180,10 @@ def census(support):
         kinds, allele = profile_class(members)
         therapy = bool(row["therapies"].strip())
         grouping = "with_therapy" if therapy else "without_therapy"
-        reached = (variant_route and allele, drug_route and therapy, profile_route)
+        eligible = (allele, therapy, True)
         for bucket in {"all", grouping, *kinds, *(f"{kind}/{grouping}" for kind in kinds)}:
             counts[bucket]["total"] += 1
-            counts[bucket].update(route for route, ok in zip(ROUTES, (*reached, any(reached))) if ok)
+            counts[bucket].update(route for route, ok in zip(ROUTES, (*eligible, any(eligible))) if ok)
     if not counts["all"]["total"]:
         raise ValueError("CIViC nightly export contains no accepted evidence")
     return {"release_date": dates.pop(), "buckets": counts}
@@ -129,21 +195,24 @@ def regressions(current, floor):
         minimum = floor["buckets"][bucket]
         for route in ROUTES:
             if live[route] < minimum[route] or live[route] * minimum["total"] < minimum[route] * live["total"]:
-                yield f"{bucket}/{route}: {live[route]}/{live['total']} below {minimum[route]}/{minimum['total']}"
+                yield f"nightly eligibility {bucket}/{route}: {live[route]}/{live['total']} below {minimum[route]}/{minimum['total']}"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--biomcp", type=Path, required=True)
     parser.add_argument("--report-only", action="store_true", help="measure without applying a floor")
+    parser.add_argument("--replay-only", action="store_true", help="check the observed cohort offline")
     args = parser.parse_args()
-    result = census(route_support(args.biomcp.resolve()))
-    print(json.dumps(result, separators=(",", ":")))
-    if not args.report_only:
+    observed, failures = observe_reach(args.biomcp.resolve())
+    result = {"observed_reach": observed}
+    if not args.replay_only and (not failures or args.report_only):
+        result["nightly_eligibility"] = eligibility()
         floor = json.loads(Path(__file__).with_name("civic_reach_floor.json").read_text())
-        failures = list(regressions(result, floor))
-        if failures:
-            parser.exit(1, "\n".join(failures) + "\n")
+        failures.extend(regressions(result["nightly_eligibility"], floor))
+    print(json.dumps(result, separators=(",", ":")))
+    if failures and not args.report_only:
+        parser.exit(1, "\n".join(failures) + "\n")
 
 
 if __name__ == "__main__":

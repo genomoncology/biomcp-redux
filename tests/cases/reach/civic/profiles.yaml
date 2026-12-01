@@ -30,14 +30,20 @@
         "/result/candidates/0/sections/civic/data/profiles/0/record/id": "5118",
         "/result/candidates/0/sections/civic/data/profiles/0/members/0/ncit_id": "C36318",
         "/result/candidates/0/sections/civic/data/profiles/0/evidence_page/total": 2,
-        "/result/candidates/0/sections/civic/data/profiles/0/evidence_page/next/input": "5118"
+        "/result/candidates/0/sections/civic/data/profiles/0/evidence_page/next/input": "5118",
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/*/record/id": [
+          "EID12561"
+        ]
       }
     },
     {
       "follow": "page",
       "expect": {
         "/result/candidates/0/sections/civic/data/profiles/0/statements/0/record/id": "EID12562",
-        "/result/candidates/0/sections/civic/data/profiles/0/evidence_page/total": 2
+        "/result/candidates/0/sections/civic/data/profiles/0/evidence_page/total": 2,
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/*/record/id": [
+          "EID12562"
+        ]
       }
     },
     {
@@ -63,7 +69,10 @@
           "civic"
         ],
         "/result/candidates/0/sections/civic/data/profiles/0/members/0/iscn_name": "del(17p)",
-        "/result/candidates/0/sections/civic/data/profiles/0/statements/0/status": "SUBMITTED"
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/0/status": "SUBMITTED",
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/*/record/id": [
+          "EID12836"
+        ]
       }
     },
     {
@@ -89,7 +98,13 @@
           "civic"
         ],
         "/result/candidates/0/sections/civic/data/profiles/0/assertion_page/total": 2,
-        "/result/candidates/0/sections/civic/data/profiles/0/statements/2/record/id": "AID61"
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/2/record/id": "AID61",
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/*/record/id": [
+          "EID10841",
+          "EID11279",
+          "AID61",
+          "AID71"
+        ]
       }
     },
     {
@@ -145,7 +160,10 @@
           "gene",
           "gene"
         ],
-        "/result/candidates/0/sections/civic/data/profiles/0/evidence_page/total": 1
+        "/result/candidates/0/sections/civic/data/profiles/0/evidence_page/total": 1,
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/*/record/id": [
+          "EID11654"
+        ]
       }
     },
     {
@@ -180,6 +198,9 @@
         "/result/candidates/0/sections/civic/data/profiles/0/statements/0/record/id": "EID10560",
         "/sources/*/source": [
           "civic"
+        ],
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/*/record/id": [
+          "EID10560"
         ]
       }
     },
@@ -210,7 +231,11 @@
         "/result/candidates/0/sections/civic/data/profiles/0/members/0/ncit_id": "C150128",
         "/result/candidates/0/sections/civic/data/profiles/0/statements/0/status": "SUBMITTED",
         "/result/candidates/0/sections/civic/data/profiles/0/statements/1/status": "SUBMITTED",
-        "/result/candidates/0/sections/civic/data/profiles/0/statements/1/record/id": "EID12086"
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/1/record/id": "EID12086",
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/*/record/id": [
+          "EID12082",
+          "EID12086"
+        ]
       }
     },
     {
@@ -238,7 +263,11 @@
           "civic"
         ],
         "/result/candidates/0/sections/civic/data/profiles/0/members/0/ncit_id": "C150128",
-        "/result/candidates/0/sections/civic/data/profiles/0/statements/0/status": "ACCEPTED"
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/0/status": "ACCEPTED",
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/*/record/id": [
+          "EID12594",
+          "AID134"
+        ]
       }
     },
     {
