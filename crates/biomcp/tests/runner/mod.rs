@@ -342,8 +342,7 @@ pub(super) fn protocol_trials() -> Vec<Trial> {
     trials.extend(diagnostic_who::trials());
     trials.extend(help_contract::trials());
     trials.extend(wikipathways::trials());
-    trials.push(word_next::trial());
-    trials.push(execution::next_values::short_selector_trial());
+    trials.extend(word_next::trials());
     trials.extend(variant_civic::trials());
     trials.extend(protein_domains::trials());
     trials.extend(faers_get::trials());
