@@ -27,7 +27,7 @@ pub(super) fn checked(verb: &str, entity: &str, fields: &Value) -> Option<ParseI
         ("get", "pgx") if value("kind").is_some_and(variant) => {
             ("--kind", ErrorMessage::ClinpgxVariantKindNoRoute)
         }
-        ("get", "disease") if words("input").any(|id| prefix(id, "MESH:")) => {
+        ("get", "disease") if words("input").any(mesh) => {
             ("input", ErrorMessage::MeshDiseaseNoRoute)
         }
         ("get", "disease")
@@ -90,21 +90,29 @@ fn variant(word: &str) -> bool {
     word.eq_ignore_ascii_case("variant")
 }
 
+fn mesh(word: &str) -> bool {
+    numbered_id(word, "MESH:D") || numbered_id(word, "MESH:C")
+}
+
 fn hde(word: &str) -> bool {
-    word.len() == 7 && prefix(word, "H") && word.as_bytes()[1..].iter().all(u8::is_ascii_digit)
+    word.len() == 7 && numbered_id(word, "H")
 }
 
 fn article(word: &str) -> Option<(&'static str, ErrorMessage)> {
     if prefix(word, "PAT:") || prefix(word, "ETH:") || prefix(word, "THES:") {
         Some(("input", ErrorMessage::EuropePmcNonArticleNoRoute))
-    } else if prefix(word, "NBK")
-        && word.len() > 3
-        && word.as_bytes()[3..].iter().all(u8::is_ascii_digit)
-    {
+    } else if numbered_id(word, "NBK") {
         Some(("input", ErrorMessage::BookshelfNoRoute))
     } else {
         None
     }
+}
+
+fn numbered_id(word: &str, namespace: &str) -> bool {
+    prefix(word, namespace)
+        && word.get(namespace.len()..).is_some_and(|digits| {
+            !digits.is_empty() && digits.bytes().all(|digit| digit.is_ascii_digit())
+        })
 }
 
 fn prefix(word: &str, prefix: &str) -> bool {
