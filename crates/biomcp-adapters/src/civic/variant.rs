@@ -1,4 +1,5 @@
 //! Molecular-profile lookups use source allele identities, never name-derived equivalence.
+use super::variant_filter::{assertions_filtered, evidence_filtered};
 use super::{GENES, MEMBER_FEATURE, Named, variant_map as map, variant_raw as raw};
 use crate::Mapped;
 use biodata::{Text, VariantId};
@@ -215,7 +216,11 @@ fn request<'a>(
     } else {
         evidence
     };
-    let assertions = if names_filtered(query) { 0 } else { assertions };
+    let assertions = if assertions_filtered(query) {
+        0
+    } else {
+        assertions
+    };
     let (ids_variable, ids_argument) = if profile.is_some() {
         (",$ids:[Int!]", "ids:$ids,")
     } else {
@@ -250,7 +255,7 @@ fn request<'a>(
             } else {
                 None
             },
-            assertion_after: if !names_filtered(query)
+            assertion_after: if !assertions_filtered(query)
                 && query.civic_kind() == Some(CivicClaimKind::Assertions)
             {
                 query.civic_cursor()
@@ -270,14 +275,6 @@ pub(super) fn claim_counts(query: &VariantGet) -> (u32, u32) {
             .requested_section_limit()
             .map_or((2, 1), |limit| (limit, limit)),
     }
-}
-/// Disease or drug text restricts both claim collections through CIViC's root queries.
-pub(super) fn names_filtered(query: &VariantGet) -> bool {
-    query.disease().is_some() || query.drug().is_some()
-}
-/// Evidence selectors that CIViC applies only on its root evidence query.
-pub(super) fn evidence_filtered(query: &VariantGet) -> bool {
-    !query.evidence_filter().is_empty() || names_filtered(query)
 }
 pub(super) fn bounds(offset: u32, returned: usize, total: u64) -> PageInfo {
     PageInfo {

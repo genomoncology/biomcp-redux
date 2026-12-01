@@ -4,25 +4,26 @@
   "url": "https://civicdb.org/api/graphql",
   "post": {
     "request_content_type": "application/json",
-    "request_body_sha256": "d843a2ebab45fcce4de167367f0c48f2a7e6c59db00958ba091cb6cf36b39ddc"
+    "request_body_sha256": "dfb1583e9df0773ab1b03f18f00a71cfa5453b4d319af9175428cb71c49d4024"
   },
   "exchanges": [
     {
+      "fetched": 1795967312,
       "status": 200,
-      "content_type": "application/json",
-      "delay_ms": 0,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 202,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
         "value": {
           "data": {
-            "assertions": {
+            "evidenceItems": {
               "totalCount": 0,
+              "nodes": [],
               "pageInfo": {
                 "hasNextPage": false,
                 "endCursor": null
-              },
-              "nodes": []
+              }
             }
           }
         }

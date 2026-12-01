@@ -1,7 +1,7 @@
 //! Filtered profile claims use CIViC's root collections, whose arguments support filters.
 use super::{
     GENES, evidence_filter,
-    variant::{claim_counts, failure, names_filtered},
+    variant::{claim_counts, failure},
     variant_raw as raw,
 };
 use crate::raw::Field;
@@ -108,6 +108,15 @@ const ASSERTIONS: (&str, &str) = (
     "id status assertionType assertionDirection significance \
     ampLevel disease{name doid} therapies{name} therapyInteractionType variantOrigin",
 );
+/// Disease, drug or review status restricts both root claim collections.
+pub(super) fn assertions_filtered(query: &VariantGet) -> bool {
+    query.disease().is_some()
+        || query.drug().is_some()
+        || query.evidence_filter().evidence_status.is_some()
+}
+pub(super) fn evidence_filtered(query: &VariantGet) -> bool {
+    !query.evidence_filter().is_empty() || assertions_filtered(query)
+}
 pub(super) fn apply(
     leg: &Leg<'_>,
     query: &VariantGet,
@@ -135,7 +144,7 @@ pub(super) fn apply(
                 rows(leg, query, id, EVIDENCE, &filters, after, count)
             },
         )?;
-        if names_filtered(query) {
+        if assertions_filtered(query) {
             let after = if query.civic_kind() == Some(CivicClaimKind::Assertions) {
                 query.civic_cursor()
             } else {
@@ -146,7 +155,7 @@ pub(super) fn apply(
                 query,
                 id,
                 ASSERTIONS,
-                evidence_filter::NON_REJECTED,
+                &evidence_filter::status_argument(query.evidence_filter().evidence_status),
                 after,
                 claim_counts(query).1,
             )?;

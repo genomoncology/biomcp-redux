@@ -30,6 +30,8 @@ pub(in crate::mcp) fn available(
 }
 
 pub(crate) fn excluded(context: crate::command::Context<'_>) -> io::Result<BTreeSet<Source>> {
+    #[cfg(test)]
+    crate::mcp::hosted_tests::EXCLUDED.with(|count| count.set(count.get() + 1));
     let mut sources = crate::config::excluded_sources(context.globals, context.settings)
         .map_err(|error| io::Error::other(error.0))?;
     sources.extend(crate::command::hosted_use::disabled(
@@ -338,18 +340,24 @@ fn filter(node: &mut Value, excluded: &BTreeSet<Source>) {
 }
 
 pub(in crate::mcp) fn instructions(context: crate::command::Context<'_>) -> io::Result<String> {
-    let excluded = excluded(context)?;
+    instructions_with_excluded(context, &excluded(context)?)
+}
+
+pub(in crate::mcp) fn instructions_with_excluded(
+    context: crate::command::Context<'_>,
+    excluded: &BTreeSet<Source>,
+) -> io::Result<String> {
     let mut commands = Vec::new();
     let mut schemas = BTreeMap::new();
     for (verb, entity, id) in crate::grammar::command_paths() {
         let query = super::schema(id)?;
-        if !available(verb, entity, &query, &excluded, context.globals.hosted) {
+        if !available(verb, entity, &query, excluded, context.globals.hosted) {
             continue;
         }
-        let relevant = relevant(verb, entity, &query, &excluded);
+        let relevant = relevant(verb, entity, &query, excluded);
         let mut query = schema(query, &relevant);
         if context.globals.hosted {
-            query = hosted_schema(query, verb, entity, &excluded);
+            query = hosted_schema(query, verb, entity, excluded);
         }
         schemas.insert(id.into(), query.to_string());
         commands.push((verb, entity, id));

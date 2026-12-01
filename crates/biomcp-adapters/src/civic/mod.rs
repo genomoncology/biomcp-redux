@@ -10,6 +10,7 @@ mod drug_request;
 mod evidence_filter;
 mod raw;
 mod variant;
+mod variant_claim_page;
 mod variant_claims;
 mod variant_filter;
 mod variant_map;
