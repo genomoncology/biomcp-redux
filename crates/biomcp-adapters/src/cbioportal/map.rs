@@ -24,7 +24,7 @@ pub(super) fn mutation(row: super::raw::Mutation) -> Mutation {
         chromosome: row
             .chr
             .as_ref()
-            .and_then(|chr| biodata::parse_chromosome(chr.as_str()).ok()),
+            .and_then(|chr| biomcp_types::primary_chromosome(chr.as_str())),
         start_position: row.start_position,
         end_position: row.end_position,
         reference_allele: row.reference_allele,

@@ -10,7 +10,7 @@ use biomcp_types::{
 fn native_coordinate(query: &VariantGet) -> Option<&str> {
     let id = query.input().as_str();
     let (chromosome, _) = id.split_once('-')?;
-    let chromosome = biodata::parse_chromosome(chromosome).ok()?;
+    let chromosome = biomcp_types::primary_chromosome(chromosome)?;
     (query.build() == Some(Build::GRCh38)
         && query.input().coordinate_form()
         && chromosome.number() != 25)

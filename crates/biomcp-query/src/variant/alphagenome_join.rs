@@ -74,7 +74,7 @@ fn notation(row: &VariantHeader) -> Option<String> {
         return None;
     }
     let (reference, body) = representation.expression.value().as_str().split_once(':')?;
-    let chromosome = biodata::parse_chromosome(reference).ok()?;
+    let chromosome = biomcp_types::primary_chromosome(reference)?;
     // Preserve the source's complete g. expression. The existing assembly map only
     // qualifies its chromosome name for CAR's reference-qualified input contract.
     Some(format!("{}:{body}", chromosome.accession(Build::GRCh38)))
