@@ -37,14 +37,18 @@ fn record() -> Check {
             args.push("--fresh".into());
         }
         let reply = invoke(&env, args.clone(), 0)?;
-        if reply.pointer("/result/items/0/hgnc_id") != Some(&json!("HGNC:6407")) {
+        let status = reply
+            .get("status")
+            .and_then(Value::as_str)
+            .ok_or("recorded gene search has no status")?;
+        let result = reply.get("result").ok_or("recorded gene search has no result")?;
+        if result.pointer("/items/0/hgnc_id") != Some(&json!("HGNC:6407")) {
             return Err(format!("recorded gene search failed: {reply}"));
         }
         *args.first_mut().ok_or("missing recording mode")? = "--replay".into();
         let replay = invoke(&env, args, 0)?;
-        if replay.get("status") != reply.get("status")
-            || replay.get("result") != reply.get("result")
-        {
+        let replay_status = replay.get("status").and_then(Value::as_str);
+        if replay_status != Some(status) || replay.get("result") != Some(result) {
             return Err(format!("replayed gene search differs: {replay}"));
         }
     }
