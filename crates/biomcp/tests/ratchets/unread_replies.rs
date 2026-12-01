@@ -2,7 +2,7 @@
 //! nothing checks (1338). A folder holds recordings when `<folder>/<source>/<sha256>.json` exists.
 //! It is read when a case or proof names it as `replay`, a quoted path with a slash names it, or a
 //! quoted `replies/` path names it or one of its source folders. A parent path never names a child.
-use super::{Check, proof_support::put};
+use super::Check;
 use std::{
     collections::BTreeSet,
     fs,
@@ -56,7 +56,7 @@ pub(super) fn check(root: &Path) -> Check {
     unread(root, BUILT)
 }
 
-fn unread(root: &Path, built: &[(&str, &str)]) -> Check {
+pub(super) fn unread(root: &Path, built: &[(&str, &str)]) -> Check {
     let replies = root.join("tests/replies");
     if !replies.exists() {
         return Ok(());
@@ -200,82 +200,4 @@ fn reached(path: &str, replies: &Path, named: &mut BTreeSet<String>) {
         parts.pop();
     }
     named.insert(parts.join("/"));
-}
-
-const HASH: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
-
-fn fails(root: &std::path::Path, built: &[(&str, &str)], folder: &str) -> Check {
-    match unread(root, built) {
-        Ok(()) => Err(format!("unread {folder} passed").into()),
-        Err(error)
-            if error
-                .to_string()
-                .contains(&format!("tests/replies/{folder} ")) =>
-        {
-            Ok(())
-        }
-        Err(error) => Err(error),
-    }
-}
-
-#[test]
-fn a_planted_recording_folder_fails_until_something_names_it() -> Check {
-    let tree = tempfile::tempdir()?;
-    let root = tree.path();
-    put(
-        root,
-        &format!("tests/replies/planted/case/pubmed/{HASH}.json"),
-        "{}",
-    )?;
-    put(
-        root,
-        &format!("tests/replies/planted/case/child/pubmed/{HASH}.json"),
-        "{}",
-    )?;
-    put(
-        root,
-        "tests/replies/planted/case/README.md",
-        "replay: planted/case",
-    )?;
-    fails(root, &[], "planted/case")?;
-    // A parent path in a test and a child folder's replay never name the folder.
-    put(
-        root,
-        "crates/a/tests/parent.rs",
-        "join(\"replies/planted\")",
-    )?;
-    put(
-        root,
-        "tests/cases/child.yaml",
-        "replay: planted/case/child\n",
-    )?;
-    fails(root, &[], "planted/case")?;
-    fails(root, &[("planted/other", "x.rs")], "planted/other")?;
-    unread(root, &[("planted/case", "crates/a/tests/built.rs")])?;
-    for (file, text) in [
-        ("tests/cases/case.yaml", "replay: planted/case\n"),
-        (
-            "tests/cases/case.json",
-            "{\n  \"replay\": \"planted/case\",\n}",
-        ),
-        ("crates/a/tests/a.rs", "replay(\"planted/case\", |_| {})"),
-        (
-            "crates/a/tests/a.rs",
-            "join(\"../../tests/replies/planted/case/pubmed\")",
-        ),
-        (
-            "scripts/a.py",
-            &format!("'tests/replies/planted/case/pubmed/{HASH}.json'"),
-        ),
-    ] {
-        let named = tempfile::tempdir()?;
-        put(
-            named.path(),
-            &format!("tests/replies/planted/case/pubmed/{HASH}.json"),
-            "{}",
-        )?;
-        put(named.path(), file, text)?;
-        unread(named.path(), &[])?;
-    }
-    Ok(())
 }
