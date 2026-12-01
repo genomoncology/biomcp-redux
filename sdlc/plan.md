@@ -1,6 +1,6 @@
 # Plan: finish BioMCP 1.0 through the remaining product issues
 
-This plan covers milestone 5: a useful and accurate CLI/MCP interface, bounded and maintainable source handling, validated hosted operation, and an honestly qualified 1.0 release. Ticket state and lane ownership live in pm. The execution order and collision groups are in [build-plan.md](planning/build-plan.md); the [findings register](records/2026-11-10-product-review.md) records the reviewed snapshot and evidence, and the [test playbook](planning/remaining-issues-playbook.md) gives reproducible checks.
+This plan covers the remaining work for 1.0, including milestone 10: a useful and accurate CLI/MCP interface, bounded and maintainable source handling, validated hosted operation, and an honestly qualified 1.0 release. Ticket state and lane ownership live in pm. The execution order and collision groups are in [build-plan.md](planning/build-plan.md); the [findings register](records/2026-11-10-product-review.md) records the reviewed snapshot and evidence, and the [test playbook](planning/remaining-issues-playbook.md) gives reproducible checks.
 
 ## Current state
 
@@ -8,29 +8,28 @@ Ian made agent tooling the content of 1.0, parked publication and the AWS rollou
 
 ## Now: fix every finding of the quality and test review (milestone 10)
 
-Ian, 2026-11-30: "Go ahead and fix everything" ([decision](decisions/2026-11-30-fix-every-review-finding.md)). Every finding of the [quality and test review](records/2026-11-29-quality-and-test-review.md) has a ticket, 1264 to 1321; tickets sharing files or a pattern were merged (2026-11-30), so 44 remain open. The blocking findings come first, in the review's rank order. Developers run in parallel where their files don't collide; reviews start as each developer finishes; accepted tickets land together in batches (`pm ticket land NNNN MMMM ...`), and a failed batch is split in half.
+Ian approved fixing every finding of the November quality and test review for 1.0. The tickets hold the witnesses and acceptance criteria. Use `pm next --milestone 10` from a checkout of current main to see what can start. [Review](records/2026-11-29-quality-and-test-review.md) · [Decision](decisions/2026-11-30-fix-every-review-finding.md)
 
-Waves by shared areas (pm keeps status; `Depends on` lines carry the hard orderings):
+Order the remaining work by what users see and which fixes share files.
 
-1. Blockers on separate areas: 1264 ClinVar ID, 1265 stop-gain, 1266 exact condition, 1267 upper-case drug names, 1268 DDInter partner, 1269 ClinGen section, 1270 DOI via Europe PMC, 1275 sync budget and first-read causes; with them 1272 device recall and 1273 failed lookup over not-found.
-2. Blockers that share code with wave 1: 1271 obsolete IDs after 1266 (trial condition), 1274 variant step build after 1264 (variant routes).
-3. Separate areas, as lanes free: 1276, 1279 to 1282, 1284, 1285, 1288, 1291, 1293, 1296 to 1298, 1302, 1303, 1308, 1312, 1316. Drug-route tickets (1276, 1286, 1290, 1295, 1304) follow 1267; article tickets (1287, 1299) follow 1270.
-4. Built on earlier fixes: 1278 census floors and status check, 1283 variant sources, 1292 CIViC routes, 1294 search assembly, 1307, 1311 test trust, 1315 reach cases, 1320; 1323 hosted server refreshes its stored bundles after 1275, then 1324 stored-copy age check.
-5. Splits last, so they don't collide with fixes: 1309 files and functions at their limits.
+1. Diagnose a first gene lookup against the full HGNC download (1344). In parallel, align CIViC evidence status on drug and variant routes (1292), make the MyVariant assembly explicit and consistent (1294), and align article scope and licence responses on CLI and MCP (1343). Resume the hosted-help review (1339) and the test time-limit audit (1335). The audit must cover limits passed through command, fetch and source settings as well as direct waits.
+2. Correct the status of batch gets with missing inputs (1320) and of gene-validity lookups for obsolete diseases (1342) as lanes open. Finish empty and out-of-scope replies on the variant routes (1283) after the overlapping CIViC and MyVariant work. Consolidate cache admission against the documented policy (1307).
+3. Check that the cases and census detect the failures the fixes address. Raise census floors from observed reach and check inconsistent statuses (1278), measure retrieval across uncovered source families (1315), and tie help and empty-result expectations to their decisions (1311). Sequence changes to shared case-runner checks with the timing audit.
+4. Split files and functions at their size limits (1309) after the behavior changes that touch them. Keep the published interfaces and existing size ceilings.
 
 F14's clinical question and the record's other clinical questions wait for a clinical reviewer. No limit is raised to fit a fix.
 
 How this queue checks and lands work (coordinator, 2026-11-30):
 
-- The batch landing gate is the only full gate, and it runs the docs check. Developers and reviewers run focused checks only: format, lint on the changed crates (or the workspace lint when one crate alone reports another crate's feature-gated code), and the affected cases, including proof the fix fails on the old code. The same focused job also runs the cheap structural checks before a reviewer accepts or a developer reports: `make ratchets` (file and function size limits), `make changed-schema-release-check` and `make docs-check`, because a file over its size limit once failed a whole batch.
+- Run cheap format and structure checks first. Developers and reviewers exercise the changed behavior, including a regression witness on the old code. Keep the focused checks for affected crates, size limits, changed schemas and documentation. Each batch runs `make landing-gate` once on its merged candidate. Its stages include first-read docs, cases and changed-library checks. Full documentation checks also cover release material and run through `make docs-check`. The release suite has its own stages. [Gate implementation](../scripts/landing_gate.py)
 - Batches are as large as the accepted work: every ticket accepted while a gate runs goes into the next batch. A failed batch is split in half, and the ticket that broke it goes back to its developer. A ticket whose change spans many routes lands alone or after the others.
 - Nothing is pushed to main while a batch gate runs; planning edits go in right after a batch lands.
 - Once a batch gate is queued it is frozen: work accepted later goes in the next batch, because restarting a queued gate sends it to the back of the queue.
-- Batch gates get the landing machine's cores first, booked explicitly at 10 cores: the last gates' final wait was always for memory, so fewer cores would slow every gate and save little. Developer and review jobs name no machine and let the job scheduler place them, beside gates included; a job is pinned to a machine only when it truly needs that machine. Until the job scheduler holds memory and cores for a queued gate, any developer, review or fixer job queued while a batch gate waits goes to Blue, so the gate gets the M5's memory first: today's gates waited 11, 31, 35 and 25+ minutes for memory taken by jobs queued after them.
+- Book 10 cores for the batch on the landing machine. The scheduler reserves capacity as soon as a landing queues and accounts for memory already in use (pm notice m42983). Let it place focused jobs according to their resource needs.
 
-## Immediate priority
+## Persona qualification
 
-The November 17 persona work starts with whether the actor does the job the persona asked it to do. The bench's **1.0 persona baseline** ticket owns the matched BioMCP and code-mode runs, the frozen scoring inputs and the independent PM or SOL evidence review. Factory runs the batches, Bot keeps each run's calls, outputs, usage and leak checks, and evals holds cases, checks, batches and pins. Diagnostic runs can test an explanation while the scored baseline stays pinned.
+Once the relevant fixes land, evaluate the pinned candidate against the eleven-persona release criterion. Use matched inputs and independently graded results with the current evaluation team. The replacement code-mode benchmark and BioMCP Eval keep the comparison cases and build pins. The November 28 paired CLI run covered six personas on an earlier build. The archived benchmark's old persona keys are retired.
 
 Use the answer, command and reply to find the cause before filing a fix. Put a confirmed gap in the owning tool, reply or guidance. Record what the change should improve, replay the saved reply where possible, and retest the persona case that showed the problem. [Name the gnomAD no-record result](tickets/1047-name-gnomad-no-record.md) is one example. Bring affected cases back into the matched comparison after the changes land. This continues [Ian's November 10 direction](decisions/2026-11-10-prioritize-remaining-product-issues.md) to put product issues ahead of release timing and AWS publication. Sections 4 and 5 retain the rollout and publication steps.
 
