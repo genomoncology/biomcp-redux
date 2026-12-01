@@ -4,7 +4,7 @@ mod members;
 pub(super) mod offsets;
 use serde_json::Value;
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub(super) enum Assertion<'a> {
     Equals(&'a Value),
     Omits(&'a Value),

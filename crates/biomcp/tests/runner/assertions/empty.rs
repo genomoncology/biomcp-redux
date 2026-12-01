@@ -7,13 +7,21 @@ const PAGE_COUNTS: &[&str] = &["/page/returned", "/result/page/returned"];
 const COLLECTIONS: &[&str] = &["/result/items", "/result/assertions", "/result/regions"];
 
 pub(super) fn validate(expectations: Expectations<'_>) -> Result<Expectations<'_>, String> {
+    let mut asserted = Vec::new();
+    for (pointer, _, assertions) in &expectations {
+        for assertion in assertions {
+            if let Assertion::Equals(value) = assertion {
+                expand_equality(&mut asserted, (*pointer).into(), value);
+            } else {
+                asserted.push(((*pointer).into(), assertion.clone()));
+            }
+        }
+    }
     for envelope in ["", "/metadata/envelope"] {
-        let fields = expectations
+        let fields = asserted
             .iter()
-            .filter_map(|(pointer, _, assertions)| {
-                pointer
-                    .strip_prefix(envelope)
-                    .map(|path| (path, assertions.as_slice()))
+            .filter_map(|(pointer, assertion)| {
+                pointer.strip_prefix(envelope).map(|path| (path, assertion))
             })
             .collect::<Vec<_>>();
         if unexplained(&fields) {
@@ -23,37 +31,54 @@ pub(super) fn validate(expectations: Expectations<'_>) -> Result<Expectations<'_
     Ok(expectations)
 }
 
-fn unexplained(fields: &[(&str, &[Assertion<'_>])]) -> bool {
+// Whole-object equality asserts the same fields as individual pointers.
+fn expand_equality<'a>(fields: &mut Vec<(String, Assertion<'a>)>, path: String, value: &'a Value) {
+    match value {
+        Value::Object(values) => {
+            for (name, value) in values {
+                let name = name.replace('~', "~0").replace('/', "~1");
+                expand_equality(fields, format!("{path}/{name}"), value);
+            }
+        }
+        Value::Array(values) => {
+            for (index, value) in values.iter().enumerate() {
+                expand_equality(fields, format!("{path}/{index}"), value);
+            }
+        }
+        _ => {}
+    }
+    fields.push((path, Assertion::Equals(value)));
+}
+
+fn unexplained(fields: &[(&str, &Assertion<'_>)]) -> bool {
     let mut complete = false;
     let mut empty = false;
     let mut has_rows = false;
     let mut explained = false;
-    for (pointer, assertions) in fields {
-        for assertion in *assertions {
-            complete |= matches!(assertion, Assertion::Equals(value) if *pointer == "/status" && value.as_str() == Some("complete"));
-            if TOTALS.contains(pointer) || PAGE_COUNTS.contains(pointer) {
-                empty |= matches!(assertion, Assertion::Equals(value) if value.as_u64() == Some(0));
-            }
-            if TOTALS.contains(pointer) {
-                has_rows |= matches!(assertion, Assertion::Equals(value) if value.as_u64().is_some_and(|n| n > 0));
-            }
-            if COLLECTIONS.iter().any(|path| {
-                pointer
-                    .strip_prefix(*path)
-                    .is_some_and(|suffix| suffix.is_empty() || suffix.starts_with('/'))
-            }) {
-                empty |= COLLECTIONS.contains(pointer)
-                    && matches!(
-                        assertion,
-                        Assertion::Count(0) | Assertion::Equals(Value::Array(_))
-                    )
-                    && !positive(assertion);
-                has_rows |= positive(assertion);
-            }
-            explained |= explanation(pointer, assertion)
-                || native_zero(pointer, assertion, fields)
-                || disambiguation(pointer, assertion, fields);
+    for (pointer, assertion) in fields {
+        complete |= matches!(assertion, Assertion::Equals(value) if *pointer == "/status" && value.as_str() == Some("complete"));
+        if TOTALS.contains(pointer) || PAGE_COUNTS.contains(pointer) {
+            empty |= matches!(assertion, Assertion::Equals(value) if value.as_u64() == Some(0));
         }
+        if TOTALS.contains(pointer) {
+            has_rows |= matches!(assertion, Assertion::Equals(value) if value.as_u64().is_some_and(|n| n > 0));
+        }
+        if COLLECTIONS.iter().any(|path| {
+            pointer
+                .strip_prefix(*path)
+                .is_some_and(|suffix| suffix.is_empty() || suffix.starts_with('/'))
+        }) {
+            empty |= COLLECTIONS.contains(pointer)
+                && matches!(
+                    assertion,
+                    Assertion::Count(0) | Assertion::Equals(Value::Array(_))
+                )
+                && !positive(assertion);
+            has_rows |= positive(assertion);
+        }
+        explained |= explanation(pointer, assertion)
+            || native_zero(pointer, assertion, fields)
+            || disambiguation(pointer, assertion, fields);
     }
     complete && empty && !has_rows && !explained
 }
@@ -78,13 +103,11 @@ fn explanation(pointer: &str, assertion: &Assertion<'_>) -> bool {
     };
     match pointer.rsplit('/').next() {
         Some("reason" | "hint" | "notice") => contains_text(value),
-        Some("message" | "data_date") if pointer.contains("/notices/") => contains_text(value),
+        Some("message") if pointer.contains("/notices/") => contains_text(value),
         Some("notices") => value.as_array().is_some_and(|notices| {
-            notices.iter().any(|notice| {
-                ["message", "data_date"]
-                    .iter()
-                    .any(|field| notice.get(*field).is_some_and(contains_text))
-            })
+            notices
+                .iter()
+                .any(|notice| notice.get("message").is_some_and(contains_text))
         }),
         Some("excluded") => value.get("reason").is_some_and(contains_text),
         Some("included_in") if pointer.starts_with("/result/included_only/") => {
@@ -105,7 +128,7 @@ fn contains_text(value: &Value) -> bool {
 fn native_zero(
     pointer: &str,
     assertion: &Assertion<'_>,
-    fields: &[(&str, &[Assertion<'_>])],
+    fields: &[(&str, &Assertion<'_>)],
 ) -> bool {
     if !matches!(assertion, Assertion::Equals(value) if value.as_u64() == Some(0)) {
         return false;
@@ -135,7 +158,7 @@ fn native_zero(
 fn disambiguation(
     pointer: &str,
     assertion: &Assertion<'_>,
-    fields: &[(&str, &[Assertion<'_>])],
+    fields: &[(&str, &Assertion<'_>)],
 ) -> bool {
     let Some(row) = pointer
         .strip_prefix("/next/")
@@ -155,14 +178,12 @@ fn disambiguation(
 }
 
 fn asserts_text(
-    fields: &[(&str, &[Assertion<'_>])],
+    fields: &[(&str, &Assertion<'_>)],
     expected: &str,
     check: fn(&str) -> bool,
 ) -> bool {
-    fields.iter().any(|(path, values)| {
+    fields.iter().any(|(path, assertion)| {
         *path == expected
-            && values.iter().any(|value| {
-                matches!(value, Assertion::Equals(value) if value.as_str().is_some_and(check))
-            })
+            && matches!(assertion, Assertion::Equals(value) if value.as_str().is_some_and(check))
     })
 }
