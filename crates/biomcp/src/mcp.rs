@@ -4,6 +4,9 @@ mod discovery;
 mod elicitation;
 mod framing;
 mod hosted;
+#[cfg(test)]
+#[path = "mcp/hosted_tests.rs"]
+mod hosted_tests;
 pub(crate) mod http;
 mod legacy;
 mod output_schema;
