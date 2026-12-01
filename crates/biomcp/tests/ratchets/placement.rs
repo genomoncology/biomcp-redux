@@ -52,6 +52,10 @@ const ALLOWED: &[(&str, &str)] = &[
         "Observe forbidden credential environment reads at the private settings boundary while executing real commands.",
     ),
     (
+        "crates/biomcp/src/mcp/hosted_tests.rs",
+        "Count excluded-source computations per hosted help page at the private projection boundary without exporting a hook.",
+    ),
+    (
         "crates/biomcp-adapters/tests/deferred_keys_tests.rs",
         "Exercise deferred credential admission through the public AlphaGenome adapter without reading binary settings.",
     ),

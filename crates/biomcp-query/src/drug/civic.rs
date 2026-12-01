@@ -169,8 +169,13 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
             command.finish(deadline.remaining());
             return out;
         };
+        let mut incomplete = false;
         if let biomcp_types::Section::Data { data, .. } = &value.civic {
             for stream in [&data.evidence, &data.assertions].into_iter().flatten() {
+                incomplete |= stream
+                    .records
+                    .iter()
+                    .any(|row| row.claim.statement_unmapped);
                 if let Some(next) = &stream.page.next {
                     out.next.push(crate::next::Step::run(
                         StepKind::Page,
@@ -182,7 +187,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
             }
         }
         super::next::civic(cx.fetch, &mut value, cx.fresh, &mut out);
-        crate::status::item(&mut out, true, false, false);
+        crate::status::item(&mut out, true, false, incomplete);
         out.body = value.with_query(query.clone());
     }
     command.finish(deadline.remaining());

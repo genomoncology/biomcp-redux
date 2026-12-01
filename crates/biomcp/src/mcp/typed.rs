@@ -424,7 +424,12 @@ pub(super) fn rejection(
     }
     let mut outcome =
         crate::command::usage_envelope(rejected.error, crate::command::Encoding::Mcp)?;
-    super::hosted::project(&mut outcome, context, &rejected.args)?;
+    super::hosted::project(
+        &mut outcome,
+        context,
+        &rejected.args,
+        rejected.catalog.as_ref(),
+    )?;
     if let Some(catalog) = rejected.catalog.as_ref() {
         prepare_with_catalog(&mut outcome, context, &rejected.args, catalog)?;
     } else {
