@@ -4,7 +4,7 @@ use biodata::{ProteinAudit, ProteinHeader, UniProtIsoform};
 use biomcp_fetch::{Freshness, RequestError};
 use serde::{Deserialize, Serialize};
 mod lookup;
-pub use lookup::{Lookup, Scope, lookup, lookup_exact};
+pub use lookup::{Lookup, Scope, lookup};
 pub(super) mod map;
 pub(super) mod raw;
 mod sections_map;

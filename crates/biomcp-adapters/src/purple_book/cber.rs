@@ -37,7 +37,7 @@ pub fn cber_product(name: &str) -> Option<CberProduct> {
     for field in [|row: CberProduct| row.brand, |row: CberProduct| row.proper] {
         let mut matches = rows.clone().filter(|&row| {
             let value = field(row);
-            !value.is_empty() && DrugNameMatch::same_name(value, name)
+            !value.is_empty() && DrugNameMatch::same_identity(value, name)
         });
         if let Some(first) = matches.next() {
             return matches

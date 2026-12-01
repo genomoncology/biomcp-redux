@@ -210,10 +210,8 @@ fn hydrate(
                 status::append(&mut out.problems, mapped.problems);
                 if let Some(entry) = mapped.value {
                     let primary = &entry.header.protein.accession;
-                    if primary != &id {
-                        protein.notice(format!(
-                            "UniProt redirected secondary accession {id} to {primary}."
-                        ));
+                    if let Some(notice) = super::merge_notice(&id, primary) {
+                        protein.notice(notice);
                     }
                     if let Some(e) = apply_entry(entry, ambiguous, leg, q, item, out) {
                         failed = true;

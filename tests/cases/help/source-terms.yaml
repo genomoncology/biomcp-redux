@@ -19,7 +19,30 @@
             "oncokb: OncoKB license",
             "faq.oncokb.org/licensing",
             "orphadata: CC BY 4.0; cite Orphadata",
-            "civic: CC0 1.0"
+            "civic: CC0 1.0",
+            "MyVariant.info SNPedia",
+            "cBioPortal expression profiles",
+            "GWAS Catalog studies",
+            "standalone CPIC allele",
+            "ClinPGx variant-kind",
+            "HGNC gene group",
+            "ClinGen dosage regions",
+            "Reactome reactions",
+            "non-human Complex Portal",
+            "non-human WikiPathways",
+            "WHO prequalified vaccines",
+            "Open Targets target or disease",
+            "standalone EMA referral",
+            "veterinary drug labels",
+            "MeSH disease IDs",
+            "SEER prevalence",
+            "FDA humanitarian device exemptions",
+            "separate De Novo database",
+            "publications or patents linked to NIH RePORTER",
+            "Europe PMC patents or theses",
+            "NCBI Bookshelf IDs",
+            "ORCID employment or funding",
+            "PubTator relations"
           ]
         }
       }

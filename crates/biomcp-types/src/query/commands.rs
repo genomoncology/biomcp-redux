@@ -207,17 +207,17 @@ macro_rules! command_types {
                 "search", "drug", DrugSearch, "drug-search", "biomcp.drug-search/4", DrugSearch, "drug-search", "biomcp.drug-search/4",
                 "biomcp.drug-search/4", 36, Direct
             );
-            /// Get drug and medicine details.
+            /// Get drug or medicine.
             GetDrug(DrugGet) => (
                 "get", "drug", DrugGet, "drug-get", "biomcp.drug-get/3", DrugGetCommand, "drug-get-command", "biomcp.drug-get-command/2",
                 "biomcp.drug-get-command/2", 37, GetDrug
             );
-            /// Get drug and medicine details.
+            /// Get drug or medicine.
             GetWhoMedicine(DrugWhoGet) => (
                 "get", "drug", DrugWhoGet, "drug-who-get", "biomcp.drug-who-get/2", DrugGetCommand, "drug-get-command", "biomcp.drug-get-command/2",
                 "biomcp.drug-get-command/2", 37, GetDrug
             );
-            /// Get drug and medicine details.
+            /// Get drug or medicine.
             GetDrugMarkets(DrugMarketsGet) => (
                 "get", "drug", DrugMarketsGet, "drug-markets-get", "biomcp.drug-markets-get/1", DrugGetCommand, "drug-get-command",
                 "biomcp.drug-get-command/2", "biomcp.drug-get-command/2", 37, GetDrug

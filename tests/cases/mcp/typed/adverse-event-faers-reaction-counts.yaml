@@ -14,7 +14,7 @@
         "arguments": {
           "action": "search",
           "search": {
-            "text": "Synthetic medicine",
+            "query": "Synthetic medicine",
             "source": "faers",
             "aggregate": "reactions",
             "limit": 2

@@ -101,19 +101,13 @@ fn index_reports(body: String) -> Result<Reports, RequestError> {
 }
 
 fn quarter_key(quarter: &str) -> Option<(Box<str>, u8)> {
+    use crate::source_date::month;
     let (months, year) = quarter.rsplit_once(' ')?;
-    if year.len() != 4 || !year.bytes().all(|byte| byte.is_ascii_digit()) {
-        return None;
-    }
+    crate::source_date::year(year)?;
     let (start, end) = months.split_once(['-', '–', '—'])?;
-    let quarter = match (start.trim(), end.trim()) {
-        ("January", "March") => 1,
-        ("April", "June") => 2,
-        ("July", "September") => 3,
-        ("October", "December") => 4,
-        _ => return None,
-    };
-    Some((year.into(), quarter))
+    let (start, end) = (month(start.trim())?, month(end.trim())?);
+    // A quarter runs from its first month to its third.
+    (matches!(start, 1 | 4 | 7 | 10) && end == start + 2).then(|| (year.into(), start / 3 + 1))
 }
 
 fn page_rows(

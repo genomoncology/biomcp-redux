@@ -557,6 +557,15 @@ fn negative_admission_and_json_absence_removal_keep_the_source_answer() {
 }
 
 #[test]
+fn unchecked_json_404_skips_a_stale_positive() {
+    absence::unchecked_json_404_cannot_fall_back_to_a_stale_positive();
+}
+#[test]
+fn json_absence_skips_a_status_only_404_entry() {
+    absence::status_only_404_entry_cannot_answer_a_json_absence_read();
+}
+
+#[test]
 fn failed_invalidation_removal_cannot_reuse_an_unchecked_stale_entry() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("cache.sqlite");

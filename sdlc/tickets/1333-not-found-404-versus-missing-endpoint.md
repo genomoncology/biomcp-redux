@@ -1,6 +1,7 @@
 # 1333 — not-found-404-versus-missing-endpoint
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 56c1593a52da1d8b88aef005ee9d06bd5cd27672
 
 Milestone: 10
 

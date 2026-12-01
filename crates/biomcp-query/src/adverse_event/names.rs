@@ -3,8 +3,7 @@ use crate::{Ctx, Outcome, drug::search_names, source_snapshot, status};
 use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
-    AdverseEventSearch, Paged, ReplyBody, ReplyData, Request, Source, SourceNotice, Status,
-    StepKind,
+    AdverseEventSearch, Paged, ReplyBody, ReplyData, Request, Source, SourceNotice, StepKind,
 };
 use serde::{Deserialize, Serialize};
 
@@ -181,12 +180,8 @@ fn disclose(query: &AdverseEventSearch, saved: &Saved, out: &mut Outcome) {
             names: saved.names.clone().into(),
             message: message.into(),
         });
-        if unfinished && out.status() != Status::Failed {
-            status::item(out, true, false, true);
-            let at = format!("/sources/{index}/notices/{notice}")
-                .parse()
-                .unwrap_or_else(|_| biodata::text!("/sources"));
-            status::missing(out, at, Source::Faers, None);
+        if unfinished {
+            search_names::unfinished(out, Source::Faers, index, notice);
         }
     }
 }

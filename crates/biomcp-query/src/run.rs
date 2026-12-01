@@ -124,6 +124,7 @@ pub fn run_with_arm_projection(
     };
     crate::publish::finish(&mut out, request);
     crate::status::settle_get(&mut out, request);
+    crate::route_scope::explain(request, &mut out);
     out
 }
 /// Run the parts of a several-section drug get, in order; parts that read one record share it.
@@ -133,6 +134,7 @@ pub fn run_drug_parts(cx: &Ctx<'_>, parts: &[biomcp_types::DrugGet]) -> Vec<Outc
         let request = Request::GetDrug(part.clone());
         crate::publish::finish(out, &request);
         crate::status::settle_get(out, &request);
+        crate::route_scope::explain(&request, out);
     }
     outcomes
 }

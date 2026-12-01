@@ -8,7 +8,7 @@ pub(super) fn matching_medicine<'a>(hits: &'a [DrugHeader], name: &str) -> Optio
         .filter_map(|header| Some((header.name.as_ref()?.as_str(), header)));
     if let Some((_, exact)) = named
         .clone()
-        .find(|(title, _)| DrugNameMatch::same_name(title, name))
+        .find(|(title, _)| DrugNameMatch::same_identity(title, name))
     {
         return Some(exact);
     }

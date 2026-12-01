@@ -1870,7 +1870,7 @@ Available for command sources except LitVar. Value form: string; example: --dise
 Available for command sources except LitVar. Value form: string; example: --drug 'drug words'.
 - `--exact-term`: Search the typed drug term without resolving its other names. Value form: boolean; example: --exact-term.
 - `--gene`: Gene symbol or ID.
-Gene input; PubMed resolves it through HGNC. Value form: string; example: --gene NF2.
+Gene input; PubMed resolves it through HGNC. Value form: string; example: --gene EGFR.
 - `--journal`: PubMed/Europe PMC journal words.
 PubMed and Europe PMC only: journal words sent to the source's journal field. Value form: string; example: --journal 'journal words'.
 - `--license-lookup`: Read licences from Europe PMC.
@@ -3531,7 +3531,7 @@ Options:
 
 ```
 
-Get drug and medicine details. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
+Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
 Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
@@ -3717,7 +3717,7 @@ Options apply to every listed source unless their description restricts them.
 
 - `input`: PubMed, PMC or DOI IDs in order. Use spaces or commas.
 Form: get article INPUT...; not --input.
-- `--section`: Requested section words; trailing words and --section share… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section annotations.
+- `--section`: Requested section words; trailing words and --section share… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section fulltext.
 
 Requested section words; trailing words and --section share this field.
 
@@ -4337,8 +4337,8 @@ Form: protein features ACCESSION; not --accession.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
 - `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
-- `--position`: Source one-based residue; zero fails during deserialization. Value form: integer; example: --position 25.
-- `--type`: Exact UniProt source label, without an alias map. Value form: string; example: --type Chain.
+- `--position`: Source one-based residue; zero fails during deserialization. Value form: integer; example: --position 1.
+- `--type`: Exact UniProt source label, without an alias map. Value form: string; example: --type 'Transit peptide'.
 
 ## biomcp protein isoforms
 

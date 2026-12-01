@@ -4,8 +4,7 @@
 //! `input` or `id`, and its sections `section`. Callers that see only a tool's schema
 //! guess across those, so every action advertises `query`, `id` and `section` and takes one
 //! string or a list within the command's cardinality. Guessed names are accepted without
-//! being advertised: an action's schema names its arguments and does not forbid others, so
-//! a client that checks arguments lets a guess through and the server maps or refuses it.
+//! being advertised. The advertised schema accepts only the canonical names.
 use serde_json::{Map, Value, json};
 
 /// One advertised argument: the registry field it stands for and the other names accepted.
@@ -131,17 +130,13 @@ fn plain(fields: &mut Map<String, Value>) {
     }
 }
 
-/// Rewrite one action's compact schema to its advertised names. The schema stops forbidding
-/// other names, so a guessed one reaches the server.
+/// Rewrite one action's compact schema to its advertised names.
 pub(super) fn advertise(input: &mut Value, forms: &[Form]) {
     let required = input
         .get("required")
         .and_then(Value::as_array)
         .cloned()
         .unwrap_or_default();
-    if let Some(fields) = input.as_object_mut() {
-        fields.remove("additionalProperties");
-    }
     let Some(properties) = input.get_mut("properties").and_then(Value::as_object_mut) else {
         return;
     };

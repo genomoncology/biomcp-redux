@@ -1,6 +1,7 @@
 # 1331 — clingen-fixture-and-missing-gene-id-cases
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 727dac14b135b2314af4d05d8f122db277e73b8e
 
 Milestone: 10
 

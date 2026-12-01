@@ -13,5 +13,5 @@ steps:
     expect: *body
   - mcp_call:
       name: article
-      arguments: {action: text, text: {input: '28944238'}}
+      arguments: {action: text, text: {id: '28944238'}}
     expect: *body

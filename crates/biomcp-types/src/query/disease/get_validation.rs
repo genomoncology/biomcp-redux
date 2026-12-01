@@ -1,4 +1,5 @@
 //! Validate disease selectors before admission.
+use super::numeric_id::{NumericDiseaseId, canonical_disease_id as canonical};
 use super::{
     DiseaseGet, DiseaseId, DiseaseOntology, DiseaseSection, DiseaseSource, default_limit,
     get::GetFields, get_source,
@@ -119,35 +120,19 @@ fn validate_selectors(v: &GetFields, source: DiseaseSource) -> Result<(), QueryI
 
 /// Orphadata reads an Orphanet code directly, or a MONDO or DOID concept through its Orphanet links.
 fn orphadata_id(id: &str) -> bool {
-    orpha_id(id) || numeric_id(id, &["MONDO", "DOID"])
+    matches!(
+        NumericDiseaseId::parse(id),
+        Some(NumericDiseaseId::Orpha(_) | NumericDiseaseId::Mondo(_) | NumericDiseaseId::Doid(_))
+    )
 }
 
 pub(super) fn orpha_id(id: &str) -> bool {
-    numeric_id(id, &["Orphanet", "ORPHA"])
+    matches!(
+        NumericDiseaseId::parse(id),
+        Some(NumericDiseaseId::Orpha(_))
+    )
 }
 
-fn numeric_id(id: &str, namespaces: &[&str]) -> bool {
-    id.split_once(':').is_some_and(|(prefix, local)| {
-        namespaces.iter().any(|p| p.eq_ignore_ascii_case(prefix))
-            && !local.is_empty()
-            && local.bytes().all(|b| b.is_ascii_digit())
-    })
-}
-/// A known disease namespace in its published letter case, with an uppercase local part, since sources
-/// match IDs exactly.
-fn canonical(id: &str) -> String {
-    const PREFIXES: [&str; 7] = ["MONDO", "DOID", "NCIT", "OMIM", "ORPHA", "Orphanet", "HP"];
-    match id.split_once(':') {
-        Some((prefix, local)) => PREFIXES
-            .iter()
-            .find(|known| known.eq_ignore_ascii_case(prefix))
-            .map_or_else(
-                || id.to_owned(),
-                |known| format!("{known}:{}", local.to_ascii_uppercase()),
-            ),
-        None => id.to_owned(),
-    }
-}
 /// Bind the record to a SEER site or an ontology concept, naming the real fault.
 fn get_id(
     v: &GetFields<Text>,

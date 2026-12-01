@@ -1,7 +1,7 @@
 //! Resolve one typed drug name to the names its sources state, for trial and article search.
 use super::name_fit::capped;
 pub(crate) use super::name_fit::{Fit, any};
-pub(crate) use super::name_gather::gather;
+pub(crate) use super::name_gather::{gather, unfinished};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
@@ -127,9 +127,7 @@ pub(crate) fn resolve<'a>(
                 let mut listed = kept.names.clone();
                 listed.sort_by_key(lowered);
                 record_evidence(out, evidence, input, &listed, message);
-                failed.retain(|row| row.state == SourceState::Failed);
-                skip_failed(&mut failed);
-                retain_evidence(out, failed);
+                retain_unfinished(out, failed);
                 out.problems.extend(problems);
                 return Resolved {
                     left_out: kept.left_out(),
@@ -382,7 +380,7 @@ fn with_other_names(
 ) -> Found {
     if names
         .iter()
-        .all(|name| DrugNameMatch::same_name(name.as_str(), input.as_str()))
+        .all(|name| biomcp_types::same_spelling(name.as_str(), input.as_str()))
     {
         return Found::Nothing;
     }
@@ -437,13 +435,28 @@ fn skip_failed(evidence: &mut [SourceOutcome]) {
     }
 }
 
+fn retain_unfinished(out: &mut Outcome, mut evidence: Vec<SourceOutcome>) {
+    evidence.retain_mut(|row| {
+        match row.state {
+            SourceState::Stale => row.guide("Stale data did not settle the drug-name lookup."),
+            SourceState::Failed | SourceState::Syncing => {}
+            _ => return false,
+        }
+        // The fallback supplied names. Keep this read as evidence of a skipped lookup.
+        row.set_status(SourceStatus::Skipped(row.reason));
+        true
+    });
+    retain_evidence(out, evidence);
+}
+
 fn retain_evidence(out: &mut Outcome, evidence: Vec<SourceOutcome>) {
     for source in evidence {
-        // MyChem can fail its own lookup and still supply ChEMBL's names on a later read.
-        if let Some(existing) = out.sources.iter_mut().find(|s| {
-            s.source == source.source
-                && (s.state == SourceState::Skipped) == (source.state == SourceState::Skipped)
-        }) {
+        // MyChem can leave one lookup unfinished and still supply names through ChEMBL.
+        if let Some(existing) = out
+            .sources
+            .iter_mut()
+            .find(|s| s.source == source.source && s.status() == source.status())
+        {
             status::retain_source_state(existing, &source);
         } else {
             out.sources.push(source);

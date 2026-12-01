@@ -289,7 +289,7 @@ const ALLOWED: &[(&str, &str)] = &[
     ),
     (
         "crates/biomcp-adapters/src/openfda_label/search_tests.rs",
-        "Show a name lookup page dropping label sections the choice never reads, through the private record, with a made-up label.",
+        "Check made-up labels through the private record: name page sections and brand matches.",
     ),
     (
         "crates/biomcp-adapters/src/who_eml/matching_tests.rs",
@@ -297,7 +297,7 @@ const ALLOWED: &[(&str, &str)] = &[
     ),
     (
         "crates/biomcp-adapters/src/who_pq/raw_tests.rs",
-        "Map blank, WHO-format and unreadable Date of Prequalification cells through the private row type without inventing a source export.",
+        "Map WHO prequalification date cells and the shared private source date rule.",
     ),
     (
         "crates/biomcp-fetch/src/xml_tests.rs",
