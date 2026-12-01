@@ -4,7 +4,7 @@
   "url": "https://civicdb.org/api/graphql",
   "post": {
     "request_content_type": "application/json",
-    "request_body_sha256": "1df6f75f834fd4be3759a407ac3f957fa1031ae51900b4b848fd90c458df34d9"
+    "request_body_sha256": "a8ca0fe415bb9e0990ecad2d23b8337251c833425e8c6581f403808aff7eaac4"
   },
   "exchanges": [
     {
@@ -17,43 +17,28 @@
         "value": {
           "data": {
             "assertions": {
-              "totalCount": 2,
+              "totalCount": 1,
               "pageInfo": {
                 "hasNextPage": false,
-                "endCursor": "Mg"
+                "endCursor": "MQ"
               },
               "nodes": [
                 {
-                  "id": 61,
-                  "status": "ACCEPTED",
+                  "id": 134,
+                  "status": "SUBMITTED",
                   "assertionType": "PREDICTIVE",
                   "assertionDirection": "SUPPORTS",
                   "significance": "SENSITIVITYRESPONSE",
                   "ampLevel": "TIER_I_LEVEL_A",
                   "disease": {
-                    "name": "Congenital Mesoblastic Nephroma",
-                    "doid": "4773"
+                    "name": "Solid Tumor",
+                    "doid": null
                   },
                   "therapies": [
                     {
-                      "name": "Larotrectinib"
+                      "name": "Pembrolizumab"
                     }
                   ],
-                  "therapyInteractionType": null,
-                  "variantOrigin": "SOMATIC"
-                },
-                {
-                  "id": 71,
-                  "status": "ACCEPTED",
-                  "assertionType": "DIAGNOSTIC",
-                  "assertionDirection": "SUPPORTS",
-                  "significance": "POSITIVE",
-                  "ampLevel": "TIER_I_LEVEL_A",
-                  "disease": {
-                    "name": "Congenital Mesoblastic Nephroma",
-                    "doid": "4773"
-                  },
-                  "therapies": [],
                   "therapyInteractionType": null,
                   "variantOrigin": "SOMATIC"
                 }

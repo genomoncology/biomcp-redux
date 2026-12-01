@@ -4,7 +4,7 @@
   "url": "https://civicdb.org/api/graphql",
   "post": {
     "request_content_type": "application/json",
-    "request_body_sha256": "cdf0727c9ddd435546563a3b675bb1ead803e6964875ea74012c1fc9f52802eb"
+    "request_body_sha256": "64a29ebc3bbe53db4ab931823d7cc4e428c07772aad2a6a734033358da74c795"
   },
   "exchanges": [
     {
@@ -16,13 +16,13 @@
         "kind": "json",
         "value": {
           "data": {
-            "assertions": {
+            "evidenceItems": {
               "totalCount": 0,
+              "nodes": [],
               "pageInfo": {
                 "hasNextPage": false,
                 "endCursor": null
-              },
-              "nodes": []
+              }
             }
           }
         }
