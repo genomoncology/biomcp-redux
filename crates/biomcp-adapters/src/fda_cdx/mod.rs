@@ -11,7 +11,7 @@ use biomcp_fetch::{KeyUse, SourceSpec, Terms};
 use biomcp_types::{Source, Use};
 pub(crate) use bundle::state as bundle_state;
 pub use bundle::sync;
-pub use search::{Search, search};
+pub use search::{BIOMARKER_SCOPE, Search, search};
 use std::time::Duration;
 /// One publisher declaration for health, outcomes and admission before any I/O.
 pub static SPEC: SourceSpec = SourceSpec {

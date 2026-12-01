@@ -60,15 +60,20 @@ fn pairs(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32) {
         }
     };
     let mut consumed = 0;
+    let mut empty_pairs = false;
     let mut problems = Vec::new();
     let mut refusals = biomcp_adapters::Refusal::None;
     let reply = cpic::search(&leg, query).map(|page| {
+        empty_pairs = page.total == 0;
         refusals = page.refusals;
         problems = page.problems;
         consumed = page.consumed;
         body(page.items, page.total)
     });
     let mut out = finish(leg, reply, body(vec![], 0), query.source().source());
+    if empty_pairs {
+        out.sources[0].guide(cpic::PAIR_SCOPE);
+    }
     out.include_refusals(refusals);
     status::append(&mut out.problems, problems);
     (out, consumed)
