@@ -217,12 +217,13 @@ canonical_enum! {
 }
 
 impl Reason {
-    /// Whether repeating the same upstream read could change this reason.
-    pub fn allows_retry(self) -> bool {
-        matches!(
-            self,
-            Self::DeadlineExceeded | Self::RateLimited | Self::LocalQuota | Self::Unavailable
-        )
+    /// Whether repeating the same upstream read can help now.
+    pub fn allows_retry(self, publisher_wait: bool) -> bool {
+        !publisher_wait
+            && matches!(
+                self,
+                Self::DeadlineExceeded | Self::RateLimited | Self::LocalQuota | Self::Unavailable
+            )
     }
 }
 

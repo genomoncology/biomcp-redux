@@ -228,11 +228,8 @@ fn coordinate_subject(id: &str) -> Result<biodata::VariantRef, RequestError> {
         Some(hgvs) => hgvs,
         None => {
             let native = input.native_hgvs();
-            let (chromosome, description) = native
-                .strip_prefix("chr")
-                .and_then(|hgvs| hgvs.split_once(':'))
-                .ok_or_else(bad_id)?;
-            let chromosome = Chromosome::parse(chromosome).map_err(|_| bad_id())?;
+            let (chromosome, description) = native.split_once(':').ok_or_else(bad_id)?;
+            let chromosome = biodata::parse_chromosome(chromosome).map_err(|_| bad_id())?;
             let accession = chromosome.accession(Build::GRCh38);
             format!("{accession}:{description}")
         }
