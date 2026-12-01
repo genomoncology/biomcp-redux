@@ -7,8 +7,7 @@ steps:
     exit: 4
     expect:
       /status: failed
-      /result/items/0/status: failed
-      /result/items/0: {omits: [answer]}
+      "": {omits: [result]}
       /sources/*/source: [pubmed, europepmc]
       /sources/*/state: [ok, failed]
       /sources/1/reason: bad-reply
