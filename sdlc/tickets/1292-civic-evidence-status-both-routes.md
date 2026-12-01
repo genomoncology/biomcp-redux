@@ -27,7 +27,8 @@ Finding F21 (CIViC) of the [quality and test review](../records/2026-11-29-quali
 
 ## Keeps
 
-- Keeps: Drug-route behaviour.
+- Keeps: existing drug-route filters, source evidence and the status for fully mapped claims.
+- PM decision (2026-12-01): when a retained statement cannot be mapped, keep its native claim and diagnostic and report partial on both routes. Cover the fully mapped and unmapped cases.
 
 ## Defers
 
