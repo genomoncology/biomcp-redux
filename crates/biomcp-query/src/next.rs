@@ -153,17 +153,16 @@ pub(crate) fn finish(fetch: &biomcp_fetch::Fetch, result: &mut Outcome) {
 // A retry may repair one source in a mixed reply. A known permanent reason
 // only vetoes retries that have no recoverable source among their targets.
 fn retry_allowed(targets: &[Source], sources: &[biomcp_types::SourceOutcome]) -> bool {
-    let relevant = sources
+    let mut relevant = sources
         .iter()
         .filter(|source| targets.is_empty() || targets.contains(&source.source));
     relevant.clone().any(|source| {
-        source.reason.map_or(
-            source.state == biomcp_types::SourceState::Stale,
-            biomcp_types::Reason::allows_retry,
-        )
-    }) || !relevant
-        .filter_map(|source| source.reason)
-        .any(|reason| !reason.allows_retry())
+        source
+            .reason
+            .map_or(source.state == biomcp_types::SourceState::Stale, |reason| {
+                reason.allows_retry(source.publisher_wait())
+            })
+    }) || relevant.all(|source| source.reason.is_none())
 }
 
 #[derive(Debug)]

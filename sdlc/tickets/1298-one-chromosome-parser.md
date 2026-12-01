@@ -1,6 +1,7 @@
 # 1298 — one-chromosome-parser
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 44cffe6a5360a5e3b60c0af6987844c6fd5d6b43
 
 Milestone: 10
 

@@ -1,6 +1,6 @@
 //! Read and retain Reactome pathway relations and their source provenance.
 use super::relation::{Saved, Selection};
-use crate::{Ctx, Outcome, status};
+use crate::{Ctx, Outcome};
 use biodata::PathwayId;
 use biomcp_adapters::reactome;
 use biomcp_fetch::{Deadline, RequestError};
@@ -77,7 +77,7 @@ pub(super) fn fetch(
         }
         Ok::<_, RequestError>(Some(saved))
     })();
-    out.sources.push(status::source(
+    out.sources.push(super::scope::report(
         Source::Reactome,
         leg.finish(),
         reply.as_ref().err().copied().or(release_error),
