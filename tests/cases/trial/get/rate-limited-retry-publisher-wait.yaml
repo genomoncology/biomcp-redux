@@ -12,7 +12,7 @@ steps:
       /sources/0/notices/0/retry_after_seconds: 300
       /result/items/0/failure/reason: rate-limited
       /result/items/1/status: absent
-      /next: null
+      "": {omits: [next]}
   - mcp_call:
       name: trial
       arguments:
