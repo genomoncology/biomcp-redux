@@ -1,6 +1,7 @@
 # 1350 — preserve-gtr-noncurrent-version-status
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 807428f8ae0321966cc531135831f08a0ac32787
 
 Milestone: 10
 
