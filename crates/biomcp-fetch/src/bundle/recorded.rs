@@ -2,20 +2,7 @@
 use super::{Bundle, BundleInfo, Find, Row, download::fresh_until, parse, store};
 use crate::{CacheError, Leg, ReplayCache, RequestError, cache::Cache};
 use biomcp_types::Reason;
-#[expect(
-    clippy::disallowed_types,
-    reason = "Concurrent children share the bundle revision captured by their leg"
-)]
-use std::{
-    collections::{BTreeMap, btree_map::Entry},
-    sync::{Arc, Mutex},
-};
-
-#[expect(
-    clippy::disallowed_types,
-    reason = "Concurrent children share the bundle revision captured by their leg"
-)]
-pub(crate) type Reads = Arc<Mutex<BTreeMap<&'static str, RecordedBundle>>>;
+use std::collections::btree_map::Entry;
 
 #[derive(Debug)]
 pub(crate) struct RecordedBundle {

@@ -435,7 +435,11 @@ pub struct Leg<'a> {
     nested_batch: bool,
     fresh: bool,
     refreshed_bundles: std::sync::Arc<std::sync::Mutex<std::collections::BTreeSet<&'static str>>>,
-    recorded_bundles: bundle::recorded::Reads,
+    recorded_bundles: std::sync::Arc<
+        std::sync::Mutex<
+            std::collections::BTreeMap<&'static str, bundle::recorded::RecordedBundle>,
+        >,
+    >,
 }
 
 /// Request policy for live provider access.
