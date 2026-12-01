@@ -1,8 +1,6 @@
 //! Filtered profile claims use CIViC's root collections, whose arguments support filters.
 use super::{
-    GENES, evidence_filter,
-    variant::{claim_counts, failure},
-    variant_raw as raw,
+    GENES, evidence_filter, variant::failure, variant_raw as raw, variant_request::claim_counts,
 };
 use crate::raw::Field;
 use biodata::Text;

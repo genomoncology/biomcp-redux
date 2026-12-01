@@ -1,16 +1,14 @@
 //! Bounded paper sections and native citation graph windows.
+use super::elision;
 use crate::{
     mapped::{Problems, record},
     raw::Field,
 };
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, PathSegment, Reply, RequestError};
 use biomcp_types::ArticleInput;
-use biomcp_types::Capped;
 use serde::Deserialize;
-mod elision;
-mod summary;
 const PAPER: Endpoint = super::SPEC.get("/paper").fresh(Freshness::Days(1));
-pub use summary::PaperSummary;
+pub use super::summary::PaperSummary;
 /// Bind a checked article identity to the shared graph source without accepting a free URL.
 pub fn paper_endpoint(input: &ArticleInput) -> Result<Endpoint, RequestError> {
     let value = super::paper_id(input)?;
@@ -159,57 +157,6 @@ fn edge_data<'de, D: serde::Deserializer<'de>>(
     decoder: D,
 ) -> Result<Option<Vec<Field<Edge>>>, D::Error> {
     Option::<Vec<Field<Edge>>>::deserialize(decoder)
-}
-impl Edge {
-    /// Keep the selected direction's paper and first whole context.
-    pub fn item(
-        self,
-        references: bool,
-        problems: &mut Vec<biomcp_types::Problem>,
-    ) -> Result<biomcp_types::ArticleEdgeItem, BadReply> {
-        problems.extend(self.problems);
-        let mut item = if references {
-            self.cited_paper
-        } else {
-            self.citing_paper
-        }
-        .ok_or(BadReply)?
-        .item(problems);
-        item.intents = self.intents;
-        item.influential = self.is_influential;
-        item.context_license = self.context_license;
-        item.text_withheld = self.text_withheld.map(|notice| {
-            if notice.url.is_some() {
-                notice
-            } else {
-                crate::article_rights::withheld_item(&item)
-            }
-        });
-        item.contexts = self
-            .contexts
-            .map(|contexts| {
-                Ok(Capped {
-                    total: contexts.len() as u64,
-                    items: contexts
-                        .into_iter()
-                        .take(1)
-                        .filter_map(|text| {
-                            let mut p = Problems {
-                                source: biomcp_types::Source::SemanticScholar,
-                                record: item.pmid.and_then(record),
-                                list: Vec::new(),
-                            };
-                            let value =
-                                p.optional("contexts", Some(crate::native_text::admit(&text)));
-                            problems.extend(p.list);
-                            value
-                        })
-                        .collect(),
-                })
-            })
-            .transpose()?;
-        Ok(item)
-    }
 }
 /// Read at most one thousand edges without sorting the provider's rows.
 pub fn edges(

@@ -2,6 +2,7 @@
 use biomcp_fetch::Input;
 mod encoding;
 mod raw;
+mod xml_tree;
 use biomcp_fetch::{Arg, BadReply, Freshness, KeyUse, Leg, SourceSpec, Terms};
 use biomcp_types::{Source, Use, VaersSection, VaersSummary};
 use std::time::Duration;

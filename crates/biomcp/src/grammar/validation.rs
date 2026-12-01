@@ -1,5 +1,5 @@
 //! Derive accepted values and forms from the command's owning schema.
-use biomcp_types::{QueryInvalid, UsageArguments};
+use biomcp_types::{QueryInvalid, UsageArguments, UsageError};
 use serde_json::Value;
 
 pub(super) fn schema(verb: &str, entity: &str) -> Option<Value> {
@@ -215,4 +215,43 @@ fn plain_text(property: &Value) -> bool {
             .and_then(Value::as_array)
             .is_some_and(|choices| choices.iter().any(plain_text))
         || property.get("items").is_some_and(plain_text)
+}
+
+/// Carry checked constructor guidance without reading caller arguments again.
+pub(super) fn checked_invalid(
+    via: biomcp_types::Rewrite,
+    verb: &str,
+    entity: &str,
+    value: &Value,
+    cause: &QueryInvalid,
+) -> super::ParseInvalid {
+    let usage = checked(verb, entity, value, cause)
+        .map(|mut arguments| {
+            let names: Vec<_> = cause.arguments().iter().map(AsRef::as_ref).collect();
+            let corrected =
+                super::recovery::fixed(via, (verb, entity), value, cause).or_else(|| {
+                    schema(verb, entity).and_then(|schema| {
+                        super::recovery::corrected(
+                            via,
+                            (verb, entity),
+                            &schema,
+                            value,
+                            &names,
+                            false,
+                        )
+                        .map(|(step, _)| step)
+                    })
+                });
+            super::recovery::next(&mut arguments, corrected);
+            arguments
+        })
+        .map(UsageError::Arguments)
+        .or_else(|| cause.message().map(UsageError::message));
+    super::ParseInvalid {
+        argument: None,
+        usage,
+        // A rejected value may still be an explicitly retired spelling.
+        prefer_argument_error: false,
+        dropped: false,
+    }
 }

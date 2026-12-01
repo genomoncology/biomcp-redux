@@ -1,5 +1,6 @@
 //! Canonical mydisease publisher declaration.
 use biomcp_fetch::Input;
+mod labels;
 mod map;
 mod native;
 mod raw;

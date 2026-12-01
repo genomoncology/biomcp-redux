@@ -80,27 +80,7 @@ pub(super) fn read(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) -> 
     found.reason = error.and_then(status::reason);
     match result {
         Ok((rows, rejection)) => {
-            found.rows = rows;
-            if rejection.is_some() {
-                found.reason = Some(Reason::Rejected);
-                if let Some(source) = found.sources.first_mut() {
-                    source.set_status(biomcp_types::SourceStatus::Failed(Some(Reason::Rejected)));
-                }
-            }
-            if let Some(rejection) = &rejection
-                && query
-                    .input()
-                    .coordinate_validation(query.myvariant_build())
-                    .is_some()
-            {
-                found.problems.push(Problem {
-                    source: spec.source,
-                    record: None,
-                    field: format!("input: {rejection}").into(),
-                    code: biomcp_types::ProblemCode::ValueUnknown,
-                });
-            }
-            found.rejection = rejection;
+            admit_resolution(query, spec.source, rows, rejection, &mut found);
         }
         // The source error and its outcome were retained above.
         Err(_) => {
@@ -117,6 +97,36 @@ pub(super) fn read(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) -> 
         canonical(cx, deadline.after_stage(found.elapsed), &mut found);
     }
     found
+}
+
+fn admit_resolution(
+    query: &VariantGet,
+    source_kind: Source,
+    rows: Vec<VariantHeader>,
+    rejection: Option<biodata::Text>,
+    found: &mut Identity,
+) {
+    found.rows = rows;
+    if rejection.is_some() {
+        found.reason = Some(Reason::Rejected);
+        if let Some(source) = found.sources.first_mut() {
+            source.set_status(biomcp_types::SourceStatus::Failed(Some(Reason::Rejected)));
+        }
+    }
+    if let Some(rejection) = &rejection
+        && query
+            .input()
+            .coordinate_validation(query.myvariant_build())
+            .is_some()
+    {
+        found.problems.push(Problem {
+            source: source_kind,
+            record: None,
+            field: format!("input: {rejection}").into(),
+            code: biomcp_types::ProblemCode::ValueUnknown,
+        });
+    }
+    found.rejection = rejection;
 }
 
 fn fallback_problem<T, E>(result: &Result<(Vec<VariantHeader>, T), E>) -> Problem {

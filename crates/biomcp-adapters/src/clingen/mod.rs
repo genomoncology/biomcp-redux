@@ -6,6 +6,7 @@ pub use by_disease::by_disease;
 mod gene_dosage;
 pub use gene_dosage::{Evidence, evidence};
 mod raw;
+mod raw_region;
 use crate::{Mapped, mapped::Problems, quotas};
 use biodata::{GeneSymbol, HgncId};
 use biomcp_fetch::{

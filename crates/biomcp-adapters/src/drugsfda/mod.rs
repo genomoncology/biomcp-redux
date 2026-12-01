@@ -20,6 +20,7 @@ pub static SPEC: SourceSpec = SourceSpec {
 };
 mod admit;
 mod map;
+mod parts;
 mod raw;
 mod search;
 mod whole;

@@ -4,6 +4,7 @@ pub(crate) mod decl;
 pub(crate) mod html;
 mod page;
 mod read;
+mod read_map;
 mod seed;
 mod spec;
 pub use read::{Communications, communication, communications, text_hint};
