@@ -80,9 +80,7 @@ pub(super) fn search<'a>(
             reply.total,
             &mut out.problems,
         );
-        if reply.total == 0 && spec.source == Source::MyVariant {
-            suggest_protein_search(query, &mut out);
-        }
+        suggest_protein_search(query, spec.source, reply.total, &mut out);
         out.page = Some(PageInfo {
             offset: query.offset(),
             returned,
@@ -105,7 +103,10 @@ pub(super) fn search<'a>(
     out
 }
 
-fn suggest_protein_search(query: &VariantSearch, out: &mut Outcome) {
+fn suggest_protein_search(query: &VariantSearch, source: Source, total: u64, out: &mut Outcome) {
+    if source != Source::MyVariant || total != 0 {
+        return;
+    }
     let Some(query) = query.structured_protein_search() else {
         return;
     };

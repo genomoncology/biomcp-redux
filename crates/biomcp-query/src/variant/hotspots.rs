@@ -6,7 +6,7 @@ use biomcp_types::{
     VariantHeader, VariantHotspots,
 };
 
-const RESIDUE_SCOPE: &str = "BioMCP queries Cancer Hotspots by gene for transcript residue counts. Its variant lookup does not cover mitochondrial alleles.";
+const RESIDUE_SCOPE: &str = "BioMCP queries Cancer Hotspots by gene for transcript residue counts. Mitochondrial alleles fall outside this lookup.";
 
 pub(super) fn section(
     cx: &Ctx<'_>,

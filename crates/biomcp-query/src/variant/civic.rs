@@ -7,6 +7,8 @@ use biomcp_types::{
     VariantCivic, VariantGet, VariantHeader, VariantNamespace,
 };
 
+const JOIN_HINT: &str = "A CIViC profile may exist even when this allele cannot be joined. Use its CIViC profile ID or exact name with civic alone.";
+
 pub(super) fn section(
     cx: &Ctx<'_>,
     query: &VariantGet,
@@ -59,11 +61,7 @@ pub(super) fn section(
             });
     if no_join {
         source.set_status(SourceStatus::Failed(Some(Reason::NoJoinId)));
-        source.notices.push(biomcp_types::SourceNotice::RequestGuidance {
-            data_date: None,
-            message: "A CIViC profile may exist even when this allele cannot be joined. Use its CIViC profile ID or exact name with civic alone.".into(),
-            retry_after_seconds: None,
-        });
+        source.guide(JOIN_HINT);
     }
     let (value, problems) = match result {
         Ok(mapped) => (

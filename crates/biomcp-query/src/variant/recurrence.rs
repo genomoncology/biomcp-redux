@@ -57,10 +57,12 @@ fn execute(
         return Err(error);
     }
     if matching::pure_indel(query.input()) {
-        return outside_scope(out);
+        outside_scope(out);
+        return Ok(());
     }
     let Some(identity) = identity(cx, query, deadline, out)? else {
-        return outside_scope(out);
+        outside_scope(out);
+        return Ok(());
     };
     let gene = gene(cx, query, deadline, out)?;
     let leg = cx.fetch.leg(&cbioportal::SPEC, deadline).fresh(cx.fresh);
@@ -130,7 +132,7 @@ fn notice_uncomparable(out: &mut Outcome, count: usize) {
     }
 }
 
-fn outside_scope(out: &mut Outcome) -> Result<(), RequestError> {
+fn outside_scope(out: &mut Outcome) {
     out.sources.push(super::scope::outcome(
         Source::Cbioportal,
         &format!(
@@ -138,7 +140,6 @@ fn outside_scope(out: &mut Outcome) -> Result<(), RequestError> {
             VariantRecurrenceQuery::INPUT_REQUIREMENT
         ),
     ));
-    Ok(())
 }
 
 fn metadata(query: &VariantRecurrenceQuery, cohort: &cbioportal::Cohort, out: &mut Outcome) {
@@ -186,19 +187,17 @@ fn identity(
             return Ok(None);
         }
     }
-    {
-        out.problems
-            .push(super::identity::missing(Source::Cbioportal));
-        out.problems.push(matching::problem(
-            spec.source,
-            query.input().as_str(),
-            "identity.exact_allele",
-        ));
-        if let Some(source) = out.sources.last_mut() {
-            source.set_status(biomcp_types::SourceStatus::Failed(Some(Reason::Rejected)));
-        }
-        Err(rejected(spec.source, Reason::Rejected))
+    out.problems
+        .push(super::identity::missing(Source::Cbioportal));
+    out.problems.push(matching::problem(
+        spec.source,
+        query.input().as_str(),
+        "identity.exact_allele",
+    ));
+    if let Some(source) = out.sources.last_mut() {
+        source.set_status(biomcp_types::SourceStatus::Failed(Some(Reason::Rejected)));
     }
+    Err(rejected(spec.source, Reason::Rejected))
 }
 fn gene(
     cx: &Ctx<'_>,
