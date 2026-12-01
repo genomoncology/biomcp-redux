@@ -80,11 +80,7 @@ pub fn search(leg: &Leg<'_>, anchor: &UniProtIsoform) -> Result<Collection, Requ
             .call(
                 &endpoint,
                 Input::Params(&args),
-                biomcp_fetch::Read::<raw::Search>::json().cache_if(&|page| {
-                    page.elements
-                        .iter()
-                        .all(|row| human(&row.organism_name).is_ok())
-                }),
+                biomcp_fetch::Read::<raw::Search>::json(),
             )?
             .value;
         if total.is_some_and(|n| n != page.total_number_of_results) {
@@ -98,7 +94,6 @@ pub fn search(leg: &Leg<'_>, anchor: &UniProtIsoform) -> Result<Collection, Requ
             return Err(biomcp_fetch::bad_reply(Source::ComplexPortal, Some(200)));
         }
         for row in page.elements {
-            human(&row.organism_name)?;
             if row.interactors.is_none() {
                 let detail = detail(leg, &row.id)?;
                 if let Some(complex) = map::complex(detail, anchor)? {

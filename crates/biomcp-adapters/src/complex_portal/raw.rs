@@ -13,7 +13,7 @@ impl Reply for Search {
             return Err(BadReply);
         }
         if self.elements.iter().any(|c| {
-            taxon(&c.organism_name).is_err()
+            !taxon(&c.organism_name).is_ok_and(|value| value == Some(9606))
                 || c.interactors
                     .as_ref()
                     .is_some_and(|rows| rows.iter().any(|r| !r.valid()))
