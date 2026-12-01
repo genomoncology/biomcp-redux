@@ -23,7 +23,7 @@ pub struct GwasSearch(SearchFields);
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct SearchFields {
-    /// Return study records for the selected publication instead of associations.
+    /// Return the publication's studies.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     studies: bool,
     /// Exact source rsID.

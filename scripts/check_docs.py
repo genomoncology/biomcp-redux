@@ -352,7 +352,25 @@ def check_skill_examples(root, skill):
         raise ValueError(f"agent skill example has no successful replay case: {shlex.join(min(examples))}")
 
 
+# ServerDetail string lengths in the 2025-12-11 MCP Registry schema that server.json pins with "$schema".
+# maxLength counts Unicode code points, as Python's len() on str does. version is added at release.
+REGISTRY_LENGTHS = {"name": (3, 200, True), "title": (1, 100, False), "description": (1, 100, True)}
+
+
+def registry_lengths(root):
+    manifest = json.loads((root / "server.json").read_text(encoding="utf-8"))
+    for field, (low, high, required) in REGISTRY_LENGTHS.items():
+        if field not in manifest and not required:
+            continue
+        value = manifest.get(field)
+        if not isinstance(value, str):
+            raise ValueError(f"server.json: {field} must be a string")
+        if not low <= len(value) <= high:
+            raise ValueError(f"server.json: {field} is {len(value)} characters; the MCP Registry allows {low} to {high}")
+
+
 def check(root, executable=None):
+    registry_lengths(root)
     architecture(root)
     internal_names(root)
     ncit_examples(root)
