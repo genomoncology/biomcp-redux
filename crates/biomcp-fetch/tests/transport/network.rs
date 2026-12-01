@@ -50,7 +50,8 @@ fn checked_no_proxy_boundaries_select_direct_routes() {
             ..Default::default()
         })
         .unwrap();
-        let original = stub.spec(KeyUse::None, Duration::from_secs(10));
+        let wait = machine_wait(Duration::from_secs(10));
+        let original = stub.spec(KeyUse::None, wait);
         let spec = Box::leak(Box::new(SourceSpec {
             destinations: biomcp_fetch::Destinations::Primary,
             user_agent: None,
