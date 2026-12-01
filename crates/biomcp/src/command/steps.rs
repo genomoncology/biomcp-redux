@@ -42,6 +42,9 @@ pub(super) fn next(
 }
 
 fn has_failed_read(result: &biomcp_query::Outcome) -> bool {
+    if matches!(result.body, ReplyData::Usage(_)) {
+        return false;
+    }
     result
         .sources
         .iter()

@@ -20,6 +20,9 @@ struct ErrorDetail {
     value: Option<crate::Text>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     valid_values: Option<Box<[crate::Text]>>,
+    /// Accepted gene-validity classification labels by publisher.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    valid_values_by_source: Option<std::collections::BTreeMap<String, Box<[crate::Text]>>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     count: Option<u64>,
     /// Chosen `--fields` names with no field to place them in, which the next call leaves out.
@@ -56,6 +59,9 @@ impl From<crate::UsageError> for ErrorEnvelope {
         );
         match usage {
             UsageError::Arguments(arguments) => out.next = out.error.arguments(arguments),
+            UsageError::DiseaseValidityClassification { by_source } => {
+                out.error.disease_validity_classification(by_source);
+            }
             exclusion @ UsageError::SourceExclusion { .. } => out.error.exclusion(exclusion),
             UsageError::Schema => {
                 out.error.code = ErrorCode::SchemaUsage;
@@ -82,14 +88,10 @@ impl From<crate::UsageError> for ErrorEnvelope {
                 out.error.count = Some(cap);
             }
             UsageError::BiomarkerTooBroad => {
-                out.error.code = ErrorCode::TooBroad;
-                out.error.message = ErrorMessage::BiomarkerTooBroad.into();
-                out.error.source = Some(crate::Source::Nci);
+                out.error.nci_too_broad(ErrorMessage::BiomarkerTooBroad);
             }
             UsageError::OrganizationTooBroad => {
-                out.error.code = ErrorCode::TooBroad;
-                out.error.message = ErrorMessage::OrganizationTooBroad.into();
-                out.error.source = Some(crate::Source::Nci);
+                out.error.nci_too_broad(ErrorMessage::OrganizationTooBroad);
             }
             UsageError::UnsupportedAdverseEvent => {}
             UsageError::TextPositionError(option) => out.error.option = Some(option.into()),
@@ -230,6 +232,7 @@ impl ErrorEnvelope {
                 option: None,
                 value: None,
                 valid_values: None,
+                valid_values_by_source: None,
                 count: None,
                 unplaced: None,
                 code,
@@ -243,6 +246,24 @@ impl ErrorEnvelope {
 }
 
 impl ErrorDetail {
+    fn nci_too_broad(&mut self, message: ErrorMessage) {
+        self.code = ErrorCode::TooBroad;
+        self.message = message.into();
+        self.source = Some(crate::Source::Nci);
+    }
+
+    fn disease_validity_classification(
+        &mut self,
+        by_source: std::collections::BTreeMap<String, Box<[crate::Text]>>,
+    ) {
+        let mut values: Vec<_> = by_source.values().flatten().cloned().collect();
+        values.sort_unstable_by(|left, right| left.as_str().cmp(right.as_str()));
+        values.dedup();
+        self.source_selector(None, "--classification".into(), values.into());
+        self.message = ErrorMessage::ArgumentValue.into();
+        self.valid_values_by_source = Some(by_source);
+    }
+
     fn exclusion(&mut self, usage: UsageError) {
         if let UsageError::SourceExclusion {
             value,

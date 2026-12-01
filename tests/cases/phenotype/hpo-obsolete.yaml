@@ -1,0 +1,12 @@
+feature: phenotype-identity
+live_check: public
+story: A reply for a different HPO term cannot be repaired by repeating the same identifier.
+replay: phenotype/hpo-obsolete
+steps:
+  - run: [get, phenotype, 'HP:0000057']
+    exit: 4
+    is_error: true
+    expect:
+      /status: failed
+      /sources/0/reason: bad-reply
+      '': {omits: [next]}

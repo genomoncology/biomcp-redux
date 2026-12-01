@@ -50,6 +50,11 @@ pub enum UsageError {
     },
     /// Generic checked arguments and fixed grammar guidance.
     Arguments(UsageArguments),
+    /// Unknown gene-validity classification with each publisher's native vocabulary.
+    DiseaseValidityClassification {
+        /// Canonical source names and their accepted labels.
+        by_source: std::collections::BTreeMap<String, Box<[crate::Text]>>,
+    },
     /// An unrecognized source exclusion selector.
     SourceExclusion {
         /// The rejected selector when it names a registered component.

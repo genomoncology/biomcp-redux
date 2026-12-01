@@ -1,6 +1,7 @@
 # 1326 — delete-unread-native-case-inputs
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: eaa38d2f64bf6f900a9a752e101acc85c2e2a545
 
 Milestone: 10
 
