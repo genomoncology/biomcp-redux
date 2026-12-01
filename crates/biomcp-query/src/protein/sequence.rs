@@ -2,7 +2,7 @@
 use crate::{Ctx, Outcome, status};
 use biodata::{ProteinSequence, Text};
 use biomcp_adapters::{Mapped, uniprot};
-use biomcp_fetch::{Absent, Leg, RequestError, SourceError};
+use biomcp_fetch::{Leg, RequestError, SourceError};
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     Problem, ProblemCode, ProteinSequenceQuery, ProteinSequenceResult, Reason, Request, Source,
@@ -13,16 +13,16 @@ fn read(
     q: &ProteinSequenceQuery,
     out: &mut Outcome,
 ) -> Result<Mapped<Option<ProteinSequence>>, RequestError> {
-    if q.isoform.as_str().contains('-') {
-        return match uniprot::scoped_sequence(leg, &q.isoform).absent()? {
-            Some(Ok(sequence)) => Ok(no_problems(Some(sequence))),
-            Some(Err(scope)) => Ok(refuse(out, scope)),
-            None => Ok(no_problems(None)),
-        };
-    }
     let mapped = match uniprot::lookup(leg, &q.isoform)? {
         uniprot::Lookup::Card(mapped) => mapped,
-        uniprot::Lookup::Outside(scope) => return Ok(refuse(out, scope)),
+        uniprot::Lookup::Outside(scope) => {
+            super::refuse(out, "isoform", super::scope_message(scope).0);
+            return Ok(Mapped {
+                refusals: biomcp_adapters::Refusal::None,
+                value: None,
+                problems: Vec::new(),
+            });
+        }
     };
     let value = mapped
         .value
@@ -44,18 +44,6 @@ fn read(
         value,
         problems: mapped.problems,
     })
-}
-fn refuse(out: &mut Outcome, scope: uniprot::Scope) -> Mapped<Option<ProteinSequence>> {
-    super::refuse(out, "isoform", super::scope_message(scope).0);
-    no_problems(None)
-}
-
-fn no_problems(value: Option<ProteinSequence>) -> Mapped<Option<ProteinSequence>> {
-    Mapped {
-        refusals: biomcp_adapters::Refusal::None,
-        value,
-        problems: Vec::new(),
-    }
 }
 
 pub(super) fn problem(id: &biodata::UniProtIsoform) -> Problem {
