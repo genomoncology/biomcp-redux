@@ -61,7 +61,8 @@ pub(super) fn row(row: &Selectors, q: &GwasSearch) -> bool {
             && q.trait_id().is_some_and(|id| {
                 // The catalog matches trait IDs regardless of letter case and replies in its own spelling.
                 let id = id.to_string();
-                !row.traits().any(|t| t.efo_id.as_str().eq_ignore_ascii_case(&id))
+                !row.traits()
+                    .any(|t| t.efo_id.as_str().eq_ignore_ascii_case(&id))
             }))
         || q.trait_label().is_some_and(|label| {
             let folded = label.as_str().to_lowercase();

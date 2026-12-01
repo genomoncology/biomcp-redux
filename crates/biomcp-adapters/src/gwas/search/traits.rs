@@ -1,9 +1,7 @@
 //! Bounded catalog trait lookup for an empty association search.
 use super::super::{SPEC, raw};
 use biodata::{GwasTraitId, Text};
-use biomcp_fetch::{
-    Arg, BadReply, Endpoint, Freshness, Input, Leg, Read, Reply, RequestError,
-};
+use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Input, Leg, Read, Reply, RequestError};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 
