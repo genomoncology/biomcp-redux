@@ -51,7 +51,7 @@ pub(crate) fn bundle_names() -> Vec<&'static str> {
 }
 
 use biomcp_query::{Action, Bundle};
-use biomcp_types::{Help, Request, ResponseBody};
+use biomcp_types::{Help, ResponseBody};
 use clap::{Arg, Command};
 use serde_json::{Map, Value};
 use std::{ffi::OsString, path::PathBuf};
