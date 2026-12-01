@@ -178,7 +178,7 @@ fn live_wire_limit_rejects_the_stream_before_spool_admission() -> Check {
     })?;
     let error = get(&live, source, METHOD, SCHEMA, Freshness::Never).unwrap_err();
     assert!(
-        matches!(error, RequestError::Source(e) if e.reason == biomcp_types::Reason::BadReply),
+        matches!(error, RequestError::Source(e) if e.reason == biomcp_types::Reason::TooLarge),
         "expected worker wire rejection, got {error:?}"
     );
     assert_eq!(fixture.count.load(std::sync::atomic::Ordering::SeqCst), 1);
