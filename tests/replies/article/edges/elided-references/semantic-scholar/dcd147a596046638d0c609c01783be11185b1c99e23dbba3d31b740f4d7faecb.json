@@ -11,7 +11,8 @@
         "value": {
           "data": null
         }
-      }
+      },
+      "delay_ms": 0
     }
   ]
 }

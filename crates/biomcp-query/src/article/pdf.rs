@@ -49,7 +49,10 @@ fn execute<'a>(
     let section = load(cx, &query.input, deadline, out)?;
     let Section::Data { data: link, .. } = section else {
         crate::status::item(out, false, false, false);
-        out.body = (ArticlePdfResult { file: section }).with_query(query.clone());
+        out.body = (ArticlePdfResult {
+            file: Section::unavailable(Source::SemanticScholar, Reason::NotOpen),
+        })
+        .with_query(query.clone());
         return Ok(());
     };
     if !download_candidate(&query.input, link.url.as_str()) {
