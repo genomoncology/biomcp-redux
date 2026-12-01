@@ -93,3 +93,53 @@ fn replay_case(directory: &Path, case: biomcp_fetch::ReplayCache) -> Fetch {
     })
     .unwrap()
 }
+
+#[test]
+fn unchecked_json_404_cannot_fall_back_to_a_stale_positive() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("cache.sqlite");
+    let server = Server::new();
+    let spec = spec(&server, KeyUse::None);
+    let fetch = Fetch::open(config(&path)).unwrap();
+    let endpoint = spec
+        .get("/answer")
+        .fresh(Freshness::Hours(1))
+        .json_absence();
+    exchange(&server, 200, r#"{"answer":true}"#, || {
+        get(&fetch, spec, &endpoint, &[])
+    })
+    .unwrap();
+    expire(&path);
+    let (result, report) = exchange(&server, 404, r#"{"message":"Not Found"}"#, || {
+        let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+        let result = leg
+            .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
+            .map(|received| received.value.answer);
+        (result, leg.finish())
+    });
+    let error = source(result.unwrap_err());
+    assert_eq!((error.reason, error.status), (Reason::BadReply, Some(404)));
+    assert!(
+        !report.stale,
+        "a stale positive must not mask an unchecked 404"
+    );
+}
+
+#[test]
+fn status_only_404_entry_cannot_answer_a_json_absence_read() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("cache.sqlite");
+    let server = Server::new();
+    let spec = spec(&server, KeyUse::None);
+    let fetch = Fetch::open(config(&path)).unwrap();
+    let endpoint = spec.get("/answer").fresh(Freshness::Hours(1));
+    let error = exchange(&server, 404, "", || get(&fetch, spec, &endpoint, &[])).unwrap_err();
+    assert_eq!(source(error).reason, Reason::NotFound);
+    let answer = exchange(&server, 200, r#"{"answer":true}"#, || {
+        get(&fetch, spec, &endpoint.clone().json_absence(), &[])
+    });
+    assert!(
+        answer.unwrap().answer,
+        "a status-only 404 entry must not stand in for a checked absence"
+    );
+}
