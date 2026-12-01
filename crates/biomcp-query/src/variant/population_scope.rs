@@ -1,5 +1,8 @@
 //! Recognize variant classes outside the gnomAD short-variant endpoint.
-use biodata::hgvs::{Location, NaEdit, Position, PositionAnchor};
+use biodata::hgvs::{
+    self, Change, Hgvs, Location, NaBody, NaCode, NaEdit, Position, PositionAnchor,
+};
+use biodata::{Code, Outcome};
 use biomcp_adapters::gnomad::variant::{DATASET, RELEASE, scope_help};
 use biomcp_types::{Reason, Source, SourceOutcome, SourceState, VariantHeader, VariantInput};
 
@@ -37,30 +40,60 @@ fn outside(notation: &str) -> bool {
     let Some((_, body)) = notation.split_once(':') else {
         return false;
     };
-    if super::scope::mitochondrial(notation) {
-        return true;
-    }
-    // HGVS repeat and copy counts follow the motif or the end of a range.
-    let repeat = body.split_once('[').is_some_and(|(prefix, suffix)| {
-        prefix
-            .as_bytes()
-            .last()
-            .is_some_and(|b| b.is_ascii_digit() || b"ACGTN)".contains(b))
-            && suffix.split_once(']').is_some_and(|(count, _)| {
-                count.bytes().all(|b| b"0123456789_()?".contains(&b)) && !count.is_empty()
-            })
-    });
-    if repeat && matches!(body.get(..2), Some("g." | "c." | "n.")) {
-        return true;
-    }
-    match super::scope::nucleotide_edit(notation) {
-        Some((NaEdit::Inversion, _)) => true,
-        Some((
-            NaEdit::Deletion(_) | NaEdit::Duplication(_) | NaEdit::Delins { .. },
-            Location::Range(start, end),
-        )) => structural_span(start, end),
+    match hgvs::parse(body).outcome {
+        Outcome::Parsed(Hgvs {
+            change: Change::Nucleotide(change),
+            ..
+        }) => match change.body {
+            NaBody::Edit {
+                edit: NaEdit::Inversion,
+                ..
+            } => true,
+            NaBody::Edit {
+                edit: NaEdit::Deletion(_) | NaEdit::Duplication(_) | NaEdit::Delins { .. },
+                location: Location::Range(start, end),
+            } => super::scope::mitochondrial(notation) || structural_span(start, end),
+            NaBody::Edit { edit, .. } if !matches!(edit, NaEdit::Unknown | NaEdit::Same) => {
+                super::scope::mitochondrial(notation)
+            }
+            _ => false,
+        },
+        Outcome::Unsupported(refusal)
+            if refusal.code == Code::Nucleotide(NaCode::RepeatUnsupported) =>
+        {
+            repeat_count(body)
+        }
         _ => false,
     }
+}
+
+// The parser identifies the repeat but leaves its count and trailing text unread.
+fn repeat_count(body: &str) -> bool {
+    matches!(body.get(..2), Some("g." | "c." | "n." | "m."))
+        && body
+            .split_once('[')
+            .and_then(|(_, raw)| raw.strip_suffix(']'))
+            .is_some_and(checked_count)
+}
+
+fn checked_count(count: &str) -> bool {
+    let number = |text: &str| {
+        text.bytes()
+            .all(|byte| byte.is_ascii_digit())
+            .then(|| text.parse::<u32>().ok())
+            .flatten()
+            .filter(|count| *count > 0)
+    };
+    if let Some((start, end)) = count
+        .strip_prefix('(')
+        .and_then(|range| range.strip_suffix(')'))
+        .and_then(|range| range.split_once('_'))
+    {
+        return number(start)
+            .zip(number(end))
+            .is_some_and(|(start, end)| start <= end);
+    }
+    count == "?" || number(count).is_some()
 }
 
 // gnomAD classifies structural spans starting at 50 bp.
