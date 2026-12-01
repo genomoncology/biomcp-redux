@@ -273,6 +273,7 @@ fn stream_worker_maps_status_without_retrying_or_reflecting_provider_text() -> C
         (7, Reason::Rejected),
         (16, Reason::Rejected),
         (14, Reason::Unavailable),
+        (11, Reason::Unavailable),
         (4, Reason::DeadlineExceeded),
         (5, Reason::NotFound),
         (13, Reason::BadReply),

@@ -129,7 +129,7 @@ impl Page {
     fn unexpected_errors(&self) -> bool {
         self.errorlist
             .as_ref()
-            .is_some_and(|errors| !errors.empty_result(self.count, self.idlist.len()))
+            .is_some_and(|errors| !errors.allows_result(self.count, self.idlist.len()))
     }
 }
 /// Search supplied gene and variant notation without choosing a reference sequence.

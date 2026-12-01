@@ -73,7 +73,7 @@ impl Reply for Search {
             || found
                 .errorlist
                 .as_ref()
-                .is_some_and(|errors| !errors.empty_result(total, found.idlist.len()))
+                .is_some_and(|errors| !errors.allows_result(total, found.idlist.len()))
         {
             return Err(BadReply);
         }

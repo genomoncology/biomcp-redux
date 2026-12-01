@@ -9,10 +9,8 @@ pub(super) struct SearchErrors {
 }
 
 impl SearchErrors {
-    pub(super) fn empty_result(&self, total: u64, returned: usize) -> bool {
-        total == 0
-            && returned == 0
-            && self.fieldsnotfound.is_empty()
-            && !self.phrasesnotfound.is_empty()
+    pub(super) fn allows_result(&self, total: u64, returned: usize) -> bool {
+        self.fieldsnotfound.is_empty()
+            && (self.phrasesnotfound.is_empty() || (total == 0 && returned == 0))
     }
 }
