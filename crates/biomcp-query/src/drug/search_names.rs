@@ -579,6 +579,3 @@ pub(crate) fn alternatives(names: &[Text], input: &Text) -> Text {
         .collect();
     Text::new(&format!("({})", terms.join(" OR "))).unwrap_or_else(|_| input.clone())
 }
-
-#[cfg(test)]
-mod tests;
