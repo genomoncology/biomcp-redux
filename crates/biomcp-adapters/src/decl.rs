@@ -1,6 +1,8 @@
 //! Every source owns one complete adapter declaration.
 #![deny(clippy::wildcard_enum_match_arm)]
 pub(crate) mod bundle;
+mod hosted_bundles;
+pub use hosted_bundles::hosted_bundles;
 mod probe;
 use crate::registry::Component;
 use biomcp_fetch::{KeyUse, SecretName, SourceSpec, Terms};

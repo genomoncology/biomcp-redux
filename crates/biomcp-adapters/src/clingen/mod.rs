@@ -266,5 +266,8 @@ pub fn regions(
     })
 }
 
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] =
+    &[&VALIDITY, &DOSAGE, &REGIONS, &gene_dosage::BUNDLE];
+
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
