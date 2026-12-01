@@ -18,7 +18,7 @@ pub(crate) fn search_command(cx: &Ctx<'_>, query: &AdverseEventSearch) -> Outcom
     }
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
-    let out = if query.widens_drug_names()
+    let mut out = if query.widens_drug_names()
         && !cx.fetch.disabled(Source::Faers)
         && !(cx.fetch.disabled(Source::Meddra)
             && (query.reaction().is_some()
@@ -31,6 +31,12 @@ pub(crate) fn search_command(cx: &Ctx<'_>, query: &AdverseEventSearch) -> Outcom
         search(cx, query, query, deadline)
     };
     command.finish(deadline.remaining());
+    if out.sources.iter().any(|source| {
+        source.source == Source::Faers && source.reason == Some(biomcp_types::Reason::OutOfScope)
+    }) {
+        out.body = AdverseEventPage::into_reply(query.with_reported_drug_role(), None);
+        status::item(&mut out, false, false, false);
+    }
     disclose(out, query)
 }
 /// Name each typed openFDA value sent as other words (0841), and whether it was searched in an

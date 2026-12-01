@@ -3,7 +3,7 @@ use super::{empty, next};
 use crate::{Ctx, Outcome, status};
 use biomcp_types::{
     DiagnosticAggregate, DiagnosticCountUnit, DiagnosticProductCodeCounts, DiagnosticSearch,
-    PageInfo, Paged, ReplyBody, Request, Source, SourceNotice, StepKind,
+    PageInfo, Paged, Reason, ReplyBody, Request, Source, SourceNotice, SourceStatus, StepKind,
 };
 pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     let source = q.source().source();
@@ -32,32 +32,35 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     let result = if q.source() == biomcp_types::DiagnosticSearchSource::FdaPma {
         biomcp_adapters::fda_pma::search(&leg, q)
     } else {
-        biomcp_adapters::fda_510k::search(&leg, q)
+        biomcp_adapters::fda_510k::search(&leg, q).map(|page| (page, 0))
     };
     // The count reads the same expression as the page; its sum is checked against the page total.
-    let result = result.and_then(|page| {
+    let result = result.and_then(|(page, skipped)| {
         let counts = match q.aggregate() {
             Some(DiagnosticAggregate::ProductCode) => Some(product_codes(&leg, q, page.total)?),
             None => None,
         };
-        Ok((page, counts))
+        Ok((page, skipped, counts))
     });
+    let mut skipped = 0;
     let error = match result {
-        Ok((page, product_code_counts)) => {
+        Ok((page, excluded, product_code_counts)) => {
+            skipped = excluded;
             let returned = page.items.len() as u32;
+            let consumed = returned + skipped;
             {
                 let found = page.total != 0;
                 crate::status::item(&mut out, found, false, false);
             };
             out.problems = page.problems;
             next::candidates(&mut out, q, &page.items, cx.fresh);
-            if u64::from(q.offset()) + u64::from(returned) < page.total && returned > 0 {
+            if u64::from(q.offset()) + u64::from(consumed) < page.total && consumed > 0 {
                 next::push(
                     &mut out,
                     StepKind::Page,
                     &[q.source().source()],
                     Request::SearchDiagnostic(
-                        q.without_aggregate().at_offset(q.offset() + returned),
+                        q.without_aggregate().at_offset(q.offset() + consumed),
                     ),
                     cx.fresh,
                 );
@@ -81,12 +84,40 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
         Err(error) => Some(error),
     };
     out.local = error.and_then(status::local);
-    out.sources
-        .push(status::source(source, leg.finish(), error));
+    let mut report = status::source(source, leg.finish(), error);
+    if skipped > 0 {
+        report.guide(biomcp_adapters::fda_pma::HUMANITARIAN_DEVICE_SCOPE);
+        report.guide(format!(
+            "The native total includes humanitarian device exemptions. This page excluded {skipped}."
+        ));
+    }
+    out.sources.push(report);
     applicant(&mut out, q, cx.fresh);
     status::search(&mut out);
+    if skipped > 0 {
+        pma_search_scope(&mut out, skipped);
+    }
     command.finish(deadline.remaining());
     out
+}
+
+fn pma_search_scope(out: &mut Outcome, skipped: u32) {
+    if out
+        .page
+        .as_ref()
+        .is_some_and(|page| page.total == u64::from(skipped))
+    {
+        out.sources[0].set_status(SourceStatus::Skipped(Some(Reason::OutOfScope)));
+        status::item(out, false, false, false);
+    } else {
+        status::missing(
+            out,
+            biodata::text!("/result/items"),
+            Source::FdaPma,
+            Some(Reason::OutOfScope),
+        );
+        status::item(out, true, false, true);
+    }
 }
 
 /// An empty --name page matched only the trade or device name; the same words may be the

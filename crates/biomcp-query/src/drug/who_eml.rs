@@ -18,7 +18,10 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     let (result, aliased) = read_listings(cx, query, &leg, deadline.remaining());
     let error = result.as_ref().err().copied();
     out.local = error.and_then(status::local);
-    let read = status::source(Source::WhoEml, leg.finish(), error);
+    let mut read = status::source(Source::WhoEml, leg.finish(), error);
+    if result.as_ref().is_ok_and(|listings| listings.hidden) {
+        read.guide(who_eml::LISTINGS_SCOPE);
+    }
     let stale = read.state == SourceState::Stale;
     out.sources.push(read);
     if let Some(aliased) = aliased {
@@ -26,7 +29,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     }
     // A failed read is already in `sources`; the reply keeps no body.
     let mapped = match result {
-        Ok(mapped) => mapped,
+        Ok(listings) => listings.medicine,
         Err(_) => {
             command.finish(deadline.remaining());
             return out;
@@ -53,15 +56,13 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     out
 }
 
-type Listings = biomcp_adapters::Mapped<Option<DrugEssentialMedicines>>;
-
 fn read_listings(
     cx: &Ctx<'_>,
     query: &DrugGet,
     leg: &biomcp_fetch::Leg<'_>,
     remaining: std::time::Duration,
 ) -> (
-    Result<Listings, biomcp_fetch::RequestError>,
+    Result<who_eml::Listings, biomcp_fetch::RequestError>,
     Option<super::aliases::Aliased>,
 ) {
     let read = |name: &str| {
@@ -74,14 +75,18 @@ fn read_listings(
     };
     let input = query.input();
     let result = read(input.as_str());
-    if !query.is_name() || !result.as_ref().is_ok_and(|mapped| mapped.value.is_none()) {
+    if !query.is_name()
+        || !result
+            .as_ref()
+            .is_ok_and(|listings| !listings.hidden && listings.medicine.value.is_none())
+    {
         return (result, None);
     }
     let mut failed = None;
     let (found, aliased) =
         super::aliases::listing_name(&super::resolve::within(cx, remaining), input, |name| {
             match read(name.as_str()) {
-                Ok(mapped) => mapped.value.is_some().then_some(mapped),
+                Ok(listings) => listings.medicine.value.is_some().then_some(listings),
                 Err(error) => {
                     failed.get_or_insert(error);
                     None
@@ -151,7 +156,7 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let error = result.as_ref().err().copied();
     out.local = error.and_then(status::local);
     let mut read = status::source(Source::WhoEml, leg.finish(), error);
-    read.guide(EML_SCOPE);
+    read.guide(who_eml::LISTINGS_SCOPE);
     out.sources.push(read);
     // A failed read is already in `sources`; the reply keeps no rows.
     let hits = match result {
@@ -174,6 +179,3 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     command.finish(deadline.remaining());
     out
 }
-
-// A get carries the same scope in its hint.
-const EML_SCOPE: &str = "eEML Model List listings only; rejected applications are left out. WHO's PDF lists are binding.";

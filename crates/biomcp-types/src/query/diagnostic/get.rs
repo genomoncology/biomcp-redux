@@ -68,7 +68,11 @@ impl TryFrom<GetFields> for DiagnosticGet {
                 DiagnosticId::Who(v.id.as_str().parse().map_err(|_| invalid())?)
             }
             DiagnosticGetSource::FdaPma => {
-                DiagnosticId::Pma(v.id.as_str().parse().map_err(|_| invalid())?)
+                let input = v.id.as_str();
+                match DiagnosticId::humanitarian_device(input) {
+                    Some(id) => DiagnosticId::HumanitarianDevice(id),
+                    None => DiagnosticId::Pma(input.parse().map_err(|_| invalid())?),
+                }
             }
             DiagnosticGetSource::FdaDeviceRecall => {
                 DiagnosticId::Recall(v.id.as_str().parse().map_err(|_| invalid())?)
