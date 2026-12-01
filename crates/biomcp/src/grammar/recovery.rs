@@ -152,6 +152,18 @@ fn candidates(schema: &Value, property: &Value, missing: bool) -> Vec<Value> {
     values
 }
 
+/// An unqualified cell line name belongs to search, which can return its accession.
+pub(crate) fn cell_line_name(name: &str) -> Option<Step> {
+    if name.contains(':') || name.to_ascii_uppercase().starts_with("CVCL_") {
+        return None;
+    }
+    checked(
+        Rewrite::SearchCellLine,
+        ("search", "cell-line"),
+        serde_json::json!({"query": name}),
+    )
+}
+
 /// A refusal with one known correction. FDA communication IDs come from search, markets
 /// takes a name and at most a source, and label history offsets need every-version mode.
 pub(super) fn fixed(
@@ -160,6 +172,10 @@ pub(super) fn fixed(
     value: &Value,
     cause: &biomcp_types::QueryInvalid,
 ) -> Option<Step> {
+    if path == ("get", "cell-line") && matches!(cause.arguments(), [name] if name.as_ref() == "id")
+    {
+        return cell_line_name(value.get("id")?.as_str()?);
+    }
     let fda_dsc = biomcp_types::DrugSource::FdaDsc;
     if path == ("get", "drug")
         && matches!(cause.arguments(), [name] if name.as_ref() == "input")

@@ -14,7 +14,7 @@ impl Evidence {
     /// Not finding the record is an answer only when every name lookup read a current copy
     /// (1059, 1087).
     pub(super) fn lookup_failed(&self) -> bool {
-        self.local.is_some() || self.sources.iter().any(unread)
+        self.local.is_some() || self.sources.iter().any(status::lookup_unread)
     }
     pub(super) fn deadline(&mut self, source: Source) {
         self.sources.push(biomcp_adapters::registry::outcome(
@@ -50,7 +50,7 @@ impl Evidence {
     pub(super) fn append(&self, out: &mut Outcome, selected: DrugSource) {
         for source in &self.sources {
             // Successful component metadata cannot replace the selected native outcome.
-            if source.source == selected.source() && !unread(source) {
+            if source.source == selected.source() && !status::lookup_unread(source) {
                 continue;
             }
             if let Some(existing) = out.sources.iter_mut().find(|s| s.source == source.source) {
@@ -68,17 +68,16 @@ impl Evidence {
     }
 }
 
-/// A source read a lookup could not use: a stale copy, or a failed read other than "not found".
-fn unread(source: &SourceOutcome) -> bool {
-    matches!(source.state, SourceState::Stale | SourceState::Syncing)
-        || source.state == SourceState::Failed && source.reason != Some(Reason::NotFound)
-}
-
 /// Offer the step that reads each source the lookup could not use again: the sync of a stored
 /// copy, otherwise the same call without cached replies (1087).
 pub(in crate::drug) fn recovery(out: &mut Outcome, request: Request) {
     let mut network = Vec::new();
-    for source in out.sources.iter().filter(|s| unread(s)).map(|s| s.source) {
+    for source in out
+        .sources
+        .iter()
+        .filter(|s| status::lookup_unread(s))
+        .map(|s| s.source)
+    {
         let step = match crate::sources::bundles().find(|b| b.source() == source) {
             Some(bundle) => {
                 crate::next::Step::new(StepKind::Sync, &[source], crate::Action::Sync { bundle })

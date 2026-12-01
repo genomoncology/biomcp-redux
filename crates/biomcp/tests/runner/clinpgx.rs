@@ -92,17 +92,37 @@ fn both(env: &Environment, args: Vec<String>, exit: i32) -> Result<Value, String
     }
     Ok(cli)
 }
-fn scenario(name: &'static str) -> Check {
-    let native = native(name)?;
-    let original = native.clone();
-    let stub = Stub::for_sources(
-        &["api.clinpgx.org"],
-        |_| "application/json",
+pub(super) fn clinical_stub() -> Result<Stub, String> {
+    source_stub("clinical", native("clinical")?)
+}
+
+fn source_stub(name: &'static str, native: Value) -> Result<Stub, String> {
+    Stub::for_sources(
+        &["api.clinpgx.org", "storage.googleapis.com"],
+        |request| {
+            if request.contains("hgnc_complete_set.txt") {
+                "text/plain"
+            } else {
+                "application/json"
+            }
+        },
         move |request| {
+            if request.contains("hgnc_complete_set.txt") {
+                return Ok(concat!(
+                    "hgnc_id\tsymbol\tname\tlocus_group\tlocus_type\tstatus\n",
+                    "HGNC:2865\tDPYD\tSynthetic DPYD\tprotein-coding gene\tgene with protein product\tApproved\n",
+                )
+                .into());
+            }
             request_matches(name, request)?;
             Ok(native.to_string())
         },
-    )?;
+    )
+}
+
+fn scenario(name: &'static str) -> Check {
+    let original = native(name)?;
+    let stub = source_stub(name, original.clone())?;
     let env = environment(&stub)?;
     let args = args(name);
     let record = env.root().join("record");
@@ -133,7 +153,7 @@ fn scenario(name: &'static str) -> Check {
     if !text.status.success() || !String::from_utf8_lossy(&text.stdout).contains("clinpgx") {
         return Err("Markdown lost source".into());
     }
-    if stub.finish()?.len() != 1 {
+    if stub.finish()?.len() != if name == "annotation" { 1 } else { 2 } {
         return Err("local page, cache, replay or disabled request opened HTTP".into());
     }
     Ok(())

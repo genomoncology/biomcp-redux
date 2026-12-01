@@ -110,7 +110,7 @@ fn present(
     id: &OrcidId,
     out: &mut Outcome,
     groups: Box<[OrcidWorkGroup]>,
-    source: SourceOutcome,
+    mut source: SourceOutcome,
     pool: Option<crate::store::Pool>,
 ) {
     let total = groups.len() as u64;
@@ -145,6 +145,10 @@ fn present(
         let unavailable = source.state == SourceState::Stale;
         crate::status::item(out, true, false, unavailable);
     };
+    source.guide(format!(
+        "ORCID returns public works. Reply cap {} MiB.",
+        orcid::MAX_BODY_MIB
+    ));
     out.sources = vec![source];
     out.body = (OrcidWorks {
         collection_scope: OrcidWorksScope::WholePublicWorksReply,
@@ -170,12 +174,14 @@ fn pivots(out: &mut Outcome, rows: &[OrcidWorkGroup]) {
                 &mut out.problems,
             )
             .map(biomcp_types::ArticleInput::Pmid),
-            Some("doi") => crate::next::checked(
+            // DOI-only works stay listed without a step: article reads by DOI often end
+            // absent or time out.
+            Some("pmc") => crate::next::checked(
                 id.id.as_str().parse(),
                 biomcp_types::Source::Orcid,
                 &mut out.problems,
             )
-            .map(biomcp_types::ArticleInput::Doi),
+            .map(biomcp_types::ArticleInput::Pmcid),
             _ => None,
         };
         if let Some(input) = input

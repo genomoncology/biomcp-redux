@@ -24,7 +24,7 @@ pub(crate) mod paging;
 pub(crate) use options::{first_page, options, section_page};
 mod recovery;
 mod repeated;
-pub(crate) use recovery::prepared;
+pub(crate) use recovery::{cell_line_name, prepared};
 mod sections;
 pub(crate) mod source_refusal;
 mod tree;

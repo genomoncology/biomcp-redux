@@ -167,17 +167,25 @@ pub(crate) fn get(out: &mut Outcome, items: impl Iterator<Item = Status>) {
     }
 }
 
+/// A lookup in one of these states cannot establish a current miss.
+pub(crate) fn lookup_unread(source: &SourceOutcome) -> bool {
+    match source.status() {
+        SourceStatus::Stale(_) | SourceStatus::Syncing => true,
+        SourceStatus::Failed(reason) => !matches!(
+            reason,
+            Some(Reason::NotFound | Reason::Disabled | Reason::NoKey | Reason::OutOfScope)
+        ),
+        SourceStatus::Ok | SourceStatus::Skipped(_) => false,
+    }
+}
+
 /// Settle a record read after its fallback reads have had a chance to recover the record.
 /// A search keeps its own rule, where providers that return nothing still answered.
 pub(crate) fn settle_get(out: &mut Outcome, request: &Request) {
     if request.path().0 == "search" {
         return;
     }
-    if out.status == Status::Absent
-        && out.sources.iter().any(|source| {
-            matches!(source.status(), SourceStatus::Failed(reason) if reason != Some(Reason::NotFound))
-        })
-    {
+    if out.status == Status::Absent && out.sources.iter().any(lookup_unread) {
         out.status = Status::Failed;
     } else if out.status == Status::Failed
         && out.local.is_none()

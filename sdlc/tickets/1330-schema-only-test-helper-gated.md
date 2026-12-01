@@ -1,6 +1,7 @@
 # 1330 — schema-only-test-helper-gated
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 0436c096e075535471c6101ccf1e5a58977773f8
 
 Milestone: 10
 

@@ -1,6 +1,7 @@
 # 1299 — article-grant-author-limits-stated
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 5a2e5d47acc9e622198e4ec56526273079437c39
 
 Milestone: 10
 

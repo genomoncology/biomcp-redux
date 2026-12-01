@@ -1,6 +1,7 @@
 # 1325 — one-unread-lookup-rule
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 941186bcaabdbc69a9b8b7146774cea12831a649
 
 Milestone: 10
 
