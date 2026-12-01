@@ -1,6 +1,7 @@
 //! Query paging preserves source refusals and the accepted row order.
 use biomcp_fetch::{Certificates, Fetch, FetchConfig, Network, Secret};
 use biomcp_test_support::network_stub::Stub;
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -95,7 +96,7 @@ fn query_page(
     let result = biomcp_query::run(
         &biomcp_query::Ctx {
             fetch: &fetch,
-            budget: Duration::from_secs(20),
+            budget: machine_wait(Duration::from_secs(20)),
             fresh: false,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
             label_bytes: biomcp_query::LABEL_BYTES,

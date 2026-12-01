@@ -5,6 +5,7 @@ use super::{
 };
 use crate::value::replace;
 use biomcp_adapters::{Refusal, gwas, orcid, semantic_scholar, variantvalidator};
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::json;
 use std::time::Duration;
@@ -91,7 +92,7 @@ fn variants() -> Check {
         }
         let leg = fetch.leg(
             &variantvalidator::SPEC,
-            fetch.deadline(Duration::from_secs(20)),
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
         );
         let mapped =
             variantvalidator::resolve(&leg, "NM_004333.4:c.1799T>A", biodata::Build::GRCh38)?;
@@ -147,7 +148,10 @@ fn works() -> Check {
         if !changed {
             return Err("ORCID native groups missing".into());
         }
-        let leg = fetch.leg(&orcid::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &orcid::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = orcid::works(&leg, &"0000-0000-0000-0925".parse()?)?;
         let expected = if case == "identity" {
             Refusal::Refused
@@ -205,7 +209,10 @@ fn associations() -> Check {
         if !changed {
             return Err("GWAS native association rows missing".into());
         }
-        let leg = fetch.leg(&gwas::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &gwas::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let page = gwas::associations(&leg, &"rs113488022".parse()?, 0, 3, 0)?;
         let expected = if case == "identity" {
             Refusal::Refused

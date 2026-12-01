@@ -4,6 +4,7 @@ use crate::network_stub::Stub;
 use crate::value::replace;
 use biomcp_adapters::{Refusal, chembl, hotspots, litsense, mychem, ols};
 use biomcp_fetch::{Certificates, Fetch, FetchConfig, Network, Secret};
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -40,7 +41,10 @@ fn cells() -> Check {
             json!({"cell_lines":[row],
             "page_meta":{"total_count":2,"offset":0,"limit":1,"next":"/next","previous":null}}),
         )?;
-        let leg = fetch.leg(&chembl::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &chembl::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let page = chembl::cells(&leg, &"CVCL_2119".parse()?, 1, 0)?;
         if page.window.refusals()
             != if invalid {
@@ -98,7 +102,10 @@ fn ontology() -> Check {
             "www.ebi.ac.uk",
             json!({"response":{"numFound":1,"start":0,"docs":rows}}),
         )?;
-        let leg = fetch.leg(&ols::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &ols::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let query =
             serde_json::from_value(json!({"text":"synthetic","ontology":"mondo","limit":5}))?;
         let page = ols::search(&leg, &query)?;
@@ -133,7 +140,10 @@ fn residues() -> Check {
             json!([row])
         };
         let (stub, fetch) = stubbed("www.cancerhotspots.org", rows)?;
-        let leg = fetch.leg(&hotspots::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &hotspots::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = hotspots::gene(&leg, &"BRAF".parse()?)?;
         let expected = if case == "identity" {
             Refusal::Refused
@@ -165,7 +175,10 @@ fn drugs() -> Check {
             json!([row])
         };
         let (stub, fetch) = stubbed("mychem.info", json!({"total":1,"hits":rows}))?;
-        let leg = fetch.leg(&mychem::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &mychem::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let (mapped, received) = mychem::search(&leg, "synthetic", 5, 0)?;
         let expected = if case == "identity" {
             Refusal::Refused
@@ -200,7 +213,10 @@ fn sentences() -> Check {
             json!([row])
         };
         let (stub, fetch) = stubbed("www.ncbi.nlm.nih.gov", rows)?;
-        let leg = fetch.leg(&litsense::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &litsense::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = litsense::search(&leg, "synthetic")?;
         let expected = if case == "identity" {
             Refusal::Refused

@@ -7,6 +7,7 @@ use super::{
 use crate::network_stub::Stub;
 use crate::value::replace;
 use biomcp_adapters::{Refusal, clinpgx, europepmc, pmc_oa};
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::json;
 use std::time::Duration;
@@ -41,7 +42,10 @@ fn references() -> Check {
             json!([row])
         };
         let (stub, fetch) = stubbed("api.clinpgx.org", json!({"status":"success","data":rows}))?;
-        let leg = fetch.leg(&clinpgx::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &clinpgx::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = clinpgx::references(
             &leg,
             Some(biomcp_types::PgxAnnotationKind::Guideline),
@@ -94,7 +98,10 @@ fn preprints() -> Check {
             },
         )?;
         let fetch = configured(&stub)?;
-        let leg = fetch.leg(&europepmc::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &europepmc::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = europepmc::read(&leg, &"PPR1064174".parse()?)?;
         if mapped.refusals
             != if invalid {
@@ -134,7 +141,10 @@ fn documents() -> Check {
         if !changed {
             return Err("PMC OA native document record missing".into());
         }
-        let leg = fetch.leg(&pmc_oa::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &pmc_oa::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = pmc_oa::read(
             &leg,
             "PMC7573235".parse()?,
