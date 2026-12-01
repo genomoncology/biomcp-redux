@@ -1,6 +1,6 @@
 {
   "feature": "gene-sections",
-  "story": "GenCC retains the whole sampled MLH1 export across MONDO, OMIM and Orphanet submissions.",
+  "story": "GenCC retains the whole sampled MLH1 export across MONDO, OMIM and Orphanet submissions, with native classification labels.",
   "live_check": "Offline pinned source reach check.",
   "replay": "reach/gencc",
   "steps": [
@@ -29,6 +29,9 @@
         "/status": "complete",
         "/result/items/0/sections/gencc/data/submissions": {
           "count": 20
+        },
+        "/result/items/0/sections/gencc/data/submissions/*/classification": {
+          "includes": "Refuted Evidence"
         },
         "/result/items/0/sections/gencc/data/submissions/*/id": {
           "includes_all_of": [

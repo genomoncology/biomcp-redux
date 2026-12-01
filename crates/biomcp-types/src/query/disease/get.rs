@@ -205,6 +205,12 @@ impl DiseaseGet {
         q.fields.section_offset = offset;
         q
     }
+    /// The same query with the classification in the publisher's spelling.
+    pub fn with_classification(&self, classification: Text) -> Self {
+        let mut q = self.clone();
+        q.fields.classification = Some(classification);
+        q
+    }
     /// Select an available section from this exact card.
     pub fn with_section(&self, section: DiseaseSection) -> Self {
         let mut q = self.clone();

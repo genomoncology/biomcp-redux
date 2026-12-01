@@ -12,6 +12,7 @@ mod page;
 /// Native SEER site and statistics pages.
 pub(crate) mod seer;
 mod validity;
+mod validity_classification;
 use crate::{Ctx, Outcome};
 use biomcp_types::{DiseaseGet, DiseaseSearch, DiseaseSource};
 /// Discover one page from the explicitly selected source.

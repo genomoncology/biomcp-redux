@@ -95,7 +95,6 @@ mod storage;
 const CHECKED_OWNER: biomcp_fetch::SchemaOwner = biomcp_fetch::SchemaOwner {
     name: "checked-owner",
     version: 1,
-    migratable_versions: &[],
     tables: &["checked_data"],
 };
 
