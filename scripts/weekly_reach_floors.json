@@ -131,7 +131,7 @@
     "association/rsid": [20, 20],
     "associations": [40, 40],
     "studies": [8, 8],
-    "unpublished-studies": [4, 8]
+    "unpublished-studies": [8, 8]
   },
   "interpro": {
     "interpro": [8, 8],
