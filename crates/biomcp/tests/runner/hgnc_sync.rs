@@ -40,9 +40,11 @@ fn record() -> Check {
         if reply.pointer("/result/items/0/hgnc_id") != Some(&json!("HGNC:6407")) {
             return Err(format!("recorded gene search failed: {reply}"));
         }
-        args[0] = "--replay".into();
+        *args.first_mut().ok_or("missing recording mode")? = "--replay".into();
         let replay = invoke(&env, args, 0)?;
-        if replay["status"] != reply["status"] || replay["result"] != reply["result"] {
+        if replay.get("status") != reply.get("status")
+            || replay.get("result") != reply.get("result")
+        {
             return Err(format!("replayed gene search differs: {replay}"));
         }
     }
