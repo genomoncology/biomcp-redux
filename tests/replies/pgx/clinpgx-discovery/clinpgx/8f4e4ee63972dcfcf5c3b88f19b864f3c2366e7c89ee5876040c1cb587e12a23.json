@@ -15,7 +15,7 @@
           "data": {
             "errors": [
               {
-                "message": "Endpoint not found."
+                "message": "HTTP 404 Not Found"
               }
             ]
           }

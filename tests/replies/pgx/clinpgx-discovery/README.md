@@ -6,4 +6,4 @@ The HGNC replies reuse the captured NUDT15 and CYP2C9 rows from the trial varian
 
 ClinPGx matches drug names case-sensitively. The CPIC drug replies are authored: warfarin, in either case, carries the public ClinPGx accession PA451906, as CPIC's drug table records it, and the other names have no CPIC row. The ClinPGx drug no-match 404 was recorded from the public API on 2026-12-01 (job j51709). The Platinum compounds row is authored; its chemical accession is public.
 
-The rs999999999 reply is an authored missing-endpoint 404. It has no acquisition timestamp or simulated delay.
+The rs999999999 reply is an authored missing-endpoint 404. Its body is the one ClinPGx returns for an unknown API path. It has no acquisition timestamp or simulated delay.
