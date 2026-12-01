@@ -29,6 +29,21 @@ def replace_block(text, start, end, generated):
     return text.split(start, 1)[0] + generated + text.split(end, 1)[1]
 
 
+def registry_description_check(root):
+    path = root / "server.json"
+    original = path.read_text()
+    manifest = json.loads(original)
+    manifest["description"] = "é" * 100
+    path.write_text(json.dumps(manifest))
+    result = check(root)
+    assert result.returncode == 0, result.stderr
+    manifest["description"] += "é"
+    path.write_text(json.dumps(manifest))
+    result = check(root)
+    assert result.returncode == 1 and "server.json: description is 101 characters" in result.stderr, result
+    path.write_text(original)
+
+
 FAKE_SERVER = """#!/usr/bin/env python3
 import json, sys
 ACTIONS = %s
@@ -196,6 +211,7 @@ def main():
         reference.write_text(reference.read_text().replace("biomcp_help", "help"))  # as 0763's regeneration does
         result = check(root)
         assert result.returncode == 0, result.stderr
+        registry_description_check(root)
         readme = root / "README.md"
         original_readme = readme.read_text()
         readme.write_text(original_readme.replace("get gene KRAS", "get gene INVENTED"))

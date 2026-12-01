@@ -352,7 +352,17 @@ def check_skill_examples(root, skill):
         raise ValueError(f"agent skill example has no successful replay case: {shlex.join(min(examples))}")
 
 
+def registry_description(root):
+    manifest = json.loads((root / "server.json").read_text(encoding="utf-8"))
+    description = manifest.get("description")
+    # ServerDetail.properties.description.maxLength in the 2025-12-11 registry schema pinned by server.json.
+    limit = 100
+    if isinstance(description, str) and len(description) > limit:
+        raise ValueError(f"server.json: description is {len(description)} characters; the MCP Registry limit is {limit}")
+
+
 def check(root, executable=None):
+    registry_description(root)
     architecture(root)
     internal_names(root)
     ncit_examples(root)
