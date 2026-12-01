@@ -255,7 +255,7 @@ pub(in crate::runner) fn coverage_schemas(tools: &[Value]) -> Result<(), String>
             {
                 call.shift_remove("arguments");
             }
-            free_form(&schema, name, true)?;
+            free_form(&schema, name, false)?;
             continue;
         }
         let Some(actions) = actions(tool) else {

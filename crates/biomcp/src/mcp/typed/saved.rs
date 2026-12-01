@@ -20,16 +20,14 @@ const ACTIONS: [(&str, &[&str]); 8] = [
     ("delete", &["name", "note", "all"]),
 ];
 
-/// The tool. Its schema and the server accept only its named fields; a saved search's call
-/// arguments are checked against that entity tool's own schema. Within the 2,400-character typed
+/// The tool. The server reads only its named fields. Within the 2,400-character typed
 /// tool budget (sdlc/decisions/2026-10-26-measured-entity-caps-need-no-ask.md).
 pub(super) fn tool(output_schema: bool) -> std::io::Result<Value> {
     let text = |description: &str| json!({"type":"string","description":description});
     let plain = json!({"type":"string"});
     let ids = json!({"type":"array","items":{"type":"string"}});
     let object = |description: &str, properties: Value, required: &[&str]| {
-        let mut object = json!({"type":"object","description":description,"properties":properties,
-            "additionalProperties":false});
+        let mut object = json!({"type":"object","description":description,"properties":properties});
         if !required.is_empty()
             && let Some(fields) = object.as_object_mut()
         {
@@ -49,7 +47,7 @@ pub(super) fn tool(output_schema: bool) -> std::io::Result<Value> {
                     json!({"name":plain,"call":{"type":"object",
                         "description":"Tool name and arguments, as a next step gives them.",
                         "properties":{"name":plain,"arguments":{"type":"object"}},
-                        "required":["name","arguments"],"additionalProperties":false}}),
+                        "required":["name","arguments"]}}),
                     &["name","call"]),
                 "changed":named("Check named or all searches hourly for IDs gained, lost or changed."),
                 "list_add":object("Add get IDs to a list, creating it if needed.",
@@ -66,7 +64,7 @@ pub(super) fn tool(output_schema: bool) -> std::io::Result<Value> {
                 "delete":object("Delete a search or list and its notes, one note by ID, or all.",
                     json!({"name":plain,"note":text("ID of one note."),"all":{"type":"boolean"}}), &[]),
             },
-            "required":["action"],"additionalProperties":false},
+            "required":["action"]},
         "annotations":{"readOnlyHint":false,"destructiveHint":true,"openWorldHint":true}});
     if output_schema && let Some(fields) = tool.as_object_mut() {
         fields.insert(
