@@ -6,18 +6,9 @@ use super::super::{
     mcp::{exchange, request},
     network_stub::Stub,
 };
-use super::{Check, configured, live, words};
+use super::{Check, GENCC_DISEASE_TITLE, GENCC_VALIDITY, configured, live, words};
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
-
-const READ: &[&str] = &[
-    "get",
-    "disease",
-    "MONDO:0019391",
-    "gene-validity",
-    "--source",
-    "gencc",
-];
 
 pub(super) fn trials() -> Vec<Trial> {
     vec![
@@ -46,8 +37,8 @@ pub(super) fn retry_peer(host: &str) -> Result<Stub, String> {
 
 fn cold() -> Check {
     let (env, stub) = configured(retry_peer("thegencc.org")?, json!({}))?;
-    let first = invoke(&env, words(READ), 4)?;
-    let repeated = invoke(&env, words(READ), 4)?;
+    let first = invoke(&env, words(GENCC_VALIDITY), 4)?;
+    let repeated = invoke(&env, words(GENCC_VALIDITY), 4)?;
     for reply in [&first, &repeated] {
         assert_backoff(reply, 300)?;
     }
@@ -59,12 +50,12 @@ fn cold() -> Check {
             [],
         )
         .map_err(|e| e.to_string())?;
-    let reopened = invoke(&env, words(READ), 4)?;
+    let reopened = invoke(&env, words(GENCC_VALIDITY), 4)?;
     let mut server = hosted(&env)?;
     let frame = request(
         json!("hosted"),
         "tools/call",
-        json!({"name":"biomcp","arguments":{"args":READ}}),
+        json!({"name":"biomcp","arguments":{"args":GENCC_VALIDITY}}),
     );
     let result = server.request_with_headers(
         "POST",
@@ -169,10 +160,10 @@ fn retry_expiry() -> Check {
 
 /// Both surfaces name the running wait and offer no immediate retry.
 fn check_wait(env: &super::Environment) -> Check {
-    let cli = invoke(env, words(READ), 4)?;
+    let cli = invoke(env, words(GENCC_VALIDITY), 4)?;
     let call = super::super::protocol::typed_catalog::entity(
         "get_disease",
-        json!({"id":"MONDO:0019391","section":"gene-validity","source":"gencc"}),
+        json!({"id":GENCC_DISEASE_TITLE,"section":"gene-validity","source":"gencc"}),
     );
     let replies = exchange(env, &[request(json!(1), "tools/call", call)])?;
     let typed = replies
@@ -196,14 +187,14 @@ fn check_wait(env: &super::Environment) -> Check {
 
 fn stale() -> Check {
     let (env, stub) = live("thegencc.org", "disease/gene-validity/gencc", json!({}))?;
-    invoke(&env, words(READ), 0)?;
+    invoke(&env, words(GENCC_VALIDITY), 0)?;
     database(&env)?
         .execute(
             "UPDATE bundle SET fresh_until=0 WHERE name='gencc-submissions'",
             [],
         )
         .map_err(|e| e.to_string())?;
-    let reply = invoke(&env, words(READ), 0)?;
+    let reply = invoke(&env, words(GENCC_VALIDITY), 0)?;
     let requests = stub.finish()?;
     if reply.pointer("/sources/0/state") != Some(&json!("stale"))
         || reply.pointer("/page/returned") != Some(&json!(2))

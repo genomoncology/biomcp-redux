@@ -14,6 +14,17 @@ use std::fs;
 
 type Check = Result<(), String>;
 
+// Use the export's exact title so these transport cases only call the GenCC fixture.
+const GENCC_DISEASE_TITLE: &str = "Fixture alternative label";
+const GENCC_VALIDITY: &[&str] = &[
+    "get",
+    "disease",
+    GENCC_DISEASE_TITLE,
+    "gene-validity",
+    "--source",
+    "gencc",
+];
+
 pub(super) fn trials() -> Vec<Trial> {
     let mut trials = vec![
         super::transcript::trial("diagnostic-cdx/first-read-fetches-the-list", || {
