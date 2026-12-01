@@ -250,8 +250,8 @@ macro_rules! command_types {
             );
             /// Search genetic variants by gene, change or region.
             SearchVariant(VariantSearch) => (
-                "search", "variant", VariantSearch, "variant-search", "biomcp.variant-search/5", VariantSearch, "variant-search",
-                "biomcp.variant-search/5", "biomcp.variant-search/5", 55, Direct
+                "search", "variant", VariantSearch, "variant-search", "biomcp.variant-search/6", VariantSearch, "variant-search",
+                "biomcp.variant-search/6", "biomcp.variant-search/6", 55, Direct
             );
             /// Read a trial PDF.
             TrialDocument(TrialDocumentGet) => (

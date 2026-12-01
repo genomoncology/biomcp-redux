@@ -14,7 +14,7 @@ fn native_coordinate(query: &VariantGet) -> Option<&str> {
     (query.build() == Some(Build::GRCh38)
         && query.input().coordinate_form()
         && chromosome.number() != 25)
-        .then(|| biodata::without_chr_prefix(id))
+        .then_some(biodata::without_chr_prefix(id))
 }
 
 pub(super) fn use_native_coordinate(fetch: &biomcp_fetch::Fetch, query: &VariantGet) -> bool {
