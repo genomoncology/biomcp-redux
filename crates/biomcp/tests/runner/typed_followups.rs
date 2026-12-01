@@ -145,15 +145,7 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
     let replies = if hosted {
         frames
             .iter()
-            .map(|frame| {
-                if frame["method"] == "tools/list" {
-                    server
-                        .request("POST", "/mcp", &frame.to_string())
-                        .map(|(_, reply)| reply)
-                } else {
-                    http_wire(&server, frame, "")
-                }
-            })
+            .map(|frame| hosted_frame(&server, frame))
             .collect::<Result<Vec<_>, _>>()?
     } else {
         exchange_wire(&env, &frames, &globals, None)?
@@ -180,6 +172,16 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
         }
     }
     Ok(())
+}
+
+fn hosted_frame(server: &Server, frame: &Value) -> Result<Value, String> {
+    if frame["method"] == "tools/list" {
+        server
+            .request("POST", "/mcp", &frame.to_string())
+            .map(|(_, reply)| reply)
+    } else {
+        http_wire(server, frame, "")
+    }
 }
 
 fn check_wrong_argument(reply: &Value, tools: &[Value]) -> Result<(), String> {
