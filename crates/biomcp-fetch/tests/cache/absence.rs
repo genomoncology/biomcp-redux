@@ -94,8 +94,7 @@ fn replay_case(directory: &Path, case: biomcp_fetch::ReplayCache) -> Fetch {
     .unwrap()
 }
 
-#[test]
-fn unchecked_json_404_cannot_fall_back_to_a_stale_positive() {
+pub(super) fn unchecked_json_404_cannot_fall_back_to_a_stale_positive() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("cache.sqlite");
     let server = Server::new();
@@ -125,8 +124,7 @@ fn unchecked_json_404_cannot_fall_back_to_a_stale_positive() {
     );
 }
 
-#[test]
-fn status_only_404_entry_cannot_answer_a_json_absence_read() {
+pub(super) fn status_only_404_entry_cannot_answer_a_json_absence_read() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("cache.sqlite");
     let server = Server::new();
