@@ -47,8 +47,9 @@ fn surface(mode: &str) -> Check {
         mode,
         &["ctgov", "meddra", "gmdn", "reactome"],
         "replies/drug/openfda-label-page",
-    )?;
-    parser_recovery(&server, mode)?;
+    )
+    .map_err(|error| format!("surface server startup: {error}"))?;
+    parser_recovery(&server, mode).map_err(|error| format!("parser recovery: {error}"))?;
     if mode == "typed" {
         let tools = catalog(&server)?;
         let gene = super::typed_catalog::command(&tools, "get_gene").ok_or("get_gene")?;
@@ -122,7 +123,7 @@ fn offered_help(server: &Server, mode: &str) -> Check {
         "config",
         "relations",
     ] {
-        let reply = help(server, mode, path)?;
+        let reply = help(server, mode, path).map_err(|error| format!("help {path:?}: {error}"))?;
         let commands = reply
             .pointer("/result/commands")
             .and_then(Value::as_array)
@@ -223,7 +224,8 @@ fn source_notices(server: &Server, mode: &str) -> Check {
             "",
         ),
     ] {
-        let reply = query(server, mode, tool, &args, input)?;
+        let reply = query(server, mode, tool, &args, input)
+            .map_err(|error| format!("source notices for {args:?}: {error}"))?;
         if expected == "next"
             && reply
                 .get("next")
