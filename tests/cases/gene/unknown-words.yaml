@@ -19,9 +19,7 @@
         "/result/items/0/status": "complete",
         "/result/items/1/input": "bogussection",
         "/result/items/1/status": "absent",
-        "/incomplete/0/at": "/result/items/1/input",
-        "/incomplete/0/source": "hgnc",
-        "/incomplete/0/reason": "not-found"
+        "": {"omits": ["incomplete"]}
       }
     },
     {

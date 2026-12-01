@@ -33,20 +33,43 @@ pub(super) fn check(reply: &Value) -> Result<(), String> {
         }
     }
     let entries = listed.len();
+    let unread = reply.get("result").is_some_and(unread_section);
     match status {
-        Some("complete") if reply.get("result").is_some_and(unread_section) => {
+        Some("complete") if unread => {
             Err("status words: a complete reply has a skipped or unavailable section".into())
         }
         Some("complete") if failed || entries > 0 => {
             Err("status words: a complete reply has a failed, stale or syncing source row or an incomplete entry".into())
         }
-        Some("partial") if entries == 0 => {
-            Err("status words: a partial reply has no incomplete entry".into())
+        Some("partial") if entries == 0 && (failed || unread || !mixed_absence(reply)) => {
+            Err("status words: a partial reply has no incomplete entry or named absent input".into())
         }
         Some("partial" | "complete") | None => Ok(()),
         Some(_) if entries > 0 => Err("status words: only a partial reply has incomplete entries".into()),
         Some(_) => Ok(()),
     }
+}
+
+fn mixed_absence(reply: &Value) -> bool {
+    let Some((absent, items)) = reply
+        .get("absent")
+        .and_then(Value::as_array)
+        .zip(reply.pointer("/result/items").and_then(Value::as_array))
+    else {
+        return false;
+    };
+    !absent.is_empty()
+        && items.iter().all(|item| {
+            matches!(
+                item.get("status").and_then(Value::as_str),
+                Some("complete" | "absent")
+            )
+        })
+        && absent.len() < items.len()
+        && absent.iter().map(Some).eq(items
+            .iter()
+            .filter(|item| item.get("status").and_then(Value::as_str) == Some("absent"))
+            .map(|item| item.get("input").filter(|input| input.is_string())))
 }
 
 fn unread_section(value: &Value) -> bool {
