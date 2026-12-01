@@ -15,7 +15,7 @@ fn auto_download_limit_keeps_owned_part_and_offline_miss_stays_offline() {
         ..Default::default()
     })
     .unwrap();
-    let leg = f.leg(b.spec, f.deadline(Duration::from_secs(2)));
+    let leg = f.leg(b.spec, f.deadline(machine_wait(Duration::from_secs(2))));
     std::thread::scope(|scope| {
         let call = scope.spawn(|| leg.rows(&b, Find::Words("kinase")));
         server.next().respond(200, "ETag: \"one\"\r\n", TSV);
@@ -36,7 +36,7 @@ fn auto_download_limit_keeps_owned_part_and_offline_miss_stays_offline() {
     })
     .unwrap();
     assert!(matches!(offline.leg(b.spec,
-offline.deadline(Duration::from_secs(1))).rows(&b,
+offline.deadline(machine_wait(Duration::from_secs(1)))).rows(&b,
 Find::Words("kinase")),
 Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::Offline));
     assert!(server.requests.try_recv().is_err());
@@ -245,7 +245,10 @@ fn a_stalled_body_keeps_its_partial_bytes_and_resumes_within_a_new_budget() {
         ..Default::default()
     })
     .unwrap();
-    let leg = offline.leg(b.spec, offline.deadline(Duration::from_secs(1)));
+    let leg = offline.leg(
+        b.spec,
+        offline.deadline(machine_wait(Duration::from_secs(1))),
+    );
     assert_eq!(leg.rows(&b, Find::Words("kinase")).unwrap().len(), 1);
     assert!(leg.finish().stale);
 }
@@ -277,7 +280,7 @@ fn recovered_path_case(scenario: &str, holder: Option<&str>) {
     let path = dir.path().join("cache.sqlite");
     let f = Fetch::open(FetchConfig {
         cache: Some(path.clone()),
-        sync_budget: Duration::from_secs(1),
+        sync_budget: machine_wait(Duration::from_secs(1)),
         ..Default::default()
     })
     .unwrap();
@@ -389,7 +392,7 @@ fn bundle_publication_finishes_while_another_owner_holds_the_reply_connection() 
     let bundle = declared(&server);
     let fetch = Fetch::open(FetchConfig {
         cache: Some(directory.path().join("cache.sqlite")),
-        sync_budget: Duration::from_secs(5),
+        sync_budget: machine_wait(Duration::from_secs(5)),
         ..Default::default()
     })
     .unwrap();
@@ -398,33 +401,39 @@ fn bundle_publication_finishes_while_another_owner_holds_the_reply_connection() 
         let sync = scope.spawn(|| fetch.sync(&bundle));
         let request = server.next();
         let answer = access
-            .admit(fetch.deadline(Duration::from_secs(10)), || {
-                // The request proves claim has finished. Keep the ordinary SQL
-                // connection held while a multi-batch publication completes.
-                let body = format!(
-                    "symbol\tband\tname\n{}",
-                    "BRAF\t9p21.1\tB raf kinase\n".repeat(600)
-                );
-                request.respond(200, "", &body);
-                let answer = scope.spawn(|| {
-                    let leg = fetch.leg(bundle.spec, fetch.deadline(Duration::from_secs(5)));
-                    let endpoint = bundle.spec.get("/answer").fresh(Freshness::Hours(1));
-                    assert!(
-                        leg.call(
-                            &endpoint,
-                            Input::Params(&[]),
-                            Read::<support::Answer>::json()
-                        )
-                        .map(|received| received.value)
-                        .unwrap()
-                        .answer
+            .admit(
+                fetch.deadline(machine_wait(Duration::from_secs(10))),
+                || {
+                    // The request proves claim has finished. Keep the ordinary SQL
+                    // connection held while a multi-batch publication completes.
+                    let body = format!(
+                        "symbol\tband\tname\n{}",
+                        "BRAF\t9p21.1\tB raf kinase\n".repeat(600)
                     );
-                    leg.finish()
-                });
-                server.next().ok();
-                assert_eq!(sync.join().unwrap().unwrap().rows, 600);
-                Ok(answer)
-            })
+                    request.respond(200, "", &body);
+                    let answer = scope.spawn(|| {
+                        let leg = fetch.leg(
+                            bundle.spec,
+                            fetch.deadline(machine_wait(Duration::from_secs(5))),
+                        );
+                        let endpoint = bundle.spec.get("/answer").fresh(Freshness::Hours(1));
+                        assert!(
+                            leg.call(
+                                &endpoint,
+                                Input::Params(&[]),
+                                Read::<support::Answer>::json()
+                            )
+                            .map(|received| received.value)
+                            .unwrap()
+                            .answer
+                        );
+                        leg.finish()
+                    });
+                    server.next().ok();
+                    assert_eq!(sync.join().unwrap().unwrap().rows, 600);
+                    Ok(answer)
+                },
+            )
             .unwrap();
         assert!(answer.join().unwrap().failures.is_empty());
     });
@@ -449,7 +458,7 @@ fn replay_external_writer_stays_external_while_an_admission_owner_does_no_sql() 
     drop(recorder);
     let fetch = Fetch::open(FetchConfig {
         mode: Mode::Replay { dir: records },
-        sync_budget: Duration::from_secs(60),
+        sync_budget: machine_wait(Duration::from_secs(60)),
         ..Default::default()
     })
     .unwrap();

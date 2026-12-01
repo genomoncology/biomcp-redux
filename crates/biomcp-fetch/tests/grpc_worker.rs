@@ -454,7 +454,10 @@ fn stream_worker_holds_the_shared_permit_until_stream_cancellation() -> Check {
     }
     // This budget only guards a hang: the second stream must outlast the first.
     fetch
-        .leg(second_source, fetch.deadline(Duration::from_secs(30)))
+        .leg(
+            second_source,
+            fetch.deadline(machine_wait(Duration::from_secs(30))),
+        )
         .grpc(
             &second_source.grpc("/synthetic.Tensor/Exchange"),
             &[],
@@ -496,7 +499,7 @@ fn stream_worker_queue_deadlines_return_without_waiting_for_another_stream() -> 
     let (first_fetch, cancel) = fetch.cancellable()?;
     let source = fixture.with_quota(false, KeyUse::None, &QUOTA);
     let queued = fixture.with_quota(false, KeyUse::None, &QUEUE_QUOTA);
-    let first = Call::start(first_fetch, source, Duration::from_secs(5))?;
+    let first = Call::start(first_fetch, source, machine_wait(Duration::from_secs(5)))?;
     fixture.wait_message()?;
     for _ in 0..2 {
         let error = fetch

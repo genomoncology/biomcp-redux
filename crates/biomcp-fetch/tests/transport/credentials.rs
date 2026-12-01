@@ -29,7 +29,7 @@ fn safe_keyed_binary_recording_replays_without_opening_http()
     let stub = Stub::new(200, "application/octet-stream", "safe binary", None);
     let spec = stub.spec(
         KeyUse::Required(credential(KeyPlace::Header("x-api-key"))),
-        Duration::from_secs(10),
+        machine_wait(Duration::from_secs(10)),
     );
     for mode in [
         biomcp_fetch::Mode::Record {
@@ -120,7 +120,7 @@ fn throttle_replies_naming_the_key_retry_without_disclosure() {
     let stub = Stub::new(429, "application/json", &body, None);
     let spec = stub.spec(
         KeyUse::Optional(credential(KeyPlace::Query("api_key"))),
-        Duration::from_secs(10),
+        machine_wait(Duration::from_secs(10)),
     );
     let mut config = FetchConfig::default();
     config
@@ -154,7 +154,7 @@ fn throttle_replies_echoing_the_key_in_a_header_are_refused_without_retry() {
     let stub = Stub::new(429, &media, &body, None);
     let spec = stub.spec(
         KeyUse::Optional(credential(KeyPlace::Query("api_key"))),
-        Duration::from_secs(10),
+        machine_wait(Duration::from_secs(10)),
     );
     let mut config = FetchConfig::default();
     config
@@ -197,7 +197,7 @@ fn deferred_credentials_resolve_once_after_source_admission()
         let stub = Stub::new(200, "application/json", r#"{"answer":"safe"}"#, None);
         let spec = stub.spec(
             KeyUse::Optional(credential(KeyPlace::Header("x-api-key"))),
-            Duration::from_secs(10),
+            machine_wait(Duration::from_secs(10)),
         );
         let mut config = FetchConfig::default();
         config.secrets.defer(SecretName::NcbiApiKey, move || {

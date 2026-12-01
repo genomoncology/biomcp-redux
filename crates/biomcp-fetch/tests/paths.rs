@@ -7,6 +7,7 @@ mod support;
 use biomcp_fetch::{
     Fetch, FetchConfig, Freshness, Input, InputError, KeyUse, Mode, Quota, Rate, Read, SourceKey,
 };
+use biomcp_test_support::wait::machine_wait;
 use std::{thread, time::Duration};
 use support::Answer;
 type Server = support::Server<()>;
@@ -42,7 +43,7 @@ fn runtime_paths_share_literal_capture_and_cache_identity_without_host_override(
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
                 .call(&dynamic, Input::Params(&[]), Read::<Answer>::json())
                 .map(|received| received.value)
         });
@@ -61,7 +62,7 @@ fn runtime_paths_share_literal_capture_and_cache_identity_without_host_override(
         ..Default::default()
     })
     .unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     assert!(
         leg.call(&literal, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| received.value)
@@ -142,7 +143,7 @@ fn raw_segments_encode_identifier_delimiters_once_and_preserve_literal_identity(
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
                 .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
                 .map(|received| received.value)
         });
@@ -164,7 +165,7 @@ fn raw_segments_encode_identifier_delimiters_once_and_preserve_literal_identity(
     let literal = spec.get("/variant/get/litvar%40rs121913530%23%23%2Fpiece/publications");
     assert!(
         fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(&literal, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| received.value)
             .unwrap()
@@ -213,7 +214,7 @@ fn undeclared_download_host_is_refused_before_replay_admission() {
     .unwrap();
     let endpoint = spec.download("https://undeclared.example/data").unwrap();
     let error = fetch
-        .leg(spec, fetch.deadline(Duration::from_secs(1)))
+        .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(1))))
         .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
         .unwrap_err();
     assert_eq!(error.to_string(), "fetch.input_host");
@@ -248,7 +249,7 @@ fn undeclared_origin_refuses_live_and_offline_without_contacting_the_local_peer(
         ));
         assert!(matches!(
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(1)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(1))))
                 .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
                 .map(|received| received.value),
             Err(biomcp_fetch::RequestError::Input(InputError::Host))
@@ -291,7 +292,7 @@ fn declared_secondary_origins_are_exact_and_publisher_policy_is_explicit() {
     ] {
         let endpoint = spec.download(url).unwrap();
         let error = fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(1)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(1))))
             .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
             .unwrap_err();
         assert_eq!(
@@ -350,7 +351,7 @@ fn grpc_host_admission_precedes_worker_submission_and_checked_replay() {
             ..Default::default()
         })
         .unwrap();
-        let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(1)));
+        let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(1))));
         if live {
             assert!(matches!(
                 leg.grpc(&endpoint, &[], |_| Ok(())),

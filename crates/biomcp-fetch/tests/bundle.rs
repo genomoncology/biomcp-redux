@@ -345,7 +345,7 @@ fn bundle_sync_child() {
         source: biomcp_types::Source::PubMed,
         key: KeyUse::None,
         quota: &QUOTA,
-        deadline: Duration::from_secs(10),
+        deadline: machine_wait(Duration::from_secs(10)),
         command_budget: None,
     }));
     let b = Bundle::<Gene> {

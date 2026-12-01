@@ -54,7 +54,7 @@ fn publisher_destinations_refuse_private_hosts_and_applicable_proxies_before_con
             secret: SecretName::SemanticScholarApiKey,
             place: KeyPlace::Header("x-api-key"),
         }),
-        Duration::from_secs(5),
+        machine_wait(Duration::from_secs(5)),
     );
     assert!(keyed.download("https://example.org/file.pdf").is_err());
     assert!(

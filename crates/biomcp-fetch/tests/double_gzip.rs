@@ -79,7 +79,7 @@ fn spec(base: &'static str) -> &'static SourceSpec {
         source: Source::UniProt,
         base,
         key: KeyUse::None,
-        deadline: Duration::from_secs(10),
+        deadline: machine_wait(Duration::from_secs(10)),
         command_budget: None,
         quota: Box::leak(Box::new(biomcp_fetch::Quota::new(
             biomcp_fetch::SourceKey::declare("double-gzip"),

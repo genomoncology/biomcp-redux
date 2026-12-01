@@ -159,7 +159,7 @@ fn checked_json_encodes_parameters_and_sorts_identifier_sets() {
         r#"{"answer":"yes"}"#,
         None,
     );
-    let spec = stub.spec(KeyUse::None, Duration::from_secs(10));
+    let spec = stub.spec(KeyUse::None, machine_wait(Duration::from_secs(10)));
     let fetch = fetch();
     let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     let ids = ["b".into(), "a".into()];
@@ -197,7 +197,7 @@ fn http_failures_preserve_status_and_optional_404_is_absent() {
         (302, Reason::Rejected),
     ] {
         let stub = Stub::new(status, "application/json", "credential-echo", None);
-        let spec = stub.spec(KeyUse::None, Duration::from_secs(10));
+        let spec = stub.spec(KeyUse::None, machine_wait(Duration::from_secs(10)));
         let fetch = fetch();
         let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
         let error = leg
@@ -243,7 +243,7 @@ fn unusable_success_replies_keep_distinct_failure_reasons() {
         ("text/json", "{}", 1, TooLarge),
     ] {
         let stub = Stub::new(200, content_type, body, None);
-        let spec = stub.spec(KeyUse::None, Duration::from_secs(10));
+        let spec = stub.spec(KeyUse::None, machine_wait(Duration::from_secs(10)));
         let fetch = Fetch::open(FetchConfig {
             max_body: limit,
             ..FetchConfig::default()
@@ -292,7 +292,7 @@ fn octet_stream_requires_endpoint_permission_and_keeps_decode_and_body_limits() 
         (true, "binary/octet-stream", r#"{"answer":"yes"}"#, 5, false),
     ] {
         let stub = Stub::new(200, content, body, None);
-        let spec = stub.spec(KeyUse::None, Duration::from_secs(10));
+        let spec = stub.spec(KeyUse::None, machine_wait(Duration::from_secs(10)));
         let fetch = Fetch::open(FetchConfig {
             max_body: limit,
             ..FetchConfig::default()
@@ -334,13 +334,13 @@ fn refusals_send_zero_requests() {
         } else {
             KeyUse::None
         };
-        let spec = stub.spec(key, Duration::from_secs(10));
-        let foreign = stub.spec(KeyUse::None, Duration::from_secs(10));
+        let spec = stub.spec(key, machine_wait(Duration::from_secs(10)));
+        let foreign = stub.spec(KeyUse::None, machine_wait(Duration::from_secs(10)));
         let fetch = fetch();
         let deadline = fetch.deadline(if refusal == "expired" {
             Duration::ZERO
         } else {
-            Duration::from_secs(10)
+            machine_wait(Duration::from_secs(10))
         });
         let endpoint = if refusal == "foreign" {
             foreign.get("/answer")
@@ -433,11 +433,11 @@ fn deadline_exhausted_during_reply_check_returns_deadline_exceeded() {
     }
 
     let stub = Stub::new(200, "application/json", "{}", None);
-    let spec = stub.spec(KeyUse::None, Duration::from_secs(30));
+    let spec = stub.spec(KeyUse::None, machine_wait(Duration::from_secs(30)));
     let (fetch, cancel) = fetch().cancellable().unwrap();
     CHECK_CANCEL.with(|slot| slot.set(Some(cancel)));
     let error = fetch
-        .leg(spec, fetch.deadline(Duration::from_secs(30)))
+        .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(30))))
         .call(
             &spec.get("/answer"),
             Input::Params(&[]),
@@ -457,7 +457,7 @@ fn deadline_exhausted_during_reply_check_returns_deadline_exceeded() {
 #[test]
 fn identity_encoding_is_explicit_and_does_not_change_default_requests() {
     let stub = Stub::new(200, "application/json", r#"{"answer":"ok"}"#, None);
-    let spec = stub.spec(KeyUse::None, Duration::from_secs(10));
+    let spec = stub.spec(KeyUse::None, machine_wait(Duration::from_secs(10)));
     let fetch = fetch();
     let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     leg.call(
@@ -500,7 +500,7 @@ fn outgoing_contact_and_optional_key_never_enter_persistent_identity() {
     let stub = Stub::new(200, "application/json", r#"{"answer":"checked"}"#, None);
     let spec = stub.spec(
         KeyUse::Optional(credential(KeyPlace::Query("api_key"))),
-        Duration::from_secs(10),
+        machine_wait(Duration::from_secs(10)),
     );
     let recording = tempfile::tempdir().unwrap();
     let directory = recording.path().join("capture");

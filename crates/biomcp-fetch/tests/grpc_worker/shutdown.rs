@@ -3,6 +3,7 @@ use crate::{
     Certificates, Fetch, FetchConfig, KeyUse, Network, Quota, Rate, SourceKey, SourceSpec, Terms,
 };
 use biomcp_test_support::grpc as support;
+use biomcp_test_support::wait::machine_wait;
 use std::time::Duration;
 use support::{Check, Fixture, Hold};
 static QUOTA: Quota = Quota::new(
@@ -39,14 +40,17 @@ fn stream_worker_shutdown_cancels_and_joins_active_network_work() -> Check {
         },
         key: KeyUse::None,
         quota: &QUOTA,
-        deadline: Duration::from_secs(5),
+        deadline: machine_wait(Duration::from_secs(5)),
         command_budget: None,
     }));
     std::thread::scope(|scope| {
         let caller = fetch.clone();
         let call = scope.spawn(move || {
             caller
-                .leg(source, caller.deadline(Duration::from_secs(5)))
+                .leg(
+                    source,
+                    caller.deadline(machine_wait(Duration::from_secs(5))),
+                )
                 .grpc(&source.grpc("/synthetic.Tensor/Exchange"), &[], |_| Ok(()))
         });
         while !matches!(fixture.received()?, support::Seen::Request(_, _)) {}
@@ -57,7 +61,7 @@ fn stream_worker_shutdown_cancels_and_joins_active_network_work() -> Check {
         );
         assert!(
             fetch
-                .leg(source, fetch.deadline(Duration::from_secs(1)))
+                .leg(source, fetch.deadline(machine_wait(Duration::from_secs(1))))
                 .grpc(&source.grpc("/synthetic.Tensor/Exchange"), &[], |_| Ok(()))
                 .is_err(),
             "closed worker accepted another request"

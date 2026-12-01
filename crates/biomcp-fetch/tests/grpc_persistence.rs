@@ -116,10 +116,7 @@ fn complete_recording_replays_checked_tensors_without_connections() -> Check {
         None,
         Limits::default(),
     )?;
-    let leg = replay.leg(
-        source,
-        replay.deadline(machine_wait(Duration::from_secs(5))),
-    );
+    let leg = replay.leg(source, replay.deadline(Duration::from_secs(5)));
     assert_eq!(
         leg.grpc_checked(
             &source.grpc(METHOD).checked(SCHEMA, Freshness::Never),

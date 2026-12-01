@@ -26,13 +26,13 @@ pub(super) fn check() -> Result<(), Box<dyn std::error::Error>> {
     let stub = Stub::new(200, "application/json", "sensitive", None);
     let spec = stub.spec(
         KeyUse::Required(credential(KeyPlace::Bearer)),
-        Duration::from_secs(2),
+        machine_wait(Duration::from_secs(2)),
     );
     let fetch = Fetch::open(FetchConfig {
         disabled_sources: [spec.source].into(),
         ..Default::default()
     })?;
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(2)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(2))));
     let error = leg
         .probe(&spec.get("/probe"), biomcp_fetch::Input::Params(&[]))
         .err();
