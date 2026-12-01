@@ -139,14 +139,26 @@ fn study_reply(request: &str, path: &str) -> Result<Value, String> {
     }
     if request.contains("/api/studies/synthetic_0/molecular-profiles") {
         return Ok(json!([
-            {"studyId": "synthetic_0", "molecularProfileId": "synthetic_mutations", "molecularAlterationType": "MUTATION_EXTENDED"},
-            {"studyId": "synthetic_0", "molecularProfileId": "synthetic_structural_variants", "molecularAlterationType": "STRUCTURAL_VARIANT"}
+            {
+                "studyId": "synthetic_0",
+                "molecularProfileId": "synthetic_mutations",
+                "molecularAlterationType": "MUTATION_EXTENDED"
+            },
+            {
+                "studyId": "synthetic_0",
+                "molecularProfileId": "synthetic_structural_variants",
+                "molecularAlterationType": "STRUCTURAL_VARIANT"
+            }
         ]));
     }
     if request.contains("/api/studies/synthetic_0/sample-lists") {
-        return Ok(
-            json!([{"studyId": "synthetic_0", "sampleListId": "synthetic_all", "category": "all_cases_in_study", "name": "Synthetic list", "description": "Synthetic list"}]),
-        );
+        return Ok(json!([{
+            "studyId": "synthetic_0",
+            "sampleListId": "synthetic_all",
+            "category": "all_cases_in_study",
+            "name": "Synthetic list",
+            "description": "Synthetic list"
+        }]));
     }
     Err(format!("unexpected study request {request}"))
 }
