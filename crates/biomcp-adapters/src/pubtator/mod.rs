@@ -29,6 +29,7 @@ pub static SPEC: SourceSpec = SourceSpec {
 };
 const EXPORT: Endpoint = SPEC
     .get("/publications/export/biocjson")
+    .json_rejections()
     .fresh(Freshness::Days(7));
 /// One PMID's independently mapped export section.
 #[derive(Debug)]
@@ -38,7 +39,7 @@ pub struct ArticleAnnotations {
     /// Mapped section and optional field problems.
     pub annotations: Mapped<Section<Annotations>>,
 }
-/// Export unique PMIDs in one bounded request and retain absent documents as empty sections.
+/// Export unique PMIDs in one bounded request and identify articles outside the index.
 pub fn annotations(leg: &Leg<'_>, ids: &[Pmid]) -> Result<Vec<ArticleAnnotations>, RequestError> {
     if ids.is_empty() || ids.len() > BATCH_LIMIT {
         return Err(biomcp_fetch::SourceError {
@@ -54,20 +55,27 @@ pub fn annotations(leg: &Leg<'_>, ids: &[Pmid]) -> Result<Vec<ArticleAnnotations
         .iter()
         .map(|id| id.to_string().into_boxed_str())
         .collect();
-    let reply = leg
+    let documents = leg
         .call(
             &EXPORT,
             Input::Params(&[("pmids", Arg::Ids(&names))]),
-            Read::<raw::Export>::json()
-                .filter_body(&|body| crate::article_rights::pubtator::filter(leg, body)),
+            Read::<raw::Export>::json().filter_body(&|body| {
+                crate::article_rights::pubtator::filter(leg, body).or_else(|error| {
+                    if raw::Export::missing(body) {
+                        Ok(body.to_vec())
+                    } else {
+                        Err(error)
+                    }
+                })
+            }),
         )?
-        .value;
-    let malformed_identity = reply.documents.iter().any(|v| v.as_ref().is_none());
+        .value
+        .documents();
+    let malformed_identity = documents.iter().any(|v| v.as_ref().is_none());
     let mut results: Vec<_> = ids
         .iter()
         .map(|id| {
-            let document = reply
-                .documents
+            let document = documents
                 .iter()
                 .filter_map(crate::raw::Field::as_ref)
                 .find(|doc| doc.id == *id);
