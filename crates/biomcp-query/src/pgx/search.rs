@@ -71,8 +71,8 @@ fn pairs(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32) {
         body(page.items, page.total)
     });
     let mut out = finish(leg, reply, body(vec![], 0), query.source().source());
-    if empty_pairs {
-        out.sources[0].guide(cpic::PAIR_SCOPE);
+    if empty_pairs && let Some(source) = out.sources.first_mut() {
+        source.guide(cpic::PAIR_SCOPE);
     }
     out.include_refusals(refusals);
     status::append(&mut out.problems, problems);
