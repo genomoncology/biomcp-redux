@@ -12,6 +12,7 @@
       ],
       "expect": {
         "/status": "complete",
+        "/result/header/id": "22814945",
         "/result/header/serious": "2",
         "/result/header/serious_label": "not serious"
       }
@@ -24,6 +25,7 @@
       ],
       "expect": {
         "/status": "complete",
+        "/result/header/id": "27298481",
         "/result/header/serious": "1",
         "/result/header/serious_label": "serious",
         "/result/seriousness/death": "1",
@@ -62,6 +64,7 @@
       ],
       "expect": {
         "/status": "complete",
+        "/result/header/id": "22814945",
         "/result/header/serious": "2",
         "/result/header/serious_label": "not serious",
         "/result/drugs/records/1/role": "5",
@@ -94,6 +97,7 @@
       ],
       "expect": {
         "/status": "complete",
+        "/result/header/id": "27298481",
         "/result/header/serious": "1",
         "/result/header/serious_label": "serious",
         "/result/reactions/total": 13

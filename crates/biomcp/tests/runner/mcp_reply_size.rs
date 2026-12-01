@@ -16,7 +16,7 @@ const CASES: [&str; 10] = [
     "gene/band.yaml",
     "gene/p16.yaml",
     "article/filters/include-retracted.yaml",
-    "article/citations/citing.yaml",
+    "article/citations/reach/citing.yaml",
     "article/supplements/file-list.yaml",
     "cell-line/examples.yaml",
     "pathway/examples.yaml",
