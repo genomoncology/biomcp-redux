@@ -197,11 +197,20 @@ impl Reply for Raw {
 struct Row {
     pmid: Id,
     cited_by_pmid_count: Option<Field<u64>>,
+    #[serde(default, deserialize_with = "citing_ids")]
     cited_by_pmids: Option<Field<Vec<Id>>>,
     cited_pmids: Option<Field<Vec<Id>>>,
     citing_clinical_pmids: Option<Field<Vec<Id>>>,
     rcr: Option<Field<FiniteNumber>>,
     rcr_is_provisional: Option<Field<bool>>,
+}
+// iCite sends null for an uncited paper. An omitted field still means unknown.
+fn citing_ids<'de, D: serde::Deserializer<'de>>(
+    decoder: D,
+) -> Result<Option<Field<Vec<Id>>>, D::Error> {
+    Ok(Some(
+        Option::<Field<Vec<Id>>>::deserialize(decoder)?.unwrap_or_else(|| Field::Value(Vec::new())),
+    ))
 }
 fn distinct(ids: Vec<Id>) -> Vec<Pmid> {
     let mut seen = BTreeSet::new();

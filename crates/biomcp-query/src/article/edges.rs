@@ -131,6 +131,7 @@ fn create<'a>(
     } else {
         order::fetch(cx, deadline, &[pmid])
     };
+    out.dropped |= parent.dropped;
     crate::status::append(&mut out.problems, parent.problems);
     out.sources.push(parent.source);
     if let Some(error) = parent.local {
@@ -141,17 +142,21 @@ fn create<'a>(
         restart(query, references, out, true);
         return Ok(None);
     }
-    let ids = parent
-        .rows
-        .into_iter()
-        .find(|row| row.pmid == pmid)
-        .and_then(|row| {
-            if references {
-                row.references
-            } else {
-                row.citing
-            }
-        });
+    let ids = parent.rows.into_iter().find(|row| row.pmid == pmid);
+    let Some(row) = ids else {
+        if out.dropped {
+            crate::status::item(out, false, true, false);
+            restart(query, references, out, true);
+        } else {
+            crate::status::item(out, false, false, false);
+        }
+        return Ok(None);
+    };
+    let ids = if references {
+        row.references
+    } else {
+        row.citing
+    };
     let Some(ids) = ids else {
         crate::status::item(out, false, true, false);
         if let Some(source) = out.sources.last_mut() {
