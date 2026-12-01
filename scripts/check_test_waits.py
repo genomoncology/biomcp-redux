@@ -2,8 +2,10 @@
 
 import argparse
 from collections import Counter
+from os import fsdecode
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 from cache_process_load import checks
@@ -12,6 +14,11 @@ from check_rust_test_waits import rust_sites, test_modules
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = ROOT / 'scripts/test_wait_audit.tsv'
+SOURCE_PATTERNS = (
+    'crates/**/*.rs',
+    'release/**/*.py', 'scripts/**/*.py', 'tests/**/*.py',
+    'tests/cases/**/*.yaml', 'tests/cases/**/*.yml',
+)
 
 # Cases use YAML block keys and JSON flow keys. Capture values without matching
 # descriptions that merely mention a budget or a command.
@@ -39,16 +46,21 @@ def case_sites(content):
                 yield line, 'fixed', ' '.join(match.groups())
 
 
+def project_files(root):
+    listing = subprocess.check_output([
+        'git', '-C', str(root), 'ls-files', '-z', '--cached', '--others', '--exclude-standard',
+        '--', *(f':(glob){pattern}' for pattern in SOURCE_PATTERNS),
+    ])
+    paths = {root / fsdecode(name) for name in listing.split(b'\0') if name}
+    return sorted(path for path in paths if path.is_file())
+
+
 def sites(root):
-    rust_sources = {path: path.read_text(encoding='utf-8')
-                    for path in (root / 'crates').rglob('*.rs')}
+    paths = project_files(root)
+    rust_sources = {path: path.read_text(encoding='utf-8') for path in paths if path.suffix == '.rs'}
     external_tests = {test for path, source in rust_sources.items()
                       for test in test_modules(path, source)}
-    paths = list(rust_sources)
-    paths += [path for folder in ('release', 'scripts', 'tests')
-              for path in (root / folder).rglob('*.py')]
-    paths += [path for suffix in ('*.yaml', '*.yml') for path in (root / 'tests/cases').rglob(suffix)]
-    for path in sorted(paths):
+    for path in paths:
         relative = path.relative_to(root).as_posix()
         if relative in {'scripts/check_test_waits.py', 'scripts/check_rust_test_waits.py',
                         'scripts/check_python_test_waits.py'}:
