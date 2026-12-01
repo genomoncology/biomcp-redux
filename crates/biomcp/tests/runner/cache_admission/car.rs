@@ -3,7 +3,10 @@ use super::routes;
 use crate::runner::{
     assertions,
     case_data::{Step, read_case},
-    launch, network_stub::Stub, schema::Registry, transcript, variant,
+    launch,
+    network_stub::Stub,
+    schema::Registry,
+    transcript, variant,
 };
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
@@ -100,8 +103,9 @@ fn prepare_control(control: &str, body: &mut Value, step: &mut Step) -> Result<(
         "wrong-identity" => {
             *body.pointer_mut("/@id").ok_or("registry identity")? =
                 json!("http://reg.genome.network/allele/not-an-id");
+            step.expect.remove("/result/results/0/outcome");
             step.expect.extend([
-                ("/result/results/0/outcome".into(), json!("unavailable")),
+                ("/status".into(), json!("failed")),
                 ("/sources/0/state".into(), json!("failed")),
                 ("/sources/0/reason".into(), json!("bad-reply")),
                 ("/problems/0/field".into(), json!("@id")),
