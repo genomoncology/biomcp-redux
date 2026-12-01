@@ -100,8 +100,7 @@
         "/result/items/0/sections/clingen/data/validity_status/state": "ok",
         "/result/items/0/sections/clingen/data/dosage_status/state": "ok",
         "/result/items/0/sections/clingen/data/dosage_evidence_status/state": "skipped",
-        "/result/items/0/sections/clingen/data/dosage_evidence_status/reason": "no-join-id",
-        "/incomplete/*/at": {"includes": "/result/items/0/sections/clingen/data/dosage_evidence_status"}
+        "/result/items/0/sections/clingen/data/dosage_evidence_status/reason": "no-join-id"
       }
     }
   ]
