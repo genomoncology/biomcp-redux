@@ -81,8 +81,7 @@ fn contradictions() -> Result<(), String> {
         json!({"state":"unavailable","source":"semantic-scholar"}),
     )?;
 
-    let mut errors = Vec::new();
-    for (name, reply, rejects) in [
+    check_status_examples(&[
         ("absent with an unread lookup", false_absence, true),
         ("failed with a current answer", false_failure, true),
         ("failed PDF save without a reason", unexplained_pdf, true),
@@ -103,11 +102,16 @@ fn contradictions() -> Result<(), String> {
             false,
         ),
         ("partial with a named failed ClinGen part", nested, false),
-    ] {
+    ])
+}
+
+fn check_status_examples(examples: &[(&str, Value, bool)]) -> Result<(), String> {
+    let mut errors = Vec::new();
+    for (name, reply, rejects) in examples {
         let frame = json!({"jsonrpc":"2.0","id":1,"result":{"structuredContent":reply}});
         let output = format!("{{\"jsonrpc\":\"2.0\",\"id\":0,\"result\":{{}}}}\n{frame}\n");
         let result = super::status_words::check_output(output.as_bytes());
-        if result.is_err() != rejects {
+        if result.is_err() != *rejects {
             errors.push(format!("{name}: {result:?}"));
         }
     }
