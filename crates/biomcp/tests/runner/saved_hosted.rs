@@ -287,7 +287,9 @@ fn saved_guidance(server: &Server) -> Result<(), String> {
     let (_, refused) = call(server, "biomcp", json!({"args":["saved","show"]}), "")?;
     if refused.pointer("/error/code") != Some(&json!("usage.mcp_unavailable"))
         || refused.pointer("/error/message").and_then(Value::as_str)
-            != Some("use the saved tool in typed MCP mode or run biomcp saved from the command line")
+            != Some(
+                "use the saved tool in typed MCP mode or run biomcp saved from the command line",
+            )
     {
         return Err(format!(
             "the CLI argument tool must direct callers to the available saved tool: {refused}"
