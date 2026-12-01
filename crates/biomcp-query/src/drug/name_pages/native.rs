@@ -3,7 +3,9 @@ use crate::drug::resolve::{Rank, carry, lookup_deadline, within};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_adapters::purple_book::CberProduct;
-use biomcp_types::{DrugGet, DrugHeader, DrugNameMatch, DrugSearch, ReplyBody, SourceState};
+use biomcp_types::{
+    DrugGet, DrugHeader, DrugNameMatch, DrugSearch, Reason, ReplyBody, SourceState, SourceStatus,
+};
 use std::cmp::Reverse;
 
 /// The rank of a source without label packagers or numbered indications.
@@ -262,7 +264,8 @@ pub(in crate::drug::resolve) fn chembl(
         biomcp_types::DrugNameSelector::Preferred,
         biomcp_types::DrugNameSelector::Synonym,
     ] {
-        let (out, candidates) = native_names(
+        let mut refused_identity = false;
+        let (mut out, candidates) = native_names(
             &within(cx, deadline.remaining()),
             query,
             &biomcp_adapters::chembl::SPEC,
@@ -276,6 +279,9 @@ pub(in crate::drug::resolve) fn chembl(
                 )?;
                 let next_offset = page.window.next_offset();
                 let refusals = page.window.refusals();
+                // A missing molecule makes the candidate set incomplete. Child field refusals
+                // leave the molecule in the page and are already reported as problems.
+                refused_identity |= page.window.rows.len() < page.window.received() as usize;
                 let mut problems = page.problems;
                 let mut candidates = Vec::new();
                 for row in &page.window.rows {
@@ -296,6 +302,12 @@ pub(in crate::drug::resolve) fn chembl(
                 })
             },
         );
+        if refused_identity
+            && let Some(source) = out.sources.first_mut()
+            && matches!(source.state, SourceState::Ok | SourceState::Stale)
+        {
+            source.set_status(SourceStatus::Failed(Some(Reason::BadReply)));
+        }
         let failed = out
             .sources
             .iter()
