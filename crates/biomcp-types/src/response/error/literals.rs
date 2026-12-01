@@ -16,7 +16,7 @@ macro_rules! singleton {
 
         impl $name {
             /// The canonical wire text.
-            pub const fn as_str(self) -> &'static str {
+            $visibility const fn as_str(self) -> &'static str {
                 match self { $(Self::$variant => $literal,)+ }
             }
         }
