@@ -69,14 +69,17 @@ impl Leg<'_> {
             return Err(self.failure(biomcp_types::Reason::Offline, None).into());
         }
         let cache = self.bundle_cache()?;
-        // One command can make several indexed lookups against the same bundle.
-        // Fresh revalidates once for this leg, including its concurrent children.
-        let mut refreshed = self.fresh.then(|| {
+        let record = matches!(self.fetch.mode, Mode::Record { .. });
+        // Revalidate or record each bundle once for this leg and its concurrent children.
+        let mut refreshed = (self.fresh || record).then(|| {
             self.refreshed_bundles
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
         });
-        let old = if matches!(self.fetch.mode, Mode::Record { .. }) {
+        let force_fresh = refreshed
+            .as_ref()
+            .is_some_and(|names| !names.contains(bundle.name));
+        let old = if record && force_fresh {
             None
         } else {
             self.import_predecessor(cache, bundle.name)?;
@@ -86,14 +89,11 @@ impl Leg<'_> {
         let offline = matches!(self.fetch.mode, Mode::Offline);
         let fresh = old
             .as_ref()
-            .is_some_and(|m| m.fresh_until > crate::cache::now());
+            .is_some_and(|m| record || m.fresh_until > crate::cache::now());
         if offline && old.is_none() {
             return Err(self.failure(biomcp_types::Reason::Offline, None).into());
         }
-        let force_fresh = refreshed
-            .as_ref()
-            .is_some_and(|names| !names.contains(bundle.name));
-        let forced = replay || force_fresh || matches!(self.fetch.mode, Mode::Record { .. });
+        let forced = replay || force_fresh;
         let background = old.is_some()
             && !fresh
             && !forced

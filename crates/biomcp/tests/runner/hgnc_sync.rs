@@ -19,6 +19,39 @@ pub(super) fn live_trial() -> Trial {
         live().map_err(Into::into)
     })
 }
+pub(super) fn record_trial() -> Trial {
+    transcript_trial("gene-bundle/hgnc-record-downloads-once-per-command", || {
+        record().map_err(Into::into)
+    })
+}
+fn record() -> Check {
+    let env = Environment::new().map_err(|error| error.to_string())?;
+    let peer = Stub::new()?;
+    configure(&env, &peer)?;
+    for (directory, fresh) in [("first-recording", false), ("second-recording", true)] {
+        let capture = env.root().join(directory);
+        let mut args = vec!["--record".into(), capture.to_string_lossy().into_owned()];
+        args.extend(["search", "gene", "KRAS"].map(str::to_owned));
+        if fresh {
+            args.push("--fresh".into());
+        }
+        let reply = invoke(&env, args, 0)?;
+        if reply.pointer("/result/items/0/hgnc_id") != Some(&json!("HGNC:6407")) {
+            return Err(format!("recorded gene search failed: {reply}"));
+        }
+    }
+    let requests = peer.finish()?;
+    if requests.len() != 2
+        || requests
+            .iter()
+            .any(|(_, request)| !request.contains("hgnc_complete_set"))
+    {
+        return Err(format!(
+            "expected one complete-set request per search: {requests:?}"
+        ));
+    }
+    Ok(())
+}
 tool_only! {
     pub(super) fn trials() -> Vec<Trial> {
         vec![
