@@ -10,10 +10,14 @@ pub(super) fn render(
     excluded: &BTreeSet<biomcp_types::Source>,
 ) -> String {
     let provenance = provenance(verb, entity, schema, sources, excluded);
-    let summary = biomcp_types::COMMANDS
-        .iter()
-        .find(|row| row.verb == verb && row.entity == entity)
-        .map_or("", |row| row.summary.trim());
+    let summary = if (verb, entity) == ("get", "drug") {
+        "Get drug details."
+    } else {
+        biomcp_types::COMMANDS
+            .iter()
+            .find(|row| row.verb == verb && row.entity == entity)
+            .map_or("", |row| row.summary.trim())
+    };
     let summary = super::catalog::summary(summary, excluded);
     if provenance.is_empty() {
         summary

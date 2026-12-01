@@ -256,7 +256,13 @@ fn selector_value(reply: &Value, option: &str, word: &str) -> bool {
                 .get("valid_values")
                 .is_some_and(|values| exact(values, word))
     });
-    correction || find(reply, option, word)
+    let site = matches!(option, "" | "id" | "input" | "query")
+        && reply.get("schema").and_then(Value::as_str)
+            == Some(<biomcp_types::DiseaseSites as biomcp_types::ResponseBody>::SCHEMA)
+        && reply
+            .pointer("/result/items")
+            .is_some_and(|rows| row_selector(rows, &["/code"], word));
+    correction || site || find(reply, option, word)
 }
 
 /// A number shown on its own, not as digits inside a longer number.

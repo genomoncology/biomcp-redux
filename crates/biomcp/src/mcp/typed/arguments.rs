@@ -195,8 +195,7 @@ pub(super) fn advertise_candidate_paging(schema: &mut Value) {
     {
         for (candidate, list) in paging::CANDIDATES {
             if let Some(mut property) = properties.get(list).and_then(Value::as_object).cloned() {
-                // The list field already documents the same bound.
-                property.shift_remove("description");
+                property.insert("description".into(), json!(format!("Page {list}.")));
                 properties.insert(candidate.into(), Value::Object(property));
             }
         }
