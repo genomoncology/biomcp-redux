@@ -3,7 +3,9 @@ use crate::{Ctx, Outcome, store::Store};
 use biodata::Text;
 use biomcp_fetch::{CacheError, Deadline, RequestError};
 use biomcp_types::ReplyBody;
-use biomcp_types::{ArticleEdges, ArticleItem, ArticleKey, ReplyData, Request, StepKind};
+use biomcp_types::{
+    ArticleEdges, ArticleItem, ArticleKey, ReplyData, Request, Source, Status, StepKind,
+};
 pub(super) fn run(cx: &Ctx<'_>, query: &ArticleEdges, references: bool) -> Outcome {
     let mut out = empty(
         (biomcp_types::ArticleEdgePage {
@@ -17,6 +19,15 @@ pub(super) fn run(cx: &Ctx<'_>, query: &ArticleEdges, references: bool) -> Outco
     if let Err(error) = execute(cx, query, references, &mut deadline, &mut out) {
         out.local = crate::status::local(error);
         crate::status::item(&mut out, false, true, false);
+    }
+    // A zero-sized iCite pool can only be built from a supplied, empty citing list.
+    if !references
+        && out.status() == Status::Complete
+        && out.page.as_ref().is_some_and(|page| page.total == 0)
+        && let Some(pmid) = query.pmid()
+        && let Some(source) = out.sources.iter_mut().find(|s| s.source == Source::Icite)
+    {
+        source.guide(format!("iCite lists no citing papers for PMID {pmid}."));
     }
     command.finish(deadline.remaining());
     out

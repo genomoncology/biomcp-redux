@@ -18,7 +18,8 @@
           "includes": "xrefs"
         },
         "/sources/0/source": "hpo",
-        "/sources/0/state": "ok"
+        "/sources/0/state": "ok",
+        "/sources/0": {"omits": ["notices"]}
       }
     }
   ]

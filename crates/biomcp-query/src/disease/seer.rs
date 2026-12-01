@@ -23,10 +23,16 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DiseaseSearch) -> Outcome {
         })
         .with_query(query.clone()),
     );
-    out.sources
-        .push(status::source(Source::Seer, leg.finish(), error));
+    let mut source = status::source(Source::Seer, leg.finish(), error);
+    if reply
+        .as_ref()
+        .is_ok_and(|catalog| catalog.catalog_total == 0)
+    {
+        source.count = Some(0);
+    }
+    out.sources.push(source);
     out.local = error.and_then(status::local);
-    if let Ok(page) = reply {
+    if let Ok(seer::CatalogPage { page, .. }) = reply {
         out.include_refusals(page.window.refusals());
         let total = page.window.total().unwrap_or(0);
         let returned = page.window.rows.len() as u32;
@@ -149,7 +155,7 @@ fn named_site(
     Option<biomcp_fetch::RequestError>,
 ) {
     match seer::catalog_named(leg, Some(id.as_str()), u32::MAX, 0) {
-        Ok(page) => {
+        Ok(seer::CatalogPage { page, .. }) => {
             let exact: Vec<_> = page
                 .window
                 .rows
