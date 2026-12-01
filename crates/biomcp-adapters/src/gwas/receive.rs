@@ -17,6 +17,9 @@ pub(super) struct ReceivedAssociation {
     pub efo_traits: Option<crate::raw::Field<Vec<crate::raw::Field<Trait>>>>,
     /// Source effect alleles, never interpreted as a classification.
     pub snp_allele: Option<crate::raw::Field<Vec<crate::raw::Field<EffectAllele>>>>,
+    /// Catalog flags for associations whose statistics describe a combination.
+    pub multi_snp_haplotype: Option<crate::raw::Field<bool>>,
+    pub snp_interaction: Option<crate::raw::Field<bool>>,
     /// Reported association p value.
     pub p_value: Option<crate::raw::Field<FiniteNumber>>,
     /// Source exact mantissa, independent of rounded p_value.
@@ -83,6 +86,8 @@ impl From<ReceivedAssociation> for super::raw::Association {
             efo_traits,
             snp_allele,
             catalog_alleles: Vec::new(),
+            multi_snp_haplotype: problems.field("multi_snp_haplotype", row.multi_snp_haplotype),
+            snp_interaction: problems.field("snp_interaction", row.snp_interaction),
             p_value: problems.required_field("p_value", row.p_value),
             p_value_mantissa: problems.field("pvalue_mantissa", row.p_value_mantissa),
             p_value_exponent: problems.field("pvalue_exponent", row.p_value_exponent),
