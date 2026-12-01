@@ -9,7 +9,7 @@
       "exit": 2,
       "expect": {
         "/error/code": "usage.arguments",
-        "/error/message": "Pathway events are available for human Reactome pathways only.",
+        "/error/valid_values/0": "Events require a human Reactome stable pathway ID (R-HSA-…).",
         "/next/*/kind": {"excludes": "fresh"}
       }
     },
@@ -18,7 +18,7 @@
       "exit": 2,
       "expect": {
         "/error/code": "usage.arguments",
-        "/error/message": "Pathway events are available for human Reactome pathways only."
+        "/error/valid_values/0": "Exact human Reactome or WikiPathways identity without version suffixes. Events require a human Reactome stable pathway ID (R-HSA-…)."
       }
     },
     {

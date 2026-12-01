@@ -8,12 +8,12 @@ enum Details {
     Details,
 }
 macro_rules! fields {
-    ($name:ident, $pattern:literal, $($extra:tt)*) => {
+    ($name:ident, $pattern:literal, $identity:literal, $($extra:tt)*) => {
         #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
         #[serde(deny_unknown_fields)]
         #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
         struct $name {
-            /// Checked source-owned human pathway identity.
+            #[doc = $identity]
             #[serde(with = "native_id")]
             #[cfg_attr(feature = "schema", schemars(with = "str", regex(pattern = $pattern), extend("x-positional" = 0)))]
             id: PathwayId,
@@ -32,8 +32,12 @@ macro_rules! fields {
         }
     };
 }
-fields!(EventFields, "^R-HSA-[1-9][0-9]*$",);
-fields!(GeneFields, "^(R-HSA-|WP)[1-9][0-9]*$",
+fields!(
+    EventFields,
+    "^R-HSA-[1-9][0-9]*$",
+    "Events require a human Reactome stable pathway ID (R-HSA-…).",
+);
+fields!(GeneFields, "^(R-HSA-|WP)[1-9][0-9]*$", "Checked source-owned human pathway identity.",
     /// Include every physical entity context for these references; never clips source text.
     #[serde(default, deserialize_with = "super::super::gene::present", skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(with = "Details", extend("x-positional" = 1)))]
@@ -128,11 +132,7 @@ fn valid_genes(v: &GeneFields) -> Result<(), QueryInvalid> {
 }
 fn valid_events(v: &EventFields) -> Result<(), QueryInvalid> {
     if !reactome(&v.id) {
-        return Err(events_scope(&["id"]));
+        return Err(QueryInvalid::new(&["id"]));
     }
     Ok(())
-}
-
-pub(super) fn events_scope(arguments: &[&str]) -> QueryInvalid {
-    QueryInvalid::new(arguments).with_message(crate::ErrorMessage::PathwayEventsScope)
 }
