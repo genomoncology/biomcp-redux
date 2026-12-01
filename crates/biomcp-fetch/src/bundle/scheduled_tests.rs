@@ -1,7 +1,7 @@
 use super::ScheduledRefresh;
 use crate::{
-    Bundle, Destinations, Fetch, FetchConfig, Freshness, KeyUse, Keys, Quota, Rate, Row,
-    RowFormat, ScheduledBundle, SourceKey, SourceSpec, Terms,
+    Bundle, Destinations, Fetch, FetchConfig, Freshness, KeyUse, Keys, Quota, Rate, Row, RowFormat,
+    ScheduledBundle, SourceKey, SourceSpec, Terms,
 };
 use biomcp_types::{Source, Use};
 use std::{marker::PhantomData, time::Duration};
@@ -11,7 +11,10 @@ struct TestRow;
 
 impl Row for TestRow {
     fn keys(&self) -> Keys {
-        Keys::default()
+        Keys {
+            exact: Vec::new(),
+            words: Vec::new(),
+        }
     }
 }
 
@@ -26,7 +29,12 @@ const SPEC: SourceSpec = SourceSpec {
     },
     base: "https://example.test",
     key: KeyUse::None,
-    quota: &Quota::new(SourceKey::declare("schedule-test"), Rate::per_second(1), None, 1),
+    quota: &Quota::new(
+        SourceKey::declare("schedule-test"),
+        Rate::per_second(1),
+        None,
+        1,
+    ),
     deadline: Duration::from_secs(15),
     command_budget: None,
 };
@@ -55,5 +63,32 @@ fn nonpositive_declarations_do_not_start_refresh_work() -> Result<(), Box<dyn st
             "scheduled a nonpositive declaration with override {interval:?}"
         );
     }
+    Ok(())
+}
+
+#[test]
+fn missing_bundle_recheck_uses_the_configured_delay() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = tempfile::tempdir()?;
+    let bundle = declared(Freshness::Days(1));
+    let mut config = FetchConfig {
+        cache: Some(dir.path().join("cache.sqlite")),
+        ..FetchConfig::default()
+    };
+    let fetch = Fetch::open(config.clone())?;
+    let (delay, result) = bundle.refresh_if_due(&fetch, None);
+    assert_eq!(delay, Duration::from_secs(60));
+    assert!(
+        result?.is_none(),
+        "first reads should acquire missing bundles"
+    );
+
+    config.hosted_bundle_recheck_seconds = std::num::NonZeroU32::MIN;
+    let fetch = Fetch::open(config)?;
+    let (delay, result) = bundle.refresh_if_due(&fetch, None);
+    assert_eq!(delay, Duration::from_secs(1));
+    assert!(
+        result?.is_none(),
+        "first reads should acquire missing bundles"
+    );
     Ok(())
 }

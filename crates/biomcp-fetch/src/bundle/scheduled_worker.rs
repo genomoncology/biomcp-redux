@@ -28,17 +28,21 @@ impl ScheduledRefresh {
     ) -> io::Result<Self> {
         let (fetch, cancel) = fetch.cancellable().map_err(io::Error::other)?;
         let stop = cancel.clone();
-        let schedule = bundles
-            .filter(|bundle| !fetch.disabled(bundle.declaration().0.source))
+        let schedule: Vec<_> = bundles
+            .filter(|bundle| {
+                let (spec, _, fresh) = bundle.declaration();
+                !fetch.disabled(spec.source) && fresh.seconds().is_some_and(|seconds| seconds > 0)
+            })
             .map(|bundle| (Instant::now(), bundle))
             .collect();
-        let worker = thread::Builder::new()
-            .name("hosted-bundle-refresh".into())
-            .spawn(move || run(&fetch, &stop, interval, schedule))?;
-        Ok(Self {
-            cancel,
-            worker: Some(worker),
-        })
+        let worker = (!schedule.is_empty())
+            .then(|| {
+                thread::Builder::new()
+                    .name("hosted-bundle-refresh".into())
+                    .spawn(move || run(&fetch, &stop, interval, schedule))
+            })
+            .transpose()?;
+        Ok(Self { cancel, worker })
     }
 }
 

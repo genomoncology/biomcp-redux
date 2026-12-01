@@ -19,7 +19,9 @@ pub trait ScheduledBundle: Sync {
     ) -> (Duration, Result<Option<BundleInfo>, RequestError>) {
         let (spec, name, fresh) = self.declaration();
         let period = fresh.seconds().unwrap_or_default();
-        let interval = interval.unwrap_or(Duration::from_secs(period));
+        let interval = interval
+            .filter(|duration| !duration.is_zero())
+            .unwrap_or(Duration::from_secs(period));
         if !matches!(fetch.mode, Mode::Live { .. }) || fetch.disabled(spec.source) {
             return (interval, Ok(None));
         }
@@ -38,7 +40,11 @@ pub trait ScheduledBundle: Sync {
             Ok(Some(wait @ 1..)) => (Duration::from_secs(wait as u64), Ok(None)),
             Ok(Some(_)) => (interval, self.synchronize(fetch).map(Some)),
             // First reads still own initial acquisition. Recheck soon in case a reader creates it.
-            Ok(None) => (interval.min(Duration::from_secs(60)), Ok(None)),
+            Ok(None) => {
+                let recheck =
+                    Duration::from_secs(fetch.config.hosted_bundle_recheck_seconds.get().into());
+                (interval.min(recheck), Ok(None))
+            }
             Err(error) => (interval, Err(error)),
         }
     }
