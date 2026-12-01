@@ -1,4 +1,6 @@
 //! Count excluded-source computations without exporting a hook from hosted help.
+use biomcp_types::{Help, ResponseBody};
+use serde_json::json;
 use std::ffi::OsString;
 
 thread_local! {
@@ -7,6 +9,35 @@ thread_local! {
         reason = "Count excluded-source computations on one test thread without cross-test state"
     )]
     pub(in crate::mcp) static EXCLUDED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[test]
+fn hosted_typed_help_computes_excluded_sources_once() {
+    let root = crate::grammar::root().unwrap();
+    let globals = crate::grammar::Globals {
+        hosted: true,
+        mcp_tool_mode: Some(crate::config::ToolMode::Typed),
+        ..Default::default()
+    };
+    let settings = Ok(None);
+    let fetch = Err(crate::config::StartupError::Local);
+    let context = crate::command::Context::new(&globals, &fetch, &root, &settings);
+    let params = json!({"name": "help", "arguments": {"command": "relations"}});
+
+    EXCLUDED.with(|count| count.set(0));
+    let call = super::typed::parse(
+        context,
+        &params,
+        crate::config::ToolMode::Typed,
+        false,
+        true,
+    )
+    .unwrap()
+    .ok()
+    .expect("typed help call is accepted");
+    let completed = super::research::execute(&call, context, true).unwrap();
+    assert_eq!(completed.outcome.value().unwrap()["schema"], Help::SCHEMA);
+    EXCLUDED.with(|count| assert_eq!(count.get(), 1));
 }
 
 #[test]
