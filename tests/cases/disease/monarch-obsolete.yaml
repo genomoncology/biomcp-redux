@@ -1,10 +1,21 @@
 feature: disease-monarch
-live_check: authored Monarch association and entity replies for a deprecated MONDO ID
-story: An empty phenotype section says when the requested disease ID is obsolete.
-replay: disease/orphanet-only
+live_check: public
+verified: BioMCP recorded Monarch's obsolete flag and phenotype pages and OLS's replacement field in job j51457.
+story: An obsolete disease's Monarch section offers the same section for the replacement stated by OLS.
+replay: disease/monarch-obsolete
 steps:
   - run: [get, disease, "MONDO:0020668", phenotypes, --source, monarch]
     expect:
       /status: partial
-      /sources/0/notices/0/message: Monarch marks MONDO:0020668 obsolete.
+      /sources/0/notices/*/message:
+        includes: Monarch marks MONDO:0020668 obsolete. OLS names MONDO:0010047 as its replacement.
+      /sources/1/source: ols
+      /next: {count: 1}
       "": {omits: [page]}
+  - follow: disambiguate
+    expect:
+      /status: complete
+      /query/id: "MONDO:0010047"
+      /query/source: monarch
+      /query/section: phenotypes
+      /result/items/0/association/requested_id: "MONDO:0010047"
