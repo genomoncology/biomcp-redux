@@ -4,6 +4,7 @@
 //! minimum, such as `--civic-profile 1`, sends them to the wrong record (1251, 1255). Each
 //! word a step carries must appear on its own in the call, in BioMCP's reply outside its
 //! steps, or, unless it is a bare number, in the recorded replies of a source the reply names.
+//! A one- or two-digit record selector must appear in its own reply field.
 //! A refusal made before any source is read names none, so an example drawn from the case's
 //! recordings fails. Not checked:
 //! command vocabulary the schemas list (sources, sections, kinds), label headings and
@@ -64,6 +65,11 @@ pub(crate) fn check(
             }
             for word in value.split([' ', ',']).map(str::to_lowercase) {
                 if !sources.carries(&word, &option, vocabulary) {
+                    if short_selector(&option, &word) {
+                        return Err(format!(
+                            "short next-step selector {option:?}={word:?} has no matching reply field: {step}"
+                        ));
+                    }
                     return Err(format!(
                         "next step carries {word:?}, found in neither the request nor the reply: {step}"
                     ));
@@ -83,7 +89,7 @@ pub(in crate::runner) fn short_selector_trial() -> libtest_mimic::Trial {
 fn check_short_selectors() -> Result<(), String> {
     use serde_json::json;
 
-    let request = json!(["get", "variant", "BRAF V600E", "--section-limit", "2"]);
+    let request = json!(["get", "variant", "BRAF V600E"]);
     let mut reply = json!({
         "result":{"profiles":[{"record":{"id":"12"},"evidence_count":2}]},
         "next":[
@@ -100,7 +106,7 @@ fn check_short_selectors() -> Result<(), String> {
     ] {
         let correct = std::mem::replace(reply.pointer_mut(path).ok_or(path)?, wrong);
         match check(&request, &reply, &words, None) {
-            Err(error) if error.contains("next step carries \"2\"") => {}
+            Err(error) if error.contains("short next-step selector \"civic_profile\"=\"2\"") => {}
             outcome => return Err(format!("planted selector in step {step}: {outcome:?}")),
         }
         *reply.pointer_mut(path).ok_or(path)? = correct;
