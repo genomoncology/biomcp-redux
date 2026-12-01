@@ -118,10 +118,8 @@
         "protein",
         "complex-members",
         "P38398",
-        "--complex",
-        "CPX-715",
-        "--offset",
-        "1"
+        "--complex=CPX-715",
+        "--offset=1"
       ],
       "expect": {
         "/status": "complete",
