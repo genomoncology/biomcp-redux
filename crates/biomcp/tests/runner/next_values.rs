@@ -74,6 +74,40 @@ pub(crate) fn check(
     Ok(())
 }
 
+pub(super) fn short_selector_trial() -> libtest_mimic::Trial {
+    crate::runner::transcript::trial("query-validation/short-next-selectors", || {
+        check_short_selectors().map_err(Into::into)
+    })
+}
+
+fn check_short_selectors() -> Result<(), String> {
+    use serde_json::json;
+
+    let request = json!(["get", "variant", "BRAF V600E", "--section-limit", "2"]);
+    let mut reply = json!({
+        "result":{"profiles":[{"record":{"id":"12"},"evidence_count":2}]},
+        "next":[
+            {"args":["get","variant","BRAF V600E","--civic-profile","12"]},
+            {"name":"variant","arguments":{"action":"get","get":{
+                "id":"BRAF V600E","civic_profile":12}}}
+        ]
+    });
+    let words = BTreeSet::new();
+    check(&request, &reply, &words, None)?;
+    for (step, path, wrong) in [
+        (0, "/next/0/args/4", json!("2")),
+        (1, "/next/1/arguments/get/civic_profile", json!(2)),
+    ] {
+        let correct = std::mem::replace(reply.pointer_mut(path).ok_or(path)?, wrong);
+        match check(&request, &reply, &words, None) {
+            Err(error) if error.contains("next step carries \"2\"") => {}
+            outcome => return Err(format!("planted selector in step {step}: {outcome:?}")),
+        }
+        *reply.pointer_mut(path).ok_or(path)? = correct;
+    }
+    Ok(())
+}
+
 /// Where a step's words may come from: the call and BioMCP's reply, then the recorded
 /// replies of the sources the reply names, read once and only when needed.
 struct Sources<'a> {

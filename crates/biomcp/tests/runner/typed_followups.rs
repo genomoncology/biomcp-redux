@@ -172,11 +172,47 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
         let http = (!hosted)
             .then(|| http_wire(&server, frame, ""))
             .transpose()?;
-        for reply in std::iter::once(first).chain(http.as_ref()) {
+        for (transport, reply) in std::iter::once(first).chain(http.as_ref()).enumerate() {
             check_reply(reply, form, tools, (index == 1 && !restricted, restricted))?;
+            if form == "both" && !hosted && !restricted && index == 1 && transport == 0 {
+                check_wrong_argument(reply, tools)?;
+            }
         }
     }
     Ok(())
+}
+
+fn check_wrong_argument(reply: &Value, tools: &[Value]) -> Result<(), String> {
+    let result = reply.get("result").ok_or("result")?;
+    let mut value = super::reply_form::check_content(result, Some("both"))?;
+    let schema = response_schema(&value).ok_or("gene response schema")?;
+    let paths = step_paths::paths(&schema, &schema, &value);
+    let arguments = paths
+        .iter()
+        .find_map(|path| {
+            let step = value.pointer(path)?;
+            let action = step.pointer("/arguments/action")?.as_str()?;
+            step.pointer(&format!("/arguments/{action}"))
+                .filter(|arguments| arguments.is_object())?;
+            Some(format!("{path}/arguments/{action}"))
+        })
+        .ok_or("gene replay has no entity follow-up")?;
+    value
+        .pointer_mut(&arguments)
+        .and_then(Value::as_object_mut)
+        .ok_or("entity follow-up arguments")?
+        .insert("wrong_argument".into(), json!("typo"));
+    match check_next(&value, tools, &mut 0) {
+        Err(error)
+            if error.contains("Additional properties") && error.contains("wrong_argument") =>
+        {
+            Ok(())
+        }
+        Err(error) => Err(format!(
+            "planted argument rejected for the wrong reason: {error}"
+        )),
+        Ok(()) => Err("typed schema admitted a planted wrong_argument".into()),
+    }
 }
 
 fn check_reply(
