@@ -7979,6 +7979,17 @@
           "minimum": 1,
           "type": "integer"
         },
+        "myvariant_index": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Build"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "MyVariant index used when it differs from the explicitly requested build."
+        },
         "offset": {
           "default": 0,
           "description": "Candidate rows to skip in source order.",

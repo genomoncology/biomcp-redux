@@ -128,6 +128,7 @@ fn finish_get<'a>(
                     rejection: found.rejection,
                 },
                 &sources,
+                found.myvariant_build,
             ),
             page,
             sources,
@@ -486,11 +487,13 @@ fn reply(
     query: &VariantGet,
     body: VariantCard,
     sources: &[biomcp_types::SourceOutcome],
+    myvariant_build: Option<biodata::Build>,
 ) -> biomcp_types::ReplyData {
     let echo = biomcp_types::VariantGetQuery::new(
         query.clone(),
         body.source,
         sources.iter().find(|v| v.source == body.source),
+        myvariant_build,
         population_scope::dataset(sources),
     );
     body.with_query(echo)
