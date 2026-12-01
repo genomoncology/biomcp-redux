@@ -7,20 +7,15 @@ const DEFAULT_WAIT_MULTIPLIER: f64 = 2.0;
 /// Scale a harness wait. Keep deadlines or timings asserted by a test fixed.
 #[must_use]
 pub fn machine_wait(duration: Duration) -> Duration {
-    let multiplier = std::env::var(WAIT_MULTIPLIER).map_or_else(
-        |error| match error {
-            std::env::VarError::NotPresent => DEFAULT_WAIT_MULTIPLIER,
-            std::env::VarError::NotUnicode(_) => panic!("{WAIT_MULTIPLIER} must be UTF-8"),
-        },
-        |value| {
-            value
-                .parse::<f64>()
-                .expect("test wait multiplier must be numeric")
-        },
-    );
+    let multiplier = match std::env::var(WAIT_MULTIPLIER) {
+        Err(std::env::VarError::NotPresent) => Some(DEFAULT_WAIT_MULTIPLIER),
+        Err(std::env::VarError::NotUnicode(_)) => None,
+        Ok(value) => value.parse::<f64>().ok(),
+    }
+    .filter(|multiplier| multiplier.is_finite() && *multiplier >= 1.0);
     assert!(
-        multiplier.is_finite() && multiplier >= 1.0,
-        "{WAIT_MULTIPLIER} must be finite and at least 1"
+        multiplier.is_some(),
+        "{WAIT_MULTIPLIER} must be a finite number of at least 1"
     );
-    duration.mul_f64(multiplier)
+    duration.mul_f64(multiplier.unwrap_or(DEFAULT_WAIT_MULTIPLIER))
 }
