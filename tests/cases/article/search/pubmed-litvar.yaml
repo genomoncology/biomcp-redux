@@ -30,5 +30,11 @@ steps:
       /status: complete
       /page/returned: 6
       /result/items/0/pmid: '28572536'
-  - follow: disambiguate
+      /next/*/arguments:
+        includes: &litvar_call
+          action: search
+          search: {gene: EGFR, limit: 6, source: [pubmed, litvar], variant: c.2235_2249del}
+  - mcp_call:
+      name: article
+      arguments: *litvar_call
     expect: *combined
