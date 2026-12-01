@@ -14,15 +14,15 @@ use std::{
 };
 
 type Check = Result<(), String>;
-pub(super) fn live_trial() -> Trial {
-    transcript_trial("cache-resilience/hgnc-trials-during-live-sync", || {
-        live().map_err(Into::into)
-    })
-}
-pub(super) fn record_trial() -> Trial {
-    transcript_trial("gene-bundle/hgnc-record-downloads-once-per-command", || {
-        record().map_err(Into::into)
-    })
+pub(super) fn live_trials() -> [Trial; 2] {
+    [
+        transcript_trial("cache-resilience/hgnc-trials-during-live-sync", || {
+            live().map_err(Into::into)
+        }),
+        transcript_trial("gene-bundle/hgnc-record-downloads-once-per-command", || {
+            record().map_err(Into::into)
+        }),
+    ]
 }
 fn record() -> Check {
     let env = Environment::new().map_err(|error| error.to_string())?;
