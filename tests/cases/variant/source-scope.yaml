@@ -1,4 +1,4 @@
-feature: variant-source-scope
+feature: variant-identity
 live_check: public replies and a sliced HGNC fixture
 replay: variant/source-scope
 story: Empty results name the requested source record. An unsupported lookup explains the source's scope.
