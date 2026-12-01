@@ -222,18 +222,21 @@ fn receipt_coverage(
     if let Some((updated, end)) = page.updated.zip(query.received_to()) {
         let updated = updated.to_string();
         let end = end.to_string();
+        // Compare only to the precision the publisher supplied.
         if end
             .get(..updated.len())
             .is_some_and(|end| updated.as_str() < end)
         {
             report.guide(format!(
-                "Zero matching reports in the available FAERS data. openFDA last updated FAERS +                 on {updated}, before the requested end date {end}."
+                "Zero matching reports in the available FAERS data. openFDA last updated FAERS \
+                 on {updated}, before the requested end date {end}."
             ));
             return;
         }
     }
     report.guide(
-        "Zero matching reports in the available FAERS data. Coverage of the full requested +         receipt-date range is unknown.",
+        "Zero matching reports in the available FAERS data. Coverage of the full requested \
+         receipt-date range is unknown.",
     );
 }
 
