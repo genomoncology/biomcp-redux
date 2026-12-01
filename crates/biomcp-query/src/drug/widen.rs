@@ -1,9 +1,9 @@
 //! A drug search that widens its typed name: the names are looked up once, kept with the chosen
 //! discovery step for later pages, and named in one notice on the searched source.
-use crate::{Ctx, Outcome, drug::search_names, source_snapshot, status};
+use crate::{Ctx, Outcome, drug::search_names, source_snapshot};
 use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
-use biomcp_types::{DrugSearch, Paged, ReplyData, Request, SourceNotice, Status, StepKind};
+use biomcp_types::{DrugSearch, Paged, ReplyData, Request, SourceNotice, StepKind};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 #[derive(Serialize, Deserialize)]
@@ -14,9 +14,9 @@ pub(super) struct Saved<S> {
     problems: Vec<biomcp_types::Problem>,
     /// Why the typed name stayed as typed, for the one notice on the searched source.
     unsettled: Vec<String>,
-    /// Older snapshots carry this outcome only in the unsettled reason.
+    /// A name lookup failed and no later source gave names, so the search may miss records.
     #[serde(default)]
-    unfinished: Option<bool>,
+    unfinished: bool,
     /// Each stated name left out with its short reason, for the same notice.
     left_out: Vec<String>,
     /// The discovery step chosen on the first page, for sources with more than one.
@@ -26,14 +26,6 @@ pub(super) struct Saved<S> {
 }
 
 impl<S> Saved<S> {
-    fn unfinished(&self) -> bool {
-        self.unfinished.unwrap_or_else(|| {
-            self.unsettled
-                .iter()
-                .any(|why| why == search_names::UNFINISHED)
-        })
-    }
-
     /// Keep the typed name alone for this and later pages, after the provider refused the group.
     pub(super) fn reject(&mut self, query: &DrugSearch) {
         self.names = query.query().cloned().into_iter().collect();
@@ -119,7 +111,7 @@ fn resolve<'a, S>(
         sources: found.sources,
         problems: found.problems,
         unsettled: found.unsettled,
-        unfinished: Some(found.failed),
+        unfinished: found.failed,
         left_out: found.left_out,
         step: None,
         rejected: false,
@@ -192,12 +184,8 @@ pub(super) fn finish<S>(query: &DrugSearch, saved: Saved<S>, searched: &str, out
             )
             .into(),
         });
-        if saved.unfinished() && out.status() != Status::Failed {
-            status::item(out, true, false, true);
-            let at = format!("/sources/{index}/notices/{notice}")
-                .parse()
-                .unwrap_or_else(|_| biodata::text!("/sources"));
-            status::missing(out, at, source, None);
+        if saved.unfinished {
+            search_names::unfinished(out, source, index, notice);
         }
     }
     // The searched source's own outcome stands; a lookup that read it stays out of the reply.
