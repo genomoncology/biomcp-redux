@@ -2851,7 +2851,7 @@ Usage: biomcp get pathway [OPTIONS] <id> [section]
 
 Arguments:
   <id>
-          Exact human Reactome or WikiPathways identity without version suffixes.
+          Exact human Reactome or WikiPathways identity without version suffixes. Events require a human Reactome stable pathway ID (R-HSA-…).
 
   [section]
           Omit for the card; WikiPathways has summary and genes; help get pathway
@@ -2908,7 +2908,7 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 
 - `--fresh`: Request a new source observation. Value form: boolean; example: --fresh.
 - `--gene-products`: With the genes or all section: keep only gene-product references, as `pathway genes --gene-products` does. Value form: boolean; example: --gene-products.
-- `id`: Exact human Reactome or WikiPathways identity without version suffixes.
+- `id`: Exact human Reactome or WikiPathways identity without version suffixes. Events require a human Reactome stable pathway ID (R-HSA-…).
 Form: get pathway ID SECTION; not --id.
 - `--pool`: Retained snapshot, when continuing a source relation. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 - `section`: Omit for the card; WikiPathways has summary and genes… (full rule with the sections).
@@ -4822,7 +4822,7 @@ Usage: biomcp pathway events [OPTIONS] <id>
 
 Arguments:
   <id>
-          Checked source-owned human pathway identity.
+          Events require a human Reactome stable pathway ID (R-HSA-…).
 
 Options:
       --format <format>
@@ -4867,7 +4867,7 @@ List events within a biological pathway. Sources: reactome.
 Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
-- `id`: Checked source-owned human pathway identity.
+- `id`: Events require a human Reactome stable pathway ID (R-HSA-…).
 Form: pathway events ID; not --id.
 - `--limit`: Five complete relation rows by default, at most 200. Value form: integer; example: --limit 50.
 - `--offset`: Offset within the retained selected relation. Value form: integer; example: --offset 0.

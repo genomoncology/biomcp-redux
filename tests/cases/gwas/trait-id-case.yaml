@@ -1,0 +1,16 @@
+feature: gwas-search
+story: A GWAS Catalog trait ID resolves to the same association page regardless of prefix case.
+replay: gwas/trait-id-case
+steps:
+- run: [search, gwas, --trait-id, mondo_0004989, --limit, '1']
+  expect:
+    /status: complete
+    /page/total: 2094
+    /page/returned: 1
+    /result/items/0/id: "association:41310323"
+    /next/*/kind: {excludes: fresh}
+- run: [search, gwas, --trait-id, MONDO_0004989, --limit, '1']
+  expect:
+    /status: complete
+    /page/total: 2094
+    /result/items/0/id: "association:41310323"
