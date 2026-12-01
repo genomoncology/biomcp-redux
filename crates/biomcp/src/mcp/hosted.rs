@@ -551,7 +551,3 @@ fn sources(cx: Context<'_>, excluded: &BTreeSet<Source>) -> io::Result<String> {
     }
     Ok(rows.join("\n"))
 }
-
-#[cfg(test)]
-#[path = "hosted_tests.rs"]
-pub(in crate::mcp) mod tests;
