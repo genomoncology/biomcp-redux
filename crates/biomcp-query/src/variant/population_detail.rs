@@ -113,11 +113,7 @@ fn read(
         local: None,
     };
     if cx.fetch.disabled(Source::Gnomad) {
-        read.sources.push(biomcp_adapters::registry::outcome(
-            Source::Gnomad,
-            SourceStatus::Skipped(Some(Reason::Disabled)),
-        ));
-        return read.unavailable(Reason::Disabled);
+        return read.disabled();
     }
     let identity = match query.identity() {
         Ok(identity) => identity,
@@ -184,6 +180,14 @@ fn read(
 }
 
 impl PopulationRead {
+    fn disabled(mut self) -> Self {
+        self.sources.push(biomcp_adapters::registry::outcome(
+            Source::Gnomad,
+            SourceStatus::Skipped(Some(Reason::Disabled)),
+        ));
+        self.unavailable(Reason::Disabled)
+    }
+
     fn unavailable(mut self, reason: Reason) -> Self {
         self.population = Section::unavailable(Source::Gnomad, reason);
         self

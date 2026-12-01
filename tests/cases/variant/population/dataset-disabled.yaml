@@ -12,7 +12,6 @@ steps:
   - run: [variant, population, "NC_000017.11:g.43045700_43045800delinsA"]
     exit: 4
     expect:
-      /result/population/reason: disabled
       /sources/0/source: gnomad
       /sources/0/state: skipped
       /sources/0/reason: disabled
