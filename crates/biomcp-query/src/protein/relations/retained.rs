@@ -39,7 +39,7 @@ pub(super) fn load(
         restart(q, out, mismatch);
         return Ok(None);
     }
-    let result = uniprot::lookup_exact(&leg, q.accession());
+    let result = uniprot::lookup(&leg, q.accession());
     let error = result.as_ref().err().copied();
     out.sources
         .push(status::source(Source::UniProt, leg.finish(), error));
@@ -58,6 +58,11 @@ pub(super) fn load(
         }
         return Ok(None);
     };
+    if let Some(notice) = super::super::merge_notice(q.accession(), &entry.header.protein.accession)
+        && let Some(source) = out.sources.last_mut()
+    {
+        source.guide(notice);
+    }
     let size = q.total(&entry) as u32;
     let pool = crate::publish::keep(
         source_snapshot::publish(

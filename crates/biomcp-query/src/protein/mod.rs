@@ -65,6 +65,14 @@ fn reply_problem(
     );
 }
 
+fn merge_notice(
+    asked: &biodata::UniProtIsoform,
+    primary: &biodata::UniProtIsoform,
+) -> Option<String> {
+    (asked != primary)
+        .then(|| format!("UniProt redirected secondary accession {asked} to {primary}."))
+}
+
 fn scope_message(
     scope: biomcp_adapters::uniprot::Scope,
 ) -> (biomcp_types::ErrorMessage, &'static str) {
