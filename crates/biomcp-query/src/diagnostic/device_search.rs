@@ -3,7 +3,8 @@ use super::{empty, next};
 use crate::{Ctx, Outcome, status};
 use biomcp_types::{
     DiagnosticAggregate, DiagnosticCountUnit, DiagnosticProductCodeCounts, DiagnosticSearch,
-    PageInfo, Paged, Reason, ReplyBody, Request, Source, SourceNotice, SourceStatus, StepKind,
+    PageInfo, Paged, Reason, ReplyBody, Request, Source, SourceNotice, SourceOutcome, SourceStatus,
+    StepKind,
 };
 pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     let source = q.source().source();
@@ -84,32 +85,38 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
         Err(error) => Some(error),
     };
     out.local = error.and_then(status::local);
-    let mut report = status::source(source, leg.finish(), error);
+    let report = status::source(source, leg.finish(), error);
+    finish(&mut out, q, report, skipped, cx.fresh);
+    command.finish(deadline.remaining());
+    out
+}
+
+fn finish(
+    out: &mut Outcome,
+    q: &DiagnosticSearch,
+    mut report: SourceOutcome,
+    skipped: u32,
+    fresh: bool,
+) {
+    let scope_only = skipped > 0
+        && out
+            .page
+            .as_ref()
+            .is_some_and(|page| page.total == u64::from(skipped));
     if skipped > 0 {
         report.guide(biomcp_adapters::fda_pma::HUMANITARIAN_DEVICE_SCOPE);
         report.guide(format!(
             "The native total includes humanitarian device exemptions. This page excluded {skipped}."
         ));
+        if scope_only {
+            report.set_status(SourceStatus::Skipped(Some(Reason::OutOfScope)));
+        }
     }
     out.sources.push(report);
-    applicant(&mut out, q, cx.fresh);
-    status::search(&mut out);
-    if skipped > 0 {
-        pma_search_scope(&mut out, skipped);
-    }
-    command.finish(deadline.remaining());
-    out
-}
-
-fn pma_search_scope(out: &mut Outcome, skipped: u32) {
-    if out
-        .page
-        .as_ref()
-        .is_some_and(|page| page.total == u64::from(skipped))
-    {
-        out.sources[0].set_status(SourceStatus::Skipped(Some(Reason::OutOfScope)));
+    applicant(out, q, fresh);
+    if scope_only {
         status::item(out, false, false, false);
-    } else {
+    } else if skipped > 0 {
         status::missing(
             out,
             biodata::text!("/result/items"),
@@ -117,6 +124,8 @@ fn pma_search_scope(out: &mut Outcome, skipped: u32) {
             Some(Reason::OutOfScope),
         );
         status::item(out, true, false, true);
+    } else {
+        status::search(out);
     }
 }
 
