@@ -2,7 +2,6 @@
 //! A blocked settings read holds a slot: every call rereads its credentials from that file.
 use super::{launch::Environment, mcp::request};
 use crate::runner::transcript::trial as transcript_trial;
-#[cfg(unix)]
 use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
@@ -45,10 +44,13 @@ pub(super) fn trials() -> Vec<Trial> {
 
 fn burst() -> Result<(), String> {
     let environment = Environment::new().map_err(|e| e.to_string())?;
-    // The wait is generous so a loaded machine cannot turn a queued call into a refusal.
+    // The batch checks that all queued replies complete. Its guard just allows host scheduling.
+    let wait = machine_wait(std::time::Duration::from_secs(30)).as_secs();
     environment
-        .config(&json!({"mcp_max_calls":LIMIT, "mcp_queue_wait_seconds":30,
-            "command_timeout_seconds":30}))
+        .config(
+            &json!({"mcp_max_calls":LIMIT, "mcp_queue_wait_seconds":wait,
+            "command_timeout_seconds":wait}),
+        )
         .map_err(|e| e.to_string())?;
     let replay = super::launch::fixtures().join("replies/gene/main");
     let globals = environment.globals(Some(replay.as_path()), false);

@@ -384,7 +384,7 @@ fn truncated_json_download_retains_the_complete_prior_bundle() {
 // Complete-set atomicity remains at the existing public bundle transport boundary.
 mod sets {
     use super::super::support;
-    use super::{Duration, SET_READ_WAIT, machine_wait};
+    use super::{SET_READ_WAIT, machine_wait};
     use biomcp_fetch::{
         BundlePart, BundleSet, Fetch, FetchConfig, Find, Freshness, KeyKind, KeyUse, Keys, Quota,
         Rate, Row, RowFormat, SourceKey,
