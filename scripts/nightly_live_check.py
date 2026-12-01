@@ -4,11 +4,12 @@ import json
 import os
 import shlex
 import subprocess
+import sqlite3
 import sys
 import tempfile
 import time
 
-from hosted_store_age import build_age_check
+from hosted_store_age import hosted_bundles, stale_copies
 
 # One or two public, keyless commands per source family. Keep KEGG and LitSense out.
 CHECKS = (
@@ -186,14 +187,15 @@ def check(executable, args, environment, timeout, attempt):
 
 
 def check_hosted_store(path, libraries):
+    """Return the hosted store's failure lines and a note when it has none."""
+    if path is None:
+        return [], 'hosted store: not checked, set BIOMCP_HOSTED_STORE or pass --hosted-store'
     try:
         with tempfile.TemporaryDirectory(prefix='biomcp-store-check-') as folder:
-            executable = build_age_check(libraries, folder)
-            result = subprocess.run([executable, path], check=False)
-    except (OSError, ValueError) as error:
-        print('FAIL hosted store: ' + one_line(error))
-        return False
-    return result.returncode == 0
+            failures = stale_copies(path, hosted_bundles(libraries, folder), time.time())
+    except (OSError, ValueError, subprocess.SubprocessError, sqlite3.Error) as error:
+        return ['FAIL hosted store: ' + one_line(error)], None
+    return failures, None if failures else 'hosted store: stored copies are within their refresh periods'
 
 
 def main():
@@ -232,12 +234,14 @@ def main():
             else:
                 failures.append('FAIL {}: {}'.format(command, one_line(problem)))
     # Failures come last because the failure mail carries only the end of the log.
-    store_failed = args.hosted_store is not None and not check_hosted_store(args.hosted_store, libraries)
-    for line in failures:
+    store_failures, store_note = check_hosted_store(args.hosted_store, libraries)
+    if store_note:
+        print(store_note)
+    for line in (*store_failures, *failures):
         print(line)
     print('live check: {} of {} commands failed in {:.0f} seconds'.format(
         len(failures), len(CHECKS), time.monotonic() - started))
-    return int(store_failed or bool(failures))
+    return int(bool(store_failures or failures))
 
 
 if __name__ == '__main__':
