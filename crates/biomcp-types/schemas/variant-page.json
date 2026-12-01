@@ -8161,7 +8161,7 @@
               "type": "null"
             }
           ],
-          "description": "Fallback candidates excluded because their reference allele was not confirmed."
+          "description": "Candidates withheld because they could not be confirmed; the reason says which check."
         },
         "filter_terms": {
           "anyOf": [
@@ -8938,14 +8938,15 @@
       "type": "object"
     },
     "Reply_VariantSearchExclusionReason": {
-      "description": "Fixed fallback exclusion reasons.",
+      "description": "Fixed exclusion reasons.",
       "enum": [
-        "reference-unconfirmed"
+        "reference-unconfirmed",
+        "protein-unconfirmed"
       ],
       "type": "string"
     },
     "Reply_VariantSearchExclusions": {
-      "description": "Count of candidates withheld from a fallback search, with a stable reason.",
+      "description": "Count of candidates withheld from this page, with a stable reason.",
       "properties": {
         "count": {
           "description": "Native candidate count, independent of pagination's consumed positions.",

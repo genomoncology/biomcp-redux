@@ -1,6 +1,7 @@
 # 1340 — hosted-refresh-period-zero-guard
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 73f45f10cb5ef329d49d9fc25b581869dd1c273c
 
 Milestone: 10
 
