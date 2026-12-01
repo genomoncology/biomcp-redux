@@ -5,8 +5,13 @@
     reason = "Fixture failures fail the contract"
 )]
 use biomcp_fetch::Input;
+use biomcp_test_support::wait::machine_wait;
 
 use biomcp_test_support::environment as child_environment;
+const OFFLINE_WAIT: Duration = Duration::from_secs(1);
+const BUNDLE_READ_WAIT: Duration = Duration::from_secs(5);
+const CAPTURE_WAIT: Duration = Duration::from_secs(30);
+
 mod support;
 use biomcp_fetch::{
     Bundle, Fetch, FetchConfig, Find, Freshness, KeyKind, KeyUse, Keys, Quota, Rate, Row,
@@ -172,7 +177,7 @@ fn source_failure_retains_stale_rows_but_local_errors_do_not() {
     sync_reply(&f, &b, &server, 200, "", TSV).unwrap();
     let db = rusqlite::Connection::open(&path).unwrap();
     db.execute("UPDATE bundle SET fresh_until=0", []).unwrap();
-    let leg = f.leg(b.spec, f.deadline(Duration::from_secs(5)));
+    let leg = f.leg(b.spec, f.deadline(machine_wait(BUNDLE_READ_WAIT)));
     std::thread::scope(|scope| {
         let call = scope.spawn(|| leg.rows(&b, Find::Exact(KeyKind::Symbol, "BRAF")));
         for _ in 0..3 {
@@ -186,7 +191,7 @@ fn source_failure_retains_stale_rows_but_local_errors_do_not() {
     db.execute_batch("UPDATE bundle SET fresh_until=2147483647; DROP TABLE bundle_key")
         .unwrap();
     assert!(matches!(
-        f.leg(b.spec, f.deadline(Duration::from_secs(1)))
+        f.leg(b.spec, f.deadline(machine_wait(OFFLINE_WAIT)))
             .rows(&b, Find::Exact(KeyKind::Symbol, "BRAF")),
         Err(biomcp_fetch::RequestError::Cache(_))
     ));
@@ -228,7 +233,7 @@ fn recording_replay_replaces_warm_case_rows_once_and_ignores_user_cache() {
             ..Default::default()
         })
         .unwrap();
-        let leg = replay.leg(b.spec, replay.deadline(Duration::from_secs(5)));
+        let leg = replay.leg(b.spec, replay.deadline(machine_wait(BUNDLE_READ_WAIT)));
         let (present, absent) = if round == 0 {
             ("NEW", "BRAF")
         } else {
@@ -255,7 +260,7 @@ fn recording_replay_replaces_warm_case_rows_once_and_ignores_user_cache() {
     .unwrap();
     assert_eq!(
         offline
-            .leg(b.spec, offline.deadline(Duration::from_secs(1)))
+            .leg(b.spec, offline.deadline(machine_wait(OFFLINE_WAIT)))
             .rows(&b, Find::Prefix(KeyKind::Symbol, ""))
             .unwrap()
             .len(),
@@ -286,7 +291,7 @@ impl Child {
         }
     }
     fn finish(&mut self) {
-        let end = std::time::Instant::now() + Duration::from_secs(15);
+        let end = std::time::Instant::now() + machine_wait(Duration::from_secs(15));
         loop {
             if let Some(status) = self.process.try_wait().unwrap() {
                 let mut output = String::new();
@@ -335,7 +340,7 @@ fn bundle_sync_child() {
         source: biomcp_types::Source::PubMed,
         key: KeyUse::None,
         quota: &QUOTA,
-        deadline: Duration::from_secs(10),
+        deadline: machine_wait(Duration::from_secs(10)),
         command_budget: None,
     }));
     let b = Bundle::<Gene> {
@@ -415,7 +420,7 @@ fn bundle_source_and_storage_boundaries_are_checked_before_requests() {
     let path = dir.path().join("cache.sqlite");
     let f = cached(&path);
     assert!(matches!(f.leg(foreign.spec,
-f.deadline(Duration::from_secs(1))).rows(&b,
+f.deadline(machine_wait(OFFLINE_WAIT))).rows(&b,
 Find::Words("x")),
 Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::Rejected));
     assert!(matches!(f.leg(b.spec,
@@ -436,7 +441,7 @@ Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::De
         matches!(offline.sync(&b),Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::Offline)
     );
     assert!(matches!(offline.leg(b.spec,
-offline.deadline(Duration::from_secs(1))).rows(&b,
+offline.deadline(machine_wait(OFFLINE_WAIT))).rows(&b,
 Find::Words("x")),
 Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::Offline));
     assert!(server.requests.try_recv().is_err());
@@ -487,7 +492,7 @@ fn release_large_bundle_capture_round_trips() {
     ordinary.sync(&b).unwrap();
     assert!(matches!(
         ordinary
-            .leg(b.spec, ordinary.deadline(Duration::from_secs(5)))
+            .leg(b.spec, ordinary.deadline(machine_wait(BUNDLE_READ_WAIT)))
             .call(
                 &b.spec.get(b.path),
                 Input::Params(&[]),

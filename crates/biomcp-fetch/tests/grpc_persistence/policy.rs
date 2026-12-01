@@ -1,6 +1,7 @@
 //! Cover source policy, credential containment and capture publication through the checked surface.
 use super::*;
 use biomcp_fetch::{Credential, KeyPlace, Secret, SecretName};
+use biomcp_test_support::wait::machine_wait;
 #[test]
 fn credentials_stay_out_of_requests_recordings_and_offline_reads_without_a_key() -> Check {
     let fixture = Fixture::with_messages(Hold::None, 0, false, false, messages())?;
@@ -24,7 +25,10 @@ fn credentials_stay_out_of_requests_recordings_and_offline_reads_without_a_key()
     let record = Fetch::open(config)?;
     assert!(
         record
-            .leg(source, record.deadline(Duration::from_secs(5)))
+            .leg(
+                source,
+                record.deadline(machine_wait(Duration::from_secs(5)))
+            )
             .grpc_checked(
                 &source.grpc(METHOD).checked(SCHEMA, Freshness::Never),
                 b"private-synthetic-key",

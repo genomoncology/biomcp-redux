@@ -182,7 +182,7 @@ fn a_zero_ceiling_stores_no_replies_and_no_absences() {
     let absent = spec.get("/answer").fresh(Freshness::Minutes(30));
     let error = exchange(&server, 404, "", || {
         fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(&absent, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| received.value)
     })

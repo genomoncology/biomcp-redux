@@ -18,6 +18,8 @@ import zipfile
 from release.test_licenses import write_payloads
 from unittest.mock import patch
 
+from release.test_wait import machine_wait
+
 SCRIPT = Path(__file__).with_name("install.sh").resolve()
 
 
@@ -55,7 +57,7 @@ class Installer(unittest.TestCase):
             else:
                 self.assertEqual(env["PATH"], os.defpath)
             commands = "for tool in mktemp uname unzip cp chmod mv rm tr; do command -v $tool || exit 1; done; command -v curl || command -v wget; command -v sha256sum || command -v shasum || command -v openssl"
-            result = subprocess.run([bash, "-ec", commands], cwd=root, env=env, capture_output=True, text=True, timeout=20)
+            result = subprocess.run([bash, "-ec", commands], cwd=root, env=env, capture_output=True, text=True, timeout=machine_wait(20))
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def setUp(self):
@@ -75,7 +77,7 @@ class Installer(unittest.TestCase):
         uname.chmod(0o755)
 
     def install(self, *args):
-        return subprocess.run(["/bin/bash", str(SCRIPT), *args], env=self.environment, cwd=self.home, capture_output=True, text=True, timeout=20)
+        return subprocess.run(["/bin/bash", str(SCRIPT), *args], env=self.environment, cwd=self.home, capture_output=True, text=True, timeout=machine_wait(20))
 
     def test_help_explains_provenance_and_checksum_before_installation(self):
         result = self.install("--help")

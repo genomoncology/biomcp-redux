@@ -12,6 +12,8 @@ import unittest
 from release.artifacts import wheel
 from release.test_licenses import write_payloads
 
+from release.test_wait import machine_wait
+
 
 def pe(imports, delayed=False):
     data = bytearray(2048)
@@ -52,7 +54,7 @@ class WindowsRuntime(unittest.TestCase):
                     write_payloads(root)
                     wheel(root, binary, record)
                     result = subprocess.run([sys.executable, 'release/gate.py', '--prepared', '--artifacts', str(root),
-                                             '--scratch', str(root / 'scratch')], capture_output=True, text=True, timeout=20)
+                                             '--scratch', str(root / 'scratch')], capture_output=True, text=True, timeout=machine_wait(20))
                     self.assertNotEqual(result.returncode, 0)
                     expected = ('Windows binary requires Visual C++ redistributable: ' + name
                                 if name.lower().endswith('.dll') and not any(char in name for char in '/\\:')

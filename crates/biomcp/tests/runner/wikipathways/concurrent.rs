@@ -1,5 +1,6 @@
 //! Concurrent readers retain one complete catalog while replacement is admitted.
 use super::{Check, Environment, GET, Value, budgets, call, catalog, fs, json, recording, seed};
+use biomcp_test_support::wait::machine_wait;
 pub(super) fn run() -> Check {
     use std::time::{Duration, Instant};
     let env = Environment::new().map_err(|e| e.to_string())?;
@@ -13,7 +14,7 @@ pub(super) fn run() -> Check {
     )?;
     seed(&env, catalog(true, true), catalog(false, true), 200)?;
     let (mut writer, observed, mut command) = writer(&env, &replay)?;
-    let until = Instant::now() + Duration::from_secs(30);
+    let until = Instant::now() + machine_wait(Duration::from_secs(30));
     while fs::metadata(&observed).map_or(true, |m| m.len() == 0) {
         if Instant::now() > until || writer.try_wait().map_err(|e| e.to_string())?.is_some() {
             let _ = writer.kill();

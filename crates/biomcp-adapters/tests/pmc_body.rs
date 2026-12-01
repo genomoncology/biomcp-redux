@@ -1,6 +1,7 @@
 //! Parser security boundary: verify complete text survives fragmenting, outside the adapter API.
 use biomcp_adapters::pmc_oa;
 use biomcp_fetch::{Fetch, FetchConfig, Mode};
+use biomcp_test_support::wait::machine_wait;
 use std::{path::Path, time::Duration};
 #[test]
 fn bounded_parts_preserve_original_unicode_rows_and_escapes()
@@ -11,7 +12,10 @@ fn bounded_parts_preserve_original_unicode_rows_and_escapes()
         mode: Mode::Replay { dir },
         ..FetchConfig::default()
     })?;
-    let leg = fetch.leg(&pmc_oa::SPEC, fetch.deadline(Duration::from_secs(20)));
+    let leg = fetch.leg(
+        &pmc_oa::SPEC,
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
+    );
     let document = pmc_oa::read(&leg, "PMC5606870".parse()?, None)?
         .value
         .ok_or("missing body")?;

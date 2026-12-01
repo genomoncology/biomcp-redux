@@ -5,6 +5,11 @@ import subprocess
 import sys
 import tempfile
 
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
+
 RECORD = {"normalize-car-reason", "normalize-mutalyzer-reason", "normalize-vv-reason", "study-cna-profile"}
 PMIDS = [str(30000000 + n) for n in range(21)]
 CASES = [
@@ -45,9 +50,9 @@ def main():
             os.makedirs(record, exist_ok=True)
         if extra:
             # Also show the reply without recording, so a record-mode failure cannot hide it.
-            plain = subprocess.run([binary] + args, capture_output=True, env=env, timeout=300)
+            plain = subprocess.run([binary] + args, capture_output=True, env=env, timeout=machine_wait(300))
             print(f"\n### {label} (no record) exit={plain.returncode}\n" + plain.stdout.decode("utf-8", "replace")[:6000])
-        result = subprocess.run([binary] + args + extra, capture_output=True, env=env, timeout=300)
+        result = subprocess.run([binary] + args + extra, capture_output=True, env=env, timeout=machine_wait(300))
         out = result.stdout.decode("utf-8", "replace")
         print(f"\n### {label} exit={result.returncode}\nCMD: biomcp {' '.join(args)}")
         try:

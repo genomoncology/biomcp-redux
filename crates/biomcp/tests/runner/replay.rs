@@ -2,6 +2,7 @@
 use super::configuration::{cached, invoke};
 use super::{launch::Environment, mcp};
 use crate::runner::transcript::trial as transcript_trial;
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::fs;
@@ -106,7 +107,7 @@ fn repeat_calls(
         input.write_all(b"\n").map_err(|e| e.to_string())?;
         input.flush().map_err(|e| e.to_string())?;
         let line = rx
-            .recv_timeout(Duration::from_secs(30))
+            .recv_timeout(machine_wait(Duration::from_secs(30)))
             .map_err(|_| "reply watchdog")??;
         let reply: Value = serde_json::from_str(&line).map_err(|e| e.to_string())?;
         let result = reply.get("result").ok_or("missing result")?;
@@ -227,7 +228,7 @@ fn article_sequence(environment: &Environment, globals: &[String]) -> Result<(),
             let mut ids = std::collections::BTreeSet::new();
             for _ in &batch {
                 let line = receiver
-                    .recv_timeout(Duration::from_secs(30))
+                    .recv_timeout(machine_wait(Duration::from_secs(30)))
                     .map_err(|_| "MCP reply watchdog")??;
                 check_article_reply(&line, &batch, &mut ids, &mut pools)?;
             }

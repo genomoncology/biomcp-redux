@@ -6,6 +6,7 @@ use super::{
 use crate::value::replace;
 use biomcp_adapters::{Refusal, cbioportal, cellosaurus, monarch, seer};
 use biomcp_fetch::RequestError;
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::Reason;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
@@ -56,7 +57,10 @@ fn cells() -> Check {
         if !changed {
             return Err("Cellosaurus native search row missing".into());
         }
-        let leg = fetch.leg(&cellosaurus::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &cellosaurus::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let query = serde_json::from_value(json!({"query":"MOLM13","limit":5}))?;
         let page = cellosaurus::search(&leg, &query)?;
         if page.refusals
@@ -94,7 +98,10 @@ fn terms() -> Check {
         if !changed {
             return Err("Monarch native search row missing".into());
         }
-        let leg = fetch.leg(&monarch::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &monarch::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let query = serde_json::from_value(json!({"text":"synthetic","limit":5}))?;
         let page = monarch::phenotype::search(&leg, &query)?;
         if page.refusals
@@ -135,7 +142,10 @@ fn catalog() -> Check {
         if !changed {
             return Err("SEER native catalog rows missing".into());
         }
-        let leg = fetch.leg(&seer::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &seer::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let page = seer::catalog(&leg, 1, 0)?;
         let retained = seer::catalog(&leg, 1, 1)?;
         if page.window.refusals()
@@ -180,7 +190,10 @@ fn series() -> Check {
         if !changed {
             return Err("SEER native statistic row missing".into());
         }
-        let leg = fetch.leg(&seer::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &seer::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let selection = seer::Selection {
             site: "55".parse()?,
             sex: "3".parse()?,
@@ -236,7 +249,10 @@ fn unknown_site() -> Check {
         if !changed {
             return Err("SEER native catalog recording missing".into());
         }
-        let leg = fetch.leg(&seer::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &seer::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let selection = seer::Selection {
             site: "999".parse()?,
             sex: "1".parse()?,
@@ -284,7 +300,10 @@ fn mutations() -> Check {
         if !changed {
             return Err("cBioPortal native mutation row missing".into());
         }
-        let leg = fetch.leg(&cbioportal::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &cbioportal::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let query = serde_json::from_value(json!({
             "input":"rs113488022","source":"cbioportal","gene":"BRAF",
             "study":"msk_impact_2017","profile":"msk_impact_2017_mutations",

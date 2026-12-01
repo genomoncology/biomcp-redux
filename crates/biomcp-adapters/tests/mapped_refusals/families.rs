@@ -2,6 +2,7 @@
 use crate::trial;
 use crate::value::replace;
 use biomcp_adapters::{Refusal, gencc, gnomad, mygene, pubmed};
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -58,7 +59,10 @@ fn mygene_hits() -> Check {
         if !changed {
             return Err("MyGene recording did not contain the selected native row".into());
         }
-        let leg = fetch.leg(&mygene::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &mygene::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mut batches = mygene::genes(&leg, &[biodata::NcbiGeneId::new(201)?]);
         let batch = batches.pop().ok_or("missing MyGene batch")?;
         let rows = batch.result?;
@@ -123,7 +127,10 @@ fn constraints() -> Check {
         if !changed {
             return Err("constraint recording did not contain g0".into());
         }
-        let leg = fetch.leg(&gnomad::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &gnomad::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mut rows = gnomad::constraints(&leg, &["ENSG00000141510".parse()?])?;
         let mapped = rows
             .pop()
@@ -192,7 +199,10 @@ fn submissions() -> Check {
         if synchronized.refusals != sync_expected {
             return Err(format!("GenCC {case}: sync lost its actual decoder rejection").into());
         }
-        let leg = fetch.leg(&gencc::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &gencc::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let (id, symbol) = if case == "absent" {
             ("HGNC:31586", "MIR21")
         } else {
@@ -263,7 +273,10 @@ fn summaries() -> Check {
         if !changed {
             return Err("PubMed recording did not contain summary rows".into());
         }
-        let leg = fetch.leg(&pubmed::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &pubmed::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = pubmed::summaries(
             &leg,
             &[biodata::Pmid::new(17611497)?, biodata::Pmid::new(27959700)?],

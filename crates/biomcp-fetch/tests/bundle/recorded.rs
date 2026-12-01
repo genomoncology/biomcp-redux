@@ -7,7 +7,7 @@ pub(super) fn record_while_cache_refreshes(
     initial: &Fetch,
     record: &Fetch,
 ) {
-    let leg = record.leg(b.spec, record.deadline(Duration::from_secs(30)));
+    let leg = record.leg(b.spec, record.deadline(machine_wait(CAPTURE_WAIT)));
     std::thread::scope(|scope| {
         let call = scope.spawn(|| leg.rows(b, Find::Exact(KeyKind::Symbol, "NEW")));
         let request = server.next();
@@ -22,7 +22,7 @@ pub(super) fn record_while_cache_refreshes(
             "the first recording read must return the newly downloaded row"
         );
     });
-    let live = initial.leg(b.spec, initial.deadline(Duration::from_secs(30)));
+    let live = initial.leg(b.spec, initial.deadline(machine_wait(CAPTURE_WAIT)));
     assert_eq!(
         live.rows(b, Find::Exact(KeyKind::Symbol, "NEW"))
             .unwrap()

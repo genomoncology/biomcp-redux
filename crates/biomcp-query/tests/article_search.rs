@@ -13,6 +13,7 @@ use biomcp_fetch::{
 };
 use biomcp_query::{Ctx, Outcome};
 use biomcp_test_support::recordings as recording_support;
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{ArticlePage, ArticleSearch, ReplyData, Request, Status};
 use std::{path::PathBuf, time::Duration};
 fn recordings(name: &str) -> PathBuf {
@@ -64,7 +65,7 @@ fn query(pool: Option<&str>, offset: u32) -> ArticleSearch {
         .without_access_lookup()
 }
 fn run(fetch: &Fetch, query: ArticleSearch, fresh: bool) -> Outcome {
-    run_within(fetch, query, fresh, Duration::from_secs(20))
+    run_within(fetch, query, fresh, machine_wait(Duration::from_secs(20)))
 }
 fn run_within(fetch: &Fetch, query: ArticleSearch, fresh: bool, budget: Duration) -> Outcome {
     biomcp_query::run(

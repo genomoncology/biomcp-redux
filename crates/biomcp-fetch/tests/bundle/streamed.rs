@@ -87,7 +87,10 @@ fn streamed_part_keeps_emitted_rows_and_refuses_decoded_overflow() {
         reply(&server, &body);
         assert!(call.join().unwrap().is_err(), "accepted decoded overflow");
     });
-    let leg = fetch.leg(exact.spec, fetch.deadline(Duration::from_secs(2)));
+    let leg = fetch.leg(
+        exact.spec,
+        fetch.deadline(machine_wait(Duration::from_secs(2))),
+    );
     let (rows, _) = leg
         .stored_set_rows(&exact, Find::Exact(KeyKind::Symbol, "EGFR"))
         .unwrap();
@@ -123,7 +126,10 @@ fn a_stored_set_over_the_held_ceiling_copies_from_an_older_cache() {
         ..Default::default()
     })
     .unwrap();
-    let leg = next.leg(set.spec, next.deadline(Duration::from_secs(2)));
+    let leg = next.leg(
+        set.spec,
+        next.deadline(machine_wait(Duration::from_secs(2))),
+    );
     let (rows, info) = leg
         .stored_set_rows(&set, Find::Exact(KeyKind::Symbol, "BRAF"))
         .unwrap();

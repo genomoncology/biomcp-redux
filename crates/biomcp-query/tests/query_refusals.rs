@@ -1,4 +1,5 @@
 //! Source refusals survive the shared query request boundary.
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use replay_support::replay;
 use serde_json::Value;
@@ -39,7 +40,7 @@ fn query_resolution() -> Check {
         let mapped = biomcp_query::run(
             &biomcp_query::Ctx {
                 fetch: &fetch,
-                budget: Duration::from_secs(20),
+                budget: machine_wait(Duration::from_secs(20)),
                 fresh: false,
                 drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
                 label_bytes: biomcp_query::LABEL_BYTES,

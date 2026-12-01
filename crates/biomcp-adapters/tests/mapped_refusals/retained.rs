@@ -6,6 +6,7 @@ use super::{
 use crate::value::replace;
 use biomcp_adapters::{Refusal, nci, openfda_label};
 use biomcp_fetch::RequestError;
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::Reason;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
@@ -56,7 +57,7 @@ fn labels() -> Check {
         }
         let leg = fetch.leg(
             &openfda_label::SPEC,
-            fetch.deadline(Duration::from_secs(20)),
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
         );
         let page = openfda_label::get(&leg, &"98b197ea-bca4-427e-8737-97f70a3262bc".parse()?)?;
         if page.window.refusals() != Refusal::None
@@ -96,7 +97,10 @@ fn organizations() -> Check {
         if !changed {
             return Err("NCI native organization records missing".into());
         }
-        let leg = fetch.leg(&nci::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &nci::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let query = serde_json::from_value(json!({"city":"Boston","state":"MA","source":"nci"}))?;
         let result = nci::organization::search(&leg, &query);
         if invalid_record {

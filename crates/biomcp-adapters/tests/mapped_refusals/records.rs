@@ -5,6 +5,7 @@ use super::{
 };
 use crate::value::replace;
 use biomcp_adapters::{Refusal, allele_registry, mutalyzer, reactome, uniprot};
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::json;
 use std::time::Duration;
@@ -52,7 +53,7 @@ fn registry() -> Check {
         }
         let leg = fetch.leg(
             &allele_registry::SPEC,
-            fetch.deadline(Duration::from_secs(20)),
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
         );
         let mapped = allele_registry::normalize(&leg, "NC_000010.10:g.114758349C>T", None)?;
         if mapped.refusals
@@ -92,7 +93,10 @@ fn normalized() -> Check {
         if !changed {
             return Err("Mutalyzer native normalization missing".into());
         }
-        let leg = fetch.leg(&mutalyzer::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &mutalyzer::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = mutalyzer::normalize(&leg, "NM_004333.4:c.1799T>A")?;
         let expected = if case == "identity" {
             Refusal::Refused
@@ -138,7 +142,10 @@ fn proteins() -> Check {
         if !changed {
             return Err("UniProt native protein records missing".into());
         }
-        let leg = fetch.leg(&uniprot::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &uniprot::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = uniprot::proteins(&leg, &["P42771".parse()?, "Q8N726".parse()?])?;
         let expected = if case == "identity" {
             Refusal::Refused
@@ -184,7 +191,10 @@ fn pathways() -> Check {
         if !changed {
             return Err("Reactome native pathway records missing".into());
         }
-        let leg = fetch.leg(&reactome::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &reactome::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = reactome::pathways(&leg, &reactome::MappingId::UniProt("P04637".parse()?))?;
         let expected = if case == "identity" {
             Refusal::Refused

@@ -1,4 +1,5 @@
 //! A public request cannot intentionally break a worker invariant.
+use biomcp_test_support::wait::machine_wait;
 #[test]
 fn panicking_worker_completes_with_internal_error() {
     use super::super::{Event, ReplyVersion, Server};
@@ -27,7 +28,7 @@ fn panicking_worker_completes_with_internal_error() {
         })
         .unwrap();
     let Event::Completed(key, outcome) = receiver
-        .recv_timeout(std::time::Duration::from_secs(5))
+        .recv_timeout(machine_wait(std::time::Duration::from_secs(5)))
         .unwrap()
     else {
         panic!("worker did not send its completion")

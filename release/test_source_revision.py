@@ -6,6 +6,8 @@ import sys
 import tempfile
 import unittest
 
+from release.test_wait import machine_wait
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -26,7 +28,7 @@ class SourceRevision(unittest.TestCase):
                                              cwd=root, env=env, text=True)
             self.assertEqual(status, '')
             result = subprocess.run([sys.executable, 'release/source_revision.py'], cwd=root, env=env,
-                                    capture_output=True, text=True, timeout=30)
+                                    capture_output=True, text=True, timeout=machine_wait(30))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.strip(), subprocess.check_output(
                 ['git', 'rev-parse', 'HEAD'], cwd=root, env=env, text=True).strip())
@@ -48,7 +50,7 @@ class SourceRevision(unittest.TestCase):
                             ['sh', 'release/linux.sh'], ['sh', 'release/matrix.sh'],
                             [sys.executable, 'release/rehearse.py', 'cold', '--report', 'dist/report.json']):
                 with self.subTest(command=command):
-                    result = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True, timeout=30)
+                    result = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True, timeout=machine_wait(30))
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn('dirty source tree', result.stderr)
                     self.assertIn(' M README.md', result.stderr)
@@ -71,7 +73,7 @@ class SourceRevision(unittest.TestCase):
             env = dict(os.environ)
             env.pop('BIOMCP_BUILD_REVISION', None)
             result = subprocess.run([sys.executable, 'release/source_revision.py'], cwd=root, env=env,
-                                    capture_output=True, text=True, timeout=30)
+                                    capture_output=True, text=True, timeout=machine_wait(30))
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(result.stdout, '')
             self.assertIn('?? 000-', result.stderr)

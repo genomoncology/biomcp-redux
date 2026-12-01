@@ -1,5 +1,6 @@
 //! First readers wait for an admitted publisher; no fixture sleeps release it.
 use super::{configuration::invoke, launch::Environment, network_stub::Stub};
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::{fs, io::Write, process::Stdio, sync::mpsc, time::Duration};
@@ -36,7 +37,7 @@ fn first_reader(expires: bool) -> Result<(), String> {
             }
             admitted.send(()).map_err(|e| e.to_string())?;
             publication
-                .recv_timeout(Duration::from_secs(30))
+                .recv_timeout(machine_wait(Duration::from_secs(30)))
                 .map_err(|e| e.to_string())?;
             Ok(body.clone())
         },
@@ -57,7 +58,7 @@ fn first_reader(expires: bool) -> Result<(), String> {
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|e| e.to_string())?;
-    if let Err(error) = admission.recv_timeout(Duration::from_secs(15)) {
+    if let Err(error) = admission.recv_timeout(machine_wait(Duration::from_secs(15))) {
         let _ = child.kill();
         let output = command.wait_with_output(child).map_err(|e| e.to_string())?;
         return Err(format!(
@@ -129,11 +130,11 @@ fn reader(env: &Environment, publish: mpsc::Sender<()>, expires: bool) -> Result
         let admission = if expires {
             // Wait admission is an observation event, never file creation.
             // The deadline can also end during cache access before that event.
-            let end = std::time::Instant::now() + Duration::from_secs(15);
+            let end = std::time::Instant::now() + machine_wait(Duration::from_secs(15));
             loop {
                 if reader_waiting(&observations) {
                     break completion
-                        .recv_timeout(Duration::from_secs(15))
+                        .recv_timeout(machine_wait(Duration::from_secs(15)))
                         .map(Some)
                         .map_err(|e| e.to_string());
                 }
@@ -158,7 +159,7 @@ fn reader(env: &Environment, publish: mpsc::Sender<()>, expires: bool) -> Result
         let value = match admission? {
             Some(result) => result?,
             None => completion
-                .recv_timeout(Duration::from_secs(15))
+                .recv_timeout(machine_wait(Duration::from_secs(15)))
                 .map_err(|e| e.to_string())??,
         };
         let valid = if expires {
@@ -188,7 +189,7 @@ pub(super) fn wait_for_reader(
     path: &std::path::Path,
     completion: &mpsc::Receiver<Result<Value, String>>,
 ) -> Result<(), String> {
-    let end = std::time::Instant::now() + Duration::from_secs(15);
+    let end = std::time::Instant::now() + machine_wait(Duration::from_secs(15));
     loop {
         if reader_waiting(path) {
             return Ok(());
