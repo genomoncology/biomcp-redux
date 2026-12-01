@@ -299,7 +299,7 @@ def run(census, sources, floors):
                     failure = compare(label, measured, floors.get(source, {}).get(group))
                     if failure:
                         failures.append(failure)
-        except (OSError, ValueError, KeyError, TypeError, IndexError, ParseError,
+        except (EOFError, OSError, ValueError, KeyError, TypeError, IndexError, ParseError,
                 subprocess.SubprocessError) as error:
             # Provider text and exception arguments can contain URLs or credentials.
             detail = type(error).__name__
