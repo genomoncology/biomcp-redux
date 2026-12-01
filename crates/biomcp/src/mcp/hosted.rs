@@ -29,15 +29,22 @@ pub(super) fn project(
     out: &mut crate::command::Outcome,
     cx: Context<'_>,
     args: &[OsString],
+    catalog: Option<&super::typed::Catalog>,
 ) -> io::Result<()> {
     if !cx.globals.hosted {
         return Ok(());
     }
     let value = out.value_mut()?;
-    let excluded = super::typed::catalog::excluded(cx)?;
-    help(value, cx, &excluded)?;
-    let path = recovery(value, &excluded)?;
-    next(value, cx, true, Some(&excluded));
+    let exclusions;
+    let excluded = if let Some(catalog) = catalog {
+        catalog.excluded()
+    } else {
+        exclusions = super::typed::catalog::excluded(cx)?;
+        &exclusions
+    };
+    help(value, cx, excluded)?;
+    let path = recovery(value, excluded)?;
+    next(value, cx, true, Some(excluded));
     keep_help(value, path);
     let required = match crate::grammar::parse(cx.root, args)
         .ok()
