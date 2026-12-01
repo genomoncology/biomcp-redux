@@ -23,7 +23,7 @@ fn search(fetch: &Fetch, adjust: fn(ArticleSearch) -> ArticleSearch) -> biomcp_q
     biomcp_query::run(
         &biomcp_query::Ctx {
             fetch,
-            budget: machine_wait(Duration::from_secs(20)),
+            budget: Duration::from_secs(20),
             fresh: false,
             ncbi_email: None,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
