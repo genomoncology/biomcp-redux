@@ -3,19 +3,29 @@ use super::raw;
 use biomcp_fetch::{Leg, Received, RequestError, SourceError};
 use biomcp_types::{AdverseEventSearch, FAERS_SUSPECT_CODE, Reason, Source, openfda_words};
 
+const CANDIDATE_LIMIT: u32 = biomcp_types::SEARCH_PAGE_MAX;
+
+/// Explain how to bring a suspect-role search within the candidate window.
+pub fn limit_guidance() -> String {
+    format!(
+        "FAERS suspect-role searches can check at most {CANDIDATE_LIMIT} candidate reports. \
+         Narrow the receipt date range with --received-from and --received-to."
+    )
+}
+
 pub(super) fn search(
     leg: &Leg<'_>,
     query: &AdverseEventSearch,
     selector: &str,
 ) -> Result<Received<raw::Response>, RequestError> {
-    let limit = biomcp_types::SEARCH_PAGE_MAX;
+    let limit = CANDIDATE_LIMIT;
     let received = super::search::fetch::<raw::Candidate>(leg, selector, 0, limit)?;
     let value = match received.value {
         raw::Response::Page { mut meta, results } => {
             if meta.results.total > u64::from(limit) {
                 return Err(SourceError {
                     source: Source::Faers,
-                    reason: Reason::TooLarge,
+                    reason: Reason::OutOfScope,
                     status: Some(200),
                     tls_cause: None,
                     retry_after: None,
