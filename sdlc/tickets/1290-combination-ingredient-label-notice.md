@@ -1,6 +1,7 @@
 # 1290 — combination-ingredient-label-notice
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 8b8b51b97589ba6adc8f55d0757f1a850984f9ac
 
 Milestone: 10
 
