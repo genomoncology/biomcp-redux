@@ -115,14 +115,10 @@ pub fn profiles(
             &endpoint(id, "molecular-profiles")?,
             Input::Params(&[("projection", Arg::Text("DETAILED"))]),
             Read::<Profiles>::json().cache_if(&|r| {
-                let accepted = r.0.iter().filter(|v| v.value.as_ref().is_some()).count();
-                let refusals = if accepted < r.0.len() {
-                    crate::Refusal::Refused
-                } else {
-                    crate::Refusal::None
-                };
                 r.0.iter().all(|v| v.scope.study_id == *id)
-                    && refusals.identities_admitted(accepted, r.0.len())
+                    && crate::native_window::page_identities_admitted(&r.0, |row| {
+                        row.value.as_ref().is_some()
+                    })
             }),
         )
         .map(|received| (received.value, received.meta))?;
@@ -216,14 +212,10 @@ pub(super) fn list_summaries(
             Read::<SampleLists>::json()
                 .bounded(MAX_SAMPLE_LIST_BYTES, Reason::TooLarge)
                 .cache_if(&|r| {
-                    let accepted = r.0.iter().filter(|v| v.value.as_ref().is_some()).count();
-                    let refusals = if accepted < r.0.len() {
-                        crate::Refusal::Refused
-                    } else {
-                        crate::Refusal::None
-                    };
                     r.0.iter().all(|v| v.scope.study_id == *id)
-                        && refusals.identities_admitted(accepted, r.0.len())
+                        && crate::native_window::page_identities_admitted(&r.0, |row| {
+                            row.value.as_ref().is_some()
+                        })
                 }),
         )
         .map(|received| (received.value, received.meta))?;

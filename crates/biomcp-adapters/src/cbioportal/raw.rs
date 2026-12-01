@@ -92,16 +92,6 @@ reply!(Study, Profile, SampleList, Mutations);
 
 impl Mutations {
     pub(super) fn identities_admitted(&self) -> bool {
-        let accepted = self
-            .0
-            .iter()
-            .filter(|row| row.value.as_ref().is_some())
-            .count();
-        let refusals = if accepted < self.0.len() {
-            crate::Refusal::Refused
-        } else {
-            crate::Refusal::None
-        };
-        refusals.identities_admitted(accepted, self.0.len())
+        crate::native_window::page_identities_admitted(&self.0, |row| row.value.as_ref().is_some())
     }
 }

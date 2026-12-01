@@ -137,17 +137,9 @@ pub fn cells(
                     }
                 })
                 .cache_if(&|r| {
-                    let accepted = r
-                        .cell_lines
-                        .iter()
-                        .filter(|row| row.value.as_ref().is_some_and(Cell::identity_admitted))
-                        .count();
-                    let refusals = if accepted < r.cell_lines.len() {
-                        crate::Refusal::Refused
-                    } else {
-                        crate::Refusal::None
-                    };
-                    refusals.identities_admitted(accepted, r.cell_lines.len())
+                    crate::native_window::page_identities_admitted(&r.cell_lines, |row| {
+                        row.value.as_ref().is_some_and(Cell::identity_admitted)
+                    })
                 }),
         )
         .map(|received| (received.value, received.meta))?;

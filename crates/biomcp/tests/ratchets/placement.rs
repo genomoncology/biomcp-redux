@@ -280,6 +280,10 @@ const ALLOWED: &[(&str, &str)] = &[
         "Prove that missing, malformed and conflicting chapter accessions cannot generate a Bookshelf link.",
     ),
     (
+        "crates/biomcp-adapters/src/native_window.rs",
+        "Check the private cache admission rule for empty, usable, mixed and all-refused native pages.",
+    ),
+    (
         "crates/biomcp-adapters/src/native_text_tests.rs",
         "Show CR, CR-LF and blank-line runs joining to one space through the private source text helper, with other controls still escaped (0961).",
     ),

@@ -1,4 +1,4 @@
-use biodata::{FiniteNumber, HpId, PhenotypeAssociationCount};
+use biodata::{Curie, FiniteNumber, HpId, PhenotypeAssociationCount};
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
@@ -6,6 +6,7 @@ use serde::Deserialize;
 pub(super) struct Node {
     pub problems: Vec<biomcp_types::Problem>,
     pub id: Option<HpId>,
+    foreign_identity: bool,
     pub name: Option<Box<str>>,
     pub category: Box<str>,
     pub namespace: Option<Box<str>>,
@@ -26,7 +27,7 @@ pub(super) struct Node {
 }
 #[derive(Debug, Deserialize)]
 pub(super) struct ReceivedNode {
-    pub id: Option<crate::raw::Field<HpId>>,
+    pub id: Option<crate::raw::Field<Box<str>>>,
     pub name: Option<crate::raw::Field<Box<str>>>,
     pub category: Box<str>,
     pub namespace: Option<Box<str>>,
@@ -47,17 +48,18 @@ pub(super) struct ReceivedNode {
 }
 impl From<ReceivedNode> for Node {
     fn from(row: ReceivedNode) -> Self {
+        let native_id = row.id.as_ref().and_then(crate::raw::Field::as_ref);
+        let id = native_id.and_then(|id| id.parse::<HpId>().ok());
+        let foreign_identity = id.is_none()
+            && native_id.is_some_and(|id| !id.starts_with("HP:") && id.parse::<Curie>().is_ok());
         let mut problems = crate::mapped::Problems {
             source: biomcp_types::Source::Monarch,
-            record: row
-                .id
-                .as_ref()
-                .and_then(crate::raw::Field::as_ref)
-                .and_then(crate::mapped::record),
+            record: id.as_ref().and_then(crate::mapped::record),
             list: Vec::new(),
         };
         Self {
-            id: problems.required_field("id", row.id),
+            id: problems.required("id", id),
+            foreign_identity,
             category: row.category,
             namespace: row.namespace,
             name: problems.required_field("name", row.name),
@@ -123,6 +125,13 @@ pub(super) struct Page {
     pub offset: u32,
     pub total: u64,
     pub items: Vec<Node>,
+}
+impl Page {
+    pub(super) fn identities_admitted(&self) -> bool {
+        // A qualified ID outside HP is a scope mismatch even without a namespace field.
+        self.items.iter().all(|node| !node.foreign_identity)
+            && crate::native_window::page_identities_admitted(&self.items, |node| node.id.is_some())
+    }
 }
 impl Reply for Page {
     fn check(&self) -> Result<(), BadReply> {

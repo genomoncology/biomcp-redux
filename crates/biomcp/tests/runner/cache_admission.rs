@@ -3,6 +3,7 @@
 mod car;
 mod cases;
 mod controls;
+mod search;
 use super::{
     assertions, case_data::read_case, launch, network_stub::Stub, schema::Registry, transcript,
     variant,
@@ -26,7 +27,11 @@ struct Owner {
     optional: &'static str,
 }
 pub(super) fn trials() -> Vec<Trial> {
-    car::trials().into_iter().chain(owner_trials()).collect()
+    car::trials()
+        .into_iter()
+        .chain(search::trials())
+        .chain(owner_trials())
+        .collect()
 }
 fn owner_trials() -> Vec<Trial> {
     cases::OWNERS
