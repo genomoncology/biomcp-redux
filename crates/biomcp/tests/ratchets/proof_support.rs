@@ -111,6 +111,47 @@ pub(super) fn check_inventory_mutations() -> Check {
         validate(&current.to_string()).is_err(),
         "duplicate pending entry passed"
     );
+    check_inventory_counts()
+}
+
+fn check_inventory_counts() -> Check {
+    let tree = tree()?;
+    let root = tree.path();
+    let slack = super::module_shape::limits(root, 0, 1)
+        .expect_err("unused module doc allowance must fail")
+        .to_string();
+    assert!(slack.contains("lower the allowance from 1"), "{slack}");
+    let mut inventory = serde_json::from_str(include_str!("adapter_value_audit.json"))?;
+    let entry = audit_sites(&mut inventory)?
+        .iter()
+        .find(|entry| entry.get("site").and_then(serde_json::Value::as_str) == Some("file line limit"))
+        .ok_or("missing file limit for proof")?;
+    let path = entry
+        .get("path")
+        .and_then(serde_json::Value::as_str)
+        .ok_or("missing file path")?;
+    let maximum: usize = entry
+        .get("maximum")
+        .and_then(serde_json::Value::as_u64)
+        .ok_or("missing file allowance")?
+        .try_into()?;
+    put(
+        root,
+        "crates/biomcp/tests/ratchets/adapter_value_audit.json",
+        &serde_json::json!({"sites":[entry]}).to_string(),
+    )?;
+    put(root, path, &"// Adapter line\n".repeat(maximum))?;
+    super::source::check(root)?;
+    put(root, path, &"// Adapter line\n".repeat(maximum - 1))?;
+    let slack = super::source::check(root)
+        .expect_err("unused audit allowance passed")
+        .to_string();
+    assert!(slack.contains("allowance"), "{slack}");
+    fs::remove_file(root.join(path))?;
+    let stale = super::source::check(root)
+        .expect_err("allowance for removed file passed")
+        .to_string();
+    assert!(stale.contains("stale audit allowance"), "{stale}");
     Ok(())
 }
 
