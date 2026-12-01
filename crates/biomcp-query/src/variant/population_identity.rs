@@ -9,12 +9,12 @@ use biomcp_types::{
 
 fn native_coordinate(query: &VariantGet) -> Option<&str> {
     let id = query.input().as_str();
-    let id = id.strip_prefix("chr").unwrap_or(id);
     let (chromosome, _) = id.split_once('-')?;
+    let chromosome = biodata::parse_chromosome(chromosome).ok()?;
     (query.build() == Some(Build::GRCh38)
         && query.input().coordinate_form()
-        && !matches!(chromosome, "M" | "MT"))
-    .then_some(id)
+        && chromosome.number() != 25)
+        .then(|| biodata::without_chr_prefix(id))
 }
 
 pub(super) fn use_native_coordinate(fetch: &biomcp_fetch::Fetch, query: &VariantGet) -> bool {

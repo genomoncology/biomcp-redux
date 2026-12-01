@@ -5,11 +5,12 @@ use super::raw::{Hit, SourceChromosome, SourceSpan};
 use biodata::Build;
 
 pub(super) fn source_build(hit: &Hit) -> Option<Build> {
-    let (chromosome, expression) = hit.id.as_str().strip_prefix("chr")?.split_once(":g.")?;
+    let (chromosome, expression) = hit.id.as_str().split_once(":g.")?;
     let SourceChromosome::Name(source_chromosome) = hit.chrom.as_ref()? else {
         return None;
     };
-    if source_chromosome.as_str() != chromosome {
+    let chromosome = biodata::parse_chromosome(chromosome).ok()?;
+    if biodata::parse_chromosome(source_chromosome.as_str()).ok()? != chromosome {
         return None;
     }
     let (position, _) = literal_span(expression)?;
@@ -56,7 +57,7 @@ fn literal_span(expression: &str) -> Option<(u64, &str)> {
 /// Source metadata alone qualifies the exact forward-reference SNV lookup.
 pub(super) fn reference_locus(hit: &Hit) -> Option<(&str, Build, u64, &str)> {
     let build = source_build(hit)?;
-    let (chromosome, expression) = hit.id.as_str().strip_prefix("chr")?.split_once(":g.")?;
+    let (chromosome, expression) = hit.id.as_str().split_once(":g.")?;
     let (position, reference) = literal_span(expression)?;
     Some((chromosome, build, position, reference))
 }

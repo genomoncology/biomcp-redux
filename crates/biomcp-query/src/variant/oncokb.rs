@@ -95,11 +95,7 @@ fn genomic(row: &VariantHeader, build: Build) -> Option<String> {
         let chromosome = if let Some(allele) = &r.allele {
             biodata::Chromosome::from_accession(allele.location().sequence, build).ok()?
         } else {
-            reference
-                .strip_prefix("chr")
-                .unwrap_or(reference)
-                .parse()
-                .ok()?
+            biodata::parse_chromosome(reference).ok()?
         };
         Some(format!("{}:{body}", chromosome.name()))
     })
@@ -142,11 +138,7 @@ pub(super) fn input_genomic(query: &VariantGet, build: Build) -> Option<String> 
     let chromosome = if let Ok(accession) = reference.parse::<biodata::Accession>() {
         biodata::Chromosome::from_accession(accession, build).ok()?
     } else {
-        reference
-            .strip_prefix("chr")
-            .unwrap_or(reference)
-            .parse()
-            .ok()?
+        biodata::parse_chromosome(reference).ok()?
     };
     Some(format!("{}:{body}", chromosome.name()))
 }

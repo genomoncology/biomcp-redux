@@ -14,7 +14,6 @@ use biodata::{
 #[macro_use]
 mod response_page;
 mod chromosome;
-pub use chromosome::parse_chromosome;
 mod latin;
 mod paged;
 pub use latin::latin_base;

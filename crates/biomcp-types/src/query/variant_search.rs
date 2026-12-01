@@ -1,6 +1,7 @@
 use super::ProteinQuery;
 use super::gene::{QueryInvalid, present};
-use crate::{Build, GeneSymbol, Text, parse_chromosome, text_value};
+use crate::chromosome::parse_named_chromosome;
+use crate::{Build, GeneSymbol, Text, text_value};
 use biodata::CodingChange;
 use serde::{Deserialize, Serialize};
 use std::{fmt, str::FromStr};
@@ -35,7 +36,7 @@ impl FromStr for VariantRegion {
             .split_once(':')
             .ok_or_else(|| QueryInvalid::new(&["region"]))?;
         let chromosome =
-            parse_chromosome(chromosome).ok_or_else(|| QueryInvalid::new(&["region"]))?;
+            parse_named_chromosome(chromosome).ok_or_else(|| QueryInvalid::new(&["region"]))?;
         let (start, end) = bounds
             .split_once('-')
             .ok_or_else(|| QueryInvalid::new(&["region"]))?;

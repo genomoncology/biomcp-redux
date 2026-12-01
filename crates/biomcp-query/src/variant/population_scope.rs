@@ -43,7 +43,10 @@ fn outside(notation: &str) -> bool {
         return false;
     };
     let reference = reference.split('(').next().unwrap_or(reference);
-    if body.starts_with("m.") || matches!(reference, "NC_012920.1" | "chrM" | "chrMT") {
+    let chromosome = biodata::parse_chromosome(reference).ok().or_else(|| {
+        biodata::Chromosome::from_accession(reference.parse().ok()?, biodata::Build::GRCh38).ok()
+    });
+    if body.starts_with("m.") || chromosome.is_some_and(|chromosome| chromosome.number() == 25) {
         return true;
     }
     // HGVS repeat and copy counts follow the motif or the end of a range.

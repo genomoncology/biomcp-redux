@@ -1,4 +1,5 @@
-use crate::{Error, parse_chromosome, text_value};
+use crate::chromosome::parse_named_chromosome;
+use crate::{Error, text_value};
 use std::{borrow::Cow, fmt, str::FromStr};
 /// Published rsID, CAid, clinvar:N, VCV accession, reference-qualified HGVS,
 /// chromosome genomic HGVS, or VCF-style chromosome-position-reference-alternate coordinates.
@@ -173,7 +174,7 @@ impl VariantInput {
         let [chromosome, position, reference, alternate] = parts.as_slice() else {
             return None;
         };
-        let chromosome = parse_chromosome(chromosome)?;
+        let chromosome = parse_named_chromosome(chromosome)?;
         let start: u64 = position.parse().ok()?;
         let end = start.checked_add(reference.len() as u64 - 1)?;
         let range = if start == end {
@@ -229,7 +230,7 @@ impl VariantInput {
         }
         if matches!(self.kind, InputKind::Chromosome)
             && let Some((reference, body)) = self.as_str().split_once(':')
-            && let Some(chromosome) = parse_chromosome(reference)
+            && let Some(chromosome) = parse_named_chromosome(reference)
         {
             let canonical = format!("chr{}", chromosome.name());
             if canonical != reference {
@@ -294,7 +295,7 @@ impl VariantInput {
 }
 fn coordinates(value: &str) -> Option<InputKind> {
     let mut parts = value.split('-');
-    let chromosome = parse_chromosome(parts.next()?)?;
+    let chromosome = parse_named_chromosome(parts.next()?)?;
     let position = parts.next()?;
     let start: u64 = position.parse().ok()?;
     let reference = parts.next()?;

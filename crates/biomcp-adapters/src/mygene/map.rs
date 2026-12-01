@@ -57,7 +57,7 @@ pub(super) fn interval(
     // https://beta.ensembl.org/help/articles/accessing-ensembl-s-refget-services
     Some(GenomicInterval {
         build: Some(build),
-        chromosome: crate::raw::chromosome(&value.chr?.value()?)?,
+        chromosome: biodata::parse_chromosome(&value.chr?.value()?).ok()?,
         span: Span0::new(start - 1, end).ok()?,
         strand,
     })
