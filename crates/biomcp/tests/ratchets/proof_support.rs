@@ -119,7 +119,8 @@ fn check_inventory_counts() -> Check {
     let tree = tree()?;
     let root = tree.path();
     let slack = super::module_shape::limits(root, 0, 1)
-        .expect_err("unused module doc allowance must fail")
+        .err()
+        .ok_or("unused module doc allowance must fail")?
         .to_string();
     assert!(slack.contains("lower the allowance from 1"), "{slack}");
     let path = "crates/biomcp-adapters/src/example/details.rs";
@@ -130,12 +131,14 @@ fn check_inventory_counts() -> Check {
     check()?;
     put(root, path, &"// Adapter line\n".repeat(301))?;
     let slack = check()
-        .expect_err("unused audit allowance passed")
+        .err()
+        .ok_or("unused audit allowance passed")?
         .to_string();
     assert!(slack.contains("measured 301, allowance 302"), "{slack}");
     fs::remove_file(root.join(path))?;
     let stale = check()
-        .expect_err("allowance for removed file passed")
+        .err()
+        .ok_or("allowance for removed file passed")?
         .to_string();
     assert!(stale.contains("stale audit allowance"), "{stale}");
     Ok(())
