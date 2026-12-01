@@ -4337,8 +4337,8 @@ Form: protein features ACCESSION; not --accession.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
 - `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
-- `--position`: Source one-based residue; zero fails during deserialization. Value form: integer; example: --position 25.
-- `--type`: Exact UniProt source label, without an alias map. Value form: string; example: --type Chain.
+- `--position`: Source one-based residue; zero fails during deserialization. Value form: integer; example: --position 1.
+- `--type`: Exact UniProt source label, without an alias map. Value form: string; example: --type 'Transit peptide'.
 
 ## biomcp protein isoforms
 
