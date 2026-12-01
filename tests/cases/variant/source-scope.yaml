@@ -77,6 +77,12 @@ steps:
     expect:
       /sources/0/source: car
       /sources/0/reason: offline
+  - run: [get, variant, "NC_000004.12:g.3074876CAG[__]", population]
+    offline: true
+    exit: 4
+    expect:
+      /sources/0/source: car
+      /sources/0/reason: offline
   - run: [get, variant, "NC_012920.1:m.12015?", population]
     offline: true
     exit: 4

@@ -73,9 +73,27 @@ fn repeat_count(body: &str) -> bool {
         && body
             .split_once('[')
             .and_then(|(_, raw)| raw.strip_suffix(']'))
-            .is_some_and(|count| {
-                !count.is_empty() && count.bytes().all(|b| b"0123456789_()?".contains(&b))
-            })
+            .is_some_and(checked_count)
+}
+
+fn checked_count(count: &str) -> bool {
+    let number = |text: &str| {
+        text.bytes()
+            .all(|byte| byte.is_ascii_digit())
+            .then(|| text.parse::<u32>().ok())
+            .flatten()
+            .filter(|count| *count > 0)
+    };
+    if let Some((start, end)) = count
+        .strip_prefix('(')
+        .and_then(|range| range.strip_suffix(')'))
+        .and_then(|range| range.split_once('_'))
+    {
+        return number(start)
+            .zip(number(end))
+            .is_some_and(|(start, end)| start <= end);
+    }
+    count == "?" || number(count).is_some()
 }
 
 // gnomAD classifies structural spans starting at 50 bp.
