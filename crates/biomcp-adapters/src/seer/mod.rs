@@ -94,6 +94,7 @@ pub struct Page<T> {
     pub selectors: Box<[biodata::StatisticSelector]>,
 }
 /// A filtered site page and the publisher's unfiltered site count.
+#[derive(Debug)]
 pub struct CatalogPage {
     /// Matching sites and returned selector metadata.
     pub page: Page<DiseaseSite>,
