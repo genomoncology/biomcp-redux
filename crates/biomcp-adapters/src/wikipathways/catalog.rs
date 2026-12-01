@@ -29,6 +29,8 @@ const CATALOGS: BundleSet<CatalogRow> = BundleSet {
     row: PhantomData,
 };
 
+pub(super) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&CATALOGS];
+
 /// Download both metadata catalogs and publish their checked pair atomically.
 pub fn sync(fetch: &Fetch) -> Result<crate::Mapped<WikiPathwaysSync>, RequestError> {
     let info = fetch.sync_set(&CATALOGS)?;

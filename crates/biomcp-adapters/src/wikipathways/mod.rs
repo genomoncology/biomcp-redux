@@ -1,5 +1,6 @@
 //! Publisher policy for explicit WikiPathways catalog synchronization.
 mod catalog;
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = catalog::SCHEDULED;
 mod catalog_row;
 mod gpml;
 mod gpml_raw;

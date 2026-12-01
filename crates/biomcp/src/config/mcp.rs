@@ -41,3 +41,11 @@ pub(crate) fn mcp_catalog(globals: &Globals, settings: &Settings) -> McpCatalog 
         })
         .unwrap_or_default()
 }
+
+pub(crate) fn hosted_bundle_refresh(settings: &Settings) -> Option<Option<std::time::Duration>> {
+    let file = super::configured(settings).ok().flatten()?;
+    file.hosted_bundle_refresh.unwrap_or(false).then(|| {
+        file.hosted_bundle_refresh_interval_seconds
+            .map(|seconds| std::time::Duration::from_secs(seconds.get().into()))
+    })
+}

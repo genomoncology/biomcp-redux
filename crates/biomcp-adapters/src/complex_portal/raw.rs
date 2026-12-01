@@ -46,9 +46,7 @@ pub(super) struct Detail {
 }
 impl Reply for Detail {
     fn check(&self) -> Result<(), BadReply> {
-        if taxon(&self.species).is_ok_and(|value| value == Some(9606))
-            && self.participants.iter().all(Member::valid)
-        {
+        if taxon(&self.species).is_ok() && self.participants.iter().all(Member::valid) {
             Ok(())
         } else {
             Err(BadReply)

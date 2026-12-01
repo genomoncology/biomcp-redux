@@ -92,13 +92,23 @@ fn read(leg: &Leg<'_>, id: &UniProtIsoform) -> Result<Option<Native>, RequestErr
 
 /// Read a card, following a unique native merge target by checked accession.
 pub fn lookup(leg: &Leg<'_>, id: &UniProtIsoform) -> Result<Lookup, RequestError> {
+    find(leg, id, true)
+}
+
+/// Read a scoped entry without substituting a merged accession.
+pub fn lookup_exact(leg: &Leg<'_>, id: &UniProtIsoform) -> Result<Lookup, RequestError> {
+    find(leg, id, false)
+}
+
+fn find(leg: &Leg<'_>, id: &UniProtIsoform, follow_merge: bool) -> Result<Lookup, RequestError> {
     let mut native = read(leg, id)?;
     let mut requested = id.clone();
-    if let Some(Native::Inactive(Inactive {
-        primary_accession,
-        inactive_reason: InactiveReason::Merged { targets },
-        ..
-    })) = &native
+    if follow_merge
+        && let Some(Native::Inactive(Inactive {
+            primary_accession,
+            inactive_reason: InactiveReason::Merged { targets },
+            ..
+        })) = &native
         && primary_accession == id
         && let [target] = targets.as_slice()
         && target != id

@@ -38,6 +38,9 @@ impl Leg<'_> {
 
     /// Find checked rows, synchronizing absent or stale data when policy permits.
     pub fn rows<R: Row>(&self, bundle: &Bundle<R>, find: Find<'_>) -> Result<Vec<R>, RequestError> {
+        if self.fetch.hosted || matches!(find, Find::Then(..)) {
+            return self.rows_with_info(bundle, find).map(|(rows, _)| rows);
+        }
         self.report_read_deadline(
             self.prepare_rows(bundle)
                 .and_then(|cache| decode(cache.bundle_rows(bundle.name, find, self.budget())?)),
@@ -53,6 +56,7 @@ impl Leg<'_> {
             let snapshot = cache
                 .stored_bundle(bundle.name, find, self.budget())?
                 .ok_or_else(|| self.failure(Reason::Unavailable, None))?;
+            self.hosted_bundle_date(&snapshot.meta);
             Ok((decode(snapshot.rows)?, store::info(bundle, &snapshot.meta)))
         }))
     }
@@ -90,8 +94,11 @@ impl Leg<'_> {
             .as_ref()
             .is_some_and(|names| !names.contains(bundle.name));
         let forced = replay || force_fresh || matches!(self.fetch.mode, Mode::Record { .. });
-        let background = old.is_some() && !fresh && !forced && self.background_read(bundle);
-        if background {
+        let background = old.is_some()
+            && !fresh
+            && !forced
+            && (self.fetch.hosted || self.background_read(bundle));
+        if background && !self.fetch.hosted {
             self.past_refresh(old.as_ref().and_then(|meta| meta.retrieved_at));
         }
         if !offline && !background && (!fresh || forced) {
@@ -127,7 +134,7 @@ impl Leg<'_> {
                 ("bundle", true, &url, crate::Provenance::default(), None),
             );
         }
-        if offline && !fresh {
+        if offline && !fresh && !self.fetch.hosted {
             self.past_refresh(old.as_ref().and_then(|meta| meta.retrieved_at));
         }
         Ok(cache)
@@ -264,7 +271,9 @@ impl Leg<'_> {
             )
         })?;
         let rows = decode(rows)?;
-        if meta.fresh_until <= crate::cache::now() {
+        if self.fetch.hosted {
+            self.hosted_bundle_date(&meta);
+        } else if meta.fresh_until <= crate::cache::now() {
             self.past_refresh(meta.retrieved_at);
         }
         let mut info = store::info(bundle, &meta);
@@ -274,6 +283,16 @@ impl Leg<'_> {
         }
         Ok((rows, info))
     }
+    fn hosted_bundle_date(&self, meta: &store::Meta) {
+        if self.fetch.hosted {
+            if meta.fresh_until <= crate::cache::now() {
+                self.past_refresh(meta.retrieved_at);
+            } else if self.fetch.config.hosted_bundle_refresh {
+                self.hosted_copy_date(meta.retrieved_at, false);
+            }
+        }
+    }
+
     pub(super) fn report_read_deadline<T>(
         &self,
         result: Result<T, RequestError>,

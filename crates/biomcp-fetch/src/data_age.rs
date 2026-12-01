@@ -29,28 +29,38 @@ impl Leg<'_> {
         }
     }
     /// Report a validated local copy past its refresh date.
-    /// A hosted server serves a pinned snapshot its callers cannot refresh, so the
-    /// reply stays complete and states the copy's date. Elsewhere it stays partial.
+    /// Hosted reads remain complete and state the selected copy's retrieval date.
     pub(crate) fn past_refresh(&self, retrieved_at: Option<i64>) {
+        if self.fetch.hosted {
+            self.hosted_copy_date(retrieved_at, true);
+        } else {
+            self.report
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .stale = true;
+        }
+    }
+
+    pub(crate) fn hosted_copy_date(&self, retrieved_at: Option<i64>, stale: bool) {
+        let retrieved = retrieved_at
+            .and_then(utc_date)
+            .unwrap_or_else(|| "on an unknown date".into());
+        let message = if stale {
+            format!(
+                "Local copy retrieved {retrieved}, past its refresh date. This hosted server answers from that copy."
+            )
+        } else {
+            format!("Local copy retrieved {retrieved}.")
+        };
+        let notice = SourceNotice::RequestGuidance {
+            data_date: None,
+            message: message.into(),
+            retry_after_seconds: None,
+        };
         let mut report = self
             .report
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if !self.fetch.hosted {
-            report.stale = true;
-            return;
-        }
-        let retrieved = retrieved_at
-            .and_then(utc_date)
-            .unwrap_or_else(|| "on an unknown date".into());
-        let notice = SourceNotice::RequestGuidance {
-            data_date: None,
-            message: format!(
-                "Local copy retrieved {retrieved}, past its refresh date. This hosted server answers from that copy."
-            )
-            .into(),
-            retry_after_seconds: None,
-        };
         if !report.data_notices.contains(&notice) {
             report.data_notices.push(notice);
         }

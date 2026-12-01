@@ -6,8 +6,8 @@ use biomcp_fetch::{Deadline, RequestError, SourceError};
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    PageInfo, ProteinComplexMembersQuery, ProteinDomainsQuery, ProteinRelationQuery, ReplyData,
-    Request, Source, StepKind,
+    PageInfo, ProteinComplexMembersQuery, ProteinDomainsQuery, ProteinRelationQuery, Reason,
+    ReplyData, Request, Source, SourceStatus, StepKind,
 };
 mod saved;
 use saved::Saved;
@@ -65,7 +65,13 @@ impl Selection {
         }
     }
     fn key(&self) -> Result<Vec<u8>, RequestError> {
-        source_snapshot::key("protein-source-relations", &self.request(None))
+        // Old domain pools predate the check for unreviewed InterPro entries.
+        let namespace = if matches!(self, Self::Domains(_)) {
+            "protein-reviewed-domains"
+        } else {
+            "protein-source-relations"
+        };
+        source_snapshot::key(namespace, &self.request(None))
     }
     pub(super) fn empty(&self) -> ReplyData {
         match self {
@@ -191,7 +197,12 @@ fn load(
         };
         let mut source = status::source(q.source(), leg.finish(), error);
         source.notices.extend(omitted);
+        let absent = mark_absence(q, &mut source, error.and_then(status::reason));
         out.sources.push(source);
+        if absent {
+            status::item(out, false, false, false);
+            return Ok(None);
+        }
         let saved = match result {
             Ok(saved) => saved,
             Err(error) => {
@@ -207,6 +218,30 @@ fn load(
         (saved, pool.map(|p| p.info))
     };
     Ok(Some(loaded))
+}
+
+fn mark_absence(
+    q: &Selection,
+    source: &mut biomcp_types::SourceOutcome,
+    reason: Option<Reason>,
+) -> bool {
+    match (q, reason) {
+        (_, Some(Reason::OutOfScope)) => {
+            source.set_status(SourceStatus::Skipped(reason));
+            source.guide(match q {
+                Selection::Domains(_) => {
+                    "BioMCP covers InterPro matches for reviewed human proteins only."
+                }
+                _ => "BioMCP covers human Complex Portal complexes only.",
+            });
+            true
+        }
+        (Selection::Members(_), Some(Reason::NotFound)) => {
+            source.set_status(SourceStatus::Ok);
+            true
+        }
+        _ => false,
+    }
 }
 
 fn unintegrated_notice(
