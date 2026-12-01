@@ -353,15 +353,18 @@ impl VariantSearch {
         })
         .ok()
     }
-    /// Inspect one unchanged source record without assigning an assembly.
+    /// Inspect one unchanged source record on the index that returned it.
     /// <https://docs.myvariant.info/en/latest/doc/variant_query_service.html#fielded-queries>
-    pub fn source_record(id: &crate::VariantInput) -> Result<Self, QueryInvalid> {
+    pub fn source_record(
+        id: &crate::VariantInput,
+        build: Option<Build>,
+    ) -> Result<Self, QueryInvalid> {
         Self::try_from(Fields {
             gene: None,
             protein: None,
             coding: None,
             region: None,
-            build: None,
+            build,
             query: Some(format!("_id:\"{}\"", literal(id.as_str())).parse()?),
             source: Some(VariantSearchSource::Myvariant),
             review_status: None,

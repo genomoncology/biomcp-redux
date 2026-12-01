@@ -1,6 +1,7 @@
 # 1276 — adverse-event-count-partial-on-unfinished-names
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 8f02a7b10838ed876e237fc34e447364cf386abf
 
 Milestone: 10
 
