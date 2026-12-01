@@ -1,9 +1,9 @@
 //! A drug search that widens its typed name: the names are looked up once, kept with the chosen
 //! discovery step for later pages, and named in one notice on the searched source.
-use crate::{Ctx, Outcome, drug::search_names, source_snapshot};
+use crate::{Ctx, Outcome, drug::search_names, source_snapshot, status};
 use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
-use biomcp_types::{DrugSearch, Paged, ReplyData, Request, SourceNotice, StepKind};
+use biomcp_types::{DrugSearch, Paged, ReplyData, Request, SourceNotice, Status, StepKind};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 #[derive(Serialize, Deserialize)]
@@ -14,6 +14,9 @@ pub(super) struct Saved<S> {
     problems: Vec<biomcp_types::Problem>,
     /// Why the typed name stayed as typed, for the one notice on the searched source.
     unsettled: Vec<String>,
+    /// Older snapshots carry this outcome only in the unsettled reason.
+    #[serde(default)]
+    unfinished: Option<bool>,
     /// Each stated name left out with its short reason, for the same notice.
     left_out: Vec<String>,
     /// The discovery step chosen on the first page, for sources with more than one.
@@ -23,6 +26,14 @@ pub(super) struct Saved<S> {
 }
 
 impl<S> Saved<S> {
+    fn unfinished(&self) -> bool {
+        self.unfinished.unwrap_or_else(|| {
+            self.unsettled
+                .iter()
+                .any(|why| why == search_names::UNFINISHED)
+        })
+    }
+
     /// Keep the typed name alone for this and later pages, after the provider refused the group.
     pub(super) fn reject(&mut self, query: &DrugSearch) {
         self.names = query.query().cloned().into_iter().collect();
@@ -108,6 +119,7 @@ fn resolve<'a, S>(
         sources: found.sources,
         problems: found.problems,
         unsettled: found.unsettled,
+        unfinished: Some(found.failed),
         left_out: found.left_out,
         step: None,
         rejected: false,
@@ -162,8 +174,13 @@ pub(super) fn missing(query: &DrugSearch, out: &mut Outcome) {
 pub(super) fn finish<S>(query: &DrugSearch, saved: Saved<S>, searched: &str, out: &mut Outcome) {
     let source = query.source().source();
     if let Some(input) = query.query()
-        && let Some(outcome) = out.sources.iter_mut().find(|s| s.source == source)
+        && let Some((index, outcome)) = out
+            .sources
+            .iter_mut()
+            .enumerate()
+            .find(|(_, s)| s.source == source)
     {
+        let notice = outcome.notices.len();
         outcome.notices.push(SourceNotice::DrugNameSearch {
             input: input.clone(),
             names: saved.names.clone().into(),
@@ -175,6 +192,13 @@ pub(super) fn finish<S>(query: &DrugSearch, saved: Saved<S>, searched: &str, out
             )
             .into(),
         });
+        if saved.unfinished() && out.status() != Status::Failed {
+            status::item(out, true, false, true);
+            let at = format!("/sources/{index}/notices/{notice}")
+                .parse()
+                .unwrap_or_else(|_| biodata::text!("/sources"));
+            status::missing(out, at, source, None);
+        }
     }
     // The searched source's own outcome stands; a lookup that read it stays out of the reply.
     out.sources.extend(

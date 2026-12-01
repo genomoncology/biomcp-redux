@@ -127,9 +127,7 @@ pub(crate) fn resolve<'a>(
                 let mut listed = kept.names.clone();
                 listed.sort_by_key(lowered);
                 record_evidence(out, evidence, input, &listed, message);
-                failed.retain(|row| row.state == SourceState::Failed);
-                skip_failed(&mut failed);
-                retain_evidence(out, failed);
+                retain_unfinished(out, failed);
                 out.problems.extend(problems);
                 return Resolved {
                     left_out: kept.left_out(),
@@ -437,13 +435,25 @@ fn skip_failed(evidence: &mut [SourceOutcome]) {
     }
 }
 
+fn retain_unfinished(out: &mut Outcome, mut evidence: Vec<SourceOutcome>) {
+    evidence.retain(|row| {
+        matches!(
+            row.state,
+            SourceState::Failed | SourceState::Syncing | SourceState::Stale
+        )
+    });
+    skip_failed(&mut evidence);
+    retain_evidence(out, evidence);
+}
+
 fn retain_evidence(out: &mut Outcome, evidence: Vec<SourceOutcome>) {
     for source in evidence {
-        // MyChem can fail its own lookup and still supply ChEMBL's names on a later read.
-        if let Some(existing) = out.sources.iter_mut().find(|s| {
-            s.source == source.source
-                && (s.state == SourceState::Skipped) == (source.state == SourceState::Skipped)
-        }) {
+        // MyChem can leave one lookup unfinished and still supply names through ChEMBL.
+        if let Some(existing) = out
+            .sources
+            .iter_mut()
+            .find(|s| s.source == source.source && s.state == source.state)
+        {
             status::retain_source_state(existing, &source);
         } else {
             out.sources.push(source);
@@ -565,4 +575,20 @@ pub(crate) fn alternatives(names: &[Text], input: &Text) -> Text {
         })
         .collect();
     Text::new(&format!("({})", terms.join(" OR "))).unwrap_or_else(|_| input.clone())
+}
+
+// The current name providers have no replayable syncing response.
+#[cfg(test)]
+#[test]
+fn name_fallback_retains_unfinished_lookups() {
+    let source = DrugSource::Mychem.source();
+    let row = |state| biomcp_adapters::registry::outcome(source, state);
+    for state in [SourceStatus::Syncing, SourceStatus::Stale(None)] {
+        let mut out = status::empty(ReplyData::PoolError { mismatch: false });
+        out.sources.push(row(SourceStatus::Ok));
+        retain_unfinished(&mut out, vec![row(state)]);
+        assert_eq!(out.sources.len(), 2);
+        assert_eq!(out.sources[0].status(), SourceStatus::Ok);
+        assert_eq!(out.sources[1].status(), state);
+    }
 }
