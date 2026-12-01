@@ -47,10 +47,11 @@ pub(super) fn read<'a>(
         mapped.value
     });
     *deadline = crate::article::consume(*deadline, started, leg.remaining());
-    source(
-        snapshot,
-        status::source(Source::PmcOa, leg.finish(), result.as_ref().err().copied()),
-    );
+    let mut report = status::source(Source::PmcOa, leg.finish(), result.as_ref().err().copied());
+    if matches!(result, Ok(None)) && !out.dropped {
+        pmc_oa::no_open_copy(&mut report, true);
+    }
+    source(snapshot, report);
     snapshot.fulltext = Some(match result {
         Err(error) => {
             out.local = out.local.or(status::local(error));

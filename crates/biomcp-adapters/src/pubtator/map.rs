@@ -9,6 +9,13 @@ use biomcp_types::{
 };
 const LIMIT: usize = 20;
 pub(super) fn document(id: Pmid, document: Option<&Document>) -> Mapped<Section<Annotations>> {
+    let Some(document) = document else {
+        return Mapped {
+            refusals: crate::Refusal::None,
+            value: Section::unavailable(Source::PubTator, biomcp_types::Reason::OutOfScope),
+            problems: Vec::new(),
+        };
+    };
     let mut problems = Vec::new();
     let mut entities: Vec<(String, AnnotatedEntity)> = Vec::new();
     let mut refusals = crate::Refusal::None;
@@ -181,12 +188,12 @@ fn entity(
 
 fn annotation_rows<'a>(
     id: Pmid,
-    document: Option<&'a Document>,
+    document: &'a Document,
     problems: &mut Vec<Problem>,
     refusals: &mut crate::Refusal,
 ) -> Vec<&'a Annotation> {
     let mut annotations = Vec::new();
-    if let Some(passages) = document.and_then(|d| d.passages.as_ref()) {
+    if let Some(passages) = &document.passages {
         if let Some(passages) = passages.as_ref() {
             for passage in passages {
                 let Some(passage) = passage.as_ref() else {

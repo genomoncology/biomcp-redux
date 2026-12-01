@@ -109,6 +109,16 @@ pub fn read(
         problems: Vec::new(),
     })
 }
+/// State the full-text collection's scope when an article has no open copy.
+pub fn no_open_copy(source: &mut biomcp_types::SourceOutcome, only: bool) {
+    if only && source.state == biomcp_types::SourceState::Ok {
+        source.set_status(biomcp_types::SourceStatus::Skipped(Some(
+            biomcp_types::Reason::NotOpen,
+        )));
+    }
+    source.guide("PMC Open Access serves full text for articles in its open-access collection. No open copy was found for the requested article.");
+}
+
 /// Read only the record-owned license; never fetch the article body.
 pub fn record_license(
     leg: &Leg<'_>,

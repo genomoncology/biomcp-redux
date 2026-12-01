@@ -1,0 +1,19 @@
+feature: article-citations
+story: iCite distinguishes an uncited paper from a PMID missing from its index.
+live_check: public
+replay: article/edges/icite-empty
+steps:
+  - run: [article, citations, '30010954']
+    expect:
+      /status: complete
+      /page/total: 0
+      /page/returned: 0
+      /result/items: []
+      /sources/0/source: icite
+      /sources/0/state: ok
+  - run: [article, citations, '99999999']
+    exit: 1
+    expect:
+      /status: absent
+      /sources/0/source: icite
+      /sources/0/state: ok

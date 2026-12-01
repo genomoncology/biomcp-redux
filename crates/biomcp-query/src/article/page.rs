@@ -240,13 +240,11 @@ fn finish(query: Cursor<'_>, pool: &Pool, rows: Vec<StoredItem>, out: &mut Outco
         .any(|s| s.state == biomcp_types::SourceState::Stale);
     let failed = sources::failed(&out.sources);
     let partial = stale || failed || rows.iter().any(|r| r.item.header.is_none());
+    let unresolved = out.status() == biomcp_types::Status::Partial;
     for row in &rows {
         status::append(&mut out.problems, row.problems.clone());
     }
-    {
-        let unavailable = partial;
-        crate::status::item(out, true, false, unavailable);
-    };
+    crate::status::item(out, true, false, partial || unresolved);
     let missing_external = rows
         .iter()
         .any(|r| r.item.pmid.is_none() && r.item.header.is_none());
@@ -272,7 +270,7 @@ fn finish(query: Cursor<'_>, pool: &Pool, rows: Vec<StoredItem>, out: &mut Outco
     out.body = match query {
         Cursor::Search(q) => (ArticlePage {
             items,
-            candidates: Vec::new(),
+            candidates: candidates(out),
         })
         .with_query(q.clone()),
         Cursor::Edges(q, _) => edge_page(q, items),
@@ -515,13 +513,27 @@ pub(super) fn fetched<'a>(
     out.body = match query {
         Cursor::Search(q) => ArticlePage {
             items,
-            candidates: Vec::new(),
+            candidates: candidates(out),
         }
         .with_query(q.clone()),
         Cursor::Edges(q, _) => edge_page(q, items),
         Cursor::Recommend(q) => super::recommend::body(items, held == 0).with_query(q.clone()),
     };
-    status::item(out, true, false, untitled);
+    status::item(
+        out,
+        true,
+        false,
+        untitled || out.status() == biomcp_types::Status::Partial,
+    );
+}
+
+fn candidates(out: &mut Outcome) -> Vec<biomcp_types::LitVarCandidate> {
+    match &mut out.body {
+        ReplyData::ArticlePage {
+            body: Some(page), ..
+        } => std::mem::take(&mut page.candidates),
+        _ => Vec::new(),
+    }
 }
 
 /// iCite pools are sorted by `cited_by` when created; Semantic Scholar pools keep source order.
