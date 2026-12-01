@@ -16,7 +16,7 @@ Why it repeats: each fix changed one test, so the cause stayed. The test code ha
 
 ## Proof
 
-- Proof: an audit table (in the ticket's review) that lists every real-time limit with its file and line, and says product limit or machine wait, with the reason. Each machine wait calls the shared helper. The helper's scaling is one named, configurable default, documented once in `docs/development.md`, replacing the fixed 15-second floor there. Each product limit has a `make stress` entry and passes it at the catalog's load. A cheap check in `make ratchets` fails when test code adds a bare real-time limit outside the helper or the stress-listed product limits, and it fails on a planted bare limit. 1334's test passes repeated docs-check runs under load.
+- Proof: an audit table (in the ticket's review) that lists every real-time limit with its file and line, and says product limit or machine wait, with the reason. Each machine wait calls the shared helper. The helper's scaling is one named, configurable default, documented once in `docs/development.md`, replacing the fixed 15-second floor there. Each product limit has a `make stress` entry and passes it at the catalog's load. A cheap check in `make ratchets` fails when test code adds a bare real-time limit outside the helper or the stress-listed product limits, and it fails on a planted bare limit. Run the mutation test that failed in 1334 repeatedly under load. A full docs-check must invoke the same test through the same helper and pass.
 
 ## Starts from
 
