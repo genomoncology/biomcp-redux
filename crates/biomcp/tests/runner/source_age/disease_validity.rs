@@ -40,7 +40,7 @@ fn stale_copy(env: &Environment) -> Result<(), String> {
         &stale,
         &[
             ("/status", json!("partial")),
-            ("/sources/1/state", json!("stale")),
+            ("/sources/2/state", json!("stale")),
             ("/page/total", json!(4)),
             ("/result/coverage/1/retrieved", json!("2024-01-01")),
             ("/next/0/args", json!(["sync", "gencc"])),

@@ -95,10 +95,19 @@ fn steps(
     ids: &[Curie],
     source: Source,
 ) -> Vec<crate::next::Step> {
-    let target = query.source().source();
+    let target = [query.source().source()];
+    // A default validity request can read whichever of its two publishers is available.
+    let targets = match query.validity_sources() {
+        Some([_, _]) => &[],
+        Some(sources) => sources,
+        None => &target,
+    };
     ids.iter()
         .filter(|id| *id != old)
-        .filter(|id| crate::prepare::get_supported(query.source(), query.section(), id.as_str()))
+        .filter(|id| {
+            query.validity_sources().is_some()
+                || crate::prepare::get_supported(query.source(), query.section(), id.as_str())
+        })
         .filter_map(|id| {
             crate::next::checked(
                 query.with_replacement_id(id.clone()),
@@ -109,7 +118,7 @@ fn steps(
         .map(|query| {
             crate::next::Step::new(
                 StepKind::Disambiguate,
-                &[target],
+                targets,
                 run(Request::GetDisease(query)),
             )
         })

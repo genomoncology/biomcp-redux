@@ -15,7 +15,12 @@ steps:
         includes: MONDO marks MONDO:9999991 obsolete and names MONDO:0019391 as its replacement.
       /next: {count: 1}
       /next/0/kind: disambiguate
-      /next/0/args: [get, disease, 'MONDO:0019391', gene-validity]
+      /next/0/args: {includes_all_of: [get, disease, 'MONDO:0019391', gene-validity]}
+  - follow: disambiguate
+    expect:
+      /status: complete
+      /query/id: 'MONDO:0019391'
+      /page/total: 4
   - mcp_call:
       name: disease
       arguments:
@@ -44,3 +49,16 @@ steps:
         action: get
         get: {id: 'MONDO:9999992', section: gene-validity}
     expect: *no_replacement
+  - run: [get, disease, 'MONDO:9999993', gene-validity]
+    expect:
+      /status: complete
+      /page/total: 0
+      /sources/0/notices/*/message:
+        includes: MyDisease has no MONDO record for MONDO:9999993.
+  - run: [get, disease, 'MONDO:9999994', gene-validity]
+    expect:
+      /status: partial
+      /page/total: 0
+      /sources/0/state: failed
+      /sources/0/notices/*/message:
+        includes: MyDisease could not check whether MONDO marks MONDO:9999994 obsolete.

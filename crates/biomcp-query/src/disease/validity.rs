@@ -6,8 +6,9 @@ use biodata::Text;
 use biomcp_adapters::{CurationLookup, CurationMatches, clingen, gencc, received_date};
 use biomcp_fetch::{Deadline, Leg, RequestError, SourceSpec};
 use biomcp_types::{
-    DiseaseCuration, DiseaseCurationCoverage, DiseaseGet, DiseaseId, DiseaseValidity, Reason,
-    ReplyBody, Request, Source, SourceNotice, SourceOutcome, SourceState, SourceStatus, StepKind,
+    DiseaseCard, DiseaseCuration, DiseaseCurationCoverage, DiseaseGet, DiseaseId, DiseaseValidity,
+    NumericDiseaseId, Reason, ReplyBody, Request, Source, SourceNotice, SourceOutcome, SourceState,
+    SourceStatus, StepKind,
 };
 
 struct Publisher {
@@ -43,11 +44,32 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
     let deadline = command.deadline();
     let mut out = empty(body(query, Vec::new(), Vec::new()));
     let resolved = resolve(cx, query, selected, deadline, &mut out);
+    if resolved
+        .as_ref()
+        .is_some_and(|card| super::obsolete::card(&mut out, query, card, Source::MyDisease))
+    {
+        command.finish(deadline.remaining());
+        return out;
+    }
+    let resolved = resolved.map(|card| DiseaseId::Concept(card.returned_id));
     // A checked MONDO mapping takes precedence so that both identifiers page the same rows.
     let lookup = query.source_title_prefix().map_or(
         CurationLookup::Exact(resolved.as_ref().unwrap_or_else(|| query.id())),
         CurationLookup::TitlePrefix,
     );
+    read(cx, query, selected, lookup, deadline, &mut out);
+    command.finish(deadline.remaining());
+    out
+}
+
+fn read(
+    cx: &Ctx<'_>,
+    query: &DiseaseGet,
+    selected: &[Source],
+    lookup: CurationLookup<'_>,
+    deadline: Deadline<'_>,
+    out: &mut Outcome,
+) {
     let jobs = PUBLISHERS
         .iter()
         .filter(|publisher| selected.contains(&publisher.bundle.source()))
@@ -91,13 +113,13 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
                     retrieved: received_date(result.snapshot.retrieved_at),
                 });
                 if !result.snapshot.fresh {
-                    refresh(&mut out, bundle);
+                    refresh(out, bundle);
                 }
             }
             Err(error) => {
                 out.local = out.local.or(status::local(error));
                 if crate::next::wants_sync(&source) {
-                    refresh(&mut out, bundle);
+                    refresh(out, bundle);
                 }
             }
         }
@@ -110,9 +132,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
     out.next
         .extend(next_page(cx, query, selected, returned, total));
     out.body = body(query, items, coverage);
-    status::search_for(&mut out, selected);
-    command.finish(deadline.remaining());
-    out
+    status::search_for(out, selected);
 }
 
 fn count_returned(sources: &mut [SourceOutcome], items: &[DiseaseCuration]) {
@@ -157,13 +177,16 @@ fn resolve(
     selected: &[Source],
     deadline: Deadline<'_>,
     out: &mut Outcome,
-) -> Option<DiseaseId> {
+) -> Option<DiseaseCard> {
     let DiseaseId::Concept(id) = query.id() else {
         return None;
     };
-    if !gencc::has_submitted_disease_namespace(id.as_str())
-        || selected.iter().all(|source| cx.fetch.disabled(*source))
-    {
+    let alias = gencc::has_submitted_disease_namespace(id.as_str());
+    let mondo = matches!(
+        NumericDiseaseId::parse(id.as_str()),
+        Some(NumericDiseaseId::Mondo(_))
+    );
+    if !(mondo || alias) || selected.iter().all(|source| cx.fetch.disabled(*source)) {
         return None;
     }
     let resolved = super::mydisease::mondo(cx, query, id, deadline, out);
@@ -172,12 +195,19 @@ fn resolve(
         source.set_status(SourceStatus::Ok);
     }
     if resolved.is_none() {
-        source.notices.push(guidance(format!(
-            "No MONDO mapping was available for {id}. Coverage is limited to the requested identifier."
-        )));
+        let message = if alias {
+            format!(
+                "No MONDO mapping was available for {id}. Coverage is limited to the requested identifier."
+            )
+        } else if source.state != SourceState::Ok {
+            format!("MyDisease could not check whether MONDO marks {id} obsolete.")
+        } else {
+            format!("MyDisease has no MONDO record for {id}.")
+        };
+        source.notices.push(guidance(message));
     }
     out.dropped |= source.state != SourceState::Ok;
-    resolved.map(DiseaseId::Concept)
+    resolved
 }
 
 fn guidance(message: String) -> SourceNotice {

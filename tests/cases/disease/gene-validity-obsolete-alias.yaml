@@ -15,7 +15,7 @@ steps:
         includes: MONDO marks MONDO:9999991 obsolete and names MONDO:0019391 as its replacement.
       /next: {count: 1}
       /next/0/kind: disambiguate
-      /next/0/args: [get, disease, 'MONDO:0019391', gene-validity, --source, gencc, --classification, Limited]
+      /next/0/args: {includes_all_of: [get, disease, 'MONDO:0019391', gene-validity, --source, gencc, --classification, Limited]}
   - mcp_call:
       name: disease
       arguments:

@@ -1,0 +1,14 @@
+feature: disease-gene-validity
+story: When MyDisease is disabled, the reply retains curations and explains that it could not check the MONDO record for obsolescence.
+live_check: Synthetic source replies.
+replay: disease/gene-validity
+config: {disable_sources: [mydisease]}
+steps:
+  - run: [get, disease, 'MONDO:0019391', gene-validity, --source, clingen]
+    expect:
+      /status: partial
+      /page/total: 2
+      /sources/0/state: skipped
+      /sources/0/reason: disabled
+      /sources/0/notices/*/message:
+        includes: MyDisease could not check whether MONDO marks MONDO:0019391 obsolete.
