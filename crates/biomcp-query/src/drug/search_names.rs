@@ -1,6 +1,7 @@
 //! Resolve one typed drug name to the names its sources state, for trial and article search.
 use super::name_fit::capped;
 pub(crate) use super::name_fit::{Fit, any};
+pub(crate) use super::name_gather::gather;
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
@@ -8,10 +9,6 @@ use biomcp_types::{
     DrugGet, DrugNameMatch, DrugSource, Reason, ReplyData, SourceNotice, SourceOutcome,
     SourceState, SourceStatus,
 };
-
-mod gather;
-
-pub(crate) use gather::gather;
 
 /// MyChem rows read per page for one name. The trial-name lookup reads one page of its scoped
 /// phrase query; a name get pages free text until a page holds an exact name.

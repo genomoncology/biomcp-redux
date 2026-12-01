@@ -1,5 +1,6 @@
-use super::super::name_fit::openfda;
-use super::{bounded, resolve};
+//! Gather drug names for searches that widen multiple typed names.
+use super::name_fit::openfda;
+use super::search_names::{bounded, resolve};
 use crate::{Ctx, status};
 use biodata::Text;
 use biomcp_fetch::Deadline;
