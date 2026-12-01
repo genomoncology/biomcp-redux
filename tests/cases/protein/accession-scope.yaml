@@ -74,5 +74,7 @@ steps:
   is_error: true
   expect:
     /status: usage
+    /error/code: usage.arguments
+    /error/option: isoform
     /error/message: This UniProt accession is non-human. BioMCP covers reviewed human proteins only.
     "": {omits: [next]}

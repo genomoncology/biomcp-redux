@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "source": "uniprot",
+  "url": "https://rest.uniprot.org/uniprotkb/Q91ZD1-2.fasta",
+  "exchanges": [
+    {
+      "fetched": 1796124331,
+      "status": 200,
+      "content_type": "text/plain;format=fasta",
+      "delay_ms": 484,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "sidecar",
+        "value": "1b3e23ba89b1289bf316bb8d03f13becc7eb10a2fea14e9c124706356d937c59-0.bin"
+      }
+    }
+  ]
+}
