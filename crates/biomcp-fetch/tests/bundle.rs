@@ -447,6 +447,9 @@ mod rejections;
 #[path = "bundle/resume.rs"]
 mod resume;
 
+#[path = "bundle/scheduled.rs"]
+mod scheduled;
+
 #[path = "bundle/set_record.rs"]
 mod set_record;
 
