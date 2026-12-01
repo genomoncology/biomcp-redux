@@ -1,3 +1,4 @@
+use biomcp_test_support::wait::machine_wait;
 use std::{
     io::{self, Read},
     process::{Child, ExitStatus},
@@ -5,7 +6,10 @@ use std::{
     time::{Duration, Instant},
 };
 
-const WATCHDOG: Duration = Duration::from_secs(30);
+// The harness gives the server time to surface its own response or deadline.
+pub(super) fn watchdog() -> Duration {
+    machine_wait(Duration::from_secs(30))
+}
 
 // Reader threads drain pipes while the parent watches process termination. No
 // timing assertion defines success; the watchdog only kills and reaps a hang.
@@ -31,7 +35,7 @@ impl Process {
 
     pub(super) fn finish(mut self) -> Result<(ExitStatus, Vec<u8>, Vec<u8>), String> {
         let started = Instant::now();
-        let deadline = started + WATCHDOG;
+        let deadline = started + watchdog();
         let status = loop {
             if let Some(status) = self.child.try_wait().map_err(|e| e.to_string())? {
                 break status;

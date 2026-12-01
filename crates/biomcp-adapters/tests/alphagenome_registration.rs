@@ -1,6 +1,7 @@
 //! Feature alphagenome-registration: source admission retains required-key policy and terms.
 use biomcp_adapters::{alphagenome::SPEC, registry};
 use biomcp_fetch::{Credential, Fetch, FetchConfig, KeyPlace, KeyUse, SecretName};
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{Reason, Source, Use};
 #[test]
 fn restricted_source_requires_its_own_key_before_any_provider_request()
@@ -30,7 +31,10 @@ fn restricted_source_requires_its_own_key_before_any_provider_request()
         "A",
         "T",
     )?;
-    let leg = fetch.leg(&SPEC, fetch.deadline(std::time::Duration::from_secs(1)));
+    let leg = fetch.leg(
+        &SPEC,
+        fetch.deadline(machine_wait(std::time::Duration::from_secs(1))),
+    );
     let result = biomcp_adapters::alphagenome::score(&leg, &request);
     assert!(
         matches!(result,Err(biomcp_fetch::RequestError::Source(error)) if error.reason == Reason::NoKey && error.source == source)

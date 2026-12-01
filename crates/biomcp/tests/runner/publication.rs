@@ -1,5 +1,6 @@
 //! Both installed processes must accept searches while one ordinary cache is locked.
 use super::{launch::Environment, mcp::request, process::Process};
+use biomcp_test_support::wait::machine_wait;
 use serde_json::{Value, json};
 use std::{
     io::{BufRead, BufReader, Write},
@@ -70,7 +71,10 @@ impl Peer {
     }
     pub(super) fn next(&mut self) -> Result<Value, String> {
         let started = Instant::now();
-        match self.replies.recv_timeout(Duration::from_secs(30)) {
+        match self
+            .replies
+            .recv_timeout(machine_wait(Duration::from_secs(30)))
+        {
             Ok(Ok(reply)) => Ok(super::mcp::readable(reply)),
             result => Err(self.failure(&format!(
                 "publication reply after {:?}: {result:?}",

@@ -72,7 +72,10 @@ fn malformed_native_quotes_do_not_replace_the_prior_pair() {
             reply(&server, malformed.as_bytes());
             assert!(call.join().unwrap().is_err(), "accepted {malformed:?}");
         });
-        let leg = fetch.leg(set.spec, fetch.deadline(Duration::from_secs(2)));
+        let leg = fetch.leg(
+            set.spec,
+            fetch.deadline(machine_wait(Duration::from_secs(2))),
+        );
         let (rows, _) = leg
             .stored_set_rows(&set, Find::Exact(KeyKind::Symbol, "BRAF"))
             .unwrap();
@@ -89,7 +92,10 @@ fn malformed_native_quotes_do_not_replace_the_prior_pair() {
             reply(&server, body.as_bytes());
             call.join().unwrap().unwrap();
         });
-        let leg = fetch.leg(set.spec, fetch.deadline(Duration::from_secs(2)));
+        let leg = fetch.leg(
+            set.spec,
+            fetch.deadline(machine_wait(Duration::from_secs(2))),
+        );
         let (rows, _) = leg
             .stored_set_rows(&set, Find::Exact(KeyKind::Symbol, "BRAF"))
             .unwrap();
@@ -110,7 +116,10 @@ fn heterogeneous_native_parts_preserve_empty_quoted_cells_and_reject_decoded_ove
         assert_eq!(call.join().unwrap().unwrap().rows, 2);
     });
     let read = || {
-        let leg = fetch.leg(set.spec, fetch.deadline(Duration::from_secs(2)));
+        let leg = fetch.leg(
+            set.spec,
+            fetch.deadline(machine_wait(Duration::from_secs(2))),
+        );
         leg.stored_set_rows(&set, Find::Exact(KeyKind::Symbol, "BRAF"))
             .unwrap()
     };
@@ -165,7 +174,10 @@ fn rejected_native_rows_keep_part_locations_and_valid_siblings() {
             }
         })
     );
-    let leg = fetch.leg(set.spec, fetch.deadline(Duration::from_secs(2)));
+    let leg = fetch.leg(
+        set.spec,
+        fetch.deadline(machine_wait(Duration::from_secs(2))),
+    );
     let (rows, persisted) = leg
         .stored_set_rows(&set, Find::Exact(KeyKind::Symbol, "BRAF"))
         .unwrap();

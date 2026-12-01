@@ -1,6 +1,7 @@
 use super::run;
 use biomcp_fetch::{Fetch, FetchConfig, Mode};
 use biomcp_test_support::network_stub::Stub;
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::ReplyData;
 use std::{path::Path, time::Duration};
 fn stub(reply: impl FnMut(&str) -> Result<String, String> + Send + 'static) -> Stub {
@@ -127,14 +128,14 @@ pub(super) fn record(dir: &Path) {
         out.local
     );
     // Record the license metadata without calling LitSense again.
-    let deadline = fetch.command_deadline(Duration::from_secs(20));
+    let deadline = fetch.command_deadline(machine_wait(Duration::from_secs(20)));
     let leg = fetch.leg(&biomcp_adapters::pmc_oa::SPEC, deadline.deadline());
     for id in [1001, 1002, 1003] {
         let _ = biomcp_adapters::pmc_oa::read(&leg, format!("PMC{id}").parse().unwrap(), None);
     }
     let leg = fetch.leg(
         &biomcp_adapters::pubmed::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     biomcp_adapters::pubmed::summaries(
         &leg,
@@ -147,7 +148,7 @@ pub(super) fn record(dir: &Path) {
     let id = "123".parse().unwrap();
     let leg = fetch.leg(
         &biomcp_adapters::semantic_scholar::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     biomcp_adapters::semantic_scholar::author::papers(&leg, &id, &author_query).unwrap();
     let _ = biomcp_test_support::evidence::retain(dir).unwrap();
@@ -156,7 +157,7 @@ pub(super) fn record(dir: &Path) {
 fn record_other_routes(fetch: &Fetch) {
     let leg = fetch.leg(
         &biomcp_adapters::pubmed::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     let ids = ["1002".parse().unwrap()];
     let articles = biomcp_adapters::pubmed::fetch_articles(&leg, &ids, None)
@@ -170,7 +171,7 @@ fn record_other_routes(fetch: &Fetch) {
     biomcp_adapters::pubmed::summaries(&leg, &ids, None).unwrap();
     let leg = fetch.leg(
         &biomcp_adapters::pubtator::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     biomcp_adapters::pubtator::annotations(
         &leg,
@@ -183,7 +184,7 @@ fn record_other_routes(fetch: &Fetch) {
     .unwrap();
     let leg = fetch.leg(
         &biomcp_adapters::europepmc::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     for id in ["PPR1002", "PPR1003", "PPR1004"] {
         let (article, _) = biomcp_adapters::europepmc::core(&leg, &id.parse().unwrap()).unwrap();
@@ -195,12 +196,12 @@ fn record_other_routes(fetch: &Fetch) {
     }
     let leg = fetch.leg(
         &biomcp_adapters::litsense::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     biomcp_adapters::litsense::search(&leg, "abstract rights witness").unwrap();
     let leg = fetch.leg(
         &biomcp_adapters::semantic_scholar::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     biomcp_adapters::semantic_scholar::edges(
         &leg,

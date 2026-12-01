@@ -1,5 +1,6 @@
 use super::{Check, Refusal, replay::replay};
 use biomcp_adapters::{cpic, faers, interpro, monarch};
+use biomcp_test_support::wait::machine_wait;
 use serde_json::{Value, json};
 use std::time::Duration;
 
@@ -33,7 +34,10 @@ fn cpic_record_identity_refusal_preserves_native_consumption() -> Check {
         })?;
         assert!(changed, "CPIC native page fixture missing");
         let query = serde_json::from_value(json!({"gene":"DPYD","source":"cpic"}))?;
-        let leg = fetch.leg(&cpic::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &cpic::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let page = cpic::search(&leg, &query)?;
         assert_eq!(page.refusals, expected, "CPIC lost actual identity refusal");
         assert_eq!(page.items.len(), accepted);
@@ -66,7 +70,10 @@ fn interpro_fragments_distinguish_record_bounds_and_optional_containers() -> Che
             }
         })?;
         assert!(changed, "InterPro native location fixture missing");
-        let leg = fetch.leg(&interpro::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &interpro::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let page = interpro::page(&leg, &"P00533".parse()?, None, 25)?;
         assert_eq!(
             page.refusals, expected,
@@ -110,7 +117,10 @@ fn hierarchy_members_distinguish_identity_from_optional_labels() -> Check {
         })?;
         assert!(changed, "Monarch exact term fixture missing");
         let query = serde_json::from_value(json!({"id":"HP:0000001","source":"monarch"}))?;
-        let leg = fetch.leg(&monarch::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &monarch::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let row = monarch::phenotype::get(&leg, &query)?;
         assert_eq!(
             row.refusals, expected,
@@ -146,7 +156,10 @@ fn report_member_refusal_preserves_native_indexes_and_optional_values() -> Check
             }
         })?;
         assert!(changed, "FAERS exact report fixture missing");
-        let leg = fetch.leg(&faers::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &faers::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let row = faers::detail::get(&leg, &"100".parse()?)?;
         assert_eq!(
             row.refusals, expected,

@@ -14,6 +14,8 @@ use std::{
     time::Duration,
 };
 
+#[path = "record_bundle.rs"]
+mod bundle;
 #[path = "record_rpc.rs"]
 pub(crate) mod rpc;
 #[path = "record_sidecar.rs"]
@@ -464,22 +466,6 @@ impl Recordings {
             request,
             exchange,
             (MAX_FILE_BYTES, sidecar::limit(part)),
-        )
-    }
-    pub(crate) fn append_bundle(
-        &self,
-        source: biomcp_types::Source,
-        key: &[u8; 32],
-        url: &str,
-        exchange: Exchange,
-    ) -> Result<(), RecordError> {
-        self.append_bounded(
-            source,
-            key,
-            url,
-            Request::Get,
-            exchange,
-            (MAX_BUNDLE_FILE_BYTES, sidecar::limit(false)),
         )
     }
     fn append_bounded(

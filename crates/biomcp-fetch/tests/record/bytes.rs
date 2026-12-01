@@ -1,8 +1,9 @@
 use super::*;
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
 fn bytes(fetch: &Fetch, spec: &'static SourceSpec) -> Result<Vec<u8>, RequestError> {
     fetch
-        .leg(spec, fetch.deadline(Duration::from_secs(10)))
+        .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
         .call(
             &spec.get("/bytes").bytes(20),
             Input::Params(&[]),
@@ -81,7 +82,7 @@ pub(super) fn ordered_binary_sidecars_round_trip_and_refuse_hostile_paths() {
     );
     assert!(
         matches!(disabled.leg(spec,
- disabled.deadline(Duration::from_secs(10)))
+ disabled.deadline(machine_wait(Duration::from_secs(10))))
 .call(&spec.get("/bytes").bytes(20),
 Input::Params(&[]), Read::bytes().validate_body(&|_| Err(biomcp_types::Reason::BadReply))).map(|received| received.value.0),
  Err(RequestError::Source(e)) if e.reason == biomcp_types::Reason::Disabled),
@@ -166,7 +167,7 @@ pub(super) fn body_overflow_preserves_explicit_reader_reason() {
         let fetch = fetch(Mode::default());
         thread::scope(|scope| {
             let worker = scope.spawn(|| {
-                let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+                let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
                 match kind {
                     "bounded" => leg
                         .call(

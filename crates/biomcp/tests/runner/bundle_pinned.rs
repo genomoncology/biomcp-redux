@@ -3,6 +3,7 @@ use super::{
     bundle_wait::native_body, configuration::invoke, http::Server, launch::Environment,
     mcp::request, network_stub::Stub,
 };
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::{
@@ -138,7 +139,7 @@ fn scheduled(
 ) -> Result<(), String> {
     if scenario == Scenario::Published {
         admission
-            .recv_timeout(EVENT_LIMIT)
+            .recv_timeout(machine_wait(EVENT_LIMIT))
             .map_err(|e| format!("scheduled download: {e}"))?;
         let during = call(server, &["get", "gene", "ODC1"])?;
         expect_copy(&during, OLD_NAME, OLD_DATE)?;
@@ -173,7 +174,7 @@ fn scheduled(
 
 fn event(server: &Server, outcome: &str) -> Result<(), String> {
     let diagnostics = server.diagnostics.lock().map_err(|e| e.to_string())?;
-    let end = Instant::now() + EVENT_LIMIT;
+    let end = Instant::now() + machine_wait(EVENT_LIMIT);
     loop {
         let line = diagnostics
             .recv_timeout(end.saturating_duration_since(Instant::now()))

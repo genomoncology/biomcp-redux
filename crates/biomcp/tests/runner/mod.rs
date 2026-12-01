@@ -290,7 +290,7 @@ pub(super) fn protocol_trials() -> Vec<Trial> {
     trials.extend(bundle_wait::trials());
     trials.extend(bundle_refresh::trials());
     trials.extend(bundle_sync::trials());
-    trials.push(hgnc_sync::live_trial());
+    trials.extend(hgnc_sync::live_trials());
     trials.extend(source_pacing::trials());
     trials.extend(recurrence::trials());
     trials.extend(replay::trials());

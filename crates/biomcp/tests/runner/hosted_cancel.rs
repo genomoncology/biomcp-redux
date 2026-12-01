@@ -1,5 +1,7 @@
 //! Feature mcp-hosted: a running hosted HTTP call stops when its client closes the connection.
 //! HTTP ignores `notifications/cancelled`: a client cancels by closing its connection.
+#[cfg(unix)]
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 
 pub(super) fn trials() -> Vec<Trial> {
@@ -71,9 +73,11 @@ fn client_left() -> Result<(), String> {
     drop(client);
     super::held_proxy::peer_eof(&mut held)
         .map_err(|e| format!("the source request outlived its client: {e}"))?;
-    // The request's own five-second read limit bounds the wait for the freed slot.
+    // Cancellation must also release capacity promptly after the source socket closes.
+    let started = std::time::Instant::now();
     let (status, reply) = server.request("POST", "/mcp", &call(2, json!(["help"])))?;
-    if status != 200
+    if started.elapsed() >= super::held_proxy::CANCEL_LIMIT
+        || status != 200
         || reply.get("id") != Some(&json!(2))
         || reply.pointer("/result/isError") != Some(&json!(false))
     {
@@ -87,7 +91,7 @@ fn client_left() -> Result<(), String> {
 /// Take the held call's CONNECT to the source, and keep its socket open.
 #[cfg(unix)]
 fn accept(listener: &std::net::TcpListener) -> Result<std::net::TcpStream, String> {
-    let end = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    let end = std::time::Instant::now() + machine_wait(std::time::Duration::from_secs(30));
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
     let stream = loop {
         match listener.accept() {

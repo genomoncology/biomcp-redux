@@ -12,6 +12,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from release.test_wait import machine_wait
+
 
 class Publication(unittest.TestCase):
     def test_every_channel_keeps_its_environment_and_dispatch_cannot_publish(self):
@@ -64,10 +66,10 @@ class Publication(unittest.TestCase):
             command = [sys.executable, 'release/published.py', 'installer-bytes', '--version', '1.0.0',
                        '--served', str(root / 'site'), '--artifacts', str(root / 'staged')]
             (root / 'site/install.sh').write_bytes(b'#!/bin/sh\necho staged\n')
-            result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+            result = subprocess.run(command, capture_output=True, text=True, timeout=machine_wait(30))
             self.assertEqual(result.returncode, 0, result.stderr)
             (root / 'site/install.sh').write_bytes(b'#!/bin/sh\necho changed\n')
-            result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+            result = subprocess.run(command, capture_output=True, text=True, timeout=machine_wait(30))
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('differs from the staged install.sh', result.stderr)
 
@@ -87,7 +89,7 @@ class Publication(unittest.TestCase):
                 for served in (expected, expected.replace(b'\n', b'\r\n')):
                     with self.subTest(served=served):
                         (site / 'install.sh').write_bytes(served)
-                        result = subprocess.run(command, env=environment(root), capture_output=True, text=True, timeout=30)
+                        result = subprocess.run(command, env=environment(root), capture_output=True, text=True, timeout=machine_wait(30))
                         if served == expected:
                             self.assertEqual(result.returncode, 0, result.stderr)
                         else:

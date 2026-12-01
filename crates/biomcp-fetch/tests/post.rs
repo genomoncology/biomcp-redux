@@ -4,6 +4,7 @@
     reason = "Local HTTP fixtures and scoped public API callers"
 )]
 use biomcp_fetch::Read;
+use biomcp_test_support::wait::machine_wait;
 
 mod support;
 use biomcp_fetch::{Arg, Fetch, FetchConfig, KeyUse, Quota, Rate, SourceKey};
@@ -30,7 +31,7 @@ fn declared_form_preserves_order_duplicates_and_encodes_sorted_ids() {
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
                 .call(
                     &spec.post_form("/answer"),
                     biomcp_fetch::Input::Params(&[
@@ -84,7 +85,7 @@ fn json_serializes_once_and_only_declared_idempotent_posts_retry() {
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
                 .call(
                     &spec.post_json("/answer").idempotent(),
                     biomcp_fetch::Input::json(&[], &Once(&calls)),
@@ -109,7 +110,7 @@ fn json_serializes_once_and_only_declared_idempotent_posts_retry() {
         thread::scope(|scope| {
             let worker = scope.spawn(|| {
                 fetch
-                    .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                    .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
                     .call(
                         &spec.post_json("/answer"),
                         biomcp_fetch::Input::json(&[], &true),
@@ -159,7 +160,7 @@ fn preparation_errors_precede_locked_cache_and_malformed_replay_without_echo() {
         .unwrap();
         let database = rusqlite::Connection::open(path).unwrap();
         database.execute_batch("BEGIN EXCLUSIVE").unwrap();
-        let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+        let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
         let endpoint = spec.post_json("/answer").fresh(Freshness::Days(1));
         for (error, expected) in [
             (
@@ -223,7 +224,7 @@ fn invoke(
     kind: u8,
 ) -> Result<Answer, biomcp_fetch::RequestError> {
     use biomcp_fetch::Freshness;
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     match kind {
         0 => leg
             .call(
@@ -310,7 +311,7 @@ fn cache_capture_replay_and_offline_distinguish_method_encoding_and_body() {
         assert!(invoke(&replay, spec, kind).unwrap().answer);
         assert!(invoke(&replay, spec, kind).unwrap().answer);
     }
-    let leg = replay.leg(spec, replay.deadline(Duration::from_secs(10)));
+    let leg = replay.leg(spec, replay.deadline(machine_wait(Duration::from_secs(10))));
     assert_eq!(
         leg.call(
             &spec.post_json("/answer"),
@@ -384,7 +385,7 @@ fn credentials_are_inserted_only_on_wire_and_capture_metadata_is_checked_before_
         let replay = Fetch::open(config).unwrap();
         let get = || {
             replay
-                .leg(spec, replay.deadline(Duration::from_secs(10)))
+                .leg(spec, replay.deadline(machine_wait(Duration::from_secs(10))))
                 .call(
                     &spec.post_form("/answer"),
                     biomcp_fetch::Input::Params(&[
@@ -438,7 +439,10 @@ fn capture_credentials(
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             recording
-                .leg(spec, recording.deadline(Duration::from_secs(10)))
+                .leg(
+                    spec,
+                    recording.deadline(machine_wait(Duration::from_secs(10))),
+                )
                 .call(
                     &spec.post_form("/answer"),
                     biomcp_fetch::Input::Params(&[

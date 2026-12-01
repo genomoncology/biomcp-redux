@@ -1,4 +1,5 @@
 use super::*;
+use biomcp_test_support::wait::machine_wait;
 
 #[test]
 fn legacy_recording_has_no_acquisition_time() {
@@ -25,7 +26,7 @@ fn legacy_recording_has_no_acquisition_time() {
     let replay = fetch(Mode::Replay {
         dir: dir.path().to_owned(),
     });
-    let leg = replay.leg(spec, replay.deadline(Duration::from_secs(10)));
+    let leg = replay.leg(spec, replay.deadline(machine_wait(Duration::from_secs(10))));
     let (_, metadata) = leg
         .call(
             &spec.get("/answer"),

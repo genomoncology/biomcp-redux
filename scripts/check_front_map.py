@@ -11,6 +11,11 @@ import subprocess
 import tempfile
 import urllib.request
 
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
+
 
 def require(condition, reason):
     # A bare assert prints no reason and disappears under python -O.
@@ -19,7 +24,7 @@ def require(condition, reason):
 
 
 def run(binary, args, env):
-    result = subprocess.run([str(binary), *args], env=env, capture_output=True, text=True, timeout=30)
+    result = subprocess.run([str(binary), *args], env=env, capture_output=True, text=True, timeout=machine_wait(30))
     require(result.returncode == 0, f"{args} exited {result.returncode}: {result.stderr or result.stdout}")
     return result.stdout
 
@@ -79,14 +84,14 @@ def hosted_replies(binary, flags, env, frames):
                 f"http://{ready['listening']}/mcp", data=json.dumps(frame).encode(), method="POST",
                 headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
                          "MCP-Protocol-Version": "2025-11-25", "x-biomcp-use": "academic"})
-            with opener.open(request, timeout=60) as response:
+            with opener.open(request, timeout=machine_wait(60)) as response:
                 body = response.read().decode()
             data = [row[5:] for row in body.splitlines() if row.startswith("data:")]
             replies[frame["id"]] = json.loads(data[-1] if data else body)
         return replies
     finally:
         process.terminate()
-        process.wait(timeout=30)
+        process.wait(timeout=machine_wait(30))
 
 
 def check_configuration_catalog(root, tools, size, ceiling):
@@ -131,7 +136,7 @@ def catalog_ceiling(result):
 def stdio_replies(binary, flags, env, frames):
     process = subprocess.run([str(binary), "serve", "--offline", *flags],
                              input="".join(json.dumps(frame) + "\n" for frame in frames),
-                             env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
+                             env=env, capture_output=True, text=True, encoding="utf-8", timeout=machine_wait(60))
     require(process.returncode == 0, f"serve {flags} failed: {process.stderr}")
     replies = {reply.get("id"): reply for reply in map(json.loads, process.stdout.splitlines())}
     require("result" in replies.get(2, {}), f"serve {flags} did not list tools: {replies.get(2)}")
@@ -306,7 +311,7 @@ def main():
             "protocolVersion": "2025-11-25", "capabilities": {},
             "clientInfo": {"name": "front-map-proof", "version": "1"}}}
         process = subprocess.run([str(binary), "serve"], input=json.dumps(request) + "\n",
-                                 env=env, capture_output=True, text=True, timeout=30)
+                                 env=env, capture_output=True, text=True, timeout=machine_wait(30))
         require(process.returncode == 0 and not process.stderr, f"serve failed: {process.stderr}")
         reply = json.loads(process.stdout.splitlines()[0])
         guidance = "Listed choices accept any letter case; replies use their listed spelling."
@@ -336,7 +341,7 @@ def main():
                     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
                     "io.modelcontextprotocol/clientCapabilities": {}}}}
                 process = subprocess.run([str(executable), "serve", "--offline"], input=json.dumps(frame) + "\n",
-                                         env=env, capture_output=True, text=True, timeout=30)
+                                         env=env, capture_output=True, text=True, timeout=machine_wait(30))
                 require(process.returncode == 0 and not process.stderr, f"{label} serve failed: {process.stderr}")
                 tools = json.loads(process.stdout)["result"]["tools"]
                 (args.output / f"mcp-{label}.json").write_text(process.stdout)

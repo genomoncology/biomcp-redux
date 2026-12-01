@@ -5,6 +5,7 @@ use super::{
 };
 use crate::value::replace;
 use biomcp_adapters::{Refusal, clingen, clinvar, ddinter, erepo, wikipathways};
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -57,7 +58,10 @@ fn dosage() -> Check {
             return Err("ClinGen dosage fixture edit missed native row".into());
         }
         clingen::sync(&fetch)?;
-        let leg = fetch.leg(&clingen::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &clingen::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = clingen::dosage(&leg, "HGNC:11998".parse()?, &"TP53".parse()?)?;
         if mapped.refusals
             != if invalid {
@@ -145,7 +149,10 @@ fn catalog() -> Check {
             return Err("WikiPathways native catalog member missing".into());
         }
         wikipathways::sync(&fetch)?;
-        let leg = fetch.leg(&wikipathways::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &wikipathways::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let (mapped, _) = wikipathways::search(&leg, "")?;
         if mapped.refusals
             != if invalid {
@@ -191,7 +198,10 @@ fn candidates() -> Check {
         if !changed {
             return Err("ClinVar native idlist missing".into());
         }
-        let leg = fetch.leg(&clinvar::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &clinvar::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let query = serde_json::from_value(json!({"gene":"PTEN","coding":"c.333G>T","limit":50}))?;
         let page = clinvar::search(&leg, &query).map_err(|error| {
             format!("ClinVar {case}: native boundary rejected fixture: {error}")
@@ -229,7 +239,10 @@ fn assertions() -> Check {
         if !changed {
             return Err("eRepo native assertions missing".into());
         }
-        let leg = fetch.leg(&erepo::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &erepo::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = erepo::assertions(&leg, "CA000434", None)?;
         let expected = if case == "identity" {
             Refusal::Refused

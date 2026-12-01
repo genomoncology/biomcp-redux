@@ -10,6 +10,7 @@
     reason = "Isolated synthetic transport and SQLite witness"
 )]
 use biomcp_fetch::{Fetch, FetchConfig, Mode};
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{ArticleSearch, ReplyData, Request, Use};
 use std::time::Duration;
 
@@ -132,7 +133,7 @@ fn assert_withheld_fulltext(fetch: &Fetch) {
     let fulltext = biomcp_query::run(
         &biomcp_query::Ctx {
             fetch,
-            budget: Duration::from_secs(20),
+            budget: machine_wait(Duration::from_secs(20)),
             fresh: false,
             ncbi_email: None,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
@@ -181,7 +182,7 @@ fn restricted_continuation_keeps_legacy_pool_rank_and_removes_disallowed_text() 
     let restricted = biomcp_query::run(
         &biomcp_query::Ctx {
             fetch: &fetch,
-            budget: Duration::from_secs(20),
+            budget: machine_wait(Duration::from_secs(20)),
             fresh: false,
             ncbi_email: None,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,

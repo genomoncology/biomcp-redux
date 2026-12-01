@@ -29,7 +29,7 @@ fn safe_keyed_binary_recording_replays_without_opening_http()
     let stub = Stub::new(200, "application/octet-stream", "safe binary", None);
     let spec = stub.spec(
         KeyUse::Required(credential(KeyPlace::Header("x-api-key"))),
-        Duration::from_secs(10),
+        machine_wait(Duration::from_secs(10)),
     );
     for mode in [
         biomcp_fetch::Mode::Record {
@@ -49,7 +49,7 @@ fn safe_keyed_binary_recording_replays_without_opening_http()
         );
         let fetch = Fetch::open(config)?;
         let bytes = fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(
                 &spec.get("/binary").bytes(1024),
                 Input::Params(&[]),
@@ -76,14 +76,17 @@ fn reflected_credentials_are_sent_but_refused_without_retry_or_public_disclosure
             (media.as_str(), "safe response body"),
         ] {
             let stub = Stub::new(500, media, body, None);
-            let spec = stub.spec(KeyUse::Required(credential(place)), Duration::from_secs(10));
+            let spec = stub.spec(
+                KeyUse::Required(credential(place)),
+                machine_wait(Duration::from_secs(10)),
+            );
             let mut config = FetchConfig::default();
             config
                 .secrets
                 .insert(SecretName::NcbiApiKey, Secret::new(secret));
             assert!(!format!("{config:?}").contains(secret));
             let fetch = Fetch::open(config).unwrap();
-            let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+            let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
             let error = leg
                 .call(
                     &spec.get("/answer"),
@@ -120,14 +123,14 @@ fn throttle_replies_naming_the_key_retry_without_disclosure() {
     let stub = Stub::new(429, "application/json", &body, None);
     let spec = stub.spec(
         KeyUse::Optional(credential(KeyPlace::Query("api_key"))),
-        Duration::from_secs(10),
+        machine_wait(Duration::from_secs(10)),
     );
     let mut config = FetchConfig::default();
     config
         .secrets
         .insert(SecretName::NcbiApiKey, Secret::new(secret));
     let fetch = Fetch::open(config).unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     let error = leg
         .call(
             &spec.get("/answer"),
@@ -154,14 +157,14 @@ fn throttle_replies_echoing_the_key_in_a_header_are_refused_without_retry() {
     let stub = Stub::new(429, &media, &body, None);
     let spec = stub.spec(
         KeyUse::Optional(credential(KeyPlace::Query("api_key"))),
-        Duration::from_secs(10),
+        machine_wait(Duration::from_secs(10)),
     );
     let mut config = FetchConfig::default();
     config
         .secrets
         .insert(SecretName::NcbiApiKey, Secret::new(secret));
     let fetch = Fetch::open(config).unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     let error = leg
         .call(
             &spec.get("/answer"),
@@ -197,7 +200,7 @@ fn deferred_credentials_resolve_once_after_source_admission()
         let stub = Stub::new(200, "application/json", r#"{"answer":"safe"}"#, None);
         let spec = stub.spec(
             KeyUse::Optional(credential(KeyPlace::Header("x-api-key"))),
-            Duration::from_secs(10),
+            machine_wait(Duration::from_secs(10)),
         );
         let mut config = FetchConfig::default();
         config.secrets.defer(SecretName::NcbiApiKey, move || {
@@ -209,7 +212,7 @@ fn deferred_credentials_resolve_once_after_source_admission()
         }
         assert!(!format!("{config:?}").contains("synthetic-deferred-key"));
         let fetch = Fetch::open(config)?;
-        let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+        let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
         assert_eq!(calls.load(Ordering::SeqCst), 0);
         let reply = leg
             .call(

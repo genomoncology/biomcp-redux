@@ -2,6 +2,7 @@
 //! Cancellation interrupts sockets and cooperative checks; DNS resolution and TCP connect retain their existing deadline bounds.
 use super::{launch::Environment, mcp::request, process::Process};
 use crate::runner::transcript::trial as transcript_trial;
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::{
@@ -29,6 +30,7 @@ pub(super) fn trials() -> Vec<Trial> {
 }
 
 const WATCHDOG: Duration = Duration::from_secs(30);
+pub(super) const CANCEL_LIMIT: Duration = Duration::from_secs(5);
 enum Probe {
     Stop,
     Cancelled,
@@ -42,7 +44,7 @@ impl ProxyControl {
     fn check(&self, probe: Probe) -> Result<(), String> {
         self.commands.send(probe).map_err(|e| e.to_string())?;
         self.checked
-            .recv_timeout(WATCHDOG)
+            .recv_timeout(machine_wait(WATCHDOG))
             .map_err(|_| "proxy check watchdog")?
     }
 }
@@ -152,7 +154,7 @@ fn mode_input(
                 ),
             )?;
             connected
-                .recv_timeout(WATCHDOG)
+                .recv_timeout(machine_wait(WATCHDOG))
                 .map_err(|_| "second active CONNECT watchdog")??;
             send(
                 stdin,
@@ -160,7 +162,7 @@ fn mode_input(
             )?;
             control.check(Probe::Isolation)?;
             let reply = replies
-                .recv_timeout(WATCHDOG)
+                .recv_timeout(machine_wait(WATCHDOG))
                 .map_err(|_| "other call completion watchdog")??;
             if reply.get("id") != Some(&json!("other"))
                 || reply.pointer("/result/structuredContent/status") != Some(&json!("complete"))
@@ -178,7 +180,7 @@ fn mode_input(
             stdin.write_all(b"\n").map_err(|e| e.to_string())?;
             stdin.flush().map_err(|e| e.to_string())?;
             let reply = replies
-                .recv_timeout(WATCHDOG)
+                .recv_timeout(machine_wait(WATCHDOG))
                 .map_err(|_| "oversized reply watchdog")??;
             if reply.pointer("/error/code") != Some(&json!(-32600)) {
                 return Err(format!("missing oversized frame error: {reply}"));
@@ -196,7 +198,7 @@ fn mode_reply(mode: Mode, reply_rx: &mpsc::Receiver<Result<Value, String>>) -> R
         return Ok(());
     }
     let reply = reply_rx
-        .recv_timeout(WATCHDOG)
+        .recv_timeout(machine_wait(WATCHDOG))
         .map_err(|_| "missing tool reply")??;
     if reply.get("id") != Some(&json!("call"))
         || reply.pointer("/result/structuredContent/status") != Some(&json!("failed"))
@@ -226,7 +228,7 @@ fn prove(
         ),
     )?;
     connected
-        .recv_timeout(WATCHDOG)
+        .recv_timeout(machine_wait(WATCHDOG))
         .map_err(|_| "CONNECT watchdog")??;
     if replies.try_recv().is_ok() {
         return Err("tool completed before held CONNECT was released".into());
@@ -240,7 +242,7 @@ fn prove(
         ),
     )?;
     let disabled = replies
-        .recv_timeout(WATCHDOG)
+        .recv_timeout(machine_wait(WATCHDOG))
         .map_err(|_| "disabled call watchdog")??;
     if disabled.get("id") != Some(&json!("disabled"))
         || disabled.pointer("/result/structuredContent/sources/0/reason")
@@ -252,7 +254,7 @@ fn prove(
     }
     send(stdin, request(json!("ping"), "ping", json!({})))?;
     let reply = replies
-        .recv_timeout(WATCHDOG)
+        .recv_timeout(machine_wait(WATCHDOG))
         .map_err(|_| "ping watchdog")??;
     if reply.get("id") != Some(&json!("ping")) || reply.get("error").is_some() {
         return Err(format!("ping did not pass pending call: {reply}"));
@@ -273,7 +275,7 @@ fn hold(
     checked: mpsc::Sender<Result<(), String>>,
     tls: std::sync::Arc<rustls::ServerConfig>,
 ) -> Result<(), String> {
-    let deadline = Instant::now() + WATCHDOG;
+    let deadline = Instant::now() + machine_wait(WATCHDOG);
     let mut held = Vec::new();
     loop {
         match release.try_recv() {
@@ -308,7 +310,7 @@ fn hold(
 }
 pub(super) fn peer_eof(stream: &mut std::net::TcpStream) -> Result<(), String> {
     stream
-        .set_read_timeout(Some(Duration::from_secs(5)))
+        .set_read_timeout(Some(CANCEL_LIMIT))
         .map_err(|e| e.to_string())?;
     let mut byte = [0];
     match super::socket_read::read(stream, &mut byte) {
@@ -362,7 +364,7 @@ pub(super) fn proxy_request(
 ) -> Result<std::net::TcpStream, String> {
     stream.set_nonblocking(false).map_err(|e| e.to_string())?;
     stream
-        .set_read_timeout(Some(WATCHDOG))
+        .set_read_timeout(Some(machine_wait(WATCHDOG)))
         .map_err(|e| e.to_string())?;
     let mut header = Vec::new();
     let mut closed = false;
@@ -412,7 +414,7 @@ fn cancel_capacity(
         ),
     )?;
     let ninth = replies
-        .recv_timeout(WATCHDOG)
+        .recv_timeout(machine_wait(WATCHDOG))
         .map_err(|_| "capacity probe watchdog")??;
     if ninth.get("id") != Some(&json!("ninth"))
         || ninth.pointer("/error/code") != Some(&json!(-31000))
@@ -427,7 +429,7 @@ fn cancel_capacity(
         )?;
     }
     control.check(Probe::Cancelled)?;
-    let end = Instant::now() + Duration::from_secs(5);
+    let end = Instant::now() + CANCEL_LIMIT;
     loop {
         send(
             stdin,
