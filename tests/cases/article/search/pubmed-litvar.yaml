@@ -1,0 +1,20 @@
+feature: article-litvar
+story: Following the offered LitVar search preserves the PubMed articles and adds the selectable candidates.
+live_check: public
+replay: article/search/pubmed-litvar
+steps:
+  - run: [search, article, --gene, EGFR, --variant, c.2235_2249del]
+    expect:
+      /status: complete
+      /page/returned: 6
+      /result/items/0/pmid: '28572536'
+  - follow: disambiguate
+    expect:
+      /status: partial
+      /page/returned: 6
+      /result/items/0/pmid: '28572536'
+      /result/candidates:
+        count: 3
+      /result/candidates/0/rsid: rs121913421
+      /sources/*/source:
+        includes_all_of: [pubmed, litvar]
