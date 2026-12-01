@@ -160,6 +160,16 @@ pub fn card(
         }
         result => result?,
     };
+    if row.st_id == id.as_str() && !map::human_pathway(&row.species_name, &row.schema_class) {
+        return Err(biomcp_fetch::SourceError {
+            source: Source::Reactome,
+            reason: biomcp_types::Reason::OutOfScope,
+            status: Some(200),
+            tls_cause: None,
+            retry_after: None,
+        }
+        .into());
+    }
     let mut problems = crate::mapped::Problems {
         source: Source::Reactome,
         record: crate::mapped::text(id.as_str()).ok(),

@@ -1,6 +1,7 @@
 # 1285 — pathway-gwas-sources-nothing-and-scope
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 1a790fee140b78ce81290f67f75fbdf38f67b69c
 
 Milestone: 10
 

@@ -20,6 +20,15 @@
         "/status": "absent",
         "/sources/0/reason": "not-found"
       }
+    },
+    {
+      "run": ["search", "gwas", "--trait-id", "efo_0000305"],
+      "exit": 1,
+      "expect": {
+        "/status": "absent",
+        "/sources/0/reason": "not-found",
+        "": {"omits": ["next"]}
+      }
     }
   ]
 }

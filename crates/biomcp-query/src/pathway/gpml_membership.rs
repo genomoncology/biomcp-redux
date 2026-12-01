@@ -29,6 +29,7 @@ pub(super) fn resolve(
     if members.iter().any(can_join)
         && let Some(xrefs) = xrefs()
     {
+        problems.extend(xrefs.problems());
         let keys = members
             .iter()
             .map(|row| {
