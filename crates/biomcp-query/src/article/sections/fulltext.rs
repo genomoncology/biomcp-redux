@@ -68,13 +68,10 @@ pub(super) fn run<'a>(
         };
         let identity = (id, card.pmid);
         if !loaded.iter().any(|(found, _)| *found == identity) {
-            let result = pmc_oa::read(&leg, id, card.pmid).and_then(|mapped| {
+            let result = pmc_oa::read(&leg, id, card.pmid).map(|mapped| {
                 out.problems.extend(mapped.problems);
-                if mapped.value.is_none() && mapped.refusals == biomcp_adapters::Refusal::Refused {
-                    return Err(biomcp_fetch::bad_reply(Source::PmcOa, Some(200)));
-                }
                 out.dropped |= mapped.refusals == biomcp_adapters::Refusal::Refused;
-                Ok(mapped.value)
+                mapped.value
             });
             if let Err(e) = result {
                 error.get_or_insert(e);

@@ -1,6 +1,7 @@
 # 1339 — hosted-help-excluded-sources-once
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 62795e01087830c0c12f152c82f8096ef5d3750b
 
 Milestone: 10
 

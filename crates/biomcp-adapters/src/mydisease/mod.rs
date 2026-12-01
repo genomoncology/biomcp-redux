@@ -24,6 +24,18 @@ pub struct Annotation {
 pub fn annotation(leg: &Leg<'_>, id: &Curie) -> Result<crate::Mapped<Annotation>, RequestError> {
     map::annotation(get(leg, id)?)
 }
+/// Read a MONDO record only when the publisher's MONDO component is available by policy.
+pub fn mondo_annotation(
+    leg: &Leg<'_>,
+    id: &Curie,
+) -> Result<crate::Mapped<Annotation>, RequestError> {
+    if decl::MONDO_COMPONENT.disabled_on_leg(leg) {
+        return Err(crate::disease_sources::components::disabled(
+            Source::MyDisease,
+        ));
+    }
+    annotation(leg, id)
+}
 /// Read direct parents' own labels in one batch; ancestors are never read.
 /// Keys are the parent identifiers; a parent without a self-stated label is left out.
 pub fn parent_labels(

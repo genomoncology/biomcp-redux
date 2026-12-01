@@ -7748,7 +7748,7 @@
               "type": "null"
             }
           ],
-          "description": "Status\nDefaults to accepted and submitted. Also filters drug assertions.\nOnly with --source civic on get drug, and the civic section on get variant."
+          "description": "Status\nDefaults to accepted and submitted. Also filters assertions.\nOnly with --source civic on get drug, and the civic section on get variant."
         },
         "input": {
           "$ref": "#/$defs/Reply_VariantGetLookupInput",
@@ -8876,7 +8876,7 @@
       "properties": {
         "build": {
           "$ref": "#/$defs/Reply_Build",
-          "description": "Optional caller assembly sent to MyVariant; regions require it explicitly."
+          "description": "MyVariant assembly. Default GRCh38. Required for regions."
         },
         "classification": {
           "$ref": "#/$defs/Reply_Text",

@@ -1,6 +1,7 @@
 # 1292 — civic-evidence-status-both-routes
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: fc3e16a2460d5f194073917c438825cc9181945b
 
 Milestone: 10
 

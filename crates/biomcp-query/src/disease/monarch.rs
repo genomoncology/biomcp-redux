@@ -17,16 +17,16 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &biodata::Curie) -> Outc
     let id = if id.as_str().starts_with("MONDO:") {
         id.clone()
     } else {
-        match super::mydisease::mondo(cx, query, id, deadline, &mut out) {
-            Some(mondo) => {
-                mapped = Some(out);
-                mondo
-            }
-            None => {
-                command.finish(deadline.remaining());
-                return out;
-            }
+        let Some(card) = super::mydisease::mondo(cx, query, id, deadline, &mut out) else {
+            command.finish(deadline.remaining());
+            return out;
+        };
+        if super::obsolete::card(&mut out, query, &card, Source::MyDisease) {
+            command.finish(deadline.remaining());
+            return out;
         }
+        mapped = Some(out);
+        card.returned_id
     };
     let id = &id;
     let leg = cx.fetch.leg(&monarch::SPEC, deadline).fresh(cx.fresh);

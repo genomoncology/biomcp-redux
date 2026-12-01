@@ -17,6 +17,10 @@ pub(in crate::mcp) struct Catalog {
 }
 
 impl Catalog {
+    pub(in crate::mcp) fn excluded(&self) -> &BTreeSet<biomcp_types::Source> {
+        &self.excluded
+    }
+
     pub(super) fn permits(&self, parsed: &mut crate::grammar::Parsed) -> bool {
         parsed.globals.inherit(&self.globals).is_ok()
             && crate::command::mcp_policy::refusal(parsed, self.read_only).is_none()

@@ -141,7 +141,11 @@ impl ResolverChoice for Option<VariantResolver> {
 }
 impl VariantGet {
     /// Build a reply-only query from the identity outcome, without changing the executable request.
-    pub fn answered_query(self, outcome: Option<&crate::SourceOutcome>) -> VariantGetEcho {
+    pub fn answered_query(
+        self,
+        outcome: Option<&crate::SourceOutcome>,
+        default_build: Option<Build>,
+    ) -> VariantGetEcho {
         let v = self.0;
         VariantGetEcho(Fields {
             input: v.input,
@@ -157,7 +161,7 @@ impl VariantGet {
             disease: v.disease,
             drug: v.drug,
             resolver: VariantResolver::answered(outcome),
-            build: v.build,
+            build: v.build.or(default_build),
             build_defaulted: false,
             limit: v.limit,
             offset: v.offset,
@@ -480,12 +484,6 @@ impl VariantGet {
     /// Assembly selected for a MyVariant identity request.
     pub fn myvariant_build(&self) -> Build {
         self.build().unwrap_or(Self::DEFAULT_BUILD)
-    }
-    /// Echo the assembly selected for a MyVariant identity request.
-    pub fn with_myvariant_build(mut self) -> Self {
-        self.0.build = Some(self.myvariant_build());
-        self.0.build_defaulted = false;
-        self
     }
     /// Assembly selected by the caller or defaulted for coordinate input.
     pub fn build(&self) -> Option<Build> {

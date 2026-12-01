@@ -4,8 +4,8 @@ use crate::{Ctx, Outcome, status};
 use biomcp_adapters::mydisease;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    DiseaseGet, DiseaseHierarchy, DiseaseSection, DiseaseSynonyms, DiseaseXrefs, Reason, Request,
-    Source, SourceStatus, StepKind,
+    DiseaseCard, DiseaseGet, DiseaseHierarchy, DiseaseSection, DiseaseSynonyms, DiseaseXrefs,
+    Reason, Request, Source, SourceStatus, StepKind,
 };
 
 /// Read only the selected exact annotation, then page its native component facts.
@@ -211,17 +211,16 @@ fn prevalence_step(out: &mut Outcome, record: &mydisease::Annotation) {
         .extend(super::orphadata::step(id, &record.xrefs, &mut out.problems));
 }
 
-/// The MONDO record MyDisease reads for a cross-referenced ID, with the MyDisease source and its notices
-/// recorded on `out`. None when the read failed or reached no MONDO record.
-pub(crate) fn mondo(
+/// Read an exact or cross-referenced MONDO record and retain the provenance of the lookup.
+pub(super) fn mondo(
     cx: &Ctx<'_>,
     query: &DiseaseGet,
     id: &biodata::Curie,
     deadline: biomcp_fetch::Deadline<'_>,
     out: &mut Outcome,
-) -> Option<biodata::Curie> {
+) -> Option<DiseaseCard> {
     let leg = cx.fetch.leg(&mydisease::SPEC, deadline).fresh(cx.fresh);
-    let reply = mydisease::annotation(&leg, id);
+    let reply = mydisease::mondo_annotation(&leg, id);
     let error = reply.as_ref().err().copied();
     out.sources
         .push(status::source(Source::MyDisease, leg.finish(), error));
@@ -247,19 +246,9 @@ pub(crate) fn mondo(
             ),
         );
     }
-    if query.source() == biomcp_types::DiseaseSource::Monarch {
-        if super::obsolete::card(out, query, &card, Source::MyDisease) {
-            status::item(out, true, false, true);
-            return None;
-        }
-    } else if card.alias.is_some()
-        && let Some(message) = obsolete(&card)
-    {
-        crate::obsolete::notice(out, Source::MyDisease, message);
-    }
     if !card.returned_id.as_str().starts_with("MONDO:") {
         crate::status::item(out, false, false, false);
         return None;
     }
-    Some(card.returned_id)
+    Some(card)
 }

@@ -1,14 +1,14 @@
 pub(super) use super::variant_subject::{member, record, subject};
 use super::{
     variant::{bounds, failure},
-    variant_claims, variant_raw as raw,
+    variant_claim_page::{claim_page, claims},
+    variant_raw as raw,
 };
 use crate::{Mapped, mapped::Problems, raw::Field};
-use biodata::{Text, VariantRef};
 use biomcp_fetch::RequestError;
 use biomcp_types::{
-    CivicClaimKind, CivicClaimPage, CivicMember, CivicMembership, CivicProfile, CivicStatement,
-    Reason, Source, SourceRecord, VariantCivic, VariantGet,
+    CivicClaimKind, CivicMember, CivicMembership, CivicProfile, Reason, Source, SourceRecord,
+    VariantCivic, VariantGet,
 };
 
 pub(super) fn identity(value: Option<Field<u64>>, field: &str, cx: &mut Problems) -> Option<u64> {
@@ -170,8 +170,8 @@ fn map(
     let mut statements = Vec::new();
     if attached {
         let (claims, evidence_returned) = claims(
-            raw.evidence_items.nodes,
-            raw.assertions.nodes,
+            query.evidence_filter(),
+            (raw.evidence_items.nodes, raw.assertions.nodes),
             subject.as_ref(),
             context_bad,
             &record.id,
@@ -216,35 +216,6 @@ fn membership(
     }
     CivicMembership::Candidate
 }
-fn claims(
-    evidence: Vec<raw::Evidence>,
-    assertions: Vec<raw::Assertion>,
-    subject: Option<&VariantRef>,
-    context_bad: bool,
-    record: &Text,
-    cx: &mut Problems,
-    refusals: &mut crate::Refusal,
-) -> (Vec<CivicStatement>, u32) {
-    let mut statements = Vec::new();
-    for row in evidence {
-        cx.record = Some(record.clone());
-        if let Some(row) = variant_claims::evidence(row, subject, context_bad, cx) {
-            statements.push(row.claim);
-        } else {
-            *refusals = crate::Refusal::Refused;
-        }
-    }
-    let evidence_returned = statements.len() as u32;
-    for row in assertions {
-        cx.record = Some(record.clone());
-        if let Some(row) = variant_claims::assertion(row, subject, context_bad, cx) {
-            statements.push(row.claim);
-        } else {
-            *refusals = crate::Refusal::Refused;
-        }
-    }
-    (statements, evidence_returned)
-}
 fn checked_members(
     raw: Box<[raw::Member]>,
     allele: Option<&str>,
@@ -265,29 +236,4 @@ fn checked_members(
     }
     cx.record = parent;
     (members, exact)
-}
-fn claim_page<T>(
-    raw: &raw::Connection<T>,
-    query: &VariantGet,
-    profile: u64,
-    kind: CivicClaimKind,
-    exact: bool,
-) -> Result<CivicClaimPage, RequestError> {
-    let next = if exact
-        && query.civic_kind().is_none_or(|active| active == kind)
-        && (raw.page_info.has_next_page || raw.nodes.is_empty() && raw.total_count > 0)
-    {
-        Some(
-            query
-                .with_civic_page(profile, kind, raw.page_info.end_cursor.clone())
-                .map_err(|_| failure(Reason::BadReply))?,
-        )
-    } else {
-        None
-    };
-    Ok(CivicClaimPage {
-        returned: if exact { raw.nodes.len() as u32 } else { 0 },
-        total: raw.total_count,
-        next,
-    })
 }

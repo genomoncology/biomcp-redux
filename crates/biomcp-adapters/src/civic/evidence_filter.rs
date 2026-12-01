@@ -3,7 +3,9 @@ use super::variant::failure;
 use super::variant_raw::{Connection, Page};
 use biodata::Text;
 use biomcp_fetch::RequestError;
-use biomcp_types::{CivicEvidenceFilter, CivicEvidenceLevel, CivicEvidenceStatus, Reason};
+use biomcp_types::{
+    CivicEvidenceFilter, CivicEvidenceLevel, CivicEvidenceStatus, CivicStatus, Reason,
+};
 
 pub(super) const NON_REJECTED: &str = "status:NON_REJECTED";
 
@@ -33,6 +35,18 @@ pub(super) fn arguments(filter: &CivicEvidenceFilter, level: Option<CivicEvidenc
         Some(level) => format!("{status},evidenceLevel:{}", level.as_str()),
         None => status,
     }
+}
+
+/// Reject a known review status outside the requested selection. Unknown values remain visible.
+pub(super) fn admits_status(filter: &CivicEvidenceFilter, status: Option<&CivicStatus>) -> bool {
+    status.is_none_or(|status| {
+        status.is_unknown()
+            || filter
+                .evidence_status
+                .map_or(!matches!(status, CivicStatus::Rejected), |selected| {
+                    status.as_str().eq_ignore_ascii_case(selected.as_str())
+                })
+    })
 }
 
 /// Preserve source totals and cursors without filtering any returned record.

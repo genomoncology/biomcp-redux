@@ -2,7 +2,7 @@
 //! or time limit names that limit and offers the sync that fills the bundle, never `syncing` (1247),
 //! and a timed-out one never reports the store busy (1256). Over typed MCP that sync is a `biomcp`
 //! tool call (1258).
-use super::{Check, Stub, configured, invoke, words};
+use super::{Check, GENCC_VALIDITY, Stub, configured, invoke, words};
 use crate::runner::{
     configuration::cached, launch::fixtures, mcp::request, publication::Peer, transcript,
 };
@@ -20,14 +20,6 @@ const CONSTRAINT: &[&str] = &[
 ];
 const CONSTRAINT_SYNC: &[&str] = &["sync", "gnomad-constraint-v4.1"];
 const CONSTRAINT_REPLAY: &str = "gene/constraint/release-selection";
-const VALIDITY: &[&str] = &[
-    "get",
-    "disease",
-    "MONDO:0019391",
-    "gene-validity",
-    "--source",
-    "gencc",
-];
 const GENCC_SYNC: &[&str] = &["sync", "gencc"];
 const GENCC_REPLAY: &str = "disease/gene-validity";
 
@@ -51,7 +43,44 @@ pub(super) fn trials() -> Vec<Trial> {
             "disease-gene-validity/timed-out-first-read-asks-for-sync",
             || validity_timed_out().map_err(Into::into),
         ),
+        transcript::trial(
+            "disease-gene-validity/held-mondo-check-keeps-stored-curations",
+            || held_mondo_check().map_err(Into::into),
+        ),
     ]
+}
+
+fn held_mondo_check() -> Check {
+    let (env, gencc) = super::live("thegencc.org", "disease/gene-validity/gencc", json!({}))?;
+    invoke(&env, words(GENCC_SYNC), 0)?;
+    gencc.finish()?;
+
+    let mydisease =
+        Stub::for_source_with_held_response("mydisease.info", "application/json", |_| Ok(None))?;
+    super::configure(&env, &mydisease, json!({"command_timeout_seconds":3}))?;
+    let reply = invoke(
+        &env,
+        words(&[
+            "get",
+            "disease",
+            "MONDO:0019391",
+            "gene-validity",
+            "--source",
+            "gencc",
+        ]),
+        0,
+    )?;
+    mydisease.finish()?;
+    if reply.get("status") != Some(&json!("partial"))
+        || reply.pointer("/sources/0/reason") != Some(&json!("deadline-exceeded"))
+        || reply.pointer("/sources/1/state") != Some(&json!("ok"))
+        || reply.pointer("/page/total") != Some(&json!(2))
+    {
+        return Err(format!(
+            "the MONDO check displaced stored curations: {reply}"
+        ));
+    }
+    Ok(())
 }
 
 /// The recorded HGNC files and gnomAD table, by URL path.
@@ -219,8 +248,8 @@ fn validity_oversized() -> Check {
         |_, _| 27_143_351,
     )?;
     let (env, stub) = configured(stub, json!({"auto_sync_max_bytes":1_000_000}))?;
-    let first = invoke(&env, words(VALIDITY), 4)?;
-    let again = invoke(&env, words(VALIDITY), 4)?;
+    let first = invoke(&env, words(GENCC_VALIDITY), 4)?;
+    let again = invoke(&env, words(GENCC_VALIDITY), 4)?;
     let requests = stub.finish()?;
     if requests.len() != 1 {
         return Err(format!("expected one first fetch: {requests:?}"));
@@ -228,7 +257,7 @@ fn validity_oversized() -> Check {
     for reply in [&first, &again] {
         limited(reply, "gencc", "too-large", "size limit", GENCC_SYNC)?;
     }
-    served_after_sync(&env, GENCC_REPLAY, GENCC_SYNC, VALIDITY, |reply| {
+    served_after_sync(&env, GENCC_REPLAY, GENCC_SYNC, GENCC_VALIDITY, |reply| {
         reply
             .pointer("/page/returned")
             .and_then(Value::as_u64)
@@ -240,8 +269,8 @@ fn validity_timed_out() -> Check {
     let stub = Stub::for_source_with_held_response("thegencc.org", "text/html", |_| Ok(None))?;
     let (env, stub) = configured(stub, json!({"command_timeout_seconds":2}))?;
     // A failed source exits 4, not the busy-store 5 (1256).
-    let first = invoke(&env, words(VALIDITY), 4)?;
-    let again = invoke(&env, words(VALIDITY), 4)?;
+    let first = invoke(&env, words(GENCC_VALIDITY), 4)?;
+    let again = invoke(&env, words(GENCC_VALIDITY), 4)?;
     stub.finish()?;
     for reply in [&first, &again] {
         limited(
