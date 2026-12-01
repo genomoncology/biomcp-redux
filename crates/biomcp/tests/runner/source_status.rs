@@ -71,6 +71,7 @@ fn contradictions() -> Result<(), String> {
         json!({"items":[{"input":"FGF23","status":"failed"}]}),
     )?;
     let (failed_pdf, unexplained_pdf) = pdf_status_examples()?;
+    let (hidden_part, mixed_sections) = drug_part_examples()?;
 
     check_status_examples(&[
         ("absent with an unread lookup", false_absence, true),
@@ -79,6 +80,7 @@ fn contradictions() -> Result<(), String> {
         ("complete with a requested skipped source", skipped, true),
         ("complete with a failed ClinGen part", hidden_failure, true),
         ("complete with a failed batch input", failed_input, true),
+        ("complete with a failed named drug part", hidden_part, true),
         ("failed with a rejected lookup", lookup, false),
         (
             "absent with a definitive publisher miss",
@@ -93,7 +95,31 @@ fn contradictions() -> Result<(), String> {
             false,
         ),
         ("partial with a named failed ClinGen part", nested, false),
+        (
+            "partial with a named failed drug part",
+            mixed_sections,
+            false,
+        ),
     ])
+}
+
+fn drug_part_examples() -> Result<(Value, Value), String> {
+    use biomcp_types::{DrugSections, ResponseBody};
+
+    // Named sections omit `input` in each part, which is present only for label ID batches.
+    let mixed = json!({"schema":DrugSections::SCHEMA, "status":"partial",
+    "query":{"input":"imatinib","section":["label","targets"]},
+    "incomplete":[{"at":"/result/parts/0/reply","source":"openfda-label","reason":"unavailable"}],
+    "result":{"parts":[
+        {"section":"label","reply":{"status":"failed","local_error":"database"}},
+        {"section":"targets","reply":{"status":"complete","result":{
+            "targets":{"state":"empty","source":"chembl"}
+        }}}
+    ]}});
+    let mut hidden = mixed.clone();
+    replace(&mut hidden, "/status", json!("complete"))?;
+    replace(&mut hidden, "/incomplete", json!([]))?;
+    Ok((hidden, mixed))
 }
 
 fn pdf_status_examples() -> Result<(Value, Value), String> {

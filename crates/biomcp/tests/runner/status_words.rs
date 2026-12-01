@@ -1,5 +1,7 @@
 //! Check the completeness contract across all replayed entity replies and other commands.
-use biomcp_types::{ArticlePdfResult, Reason, ResponseBody, Section, SourceOutcome};
+use biomcp_types::{
+    ArticlePdfResult, DrugSectionPart, Reason, ResponseBody, Section, SourceOutcome,
+};
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -104,6 +106,8 @@ fn nested_failure(node: &Value) -> bool {
     (is_source(node) && state(node) == Some("failed"))
         || (node.get("input").is_some()
             && node.get("status").and_then(Value::as_str) == Some("failed"))
+        || (node.pointer("/reply/status").and_then(Value::as_str) == Some("failed")
+            && DrugSectionPart::deserialize(node).is_ok())
 }
 
 fn any_node(value: &Value, predicate: &impl Fn(&Value) -> bool) -> bool {
