@@ -205,6 +205,16 @@ impl DiseaseGet {
         q.fields.section_offset = offset;
         q
     }
+    /// Start the same source and section at the replacement identifier.
+    pub fn with_replacement_id(&self, id: biodata::Curie) -> Result<Self, QueryInvalid> {
+        if !matches!(self.id(), DiseaseId::Concept(_)) {
+            return Err(QueryInvalid::new(&["id"]));
+        }
+        let mut q = self.at_section_offset(0);
+        q.record = Text::new(id.as_str()).map_err(|_| QueryInvalid::new(&["id"]))?;
+        q.fields.id = DiseaseId::Concept(id);
+        Ok(q)
+    }
     /// The same query with the classification in the publisher's spelling.
     pub fn with_classification(&self, classification: Text) -> Self {
         let mut q = self.clone();

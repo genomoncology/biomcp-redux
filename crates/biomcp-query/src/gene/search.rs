@@ -108,7 +108,11 @@ fn read_genes(
         .fresh(cx.fresh);
     let genes = collect(&leg, query, problems, dropped);
     let error = genes.as_ref().err().copied();
-    (genes, status::source(Source::Hgnc, leg.finish(), error))
+    let mut source = status::source(Source::Hgnc, leg.finish(), error);
+    if genes.as_ref().is_ok_and(Vec::is_empty) && !*dropped {
+        source.guide(hgnc::SEARCH_SCOPE);
+    }
+    (genes, source)
 }
 type Regions = biomcp_adapters::Mapped<Vec<biomcp_types::ClinGenRegion>>;
 fn read_regions(

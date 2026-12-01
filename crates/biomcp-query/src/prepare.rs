@@ -36,7 +36,11 @@ fn search_supported(source: DiseaseSource) -> bool {
 }
 /// Whether this source serves the ID and section, so a refusal never offers a source that would come back
 /// not found. OLS holds only its own ontologies' IDs.
-fn get_supported(source: DiseaseSource, section: Option<DiseaseSection>, id: &str) -> bool {
+pub(crate) fn get_supported(
+    source: DiseaseSource,
+    section: Option<DiseaseSection>,
+    id: &str,
+) -> bool {
     match source {
         DiseaseSource::Ols => {
             biomcp_types::DiseaseOntology::of(id).is_some()
