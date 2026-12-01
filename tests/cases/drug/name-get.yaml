@@ -328,9 +328,22 @@
       "expect": {
         "/status": "failed",
         "/query/input": "Test therapy",
-        "/problems/0/field": "molecule_chembl_id"
+        "/sources/0/source": "chembl",
+        "/sources/0/state": "failed",
+        "/sources/0/reason": "bad-reply",
+        "/problems/0/field": "molecule_chembl_id",
+        "/problems/0/record": "NOT-A-CHEMBL-ID"
       },
       "max_bytes": 3000
+    },
+    {
+      "run": ["get", "drug", "Missing name", "--source", "chembl"],
+      "exit": 2,
+      "expect": {
+        "/error/code": "usage.arguments",
+        "/next/0/args": ["search", "drug", "Missing name", "--source", "chembl"]
+      },
+      "max_bytes": 1500
     }
   ]
 }

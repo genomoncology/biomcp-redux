@@ -19,6 +19,8 @@ steps:
     expect:
       /status: complete
       /result/header/id: CHEMBL3137343
+      /sources/0/source: chembl
+      /sources/0/state: ok
     max_bytes: 9000
   - run: [get, drug, adalimumab]
     exit: 0
