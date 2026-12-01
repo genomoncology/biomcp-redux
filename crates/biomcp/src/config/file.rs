@@ -67,6 +67,8 @@ impl ConfigError {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ConfigFile {
+    pub(super) hosted_bundle_refresh: Option<bool>,
+    pub(super) hosted_bundle_refresh_interval_seconds: Option<std::num::NonZeroU32>,
     pub(super) hosted_max_use: Option<crate::command::DeclaredUse>,
     pub(super) mcp_tool_mode: Option<ToolMode>,
     pub(super) mcp_skills: Option<bool>,
@@ -194,28 +196,12 @@ fn diagnose(bytes: &[u8]) -> Result<ConfigFile, ConfigError> {
             Ok(Http { allowed_hosts })
         })
         .transpose()?;
-    let keys = map
-        .remove("keys")
-        .filter(|v| !v.is_null())
-        .map(|value| {
-            let map = object(value, "keys")?;
-            map.into_iter()
-                .map(|(key, value)| {
-                    let field = format!("keys.{key}");
-                    if !biomcp_query::sources::keys()
-                        .iter()
-                        .any(|name| name.config() == key)
-                    {
-                        return Err(ConfigError::field(&field));
-                    }
-                    let value =
-                        serde_json::from_value(value).map_err(|_| ConfigError::field(&field))?;
-                    Ok((key, value))
-                })
-                .collect::<Result<BTreeMap<String, String>, ConfigError>>()
-        })
-        .transpose()?;
+    let keys = parse_keys(map.remove("keys"))?;
+    let hosted_bundle_refresh_interval_seconds =
+        take(&mut map, "hosted_bundle_refresh_interval_seconds")?;
     let file = ConfigFile {
+        hosted_bundle_refresh: take(&mut map, "hosted_bundle_refresh")?,
+        hosted_bundle_refresh_interval_seconds,
         hosted_max_use: take(&mut map, "hosted_max_use")?,
         mcp_tool_mode: take(&mut map, "mcp_tool_mode")?,
         mcp_skills: take(&mut map, "mcp_skills")?,
@@ -260,6 +246,29 @@ fn diagnose(bytes: &[u8]) -> Result<ConfigFile, ConfigError> {
     unknown(&map, "")?;
     Ok(file)
 }
+fn parse_keys(value: Option<Value>) -> Result<Option<BTreeMap<String, String>>, ConfigError> {
+    value
+        .filter(|v| !v.is_null())
+        .map(|value| {
+            let map = object(value, "keys")?;
+            map.into_iter()
+                .map(|(key, value)| {
+                    let field = format!("keys.{key}");
+                    if !biomcp_query::sources::keys()
+                        .iter()
+                        .any(|name| name.config() == key)
+                    {
+                        return Err(ConfigError::field(&field));
+                    }
+                    let value =
+                        serde_json::from_value(value).map_err(|_| ConfigError::field(&field))?;
+                    Ok((key, value))
+                })
+                .collect::<Result<BTreeMap<String, String>, ConfigError>>()
+        })
+        .transpose()
+}
+
 pub(super) fn pdf_reader(
     file: Option<&ConfigFile>,
     hosted: bool,
@@ -316,6 +325,7 @@ pub(super) fn pacing(
 pub(super) fn bundle_settings(file: Option<&ConfigFile>) -> biomcp_fetch::FetchConfig {
     let mut settings = biomcp_fetch::FetchConfig::default();
     if let Some(file) = file {
+        settings.hosted_bundle_refresh = file.hosted_bundle_refresh.unwrap_or(false);
         if let Some(seconds) = file.auto_sync_retry_seconds {
             settings.auto_sync_retry_seconds = seconds.get();
         }
