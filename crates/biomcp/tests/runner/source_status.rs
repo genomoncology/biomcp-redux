@@ -19,6 +19,9 @@ pub(super) fn trials() -> Vec<Trial> {
         super::transcript::trial("source-controls/status-words-health-probes", || {
             health_status_examples().map_err(Into::into)
         }),
+        super::transcript::trial("source-controls/status-words-command-evidence", || {
+            command_status_examples().map_err(Into::into)
+        }),
     ]
 }
 
@@ -44,6 +47,54 @@ fn health_status_examples() -> Result<(), String> {
         (
             "completed report with failed operation provenance",
             failed_request,
+            true,
+        ),
+    ])
+}
+
+fn command_status_examples() -> Result<(), String> {
+    use biomcp_adapters::registry::outcome;
+    use biomcp_types::{
+        ArticlePage, DrugCard, ProteinFeatures, Reason, ResponseBody, Source, SourceStatus,
+    };
+
+    let mut covered = outcome(Source::Mychem, SourceStatus::Ok);
+    covered.count = Some(1000);
+    covered.retrieved_count = Some(250);
+    covered.guide("Lookup completed with a count.");
+    let bounded = json!({"schema":DrugCard::SCHEMA,"status":"failed",
+        "query":{"input":"Buried therapy","source":"mychem"},"sources":[covered]});
+    let mut finished = bounded.clone();
+    replace(&mut finished, "/sources/0/retrieved_count", json!(1000))?;
+
+    let position = json!({"schema":ProteinFeatures::SCHEMA,"status":"failed",
+        "query":{"accession":"P00533","position":31},"sources":[outcome(Source::UniProt,SourceStatus::Ok)],
+        "problems":[{"source":"uniprot","record":"P00533","field":"position","code":"value.unknown"}]});
+    let mut other_accession = position.clone();
+    replace(&mut other_accession, "/problems/0/record", json!("P04637"))?;
+
+    let excluded = json!({"schema":ArticlePage::SCHEMA,"status":"complete",
+        "query":{"source":["pubmed","europepmc"]},"sources":[outcome(Source::PubMed,SourceStatus::Ok),
+            outcome(Source::EuropePmc,SourceStatus::Skipped(Some(Reason::Disabled)))]});
+    let mut unexplained = excluded.clone();
+    replace(&mut unexplained, "/sources/1/reason", Value::Null)?;
+    check_status_examples(&[
+        ("capped name read with measured coverage", bounded, false),
+        (
+            "a notice cannot explain failure after a full name read",
+            finished,
+            true,
+        ),
+        ("the position refusal names this accession", position, false),
+        (
+            "another accession's problem cannot explain failure",
+            other_accession,
+            true,
+        ),
+        ("article search excludes a disabled source", excluded, false),
+        (
+            "article search skips a selected source without a reason",
+            unexplained,
             true,
         ),
     ])

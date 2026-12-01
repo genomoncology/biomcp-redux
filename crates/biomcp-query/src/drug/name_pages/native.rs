@@ -236,6 +236,10 @@ pub(in crate::drug::resolve) fn mychem(
         .iter_mut()
         .find(|s| s.source == biomcp_types::Source::Mychem)
     {
+        if candidates.is_empty() {
+            source.count = Some(total);
+            source.retrieved_count = Some(rows);
+        }
         source
             .notices
             .push(biomcp_types::SourceNotice::RequestGuidance {

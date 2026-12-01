@@ -1,10 +1,13 @@
 //! Check the completeness contract across all replayed entity replies and other commands.
 use biomcp_types::{
-    ArticleCards, ArticlePdfResult, CellLineCard, DrugSectionPart, DrugSections, GeneCards,
-    ProteinCard, Reason, ResponseBody, Section, SourceOutcome, TrialCards,
+    ArticleCards, ArticlePage, AuthorCards, CellLineCard, DrugSectionPart, DrugSections, GeneCards,
+    NciTrialCards, PathwayPage, ProteinCard, Reason, ResponseBody, Source, SourceOutcome,
+    TrialCards,
 };
 use serde::Deserialize;
 use serde_json::Value;
+#[path = "status_evidence.rs"]
+mod evidence;
 
 pub(super) fn check(reply: &Value) -> Result<(), String> {
     retry_steps(reply)?;
@@ -35,8 +38,8 @@ pub(super) fn check(reply: &Value) -> Result<(), String> {
             state(row) == Some("failed") && row.get("reason").and_then(Value::as_str) != Some("not-found")
         }) => Err("status words: an absent reply has a failed source read".into()),
         Some("failed") if !sources.is_empty() && sources.iter().all(|row| state(row) == Some("ok"))
-            && !explained_file_failure(reply) => {
-            Err("status words: a failed reply has only current source answers and no explained file failure".into())
+            && !evidence::explains_failure(reply) => {
+            Err("status words: a failed reply has only current source answers and no matching failure evidence".into())
         }
         Some("complete" | "absent") if result.is_some_and(|value| nested_failure(reply, value)) => {
             Err("status words: a complete or absent reply hides a nested failed status".into())
@@ -57,18 +60,6 @@ pub(super) fn check(reply: &Value) -> Result<(), String> {
         Some(_) if entries > 0 => Err("status words: only a partial reply has incomplete entries".into()),
         Some(_) => Ok(()),
     }
-}
-
-fn explained_file_failure(reply: &Value) -> bool {
-    if reply.get("schema").and_then(Value::as_str) != Some(ArticlePdfResult::SCHEMA) {
-        return false;
-    }
-    // A successful metadata lookup can give the caller a URL whose file could not be saved.
-    let file = reply
-        .get("result")
-        .and_then(|result| ArticlePdfResult::deserialize(result).ok());
-    matches!(file, Some(ArticlePdfResult { file: Section::Unavailable { reason, .. } })
-        if reason != Reason::Unavailable)
 }
 
 fn mixed_absence(reply: &Value) -> bool {
@@ -121,7 +112,12 @@ fn nested_failure(reply: &Value, result: &Value) -> bool {
                 })
         }
         Some(
-            GeneCards::SCHEMA | TrialCards::SCHEMA | ProteinCard::SCHEMA | ArticleCards::SCHEMA,
+            GeneCards::SCHEMA
+            | TrialCards::SCHEMA
+            | NciTrialCards::SCHEMA
+            | ProteinCard::SCHEMA
+            | ArticleCards::SCHEMA
+            | AuthorCards::SCHEMA,
         ) => result
             .get("items")
             .and_then(Value::as_array)
@@ -171,17 +167,51 @@ fn skipped_requested(reply: &Value, sources: &[Value]) -> bool {
     sources
         .iter()
         .filter(|row| state(row) == Some("skipped"))
-        .filter_map(|row| row.get("source").and_then(Value::as_str))
-        .any(|source| {
+        .any(|row| {
+            let Some(source) = row.get("source").and_then(Value::as_str) else {
+                return false;
+            };
             ["source", "section", "sections"]
                 .into_iter()
                 .filter_map(|key| query.get(key))
-                .any(|selector| match selector {
-                    Value::String(word) => word == source,
-                    Value::Array(words) => words.iter().any(|word| word.as_str() == Some(source)),
-                    _ => false,
-                })
+                .any(|selector| names_source(selector, source))
+                && !explained_skip(reply, row, source, sources)
         })
+}
+
+fn names_source(selector: &Value, source: &str) -> bool {
+    match selector {
+        Value::String(word) => word == source,
+        Value::Array(words) => words.iter().any(|word| word.as_str() == Some(source)),
+        _ => false,
+    }
+}
+
+fn explained_skip(reply: &Value, row: &Value, source: &str, sources: &[Value]) -> bool {
+    let reason = row.get("reason").and_then(Value::as_str);
+    match (reply.get("schema").and_then(Value::as_str), reason) {
+        (Some(ArticlePage::SCHEMA), Some("disabled")) => {
+            reply.pointer("/query/source").is_some_and(|selected| {
+                sources.iter().any(|other| {
+                    state(other) == Some("ok")
+                        && other
+                            .get("source")
+                            .and_then(Value::as_str)
+                            .is_some_and(|name| name != source && names_source(selected, name))
+                })
+            })
+        }
+        (Some(PathwayPage::SCHEMA), Some("not-found")) if source == Source::Reactome.as_str() => {
+            reply.pointer("/result/page/total").and_then(Value::as_u64) == Some(0)
+                && reply
+                    .pointer("/query/gene")
+                    .and_then(Value::as_str)
+                    .is_some_and(|gene| {
+                        evidence::value_problem(reply, Source::Hgnc, "gene", Some(gene))
+                    })
+        }
+        _ => false,
+    }
 }
 
 fn state(row: &Value) -> Option<&str> {
