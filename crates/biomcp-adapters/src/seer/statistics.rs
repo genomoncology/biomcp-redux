@@ -61,16 +61,17 @@ fn catalog_scope(
     mut error: biomcp_fetch::SourceError,
 ) -> biomcp_fetch::SourceError {
     let catalog_leg = leg.sibling(&SPEC);
-    let Ok((catalog, _)) = read_catalog(&catalog_leg) else {
-        return error;
+    let catalog = match read_catalog(&catalog_leg) {
+        Ok((catalog, _)) => catalog,
+        Err(_) => return error,
     };
-    let code = site.as_str().parse::<u32>().ok();
+    let code = site.as_str().parse::<u32>();
     if !catalog_leg.finish().stale
         && !catalog.sites.is_empty()
         && catalog.sites.iter().all(|entry| {
             entry
                 .as_ref()
-                .is_some_and(|entry| Some(entry.value) != code)
+                .is_some_and(|entry| code.as_ref() != Ok(&entry.value))
         })
     {
         error.reason = Reason::OutOfScope;
