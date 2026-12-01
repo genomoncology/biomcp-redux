@@ -46,10 +46,15 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DrugMarketsGet) -> Outcome {
             _ => crate::drug::who::market(&cx, name, &mut out),
         });
     }
+    // These rows describe markets for one input. A market with no record still answered.
+    let found = markets
+        .iter()
+        .any(|market| market.state == DrugMarketState::Found);
     status::get(
         &mut out,
         markets.iter().map(|market| match market.state {
             DrugMarketState::Found => Status::Complete,
+            DrugMarketState::NoRecord if found => Status::Complete,
             DrugMarketState::NoRecord => Status::Absent,
             DrugMarketState::NotCovered => Status::Partial,
             DrugMarketState::Failed if market.reason == Some(Reason::Disabled) => Status::Partial,
