@@ -563,5 +563,10 @@ mod credentials;
 #[path = "transport/cancellation.rs"]
 mod cancellation;
 
+#[test]
+fn bounded_reachability_probes_share_policy_and_never_cache_data() {
+    reachability::check();
+}
+
 #[path = "transport/reachability.rs"]
 mod reachability;
