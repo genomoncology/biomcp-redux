@@ -20,6 +20,7 @@ pub static SPEC: SourceSpec = SourceSpec {
 };
 
 mod annotation_raw;
+mod collection_reply;
 mod detail_raw;
 mod read;
 pub use read::{annotation, clinical, references, search};
