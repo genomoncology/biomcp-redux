@@ -32,6 +32,9 @@ pub use phenotypes::{PhenotypeList, drug_phenotypes};
 pub use read::{Page, card, drug_recommendations, guidelines, recommendations};
 pub use search::search;
 
+/// Scope of the pair view shared by direct searches and recommendation explanations.
+pub const PAIR_SCOPE: &str = "CPIC's pair view excludes pairs that CPIC has removed.";
+
 /// Native gene collection shared by record reads and the bounded health probe.
 pub(crate) const GENE_PATH: &str = "/gene";
 

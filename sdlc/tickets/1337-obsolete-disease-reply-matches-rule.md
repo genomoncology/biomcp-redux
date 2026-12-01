@@ -1,6 +1,7 @@
 # 1337 — obsolete-disease-reply-matches-rule
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 81d1310607dff05dbdfa599ad5b053f0ef18981a
 
 Milestone: 10
 

@@ -87,7 +87,8 @@ fn success_steps(
             },
         ) => {
             search_page(q, &body.page, native_consumed, next);
-            if let Some(gene) = q.gene()
+            if body.page.total > 0
+                && let Some(gene) = q.gene()
                 && let Some(card) = gene_query(gene, &mut out.problems)
             {
                 next.push(crate::next::Step::new(

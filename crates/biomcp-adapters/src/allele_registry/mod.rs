@@ -154,13 +154,13 @@ pub fn normalize(
 // through the shared reference table; leave the genomic description unchanged.
 fn qualify(input: &str, build: Option<biodata::Build>) -> Result<String, RequestError> {
     let Some((chromosome, description)) = input
-        .strip_prefix("chr")
-        .and_then(|value| value.split_once(':'))
+        .split_once(':')
+        .filter(|(name, _)| name.starts_with("chr"))
     else {
         return Ok(input.into());
     };
     let build = build.ok_or(biomcp_fetch::bad_reply(Source::AlleleRegistry, None))?;
-    let chromosome = biodata::Chromosome::parse(if chromosome == "M" { "MT" } else { chromosome })
+    let chromosome = biodata::parse_chromosome(chromosome)
         .map_err(|_| biomcp_fetch::bad_reply(Source::AlleleRegistry, None))?;
     Ok(format!("{}:{description}", chromosome.accession(build)))
 }

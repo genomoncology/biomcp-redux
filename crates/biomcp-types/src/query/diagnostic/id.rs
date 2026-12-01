@@ -10,19 +10,29 @@ pub enum DiagnosticId {
     Who(WhoProductId),
     /// PMA base application.
     Pma(PmaNumber),
+    /// FDA humanitarian device exemption, recognized for source scope reporting.
+    HumanitarianDevice(DiagnosticDeviceId),
     /// FDA clearance number.
     Clearance(DiagnosticDeviceId),
     /// FDA device recall number.
     Recall(DeviceRecallNumber),
 }
 impl DiagnosticId {
+    /// Recognize a native HDE number so the PMA source can explain its scope.
+    pub fn humanitarian_device(input: &str) -> Option<DiagnosticDeviceId> {
+        if !input.starts_with('H') {
+            return None;
+        }
+        input.parse().ok()
+    }
+
     /// Unchanged wire spelling.
     pub fn as_str(&self) -> &str {
         match self {
             Self::Gtr(id) => id.as_str(),
             Self::Who(id) => id.as_str(),
             Self::Pma(id) => id.as_str(),
-            Self::Clearance(id) => id.as_str(),
+            Self::Clearance(id) | Self::HumanitarianDevice(id) => id.as_str(),
             Self::Recall(id) => id.as_str(),
         }
     }

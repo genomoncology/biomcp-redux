@@ -213,6 +213,15 @@ fn search_reply(
         )?
         .value)
 }
+/// Explain why a DrugBank identifier cannot select a BioMCP MyChem record.
+pub fn get_scope(input: &str) -> Option<&'static str> {
+    let (prefix, digits) = input.split_at_checked(2)?;
+    (prefix.eq_ignore_ascii_case("DB")
+        && digits.len() == 5
+        && digits.bytes().all(|b| b.is_ascii_digit()))
+    .then_some("MyChem.info drug gets accept a drug name or a native MyChem record ID. BioMCP has no DrugBank-ID lookup route.")
+}
+
 /// Retrieve an exact native document and verify the returned identity, never searching by name.
 pub fn get(leg: &Leg<'_>, id: &str) -> Result<crate::Mapped<DrugDocument>, RequestError> {
     let segment = PathSegment::new(id).map_err(RequestError::Input)?;

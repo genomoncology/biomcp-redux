@@ -9,6 +9,7 @@ mod next;
 mod reactome_relation;
 mod relation;
 mod relation_steps;
+mod scope;
 mod search;
 mod union;
 mod wikipathways;
