@@ -2,6 +2,7 @@
 //! A blocked settings read holds a slot: every call rereads its credentials from that file.
 use super::{launch::Environment, mcp::request};
 use crate::runner::transcript::trial as transcript_trial;
+#[cfg(unix)]
 use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
@@ -285,7 +286,7 @@ fn hosted_left() -> Result<(), String> {
         .lock()
         .map_err(|_| "diagnostic receiver poisoned")?;
     let line = diagnostics
-        .recv_timeout(machine_wait(std::time::Duration::from_secs(60)))
+        .recv_timeout(std::time::Duration::from_secs(60))
         .map_err(|_| "the call whose client left kept its place")?;
     let event: Value = serde_json::from_str(&line).map_err(|e| format!("{e}: {line}"))?;
     if event.get("event") != Some(&json!("mcp_call"))

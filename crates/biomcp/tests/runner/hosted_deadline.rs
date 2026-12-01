@@ -1,4 +1,5 @@
 //! Feature mcp-hosted: the call timer covers a blocked settings read before source work.
+#[cfg(unix)]
 use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 

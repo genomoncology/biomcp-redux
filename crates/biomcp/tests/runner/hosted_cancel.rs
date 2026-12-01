@@ -1,5 +1,6 @@
 //! Feature mcp-hosted: a running hosted HTTP call stops when its client closes the connection.
 //! HTTP ignores `notifications/cancelled`: a client cancels by closing its connection.
+#[cfg(unix)]
 use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 
