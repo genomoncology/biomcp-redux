@@ -43,6 +43,7 @@ fn http_failure_refuses_body_even_when_grpc_trailers_claim_success() -> support:
             status,
         )?;
         let fetch = Fetch::open(FetchConfig {
+            source_deadlines: [(Source::MyGene, machine_wait(Duration::from_secs(5)))].into(),
             network: fixture.network(None, "")?,
             ..Default::default()
         })?;
@@ -95,6 +96,7 @@ fn source_ceilings_tighten_request_message_and_cumulative_wire_admission() -> su
         )?;
         let source = fixture.with_quota(false, KeyUse::None, &QUOTA);
         let fetch = Fetch::open(FetchConfig {
+            source_deadlines: [(Source::MyGene, machine_wait(Duration::from_secs(5)))].into(),
             grpc_limits: global,
             network: fixture.network(None, "")?,
             ..Default::default()
@@ -153,6 +155,7 @@ fn stream_worker_uses_added_trust_and_filters_provider_metadata() -> Check {
     let fixture = Fixture::new(Hold::None, 0, false, false)?;
     let source = fixture.with_quota(false, KeyUse::None, &QUOTA);
     let fetch = Fetch::open(FetchConfig {
+        source_deadlines: [(Source::MyGene, machine_wait(Duration::from_secs(5)))].into(),
         network: fixture.network(None, "")?,
         ..FetchConfig::default()
     })?;
@@ -190,6 +193,7 @@ fn stream_worker_refuses_untrusted_certificates_and_missing_h2() -> Check {
             biomcp_fetch::Network::default()
         };
         let fetch = Fetch::open(FetchConfig {
+            source_deadlines: [(Source::MyGene, machine_wait(Duration::from_secs(5)))].into(),
             network,
             ..FetchConfig::default()
         })?;
@@ -236,6 +240,7 @@ fn stream_worker_routes_explicit_environment_and_bypass_proxies() -> Check {
             if bypass { "127.0.0.1" } else { "" },
         )?;
         let fetch = Fetch::open(FetchConfig {
+            source_deadlines: [(Source::MyGene, machine_wait(Duration::from_secs(5)))].into(),
             network,
             proxy: explicit.then(|| Secret::new(proxy)),
             ..FetchConfig::default()
@@ -289,6 +294,7 @@ fn stream_worker_maps_status_without_retrying_or_reflecting_provider_text() -> C
             Secret::new("echo-synthetic-secret"),
         );
         let fetch = Fetch::open(FetchConfig {
+            source_deadlines: [(Source::MyGene, machine_wait(Duration::from_secs(5)))].into(),
             secrets,
             network: fixture.network(None, "")?,
             ..FetchConfig::default()
@@ -376,6 +382,7 @@ fn stream_worker_refuses_interrupted_stream_without_resending() -> Check {
     let fixture = Fixture::new(Hold::Interrupt, 0, false, false)?;
     let source = fixture.with_quota(false, KeyUse::None, &QUOTA);
     let fetch = Fetch::open(FetchConfig {
+        source_deadlines: [(Source::MyGene, machine_wait(Duration::from_secs(5)))].into(),
         network: fixture.network(None, "")?,
         ..FetchConfig::default()
     })?;
@@ -537,6 +544,7 @@ fn stream_worker_rejects_callback_completion_after_the_absolute_deadline() -> Ch
 fn key_check_recognizes_only_the_publisher_invalid_key_message() -> support::Check {
     let fixture = support::Fixture::new(support::Hold::None, 3, false, false)?;
     let fetch = Fetch::open(FetchConfig {
+        source_deadlines: [(Source::MyGene, machine_wait(Duration::from_secs(5)))].into(),
         network: fixture.network(None, "")?,
         ..Default::default()
     })?;

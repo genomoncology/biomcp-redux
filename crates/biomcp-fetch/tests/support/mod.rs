@@ -192,7 +192,7 @@ impl<T: Default + Send + 'static> Server<T> {
             base: self.base,
             key,
             quota,
-            deadline: machine_wait(Duration::from_secs(10)),
+            deadline: Duration::from_secs(10),
             command_budget: None,
         }))
     }
