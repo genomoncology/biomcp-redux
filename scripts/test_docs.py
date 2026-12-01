@@ -72,6 +72,11 @@ def drug_help_ceiling_check(root):
             result = check(root)
             assert result.returncode == 1 and "ceiling of at most 9,000" in result.stderr, result
         step["max_bytes"] = ceiling
+        step["full_output_bytes"] = False
+        path.write_text(json.dumps(case))
+        result = check(root)
+        assert result.returncode == 1 and "full-output max_bytes" in result.stderr, result
+        step["full_output_bytes"] = True
     path.write_bytes(original)
 
 

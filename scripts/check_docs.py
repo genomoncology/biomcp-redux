@@ -376,10 +376,11 @@ def drug_help_ceilings(root):
     steps = json.loads(path.read_text())["steps"]
     for action in ("search", "get"):
         command = ["help", action, "drug"]
-        limits = [step.get("max_bytes") for step in steps
+        matches = [step for step in steps
                   if step.get("run") == command and step.get("exit", 0) == 0]
-        if len(limits) != 1 or type(limits[0]) is not int or not 0 < limits[0] <= cap:
-            raise ValueError(f"biomcp {' '.join(command)} requires one max_bytes ceiling of at most {cap:,}")
+        limit = matches[0].get("max_bytes") if len(matches) == 1 else None
+        if type(limit) is not int or not 0 < limit <= cap or matches[0].get("full_output_bytes") is not True:
+            raise ValueError(f"biomcp {' '.join(command)} requires one full-output max_bytes ceiling of at most {cap:,}")
 
 
 def check(root, executable=None):

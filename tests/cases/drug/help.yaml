@@ -25,7 +25,8 @@
           ]
         }
       },
-      "max_bytes": 8978
+      "max_bytes": 8978,
+      "full_output_bytes": true
     },
     {
       "run": [
@@ -65,7 +66,8 @@
           ]
         }
       },
-      "max_bytes": 8949
+      "max_bytes": 8949,
+      "full_output_bytes": true
     },
     {
       "run": [
