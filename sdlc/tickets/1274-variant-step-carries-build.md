@@ -1,6 +1,7 @@
 # 1274 — variant-step-carries-build
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: a9666cecd3a2ac26fa7bdda457a5b51b7d84f08f
 
 Milestone: 10
 

@@ -158,6 +158,7 @@ pub(super) fn next(
     resolution: VariantResolution,
     candidates: &[VariantHeader],
     page: Option<&biomcp_types::PageInfo>,
+    myvariant_build: Option<biodata::Build>,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Vec<crate::next::Step> {
     let mut next = Vec::new();
@@ -169,7 +170,7 @@ pub(super) fn next(
     {
         for row in candidates {
             if let Some((request, sources)) =
-                candidate_request(fetch, query, resolution, row, problems)
+                candidate_request(fetch, query, resolution, row, myvariant_build, problems)
             {
                 push(&mut next, StepKind::Disambiguate, &sources, request);
             }
@@ -225,12 +226,13 @@ fn candidate_request(
     query: &VariantGet,
     resolution: VariantResolution,
     row: &VariantHeader,
+    myvariant_build: Option<biodata::Build>,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Option<(Request, Vec<Source>)> {
     if super::identity::requested(query)
         || row.source == Source::MyVariant && super::identity::native_build(row).is_none()
     {
-        let (request, source) = super::identity::choice(row, problems)?;
+        let (request, source) = super::identity::choice(row, myvariant_build, problems)?;
         let (request, sources) = match request {
             Request::GetVariant(q) if resolution == VariantResolution::Candidates => {
                 let q = q.with_sections(query.sections().into());

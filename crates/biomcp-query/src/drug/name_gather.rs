@@ -1,0 +1,82 @@
+//! Gather drug names for searches that widen multiple typed names.
+use super::name_fit::openfda;
+use super::search_names::{bounded, resolve};
+use crate::{Ctx, status};
+use biodata::Text;
+use biomcp_fetch::Deadline;
+use biomcp_types::{ReplyData, SourceNotice, SourceOutcome};
+
+/// What the lookups for a search's typed names found, kept for its later pages.
+pub(crate) struct Gathered {
+    pub names: Vec<Text>,
+    pub sources: Vec<SourceOutcome>,
+    pub problems: Vec<biomcp_types::Problem>,
+    /// Why a typed name stayed as typed, for the one notice on the searched source.
+    pub unsettled: Vec<String>,
+    /// Each stated name left out with its short reason, for the same notice.
+    pub left_out: Vec<String>,
+    /// A lookup failed and no later source gave names, so the search may miss records.
+    pub failed: bool,
+}
+
+/// Look up each typed name under the lookup share and add every stated name the searching
+/// provider can still take, starting from `names`. The searched source carries the one notice
+/// that says what was searched, so the lookups' own notices are dropped.
+pub(crate) fn gather<'a, 'q>(
+    cx: &Ctx<'a>,
+    deadline: &mut Deadline<'a>,
+    inputs: impl IntoIterator<Item = &'q Text>,
+    mut names: Vec<Text>,
+    fits: impl Fn(&[Text]) -> bool,
+) -> Gathered {
+    let mut out = status::empty(ReplyData::PoolError { mismatch: false });
+    let mut omitted = 0;
+    let mut unsettled = Vec::new();
+    let mut left_out = Vec::new();
+    let mut failed = false;
+    bounded(deadline, |lookup| {
+        for input in inputs {
+            let found = resolve(cx, input, &mut out, lookup, openfda);
+            failed |= found.failed;
+            unsettled.extend(found.unsettled.map(str::to_owned));
+            left_out.extend(found.left_out);
+            for name in found.names {
+                if names
+                    .iter()
+                    .any(|prior| prior.as_str().eq_ignore_ascii_case(name.as_str()))
+                {
+                    continue;
+                }
+                let mut candidate = names.clone();
+                candidate.push(name);
+                if fits(&candidate) {
+                    names = candidate;
+                } else {
+                    omitted += 1;
+                }
+            }
+        }
+    });
+    drop_notices(&mut out.sources);
+    if omitted != 0 {
+        left_out.push(format!("{omitted} past query size"));
+    }
+    Gathered {
+        names,
+        sources: out.sources,
+        problems: out.problems,
+        unsettled,
+        left_out,
+        failed,
+    }
+}
+
+/// Drop the lookups' name notices from their sources, so the searched source can carry the one
+/// notice that says what was searched.
+fn drop_notices(sources: &mut [SourceOutcome]) {
+    for source in sources {
+        source
+            .notices
+            .retain(|notice| !matches!(notice, SourceNotice::DrugNameSearch { .. }));
+    }
+}

@@ -13,6 +13,7 @@ mod label_application;
 mod label_choice;
 pub(crate) mod markets;
 mod name_fit;
+mod name_gather;
 mod next;
 mod openfda_label;
 pub(crate) mod purple_book;

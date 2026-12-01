@@ -1,7 +1,7 @@
 //! Resolve the source's own candidate-to-CA cross-reference before the checked GRCh38 join.
 //! No expression edit, assembly conversion, padding or candidate selection occurs here.
 use crate::{Ctx, status};
-use biodata::VariantId;
+use biodata::{Build, VariantId};
 use biomcp_adapters::allele_registry;
 use biomcp_fetch::{Deadline, Leg, RequestError};
 use biomcp_types::{
@@ -21,6 +21,8 @@ pub(super) struct Identity {
     pub elapsed: std::time::Duration,
     /// Source whose rows were kept, when it differs from the input's own resolver.
     pub resolver: Option<Source>,
+    /// MyVariant index used for the lookup, even when the record's coordinates are unqualified.
+    pub myvariant_build: Option<Build>,
 }
 
 pub(super) fn for_get(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) -> Identity {
@@ -34,6 +36,7 @@ pub(super) fn for_get(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) 
 pub(super) fn read(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) -> Identity {
     let mut found = Identity::default();
     let spec = super::source(query);
+    found.myvariant_build = (spec.source == Source::MyVariant).then(|| query.myvariant_build());
     let leg = cx.fetch.leg(spec, deadline).fresh(cx.fresh);
     let started = leg.remaining();
     let mut result = super::resolve(query, &leg, &mut found.problems, &mut found.dropped);
@@ -54,22 +57,11 @@ pub(super) fn read(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) -> 
             Ok(fallback) => fallback,
             Err(_) => return found,
         };
-        {
-            result =
-                super::myvariant_identity(&fallback, &leg, &mut found.problems, &mut found.dropped);
-            if result.as_ref().is_ok_and(|(rows, _)| !rows.is_empty()) {
-                found.problems.push(Problem {
-                    source: Source::MyVariant,
-                    record: None,
-                    field: if result.as_ref().is_ok_and(|(rows, _)| rows.iter().any(|row|
-                        row.identity.representations.iter().any(|r| r.build == Some(biodata::Build::GRCh37)))) {
-                        "assembly: no GRCh38 allele; used source GRCh37 allele"
-                    } else {
-                        "assembly: no GRCh38 allele; retried GRCh37 source index; allele assembly unknown"
-                    }.into(),
-                    code: biomcp_types::ProblemCode::ValueUnknown,
-                });
-            }
+        found.myvariant_build = Some(fallback.myvariant_build());
+        result =
+            super::myvariant_identity(&fallback, &leg, &mut found.problems, &mut found.dropped);
+        if result.as_ref().is_ok_and(|(rows, _)| !rows.is_empty()) {
+            found.problems.push(fallback_problem(&result));
         }
     }
     found.elapsed = started.saturating_sub(leg.remaining());
@@ -114,6 +106,25 @@ pub(super) fn read(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) -> 
         canonical(cx, deadline.after_stage(found.elapsed), &mut found);
     }
     found
+}
+
+fn fallback_problem<T, E>(result: &Result<(Vec<VariantHeader>, T), E>) -> Problem {
+    let qualified = result.as_ref().is_ok_and(|(rows, _)| {
+        rows.iter()
+            .flat_map(|row| row.identity.representations.iter())
+            .any(|representation| representation.build == Some(Build::GRCh37))
+    });
+    let field = if qualified {
+        "assembly: no GRCh38 allele; used source GRCh37 allele"
+    } else {
+        "assembly: no GRCh38 allele; retried GRCh37 source index; allele assembly unknown"
+    };
+    Problem {
+        source: Source::MyVariant,
+        record: None,
+        field: field.into(),
+        code: biomcp_types::ProblemCode::ValueUnknown,
+    }
 }
 /// A ClinVar variation that MyVariant has not indexed yet can still name its allele
 /// through the registry's own ClinVar cross-reference; no allele is inferred locally.
@@ -255,6 +266,7 @@ fn canonical(cx: &Ctx<'_>, deadline: Deadline<'_>, found: &mut Identity) {
 /// Recover one candidate using its own source build or its single validated CAid.
 pub(super) fn choice(
     row: &VariantHeader,
+    myvariant_build: Option<Build>,
     problems: &mut Vec<Problem>,
 ) -> Option<(biomcp_types::Request, Source)> {
     use biomcp_types::{Request, VariantResolver, VariantSearch};
@@ -274,8 +286,12 @@ pub(super) fn choice(
                 problems,
             )?;
         } else {
-            let query =
-                crate::next::checked(VariantSearch::source_record(&input), row.source, problems)?;
+            let build = myvariant_build.filter(|_| row.source == Source::MyVariant);
+            let query = crate::next::checked(
+                VariantSearch::source_record(&input, build),
+                row.source,
+                problems,
+            )?;
             return Some((Request::SearchVariant(query), Source::MyVariant));
         }
     }
