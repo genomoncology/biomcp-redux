@@ -50,7 +50,9 @@ pub(super) fn run<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Outco
             return;
         };
         if let Some(item) = cards.items.get_mut(index) {
-            if matches!(section, Section::Unavailable { reason, .. } if reason != Reason::NotOpen) {
+            if matches!(section, Section::Unavailable { reason, .. }
+                if !matches!(reason, Reason::NotOpen | Reason::NotFound))
+            {
                 item.status = crate::status::item_status(true, false, true);
                 if let Some(open) = open_text(item) {
                     fulltext.push(open);
@@ -74,7 +76,17 @@ fn save_step(input: &ArticleInput, section: &Section<PdfLink>, out: &mut Outcome
     let Section::Data { data, .. } = section else {
         return;
     };
-    if out.next.len() >= 5 || !download_candidate(input, data.url.as_str()) {
+    if !download_candidate(input, data.url.as_str()) {
+        if let Some(source) = out
+            .sources
+            .iter_mut()
+            .find(|s| s.source == Source::SemanticScholar)
+        {
+            source.guide(SAVE_SCOPE);
+        }
+        return;
+    }
+    if out.next.len() >= 5 {
         return;
     }
     let name = ArticlePdf::filename(input);
@@ -94,8 +106,11 @@ fn save_step(input: &ArticleInput, section: &Section<PdfLink>, out: &mut Outcome
     }
 }
 
+pub(in crate::article) const SAVE_SCOPE: &str = "PDF saves support direct PDF URLs from permitted publishers. \
+     Semantic Scholar supplied a link outside that scope.";
+
 /// A provider can label an HTML article page as an open PDF.
-fn download_candidate(input: &ArticleInput, url: &str) -> bool {
+pub(in crate::article) fn download_candidate(input: &ArticleInput, url: &str) -> bool {
     use biomcp_adapters::pdf::publisher;
     if matches!(input, ArticleInput::EuropePmc(_))
         || publisher::europepmc(url)
@@ -184,11 +199,21 @@ pub(in crate::article) fn load<'a>(
         Ok(record)
     });
     *deadline = super::super::consume(*deadline, started, leg.remaining());
-    let source = status::source(
+    let missing_link = result.as_ref().is_ok_and(|record| {
+        record.problems.is_empty()
+            && record.open_access_pdf.as_ref().is_none_or(|link| {
+                link.url.trim().is_empty() || link.status == OpenAccessStatus::Closed
+            })
+    });
+    let mut source = status::source(
         Source::SemanticScholar,
         leg.finish(),
         result.as_ref().err().copied(),
     );
+    if missing_link || source.reason == Some(Reason::NotFound) {
+        source.set_status(biomcp_types::SourceStatus::Skipped(Some(Reason::NotOpen)));
+        source.guide("Semantic Scholar did not supply an open-access PDF link for this article.");
+    }
     if let Some(existing) = out
         .sources
         .iter_mut()
@@ -198,12 +223,24 @@ pub(in crate::article) fn load<'a>(
     } else {
         out.sources.push(source);
     }
-    let result = result?;
+    let result = match result {
+        Err(error) if status::reason(error) == Some(Reason::NotFound) => {
+            return Ok(Section::unavailable(
+                Source::SemanticScholar,
+                Reason::NotOpen,
+            ));
+        }
+        result => result?,
+    };
+    let malformed = !result.problems.is_empty();
     out.problems.extend(result.problems);
     let Some(link) = result
         .open_access_pdf
         .filter(|link| !link.url.trim().is_empty() && link.status != OpenAccessStatus::Closed)
     else {
+        if malformed {
+            return Err(pdf_error(Reason::BadReply));
+        }
         return Ok(Section::unavailable(
             Source::SemanticScholar,
             Reason::NotOpen,

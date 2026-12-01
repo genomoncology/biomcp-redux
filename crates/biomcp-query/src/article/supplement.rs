@@ -104,9 +104,20 @@ fn execute<'a>(
         content(query, selection, &leg, &document, out, save)
     })();
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
-    let source = status::source(Source::PmcOa, leg.finish(), result.as_ref().err().copied());
+    let mut source = status::source(Source::PmcOa, leg.finish(), result.as_ref().err().copied());
     if source.state == biomcp_types::SourceState::Stale {
         crate::status::item(out, true, false, true);
+    } else if !out.dropped
+        && matches!(
+            result,
+            Ok(Section::Unavailable {
+                reason: Reason::NotOpen,
+                ..
+            })
+        )
+    {
+        pmc_oa::no_open_copy(&mut source, true);
+        crate::status::item(out, false, false, false);
     }
     out.sources.push(source);
     let content = result?;

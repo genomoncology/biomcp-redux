@@ -4,9 +4,10 @@
   "url": "https://api.clinpgx.org/v1/data/clinicalAnnotation?relatedChemicals.name=not-a-real-drug&view=min",
   "exchanges": [
     {
+      "fetched": 1796107053,
       "status": 404,
-      "content_type": "application/json",
-      "delay_ms": 0,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 321,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
