@@ -15,7 +15,7 @@
         "1"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/result/candidates/0/sections/civic/data/profiles/0/record/id": "4547"
       }
     },

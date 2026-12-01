@@ -3483,7 +3483,7 @@ Options:
       --evidence-status <evidence_status>
           Status; help get drug
           Status
-          Defaults to accepted and submitted. Also filters drug assertions.
+          Defaults to accepted and submitted. Also filters assertions.
           Only with --source civic on get drug, and the civic section on get variant.
 
       --offline[=<offline>]
@@ -3551,7 +3551,7 @@ Only with --source civic on get drug, and the civic section on get variant. Valu
 Source CIViC evidence significance, such as resistance or sensitivityresponse.
 Only with --source civic on get drug, and the civic section on get variant. Value form: string; example: --evidence-significance resistance.
 - `--evidence-status`: Status
-Defaults to accepted and submitted. Also filters drug assertions.
+Defaults to accepted and submitted. Also filters assertions.
 Only with --source civic on get drug, and the civic section on get variant. Value form: string; example: --evidence-status submitted.
 - `--find`: Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.
 Current labels: two excerpts per section, up to five sections and five comma-separated SPL set IDs.
@@ -3912,7 +3912,7 @@ Options:
       --evidence-status <evidence_status>
           Status; help get variant
           Status
-          Defaults to accepted and submitted. Also filters drug assertions.
+          Defaults to accepted and submitted. Also filters assertions.
           Only with --source civic on get drug, and the civic section on get variant.
 
       --offline[=<offline>]
@@ -3981,7 +3981,7 @@ Only with --source civic on get drug, and the civic section on get variant. Valu
 Source CIViC evidence significance, such as resistance or sensitivityresponse.
 Only with --source civic on get drug, and the civic section on get variant. Value form: string; example: --evidence-significance resistance.
 - `--evidence-status`: Status
-Defaults to accepted and submitted. Also filters drug assertions.
+Defaults to accepted and submitted. Also filters assertions.
 Only with --source civic on get drug, and the civic section on get variant. Value form: string; example: --evidence-status submitted.
 - `input`: Variant ID, RCV/SCV, or gene and protein. With civic alone, use a CIViC profile ID or exact name.
 Form: get variant INPUT SECTION...; not --input.
