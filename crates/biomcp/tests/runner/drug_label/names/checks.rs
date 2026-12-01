@@ -102,11 +102,19 @@ pub(super) fn controls() -> Check {
         }
         if mode != 6 {
             let expression = selector(&value)?;
+            // A lookup cut short (1) or unreadable (3) did not finish, so the typed-name search
+            // is partial at the label's name notice.
+            let unfinished = [1, 3].contains(&mode);
+            let status = if unfinished { "partial" } else { "complete" };
+            let incomplete = unfinished.then_some("openfda-label");
             if expression.len() > 4096
                 || mode == 4 && expression.contains("Long alias")
                 || [1, 2, 3].contains(&mode) && expression.contains("Brand name")
-                // A lookup that does not finish is skipped and leaves the search complete.
-                || value.get("status") != Some(&json!("complete"))
+                || value.get("status") != Some(&json!(status))
+                || value
+                    .pointer("/incomplete/0/source")
+                    .and_then(Value::as_str)
+                    != incomplete
                 || mode == 5 && !expression.contains(r#"Brand \"quoted\" \\name"#)
             {
                 return Err(format!("uncertainty or bound dishonest {value}"));
