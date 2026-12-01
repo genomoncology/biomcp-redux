@@ -96,13 +96,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--audit', action='store_true', help='print timing sites with current source line numbers')
     args = parser.parse_args()
-    recorded = {key: (count, reason) for key, count, reason in audit_entries(AUDIT)}
     catalog = checks()
-    for (path, _), (_, reason) in recorded.items():
+    recorded = {}
+    for key, count, reason in audit_entries(AUDIT):
+        path, expression = key
+        if key in recorded:
+            raise ValueError(f'{path}: duplicate timing audit entry: {expression}')
         if reason.startswith('product '):
-            selector = reason.partition(':')[0].removeprefix('product ')
-            if selector not in catalog:
-                raise ValueError(f'{path}: missing stress check {selector}')
+            selectors = reason.partition(':')[0].removeprefix('product ').split()
+            unknown = sorted(set(selectors) - catalog.keys())
+            if unknown:
+                raise ValueError(f'{path}: missing stress checks: {", ".join(unknown)}')
+        recorded[key] = count, reason
     remaining = Counter({key: count for key, (count, _) in recorded.items()})
     failures = []
     if args.audit:
