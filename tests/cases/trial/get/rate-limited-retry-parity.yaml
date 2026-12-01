@@ -9,7 +9,7 @@ steps:
     exit: 4
     expect:
       /sources/0/reason: rate-limited
-      /result/items/1/failure/reason: not-found
+      /result/items/1/status: absent
       /next/0/kind: fresh
       /next/0/args: [get, trial, NCT02578680, --fresh]
   - mcp_call:
@@ -21,7 +21,7 @@ steps:
     is_error: true
     expect:
       /sources/0/reason: rate-limited
-      /result/items/1/failure/reason: not-found
+      /result/items/1/status: absent
       /next/0/kind: fresh
       /next/0/name: biomcp
       /next/0/arguments/args: [get, trial, NCT02578680, --fresh]

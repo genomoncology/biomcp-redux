@@ -9,7 +9,8 @@
       "body": {
         "kind": "text",
         "value": "{}"
-      }
+      },
+      "delay_ms": 0
     },
     {
       "status": 429,
@@ -17,7 +18,8 @@
       "body": {
         "kind": "text",
         "value": "{}"
-      }
+      },
+      "delay_ms": 0
     },
     {
       "status": 429,
@@ -25,7 +27,8 @@
       "body": {
         "kind": "text",
         "value": "{}"
-      }
+      },
+      "delay_ms": 0
     }
   ]
 }
