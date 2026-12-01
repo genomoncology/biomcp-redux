@@ -17,6 +17,7 @@ Found while building and reviewing 1288 (2026-12-01). The first read of the full
 - The original debug run, `j51471`, used `--record`. Each search and get saved three HTTP 200 copies of the complete approved TSV before its 20-second command deadline expired. Recording forced a fresh transfer and re-indexed the bundle at each indexed lookup. Both replies offered `--fresh` first and `sync hgnc` second.
 - On the M5, `j52067` measured a direct transfer of all 17,062,111 bytes in 2.69 seconds. A release CLI search from an empty store took 4.96 seconds with one transfer, then reused the published index for its other three lookups. The same search in release record mode took 15.60 seconds across four full transfers. These measurements support keeping the existing limits.
 - `j52076` ran the new HGNC recovery case against the old code and failed at the first timed-out get: its follow-ups were `fresh`, then `sync`. The new case checks both search and get and follows the offered sync before an offline search.
+- `j52108` ran the debug CLI from separate empty stores. The ordinary search took 6.31 seconds and the recorded search took 6.58 seconds. Each downloaded the complete 17,062,111-byte file once. With a one-second command limit and an empty store, the CLI exited 4 with `deadline-exceeded` and offered `sync hgnc` first. Executing that step stored 50,877 approved and withdrawn rows. The same search then returned KRAS (HGNC:6407) offline.
 
 ## Proof
 
