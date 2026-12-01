@@ -8,4 +8,8 @@ The all and constraint directories reuse these same ClinGen slices. ClinGen repo
 
 The region curation list recorded in j39307 on 2026-11-13 is copied whole from ../regions/clingen; see ../regions/README.md.
 
-The SCN2A witness adds exact rows from the published HGNC and ClinGen exports read on 2026-11-17. The detailed ClinGen TSV retains its native header and the SCN2A row, including both PubMed IDs in its third copy-loss citation cell. Other rows in the original summary captures retain their October spelling and order. Its MyGene reply uses the corresponding native batch request.
+The SCN2A witness adds exact rows from the published HGNC and ClinGen exports read on 2026-11-17. Other rows in the original summary captures retain their October spelling and order. Its MyGene reply uses the corresponding native batch request.
+
+The detailed ClinGen TSV is sliced from the full 2026-11-27 public download in [the reach fixtures](../../reach/README.md). It preserves the native header and all rows for MLH1, MSH2, MSH6, PMS2, SCN2A and TP53 in source order. EPCAM has no row in that download. SCN2A retains both PubMed IDs in its third copy-loss citation cell.
+
+The HGNC slice also retains the existing LINC03142 and ASAR9-1 rows from [the constraint fixtures](../constraint/). Both source rows have a blank NCBI Gene ID column.

@@ -1,6 +1,6 @@
 feature: mcp-parity
 live_check: Local command validation, with no source requests.
-story: The CLI argument tool points to the command line for local commands and to the typed saved tool for saved work.
+story: The CLI argument tool points to the command line for local commands and saved work in single-tool mode.
 steps:
   - mcp: [version]
     offline: true
@@ -30,4 +30,4 @@ steps:
     is_error: true
     expect:
       /error/code: usage.mcp_unavailable
-      /error/message: use the saved tool in typed MCP mode or run biomcp saved from the command line
+      /error/message: run biomcp saved from the command line
