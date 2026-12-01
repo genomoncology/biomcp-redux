@@ -67,9 +67,13 @@ pub(super) fn read(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) -> 
     found.elapsed = started.saturating_sub(leg.remaining());
     let error = result.as_ref().err().copied();
     found.error = error;
-    found
-        .sources
-        .push(status::source(spec.source, leg.finish(), error));
+    let mut source = status::source(spec.source, leg.finish(), error);
+    if spec.source == Source::AlleleRegistry && source.reason == Some(Reason::OutOfScope) {
+        source.set_status(biomcp_types::SourceStatus::Skipped(Some(
+            Reason::OutOfScope,
+        )));
+    }
+    found.sources.push(source);
     found.local = error.and_then(status::local);
     found.reason = error.and_then(status::reason);
     match result {

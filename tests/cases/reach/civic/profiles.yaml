@@ -158,13 +158,10 @@
         "myvariant"
       ],
       "expect": {
-        "/result/candidates/0/sections/civic/state": "unavailable",
-        "/result/candidates/0/sections/civic/reason": "no-join-id",
-        "/status": "partial",
-        "/sources/0/state": "failed",
-        "/sources/0/reason": "no-join-id",
-        "/incomplete/0/source": "civic",
-        "/incomplete/0/reason": "no-join-id"
+        "/result/candidates/0/sections/civic/state": "empty",
+        "/result/candidates/0/sections/civic/record/id": "CA397842035",
+        "/status": "complete",
+        "/sources/0/state": "ok"
       }
     },
     {

@@ -201,9 +201,9 @@ fn routed(fixture: &support::Fixture, expected: usize) -> Result<(), String> {
 }
 fn refusals() -> Result<(), String> {
     for (build, coordinates, mitochondrial, reason) in [
-        ("GRCh37", true, false, "unsupported"),
+        ("GRCh37", true, false, "out-of-scope"),
         ("GRCh38", false, false, "no-join-id"),
-        ("GRCh38", true, true, "unsupported"),
+        ("GRCh38", true, true, "out-of-scope"),
     ] {
         let expression = if mitochondrial {
             "NC_012920.1:m.100A>T"
