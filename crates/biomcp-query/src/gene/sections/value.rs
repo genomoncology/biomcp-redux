@@ -1,6 +1,6 @@
 //! Apply a source section to a resolved gene card.
 use super::SectionValue;
-use biomcp_types::{GeneItem, Section, SourceState};
+use biomcp_types::{GeneItem, Reason, Section, SourceState};
 
 impl SectionValue {
     pub(super) fn unavailable(&self) -> bool {
@@ -12,7 +12,8 @@ impl SectionValue {
                     matches!(
                         outcome.state,
                         SourceState::Failed | SourceState::Stale | SourceState::Syncing
-                    )
+                    ) || (outcome.state == SourceState::Skipped
+                        && outcome.reason == Some(Reason::NoJoinId))
                 })
             }
             Self::ClinGen(value) => matches!(value, Section::Unavailable { .. }),
