@@ -1,6 +1,7 @@
 use super::*;
 
-pub(super) fn check() {
+#[test]
+fn bounded_reachability_probes_share_policy_and_never_cache_data() {
     let stub = Stub::new(200, "text/plain", "reachable", None);
     let wait = machine_wait(Duration::from_secs(2));
     let spec = stub.spec(KeyUse::None, wait);
