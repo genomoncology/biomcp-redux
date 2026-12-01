@@ -1,6 +1,7 @@
 //! Native registry discovery; no local clinical interpretation or reordering.
 use biomcp_fetch::Input;
 mod alias;
+mod criteria_headings;
 pub use alias::alias_notice;
 pub mod criteria;
 pub mod detail;

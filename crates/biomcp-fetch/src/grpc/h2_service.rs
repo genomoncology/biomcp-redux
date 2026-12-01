@@ -117,7 +117,7 @@ impl Body for Receive {
                 Poll::Ready(Some(Ok(data))) => {
                     self.bytes = self.bytes.saturating_add(data.len());
                     if self.bytes > self.limit {
-                        return Poll::Ready(Some(Err(tonic::Status::data_loss(
+                        return Poll::Ready(Some(Err(tonic::Status::out_of_range(
                             "bounded response",
                         ))));
                     }

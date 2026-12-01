@@ -12,12 +12,18 @@ steps:
       /page/total: 0
       /page/returned: 0
       /result/items: []
+      /sources/0/source: ctgov
+      /sources/0/state: ok
+      /sources/0/count: 0
   - mcp_call:
       name: biomcp
       arguments: {args: *zero}
     expect:
       /status: complete
       /result/items: []
+      /sources/0/source: ctgov
+      /sources/0/state: ok
+      /sources/0/count: 0
   - mcp_call:
       name: trial
       arguments:
@@ -26,6 +32,9 @@ steps:
     expect:
       /status: complete
       /result/items: []
+      /sources/0/source: ctgov
+      /sources/0/state: ok
+      /sources/0/count: 0
   - mcp_call:
       name: search
       arguments:
@@ -33,4 +42,7 @@ steps:
     expect:
       /metadata/envelope/status: complete
       /metadata/envelope/result/items: []
+      /metadata/envelope/sources/0/source: ctgov
+      /metadata/envelope/sources/0/state: ok
+      /metadata/envelope/sources/0/count: 0
       /results: []

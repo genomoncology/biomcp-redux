@@ -258,6 +258,14 @@ impl Service {
         if request.method != "POST" {
             return (405, Some(json!({"error":"Method not allowed"})), None);
         }
+        self.route_mcp(request, peer)
+    }
+
+    fn route_mcp(
+        &self,
+        request: &wire::Request,
+        peer: Option<&TcpStream>,
+    ) -> (u16, Option<Value>, Option<&'static str>) {
         let value = match serde_json::from_slice::<Value>(&request.body) {
             Ok(value) => value,
             Err(_) => {

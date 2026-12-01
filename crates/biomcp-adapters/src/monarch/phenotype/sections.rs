@@ -32,7 +32,8 @@ pub(super) fn rows(
             }));
         }
     }
-    let xrefs = node.xref.as_ref().map(|rows| {
+    let xrefs = node.xref.as_deref().or(node.xref_null.then_some(&[]));
+    let xrefs = xrefs.map(|rows| {
         rows.iter()
             .map(|id| PhenotypeXref {
                 id: id.clone(),

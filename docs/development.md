@@ -44,11 +44,13 @@ Set `BIOMCP_HOSTED_STORE` to the hosted cache SQLite file when running `make nig
 
 To add a command, add a row to `CHECKS` in `scripts/nightly_live_check.py`. Keep to public sources that need no key. KEGG and the LitSense licensed subset stay out; a test refuses them. Recorded cases remain the check of exact reply content.
 
+Run `make reach-check` to replay the standing source-class cases offline. The LitSense case replays the seven retained CC BY papers from the licensed sentence subset. Native Semantic Scholar, ORCID and WHO IVD captures are held outside Git. The public repository uses synthetic positive controls for those sources.
+
 ## Measure CIViC evidence reach
 
-Run `make civic-reach-census` to compare the current CIViC nightly release with the recorded floor. The census checks the CLI route entry points, then counts accepted evidence by the identifiers those routes can use. The offline reach check owns the recorded profiles without an allele ID and the submitted drug evidence case. The variant route uses a ClinGen allele ID on a profile member, the drug route uses a stated therapy, and the profile route uses the CIViC profile ID. The census measures addressability from the release tables. It does not send a request for each evidence item.
+Run `make civic-reach-census` to replay a fixed cohort through the CLI and check the current CIViC nightly release. The replay counts distinct source evidence IDs returned by the allele, drug and profile routes. The retained cases set the expected IDs for each sampled class, including submitted evidence and a continuation page. Accepted and submitted queries on the same profile must return their own IDs. Use `make civic-reach-census CIVIC_REACH_ARGS=--replay-only` for the offline check.
 
-A compound profile can contribute to more than one feature type. Therapy and overall counts count each evidence item once within each row. The census fails if any route falls below the recorded count or share for a bucket. The live download runs separately from the landing gate.
+The nightly eligibility check applies the historical floor to accepted evidence in the release tables. An allele ID, a named therapy or a profile ID qualifies an item for the corresponding route. Compound profiles can appear in more than one feature class, and each evidence item counts once per class. The floor checks both the eligible count and its share of the class. The live download runs separately from the landing gate.
 
 ## Check a change
 

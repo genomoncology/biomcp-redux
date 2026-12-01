@@ -114,16 +114,8 @@ pub fn profiles(
         .call(
             &endpoint(id, "molecular-profiles")?,
             Input::Params(&[("projection", Arg::Text("DETAILED"))]),
-            Read::<Profiles>::json().cache_if(&|r| {
-                let accepted = r.0.iter().filter(|v| v.value.as_ref().is_some()).count();
-                let refusals = if accepted < r.0.len() {
-                    crate::Refusal::Refused
-                } else {
-                    crate::Refusal::None
-                };
-                r.0.iter().all(|v| v.scope.study_id == *id)
-                    && refusals.identities_admitted(accepted, r.0.len())
-            }),
+            Read::<Profiles>::json()
+                .cache_if(&|r| super::super::scope::study_page_admitted(&r.0, id)),
         )
         .map(|received| (received.value, received.meta))?;
     let mut problems = Problems {
@@ -215,16 +207,7 @@ pub(super) fn list_summaries(
             Input::Params(&[("projection", Arg::Text("SUMMARY"))]),
             Read::<SampleLists>::json()
                 .bounded(MAX_SAMPLE_LIST_BYTES, Reason::TooLarge)
-                .cache_if(&|r| {
-                    let accepted = r.0.iter().filter(|v| v.value.as_ref().is_some()).count();
-                    let refusals = if accepted < r.0.len() {
-                        crate::Refusal::Refused
-                    } else {
-                        crate::Refusal::None
-                    };
-                    r.0.iter().all(|v| v.scope.study_id == *id)
-                        && refusals.identities_admitted(accepted, r.0.len())
-                }),
+                .cache_if(&|r| super::super::scope::study_page_admitted(&r.0, id)),
         )
         .map(|received| (received.value, received.meta))?;
     let mut problems = Problems {

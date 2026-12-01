@@ -1,9 +1,10 @@
 //! Recognize variant classes outside the gnomAD short-variant endpoint.
-use biodata::hgvs::{self, Change, Location, NaBody, NaEdit, Position, PositionAnchor};
-use biomcp_adapters::gnomad::variant::{DATASET, RELEASE};
-use biomcp_types::{
-    Reason, Source, SourceOutcome, SourceState, SourceStatus, VariantHeader, VariantInput,
+use biodata::hgvs::{
+    self, Change, Hgvs, Location, NaBody, NaCode, NaEdit, Position, PositionAnchor,
 };
+use biodata::{Code, Outcome};
+use biomcp_adapters::gnomad::variant::{DATASET, RELEASE, scope_help};
+use biomcp_types::{Reason, Source, SourceOutcome, SourceState, VariantHeader, VariantInput};
 
 pub(super) fn dataset(sources: &[SourceOutcome]) -> Option<String> {
     sources
@@ -17,10 +18,7 @@ pub(super) fn dataset(sources: &[SourceOutcome]) -> Option<String> {
 }
 
 pub(super) fn skipped() -> SourceOutcome {
-    biomcp_adapters::registry::outcome(
-        Source::Gnomad,
-        SourceStatus::Skipped(Some(Reason::OutOfScope)),
-    )
+    super::scope::outcome(Source::Gnomad, &scope_help())
 }
 
 pub(super) fn input_outside(input: &VariantInput) -> bool {
@@ -39,53 +37,59 @@ pub(super) fn candidate_outside(candidates: &[VariantHeader]) -> bool {
 }
 
 fn outside(notation: &str) -> bool {
-    let Some((reference, body)) = notation.split_once(':') else {
+    let Some((_, body)) = notation.split_once(':') else {
         return false;
     };
-    let reference = reference.split('(').next().unwrap_or(reference);
-    if body.starts_with("m.") || mitochondrial(reference) {
-        return true;
-    }
-    // HGVS repeat and copy counts follow the motif or the end of a range.
-    let repeat = body.split_once('[').is_some_and(|(prefix, suffix)| {
-        prefix
-            .as_bytes()
-            .last()
-            .is_some_and(|b| b.is_ascii_digit() || b"ACGTN)".contains(b))
-            && suffix.split_once(']').is_some_and(|(count, _)| {
-                count.bytes().all(|b| b"0123456789_()?".contains(&b)) && !count.is_empty()
-            })
-    });
-    if repeat && matches!(body.get(..2), Some("g." | "c." | "n.")) {
-        return true;
-    }
-    let biodata::Outcome::Parsed(hgvs::Hgvs {
-        change: Change::Nucleotide(change),
-        ..
-    }) = hgvs::parse(body).outcome
-    else {
-        return false;
-    };
-    match change.body {
-        NaBody::Edit {
-            edit: NaEdit::Inversion,
+    match hgvs::parse(body).outcome {
+        Outcome::Parsed(Hgvs {
+            change: Change::Nucleotide(change),
             ..
-        } => true,
-        NaBody::Edit {
-            edit: NaEdit::Deletion(_) | NaEdit::Duplication(_),
-            location: Location::Range(start, end),
-        } => structural_span(start, end),
+        }) => match change.body {
+            NaBody::Edit {
+                edit: NaEdit::Inversion,
+                ..
+            } => true,
+            NaBody::Edit {
+                edit: NaEdit::Deletion(_) | NaEdit::Duplication(_) | NaEdit::Delins { .. },
+                location: Location::Range(start, end),
+            } => super::scope::mitochondrial(notation) || structural_span(start, end),
+            NaBody::Edit { edit, .. } if !matches!(edit, NaEdit::Unknown | NaEdit::Same) => {
+                super::scope::mitochondrial(notation)
+            }
+            _ => false,
+        },
+        Outcome::Unsupported(refusal)
+            if refusal.code == Code::Nucleotide(NaCode::RepeatUnsupported) =>
+        {
+            repeat_count(body)
+        }
         _ => false,
     }
 }
 
-fn mitochondrial(reference: &str) -> bool {
-    biodata::Chromosome::new(25).is_some_and(|chromosome| {
-        biodata::parse_chromosome(reference) == Ok(chromosome)
-            || reference
-                .parse::<biodata::Accession>()
-                .is_ok_and(|accession| accession == chromosome.accession(biodata::Build::GRCh38))
-    })
+// The parser identifies the repeat but leaves its count and trailing text unread.
+fn repeat_count(body: &str) -> bool {
+    matches!(body.get(..2), Some("g." | "c." | "n." | "m."))
+        && body
+            .split_once('[')
+            .and_then(|(_, raw)| raw.strip_suffix(']'))
+            .is_some_and(checked_count)
+}
+
+fn checked_count(count: &str) -> bool {
+    let digits = |text: &str| !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit());
+    if let Some((start, end)) = count
+        .strip_prefix('(')
+        .and_then(|range| range.strip_suffix(')'))
+        .and_then(|range| range.split_once('_'))
+    {
+        let start = start.trim_start_matches('0');
+        let end = end.trim_start_matches('0');
+        return digits(start)
+            && digits(end)
+            && (start.len() < end.len() || (start.len() == end.len() && start <= end));
+    }
+    count == "?" || digits(count.trim_start_matches('0'))
 }
 
 // gnomAD classifies structural spans starting at 50 bp.

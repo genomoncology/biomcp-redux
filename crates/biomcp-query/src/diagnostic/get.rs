@@ -37,7 +37,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &DiagnosticGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&gtr::SPEC, deadline);
-    let mut superseded = false;
+    let mut non_current = false;
     let result = gtr::get(&leg, q, id);
     let error = result.as_ref().err().copied();
     if let Ok(record) = result {
@@ -50,7 +50,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &DiagnosticGet) -> Outcome {
         if let Some(problem) = record.conflict {
             out.problems.push(problem);
         } else {
-            superseded = record
+            non_current = record
                 .card
                 .as_ref()
                 .is_some_and(|card| &*card.native_status.now_current == "0");
@@ -58,8 +58,8 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &DiagnosticGet) -> Outcome {
         }
     }
     finish(&mut out, leg, error);
-    if superseded && let Some(source) = out.sources.last_mut() {
-        source.guide("GTR marks this exact test version as superseded.");
+    if non_current && let Some(source) = out.sources.last_mut() {
+        source.guide("GTR marks this exact test version as non-current.");
     }
     command.finish(deadline.remaining());
     out

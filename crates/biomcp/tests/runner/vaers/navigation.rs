@@ -30,21 +30,7 @@ pub(super) fn run() -> Check {
     args.push("symptoms".into());
     args.extend(["--limit".into(), "2".into()]);
     let first = both(&env, args.clone(), 0)?;
-    if first.pointer("/result/scope/variable/code") != Some(&json!("D8.V12"))
-        || first.pointer("/result/scope/value/code") != Some(&json!("00"))
-        || first.pointer("/result/scope/value/label")
-            != Some(&json!("The United States/Territories/Unknown"))
-    {
-        return Err(format!("native geographic scope omitted: {first}"));
-    }
-    if first.pointer("/result/report_total") != Some(&json!("5"))
-        || first.pointer("/result/footer/reports/dt") != Some(&json!("9"))
-        || first.pointer("/result/footer/percent/dt") != Some(&json!("180.00%"))
-        || first.pointer("/page/total") != Some(&json!(3))
-        || first.pointer("/result/rows/1/label/code") != Some(&json!("synthetic-code"))
-    {
-        return Err(format!("native totals, labels or codes changed: {first}"));
-    }
+    first_page(&first)?;
     let page = next(&first, "page")?;
     let second = both(&env, page.clone(), 0)?;
     if second.pointer("/query/offset") != Some(&json!(2))
@@ -83,6 +69,25 @@ pub(super) fn run() -> Check {
     }
     Ok(())
 }
+fn first_page(first: &Value) -> Check {
+    if first.pointer("/result/scope/variable/code") != Some(&json!("D8.V12"))
+        || first.pointer("/result/scope/value/code") != Some(&json!("00"))
+        || first.pointer("/result/scope/value/label")
+            != Some(&json!("The United States/Territories/Unknown"))
+    {
+        return Err(format!("native geographic scope omitted: {first}"));
+    }
+    if first.pointer("/result/report_total") != Some(&json!("5"))
+        || first.pointer("/result/footer/reports/dt") != Some(&json!("9"))
+        || first.pointer("/result/footer/percent/dt") != Some(&json!("180.00%"))
+        || first.pointer("/page/total") != Some(&json!(3))
+        || first.pointer("/result/rows/1/label/code") != Some(&json!("synthetic-code"))
+    {
+        return Err(format!("native totals, labels or codes changed: {first}"));
+    }
+    Ok(())
+}
+
 fn next(value: &Value, kind: &str) -> Result<Vec<String>, String> {
     let args = value
         .get("next")

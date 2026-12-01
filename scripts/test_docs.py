@@ -58,6 +58,55 @@ def registry_length_check(root):
     path.write_text(original)
 
 
+def drug_help_ceiling_check(root):
+    path = root / "tests/cases/drug/help.yaml"
+    original = path.read_bytes()
+    case = json.loads(original)
+    for step in case["steps"]:
+        if step.get("run") not in (["help", "search", "drug"], ["help", "get", "drug"]):
+            continue
+        ceiling = step["max_bytes"]
+        for invalid in (9_001, None):
+            step["max_bytes"] = invalid
+            path.write_text(json.dumps(case))
+            result = check(root)
+            assert result.returncode == 1 and "ceiling of at most 9,000" in result.stderr, result
+        step["max_bytes"] = ceiling
+        step["full_output_bytes"] = False
+        path.write_text(json.dumps(case))
+        result = check(root)
+        assert result.returncode == 1 and "full-output max_bytes" in result.stderr, result
+        step["full_output_bytes"] = True
+    path.write_bytes(original)
+
+
+def help_report_preserves_cases():
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        path = root / "tests/cases/drug/help.yaml"
+        path.parent.mkdir(parents=True)
+        original = json.dumps({"steps": [{
+            "run": ["help", "get", "drug"],
+            "max_bytes": 100,
+            "max_tokens": 25,
+            "expect": {"/result/description": "Required wording"},
+        }]}).encode()
+        path.write_bytes(original)
+        binary = root / "fake-biomcp"
+        binary.write_text(
+            "#!/usr/bin/env python3\n"
+            "print('{\"result\":{\"commands\":[],\"description\":\"Unexpected wording\"}}')\n"
+        )
+        binary.chmod(0o755)
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/refresh_help_cases.py"), str(binary)],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
+        assert result.returncode == 0, result
+        assert path.read_bytes() == original
+        assert "bytes  help get drug" in result.stdout, result
+
+
 FAKE_SERVER = """#!/usr/bin/env python3
 import json, sys
 ACTIONS = %s
@@ -184,6 +233,7 @@ def typed_catalog_ceiling(root):
 
 
 def main():
+    help_report_preserves_cases()
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         for name in (
@@ -226,6 +276,7 @@ def main():
         result = check(root)
         assert result.returncode == 0, result.stderr
         registry_length_check(root)
+        drug_help_ceiling_check(root)
         readme = root / "README.md"
         original_readme = readme.read_text()
         readme.write_text(original_readme.replace("get gene KRAS", "get gene INVENTED"))

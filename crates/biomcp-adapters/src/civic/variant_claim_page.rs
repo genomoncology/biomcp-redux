@@ -55,7 +55,26 @@ fn checked(
     }
     Some(claim)
 }
-pub(super) fn claim_page<T>(
+pub(super) fn claim_pages(
+    evidence: &raw::Connection<raw::Evidence>,
+    assertions: &raw::Connection<raw::Assertion>,
+    query: &VariantGet,
+    profile: u64,
+    exact: bool,
+) -> Result<(CivicClaimPage, CivicClaimPage), RequestError> {
+    Ok((
+        claim_page(evidence, query, profile, CivicClaimKind::Evidence, exact)?,
+        claim_page(
+            assertions,
+            query,
+            profile,
+            CivicClaimKind::Assertions,
+            exact,
+        )?,
+    ))
+}
+
+fn claim_page<T>(
     raw: &raw::Connection<T>,
     query: &VariantGet,
     profile: u64,

@@ -70,7 +70,7 @@ impl Leg<'_> {
         self.rpc_network(
             endpoint,
             body,
-            |bytes, _| message(bytes),
+            |bytes, _| message(bytes).map_err(|_| Reason::BadReply),
             false,
             endpoint.limits(self.fetch.config.grpc_limits),
             &mut NetworkEnd::default(),
@@ -80,7 +80,7 @@ impl Leg<'_> {
         &self,
         endpoint: &GrpcEndpoint,
         body: &[u8],
-        mut message: impl FnMut(&[u8], Duration) -> Result<(), BadReply>,
+        mut message: impl FnMut(&[u8], Duration) -> Result<(), Reason>,
         capture: bool,
         limits: super::Limits,
         end: &mut NetworkEnd,
@@ -140,7 +140,7 @@ impl Leg<'_> {
                     Ok(Event::Message(bytes)) => {
                         let delay = mark.elapsed();
                         mark = Instant::now();
-                        message(&bytes, delay).map_err(|_| self.failure(Reason::BadReply, None))?;
+                        message(&bytes, delay).map_err(|reason| self.failure(reason, None))?;
                         if self.budget().expired() {
                             return Err(self.failure(Reason::DeadlineExceeded, None).into());
                         }

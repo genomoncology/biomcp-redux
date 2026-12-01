@@ -1,6 +1,7 @@
 //! ClinVar archives by checked Variation ID or accession.
 use biodata::VcvId;
 use biomcp_fetch::{Input, Read};
+mod aggregate;
 mod detail;
 mod gene;
 mod gene_reply;
@@ -11,6 +12,7 @@ mod raw;
 mod reference;
 pub(crate) use reference::reference_agrees;
 mod search;
+mod search_errors;
 mod subject;
 mod synonymous;
 use crate::quotas;

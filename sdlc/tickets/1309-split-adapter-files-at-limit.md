@@ -1,6 +1,7 @@
 # 1309 — split-adapter-files-at-limit
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 5603cef14953cc49b7e2c51ee0dfb7ec18c4ad09
 
 Milestone: 10
 

@@ -7,6 +7,7 @@ steps:
     expect:
       /status: complete
       /result/items/0/association/requested_id: "MONDO:0019064"
+      /result/items/*/association/object/id: ["HP:0003477", "HP:0001761", "HP:0009053", "HP:0009072"]
       /result/items/0/association/subject/id: "MONDO:0014644"
       /sources/0/notices/*/message:
         includes: Monarch includes phenotype associations for descendant diseases and retains negated phenotype rows.

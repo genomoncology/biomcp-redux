@@ -17,10 +17,11 @@ Order the remaining work by what users see and which fixes share files.
 3. Check that the cases and census detect the failures the fixes address. Raise census floors from observed reach and check inconsistent statuses (1278), measure retrieval across uncovered source families (1315), and tie help and empty-result expectations to their decisions (1311). Sequence changes to shared case-runner checks with the timing audit.
 4. Split files and functions at their size limits (1309) after the behavior changes that touch them. Keep the published interfaces and existing size ceilings.
 
-F14's clinical question and the record's other clinical questions wait for a clinical reviewer. No limit is raised to fit a fix.
+Check the review’s fourteen questions against the source APIs and the corresponding BioMCP replies. Fix demonstrated mismatches and rewrite questions that ask for information the source does not return. [Source fidelity decision](decisions/2026-12-01-review-answers-against-source-apis.md). No limit is raised to fit a fix.
 
 How this queue checks and lands work (coordinator, 2026-11-30):
 
+- When a ticket changes the shared Rust case runner, run `cargo clippy --locked -p biomcp --test cases --test tools -- -D warnings` at the start of its focused check on the final revision. Both binaries compile that runner. Reuse the result while those inputs are unchanged. This catches the test-code failures that reached the batch in pm jobs `j52215` and `j52280`.
 - Run cheap format and structure checks first. Developers and reviewers exercise the changed behavior, including a regression witness on the old code. Keep the focused checks for affected crates, size limits, changed schemas and documentation. Each batch runs `make landing-gate` once on its merged candidate. Its stages include first-read docs, cases and changed-library checks. Full documentation checks also cover release material and run through `make docs-check`. The release suite has its own stages. [Gate implementation](../scripts/landing_gate.py)
 - Batches are as large as the accepted work: every ticket accepted while a gate runs goes into the next batch. A failed batch is split in half, and the ticket that broke it goes back to its developer. A ticket whose change spans many routes lands alone or after the others.
 - Nothing is pushed to main while a batch gate runs; planning edits go in right after a batch lands.

@@ -1,6 +1,7 @@
 # 1283 — variant-sources-nothing-and-scope
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 13134c76e136e5ff3d208d25e331c78ac0f2deb2
 
 Milestone: 10
 

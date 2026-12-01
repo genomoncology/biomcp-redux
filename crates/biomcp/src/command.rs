@@ -9,7 +9,9 @@ mod sections;
 pub(crate) use context::Context;
 pub(crate) use encoding::{Encoding, Outcome};
 pub(crate) use recheck::recheck;
+mod help_response;
 mod hosted_keys;
+use help_response::help_response;
 pub(crate) mod hosted_use;
 pub(crate) use hosted_use::{DeclaredUse, EXCLUDE_HEADER};
 pub(crate) mod local;
@@ -85,25 +87,7 @@ fn dispatch_using(
         return usage(root, args, encoding);
     };
     if let Some(path) = parsed.help {
-        let mut help = if context.is_some() && path == ["skill", "render"] {
-            crate::help::guide::mcp_skill_guide()?
-        } else {
-            crate::help::dispatch(root, &path)?
-        };
-        // Saved work is command-line only, so only the command line's root help names it.
-        if context.is_none() && path.is_empty() {
-            help.commands.push(crate::saved_help::root_help());
-        }
-        return encoding.encode(
-            Envelope::new(
-                Status::Complete,
-                biomcp_types::HelpQuery {
-                    command: path.clone(),
-                },
-                Some(help),
-            ),
-            crate::exit::Status::Success,
-        );
+        return help_response(root, path, context.is_some(), encoding);
     }
     if let Action::KeyHelp(source) = action {
         return key_help(source, encoding);

@@ -68,7 +68,7 @@ fn apply(
         }
         None => {
             let query = token.map_or_else(|| q.clone(), |t| q.with_snapshot(t));
-            super::sections::apply(out, q, &query, rows);
+            super::sections::apply(out, q, &query, rows, record);
             return false;
         }
     }

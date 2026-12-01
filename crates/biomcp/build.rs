@@ -194,7 +194,7 @@ const EXAMPLE_CASES: &[(&str, usize)] = &[
     ("article/fulltext/outline.yaml", 1),
     ("article/supplements/workbook.yaml", 0),
     ("article/supplements/protein-change.yaml", 0),
-    ("article/citations/citing.yaml", 0),
+    ("article/citations/reach/citing.yaml", 0),
     ("article/edges/window.yaml", 0),
     ("article/citations/references.yaml", 0),
     ("article/edges/references.yaml", 0),

@@ -1,14 +1,14 @@
 pub(super) use super::variant_subject::{member, record, subject};
 use super::{
     variant::{bounds, failure},
-    variant_claim_page::{claim_page, claims},
+    variant_claim_page::{claim_pages, claims},
     variant_raw as raw,
 };
 use crate::{Mapped, mapped::Problems, raw::Field};
 use biomcp_fetch::RequestError;
 use biomcp_types::{
-    CivicClaimKind, CivicMember, CivicMembership, CivicProfile, Reason, Source, SourceRecord,
-    VariantCivic, VariantGet,
+    CivicMember, CivicMembership, CivicProfile, Reason, Source, SourceRecord, VariantCivic,
+    VariantGet,
 };
 
 pub(super) fn identity(value: Option<Field<u64>>, field: &str, cx: &mut Problems) -> Option<u64> {
@@ -153,20 +153,8 @@ fn map(
     context_bad |= cx.list.len() != before_subject;
     let membership = membership(allele, exact, context_bad, &record, cx);
     let attached = membership != CivicMembership::Candidate;
-    let mut evidence_page = claim_page(
-        &raw.evidence_items,
-        query,
-        id,
-        CivicClaimKind::Evidence,
-        attached,
-    )?;
-    let mut assertion_page = claim_page(
-        &raw.assertions,
-        query,
-        id,
-        CivicClaimKind::Assertions,
-        attached,
-    )?;
+    let (mut evidence_page, mut assertion_page) =
+        claim_pages(&raw.evidence_items, &raw.assertions, query, id, attached)?;
     let mut statements = Vec::new();
     if attached {
         let (claims, evidence_returned) = claims(

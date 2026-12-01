@@ -244,6 +244,10 @@ fn verify(name: &str, v: &Value, native: &Value) -> Check {
     {
         return Err("native rows or observed scope changed".into());
     }
+    verify_next(name, v)
+}
+
+fn verify_next(name: &str, v: &Value) -> Check {
     let empty = vec![];
     let next = v.get("next").and_then(Value::as_array).unwrap_or(&empty);
     if matches!(name, "clinical" | "default")

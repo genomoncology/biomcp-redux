@@ -210,23 +210,7 @@ pub(super) fn read(
     connection: &Connection,
     id: &str,
 ) -> Result<Result<SavedNote, SavedSkipped>, SavedError> {
-    let row: NoteRow = connection.query_row(
-        "SELECT id,project,kind,record,entity,item,source,text,created FROM saved_note WHERE id=?1",
-        [id],
-        |r| {
-            Ok((
-                r.get(0)?,
-                r.get(1)?,
-                r.get(2)?,
-                r.get(3)?,
-                r.get(4)?,
-                r.get(5)?,
-                r.get(6)?,
-                r.get(7)?,
-                r.get(8)?,
-            ))
-        },
-    )?;
+    let row = read_row(connection, id)?;
     let (id, project, kind, record, entity, item, source, note, created) = row;
     let skip = |name: Option<&str>, field: &str, value: &str| -> Result<_, SavedError> {
         Ok(Err(SavedSkipped {
@@ -290,4 +274,24 @@ pub(super) fn read(
         text: text(&note)?,
         created: unsigned(created)?,
     }))
+}
+
+fn read_row(connection: &Connection, id: &str) -> Result<NoteRow, SavedError> {
+    Ok(connection.query_row(
+        "SELECT id,project,kind,record,entity,item,source,text,created FROM saved_note WHERE id=?1",
+        [id],
+        |r| {
+            Ok((
+                r.get(0)?,
+                r.get(1)?,
+                r.get(2)?,
+                r.get(3)?,
+                r.get(4)?,
+                r.get(5)?,
+                r.get(6)?,
+                r.get(7)?,
+                r.get(8)?,
+            ))
+        },
+    )?)
 }
