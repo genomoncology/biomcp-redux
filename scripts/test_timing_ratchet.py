@@ -1,5 +1,6 @@
 """A bare limit fails at the actual source line regardless of its spelling."""
 
+from contextlib import contextmanager
 from os import devnull
 from pathlib import Path
 import subprocess
@@ -9,12 +10,18 @@ import unittest
 from check_test_waits import check, read_audit
 
 
+@contextmanager
+def checkout():
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        subprocess.run(['git', 'init', '-q', str(root)], check=True)
+        subprocess.run(['git', '-C', str(root), 'config', 'core.excludesFile', devnull], check=True)
+        yield root
+
+
 class TimingRatchet(unittest.TestCase):
     def test_git_checkout_audits_project_tests_and_skips_ignored_dependencies(self):
-        with TemporaryDirectory() as directory:
-            root = Path(directory)
-            subprocess.run(['git', 'init', '-q', str(root)], check=True)
-            subprocess.run(['git', '-C', str(root), 'config', 'core.excludesFile', devnull], check=True)
+        with checkout() as root:
             interop = root / 'tests/interop'
             dependency = interop / '.venv/lib/python3.13/site-packages/test_dependency.py'
             dependency.parent.mkdir(parents=True)
@@ -24,19 +31,19 @@ class TimingRatchet(unittest.TestCase):
             dependency.write_text(source)
             self.assertEqual(check(root, {}, False), [])
 
-            project = interop / 'test_project.py'
+            project = interop / 'test project.py'
             project.write_text(source)
-            failure = 'tests/interop/test_project.py:1: classify fixed test limit or use machine_wait: timeout=3'
+            failure = 'tests/interop/test project.py:1: classify fixed test limit or use machine_wait: timeout=3'
             self.assertEqual(check(root, {}, False), [failure])
 
             subprocess.run(['git', '-C', str(root), 'add', '--', str(project)], check=True)
-            ignore.write_text('/.venv/\n/test_project.py\n')
+            ignore.write_text('/.venv/\n/test project.py\n')
             self.assertEqual(check(root, {}, False), [failure])
 
             project.unlink()
-            recorded = {('tests/interop/test_project.py', 'timeout=3'): (1, 'fixture: intentional')}
+            recorded = {('tests/interop/test project.py', 'timeout=3'): (1, 'fixture: intentional')}
             self.assertEqual(check(root, recorded, False),
-                             ['tests/interop/test_project.py: remove stale timing audit entry: timeout=3'])
+                             ['tests/interop/test project.py: remove stale timing audit entry: timeout=3'])
 
     def test_planted_limits_in_rust_python_and_cases_fail_the_ratchet(self):
         samples = {
@@ -93,8 +100,7 @@ args:
 other: {"pdf_slot_wait_seconds": 4}
 """,
         }
-        with TemporaryDirectory() as directory:
-            root = Path(directory)
+        with checkout() as root:
             for name, source in samples.items():
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -112,8 +118,7 @@ other: {"pdf_slot_wait_seconds": 4}
         self.assertEqual(len(failures), 16, messages)
 
     def test_bare_waits_cannot_reuse_one_stress_entry_twice(self):
-        with TemporaryDirectory() as directory:
-            root = Path(directory)
+        with checkout() as root:
             path = root / 'scripts/test_example.py'
             path.parent.mkdir()
             path.write_text('child.wait(timeout=3)\nchild.wait(timeout=3)\n')
