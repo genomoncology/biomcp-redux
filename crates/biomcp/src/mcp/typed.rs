@@ -304,6 +304,14 @@ fn command_call(
             let steps = refusal::split(root, (verb, entity), &schema, &values, &refused, chosen);
             if !steps.is_empty() {
                 usage.next = steps;
+            } else if (verb, entity) == ("get", "cell-line")
+                && refused.cause == ErrorMessage::ArgumentValue
+                && let Some(step) = values
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .and_then(crate::grammar::cell_line_name)
+            {
+                usage.next = vec![step];
             } else if refusal::unknown(&input, &values).as_ref() == Some(&refused.argument)
                 && let Some(step) = refusal::fix(root, &args, &input, &values)
             {

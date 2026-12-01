@@ -4,7 +4,7 @@ use biomcp_adapters::icite;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{ArticleItem, ReplyData, Source, SourceOutcome};
 /// Application citation enrichment window, shared by searches and graph pages.
-const MAX_PMIDS: usize = 10_000;
+const MAX_PMIDS: u32 = 10_000;
 pub(super) struct Counts {
     pub dropped: bool,
     pub rows: Vec<icite::Publication>,
@@ -117,8 +117,14 @@ pub(super) fn apply<'a>(
     items.sort_by_key(|item| std::cmp::Reverse(item.cited_by));
     Ok(true)
 }
+/// A broad pool may still fit when some of its items have no PMID.
+pub(super) fn can_suggest(pool: &crate::store::Pool, store: &crate::store::Store<'_>) -> bool {
+    pool.info.size <= MAX_PMIDS
+        || store.has_more_pmids(pool.info.id.as_str(), MAX_PMIDS) == Ok(false)
+}
+
 pub(super) fn refuse(count: usize, out: &mut Outcome) -> bool {
-    if count <= MAX_PMIDS {
+    if count <= MAX_PMIDS as usize {
         return false;
     }
     crate::status::item(out, false, true, false);

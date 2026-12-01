@@ -58,10 +58,7 @@ fn fetch(
         .map(|id| ctgov::detail::get_with_alias(&leg, *id))
         .collect();
     let version = rows.iter().any(Result::is_ok).then(|| ctgov::version(&leg));
-    let error = rows
-        .iter()
-        .find_map(|r| r.as_ref().err().copied().filter(|e| !not_found(*e)))
-        .or_else(|| version.as_ref().and_then(|v| v.as_ref().err().copied()));
+    let error = batch_error(&rows, version.as_ref());
     let source = status::source(Source::ClinicalTrialsGov, leg.finish(), error);
     out.local = error.and_then(status::local);
     out.sources.push(source.clone());
@@ -145,43 +142,57 @@ fn keep_section_snapshot(
         out,
     )
 }
+/// Each unread trial retains its own reason. The source row names the interruption the
+/// batch can recover from when it offers a retry.
+fn batch_error<T, V>(
+    rows: &[Result<T, RequestError>],
+    version: Option<&Result<V, RequestError>>,
+) -> Option<RequestError> {
+    let mut errors = rows.iter().filter_map(|row| {
+        row.as_ref()
+            .err()
+            .copied()
+            .filter(|error| !not_found(*error))
+    });
+    errors
+        .clone()
+        .find(|error| can_retry(status::reason(*error)))
+        .or_else(|| errors.next())
+        .or_else(|| version.and_then(|v| v.as_ref().err().copied()))
+}
+/// A local error carries no source reason, and some, such as a busy cache, pass. Only a
+/// known permanent source reason withholds the retry.
+fn can_retry(reason: Option<biomcp_types::Reason>) -> bool {
+    reason.is_none_or(biomcp_types::Reason::allows_retry)
+}
 /// Say on the item itself why it was not read, and whether the cause is BioMCP's own limit.
 fn failure(reason: Option<biomcp_types::Reason>) -> biomcp_types::TrialItemFailure {
     use biomcp_types::Reason;
     const AGAIN: &str = "Read it again on its own or in smaller batches.";
-    let (cause, again) = match reason {
-        Some(Reason::DeadlineExceeded) => (
-            "BioMCP's own time limit for this command ran out before this trial was read.",
-            true,
-        ),
-        Some(Reason::LocalQuota) => (
-            "BioMCP's own request pacing for ClinicalTrials.gov left no time to read this trial.",
-            true,
-        ),
-        Some(Reason::TooLarge) => (
-            "ClinicalTrials.gov's reply for this trial was larger than BioMCP's reply cap.",
-            false,
-        ),
-        Some(Reason::Disabled | Reason::Offline | Reason::NoKey | Reason::Tls | Reason::Proxy) => (
-            "A local BioMCP setting stopped the request for this trial; reading it again will not help until the setting changes.",
-            false,
-        ),
-        Some(Reason::BadReply) => (
-            "ClinicalTrials.gov answered for this trial, but BioMCP could not use the reply.",
-            false,
-        ),
-        Some(Reason::RateLimited) => (
-            "ClinicalTrials.gov limited the request rate before this trial was read; wait a moment first.",
-            true,
-        ),
-        Some(Reason::ReplayMiss) => ("No recorded reply matched this trial's request.", false),
-        Some(_) => ("ClinicalTrials.gov did not return this trial.", true),
-        None => (
-            "A local error in BioMCP stopped this trial from being read.",
-            true,
-        ),
+    let cause = match reason {
+        Some(Reason::DeadlineExceeded) => {
+            "BioMCP's own time limit for this command ran out before this trial was read."
+        }
+        Some(Reason::LocalQuota) => {
+            "BioMCP's own request pacing for ClinicalTrials.gov left no time to read this trial."
+        }
+        Some(Reason::TooLarge) => {
+            "ClinicalTrials.gov's reply for this trial was larger than BioMCP's reply cap."
+        }
+        Some(Reason::Disabled | Reason::Offline | Reason::NoKey | Reason::Tls | Reason::Proxy) => {
+            "A local BioMCP setting stopped the request for this trial; reading it again will not help until the setting changes."
+        }
+        Some(Reason::BadReply) => {
+            "ClinicalTrials.gov answered for this trial, but BioMCP could not use the reply."
+        }
+        Some(Reason::RateLimited) => {
+            "ClinicalTrials.gov limited the request rate before this trial was read; wait a moment first."
+        }
+        Some(Reason::ReplayMiss) => "No recorded reply matched this trial's request.",
+        Some(_) => "ClinicalTrials.gov did not return this trial.",
+        None => "A local error in BioMCP stopped this trial from being read.",
     };
-    let problem = if again {
+    let problem = if can_retry(reason) {
         format!("{cause} {AGAIN}")
     } else {
         cause.to_owned()
@@ -193,7 +204,7 @@ fn failure(reason: Option<biomcp_types::Reason>) -> biomcp_types::TrialItemFailu
     }
 }
 /// A batch item that failed carries only its input and status; name each one, its reason
-/// and a retry, so a missing card or section never reads as an empty one.
+/// and retry only the items whose source reason can change on another read.
 fn say_unread(
     query: &TrialGet,
     unread: &[(NctId, Option<biomcp_types::Reason>)],
@@ -210,8 +221,20 @@ fn say_unread(
             None => format!("{id} (local error)"),
         })
         .collect();
+    let ids: Vec<NctId> = unread
+        .iter()
+        .filter(|(_, reason)| can_retry(*reason))
+        .map(|(id, _)| *id)
+        .collect();
+    let guidance = if ids.len() == unread.len() {
+        "; read them again with the fresh step, or in smaller batches."
+    } else if !ids.is_empty() {
+        ". The fresh step retries only the trials with a recoverable source reason."
+    } else {
+        "."
+    };
     let message = format!(
-        "Not read in this batch: {}. These trials carry no card or sections in this reply; read them again with the fresh step, or in smaller batches.",
+        "Not read in this batch: {}. These trials carry no card or sections in this reply{guidance}",
         named.join(", ")
     );
     if let Some(source) = out
@@ -227,7 +250,9 @@ fn say_unread(
                 retry_after_seconds: None,
             });
     }
-    let ids: Vec<NctId> = unread.iter().map(|(id, _)| *id).collect();
+    if ids.is_empty() {
+        return;
+    }
     out.next.insert(
         0,
         crate::next::Step::run(

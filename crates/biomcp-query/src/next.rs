@@ -107,9 +107,28 @@ pub(crate) fn checked<T, E>(
 
 /// Apply source exclusions and the shared response ordering and caps.
 pub(crate) fn finish(fetch: &biomcp_fetch::Fetch, result: &mut Outcome) {
-    result.next.retain(|step| {
-        !matches!(step.1, Action::NetworkHelp(_))
-            && !step.2.iter().any(|source| fetch.disabled(*source))
+    let reply_can_retry = retry_allowed(&[], &result.sources);
+    result.next.retain_mut(|step| {
+        if matches!(step.1, Action::NetworkHelp(_))
+            || step.2.iter().any(|source| fetch.disabled(*source))
+        {
+            return false;
+        }
+        let can_retry = reply_can_retry && retry_allowed(&step.2, &result.sources);
+        if step.0 == StepKind::Fresh {
+            return can_retry && !matches!(result.body, ReplyData::Usage(_));
+        }
+        // Some navigation steps inherit the caller's global freshness. Keep
+        // the navigation without suggesting a cache bypass after a refusal.
+        // A usage refusal's correction keeps its own freshness: a rejected
+        // continuation restarts past the cached first page that holds its cursor.
+        if !can_retry
+            && !matches!(result.body, ReplyData::Usage(_))
+            && let Action::Run { fresh, .. } = &mut step.1
+        {
+            *fresh = false;
+        }
+        true
     });
     let has_more = result
         .page
@@ -129,6 +148,22 @@ pub(crate) fn finish(fetch: &biomcp_fetch::Fetch, result: &mut Outcome) {
             Some(has_more || u64::from(page.offset) + u64::from(page.returned) < page.total),
         ),
     }
+}
+
+// A retry may repair one source in a mixed reply. A known permanent reason
+// only vetoes retries that have no recoverable source among their targets.
+fn retry_allowed(targets: &[Source], sources: &[biomcp_types::SourceOutcome]) -> bool {
+    let relevant = sources
+        .iter()
+        .filter(|source| targets.is_empty() || targets.contains(&source.source));
+    relevant.clone().any(|source| {
+        source.reason.map_or(
+            source.state == biomcp_types::SourceState::Stale,
+            biomcp_types::Reason::allows_retry,
+        )
+    }) || !relevant
+        .filter_map(|source| source.reason)
+        .any(|reason| !reason.allows_retry())
 }
 
 #[derive(Debug)]
