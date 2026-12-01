@@ -9,7 +9,7 @@ use crate::{Mapped, quotas};
 use biodata::UniProtAcc;
 use biomcp_fetch::{Arg, Endpoint, Freshness, KeyUse, Leg, RequestError, SourceSpec};
 use biomcp_types::{Protein, Source};
-pub use entry::{Entry, Lookup, Scope, entry, lookup, lookup_exact};
+pub use entry::{Entry, Lookup, Scope, lookup, lookup_exact};
 pub use search::{SearchPage, gene_candidates, search};
 pub use sequence::sequence;
 use std::time::Duration;
