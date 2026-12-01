@@ -82,15 +82,8 @@ fn expect_empty(owner: &Owner, step: &mut Step) {
             "monarch",
             Some("Monarch reads only direct links to this phenotype."),
         ),
-        "cellosaurus-candidates" => {
-            step.expect.extend([
-                ("/sources/0/source".into(), json!("cellosaurus")),
-                ("/sources/0/state".into(), json!("ok")),
-                ("/page/offset".into(), json!(0)),
-                ("/page/total".into(), json!(0)),
-            ]);
-            return;
-        }
+        // Check status alongside the stub's raw short window after the call.
+        "cellosaurus-candidates" => return,
         // Empty metadata sections retain their successfully loaded study identity.
         _ if owner.feature == "study-get" => return,
         _ => {
@@ -116,18 +109,29 @@ fn expect_empty(owner: &Owner, step: &mut Step) {
     }
 }
 
-pub(super) fn check_short_cellosaurus_page(
-    owner: &Owner,
-    control: &str,
-    result: &Value,
-) -> Result<(), String> {
-    // Cellosaurus supplies neither a count nor a scope notice for this name search.
-    // The stub's empty first window and the single-request check prove completeness.
-    if owner.name == "cellosaurus-candidates"
-        && control == "empty"
-        && result.pointer("/status").and_then(Value::as_str) != Some("complete")
+pub(super) fn check_short_cellosaurus_page(wire: &str, result: &Value) -> Result<(), String> {
+    // The first native window ends at an empty list. There is no separate count reply.
+    let native: Value = serde_json::from_str(wire).map_err(|error| error.to_string())?;
+    if !native
+        .pointer("/Cellosaurus/cell-line-list")
+        .and_then(Value::as_array)
+        .is_some_and(Vec::is_empty)
     {
-        return Err(format!("expected a complete empty first window: {result}"));
+        return Err("Cellosaurus control must serve an empty native first window".into());
+    }
+    for (pointer, expected) in [
+        ("/status", json!("complete")),
+        ("/sources/0/source", json!("cellosaurus")),
+        ("/sources/0/state", json!("ok")),
+        ("/page/offset", json!(0)),
+        ("/page/total", json!(0)),
+        ("/result/items", json!([])),
+    ] {
+        if result.pointer(pointer) != Some(&expected) {
+            return Err(format!(
+                "empty Cellosaurus window: {pointer} expected {expected}: {result}"
+            ));
+        }
     }
     Ok(())
 }
