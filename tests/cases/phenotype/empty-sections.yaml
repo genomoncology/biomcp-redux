@@ -64,7 +64,10 @@
         "/page/total": 0,
         "/page/returned": 0,
         "/sources/0/source": "monarch",
-        "/sources/0/state": "ok"
+        "/sources/0/state": "ok",
+        "/sources/0/notices/*/message": {
+          "includes": "Monarch reads only direct links to this phenotype."
+        }
       }
     },
     {

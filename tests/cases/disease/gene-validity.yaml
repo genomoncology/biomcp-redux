@@ -130,7 +130,8 @@
       ],
       "expect": {
         "/status": "complete",
-        "/page/total": 0
+        "/page/total": 0,
+        "/sources/*/notices/*/message": {"includes": "Coverage excludes curations for descendant diseases."}
       }
     },
     {
