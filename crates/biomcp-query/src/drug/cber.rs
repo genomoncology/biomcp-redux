@@ -24,6 +24,28 @@ pub(super) fn for_query(cx: &Ctx<'_>, query: &DrugGet) -> Option<CberProduct> {
     }
 }
 
+/// Explain a confirmed zero on the first Drugs@FDA page for a named product.
+pub(super) fn search_miss(
+    cx: &Ctx<'_>,
+    query: &DrugSearch,
+    name: &Text,
+    out: &mut Outcome,
+) -> bool {
+    // A sponsor filter or date window can also produce a zero.
+    if query.source() != DrugSource::Drugsfda
+        || query.applicant().is_some()
+        || query.approved_from().is_some()
+        || query.approved_to().is_some()
+    {
+        return false;
+    }
+    let Some(product) = product(cx, name) else {
+        return false;
+    };
+    missing(cx, product, false, out);
+    true
+}
+
 pub(super) fn unresolved(
     cx: &Ctx<'_>,
     query: &DrugGet,
@@ -36,9 +58,13 @@ pub(super) fn unresolved(
     } else {
         DrugApprovals::into_reply(query.clone(), None)
     };
-    disclose(cx, product, label, &mut discovery);
-    crate::status::item(&mut discovery, true, false, true);
+    missing(cx, product, label, &mut discovery);
     discovery
+}
+
+fn missing(cx: &Ctx<'_>, product: CberProduct, label: bool, out: &mut Outcome) {
+    disclose(cx, product, label, out);
+    crate::status::item(out, true, false, true);
 }
 
 pub(super) fn disclose(cx: &Ctx<'_>, product: CberProduct, label_missing: bool, out: &mut Outcome) {

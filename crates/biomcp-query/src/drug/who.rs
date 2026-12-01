@@ -67,6 +67,7 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         }
         out.body = (DrugWhoPage { items, total }).with_query(query.clone());
     }
+    scope(&mut out);
     sync_step(&mut out);
     status::search(&mut out);
     command.finish(deadline.remaining());
@@ -86,6 +87,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DrugWhoGet) -> Outcome {
         crate::status::item(&mut out, card.is_some(), false, false);
         out.body = biomcp_types::DrugWhoCard::into_reply(query.clone(), card);
     }
+    scope(&mut out);
     sync_step(&mut out);
     command.finish(deadline.remaining());
     out
@@ -132,7 +134,8 @@ pub(super) fn market(cx: &Ctx<'_>, name: &Text, out: &mut Outcome) -> DrugMarket
     let leg = cx.fetch.leg(&who_pq::SPEC, deadline).fresh(cx.fresh);
     let result = who_pq::search(&leg, &search);
     let error = result.as_ref().err().copied();
-    let read = status::source(Source::WhoPq, leg.finish(), error);
+    let mut read = status::source(Source::WhoPq, leg.finish(), error);
+    read.guide(PQ_SCOPE);
     command.finish(deadline.remaining());
     let reason = read.reason;
     let stale = read.state == SourceState::Stale;
@@ -186,4 +189,16 @@ fn earliest(rows: &[DrugWhoRow]) -> Option<&DrugWhoRow> {
         .filter(|row| row.prequalified_on.is_some())
         .min_by_key(|row| row.prequalified_on.as_ref().map(key))
         .or_else(|| rows.first())
+}
+
+const PQ_SCOPE: &str = "WHO prequalification here covers finished medicines and biotherapeutics. Vaccines are in a separate list.";
+
+fn scope(out: &mut Outcome) {
+    if let Some(report) = out
+        .sources
+        .iter_mut()
+        .find(|source| source.source == Source::WhoPq)
+    {
+        report.guide(PQ_SCOPE);
+    }
 }

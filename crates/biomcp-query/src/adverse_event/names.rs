@@ -148,8 +148,17 @@ fn disclose(query: &AdverseEventSearch, saved: &Saved, out: &mut Outcome) {
     let Some(input) = query.text().into_iter().chain(query.drug()).next() else {
         return;
     };
-    let widened = saved.names.len() > typed(query).len();
     let unfinished = saved.unfinished;
+    // The query and native expression already identify one unchanged name.
+    if saved.names.len() == 1
+        && !saved.rejected
+        && !unfinished
+        && saved.unsettled.is_empty()
+        && saved.left_out.is_empty()
+    {
+        return;
+    }
+    let widened = saved.names.len() > typed(query).len();
     let mut message = search_names::compact(
         COUNTS_ONCE,
         (widened, saved.rejected),

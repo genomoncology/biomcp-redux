@@ -19,6 +19,7 @@
       ],
       "expect": {
         "/status": "complete",
+        "/next/*/kind": {"includes": "sort"},
         "/result/items/0/key/namespace": "pubmed",
         "/result/items/0/key/id": "42162665",
         "/result/items/0/found_by/pubmed": 7,

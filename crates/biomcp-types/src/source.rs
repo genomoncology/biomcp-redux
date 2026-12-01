@@ -216,6 +216,16 @@ canonical_enum! {
     }
 }
 
+impl Reason {
+    /// Whether repeating the same upstream read could change this reason.
+    pub fn allows_retry(self) -> bool {
+        matches!(
+            self,
+            Self::DeadlineExceeded | Self::RateLimited | Self::LocalQuota | Self::Unavailable
+        )
+    }
+}
+
 biodata::wire_enum! {
     /// Reviewed source-use category, without inferring rights in individual records.
     #[derive(PartialOrd, Ord)]

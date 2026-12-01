@@ -21,10 +21,11 @@
         "": {
           "includes_all_of": [
             "`biomcp get ENTITY ID [SECTION...]`",
-            "Variant, pgx, biomarker, organization and diagnostic search by flags, not text",
-            "never keys from the returned data",
-            "Run the command first. A refusal names the valid values and a next step: use them.",
-            "Read help only when a reply still leaves you stuck",
+            "Variant accepts `--query 'BRAF V600E'` (typed `query`).",
+            "PGx, biomarker, organization and diagnostic search by flags.",
+            "Run the command first. Follow refusal guidance and next steps.",
+            "Read help if stuck. Use listed fields.",
+            "Run `biomcp sync gnomad-constraint-v4.0` on a fresh store.",
             "Sections are words after the ID",
             "Stop paging at a page's total.",
             "Where a get takes several sections, ask for all you need in one get.",
@@ -46,7 +47,7 @@
             "get drug NAME markets",
             "WHO PQ rows",
             "`variant normalize --hgvs --source`",
-            "Get pgx (no ID)",
+            "Get pgx and diagnostic take `--source`.",
             "--source cpic recommendations --drug-id RxNorm:195085 --phenotype \"Intermediate Metabolizer\"",
             "A `no-key` reply will not change on retry",
             "Process exit codes:"

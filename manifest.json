@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "biomcp",
   "display_name": "BioMCP",
-  "description": "Read-only cancer care evidence search and retrieval.",
+  "description": "Search and retrieve cancer care evidence. Stdio supports local dataset sync and file saves.",
   "author": {
     "name": "GenomOncology",
     "url": "https://genomoncology.com"
@@ -22,7 +22,7 @@
   "tools": [
     {
       "name": "biomcp",
-      "description": "Run one read-only BioMCP command."
+      "description": "Run a BioMCP query, help or maintenance command, including dataset sync and store cleaning."
     },
     {
       "name": "search",

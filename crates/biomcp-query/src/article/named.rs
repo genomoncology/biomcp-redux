@@ -20,10 +20,13 @@ pub(super) fn litsense<'a>(
     outcome.term = Text::new(&term).ok();
     let dropped = result
         .as_ref()
-        .is_ok_and(|r| r.refusals == biomcp_adapters::Refusal::Refused);
-    let (items, problems) = result.map(|r| (r.value, r.problems)).unwrap_or_default();
+        .is_ok_and(|r| r.articles.refusals == biomcp_adapters::Refusal::Refused);
+    let (items, problems, capped) = result
+        .map(|r| (r.articles.value, r.articles.problems, r.capped))
+        .unwrap_or_default();
     if error.is_none() {
-        outcome.count = Some(items.len() as u64);
+        outcome.guide(litsense::window_notice(capped));
+        outcome.count = (!capped).then_some(items.len() as u64);
         outcome.retrieved_count = Some(items.len() as u32);
     }
     ResultLeg {

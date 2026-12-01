@@ -138,6 +138,17 @@
             "null"
           ]
         },
+        "sort": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_AdverseEventReportSort"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fixed report order when the source orders the rows by FDA receipt date."
+        },
         "source_query": {
           "description": "Exact literal provider expression; reaction selectors use phrase match.",
           "type": "string"
@@ -235,6 +246,13 @@
         "count"
       ],
       "type": "object"
+    },
+    "Reply_AdverseEventReportSort": {
+      "description": "Fixed order of reported adverse-event rows.",
+      "enum": [
+        "receipt-desc"
+      ],
+      "type": "string"
     },
     "Reply_AdverseEventSearch": {
       "description": "Search five report headers by default. MAUDE accepts device text or a manufacturer, product-code, problem or event-type filter. One report may list several devices; filters may match different devices. VAERS accepts MMR, COVID19, COVID-19 vaccine or one exact qualified native influenza code, matched without case; use influenza to list codes and labels. Tables remain separate and are never summed. One report may list several vaccines. VAERS returns five reported symptom rows by default; seriousness and age select independent tables. Counts are reports, not people. Reports do not show that a vaccine caused an event and cannot measure risk or compare vaccine safety.",

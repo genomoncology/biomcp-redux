@@ -1,6 +1,6 @@
 # ORCID: synthetic works and person replies
 
-ORCID's public API terms are noncommercial, so these replays hold no real ORCID record (0920). Every work title, translation, source name, put-code, date and external ID (PMIDs 123 and 124, DOIs under 10.1000/synthetic) is authored, and the person reply names "Synthetic Author".
+ORCID's public API terms are noncommercial, so these replays hold no real ORCID record (0920). Every work title, translation, source name, put-code, date and external ID (PMIDs 123 and 124, PMCID PMC1234567, DOIs under 10.1000/synthetic) is authored, and the person reply names "Synthetic Author".
 
 The ORCID iD 0000-0000-0000-0925 is invented: its check digit is valid, but it lies outside the blocks ORCID issues iDs from. Until 0920 these replies used a real researcher's iD with the same authored bodies.
 

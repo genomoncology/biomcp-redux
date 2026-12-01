@@ -28,6 +28,10 @@ pub static SPEC: SourceSpec = SourceSpec {
 };
 pub(crate) const AUTOCOMPLETE: Endpoint =
     SPEC.get("/variant/autocomplete/").fresh(Freshness::Days(1));
+/// Maximum number of publication IDs kept in the source's order.
+pub const PUBLICATION_LIMIT: usize = 9_999;
+/// Maximum number of disambiguation candidates shown.
+pub const CANDIDATE_LIMIT: usize = 5;
 const PUBLICATIONS: Endpoint = SPEC.get("/variant/get").fresh(Freshness::Days(1));
 /// Exact source identity retained between autocomplete and publications.
 #[derive(Debug)]
@@ -126,7 +130,9 @@ pub fn select(
     let Some((selected, term)) = matching.next().filter(|_| matching.next().is_none()) else {
         return Ok(crate::Mapped {
             refusals: candidates.refusals,
-            value: Selection::Candidates(candidates.value.into_iter().take(5).collect()),
+            value: Selection::Candidates(
+                candidates.value.into_iter().take(CANDIDATE_LIMIT).collect(),
+            ),
             problems: candidates.problems,
         });
     };
@@ -170,7 +176,7 @@ pub fn publications(leg: &Leg<'_>, selected: Variant) -> Result<Search, RequestE
     let ids = reply
         .pmids
         .into_iter()
-        .take(9_999)
+        .take(PUBLICATION_LIMIT)
         .filter_map(|raw| {
             let id = problems.record("pmids", raw, &mut refusals)?;
             match problems.optional("pmids", Some(Pmid::new(id))) {

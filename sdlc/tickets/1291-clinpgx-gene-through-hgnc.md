@@ -1,6 +1,7 @@
 # 1291 — clinpgx-gene-through-hgnc
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: c03ed627260779b4238fc3be479d33ac30d3b3bd
 
 Milestone: 10
 

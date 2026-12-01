@@ -3,7 +3,7 @@ use crate::QueryInvalid;
 use biodata::Text;
 use serde::{Deserialize, Serialize};
 
-#[doc = " Search NIH-funded research projects in NIH RePORTER by topic, investigator, organization \
+#[doc = " Search research projects in NIH RePORTER by topic, investigator, organization \
     and fiscal year. Each row is one award for one fiscal year: a project funded for five years \
     gives five rows, and a multi-part award gives a parent row plus one row per component \
     (`subproject`). An investigator name matches any investigator with each word anywhere in \

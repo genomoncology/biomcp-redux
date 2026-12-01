@@ -166,4 +166,4 @@ steps:
   - mcp: [saved, note, braf-genes, "x"]
     is_error: true
     expect:
-      /error/code: usage.unknown_command
+      /error/code: usage.mcp_unavailable

@@ -109,7 +109,8 @@ pub const GRANT_HINT: &str = "page.total counts award rows: one per award and fi
     one per component of a multi-part award (rows with subproject). A parent's award_amount \
     includes its components, so do not add both. Each investigator name word matches any part \
     of any investigator's name; check investigators[].profile_id and search again with \
-    investigator_id (--investigator-id on the command line).";
+    investigator_id (--investigator-id on the command line). RePORTER includes awards from NIH \
+    and other agencies.";
 
 impl ResponseBody for GrantPage {
     const SCHEMA: &'static str = "biomcp.grant-page/1";
