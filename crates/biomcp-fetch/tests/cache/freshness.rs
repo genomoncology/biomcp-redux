@@ -578,7 +578,7 @@ fn failed_invalidation_removal_cannot_reuse_an_unchecked_stale_entry() {
         .unwrap();
     connection.execute_batch("BEGIN IMMEDIATE").unwrap();
     let (result, report) = exchange(&server, 400, "rejected", || {
-        let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(2)));
+        let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(2))));
         let result = leg
             .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| received.value);

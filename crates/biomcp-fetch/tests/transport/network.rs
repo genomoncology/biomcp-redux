@@ -63,7 +63,7 @@ fn checked_no_proxy_boundaries_select_direct_routes() {
             command_budget: None,
         }));
         let result = fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(wait))
             .call(
                 &spec.get("/answer"),
                 Input::Params(&[]),
@@ -134,9 +134,10 @@ fn ipv6_and_cidr_bypass_rules_route_matching_addresses_directly() {
             ..Default::default()
         })
         .unwrap();
-        let spec = stub.spec(KeyUse::None, Duration::from_secs(10));
+        let wait = machine_wait(Duration::from_secs(10));
+        let spec = stub.spec(KeyUse::None, wait);
         let reply = fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(wait))
             .call(
                 &spec.get("/answer"),
                 Input::Params(&[]),

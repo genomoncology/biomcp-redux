@@ -224,7 +224,7 @@ impl Fixture {
             base: Box::leak(base.into_boxed_str()),
             key,
             quota,
-            deadline: Duration::from_secs(5),
+            deadline: machine_wait(Duration::from_secs(5)),
             command_budget: None,
         }))
     }

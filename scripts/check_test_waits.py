@@ -19,6 +19,7 @@ RUST = re.compile(
     r'(?:time::)?timeout|Deadline::start|Cancellation::with_budget)\s*\(\s*(?:Some\(\s*)?(?P<sink>[^\n;]+)'
     r'|(?:Instant::now\(\)|\.elapsed\(\)|\b(?:started|waited|took|\w+_elapsed))\s*'
     r'(?:\+|[<>]=?)\s*(?P<bound>(?:[\w:]+::)?Duration::[^\n;]+|machine_wait\([^\n;]+|[A-Z][A-Z_]+)'
+    r'|(?P<helper>\bmachine_wait\([^\n;]+)'
 )
 PYTHON = re.compile(
     r'\b(?:timeout|read_timeout_seconds)\s*=\s*(?P<sink>[^\n,;)]+)'

@@ -1,5 +1,6 @@
 //! Feature stream-worker: blocking callers use the shared admission policy before network work.
 use biomcp_fetch::{Fetch, FetchConfig, KeyUse, Mode, Quota, Rate, SourceKey, SourceSpec, Terms};
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{Reason, Source, Use};
 use std::time::Duration;
 
@@ -46,7 +47,7 @@ fn http_failure_refuses_body_even_when_grpc_trailers_claim_success() -> support:
             ..Default::default()
         })?;
         let source = fixture.with_quota(false, KeyUse::None, &QUOTA);
-        let leg = fetch.leg(source, fetch.deadline(Duration::from_secs(5)));
+        let leg = fetch.leg(source, fetch.deadline(machine_wait(Duration::from_secs(5))));
         let mut messages = 0;
         let error = leg
             .grpc(&source.grpc("/synthetic.Tensor/Exchange"), &[], |_| {
@@ -98,7 +99,7 @@ fn source_ceilings_tighten_request_message_and_cumulative_wire_admission() -> su
             network: fixture.network(None, "")?,
             ..Default::default()
         })?;
-        let leg = fetch.leg(source, fetch.deadline(Duration::from_secs(5)));
+        let leg = fetch.leg(source, fetch.deadline(machine_wait(Duration::from_secs(5))));
         let mut received = 0;
         let error = leg
             .grpc(
@@ -155,7 +156,7 @@ fn stream_worker_uses_added_trust_and_filters_provider_metadata() -> Check {
         network: fixture.network(None, "")?,
         ..FetchConfig::default()
     })?;
-    let leg = fetch.leg(source, fetch.deadline(Duration::from_secs(5)));
+    let leg = fetch.leg(source, fetch.deadline(machine_wait(Duration::from_secs(5))));
     let mut messages = Vec::new();
     leg.grpc(
         &source.grpc("/synthetic.Tensor/Exchange"),
@@ -193,7 +194,7 @@ fn stream_worker_refuses_untrusted_certificates_and_missing_h2() -> Check {
             ..FetchConfig::default()
         })?;
         let source = fixture.with_quota(false, KeyUse::None, &QUOTA);
-        let leg = fetch.leg(source, fetch.deadline(Duration::from_secs(5)));
+        let leg = fetch.leg(source, fetch.deadline(machine_wait(Duration::from_secs(5))));
         let error = leg
             .grpc(&source.grpc("/synthetic.Tensor/Exchange"), &[], |_| Ok(()))
             .unwrap_err();
@@ -239,7 +240,7 @@ fn stream_worker_routes_explicit_environment_and_bypass_proxies() -> Check {
             proxy: explicit.then(|| Secret::new(proxy)),
             ..FetchConfig::default()
         })?;
-        let leg = fetch.leg(source, fetch.deadline(Duration::from_secs(5)));
+        let leg = fetch.leg(source, fetch.deadline(machine_wait(Duration::from_secs(5))));
         leg.grpc(&source.grpc("/synthetic.Tensor/Exchange"), &[], |_| Ok(()))?;
         let mut connect = None;
         for _ in 0..if bypass { 3 } else { 4 } {
@@ -292,7 +293,7 @@ fn stream_worker_maps_status_without_retrying_or_reflecting_provider_text() -> C
             network: fixture.network(None, "")?,
             ..FetchConfig::default()
         })?;
-        let leg = fetch.leg(source, fetch.deadline(Duration::from_secs(5)));
+        let leg = fetch.leg(source, fetch.deadline(machine_wait(Duration::from_secs(5))));
         let error = leg
             .grpc(&source.grpc("/synthetic.Tensor/Exchange"), &[], |_| Ok(()))
             .unwrap_err();
@@ -378,7 +379,7 @@ fn stream_worker_refuses_interrupted_stream_without_resending() -> Check {
         network: fixture.network(None, "")?,
         ..FetchConfig::default()
     })?;
-    let leg = fetch.leg(source, fetch.deadline(Duration::from_secs(5)));
+    let leg = fetch.leg(source, fetch.deadline(machine_wait(Duration::from_secs(5))));
     assert!(
         leg.grpc(&source.grpc("/synthetic.Tensor/Exchange"), &[], |_| Ok(()))
             .is_err()
@@ -548,7 +549,10 @@ fn key_check_recognizes_only_the_publisher_invalid_key_message() -> support::Che
             Reason::Rejected,
         ),
     ] {
-        let leg = fetch.leg(source, fetch.deadline(Duration::from_secs(10)));
+        let leg = fetch.leg(
+            source,
+            fetch.deadline(machine_wait(Duration::from_secs(10))),
+        );
         let result = leg.grpc(&endpoint, b"", |_| Ok(()));
         if !matches!(result, Err(biomcp_fetch::RequestError::Source(error)) if error.reason == expected)
         {
