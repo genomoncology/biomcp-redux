@@ -19,7 +19,7 @@ steps:
       /sources/2/source: chembl
       /sources/2/reason: unavailable
       /incomplete/0/source: fda-drug-recall
-      /incomplete/0/at: {includes: "/sources/0/notices/"}
+      /incomplete/0/at: /sources/0/notices/1
   - mcp_call:
       name: drug
       arguments:
