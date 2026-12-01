@@ -37,6 +37,38 @@ fn copied_reference_values_keep_canonical_spellings() -> Check {
     Ok(())
 }
 #[test]
+fn provider_chromosomes_accept_primary_names_and_numeric_aliases() {
+    for number in 1..=25 {
+        let chromosome = Chromosome::new(number).expect("primary chromosome");
+        for name in [
+            chromosome.name(),
+            number.to_string(),
+            format!("{number:02}"),
+            format!("+{number}"),
+        ] {
+            assert_eq!(primary_chromosome(&name), Some(chromosome));
+            assert_eq!(primary_chromosome(&format!("chr{name}")), Some(chromosome));
+        }
+    }
+    for name in ["M", "chrM"] {
+        assert_eq!(primary_chromosome(name), Chromosome::new(25));
+    }
+    for name in [
+        "",
+        "chr",
+        "chrchr1",
+        "0",
+        "26",
+        "mt",
+        "CHR1",
+        " 1",
+        "chrUn_GL000220",
+    ] {
+        assert_eq!(primary_chromosome(name), None, "{name}");
+    }
+}
+
+#[test]
 fn shared_allele_shape_allows_reference_alleles_and_refuses_rna() -> Check {
     // Copied owner edge table, adapted to SequenceLocation; normalization is absent.
     for (end, reference, alternate, valid) in [

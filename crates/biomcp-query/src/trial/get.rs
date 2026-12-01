@@ -60,6 +60,7 @@ fn fetch(
     let version = rows.iter().any(Result::is_ok).then(|| ctgov::version(&leg));
     let error = batch_error(&rows, version.as_ref());
     let source = status::source(Source::ClinicalTrialsGov, leg.finish(), error);
+    let publisher_wait = source.publisher_wait();
     out.local = error.and_then(status::local);
     out.sources.push(source.clone());
     let version = version.and_then(Result::ok);
@@ -110,9 +111,10 @@ fn fetch(
             )),
             Err(e) => {
                 let reason = status::reason(e);
-                unread.push((*id, reason));
+                let retry = can_retry(reason, publisher_wait);
+                unread.push((*id, reason, retry));
                 let mut item = unresolved(*id, crate::status::item_status(false, true, false));
-                item.failure = Some(failure(reason));
+                item.failure = Some(failure(reason, retry));
                 items.push(item);
             }
         }
@@ -142,8 +144,8 @@ fn keep_section_snapshot(
         out,
     )
 }
-/// Each unread trial retains its own reason. The source row names the interruption the
-/// batch can recover from when it offers a retry.
+/// Name a publisher wait first, since it applies to the whole batch. Otherwise name the
+/// interruption the batch can recover from when it offers a retry.
 fn batch_error<T, V>(
     rows: &[Result<T, RequestError>],
     version: Option<&Result<V, RequestError>>,
@@ -154,19 +156,34 @@ fn batch_error<T, V>(
             .copied()
             .filter(|error| !not_found(*error))
     });
+    let version_error = version.and_then(|v| v.as_ref().err().copied());
     errors
         .clone()
-        .find(|error| can_retry(status::reason(*error)))
+        .chain(version_error)
+        .find(|error| waits_for_publisher(*error))
+        .or_else(|| {
+            errors
+                .clone()
+                .find(|error| can_retry(status::reason(*error), false))
+        })
         .or_else(|| errors.next())
-        .or_else(|| version.and_then(|v| v.as_ref().err().copied()))
+        .or(version_error)
 }
-/// A local error carries no source reason, and some, such as a busy cache, pass. Only a
-/// known permanent source reason withholds the retry.
-fn can_retry(reason: Option<biomcp_types::Reason>) -> bool {
-    reason.is_none_or(biomcp_types::Reason::allows_retry)
+
+fn waits_for_publisher(error: RequestError) -> bool {
+    matches!(error, RequestError::Source(error)
+        if error.reason == biomcp_types::Reason::RateLimited
+            && error.retry_after.is_some_and(|delay| !delay.is_zero()))
+}
+
+/// A busy cache and other local errors can recover when the publisher admits requests.
+fn can_retry(reason: Option<biomcp_types::Reason>, publisher_wait: bool) -> bool {
+    reason.map_or(!publisher_wait, |reason| {
+        reason.allows_retry(publisher_wait)
+    })
 }
 /// Say on the item itself why it was not read, and whether the cause is BioMCP's own limit.
-fn failure(reason: Option<biomcp_types::Reason>) -> biomcp_types::TrialItemFailure {
+fn failure(reason: Option<biomcp_types::Reason>, retry: bool) -> biomcp_types::TrialItemFailure {
     use biomcp_types::Reason;
     const AGAIN: &str = "Read it again on its own or in smaller batches.";
     let cause = match reason {
@@ -192,7 +209,7 @@ fn failure(reason: Option<biomcp_types::Reason>) -> biomcp_types::TrialItemFailu
         Some(_) => "ClinicalTrials.gov did not return this trial.",
         None => "A local error in BioMCP stopped this trial from being read.",
     };
-    let problem = if can_retry(reason) {
+    let problem = if retry {
         format!("{cause} {AGAIN}")
     } else {
         cause.to_owned()
@@ -207,7 +224,7 @@ fn failure(reason: Option<biomcp_types::Reason>) -> biomcp_types::TrialItemFailu
 /// and retry only the items whose source reason can change on another read.
 fn say_unread(
     query: &TrialGet,
-    unread: &[(NctId, Option<biomcp_types::Reason>)],
+    unread: &[(NctId, Option<biomcp_types::Reason>, bool)],
     out: &mut Outcome,
 ) {
     // A single get's source reason already names the cause.
@@ -216,15 +233,15 @@ fn say_unread(
     }
     let named: Vec<String> = unread
         .iter()
-        .map(|(id, reason)| match reason {
+        .map(|(id, reason, _)| match reason {
             Some(reason) => format!("{id} ({reason})"),
             None => format!("{id} (local error)"),
         })
         .collect();
     let ids: Vec<NctId> = unread
         .iter()
-        .filter(|(_, reason)| can_retry(*reason))
-        .map(|(id, _)| *id)
+        .filter(|(_, _, retry)| *retry)
+        .map(|(id, _, _)| *id)
         .collect();
     let guidance = if ids.len() == unread.len() {
         "; read them again with the fresh step, or in smaller batches."
