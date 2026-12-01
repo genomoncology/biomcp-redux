@@ -96,7 +96,7 @@ impl VariantInput {
                 kind: InputKind::ClinvarAssertion(assertion),
             });
         }
-        if let Some(pair) = super::variant_search::parse_shorthand(value) {
+        if let Some(pair) = super::variant_shorthand::parse_shorthand(value) {
             return Ok(Self {
                 text: crate::Text::new(value).map_err(|_| Error::VariantInputInvalid)?,
                 kind: InputKind::Protein(Box::new(pair)),

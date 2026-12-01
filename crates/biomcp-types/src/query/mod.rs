@@ -64,6 +64,7 @@ mod protein_change;
 pub(crate) use protein_change::ProteinQuery;
 pub use protein_change::protein_query_forms;
 mod variant_search;
+mod variant_shorthand;
 pub use variant_search::{
     MyVariantQuery, VariantRegion, VariantSearch, VariantSearchField, VariantSearchSource,
 };

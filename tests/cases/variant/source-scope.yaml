@@ -2,7 +2,7 @@ feature: variant-identity
 live_check: public replies and a sliced HGNC fixture
 replay: variant/source-scope
 story: Empty results name the requested source record. An unsupported lookup explains the source's scope.
-verified: ClinVar, ClinGen Allele Registry, CIViC and MyVariant replies recorded directly from their public endpoints on 2026-12-01. The HGNC row is a slice of the existing HGNC recording. The MyVariant multi-allelic rsID replay is reused from civic-profile-kind. The ClinVar archive for 563563 omits two prose descriptions. The mitochondrial, structural and pure-deletion guards need no replies from their section sources.
+verified: ClinVar, ClinGen Allele Registry, CIViC, MyGene and MyVariant replies recorded directly from their public endpoints on 2026-12-01. The HGNC row is a slice of the existing HGNC recording. The MyVariant multi-allelic rsID replay is reused from civic-profile-kind. The ClinVar archive for 563563 omits two prose descriptions. The mitochondrial, structural and pure-deletion guards need no replies from their section sources.
 steps:
   - run: [search, variant, --gene, RNA5SP141, --source, clinvar]
     expect:
@@ -13,12 +13,13 @@ steps:
       /sources/0/source: clinvar
       /sources/0/state: ok
       /sources/0/count: 0
+      /sources/0/notices/0/message: ClinVar reported zero records for this search.
   - run: [get, gene, RNA5SP141, clinvar]
     expect:
       /status: complete
       /result/items/0/sections/clinvar/data/records: 0
-      /sources/1/source: clinvar
-      /sources/1/state: ok
+      /sources/2/source: clinvar
+      /sources/2/state: ok
   - run: [variant, assertions, rs113488022, --source, clinvar]
     exit: 4
     expect:
@@ -64,6 +65,12 @@ steps:
       /result/population/reason: out-of-scope
       /sources/0/source: gnomad
       /sources/0/notices/0/message: Queries gnomad_r4 release 4.1.0 (GRCh38) for nuclear short variants. Mitochondrial, structural, copy-number and tandem-repeat variants are out of scope.
+  - run: [get, variant, "NC_000017.11:g.43045700_43045800delinsA", population]
+    expect:
+      "": {omits: [next]}
+      /result/candidates/0/sections/population/reason: out-of-scope
+      /sources/0/source: gnomad
+      /sources/0/reason: out-of-scope
   - run: [variant, recurrence, "NC_000023.10:g.76814303_76814306del", --source, cbioportal, --gene, ATRX, --study, lgg_tcga_pan_can_atlas_2018, --profile, lgg_tcga_pan_can_atlas_2018_mutations, --sample-set, lgg_tcga_pan_can_atlas_2018_all, --build, GRCh37]
     exit: 4
     expect:

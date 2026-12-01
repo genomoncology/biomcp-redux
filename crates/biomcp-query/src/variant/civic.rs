@@ -52,7 +52,7 @@ pub(super) fn section(
     let no_join = error.and_then(crate::status::reason) == Some(Reason::NoJoinId)
         || query.input().namespace() != VariantNamespace::CivicProfile
             && result.as_ref().is_ok_and(|mapped| {
-                !mapped.value.profiles.is_empty()
+                (query.civic_profile().is_some() || !mapped.value.profiles.is_empty())
                     && mapped
                         .value
                         .profiles
