@@ -36,7 +36,7 @@ fn parse(bytes: &[u8], id: &UniProtIsoform) -> Result<ProteinSequence, Reason> {
     let header = lines.next().ok_or(Reason::BadReply)?;
     let mut fields = header.splitn(3, '|');
     let database = fields.next().ok_or(Reason::BadReply)?;
-    let taxon = fields
+    let taxonomy = fields
         .next()
         .filter(|accession| *accession == id.as_str())
         .and_then(|_| fields.next())
@@ -45,9 +45,11 @@ fn parse(bytes: &[u8], id: &UniProtIsoform) -> Result<ProteinSequence, Reason> {
                 .split_whitespace()
                 .find_map(|field| field.strip_prefix("OX="))
         })
-        .and_then(|taxon| taxon.parse::<u32>().ok())
-        .filter(|taxon| *taxon > 0)
         .ok_or(Reason::BadReply)?;
+    let taxon = taxonomy.parse::<u32>().map_err(|_| Reason::BadReply)?;
+    if taxon == 0 {
+        return Err(Reason::BadReply);
+    }
     match database {
         ">sp" if taxon == super::HUMAN => {}
         ">sp" | ">tr" => return Err(Reason::OutOfScope),
