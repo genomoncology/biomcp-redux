@@ -103,9 +103,9 @@ pub(super) fn section(
                 .find(|id| native_id(source, id))
         } else {
             match select(source, candidates) {
-                Ok(id) => Some(id),
-                Err(Selection::Missing) => None,
-                Err(Selection::Ambiguous) => return ambiguous_clinvar(),
+                Selection::Found(id) => Some(id),
+                Selection::Missing => None,
+                Selection::Ambiguous => return ambiguous_clinvar(),
             }
         }
     } else {
@@ -160,9 +160,9 @@ fn resolved(
         Err(_) => return missing(query, Vec::new(), Vec::new(), None, false),
     };
     let found = super::identity::read(cx, &identity, deadline);
-    let input = match select(query.source(), &found.rows) {
-        Ok(id) => biomcp_types::VariantInput::from_identity(id.clone()).ok(),
-        Err(Selection::Ambiguous) if query.source() == AssertionSource::Clinvar => {
+    let id = match select(query.source(), &found.rows) {
+        Selection::Found(id) => id,
+        Selection::Ambiguous if query.source() == AssertionSource::Clinvar => {
             let (section, sources, _, _, _) = ambiguous_clinvar();
             return (
                 section,
@@ -172,16 +172,19 @@ fn resolved(
                 found.dropped,
             );
         }
-        Err(Selection::Missing | Selection::Ambiguous) => None,
+        Selection::Missing | Selection::Ambiguous => {
+            return missing(
+                query,
+                found.sources,
+                found.problems,
+                found.local,
+                found.dropped,
+            );
+        }
     };
-    let Some(input) = input else {
-        return missing(
-            query,
-            found.sources,
-            found.problems,
-            found.local,
-            found.dropped,
-        );
+    let input = match biomcp_types::VariantInput::from_identity(id.clone()) {
+        Ok(input) => input,
+        Err(_) => return unreadable_selector(query.source(), found),
     };
     let converted = query.with_input(input);
     let (section, sources, problems, local, dropped) =
@@ -208,17 +211,18 @@ fn native_id(source: AssertionSource, id: &VariantId) -> bool {
     )
 }
 
-enum Selection {
+enum Selection<'a> {
+    Found(&'a VariantId),
     Missing,
     Ambiguous,
 }
 
-fn select(source: AssertionSource, candidates: &[VariantHeader]) -> Result<&VariantId, Selection> {
+fn select(source: AssertionSource, candidates: &[VariantHeader]) -> Selection<'_> {
     if candidates.len() > 1 {
-        return Err(Selection::Ambiguous);
+        return Selection::Ambiguous;
     }
     let [row] = candidates else {
-        return Err(Selection::Missing);
+        return Selection::Missing;
     };
     let ids = row
         .identity
@@ -227,9 +231,37 @@ fn select(source: AssertionSource, candidates: &[VariantHeader]) -> Result<&Vari
         .filter(|id| native_id(source, id))
         .collect::<std::collections::BTreeSet<_>>();
     if ids.len() > 1 {
-        return Err(Selection::Ambiguous);
+        return Selection::Ambiguous;
     }
-    ids.into_iter().next().ok_or(Selection::Missing)
+    ids.into_iter()
+        .next()
+        .map_or(Selection::Missing, Selection::Found)
+}
+
+fn unreadable_selector(
+    source: AssertionSource,
+    mut found: super::identity::Identity,
+) -> super::sections::Result<VariantAssertions> {
+    let provider = found
+        .sources
+        .first_mut()
+        .map_or(source.source(), |outcome| {
+            outcome.set_status(biomcp_types::SourceStatus::Failed(Some(Reason::BadReply)));
+            outcome.source
+        });
+    found.problems.push(biomcp_types::Problem {
+        source: provider,
+        record: None,
+        field: "identity.assertions_selector".into(),
+        code: biomcp_types::ProblemCode::ValueUnknown,
+    });
+    (
+        Section::unavailable(source.source(), Reason::BadReply),
+        found.sources,
+        found.problems,
+        found.local,
+        true,
+    )
 }
 
 fn ambiguous_clinvar() -> super::sections::Result<VariantAssertions> {

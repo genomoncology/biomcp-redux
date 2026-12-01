@@ -106,7 +106,7 @@ fn empty_record(
     candidate: Option<&VariantHeader>,
     source: &mut SourceOutcome,
 ) -> Option<SourceRecord> {
-    if let Some(id) = numeric_profile(query) {
+    if let Some(id) = query.input().civic_profile_id() {
         return SourceRecord::asked(Some("civic-molecular-profile"), id);
     }
     let allele = biomcp_adapters::civic::allele(candidate?)?;
@@ -114,16 +114,8 @@ fn empty_record(
     SourceRecord::asked(None, allele)
 }
 
-fn numeric_profile(query: &VariantGet) -> Option<u64> {
-    if query.input().namespace() == VariantNamespace::CivicProfile {
-        query.input().as_str().parse().ok()
-    } else {
-        None
-    }
-}
-
 pub(super) fn absent_profile(query: &VariantGet, candidates: &[VariantHeader]) -> bool {
-    numeric_profile(query).is_some()
+    query.input().civic_profile_id().is_some()
         && matches!(
             candidates
                 .first()
