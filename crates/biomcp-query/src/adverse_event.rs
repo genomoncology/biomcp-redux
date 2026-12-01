@@ -8,8 +8,7 @@ mod vaers;
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::{faers, maude};
 use biomcp_types::{
-    AdverseEventPage, AdverseEventSearch, PageInfo, ReplyData, ReportUnit, Request, Source,
-    StepKind,
+    AdverseEventPage, AdverseEventSearch, ReplyData, ReportUnit, Request, Source, StepKind,
 };
 /// Search report headers through the declared source and its reviewed component admission.
 pub(crate) fn search_command(cx: &Ctx<'_>, query: &AdverseEventSearch) -> Outcome {
@@ -148,6 +147,9 @@ fn search<'a>(
     let error = reply.as_ref().err().copied();
     let mut report = status::source(source, leg.finish(), error);
     suspect_limit_notice(&mut report, query, error);
+    if let (Source::Faers, Ok(page)) = (source, &reply) {
+        receipt_coverage(&mut report, query, page);
+    }
     let mut out = crate::status::finish(
         [crate::status::item_status(false, true, false)],
         crate::status::Parts {
@@ -180,13 +182,7 @@ fn search<'a>(
         navigation(navigation_query, &page, &mut out);
         out.include_refusals(page.refusals);
         out.problems.extend(page.problems);
-        out.page = Some(PageInfo {
-            offset: query.offset(),
-            returned,
-            total: page.total,
-            pool: None,
-            truncated: None,
-        });
+        out.page = Some(status::page_info(query.offset(), returned, page.total));
         crate::status::search(&mut out);
         if let ReplyData::AdverseEventPage {
             body: Some(body), ..
@@ -202,6 +198,37 @@ fn search<'a>(
         }
     }
     out
+}
+
+fn receipt_coverage(
+    report: &mut biomcp_types::SourceOutcome,
+    query: &AdverseEventSearch,
+    page: &faers::Page,
+) {
+    if page.total != 0 || (query.received_from().is_none() && query.received_to().is_none()) {
+        return;
+    }
+    // openFDA's last_updated is an endpoint update, not the last date covered by its reports.
+    // A search ending after that update cannot establish a zero through its requested end.
+    if let Some((updated, end)) = page.updated.zip(query.received_to()) {
+        let updated = updated.to_string();
+        let end = end.to_string();
+        // Compare only to the precision the publisher supplied.
+        if end
+            .get(..updated.len())
+            .is_some_and(|end| updated.as_str() < end)
+        {
+            report.guide(format!(
+                "Zero matching reports in the available FAERS data. openFDA last updated FAERS \
+                 on {updated}, before the requested end date {end}."
+            ));
+            return;
+        }
+    }
+    report.guide(
+        "Zero matching reports in the available FAERS data. Coverage of the full requested \
+         receipt-date range is unknown.",
+    );
 }
 
 fn suspect_limit_notice(
