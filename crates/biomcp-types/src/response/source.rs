@@ -87,13 +87,27 @@ impl SourceOutcome {
         self.status = status.into();
     }
 
-    /// A failed upstream read can be retried without changing its selectors.
+    /// The reply reports time remaining before the rate-limited source may be read again,
+    /// whether the publisher or BioMCP's own backoff after its refusal sets it.
+    pub fn publisher_wait(&self) -> bool {
+        self.reason == Some(crate::Reason::RateLimited)
+            && self.notices.iter().any(|notice| {
+                matches!(
+                    notice,
+                    SourceNotice::RequestGuidance {
+                        retry_after_seconds: Some(seconds),
+                        ..
+                    } if *seconds > 0
+                )
+            })
+    }
+
+    /// A failed upstream read can be retried now without changing its selectors.
     pub fn retryable(&self) -> bool {
         self.state == SourceState::Failed
-            && matches!(
-                self.reason,
-                Some(crate::Reason::DeadlineExceeded | crate::Reason::Unavailable)
-            )
+            && self
+                .reason
+                .is_some_and(|reason| reason.allows_retry(self.publisher_wait()))
     }
 
     /// Copy the complete source status without separating state from reason.

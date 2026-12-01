@@ -32,10 +32,7 @@ pub(super) fn project(
         .as_str()
         .split_once(':')
         .and_then(|(chromosome, suffix)| {
-            let chromosome = chromosome
-                .strip_prefix("chr")?
-                .parse::<biodata::Chromosome>()
-                .ok()?;
+            let chromosome = biomcp_types::primary_chromosome(chromosome)?;
             let qualified = format!("{}:{suffix}", chromosome.accession(build));
             qualified.parse().ok().map(VariantRef::allele_hgvs)
         });

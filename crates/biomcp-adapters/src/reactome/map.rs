@@ -40,12 +40,13 @@ pub(super) fn metadata(
     problems.required(field, value)
 }
 pub(super) fn identity(id: &str, species: &str, class: &str) -> Result<ReactomeId, BadReply> {
-    if species != "Homo sapiens"
-        || !matches!(class, "Pathway" | "TopLevelPathway" | "CellLineagePath")
-    {
+    if !human_pathway(species, class) {
         return Err(BadReply);
     }
     id.parse().map_err(|_| BadReply)
+}
+pub(super) fn human_pathway(species: &str, class: &str) -> bool {
+    species == "Homo sapiens" && matches!(class, "Pathway" | "TopLevelPathway" | "CellLineagePath")
 }
 pub(super) fn hit(row: &raw::Hit, problems: &mut Problems) -> Option<PathwayHeader> {
     if row.species.len() != 1 {

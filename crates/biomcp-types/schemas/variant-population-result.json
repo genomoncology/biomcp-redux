@@ -2758,6 +2758,10 @@
           },
           "type": "array"
         },
+        "multi_snp_haplotype": {
+          "description": "The Catalog reports statistics for the multi-SNP haplotype as a whole.",
+          "type": "boolean"
+        },
         "odds_ratio": {
           "anyOf": [
             {
@@ -2808,6 +2812,10 @@
             }
           ],
           "description": "Source allele frequency text, without interpreting NR."
+        },
+        "snp_interaction": {
+          "description": "The Catalog reports statistics for the SNP-by-SNP interaction.",
+          "type": "boolean"
         },
         "study": {
           "anyOf": [

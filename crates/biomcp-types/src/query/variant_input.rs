@@ -1,3 +1,4 @@
+use crate::chromosome::parse_named_chromosome;
 use crate::{Error, text_value};
 use std::{borrow::Cow, fmt, str::FromStr};
 /// Published rsID, CAid, clinvar:N, VCV accession, reference-qualified HGVS,
@@ -173,10 +174,7 @@ impl VariantInput {
         let [chromosome, position, reference, alternate] = parts.as_slice() else {
             return None;
         };
-        let chromosome = chromosome.strip_prefix("chr").unwrap_or(chromosome);
-        let chromosome: biodata::Chromosome = (if chromosome == "M" { "MT" } else { chromosome })
-            .parse()
-            .ok()?;
+        let chromosome = parse_named_chromosome(chromosome)?;
         let start: u64 = position.parse().ok()?;
         let end = start.checked_add(reference.len() as u64 - 1)?;
         let range = if start == end {
@@ -230,8 +228,14 @@ impl VariantInput {
         if let InputKind::Coordinates { hgvs, .. } = &self.kind {
             return Cow::Borrowed(hgvs);
         }
-        if let Some(body) = self.as_str().strip_prefix("chrM:") {
-            return Cow::Owned(format!("chrMT:{body}"));
+        if matches!(self.kind, InputKind::Chromosome)
+            && let Some((reference, body)) = self.as_str().split_once(':')
+            && let Some(chromosome) = parse_named_chromosome(reference)
+        {
+            let canonical = format!("chr{}", chromosome.name());
+            if canonical != reference {
+                return Cow::Owned(format!("{canonical}:{body}"));
+            }
         }
         if let Some((accession, _)) = self.reference_gene()
             && let Some((_, body)) = self.as_str().split_once(':')
@@ -291,12 +295,7 @@ impl VariantInput {
 }
 fn coordinates(value: &str) -> Option<InputKind> {
     let mut parts = value.split('-');
-    let chromosome = parts
-        .next()?
-        .strip_prefix("chr")
-        .unwrap_or(value.split('-').next()?);
-    let chromosome = if chromosome == "M" { "MT" } else { chromosome };
-    let _: biodata::Chromosome = chromosome.parse().ok()?;
+    let chromosome = parse_named_chromosome(parts.next()?)?;
     let position = parts.next()?;
     let start: u64 = position.parse().ok()?;
     let reference = parts.next()?;
@@ -319,7 +318,7 @@ fn coordinates(value: &str) -> Option<InputKind> {
     } else {
         coordinate_change(start, reference, alternate)?
     };
-    let expression = format!("chr{chromosome}:g.{change}");
+    let expression = format!("chr{}:g.{change}", chromosome.name());
     crate::Expression::new(
         crate::ExpressionSyntax::HgvsG,
         crate::Text::new(&expression).ok()?,

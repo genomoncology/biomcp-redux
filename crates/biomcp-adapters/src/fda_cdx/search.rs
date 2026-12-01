@@ -5,6 +5,11 @@ use biodata::{CompanionDiagnosticRelation, PartialDate};
 use biomcp_fetch::{BundleInfo, Find, KeyKind, Leg, RequestError};
 use biomcp_types::{CompanionDiagnosticRow, DiagnosticSearch, Problem, ProblemCode, Source};
 use std::cmp::Ordering;
+
+/// FDA's group table supplies no biomarker column to search.
+pub const BIOMARKER_SCOPE: &str = "The biomarker filter searches the FDA individual companion diagnostic table. \
+     The FDA group table has no biomarker column.";
+
 /// Native physical association page from one stored complete snapshot.
 #[derive(Debug)]
 pub struct Search {

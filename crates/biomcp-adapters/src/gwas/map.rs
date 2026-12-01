@@ -25,6 +25,8 @@ pub(super) fn association(
             })
             .collect(),
         catalog_alleles: row.catalog_alleles.into(),
+        multi_snp_haplotype: row.multi_snp_haplotype == Some(true),
+        snp_interaction: row.snp_interaction == Some(true),
         // A value below the float range reads 0.0; the exact value is then the only truth.
         p_value: row
             .p_value

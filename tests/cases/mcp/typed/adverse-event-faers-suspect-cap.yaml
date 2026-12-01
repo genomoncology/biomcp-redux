@@ -1,0 +1,33 @@
+{
+  "feature": "adverse-event-search",
+  "live_check": "Recorded tafasitamab search with the FAERS candidate page reduced to report identities.",
+  "story": "The typed MCP adverse_event tool gives the same FAERS suspect-role scope refusal as the CLI, naming the cap and the date flags that narrow it.",
+  "replay": "adverse-event/faers-suspect-cap",
+  "steps": [
+    {
+      "mcp_call": {
+        "name": "adverse_event",
+        "arguments": {
+          "action": "search",
+          "search": {
+            "query": "tafasitamab",
+            "drug_role": "suspect"
+          }
+        }
+      },
+      "exit": 1,
+      "expect": {
+        "/status": "absent",
+        "/sources/0/source": "faers",
+        "/sources/0/state": "skipped",
+        "/sources/0/reason": "out-of-scope",
+        "/sources/0/notices/*/message": {"includes": "FAERS suspect-role searches can check at most 100 candidate reports. Narrow the receipt date range with --received-from and --received-to."},
+        "": {"omits": ["next", "result", "page"]}
+      }
+    }
+  ],
+  "config": {
+    "mcp_tool_mode": "typed",
+    "mcp_typed_output_schema": true
+  }
+}

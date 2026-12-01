@@ -11,7 +11,7 @@ pub struct PathwayGet(GetFields);
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct GetFields {
-    /// Exact human Reactome or WikiPathways identity without version suffixes.
+    /// Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.
     #[serde(with = "native_id")]
     #[cfg_attr(feature = "schema", schemars(with = "str", regex(pattern = "^(R-HSA-|WP)[1-9][0-9]*$"), extend("x-positional" = 0)))]
     id: PathwayId,
@@ -57,7 +57,7 @@ impl TryFrom<GetFields> for PathwayGet {
             return Err(QueryInvalid::new(&["section_limit"]));
         }
         if v.section == Some(PathwaySection::Events) && !reactome(&v.id) {
-            return Err(QueryInvalid::new(&["section", "id"]));
+            return Err(QueryInvalid::new(&["id"]));
         }
         if !relation && v.section_offset != 0 {
             return Err(QueryInvalid::new(&["section_offset", "section"]));
