@@ -48,5 +48,8 @@ fn hosted_help_computes_excluded_sources_once() {
         most_examples = most_examples.max(examples);
     }
     // A page checking several examples is what a per-example computation would multiply.
-    assert!(most_examples > 1, "no hosted help page kept several examples");
+    assert!(
+        most_examples > 1,
+        "no hosted help page kept several examples"
+    );
 }
