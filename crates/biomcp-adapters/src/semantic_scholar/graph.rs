@@ -7,6 +7,7 @@ use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, PathSegment, Reply, 
 use biomcp_types::ArticleInput;
 use biomcp_types::Capped;
 use serde::Deserialize;
+mod elision;
 mod summary;
 const PAPER: Endpoint = super::SPEC.get("/paper").fresh(Freshness::Days(1));
 pub use summary::PaperSummary;
@@ -120,26 +121,8 @@ struct RawEdges {
     #[serde(deserialize_with = "edge_data")]
     data: Option<Vec<Field<Edge>>>,
     /// Read only for the publisher-elision notice; any other shape is ignored.
-    #[serde(rename = "citingPaperInfo", default)]
+    #[serde(rename = "citingPaperInfo")]
     paper: Option<serde_json::Value>,
-}
-impl RawEdges {
-    /// Semantic Scholar's own notice that the publisher elided this field,
-    /// e.g. "The following paper fields have been elided by the publisher: {'references'}."
-    fn elided(&self, field: &str) -> bool {
-        self.paper
-            .as_ref()
-            .and_then(|paper| paper.pointer("/openAccessPdf/disclaimer"))
-            .and_then(serde_json::Value::as_str)
-            .and_then(|text| text.split_once("elided by the publisher:"))
-            .and_then(|(_, fields)| fields.trim_start().strip_prefix('{'))
-            .and_then(|fields| fields.split_once('}'))
-            .is_some_and(|(fields, _)| {
-                fields
-                    .split(',')
-                    .any(|name| name.trim().trim_matches(['\'', '"']) == field)
-            })
-    }
 }
 impl Reply for RawEdges {
     fn discoveries(&self) -> Option<Vec<biomcp_fetch::Identities>> {
@@ -265,7 +248,7 @@ pub fn edges(
             }),
         )?
         .value;
-    let withheld = references && raw.elided("references");
+    let withheld = references && elision::names(raw.paper.as_ref(), "references");
     let data = raw.data.ok_or(biomcp_fetch::SourceError {
         source: biomcp_types::Source::SemanticScholar,
         reason: if withheld {
