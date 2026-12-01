@@ -86,12 +86,8 @@ impl From<ReceivedAssociation> for super::raw::Association {
             efo_traits,
             snp_allele,
             catalog_alleles: Vec::new(),
-            multi_snp_haplotype: problems
-                .field("multi_snp_haplotype", row.multi_snp_haplotype)
-                .unwrap_or_default(),
-            snp_interaction: problems
-                .field("snp_interaction", row.snp_interaction)
-                .unwrap_or_default(),
+            multi_snp_haplotype: problems.field("multi_snp_haplotype", row.multi_snp_haplotype),
+            snp_interaction: problems.field("snp_interaction", row.snp_interaction),
             p_value: problems.required_field("p_value", row.p_value),
             p_value_mantissa: problems.field("pvalue_mantissa", row.p_value_mantissa),
             p_value_exponent: problems.field("pvalue_exponent", row.p_value_exponent),
