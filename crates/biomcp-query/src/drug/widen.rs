@@ -1,6 +1,6 @@
 //! A drug search that widens its typed name: the names are looked up once, kept with the chosen
 //! discovery step for later pages, and named in one notice on the searched source.
-use crate::{Ctx, Outcome, drug::search_names, source_snapshot, status};
+use crate::{Ctx, Outcome, drug::search_names, source_snapshot};
 use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{DrugSearch, Paged, ReplyData, Request, SourceNotice, StepKind};
@@ -96,44 +96,19 @@ fn resolve<'a, S>(
     deadline: &mut Deadline<'a>,
     fits: impl Fn(&[Text]) -> bool,
 ) -> Saved<S> {
-    let mut out = status::empty(ReplyData::PoolError { mismatch: false });
-    let mut names: Vec<Text> = query.query().cloned().into_iter().collect();
-    let mut omitted = 0;
-    let mut unsettled = Vec::new();
-    let mut left_out = Vec::new();
-    search_names::bounded(deadline, |lookup| {
-        if let Some(input) = query.query() {
-            let found = search_names::resolve(cx, input, &mut out, lookup, search_names::openfda);
-            unsettled.extend(found.unsettled.map(str::to_owned));
-            left_out.extend(found.left_out);
-            for name in found.names {
-                if names
-                    .iter()
-                    .any(|prior| prior.as_str().eq_ignore_ascii_case(name.as_str()))
-                {
-                    continue;
-                }
-                let mut candidate = names.clone();
-                candidate.push(name);
-                if fits(&candidate) {
-                    names = candidate;
-                } else {
-                    omitted += 1;
-                }
-            }
-        }
-    });
-    // The one notice on the searched source says what the lookups found, so theirs are dropped.
-    search_names::drop_notices(&mut out.sources);
-    if omitted != 0 {
-        left_out.push(format!("{omitted} past query size"));
-    }
+    let found = search_names::gather(
+        cx,
+        deadline,
+        query.query(),
+        query.query().cloned().into_iter().collect(),
+        fits,
+    );
     Saved {
-        names,
-        sources: out.sources,
-        problems: out.problems,
-        unsettled,
-        left_out,
+        names: found.names,
+        sources: found.sources,
+        problems: found.problems,
+        unsettled: found.unsettled,
+        left_out: found.left_out,
         step: None,
         rejected: false,
     }

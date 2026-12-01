@@ -4,6 +4,7 @@ use biomcp_types::ReplyBody;
 mod ancestors;
 mod associations;
 mod matches;
+mod obsolete;
 mod record;
 mod sections;
 use crate::{Ctx, Outcome, status};
@@ -96,7 +97,7 @@ fn problem(out: &mut Outcome, source: Source, record: Option<biodata::Text>) {
     if out
         .sources
         .iter()
-        .any(|s| s.reason == Some(biomcp_types::Reason::BadReply))
+        .any(|s| s.source == source && s.reason == Some(biomcp_types::Reason::BadReply))
     {
         out.problems.push(biomcp_types::Problem {
             source,

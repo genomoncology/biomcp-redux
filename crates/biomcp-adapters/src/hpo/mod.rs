@@ -24,7 +24,7 @@ pub static SPEC: SourceSpec = SourceSpec {
 
 mod raw;
 use biodata::{Attribution, PhenotypeCard, PhenotypeSynonym, PhenotypeXref, Text};
-use biomcp_fetch::{BadReply, Freshness, InputError, Leg, ReplyMetadata, RequestError};
+use biomcp_fetch::{Freshness, InputError, Leg, ReplyMetadata, RequestError};
 use biomcp_types::{PhenotypeGet, PhenotypeSection, PhenotypeTermCard};
 /// Exact native term and its original retrieval metadata.
 #[derive(Debug)]
@@ -40,7 +40,9 @@ pub struct Record {
     /// Source references, without an inferred predicate; missing remains unavailable.
     pub xrefs: Option<Box<[PhenotypeXref]>>,
 }
-/// Read exactly one HPO identity without fallback or local term selection.
+/// Read HPO's term for the requested identity, preserving the ID the endpoint returns.
+/// The term endpoint serves the replacement card for a retired ID. Callers must
+/// check the returned ID before using any card fields as facts about the request.
 pub fn get(leg: &Leg<'_>, query: &PhenotypeGet) -> Result<Record, RequestError> {
     let endpoint = SPEC
         .get("/api/hp/terms")
@@ -50,13 +52,7 @@ pub fn get(leg: &Leg<'_>, query: &PhenotypeGet) -> Result<Record, RequestError> 
         .call(
             &endpoint,
             Input::Params(&[]),
-            biomcp_fetch::Read::<raw::Term>::json().check(&|term| {
-                if &term.id == query.id() {
-                    Ok(())
-                } else {
-                    Err(BadReply)
-                }
-            }),
+            biomcp_fetch::Read::<raw::Term>::json(),
         )
         .map(|received| (received.value, received.meta))?;
     map(term, metadata, query)

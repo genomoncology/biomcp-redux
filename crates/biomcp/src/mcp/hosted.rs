@@ -45,12 +45,26 @@ fn help(value: &mut Value, cx: Context<'_>) -> io::Result<()> {
     if value.get("schema") == Some(&json!(Help::SCHEMA)) {
         let mut help: Help = serde_json::from_value(value["result"].clone())?;
         help.commands = commands(help.commands, cx)?;
+        for command in &mut help.commands {
+            command.examples.retain(|args| next_allowed(args, cx));
+        }
         if help
             .commands
             .iter()
             .any(|command| command.command == ["help", "relations"])
         {
-            let available = commands(crate::help::commands(cx.root)?, cx)?;
+            // Relations use command paths, arguments and sections. Only examples in the
+            // returned help need to go through the parser and source admission.
+            let candidates = crate::help::commands(cx.root)?
+                .into_iter()
+                .filter(|command| {
+                    matches!(
+                        command.command.first().map(String::as_str),
+                        Some("get" | "search")
+                    )
+                })
+                .collect();
+            let available = commands(candidates, cx)?;
             let description = crate::help::relations(&available);
             for relation in help
                 .commands
@@ -141,7 +155,6 @@ fn commands(
                 argument.default = None;
             }
         }
-        command.examples.retain(|args| next_allowed(args, cx));
     }
     Ok(commands)
 }
