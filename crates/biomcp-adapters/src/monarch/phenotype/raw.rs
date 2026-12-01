@@ -27,7 +27,7 @@ pub(super) struct Node {
 }
 #[derive(Debug, Deserialize)]
 pub(super) struct ReceivedNode {
-    pub id: Option<crate::raw::Field<Box<str>>>,
+    id: Option<crate::raw::Field<NativeId>>,
     pub name: Option<crate::raw::Field<Box<str>>>,
     pub category: Box<str>,
     pub namespace: Option<Box<str>>,
@@ -46,12 +46,19 @@ pub(super) struct ReceivedNode {
     pub xref: Option<crate::raw::Field<Vec<crate::raw::Field<biodata::Curie>>>>,
     pub node_hierarchy: Option<crate::raw::Field<Hierarchy>>,
 }
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum NativeId {
+    Hp(HpId),
+    Other(Curie),
+}
 impl From<ReceivedNode> for Node {
     fn from(row: ReceivedNode) -> Self {
-        let native_id = row.id.as_ref().and_then(crate::raw::Field::as_ref);
-        let id = native_id.and_then(|id| id.parse::<HpId>().ok());
-        let foreign_identity = id.is_none()
-            && native_id.is_some_and(|id| !id.starts_with("HP:") && id.parse::<Curie>().is_ok());
+        let (id, foreign_identity) = match row.id.and_then(crate::raw::Field::value) {
+            Some(NativeId::Hp(id)) => (Some(id), false),
+            Some(NativeId::Other(id)) => (None, !id.as_str().starts_with("HP:")),
+            None => (None, false),
+        };
         let mut problems = crate::mapped::Problems {
             source: biomcp_types::Source::Monarch,
             record: id.as_ref().and_then(crate::mapped::record),

@@ -229,7 +229,7 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-fetch/src/retry_tests.rs` | Cover Retry-After forms and backoff boundaries without one recording per table row. |
 | `crates/biomcp-adapters/src/article_rights/pubmed_book_tests.rs` | Prove that the private PubMed chapter retention filter discards noncitation XML before storage. |
 | `crates/biomcp-adapters/src/pubmed/efetch_book_tests.rs` | Prove that missing, malformed and conflicting chapter accessions cannot generate a Bookshelf link. |
-| `crates/biomcp-adapters/src/native_window.rs` | Check the private cache admission rule for empty, usable, mixed and all-refused native pages. |
+| `crates/biomcp-adapters/src/native_window_tests.rs` | Check the private cache admission rule for empty, usable, mixed and all-refused native pages. |
 | `crates/biomcp-adapters/src/native_text_tests.rs` | Show CR, CR-LF and blank-line runs joining to one space through the private source text helper, with other controls still escaped (0961). |
 | `crates/biomcp-adapters/src/openfda_label/search_tests.rs` | Check made-up labels through the private record: name page sections and brand matches. |
 | `crates/biomcp-adapters/src/who_eml/matching_tests.rs` | Check all WHO eEML names against the private matcher with one pinned source snapshot. |
