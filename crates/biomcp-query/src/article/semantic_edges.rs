@@ -99,7 +99,10 @@ pub(super) fn source(
         source.set_status(biomcp_types::SourceStatus::Skipped(Some(
             Reason::OutOfScope,
         )));
-        source.guide("Semantic Scholar's reference graph covers papers whose references it can expose. The source did not make this paper's references available.");
+        source.guide(
+            "Semantic Scholar's reference graph covers papers whose references it can expose. \
+             The source did not make this paper's references available.",
+        );
     }
     source
 }

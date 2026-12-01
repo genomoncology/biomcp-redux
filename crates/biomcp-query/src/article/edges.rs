@@ -142,21 +142,19 @@ fn create<'a>(
         restart(query, references, out, true);
         return Ok(None);
     }
-    let ids = parent.rows.into_iter().find(|row| row.pmid == pmid);
-    let Some(row) = ids else {
-        if out.dropped {
-            crate::status::item(out, false, true, false);
-            restart(query, references, out, true);
-        } else {
-            crate::status::item(out, false, false, false);
-        }
+    let row = parent.rows.into_iter().find(|row| row.pmid == pmid);
+    if row.is_none() && !out.dropped {
+        crate::status::item(out, false, false, false);
         return Ok(None);
-    };
-    let ids = if references {
-        row.references
-    } else {
-        row.citing
-    };
+    }
+    let ids = row.and_then(|row| {
+        crate::status::append(&mut out.problems, row.problems);
+        if references {
+            row.references
+        } else {
+            row.citing
+        }
+    });
     let Some(ids) = ids else {
         crate::status::item(out, false, true, false);
         if let Some(source) = out.sources.last_mut() {
@@ -167,6 +165,9 @@ fn create<'a>(
         restart(query, references, out, true);
         return Ok(None);
     };
+    if ids.is_empty() {
+        return Ok(Some(Vec::new()));
+    }
     if order::refuse(ids.len(), out) {
         return Ok(None);
     }
