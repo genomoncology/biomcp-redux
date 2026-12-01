@@ -9,7 +9,9 @@ from unittest.mock import patch
 
 from reach_census_common import Census, CensusError, Measurement
 import reach_census_providers as providers
-from weekly_reach_census import CHEMBL, CLINVAR_ALLELES, CLINVAR_INCLUDED, NCBI, mychem, run
+from weekly_reach_census import (
+    CHEMBL, CLINVAR_ALLELES, CLINVAR_INCLUDED, FLOORS, NCBI, compare, mychem, run,
+)
 
 
 NON_HUMAN = "This UniProt accession is non-human. BioMCP covers reviewed human proteins only."
@@ -96,6 +98,16 @@ class WeeklyReachCensusTest(unittest.TestCase):
                 for row in map(json.loads, output.getvalue().splitlines())}
         self.assertEqual(rows, {"review status/no classification for the single variant": (1, 1, 1),
                                 "variation type/Haplotype": (1, 1, 1)})
+
+    def test_clinvar_floors_reject_a_lost_sampled_record(self):
+        floors = json.loads(FLOORS.read_text())["clinvar"]
+        for group in ("review status/no classification for the single variant",
+                      "variation type/Haplotype"):
+            with self.subTest(group=group):
+                label = f"clinvar/{group}"
+                self.assertIsNone(compare(label, Measurement(99, 8, 8), floors[group]))
+                self.assertIn("reached 7/8, below floor", compare(
+                    label, Measurement(99, 7, 8), floors[group]) or "")
 
     def test_same_floor_passes_then_lower_reach_names_the_class(self):
         floors = {"example": {"rare records": [3, 4]}}
