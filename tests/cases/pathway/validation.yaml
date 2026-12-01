@@ -5,6 +5,23 @@
   "replay": "pathway/native",
   "steps": [
     {
+      "run": ["pathway", "events", "WP100"],
+      "exit": 2,
+      "expect": {
+        "/error/code": "usage.arguments",
+        "/error/message": "Pathway events are available for human Reactome pathways only.",
+        "/next/*/kind": {"excludes": "fresh"}
+      }
+    },
+    {
+      "run": ["get", "pathway", "WP100", "events"],
+      "exit": 2,
+      "expect": {
+        "/error/code": "usage.arguments",
+        "/error/message": "Pathway events are available for human Reactome pathways only."
+      }
+    },
+    {
       "run": [
         "search",
         "pathway",

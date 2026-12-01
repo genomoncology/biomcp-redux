@@ -57,7 +57,7 @@ impl TryFrom<GetFields> for PathwayGet {
             return Err(QueryInvalid::new(&["section_limit"]));
         }
         if v.section == Some(PathwaySection::Events) && !reactome(&v.id) {
-            return Err(QueryInvalid::new(&["section", "id"]));
+            return Err(super::relation::events_scope(&["section", "id"]));
         }
         if !relation && v.section_offset != 0 {
             return Err(QueryInvalid::new(&["section_offset", "section"]));

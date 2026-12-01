@@ -65,11 +65,16 @@ impl Reply for TraitPage {
 
 /// Confirm an ID against its own resource, where a missing ID returns a source 404.
 pub fn trait_exists(leg: &Leg<'_>, id: &GwasTraitId) -> Result<(), RequestError> {
-    let endpoint = TRAITS.with_segments(&[PathSegment::new(&id.to_string())?]);
+    let id = super::trait_id(id);
+    let endpoint = TRAITS.with_segments(&[PathSegment::new(&id)?]);
     leg.call(
         &endpoint,
         Input::Params(&[]),
-        Read::<TraitCandidate>::json().check(&|row| (&row.id == id).then_some(()).ok_or(BadReply)),
+        Read::<TraitCandidate>::json().check(&|row| {
+            (super::trait_id(&row.id) == id)
+                .then_some(())
+                .ok_or(BadReply)
+        }),
     )?;
     Ok(())
 }

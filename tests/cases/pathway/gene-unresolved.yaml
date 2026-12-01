@@ -1,11 +1,20 @@
 feature: pathway-reactome
-story: An unresolved HGNC identifier leaves Reactome unqueried and the search incomplete.
+story: A confirmed unknown gene leaves Reactome unqueried and the pathway search complete with zero results.
 replay: pathway/native
 steps:
-- run: [search, pathway, --gene, "HGNC:99999999"]
-  exit: 4
+- run: [search, pathway, --gene, NOTAGENEXYZ]
   expect:
-    /status: failed
+    /status: complete
+    /result/page/total: 0
+    /result/items: {equals: []}
+    /problems/0/record: NOTAGENEXYZ
+    /sources/1/state: skipped
+    /sources/1/reason: no-join-id
+- run: [search, pathway, --gene, "HGNC:99999999"]
+  expect:
+    /status: complete
+    /result/page/total: 0
+    /result/items: {equals: []}
     /sources/1/source: reactome
     /sources/1/state: skipped
     /sources/1/reason: no-join-id

@@ -79,7 +79,7 @@ pub(super) fn read(cx: &Ctx<'_>, q: Selection<'_>, deadline: Deadline<'_>) -> Ou
     });
     if let Err(error) = read_inner(cx, &q, deadline, &mut out) {
         out.local = status::local(error);
-        crate::status::item(&mut out, false, true, false);
+        crate::status::item(&mut out, false, !super::scope::error(error), false);
     }
     out
 }
@@ -122,6 +122,10 @@ fn read_inner(
             biomcp_types::SourceStatus::Skipped(Some(Reason::Disabled)),
         ));
         return Err(error);
+    }
+    if source == Source::WikiPathways && !q.genes {
+        super::scope::wiki_events(out);
+        return Ok(());
     }
     // An offset without a pool reads the current copy, or starts one, as a first page does (1061).
     if q.pool.is_some() && q.fresh {

@@ -99,7 +99,7 @@ fn selectors(q: &GwasSearch) -> BTreeMap<String, String> {
     for (key, value) in [
         ("rs_id", q.variant().map(ToString::to_string)),
         ("efo_trait", q.trait_label().map(ToString::to_string)),
-        ("efo_id", q.trait_id().map(ToString::to_string)),
+        ("efo_id", q.trait_id().map(trait_id)),
         ("mapped_gene", q.gene().map(ToString::to_string)),
         ("accession_id", q.study().map(ToString::to_string)),
         ("pubmed_id", q.pubmed().map(ToString::to_string)),
@@ -118,4 +118,8 @@ fn selectors(q: &GwasSearch) -> BTreeMap<String, String> {
         values.insert("extended_geneset".into(), q.extended_geneset().to_string());
     }
     values
+}
+
+fn trait_id(id: &biodata::GwasTraitId) -> String {
+    id.to_string().to_ascii_uppercase()
 }

@@ -50,6 +50,28 @@
       "exit": 1
     },
     {
+      "run": ["get", "pathway", "WP1"],
+      "expect": {
+        "/status": "absent",
+        "/sources/0/state": "skipped",
+        "/sources/0/reason": "out-of-scope",
+        "/sources/0/notices/*/message": {"includes": "BioMCP reads human WikiPathways pathways only."},
+        "": {"omits": ["next"]}
+      },
+      "exit": 1
+    },
+    {
+      "run": ["pathway", "genes", "WP1"],
+      "expect": {
+        "/status": "absent",
+        "/sources/0/state": "skipped",
+        "/sources/0/reason": "out-of-scope",
+        "/sources/0/notices/*/message": {"includes": "BioMCP reads human WikiPathways pathways only."},
+        "": {"omits": ["next"]}
+      },
+      "exit": 1
+    },
+    {
       "run": ["pathway", "genes", "R-HSA-9999999"],
       "expect": {
         "/status": "absent",

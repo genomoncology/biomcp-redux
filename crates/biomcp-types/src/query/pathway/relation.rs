@@ -128,7 +128,11 @@ fn valid_genes(v: &GeneFields) -> Result<(), QueryInvalid> {
 }
 fn valid_events(v: &EventFields) -> Result<(), QueryInvalid> {
     if !reactome(&v.id) {
-        return Err(QueryInvalid::new(&["id"]));
+        return Err(events_scope(&["id"]));
     }
     Ok(())
+}
+
+pub(super) fn events_scope(arguments: &[&str]) -> QueryInvalid {
+    QueryInvalid::new(arguments).with_message(crate::ErrorMessage::PathwayEventsScope)
 }

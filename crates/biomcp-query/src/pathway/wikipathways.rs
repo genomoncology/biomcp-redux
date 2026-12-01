@@ -74,9 +74,14 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PathwayGet) -> Outcome {
         ),
     );
     let error = reply.as_ref().err().copied();
-    out.sources
-        .push(status::source(Source::WikiPathways, leg.finish(), error));
-    if let Ok(mapped) = reply {
+    out.sources.push(super::scope::report(
+        Source::WikiPathways,
+        leg.finish(),
+        error,
+    ));
+    if error.is_some_and(super::scope::error) {
+        status::item(&mut out, false, false, false);
+    } else if let Ok(mapped) = reply {
         out.include_refusals(mapped.refusals);
         out.problems.extend(mapped.problems);
         let mut card = mapped.value;

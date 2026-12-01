@@ -57,9 +57,11 @@ pub(super) fn row(row: &Selectors, q: &GwasSearch) -> bool {
     }) || q
         .variant()
         .is_some_and(|id| !row.alleles().any(|a| a.rs_id.as_str() == id.to_string()))
-        || q.trait_id().is_some_and(|id| {
-            !q.include_child_traits() && !row.traits().any(|t| t.efo_id.as_str() == id.to_string())
-        })
+        || (!q.include_child_traits()
+            && q.trait_id().is_some_and(|id| {
+                let id = super::trait_id(id);
+                !row.traits().any(|t| t.efo_id.as_str() == id)
+            }))
         || q.trait_label().is_some_and(|label| {
             let folded = label.as_str().to_lowercase();
             !row.traits().any(|t| {

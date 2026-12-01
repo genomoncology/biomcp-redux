@@ -118,7 +118,7 @@ fn execute(
             run(Request::SearchPathway(q.at_offset(offset).with_pool(pool))),
         ));
     }
-    classify(out, q, source);
+    status::search(out);
     out.body = body.with_query(q.clone());
     Ok(())
 }
@@ -130,19 +130,6 @@ fn snapshot_kind(q: &PathwaySearch, source: Source) -> &'static str {
     }
 }
 
-fn classify(out: &mut Outcome, q: &PathwaySearch, source: Source) {
-    if source == Source::Reactome
-        && q.gene().is_some()
-        && out
-            .sources
-            .iter()
-            .any(|s| s.source == Source::Reactome && s.state == biomcp_types::SourceState::Skipped)
-    {
-        status::search_for(out, &[Source::Reactome]);
-    } else {
-        status::search(out);
-    }
-}
 fn fetch(
     cx: &Ctx<'_>,
     q: &PathwaySearch,
