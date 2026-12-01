@@ -260,20 +260,7 @@ impl Leg<'_> {
         let fresh = entry.fresh_until > now();
         if entry.status == 404 {
             if fresh {
-                self.observed(
-                    &prepared.identity,
-                    Some(404),
-                    0,
-                    crate::Shape::default(),
-                    std::time::Duration::ZERO,
-                    (
-                        std::any::type_name::<T>(),
-                        true,
-                        &prepared.url,
-                        codec.provenance(prepared, &entry.body, Some(entry.status)),
-                        None,
-                    ),
-                );
+                self.observe_cached_absence(prepared, codec, &entry);
             }
             return Ok(Some(Checked::Absent { fresh }));
         }
@@ -320,6 +307,28 @@ impl Leg<'_> {
             entry.pagination,
         )))
     }
+    fn observe_cached_absence<T: Reply>(
+        &self,
+        prepared: &crate::prepared::Prepared,
+        codec: &Read<T>,
+        entry: &Entry,
+    ) {
+        self.observed(
+            &prepared.identity,
+            Some(404),
+            0,
+            crate::Shape::default(),
+            std::time::Duration::ZERO,
+            (
+                std::any::type_name::<T>(),
+                true,
+                &prepared.url,
+                codec.provenance(prepared, &entry.body, Some(entry.status)),
+                None,
+            ),
+        );
+    }
+
     /// Sanitize a checked positive entry before either reuse or a persistent rewrite.
     fn filter_cached<T: Reply>(
         &self,
