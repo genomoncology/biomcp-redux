@@ -22,7 +22,10 @@
       "expect": {
         "/status": "complete",
         "/page/total": 0,
-        "/result/items": {"count": 0}
+        "/result/items": {"count": 0},
+        "/sources/0/source": "ctgov",
+        "/sources/0/state": "ok",
+        "/sources/0/count": 0
       }
     }
   ]

@@ -108,5 +108,5 @@
     }
   ],
   "story": "Generated adverse-event help exposes native sources, filters, independent sections and two executable examples per command, and says each sentence once: lines that hold for every option sit on the command.",
-  "verified": "Help limits are refreshed by scripts/refresh_help_cases.py from complete offline CLI stdout. Examples come from parsed case run steps; the existing example check executes every example over its own replay."
+  "verified": "scripts/refresh_help_cases.py reports complete offline CLI stdout sizes for review. Examples come from parsed case run steps; the existing example check executes every example over its own replay."
 }
