@@ -1,10 +1,38 @@
 use crate::raw::Field;
 use biodata::Pmid;
+use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 #[derive(Deserialize)]
-pub(super) struct Export {
+#[serde(untagged)]
+pub(super) enum Export {
+    Documents(Documents),
+    Rejected(Rejection),
+}
+#[derive(Deserialize)]
+pub(super) struct Documents {
     #[serde(rename = "PubTator3")]
-    pub documents: Vec<Field<Document>>,
+    documents: Vec<Field<Document>>,
+}
+#[derive(Deserialize)]
+pub(super) struct Rejection {
+    detail: Box<str>,
+}
+impl Export {
+    pub(super) fn documents(self) -> Vec<Field<Document>> {
+        match self {
+            Self::Documents(value) => value.documents,
+            Self::Rejected(_) => Vec::new(),
+        }
+    }
+
+    pub(super) fn missing(body: &[u8]) -> bool {
+        serde_json::from_slice::<Rejection>(body).is_ok_and(|row| row.missing())
+    }
+}
+impl Rejection {
+    fn missing(&self) -> bool {
+        self.detail.as_ref() == "Could not retrieve publications"
+    }
 }
 #[derive(Deserialize)]
 pub(super) struct Document {
@@ -30,17 +58,28 @@ pub(super) struct Infons {
     pub rsid: Option<Field<String>>,
     pub gene_id: Option<Field<u32>>,
 }
-impl biomcp_fetch::Reply for Export {
-    fn check(&self) -> Result<(), biomcp_fetch::BadReply> {
+impl Reply for Export {
+    fn check(&self) -> Result<(), BadReply> {
+        let Self::Documents(body) = self else {
+            return Ok(());
+        };
         let mut ids = std::collections::BTreeSet::new();
-        if self
+        if body
             .documents
             .iter()
             .filter_map(Field::as_ref)
             .any(|d| !ids.insert(d.id))
         {
-            return Err(biomcp_fetch::BadReply);
+            return Err(BadReply);
         }
         Ok(())
+    }
+
+    fn check_status(&self, status: u16) -> Result<(), BadReply> {
+        match (status, self) {
+            (200, Self::Documents(_)) => self.check(),
+            (400, Self::Rejected(error)) if error.missing() => Ok(()),
+            _ => Err(BadReply),
+        }
     }
 }

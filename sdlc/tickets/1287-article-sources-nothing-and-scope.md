@@ -1,6 +1,7 @@
 # 1287 — article-sources-nothing-and-scope
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: fa173d8b717d8f0a082cf6c4d5ee8762cc0f0f2b
 
 Milestone: 10
 
