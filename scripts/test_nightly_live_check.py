@@ -157,31 +157,6 @@ class LiveCheck(unittest.TestCase):
         self.assertIn('FAIL hosted store: unable to open database file', result.stdout)
 
 
-class HostedStoreAge(unittest.TestCase):
-    NOW = 1_800_000_000
-    HOSTED = [('hgnc', 'hgnc'), ('gencc', 'gencc'), ('orphadata', 'orphadata')]
-
-    def test_unknown_retrieval_date_fails_and_undownloaded_bundles_are_skipped(self):
-        with tempfile.TemporaryDirectory() as folder:
-            store = Path(folder) / 'hosted.sqlite'
-            write_store(store, [('hgnc', self.NOW + DAY, None), ('gencc', self.NOW, self.NOW - DAY)])
-            self.assertEqual(stale_copies(store, self.HOSTED, self.NOW), [
-                'FAIL hosted store: hgnc (hgnc) has an unknown retrieval date',
-                'FAIL hosted store: gencc (gencc) retrieved 2027-01-14 is past its refresh date',
-            ])
-
-    def test_reads_beside_an_open_writer_without_changing_the_store(self):
-        with tempfile.TemporaryDirectory() as folder:
-            store = Path(folder) / 'hosted.sqlite'
-            write_store(store, [('hgnc', self.NOW + DAY, self.NOW)])
-            before = store.read_bytes()
-            with contextlib.closing(sqlite3.connect(store, isolation_level=None)) as server:
-                server.execute('BEGIN IMMEDIATE')
-                server.execute('UPDATE bundle SET fresh_until = 0')
-                self.assertEqual(stale_copies(store, self.HOSTED, self.NOW), [])
-                server.execute('ROLLBACK')
-            self.assertEqual(store.read_bytes(), before)
-
     def test_passing_run_checks_every_command_and_exits_zero(self):
         result, rows = self.run_check()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -302,6 +277,32 @@ class HostedStoreAge(unittest.TestCase):
             words = ' '.join(row).lower()
             self.assertNotIn('kegg', words)
             self.assertNotIn('litsense', words)
+
+
+class HostedStoreAge(unittest.TestCase):
+    NOW = 1_800_000_000
+    HOSTED = [('hgnc', 'hgnc'), ('gencc', 'gencc'), ('orphadata', 'orphadata')]
+
+    def test_unknown_retrieval_date_fails_and_undownloaded_bundles_are_skipped(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = Path(folder) / 'hosted.sqlite'
+            write_store(store, [('hgnc', self.NOW + DAY, None), ('gencc', self.NOW, self.NOW - DAY)])
+            self.assertEqual(stale_copies(store, self.HOSTED, self.NOW), [
+                'FAIL hosted store: hgnc (hgnc) has an unknown retrieval date',
+                'FAIL hosted store: gencc (gencc) retrieved 2027-01-14 is past its refresh date',
+            ])
+
+    def test_reads_beside_an_open_writer_without_changing_the_store(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = Path(folder) / 'hosted.sqlite'
+            write_store(store, [('hgnc', self.NOW + DAY, self.NOW)])
+            before = store.read_bytes()
+            with contextlib.closing(sqlite3.connect(store, isolation_level=None)) as server:
+                server.execute('BEGIN IMMEDIATE')
+                server.execute('UPDATE bundle SET fresh_until = 0')
+                self.assertEqual(stale_copies(store, self.HOSTED, self.NOW), [])
+                server.execute('ROLLBACK')
+            self.assertEqual(store.read_bytes(), before)
 
 
 if __name__ == '__main__':
