@@ -3,7 +3,8 @@ use crate::{Ctx, Outcome, drug::search_names, source_snapshot, status};
 use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
-    AdverseEventSearch, Paged, ReplyBody, ReplyData, Request, Source, SourceNotice, StepKind,
+    AdverseEventSearch, Paged, ReplyBody, ReplyData, Request, Source, SourceNotice, Status,
+    StepKind,
 };
 use serde::{Deserialize, Serialize};
 
@@ -24,6 +25,9 @@ struct Saved {
     /// FAERS refused the query holding the other names, so only the typed names were searched.
     #[serde(default)]
     rejected: bool,
+    /// A name lookup failed and no later source gave names, so the count may miss records.
+    #[serde(default)]
+    unfinished: bool,
 }
 
 pub(super) fn search<'a>(
@@ -41,10 +45,10 @@ pub(super) fn search<'a>(
             Ok(native) => {
                 let mut result = super::search(cx, &native, &sent, *deadline);
                 typed_only(cx, query, (&sent, *deadline), &mut saved, &mut result);
+                status::search_for(&mut result, &[Source::Faers]);
                 disclose(query, &saved, &mut result);
                 result.sources.extend(saved.sources);
                 result.problems.extend(saved.problems);
-                status::search_for(&mut result, &[Source::Faers]);
                 result.publish_error = out.publish_error;
                 out = result;
             }
@@ -121,45 +125,21 @@ fn prepare<'a>(
 }
 
 fn resolve<'a>(cx: &Ctx<'a>, query: &AdverseEventSearch, deadline: &mut Deadline<'a>) -> Saved {
-    let mut out = status::empty(ReplyData::PoolError { mismatch: false });
-    let mut names = typed(query);
-    let mut omitted = 0;
-    let mut unsettled = Vec::new();
-    let mut left_out = Vec::new();
-    search_names::bounded(deadline, |lookup| {
-        for input in query.text().into_iter().chain(query.drug()) {
-            let found = search_names::resolve(cx, input, &mut out, lookup, search_names::openfda);
-            unsettled.extend(found.unsettled.map(str::to_owned));
-            left_out.extend(found.left_out);
-            for name in found.names {
-                if names
-                    .iter()
-                    .any(|prior| prior.as_str().eq_ignore_ascii_case(name.as_str()))
-                {
-                    continue;
-                }
-                let mut candidate = names.clone();
-                candidate.push(name);
-                if query.with_literal_drugs(candidate.clone()).is_ok() {
-                    names = candidate;
-                } else {
-                    omitted += 1;
-                }
-            }
-        }
-    });
-    // The one notice on FAERS says what the lookups found, so theirs are dropped.
-    search_names::drop_notices(&mut out.sources);
-    if omitted != 0 {
-        left_out.push(format!("{omitted} past query size"));
-    }
+    let found = search_names::gather(
+        cx,
+        deadline,
+        query.text().into_iter().chain(query.drug()),
+        typed(query),
+        |names| query.with_literal_drugs(names.to_vec()).is_ok(),
+    );
     Saved {
-        names,
-        sources: out.sources,
-        problems: out.problems,
-        unsettled,
-        left_out,
+        names: found.names,
+        sources: found.sources,
+        problems: found.problems,
+        unsettled: found.unsettled,
+        left_out: found.left_out,
         rejected: false,
+        unfinished: found.failed,
     }
 }
 
@@ -168,31 +148,46 @@ fn disclose(query: &AdverseEventSearch, saved: &Saved, out: &mut Outcome) {
     let Some(input) = query.text().into_iter().chain(query.drug()).next() else {
         return;
     };
-    let widened = saved.names.len() > typed(query).len();
+    let unfinished = saved.unfinished;
     // The query and native expression already identify one unchanged name.
     if saved.names.len() == 1
         && !saved.rejected
+        && !unfinished
         && saved.unsettled.is_empty()
         && saved.left_out.is_empty()
     {
         return;
     }
-    let message = search_names::compact(
+    let widened = saved.names.len() > typed(query).len();
+    let mut message = search_names::compact(
         COUNTS_ONCE,
         (widened, saved.rejected),
         &saved.unsettled,
         &saved.left_out,
     );
-    if let Some(source) = out
+    if saved.rejected && unfinished {
+        message.push_str("; ");
+        message.push_str(search_names::UNFINISHED);
+    }
+    if let Some((index, source)) = out
         .sources
         .iter_mut()
-        .find(|source| source.source == Source::Faers)
+        .enumerate()
+        .find(|(_, source)| source.source == Source::Faers)
     {
+        let notice = source.notices.len();
         source.notices.push(SourceNotice::DrugNameSearch {
             input: input.clone(),
             names: saved.names.clone().into(),
             message: message.into(),
         });
+        if unfinished && out.status() != Status::Failed {
+            status::item(out, true, false, true);
+            let at = format!("/sources/{index}/notices/{notice}")
+                .parse()
+                .unwrap_or_else(|_| biodata::text!("/sources"));
+            status::missing(out, at, Source::Faers, None);
+        }
     }
 }
 

@@ -175,8 +175,15 @@ impl Server {
             "Content-Type: application/json\r\nAccept: application/json, text/event-stream\r\nMCP-Protocol-Version: \
         2026-07-28\r\n{method_header}{name_header}{extra}"
         );
-        let (status, body, _) =
-            self.raw(method, path, &self.address.to_string(), &headers, body)?;
+        let (status, body, _) = self
+            .raw(method, path, &self.address.to_string(), &headers, body)
+            .map_err(|error| {
+                format!(
+                    "{method} {path} {} {}: {error}",
+                    method_header.trim_end(),
+                    name_header.trim_end()
+                )
+            })?;
         Ok((status, body.map_or(Value::Null, super::mcp::readable)))
     }
     pub(super) fn raw(
@@ -187,23 +194,27 @@ impl Server {
         headers: &str,
         body: &str,
     ) -> Result<(u16, Option<Value>, String), String> {
-        let mut socket = TcpStream::connect(self.address).map_err(|e| e.to_string())?;
+        let mut socket =
+            TcpStream::connect(self.address).map_err(|e| format!("HTTP connect: {e}"))?;
         socket
             .set_read_timeout(Some(machine_wait(Duration::from_secs(5))))
-            .map_err(|e| e.to_string())?;
+            .map_err(|e| format!("HTTP read timeout setup: {e}"))?;
         let wire = format!(
             "{method} {path} HTTP/1.1\r\nHost: {host}\r\n{headers}Connection: close\r\nContent-Length: {}\r\n\r\n{body}",
             body.len()
         );
         socket
             .write_all(wire.as_bytes())
-            .map_err(|e| e.to_string())?;
+            .map_err(|e| format!("HTTP request write: {e}"))?;
         let mut bytes = Vec::new();
         // A refusal closes without reading caller bytes, which can end with TCP reset.
         if let Err(error) = socket.take(1024 * 1024).read_to_end(&mut bytes)
             && error.kind() != std::io::ErrorKind::ConnectionReset
         {
-            return Err(error.to_string());
+            return Err(format!(
+                "HTTP response read after {} bytes: {error}",
+                bytes.len()
+            ));
         }
         let response = String::from_utf8(bytes).map_err(|e| e.to_string())?;
         let (headers, body) = response

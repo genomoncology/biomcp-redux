@@ -123,7 +123,7 @@ impl Server {
             .stdout(Stdio::null())
             .stderr(Stdio::piped())
             .spawn()
-            .map_err(|e| e.to_string())?;
+            .map_err(|e| format!("HTTP child spawn: {e}"))?;
         let (diagnostics, messages) = std::sync::mpsc::channel();
         let mut server = Self {
             child,

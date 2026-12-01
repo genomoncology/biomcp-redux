@@ -146,6 +146,8 @@ def checks():
     listed.update({f'fetch/{name}': ('fetch', name) for name in FETCH_TESTS})
     listed.update({f'query/{name}': ('query', name) for name in QUERY_TESTS})
     listed['fetch/dns-deadline'] = ('biomcp_fetch', 'grpc::control::tests::stalled_dns_returns_at_deadline_without_starting_a_stream')
+    listed['query/store-privacy'] = (
+        'biomcp_query', 'public_stores_remain_shared_and_legacy_licensed_rows_require_ownership')
     listed['query/sqlite-wait-cap'] = (
         'biomcp_query', 'query_connections_keep_virtual_sqlite_waits_zero_and_live_waits_bounded')
     listed.update({f'python/{name}': [python, '-m', 'unittest', name] for name in PYTHON_MODULES})

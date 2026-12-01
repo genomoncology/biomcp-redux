@@ -224,21 +224,31 @@ fn uncertainty() -> Check {
         return Err("successful name lookup relabelled failed FAERS as an answer".into());
     }
     stub.finish()?;
-    for mode in [1, 2, 3] {
+    for (mode, expected) in [(1, "partial"), (2, "complete"), (3, "partial")] {
         let (env, stub, _) = setup(mode, json!({}))?;
         let reply = invoke(&env, args(true), 0)?;
-        // A lookup that does not finish is listed as skipped and leaves the search complete.
+        let incomplete = (expected == "partial").then_some("faers");
         if query(&reply)?.contains("Brand name")
             || !reply.to_string().contains("drug-name-search")
-            || reply.get("status") != Some(&json!("complete"))
+            || reply.get("status") != Some(&json!(expected))
+            || reply
+                .pointer("/incomplete/0/source")
+                .and_then(Value::as_str)
+                != incomplete
             || mode != 2 && !reply.to_string().contains("\"skipped\"")
         {
             return Err(format!(
-                "uncertain aliases claimed complete expansion: {reply}"
+                "uncertain alias search lost its typed query or reported the wrong status: {reply}"
             ));
         }
         let second = invoke(&env, super::action(&reply, "page")?, 0)?;
-        if second.get("status") != reply.get("status") || query(&second)? != query(&reply)? {
+        if second.get("status") != reply.get("status")
+            || second
+                .pointer("/incomplete/0/source")
+                .and_then(Value::as_str)
+                != incomplete
+            || query(&second)? != query(&reply)?
+        {
             return Err("continuation lost incomplete or ambiguous resolution".into());
         }
         stub.finish()?;

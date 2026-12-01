@@ -408,6 +408,13 @@ impl PhenotypeGet {
         Self::try_from(fields)
     }
 
+    /// Read the same section and publisher for a replacement term.
+    pub fn with_replacement_id(&self, id: HpId) -> Self {
+        let mut q = crate::Paged::restart(self);
+        q.0.id = id;
+        q
+    }
+
     /// Continue the same section and publisher.
     pub fn at_section_offset(&self, offset: u32) -> Self {
         let mut q = self.clone();
