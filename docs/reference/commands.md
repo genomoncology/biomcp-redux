@@ -2226,8 +2226,8 @@ Usage: biomcp search variant [OPTIONS]
 
 Options:
       --build <build>
-          Optional caller assembly sent to MyVariant; regions; help search variant
-          Optional caller assembly sent to MyVariant; regions require it explicitly.
+          MyVariant assembly. Default GRCh38. Required for regions; help search variant
+          MyVariant assembly. Default GRCh38. Required for regions.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -2301,7 +2301,7 @@ Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
-- `--build`: Optional caller assembly sent to MyVariant; regions require it explicitly. Value form: string; example: --build GRCh37.
+- `--build`: MyVariant assembly. Default GRCh38. Required for regions. Value form: string; example: --build GRCh37.
 - `--classification`: ClinVar germline classification property, such as pathogenic or uncertain significance. Requires --source clinvar. Value form: string; example: --classification pathogenic.
 - `--coding`: Coding HGVS change searched literally in ClinVar with --gene, without choosing a transcript. Value form: string; example: --coding 'c.333G>T'.
 - `--condition`: Exact MyVariant clinvar.rcv.conditions.name phrase; source text is not a local diagnosis. Requires a declared protein or region selector. Value form: string; example: --condition 'Carcinoma of colon (CRC)'.

@@ -93,7 +93,9 @@
         "--query",
         "7-140753336-A-T",
         "--source",
-        "myvariant"
+        "myvariant",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/result/source_query": "7-140753336-A-T",

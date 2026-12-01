@@ -8876,7 +8876,7 @@
       "properties": {
         "build": {
           "$ref": "#/$defs/Reply_Build",
-          "description": "Optional caller assembly sent to MyVariant; regions require it explicitly."
+          "description": "MyVariant assembly. Default GRCh38. Required for regions."
         },
         "classification": {
           "$ref": "#/$defs/Reply_Text",
