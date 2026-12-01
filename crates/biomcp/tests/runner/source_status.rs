@@ -12,9 +12,10 @@ pub(super) fn trials() -> Vec<Trial> {
         super::transcript::trial("variant-hotspots/source-status", || {
             hotspots().map_err(Into::into)
         }),
-        super::transcript::trial("status-words/rejects-contradictory-envelopes", || {
-            contradictions().map_err(Into::into)
-        }),
+        super::transcript::trial(
+            "mcp-parity/status-words-rejects-contradictory-envelopes",
+            || contradictions().map_err(Into::into),
+        ),
     ]
 }
 
