@@ -11,7 +11,16 @@ pub(super) fn transport_next(
     http: bool,
 ) -> io::Result<()> {
     if http && !cx.globals.hosted {
-        next(out.value_mut()?, cx, false, None);
+        let value = out.value_mut()?;
+        // Steps that run a command need the call's exclusions; compute them once for the list.
+        if value
+            .get("next")
+            .and_then(Value::as_array)
+            .is_some_and(|steps| !steps.is_empty())
+        {
+            let excluded = super::typed::catalog::excluded(cx).ok();
+            next(value, cx, false, excluded.as_ref());
+        }
     }
     Ok(())
 }
@@ -433,16 +442,10 @@ fn next_allowed(words: &[String], cx: Context<'_>, excluded: Option<&BTreeSet<So
             && parsed.action.is_some()
             && crate::command::mcp_policy::refusal(&parsed, true).is_none()
             && parsed.action.as_ref().is_none_or(|action| match action {
-                biomcp_query::Action::Run { request, .. } => excluded
-                    .map_or_else(
-                        || {
-                            super::typed::catalog::excluded(cx).and_then(|excluded| {
-                                super::typed::catalog::request_allowed(request, &excluded)
-                            })
-                        },
-                        |excluded| super::typed::catalog::request_allowed(request, excluded),
-                    )
-                    .unwrap_or(false),
+                // Without the call's exclusions no command step can be checked, so none is offered.
+                biomcp_query::Action::Run { request, .. } => excluded.is_some_and(|excluded| {
+                    super::typed::catalog::request_allowed(request, excluded).unwrap_or(false)
+                }),
                 _ => true,
             })
     })
@@ -548,3 +551,7 @@ fn sources(cx: Context<'_>, excluded: &BTreeSet<Source>) -> io::Result<String> {
     }
     Ok(rows.join("\n"))
 }
+
+#[cfg(test)]
+#[path = "hosted_tests.rs"]
+pub(in crate::mcp) mod tests;

@@ -1,0 +1,52 @@
+//! Count excluded-source computations without exporting a hook from hosted help.
+use std::ffi::OsString;
+
+thread_local! {
+    #[expect(
+        clippy::disallowed_types,
+        reason = "Count excluded-source computations on one test thread without cross-test state"
+    )]
+    pub(in crate::mcp) static EXCLUDED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[test]
+fn hosted_help_computes_excluded_sources_once() {
+    let root = crate::grammar::root().unwrap();
+    let globals = crate::grammar::Globals {
+        hosted: true,
+        ..Default::default()
+    };
+    let settings = Ok(None);
+    let fetch = Err(crate::config::StartupError::Local);
+    let context = crate::command::Context::new(&globals, &fetch, &root, &settings);
+    let mut pages = vec![
+        vec!["help".to_owned()],
+        vec!["help".to_owned(), "relations".to_owned()],
+        vec!["help".to_owned(), "sources".to_owned()],
+    ];
+    pages.extend(
+        crate::grammar::command_paths()
+            .into_iter()
+            .map(|(verb, entity, _)| vec!["help".to_owned(), verb.to_owned(), entity.to_owned()]),
+    );
+    let mut most_examples = 0;
+    for page in pages {
+        let args = page.iter().map(OsString::from).collect::<Vec<_>>();
+        let mut outcome = crate::command::tool(&args, context).unwrap();
+        EXCLUDED.with(|count| count.set(0));
+        super::project(&mut outcome, context, &args).unwrap();
+        assert_eq!(EXCLUDED.with(std::cell::Cell::get), 1, "{page:?}");
+        let examples = outcome
+            .value()
+            .unwrap()
+            .pointer("/result/commands")
+            .and_then(serde_json::Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|command| command.get("examples")?.as_array().map(Vec::len))
+            .sum::<usize>();
+        most_examples = most_examples.max(examples);
+    }
+    // A page checking several examples is what a per-example computation would multiply.
+    assert!(most_examples > 1, "no hosted help page kept several examples");
+}

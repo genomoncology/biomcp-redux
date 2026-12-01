@@ -15,6 +15,10 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "Count TLS configuration builds on one isolated test thread",
     ),
     (
+        "crates/biomcp/src/mcp/hosted_tests.rs",
+        "Count excluded-source computations per hosted help page on one isolated test thread",
+    ),
+    (
         "crates/biomcp/src/mcp/http/admission.rs",
         "Bound HTTP framing readers separately from active requests with owned atomic permits",
     ),
