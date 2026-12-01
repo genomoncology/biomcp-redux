@@ -41,7 +41,9 @@ fn record() -> Check {
             .get("status")
             .and_then(Value::as_str)
             .ok_or("recorded gene search has no status")?;
-        let result = reply.get("result").ok_or("recorded gene search has no result")?;
+        let result = reply
+            .get("result")
+            .ok_or("recorded gene search has no result")?;
         if result.pointer("/items/0/hgnc_id") != Some(&json!("HGNC:6407")) {
             return Err(format!("recorded gene search failed: {reply}"));
         }
