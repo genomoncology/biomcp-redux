@@ -101,6 +101,8 @@ def timing_span(tokens, end, index):
         return end[index + 1] + 1
     if name in DURATION_CALLS and next_token == '(':
         return call_end(tokens, end, index)
+    if name == 'source_deadlines' and tokens[index + 1:index + 4] == ['.', 'insert', '(']:
+        return end[index + 3] + 1
     if CLI_EQUALS.match(name):
         return index + 1
     if name in {'"--timeout"', '"--time-limit"', '"--deadline"', '"--max-time"'} and next_token == ',':
@@ -136,6 +138,8 @@ def is_machine_wait(tokens, end, index, stop):
         last = min(last, value_end(tokens, end, first, {',', ')'}))
     if name in {'source_budget', 'source_command_deadline'}:
         first = value_end(tokens, end, first, {','}) + 1
+    if name == 'source_deadlines' and tokens[index + 1] == '.':
+        first = value_end(tokens, end, index + 4, {','}) + 1
     if last > first and tokens[last - 1] == ',':
         last -= 1
     if tokens[first:first + 2] == ['Some', '('] and end[first + 1] == last - 1:
@@ -144,7 +148,7 @@ def is_machine_wait(tokens, end, index, stop):
     for module in ('biomcp_test_support', 'wait'):
         if tokens[first:first + 2] == [module, '::']:
             first += 2
-    if name == 'source_deadlines' and tokens[first] == '[':
+    if name == 'source_deadlines' and first < last and tokens[first] == '[':
         suffix = tokens[end[first] + 1:last]
         return suffix in ([], ['.', 'into', '(', ')']) and all(
             source_deadline_waits(tokens, end, first))

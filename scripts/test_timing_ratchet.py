@@ -22,6 +22,7 @@ mod unit {
         let _ = fetch.source_command_deadline(&SPEC, LIMIT);
         let _ = Context { budget: Duration::from_secs(4) };
         let _ = Settings { source_deadlines: [(Source::One, LIMIT)].into() };
+        settings.source_deadlines.insert(Source::One, LIMIT);
         let _ = fetch.deadline(machine_wait(Duration::from_secs(5)));
         let _ = Settings {
             source_deadlines: [(Source::One, machine_wait(Duration::from_secs(6)))].into(),
@@ -54,14 +55,14 @@ args:
             failures = check(root, {}, False)
         messages = '\n'.join(failures)
         for name, numbers in [
-            ('crates/example/src/command.rs', (6, 9, 10, 11, 12)),
+            ('crates/example/src/command.rs', (6, 9, 10, 11, 12, 13)),
             ('crates/example/src/external.rs', (1,)),
             ('release/test_example.py', (2, 3, 5)),
             ('tests/cases/example.yaml', (1, 3)),
         ]:
             for number in numbers:
                 self.assertIn(f'{name}:{number}: classify fixed test limit', messages)
-        self.assertEqual(len(failures), 11, messages)
+        self.assertEqual(len(failures), 12, messages)
 
     def test_bare_waits_cannot_reuse_one_stress_entry_twice(self):
         with TemporaryDirectory() as directory:

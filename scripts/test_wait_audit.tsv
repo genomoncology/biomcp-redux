@@ -207,7 +207,7 @@ crates/biomcp-query/tests/article_search.rs	1	Duration :: from_secs ( 15 )	produ
 crates/biomcp-query/tests/collection_refusals.rs	1	fit_deadline : biomcp_query :: FIT_DEADLINE	fixture: supplies the existing product default for transcript fitting, outside this test route
 crates/biomcp-query/tests/gene_resolution.rs	2	fit_deadline : biomcp_query :: FIT_DEADLINE	fixture: supplies the existing product default for transcript fitting, outside this test route
 crates/biomcp-query/tests/gene_resolution.rs	1	budget : Duration :: from_millis ( 5500 )	product query/gene_resolution: places the later ClinGen request after the budget and checks retention of the earlier failure
-crates/biomcp-query/tests/health.rs	1	Duration :: from_secs ( seconds )	product query/health: varies the replay source and command limits to prove which expires first
+crates/biomcp-query/tests/health.rs	1	source_deadlines . insert ( Source :: MyGene , Duration :: from_secs ( seconds ) )	product query/health: varies the replay source and command limits to prove which expires first
 crates/biomcp-query/tests/health.rs	1	Duration :: from_secs ( command )	product query/health: varies the replay source and command limits to prove which expires first
 crates/biomcp-query/tests/query_refusals.rs	1	fit_deadline : biomcp_query :: FIT_DEADLINE	fixture: supplies the existing product default for transcript fitting, outside this test route
 crates/biomcp-test-support/src/grpc.rs	1	deadline ( budget )	fixture: forwards the budget from the caller, which chooses a fixed product limit or a scaled setup allowance
