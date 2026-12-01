@@ -87,7 +87,8 @@ impl SourceOutcome {
         self.status = status.into();
     }
 
-    /// The reply reports time remaining on the publisher's rate limit.
+    /// The reply reports time remaining before the rate-limited source may be read again,
+    /// whether the publisher or BioMCP's own backoff after its refusal sets it.
     pub fn publisher_wait(&self) -> bool {
         self.reason == Some(crate::Reason::RateLimited)
             && self.notices.iter().any(|notice| {

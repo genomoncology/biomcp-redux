@@ -142,7 +142,7 @@ fn retry_expiry() -> Check {
         stub,
         json!({"mcp_tool_mode":"typed","auto_sync_retry_seconds":300}),
     )?;
-    check_retry(&env, false)?;
+    check_wait(&env)?;
     // Expire the saved publisher and local admission waits without sleeping.
     let changed = database(&env)?
         .execute(
@@ -155,7 +155,9 @@ fn retry_expiry() -> Check {
             "expected one saved publisher wait, changed {changed} rows"
         ));
     }
-    check_retry(&env, true)?;
+    // The publisher refuses again without a Retry-After. BioMCP's own backoff now holds the
+    // next read, so the reply names that wait and offers no step that BioMCP would refuse.
+    check_wait(&env)?;
     let requests = stub.finish()?;
     if requests.len() != 4 {
         return Err(format!(
@@ -165,7 +167,8 @@ fn retry_expiry() -> Check {
     Ok(())
 }
 
-fn check_retry(env: &super::Environment, retry: bool) -> Check {
+/// Both surfaces name the running wait and offer no immediate retry.
+fn check_wait(env: &super::Environment) -> Check {
     let cli = invoke(env, words(READ), 4)?;
     let call = super::super::protocol::typed_catalog::entity(
         "get_disease",
@@ -178,16 +181,14 @@ fn check_retry(env: &super::Environment, retry: bool) -> Check {
         .and_then(|reply| reply.pointer("/result/structuredContent"))
         .ok_or_else(|| format!("missing typed reply: {replies:?}"))?;
     for reply in [&cli, typed] {
-        if !retry {
-            assert_backoff(reply, 300)?;
-        }
+        assert_backoff(reply, 300)?;
         let offered = reply["next"]
             .as_array()
             .into_iter()
             .flatten()
             .any(|step| matches!(step["kind"].as_str(), Some("fresh" | "restart")));
-        if reply.pointer("/sources/0/reason") != Some(&json!("rate-limited")) || offered != retry {
-            return Err(format!("expected immediate retry {retry}: {reply}"));
+        if offered {
+            return Err(format!("offered a retry during the wait: {reply}"));
         }
     }
     Ok(())
