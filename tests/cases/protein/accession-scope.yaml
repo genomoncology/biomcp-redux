@@ -33,21 +33,25 @@ steps:
   expect:
     /status: usage
     /error/message: This UniProt accession is non-human. BioMCP covers reviewed human proteins only.
+    "": {omits: [next]}
 - run: [protein, structures, P02340]
   exit: 2
   is_error: true
   expect:
     /status: usage
     /error/message: This UniProt accession is non-human. BioMCP covers reviewed human proteins only.
+    "": {omits: [next]}
 - run: [protein, isoforms, P02340]
   exit: 2
   is_error: true
   expect:
     /status: usage
     /error/message: This UniProt accession is non-human. BioMCP covers reviewed human proteins only.
+    "": {omits: [next]}
 - run: [protein, sequence, P02340]
   exit: 2
   is_error: true
   expect:
     /status: usage
     /error/message: This UniProt accession is non-human. BioMCP covers reviewed human proteins only.
+    "": {omits: [next]}
