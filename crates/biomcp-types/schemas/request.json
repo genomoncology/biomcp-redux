@@ -2566,7 +2566,7 @@
           "type": "boolean"
         },
         "id": {
-          "description": "Exact human Reactome or WikiPathways identity without version suffixes. Events require a human Reactome stable pathway ID (R-HSA-…).",
+          "description": "Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.",
           "pattern": "^(R-HSA-|WP)[1-9][0-9]*$",
           "type": "string",
           "x-positional": 0

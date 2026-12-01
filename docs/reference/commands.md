@@ -2851,7 +2851,7 @@ Usage: biomcp get pathway [OPTIONS] <id> [section]
 
 Arguments:
   <id>
-          Exact human Reactome or WikiPathways identity without version suffixes. Events require a human Reactome stable pathway ID (R-HSA-…).
+          Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.
 
   [section]
           Omit for the card; WikiPathways has summary and genes; help get pathway
@@ -2908,7 +2908,7 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 
 - `--fresh`: Request a new source observation. Value form: boolean; example: --fresh.
 - `--gene-products`: With the genes or all section: keep only gene-product references, as `pathway genes --gene-products` does. Value form: boolean; example: --gene-products.
-- `id`: Exact human Reactome or WikiPathways identity without version suffixes. Events require a human Reactome stable pathway ID (R-HSA-…).
+- `id`: Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.
 Form: get pathway ID SECTION; not --id.
 - `--pool`: Retained snapshot, when continuing a source relation. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 - `section`: Omit for the card; WikiPathways has summary and genes… (full rule with the sections).

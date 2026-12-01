@@ -18,7 +18,7 @@
       "exit": 2,
       "expect": {
         "/error/code": "usage.arguments",
-        "/error/valid_values/0": "Exact human Reactome or WikiPathways identity without version suffixes. Events require a human Reactome stable pathway ID (R-HSA-…)."
+        "/error/valid_values/0": "Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID."
       }
     },
     {

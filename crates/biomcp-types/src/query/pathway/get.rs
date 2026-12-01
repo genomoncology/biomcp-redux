@@ -11,7 +11,7 @@ pub struct PathwayGet(GetFields);
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct GetFields {
-    /// Exact human Reactome or WikiPathways identity without version suffixes. Events require a human Reactome stable pathway ID (R-HSA-…).
+    /// Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.
     #[serde(with = "native_id")]
     #[cfg_attr(feature = "schema", schemars(with = "str", regex(pattern = "^(R-HSA-|WP)[1-9][0-9]*$"), extend("x-positional" = 0)))]
     id: PathwayId,
