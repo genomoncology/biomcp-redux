@@ -13,7 +13,7 @@
       ],
       "exit": 0,
       "full_output_bytes": true,
-      "max_bytes": 717,
+      "max_bytes": 574,
       "expect": {
         "/status": "complete",
         "/page/total": 0,
@@ -21,12 +21,12 @@
         "/result/items": [],
         "/sources/0/source": "seer",
         "/sources/0/state": "ok",
-        "/sources/0/notices/0/message": "The SEER Explorer cancer-site catalog contains no sites.",
+        "/sources/0/count": 0,
         "/problems/*/field": {
           "includes_all_of": ["catalog.publisher_date", "catalog.publisher_version"]
         }
       }
     }
   ],
-  "verified": "The full CLI reply is capped with room for the source notice."
+  "verified": "The source count identifies the native catalog as empty. The full CLI reply is capped at 574 bytes."
 }
