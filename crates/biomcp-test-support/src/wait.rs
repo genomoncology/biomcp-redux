@@ -6,6 +6,11 @@ const DEFAULT_WAIT_MULTIPLIER: f64 = 2.0;
 
 /// Scale a harness wait. Keep deadlines or timings asserted by a test fixed.
 #[must_use]
+#[expect(
+    clippy::panic,
+    clippy::expect_used,
+    reason = "A malformed wait multiplier must stop the test run rather than fall back silently"
+)]
 pub fn machine_wait(duration: Duration) -> Duration {
     let multiplier = std::env::var(WAIT_MULTIPLIER).map_or_else(
         |error| match error {
