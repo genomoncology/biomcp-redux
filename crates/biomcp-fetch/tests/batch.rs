@@ -466,7 +466,7 @@ fn batch_stale_fallbacks_retain_original_failures_after_later_success() {
         ..FetchConfig::default()
     })
     .unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(30)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(30))));
     let endpoint = spec.get("/cached").fresh(biomcp_fetch::Freshness::Hours(1));
     thread::scope(|scope| {
         let seed = scope.spawn(|| {

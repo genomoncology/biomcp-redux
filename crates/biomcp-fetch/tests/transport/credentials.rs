@@ -49,7 +49,7 @@ fn safe_keyed_binary_recording_replays_without_opening_http()
         );
         let fetch = Fetch::open(config)?;
         let bytes = fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(
                 &spec.get("/binary").bytes(1024),
                 Input::Params(&[]),
@@ -83,7 +83,7 @@ fn reflected_credentials_are_sent_but_refused_without_retry_or_public_disclosure
                 .insert(SecretName::NcbiApiKey, Secret::new(secret));
             assert!(!format!("{config:?}").contains(secret));
             let fetch = Fetch::open(config).unwrap();
-            let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+            let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
             let error = leg
                 .call(
                     &spec.get("/answer"),
@@ -127,7 +127,7 @@ fn throttle_replies_naming_the_key_retry_without_disclosure() {
         .secrets
         .insert(SecretName::NcbiApiKey, Secret::new(secret));
     let fetch = Fetch::open(config).unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     let error = leg
         .call(
             &spec.get("/answer"),
@@ -161,7 +161,7 @@ fn throttle_replies_echoing_the_key_in_a_header_are_refused_without_retry() {
         .secrets
         .insert(SecretName::NcbiApiKey, Secret::new(secret));
     let fetch = Fetch::open(config).unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     let error = leg
         .call(
             &spec.get("/answer"),
@@ -209,7 +209,7 @@ fn deferred_credentials_resolve_once_after_source_admission()
         }
         assert!(!format!("{config:?}").contains("synthetic-deferred-key"));
         let fetch = Fetch::open(config)?;
-        let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+        let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
         assert_eq!(calls.load(Ordering::SeqCst), 0);
         let reply = leg
             .call(

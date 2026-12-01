@@ -459,20 +459,23 @@ fn replay_external_writer_stays_external_while_an_admission_owner_does_no_sql() 
     let (done, result) = std::sync::mpsc::channel();
     std::thread::scope(|scope| {
         let worker = access
-            .admit(fetch.deadline(Duration::from_secs(60)), || {
-                let worker = scope.spawn(|| {
-                    done.send(fetch.sync(&bundle)).unwrap();
-                });
-                // This watchdog is shorter than the frozen replay budget. A held
-                // no-SQL owner must not turn an external refusal into that wait.
-                assert!(matches!(
-                    result
-                        .recv_timeout(machine_wait(Duration::from_secs(30)))
-                        .unwrap(),
-                    Err(RequestError::Cache(CacheError::Busy))
-                ));
-                Ok(worker)
-            })
+            .admit(
+                fetch.deadline(machine_wait(Duration::from_secs(60))),
+                || {
+                    let worker = scope.spawn(|| {
+                        done.send(fetch.sync(&bundle)).unwrap();
+                    });
+                    // This watchdog is shorter than the frozen replay budget. A held
+                    // no-SQL owner must not turn an external refusal into that wait.
+                    assert!(matches!(
+                        result
+                            .recv_timeout(machine_wait(Duration::from_secs(30)))
+                            .unwrap(),
+                        Err(RequestError::Cache(CacheError::Busy))
+                    ));
+                    Ok(worker)
+                },
+            )
             .unwrap();
         external.execute_batch("ROLLBACK").unwrap();
         worker.join().unwrap();
@@ -501,7 +504,10 @@ fn fresh_bundle_refresh_is_shared_by_one_leg_and_its_batch_children() {
     let fetch = cached(&dir.path().join("cache.sqlite"));
     sync_reply(&fetch, &bundle, &server, 200, "ETag: \"one\"\r\n", TSV).unwrap();
     let leg = fetch
-        .leg(bundle.spec, fetch.deadline(Duration::from_secs(10)))
+        .leg(
+            bundle.spec,
+            fetch.deadline(machine_wait(Duration::from_secs(10))),
+        )
         .fresh(true);
     std::thread::scope(|scope| {
         let call = scope.spawn(|| leg.rows(&bundle, Find::Words("kinase")));
@@ -524,7 +530,10 @@ fn fresh_bundle_refresh_is_shared_by_one_leg_and_its_batch_children() {
     );
     assert!(server.requests.try_recv().is_err());
     let sibling = fetch
-        .leg(bundle.spec, fetch.deadline(Duration::from_secs(10)))
+        .leg(
+            bundle.spec,
+            fetch.deadline(machine_wait(Duration::from_secs(10))),
+        )
         .fresh(true);
     std::thread::scope(|scope| {
         let call = scope.spawn(|| sibling.rows(&bundle, Find::Words("kinase")));

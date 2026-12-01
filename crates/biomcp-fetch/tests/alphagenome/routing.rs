@@ -1,5 +1,6 @@
 //! Feature alphagenome-protocol: route placeholder credentials only to the local TLS peer.
 use super::{Check, QUOTA, support};
+use biomcp_test_support::wait::machine_wait;
 const METHOD: &str = "/synthetic.Stream/Exchange";
 const SCHEMA: &str = "synthetic-stream-v1";
 use biomcp_fetch::{
@@ -45,7 +46,7 @@ fn required_key_refuses_without_connections_and_keyed_request_uses_metadata() ->
             network: fixture.network(None, "")?,
             ..Default::default()
         })?;
-        let leg = fetch.leg(source, fetch.deadline(Duration::from_secs(5)));
+        let leg = fetch.leg(source, fetch.deadline(machine_wait(Duration::from_secs(5))));
         let result = leg.grpc(&endpoint, &[4, 5], |_| Ok(()));
         if keyed {
             result?;

@@ -280,7 +280,7 @@ fn child() {
     for key in keys {
         assert!(
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
                 .call(
                     &endpoint,
                     Input::Params(&[("key", Arg::Text(key))]),

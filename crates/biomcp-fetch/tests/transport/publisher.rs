@@ -36,7 +36,7 @@ fn publisher_destinations_refuse_private_hosts_and_applicable_proxies_before_con
             ..Default::default()
         })
         .unwrap();
-        let deadline = fetch.deadline(Duration::from_secs(5));
+        let deadline = fetch.deadline(machine_wait(Duration::from_secs(5)));
         let leg = fetch.leg(spec, deadline);
         let endpoint = spec.download(&url).unwrap().bytes(1024);
         let error = leg
@@ -71,7 +71,7 @@ fn pdf_document_media_asks_for_a_pdf() -> Result<(), Box<dyn std::error::Error>>
     let spec = stub.spec(KeyUse::None, Duration::from_secs(5));
     let fetch = Fetch::open(FetchConfig::default())?;
     let bytes = fetch
-        .leg(spec, fetch.deadline(Duration::from_secs(5)))
+        .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
         .call(
             &spec.get("/file.pdf").bytes(1024),
             Input::Params(&[]),

@@ -5,6 +5,7 @@
     reason = "Controlled local peers seed explicit isolated caches"
 )]
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
 
 mod support;
 use biomcp_fetch::{
@@ -56,7 +57,7 @@ fn offline_rechecks_fresh_stale_negative_expired_and_corrupt_entries_without_htt
     let offline = Fetch::open(config(&cache, Mode::Offline)).unwrap();
     let get = |fetch: &Fetch| {
         fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(&ep, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| received.value)
     };
@@ -68,7 +69,10 @@ fn offline_rechecks_fresh_stale_negative_expired_and_corrupt_entries_without_htt
     });
     assert!(get(&offline).unwrap().answer);
     expire(&cache);
-    let leg = offline.leg(spec, offline.deadline(Duration::from_secs(10)));
+    let leg = offline.leg(
+        spec,
+        offline.deadline(machine_wait(Duration::from_secs(10))),
+    );
     assert!(
         leg.call(&ep, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| received.value)
@@ -85,7 +89,10 @@ fn offline_rechecks_fresh_stale_negative_expired_and_corrupt_entries_without_htt
     });
     assert!(
         offline
-            .leg(spec, offline.deadline(Duration::from_secs(10)))
+            .leg(
+                spec,
+                offline.deadline(machine_wait(Duration::from_secs(10)))
+            )
             .call(&ep, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| Some(received.value))
             .or_else(|error| match error {
@@ -97,14 +104,20 @@ fn offline_rechecks_fresh_stale_negative_expired_and_corrupt_entries_without_htt
             .unwrap()
             .is_none()
     );
-    let fresh_negative = offline.leg(spec, offline.deadline(Duration::from_secs(10)));
+    let fresh_negative = offline.leg(
+        spec,
+        offline.deadline(machine_wait(Duration::from_secs(10))),
+    );
     assert!(
         matches!(fresh_negative.call(&ep, Input::Params(&[]), Read::<Answer>::json()),
         Err(RequestError::Source(e)) if e.reason == Reason::NotFound)
     );
     assert!(fresh_negative.finish().data_notices.is_empty());
     expire(&cache);
-    let expired_negative = offline.leg(spec, offline.deadline(Duration::from_secs(10)));
+    let expired_negative = offline.leg(
+        spec,
+        offline.deadline(machine_wait(Duration::from_secs(10))),
+    );
     assert!(
         matches!(expired_negative.call(&ep, Input::Params(&[]), Read::<Answer>::json()),
         Err(RequestError::Source(e)) if e.reason == Reason::Offline)
@@ -134,7 +147,7 @@ fn record_bypasses_warm_cache_and_replay_ignores_user_cache_and_writes_only_owne
     let ep = spec.get("/answer").fresh(Freshness::Hours(1));
     let get = |fetch: &Fetch| {
         fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(&ep, Input::Params(&[]), Read::<Answer>::json())
     };
     let live = Fetch::open(config(&cache, Mode::default())).unwrap();
@@ -177,7 +190,7 @@ fn record_bypasses_warm_cache_and_replay_ignores_user_cache_and_writes_only_owne
     assert!(get(&replay).unwrap().value.answer);
     assert_eq!(
         replay
-            .leg(spec, replay.deadline(Duration::from_secs(10)))
+            .leg(spec, replay.deadline(machine_wait(Duration::from_secs(10))))
             .fresh(true)
             .call(&ep, Input::Params(&[]), Read::<Answer>::json())
             .unwrap_err(),
@@ -226,7 +239,10 @@ fn replay_does_not_open_an_invalid_ordinary_cache() {
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             capture
-                .leg(spec, capture.deadline(Duration::from_secs(10)))
+                .leg(
+                    spec,
+                    capture.deadline(machine_wait(Duration::from_secs(10))),
+                )
                 .call(&ep, Input::Params(&[]), Read::<Answer>::json())
                 .map(|received| received.value)
         });
@@ -237,7 +253,7 @@ fn replay_does_not_open_an_invalid_ordinary_cache() {
     let replay = Fetch::open(config(&cache, Mode::Replay { dir: recording })).unwrap();
     assert!(
         replay
-            .leg(spec, replay.deadline(Duration::from_secs(10)))
+            .leg(spec, replay.deadline(machine_wait(Duration::from_secs(10))))
             .call(&ep, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| received.value)
             .unwrap()

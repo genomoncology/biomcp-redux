@@ -13,7 +13,10 @@ fn caller_cancellation_leaves_the_server_owned_refresh_running() {
     let db = rusqlite::Connection::open(&path).unwrap();
     db.execute("UPDATE bundle SET fresh_until=0", []).unwrap();
     let (call, cancellation) = fetch.cancellable().unwrap();
-    let leg = call.leg(bundle.spec, call.deadline(Duration::from_secs(30)));
+    let leg = call.leg(
+        bundle.spec,
+        call.deadline(machine_wait(Duration::from_secs(30))),
+    );
     assert_eq!(
         leg.rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF"))
             .unwrap()
@@ -30,7 +33,10 @@ fn caller_cancellation_leaves_the_server_owned_refresh_running() {
     // Only the original worker can publish: this observer cannot start a
     // replacement download after an incorrectly inherited caller cancellation.
     let offline = cached(&path).offline();
-    let leg = offline.leg(bundle.spec, offline.deadline(Duration::from_secs(30)));
+    let leg = offline.leg(
+        bundle.spec,
+        offline.deadline(machine_wait(Duration::from_secs(30))),
+    );
     let watchdog = std::time::Instant::now() + machine_wait(Duration::from_secs(30));
     while leg.stored_bundle_state(&bundle).unwrap() != biomcp_types::LocalBundleState::Fresh {
         assert!(
@@ -60,7 +66,10 @@ fn last_refresh_owner_stops_a_held_download_before_its_response_is_released() {
     let db = rusqlite::Connection::open(&path).unwrap();
     db.execute("UPDATE bundle SET fresh_until=0", []).unwrap();
     let (call, cancellation) = fetch.cancellable().unwrap();
-    let leg = call.leg(bundle.spec, call.deadline(Duration::from_secs(30)));
+    let leg = call.leg(
+        bundle.spec,
+        call.deadline(machine_wait(Duration::from_secs(30))),
+    );
     let rows = leg
         .rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF"))
         .unwrap();
@@ -119,7 +128,10 @@ fn last_refresh_owner_stops_a_held_download_before_its_response_is_released() {
         "shutdown retried the download"
     );
     let offline = cached(&path).offline();
-    let leg = offline.leg(bundle.spec, offline.deadline(Duration::from_secs(30)));
+    let leg = offline.leg(
+        bundle.spec,
+        offline.deadline(machine_wait(Duration::from_secs(30))),
+    );
     let retained = leg
         .rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF"))
         .unwrap();
@@ -135,7 +147,10 @@ fn second_stale_read(fetch: &Fetch, bundle: &Bundle<Gene>, held: &support::Reque
     std::thread::scope(|scope| {
         let (replied, reply) = std::sync::mpsc::channel();
         let reader = scope.spawn(move || {
-            let leg = fetch.leg(bundle.spec, fetch.deadline(Duration::from_secs(30)));
+            let leg = fetch.leg(
+                bundle.spec,
+                fetch.deadline(machine_wait(Duration::from_secs(30))),
+            );
             let rows = leg.rows(bundle, Find::Exact(KeyKind::Symbol, "BRAF"));
             replied.send((rows, leg.finish())).unwrap();
         });

@@ -138,7 +138,10 @@ fn stream_worker_offline_never_opens_a_connection() {
         ..FetchConfig::default()
     })
     .unwrap();
-    let leg = fetch.leg(&SOURCE, fetch.deadline(Duration::from_secs(1)));
+    let leg = fetch.leg(
+        &SOURCE,
+        fetch.deadline(machine_wait(Duration::from_secs(1))),
+    );
     let error = leg
         .grpc(&SOURCE.grpc("/synthetic.Tensor/Exchange"), &[], |_| Ok(()))
         .unwrap_err();

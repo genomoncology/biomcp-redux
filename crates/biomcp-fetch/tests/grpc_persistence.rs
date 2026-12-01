@@ -5,6 +5,7 @@ use biomcp_fetch::{
     SourceSpec,
 };
 use biomcp_test_support::grpc as support;
+use biomcp_test_support::wait::machine_wait;
 use std::time::Duration;
 use support::{Check, Fixture, Hold};
 static QUOTA: Quota = Quota::new(
@@ -68,7 +69,7 @@ fn get(
     fresh: Freshness,
 ) -> Result<Vec<u8>, RequestError> {
     fetch
-        .leg(source, fetch.deadline(Duration::from_secs(5)))
+        .leg(source, fetch.deadline(machine_wait(Duration::from_secs(5))))
         .grpc_checked(
             &source.grpc(method).checked(schema, fresh),
             &[8, 7],
@@ -115,7 +116,10 @@ fn complete_recording_replays_checked_tensors_without_connections() -> Check {
         None,
         Limits::default(),
     )?;
-    let leg = replay.leg(source, replay.deadline(Duration::from_secs(5)));
+    let leg = replay.leg(
+        source,
+        replay.deadline(machine_wait(Duration::from_secs(5))),
+    );
     assert_eq!(
         leg.grpc_checked(
             &source.grpc(METHOD).checked(SCHEMA, Freshness::Never),
@@ -169,7 +173,10 @@ fn endpoint_ceilings_refuse_recorded_requests_messages_and_cumulative_wire() -> 
             None,
             Limits::default(),
         )?;
-        let leg = replay.leg(source, replay.deadline(Duration::from_secs(5)));
+        let leg = replay.leg(
+            source,
+            replay.deadline(machine_wait(Duration::from_secs(5))),
+        );
         let result = leg.grpc_checked(
             &source
                 .grpc(METHOD)

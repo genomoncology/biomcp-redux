@@ -1,6 +1,8 @@
 use super::*;
 use biomcp_fetch::{Input, Read};
 use biomcp_test_support::wait::machine_wait;
+const CACHE_WAIT: Duration = Duration::from_secs(10);
+
 #[path = "absence.rs"]
 mod absence;
 
@@ -69,7 +71,7 @@ fn body_and_send_failures_can_use_only_a_checked_stale_positive() {
     expire(&path);
     let report = thread::scope(|scope| {
         let worker = scope.spawn(|| {
-            let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+            let leg = fetch.leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)));
             assert!(
                 leg.call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
                     .map(|received| received.value)
@@ -86,7 +88,7 @@ fn body_and_send_failures_can_use_only_a_checked_stale_positive() {
     assert_eq!(report.failures[0].reason, Reason::BadReply);
     assert_eq!(report.failures[0].status, Some(200));
     drop(server);
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)));
     assert!(
         leg.call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| received.value)
@@ -154,7 +156,7 @@ fn per_leg_freshness_reaches_batch_children_without_leaking_to_siblings() {
     })
     .unwrap();
     let fresh = fetch
-        .leg(spec, fetch.deadline(Duration::from_secs(10)))
+        .leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)))
         .fresh(true);
     exchange(&server, 200, r#"{"answer":true,"fresh":true}"#, || {
         let results = fresh.batch(&[()], |leg, ()| {
@@ -234,7 +236,7 @@ fn concurrent_replay_legs_share_the_cache_without_spurious_local_busy_errors() {
                 let start = &start;
                 let endpoint = &endpoint;
                 scope.spawn(move || {
-                    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+                    let leg = fetch.leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)));
                     start.wait();
                     leg.call(
                         endpoint,
@@ -270,7 +272,7 @@ fn mixed_cached_and_live_replies_keep_their_own_fetch_times() {
             .unwrap(),
         1
     );
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)));
     let cached_ready = std::sync::Barrier::new(2);
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
@@ -326,7 +328,7 @@ fn mixed_cached_and_live_replies_keep_their_own_fetch_times() {
         ..config(&path)
     })
     .unwrap();
-    let leg = offline.leg(spec, offline.deadline(Duration::from_secs(10)));
+    let leg = offline.leg(spec, offline.deadline(machine_wait(CACHE_WAIT)));
     leg.call(
         &endpoint,
         Input::Params(&[("id", Arg::Num(1))]),
@@ -367,7 +369,7 @@ fn native_search_headers_survive_record_replay_and_offline_cache() {
     })
     .unwrap();
     let run = |fetch: &Fetch| {
-        let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+        let leg = fetch.leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)));
         let (reply, meta) = leg
             .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| (received.value, received.meta))
@@ -499,7 +501,7 @@ fn busy_read_is_a_miss_before_the_live_deadline() {
                 // not spend the source budget waiting for the cache connection.
                 server
                     .requests
-                    .recv_timeout(machine_wait(Duration::from_secs(10)))
+                    .recv_timeout(machine_wait(CACHE_WAIT))
                     .unwrap()
                     .ok();
                 Ok(worker)
@@ -532,7 +534,7 @@ fn negative_admission_and_json_absence_removal_keep_the_source_answer() {
         connection.execute_batch("BEGIN IMMEDIATE").unwrap();
         let (result, report) = exchange(&server, 404, r#"{"absent":true}"#, || {
             let leg = fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                .leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)))
                 .fresh(true);
             let result = if json_absence {
                 leg.call(&endpoint, Input::Params(&[]), Read::<Absence>::json())

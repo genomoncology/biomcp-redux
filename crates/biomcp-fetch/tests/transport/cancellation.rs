@@ -5,15 +5,23 @@ fn cancellation_reaches_local_checkpoints_without_stopping_another_call() {
     let shared = Fetch::open(FetchConfig::default()).unwrap();
     let (call, cancellation) = shared.cancellable().unwrap();
     let (other, _) = shared.cancellable().unwrap();
-    let deadline = call.deadline(Duration::from_secs(30));
+    let deadline = call.deadline(machine_wait(Duration::from_secs(30)));
     let local = deadline.local();
-    let command = call.command_deadline(Duration::from_secs(30));
+    let command = call.command_deadline(machine_wait(Duration::from_secs(30)));
     cancellation.cancel();
     assert!(deadline.expired());
     assert!(local.expired());
     assert!(command.deadline().expired());
-    assert!(!other.deadline(Duration::from_secs(30)).expired());
-    assert!(!shared.deadline(Duration::from_secs(30)).expired());
+    assert!(
+        !other
+            .deadline(machine_wait(Duration::from_secs(30)))
+            .expired()
+    );
+    assert!(
+        !shared
+            .deadline(machine_wait(Duration::from_secs(30)))
+            .expired()
+    );
 }
 
 mod sessions {
@@ -66,18 +74,20 @@ mod sessions {
         let spec = &SPEC;
         for path in ["/first", "/second"] {
             let (call, cancellation) = shared.cancellable()?;
-            let reply = call.leg(spec, call.deadline(spec.deadline)).call(
-                &spec.get(path).bytes(1024),
-                Input::Params(&[]),
-                Read::bytes(),
-            )?;
+            let reply = call
+                .leg(spec, call.deadline(machine_wait(spec.deadline)))
+                .call(
+                    &spec.get(path).bytes(1024),
+                    Input::Params(&[]),
+                    Read::bytes(),
+                )?;
             assert_eq!(
                 reply.value.0, b"synthetic",
                 "Each call must receive its reply"
             );
             cancellation.cancel();
             let error = call
-                .leg(spec, call.deadline(spec.deadline))
+                .leg(spec, call.deadline(machine_wait(spec.deadline)))
                 .call(
                     &spec.get("/after-cancel").bytes(1024),
                     Input::Params(&[]),

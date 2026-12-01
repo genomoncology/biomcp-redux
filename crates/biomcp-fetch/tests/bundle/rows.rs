@@ -1,6 +1,11 @@
 use super::*;
 use biomcp_fetch::{Input, Read};
 
+const INDEX_WAIT: Duration = Duration::from_secs(2);
+const SET_READ_WAIT: Duration = Duration::from_secs(3);
+const REPLACEMENT_WAIT: Duration = Duration::from_secs(5);
+const READER_WAIT: Duration = Duration::from_secs(10);
+
 #[test]
 fn indexed_tsv_rows_are_literal_and_offline() {
     let server = support::Server::<()>::new();
@@ -35,7 +40,7 @@ fn indexed_tsv_rows_are_literal_and_offline() {
     std::thread::scope(|scope| {
         let call = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(2)))
+                .leg(spec, fetch.deadline(machine_wait(INDEX_WAIT)))
                 .call(
                     &spec.get("/genes").fresh(Freshness::Days(1)),
                     Input::Params(&[]),
@@ -46,7 +51,7 @@ fn indexed_tsv_rows_are_literal_and_offline() {
         server.next().ok();
         assert!(call.join().unwrap().unwrap().answer);
     });
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(2)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(INDEX_WAIT)));
     assert_eq!(
         leg.rows(&bundle, Find::Exact(KeyKind::Symbol, "braf"))
             .unwrap()[0]
@@ -76,7 +81,7 @@ fn indexed_tsv_rows_are_literal_and_offline() {
     .unwrap();
     assert_eq!(
         offline
-            .leg(spec, offline.deadline(Duration::from_secs(2)))
+            .leg(spec, offline.deadline(machine_wait(INDEX_WAIT)))
             .rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF"))
             .unwrap()
             .len(),
@@ -143,7 +148,7 @@ fn revalidation_swaps_all_indexes_and_bad_rows_keep_old_rows() {
         "symbol\tband\tname\nNEW\t1q\tNew words\n",
     )
     .unwrap();
-    let leg = f.leg(b.spec, f.deadline(Duration::from_secs(2)));
+    let leg = f.leg(b.spec, f.deadline(machine_wait(INDEX_WAIT)));
     assert!(
         leg.rows(&b, Find::Exact(KeyKind::Symbol, "BRAF"))
             .unwrap()
@@ -196,7 +201,7 @@ fn banner_csv_records_are_checked_before_atomic_publication() {
         "banner\ncreated\nsymbol,symbol,name\nBRAF,9p,a\n",
     ] {
         assert!(sync_reply(&fetch, &bundle, &server, 200, "", bad).is_err());
-        let leg = fetch.leg(bundle.spec, fetch.deadline(Duration::from_secs(2)));
+        let leg = fetch.leg(bundle.spec, fetch.deadline(machine_wait(INDEX_WAIT)));
         let rows = leg
             .rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF"))
             .unwrap();
@@ -253,7 +258,7 @@ fn stored_json_reads_never_refresh_and_failed_replacements_keep_old_rows() {
     let dir = tempfile::tempdir().unwrap();
     let f = cached(&dir.path().join("cache.sqlite"));
     let leg = f
-        .leg(b.spec, f.deadline(Duration::from_secs(5)))
+        .leg(b.spec, f.deadline(machine_wait(REPLACEMENT_WAIT)))
         .fresh(true);
     let body =
         r#"{"meta":{"timestamp":"2026-10-24T18:22:32Z"},"data":[{"id":"old","name":"Tibsovo"}]}"#;
@@ -322,7 +327,7 @@ fn two_independent_readers_observe_one_complete_json_replacement() {
             .iter()
             .map(|reader| {
                 s.spawn(|| {
-                    let leg = reader.leg(b.spec, reader.deadline(Duration::from_secs(10)));
+                    let leg = reader.leg(b.spec, reader.deadline(machine_wait(READER_WAIT)));
                     assert_eq!(
                         leg.stored_rows(&b, Find::Words("Tibsovo")).unwrap().0.len(),
                         2
@@ -373,7 +378,7 @@ fn truncated_json_download_retains_the_complete_prior_bundle() {
         );
         assert!(call.join().unwrap().is_err());
     });
-    let leg = writer.leg(b.spec, writer.deadline(Duration::from_secs(5)));
+    let leg = writer.leg(b.spec, writer.deadline(machine_wait(REPLACEMENT_WAIT)));
     assert_eq!(
         leg.stored_rows(&b, Find::Words("Tibsovo")).unwrap().0[0].id,
         "old"
@@ -468,7 +473,7 @@ mod sets {
     }
     fn names(fetch: &Fetch, set: &BundleSet<Native>, word: &str) -> Vec<String> {
         let (rows, info) = fetch
-            .leg(set.spec, fetch.deadline(Duration::from_secs(3)))
+            .leg(set.spec, fetch.deadline(machine_wait(SET_READ_WAIT)))
             .stored_set_rows(set, Find::Words(word))
             .unwrap();
         assert_eq!(
@@ -589,7 +594,7 @@ mod sets {
             );
             if !sql.starts_with("DELETE") {
                 let (_, info) = fetch
-                    .leg(set.spec, fetch.deadline(Duration::from_secs(3)))
+                    .leg(set.spec, fetch.deadline(machine_wait(SET_READ_WAIT)))
                     .stored_set_rows(&set, Find::Words("OLD"))
                     .unwrap();
                 assert!(info.content_revision.is_none());

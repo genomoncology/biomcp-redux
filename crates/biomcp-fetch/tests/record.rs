@@ -5,6 +5,9 @@
     reason = "Local HTTP fixtures and scoped callers exercise public transport modes"
 )]
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
+
+const CAPTURE_WAIT: Duration = Duration::from_secs(10);
 
 mod support;
 use biomcp_fetch::{
@@ -34,7 +37,7 @@ fn fetch(mode: Mode) -> Fetch {
 }
 fn get(fetch: &Fetch, spec: &'static SourceSpec) -> Result<Answer, RequestError> {
     fetch
-        .leg(spec, fetch.deadline(Duration::from_secs(10)))
+        .leg(spec, fetch.deadline(machine_wait(CAPTURE_WAIT)))
         .call(&spec.get("/answer"), Input::Params(&[]), Read::json())
         .map(|received| received.value)
 }
@@ -69,7 +72,7 @@ fn repeated_key_consumes_ordered_replies_and_never_opens_replay_http() {
     assert!(get(&replay, spec).unwrap().answer);
     let restricted = replay.restrict_sources([biomcp_types::Source::Oncokb].into());
     assert!(
-        matches!(restricted.leg(spec, replay.deadline(Duration::from_secs(10)))
+        matches!(restricted.leg(spec, replay.deadline(machine_wait(CAPTURE_WAIT)))
             .call(&spec.get("/answer"), Input::Params(&[]), Read::<Answer>::json()).map(|received| received.value),
             Err(RequestError::Source(e)) if e.reason == biomcp_types::Reason::BadReply)
     );
@@ -79,7 +82,7 @@ fn repeated_key_consumes_ordered_replies_and_never_opens_replay_http() {
     );
     assert!(server.requests.try_recv().is_err());
     let error = replay
-        .leg(spec, replay.deadline(Duration::from_secs(10)))
+        .leg(spec, replay.deadline(machine_wait(CAPTURE_WAIT)))
         .call(
             &spec.get("/answer"),
             Input::Params(&[("other", Arg::Num(1))]),
@@ -213,7 +216,7 @@ fn capture_numbers(server: &Server, spec: &'static SourceSpec, dir: &Path) {
             .map(|_| {
                 scope.spawn(|| {
                     recording
-                        .leg(spec, recording.deadline(Duration::from_secs(10)))
+                        .leg(spec, recording.deadline(machine_wait(CAPTURE_WAIT)))
                         .call(
                             &spec.get("/answer"),
                             Input::Params(&[]),
@@ -536,7 +539,7 @@ fn head_metadata_capture_never_reads_the_object_or_collides_with_get() {
     });
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
-            let leg = capture.leg(spec, capture.deadline(Duration::from_secs(10)));
+            let leg = capture.leg(spec, capture.deadline(machine_wait(CAPTURE_WAIT)));
             leg.probe(&spec.head("/answer"), biomcp_fetch::Input::Params(&[]))
                 .unwrap();
             get(&capture, spec).unwrap();
@@ -554,7 +557,7 @@ fn head_metadata_capture_never_reads_the_object_or_collides_with_get() {
     });
     assert!(get(&replay, spec).unwrap().answer);
     replay
-        .leg(spec, replay.deadline(Duration::from_secs(10)))
+        .leg(spec, replay.deadline(machine_wait(CAPTURE_WAIT)))
         .probe(&spec.head("/answer"), biomcp_fetch::Input::Params(&[]))
         .unwrap();
     assert!(server.requests.try_recv().is_err());
@@ -582,7 +585,7 @@ fn head_metadata_capture_never_reads_the_object_or_collides_with_get() {
         });
         assert_eq!(
             replay
-                .leg(spec, replay.deadline(Duration::from_secs(10)))
+                .leg(spec, replay.deadline(machine_wait(CAPTURE_WAIT)))
                 .probe(&spec.head("/answer"), biomcp_fetch::Input::Params(&[]))
                 .unwrap_err(),
             RequestError::Recording(RecordError::Malformed)

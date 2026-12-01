@@ -98,7 +98,7 @@ fn read(encoded: bool, body: Vec<u8>, limit: u64) -> (Result<String, RequestErro
     let (base, seen) = serve(encoded, body);
     let spec = spec(base);
     let fetch = Fetch::open(FetchConfig::default()).unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     let endpoint = spec.get("/entry.json").bytes(limit).double_gzip();
     let result = leg
         .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())

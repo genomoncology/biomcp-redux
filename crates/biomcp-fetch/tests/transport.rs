@@ -161,7 +161,7 @@ fn checked_json_encodes_parameters_and_sorts_identifier_sets() {
     );
     let spec = stub.spec(KeyUse::None, Duration::from_secs(10));
     let fetch = fetch();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     let ids = ["b".into(), "a".into()];
     let reply: Answer = leg
         .call(
@@ -199,7 +199,7 @@ fn http_failures_preserve_status_and_optional_404_is_absent() {
         let stub = Stub::new(status, "application/json", "credential-echo", None);
         let spec = stub.spec(KeyUse::None, Duration::from_secs(10));
         let fetch = fetch();
-        let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+        let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
         let error = leg
             .call(
                 &spec.get("/answer"),
@@ -250,7 +250,7 @@ fn unusable_success_replies_keep_distinct_failure_reasons() {
         })
         .unwrap();
         let error = fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(
                 &spec.get("/answer"),
                 Input::Params(&[]),
@@ -304,7 +304,7 @@ fn octet_stream_requires_endpoint_permission_and_keeps_decode_and_body_limits() 
             spec.get("/answer")
         };
         let result = fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(
                 &endpoint,
                 Input::Params(&[]),
@@ -459,7 +459,7 @@ fn identity_encoding_is_explicit_and_does_not_change_default_requests() {
     let stub = Stub::new(200, "application/json", r#"{"answer":"ok"}"#, None);
     let spec = stub.spec(KeyUse::None, Duration::from_secs(10));
     let fetch = fetch();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     leg.call(
         &spec.get("/answer").identity_encoding(),
         Input::Params(&[]),
@@ -517,7 +517,7 @@ fn outgoing_contact_and_optional_key_never_enter_persistent_identity() {
     let email = Secret::new("placeholder@example.invalid");
     for endpoint in [spec.get("/search"), spec.post_form("/summary").idempotent()] {
         let result = fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(
                 &endpoint,
                 Input::Params(&[
