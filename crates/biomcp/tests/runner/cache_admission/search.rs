@@ -131,7 +131,7 @@ fn study_reply(request: &str, path: &str) -> Result<Value, String> {
         let mut row = json!({"studyId": "synthetic_0", "sampleId": "synthetic_sample",
             "molecularProfileId": profile, "entrezGeneId": 673, "site1EntrezGeneId": 673});
         let accepted = row.clone();
-        row["sampleId"] = json!({"bad_shape": true});
+        *row.get_mut("sampleId").ok_or("study fixture sampleId")? = json!({"bad_shape": true});
         return Ok(json!([accepted, row]));
     }
     if request.contains("/api/genes/BRAF") {
