@@ -3,6 +3,15 @@ live_check: public
 story: Standalone protein routes name the source's scope refusal, and a STRING miss leaves the card complete.
 replay: protein/source-scope
 steps:
+- run: [protein, domains, P02340]
+  exit: 1
+  expect:
+    /status: absent
+    /sources/0/source: interpro
+    /sources/0/state: skipped
+    /sources/0/reason: out-of-scope
+    /sources/0/notices/0/message: BioMCP covers InterPro matches for reviewed human proteins only.
+    "": {omits: [next]}
 - run: [protein, domains, A0A0A0MS99]
   exit: 1
   expect:
