@@ -260,7 +260,7 @@ impl Leg<'_> {
         let fresh = entry.fresh_until > now();
         if entry.status == 404 {
             if fresh {
-                self.observe_cached_absence(prepared, codec, &entry);
+                self.observe_cached(prepared, codec, &entry, crate::Shape::default());
             }
             return Ok(Some(Checked::Absent { fresh }));
         }
@@ -281,19 +281,11 @@ impl Leg<'_> {
                 .into());
         }
         if self.fetch.config.observations.is_some() && (fresh || self.fetch.mode == Mode::Offline) {
-            self.observed(
-                &prepared.identity,
-                Some(entry.status),
-                0,
+            self.observe_cached(
+                prepared,
+                codec,
+                &entry,
                 crate::Shape::inspect(&entry.body, codec.name()),
-                std::time::Duration::ZERO,
-                (
-                    std::any::type_name::<T>(),
-                    true,
-                    &prepared.url,
-                    codec.provenance(prepared, &entry.body, Some(entry.status)),
-                    None,
-                ),
             );
         }
         Ok(Some(Checked::Positive(
@@ -307,17 +299,18 @@ impl Leg<'_> {
             entry.pagination,
         )))
     }
-    fn observe_cached_absence<T: Reply>(
+    fn observe_cached<T: Reply>(
         &self,
         prepared: &crate::prepared::Prepared,
         codec: &Read<T>,
         entry: &Entry,
+        shape: crate::Shape,
     ) {
         self.observed(
             &prepared.identity,
-            Some(404),
+            Some(entry.status),
             0,
-            crate::Shape::default(),
+            shape,
             std::time::Duration::ZERO,
             (
                 std::any::type_name::<T>(),
