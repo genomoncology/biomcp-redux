@@ -163,20 +163,8 @@ impl Reply for Annotation {
 // Normalize only the documented source spelling for age assessment. Mapping keeps
 // lastUpdate itself unchanged, including missing or unrecognized source text.
 fn release_date(native: &str) -> Option<String> {
-    let mut parts = native.split('/');
-    let (Some(month), Some(day), Some(year), None) =
-        (parts.next(), parts.next(), parts.next(), parts.next())
-    else {
-        return None;
-    };
-    if month.len() != 2 || day.len() != 2 || year.len() != 4 {
-        return None;
-    }
-    let date = format!("{year}-{month}-{day}");
-    match date.parse::<biodata::PartialDate>() {
-        Ok(date) => Some(date.to_string()),
-        Err(_) => None,
-    }
+    let date = crate::source_date::NumericDate::MonthFirstSlash.parse(native)?;
+    date.ok().map(|date| date.to_string())
 }
 /// Read only the licensed endpoint under the existing required-key source policy.
 /// A different source query, assembly or tumor context can never enter the reply cache.
