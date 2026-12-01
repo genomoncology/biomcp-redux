@@ -18,6 +18,9 @@ struct Publisher {
 }
 type ReadResult = (Bundle, SourceOutcome, Result<CurationMatches, RequestError>);
 
+// Leave time to read the curation exports even when the identity service stalls.
+const IDENTITY_BUDGET_DIVISOR: u32 = 3;
+
 static PUBLISHERS: [Publisher; 2] = [
     Publisher {
         bundle: Bundle::CLIN_GEN,
@@ -189,7 +192,8 @@ fn resolve(
     if !(mondo || alias) || selected.iter().all(|source| cx.fetch.disabled(*source)) {
         return None;
     }
-    let resolved = super::mydisease::mondo(cx, query, id, deadline, out);
+    let identity_deadline = deadline.child(deadline.remaining() / IDENTITY_BUDGET_DIVISOR);
+    let resolved = super::mydisease::mondo(cx, query, id, identity_deadline, out);
     let source = out.sources.last_mut()?;
     if source.reason == Some(Reason::NotFound) {
         source.set_status(SourceStatus::Ok);
