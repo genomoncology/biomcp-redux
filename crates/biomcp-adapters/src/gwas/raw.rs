@@ -192,12 +192,8 @@ impl Reply for Response {
 }
 impl Response {
     pub(super) fn identities_admitted(&self) -> bool {
-        self.embedded.as_ref().is_none_or(|embedded| {
-            embedded
-                .associations
-                .iter()
-                .all(|row| row.value.as_ref().is_some())
-        })
+        let rows = self.embedded.iter().flat_map(|page| &page.associations);
+        crate::native_window::page_identities_admitted(rows, |row| row.value.as_ref().is_some())
     }
 }
 

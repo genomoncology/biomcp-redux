@@ -167,17 +167,9 @@ fn candidates(
                 let raw::Response::Records { data } = reply else {
                     return false;
                 };
-                let accepted = data
-                    .rows
-                    .iter()
-                    .filter(|row| row.accession().is_ok())
-                    .count();
-                let refusals = if accepted < data.rows.len() {
-                    crate::Refusal::Refused
-                } else {
-                    crate::Refusal::None
-                };
-                refusals.identities_admitted(accepted, data.rows.len())
+                crate::native_window::page_identities_admitted(&data.rows, |row| {
+                    row.accession().is_ok()
+                })
             }),
     )?;
     let raw::Response::Records { data } = reply else {
