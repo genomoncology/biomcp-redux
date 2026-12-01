@@ -190,16 +190,9 @@
         "/result/build": "GRCh37",
         "/sources/0/notices/0/message": "MyVariant found no records for this raw query. Search by gene and protein to query those annotation fields.",
         "/next/0/kind": "configure",
-        "/next/0/args": {
-          "includes_all_of": [
-            "--gene",
-            "BRAF",
-            "--protein",
-            "V600E",
-            "--build",
-            "GRCh37"
-          ]
-        }
+        "/next/0/arguments/search/gene": "BRAF",
+        "/next/0/arguments/search/protein": "V600E",
+        "/next/0/arguments/search/build": "GRCh37"
       }
     },
     {

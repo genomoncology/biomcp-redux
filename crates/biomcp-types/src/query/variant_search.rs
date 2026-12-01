@@ -1,11 +1,10 @@
-mod shorthand;
 use super::ProteinQuery;
 use super::gene::{QueryInvalid, present};
+use super::variant_shorthand::{parse_shorthand, shorthand_words};
 use crate::chromosome::parse_named_chromosome;
 use crate::{Build, GeneSymbol, Text, text_value};
 use biodata::CodingChange;
 use serde::{Deserialize, Serialize};
-pub(super) use shorthand::parse_shorthand;
 use std::{fmt, str::FromStr};
 const MAX_FILTER_CHARS: usize = 256;
 biodata::wire_enum! {
@@ -307,6 +306,43 @@ impl TryFrom<Fields> for VariantSearch {
     }
 }
 impl VariantSearch {
+    /// Checked positional shorthand as the two original selector words.
+    pub fn shorthand_fields(value: &str) -> Option<(&str, &str)> {
+        parse_shorthand(value)?;
+        shorthand_words(value)
+    }
+
+    pub(super) fn for_shorthand(
+        gene: GeneSymbol,
+        protein: ProteinQuery,
+        build: Option<Build>,
+        limit: u32,
+        offset: u32,
+    ) -> Option<Self> {
+        Self::try_from(Fields {
+            gene: Some(gene),
+            protein: Some(protein),
+            coding: None,
+            region: None,
+            query: None,
+            build,
+            source: None,
+            review_status: None,
+            classification: None,
+            condition: None,
+            has: None,
+            limit,
+            offset,
+        })
+        .ok()
+    }
+
+    /// A separate structured search for a raw query that matches the checked protein shorthand.
+    pub fn structured_protein_search(&self) -> Option<Self> {
+        let (gene, protein) = parse_shorthand(&self.0.query.as_ref()?.0)?;
+        Self::for_shorthand(gene, protein, self.build(), self.0.limit, 0)
+    }
+
     /// Inspect one unchanged source record on the index that returned it.
     /// <https://docs.myvariant.info/en/latest/doc/variant_query_service.html#fielded-queries>
     pub fn source_record(

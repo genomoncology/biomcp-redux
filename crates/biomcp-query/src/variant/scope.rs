@@ -1,3 +1,4 @@
+//! Recognize variant classes outside a source's declared lookup scope.
 use biodata::{Build, Chromosome, hgvs};
 use biomcp_types::{
     Reason, Section, Source, SourceOutcome, SourceStatus, VariantHeader, VariantInput,

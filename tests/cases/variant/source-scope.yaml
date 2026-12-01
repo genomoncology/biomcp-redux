@@ -2,7 +2,7 @@ feature: variant-identity
 live_check: public replies and a sliced HGNC fixture
 replay: variant/source-scope
 story: Empty results name the requested source record. An unsupported lookup explains the source's scope.
-verified: ClinVar, ClinGen Allele Registry, CIViC and MyVariant replies recorded directly from their public endpoints on 2026-12-01. The HGNC row is a slice of the existing HGNC recording. The MyVariant multi-allelic rsID replay is reused from civic-profile-kind. The ClinVar archive for 563563 omits two prose descriptions. The mitochondrial, structural and pure-deletion guards need no replies from their section sources.
+verified: ClinVar, ClinGen Allele Registry, CIViC, MyGene and MyVariant replies recorded directly from their public endpoints on 2026-12-01. The HGNC row is a slice of the existing HGNC recording. The MyVariant multi-allelic rsID replay is reused from civic-profile-kind. The ClinVar archive for 563563 omits two prose descriptions. The mitochondrial, structural and pure-deletion guards need no replies from their section sources.
 steps:
   - run: [search, variant, --gene, RNA5SP141, --source, clinvar]
     expect:
@@ -17,8 +17,8 @@ steps:
     expect:
       /status: complete
       /result/items/0/sections/clinvar/data/records: 0
-      /sources/1/source: clinvar
-      /sources/1/state: ok
+      /sources/2/source: clinvar
+      /sources/2/state: ok
   - run: [variant, assertions, rs113488022, --source, clinvar]
     exit: 4
     expect:
