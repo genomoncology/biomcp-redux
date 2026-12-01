@@ -138,6 +138,15 @@ pub(super) fn read(
         return Ok(());
     }
     let total = saved.total();
+    if total == 0
+        && matches!(q, Selection::Complexes(_))
+        && let Some(source) = out
+            .sources
+            .iter_mut()
+            .find(|source| source.source == q.source())
+    {
+        source.guide(crate::route_scope::COMPLEX_PORTAL);
+    }
     let returned = limit.min(total.saturating_sub(offset.into()) as u32);
     saved.member_steps(q, offset, limit, cx, deadline, out)?;
     saved.render(q, offset, limit, out)?;

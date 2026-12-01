@@ -18,9 +18,7 @@ pub(super) fn checked(verb: &str, entity: &str, fields: &Value) -> Option<ParseI
             .filter_map(Value::as_str)
     };
     let (argument, message) = match (verb, entity) {
-        ("get", "variant")
-            if words("section").any(snpedia) || words("input").skip(1).any(snpedia) =>
-        {
+        ("get", "variant") if words("section").any(snpedia) => {
             ("section", ErrorMessage::SnpediaNoRoute)
         }
         ("get", "pgx") if value("section").is_some_and(alleles) => {
