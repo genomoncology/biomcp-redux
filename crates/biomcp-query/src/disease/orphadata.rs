@@ -176,7 +176,7 @@ fn sync_step(out: &mut Outcome, bundle: Bundle) {
 }
 
 /// The Orphanet codes to read: the requested code, or the concept's MONDO-stated Orphanet links.
-/// None when the concept itself could not be read.
+/// None when the concept could not be read or MONDO marks it obsolete.
 fn linked(
     cx: &Ctx<'_>,
     query: &DiseaseGet,
@@ -202,6 +202,9 @@ fn linked(
     };
     out.include_refusals(mapped.refusals);
     out.problems.extend(mapped.problems);
+    if super::obsolete::card(out, query, &mapped.value.card, Source::MyDisease) {
+        return None;
+    }
     let links: Vec<DiseaseRelation> = mapped
         .value
         .xrefs
