@@ -22,7 +22,7 @@ pub(super) fn trials() -> Vec<Trial> {
             || preprints().map_err(|e| e.to_string().into()),
         ),
         trial(
-            "article-fulltext/refused-open-documents-carry-facts",
+            "article-fulltext/checks-required-license-and-keeps-optional-field-problems",
             || documents().map_err(|e| e.to_string().into()),
         ),
     ]
@@ -135,23 +135,26 @@ fn documents() -> Check {
             return Err("PMC OA native document record missing".into());
         }
         let leg = fetch.leg(&pmc_oa::SPEC, fetch.deadline(Duration::from_secs(20)));
-        let mapped = pmc_oa::read(
+        let result = pmc_oa::read(
             &leg,
             "PMC7573235".parse()?,
             Some(biodata::Pmid::new(33123537)?),
-        )?;
-        if mapped.refusals
-            != if invalid {
-                Refusal::Refused
-            } else {
-                Refusal::None
+        );
+        if invalid {
+            if !matches!(result, Err(biomcp_fetch::RequestError::Source(error))
+                if error.reason == biomcp_types::Reason::BadReply)
+            {
+                return Err("Malformed PMC OA license did not fail as bad-reply".into());
             }
-            || mapped.value.is_some() == invalid
-        {
-            return Err(
-                "PMC OA actual document refusal or retained optional manuscript flag changed"
-                    .into(),
-            );
+        } else {
+            let mapped = result?;
+            if mapped.refusals != Refusal::None
+                || !mapped
+                    .value
+                    .is_some_and(|doc| doc.manuscript.is_none() && !doc.problems.is_empty())
+            {
+                return Err("PMC OA did not retain the optional manuscript field problem".into());
+            }
         }
     }
     Ok(())

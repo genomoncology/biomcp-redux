@@ -198,13 +198,10 @@ fn read_pmc<'a>(
         ArticleInput::Pmid(id) => Some(*id),
         _ => None,
     };
-    let result = pmc_oa::read(&leg, id, pmid).and_then(|mapped| {
+    let result = pmc_oa::read(&leg, id, pmid).map(|mapped| {
         out.include_refusals(mapped.refusals);
         out.problems.extend(mapped.problems);
-        if mapped.value.is_none() && mapped.refusals == biomcp_adapters::Refusal::Refused {
-            return Err(biomcp_fetch::bad_reply(Source::PmcOa, Some(200)));
-        }
-        Ok(mapped.value)
+        mapped.value
     });
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
     observe_pmc(out, leg.finish(), &result);
