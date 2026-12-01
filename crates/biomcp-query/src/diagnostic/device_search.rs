@@ -49,10 +49,6 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
             skipped = excluded;
             let returned = page.items.len() as u32;
             let consumed = returned + skipped;
-            {
-                let found = page.total != 0;
-                crate::status::item(&mut out, found, false, false);
-            };
             out.problems = page.problems;
             next::candidates(&mut out, q, &page.items, cx.fresh);
             if u64::from(q.offset()) + u64::from(consumed) < page.total && consumed > 0 {
