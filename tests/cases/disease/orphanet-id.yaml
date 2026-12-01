@@ -78,6 +78,24 @@
       "run": [
         "get",
         "disease",
+        "ORPHA:183530",
+        "phenotypes",
+        "--source",
+        "monarch"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/sources": {"count": 1},
+        "/sources/0/source": "mydisease",
+        "/sources/0/notices/1/message": "MONDO marks MONDO:0015960 obsolete and names MONDO:0021147 as its replacement.",
+        "/next": {"count": 1},
+        "/next/0/args": ["get", "disease", "MONDO:0021147", "phenotypes", "--source", "monarch"]
+      }
+    },
+    {
+      "run": [
+        "get",
+        "disease",
         "NCIT:C34807"
       ],
       "exit": 2,

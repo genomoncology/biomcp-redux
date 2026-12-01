@@ -8,7 +8,7 @@ use biomcp_types::{
     ReplyData, Request, Source, StepKind,
 };
 /// Read one native association page for a MONDO ID, or for the MONDO record that MyDisease finds
-/// cross-referencing another ID, without other cross-source joins.
+/// cross-referencing another ID. An obsolete entity can use OLS for its replacement.
 pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &biodata::Curie) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
