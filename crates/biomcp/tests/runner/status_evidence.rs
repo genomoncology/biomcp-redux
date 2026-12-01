@@ -13,9 +13,15 @@ pub(super) fn explains_failure(reply: &Value) -> bool {
     match (schema, result) {
         (Some(ArticlePdfResult::SCHEMA), Some(result)) => {
             // The metadata lookup may return a URL whose file could not be saved.
-            matches!(ArticlePdfResult::deserialize(result),
-                Ok(ArticlePdfResult { file: Section::Unavailable { reason, .. } })
-                if reason != Reason::Unavailable)
+            matches!(
+                ArticlePdfResult::deserialize(result),
+                Ok(ArticlePdfResult {
+                    file: Section::Unavailable {
+                        source: Source::SemanticScholar,
+                        reason: Reason::NotPdf | Reason::BadReply
+                    },
+                })
+            )
         }
         (Some(VariantPopulationResult::SCHEMA), Some(result)) => {
             matches!(
@@ -100,15 +106,17 @@ fn missing_assertion_identity(reply: &Value) -> bool {
                     .and_then(Value::as_array)
                     .is_some_and(|steps| {
                         steps.iter().any(|step| {
-                            step.get("args")
-                                .and_then(Value::as_array)
-                                .is_some_and(|args| {
-                                    args.iter().map(Value::as_str).eq([
-                                        Some("get"),
-                                        Some("variant"),
-                                        Some(input),
-                                    ])
-                                })
+                            step.get("kind").and_then(Value::as_str) == Some("configure")
+                                && step
+                                    .get("args")
+                                    .and_then(Value::as_array)
+                                    .is_some_and(|args| {
+                                        args.iter().take(3).map(Value::as_str).eq([
+                                            Some("get"),
+                                            Some("variant"),
+                                            Some(input),
+                                        ])
+                                    })
                         })
                     })
             })

@@ -203,6 +203,10 @@ fn explained_skip(reply: &Value, row: &Value, source: &str, sources: &[Value]) -
         }
         (Some(PathwayPage::SCHEMA), Some("not-found")) if source == Source::Reactome.as_str() => {
             reply.pointer("/result/page/total").and_then(Value::as_u64) == Some(0)
+                && sources.iter().any(|row| {
+                    state(row) == Some("ok")
+                        && row.get("source").and_then(Value::as_str) == Some(Source::Hgnc.as_str())
+                })
                 && reply
                     .pointer("/query/gene")
                     .and_then(Value::as_str)
