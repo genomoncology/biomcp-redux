@@ -17,30 +17,46 @@ pub fn sequence(leg: &Leg<'_>, id: &UniProtIsoform) -> Result<ProteinSequence, R
         .call(
             &ep,
             Input::Params(&[]),
-            Read::bytes()
-                .validate_body(&|bytes| parse(bytes, id).map(|_| ()).ok_or(Reason::BadReply)),
+            Read::bytes().validate_body(&|bytes| parse(bytes, id).map(|_| ())),
         )
         .map(|received| received.value.0)?;
-    parse(&bytes, id).ok_or(RequestError::Source(biomcp_fetch::SourceError {
-        source: biomcp_types::Source::UniProt,
-        reason: Reason::BadReply,
-        status: None,
-        tls_cause: None,
-        retry_after: None,
-    }))
+    parse(&bytes, id).map_err(|reason| {
+        RequestError::Source(biomcp_fetch::SourceError {
+            source: biomcp_types::Source::UniProt,
+            reason,
+            status: None,
+            tls_cause: None,
+            retry_after: None,
+        })
+    })
 }
-fn parse(bytes: &[u8], id: &UniProtIsoform) -> Option<ProteinSequence> {
-    let text = std::str::from_utf8(bytes).ok()?;
+fn parse(bytes: &[u8], id: &UniProtIsoform) -> Result<ProteinSequence, Reason> {
+    let text = std::str::from_utf8(bytes).map_err(|_| Reason::BadReply)?;
     let mut lines = text.lines();
-    let header = lines.next()?;
-    let mut fields = header.strip_prefix(">sp|")?.split('|');
-    if fields.next()? != id.as_str() || !header.contains(" OX=9606 ") {
-        return None;
+    let header = lines.next().ok_or(Reason::BadReply)?;
+    let mut fields = header.splitn(3, '|');
+    let database = fields.next().ok_or(Reason::BadReply)?;
+    let taxon = fields
+        .next()
+        .filter(|accession| *accession == id.as_str())
+        .and_then(|_| fields.next())
+        .and_then(|details| {
+            details
+                .split_whitespace()
+                .find_map(|field| field.strip_prefix("OX="))
+        })
+        .and_then(|taxon| taxon.parse::<u32>().ok())
+        .filter(|taxon| *taxon > 0)
+        .ok_or(Reason::BadReply)?;
+    match database {
+        ">sp" if taxon == super::HUMAN => {}
+        ">sp" | ">tr" => return Err(Reason::OutOfScope),
+        _ => return Err(Reason::BadReply),
     }
     let sequence = lines.collect::<String>();
-    let sequence = AminoAcids::new(&sequence).ok()?;
-    let length = u32::try_from(sequence.as_str().len()).ok()?;
-    Some(ProteinSequence {
+    let sequence = AminoAcids::new(&sequence).map_err(|_| Reason::BadReply)?;
+    let length = u32::try_from(sequence.as_str().len()).map_err(|_| Reason::BadReply)?;
+    Ok(ProteinSequence {
         accession: id.clone(),
         sequence,
         length,

@@ -57,7 +57,7 @@ pub struct Collection {
     /// Native text-search total, never an admitted membership count.
     pub native_total: u64,
 }
-const HUMAN: &str = "species_f:(\"Homo sapiens\")";
+const HUMAN_FILTER: &str = "species_f:(\"Homo sapiens\")";
 /// Scan the exact accession query without admitting description matches.
 pub fn search(leg: &Leg<'_>, anchor: &UniProtIsoform) -> Result<Collection, RequestError> {
     let endpoint = SPEC
@@ -69,7 +69,10 @@ pub fn search(leg: &Leg<'_>, anchor: &UniProtIsoform) -> Result<Collection, Requ
     let mut items = Vec::new();
     let mut total = None;
     loop {
-        let mut args = vec![("number", Arg::Num(25)), ("filters", Arg::Text(HUMAN))];
+        let mut args = vec![
+            ("number", Arg::Num(25)),
+            ("filters", Arg::Text(HUMAN_FILTER)),
+        ];
         if offset > 0 {
             args.push(("first", Arg::Num(offset)));
         }
@@ -77,7 +80,11 @@ pub fn search(leg: &Leg<'_>, anchor: &UniProtIsoform) -> Result<Collection, Requ
             .call(
                 &endpoint,
                 Input::Params(&args),
-                biomcp_fetch::Read::<raw::Search>::json(),
+                biomcp_fetch::Read::<raw::Search>::json().cache_if(&|page| {
+                    page.elements
+                        .iter()
+                        .all(|row| human(&row.organism_name).is_ok())
+                }),
             )?
             .value;
         if total.is_some_and(|n| n != page.total_number_of_results) {
@@ -91,6 +98,7 @@ pub fn search(leg: &Leg<'_>, anchor: &UniProtIsoform) -> Result<Collection, Requ
             return Err(biomcp_fetch::bad_reply(Source::ComplexPortal, Some(200)));
         }
         for row in page.elements {
+            human(&row.organism_name)?;
             if row.interactors.is_none() {
                 let detail = detail(leg, &row.id)?;
                 if let Some(complex) = map::complex(detail, anchor)? {
@@ -130,12 +138,14 @@ fn detail(leg: &Leg<'_>, id: &ComplexPortalId) -> Result<raw::Complex, RequestEr
         .call(
             &endpoint,
             Input::Params(&[]),
-            biomcp_fetch::Read::<raw::Detail>::json().cache_if(&|d| d.id == *id),
+            biomcp_fetch::Read::<raw::Detail>::json()
+                .cache_if(&|d| d.id == *id && human(&d.species).is_ok()),
         )?
         .value;
     if d.id != *id {
         return Err(biomcp_fetch::bad_reply(Source::ComplexPortal, Some(200)));
     }
+    human(&d.species)?;
     Ok(raw::Complex {
         id: d.id,
         name: d.name,
@@ -143,6 +153,20 @@ fn detail(leg: &Leg<'_>, id: &ComplexPortalId) -> Result<raw::Complex, RequestEr
         predicted_complex: d.predicted_complex,
         interactors: Some(d.participants),
     })
+}
+fn human(species: &str) -> Result<(), RequestError> {
+    match raw::taxon(species) {
+        Ok(Some(9606)) => Ok(()),
+        Ok(_) => Err(biomcp_fetch::SourceError {
+            source: Source::ComplexPortal,
+            reason: biomcp_types::Reason::OutOfScope,
+            status: Some(200),
+            tls_cause: None,
+            retry_after: None,
+        }
+        .into()),
+        Err(_) => Err(biomcp_fetch::bad_reply(Source::ComplexPortal, Some(200))),
+    }
 }
 /// Read one exact complex and require an actual protein participant as anchor.
 pub fn members(

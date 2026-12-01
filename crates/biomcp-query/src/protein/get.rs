@@ -6,7 +6,7 @@ use biomcp_fetch::{Find, KeyKind, Leg, RequestError};
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     ErrorMessage, ProteinCard, ProteinCardItem, ProteinGet, ProteinInput, ReplyData, Request,
-    Section, Source, SourceNotice, SourceState, Status, StepKind, UsageArguments, UsageError,
+    Section, Source, SourceNotice, SourceState, Status, StepKind,
 };
 /// ChEMBL target counts declare a longer budget than the default; other legs keep their caps.
 fn budget(cx: &Ctx<'_>, q: &ProteinGet) -> std::time::Duration {
@@ -64,11 +64,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &ProteinGet) -> Outcome {
     if let Some(scope) = protein.scope
         && matches!(q.input(), [ProteinInput::Accession(_)])
     {
-        out.body = ReplyData::Usage(UsageError::Arguments(UsageArguments {
-            argument: Some("input".into()),
-            message: Some(scope),
-            ..Default::default()
-        }));
+        super::refuse(&mut out, "input", scope);
         command.finish(deadline.remaining());
         return out;
     }
@@ -200,13 +196,7 @@ fn hydrate(
     for id in ids {
         match uniprot::lookup(leg, &id) {
             Ok(uniprot::Lookup::Outside(reason)) => {
-                let (message, reason) = match reason {
-                    uniprot::Scope::NonHuman => (ErrorMessage::ProteinNonHuman, "is non-human"),
-                    uniprot::Scope::Unreviewed => {
-                        (ErrorMessage::ProteinAccessionUnreviewed, "is unreviewed")
-                    }
-                    uniprot::Scope::Deleted => (ErrorMessage::ProteinDeleted, "was deleted"),
-                };
+                let (message, reason) = super::scope_message(reason);
                 protein.scope = Some(message);
                 protein.notice(format!(
                     "{id} {reason}. BioMCP covers active reviewed human proteins only."

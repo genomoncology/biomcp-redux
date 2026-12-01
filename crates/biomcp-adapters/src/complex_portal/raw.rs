@@ -13,7 +13,7 @@ impl Reply for Search {
             return Err(BadReply);
         }
         if self.elements.iter().any(|c| {
-            !taxon(&c.organism_name).is_ok_and(|value| value == Some(9606))
+            taxon(&c.organism_name).is_err()
                 || c.interactors
                     .as_ref()
                     .is_some_and(|rows| rows.iter().any(|r| !r.valid()))
@@ -46,9 +46,7 @@ pub(super) struct Detail {
 }
 impl Reply for Detail {
     fn check(&self) -> Result<(), BadReply> {
-        if taxon(&self.species).is_ok_and(|value| value == Some(9606))
-            && self.participants.iter().all(Member::valid)
-        {
+        if taxon(&self.species).is_ok() && self.participants.iter().all(Member::valid) {
             Ok(())
         } else {
             Err(BadReply)
