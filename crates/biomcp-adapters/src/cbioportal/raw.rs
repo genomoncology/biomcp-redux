@@ -92,6 +92,6 @@ reply!(Study, Profile, SampleList, Mutations);
 
 impl Mutations {
     pub(super) fn identities_admitted(&self) -> bool {
-        crate::native_window::page_identities_admitted(&self.0, |row| row.value.as_ref().is_some())
+        super::scope::page_identities_admitted(&self.0)
     }
 }

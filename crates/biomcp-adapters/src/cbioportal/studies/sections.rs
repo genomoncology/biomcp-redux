@@ -114,12 +114,8 @@ pub fn profiles(
         .call(
             &endpoint(id, "molecular-profiles")?,
             Input::Params(&[("projection", Arg::Text("DETAILED"))]),
-            Read::<Profiles>::json().cache_if(&|r| {
-                r.0.iter().all(|v| v.scope.study_id == *id)
-                    && crate::native_window::page_identities_admitted(&r.0, |row| {
-                        row.value.as_ref().is_some()
-                    })
-            }),
+            Read::<Profiles>::json()
+                .cache_if(&|r| super::super::scope::study_page_admitted(&r.0, id)),
         )
         .map(|received| (received.value, received.meta))?;
     let mut problems = Problems {
@@ -211,12 +207,7 @@ pub(super) fn list_summaries(
             Input::Params(&[("projection", Arg::Text("SUMMARY"))]),
             Read::<SampleLists>::json()
                 .bounded(MAX_SAMPLE_LIST_BYTES, Reason::TooLarge)
-                .cache_if(&|r| {
-                    r.0.iter().all(|v| v.scope.study_id == *id)
-                        && crate::native_window::page_identities_admitted(&r.0, |row| {
-                            row.value.as_ref().is_some()
-                        })
-                }),
+                .cache_if(&|r| super::super::scope::study_page_admitted(&r.0, id)),
         )
         .map(|received| (received.value, received.meta))?;
     let mut problems = Problems {

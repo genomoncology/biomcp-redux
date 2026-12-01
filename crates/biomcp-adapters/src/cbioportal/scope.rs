@@ -19,6 +19,15 @@ pub(super) struct Row<T, Scope> {
     pub scope: Scope,
     pub value: Field<T>,
 }
+
+pub(super) fn page_identities_admitted<T, Scope>(rows: &[Row<T, Scope>]) -> bool {
+    crate::native_window::page_identities_admitted(rows, |row| row.value.as_ref().is_some())
+}
+
+pub(super) fn study_page_admitted<T>(rows: &[Row<T, Study>], id: &biodata::StudyId) -> bool {
+    rows.iter().all(|row| row.scope.study_id == *id) && page_identities_admitted(rows)
+}
+
 impl<'de, T: DeserializeOwned, Scope: DeserializeOwned> Deserialize<'de> for Row<T, Scope> {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let raw = Box::<RawValue>::deserialize(deserializer)?;
