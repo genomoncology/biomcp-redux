@@ -9,7 +9,12 @@
       "body": {
         "kind": "json",
         "value": {
-          "data": null
+          "data": null,
+          "citingPaperInfo": {
+            "openAccessPdf": {
+              "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'references'}."
+            }
+          }
         }
       },
       "delay_ms": 0
