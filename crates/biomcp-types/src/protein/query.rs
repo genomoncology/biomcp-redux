@@ -17,9 +17,9 @@ biodata::wire_enum! { described
         Domains => "domains",
         /// Native alternative products.
         Isoforms => "isoforms",
-        /// Exact participant-admitted complex headers.
+        /// Exact human Complex Portal complex headers.
         Complexes => "complexes",
-        /// STRING interaction partners with combined and channel scores.
+        /// STRING partners with scores of 0.4 or higher.
         Interactions => "interactions",
         /// ChEMBL single-protein target with its assay and activity totals.
         Chembl => "chembl",

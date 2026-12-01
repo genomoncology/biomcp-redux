@@ -2754,8 +2754,8 @@ Select source sections or all bounded first pages; function keeps one whole text
 - `features`: Source UniProt features.
 - `domains`: Source InterPro entry matches.
 - `isoforms`: Source alternative products.
-- `complexes`: Exact participant-admitted complex headers.
-- `interactions`: STRING interaction partners with combined and channel scores.
+- `complexes`: Exact human Complex Portal complex headers.
+- `interactions`: STRING partners with scores of 0.4 or higher.
 - `chembl`: ChEMBL single-protein target with its assay and activity totals.
 - `structures`: Source structure cross-reference links.
 - `function`: One whole source function text record with all source paragraphs.
@@ -4231,11 +4231,11 @@ Usage: biomcp protein [OPTIONS] <COMMAND>
 
 Commands:
   features         Page five source UniProt features by exact type and displayed residue. No variant effect or clinical meaning is inferred; no bioinformatics tool runs.
-  isoforms         Page five source isoforms, exact-participant complexes or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
+  isoforms         Page five isoforms, human Complex Portal matches or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
   domains          Page five source InterPro matches with original types and fragments. No structure or clinical meaning is inferred; no bioinformatics tool runs.
-  complexes        Page five source isoforms, exact-participant complexes or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
-  complex-members  Page five source participants of an exact Complex Portal complex containing the anchor. No interaction or clinical meaning is inferred; no bioinformatics tool runs.
-  structures       Page five source isoforms, exact-participant complexes or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
+  complexes        Page five isoforms, human Complex Portal matches or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
+  complex-members  Page five participants of a human Complex Portal complex containing the anchor. No interaction or clinical meaning is inferred; no bioinformatics tool runs.
+  structures       Page five isoforms, human Complex Portal matches or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
   sequence         Read one complete source sequence for an exact source accession.
                    No variant effect, structure or clinical meaning is inferred; no bioinformatics tool runs.
 
@@ -4343,7 +4343,7 @@ Form: protein features ACCESSION; not --accession.
 ## biomcp protein isoforms
 
 ```text
-Page five source isoforms, exact-participant complexes or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
+Page five isoforms, human Complex Portal matches or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
 
 Usage: biomcp protein isoforms [OPTIONS] <accession>
 
@@ -4467,7 +4467,7 @@ Form: protein domains ACCESSION; not --accession.
 ## biomcp protein complexes
 
 ```text
-Page five source isoforms, exact-participant complexes or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
+Page five isoforms, human Complex Portal matches or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
 
 Usage: biomcp protein complexes [OPTIONS] <accession>
 
@@ -4514,7 +4514,7 @@ Options:
 
 ```
 
-List protein complexes containing a protein. Sources: complex-portal.
+List human Complex Portal complexes. Sources: complex-portal.
 Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
@@ -4527,7 +4527,7 @@ Form: protein complexes ACCESSION; not --accession.
 ## biomcp protein complex-members
 
 ```text
-Page five source participants of an exact Complex Portal complex containing the anchor. No interaction or clinical meaning is inferred; no bioinformatics tool runs.
+Page five participants of a human Complex Portal complex containing the anchor. No interaction or clinical meaning is inferred; no bioinformatics tool runs.
 
 Usage: biomcp protein complex-members [OPTIONS] --complex <complex> <accession>
 
@@ -4591,7 +4591,7 @@ Form: protein complex-members ACCESSION; not --accession.
 ## biomcp protein structures
 
 ```text
-Page five source isoforms, exact-participant complexes or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
+Page five isoforms, human Complex Portal matches or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
 
 Usage: biomcp protein structures [OPTIONS] <accession>
 
