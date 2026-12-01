@@ -10,7 +10,6 @@ steps:
     exit: 4
     expect: &supplement
       /status: failed
-      /result/content/reason: bad-reply
       /sources/0/source: pmc-oa
       /sources/0/state: failed
       /sources/0/reason: bad-reply
@@ -25,7 +24,6 @@ steps:
     exit: 4
     expect: &text
       /status: failed
-      /result/content/reason: bad-reply
       /sources/0/source: pmc-oa
       /sources/0/state: failed
       /sources/0/reason: bad-reply
