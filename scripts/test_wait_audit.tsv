@@ -52,6 +52,7 @@ crates/biomcp/tests/runner/pdf_child.rs	1	took > Duration::from_secs(SECONDS) + 
 crates/biomcp/tests/runner/pdf_hosted.rs	1	"command_timeout_seconds": BUDGET	product cases/mcp-hosted/pdf-waits-for-a-short-read: checks that no frame arrives while the read is held
 crates/biomcp/tests/runner/pdf_hosted.rs	1	set_read_timeout(Some(Duration::from_millis(200)))?	product cases/mcp-hosted/pdf-waits-for-a-short-read: checks that no frame arrives while the read is held
 crates/biomcp/tests/runner/pdf_hosted.rs	1	sleep(Duration::from_millis(5))	poll: observes readiness or cleanup at this cadence, with a separate guard
+crates/biomcp/tests/runner/http.rs	1	set_read_timeout(Some(super::process::watchdog()))	machine forwarded: shared process watchdog leaves room for the server to return its own deadline
 crates/biomcp/tests/runner/process.rs	1	sleep(Duration::from_millis(10))	poll: observes readiness or cleanup at this cadence, with a separate guard
 crates/biomcp/tests/runner/source_age/name_recovery.rs	1	"command_timeout_seconds":1	product cases/source-data-age/name-recovery/deadline: fixes the operation or queue deadline used by the test
 crates/biomcp/tests/runner/typed_replay.rs	1	sleep(std::time::Duration::from_millis(1100))	fixture: gives the optional clock comparison a distinct coarse timestamp

@@ -93,6 +93,8 @@ CASE_TRIALS = (
     'mcp-call-queue/stdio-full-queue-refuses-at-once',
     'mcp-call-queue/stdio-wait-ends-at-call-deadline',
     'mcp-hosted/client-that-leaves-stops-running-call',
+    'mcp-hosted/keys/public-wire-fallback',
+    'mcp-hosted/served-surface-and-source-policy',
     'mcp-hosted/pacing/full-rate-keyless',
     'mcp-hosted/pacing/whole-call-deadline',
     'mcp-hosted/pdf-read-cap',

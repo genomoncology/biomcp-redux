@@ -197,7 +197,7 @@ impl Server {
         let mut socket =
             TcpStream::connect(self.address).map_err(|e| format!("HTTP connect: {e}"))?;
         socket
-            .set_read_timeout(Some(machine_wait(Duration::from_secs(5))))
+            .set_read_timeout(Some(super::process::watchdog()))
             .map_err(|e| format!("HTTP read timeout setup: {e}"))?;
         let wire = format!(
             "{method} {path} HTTP/1.1\r\nHost: {host}\r\n{headers}Connection: close\r\nContent-Length: {}\r\n\r\n{body}",
