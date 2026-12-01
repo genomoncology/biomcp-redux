@@ -22,8 +22,8 @@ pub(super) fn trials() -> Vec<Trial> {
 fn contradictions() -> Result<(), String> {
     use biomcp_adapters::registry::outcome;
     use biomcp_types::{
-        ArticlePdfResult, DrugEssentialMedicines, GeneCards, Reason, ResponseBody, Section, Source,
-        SourceStatus, VariantAssertions,
+        DrugEssentialMedicines, GeneCards, Reason, ResponseBody, Source, SourceStatus,
+        VariantAssertions,
     };
     // The WHO eEML lookup, ClinVar identity and ClinGen part failures from F11, F18 and F6.
     let lookup = json!({"schema":DrugEssentialMedicines::SCHEMA, "status":"failed",
@@ -70,16 +70,7 @@ fn contradictions() -> Result<(), String> {
         "/result",
         json!({"items":[{"input":"FGF23","status":"failed"}]}),
     )?;
-    let failed_pdf = json!({"schema":ArticlePdfResult::SCHEMA, "status":"failed",
-        "query":{"input":"41351423","save":"not-saved.pdf"},
-        "sources":[outcome(Source::SemanticScholar, SourceStatus::Ok)],
-        "result":ArticlePdfResult { file: Section::unavailable(Source::SemanticScholar, Reason::NotPdf) }});
-    let mut unexplained_pdf = failed_pdf.clone();
-    replace(
-        &mut unexplained_pdf,
-        "/result/file",
-        json!({"state":"unavailable","source":"semantic-scholar"}),
-    )?;
+    let (failed_pdf, unexplained_pdf) = pdf_status_examples()?;
 
     check_status_examples(&[
         ("absent with an unread lookup", false_absence, true),
@@ -103,6 +94,23 @@ fn contradictions() -> Result<(), String> {
         ),
         ("partial with a named failed ClinGen part", nested, false),
     ])
+}
+
+fn pdf_status_examples() -> Result<(Value, Value), String> {
+    use biomcp_adapters::registry::outcome;
+    use biomcp_types::{ArticlePdfResult, Reason, ResponseBody, Section, Source, SourceStatus};
+
+    let failed = json!({"schema":ArticlePdfResult::SCHEMA, "status":"failed",
+        "query":{"input":"41351423","save":"not-saved.pdf"},
+        "sources":[outcome(Source::SemanticScholar, SourceStatus::Ok)],
+        "result":ArticlePdfResult { file: Section::unavailable(Source::SemanticScholar, Reason::NotPdf) }});
+    let mut unexplained = failed.clone();
+    replace(
+        &mut unexplained,
+        "/result/file",
+        json!({"state":"unavailable","source":"semantic-scholar"}),
+    )?;
+    Ok((failed, unexplained))
 }
 
 fn check_status_examples(examples: &[(&str, Value, bool)]) -> Result<(), String> {
