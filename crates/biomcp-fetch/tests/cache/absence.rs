@@ -117,7 +117,11 @@ pub(super) fn unchecked_json_404_cannot_fall_back_to_a_stale_positive() {
         (result, leg.finish())
     });
     let error = source(result.unwrap_err());
-    assert_eq!((error.reason, error.status), (Reason::BadReply, Some(404)));
+    assert_eq!(
+        (error.reason, error.status),
+        (Reason::BadReply, Some(404)),
+        "an unchecked 404 must fail with its status"
+    );
     assert!(
         !report.stale,
         "a stale positive must not mask an unchecked 404"
@@ -132,7 +136,11 @@ pub(super) fn status_only_404_entry_cannot_answer_a_json_absence_read() {
     let fetch = Fetch::open(config(&path)).unwrap();
     let endpoint = spec.get("/answer").fresh(Freshness::Hours(1));
     let error = exchange(&server, 404, "", || get(&fetch, spec, &endpoint, &[])).unwrap_err();
-    assert_eq!(source(error).reason, Reason::NotFound);
+    assert_eq!(
+        source(error).reason,
+        Reason::NotFound,
+        "a plain 404 must store a status-only absence"
+    );
     let answer = exchange(&server, 200, r#"{"answer":true}"#, || {
         get(&fetch, spec, &endpoint.clone().json_absence(), &[])
     });
