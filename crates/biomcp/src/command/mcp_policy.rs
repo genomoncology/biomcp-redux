@@ -2,12 +2,30 @@
 use biomcp_query::Action;
 use biomcp_types::{ErrorMessage, Request, UsageError};
 
+/// Stdio uses the local saved-work file. HTTP requires a configured account folder.
+pub(crate) fn saved_tool_enabled(globals: &crate::grammar::Globals, http: bool) -> bool {
+    !http || globals.saved_folder.is_some()
+}
+
 pub(crate) fn saved_refusal(
-    root: &crate::grammar::Root,
+    context: super::Context<'_>,
     args: &[std::ffi::OsString],
+    http: bool,
 ) -> Option<UsageError> {
-    (crate::grammar::command_words(root, args).next() == Some("saved"))
-        .then_some(UsageError::McpUnavailable(ErrorMessage::McpSaved))
+    if crate::grammar::command_words(context.root, args).next() != Some("saved") {
+        return None;
+    }
+    let typed = crate::config::mcp_tool_mode(context.globals, context.settings)
+        == crate::config::ToolMode::Typed;
+    // A hosted caller's command line keeps different saved work, so it is no route there.
+    let message = if typed && saved_tool_enabled(context.globals, http) {
+        ErrorMessage::McpSaved
+    } else if context.globals.hosted {
+        ErrorMessage::McpHosted
+    } else {
+        ErrorMessage::McpSavedCli
+    };
+    Some(UsageError::McpUnavailable(message))
 }
 
 pub(crate) fn refusal(parsed: &crate::grammar::Parsed, http: bool) -> Option<UsageError> {
