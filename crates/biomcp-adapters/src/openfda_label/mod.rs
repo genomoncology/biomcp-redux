@@ -62,33 +62,20 @@ pub use search::{
     NameGroup, NameStep, Search, scope, search, search_expanded, search_names, search_product,
     search_scoped,
 };
-fn normalize_name(value: &str) -> String {
-    value
-        .chars()
-        .filter(|c| !c.is_whitespace())
-        .flat_map(char::to_lowercase)
-        .collect()
-}
 impl RawRecord {
     /// Compare complete publisher values after the established case and spacing normalization.
     pub(super) fn name_match(&self, input: &Text) -> Option<biomcp_types::DrugNameMatch> {
-        let input = normalize_name(input.as_str());
         let matches = |names: &Option<Vec<crate::native_text::NativeText>>| {
             names
                 .iter()
                 .flatten()
-                .any(|name| normalize_name(name.as_str()) == input)
+                .any(|name| DrugNameMatch::same_label_name(name.as_str(), input.as_str()))
         };
         use biomcp_types::DrugNameMatch;
-        match (
+        DrugNameMatch::from_fields(
             matches(&self.openfda.brand_name),
             matches(&self.openfda.generic_name),
-        ) {
-            (true, true) => Some(DrugNameMatch::Both),
-            (true, false) => Some(DrugNameMatch::Brand),
-            (false, true) => Some(DrugNameMatch::Generic),
-            (false, false) => None,
-        }
+        )
     }
 }
 /// Read only the explicitly selected SPL set, refusing a mismatched returned set before caching.

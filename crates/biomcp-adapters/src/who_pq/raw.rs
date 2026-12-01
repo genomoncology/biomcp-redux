@@ -66,8 +66,7 @@ impl Native {
 /// Whether the cell holds the query's words in order, as whole words, ignoring letter case.
 fn has_words(cell: &str, query: &str) -> bool {
     let words = |s: &str| {
-        s.split(|c: char| !c.is_alphanumeric())
-            .filter(|s| !s.is_empty())
+        biomcp_types::alphanumeric_words(s)
             .map(str::to_lowercase)
             .collect::<Vec<_>>()
     };

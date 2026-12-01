@@ -16,12 +16,19 @@ impl DrugNameMatch {
     pub fn same_name(value: &str, input: &str) -> bool {
         value.to_lowercase() == input.to_lowercase()
     }
+    /// Compare complete openFDA label names using the publisher's case and spacing rules.
+    pub fn same_label_name(value: &str, input: &str) -> bool {
+        Self::same_without_separators(value, input, false)
+    }
     /// Compare one source-stated name with the input, ignoring case, spaces and hyphens.
     /// Use only on candidates the source returned: this confirms identity, never finds it.
     pub fn same_identity(value: &str, input: &str) -> bool {
+        Self::same_without_separators(value, input, true)
+    }
+    fn same_without_separators(value: &str, input: &str, ignore_hyphen: bool) -> bool {
         let key = |text: &str| {
             text.chars()
-                .filter(|c| !c.is_whitespace() && *c != '-')
+                .filter(move |c| !(c.is_whitespace() || ignore_hyphen && *c == '-'))
                 .flat_map(char::to_lowercase)
                 .collect::<String>()
         };
@@ -70,5 +77,20 @@ impl DrugNameMatch {
                         .iter()
                         .any(|word| Self::same_name(suffix, word))
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::DrugNameMatch;
+
+    #[test]
+    fn each_name_comparison_preserves_its_separator_rules() {
+        assert!(DrugNameMatch::same_name("Élan-7", "élan-7"));
+        assert!(!DrugNameMatch::same_name("AB 7", "ab7"));
+        assert!(DrugNameMatch::same_label_name("AB 7", "ab7"));
+        assert!(!DrugNameMatch::same_label_name("AB-7", "ab7"));
+        assert!(DrugNameMatch::same_identity("AB-7", "ab 7"));
+        assert!(!DrugNameMatch::same_identity("AB/7", "ab 7"));
     }
 }

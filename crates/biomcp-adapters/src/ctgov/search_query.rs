@@ -11,10 +11,7 @@ const NAME_WORDS: usize = 12;
 
 /// Whether the registry can search this name, counting every run of letters or digits as a word.
 pub fn name_fits(name: &str) -> bool {
-    name.split(|c: char| !c.is_alphanumeric())
-        .filter(|word| !word.is_empty())
-        .count()
-        <= NAME_WORDS
+    biomcp_types::alphanumeric_words(name).count() <= NAME_WORDS
 }
 
 pub(super) fn resolved_parameters(

@@ -341,3 +341,6 @@ pub use response::{
 pub use response::{
     DiseaseCuration, DiseaseCurationCoverage, DiseaseCurationGene, DiseaseValidity,
 };
+
+mod text_match;
+pub use text_match::alphanumeric_words;

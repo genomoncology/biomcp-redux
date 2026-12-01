@@ -197,8 +197,7 @@ fn bound(query: &str, paper: &mut AuthorPublication) {
 }
 
 fn words(text: &str) -> Vec<String> {
-    text.split(|ch: char| !ch.is_alphanumeric())
-        .filter(|word| !word.is_empty())
+    biomcp_types::alphanumeric_words(text)
         .map(|word| {
             word.chars()
                 .flat_map(char::to_lowercase)
