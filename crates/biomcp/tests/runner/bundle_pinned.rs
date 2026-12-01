@@ -102,8 +102,8 @@ fn publisher(
                 (_, 1) => Ok(body.clone()),
                 (Scenario::Published, 2) => {
                     admitted.send(()).map_err(|e| e.to_string())?;
-                    held.recv_timeout(Duration::from_secs(30))
-                        .map_err(|e| e.to_string())?;
+                    // Released by the case, or ended when the case drops its sender.
+                    held.recv().map_err(|e| e.to_string())?;
                     Ok(body.replace(OLD_NAME, NEW_NAME))
                 }
                 (Scenario::Failure, _) => Ok(String::new()),
