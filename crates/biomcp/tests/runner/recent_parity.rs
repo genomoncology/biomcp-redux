@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use std::path::Path;
 
 const WITNESSES: &[(&str, &str, usize)] = &[
-    ("1056", "diagnostic/native-cdx.yaml", 6),
+    ("1056", "diagnostic/reach/native-cdx.yaml", 6),
     ("1057", "drug/markets.yaml", 9),
     ("1058", "drug/label-printed-names.yaml", 1),
     ("1059", "drug/approvals-incomplete-top.yaml", 1),
@@ -17,7 +17,7 @@ const WITNESSES: &[(&str, &str, usize)] = &[
     ("1063", "trial/printed-phase.yaml", 1),
     ("1063", "drug/label-application.yaml", 1),
     ("1064", "grammar/usage-names-the-cause.yaml", 1),
-    ("1065", "diagnostic/native-cdx.yaml", 8),
+    ("1065", "diagnostic/reach/native-cdx.yaml", 8),
     ("1066", "drug/label-history-rinvoq.yaml", 1),
     ("1067", "drug/fda-dsc-navigation.yaml", 1),
     ("1068", "diagnostic/fda-letter-partial.yaml", 1),
@@ -32,7 +32,7 @@ const WITNESSES: &[(&str, &str, usize)] = &[
     ("1081", "drug/approvals-default-page.yaml", 3),
     ("1082", "drug/label-history-lamictal.yaml", 1),
     ("1083", "drug/label-history-example.yaml", 2),
-    ("1084", "diagnostic/native-cdx.yaml", 4),
+    ("1084", "diagnostic/reach/native-cdx.yaml", 4),
     ("1085", "drug/label-history-refusals.yaml", 1),
     ("1086", "drug/label-mechanism.yaml", 1),
     ("1087", "drug/source-aliases-review-evidence.yaml", 1),

@@ -1,5 +1,5 @@
 {
-  "article/citations/citing.yaml step 1": {
+  "article/citations/reach/citing.yaml step 1": {
     "capture_sha256": "0f24e2a5950358fd05be782f44a36fa20db2b810ca4224ec96d01305b39cbcd0",
     "pointers": [
       "/next/0/args/6",
@@ -104,7 +104,7 @@
       "/page/pool/id"
     ]
   },
-  "article/litsense/licensed-subset.yaml step 1": {
+  "article/litsense/reach/licensed-subset.yaml step 1": {
     "capture_sha256": "824177bd4e59edfc54ba44d74dee1accf23a79e493a08518e3fcfac090780638",
     "pointers": [
       "/page/pool/created",
@@ -112,7 +112,7 @@
       "/page/pool/id"
     ]
   },
-  "article/litvar/akt1-rsid-citations.yaml step 1": {
+  "article/litvar/reach/akt1-rsid-citations.yaml step 1": {
     "capture_sha256": "5b49b8d55cd37bac1cd5910087ab902cccbba92e705ced2bfb037b4ad1270470",
     "pointers": [
       "/next/0/args/5",
@@ -121,7 +121,7 @@
       "/page/pool/id"
     ]
   },
-  "article/litvar/akt1-rsid-citations.yaml step 2": {
+  "article/litvar/reach/akt1-rsid-citations.yaml step 2": {
     "capture_sha256": "8d913fd484fedb236c77cba34404ac2833e8b34eaa51a45598f566d08ffd408d",
     "pointers": [
       "/next/0/args/7",

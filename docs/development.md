@@ -44,6 +44,8 @@ Set `BIOMCP_HOSTED_STORE` to the hosted cache SQLite file when running `make nig
 
 To add a command, add a row to `CHECKS` in `scripts/nightly_live_check.py`. Keep to public sources that need no key. KEGG and the LitSense licensed subset stay out; a test refuses them. Recorded cases remain the check of exact reply content.
 
+Run `make reach-check` to replay the standing source-class cases offline. The LitSense case replays the seven retained CC BY papers from the licensed sentence subset. Native Semantic Scholar, ORCID and WHO IVD captures are held outside Git. The public repository uses synthetic positive controls for those sources.
+
 ## Measure CIViC evidence reach
 
 Run `make civic-reach-census` to replay a fixed cohort through the CLI and check the current CIViC nightly release. The replay counts distinct source evidence IDs returned by the allele, drug and profile routes. The retained cases set the expected IDs for each sampled class, including submitted evidence and a continuation page. Accepted and submitted queries on the same profile must return their own IDs. Use `make civic-reach-census CIVIC_REACH_ARGS=--replay-only` for the offline check.
