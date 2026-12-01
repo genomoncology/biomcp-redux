@@ -43,7 +43,44 @@ pub(super) fn trials() -> Vec<Trial> {
             "disease-gene-validity/timed-out-first-read-asks-for-sync",
             || validity_timed_out().map_err(Into::into),
         ),
+        transcript::trial(
+            "disease-gene-validity/held-mondo-check-keeps-stored-curations",
+            || held_mondo_check().map_err(Into::into),
+        ),
     ]
+}
+
+fn held_mondo_check() -> Check {
+    let (env, gencc) = super::live("thegencc.org", "disease/gene-validity/gencc", json!({}))?;
+    invoke(&env, words(GENCC_SYNC), 0)?;
+    gencc.finish()?;
+
+    let mydisease =
+        Stub::for_source_with_held_response("mydisease.info", "application/json", |_| Ok(None))?;
+    super::configure(&env, &mydisease, json!({"command_timeout_seconds":3}))?;
+    let reply = invoke(
+        &env,
+        words(&[
+            "get",
+            "disease",
+            "MONDO:0019391",
+            "gene-validity",
+            "--source",
+            "gencc",
+        ]),
+        0,
+    )?;
+    mydisease.finish()?;
+    if reply.get("status") != Some(&json!("partial"))
+        || reply.pointer("/sources/0/reason") != Some(&json!("deadline-exceeded"))
+        || reply.pointer("/sources/1/state") != Some(&json!("ok"))
+        || reply.pointer("/page/total") != Some(&json!(2))
+    {
+        return Err(format!(
+            "the MONDO check displaced stored curations: {reply}"
+        ));
+    }
+    Ok(())
 }
 
 /// The recorded HGNC files and gnomAD table, by URL path.

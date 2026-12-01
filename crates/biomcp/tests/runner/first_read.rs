@@ -103,6 +103,11 @@ fn live(host: &'static str, capture: &str, extra: Value) -> Result<(Environment,
 
 fn configured(stub: Stub, extra: Value) -> Result<(Environment, Stub), String> {
     let env = Environment::new().map_err(|e| e.to_string())?;
+    configure(&env, &stub, extra)?;
+    Ok((env, stub))
+}
+
+fn configure(env: &Environment, stub: &Stub, extra: Value) -> Check {
     stub.retain(env.shared_root());
     let ca = env.root().join("ca.pem");
     fs::write(&ca, &stub.certificate).map_err(|e| e.to_string())?;
@@ -110,8 +115,7 @@ fn configured(stub: Stub, extra: Value) -> Result<(Environment, Stub), String> {
     if let (Some(config), Some(extra)) = (config.as_object_mut(), extra.as_object()) {
         config.extend(extra.clone());
     }
-    env.config(&config).map_err(|e| e.to_string())?;
-    Ok((env, stub))
+    env.config(&config).map_err(|e| e.to_string())
 }
 
 fn words(args: &[&str]) -> Vec<String> {
