@@ -81,7 +81,7 @@ pub(super) fn search<'a>(
             reply.total,
             &mut out.problems,
         );
-        suggest_protein_search(query, spec.source, reply.total, &mut out);
+        describe_search(query, spec.source, reply.total, &mut out);
         out.page = Some(PageInfo {
             offset: query.offset(),
             returned,
@@ -104,7 +104,13 @@ pub(super) fn search<'a>(
     out
 }
 
-fn suggest_protein_search(query: &VariantSearch, source: Source, total: u64, out: &mut Outcome) {
+fn describe_search(query: &VariantSearch, source: Source, total: u64, out: &mut Outcome) {
+    if source == Source::ClinVar {
+        if let Some(source) = out.sources.first_mut() {
+            source.count = Some(total);
+        }
+        return;
+    }
     if source != Source::MyVariant || total != 0 {
         return;
     }

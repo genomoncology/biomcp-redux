@@ -10,11 +10,14 @@ steps:
       /status: complete
       /page/total: 0
       /result/items: []
+      /sources/0/source: clinvar
       /sources/0/state: ok
+      /sources/0/count: 0
   - run: [get, gene, RNA5SP141, clinvar]
     expect:
       /status: complete
       /result/items/0/sections/clinvar/data/records: 0
+      /sources/1/source: clinvar
       /sources/1/state: ok
   - run: [variant, assertions, rs113488022, --source, clinvar]
     exit: 4
