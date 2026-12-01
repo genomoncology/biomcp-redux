@@ -37,7 +37,7 @@
       "expect": {
         "/status": "complete",
         "/result/association/id": "association:6114"
-      }
+      },
       "max_bytes": 851
     }
   ]

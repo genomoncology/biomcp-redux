@@ -91,6 +91,7 @@ singleton! {
  McpConfig => "mcp-config is a CLI command. Run biomcp mcp-config from the command line",
  McpSourceList => "source list is a CLI command. Run biomcp source list from the command line",
  McpSaved => "use the saved tool in typed MCP mode or run biomcp saved from the command line",
+ McpSavedCli => "run biomcp saved from the command line",
  McpHosted => "this command is unavailable in hosted mode", HostedHttp => "hosted mode runs only over HTTP behind the hosting front end; add --http",
  SavedRecordUnknown => "no saved search or list has this name; biomcp saved show lists the names",
  SavedNameTaken => "a saved search or list already has this name; choose another name or delete it with biomcp saved \
