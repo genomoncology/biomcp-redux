@@ -1185,14 +1185,6 @@
       "reason": "A local size, offset or signed transport timestamp converts to an optional bounded representation; the owning caller retains the existing absence or local failure path on overflow."
     },
     {
-      "path": "crates/biomcp-query/src/disease/seer.rs",
-      "site": "search: local = error . and_then ( status : : local ) ; if let Ok ( page ) = reply { out . include_refusals ( page . window",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "disease",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
       "path": "crates/biomcp-query/src/drug.rs",
       "site": "search: Mychem , leg . finish ( ) , error ) ) ; if let Ok ( ( page , received ) ) = result { out . include_refusals",
       "maximum": 1,
