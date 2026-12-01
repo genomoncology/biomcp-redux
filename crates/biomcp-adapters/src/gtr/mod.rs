@@ -1,5 +1,6 @@
 //! Stored GTR test/version and relation reports under one atomic snapshot.
 mod bundle;
+mod laboratory;
 pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = bundle::SCHEDULED;
 mod get;
 mod kept;

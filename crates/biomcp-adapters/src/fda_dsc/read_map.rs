@@ -1,5 +1,5 @@
 //! Map FDA index rows and communication pages, retaining conflicting dates.
-use super::super::{
+use super::{
     html::Date,
     page::{Listed, Page},
 };

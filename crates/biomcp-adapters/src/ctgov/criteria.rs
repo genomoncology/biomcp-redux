@@ -1,8 +1,7 @@
 //! The registry's own "Inclusion Criteria" and "Exclusion Criteria" headings and list lines; never eligibility rules.
-mod headings;
-pub(crate) use headings::heading;
-pub use headings::{arm_heading, has_unrecognized_markdown_heading};
-use headings::{markdown_heading, other_criteria_heading, section};
+pub(crate) use super::criteria_headings::heading;
+pub use super::criteria_headings::{arm_heading, has_unrecognized_markdown_heading};
+use super::criteria_headings::{markdown_heading, other_criteria_heading, section};
 
 /// One page of registry criteria, with any named arms in source order.
 #[derive(Debug, Default, PartialEq, Eq)]

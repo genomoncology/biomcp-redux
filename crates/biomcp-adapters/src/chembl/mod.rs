@@ -22,6 +22,7 @@ pub static SPEC: SourceSpec = SourceSpec {
 mod pages;
 mod raw;
 mod receive;
+mod records;
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, PathSegment, RequestError};
 pub use map::{Indication, Mechanism, Molecule};
 pub use pages::{Indications, Mechanisms, Molecules};

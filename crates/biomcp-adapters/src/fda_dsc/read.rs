@@ -1,7 +1,7 @@
 //! FDA's index joined with the shipped seed; pages the seed lacks are read one at a time, only
 //! while FDA's 30-second spacing allows, and a row not yet read is kept, marked, never dropped.
-mod map;
 use super::page::{Listed, Page, index, page};
+use super::read_map::{row, with_page};
 use super::seed::{SearchRow, Seed, seed};
 use super::{INDEX_PATH, SITE, SPEC};
 use crate::{Mapped, Refusal};
@@ -10,7 +10,6 @@ use biomcp_fetch::{
     DocumentMedia, Endpoint, Freshness, Input, Leg, PathSegment, Read, RequestError,
 };
 use biomcp_types::{DrugSafetyCommunication, Problem, Source};
-use map::{row, with_page};
 use std::time::Duration;
 
 const INDEX: Endpoint = SPEC
