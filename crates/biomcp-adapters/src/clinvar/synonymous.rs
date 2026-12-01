@@ -3,6 +3,7 @@
 
 use super::FETCH;
 use crate::xml_element::Element;
+use biodata::GeneSymbol;
 use biomcp_fetch::{Arg, BadReply, Input, Leg, Read, Reply, RequestError, xml::XmlReply};
 use biomcp_types::VariantSearch;
 use std::collections::{BTreeMap, BTreeSet};
@@ -41,10 +42,12 @@ pub(super) fn matches(
         .0
         .into_iter()
         .filter(|(_, allele)| {
-            allele
-                .changes
-                .iter()
-                .any(|change| query.matches_protein(allele.gene.as_deref(), change))
+            allele.gene.as_ref().is_some_and(|gene| {
+                allele
+                    .changes
+                    .iter()
+                    .any(|change| query.matches_synonymous_protein(gene, change))
+            })
         })
         .map(|(id, _)| id)
         .collect())
@@ -55,7 +58,7 @@ struct Archives(BTreeMap<String, Allele>);
 
 #[derive(Default, serde::Deserialize)]
 struct Allele {
-    gene: Option<String>,
+    gene: Option<GeneSymbol>,
     changes: Vec<String>,
 }
 
@@ -98,7 +101,7 @@ fn protein_expressions(allele: Element<'_>) -> Result<Allele, BadReply> {
     let [gene] = genes.as_slice() else {
         return Ok(Allele::default());
     };
-    let gene = gene.attr("Symbol")?;
+    let gene = gene.attr("Symbol")?.and_then(|symbol| symbol.parse().ok());
     let mut changes = Vec::new();
     if let Some(list) = allele.child("HGVSlist")? {
         for hgvs in list.children("HGVS")? {

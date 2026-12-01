@@ -400,6 +400,13 @@ impl VariantSearch {
             .as_ref()
             .is_some_and(ProteinQuery::is_synonymous)
     }
+    /// Check an allele's gene identity and explicit synonymous protein notation.
+    pub fn matches_synonymous_protein(&self, gene: &GeneSymbol, notation: &str) -> bool {
+        self.0.gene.as_ref() == Some(gene)
+            && self.0.protein.as_ref().is_some_and(|protein| {
+                protein.is_synonymous() && protein.forms().iter().any(|form| form == notation)
+            })
+    }
     /// Whether to list and summarize native ClinVar variation records by gene.
     pub fn clinvar_gene_listing(&self) -> bool {
         self.0.source == Some(VariantSearchSource::Clinvar)
