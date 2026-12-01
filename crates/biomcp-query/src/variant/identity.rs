@@ -57,23 +57,13 @@ pub(super) fn read(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) -> 
             Ok(fallback) => fallback,
             Err(_) => return found,
         };
+        found.myvariant_build = Some(fallback.myvariant_build());
+        result =
+            super::myvariant_identity(&fallback, &leg, &mut found.problems, &mut found.dropped);
+        if let Ok((rows, _)) = &result
+            && !rows.is_empty()
         {
-            found.myvariant_build = Some(fallback.myvariant_build());
-            result =
-                super::myvariant_identity(&fallback, &leg, &mut found.problems, &mut found.dropped);
-            if result.as_ref().is_ok_and(|(rows, _)| !rows.is_empty()) {
-                found.problems.push(Problem {
-                    source: Source::MyVariant,
-                    record: None,
-                    field: if result.as_ref().is_ok_and(|(rows, _)| rows.iter().any(|row|
-                        row.identity.representations.iter().any(|r| r.build == Some(biodata::Build::GRCh37)))) {
-                        "assembly: no GRCh38 allele; used source GRCh37 allele"
-                    } else {
-                        "assembly: no GRCh38 allele; retried GRCh37 source index; allele assembly unknown"
-                    }.into(),
-                    code: biomcp_types::ProblemCode::ValueUnknown,
-                });
-            }
+            found.problems.push(fallback_problem(rows));
         }
     }
     found.elapsed = started.saturating_sub(leg.remaining());
@@ -118,6 +108,24 @@ pub(super) fn read(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) -> 
         canonical(cx, deadline.after_stage(found.elapsed), &mut found);
     }
     found
+}
+
+fn fallback_problem(rows: &[VariantHeader]) -> Problem {
+    let qualified = rows
+        .iter()
+        .flat_map(|row| row.identity.representations.iter())
+        .any(|representation| representation.build == Some(Build::GRCh37));
+    let field = if qualified {
+        "assembly: no GRCh38 allele; used source GRCh37 allele"
+    } else {
+        "assembly: no GRCh38 allele; retried GRCh37 source index; allele assembly unknown"
+    };
+    Problem {
+        source: Source::MyVariant,
+        record: None,
+        field: field.into(),
+        code: biomcp_types::ProblemCode::ValueUnknown,
+    }
 }
 /// A ClinVar variation that MyVariant has not indexed yet can still name its allele
 /// through the registry's own ClinVar cross-reference; no allele is inferred locally.
