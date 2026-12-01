@@ -82,7 +82,8 @@ def evidence_ids(values):
 
 def replay(binary, env, path, args):
     result = subprocess.run(
-        [binary, "--format", "json", "--replay", str(path), *args],
+        [binary, "--format", "json", "--replay", str(path),
+         "--case-cache", str(Path(env["HOME"]) / "case-cache"), *args],
         env=env, capture_output=True, check=False, timeout=30,
     )
     try:
@@ -125,12 +126,12 @@ def observe_case(binary, env, name, probes, counts):
 def observe_reach(binary):
     counts = {}
     failures = []
-    with tempfile.TemporaryDirectory() as root:
-        env = {"HOME": root, **{
-            f"XDG_{kind}_HOME": str(Path(root) / kind.lower())
-            for kind in ("CONFIG", "CACHE", "DATA", "STATE")
-        }}
-        for name, probes in PROBES.items():
+    for name, probes in PROBES.items():
+        with tempfile.TemporaryDirectory() as root:
+            env = {"HOME": root, **{
+                f"XDG_{kind}_HOME": str(Path(root) / kind.lower())
+                for kind in ("CONFIG", "CACHE", "DATA", "STATE")
+            }}
             failures.extend(observe_case(binary, env, name, probes, counts))
     measurements = {
         group: {kind: len(ids) for kind, ids in items.items()}

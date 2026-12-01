@@ -234,7 +234,8 @@
         "/result/candidates/0/sections/civic/data/profiles/0/statements/1/record/id": "EID12086",
         "/result/candidates/0/sections/civic/data/profiles/0/statements/*/record/id": [
           "EID12082",
-          "EID12086"
+          "EID12086",
+          "AID134"
         ]
       }
     },
@@ -265,8 +266,7 @@
         "/result/candidates/0/sections/civic/data/profiles/0/members/0/ncit_id": "C150128",
         "/result/candidates/0/sections/civic/data/profiles/0/statements/0/status": "ACCEPTED",
         "/result/candidates/0/sections/civic/data/profiles/0/statements/*/record/id": [
-          "EID12594",
-          "AID134"
+          "EID12594"
         ]
       }
     },
