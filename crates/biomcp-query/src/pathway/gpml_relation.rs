@@ -37,7 +37,7 @@ pub(super) fn fetch(
     let (card, mapped) = match reply {
         Ok(Some(pair)) => pair,
         other => {
-            out.sources.push(status::source(
+            out.sources.push(super::scope::report(
                 Source::WikiPathways,
                 leg.finish(),
                 other.as_ref().err().copied(),
