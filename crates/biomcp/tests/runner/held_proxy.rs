@@ -30,6 +30,7 @@ pub(super) fn trials() -> Vec<Trial> {
 }
 
 const WATCHDOG: Duration = Duration::from_secs(30);
+pub(super) const CANCEL_LIMIT: Duration = Duration::from_secs(5);
 enum Probe {
     Stop,
     Cancelled,
@@ -309,7 +310,7 @@ fn hold(
 }
 pub(super) fn peer_eof(stream: &mut std::net::TcpStream) -> Result<(), String> {
     stream
-        .set_read_timeout(Some(machine_wait(Duration::from_secs(5))))
+        .set_read_timeout(Some(CANCEL_LIMIT))
         .map_err(|e| e.to_string())?;
     let mut byte = [0];
     match super::socket_read::read(stream, &mut byte) {
@@ -428,7 +429,7 @@ fn cancel_capacity(
         )?;
     }
     control.check(Probe::Cancelled)?;
-    let end = Instant::now() + Duration::from_secs(5);
+    let end = Instant::now() + CANCEL_LIMIT;
     loop {
         send(
             stdin,
