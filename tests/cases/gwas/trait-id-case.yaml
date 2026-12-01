@@ -25,5 +25,7 @@ steps:
   expect:
     /status: complete
     /page/total: 0
+    /sources/0/source: gwas
     /sources/0/state: ok
+    /sources/0/count: 0
     "": {omits: [next]}

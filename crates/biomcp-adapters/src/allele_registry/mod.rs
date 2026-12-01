@@ -46,7 +46,19 @@ pub enum Resolution {
 }
 /// Resolve unchanged HGVS through the declared GET endpoint.
 pub fn hgvs(leg: &Leg<'_>, input: &str) -> Result<Resolution, RequestError> {
-    Ok(map::allele(read(leg, input, false)?, None))
+    let protein = is_protein_hgvs(input);
+    let raw = read_fields(leg, input, false, fields(protein))?;
+    if protein && raw.protein_identity().is_ok() {
+        return Err(biomcp_fetch::SourceError {
+            source: Source::AlleleRegistry,
+            reason: biomcp_types::Reason::OutOfScope,
+            status: None,
+            tls_cause: None,
+            retry_after: None,
+        }
+        .into());
+    }
+    Ok(map::allele(raw, None))
 }
 /// Qualify a chromosome alias on the explicit build and resolve its unchanged description.
 pub fn chromosome_hgvs(
@@ -142,12 +154,19 @@ pub fn normalize(
     build: Option<biodata::Build>,
 ) -> Result<crate::Mapped<biomcp_types::NormalizationResult>, RequestError> {
     let qualified = qualify(input, build)?;
-    let protein = qualified
-        .split_once(':')
-        .is_some_and(|(_, description)| description.starts_with("p."));
-    let fields = if protein { PROTEIN_FIELDS } else { FIELDS };
-    let raw = read_fields(leg, &qualified, false, fields)?;
+    let protein = is_protein_hgvs(&qualified);
+    let raw = read_fields(leg, &qualified, false, fields(protein))?;
     Ok(normalization::map(raw, protein))
+}
+
+fn is_protein_hgvs(input: &str) -> bool {
+    input
+        .split_once(':')
+        .is_some_and(|(_, description)| description.starts_with("p."))
+}
+
+fn fields(protein: bool) -> &'static str {
+    if protein { PROTEIN_FIELDS } else { FIELDS }
 }
 
 // CAR GET accepts reference-qualified HGVS. Bind only the explicit chromosome alias

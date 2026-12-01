@@ -111,7 +111,8 @@
       "expect": {
         "/status": "complete",
         "/page/total": 0,
-        "/page/returned": 0
+        "/page/returned": 0,
+        "/result/hint": "page.total counts award rows: one per award and fiscal year, plus one per component of a multi-part award (rows with subproject). A parent's award_amount includes its components, so do not add both. Each investigator name word matches any part of any investigator's name; check investigators[].profile_id and search again with investigator_id (--investigator-id on the command line). RePORTER includes awards from NIH and other agencies."
       }
     },
     {

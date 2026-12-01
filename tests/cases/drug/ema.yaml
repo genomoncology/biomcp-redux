@@ -141,7 +141,10 @@
       ],
       "expect": {
         "/status": "complete",
-        "/result/total": 0
+        "/result/total": 0,
+        "/sources/0/source": "ema",
+        "/sources/0/state": "ok",
+        "/sources/0/count": 0
       }
     }
   ]

@@ -23,11 +23,20 @@ pub(super) fn source(fetch: &biomcp_fetch::Fetch, query: &VariantGet) -> Option<
     {
         return Some(source);
     }
-    if *section == S::AlphaGenome && !fetch.has_key(biomcp_fetch::SecretName::AlphaGenomeApiKey) {
+    if *section == S::AlphaGenome
+        && (!fetch.has_key(biomcp_fetch::SecretName::AlphaGenomeApiKey)
+            || super::alphagenome::input_outside(query))
+    {
+        return Some(source);
+    }
+    if *section == S::Hotspots && super::scope::input_mitochondrial(query.input()) {
         return Some(source);
     }
     match (query.input().namespace(), section) {
-        (_, S::Population) if super::population_identity::use_native_coordinate(fetch, query) => {
+        (_, S::Population)
+            if super::population_scope::input_outside(query.input())
+                || super::population_identity::use_native_coordinate(fetch, query) =>
+        {
             Some(source)
         }
         (VariantNamespace::Ca, S::Civic | S::Erepo) | (VariantNamespace::ClinVar, S::Clinvar) => {
@@ -81,11 +90,18 @@ pub(super) fn get(
     if let Some(refused) = super::civic::mismatch(query, &candidates, &sources, None) {
         return refused;
     }
-    let status = status(&sources, incomplete);
+    let (resolution, status) = if !incomplete && super::civic::absent_profile(query, &candidates) {
+        (
+            VariantResolution::Absent,
+            crate::status::item_status(false, false, false),
+        )
+    } else {
+        (VariantResolution::Unresolved, status(&sources, incomplete))
+    };
     let next = super::next(
         cx.fetch,
         query,
-        VariantResolution::Unresolved,
+        resolution,
         &candidates,
         None,
         None,
@@ -98,7 +114,7 @@ pub(super) fn get(
             body: super::reply(
                 query,
                 VariantCard {
-                    resolution: VariantResolution::Unresolved,
+                    resolution,
                     source,
                     candidates: candidates.into(),
                     rejection: None,

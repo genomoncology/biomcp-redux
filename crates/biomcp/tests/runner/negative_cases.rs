@@ -113,8 +113,36 @@ pub(super) fn cases() -> Vec<(&'static str, &'static str, &'static str)> {
         ),
     ]
     .into_iter()
+    .chain(empty_cases())
     .chain(article_cases())
     .collect()
+}
+
+fn empty_cases() -> [(&'static str, &'static str, &'static str); 4] {
+    [
+        (
+            "unexplained-empty",
+            "    expect: {'/status': complete, '/page/total': 0}",
+            "complete empty result requires an asserted notice, hint or reason",
+        ),
+        (
+            "count-is-not-explanation",
+            concat!("    expect: {'/status': {equals: complete}, '/result/items': {count: 0}, ",
+                    "'/sources/0/notices': {count: 1}, '/sources/0/count': 0}"),
+            "complete empty result requires an asserted notice, hint or reason",
+        ),
+        (
+            "whole-complete-empty",
+            "    expect: {'': {equals: {status: complete, page: {total: 0}}}}",
+            "complete empty result requires an asserted notice, hint or reason",
+        ),
+        (
+            "date-is-not-explanation",
+            concat!("    expect: {'/status': complete, '/page': {equals: {total: 0}}, ",
+                    "'/sources/0/notices/0/data_date': '2026-10-24'}"),
+            "complete empty result requires an asserted notice, hint or reason",
+        ),
+    ]
 }
 
 fn article_cases() -> Vec<(&'static str, &'static str, &'static str)> {

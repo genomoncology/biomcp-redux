@@ -11,17 +11,7 @@ pub(super) struct Page {
 }
 impl Page {
     pub(super) fn identities_admitted(&self) -> bool {
-        let accepted = self
-            .items
-            .iter()
-            .filter(|row| row.identity_admitted())
-            .count();
-        let refusals = if accepted < self.items.len() {
-            crate::Refusal::Refused
-        } else {
-            crate::Refusal::None
-        };
-        refusals.identities_admitted(accepted, self.items.len())
+        crate::native_window::page_identities_admitted(&self.items, Row::identity_admitted)
     }
 }
 impl Reply for Page {

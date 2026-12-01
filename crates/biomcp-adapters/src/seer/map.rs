@@ -209,26 +209,18 @@ fn mismatches(
 }
 
 pub(super) fn identities_admitted(document: &raw::Document) -> bool {
-    let mut received = 0;
-    let mut accepted = 0;
-    let mut refusals = crate::Refusal::None;
-    for row in document
+    let rows = document
         .data
         .iter()
-        .flat_map(|(_, series)| &series.data_series)
-    {
-        received += 1;
-        if !document.info.fields.iter().any(|field| field == "year")
-            || cell(&document.info.fields, row, "year")
+        .flat_map(|(_, series)| &series.data_series);
+    let fields = &document.info.fields;
+    let has_year = fields.iter().any(|field| field == "year");
+    crate::native_window::page_identities_admitted(rows, |row| {
+        !has_year
+            || cell(fields, row, "year")
                 .and_then(crate::raw::Field::as_ref)
                 .is_some_and(|value| value.year().is_ok())
-        {
-            accepted += 1;
-        } else {
-            refusals = crate::Refusal::Refused;
-        }
-    }
-    refusals.identities_admitted(accepted, received)
+    })
 }
 
 fn label_selectors(selectors: &mut [StatisticSelector], formats: &raw::Formats) {

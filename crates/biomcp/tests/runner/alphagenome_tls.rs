@@ -5,7 +5,10 @@ use libtest_mimic::Trial;
 use serde_json::{Value, json};
 #[path = "alphagenome_capture.rs"]
 mod capture;
+#[path = "alphagenome_limits.rs"]
+mod limits;
 use biomcp_test_support::grpc as support;
+use limits::{fixture, source_fixture};
 const SECTION: &str = "/result/candidates/0/sections/alphagenome";
 const KEY: &str = "synthetic-alphagenome-cli-placeholder";
 pub(super) fn trials() -> Vec<Trial> {
@@ -17,6 +20,10 @@ pub(super) fn trials() -> Vec<Trial> {
     trials.push(transcript_trial(
         "variant-alphagenome/alphagenome-field-admission-local-tls",
         || field_admission().map_err(Into::into),
+    ));
+    trials.push(transcript_trial(
+        "variant-alphagenome/alphagenome-response-limits",
+        || limits::bounded_replies().map_err(Into::into),
     ));
     trials.extend(capture::trials());
     trials
@@ -201,9 +208,9 @@ fn routed(fixture: &support::Fixture, expected: usize) -> Result<(), String> {
 }
 fn refusals() -> Result<(), String> {
     for (build, coordinates, mitochondrial, reason) in [
-        ("GRCh37", true, false, "unsupported"),
+        ("GRCh37", true, false, "out-of-scope"),
         ("GRCh38", false, false, "no-join-id"),
-        ("GRCh38", true, true, "unsupported"),
+        ("GRCh38", true, true, "out-of-scope"),
     ] {
         let expression = if mitochondrial {
             "NC_012920.1:m.100A>T"
@@ -387,45 +394,6 @@ fn field_admission() -> Result<(), String> {
         fixture.finish().map_err(|e| e.to_string())?;
     }
     Ok(())
-}
-fn fixture(messages: Vec<Vec<u8>>, status: u16) -> Result<support::Fixture, String> {
-    let allele = json!({"@id":"http://reg.genome.network/allele/CA123643","genomicAlleles":[{
-        "referenceGenome":"GRCh38","hgvs":["NC_000007.14:g.140753336A>T"],
-        "coordinates":[{"start":140753335,"end":140753336,"referenceAllele":"A","allele":"T"}]}]});
-    source_fixture(messages, status, allele)
-}
-fn source_fixture(
-    messages: Vec<Vec<u8>>,
-    status: u16,
-    allele: Value,
-) -> Result<support::Fixture, String> {
-    support::Fixture::with_http(
-        support::Hold::None,
-        0,
-        true,
-        false,
-        messages,
-        Some(support::HttpReply {
-            hosts: vec![
-                "gdmscience.googleapis.com".into(),
-                "reg.genome.network".into(),
-                "myvariant.info".into(),
-            ],
-            replies: vec![
-                ("GET /allele".into(), allele.to_string().into_bytes()),
-                (
-                    "GET /v1/query?".into(),
-                    json!({"total":1,"hits":[{"_id":"chr7:g.140753336A>T",
-                        "chrom":"7","hg38":{"start":140753336,"end":140753336},
-                        "clingen":{"caid":"CA123643"},"dbsnp":{"rsid":"rs113488022"}}]})
-                    .to_string()
-                    .into_bytes(),
-                ),
-            ],
-        }),
-        status,
-    )
-    .map_err(|e| e.to_string())
 }
 fn environment(fixture: &support::Fixture) -> Result<Environment, String> {
     let env = Environment::new().map_err(|e| e.to_string())?;
