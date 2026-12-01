@@ -73,7 +73,7 @@ pub fn structural_variants(
                     .then_some(())
                     .ok_or(BadReply)
             })
-            .cache_if(&|v| v.0.iter().all(|r| r.value.as_ref().is_some())),
+            .cache_if(&|v| super::super::scope::page_identities_admitted(&v.0)),
     )?;
     let mut problems = problems(q.id());
     let total = received.value.0.len();

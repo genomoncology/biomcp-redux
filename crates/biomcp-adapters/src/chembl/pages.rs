@@ -123,17 +123,8 @@ impl From<ReceivedMechanisms> for Mechanisms {
 }
 impl Mechanisms {
     pub(super) fn identities_admitted(&self) -> bool {
-        let accepted = self
-            .window
-            .rows
-            .iter()
-            .filter(|row| matches!(row.target_identity(), Ok(Some(_))))
-            .count();
-        let mut refusals = self.window.refusals();
-        if accepted < self.window.rows.len() {
-            refusals.include(crate::Refusal::Refused);
-        }
-        refusals.identities_admitted(accepted, self.window.received() as usize)
+        self.window
+            .identities_admitted_if(|row| matches!(row.target_identity(), Ok(Some(_))))
     }
 }
 impl Reply for Mechanisms {
