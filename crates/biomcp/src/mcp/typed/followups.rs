@@ -1,4 +1,5 @@
 //! Project only protocol-owned Steps; upstream text and query values remain data.
+use serde::Deserialize;
 use serde_json::{Value, json};
 
 pub(super) fn project(
@@ -17,11 +18,8 @@ pub(super) fn project(
         .and_then(Value::as_array)
         .is_some_and(|sources| {
             sources.iter().any(|source| {
-                source.get("state").and_then(Value::as_str) == Some("failed")
-                    && matches!(
-                        source.get("reason").and_then(Value::as_str),
-                        Some("deadline-exceeded" | "unavailable")
-                    )
+                biomcp_types::SourceOutcome::deserialize(source)
+                    .is_ok_and(|outcome| outcome.retryable())
             })
         });
     let failed = value.get("status").and_then(Value::as_str) == Some("failed");

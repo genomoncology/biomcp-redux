@@ -111,7 +111,7 @@ pub(super) fn text_value_patterns_match_parser_admissions() {
             "https://doi.org/10.1/a"],
         GeneInput => ["BRAF", " HGNC:1 ", "HGNC:0", "hgnc:1", "ENSGbad", "0001", "4294967296", "Gene alias"],
         SheetRows => ["1-1", "01-1", "1-4294967296"],
-        VariantRegion => ["chr1:1-2", "chr23:1-2", "chr1:01-2", "chr1:1-4294967296"],
+        VariantRegion => ["chr1:1-2", "chrM:1-2", "chrMT:1-2", "MT:1-2", "M:1-2", "chr23:1-2", "chr1:01-2", "chr1:1-4294967296"],
         MyVariantQuery => [" query ", " ", "a\u{0080}", "\u{0085}", "\u{feff}", &"a".repeat(4102), &"a".repeat(4103)],
     }
 }

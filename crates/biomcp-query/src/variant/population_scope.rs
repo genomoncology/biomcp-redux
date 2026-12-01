@@ -43,7 +43,7 @@ fn outside(notation: &str) -> bool {
         return false;
     };
     let reference = reference.split('(').next().unwrap_or(reference);
-    if body.starts_with("m.") || matches!(reference, "NC_012920.1" | "chrM" | "chrMT") {
+    if body.starts_with("m.") || mitochondrial(reference) {
         return true;
     }
     // HGVS repeat and copy counts follow the motif or the end of a range.
@@ -77,6 +77,15 @@ fn outside(notation: &str) -> bool {
         } => structural_span(start, end),
         _ => false,
     }
+}
+
+fn mitochondrial(reference: &str) -> bool {
+    biodata::Chromosome::new(25).is_some_and(|chromosome| {
+        biodata::parse_chromosome(reference) == Ok(chromosome)
+            || reference
+                .parse::<biodata::Accession>()
+                .is_ok_and(|accession| accession == chromosome.accession(biodata::Build::GRCh38))
+    })
 }
 
 // gnomAD classifies structural spans starting at 50 bp.

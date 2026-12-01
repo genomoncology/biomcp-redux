@@ -1,6 +1,7 @@
 # 1324 — stored-copy-age-check
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: feb3defb87541586d7726a0ddc7ffedbc85ef698
 
 Milestone: 10
 

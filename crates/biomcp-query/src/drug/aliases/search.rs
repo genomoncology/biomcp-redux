@@ -14,8 +14,8 @@ use biomcp_types::{DrugNameSelector, DrugSearch, DrugSource, Request};
 
 pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let deadline = lookup_deadline(cx);
-    let mut out = search_spelling(cx, query);
-    if query.offset() != 0 || !zero(&out, query.source()) {
+    let (mut out, hidden) = search_spelling(cx, query);
+    if hidden || query.offset() != 0 || !zero(&out, query.source()) {
         return out;
     }
     let Some(input) = query.query() else {
@@ -34,7 +34,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
                 return None;
             }
             let retry = query.with_name(name.clone());
-            let mut found = search_spelling(&within(cx, deadline.remaining()), &retry);
+            let (mut found, _) = search_spelling(&within(cx, deadline.remaining()), &retry);
             if zero(&found, query.source()) {
                 return None;
             }
@@ -81,7 +81,10 @@ fn zero(out: &Outcome, source: DrugSource) -> bool {
             .is_some_and(|page| page.total == 0 && page.returned == 0)
 }
 
-fn search_spelling(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
+fn search_spelling(cx: &Ctx<'_>, query: &DrugSearch) -> (Outcome, bool) {
+    if query.source() == DrugSource::WhoEml {
+        return super::super::who_eml::search(cx, query);
+    }
     let deadline = lookup_deadline(cx);
     let mut out = super::super::search(cx, query);
     if query.source() != DrugSource::Chembl
@@ -89,14 +92,14 @@ fn search_spelling(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         || query.offset() != 0
         || !zero(&out, query.source())
     {
-        return out;
+        return (out, false);
     }
     let Some(synonym) = crate::next::checked(
         query.with_name_selector(DrugNameSelector::Synonym),
         query.source().source(),
         &mut out.problems,
     ) else {
-        return out;
+        return (out, false);
     };
     let mut found = super::super::search(&within(cx, deadline.remaining()), &synonym);
     notice(
@@ -107,5 +110,5 @@ fn search_spelling(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
             query.query().map_or("", Text::as_str)
         ),
     );
-    found
+    (found, false)
 }

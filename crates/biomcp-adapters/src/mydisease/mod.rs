@@ -74,6 +74,8 @@ const LABELS: biomcp_fetch::Endpoint = SPEC
     .idempotent()
     .fresh(Freshness::Days(7));
 const LABEL_FIELDS: &str = "mondo.mondo,mondo.label,disease_ontology.doid,disease_ontology.name";
+
+pub(crate) const ABSENCE_SCOPE: &str = "MyDisease.info found no matching record. Cross-reference lookups require a matching MONDO record.";
 /// Whether an identifier is a MONDO concept or one that MyDisease resolves through a MONDO cross-reference.
 pub fn supported_id(id: &str) -> bool {
     NumericDiseaseId::parse(id).is_some()

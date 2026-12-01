@@ -1,5 +1,6 @@
 //! Check the completeness contract across all replayed entity replies and other commands.
-use biomcp_types::Reason;
+use biomcp_types::{Reason, SourceOutcome};
+use serde::Deserialize;
 use serde_json::Value;
 
 pub(super) fn check(reply: &Value) -> Result<(), String> {
@@ -92,7 +93,7 @@ fn replies(value: &Value) -> Result<(), String> {
     }
 }
 
-/// A reply whose reported reasons are permanent cannot offer a fresh retry.
+/// A fresh retry needs a source that can benefit from another read now.
 fn retry_steps(reply: &Value) -> Result<(), String> {
     let rows = reply
         .get("sources")
@@ -100,9 +101,16 @@ fn retry_steps(reply: &Value) -> Result<(), String> {
         .into_iter()
         .flatten();
     let reason = |row: &Value| -> Option<Reason> { row.get("reason")?.as_str()?.parse().ok() };
-    let mut reasons = rows.clone().filter_map(reason).peekable();
+    let mut reasons = rows
+        .clone()
+        .filter_map(|row| reason(row).map(|reason| (row, reason)))
+        .peekable();
     if reasons.peek().is_none()
-        || reasons.any(Reason::allows_retry)
+        || reasons.any(|(row, reason)| {
+            let waiting =
+                SourceOutcome::deserialize(row).is_ok_and(|source| source.publisher_wait());
+            reason.allows_retry(waiting)
+        })
         || rows
             .filter(|row| reason(row).is_none())
             .any(|row| row.get("state").and_then(Value::as_str) == Some("stale"))
@@ -115,7 +123,9 @@ fn retry_steps(reply: &Value) -> Result<(), String> {
             .and_then(Value::as_array)
             .is_some_and(|steps| steps.iter().any(fresh))
     }) {
-        return Err("next steps: a fresh retry is offered for permanent source reasons".into());
+        return Err(
+            "next steps: a fresh retry is offered when the source cannot be retried now".into(),
+        );
     }
     Ok(())
 }
