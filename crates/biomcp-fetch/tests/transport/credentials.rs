@@ -76,7 +76,10 @@ fn reflected_credentials_are_sent_but_refused_without_retry_or_public_disclosure
             (media.as_str(), "safe response body"),
         ] {
             let stub = Stub::new(500, media, body, None);
-            let spec = stub.spec(KeyUse::Required(credential(place)), Duration::from_secs(10));
+            let spec = stub.spec(
+                KeyUse::Required(credential(place)),
+                machine_wait(Duration::from_secs(10)),
+            );
             let mut config = FetchConfig::default();
             config
                 .secrets

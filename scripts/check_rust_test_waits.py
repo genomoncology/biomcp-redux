@@ -1,0 +1,180 @@
+"""Read Rust timing expressions across lines without matching comments or prose."""
+
+from bisect import bisect_right
+import re
+
+TOKENS = re.compile(
+    r'//[^\n]*|/\*.*?\*/|(?:b|c)?r(?P<hashes>\#*)"(?s:.*?)"(?P=hashes)|'
+    r'(?:b|c)?"(?:\\.|[^"\\])*"|b?\'(?:\\.|[^\'\\])\'|'
+    r'[a-zA-Z_][a-zA-Z_0-9]*|\d[\w.]*|::|[<>=!]=|&&|\|\||[^\s]',
+    re.DOTALL,
+)
+OPEN = {'(': ')', '[': ']', '{': '}'}
+CLOSE = set(OPEN.values())
+DURATION_CALLS = {
+    'deadline', 'command_deadline', 'source_command_deadline', 'source_budget',
+    'with_budget', 'start', 'bounded_budget', 'budget_for',
+    'recv_timeout', 'wait_timeout', 'wait_deadline', 'set_read_timeout', 'set_write_timeout',
+    'connect_timeout', 'with_reply_timeout', 'park_timeout', 'sleep', 'sleep_until',
+    'timeout_at', 'timeout', 'busy_timeout', 'register_timeout',
+}
+TIMING_FIELDS = re.compile(
+    r'(?:^|_)(?:budget|deadline|deadlines|timeout|timeouts|time_limit)(?:$|_(?:ms|seconds|secs)$)'
+    r'|^(?:mcp_queue_wait_seconds|transcript_fit_seconds)$'
+)
+CONFIG_IN_STRING = re.compile(
+    r'(?:^|[,{])\s*"((?:command_timeout|sync_timeout|transcript_fit|mcp_queue_wait)_seconds)"\s*:\s*([0-9.]+)'
+)
+CONSTRUCTORS = {'new', 'from_secs', 'from_millis', 'from_micros', 'from_nanos',
+                'from_secs_f32', 'from_secs_f64', 'from_hours', 'from_days'}
+
+
+def delimiters(tokens):
+    pairs = {}
+    opened = []
+    for index, token in enumerate(tokens):
+        if token in OPEN:
+            opened.append(index)
+        elif token in CLOSE and opened and OPEN[tokens[opened[-1]]] == token:
+            pairs[opened.pop()] = index
+    return pairs
+
+
+def test_indexes(path, tokens, end):
+    if ('/tests/' in path or '/biomcp-test-support/' in path
+            or path.endswith(('_tests.rs', '/tests.rs', '/native_contracts.rs'))):
+        return range(len(tokens))
+    selected = set()
+    for index in range(len(tokens) - 6):
+        if tokens[index:index + 7] != ['#', '[', 'cfg', '(', 'test', ')', ']']:
+            continue
+        stop = index + 7
+        while stop < len(tokens) and tokens[stop] not in ('{', ';'):
+            stop = end.get(stop, stop) + 1
+        if stop < len(tokens):
+            selected.update(range(index + 7, end.get(stop, stop) + 1))
+    return sorted(selected)
+
+
+def value_end(tokens, end, first, stops):
+    index = first
+    while index < len(tokens) and tokens[index] not in stops:
+        index = end.get(index, index) + 1
+    return index
+
+
+def call_end(tokens, end, index):
+    name = tokens[index]
+    if tokens[index + 1] != '(' or index + 1 not in end:
+        return None
+    previous = tokens[index - 2:index]
+    if name == 'start' and previous not in (['Deadline', '::'], ['CommandDeadline', '::']):
+        return None
+    if name == 'deadline' and (not previous or previous[-1] != '.'):
+        return None
+    if tokens[index - 1] == 'fn' or tokens[index + 2] in (')', 'None'):
+        return None
+    return end[index + 1] + 1
+
+
+def timing_span(tokens, end, index):
+    name = tokens[index]
+    next_token = tokens[index + 1]
+    if name == 'machine_wait' and next_token == '(' and tokens[index - 1] != 'fn':
+        return end[index + 1] + 1
+    if name in DURATION_CALLS and next_token == '(':
+        return call_end(tokens, end, index)
+    if name in {'"--timeout"', '"--time-limit"', '"--deadline"', '"--max-time"'} and next_token == ',':
+        return value_end(tokens, end, index + 2, {',', '}', ']', ')', ';'})
+    if name == 'Duration' and next_token == '::':
+        constructor = tokens[index + 2]
+        if constructor in CONSTRUCTORS and tokens[index + 3] == '(':
+            return end[index + 3] + 1
+        if constructor in {'ZERO', 'MAX'}:
+            return index + 3
+    if TIMING_FIELDS.search(name.strip('"')) and next_token == ':':
+        if tokens[index + 2] == 'None':
+            return None
+        if tokens[index + 2] in {'Duration', 'Option', 'bool', 'u32', 'u64', 'usize',
+                                  'NonZeroU32', 'NonZeroU64', 'HashMap', 'BTreeMap'} and (
+                tokens[index + 3] != '::' or tokens[index + 4] not in CONSTRUCTORS | {'ZERO', 'MAX'}):
+            return None
+        return value_end(tokens, end, index + 2, {',', '}', ')', ';'})
+    return None
+
+
+def is_machine_wait(tokens, end, index, stop):
+    name = tokens[index]
+    if name == 'machine_wait':
+        return True
+    first = index + 2
+    last = stop if tokens[index + 1] == ':' else stop - 1
+    if name in {'source_budget', 'source_command_deadline'}:
+        first = value_end(tokens, end, first, {','}) + 1
+    if tokens[first:first + 2] == ['Some', '('] and end[first + 1] == last - 1:
+        first += 2
+        last -= 1
+    for module in ('biomcp_test_support', 'wait'):
+        if tokens[first:first + 2] == [module, '::']:
+            first += 2
+    if last > first and tokens[last - 1] == ',':
+        last -= 1
+    if name == 'source_deadlines' and tokens[first] == '[':
+        suffix = tokens[end[first] + 1:last]
+        return suffix in ([], ['.', 'into', '(', ')']) and all(
+            source_deadline_waits(tokens, end, first))
+    return machine_value(tokens, end, first, last)
+
+
+def machine_value(tokens, end, first, last):
+    return (tokens[first:first + 2] == ['machine_wait', '(']
+            and end.get(first + 1) == last - 1)
+
+
+def source_deadline_waits(tokens, end, array):
+    index = array + 1
+    while index < end[array]:
+        if tokens[index] != '(':
+            yield False
+            return
+        close = end[index]
+        duration = value_end(tokens, end, index + 1, {','}) + 1
+        yield machine_value(tokens, end, duration, close)
+        index = close + 1 + (tokens[close + 1] == ',')
+
+
+def const_start(tokens, index):
+    first = index
+    while first >= 2 and tokens[first - 1] == '::':
+        first -= 2
+    if first >= 5 and tokens[first - 2:first] == ['Duration', '=']:
+        type_start = first - 2
+        while type_start >= 2 and tokens[type_start - 1] == '::':
+            type_start -= 2
+        if type_start >= 3 and tokens[type_start - 3] == 'const':
+            return type_start - 3
+    return index
+
+
+def rust_sites(path, content):
+    matches = [match for match in TOKENS.finditer(content)
+               if not match[0].startswith(('//', '/*'))]
+    tokens = [match[0] for match in matches]
+    end = delimiters(tokens)
+    lines = [match.start() for match in re.finditer(r'\n', content)]
+    covered = -1
+    for index in test_indexes(path, tokens, end):
+        if index < covered or index + 4 >= len(tokens):
+            continue
+        line = bisect_right(lines, matches[index].start()) + 1
+        stop = timing_span(tokens, end, index)
+        if stop is None or stop <= index + 1:
+            token = tokens[index].replace('\"', '"')
+            for setting in CONFIG_IN_STRING.finditer(token):
+                yield line + token.count('\n', 0, setting.start()), 'fixed', ' '.join(setting.groups())
+            continue
+        covered = stop
+        first = const_start(tokens, index) if tokens[index] == 'Duration' else index
+        expression_tokens = tokens[first:stop]
+        machine = is_machine_wait(tokens, end, index, stop)
+        yield line, 'machine' if machine else 'fixed', ' '.join(expression_tokens)

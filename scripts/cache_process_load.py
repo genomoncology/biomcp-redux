@@ -22,7 +22,7 @@ CACHE_PROCESS_ROUNDS = 12
 CACHE_PROCESS_AT_ONCE = 4
 HANG_GUARD_SECONDS = 3600
 CACHE_PROCESS = 'cache_process::concurrent_first_opens_and_distinct_writes_survive_into_a_new_process'
-FETCH_TESTS = ('cache', 'retries', 'transport', 'quotas', 'grpc_worker', 'grpc_persistence', 'bundle', 'batch', 'double_gzip', 'record')
+FETCH_TESTS = ('cache', 'retries', 'transport', 'quotas', 'grpc_worker', 'grpc_persistence', 'bundle', 'batch', 'double_gzip', 'record', 'post')
 QUERY_TESTS = ('article_rights', 'article_search', 'gene_resolution', 'health')
 PYTHON_MODULES = (
     'release.test_toolchain', 'release.test_tools', 'release.test_linux', 'release.test_mutations',
@@ -145,6 +145,8 @@ def checks():
     listed.update({f'fetch/{name}': ('fetch', name) for name in FETCH_TESTS})
     listed.update({f'query/{name}': ('query', name) for name in QUERY_TESTS})
     listed['fetch/dns-deadline'] = ('biomcp_fetch', 'grpc::control::tests::stalled_dns_returns_at_deadline_without_starting_a_stream')
+    listed['fetch/quota-expiry'] = ('biomcp_fetch', 'quota::limiter::tests')
+    listed['fetch/retry-after-parser'] = ('biomcp_fetch', 'retry_after_boundaries_accept_only_seconds_and_http_dates')
     listed['cases/http-call-unit'] = ('biomcp/unit', 'mcp::http::call::tests')
     listed['query/store-privacy'] = (
         'biomcp_query', 'public_stores_remain_shared_and_legacy_licensed_rows_require_ownership')

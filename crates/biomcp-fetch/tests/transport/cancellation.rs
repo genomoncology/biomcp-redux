@@ -29,7 +29,7 @@ mod sessions {
         Certificates, Destinations, Fetch, FetchConfig, Input, KeyUse, Network, Quota, Rate, Read,
         Secret, Secrets, SourceKey, SourceSpec, Terms,
     };
-    use biomcp_test_support::network_stub::Stub;
+    use biomcp_test_support::{network_stub::Stub, wait::machine_wait};
     use biomcp_types::{Source, Use};
     use std::time::Duration;
 

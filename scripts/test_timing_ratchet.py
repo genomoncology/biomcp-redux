@@ -1,0 +1,74 @@
+"""A bare limit fails at the actual source line regardless of its spelling."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from check_test_waits import check, read_audit
+
+
+class TimingRatchet(unittest.TestCase):
+    def test_planted_limits_in_rust_python_and_cases_fail_the_ratchet(self):
+        samples = {
+            'crates/example/src/command.rs': """
+fn production() { let _ = fetch.deadline(Duration::from_secs(2)); }
+#[cfg(test)]
+mod unit {
+    fn with_fixed_limit() {
+        let _ = fetch.deadline(
+            Duration::from_secs(3),
+        );
+        let _ = fetch.command_deadline(LIMIT);
+        let _ = fetch.source_command_deadline(&SPEC, LIMIT);
+        let _ = Context { budget: Duration::from_secs(4) };
+        let _ = Settings { source_deadlines: [(Source::One, LIMIT)].into() };
+        let _ = fetch.deadline(machine_wait(Duration::from_secs(5)));
+        let _ = Settings {
+            source_deadlines: [(Source::One, machine_wait(Duration::from_secs(6)))].into(),
+        };
+    }
+}
+""",
+            'release/test_example.py': """
+subprocess.run(['biomcp', '--timeout', '7'],
+               timeout=8)
+child.wait(timeout=machine_wait(9))
+""",
+            'tests/cases/example.yaml': """config: {"command_timeout_seconds": 10}
+""",
+        }
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, source in samples.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(source)
+            failures = check(root, {}, False)
+        messages = '\n'.join(failures)
+        for name, numbers in [
+            ('crates/example/src/command.rs', (6, 9, 10, 11, 12)),
+            ('release/test_example.py', (2, 3)),
+            ('tests/cases/example.yaml', (1,)),
+        ]:
+            for number in numbers:
+                self.assertIn(f'{name}:{number}: classify fixed test limit', messages)
+        self.assertEqual(len(failures), 8, messages)
+
+    def test_bare_waits_cannot_reuse_one_stress_entry_twice(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / 'scripts/test_example.py'
+            path.parent.mkdir()
+            path.write_text('child.wait(timeout=3)\nchild.wait(timeout=3)\n')
+            audit = root / 'audit.tsv'
+            audit.write_text('scripts/test_example.py\t1\ttimeout=3\tproduct test: forces expiry\n')
+            with self.assertRaisesRegex(ValueError, 'missing stress checks'):
+                read_audit(audit, {})
+            recorded = read_audit(audit, {'test': object()})
+            failures = check(root, recorded, False)
+        self.assertEqual(len(failures), 1, failures)
+        self.assertIn('scripts/test_example.py:2', failures[0])
+
+
+if __name__ == '__main__':
+    unittest.main()

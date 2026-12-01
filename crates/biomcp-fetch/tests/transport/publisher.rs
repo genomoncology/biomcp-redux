@@ -5,7 +5,7 @@ fn publisher_destinations_refuse_private_hosts_and_applicable_proxies_before_con
     let stub = Stub::new(200, "application/pdf", "%PDF-owned", None);
     let spec = Box::leak(Box::new(SourceSpec {
         destinations: biomcp_fetch::Destinations::PublisherPdf,
-        ..*stub.spec(KeyUse::None, Duration::from_secs(5))
+        ..*stub.spec(KeyUse::None, machine_wait(Duration::from_secs(5)))
     }));
     for url in [
         "http://127.0.0.1/file.pdf",
@@ -68,7 +68,7 @@ fn pdf_document_media_asks_for_a_pdf() -> Result<(), Box<dyn std::error::Error>>
     // FDA answered `Accept: application/octet-stream` with HTTP 406 and served
     // `application/pdf` (pm job j40668), so PDF reads name the PDF media type.
     let stub = Stub::new(200, "application/pdf", "%PDF-owned", None);
-    let spec = stub.spec(KeyUse::None, Duration::from_secs(5));
+    let spec = stub.spec(KeyUse::None, machine_wait(Duration::from_secs(5)));
     let fetch = Fetch::open(FetchConfig::default())?;
     let bytes = fetch
         .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))

@@ -107,8 +107,12 @@ lint-tools:
 lint-rustdoc:
 	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked --keep-going
 
-ratchets: plain-cli-build
+.PHONY: test-wait-check
+test-wait-check:
 	$(PYTHON) scripts/check_test_waits.py
+	$(PYTHON) scripts/test_timing_ratchet.py
+
+ratchets: test-wait-check plain-cli-build
 	cargo test --locked -p biomcp --test ratchets $(TEST_THREADS)
 
 test:
@@ -293,7 +297,7 @@ ifeq ($(filter --list,$(STRESS_ARGS)),)
 		--test cases --test tools --test cache --test retries --test transport --test quotas \
 		--test grpc_worker --test grpc_persistence --test bundle --test article_search --test gene_resolution \
 		--test article_rights --test health \
-		--test batch --test double_gzip --test record \
+		--test batch --test double_gzip --test record --test post \
 		--message-format=json > target/stress/build.jsonl
 	cargo test --locked -p biomcp-fetch -p biomcp-query --lib --no-run \
 		--message-format=json >> target/stress/build.jsonl
