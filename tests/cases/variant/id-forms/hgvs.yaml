@@ -92,7 +92,9 @@
         "--query",
         "NM_004333.4:c.1799T>A",
         "--source",
-        "myvariant"
+        "myvariant",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/result/source_query": "NM_004333.4:c.1799T>A",

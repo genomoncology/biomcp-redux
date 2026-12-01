@@ -63,6 +63,7 @@ pub(super) fn get<'a>(
             rejection: None,
         },
         &out.sources,
+        body.build,
     );
     out
 }
@@ -167,7 +168,7 @@ fn attach<'a>(
     {
         merge_sources(&mut exact.sources, std::mem::take(&mut discovery.sources));
         status::append(&mut exact.problems, std::mem::take(&mut discovery.problems));
-        exact.body = super::reply(query, card, &exact.sources);
+        exact.body = super::reply(query, card, &exact.sources, None);
         return Some(exact);
     }
     // Keep the discoverable candidate and the exact request if attaching a section failed.

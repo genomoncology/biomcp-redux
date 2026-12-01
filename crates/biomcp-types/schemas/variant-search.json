@@ -98,7 +98,7 @@
   "properties": {
     "build": {
       "$ref": "#/$defs/Build",
-      "description": "Optional caller assembly sent to MyVariant; regions; help search variant\nOptional caller assembly sent to MyVariant; regions require it explicitly."
+      "description": "MyVariant assembly. Default GRCh38. Required for regions; help search variant\nMyVariant assembly. Default GRCh38. Required for regions."
     },
     "classification": {
       "$ref": "#/$defs/Text",

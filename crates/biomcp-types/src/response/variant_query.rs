@@ -1,4 +1,4 @@
-use crate::{Source, VariantGet, VariantNamespace};
+use crate::{Build, Source, VariantGet, VariantNamespace};
 use serde::{Deserialize, Serialize};
 
 /// Variant request with any assembly default that changed the source request.
@@ -11,6 +11,9 @@ pub struct VariantGetQuery {
     /// True when BioMCP selected the echoed assembly for MyVariant.
     #[serde(skip_serializing_if = "Option::is_none")]
     build_defaulted: Option<bool>,
+    /// MyVariant index used when it differs from the explicitly requested build.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    myvariant_index: Option<Build>,
     /// Population lookup scope as dataset selector/release.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     dataset: Option<String>,
@@ -21,6 +24,7 @@ impl VariantGetQuery {
         query: VariantGet,
         source: Source,
         outcome: Option<&crate::SourceOutcome>,
+        myvariant_build: Option<Build>,
         dataset: Option<String>,
     ) -> Self {
         let defaulted = source == Source::MyVariant
@@ -30,12 +34,13 @@ impl VariantGetQuery {
                 VariantNamespace::Rs | VariantNamespace::ClinVar | VariantNamespace::Protein
             );
         Self {
-            query: if defaulted {
-                query.with_myvariant_build()
-            } else {
-                query
-            }
-            .answered_query(outcome),
+            myvariant_index: myvariant_build.filter(|index| {
+                source == Source::MyVariant && query.build().is_some_and(|build| build != *index)
+            }),
+            query: query.answered_query(
+                outcome,
+                defaulted.then_some(myvariant_build.unwrap_or(VariantGet::DEFAULT_BUILD)),
+            ),
             build_defaulted: defaulted.then_some(true),
             dataset,
         }

@@ -93,7 +93,9 @@
         "--query",
         "CA123643",
         "--source",
-        "myvariant"
+        "myvariant",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/result/source_query": "CA123643",

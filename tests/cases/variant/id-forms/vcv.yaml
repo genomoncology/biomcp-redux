@@ -93,7 +93,9 @@
         "--query",
         "VCV000013961",
         "--source",
-        "myvariant"
+        "myvariant",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/result/source_query": "VCV000013961",
