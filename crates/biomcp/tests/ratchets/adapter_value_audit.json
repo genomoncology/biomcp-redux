@@ -113,30 +113,6 @@
       "reason": "Parsing the caller query only chooses an exact-accession selector versus literal-name search; malformed source row identities are isolated with problems."
     },
     {
-      "path": "crates/biomcp-adapters/src/cellosaurus/sections.rs",
-      "site": "variation: : reference . accession . as_str ( ) . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "cellosaurus",
-      "reason": "A rejected optional HGNC interpretation now reports sequence-variation-list.xref-list.accession without losing the native cross-reference or variation."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/cellosaurus/sections.rs",
-      "site": "variation: : references . into ( ) , provenance : row . source_list . unwrap_or_default ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "cellosaurus",
-      "reason": "A rejected optional HGNC interpretation now reports sequence-variation-list.xref-list.accession without losing the native cross-reference or variation."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/complex_portal/map.rs",
-      "site": "members: \"participants.protein\" , UniProtIsoform : : new ( & r . identifier ) . ok ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "complex_portal",
-      "reason": "Protein projection and cross-reference parsing feed Problems::required with their participant field; invalid values are omitted with a problem"
-    },
-    {
       "path": "crates/biomcp-adapters/src/complex_portal/map.rs",
       "site": "members: x . database , x . identifier ) . parse ( ) . ok ( )",
       "maximum": 1,
@@ -155,7 +131,7 @@
     {
       "path": "crates/biomcp-adapters/src/ctgov/detail.rs",
       "site": "file line limit",
-      "maximum": 394,
+      "maximum": 384,
       "class": "pending_audit",
       "owner": "ctgov",
       "reason": "Existing adapter violation awaits its family audit"
@@ -185,84 +161,12 @@
       "reason": "The optional revision comes from internal bundle provenance; it is not an upstream row field."
     },
     {
-      "path": "crates/biomcp-adapters/src/ddinter/bundle.rs",
-      "site": "selected: name ) | identity : : identity ( key , name ) . ok ( )",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "ddinter",
-      "reason": "Only checked native drug identities enter candidates and selected headers; names and interaction level now admit bad present metadata with precise native-field problems."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/ddinter/identity.rs",
-      "site": "candidates: seen . insert ( id . to_owned ( ) ) & & let Ok ( identity ) = identity ( id , name ) { items . push",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "ddinter",
-      "reason": "Only checked native drug identities enter candidates and selected headers; names and interaction level now admit bad present metadata with precise native-field problems."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/ddinter/raw.rs",
-      "site": "adapter serde refusal: [ serde ( deny_unknown_fields ) ] struct Fields { # [ serde ( rename = \"DDInterID_A\" ) ]",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "ddinter",
-      "reason": "Removed unknown-column refusal; pair IDs remain strict and bad names or level retain native interactions with field problems."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/drug_sources/date.rs",
-      "site": "received_date: = 12 { for day in 1 . . = 31 { if let Ok ( date ) = biodata : : PartialDate : : new ( year",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "drug_sources",
-      "reason": "Calendar enumeration skips impossible day/month combinations while converting an internal retrieval epoch; this is not a provider-field conversion."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/drugsfda/raw.rs",
-      "site": "adapter serde refusal: [ serde ( deny_unknown_fields ) ] pub ( super ) struct Absence { code : String , message",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "drugsfda",
-      "reason": "The exact native no-match error is a protocol envelope; an unsupported error shape cannot establish record absence"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/ema/map.rs",
-      "site": "event: ( AuthorizationDate { role : Text : : new ( key ) . ok ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "ema",
-      "reason": "EMA metadata, date roles and release timestamps preserve the medicine and disclose one source-field problem; generated record identifiers are checked drug identities."
-    },
-    {
       "path": "crates/biomcp-adapters/src/ema/mod.rs",
       "site": "fields: mapped : : text ( & id . to_string ( ) ) . ok ( )",
       "maximum": 1,
       "class": "migrated",
       "owner": "ema",
       "reason": "EMA metadata, date roles and release timestamps preserve the medicine and disclose one source-field problem; generated record identifiers are checked drug identities."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/ema/raw.rs",
-      "site": "keys: name | vec ! [ name . into ( ) ] ) . unwrap_or_default ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "ema",
-      "reason": "EMA metadata, date roles and release timestamps preserve the medicine and disclose one source-field problem; generated record identifiers are checked drug identities."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/faers/raw.rs",
-      "site": "adapter serde refusal: [ serde ( deny_unknown_fields ) ] pub ( super ) struct Absence { code : String , message",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "faers",
-      "reason": "The exact native no-match error is a protocol envelope; an unsupported error shape cannot establish record absence"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/fda_510k/raw.rs",
-      "site": "adapter serde refusal: [ serde ( deny_unknown_fields ) ] pub ( super ) struct Absence { code : String , message",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "fda_510k",
-      "reason": "The exact native no-match error is a protocol envelope; an unsupported error shape cannot establish record absence"
     },
     {
       "path": "crates/biomcp-adapters/src/fda_cdx/identity.rs",
@@ -313,14 +217,6 @@
       "reason": "Problem provenance is formed locally from the checked snapshot and physical table row position; this conversion never admits or drops a source cell value"
     },
     {
-      "path": "crates/biomcp-adapters/src/fda_device_recall/raw.rs",
-      "site": "adapter serde refusal: [ serde ( deny_unknown_fields ) ] pub ( super ) struct Absence { code : String , message",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "fda_device_recall",
-      "reason": "The exact native no-match error is a protocol envelope; an unsupported error shape cannot establish record absence"
-    },
-    {
       "path": "crates/biomcp-adapters/src/fda_drug_recall/map.rs",
       "site": "date: . get ( . . 4 ) ? . parse ( ) . ok ( )",
       "maximum": 1,
@@ -353,22 +249,6 @@
       "reason": "Malformed optional recall date values emit a source problem for the exact recall and date field; the native-card-and-problem case checks omission and reporting"
     },
     {
-      "path": "crates/biomcp-adapters/src/fda_drug_recall/raw.rs",
-      "site": "adapter serde refusal: [ serde ( deny_unknown_fields ) ] pub ( super ) struct Absence { code : String , message",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "fda_drug_recall",
-      "reason": "The exact native no-match error is a protocol envelope; an unsupported error shape cannot establish record absence"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/fda_pma/raw.rs",
-      "site": "adapter serde refusal: [ serde ( deny_unknown_fields ) ] pub ( super ) struct Absence { code : String , message",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "fda_pma",
-      "reason": "The exact native no-match error is a protocol envelope; an unsupported error shape cannot establish record absence"
-    },
-    {
       "path": "crates/biomcp-adapters/src/gnomad/raw.rs",
       "site": "check: ) ; let errors = self . errors . as_deref ( ) . unwrap_or_default ( )",
       "maximum": 1,
@@ -377,28 +257,12 @@
       "reason": "GraphQL successful responses may omit errors (https://spec.graphql.org/October2021/#sec-Errors); absent errors is empty only after alias count and exact missing-gene/error agreement checks"
     },
     {
-      "path": "crates/biomcp-adapters/src/gtr/get.rs",
-      "site": "get: ( | v | map : : methods ( v ) ) . unwrap_or_default ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "gtr",
-      "reason": "An absent selected version has no independent method lists; present version cells are split as native text and no parse result is defaulted."
-    },
-    {
       "path": "crates/biomcp-adapters/src/gtr/map.rs",
       "site": "relation: . parse : : < biodata : : NcbiGeneId > ( ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "gtr",
       "reason": "The native gene-or-SNOMED cell is retained as native_gene_or_snomed_ct_id when it is not a GeneID; the independent checked gene label remains, and a row without either gene identity is refused with gene_symbol."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/gwas/get/study.rs",
-      "site": "card: to_string ( ) . parse : : < Pmid > ( ) . ok ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "gwas",
-      "reason": "Bad present association/study/context metadata is omitted with source-record field problems. Exact p-value admission excludes only unprovable threshold candidates and retains native received offsets."
     },
     {
       "path": "crates/biomcp-adapters/src/gwas/map.rs",
@@ -617,14 +481,6 @@
       "reason": "Shared policy owner records rejected optional values; missing problem provenance stays absent"
     },
     {
-      "path": "crates/biomcp-adapters/src/maude/raw.rs",
-      "site": "adapter serde refusal: [ serde ( deny_unknown_fields ) ] pub ( super ) struct Absence { code : String , message",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "maude",
-      "reason": "The exact native no-match error is a protocol envelope; an unsupported error shape cannot establish record absence"
-    },
-    {
       "path": "crates/biomcp-adapters/src/monarch/map.rs",
       "site": "qualifiers: { let mut qualifiers = raw . qualifiers . take ( ) . unwrap_or_default ( )",
       "maximum": 1,
@@ -665,22 +521,6 @@
       "reason": "Collection defaults represent absent optional metadata after wrapped fields and members have been mapped with precise problems; requested endpoint closure checks stay strict."
     },
     {
-      "path": "crates/biomcp-adapters/src/monarch/mod.rs",
-      "site": "associations: ! = & id & & ! closure . as_deref ( ) . unwrap_or_default ( )",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "monarch",
-      "reason": "A native expansion must prove the requested endpoint through its closure before cache admission; missing proof is a request identity failure."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/mychem/map.rs",
-      "site": "aliases_for: c . synonyms . as_ref ( ) . map ( strings ) . unwrap_or_default ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "mychem",
-      "reason": "Optional alias and reference collections are absent only after component fields and members have been normalized with source-record problems."
-    },
-    {
       "path": "crates/biomcp-adapters/src/mychem/map.rs",
       "site": "aliases_for: extend ( values . as_ref ( ) . map ( strings ) . unwrap_or_default ( )",
       "maximum": 1,
@@ -713,14 +553,6 @@
       "reason": "The xref_id caller reports each failed target parse with its component-qualified xref field before omitting that reference"
     },
     {
-      "path": "crates/biomcp-adapters/src/mydisease/raw.rs",
-      "site": "matches: as_str ( ) . parse : : < Curie > ( ) . ok ( )",
-      "maximum": 2,
-      "class": "identity_refusal",
-      "owner": "mydisease",
-      "reason": "Alias admission requires a source-provided cross-reference that parses and exactly matches the requested CURIE"
-    },
-    {
       "path": "crates/biomcp-adapters/src/mygene/map.rs",
       "site": "interval: : Span0 : : new ( start - 1 , end ) . ok ( )",
       "maximum": 1,
@@ -743,22 +575,6 @@
       "class": "identity_refusal",
       "owner": "mygene",
       "reason": "The returned NCBI Gene identity must match the submitted join key; failure refuses that source record with entrez_id disclosure"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/mygene/map.rs",
-      "site": "summary: date = PartialDate : : new ( year . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "mygene",
-      "reason": "An unrecognized optional RefSeq attribution marker preserves the complete original summary text without inventing a date"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/mygene/map.rs",
-      "site": "summary: ok ( ) ? , Some ( month ) , None ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "mygene",
-      "reason": "An unrecognized optional RefSeq attribution marker preserves the complete original summary text without inventing a date"
     },
     {
       "path": "crates/biomcp-adapters/src/myvariant/map.rs",
@@ -785,28 +601,12 @@
       "reason": "A failed reference qualification refuses measurement rows and unqualified() emits subject_qualification; the source record is not represented with a guessed subject"
     },
     {
-      "path": "crates/biomcp-adapters/src/myvariant/measurements/map.rs",
-      "site": "project: . parse : : < biodata : : Chromosome > ( ) . ok ( )",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "myvariant",
-      "reason": "A failed reference qualification refuses measurement rows and unqualified() emits subject_qualification; the source record is not represented with a guessed subject"
-    },
-    {
       "path": "crates/biomcp-adapters/src/myvariant/population.rs",
       "site": "candidates: as_str ( ) . parse : : < VariantId > ( ) . ok ( )",
       "maximum": 1,
       "class": "migrated",
       "owner": "myvariant",
       "reason": "A malformed nested CA identity is omitted with the existing clingen.caid field problem; the checked MyVariant record and other identities remain available"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/myvariant/raw.rs",
-      "site": "check: ) . is_ok_and ( | i | i . namespace ( ) . ok ( )",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "myvariant",
-      "reason": "The namespace conversion only validates native record identity; a failed conversion refuses this identity and cannot admit it as a record"
     },
     {
       "path": "crates/biomcp-adapters/src/myvariant/search_build.rs",
@@ -834,107 +634,11 @@
     },
     {
       "path": "crates/biomcp-adapters/src/nci/mod.rs",
-      "site": "adapter serde refusal: [ serde ( default ) ] # [ serde ( deserialize_with = \"crate::strict_input::deserialize\" ) ] diseases : Vec",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "nci",
-      "reason": "Native nonidentity fields now pass through Field and Problems before projection; malformed collections or members are omitted with a named field problem while record identity remains checked"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/nci/mod.rs",
-      "site": "adapter serde refusal: [ serde ( default ) ] # [ serde ( deserialize_with = \"crate::strict_input::deserialize\" ) ] interventions : Vec",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "nci",
-      "reason": "Native nonidentity fields now pass through Field and Problems before projection; malformed collections or members are omitted with a named field problem while record identity remains checked"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/nci/mod.rs",
-      "site": "adapter serde refusal: [ serde ( default ) ] # [ serde ( deserialize_with = \"crate::strict_input::deserialize\" ) ] outcome_measures : Vec",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "nci",
-      "reason": "Native nonidentity fields now pass through Field and Problems before projection; malformed collections or members are omitted with a named field problem while record identity remains checked"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/nci/mod.rs",
-      "site": "adapter serde refusal: [ serde ( default ) ] arms : Vec < Arm > , # [ serde ( default",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "nci",
-      "reason": "Native nonidentity fields now pass through Field and Problems before projection; malformed collections or members are omitted with a named field problem while record identity remains checked"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/nci/mod.rs",
-      "site": "adapter serde refusal: type : Option < Text > , # [ serde ( default ) ] # [ serde ( deserialize_with = \"crate::strict_input::deserialize\" ) ] interventions : Vec",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "nci",
-      "reason": "Native nonidentity fields now pass through Field and Problems before projection; malformed collections or members are omitted with a named field problem while record identity remains checked"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/nci/mod.rs",
       "site": "search: | | value . parse : : < usize > ( ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "nci",
       "reason": "This value is a locally constructed request page size, not an upstream record field; the explicit default bounds native page admission"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/ols/map.rs",
-      "site": "iri_id: ) ? ; format ! ( \"{prefix}:{local}\" ) . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "ols",
-      "reason": "Reference target conversions feed Problems::required for the received consider, replacement or xref field; invalid targets are omitted with a problem"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/ols/map.rs",
-      "site": "iri_id: . ok ( ) } else { value . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "ols",
-      "reason": "Reference target conversions feed Problems::required for the received consider, replacement or xref field; invalid targets are omitted with a problem"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/ols/map.rs",
-      "site": "xrefs: = > { format ! ( \"{database}:{id}\" ) . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "ols",
-      "reason": "Reference target conversions feed Problems::required for the received consider, replacement or xref field; invalid targets are omitted with a problem"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/ols/map.rs",
-      "site": "xrefs: Some ( id ) = id else { continue ; } ; let Ok ( predicate ) = \"oboInOwl:hasDbXref\" . parse ( ) else { continue ; }",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "ols",
-      "reason": "The fixed oboInOwl:hasDbXref predicate is a valid constant; native xref fields already disclose rejected values."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/openfda_label/map.rs",
-      "site": "header: : Some ( self . openfda . brand_name . as_deref ( ) . unwrap_or_default ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "openfda_label",
-      "reason": "Native nonidentity fields now pass through Field and Problems before projection; malformed collections or members are omitted with a named field problem while record identity remains checked"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/openfda_label/map.rs",
-      "site": "header: | | { self . openfda . generic_name . as_deref ( ) . unwrap_or_default ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "openfda_label",
-      "reason": "Native nonidentity fields now pass through Field and Problems before projection; malformed collections or members are omitted with a named field problem while record identity remains checked"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/openfda_label/raw.rs",
-      "site": "adapter serde refusal: [ serde ( deny_unknown_fields ) ] pub ( super ) struct Absence { code : String , message",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "openfda_label",
-      "reason": "The exact native no-match error is a protocol envelope; an unsupported error shape cannot establish record absence"
     },
     {
       "path": "crates/biomcp-adapters/src/pmc_oa/location.rs",
@@ -978,22 +682,6 @@
     },
     {
       "path": "crates/biomcp-adapters/src/pubmed/map.rs",
-      "site": "month: - > Result < u8 , biomcp_fetch : : BadReply > { if let Ok ( month ) = value . parse ( ) { return Ok (",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "pubmed",
-      "reason": "The shared problem context reports malformed collection shapes and members; month parsing returns a checked date error through that context"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/pubmed/map.rs",
-      "site": "month: | m | u8 : : try_from ( m + 1 ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "pubmed",
-      "reason": "Bounded collection length or month-table index conversion cannot reject optional provider text"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/pubmed/map.rs",
       "site": "publication_types: . required ( \"types\" , v . value ( ) ) ) . unwrap_or_default ( )",
       "maximum": 1,
       "class": "migrated",
@@ -1017,46 +705,6 @@
       "reason": "The optional identifier conversion is followed by its explicit named problem when admission fails"
     },
     {
-      "path": "crates/biomcp-adapters/src/raw.rs",
-      "site": "chromosome: ; match value { \"M\" = > \"MT\" . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "raw.rs",
-      "reason": "This shared chromosome parser returns a checked optional identity to its owning callers. Fixed native aliases parse known canonical chromosomes; callers own rejected-field disclosure."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/raw.rs",
-      "site": "chromosome: ok ( ) , \"23\" = > \"X\" . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "raw.rs",
-      "reason": "This shared chromosome parser returns a checked optional identity to its owning callers. Fixed native aliases parse known canonical chromosomes; callers own rejected-field disclosure."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/raw.rs",
-      "site": "chromosome: ok ( ) , \"24\" = > \"Y\" . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "raw.rs",
-      "reason": "This shared chromosome parser returns a checked optional identity to its owning callers. Fixed native aliases parse known canonical chromosomes; callers own rejected-field disclosure."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/raw.rs",
-      "site": "chromosome: ok ( ) , \"25\" = > \"MT\" . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "raw.rs",
-      "reason": "This shared chromosome parser returns a checked optional identity to its owning callers. Fixed native aliases parse known canonical chromosomes; callers own rejected-field disclosure."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/raw.rs",
-      "site": "chromosome: ok ( ) , _ = > value . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "raw.rs",
-      "reason": "This shared chromosome parser returns a checked optional identity to its owning callers. Fixed native aliases parse known canonical chromosomes; callers own rejected-field disclosure."
-    },
-    {
       "path": "crates/biomcp-adapters/src/reactome/discovery.rs",
       "site": "card: : mapped : : text ( id . as_str ( ) ) . ok ( )",
       "maximum": 1,
@@ -1074,27 +722,11 @@
     },
     {
       "path": "crates/biomcp-adapters/src/reactome/map.rs",
-      "site": "identity: . parse : : < biodata : : ReactomeId > ( ) . ok ( )",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "reactome",
-      "reason": "The typed pathway ID admits the native row identity; failure rejects the row and the caller preserves its identity problem"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/reactome/map.rs",
       "site": "literature: v | biodata : : Pmid : : new ( v ) . ok ( )",
       "maximum": 1,
       "class": "migrated",
       "owner": "reactome",
       "reason": "Header, name, version, metadata and literature parse results feed Problems::required or optional with the received field; valid sibling values remain"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/reactome/mod.rs",
-      "site": "pathways: 0 { let id = row . st_id . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "reactome",
-      "reason": "The typed pathway ID admits the native row identity; failure rejects the row and the caller preserves its identity problem"
     },
     {
       "path": "crates/biomcp-adapters/src/reactome/relations.rs",
@@ -1121,28 +753,12 @@
       "reason": "Calendar enumeration skips impossible day/month combinations while converting internal transport provenance; no provider value is silently dropped."
     },
     {
-      "path": "crates/biomcp-adapters/src/registry.rs",
-      "site": "file line limit",
-      "maximum": 454,
-      "class": "migrated",
-      "owner": "registry.rs",
-      "reason": "Split bounded probe declarations into registry/probe.rs while preserving the public registry API and its publisher policies."
-    },
-    {
       "path": "crates/biomcp-adapters/src/registry/records.rs",
       "site": "record_url: : Write ; write ! ( & mut encoded , \"%{byte:02X}\" ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "registry",
       "reason": "Percent encoding writes hexadecimal bytes to an owned String; its formatting write cannot fail and drops no provider field."
-    },
-    {
-      "path": "crates/biomcp-adapters/src/seer/mod.rs",
-      "site": "catalog: = site . value . to_string ( ) . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "seer",
-      "reason": "Native catalog IDs and year row identities are isolated; bad labels, active flags and numeric estimates retain valid sibling rows with field problems."
     },
     {
       "path": "crates/biomcp-adapters/src/uniprot/entry/sections_map.rs",
@@ -1175,38 +791,6 @@
       "class": "identity_refusal",
       "owner": "uniprot",
       "reason": "Invalid native feature boundaries reach features.location disclosure and refuse only that coordinate-bearing feature member"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/uniprot/sequence.rs",
-      "site": "parse: ; let sequence = AminoAcids : : new ( & sequence ) . ok ( )",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "uniprot",
-      "reason": "Direct FASTA admission checks the exact accession, human source header, UTF-8 residues and representable sequence length before returning the one sequence record"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/uniprot/sequence.rs",
-      "site": "parse: text = std : : str : : from_utf8 ( bytes ) . ok ( )",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "uniprot",
-      "reason": "Direct FASTA admission checks the exact accession, human source header, UTF-8 residues and representable sequence length before returning the one sequence record"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/uniprot/sequence.rs",
-      "site": "parse: try_from ( sequence . as_str ( ) . len ( ) ) . ok ( )",
-      "maximum": 1,
-      "class": "identity_refusal",
-      "owner": "uniprot",
-      "reason": "Direct FASTA admission checks the exact accession, human source header, UTF-8 residues and representable sequence length before returning the one sequence record"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/who_ivd/raw.rs",
-      "site": "adapter serde refusal: [ serde ( deny_unknown_fields ) ] pub ( super ) struct Native { # [ serde ( rename",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "who_ivd",
-      "reason": "Removed unknown-column refusal. NativeCsv delivers every valid cell as an exact String, including empty cells; UTF-8, header and row-width failures are wire protocol failures."
     },
     {
       "path": "crates/biomcp-adapters/src/wikipathways/gpml_raw.rs",
@@ -1271,14 +855,6 @@
       "class": "legitimate_absence",
       "owner": "article",
       "reason": "A local size, offset or signed transport timestamp converts to an optional bounded representation; the owning caller retains the existing absence or local failure path on overflow."
-    },
-    {
-      "path": "crates/biomcp-query/src/article/get.rs",
-      "site": "get: or ( status : : local ( e ) ) ; } if let Ok ( found ) = & result { for id in found { if",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "article",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
       "path": "crates/biomcp-query/src/article/named.rs",
@@ -1399,30 +975,6 @@
       "class": "migrated",
       "owner": "article",
       "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/article/text.rs",
-      "site": "find: = u32 : : try_from ( page . len ( ) ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "article",
-      "reason": "A local size, offset or signed transport timestamp converts to an optional bounded representation; the owning caller retains the existing absence or local failure path on overflow."
-    },
-    {
-      "path": "crates/biomcp-query/src/article/text.rs",
-      "site": "find: = u64 : : try_from ( hits . len ( ) ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "article",
-      "reason": "A local size, offset or signed transport timestamp converts to an optional bounded representation; the owning caller retains the existing absence or local failure path on overflow."
-    },
-    {
-      "path": "crates/biomcp-query/src/article/text.rs",
-      "site": "find: = usize : : try_from ( query . offset ( ) ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "article",
-      "reason": "A local size, offset or signed transport timestamp converts to an optional bounded representation; the owning caller retains the existing absence or local failure path on overflow."
     },
     {
       "path": "crates/biomcp-query/src/article/text.rs",
@@ -1609,22 +1161,6 @@
       "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
-      "path": "crates/biomcp-query/src/disease/monarch.rs",
-      "site": "get: and_then ( | value | u64 : : try_from ( value ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "disease",
-      "reason": "A local size, offset or signed transport timestamp converts to an optional bounded representation; the owning caller retains the existing absence or local failure path on overflow."
-    },
-    {
-      "path": "crates/biomcp-query/src/disease/monarch.rs",
-      "site": "get: local = error . and_then ( status : : local ) ; if let Ok ( page ) = reply { out . include_refusals ( page . refusals",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "disease",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
       "path": "crates/biomcp-query/src/disease/mydisease.rs",
       "site": "get: local = error . and_then ( status : : local ) ; if let Ok ( mapped ) = reply { out . include_refusals ( mapped . refusals",
       "maximum": 1,
@@ -1641,36 +1177,12 @@
       "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
     },
     {
-      "path": "crates/biomcp-query/src/disease/ols.rs",
-      "site": "search: local = error . and_then ( status : : local ) ; if let Ok ( page ) = reply { out . include_refusals ( page . rows",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "disease",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
       "path": "crates/biomcp-query/src/disease/seer.rs",
       "site": "fetched: and_then ( | value | u64 : : try_from ( value ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "disease",
       "reason": "A local size, offset or signed transport timestamp converts to an optional bounded representation; the owning caller retains the existing absence or local failure path on overflow."
-    },
-    {
-      "path": "crates/biomcp-query/src/disease/seer.rs",
-      "site": "get: ) } ; let mut out = empty ( body ) ; let Ok ( selection ) = seer : : selection ( query , id ) else",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "disease",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/disease/seer.rs",
-      "site": "get: local = error . and_then ( status : : local ) ; if let Ok ( page ) = reply { out . include_refusals ( page . window",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "disease",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
       "path": "crates/biomcp-query/src/disease/seer.rs",
@@ -1714,47 +1226,7 @@
     },
     {
       "path": "crates/biomcp-query/src/drug/ddinter.rs",
-      "site": "get: Ddinter , leg . finish ( ) , error ) ) ; if let Ok ( found ) = result { status : : item ( & mut",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "drug",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/drug/ddinter.rs",
       "site": "search: Ddinter , leg . finish ( ) , error ) ) ; if let Ok ( mapped ) = result { out . include_refusals ( mapped . refusals",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "drug",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/drug/drugsfda.rs",
-      "site": "get: Drugsfda , leg . finish ( ) , error ) ) ; if let Ok ( page ) = result { if let Some ( source ) =",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "drug",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/drug/drugsfda.rs",
-      "site": "search: Drugsfda , leg . finish ( ) , error ) ) ; if let Ok ( page ) = result { out . include_refusals ( page . refusals",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "drug",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/drug/ema.rs",
-      "site": "get: Ema , leg . finish ( ) , error ) ) ; if let Ok ( found ) = result { { let ( found , identity_failed ,",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "drug",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/drug/ema.rs",
-      "site": "search: Ema , leg . finish ( ) , error ) ) ; if let Ok ( rows ) = result { out . include_refusals ( rows . refusals",
       "maximum": 1,
       "class": "migrated",
       "owner": "drug",
@@ -1809,36 +1281,12 @@
       "reason": "An optional specialized lookup or exact-match projection rejects an unsupported checked input. The caller retains its existing unavailable or unmatched path rather than inventing a source value."
     },
     {
-      "path": "crates/biomcp-query/src/drug/openfda_label.rs",
-      "site": "get: SOURCE , leg . finish ( ) , error ) ) ; if let Ok ( page ) = result { out . problems . extend ( page",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "drug",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/drug/openfda_label.rs",
-      "site": "search: ; disclosure ( & mut out , discovery . free_text ) ; if let Ok ( window ) = result { let total = window . total (",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "drug",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
       "path": "crates/biomcp-query/src/drug/recall.rs",
       "site": "get: . input ( ) . to_string ( ) . parse ( ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "drug",
       "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/drug/recall.rs",
-      "site": "get: into_reply ( q . clone ( ) , None ) ) ; let Ok ( id ) = q . input ( ) . to_string ( ) .",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "drug",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
       "path": "crates/biomcp-query/src/drug/recall.rs",
@@ -1897,30 +1345,6 @@
       "reason": "The optional disclosure or projection parses an already checked identifier or bounded text. Its absence does not remove the independently retained source record or its existing source problems."
     },
     {
-      "path": "crates/biomcp-query/src/gene/sections/protein.rs",
-      "site": "run: ; let mut problems = Vec : : new ( ) ; if let Ok ( mapped ) = & result { dropped | = mapped . refusals",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "gene",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/gwas/mod.rs",
-      "site": "search: copied ( ) ; let counts = result . as_ref ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "gwas",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/gwas/mod.rs",
-      "site": "search: len ( ) as u32 , page . total ) ) ; if let Ok ( page ) = result { out . include_refusals ( page . refusals",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "gwas",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
       "path": "crates/biomcp-query/src/gwas/next.rs",
       "site": "search: { let key = serde_json : : to_string ( & request ) . ok ( )",
       "maximum": 1,
@@ -1943,14 +1367,6 @@
       "class": "migrated",
       "owner": "gwas",
       "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/pathway/gene.rs",
-      "site": "headers: , record : input . to_string ( ) . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "pathway",
-      "reason": "The optional disclosure or projection parses an already checked identifier or bounded text. Its absence does not remove the independently retained source record or its existing source problems."
     },
     {
       "path": "crates/biomcp-query/src/pathway/gpml_membership.rs",
@@ -1977,44 +1393,12 @@
       "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
-      "path": "crates/biomcp-query/src/pathway/gpml_membership.rs",
-      "site": "resolve: ; } else { sources . push ( outcome ) ; } if let Ok ( mapped ) = mapped { candidates . extend ( mapped . value",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "pathway",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
       "path": "crates/biomcp-query/src/pathway/membership.rs",
       "site": "accession: ) | base ) ; UniProtAcc : : new ( base ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "pathway",
       "reason": "An optional specialized lookup or exact-match projection rejects an unsupported checked input. The caller retains its existing unavailable or unmatched path rather than inventing a source value."
-    },
-    {
-      "path": "crates/biomcp-query/src/pathway/membership.rs",
-      "site": "accession: new ( row . reference . id . as_str ( ) ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "pathway",
-      "reason": "The optional disclosure or projection parses an already checked identifier or bounded text. Its absence does not remove the independently retained source record or its existing source problems."
-    },
-    {
-      "path": "crates/biomcp-query/src/pathway/membership.rs",
-      "site": "resolve: ) , row . reference . id ) . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "pathway",
-      "reason": "The optional disclosure or projection parses an already checked identifier or bounded text. Its absence does not remove the independently retained source record or its existing source problems."
-    },
-    {
-      "path": "crates/biomcp-query/src/pathway/membership.rs",
-      "site": "resolve: . err ( ) . copied ( ) , ) ) ; if let Ok ( mapped ) = mapped { genes = mapped . value ; problems",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "pathway",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
       "path": "crates/biomcp-query/src/pathway/relation.rs",
@@ -2031,14 +1415,6 @@
       "class": "legitimate_absence",
       "owner": "pathway",
       "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/pathway/wikipathways.rs",
-      "site": "get: WikiPathways , leg . finish ( ) , error ) ) ; if let Ok ( mapped ) = reply { out . include_refusals ( mapped . refusals",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "pathway",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
       "path": "crates/biomcp-query/src/pathway/wikipathways.rs",
@@ -2129,22 +1505,6 @@
       "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
-      "path": "crates/biomcp-query/src/protein/get.rs",
-      "site": "get: mut item = empty_item ( input . clone ( ) ) ; if let Ok ( ids ) = result { asked | = ! ids . is_empty",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "protein",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/protein/get.rs",
-      "site": "ids: as_str ( ) ) { for id in gene . uniprot { if let Ok ( id ) = UniProtIsoform : : new ( id . as_str (",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "protein",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
       "path": "crates/biomcp-query/src/protein/mod.rs",
       "site": "reply_problem: : Text : : new ( id . as_str ( ) ) . ok ( )",
       "maximum": 1,
@@ -2175,14 +1535,6 @@
       "class": "legitimate_absence",
       "owner": "protein",
       "reason": "The optional disclosure or projection parses an already checked identifier or bounded text. Its absence does not remove the independently retained source record or its existing source problems."
-    },
-    {
-      "path": "crates/biomcp-query/src/protein/sequence.rs",
-      "site": "run: as_ref ( ) . err ( ) . copied ( ) ; if let Ok ( mapped ) = result { out . include_refusals ( mapped . refusals",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "protein",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
       "path": "crates/biomcp-query/src/protein/source_relations.rs",
@@ -2242,14 +1594,6 @@
     },
     {
       "path": "crates/biomcp-query/src/trial.rs",
-      "site": "search: as_deref ( ) , & mut outcome , page ) ; } if let Ok ( version ) = version { outcome . problems . extend ( version",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "trial.rs",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/trial.rs",
       "site": "search: mut outcome , found , identity_failed , unavailable ) ; } ; if let Ok ( page ) = result { if page . condition_word_mismatch { condition :",
       "maximum": 1,
       "class": "migrated",
@@ -2283,14 +1627,6 @@
     {
       "path": "crates/biomcp-query/src/trial/condition.rs",
       "site": "resolved: ? ; let unique : Curie = unique . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "trial",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/trial/document.rs",
-      "site": "download: finish ( remaining ) ; Download { out , file : result . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "trial",
@@ -2361,102 +1697,6 @@
       "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
     },
     {
-      "path": "crates/biomcp-query/src/variant/alphagenome_join.rs",
-      "site": "notation: = reference . strip_prefix ( \"chr\" ) ? . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/assertions.rs",
-      "site": "section: . assertion_limit ( source ) , query . section_offset ( ) ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/assertions.rs",
-      "site": "section: q ) = id . to_string ( ) . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/assertions.rs",
-      "site": "section: | input | VariantAssertionsGet : : new ( input , source ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/continuations.rs",
-      "site": "next: ) ; if query . input ( ) . namespace ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "An optional specialized lookup or exact-match projection rejects an unsupported checked input. The caller retains its existing unavailable or unmatched path rather than inventing a source value."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/direct.rs",
-      "site": "get: \"clinvar:\" ) . unwrap_or ( input ) ) . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/direct.rs",
-      "site": "get: . ok ( ) } else { input . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/direct.rs",
-      "site": "get: requested = if query . input ( ) . namespace ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "An optional specialized lookup or exact-match projection rejects an unsupported checked input. The caller retains its existing unavailable or unmatched path rather than inventing a source value."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/direct.rs",
-      "site": "source: } match ( query . input ( ) . namespace ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "An optional specialized lookup or exact-match projection rejects an unsupported checked input. The caller retains its existing unavailable or unmatched path rather than inventing a source value."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/gwas.rs",
-      "site": "continuation: ( ) . parse ( ) . ok ( ) ? ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/gwas.rs",
-      "site": "continuation: . for_candidate ( id . to_string ( ) . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/gwas.rs",
-      "site": "rs_id: & [ VariantHeader ] ) - > Option < VariantId > { if let Ok ( id @ VariantId : : Rs ( _ ) ) = query",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "variant",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
       "path": "crates/biomcp-query/src/variant/gwas.rs",
       "site": "section: : Gwas , leg . finish ( ) , error ) ; if let Ok ( page ) = & result { source . retrieved_count = Some (",
       "maximum": 1,
@@ -2490,22 +1730,6 @@
     },
     {
       "path": "crates/biomcp-query/src/variant/mod.rs",
-      "site": "join_id: ) . sequence , biodata : : Build : : GRCh37 ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/mod.rs",
-      "site": "myvariant_identity: term = if query . input ( ) . namespace ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "An optional specialized lookup or exact-match projection rejects an unsupported checked input. The caller retains its existing unavailable or unmatched path rather than inventing a source value."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/mod.rs",
       "site": "resolve: if result . rejected { Text : : new ( \"validation_warning\" ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
@@ -2514,27 +1738,11 @@
     },
     {
       "path": "crates/biomcp-query/src/variant/oncokb.rs",
-      "site": "genomic: ( \"chr\" ) . unwrap_or ( reference ) . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/oncokb.rs",
       "site": "genomic: from_accession ( allele . location ( ) . sequence , build ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "variant",
       "reason": "An optional specialized lookup or exact-match projection rejects an unsupported checked input. The caller retains its existing unavailable or unmatched path rather than inventing a source value."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/oncokb.rs",
-      "site": "input_genomic: ( \"chr\" ) . unwrap_or ( reference ) . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
     },
     {
       "path": "crates/biomcp-query/src/variant/oncokb.rs",
@@ -2562,35 +1770,11 @@
     },
     {
       "path": "crates/biomcp-query/src/variant/population.rs",
-      "site": "section: Gnomad , record : Text : : new ( & id ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "The optional disclosure or projection parses an already checked identifier or bounded text. Its absence does not remove the independently retained source record or its existing source problems."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/population.rs",
       "site": "stratum: & ancestry ) { ( Text : : new ( ancestry ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "variant",
       "reason": "The optional disclosure or projection parses an already checked identifier or bounded text. Its absence does not remove the independently retained source record or its existing source problems."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/population_detail.rs",
-      "site": "read: Gnomad , Reason : : Disabled ) ; return read ; } if let Ok ( identity ) = query . identity ( ) { let found =",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "variant",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/population_identity.rs",
-      "site": "read: reason = error . and_then ( status : : reason ) ; if let Ok ( ( rows , rejection ) ) = result { found . rows",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "variant",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
     },
     {
       "path": "crates/biomcp-query/src/variant/population_release.rs",
@@ -2604,14 +1788,6 @@
       "path": "crates/biomcp-query/src/variant/recurrence/matching.rs",
       "site": "matches: . parse : : < biodata : : Sequence > ( ) . ok ( )",
       "maximum": 2,
-      "class": "legitimate_absence",
-      "owner": "variant",
-      "reason": "An optional specialized lookup or exact-match projection rejects an unsupported checked input. The caller retains its existing unavailable or unmatched path rather than inventing a source value."
-    },
-    {
-      "path": "crates/biomcp-query/src/variant/recurrence/matching.rs",
-      "site": "matches: as_str ( ) . parse : : < Chromosome > ( ) . ok ( )",
-      "maximum": 1,
       "class": "legitimate_absence",
       "owner": "variant",
       "reason": "An optional specialized lookup or exact-match projection rejects an unsupported checked input. The caller retains its existing unavailable or unmatched path rather than inventing a source value."

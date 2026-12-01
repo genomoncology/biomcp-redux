@@ -115,49 +115,26 @@ pub(super) fn check_inventory_mutations() -> Check {
 }
 
 fn check_inventory_counts() -> Check {
+    use super::source::adapter_values::{compare, sites};
     let tree = tree()?;
     let root = tree.path();
     let slack = super::module_shape::limits(root, 0, 1)
         .expect_err("unused module doc allowance must fail")
         .to_string();
     assert!(slack.contains("lower the allowance from 1"), "{slack}");
-    let mut inventory = serde_json::from_str(include_str!("adapter_value_audit.json"))?;
-    let entry = audit_sites(&mut inventory)?
-        .iter()
-        .find(|entry| {
-            entry.get("site").and_then(serde_json::Value::as_str) == Some("file line limit")
-                && entry
-                    .get("maximum")
-                    .and_then(serde_json::Value::as_u64)
-                    .is_some_and(|maximum| maximum > 301)
-        })
-        .ok_or("missing file limit for proof")?;
-    let path = entry
-        .get("path")
-        .and_then(serde_json::Value::as_str)
-        .ok_or("missing file path")?;
-    let maximum: usize = entry
-        .get("maximum")
-        .and_then(serde_json::Value::as_u64)
-        .ok_or("missing file allowance")?
-        .try_into()?;
-    put(
-        root,
-        "crates/biomcp/tests/ratchets/adapter_value_audit.json",
-        &serde_json::json!({"sites":[entry]}).to_string(),
-    )?;
-    put(root, path, &"// Adapter line\n".repeat(maximum))?;
-    super::source::check(root)?;
-    put(root, path, &"// Adapter line\n".repeat(maximum - 1))?;
-    let slack = super::source::check(root)
+    let path = "crates/biomcp-adapters/src/example/details.rs";
+    let config = serde_json::json!({"sites":[{"path":path, "site":"file line limit", "maximum":302,
+        "class":"pending_audit", "owner":"example", "reason":"Planted known allowance"}]});
+    let check = || compare(serde_json::from_value(config.clone())?, sites(root)?);
+    put(root, path, &"// Adapter line\n".repeat(302))?;
+    check()?;
+    put(root, path, &"// Adapter line\n".repeat(301))?;
+    let slack = check()
         .expect_err("unused audit allowance passed")
         .to_string();
-    assert!(
-        slack.contains(&format!("measured {}, allowance {maximum}", maximum - 1)),
-        "{slack}"
-    );
+    assert!(slack.contains("measured 301, allowance 302"), "{slack}");
     fs::remove_file(root.join(path))?;
-    let stale = super::source::check(root)
+    let stale = check()
         .expect_err("allowance for removed file passed")
         .to_string();
     assert!(stale.contains("stale audit allowance"), "{stale}");

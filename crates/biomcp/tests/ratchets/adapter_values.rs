@@ -25,15 +25,20 @@ struct Site {
 }
 pub(super) fn check(root: &Path) -> Check {
     let path = root.join("crates/biomcp/tests/ratchets/adapter_value_audit.json");
-    let text = match fs::read_to_string(path) {
-        Ok(text) => text,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => r#"{"sites":[]}"#.into(),
-        Err(error) => return Err(error.into()),
-    };
-    compare(validate(&text)?, sites(root)?)
+    let measured = sites(root)?;
+    match fs::read_to_string(path) {
+        Ok(text) => {
+            let audit = validate(&text)?;
+            super::super::diagnostics(vec![check_ceilings(&audit), compare(audit, measured)])
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            compare(Audit { sites: Vec::new() }, measured)
+        }
+        Err(error) => Err(error.into()),
+    }
 }
 
-fn compare(audit: Audit, measured: Vec<DropSite>) -> Check {
+pub(crate) fn compare(audit: Audit, measured: Vec<DropSite>) -> Check {
     let mut active: BTreeMap<_, _> = audit
         .sites
         .into_iter()
@@ -164,11 +169,7 @@ const REVIEWED_ABSENCES: &[(&str, &str)] = &[
     ),
 ];
 fn initial_entry(entry: &Site) -> bool {
-    let identity = format!("{}\n{}", entry.path, entry.site);
-    let hash: String = Sha256::digest(identity.as_bytes())
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
+    let hash = debt_identity(entry);
     INITIAL_IDENTITIES
         .lines()
         .filter_map(|line| line.split_once(' '))
@@ -178,6 +179,30 @@ fn initial_entry(entry: &Site) -> bool {
                     .parse::<usize>()
                     .is_ok_and(|maximum| entry.maximum <= maximum)
         })
+}
+
+fn debt_identity(entry: &Site) -> String {
+    let identity = format!("{}\n{}", entry.path, entry.site);
+    Sha256::digest(identity.as_bytes())
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
+fn check_ceilings(audit: &Audit) -> Check {
+    let active: BTreeSet<_> = audit
+        .sites
+        .iter()
+        .filter(|entry| !reviewed_absence(entry))
+        .map(|entry| format!("{} {}", debt_identity(entry), entry.maximum))
+        .collect();
+    let ceilings: BTreeSet<_> = INITIAL_IDENTITIES.lines().map(str::to_owned).collect();
+    if active != ceilings {
+        return Err(
+            "adapter_value_ceilings.txt must match the active debt identities and counts".into(),
+        );
+    }
+    Ok(())
 }
 type DropSite = (String, String, usize);
 pub(crate) fn sites(root: &Path) -> Result<Vec<DropSite>, Box<dyn std::error::Error>> {
@@ -356,6 +381,6 @@ fn attribute_site(tokens: &[String], index: usize) -> Option<String> {
     ))
 }
 
-// Initial path/fingerprint/count identities form a fixed ceiling. The active
-// inventory may remove entries, lower counts or reclassify without changing it.
+// Path/fingerprint/count identities freeze the accepted debt. Retire identities
+// and lower counts with the active audit so removed debt cannot return.
 const INITIAL_IDENTITIES: &str = include_str!("adapter_value_ceilings.txt");
