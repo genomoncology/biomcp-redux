@@ -27,6 +27,12 @@ pub fn notices(
         Some(Reason::OutOfScope) if source == Source::AlleleRegistry => Some(
             "The registry returned a protein allele. This lookup requires a genomic allele. Use variant normalize --source car to see the registry's protein-level matches.",
         ),
+        Some(Reason::OutOfScope) if source == Source::MyVariant => Some(
+            "MyVariant returned an allele with uncertain genomic bounds. This lookup requires exact genomic coordinates.",
+        ),
+        Some(Reason::TooLarge) if source == Source::AlphaGenome => Some(
+            "AlphaGenome's scoring reply exceeded BioMCP's bounds for message size, total bytes or metadata rows.",
+        ),
         _ => None,
     };
     message

@@ -11,16 +11,18 @@ use biomcp_types::{
 
 const SCORE_SCOPE: &str = "BioMCP sends AlphaGenome human GRCh38 nuclear alleles. Mitochondrial alleles and other genome builds fall outside this scoring lookup.";
 
+pub(super) fn input_outside(query: &VariantGet) -> bool {
+    super::scope::input_mitochondrial(query.input())
+        || query.build().is_some_and(|build| build != Build::GRCh38)
+}
+
 pub(super) fn section(
     cx: &Ctx<'_>,
     query: &VariantGet,
     candidates: &[VariantHeader],
     mut deadline: Deadline<'_>,
 ) -> super::sections::Result<VariantAlphaGenome> {
-    if super::scope::input_mitochondrial(query.input())
-        || candidates.iter().any(super::scope::candidate_mitochondrial)
-        || query.build().is_some_and(|build| build != Build::GRCh38)
-    {
+    if input_outside(query) || candidates.iter().any(super::scope::candidate_mitochondrial) {
         return super::scope::section(Source::AlphaGenome, SCORE_SCOPE);
     }
     if !cx.fetch.has_key(SecretName::AlphaGenomeApiKey) {

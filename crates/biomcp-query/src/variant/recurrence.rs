@@ -85,21 +85,7 @@ fn execute(
         ));
     }
     let uncomparable = uncomparable + (window.received() as usize - window.rows.len());
-    if uncomparable > 0
-        && let Some(source) = out
-            .sources
-            .iter_mut()
-            .find(|s| s.source == Source::Cbioportal)
-    {
-        source.notices.push(SourceNotice::RequestGuidance {
-            data_date: None,
-            message: format!(
-                "Could not compare {uncomparable} mutation rows with the requested allele."
-            )
-            .into(),
-            retry_after_seconds: None,
-        });
-    }
+    notice_uncomparable(out, uncomparable);
     let more = window.has_more();
     let mut body = empty();
     body.identity = Some(identity);
@@ -126,6 +112,22 @@ fn execute(
         ));
     }
     Ok(())
+}
+
+fn notice_uncomparable(out: &mut Outcome, count: usize) {
+    if count > 0
+        && let Some(source) = out
+            .sources
+            .iter_mut()
+            .find(|s| s.source == Source::Cbioportal)
+    {
+        source.notices.push(SourceNotice::RequestGuidance {
+            data_date: None,
+            message: format!("Could not compare {count} mutation rows with the requested allele.")
+                .into(),
+            retry_after_seconds: None,
+        });
+    }
 }
 
 fn outside_scope(out: &mut Outcome) -> Result<(), RequestError> {

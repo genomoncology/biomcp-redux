@@ -96,9 +96,8 @@ fn lookup_with(
                 ]),
                 Read::<raw::Page>::json().cache_if(&|page| {
                     page.hits.iter().all(|hit| {
-                        hit.as_ref().is_some_and(|hit| {
-                            biomcp_fetch::Reply::check(hit).is_ok() && hit.matches(query)
-                        })
+                        hit.as_ref()
+                            .is_some_and(|hit| hit.checked_lookup_hit(query))
                     })
                 }),
             )?
@@ -113,7 +112,7 @@ fn lookup_with(
             return Err(leg_bad());
         }
     }
-    Ok(mapped(leg, hits, query, build, population))
+    mapped(leg, hits, query, build, population)
 }
 fn leg_bad() -> RequestError {
     biomcp_fetch::SourceError {
@@ -156,11 +155,11 @@ fn annotation(
                 annotation
                     .hit
                     .as_ref()
-                    .is_some_and(|hit| biomcp_fetch::Reply::check(hit).is_ok() && hit.matches(id))
+                    .is_some_and(|hit| hit.checked_lookup_hit(id))
             }),
         )?
         .value;
-    Ok(mapped(leg, vec![annotation.hit], id, build, population))
+    mapped(leg, vec![annotation.hit], id, build, population)
 }
 
 /// Filter independently disabled carried components before creating a request identity.
@@ -193,8 +192,23 @@ fn mapped(
     query: &str,
     build: biodata::Build,
     population: bool,
-) -> Mapped<Vec<VariantHeader>> {
-    if population {
+) -> Result<Mapped<Vec<VariantHeader>>, RequestError> {
+    if !hits.is_empty()
+        && hits.iter().all(|raw| {
+            raw.as_ref()
+                .is_some_and(|hit| hit.matches(query) && hit.uncertain_genomic_allele())
+        })
+    {
+        return Err(biomcp_fetch::SourceError {
+            source: Source::MyVariant,
+            reason: biomcp_types::Reason::OutOfScope,
+            status: None,
+            tls_cause: None,
+            retry_after: None,
+        }
+        .into());
+    }
+    Ok(if population {
         population::candidates(leg, hits, query)
     } else {
         map::candidates(
@@ -204,7 +218,7 @@ fn mapped(
             !components::disabled_on_leg(leg, "clinvar"),
             !components::disabled_on_leg(leg, "snpeff"),
         )
-    }
+    })
 }
 
 /// Complete source policy and command declaration.

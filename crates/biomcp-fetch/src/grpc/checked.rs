@@ -16,6 +16,10 @@ pub trait StreamDecoder {
     type Reply;
     /// Check one bounded protobuf message using the supplied tensor codec where appropriate.
     fn message(&mut self, message: &[u8]) -> Result<(), BadReply>;
+    /// Reason for the last refused message, including proven limits separate from malformed data.
+    fn message_failure(&self) -> Reason {
+        Reason::BadReply
+    }
     /// Refuse incomplete streams and mismatched source identities before publication.
     fn finish(self) -> Result<Self::Reply, BadReply>;
 }

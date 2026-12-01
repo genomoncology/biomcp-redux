@@ -116,7 +116,9 @@ fn source_ceilings_tighten_request_message_and_cumulative_wire_admission() -> su
                 biomcp_fetch::RequestError::Input(biomcp_fetch::InputError::BodyLimit)
             ));
         } else {
-            assert!(matches!(error, biomcp_fetch::RequestError::Source(_)));
+            assert!(
+                matches!(error, biomcp_fetch::RequestError::Source(error) if error.reason == Reason::TooLarge)
+            );
         }
         assert!(received <= allowed_messages);
         assert_eq!(

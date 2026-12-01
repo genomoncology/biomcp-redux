@@ -23,12 +23,13 @@ pub(super) fn source(fetch: &biomcp_fetch::Fetch, query: &VariantGet) -> Option<
     {
         return Some(source);
     }
-    if *section == S::AlphaGenome && !fetch.has_key(biomcp_fetch::SecretName::AlphaGenomeApiKey) {
+    if *section == S::AlphaGenome
+        && (!fetch.has_key(biomcp_fetch::SecretName::AlphaGenomeApiKey)
+            || super::alphagenome::input_outside(query))
+    {
         return Some(source);
     }
-    if matches!(section, S::AlphaGenome | S::Hotspots)
-        && super::scope::input_mitochondrial(query.input())
-    {
+    if *section == S::Hotspots && super::scope::input_mitochondrial(query.input()) {
         return Some(source);
     }
     match (query.input().namespace(), section) {

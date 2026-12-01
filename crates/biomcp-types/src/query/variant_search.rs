@@ -386,6 +386,11 @@ impl VariantSearch {
     pub fn raw_query(&self) -> bool {
         self.0.query.is_some()
     }
+    /// A separate structured search for a raw query that matches the checked protein shorthand.
+    pub fn structured_protein_search(&self) -> Option<Self> {
+        let (gene, protein) = parse_shorthand(&self.0.query.as_ref()?.0)?;
+        Self::for_shorthand(gene, protein, self.build(), self.0.limit, 0)
+    }
     /// Whether the declared selector searches SnpEff's gene and protein fields.
     pub fn uses_protein_selector(&self) -> bool {
         self.0.protein.as_ref().is_some_and(|p| !p.is_synonymous())
