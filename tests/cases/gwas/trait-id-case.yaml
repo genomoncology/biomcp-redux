@@ -26,4 +26,4 @@ steps:
     /status: complete
     /page/total: 0
     /sources/0/state: ok
-    /next/*/kind: {excludes: fresh}
+    "": {omits: [next]}
