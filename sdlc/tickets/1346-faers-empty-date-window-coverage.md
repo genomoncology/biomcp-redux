@@ -1,6 +1,7 @@
 # 1346 — faers-empty-date-window-coverage
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: d9a0c756f57e0ccf0d69d3286d681cc0badd168e
 
 Milestone: 10
 
