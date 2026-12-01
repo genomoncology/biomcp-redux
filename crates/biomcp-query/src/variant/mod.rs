@@ -111,6 +111,7 @@ fn finish_get<'a>(
         query,
         resolution,
         (&candidates, page.as_ref()),
+        found.myvariant_build,
         &mut sources,
         &mut problems,
     );
@@ -143,10 +144,19 @@ fn steps(
     query: &VariantGet,
     resolution: VariantResolution,
     (candidates, page): (&[VariantHeader], Option<&biomcp_types::PageInfo>),
+    myvariant_build: Option<biodata::Build>,
     sources: &mut [biomcp_types::SourceOutcome],
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Vec<crate::next::Step> {
-    let mut next = next(cx.fetch, query, resolution, candidates, page, problems);
+    let mut next = next(
+        cx.fetch,
+        query,
+        resolution,
+        candidates,
+        page,
+        myvariant_build,
+        problems,
+    );
     next.extend(continuations::alternate_build(
         cx.fetch, query, resolution, sources, problems,
     ));

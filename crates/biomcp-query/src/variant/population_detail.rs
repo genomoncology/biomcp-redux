@@ -38,7 +38,12 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantPopulationQuery) -> Outcome {
             false,
         ));
     }
-    next.extend(choices(query, &read.candidates, &mut read.problems));
+    next.extend(choices(
+        query,
+        &read.candidates,
+        read.myvariant_build,
+        &mut read.problems,
+    ));
     let status = match &read.population {
         Section::Data { .. } => status::item_status(true, false, read.dropped),
         _ if read.candidates.len() > 1 => status::item_status(true, false, read.dropped),
@@ -81,6 +86,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantPopulationQuery) -> Outcome {
 struct PopulationRead {
     dropped: bool,
     resolver: Option<Source>,
+    myvariant_build: Option<biodata::Build>,
     population_refused: bool,
     population: Section<biomcp_types::VariantPopulation>,
     groups: Vec<GnomadCounts>,
@@ -97,6 +103,7 @@ fn read(
     let mut read = PopulationRead {
         dropped: false,
         resolver: None,
+        myvariant_build: None,
         population_refused: false,
         population: Section::unavailable(Source::Gnomad, Reason::NoJoinId),
         groups: Vec::new(),
@@ -119,6 +126,7 @@ fn read(
         let found = super::population_identity::resolve(cx, &identity, deadline);
         deadline = deadline.after_stage(found.elapsed);
         read.resolver = found.resolver;
+        read.myvariant_build = found.myvariant_build;
         read.dropped = found.dropped;
         read.sources = found.sources;
         read.problems = found.problems;
@@ -186,13 +194,14 @@ impl PopulationRead {
 fn choices(
     query: &VariantPopulationQuery,
     candidates: &[biomcp_types::VariantHeader],
+    myvariant_build: Option<biodata::Build>,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Vec<crate::next::Step> {
     candidates
         .iter()
         .filter(|_| candidates.len() > 1)
         .filter_map(|row| {
-            let (request, source) = super::identity::choice(row, problems)?;
+            let (request, source) = super::identity::choice(row, myvariant_build, problems)?;
             let (request, sources) = match request {
                 Request::GetVariant(identity) if candidates.len() > 1 => {
                     let query = crate::next::checked(

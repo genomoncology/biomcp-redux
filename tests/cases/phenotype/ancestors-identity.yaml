@@ -13,7 +13,8 @@
         "ancestors"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
+        "/sources/0/notices/0/message": "OLS marks HP:0000057 obsolete. OLS names HP:0008665 as its replacement.",
         "/result/obsolete": true,
         "/result/replaced_by/0/id": "HP:0008665",
         "/result/replaced_by/0/label": "Clitoral hypertrophy",
