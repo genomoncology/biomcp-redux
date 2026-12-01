@@ -297,7 +297,7 @@
       "type": "object"
     },
     "Reply_ProteinComplexMembersQuery": {
-      "description": "Page five native participants of an exact Complex Portal complex containing the anchor. No interaction or clinical meaning is inferred; no bioinformatics tool runs.",
+      "description": "Page five participants of a human Complex Portal complex containing the anchor. No interaction or clinical meaning is inferred; no bioinformatics tool runs.",
       "properties": {
         "accession": {
           "$ref": "#/$defs/Reply_UniProtIsoform",

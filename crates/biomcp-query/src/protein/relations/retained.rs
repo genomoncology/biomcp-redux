@@ -39,11 +39,17 @@ pub(super) fn load(
         restart(q, out, mismatch);
         return Ok(None);
     }
-    let result = uniprot::entry(&leg, q.accession());
+    let result = uniprot::lookup_exact(&leg, q.accession());
     let error = result.as_ref().err().copied();
     out.sources
         .push(status::source(Source::UniProt, leg.finish(), error));
-    let mapped = result?;
+    let mapped = match result? {
+        uniprot::Lookup::Card(mapped) => mapped,
+        uniprot::Lookup::Outside(scope) => {
+            super::super::refuse(out, "accession", super::super::scope_message(scope).0);
+            return Ok(None);
+        }
+    };
     out.include_refusals(mapped.refusals);
     out.problems = mapped.problems;
     let Some(entry) = mapped.value else {

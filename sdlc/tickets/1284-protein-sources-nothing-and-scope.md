@@ -1,6 +1,7 @@
 # 1284 — protein-sources-nothing-and-scope
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 6308dd91409f1bbfd3fbb482ed92f92a7f877e23
 
 Milestone: 10
 
