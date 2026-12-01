@@ -246,7 +246,11 @@ pub fn edges(
         .value;
     let data = raw.data.ok_or(biomcp_fetch::SourceError {
         source: biomcp_types::Source::SemanticScholar,
-        reason: biomcp_types::Reason::Unavailable,
+        reason: if references && offset.is_none() && raw.next.is_none() {
+            biomcp_types::Reason::OutOfScope
+        } else {
+            biomcp_types::Reason::BadReply
+        },
         status: Some(200),
         tls_cause: None,
         retry_after: None,

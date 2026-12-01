@@ -134,11 +134,7 @@ pub(super) fn read<'a>(
     *deadline = crate::article::consume(*deadline, started, leg.remaining());
     source(
         snapshot,
-        status::source(
-            Source::SemanticScholar,
-            leg.finish(),
-            result.as_ref().err().copied(),
-        ),
+        crate::article::semantic_edges::source(leg.finish(), result.as_ref().err().copied()),
     );
     if let Err(error) = result {
         out.local = status::local(error);

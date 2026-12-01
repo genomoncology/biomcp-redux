@@ -28,7 +28,7 @@ pub(super) fn create<'a>(
     );
     *deadline = super::consume(*deadline, started, leg.remaining());
     let error = result.as_ref().err().copied();
-    let mut source = status::source(Source::SemanticScholar, leg.finish(), error);
+    let mut source = source(leg.finish(), error);
     let Window {
         mut items,
         count,
@@ -37,8 +37,12 @@ pub(super) fn create<'a>(
     } = match result {
         Ok(value) => value,
         Err(error) => {
+            let outside_scope = source.reason == Some(Reason::OutOfScope);
             out.sources.push(source);
-            crate::status::item(out, false, true, false);
+            crate::status::item(out, false, !outside_scope, false);
+            if outside_scope {
+                return Ok(None);
+            }
             failure(query, references, out);
             return if status::local(error).is_some() {
                 Err(error)
@@ -86,6 +90,20 @@ pub(super) fn create<'a>(
     });
     Ok(Some(items))
 }
+pub(super) fn source(
+    report: biomcp_fetch::LegReport,
+    error: Option<RequestError>,
+) -> biomcp_types::SourceOutcome {
+    let mut source = status::source(Source::SemanticScholar, report, error);
+    if source.reason == Some(Reason::OutOfScope) {
+        source.set_status(biomcp_types::SourceStatus::Skipped(Some(
+            Reason::OutOfScope,
+        )));
+        source.guide("Semantic Scholar's reference graph covers papers whose references it can expose. The source did not make this paper's references available.");
+    }
+    source
+}
+
 struct Window {
     items: Vec<ArticleItem>,
     count: u64,
