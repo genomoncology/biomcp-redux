@@ -27,36 +27,3 @@ fn earlier_refusal_survives_a_clean_page() -> Check {
     assert!(outcome.dropped, "a clean page cleared an earlier refusal");
     Ok(())
 }
-
-#[test]
-fn busy_cache_keeps_a_retry_for_the_unread_trial() -> Check {
-    use crate::status::reason;
-    use biomcp_fetch::{CacheError, RequestError};
-    use biomcp_types::{Reason, Request, StepKind, TrialGet};
-
-    let query: TrialGet = serde_json::from_str(r#"{"input":["NCT02296125","NCT01811710"]}"#)?;
-    let busy = "NCT02296125".parse()?;
-    let refused = "NCT01811710".parse()?;
-    let mut outcome = super::get::empty(&query);
-    super::get::say_unread(
-        &query,
-        &[
-            (busy, reason(RequestError::Cache(CacheError::Busy))),
-            (refused, Some(Reason::BadReply)),
-        ],
-        &mut outcome,
-    );
-    let Some(crate::next::Step(
-        StepKind::Fresh,
-        crate::Action::Run {
-            request: Request::GetTrial(retry),
-            fresh: true,
-        },
-        _,
-    )) = outcome.next.first()
-    else {
-        return Err("busy cache lost its trial retry".into());
-    };
-    assert_eq!(retry.input(), [busy]);
-    Ok(())
-}

@@ -243,20 +243,8 @@ fn fresh() -> Result<(), String> {
 }
 
 fn unsupported_fresh() -> Result<(), Box<dyn std::error::Error>> {
-    use crate::runner::trial_get::command;
-
     let env = Environment::new()?;
-    let replay = fixtures().join("replies/trial/get/NCT02296125");
-    let globals = env.globals(Some(&replay), false);
-    let args = ["get", "trial", "NCT02296125", "NCT01811710"].map(str::to_owned);
-    command(&env, &args, &globals, 0)?;
-
-    // A bad cache row supplies a local error without a source reason.
-    let db = rusqlite::Connection::open(env.root().join("case-cache/replay.sqlite"))?;
-    db.execute("UPDATE reply SET fresh_until = 'invalid'", [])?;
-    drop(db);
-
-    let cli = command(&env, &args, &globals, 5)?;
+    let (globals, cli) = crate::runner::trial_get::local_error_batch(&env)?;
     if cli.get("local_error") != Some(&json!("database")) || !has_fresh(&cli) {
         return Err(format!("CLI did not supply the local-error retry: {cli}").into());
     }
