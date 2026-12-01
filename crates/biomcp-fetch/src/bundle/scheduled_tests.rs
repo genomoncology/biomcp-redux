@@ -70,11 +70,11 @@ fn nonpositive_declarations_do_not_start_refresh_work() -> Result<(), Box<dyn st
 fn missing_bundle_recheck_uses_the_configured_delay() -> Result<(), Box<dyn std::error::Error>> {
     let dir = tempfile::tempdir()?;
     let bundle = declared(Freshness::Days(1));
-    let mut config = FetchConfig {
+    let config = || FetchConfig {
         cache: Some(dir.path().join("cache.sqlite")),
         ..FetchConfig::default()
     };
-    let fetch = Fetch::open(config.clone())?;
+    let fetch = Fetch::open(config())?;
     let (delay, result) = bundle.refresh_if_due(&fetch, None);
     assert_eq!(delay, Duration::from_secs(60));
     assert!(
@@ -82,8 +82,10 @@ fn missing_bundle_recheck_uses_the_configured_delay() -> Result<(), Box<dyn std:
         "first reads should acquire missing bundles"
     );
 
-    config.hosted_bundle_recheck_seconds = std::num::NonZeroU32::MIN;
-    let fetch = Fetch::open(config)?;
+    let fetch = Fetch::open(FetchConfig {
+        hosted_bundle_recheck_seconds: std::num::NonZeroU32::MIN,
+        ..config()
+    })?;
     let (delay, result) = bundle.refresh_if_due(&fetch, None);
     assert_eq!(delay, Duration::from_secs(1));
     assert!(
