@@ -9,7 +9,8 @@ use biomcp_types::{
     VariantHeader,
 };
 
-const SCORE_SCOPE: &str = "BioMCP sends AlphaGenome human GRCh38 nuclear alleles. Mitochondrial alleles and other genome builds fall outside this scoring lookup.";
+const SCORE_SCOPE: &str = "BioMCP sends AlphaGenome human GRCh38 nuclear alleles. \
+    Mitochondrial alleles and other genome builds fall outside this scoring lookup.";
 
 pub(super) fn input_outside(query: &VariantGet) -> bool {
     super::scope::input_mitochondrial(query.input())

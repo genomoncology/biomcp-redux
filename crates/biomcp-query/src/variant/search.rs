@@ -108,6 +108,9 @@ fn describe_search(query: &VariantSearch, source: Source, total: u64, out: &mut 
     if source == Source::ClinVar {
         if let Some(source) = out.sources.first_mut() {
             source.count = Some(total);
+            if total == 0 {
+                source.guide("ClinVar reported zero records for this search.");
+            }
         }
         return;
     }
