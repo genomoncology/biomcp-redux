@@ -1,9 +1,11 @@
 use super::{record::Rows, run};
 use crate::Outcome;
+use biodata::Text;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     PageInfo, PhenotypeGet, PhenotypeHierarchy, PhenotypeSection, PhenotypeSource,
-    PhenotypeSynonyms, PhenotypeXrefs, ReplyData, Request, StepKind,
+    PhenotypeSynonyms, PhenotypeXrefs, Problem, ProblemCode, ReplyData, Request, Source, Status,
+    StepKind,
 };
 pub(super) fn empty(q: &PhenotypeGet) -> ReplyData {
     match q.section() {
@@ -18,7 +20,13 @@ pub(super) fn empty(q: &PhenotypeGet) -> ReplyData {
     }
 }
 /// Called only once the source returned the term; an unknown term never reaches here.
-pub(super) fn apply(out: &mut Outcome, echo: &PhenotypeGet, q: &PhenotypeGet, rows: Rows) {
+pub(super) fn apply(
+    out: &mut Outcome,
+    echo: &PhenotypeGet,
+    q: &PhenotypeGet,
+    rows: Rows,
+    record: Option<Text>,
+) {
     let components = rows.0.components.clone();
     let fetched = rows.4;
     match q.section() {
@@ -39,9 +47,7 @@ pub(super) fn apply(out: &mut Outcome, echo: &PhenotypeGet, q: &PhenotypeGet, ro
             out.body = (rows.0).with_query(echo.clone());
         }
         Some(PhenotypeSection::Synonyms) => {
-            let missing = rows.1.is_none();
-            let items = page(out, q, &rows.1.unwrap_or_default());
-            unsent(out, q, missing);
+            let items = list(out, q, rows.1, "synonyms", record);
             out.body = (PhenotypeSynonyms {
                 items,
                 components,
@@ -50,9 +56,7 @@ pub(super) fn apply(out: &mut Outcome, echo: &PhenotypeGet, q: &PhenotypeGet, ro
             .with_query(echo.clone());
         }
         Some(PhenotypeSection::Xrefs) => {
-            let missing = rows.2.is_none();
-            let items = page(out, q, &rows.2.unwrap_or_default());
-            unsent(out, q, missing);
+            let items = list(out, q, rows.2, "cross-references", record);
             out.body = (PhenotypeXrefs {
                 items,
                 components,
@@ -86,11 +90,51 @@ pub(super) fn ancestors(out: &mut Outcome, q: &PhenotypeGet) {
         ));
     }
 }
-/// Monarch sends null for an empty list, but HPO sends `[]`, so a missing HPO list is unknown.
-fn unsent(out: &mut Outcome, q: &PhenotypeGet, missing: bool) {
-    if missing && q.source() == PhenotypeSource::Hpo {
+fn list<T: Clone>(
+    out: &mut Outcome,
+    q: &PhenotypeGet,
+    rows: Option<Box<[T]>>,
+    label: &str,
+    record: Option<Text>,
+) -> Box<[T]> {
+    let missing = rows.is_none();
+    let rows = rows.unwrap_or_default();
+    let items = page(out, q, &rows);
+    let source = q.source().source();
+    let monarch_xrefs = source == Source::Monarch && q.section() == Some(PhenotypeSection::Xrefs);
+    if missing && (source == Source::Hpo || monarch_xrefs) {
+        if monarch_xrefs {
+            crate::status::append(
+                &mut out.problems,
+                [Problem {
+                    source,
+                    record,
+                    field: "xref".into(),
+                    code: ProblemCode::ValueUnknown,
+                }],
+            );
+        }
         crate::status::item(out, true, false, true);
+    } else if !missing && rows.is_empty() && out.status() == Status::Complete {
+        let field = match q.section() {
+            Some(PhenotypeSection::Synonyms) => "synonym",
+            _ => "xref",
+        };
+        if !out
+            .problems
+            .iter()
+            .any(|p| p.source == source && p.field.contains(field))
+            && let Some(report) = out.sources.iter_mut().find(|s| s.source == source)
+        {
+            let name = if q.source() == PhenotypeSource::Hpo {
+                "HPO"
+            } else {
+                "Monarch"
+            };
+            report.guide(format!("{name} lists no {label} for {}.", q.id()));
+        }
     }
+    items
 }
 fn unavailable(out: &mut Outcome) {
     crate::status::item(out, false, false, false);

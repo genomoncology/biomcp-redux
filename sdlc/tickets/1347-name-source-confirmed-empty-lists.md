@@ -1,6 +1,7 @@
 # 1347 — name-source-confirmed-empty-lists
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 0a418fc774d828e147cf76ea786aacf7a94ead99
 
 Milestone: 10
 
