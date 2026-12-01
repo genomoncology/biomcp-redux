@@ -1,6 +1,7 @@
 # 1342 — gene-validity-obsolete-disease
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: ce42c3baf377c9f0a4363d43d3b0e9722a9ef546
 
 Milestone: 10
 
