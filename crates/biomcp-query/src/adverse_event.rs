@@ -147,9 +147,7 @@ fn search<'a>(
     let error = reply.as_ref().err().copied();
     let mut report = status::source(source, leg.finish(), error);
     suspect_limit_notice(&mut report, query, error);
-    if source == Source::Faers
-        && let Ok(page) = &reply
-    {
+    if let (Source::Faers, Ok(page)) = (source, &reply) {
         receipt_coverage(&mut report, query, page);
     }
     let mut out = crate::status::finish(
