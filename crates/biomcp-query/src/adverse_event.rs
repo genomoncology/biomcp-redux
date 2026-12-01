@@ -8,8 +8,7 @@ mod vaers;
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::{faers, maude};
 use biomcp_types::{
-    AdverseEventPage, AdverseEventSearch, PageInfo, ReplyData, ReportUnit, Request, Source,
-    StepKind,
+    AdverseEventPage, AdverseEventSearch, ReplyData, ReportUnit, Request, Source, StepKind,
 };
 /// Search report headers through the declared source and its reviewed component admission.
 pub(crate) fn search_command(cx: &Ctx<'_>, query: &AdverseEventSearch) -> Outcome {
@@ -185,13 +184,7 @@ fn search<'a>(
         navigation(navigation_query, &page, &mut out);
         out.include_refusals(page.refusals);
         out.problems.extend(page.problems);
-        out.page = Some(PageInfo {
-            offset: query.offset(),
-            returned,
-            total: page.total,
-            pool: None,
-            truncated: None,
-        });
+        out.page = Some(status::page_info(query.offset(), returned, page.total));
         crate::status::search(&mut out);
         if let ReplyData::AdverseEventPage {
             body: Some(body), ..
