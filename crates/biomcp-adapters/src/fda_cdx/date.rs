@@ -37,8 +37,9 @@ pub(super) fn key(date: PartialDate) -> (u16, u8, u8) {
 }
 
 fn date(text: &str) -> Option<PartialDate> {
-    crate::source_date::NumericDate::MonthFirstSlash
-        .parse(text.trim())?
-        .ok()
-        .filter(|date| date.year() >= FIRST_YEAR)
+    let (year, month, day) = crate::source_date::NumericDate::MonthFirstSlash.parts(text.trim())?;
+    if year < FIRST_YEAR {
+        return None;
+    }
+    PartialDate::new(year, Some(month), Some(day)).ok()
 }

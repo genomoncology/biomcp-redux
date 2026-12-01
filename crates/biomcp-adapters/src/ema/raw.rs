@@ -49,8 +49,8 @@ impl TryFrom<Fields> for Medicine {
 pub(super) fn date(text: &str) -> Result<biodata::PartialDate, BadReply> {
     crate::source_date::NumericDate::DayFirstSlash
         .parse(text)
-        .and_then(Result::ok)
-        .ok_or(BadReply)
+        .ok_or(BadReply)?
+        .map_err(|_| BadReply)
 }
 impl Medicine {
     pub(super) fn field(&self, name: &str) -> Option<Result<&str, BadReply>> {

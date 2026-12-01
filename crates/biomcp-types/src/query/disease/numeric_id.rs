@@ -35,32 +35,3 @@ pub(super) fn canonical_prefix(prefix: &str) -> Option<&'static str> {
         .into_iter()
         .find(|known| known.eq_ignore_ascii_case(prefix))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::NumericDiseaseId::{self, *};
-
-    #[test]
-    fn numeric_disease_ids_keep_zeroes_and_ignore_namespace_case() {
-        for (id, expected) in [
-            ("mOnDo:0001", Mondo("0001")),
-            ("DoId:27", Doid("27")),
-            ("omim:612207", Omim("612207")),
-            ("orpha:77", Orpha("77")),
-            ("Orphanet:77", Orpha("77")),
-        ] {
-            assert_eq!(NumericDiseaseId::parse(id), Some(expected));
-        }
-        for id in [
-            "MONDO",
-            "MONDO:",
-            "MONDO:+1",
-            "MONDO: 1",
-            "MONDO:١",
-            "MONDO:1:2",
-            "HP:0001",
-        ] {
-            assert_eq!(NumericDiseaseId::parse(id), None, "{id}");
-        }
-    }
-}

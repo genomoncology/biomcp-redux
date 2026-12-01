@@ -13,11 +13,14 @@ pub(super) fn summary(value: String) -> Result<Summary, biodata::Error> {
             None,
             crate::source_date::Year::FourDigits,
             crate::source_date::Month::Abbreviated,
-        )
-        .ok()?;
+        );
         Some((body, date))
     });
-    let (body, dated) = parsed.map_or((value.as_str(), None), |(body, date)| (body, Some(date)));
+    // Keep the full published summary when its trailing date cannot be recognized.
+    let (body, dated) = match parsed {
+        Some((body, Ok(date))) => (body, Some(date)),
+        _ => (value.as_str(), None),
+    };
     Ok(Summary {
         text: crate::native_text::admit(body)?,
         source: SummarySource::RefSeq,

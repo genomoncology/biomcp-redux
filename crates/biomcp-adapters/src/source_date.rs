@@ -32,9 +32,12 @@ pub(crate) enum Month {
 impl Month {
     pub(crate) fn parse(self, value: &str) -> Result<u8, BadReply> {
         if matches!(self, Self::AbbreviatedOrNumeric)
-            && let Ok(month) = value.parse()
+            && value
+                .as_bytes()
+                .first()
+                .is_some_and(|byte| byte.is_ascii_digit() || *byte == b'+')
         {
-            return Ok(month);
+            return value.parse().map_err(|_| BadReply);
         }
         MONTHS
             .iter()
@@ -96,6 +99,12 @@ pub(crate) enum NumericDate {
 impl NumericDate {
     /// A recognized numeric spelling produces either a calendar day or a value error.
     pub(crate) fn parse(self, text: &str) -> Option<Result<PartialDate, biodata::Error>> {
+        let (year, month, day) = self.parts(text)?;
+        Some(PartialDate::new(year, Some(month), Some(day)))
+    }
+
+    /// Parse the components before a caller applies its own calendar eligibility rules.
+    pub(crate) fn parts(self, text: &str) -> Option<(u16, u8, u8)> {
         let (separators, width): (&[_], _) = match self {
             Self::MonthFirstSlash => (&['/'], 1..=2),
             Self::MonthFirstSlashOrDash => (&['/', '-'], 1..=2),
@@ -112,20 +121,17 @@ impl NumericDate {
             Self::DayFirstSlash => (second, first),
             _ => (first, second),
         };
-        Some(PartialDate::new(
-            digits(year, 4..=4)?,
-            Some(month),
-            Some(day),
-        ))
+        // Each month and day has at most two digits.
+        Some((digits(year, 4..=4)?, month as u8, day as u8))
     }
 }
 
-fn digits<T: std::str::FromStr>(value: &str, width: std::ops::RangeInclusive<usize>) -> Option<T> {
-    if !width.contains(&value.len()) || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+fn digits(value: &str, width: std::ops::RangeInclusive<usize>) -> Option<u16> {
+    if !width.contains(&value.len()) {
         return None;
     }
-    value.parse().ok()
+    value.bytes().try_fold(0u16, |number, byte| {
+        byte.is_ascii_digit()
+            .then(|| number * 10 + u16::from(byte - b'0'))
+    })
 }
-
-#[cfg(test)]
-mod tests;

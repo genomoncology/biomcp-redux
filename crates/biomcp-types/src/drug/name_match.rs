@@ -79,18 +79,3 @@ impl DrugNameMatch {
             })
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::DrugNameMatch;
-
-    #[test]
-    fn each_name_comparison_preserves_its_separator_rules() {
-        assert!(DrugNameMatch::same_name("Élan-7", "élan-7"));
-        assert!(!DrugNameMatch::same_name("AB 7", "ab7"));
-        assert!(DrugNameMatch::same_label_name("AB 7", "ab7"));
-        assert!(!DrugNameMatch::same_label_name("AB-7", "ab7"));
-        assert!(DrugNameMatch::same_identity("AB-7", "ab 7"));
-        assert!(!DrugNameMatch::same_identity("AB/7", "ab 7"));
-    }
-}

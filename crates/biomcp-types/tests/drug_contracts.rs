@@ -596,3 +596,24 @@ fn drug_recall_name_omission_and_present_values_match_the_schema() {
         }
     }
 }
+
+#[test]
+fn each_name_comparison_preserves_its_separator_rules() {
+    use biomcp_types::DrugNameMatch;
+    assert!(DrugNameMatch::same_name("Élan-7", "élan-7"));
+    assert!(!DrugNameMatch::same_name("AB 7", "ab7"));
+    assert!(DrugNameMatch::same_label_name("AB 7", "ab7"));
+    assert!(!DrugNameMatch::same_label_name("AB-7", "ab7"));
+    assert!(DrugNameMatch::same_identity("AB-7", "ab 7"));
+    assert!(!DrugNameMatch::same_identity("AB/7", "ab 7"));
+}
+
+#[test]
+fn words_split_at_punctuation_and_keep_their_spelling() {
+    use biomcp_types::alphanumeric_words;
+    assert_eq!(
+        alphanumeric_words("  Élan--HER2 / β_7!").collect::<Vec<_>>(),
+        ["Élan", "HER2", "β", "7"]
+    );
+    assert_eq!(alphanumeric_words(" / -- ").count(), 0);
+}

@@ -348,3 +348,28 @@ fn association_evidence_omits_empty_lists_and_keeps_populated_terms() {
         assert_eq!(output, row);
     }
 }
+
+#[test]
+fn numeric_disease_ids_keep_zeroes_and_ignore_namespace_case() {
+    use biomcp_types::NumericDiseaseId::{self, Doid, Mondo, Omim, Orpha};
+    for (id, expected) in [
+        ("mOnDo:0001", Mondo("0001")),
+        ("DoId:27", Doid("27")),
+        ("omim:612207", Omim("612207")),
+        ("orpha:77", Orpha("77")),
+        ("Orphanet:77", Orpha("77")),
+    ] {
+        assert_eq!(NumericDiseaseId::parse(id), Some(expected));
+    }
+    for id in [
+        "MONDO",
+        "MONDO:",
+        "MONDO:+1",
+        "MONDO: 1",
+        "MONDO:١",
+        "MONDO:1:2",
+        "HP:0001",
+    ] {
+        assert_eq!(NumericDiseaseId::parse(id), None, "{id}");
+    }
+}
