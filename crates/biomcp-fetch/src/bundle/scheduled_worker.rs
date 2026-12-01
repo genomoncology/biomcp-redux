@@ -24,17 +24,30 @@ impl ScheduledRefresh {
     ) -> io::Result<Self> {
         let (fetch, cancel) = fetch.cancellable().map_err(io::Error::other)?;
         let stop = cancel.clone();
-        let schedule = bundles
-            .filter(|bundle| !fetch.disabled(bundle.declaration().0.source))
+        let schedule: Vec<_> = bundles
+            .filter(|bundle| {
+                let (spec, name, fresh) = bundle.declaration();
+                if fetch.disabled(spec.source) {
+                    return false;
+                }
+                // A zero period would make the loop refresh without waiting, even under an override.
+                let periodic = fresh.seconds().is_some_and(|seconds| seconds > 0);
+                if !periodic {
+                    log(json!({"event":"hosted_bundle_refresh","outcome":"skipped",
+                        "source":spec.source,"bundle":name,"reason":"no-refresh-period"}));
+                }
+                periodic
+            })
             .map(|bundle| (Instant::now(), bundle))
             .collect();
-        let worker = thread::Builder::new()
-            .name("hosted-bundle-refresh".into())
-            .spawn(move || run(&fetch, &stop, interval, schedule))?;
-        Ok(Self {
-            cancel,
-            worker: Some(worker),
-        })
+        let worker = (!schedule.is_empty())
+            .then(|| {
+                thread::Builder::new()
+                    .name("hosted-bundle-refresh".into())
+                    .spawn(move || run(&fetch, &stop, interval, schedule))
+            })
+            .transpose()?;
+        Ok(Self { cancel, worker })
     }
 }
 
