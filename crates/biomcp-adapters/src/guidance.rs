@@ -24,6 +24,9 @@ pub fn notices(
             Some(crate::mydisease::ABSENCE_SCOPE)
         }
         Some(Reason::OutOfScope) if source == Source::Seer => Some(crate::seer::SITE_SCOPE),
+        Some(Reason::OutOfScope) if source == Source::AlleleRegistry => Some(
+            "The registry returned a protein allele. This lookup requires a genomic allele. Use variant normalize --source car to see the registry's protein-level matches.",
+        ),
         _ => None,
     };
     message

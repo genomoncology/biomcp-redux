@@ -2,6 +2,7 @@
 //! <https://www.ncbi.nlm.nih.gov/clinvar/docs/programmatic_access/>
 use super::SPEC;
 use super::gene_reply::{Summaries, summaries};
+use super::search_errors::SearchErrors;
 use super::synonymous::Matches;
 use crate::{Mapped, mapped::Problems, raw::Field};
 use biodata::{ClinVarVariationId, Variant, VariantId};
@@ -37,11 +38,6 @@ struct Page {
     errorlist: Option<SearchErrors>,
 }
 #[derive(Deserialize)]
-struct SearchErrors {
-    fieldsnotfound: Vec<String>,
-    phrasesnotfound: Vec<String>,
-}
-#[derive(Deserialize)]
 struct AccessionSearch {
     esearchresult: Page,
 }
@@ -52,10 +48,7 @@ impl Reply for AccessionSearch {
             || page.retstart != "0"
             || page.idlist.iter().any(|id| id.as_ref().is_none())
             || !matches!((page.count, page.idlist.len()), (0, 0) | (1, 1))
-            || page.errorlist.as_ref().is_some_and(|errors| {
-                !errors.fieldsnotfound.is_empty()
-                    || (!errors.phrasesnotfound.is_empty() && page.count != 0)
-            })
+            || page.unexpected_errors()
         {
             return Err(BadReply);
         }
@@ -116,7 +109,7 @@ impl Reply for Search {
             .filter_map(|id| id.as_ref().map(|id| id.identity.get()))
             .collect();
         if page.error.is_some()
-            || page.errorlist.is_some()
+            || page.unexpected_errors()
             || page.idlist.len() > biomcp_types::SEARCH_PAGE_MAX as usize
             || ids.len()
                 != page
@@ -129,6 +122,14 @@ impl Reply for Search {
             return Err(BadReply);
         }
         Ok(())
+    }
+}
+
+impl Page {
+    fn unexpected_errors(&self) -> bool {
+        self.errorlist
+            .as_ref()
+            .is_some_and(|errors| !errors.empty_result(self.count, self.idlist.len()))
     }
 }
 /// Search supplied gene and variant notation without choosing a reference sequence.

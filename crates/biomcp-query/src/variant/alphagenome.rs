@@ -9,24 +9,29 @@ use biomcp_types::{
     VariantHeader,
 };
 
+const SCORE_SCOPE: &str = "BioMCP sends AlphaGenome human GRCh38 nuclear alleles. Mitochondrial alleles and other genome builds fall outside this scoring lookup.";
+
 pub(super) fn section(
     cx: &Ctx<'_>,
     query: &VariantGet,
     candidates: &[VariantHeader],
     mut deadline: Deadline<'_>,
 ) -> super::sections::Result<VariantAlphaGenome> {
+    if super::scope::input_mitochondrial(query.input())
+        || candidates.iter().any(super::scope::candidate_mitochondrial)
+        || query.build().is_some_and(|build| build != Build::GRCh38)
+    {
+        return super::scope::section(Source::AlphaGenome, SCORE_SCOPE);
+    }
     if !cx.fetch.has_key(SecretName::AlphaGenomeApiKey) {
         return refused(Reason::NoKey, SourceState::Skipped);
-    }
-    if query.build().is_some_and(|build| build != Build::GRCh38) {
-        return refused(Reason::Unsupported, SourceState::Failed);
     }
     let Some(candidate) = candidates.first() else {
         return refused(Reason::NoJoinId, SourceState::Failed);
     };
     let joined = super::alphagenome_join::resolve(cx, candidate, &mut deadline);
     let Some(request) = joined.request else {
-        let reason = if joined.unsupported
+        let outside = joined.unsupported
             || (candidate
                 .identity
                 .representations
@@ -36,13 +41,12 @@ pub(super) fn section(
                     .identity
                     .representations
                     .iter()
-                    .any(|r| r.build == Some(Build::GRCh38)))
-        {
-            Reason::Unsupported
+                    .any(|r| r.build == Some(Build::GRCh38)));
+        let (section, mut sources, _, _, _) = if outside {
+            super::scope::section(Source::AlphaGenome, SCORE_SCOPE)
         } else {
-            Reason::NoJoinId
+            refused(Reason::NoJoinId, SourceState::Failed)
         };
-        let (section, mut sources, _, _, _) = refused(reason, SourceState::Failed);
         sources.extend(joined.sources);
         return (section, sources, joined.problems, joined.local, false);
     };

@@ -56,7 +56,12 @@ fn execute(
         ));
         return Err(error);
     }
-    let identity = identity(cx, query, deadline, out)?;
+    if matching::pure_indel(query.input()) {
+        return outside_scope(out);
+    }
+    let Some(identity) = identity(cx, query, deadline, out)? else {
+        return outside_scope(out);
+    };
     let gene = gene(cx, query, deadline, out)?;
     let leg = cx.fetch.leg(&cbioportal::SPEC, deadline).fresh(cx.fresh);
     let result = cbioportal::cohort(&leg, query)
@@ -122,6 +127,18 @@ fn execute(
     }
     Ok(())
 }
+
+fn outside_scope(out: &mut Outcome) -> Result<(), RequestError> {
+    out.sources.push(super::scope::outcome(
+        Source::Cbioportal,
+        &format!(
+            "BioMCP's cBioPortal recurrence count requires {}.",
+            VariantRecurrenceQuery::INPUT_REQUIREMENT
+        ),
+    ));
+    Ok(())
+}
+
 fn metadata(query: &VariantRecurrenceQuery, cohort: &cbioportal::Cohort, out: &mut Outcome) {
     out.problems.extend(cohort.problems.iter().cloned());
     if cohort.selected_sample_count.is_none() {
@@ -138,7 +155,7 @@ fn identity(
     query: &VariantRecurrenceQuery,
     deadline: Deadline<'_>,
     out: &mut Outcome,
-) -> Result<biodata::Variant, RequestError> {
+) -> Result<Option<biodata::Variant>, RequestError> {
     let q = biomcp_types::VariantGet::new(
         query.input().clone(),
         biomcp_types::VariantResolver::Car,
@@ -156,11 +173,17 @@ fn identity(
     }
     let mut candidates = found.rows;
     let rejection = found.rejection;
-    if candidates.len() != 1
-        || rejection.is_some()
-        || !candidates
-            .first()
-            .is_some_and(|c| c.identity.representations.iter().any(matching::supported))
+    if let [candidate] = candidates.as_slice()
+        && rejection.is_none()
+    {
+        let forms = &candidate.identity.representations;
+        if forms.iter().any(matching::supported) {
+            return Ok(Some(candidates.remove(0).identity));
+        }
+        if forms.iter().any(matching::pure_indel_form) {
+            return Ok(None);
+        }
+    }
     {
         out.problems
             .push(super::identity::missing(Source::Cbioportal));
@@ -172,9 +195,8 @@ fn identity(
         if let Some(source) = out.sources.last_mut() {
             source.set_status(biomcp_types::SourceStatus::Failed(Some(Reason::Rejected)));
         }
-        return Err(rejected(spec.source, Reason::Rejected));
+        Err(rejected(spec.source, Reason::Rejected))
     }
-    Ok(candidates.remove(0).identity)
 }
 fn gene(
     cx: &Ctx<'_>,
