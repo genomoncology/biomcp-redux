@@ -1,5 +1,5 @@
 use crate::native_text::NativeText;
-use crate::raw::Field;
+use crate::raw::{Field, OneOrMany};
 use biodata::{Curie, Text};
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
@@ -48,7 +48,7 @@ pub(super) struct Term {
     pub iri: Option<Field<Text>>,
     pub description: Option<Field<Vec<Field<NativeText>>>>,
     pub is_obsolete: Option<crate::raw::Field<bool>>,
-    pub term_replaced_by: Option<Field<Vec<Field<String>>>>,
+    pub term_replaced_by: Option<Field<OneOrMany<Field<String>>>>,
     pub annotation: Option<Field<Annotation>>,
     pub synonyms: Option<Field<Vec<Field<NativeText>>>>,
     pub obo_synonym: Option<Field<Vec<Field<Synonym>>>>,

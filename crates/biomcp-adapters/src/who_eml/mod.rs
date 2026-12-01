@@ -3,4 +3,4 @@ pub(crate) mod decl;
 mod matching;
 mod raw;
 mod read;
-pub use read::{SPEC, essential_medicines, medicines};
+pub use read::{LISTINGS_SCOPE, Listings, SPEC, SearchResults, essential_medicines, medicines};

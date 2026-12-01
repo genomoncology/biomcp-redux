@@ -65,7 +65,10 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
         Err(error) => Some(error),
     };
     out.local = error.and_then(status::local);
-    let source = status::source(Source::FdaCdx, leg.finish(), error);
+    let mut source = status::source(Source::FdaCdx, leg.finish(), error);
+    if error.is_none() && q.biomarker().is_some() {
+        source.guide(fda_cdx::BIOMARKER_SCOPE);
+    }
     if matches!(source.state, SourceState::Stale) && out.status() == Status::Complete {
         crate::status::item(&mut out, true, false, true);
     }

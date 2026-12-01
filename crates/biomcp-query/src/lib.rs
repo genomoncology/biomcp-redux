@@ -5,6 +5,7 @@ pub mod store;
 
 mod context;
 mod next;
+mod obsolete;
 mod openfda_text;
 mod pdf_find;
 mod run;

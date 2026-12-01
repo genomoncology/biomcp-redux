@@ -4,8 +4,7 @@ use biodata::{Curie, Text};
 use biomcp_adapters::mydisease;
 use biomcp_fetch::Deadline;
 use biomcp_types::{
-    ReplyData, Request, Source, SourceNotice, StepKind, TrialConditionResolution, TrialSearch,
-    TrialSource,
+    ReplyData, Request, Source, StepKind, TrialConditionResolution, TrialSearch, TrialSource,
 };
 
 pub(super) fn resolve<'a>(
@@ -123,13 +122,7 @@ fn obsolete(
     let replacements = card.replaced_by.as_deref().unwrap_or_default();
     let id = &card.returned_id;
     let message = format!("{stated} The trial registry was not searched.");
-    if let Some(source) = out.sources.last_mut() {
-        source.notices.push(SourceNotice::RequestGuidance {
-            data_date: None,
-            message: message.into(),
-            retry_after_seconds: None,
-        });
-    }
+    let mut steps = Vec::new();
     for id in replacements
         .iter()
         .filter(|target| *target != id && *target != &card.requested_id)
@@ -139,17 +132,14 @@ fn obsolete(
             Source::MyDisease,
             &mut out.problems,
         ) {
-            let step = crate::next::Step::new(
+            steps.push(crate::next::Step::new(
                 StepKind::Disambiguate,
                 &[Source::MyDisease, query.source().source()],
                 crate::next::run(Request::SearchTrial(request)),
-            );
-            if !out.next.contains(&step) {
-                out.next.push(step);
-            }
+            ));
         }
     }
-    status::item(out, true, false, true);
+    crate::obsolete::reply(out, Source::MyDisease, message, steps);
 }
 
 fn ncit_code(id: &Curie) -> Option<String> {

@@ -43,25 +43,42 @@ const HINT: &str = "WHO electronic Essential Medicines List (eEML), World Health
                     IGO. WHO says the PDF Model Lists (EML and EMLc) are the binding versions and \
                     the eEML may differ from them. Listings only: rejected applications are left out.";
 
+/// Scope shared by medicine searches and listing reads.
+pub const LISTINGS_SCOPE: &str = "eEML Model List listings only. Removed medicines and rejected applications are hidden. WHO's PDF lists are binding.";
+
+/// One lookup of the visible Model List listings.
+#[derive(Debug)]
+pub struct Listings {
+    /// A selected medicine and its requested listings page, if visible.
+    pub medicine: Mapped<Option<DrugEssentialMedicines>>,
+    /// The source explicitly hid every hit for the typed search.
+    pub hidden: bool,
+}
+
 /// One page of eEML listings by name or eEML number.
 pub fn essential_medicines(
     leg: &Leg<'_>,
     input: &str,
     limit: u32,
     offset: u32,
-) -> Result<Mapped<Option<DrugEssentialMedicines>>, RequestError> {
-    let number = if input.bytes().all(|b| b.is_ascii_digit()) {
-        Some(input.to_owned())
-    } else {
-        search(leg, input)?
-    };
+) -> Result<Listings, RequestError> {
     let mut out = Mapped {
         value: None,
         problems: Vec::new(),
         refusals: Refusal::None,
     };
+    let (number, hidden) = if input.bytes().all(|b| b.is_ascii_digit()) {
+        (Some(input.to_owned()), false)
+    } else {
+        let search = medicines(leg, input)?;
+        let number = matching_medicine(&search.hits, input).map(|header| header.id.to_string());
+        (number, search.hidden)
+    };
     let Some(number) = number else {
-        return Ok(out);
+        return Ok(Listings {
+            medicine: out,
+            hidden,
+        });
     };
     let segment = PathSegment::new(&number).map_err(RequestError::Input)?;
     let medicine: Medicine = leg
@@ -120,7 +137,10 @@ pub fn essential_medicines(
         hint: crate::mapped::record(HINT),
     });
     out.problems = cx.list;
-    Ok(out)
+    Ok(Listings {
+        medicine: out,
+        hidden,
+    })
 }
 
 /// Every Model List listing among the medicine's recommendations, in order. The status of each
@@ -147,16 +167,17 @@ fn listings(
     Ok(listings)
 }
 
-/// The eEML number for a complete name or a unique alternate spelling among the search hits.
-fn search(leg: &Leg<'_>, name: &str) -> Result<Option<String>, RequestError> {
-    let hits = medicines(leg, name)?;
-    Ok(matching_medicine(&hits, name).map(|header| header.id.to_string()))
+/// The visible hits and whether the source counted matches it chose to hide.
+#[derive(Debug)]
+pub struct SearchResults {
+    /// Visible medicines or therapeutic equivalents in source order.
+    pub hits: Vec<DrugHeader>,
+    /// The source explicitly hid every hit for the typed search.
+    pub hidden: bool,
 }
 
-/// Every medicine the site's own search lists for this text, in its order: each name and eEML
-/// number. The site matches names containing the text, and lists a medicine named only as a
-/// therapeutic alternative too.
-pub fn medicines(leg: &Leg<'_>, name: &str) -> Result<Vec<DrugHeader>, RequestError> {
+/// Read the eEML's own medicines search page.
+pub fn medicines(leg: &Leg<'_>, name: &str) -> Result<SearchResults, RequestError> {
     let page = leg
         .call(
             &SEARCH,
@@ -167,14 +188,27 @@ pub fn medicines(leg: &Leg<'_>, name: &str) -> Result<Vec<DrugHeader>, RequestEr
         .0;
     let page = String::from_utf8_lossy(&page);
     let hits = search_hits(&page);
-    // A changed page must not read as "no such medicine": the count line must be there, and a
-    // count above zero must come with medicine headings.
-    if found(&page)? > 0 && hits.is_empty() {
+    let hidden = found(&page)? > 0 && hits.is_empty();
+    if hidden && !explicitly_hidden(&page) {
         return Err(biomcp_fetch::bad_reply(Source::WhoEml, None));
     }
-    hits.into_iter()
+    let hits = hits
+        .into_iter()
         .map(|(title, number)| header(&number, crate::mapped::record(title)))
-        .collect()
+        .collect::<Result<_, _>>()?;
+    Ok(SearchResults { hits, hidden })
+}
+
+/// The eEML can count hidden rows. Check its disclosure and the empty rendered list together.
+fn explicitly_hidden(page: &str) -> bool {
+    page.split_once("class=\"medicines-list-container\"")
+        .and_then(|(_, results)| results.split_once("<ol>"))
+        .and_then(|(header, list)| Some((header, list.split_once("</ol>")?.0)))
+        .is_some_and(|(header, list)| {
+            header.contains("Removed medicines and rejected applications are not shown.")
+                && header.contains("showRemoved=1")
+                && list.trim().is_empty()
+        })
 }
 
 /// The eEML medicine's identity: its number, name and page.
