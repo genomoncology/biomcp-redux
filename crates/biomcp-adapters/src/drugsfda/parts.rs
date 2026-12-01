@@ -3,8 +3,7 @@ use super::raw::{Application as RawApplication, Product, Submission};
 use biodata::{Attribution, AuthorizationDate, AuthorizationEvent};
 use biomcp_fetch::RequestError;
 use biomcp_types::{
-    DrugFdaDocument, DrugFdaIngredient, DrugFdaLatestSubmission, DrugFdaProduct, DrugFdaProperty,
-    DrugFdaSubmission,
+    DrugFdaDocument, DrugFdaIngredient, DrugFdaProduct, DrugFdaProperty, DrugFdaSubmission,
 };
 
 impl Product {

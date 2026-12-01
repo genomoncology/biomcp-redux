@@ -502,31 +502,6 @@ Err(RequestError::Source(e)) if e.reason == biomcp_types::Reason::Rejected));
 mod bytes;
 
 #[test]
-fn binary_sidecars_are_ordered_and_confined() {
-    bytes::ordered_binary_sidecars_round_trip_and_refuse_hostile_paths();
-}
-
-#[cfg(unix)]
-#[test]
-fn binary_capture_follows_a_symlinked_parent_folder() {
-    bytes::capture_through_symlinked_parent_round_trips();
-}
-#[test]
-fn symlink_inside_record_folder_is_refused_for_recording_and_replay() {
-    bytes::symlink_inside_record_folder_is_refused();
-}
-
-#[test]
-fn cut_binary_body_never_returns_partial_bytes() {
-    bytes::cut_binary_body_is_refused_before_returning_bytes();
-}
-
-#[test]
-fn response_overflow_is_typed_and_preserves_explicit_reader_errors() {
-    bytes::body_overflow_preserves_explicit_reader_reason();
-}
-
-#[test]
 fn head_metadata_capture_never_reads_the_object_or_collides_with_get() {
     let dir = tempfile::tempdir().unwrap();
     let server = Server::new();

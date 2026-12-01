@@ -1,8 +1,11 @@
 //! Preserve independent native FDA products and application submission facts.
-use super::raw::{Application as RawApplication, Submission};
+use super::raw::{Application as RawApplication, Product, Submission};
 use biodata::PartialDate;
 use biomcp_fetch::RequestError;
-use biomcp_types::{DrugFdaCandidate, DrugFdaOriginalApproval, DrugFdaProduct, DrugFdaSubmission};
+use biomcp_types::{
+    DrugFdaCandidate, DrugFdaLatestSubmission, DrugFdaOriginalApproval, DrugFdaProduct,
+    DrugFdaSubmission,
+};
 impl RawApplication {
     /// Expose an application name only when all native products share exact brand wording.
     pub(super) fn candidate(&self) -> DrugFdaCandidate {

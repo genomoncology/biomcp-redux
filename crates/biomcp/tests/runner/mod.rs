@@ -34,7 +34,6 @@ tool_only! { pub(super) mod tools_api; }
 tool_only! { pub(super) mod proof_requirements; }
 mod features;
 use crate::runner::transcript::trial as transcript_trial;
-use execution::run_step;
 mod alphagenome;
 mod alphagenome_tls;
 mod bundle_pinned;
@@ -165,7 +164,9 @@ use serde_json::Value;
 use std::{fs, path::Path, sync::Arc};
 
 mod case_data;
-use case_data::{Case, Step, collect, read_case};
+use case_data::{Case, collect, read_case};
+mod sequence;
+use sequence::run_sequence;
 
 fn case_name(path: &Path, root: &Path) -> Result<String, String> {
     Ok(path
@@ -305,16 +306,7 @@ pub(super) fn protocol_trials() -> Vec<Trial> {
     trials.extend(key_registration::trials());
     trials.extend(pdf::trials());
     trials.push(skill::trial());
-    trials.extend(credential_containment::trials());
-    trials.extend(http::trials());
-    trials.extend(remote_tools::trials());
-    trials.extend(mcp_boundaries::trials());
-    trials.extend(mcp_hosted::trials());
-    trials.extend(request_keys::trials());
-    trials.extend(declared_use::trials());
-    trials.extend(hosted_pacing::trials());
-    trials.extend(hosted_deadline::trials());
-    trials.extend(licensed_cache::trials());
+    transport_trials(&mut trials);
     trials.extend(alphagenome_tls::trials());
     trials.extend(housekeeping::trials());
     trials.extend(clinpgx::trials());
@@ -360,6 +352,19 @@ pub(super) fn protocol_trials() -> Vec<Trial> {
     trials.extend(std::iter::once(citation_values::trial()).chain(fields_sweep::trials()));
     trials.extend(transcript_trials());
     trials
+}
+
+fn transport_trials(trials: &mut Vec<Trial>) {
+    trials.extend(credential_containment::trials());
+    trials.extend(http::trials());
+    trials.extend(remote_tools::trials());
+    trials.extend(mcp_boundaries::trials());
+    trials.extend(mcp_hosted::trials());
+    trials.extend(request_keys::trials());
+    trials.extend(declared_use::trials());
+    trials.extend(hosted_pacing::trials());
+    trials.extend(hosted_deadline::trials());
+    trials.extend(licensed_cache::trials());
 }
 
 fn retained_source_trials() -> Vec<Trial> {
@@ -440,118 +445,6 @@ fn action(previous: &Value, kind: &str) -> Result<Vec<String>, String> {
         })
         .collect()
 }
-fn run_sequence(
-    step: &Step,
-    environment: &launch::Environment,
-    expectations: &assertions::Expectations<'_>,
-    registry: &schema::Registry,
-    replay: Option<&Path>,
-    previous: Option<&Value>,
-    previous_step: Option<&Step>,
-) -> Result<Value, String> {
-    let paired = assertions::markdown_pair(step, previous_step, previous)?;
-    run_sequence_with(step, expectations, previous, |current, expectations| {
-        run_step(current, environment, expectations, registry, replay, paired)
-    })
-}
-
-fn follow_step(current: &mut Step, previous: &Value, kind: &str) -> Result<(), String> {
-    let next = continuation(previous, kind)?;
-    if let Some(name) = next.get("name").and_then(Value::as_str) {
-        current.run = None;
-        current.mcp_call = Some(case_data::McpCall {
-            name: name.to_owned(),
-            arguments: next
-                .get("arguments")
-                .ok_or("typed follow arguments")?
-                .clone(),
-        });
-    } else {
-        current.run = Some(action(previous, kind)?);
-        current.mcp_call = None;
-    }
-    current.mcp = None;
-    Ok(())
-}
-
-fn run_sequence_with(
-    step: &Step,
-    expectations: &assertions::Expectations<'_>,
-    previous: Option<&Value>,
-    mut execute: impl FnMut(&Step, &assertions::Expectations<'_>) -> Result<Value, String>,
-) -> Result<Value, String> {
-    let mut current = step.clone();
-    if let Some(kind) = &step.follow {
-        follow_step(
-            &mut current,
-            previous.ok_or("follow requires previous output")?,
-            kind,
-        )?;
-    }
-    let Some(walk) = &step.walk else {
-        return execute(&current, expectations);
-    };
-    if walk.max_pages == 0 || walk.max_pages > 1000 {
-        return Err("walk requires a bounded page count".into());
-    }
-    let mut actions = std::collections::BTreeSet::new();
-    let mut offsets = std::collections::BTreeSet::new();
-    let mut items = Vec::new();
-    let mut aggregate = None;
-    for _ in 0..walk.max_pages {
-        if !actions.insert(current.run.clone().ok_or("walk requires run")?) {
-            return Err("walk repeated action".into());
-        }
-        let value = execute(&current, &Vec::new())?;
-        let offset = value
-            .pointer("/page/offset")
-            .and_then(Value::as_u64)
-            .ok_or("walk requires page offset")?;
-        if !offsets.insert(offset) {
-            return Err("walk repeated offset".into());
-        }
-        items.extend(
-            value
-                .pointer(&walk.items)
-                .and_then(Value::as_array)
-                .ok_or("walk items must select an array")?
-                .iter()
-                .cloned(),
-        );
-        if aggregate.is_none() {
-            aggregate = Some(value.clone());
-        }
-        let next = action(&value, "page");
-        if let Ok(args) = next {
-            current.run = Some(args);
-            current.mcp = None;
-        } else {
-            let mut result = aggregate.ok_or("walk empty")?;
-            *result
-                .pointer_mut(&walk.items)
-                .ok_or("walk missing aggregate pointer")? = Value::Array(items);
-            let next = value
-                .get("next")
-                .cloned()
-                .unwrap_or_else(|| Value::Array(Vec::new()));
-            result
-                .as_object_mut()
-                .ok_or("walk result must be object")?
-                .insert("next".into(), next);
-            let mut checked = step.clone();
-            checked.max_bytes = None;
-            checked.max_tokens = None;
-            assertions::check(
-                &serde_json::to_vec(&result).map_err(|e| e.to_string())?,
-                &checked,
-                expectations,
-            )?;
-            return Ok(result);
-        }
-    }
-    Err("walk exceeded max_pages".into())
-}
-
 mod variant_assertion_wire;
 mod variant_assertions;
 
