@@ -1,5 +1,5 @@
 //! Project one citation edge with its source direction and context disclosure.
-use super::Edge;
+use super::graph::Edge;
 use crate::mapped::{Problems, record};
 use biomcp_fetch::BadReply;
 use biomcp_types::Capped;

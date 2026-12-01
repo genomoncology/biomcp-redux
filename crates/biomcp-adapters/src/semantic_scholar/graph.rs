@@ -1,4 +1,5 @@
 //! Bounded paper sections and native citation graph windows.
+use super::elision;
 use crate::{
     mapped::{Problems, record},
     raw::Field,
@@ -6,11 +7,8 @@ use crate::{
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, PathSegment, Reply, RequestError};
 use biomcp_types::ArticleInput;
 use serde::Deserialize;
-mod elision;
-mod item;
-mod summary;
 const PAPER: Endpoint = super::SPEC.get("/paper").fresh(Freshness::Days(1));
-pub use summary::PaperSummary;
+pub use super::summary::PaperSummary;
 /// Bind a checked article identity to the shared graph source without accepting a free URL.
 pub fn paper_endpoint(input: &ArticleInput) -> Result<Endpoint, RequestError> {
     let value = super::paper_id(input)?;
