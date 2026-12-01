@@ -27,8 +27,8 @@ pub(crate) fn month_name(month: usize) -> Option<&'static str> {
 
 /// A month as a number or an English name.
 pub(crate) fn month(value: &str) -> Result<u8, BadReply> {
-    if let Some(number) = digits(value, 1..=2) {
-        return u8::try_from(number).map_err(|_| BadReply);
+    if let Some(number) = two_digits(value) {
+        return Ok(number);
     }
     MONTHS
         .iter()
@@ -48,14 +48,13 @@ pub(crate) fn named_date(
 ) -> Result<PartialDate, BadReply> {
     let year = digits(year, 4..=4).ok_or(BadReply)?;
     let month = month.map(self::month).transpose()?;
-    let day = day.map(day_number).transpose()?;
+    let day = day.map(|day| two_digits(day).ok_or(BadReply)).transpose()?;
     PartialDate::new(year, month, day).map_err(|_| BadReply)
 }
 
-fn day_number(value: &str) -> Result<u8, BadReply> {
-    digits(value, 1..=2)
-        .and_then(|day| u8::try_from(day).ok())
-        .ok_or(BadReply)
+/// A month or day number; at most 99, so it fits a byte.
+fn two_digits(value: &str) -> Option<u8> {
+    digits(value, 1..=2).map(|number| number as u8)
 }
 
 /// The field order and separators of an all-digit date.
@@ -84,7 +83,7 @@ impl NumericDate {
         if parts.next().is_some() {
             return None;
         }
-        let (first, second) = (day_number(first).ok()?, day_number(second).ok()?);
+        let (first, second) = (two_digits(first)?, two_digits(second)?);
         let (month, day) = match self {
             Self::DayFirstSlash => (second, first),
             Self::MonthFirstSlash | Self::MonthFirstSlashOrDash => (first, second),
