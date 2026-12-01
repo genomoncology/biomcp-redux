@@ -55,7 +55,7 @@ fn native_target_identity_does_not_require_an_invented_gene() {
         )
         .is_err()
     );
-    gene_only_target(&parsed);
+    gene_only_target(&parsed).expect("valid gene-only target");
     assert_eq!(serde_json::to_value(parsed).expect("target JSON"), value);
     let mut missing = value;
     missing
@@ -64,10 +64,11 @@ fn native_target_identity_does_not_require_an_invented_gene() {
         .remove("native_target");
     assert!(serde_json::from_value::<DrugTargetRelation>(missing).is_err());
 }
-fn gene_only_target(parsed: &biodata::DrugTargetRelation) {
+fn gene_only_target(
+    parsed: &biodata::DrugTargetRelation,
+) -> Result<(), Box<dyn std::error::Error>> {
     use biodata::DrugTargetRelation;
-    let gene = biodata::SourceGeneRef::new("source gene".parse().expect("label"), None, None, None)
-        .expect("native gene");
+    let gene = biodata::SourceGeneRef::new("source gene".parse()?, None, None, None)?;
     let gene_only = DrugTargetRelation::new(
         parsed.drug().clone(),
         Some(gene.clone()),
@@ -76,16 +77,28 @@ fn gene_only_target(parsed: &biodata::DrugTargetRelation) {
         None,
         Box::default(),
         parsed.attribution().clone(),
-    )
-    .expect("gene-only target");
-    assert_eq!(gene_only.target(), Some(&gene));
-    let gene_json = serde_json::to_value(&gene_only).expect("gene-only JSON");
-    assert!(gene_json.get("native_target").is_none());
-    assert_eq!(gene_json["target"], json!({"label":"source gene"}));
+    )?;
     assert_eq!(
-        serde_json::from_value::<DrugTargetRelation>(gene_json).expect("gene-only decode"),
-        gene_only
+        gene_only.target(),
+        Some(&gene),
+        "gene target must be retained"
     );
+    let gene_json = serde_json::to_value(&gene_only)?;
+    assert!(
+        gene_json.get("native_target").is_none(),
+        "gene-only target has no native target"
+    );
+    assert_eq!(
+        gene_json.get("target"),
+        Some(&json!({"label":"source gene"})),
+        "gene label must be retained"
+    );
+    assert_eq!(
+        serde_json::from_value::<DrugTargetRelation>(gene_json)?,
+        gene_only,
+        "the gene-only relation must round-trip"
+    );
+    Ok(())
 }
 
 #[test]

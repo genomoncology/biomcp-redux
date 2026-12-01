@@ -246,7 +246,7 @@ fn eight_consumer_envelopes_validate_and_identifier_pages_keep_closed_native_sco
     envelope::<AdverseEventReactions>(json!({"id":"26940567","section":"reactions"}), base.clone())
         .unwrap();
     base.as_object_mut().unwrap().remove("reactions");
-    identifier_envelopes(&base);
+    identifier_envelopes(&base).unwrap();
     base["header"] = json!({"id":"50952244","source":"maude"});
     base["devices"] = json!({"records":[{"index":0,"brand_name":""}],"offset":0,"total":1});
     envelope::<AdverseEventDevices>(
@@ -267,7 +267,7 @@ fn eight_consumer_envelopes_validate_and_identifier_pages_keep_closed_native_sco
     .unwrap();
 }
 #[cfg(feature = "schema")]
-fn identifier_envelopes(base: &Value) {
+fn identifier_envelopes(base: &Value) -> Result<(), Box<dyn std::error::Error>> {
     use biomcp_types::AdverseEventIdentifiers;
     for (name, field) in [
         ("unii", "unii"),
@@ -279,22 +279,34 @@ fn identifier_envelopes(base: &Value) {
         ("application-number", "application_number"),
     ] {
         let mut page = base.clone();
-        page["section"] = json!(name);
-        page[field] =
-            json!({"drug_index":18,"records":["001-02","001-02",""],"offset":0,"total":3});
+        let fields = page
+            .as_object_mut()
+            .ok_or("identifier page must be an object")?;
+        fields.insert("section".into(), json!(name));
+        fields.insert(
+            field.into(),
+            json!({"drug_index":18,"records":["001-02","001-02",""],"offset":0,"total":3}),
+        );
         assert_eq!(
-            roundtrip::<AdverseEventIdentifiers>(page.clone()).unwrap(),
-            page
+            roundtrip::<AdverseEventIdentifiers>(page.clone())?,
+            page,
+            "{name} identifier page must preserve native values and their order"
         );
         envelope::<AdverseEventIdentifiers>(
             json!({"id":"26940567","section":name,"drug_index":18}),
             page.clone(),
-        )
-        .unwrap();
+        )?;
         let known = page.clone();
-        page["arbitrary_field"] = json!([]);
-        assert_eq!(roundtrip::<AdverseEventIdentifiers>(page).unwrap(), known);
+        page.as_object_mut()
+            .ok_or("identifier page must be an object")?
+            .insert("arbitrary_field".into(), json!([]));
+        assert_eq!(
+            roundtrip::<AdverseEventIdentifiers>(page)?,
+            known,
+            "{name} identifier page must drop unknown fields"
+        );
     }
+    Ok(())
 }
 
 #[test]

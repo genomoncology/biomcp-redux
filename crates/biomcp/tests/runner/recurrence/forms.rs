@@ -184,7 +184,7 @@ fn input_pattern(env: &Environment, verb: &str, entity: &str, id: &str) -> Resul
     schema
         .pointer(&format!("/$defs/{name}/pattern"))
         .cloned()
-        .ok_or("variant input schema")?;
+        .ok_or_else(|| "variant input schema".into())
 }
 
 const UNSUPPORTED: [&str; 3] = [

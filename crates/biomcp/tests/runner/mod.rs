@@ -164,7 +164,7 @@ use serde_json::Value;
 use std::{fs, path::Path, sync::Arc};
 
 mod case_data;
-use case_data::{Case, collect, read_case};
+use case_data::{Case, Step, collect, read_case};
 mod sequence;
 use sequence::run_sequence;
 
