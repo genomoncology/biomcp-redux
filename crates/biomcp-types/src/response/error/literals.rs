@@ -4,12 +4,13 @@
 macro_rules! singleton {
     ($(#[$doc:meta])* $visibility:vis $name:ident { $( $variant:ident => $literal:literal ),+ }) => {
         $(#[$doc])*
-        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
         #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
         #[cfg_attr(feature = "schema", schemars(with = "str", extend("enum" = [$($literal),+])))]
         $visibility enum $name {
             // Double backticks: one literal holds single backticks.
             $(#[doc = concat!("`` ", $literal, " ``")]
+            #[serde(rename = $literal)]
             $variant,)+
         }
 
@@ -20,17 +21,11 @@ macro_rules! singleton {
             }
         }
 
-        impl serde::Serialize for $name {
-            fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-                serializer.serialize_str(self.as_str())
-            }
-        }
-
         impl<'de> serde::Deserialize<'de> for $name {
             fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
                 match <String as serde::Deserialize>::deserialize(deserializer)?.as_str() {
                     $( $literal => Ok(Self::$variant), )+
-                    value => Err(serde::de::Error::unknown_variant(value, &[$($literal),+])),
+                    value => Err(serde::de::Error::unknown_variant(value, &[$($name::$variant.as_str()),+])),
                 }
             }
         }

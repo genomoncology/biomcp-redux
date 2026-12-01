@@ -19,7 +19,7 @@
       "expect": {
         "/status": "complete",
         "/page/total": 0,
-        "/sources/*/notices/*/message": {"includes": "BioMCP has no route for WHO prequalified vaccines."}
+        "/sources/*/notices/*/message": {"includes": "WHO prequalification here covers finished medicines and biotherapeutics. BioMCP has no route for WHO prequalified vaccines."}
       }
     },
     {
