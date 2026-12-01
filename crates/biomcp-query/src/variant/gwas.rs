@@ -53,7 +53,6 @@ pub(super) fn section(
                 retry_after_seconds: None,
             });
             dropped |= page.refusals == biomcp_adapters::Refusal::Refused;
-            problems.extend(page.problems);
             association_page(query, id, page, &mut problems)
         }
         Err(e) => Section::unavailable(
@@ -75,6 +74,7 @@ fn association_page(
     page: gwas::Page,
     problems: &mut Vec<Problem>,
 ) -> Section<VariantGwas> {
+    problems.extend(page.problems);
     let offset = query.section_offset();
     let size = query.section_limit();
     let returned = page.rows.len() as u32;
