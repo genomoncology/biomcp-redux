@@ -1,6 +1,9 @@
 //! Feature disease-gene-validity: distinguish publisher backoff from local bundle state.
 use super::super::{
-    bundle_pinned::hosted, bundle_sync::database, configuration::invoke, mcp::request,
+    bundle_pinned::hosted,
+    bundle_sync::database,
+    configuration::invoke,
+    mcp::{exchange, request},
     network_stub::Stub,
 };
 use super::{Check, configured, live, words};
@@ -20,6 +23,9 @@ pub(super) fn trials() -> Vec<Trial> {
     vec![
         super::super::transcript::trial("disease-gene-validity/cold-publisher-backoff", || {
             cold().map_err(Into::into)
+        }),
+        super::super::transcript::trial("disease-gene-validity/publisher-retry-expiry", || {
+            retry_expiry().map_err(Into::into)
         }),
         super::super::transcript::trial("disease-gene-validity/serve-stale-gencc", || {
             stale().map_err(Into::into)
@@ -112,6 +118,77 @@ pub(super) fn assert_backoff(reply: &Value, max_delay: u64) -> Check {
         return Err(format!(
             "expected publisher backoff and retry guidance: {reply}"
         ));
+    }
+    Ok(())
+}
+
+fn retry_expiry() -> Check {
+    let mut first = true;
+    let stub = Stub::with_headers(
+        &["thegencc.org"],
+        |_| "text/html",
+        |_| Ok(String::new()),
+        |_, bytes| bytes,
+        |_| 429,
+        move |_| {
+            if std::mem::take(&mut first) {
+                "Retry-After: 300\r\n".to_owned()
+            } else {
+                String::new()
+            }
+        },
+    )?;
+    let (env, stub) = configured(
+        stub,
+        json!({"mcp_tool_mode":"typed","auto_sync_retry_seconds":300}),
+    )?;
+    check_retry(&env, false)?;
+    // Expire the saved publisher and local admission waits without sleeping.
+    let changed = database(&env)?
+        .execute(
+            "UPDATE bundle_first_read SET until=0,publisher_until=0 WHERE name='gencc-submissions'",
+            [],
+        )
+        .map_err(|e| e.to_string())?;
+    if changed != 1 {
+        return Err(format!(
+            "expected one saved publisher wait, changed {changed} rows"
+        ));
+    }
+    check_retry(&env, true)?;
+    let requests = stub.finish()?;
+    if requests.len() != 4 {
+        return Err(format!(
+            "expected the initial refusal and three attempts after expiry: {requests:?}"
+        ));
+    }
+    Ok(())
+}
+
+fn check_retry(env: &super::Environment, retry: bool) -> Check {
+    let cli = invoke(env, words(READ), 4)?;
+    let call = super::super::protocol::typed_catalog::entity(
+        "get_disease",
+        json!({"id":"MONDO:0019391","section":"gene-validity","source":"gencc"}),
+    );
+    let replies = exchange(env, &[request(json!(1), "tools/call", call)])?;
+    let typed = replies
+        .iter()
+        .find(|reply| reply["id"] == 1)
+        .and_then(|reply| reply.pointer("/result/structuredContent"))
+        .ok_or_else(|| format!("missing typed reply: {replies:?}"))?;
+    for reply in [&cli, typed] {
+        if !retry {
+            assert_backoff(reply, 300)?;
+        }
+        let offered = reply["next"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|step| matches!(step["kind"].as_str(), Some("fresh" | "restart")));
+        if reply.pointer("/sources/0/reason") != Some(&json!("rate-limited")) || offered != retry {
+            return Err(format!("expected immediate retry {retry}: {reply}"));
+        }
     }
     Ok(())
 }
