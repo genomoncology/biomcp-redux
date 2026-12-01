@@ -47,6 +47,7 @@ const HINT: &str = "WHO electronic Essential Medicines List (eEML), World Health
 pub const LISTINGS_SCOPE: &str = "eEML Model List listings only. Removed medicines and rejected applications are hidden. WHO's PDF lists are binding.";
 
 /// One lookup of the visible Model List listings.
+#[derive(Debug)]
 pub struct Listings {
     /// A selected medicine and its requested listings page, if visible.
     pub medicine: Mapped<Option<DrugEssentialMedicines>>,
