@@ -22,14 +22,19 @@ struct NoMatchError {
 }
 
 impl<T: serde::de::DeserializeOwned> Reply for Collection<T> {
+    fn check(&self) -> Result<(), BadReply> {
+        match self {
+            Self::Success(_) => Ok(()),
+            Self::Fail(reply) => (reply.errors[0].message.as_ref()
+                == "No results matching criteria.")
+                .then_some(())
+                .ok_or(BadReply),
+        }
+    }
+
     fn check_status(&self, status: u16) -> Result<(), BadReply> {
         match (self, status) {
-            (Self::Success(_), 200..=299) => Ok(()),
-            (Self::Fail(reply), 404)
-                if reply.errors[0].message.as_ref() == "No results matching criteria." =>
-            {
-                Ok(())
-            }
+            (Self::Success(_), 200..=299) | (Self::Fail(_), 404) => Ok(()),
             _ => Err(BadReply),
         }
     }
