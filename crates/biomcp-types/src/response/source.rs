@@ -89,11 +89,7 @@ impl SourceOutcome {
 
     /// A failed upstream read can be retried without changing its selectors.
     pub fn retryable(&self) -> bool {
-        self.state == SourceState::Failed
-            && matches!(
-                self.reason,
-                Some(crate::Reason::DeadlineExceeded | crate::Reason::Unavailable)
-            )
+        self.state == SourceState::Failed && self.reason.is_some_and(crate::Reason::allows_retry)
     }
 
     /// Copy the complete source status without separating state from reason.
