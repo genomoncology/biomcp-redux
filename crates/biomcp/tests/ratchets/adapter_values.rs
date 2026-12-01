@@ -1,6 +1,6 @@
 //! Classify adapter and query value drops beside the existing source ratchet.
 #[path = "private_refusal.rs"]
-pub(crate) mod private_refusal;
+mod private_refusal;
 use super::super::{Check, rust_files};
 use super::tokens;
 use serde::Deserialize;
@@ -33,7 +33,7 @@ pub(super) fn check(root: &Path) -> Check {
     compare(validate(&text)?, sites(root)?)
 }
 
-pub(super) fn compare(audit: Audit, measured: Vec<DropSite>) -> Check {
+fn compare(audit: Audit, measured: Vec<DropSite>) -> Check {
     let mut active: BTreeMap<_, _> = audit
         .sites
         .into_iter()
@@ -336,7 +336,7 @@ fn close(tail: &[String], open: usize) -> Option<usize> {
     }
     None
 }
-pub(super) fn attribute_site(tokens: &[String], index: usize) -> Option<String> {
+fn attribute_site(tokens: &[String], index: usize) -> Option<String> {
     if tokens.get(index)? != "#" {
         return None;
     }

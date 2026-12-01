@@ -84,7 +84,7 @@ fn source(
     let mut checks = vec![
         super::width(path, text),
         super::adapter_helpers(path, &input),
-        super::attributes(root, path, &input),
+        super::attributes(path, &input),
         super::references(root, path, text, &input, sqlite, keys),
     ];
     if !path.ends_with("_tests.rs") && !path.ends_with("native_contracts.rs") {
