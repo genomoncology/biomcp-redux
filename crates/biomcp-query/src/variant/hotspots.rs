@@ -6,6 +6,8 @@ use biomcp_types::{
     VariantHeader, VariantHotspots,
 };
 
+const RESIDUE_SCOPE: &str = "BioMCP queries Cancer Hotspots by gene for transcript residue counts. Mitochondrial alleles fall outside this lookup.";
+
 pub(super) fn section(
     cx: &Ctx<'_>,
     query: &VariantGet,
@@ -18,6 +20,11 @@ pub(super) fn section(
     Option<RequestError>,
     bool,
 ) {
+    if super::scope::input_mitochondrial(query.input())
+        || candidates.iter().any(super::scope::candidate_mitochondrial)
+    {
+        return super::scope::section(Source::CancerHotspots, RESIDUE_SCOPE);
+    }
     let disabled = cx.fetch.disabled(Source::CancerHotspots);
     let mut sources = Vec::new();
     let mut problems = Vec::new();

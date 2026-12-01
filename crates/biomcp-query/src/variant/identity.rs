@@ -67,9 +67,15 @@ pub(super) fn read(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) -> 
     found.elapsed = started.saturating_sub(leg.remaining());
     let error = result.as_ref().err().copied();
     found.error = error;
-    found
-        .sources
-        .push(status::source(spec.source, leg.finish(), error));
+    let mut source = status::source(spec.source, leg.finish(), error);
+    if matches!(spec.source, Source::AlleleRegistry | Source::MyVariant)
+        && source.reason == Some(Reason::OutOfScope)
+    {
+        source.set_status(biomcp_types::SourceStatus::Skipped(Some(
+            Reason::OutOfScope,
+        )));
+    }
+    found.sources.push(source);
     found.local = error.and_then(status::local);
     found.reason = error.and_then(status::reason);
     match result {
@@ -97,7 +103,12 @@ pub(super) fn read(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) -> 
             found.rejection = rejection;
         }
         // The source error and its outcome were retained above.
-        Err(_) => return found,
+        Err(_) => {
+            if spec.source == Source::MyVariant && found.reason == Some(Reason::OutOfScope) {
+                clinvar_registry(cx, query, deadline.after_stage(found.elapsed), &mut found);
+            }
+            return found;
+        }
     }
     if !clinvar_registry(cx, query, deadline.after_stage(found.elapsed), &mut found)
         && found.rows.len() == 1

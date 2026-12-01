@@ -1,7 +1,7 @@
 use biodata::{Build, Chromosome, Representation, Text, Variant};
 
 use biomcp_adapters::cbioportal::Mutation;
-use biomcp_types::{Problem, ProblemCode, Source};
+use biomcp_types::{Problem, ProblemCode, Source, VariantInput};
 use std::collections::BTreeSet;
 pub(super) fn count(identity: &Variant, rows: &[Mutation]) -> (u64, usize) {
     let mut samples = BTreeSet::new();
@@ -25,6 +25,20 @@ pub(super) fn supported(r: &Representation) -> bool {
                 && !allele.alternate().is_empty()
                 && Chromosome::from_accession(allele.location().sequence, build).is_ok()
         })
+}
+
+pub(super) fn pure_indel(input: &VariantInput) -> bool {
+    use biodata::hgvs::NaEdit;
+    matches!(
+        super::super::scope::nucleotide_edit(&input.native_hgvs()),
+        Some((NaEdit::Insertion(_) | NaEdit::Deletion(_), _))
+    )
+}
+
+pub(super) fn pure_indel_form(form: &Representation) -> bool {
+    form.allele
+        .as_ref()
+        .is_some_and(|allele| allele.reference().is_empty() != allele.alternate().is_empty())
 }
 
 fn matches(identity: &Variant, row: &Mutation) -> Option<bool> {

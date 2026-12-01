@@ -1,4 +1,5 @@
 //! E-utilities reply shapes for ClinVar gene counts and variation summaries.
+use super::search_errors::SearchErrors;
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Input, Leg, Read, Reply, RequestError};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -51,7 +52,7 @@ pub(super) struct Found {
     pub(super) idlist: Vec<String>,
     #[serde(rename = "ERROR")]
     pub(super) error: Option<serde::de::IgnoredAny>,
-    pub(super) errorlist: Option<serde::de::IgnoredAny>,
+    errorlist: Option<SearchErrors>,
 }
 impl Found {
     pub(super) fn total(&self) -> Result<u64, BadReply> {
@@ -65,13 +66,17 @@ impl Found {
     }
 }
 impl Reply for Search {
-    /// An unknown property or status phrase arrives as an error list with a zero count.
     fn check(&self) -> Result<(), BadReply> {
         let found = &self.esearchresult;
-        if found.error.is_some() || found.errorlist.is_some() {
+        let total = found.total()?;
+        if found.error.is_some()
+            || found
+                .errorlist
+                .as_ref()
+                .is_some_and(|errors| !errors.allows_result(total, found.idlist.len()))
+        {
             return Err(BadReply);
         }
-        found.total()?;
         found.ids()?;
         found.retstart.parse::<u64>().map_err(|_| BadReply)?;
         Ok(())

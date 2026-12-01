@@ -119,7 +119,9 @@ fn source_ceilings_tighten_request_message_and_cumulative_wire_admission() -> su
                 biomcp_fetch::RequestError::Input(biomcp_fetch::InputError::BodyLimit)
             ));
         } else {
-            assert!(matches!(error, biomcp_fetch::RequestError::Source(_)));
+            assert!(
+                matches!(error, biomcp_fetch::RequestError::Source(error) if error.reason == Reason::TooLarge)
+            );
         }
         assert!(received <= allowed_messages);
         assert_eq!(
@@ -280,6 +282,7 @@ fn stream_worker_maps_status_without_retrying_or_reflecting_provider_text() -> C
         (7, Reason::Rejected),
         (16, Reason::Rejected),
         (14, Reason::Unavailable),
+        (11, Reason::Unavailable),
         (4, Reason::DeadlineExceeded),
         (5, Reason::NotFound),
         (13, Reason::BadReply),

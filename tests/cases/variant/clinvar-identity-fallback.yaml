@@ -28,10 +28,12 @@ steps:
       /result/candidates/0/sections/clinvar/state: data
   - run: [get, variant, "clinvar:1527616"]
     expect:
-      /status: partial
+      /status: complete
       /result/resolution: unresolved
       /result/candidates/0/record/id: "clinvar:1527616"
       /result/candidates/0/sections/clinvar/state: data
+      /sources/0/source: myvariant
+      /sources/0/reason: out-of-scope
   - run: [get, variant, "clinvar:217107", clinvar, erepo, predict]
     expect:
       /status: partial
