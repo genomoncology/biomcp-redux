@@ -41,15 +41,8 @@ pub(super) fn load(
     }
     let result = uniprot::lookup(&leg, q.accession());
     let error = result.as_ref().err().copied();
-    let mut source = status::source(Source::UniProt, leg.finish(), error);
-    if let Ok(uniprot::Lookup::Card(mapped)) = &result
-        && let Some(entry) = &mapped.value
-        && let Some(notice) =
-            super::super::merge_notice(q.accession(), &entry.header.protein.accession)
-    {
-        source.guide(notice);
-    }
-    out.sources.push(source);
+    out.sources
+        .push(status::source(Source::UniProt, leg.finish(), error));
     let mapped = match result? {
         uniprot::Lookup::Card(mapped) => mapped,
         uniprot::Lookup::Outside(scope) => {
@@ -65,6 +58,11 @@ pub(super) fn load(
         }
         return Ok(None);
     };
+    if let Some(notice) = super::super::merge_notice(q.accession(), &entry.header.protein.accession)
+        && let Some(source) = out.sources.last_mut()
+    {
+        source.guide(notice);
+    }
     let size = q.total(&entry) as u32;
     let pool = crate::publish::keep(
         source_snapshot::publish(
