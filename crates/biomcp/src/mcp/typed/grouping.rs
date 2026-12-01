@@ -141,9 +141,7 @@ fn entity(
         return Ok(None);
     }
     let mut properties = serde_json::Map::new();
-    // The actions are named, not enumerated, and other fields are not forbidden: a client
-    // that checks arguments then passes a guess such as drug `approvals` to the server,
-    // which answers with the call that works.
+    // Keep action names in the description so the server can explain an unknown action.
     let names = actions
         .iter()
         .map(|(action, _)| *action)
@@ -187,7 +185,7 @@ fn entity(
     let mut tool = json!({"name":name,
         "description":description,
         "inputSchema":{"$schema":super::super::protocol::SCHEMA_DIALECT,"type":"object",
-            "properties":properties,"required":["action"]},
+            "properties":properties,"required":["action"],"additionalProperties":false},
         "annotations":{"readOnlyHint":actions.iter().all(|(_, command)| command.read_only),
             "destructiveHint":false,"openWorldHint":true}});
     if output_schema && let Some(fields) = tool.as_object_mut() {
