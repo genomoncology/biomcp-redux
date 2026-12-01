@@ -21,7 +21,7 @@ impl ReleaseMonth {
             .strip_prefix(TITLE)
             .and_then(|value| value.split_once(' '))
             .ok_or(BadReply)?;
-        let month = usize::from(crate::source_date::Month::Full.parse(month)?);
+        let month = usize::from(crate::source_date::month(month)?);
         Self::new(year, month)
     }
     pub(super) fn from_key(key: &str) -> Result<Self, BadReply> {

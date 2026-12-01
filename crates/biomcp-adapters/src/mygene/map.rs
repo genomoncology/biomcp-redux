@@ -7,13 +7,7 @@ pub(super) fn summary(value: String) -> Result<Summary, biodata::Error> {
     let parsed = value.strip_suffix("].").and_then(|text| {
         let (body, marker) = text.rsplit_once(" [provided by RefSeq, ")?;
         let (month, year) = marker.split_once(' ')?;
-        let date = crate::source_date::named_date(
-            year,
-            Some(month),
-            None,
-            crate::source_date::Year::FourDigits,
-            crate::source_date::Month::Abbreviated,
-        );
+        let date = crate::source_date::named_date(year, Some(month), None);
         Some((body, date))
     });
     // Keep the full published summary when its trailing date cannot be recognized.

@@ -277,13 +277,6 @@ pub(super) fn pubdate(
     };
     let month = node.value(&["Month"])?;
     let day = node.value(&["Day"])?;
-    use crate::source_date::{Month, Year, named_date};
-    let value = named_date(
-        &year,
-        month.as_deref(),
-        day.as_deref(),
-        Year::Numeric,
-        Month::AbbreviatedOrNumeric,
-    );
+    let value = crate::source_date::named_date(&year, month.as_deref(), day.as_deref());
     Ok(problems.optional(field, Some(value)))
 }

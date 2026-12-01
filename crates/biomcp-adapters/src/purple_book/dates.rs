@@ -1,5 +1,5 @@
 //! Summarize FDA date cells while preserving every distinct published value.
-use crate::source_date::{Month, Year, named_date};
+use crate::source_date::named_date;
 use biodata::PartialDate;
 use biomcp_fetch::BadReply;
 
@@ -72,5 +72,11 @@ fn calendar_date(cell: &str) -> Result<PartialDate, BadReply> {
         let (month, year) = rest.split_once('-').ok_or(BadReply)?;
         (month, day, year)
     };
-    named_date(year, Some(month), Some(day), Year::PurpleBook, Month::Named)
+    // The historical FDA export writes some years in two digits; they are 21st-century biosimilar dates.
+    let year = if year.len() == 2 {
+        format!("20{year}")
+    } else {
+        year.to_owned()
+    };
+    named_date(&year, Some(month), Some(day))
 }

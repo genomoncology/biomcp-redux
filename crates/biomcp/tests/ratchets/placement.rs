@@ -293,7 +293,7 @@ const ALLOWED: &[(&str, &str)] = &[
     ),
     (
         "crates/biomcp-adapters/src/who_pq/raw_tests.rs",
-        "Map blank, WHO-format and unreadable Date of Prequalification cells through the private row type without inventing a source export.",
+        "Map blank, WHO-format and unreadable Date of Prequalification cells, and the private source date rule every non-ISO date reader shares, without inventing a source export.",
     ),
     (
         "crates/biomcp-fetch/src/xml_tests.rs",

@@ -50,14 +50,7 @@ impl Native {
         if parts.next().is_some() {
             return Err(BadReply);
         }
-        use crate::source_date::{Month, Year, named_date};
-        named_date(
-            year,
-            Some(month),
-            Some(day),
-            Year::Numeric,
-            Month::Abbreviated,
-        )
+        crate::source_date::named_date(year, Some(month), Some(day))
     }
     pub(super) fn reference(&self) -> &biodata::Text {
         &self.reference

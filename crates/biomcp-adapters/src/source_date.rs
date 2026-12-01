@@ -1,4 +1,8 @@
 //! Calendar components shared by adapters whose sources publish non-ISO dates.
+//!
+//! One rule for every source: a year is four ASCII digits; a month or day number is one or two
+//! ASCII digits; a month name is the English name or its three-letter abbreviation, in any letter
+//! case. Field order and separators are each source's published format.
 use biodata::PartialDate;
 use biomcp_fetch::BadReply;
 
@@ -21,74 +25,40 @@ pub(crate) fn month_name(month: usize) -> Option<&'static str> {
     MONTHS.get(month.checked_sub(1)?).copied()
 }
 
-#[derive(Clone, Copy)]
-pub(crate) enum Month {
-    Abbreviated,
-    Full,
-    Named,
-    AbbreviatedOrNumeric,
-}
-
-impl Month {
-    pub(crate) fn parse(self, value: &str) -> Result<u8, BadReply> {
-        if matches!(self, Self::AbbreviatedOrNumeric)
-            && value
-                .as_bytes()
-                .first()
-                .is_some_and(|byte| byte.is_ascii_digit() || *byte == b'+')
-        {
-            return value.parse().map_err(|_| BadReply);
-        }
-        MONTHS
-            .iter()
-            .zip(1..=12)
-            .find_map(|(name, number)| {
-                let short = &name[..3];
-                match self {
-                    Self::Abbreviated | Self::AbbreviatedOrNumeric => short == value,
-                    Self::Full => *name == value,
-                    Self::Named => {
-                        name.eq_ignore_ascii_case(value) || short.eq_ignore_ascii_case(value)
-                    }
-                }
+/// A month as a number or an English name.
+pub(crate) fn month(value: &str) -> Result<u8, BadReply> {
+    if let Some(number) = digits(value, 1..=2) {
+        return u8::try_from(number).map_err(|_| BadReply);
+    }
+    MONTHS
+        .iter()
+        .zip(1..=12)
+        .find_map(|(name, number)| {
+            (name.eq_ignore_ascii_case(value) || name[..3].eq_ignore_ascii_case(value))
                 .then_some(number)
-            })
-            .ok_or(BadReply)
-    }
+        })
+        .ok_or(BadReply)
 }
 
-#[derive(Clone, Copy)]
-pub(crate) enum Year {
-    Numeric,
-    FourDigits,
-    PurpleBook,
-}
-
-impl Year {
-    fn parse(self, value: &str) -> Result<u16, BadReply> {
-        match self {
-            Self::Numeric => value.parse().map_err(|_| BadReply),
-            Self::FourDigits => digits(value, 4..=4).ok_or(BadReply),
-            Self::PurpleBook => {
-                let year = value.parse::<u16>().map_err(|_| BadReply)?;
-                Ok(if value.len() == 2 { 2000 + year } else { year })
-            }
-        }
-    }
-}
-
+/// A date from its year, optional month and optional day, as the source published them.
 pub(crate) fn named_date(
     year: &str,
     month: Option<&str>,
     day: Option<&str>,
-    year_format: Year,
-    month_format: Month,
 ) -> Result<PartialDate, BadReply> {
-    let month = month.map(|value| month_format.parse(value)).transpose()?;
-    let day = day.map(str::parse).transpose().map_err(|_| BadReply)?;
-    PartialDate::new(year_format.parse(year)?, month, day).map_err(|_| BadReply)
+    let year = digits(year, 4..=4).ok_or(BadReply)?;
+    let month = month.map(self::month).transpose()?;
+    let day = day.map(day_number).transpose()?;
+    PartialDate::new(year, month, day).map_err(|_| BadReply)
 }
 
+fn day_number(value: &str) -> Result<u8, BadReply> {
+    digits(value, 1..=2)
+        .and_then(|day| u8::try_from(day).ok())
+        .ok_or(BadReply)
+}
+
+/// The field order and separators of an all-digit date.
 #[derive(Clone, Copy)]
 pub(crate) enum NumericDate {
     MonthFirstSlash,
@@ -105,24 +75,21 @@ impl NumericDate {
 
     /// Parse the components before a caller applies its own calendar eligibility rules.
     pub(crate) fn parts(self, text: &str) -> Option<(u16, u8, u8)> {
-        let (separators, width): (&[_], _) = match self {
-            Self::MonthFirstSlash => (&['/'], 1..=2),
-            Self::MonthFirstSlashOrDash => (&['/', '-'], 1..=2),
-            Self::DayFirstSlash => (&['/'], 2..=2),
+        let separators: &[char] = match self {
+            Self::MonthFirstSlash | Self::DayFirstSlash => &['/'],
+            Self::MonthFirstSlashOrDash => &['/', '-'],
         };
         let mut parts = text.split(separators);
         let (first, second, year) = (parts.next()?, parts.next()?, parts.next()?);
         if parts.next().is_some() {
             return None;
         }
-        let first = digits(first, width.clone())?;
-        let second = digits(second, width)?;
+        let (first, second) = (day_number(first).ok()?, day_number(second).ok()?);
         let (month, day) = match self {
             Self::DayFirstSlash => (second, first),
-            _ => (first, second),
+            Self::MonthFirstSlash | Self::MonthFirstSlashOrDash => (first, second),
         };
-        // Each month and day has at most two digits.
-        Some((digits(year, 4..=4)?, month as u8, day as u8))
+        Some((digits(year, 4..=4)?, month, day))
     }
 }
 

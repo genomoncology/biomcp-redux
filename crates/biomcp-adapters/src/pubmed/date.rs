@@ -1,5 +1,5 @@
 //! Date precision retained from PubMed summaries and article records.
-use crate::source_date::{Month, Year, named_date};
+use crate::source_date::{month, named_date};
 use biodata::PartialDate;
 use biomcp_fetch::BadReply;
 
@@ -8,13 +8,7 @@ pub(super) fn date(s: &str) -> Result<PartialDate, BadReply> {
     if is_period(period)? {
         return retained_year(year);
     }
-    named_date(
-        year,
-        period,
-        day,
-        Year::Numeric,
-        Month::AbbreviatedOrNumeric,
-    )
+    named_date(year, period, day)
 }
 
 /// A season or same-year month range supplies year precision.
@@ -56,9 +50,5 @@ fn is_period(value: Option<&str>) -> Result<bool, BadReply> {
 }
 
 fn retained_year(year: &str) -> Result<PartialDate, BadReply> {
-    named_date(year, None, None, Year::Numeric, Month::AbbreviatedOrNumeric)
-}
-
-fn month(value: &str) -> Result<u8, BadReply> {
-    Month::AbbreviatedOrNumeric.parse(value)
+    named_date(year, None, None)
 }
