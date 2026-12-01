@@ -17,7 +17,7 @@ Order the remaining work by what users see and which fixes share files.
 3. Check that the cases and census detect the failures the fixes address. Raise census floors from observed reach and check inconsistent statuses (1278), measure retrieval across uncovered source families (1315), and tie help and empty-result expectations to their decisions (1311). Sequence changes to shared case-runner checks with the timing audit.
 4. Split files and functions at their size limits (1309) after the behavior changes that touch them. Keep the published interfaces and existing size ceilings.
 
-F14's clinical question and the record's other clinical questions wait for a clinical reviewer. No limit is raised to fit a fix.
+Check the review’s fourteen questions against the source APIs and the corresponding BioMCP replies. Fix demonstrated mismatches and rewrite questions that ask for information the source does not return. [Source fidelity decision](decisions/2026-12-01-review-answers-against-source-apis.md). No limit is raised to fit a fix.
 
 How this queue checks and lands work (coordinator, 2026-11-30):
 
