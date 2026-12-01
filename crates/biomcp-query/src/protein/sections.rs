@@ -166,6 +166,13 @@ pub(super) fn alternative_sequence(
         }
         Err(error) => {
             let reason = crate::status::reason(error).unwrap_or(biomcp_types::Reason::Unavailable);
+            if reason == Reason::NotFound {
+                sections.sequence = Some(Section::Empty {
+                    source: Source::UniProt,
+                    record: SourceRecord::asked(Some("UniProt"), id),
+                });
+                return None;
+            }
             sections.sequence = Some(Section::unavailable(Source::UniProt, reason));
             if reason == Reason::BadReply {
                 out.problems.push(biomcp_types::Problem {
