@@ -68,10 +68,13 @@ pub(super) fn run<'a>(
         };
         let identity = (id, card.pmid);
         if !loaded.iter().any(|(found, _)| *found == identity) {
-            let result = pmc_oa::read(&leg, id, card.pmid).map(|mapped| {
-                out.dropped |= mapped.refusals == biomcp_adapters::Refusal::Refused;
+            let result = pmc_oa::read(&leg, id, card.pmid).and_then(|mapped| {
                 out.problems.extend(mapped.problems);
-                mapped.value
+                if mapped.value.is_none() && mapped.refusals == biomcp_adapters::Refusal::Refused {
+                    return Err(biomcp_fetch::bad_reply(Source::PmcOa, Some(200)));
+                }
+                out.dropped |= mapped.refusals == biomcp_adapters::Refusal::Refused;
+                Ok(mapped.value)
             });
             if let Err(e) = result {
                 error.get_or_insert(e);
@@ -86,7 +89,7 @@ pub(super) fn run<'a>(
         let Some((_, data)) = loaded.iter().find(|(found, _)| *found == identity) else {
             continue;
         };
-        if data.is_err() || matches!(data, Ok(None)) {
+        if data.is_err() {
             item.status = crate::status::item_status(true, false, true);
         }
         if fulltext && sections.fulltext.is_none() {
@@ -103,8 +106,25 @@ pub(super) fn run<'a>(
         }
     }
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
-    let source = status::source(Source::PmcOa, leg.finish(), error);
-    if !loaded.is_empty() {
+    let mut source = status::source(Source::PmcOa, leg.finish(), error);
+    let found_no_copy = loaded.iter().any(|(_, data)| matches!(data, Ok(None)))
+        || (fulltext
+            && cards.items.iter().any(|item| {
+                matches!(
+                    item.sections.as_ref().and_then(|s| s.fulltext.as_ref()),
+                    Some(Section::Unavailable {
+                        reason: Reason::NotOpen,
+                        ..
+                    })
+                )
+            }));
+    if found_no_copy {
+        pmc_oa::no_open_copy(
+            &mut source,
+            loaded.iter().all(|(_, data)| matches!(data, Ok(None))),
+        );
+    }
+    if !loaded.is_empty() || found_no_copy {
         if source.state == biomcp_types::SourceState::Stale {
             for item in &mut cards.items {
                 if item.sections.as_ref().is_some_and(|s| {
