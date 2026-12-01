@@ -1,6 +1,7 @@
 # 1322 — synonymous-search-returns-stop-gain
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 56fbfde61cba4ebb2d4856e724def3524728b1ac
 
 Milestone: 10
 

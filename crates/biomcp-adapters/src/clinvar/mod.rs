@@ -12,6 +12,7 @@ mod reference;
 pub(crate) use reference::reference_agrees;
 mod search;
 mod subject;
+mod synonymous;
 use crate::quotas;
 use biomcp_fetch::{
     Arg, Credential, Endpoint, Freshness, KeyPlace, KeyUse, Leg, RequestError, SecretName,
