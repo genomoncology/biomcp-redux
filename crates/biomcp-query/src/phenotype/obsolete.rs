@@ -3,9 +3,7 @@ use crate::{Ctx, Outcome, status};
 use biodata::HpId;
 use biomcp_adapters::ols;
 use biomcp_fetch::Deadline;
-use biomcp_types::{
-    PhenotypeAncestor, PhenotypeGet, PhenotypeTermCard, Request, Source, StepKind,
-};
+use biomcp_types::{PhenotypeAncestor, PhenotypeGet, PhenotypeTermCard, Request, Source, StepKind};
 
 pub(super) enum Card<'a> {
     Hpo(&'a HpId),

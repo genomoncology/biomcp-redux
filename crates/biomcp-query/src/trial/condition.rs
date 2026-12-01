@@ -4,8 +4,7 @@ use biodata::{Curie, Text};
 use biomcp_adapters::mydisease;
 use biomcp_fetch::Deadline;
 use biomcp_types::{
-    ReplyData, Request, Source, StepKind, TrialConditionResolution, TrialSearch,
-    TrialSource,
+    ReplyData, Request, Source, StepKind, TrialConditionResolution, TrialSearch, TrialSource,
 };
 
 pub(super) fn resolve<'a>(
