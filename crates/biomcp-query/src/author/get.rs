@@ -94,7 +94,8 @@ fn orcid_scope(out: &mut Outcome) {
     {
         source.guide(format!(
             "ORCID cards show the public name only. Author papers lists public works. \
-             Employment and funding are outside these routes. Each ORCID reply is limited to {} MiB.",
+             {} Each ORCID reply is limited to {} MiB.",
+            crate::route_scope::ORCID,
             biomcp_adapters::orcid::MAX_BODY_MIB
         ));
     }

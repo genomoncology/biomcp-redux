@@ -135,7 +135,7 @@ pub(super) fn market(cx: &Ctx<'_>, name: &Text, out: &mut Outcome) -> DrugMarket
     let result = who_pq::search(&leg, &search);
     let error = result.as_ref().err().copied();
     let mut read = status::source(Source::WhoPq, leg.finish(), error);
-    read.guide(PQ_SCOPE);
+    guide_scope(&mut read);
     command.finish(deadline.remaining());
     let reason = read.reason;
     let stale = read.state == SourceState::Stale;
@@ -191,7 +191,12 @@ fn earliest(rows: &[DrugWhoRow]) -> Option<&DrugWhoRow> {
         .or_else(|| rows.first())
 }
 
-const PQ_SCOPE: &str = "WHO prequalification here covers finished medicines and biotherapeutics. Vaccines are in a separate list.";
+fn guide_scope(source: &mut biomcp_types::SourceOutcome) {
+    source.guide(format!(
+        "WHO prequalification here covers finished medicines and biotherapeutics. {}",
+        crate::route_scope::WHO_VACCINES
+    ));
+}
 
 fn scope(out: &mut Outcome) {
     if let Some(report) = out
@@ -199,6 +204,6 @@ fn scope(out: &mut Outcome) {
         .iter_mut()
         .find(|source| source.source == Source::WhoPq)
     {
-        report.guide(PQ_SCOPE);
+        guide_scope(report);
     }
 }

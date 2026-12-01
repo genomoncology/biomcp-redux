@@ -1,5 +1,4 @@
 //! Locate dotted prescribing-information headings in native label text.
-use biomcp_types::DrugNameMatch;
 
 #[derive(Debug)]
 pub(super) struct Heading<'a> {
@@ -12,8 +11,8 @@ pub(super) struct Heading<'a> {
 impl Heading<'_> {
     pub(super) fn matches(&self, asked: &str) -> bool {
         self.number == asked
-            || DrugNameMatch::same_name(self.title, asked)
-            || DrugNameMatch::same_name(&self.printed(), asked)
+            || biomcp_types::same_spelling(self.title, asked)
+            || biomcp_types::same_spelling(&self.printed(), asked)
     }
 
     pub(super) fn printed(&self) -> String {

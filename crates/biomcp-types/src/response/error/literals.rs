@@ -2,7 +2,7 @@
 
 // One literal defines both serde and schema, including the fixed message.
 macro_rules! singleton {
-    ($(#[$doc:meta])* $visibility:vis $name:ident { $( $variant:ident => $literal:literal ),+ }) => {
+    ($(#[$doc:meta])* $visibility:vis $name:ident { $( $variant:ident => $literal:literal ),+ } $(; $accessor:ident)?) => {
         $(#[$doc])*
         #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
         #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -14,6 +14,8 @@ macro_rules! singleton {
             $variant,)+
         }
 
+        singleton!(@accessor $name [$($variant => $literal),+] $($accessor)?);
+
         impl<'de> serde::Deserialize<'de> for $name {
             fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
                 match <String as serde::Deserialize>::deserialize(deserializer)?.as_str() {
@@ -23,6 +25,15 @@ macro_rules! singleton {
             }
         }
     };
+    (@accessor $name:ident [$($variant:ident => $literal:literal),+] $accessor:ident) => {
+        impl $name {
+            /// The canonical wire text.
+            pub const fn $accessor(self) -> &'static str {
+                match self { $(Self::$variant => $literal,)+ }
+            }
+        }
+    };
+    (@accessor $name:ident [$($variant:ident => $literal:literal),+]) => {};
 }
 
 singleton! {

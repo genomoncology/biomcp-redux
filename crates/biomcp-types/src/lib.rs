@@ -2,9 +2,9 @@
 // The fixed migration-message schema expands one enum of wire literals.
 #![recursion_limit = "512"]
 use biodata::{
-    AccessionBase, Attribution, Build, Chromosome, Concept, Curie, Cytoband, Doi, EnsemblGeneId,
-    Error, EuropePmcId, Expression, ExpressionSyntax, FiniteNumber, GeneSymbol, HgncId, HgvsText,
-    License, LocusGroup, Markdown, NcbiGeneId, NctId, PartialDate, Pmcid, Pmid, PopulationDataType,
+    AccessionBase, Attribution, Build, Concept, Curie, Cytoband, Doi, EnsemblGeneId, Error,
+    EuropePmcId, Expression, ExpressionSyntax, FiniteNumber, GeneSymbol, HgncId, HgvsText, License,
+    LocusGroup, Markdown, NcbiGeneId, NctId, PartialDate, Pmcid, Pmid, PopulationDataType,
     PopulationFrequency, PopulationSex, PredictorScore, RcvId, RsId, ScvId, SemanticScholarId,
     Statement, StudyType, Term, Text, TrialAgeBound, TrialArm, TrialContact, TrialDocument,
     TrialIntervention, TrialLocation, TrialOfficial, TrialOutcome, TrialPhase, TrialReference,
@@ -13,6 +13,8 @@ use biodata::{
 
 #[macro_use]
 mod response_page;
+mod chromosome;
+pub use chromosome::primary_chromosome;
 mod latin;
 mod paged;
 pub use latin::latin_base;
@@ -341,3 +343,8 @@ pub use response::{
 pub use response::{
     DiseaseCuration, DiseaseCurationCoverage, DiseaseCurationGene, DiseaseValidity,
 };
+
+mod text_match;
+pub use text_match::{alphanumeric_words, same_spelling};
+
+pub use query::{NumericDiseaseId, canonical_disease_id};

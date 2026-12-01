@@ -67,7 +67,7 @@ impl Protocol {
             .into_iter()
             .map(|(_, text)| text)
             .chain(eligibility.map(AsRef::as_ref))
-            .flat_map(|text| text.split(|c: char| !c.is_alphanumeric()))
+            .flat_map(biomcp_types::alphanumeric_words)
             .any(|word| words.iter().any(|value| value.eq_ignore_ascii_case(word)))
     }
 

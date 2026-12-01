@@ -1,7 +1,8 @@
 //! Native identity discovery follows NCBI's ClinVar E-utilities search contract.
 //! <https://www.ncbi.nlm.nih.gov/clinvar/docs/programmatic_access/>
 use super::SPEC;
-use super::gene_reply::{Summary, VariationSummary};
+use super::gene_reply::{Summaries, summaries};
+use super::synonymous::Matches;
 use crate::{Mapped, mapped::Problems, raw::Field};
 use biodata::{ClinVarVariationId, Variant, VariantId};
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, Reply, RequestError};
@@ -9,7 +10,6 @@ use biomcp_fetch::{Input, Read};
 use biomcp_types::{Source, SourceRecord, VariantHeader, VariantSearch};
 use serde::Deserialize;
 const SEARCH: Endpoint = SPEC.get("/esearch.fcgi").fresh(Freshness::Days(1));
-const SUMMARY: Endpoint = SPEC.get("/esummary.fcgi").fresh(Freshness::Days(1));
 /// One native ClinVar candidate page, without inferred transcripts or alleles.
 #[derive(Debug)]
 pub struct SearchPage {
@@ -17,6 +17,8 @@ pub struct SearchPage {
     pub total: u64,
     /// Native positions consumed, including refused records.
     pub consumed: u32,
+    /// Candidates withheld because their structured record did not confirm the asked change.
+    pub excluded: u32,
     /// Source identities in their original order.
     pub rows: Mapped<Vec<VariantHeader>>,
 }
@@ -171,53 +173,26 @@ pub fn search(leg: &Leg<'_>, query: &VariantSearch) -> Result<SearchPage, Reques
         .value;
     let page = reply.esearchresult;
     let summaries = if query.clinvar_gene_listing() {
-        Some(summaries(leg, &page)?)
+        Some(summaries(leg, &ids(&page))?)
     } else {
         None
     };
-    Ok(mapped_page(page, summaries))
+    let matched = query
+        .uses_synonymous_selector()
+        .then(|| super::synonymous::matches(leg, &ids(&page), query))
+        .transpose()?;
+    Ok(mapped_page(page, summaries, matched.as_ref()))
 }
 
-type Summaries = std::collections::BTreeMap<String, VariationSummary>;
-
-fn summaries(leg: &Leg<'_>, page: &Page) -> Result<Summaries, RequestError> {
-    let ids: Vec<Box<str>> = page
-        .idlist
+fn ids(page: &Page) -> Vec<Box<str>> {
+    page.idlist
         .iter()
         .filter_map(|id| id.as_ref())
         .map(|id| id.identity.get().to_string().into())
-        .collect();
-    if ids.is_empty() {
-        return Ok(Summaries::new());
-    }
-    let reply = leg.call(
-        &SUMMARY,
-        Input::Params(&[
-            ("db", Arg::Text("clinvar")),
-            ("id", Arg::Ids(&ids)),
-            ("retmode", Arg::Text("json")),
-            ("tool", Arg::Text("biomcp")),
-        ]),
-        Read::<Summary<VariationSummary>>::json().check(&|reply| {
-            let records = &reply.result.records;
-            if records.len() != ids.len()
-                || ids.iter().any(|id| {
-                    records.get(id.as_ref()).is_none_or(|row| {
-                        row.uid != id.as_ref()
-                            || row.accession.version().is_some()
-                            || row.accession.get().to_string() != id.as_ref()
-                    })
-                })
-            {
-                return Err(BadReply);
-            }
-            Ok(())
-        }),
-    )?;
-    Ok(reply.value.result.records)
+        .collect()
 }
 
-fn mapped_page(page: Page, summaries: Option<Summaries>) -> SearchPage {
+fn mapped_page(page: Page, summaries: Option<Summaries>, matched: Option<&Matches>) -> SearchPage {
     let consumed = page.idlist.len() as u32;
     let mut problems = Problems {
         source: Source::ClinVar,
@@ -225,6 +200,7 @@ fn mapped_page(page: Page, summaries: Option<Summaries>) -> SearchPage {
         list: Vec::new(),
     };
     let mut refusals = crate::Refusal::None;
+    let mut excluded = 0;
     let rows = page
         .idlist
         .into_iter()
@@ -233,6 +209,10 @@ fn mapped_page(page: Page, summaries: Option<Summaries>) -> SearchPage {
                 refusals = crate::Refusal::Refused;
                 return None;
             };
+            if matched.is_some_and(|m| m.withheld(&id.identity, &id.text, &mut problems.list)) {
+                excluded += 1;
+                return None;
+            }
             let mut ids = vec![VariantId::ClinVarVariation(id.identity)];
             let mut record_id = id.text;
             let mut label = None;
@@ -281,6 +261,7 @@ fn mapped_page(page: Page, summaries: Option<Summaries>) -> SearchPage {
     SearchPage {
         total: page.count,
         consumed,
+        excluded,
         rows: Mapped {
             refusals,
             value: rows,

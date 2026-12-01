@@ -6,10 +6,13 @@ use serde_json::Value;
 
 type Check<T = ()> = Result<T, String>;
 
-pub(super) fn trial() -> libtest_mimic::Trial {
-    super::transcript::trial("query-validation/unknown-word-next-steps-pass", || {
-        check().map_err(Into::into)
-    })
+pub(super) fn trials() -> [libtest_mimic::Trial; 2] {
+    [
+        super::transcript::trial("query-validation/unknown-word-next-steps-pass", || {
+            check().map_err(Into::into)
+        }),
+        super::execution::next_values::short_selector_trial(),
+    ]
 }
 
 fn run(env: &Environment, args: &[String]) -> Check<(Option<i32>, Value)> {

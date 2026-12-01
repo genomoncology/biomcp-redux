@@ -43,7 +43,7 @@
         "arguments": {
           "action": "get",
           "get": {
-            "input": "EX-66",
+            "id": "EX-66",
             "source": "opentargets"
           }
         }

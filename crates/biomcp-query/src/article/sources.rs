@@ -65,9 +65,10 @@ pub(super) fn search<'a>(
         search_names::retract(out);
     }
     resolve_rows(cx, query, &mut results, deadline, out)?;
-    let answered = results
-        .iter()
-        .any(|r| r.error.is_none() || !r.items.is_empty());
+    let answered = out.status() == biomcp_types::Status::Partial
+        || results
+            .iter()
+            .any(|r| r.error.is_none() || !r.items.is_empty());
     let error = results
         .iter()
         .filter_map(|r| r.error)
@@ -490,7 +491,11 @@ fn prepare_litvar<'a>(
                 candidates,
             })
             .with_query(query.clone());
-            Preparation::Answer
+            if query.sources() == [ArticleSource::Litvar] {
+                Preparation::Answer
+            } else {
+                Preparation::Ready(None)
+            }
         }
     }
 }

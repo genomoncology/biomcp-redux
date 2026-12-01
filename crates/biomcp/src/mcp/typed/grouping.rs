@@ -73,7 +73,7 @@ pub(super) fn catalog(
             entity(tool, &commands, output_schema, &excluded, enum_limit).transpose()
         })
         .collect::<io::Result<Vec<_>>>()?;
-    if super::saved::offered(context.globals, read_only) {
+    if crate::command::mcp_policy::saved_tool_enabled(context.globals, read_only) {
         tools.push(super::saved::tool(output_schema)?);
     }
     tools.push(super::help::tool(output_schema)?);
@@ -141,9 +141,7 @@ fn entity(
         return Ok(None);
     }
     let mut properties = serde_json::Map::new();
-    // The actions are named, not enumerated, and other fields are not forbidden: a client
-    // that checks arguments then passes a guess such as drug `approvals` to the server,
-    // which answers with the call that works.
+    // Keep action names in the description so the server can explain an unknown action.
     let names = actions
         .iter()
         .map(|(action, _)| *action)
@@ -158,6 +156,7 @@ fn entity(
     for (action, command) in &actions {
         let mut input = command.input.clone();
         super::arguments::advertise_action(&mut input, command.path, enum_limit);
+        super::arguments::advertise_candidate_paging(&mut input);
         let (verb, entity, _) = command.path;
         let primary = super::catalog::front_map::placement(&super::name(verb, entity));
         let secondary = primary != Some((name, *action));
@@ -187,7 +186,7 @@ fn entity(
     let mut tool = json!({"name":name,
         "description":description,
         "inputSchema":{"$schema":super::super::protocol::SCHEMA_DIALECT,"type":"object",
-            "properties":properties,"required":["action"]},
+            "properties":properties,"required":["action"],"additionalProperties":false},
         "annotations":{"readOnlyHint":actions.iter().all(|(_, command)| command.read_only),
             "destructiveHint":false,"openWorldHint":true}});
     if output_schema && let Some(fields) = tool.as_object_mut() {

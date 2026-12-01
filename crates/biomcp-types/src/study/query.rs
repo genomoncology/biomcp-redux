@@ -207,6 +207,10 @@ impl StudyGet {
     pub fn id(&self) -> &StudyId {
         &self.0.id
     }
+    /// Interpret the selector as a GWAS Catalog accession when its namespace matches.
+    pub fn gwas_accession(&self) -> Option<biodata::GwasStudyId> {
+        self.id().as_str().parse().ok()
+    }
     /// Selected metadata section.
     pub fn section(&self) -> Option<StudySection> {
         self.0.section

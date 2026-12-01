@@ -7,10 +7,12 @@ use std::time::Duration;
 mod map;
 mod raw;
 mod selectors;
-use biodata::{DiseaseStatistic, Text};
+mod statistics;
+use biodata::Text;
 use biomcp_fetch::{Arg, Endpoint, Freshness, Leg, ReplyMetadata, RequestError};
 use biomcp_types::DiseaseSite;
 pub use selectors::{Selector, SelectorError};
+pub use statistics::statistics;
 /// Resolve source selectors once before any network access.
 pub fn selection(query: &biomcp_types::DiseaseGet, id: &Text) -> Result<Selection, SelectorError> {
     let period = if query.section() == Some(biomcp_types::DiseaseSection::Survival) {
@@ -108,7 +110,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     command_budget: None,
 };
 const CATALOG: Endpoint = SPEC.get("/get_var_formats.php").fresh(Freshness::Days(1));
-const SERIES: Endpoint = SPEC.get("/render_region_5.php").fresh(Freshness::Days(1));
+pub(crate) const SITE_SCOPE: &str = "The requested site code is outside the SEER Explorer cancer-site catalog used for incidence and survival.";
 /// Read the native catalog without selecting an ontology mapping.
 pub fn catalog(leg: &Leg<'_>, limit: u32, offset: u32) -> Result<Page<DiseaseSite>, RequestError> {
     catalog_named(leg, None, limit, offset)
@@ -120,13 +122,7 @@ pub fn catalog_named(
     limit: u32,
     offset: u32,
 ) -> Result<Page<DiseaseSite>, RequestError> {
-    let (mut raw, metadata) = leg
-        .call(
-            &CATALOG,
-            Input::Params(&[]),
-            biomcp_fetch::Read::<raw::Catalog>::json(),
-        )
-        .map(|received| (received.value, received.meta))?;
+    let (mut raw, metadata) = read_catalog(leg)?;
     if let Some(text) = text {
         let text = text.trim().to_lowercase();
         raw.sites.retain(|site| {
@@ -195,6 +191,15 @@ pub fn catalog_named(
         selectors,
     })
 }
+fn read_catalog(leg: &Leg<'_>) -> Result<(raw::Catalog, ReplyMetadata), RequestError> {
+    leg.call(
+        &CATALOG,
+        Input::Params(&[]),
+        biomcp_fetch::Read::<raw::Catalog>::json(),
+    )
+    .map(|received| (received.value, received.meta))
+}
+
 impl Selection {
     fn params(&self) -> Vec<(&'static str, Arg<'_>)> {
         let survival = matches!(self.statistic, Statistic::Survival { .. });
@@ -220,63 +225,5 @@ impl Selection {
         params
     }
 }
-/// Read one native response and page it locally without another provider request.
-pub fn statistics(
-    leg: &Leg<'_>,
-    query: &Selection,
-    limit: u32,
-    offset: u32,
-) -> Result<Page<DiseaseStatistic>, RequestError> {
-    let (raw, metadata) = leg
-        .call(
-            &SERIES,
-            Input::Params(&query.params()),
-            biomcp_fetch::Read::<raw::Document>::json_string()
-                .check(&|r| {
-                    let expected = if matches!(query.statistic, Statistic::Survival { .. }) {
-                        "rel_rate"
-                    } else {
-                        "rate"
-                    };
-                    let site_index = r.info.keys.iter().position(|key| key == "site");
-                    let matching_site = site_index.is_some_and(|index| {
-                        r.data
-                            .iter()
-                            .all(|(key, _)| key.split('_').nth(index) == Some(query.site.as_str()))
-                    });
-                    if r.info.measure == expected && matching_site {
-                        Ok(())
-                    } else {
-                        Err(biomcp_fetch::BadReply)
-                    }
-                })
-                .cache_if(&map::identities_admitted),
-        )
-        .map(|received| (received.value, received.meta))?;
-    let labels = leg
-        .call(
-            &CATALOG,
-            Input::Params(&[]),
-            biomcp_fetch::Read::<raw::Catalog>::json(),
-        )?
-        .value
-        .formats;
-    let (rows, problems) = map::rows(raw, query, &labels).map_err(|_| {
-        RequestError::Source(biomcp_fetch::SourceError {
-            source: Source::Seer,
-            reason: biomcp_types::Reason::BadReply,
-            status: Some(200),
-            tls_cause: None,
-            retry_after: None,
-        })
-    })?;
-    Ok(Page {
-        window: crate::NativeWindow::local(rows, offset, limit),
-        metadata,
-        problems,
-        selectors: Box::default(),
-    })
-}
-
 /// Complete source policy and command declaration.
 pub(crate) mod decl;

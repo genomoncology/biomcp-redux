@@ -1,6 +1,6 @@
 # Article cards
 
-`live/` contains one EFetch capture and two ESearch captures from the approved CC BY articles 33123537, 35440569, 28944238 and 35061708. The unknown PMID 99999999 contributes no article. Job j9228 captured the source replies once.
+Job j9228 captured one EFetch and two ESearch replies once from the approved CC BY articles 33123537, 35440569, 28944238 and 35061708; the unknown PMID 99999999 contributed no article. That capture is no longer kept here, because no case or test read it.
 
 Folders prefixed `synthetic-` derive request identities and selected XML records from that capture, or replace the reply with explicit synthetic absence, mismatched identity, shared DOI or failure examples. They are synthetic recordings. No provider error body is treated as a checked cache answer.
 

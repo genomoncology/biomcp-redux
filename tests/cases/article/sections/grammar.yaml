@@ -16,6 +16,7 @@
       ],
       "expect": {
         "/result/items/0/sections/annotations/state": "data",
+        "/sources/*/notices/*/message": {"includes": "BioMCP has no route for PubTator relations. Article annotations cover text-mined entities."},
         "/result/items/0/sections/annotations/data/items": {
           "includes": {"kind": "species", "name": "9606", "count": 1, "identifier": "9606"}
         }

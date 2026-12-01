@@ -4,7 +4,7 @@ use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     DiseaseGet, DiseaseIncidence, DiseaseSearch, DiseaseSection, DiseaseSites, DiseaseSurvival,
-    Request, Source, StepKind,
+    Reason, Request, Source, SourceStatus, StepKind,
 };
 
 /// Page the native site catalog without selecting an ontology identity.
@@ -92,10 +92,18 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &biodata::Text) -> Outco
         query.section_offset(),
     );
     let error = reply.as_ref().err().copied();
-    out.sources
-        .push(status::source(Source::Seer, leg.finish(), error));
+    let mut source = status::source(Source::Seer, leg.finish(), error);
+    let outside = source.reason == Some(Reason::OutOfScope);
+    if outside {
+        source.set_status(SourceStatus::Skipped(Some(Reason::OutOfScope)));
+    }
+    out.sources.push(source);
     match reply {
         Ok(page) => include_statistics(&mut out, query, page),
+        Err(_) if outside => {
+            status::item(&mut out, false, false, false);
+            list_sites(&mut out);
+        }
         Err(error) => out.local = status::local(error),
     }
     super::page::record_problem(&mut out, query, Source::Seer);

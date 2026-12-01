@@ -26,7 +26,6 @@ pub(super) fn headers(
         problems: mappings.problems,
     };
     if mappings.value.is_empty() {
-        skip_reactome(out);
         return Ok(mapped);
     }
     let leg = cx.fetch.leg(&reactome::SPEC, deadline).fresh(fresh);
@@ -63,17 +62,15 @@ fn mapping_ids(
 ) -> Result<Mapped<Vec<MappingId>>, RequestError> {
     let identity = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(fresh);
     let resolved = gene::resolve(&identity, input);
-    let unresolved = match &resolved {
-        Ok(mapped) => matches!(mapped.value, GeneResolution::NotFound { .. }),
-        Err(_) => true,
-    };
+    let missing =
+        matches!(&resolved, Ok(mapped) if matches!(mapped.value, GeneResolution::NotFound { .. }));
     // Prefer HGNC when an accession-shaped value also names a gene or alias.
     let accession = match input {
         GeneInput::Text(text) => Some(UniProtAcc::new(&text.as_str().to_ascii_uppercase())),
         _ => None,
     };
     match accession {
-        Some(Ok(id)) if unresolved => Ok(Mapped {
+        Some(Ok(id)) if missing || resolved.is_err() => Ok(Mapped {
             refusals: biomcp_adapters::Refusal::None,
             value: vec![MappingId::UniProt(id)],
             problems: Vec::new(),
@@ -85,7 +82,17 @@ fn mapping_ids(
                 identity.finish(),
                 mapped.as_ref().err().copied(),
             ));
-            mapped.inspect_err(|_| skip_reactome(out))
+            if mapped.as_ref().map_or(true, |ids| ids.value.is_empty()) {
+                skip_reactome(
+                    out,
+                    if missing {
+                        Reason::NotFound
+                    } else {
+                        Reason::NoJoinId
+                    },
+                );
+            }
+            mapped
         }
     }
 }
@@ -115,9 +122,9 @@ fn gene_mappings(
     })
 }
 
-fn skip_reactome(out: &mut Outcome) {
+fn skip_reactome(out: &mut Outcome, reason: Reason) {
     out.sources.push(registry::outcome(
         Source::Reactome,
-        SourceStatus::Skipped(Some(Reason::NoJoinId)),
+        SourceStatus::Skipped(Some(reason)),
     ));
 }

@@ -1,6 +1,7 @@
 # 1341 — protein-merged-accession-and-isoform-scope
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 3e85d55c849287468362ed386fdb5f169520532a
 
 Milestone: 10
 

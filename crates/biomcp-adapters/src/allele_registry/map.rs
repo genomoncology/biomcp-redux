@@ -115,8 +115,9 @@ fn genomic(g: Genomic, record: &Text, out: &mut Vec<Representation>, problems: &
             build
                 .zip(sequence.as_ref().ok())
                 .is_none_or(|(build, accession)| {
-                    biodata::Chromosome::from_accession(*accession, build)
-                        .is_ok_and(|chromosome| chromosome.name() == given.as_str())
+                    biodata::Chromosome::from_accession(*accession, build).is_ok_and(|chromosome| {
+                        biodata::parse_chromosome(given.as_str()) == Ok(chromosome)
+                    })
                 })
         });
         if !agrees {

@@ -5,6 +5,23 @@
   "replay": "pathway/native",
   "steps": [
     {
+      "run": ["pathway", "events", "WP100"],
+      "exit": 2,
+      "expect": {
+        "/error/code": "usage.arguments",
+        "/error/valid_values/0": "Human Reactome pathway ID (R-HSA-…).",
+        "/next/*/kind": {"excludes": "fresh"}
+      }
+    },
+    {
+      "run": ["get", "pathway", "WP100", "events"],
+      "exit": 2,
+      "expect": {
+        "/error/code": "usage.arguments",
+        "/error/valid_values/0": "Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID."
+      }
+    },
+    {
       "run": [
         "search",
         "pathway",

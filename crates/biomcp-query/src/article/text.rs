@@ -172,6 +172,12 @@ fn execute<'a>(
         *card = Some(detail);
     }
     let Some(id) = id else {
+        if matches!(query.input(), ArticleInput::Pmid(_)) {
+            let mut source =
+                biomcp_adapters::registry::outcome(Source::PmcOa, biomcp_types::SourceStatus::Ok);
+            pmc_oa::no_open_copy(&mut source, true);
+            out.sources.push(source);
+        }
         return Ok(());
     };
     read_pmc(cx, query, selection, id, deadline, out, save)
@@ -192,17 +198,16 @@ fn read_pmc<'a>(
         ArticleInput::Pmid(id) => Some(*id),
         _ => None,
     };
-    let result = pmc_oa::read(&leg, id, pmid).map(|mapped| {
+    let result = pmc_oa::read(&leg, id, pmid).and_then(|mapped| {
         out.include_refusals(mapped.refusals);
         out.problems.extend(mapped.problems);
-        mapped.value
+        if mapped.value.is_none() && mapped.refusals == biomcp_adapters::Refusal::Refused {
+            return Err(biomcp_fetch::bad_reply(Source::PmcOa, Some(200)));
+        }
+        Ok(mapped.value)
     });
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
-    let source = status::source(Source::PmcOa, leg.finish(), result.as_ref().err().copied());
-    if source.state == biomcp_types::SourceState::Stale {
-        crate::status::item(out, true, false, true);
-    }
-    out.sources.push(source);
+    observe_pmc(out, leg.finish(), &result);
     if matches!(result, Err(RequestError::Source(error)) if error.reason == Reason::Disabled) {
         out.body = (ArticleTextResult {
             text_withheld: Some(biomcp_adapters::article_rights::text_withheld(
@@ -258,6 +263,24 @@ fn read_pmc<'a>(
     .with_query(query.clone());
     Ok(())
 }
+fn observe_pmc(
+    out: &mut Outcome,
+    report: biomcp_fetch::LegReport,
+    result: &Result<Option<pmc_oa::Document>, RequestError>,
+) {
+    let mut source = status::source(Source::PmcOa, report, result.as_ref().err().copied());
+    if matches!(result, Ok(None)) {
+        pmc_oa::no_open_copy(&mut source, true);
+        if source.state != biomcp_types::SourceState::Stale {
+            crate::status::item(out, false, false, false);
+        }
+    }
+    if source.state == biomcp_types::SourceState::Stale {
+        crate::status::item(out, true, false, true);
+    }
+    out.sources.push(source);
+}
+
 fn select(
     query: &ArticleText,
     selection: &super::protein_change::Selection,

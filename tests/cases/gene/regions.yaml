@@ -1,9 +1,26 @@
 {
   "live_check": "public",
   "feature": "gene-search",
-  "story": "A microarray band, a band inside a curated span, a GRCh38 interval or an ISCA ID finds ClinGen's region dosage curations, such as the recurrent 16p11.2 deletions, with their scores, every PMID, date and MONDO disease; a band search names the region count ahead of its gene rows and offers the regions alone as its first next step",
+  "story": "A microarray band, a band inside a curated span, a GRCh38 interval or an ISCA ID finds ClinGen's region dosage curations, such as the recurrent 16p11.2 deletions, with their scores, every PMID, date and MONDO disease; a band search names the region count ahead of its gene rows and offers the regions alone as its first next step. A region name used as a gene query gets the dosage-region search forms and the HGNC record scope",
   "replay": "gene/regions",
   "steps": [
+    {
+      "run": [
+        "search",
+        "gene",
+        "16p11.2 recurrent region"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 0,
+        "/sources/0/notices/*/message": {
+          "includes_all_of": [
+            "BioMCP has no route for HGNC gene group records.",
+            "For ClinGen dosage regions, use search gene with --band, --region or an ISCA ID."
+          ]
+        }
+      }
+    },
     {
       "run": [
         "search",

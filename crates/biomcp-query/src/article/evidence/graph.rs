@@ -132,14 +132,13 @@ pub(super) fn read<'a>(
         }
     }
     *deadline = crate::article::consume(*deadline, started, leg.remaining());
-    source(
-        snapshot,
-        status::source(
-            Source::SemanticScholar,
-            leg.finish(),
-            result.as_ref().err().copied(),
-        ),
+    let mut report = status::source(
+        Source::SemanticScholar,
+        leg.finish(),
+        result.as_ref().err().copied(),
     );
+    crate::article::semantic_edges::scope(&mut report);
+    source(snapshot, report);
     if let Err(error) = result {
         out.local = status::local(error);
         if !matches!(snapshot.graph, Section::Data { .. }) {

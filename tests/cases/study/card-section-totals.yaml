@@ -26,6 +26,7 @@
       "expect": {
         "/status": "complete",
         "/result/profiles/data/total": 13,
+        "/sources/*/notices/*/message": {"includes": "cBioPortal expression profiles are listed as metadata. BioMCP has no route for their expression values."},
         "/result/profiles/data/page/total": 13,
         "/result/sample_lists/data/total": 11,
         "/result/sample_lists/data/page/total": 11,

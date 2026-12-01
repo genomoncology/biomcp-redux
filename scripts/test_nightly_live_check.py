@@ -1,15 +1,20 @@
 """Run the live check with fake cargo and product commands."""
+import contextlib
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import sqlite3
 import stat
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
+from hosted_store_age import stale_copies
 from nightly_live_check import CHECKS
 
 CARGO = '''#!/usr/bin/env python3
@@ -20,7 +25,34 @@ if os.environ.get('FAKE_BUILD') == 'fail':
     sys.exit(101)
 print(json.dumps({'reason': 'compiler-artifact', 'target': {'name': 'biomcp'},
                   'executable': os.environ['FAKE_BIOMCP']}))
+print(json.dumps({'reason': 'compiler-artifact', 'target': {'name': 'biomcp_query'},
+                  'filenames': ['libbiomcp_query.rlib']}))
 '''
+# The fake compiler installs a reader that lists two hosted bundles; DDInter stays unlisted.
+RUSTC = '''#!/usr/bin/env python3
+import os, sys
+with open(sys.argv[-1], 'w') as reader:
+    reader.write('#!/usr/bin/env python3\\nprint("hgnc\\\\thgnc\\\\ngencc\\\\tgencc")\\n')
+os.chmod(sys.argv[-1], 0o755)
+'''
+DAY = 86400
+# The columns the product store keeps for each bundle and its acquired content.
+STORE = '''CREATE TABLE bundle(name TEXT PRIMARY KEY, fresh_until INTEGER NOT NULL);
+CREATE TABLE bundle_content(name TEXT PRIMARY KEY, retrieved_at INTEGER NOT NULL);'''
+
+
+def write_store(path, copies):
+    """Write (name, fresh_until, retrieved_at or None) rows to a WAL store like the product's."""
+    with contextlib.closing(sqlite3.connect(path)) as store:
+        store.execute('PRAGMA journal_mode=WAL')
+        store.executescript(STORE)
+        for name, fresh_until, retrieved_at in copies:
+            store.execute('INSERT INTO bundle VALUES (?, ?)', (name, fresh_until))
+            if retrieved_at is not None:
+                store.execute('INSERT INTO bundle_content VALUES (?, ?)', (name, retrieved_at))
+        store.commit()
+
+
 # Replies keep the fields real source, search and usage replies carry.
 BIOMCP = '''#!/usr/bin/env python3
 import json, os, sys, threading
@@ -65,26 +97,65 @@ PARTIAL = {'schema': 'biomcp.gene-cards/14', 'status': 'partial',
 
 
 class LiveCheck(unittest.TestCase):
-    def run_check(self, replies=None, build=None, extra=()):
+    def run_check(self, replies=None, build=None, extra=(), hosted=None):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             seen = root / 'seen.jsonl'
             # The product sees only the allowed environment, so its settings live in the file.
             settings = 'SEEN = {!r}\nREPLIES = {!r}\n'.format(str(seen), json.dumps(replies or {}))
-            for name, body in (('cargo', CARGO), ('biomcp', BIOMCP.replace('\n', '\n' + settings, 1))):
+            for name, body in (('cargo', CARGO), ('rustc', RUSTC),
+                               ('biomcp', BIOMCP.replace('\n', '\n' + settings, 1))):
                 path = root / name
                 path.write_text(body)
                 path.chmod(path.stat().st_mode | stat.S_IXUSR)
             env = {**os.environ, 'PATH': str(root) + os.pathsep + os.environ['PATH'],
                    'FAKE_BIOMCP': str(root / 'biomcp'),
+                   'RUSTC': str(root / 'rustc'),
                    'NCBI_API_KEY': 'test-only-value', 'ONCOKB_TOKEN': 'test-only-value'}
             if build:
                 env['FAKE_BUILD'] = build
+            env.pop('BIOMCP_HOSTED_STORE', None)
+            if hosted is not None:
+                env['BIOMCP_HOSTED_STORE'] = str(root / 'hosted.sqlite')
+                write_store(env['BIOMCP_HOSTED_STORE'], hosted)
             result = subprocess.run(
                 [sys.executable, 'scripts/nightly_live_check.py', '--pause', '0', *extra],
                 cwd=ROOT, env=env, capture_output=True, text=True, check=False)
             rows = [json.loads(line) for line in seen.read_text().splitlines()] if seen.exists() else []
         return result, rows
+
+    def test_hosted_copy_past_its_refresh_date_fails_the_run(self):
+        now = int(time.time())
+        nov3 = int(datetime(2026, 11, 3, tzinfo=timezone.utc).timestamp())
+        result, rows = self.run_check(hosted=[('hgnc', now - DAY, nov3), ('ddinter', now - DAY, nov3)])
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        lines = result.stdout.splitlines()
+        self.assertEqual(lines[-2], 'FAIL hosted store: hgnc (hgnc) retrieved 2026-11-03 is past its refresh date')
+        self.assertNotIn('ddinter', result.stdout)
+        self.assertTrue(lines[-1].startswith('live check: 0 of '), lines[-1])
+        self.assertEqual(len(rows), len(CHECKS))
+
+    def test_hosted_copies_within_their_refresh_date_pass(self):
+        now = int(time.time())
+        # A publisher 304 advances fresh_until but keeps the old acquisition date.
+        result, _ = self.run_check(hosted=[('hgnc', now + DAY, now - 365 * DAY),
+                                           ('ddinter', now - DAY, now - 365 * DAY)])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('hosted store: stored copies are within their refresh periods', result.stdout)
+
+    def test_unset_hosted_store_says_it_was_not_checked(self):
+        result, _ = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('hosted store: not checked, set BIOMCP_HOSTED_STORE', result.stdout)
+
+    def test_missing_hosted_store_fails_without_creating_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = Path(folder) / 'missing.sqlite'
+            result, _ = self.run_check(extra=('--hosted-store', str(store)))
+            self.assertFalse(store.exists())
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('FAIL hosted store: unable to open database file', result.stdout)
+
 
     def test_passing_run_checks_every_command_and_exits_zero(self):
         result, rows = self.run_check()
@@ -206,6 +277,32 @@ class LiveCheck(unittest.TestCase):
             words = ' '.join(row).lower()
             self.assertNotIn('kegg', words)
             self.assertNotIn('litsense', words)
+
+
+class HostedStoreAge(unittest.TestCase):
+    NOW = 1_800_000_000
+    HOSTED = [('hgnc', 'hgnc'), ('gencc', 'gencc'), ('orphadata', 'orphadata')]
+
+    def test_unknown_retrieval_date_fails_and_undownloaded_bundles_are_skipped(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = Path(folder) / 'hosted.sqlite'
+            write_store(store, [('hgnc', self.NOW + DAY, None), ('gencc', self.NOW, self.NOW - DAY)])
+            self.assertEqual(stale_copies(store, self.HOSTED, self.NOW), [
+                'FAIL hosted store: hgnc (hgnc) has an unknown retrieval date',
+                'FAIL hosted store: gencc (gencc) retrieved 2027-01-14 is past its refresh date',
+            ])
+
+    def test_reads_beside_an_open_writer_without_changing_the_store(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = Path(folder) / 'hosted.sqlite'
+            write_store(store, [('hgnc', self.NOW + DAY, self.NOW)])
+            before = store.read_bytes()
+            with contextlib.closing(sqlite3.connect(store, isolation_level=None)) as server:
+                server.execute('BEGIN IMMEDIATE')
+                server.execute('UPDATE bundle SET fresh_until = 0')
+                self.assertEqual(stale_copies(store, self.HOSTED, self.NOW), [])
+                server.execute('ROLLBACK')
+            self.assertEqual(store.read_bytes(), before)
 
 
 if __name__ == '__main__':

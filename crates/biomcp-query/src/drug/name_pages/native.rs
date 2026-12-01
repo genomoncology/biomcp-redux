@@ -159,7 +159,7 @@ pub(in crate::drug::resolve) fn label(
                 )?;
                 out.refusals.include(page.window.refusals());
                 out.problems.extend(page.problems);
-                let matched = if DrugNameMatch::same_name(product.brand, get.input().as_str()) {
+                let matched = if DrugNameMatch::same_identity(product.brand, get.input().as_str()) {
                     DrugNameMatch::Brand
                 } else {
                     DrugNameMatch::Generic

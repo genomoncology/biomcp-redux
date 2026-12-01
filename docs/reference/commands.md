@@ -535,7 +535,7 @@ Options:
           Exact source publication identity.
 
       --studies[=<studies>]
-          Return study records for the selected publication instead of associations.
+          Return the publication's studies.
 
           [default: false]
           [possible values: true, false]
@@ -580,7 +580,7 @@ Paging: --limit and --offset.
 - `--pubmed`: Exact source publication identity. Value form: string; example: --pubmed 17529967.
 - `query`: Exact source mapped gene; legacy positional query aliases this field.
 Form: search gwas QUERY; not --query.
-- `--studies`: Return study records for the selected publication instead of associations. Value form: boolean; example: --studies.
+- `--studies`: Return the publication's studies. Value form: boolean; example: --studies.
 - `--study`: Exact source study accession. Value form: string; example: --study GCST000035.
 - `--trait`: Exact source efo_trait label; never searches reported_trait prose. Value form: string; example: --trait 'Alzheimer disease'.
 - `--trait-id`: Exact source ontology identity. Value form: string; example: --trait-id MONDO_0004989.
@@ -1870,7 +1870,7 @@ Available for command sources except LitVar. Value form: string; example: --dise
 Available for command sources except LitVar. Value form: string; example: --drug 'drug words'.
 - `--exact-term`: Search the typed drug term without resolving its other names. Value form: boolean; example: --exact-term.
 - `--gene`: Gene symbol or ID.
-Gene input; PubMed resolves it through HGNC. Value form: string; example: --gene NF2.
+Gene input; PubMed resolves it through HGNC. Value form: string; example: --gene EGFR.
 - `--journal`: PubMed/Europe PMC journal words.
 PubMed and Europe PMC only: journal words sent to the source's journal field. Value form: string; example: --journal 'journal words'.
 - `--license-lookup`: Read licences from Europe PMC.
@@ -2851,7 +2851,7 @@ Usage: biomcp get pathway [OPTIONS] <id> [section]
 
 Arguments:
   <id>
-          Exact human Reactome or WikiPathways identity without version suffixes.
+          Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.
 
   [section]
           Omit for the card; WikiPathways has summary and genes; help get pathway
@@ -2908,7 +2908,7 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 
 - `--fresh`: Request a new source observation. Value form: boolean; example: --fresh.
 - `--gene-products`: With the genes or all section: keep only gene-product references, as `pathway genes --gene-products` does. Value form: boolean; example: --gene-products.
-- `id`: Exact human Reactome or WikiPathways identity without version suffixes.
+- `id`: Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.
 Form: get pathway ID SECTION; not --id.
 - `--pool`: Retained snapshot, when continuing a source relation. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 - `section`: Omit for the card; WikiPathways has summary and genes… (full rule with the sections).
@@ -3531,7 +3531,7 @@ Options:
 
 ```
 
-Get drug and medicine details. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
+Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
 Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
@@ -3717,7 +3717,7 @@ Options apply to every listed source unless their description restricts them.
 
 - `input`: PubMed, PMC or DOI IDs in order. Use spaces or commas.
 Form: get article INPUT...; not --input.
-- `--section`: Requested section words; trailing words and --section share… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section annotations.
+- `--section`: Requested section words; trailing words and --section share… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section fulltext.
 
 Requested section words; trailing words and --section share this field.
 
@@ -4337,8 +4337,8 @@ Form: protein features ACCESSION; not --accession.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
 - `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
-- `--position`: Source one-based residue; zero fails during deserialization. Value form: integer; example: --position 25.
-- `--type`: Exact UniProt source label, without an alias map. Value form: string; example: --type Chain.
+- `--position`: Source one-based residue; zero fails during deserialization. Value form: integer; example: --position 1.
+- `--type`: Exact UniProt source label, without an alias map. Value form: string; example: --type 'Transit peptide'.
 
 ## biomcp protein isoforms
 
@@ -4822,7 +4822,7 @@ Usage: biomcp pathway events [OPTIONS] <id>
 
 Arguments:
   <id>
-          Checked source-owned human pathway identity.
+          Human Reactome pathway ID (R-HSA-…).
 
 Options:
       --format <format>
@@ -4867,7 +4867,7 @@ List events within a biological pathway. Sources: reactome.
 Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
-- `id`: Checked source-owned human pathway identity.
+- `id`: Human Reactome pathway ID (R-HSA-…).
 Form: pathway events ID; not --id.
 - `--limit`: Five complete relation rows by default, at most 200. Value form: integer; example: --limit 50.
 - `--offset`: Offset within the retained selected relation. Value form: integer; example: --offset 0.

@@ -242,16 +242,12 @@ pub(super) fn coverage(tools: &[Value]) -> Result<(), String> {
 
 /// Each entity tool takes a required action, named in map order by the action's own
 /// description, and one object per advertised action whose every field is named. Hosting
-/// may serve fewer actions. An entity tool's schema names its fields without forbidding
-/// others, so a guessed name reaches the server, which maps or refuses it; the shared
-/// tools stay closed.
+/// may serve fewer actions. The advertised entity and shared schemas reject unknown fields.
 pub(in crate::runner) fn coverage_schemas(tools: &[Value]) -> Result<(), String> {
     for tool in tools {
         let name = tool["name"].as_str().ok_or("tool name")?;
         if name == "saved" {
-            // Like an entity tool, saved names its fields without forbidding others. A saved
-            // search's call carries an entity tool's arguments, which that tool's own schema
-            // names and the server checks against it.
+            // A saved search embeds a call with its own arguments and server validation.
             let mut schema = tool["inputSchema"].clone();
             if let Some(call) = schema
                 .pointer_mut("/properties/save_search/properties/call/properties")
@@ -266,7 +262,7 @@ pub(in crate::runner) fn coverage_schemas(tools: &[Value]) -> Result<(), String>
             free_form(&tool["inputSchema"], name, true)?;
             continue;
         };
-        free_form(&tool["inputSchema"], name, false)?;
+        free_form(&tool["inputSchema"], name, true)?;
         let listed = actions
             .iter()
             .filter_map(Value::as_str)

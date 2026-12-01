@@ -29,13 +29,7 @@
       "max_bytes": 3600
     },
     {
-      "run": [
-        "article",
-        "citation-evidence",
-        "33123537",
-        "17611497",
-        "--fulltext"
-      ],
+      "follow": "section",
       "expect": {
         "/result/semantic_scholar/data/notice": "no-contexts",
         "/result/fulltext/state": "data",

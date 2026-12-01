@@ -1,23 +1,20 @@
 use super::raw::Pos;
 use crate::mapped::record as record_text;
 use crate::mapped::{problem, push_problem};
-use biodata::{Build, GenomicInterval, PartialDate, Span0, Strand, Summary, SummarySource};
+use biodata::{Build, GenomicInterval, Span0, Strand, Summary, SummarySource};
 
 pub(super) fn summary(value: String) -> Result<Summary, biodata::Error> {
     let parsed = value.strip_suffix("].").and_then(|text| {
         let (body, marker) = text.rsplit_once(" [provided by RefSeq, ")?;
         let (month, year) = marker.split_once(' ')?;
-        let months = [
-            "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-        ];
-        let month = months.iter().position(|candidate| *candidate == month)? as u8 + 1;
-        if year.len() != 4 || !year.bytes().all(|ch| ch.is_ascii_digit()) {
-            return None;
-        }
-        let date = PartialDate::new(year.parse().ok()?, Some(month), None).ok()?;
+        let date = crate::source_date::named_date(year, Some(month), None);
         Some((body, date))
     });
-    let (body, dated) = parsed.map_or((value.as_str(), None), |(body, date)| (body, Some(date)));
+    // Keep the full published summary when its trailing date cannot be recognized.
+    let (body, dated) = match parsed {
+        Some((body, Ok(date))) => (body, Some(date)),
+        _ => (value.as_str(), None),
+    };
     Ok(Summary {
         text: crate::native_text::admit(body)?,
         source: SummarySource::RefSeq,
@@ -57,7 +54,7 @@ pub(super) fn interval(
     // https://beta.ensembl.org/help/articles/accessing-ensembl-s-refget-services
     Some(GenomicInterval {
         build: Some(build),
-        chromosome: crate::raw::chromosome(&value.chr?.value()?)?,
+        chromosome: biomcp_types::primary_chromosome(&value.chr?.value()?)?,
         span: Span0::new(start - 1, end).ok()?,
         strand,
     })

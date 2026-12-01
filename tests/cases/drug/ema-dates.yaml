@@ -33,7 +33,10 @@
         "/result/date_roles/3/label": "Marketing authorisation issued",
         "/result/date_roles/4/label": "Opinion adopted",
         "/sources/0/notices/*/message": {
-          "includes": "european_commission_decision_date is from EMA's referrals file, record EMA/REF/0000287477."
+          "includes_all_of": [
+            "european_commission_decision_date is from EMA's referrals file, record EMA/REF/0000287477.",
+            "BioMCP has no route for standalone EMA referral records. Drug regulatory replies can include referral-derived decision dates."
+          ]
         }
       }
     },

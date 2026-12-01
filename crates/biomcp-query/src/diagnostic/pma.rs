@@ -9,6 +9,17 @@ use biomcp_types::{
     DiagnosticSupplements, PageInfo, Problem, ProblemCode, Request, Source, Status, StepKind,
 };
 pub(super) fn get(cx: &Ctx<'_>, q: &DiagnosticGet) -> Outcome {
+    if matches!(q.id(), biomcp_types::DiagnosticId::HumanitarianDevice(_)) {
+        let mut out = empty(biomcp_types::DiagnosticCard::into_reply(q.clone(), None));
+        let mut source = biomcp_adapters::registry::outcome(
+            Source::FdaPma,
+            biomcp_types::SourceStatus::Skipped(Some(biomcp_types::Reason::OutOfScope)),
+        );
+        source.guide(fda_pma::HUMANITARIAN_DEVICE_SCOPE);
+        out.sources.push(source);
+        status::item(&mut out, false, false, false);
+        return out;
+    }
     if q.section() == Some(DiagnosticSection::Summary) {
         return super::summary::get(cx, q);
     }

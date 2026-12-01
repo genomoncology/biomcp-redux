@@ -2,7 +2,7 @@
 use crate::{Ctx, Outcome, status};
 use biodata::{ProteinSequence, Text};
 use biomcp_adapters::{Mapped, uniprot};
-use biomcp_fetch::{Absent, Leg, RequestError, SourceError};
+use biomcp_fetch::{Leg, RequestError, SourceError};
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     Problem, ProblemCode, ProteinSequenceQuery, ProteinSequenceResult, Reason, Request, Source,
@@ -13,14 +13,15 @@ fn read(
     q: &ProteinSequenceQuery,
     out: &mut Outcome,
 ) -> Result<Mapped<Option<ProteinSequence>>, RequestError> {
-    if q.isoform.as_str().contains('-') {
-        return uniprot::sequence(leg, &q.isoform).absent().map(no_problems);
-    }
-    let mapped = match uniprot::lookup_exact(leg, &q.isoform)? {
+    let mapped = match uniprot::lookup(leg, &q.isoform)? {
         uniprot::Lookup::Card(mapped) => mapped,
         uniprot::Lookup::Outside(scope) => {
             super::refuse(out, "isoform", super::scope_message(scope).0);
-            return Ok(no_problems(None));
+            return Ok(Mapped {
+                refusals: biomcp_adapters::Refusal::None,
+                value: None,
+                problems: Vec::new(),
+            });
         }
     };
     let value = mapped
@@ -28,7 +29,7 @@ fn read(
         .map(|entry| {
             entry
                 .sequence
-                .filter(|sequence| sequence.accession == q.isoform)
+                .filter(|sequence| sequence.accession == entry.header.protein.accession)
                 .ok_or(RequestError::Source(SourceError {
                     source: Source::UniProt,
                     reason: Reason::BadReply,
@@ -43,13 +44,6 @@ fn read(
         value,
         problems: mapped.problems,
     })
-}
-fn no_problems(value: Option<ProteinSequence>) -> Mapped<Option<ProteinSequence>> {
-    Mapped {
-        refusals: biomcp_adapters::Refusal::None,
-        value,
-        problems: Vec::new(),
-    }
 }
 
 pub(super) fn problem(id: &biodata::UniProtIsoform) -> Problem {
@@ -68,12 +62,17 @@ pub(super) fn run(cx: &Ctx<'_>, q: &ProteinSequenceQuery) -> Outcome {
         q.clone(),
         None,
     ));
+    let mut redirect = None;
     let error = match read(&leg, q, &mut out) {
         Ok(mapped) => {
             if !matches!(out.body, biomcp_types::ReplyData::Usage(_)) {
                 out.include_refusals(mapped.refusals);
                 out.problems = mapped.problems;
                 status::item(&mut out, mapped.value.is_some(), false, false);
+                redirect = mapped
+                    .value
+                    .as_ref()
+                    .and_then(|sequence| super::merge_notice(&q.isoform, &sequence.accession));
                 out.body = ProteinSequenceResult::into_reply(
                     q.clone(),
                     mapped
@@ -91,26 +90,22 @@ pub(super) fn run(cx: &Ctx<'_>, q: &ProteinSequenceQuery) -> Outcome {
         }
     };
     let mut source = status::source(Source::UniProt, leg.finish(), error);
-    let scoped = error.and_then(status::reason) == Some(Reason::OutOfScope);
-    if scoped {
-        source.set_status(biomcp_types::SourceStatus::Skipped(Some(
-            Reason::OutOfScope,
-        )));
-        source.guide("BioMCP covers sequences for reviewed human proteins only.");
-        status::item(&mut out, false, false, false);
+    if let Some(notice) = redirect {
+        source.guide(notice);
     }
     out.sources.push(source);
-    if error.is_some() && !scoped {
+    if error.is_some() {
         out.next.push(crate::next::Step::run(
             StepKind::Fresh,
             &[biomcp_types::Source::UniProt],
             Request::ProteinSequence(q.clone()),
             true,
         ));
-    } else if out
-        .sources
-        .iter()
-        .any(|s| s.state == biomcp_types::SourceState::Stale)
+    } else if !matches!(out.body, biomcp_types::ReplyData::Usage(_))
+        && out
+            .sources
+            .iter()
+            .any(|s| s.state == biomcp_types::SourceState::Stale)
     {
         crate::status::item(&mut out, true, false, true);
     }

@@ -1,6 +1,7 @@
 use super::ProteinQuery;
 use super::gene::{QueryInvalid, present};
-use crate::{Build, Chromosome, GeneSymbol, Text, text_value};
+use crate::chromosome::parse_named_chromosome;
+use crate::{Build, GeneSymbol, Text, text_value};
 use biodata::CodingChange;
 use serde::{Deserialize, Serialize};
 use std::{fmt, str::FromStr};
@@ -21,20 +22,21 @@ biodata::wire_enum! {
         Clinvar => "clinvar",
     }
 }
-/// MyVariant's one-based inclusive primary-chromosome region spelling, kept unchanged.
+/// One-based inclusive primary-chromosome region, using MyVariant's spelling.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct VariantRegion(Box<str>);
+pub struct VariantRegion {
+    chromosome: String,
+    start: u32,
+    end: u32,
+}
 impl FromStr for VariantRegion {
     type Err = QueryInvalid;
     fn from_str(value: &str) -> Result<Self, Self::Err> {
         let (chromosome, bounds) = value
             .split_once(':')
             .ok_or_else(|| QueryInvalid::new(&["region"]))?;
-        chromosome
-            .strip_prefix("chr")
-            .ok_or_else(|| QueryInvalid::new(&["region"]))?
-            .parse::<Chromosome>()
-            .map_err(|_| QueryInvalid::new(&["region"]))?;
+        let chromosome =
+            parse_named_chromosome(chromosome).ok_or_else(|| QueryInvalid::new(&["region"]))?;
         let (start, end) = bounds
             .split_once('-')
             .ok_or_else(|| QueryInvalid::new(&["region"]))?;
@@ -47,34 +49,33 @@ impl FromStr for VariantRegion {
             }
             v.parse::<u32>().map_err(|_| QueryInvalid::new(&["region"]))
         };
-        if position(start)? > position(end)? {
+        let (start, end) = (position(start)?, position(end)?);
+        if start > end {
             return Err(QueryInvalid::new(&["region"]));
         }
-        Ok(Self(value.into()))
+        Ok(Self {
+            chromosome: chromosome.name(),
+            start,
+            end,
+        })
     }
 }
 impl VariantRegion {
-    /// Chromosome without the `chr` prefix, then the inclusive start and end.
+    /// Canonical chromosome without the `chr` prefix, then the inclusive start and end.
     pub fn bounds(&self) -> (&str, u32, u32) {
-        let (chromosome, bounds) = self.0.split_once(':').unwrap_or_default();
-        let (start, end) = bounds.split_once('-').unwrap_or_default();
-        (
-            chromosome.trim_start_matches("chr"),
-            start.parse().unwrap_or_default(),
-            end.parse().unwrap_or_default(),
-        )
+        (&self.chromosome, self.start, self.end)
     }
 }
 impl fmt::Display for VariantRegion {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
+        write!(f, "chr{}:{}-{}", self.chromosome, self.start, self.end)
     }
 }
 text_value!(
     VariantRegion,
     "VariantRegion",
     format!(
-        "^chr([1-9]|1[0-9]|2[0-2]|X|Y|MT):{}-{}$",
+        "^(chr)?([1-9]|1[0-9]|2[0-2]|X|Y|M|MT):{}-{}$",
         biodata::schema_pattern::decimal(u32::MAX.into()),
         biodata::schema_pattern::decimal(u32::MAX.into())
     ),
@@ -391,13 +392,21 @@ impl VariantSearch {
     }
     /// Whether the caller selected a native ClinVar search.
     pub fn uses_clinvar_selector(&self) -> bool {
-        self.clinvar_gene_listing()
-            || self.0.coding.is_some()
-            || self
-                .0
-                .protein
-                .as_ref()
-                .is_some_and(ProteinQuery::is_synonymous)
+        self.clinvar_gene_listing() || self.0.coding.is_some() || self.uses_synonymous_selector()
+    }
+    /// Whether ClinVar candidates need an explicit unchanged protein residue.
+    pub fn uses_synonymous_selector(&self) -> bool {
+        self.0
+            .protein
+            .as_ref()
+            .is_some_and(ProteinQuery::is_synonymous)
+    }
+    /// Check an allele's gene identity and explicit synonymous protein notation.
+    pub fn matches_synonymous_protein(&self, gene: &GeneSymbol, notation: &str) -> bool {
+        self.0.gene.as_ref() == Some(gene)
+            && self.0.protein.as_ref().is_some_and(|protein| {
+                protein.is_synonymous() && protein.forms().iter().any(|form| form == notation)
+            })
     }
     /// Whether to list and summarize native ClinVar variation records by gene.
     pub fn clinvar_gene_listing(&self) -> bool {

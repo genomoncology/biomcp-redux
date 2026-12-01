@@ -209,6 +209,9 @@ pub(super) fn parse_invalid(
     args: &[std::ffi::OsString],
 ) -> super::ParseInvalid {
     let (command, path) = super::context::command(root, error, args);
+    if let Some(refusal) = super::route_scope::parser(&path, error) {
+        return refusal;
+    }
     let spelling = match error.get(ContextKind::InvalidArg) {
         Some(ContextValue::String(spelling)) if error.kind() == ErrorKind::UnknownArgument => {
             Some(spelling.as_str())

@@ -4,6 +4,7 @@
 //! minimum, such as `--civic-profile 1`, sends them to the wrong record (1251, 1255). Each
 //! word a step carries must appear on its own in the call, in BioMCP's reply outside its
 //! steps, or, unless it is a bare number, in the recorded replies of a source the reply names.
+//! A one- or two-digit record selector must appear in its own reply field.
 //! A refusal made before any source is read names none, so an example drawn from the case's
 //! recordings fails. Not checked:
 //! command vocabulary the schemas list (sources, sections, kinds), label headings and
@@ -45,6 +46,7 @@ pub(crate) fn check(
     named_sources(reply, false, &mut read);
     let mut sources = Sources {
         known: &known,
+        reply,
         replay,
         read: &read,
         recorded: None,
@@ -56,12 +58,18 @@ pub(crate) fn check(
                 || FIELD_NAMES.contains(&option.as_str())
                 || value.starts_with('<') && value.ends_with('>')
                 // A whole value of the call or reply, such as a DOI with a comma, is its own.
-                || known.lines().any(|line| line == value.to_lowercase())
+                || !short_selector(&option, &value)
+                    && known.lines().any(|line| line == value.to_lowercase())
             {
                 continue;
             }
             for word in value.split([' ', ',']).map(str::to_lowercase) {
                 if !sources.carries(&word, &option, vocabulary) {
+                    if short_selector(&option, &word) {
+                        return Err(format!(
+                            "short next-step selector {option:?}={word:?} has no matching reply field: {step}"
+                        ));
+                    }
                     return Err(format!(
                         "next step carries {word:?}, found in neither the request nor the reply: {step}"
                     ));
@@ -72,10 +80,45 @@ pub(crate) fn check(
     Ok(())
 }
 
+pub(in crate::runner) fn short_selector_trial() -> libtest_mimic::Trial {
+    crate::runner::transcript::trial("query-validation/short-next-selectors", || {
+        check_short_selectors().map_err(Into::into)
+    })
+}
+
+fn check_short_selectors() -> Result<(), String> {
+    use serde_json::json;
+
+    let request = json!(["get", "variant", "BRAF V600E"]);
+    let mut reply = json!({
+        "result":{"profiles":[{"record":{"id":"12"},"evidence_count":2}]},
+        "next":[
+            {"args":["get","variant","BRAF V600E","--civic-profile","12"]},
+            {"name":"variant","arguments":{"action":"get","get":{
+                "id":"BRAF V600E","civic_profile":12}}}
+        ]
+    });
+    let words = BTreeSet::new();
+    check(&request, &reply, &words, None)?;
+    for (step, path, wrong) in [
+        (0, "/next/0/args/4", json!("2")),
+        (1, "/next/1/arguments/get/civic_profile", json!(2)),
+    ] {
+        let correct = std::mem::replace(reply.pointer_mut(path).ok_or(path)?, wrong);
+        match check(&request, &reply, &words, None) {
+            Err(error) if error.contains("short next-step selector \"civic_profile\"=\"2\"") => {}
+            outcome => return Err(format!("planted selector in step {step}: {outcome:?}")),
+        }
+        *reply.pointer_mut(path).ok_or(path)? = correct;
+    }
+    Ok(())
+}
+
 /// Where a step's words may come from: the call and BioMCP's reply, then the recorded
 /// replies of the sources the reply names, read once and only when needed.
 struct Sources<'a> {
     known: &'a str,
+    reply: &'a Value,
     replay: Option<&'a Path>,
     read: &'a BTreeSet<String>,
     recorded: Option<String>,
@@ -87,6 +130,9 @@ impl Sources<'_> {
     /// such as `NDA213246` may join an application type and number the reply lists apart.
     fn carries(&mut self, word: &str, option: &str, vocabulary: &BTreeSet<String>) -> bool {
         let word = word.trim_matches(|c: char| !c.is_alphanumeric());
+        if short_selector(option, word) {
+            return selector_value(self.reply, option, word);
+        }
         if word.is_empty()
             || vocabulary.contains(word)
             || biomcp_types::openfda_label_field(word).is_some()
@@ -94,11 +140,10 @@ impl Sources<'_> {
             return true;
         }
         if word.chars().all(|c| c.is_ascii_digit()) {
-            // Every reply holds small numbers, and a rule such as `integer >= 0` holds its
-            // bound, so a one- or two-digit ID must be a whole value of the call or the reply.
             return !selects_record(option)
                 || self.known.lines().any(|line| line == word)
-                || word.len() > 2 && (number(self.known, word) || number(self.recorded(), word));
+                || number(self.known, word)
+                || number(self.recorded(), word);
         }
         // In an ID that joins letters and digits, the digits name the record and must be shown;
         // a prefix of up to three letters, such as `BLA` or `chr`, names only its kind.
@@ -150,6 +195,74 @@ fn selects_record(option: &str) -> bool {
         || ["_id", "_index", "_profile"]
             .iter()
             .any(|end| option.ends_with(end))
+}
+
+/// Small selectors need a whole value in the reply field that identifies that record.
+fn short_selector(option: &str, word: &str) -> bool {
+    (1..=2).contains(&word.len())
+        && word.bytes().all(|byte| byte.is_ascii_digit())
+        && selects_record(option)
+}
+
+fn selector_value(reply: &Value, option: &str, word: &str) -> bool {
+    fn exact(value: &Value, word: &str) -> bool {
+        match value {
+            Value::Number(number) => number.as_u64().is_some_and(|n| n.to_string() == word),
+            Value::String(value) => value == word,
+            Value::Array(items) => items.iter().any(|item| exact(item, word)),
+            _ => false,
+        }
+    }
+    fn find(value: &Value, option: &str, word: &str) -> bool {
+        match value {
+            Value::Array(items) => items.iter().any(|item| find(item, option, word)),
+            Value::Object(fields) => fields.iter().any(|(name, item)| {
+                if name == "next" {
+                    return false;
+                }
+                let positional = matches!(option, "" | "id" | "input" | "query")
+                    && matches!(name.as_str(), "id" | "input" | "query");
+                let selected = match (option, name.as_str()) {
+                    ("civic_profile", "profiles" | "allele_profiles") => {
+                        row_selector(item, &["/record/id", "/id"], word)
+                    }
+                    ("drug_index", "drugs") => item
+                        .get("records")
+                        .is_some_and(|rows| row_selector(rows, &["/index"], word)),
+                    _ => false,
+                };
+                selected
+                    || (positional || name == option) && exact(item, word)
+                    || find(item, option, word)
+            }),
+            _ => false,
+        }
+    }
+    fn row_selector(rows: &Value, paths: &[&str], word: &str) -> bool {
+        rows.as_array().into_iter().flatten().any(|row| {
+            paths
+                .iter()
+                .any(|path| row.pointer(path).is_some_and(|id| exact(id, word)))
+        })
+    }
+    let correction = reply.get("error").is_some_and(|error| {
+        error
+            .get("option")
+            .and_then(Value::as_str)
+            .map(key)
+            .as_deref()
+            == Some(option)
+            && error
+                .get("valid_values")
+                .is_some_and(|values| exact(values, word))
+    });
+    let site = matches!(option, "" | "id" | "input" | "query")
+        && reply.get("schema").and_then(Value::as_str)
+            == Some(<biomcp_types::DiseaseSites as biomcp_types::ResponseBody>::SCHEMA)
+        && reply
+            .pointer("/result/items")
+            .is_some_and(|rows| row_selector(rows, &["/code"], word));
+    correction || site || find(reply, option, word)
 }
 
 /// A number shown on its own, not as digits inside a longer number.

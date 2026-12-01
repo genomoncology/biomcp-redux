@@ -2,6 +2,7 @@
 use crate::{Ctx, Outcome, status};
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
+use biomcp_types::VariantSearchExclusionReason as ExclusionReason;
 
 use biomcp_adapters::{clinvar, myvariant};
 use biomcp_types::{
@@ -92,10 +93,7 @@ pub(super) fn search<'a>(
             filter_terms: terms,
             source_query,
             build: query.build(),
-            excluded: (reply.excluded > 0).then_some(biomcp_types::VariantSearchExclusions {
-                count: reply.excluded,
-                reason: biomcp_types::VariantSearchExclusionReason::ReferenceUnconfirmed,
-            }),
+            excluded: reply.excluded,
             items: reply.rows.value.into(),
         })
         .with_query(query.clone());
@@ -113,7 +111,7 @@ fn fetch_page(
     if query.uses_clinvar_selector() {
         return clinvar::search(leg, query).map(|page| SearchPage {
             reference_source: None,
-            excluded: 0,
+            excluded: exclusions(page.excluded, ExclusionReason::ProteinUnconfirmed),
             total: page.total,
             consumed: page.consumed,
             rows: page.rows,
@@ -132,15 +130,21 @@ fn fetch_page(
         .then(|| status::source(Source::ClinVar, report, page.reference_error));
     Ok(SearchPage {
         reference_source,
-        excluded: page.excluded,
+        excluded: exclusions(page.excluded, ExclusionReason::ReferenceUnconfirmed),
         total: page.total,
         consumed: page.consumed,
         rows: page.rows,
     })
 }
+fn exclusions(
+    count: u32,
+    reason: ExclusionReason,
+) -> Option<biomcp_types::VariantSearchExclusions> {
+    (count > 0).then_some(biomcp_types::VariantSearchExclusions { count, reason })
+}
 struct SearchPage {
     reference_source: Option<biomcp_types::SourceOutcome>,
-    excluded: u32,
+    excluded: Option<biomcp_types::VariantSearchExclusions>,
     total: u64,
     consumed: u32,
     rows: biomcp_adapters::Mapped<Vec<biomcp_types::VariantHeader>>,

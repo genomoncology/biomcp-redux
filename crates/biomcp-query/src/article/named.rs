@@ -4,7 +4,7 @@ use biodata::{NcbiGeneId, Text};
 
 use biomcp_adapters::{litsense, pubtator};
 use biomcp_fetch::Deadline;
-use biomcp_types::{ArticleItem, ArticleKey, ArticleSearch, ArticleSource, Reason, Source};
+use biomcp_types::{ArticleItem, ArticleKey, ArticleSearch, ArticleSource, Source};
 /// Literal gene input and words remain separate from HGNC's resolved entity join.
 pub(super) fn litsense<'a>(
     cx: &Ctx<'a>,
@@ -46,22 +46,25 @@ pub(super) fn pubtator<'a>(
     entrez: Option<NcbiGeneId>,
     deadline: Deadline<'a>,
 ) -> ResultLeg {
+    if query.gene().is_some() && entrez.is_none() && !cx.fetch.disabled(Source::PubTator) {
+        let mut outcome =
+            biomcp_adapters::registry::outcome(Source::PubTator, biomcp_types::SourceStatus::Ok);
+        pubtator::gene_scope(&mut outcome);
+        return ResultLeg {
+            dropped: false,
+            problems: Vec::new(),
+            source: ArticleSource::Pubtator,
+            outcome,
+            items: Vec::new(),
+            dois: Vec::new(),
+            elapsed: Default::default(),
+            error: None,
+        };
+    }
     let leg = cx.fetch.leg(&pubtator::SPEC, deadline).fresh(cx.fresh);
     let start = leg.remaining();
     let term = pubtator::query_term(query, entrez);
-    let result =
-        if query.gene().is_some() && entrez.is_none() && !cx.fetch.disabled(Source::PubTator) {
-            Err(biomcp_fetch::SourceError {
-                source: Source::PubTator,
-                reason: Reason::NoJoinId,
-                status: None,
-                tls_cause: None,
-                retry_after: None,
-            }
-            .into())
-        } else {
-            pubtator::search(&leg, &term)
-        };
+    let result = pubtator::search(&leg, &term);
     let elapsed = start.saturating_sub(leg.remaining());
     let error = result
         .as_ref()

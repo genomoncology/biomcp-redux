@@ -3,7 +3,15 @@ use super::literals::singleton;
 
 singleton! {
     /// Fixed input-free error and migration guidance.
-    pub ErrorMessage { BiomarkerTooBroad => "biomarker search is too broad; narrow --name or get one exact NCIt code",
+    pub ErrorMessage {
+        SnpediaNoRoute => "BioMCP has no route for MyVariant.info SNPedia annotations.",
+        CpicAllelesNoRoute => "BioMCP has no route for standalone CPIC allele records. CPIC diplotype lookup accepts a pair of alleles.",
+        ClinpgxVariantKindNoRoute => "BioMCP has no route for ClinPGx variant-kind annotations by gene.",
+        MeshDiseaseNoRoute => "BioMCP has no route for MeSH disease IDs. Search by disease name to find a supported ID.",
+        SeerPrevalenceNoRoute => "BioMCP has no route for SEER prevalence records. SEER incidence and survival use their own sections.",
+        EuropePmcNonArticleNoRoute => "BioMCP has no route for Europe PMC patents or theses.",
+        BookshelfNoRoute => "BioMCP has no route for NCBI Bookshelf IDs.",
+        BiomarkerTooBroad => "biomarker search is too broad; narrow --name or get one exact NCIt code",
         OrganizationTooBroad => "organization search is too broad; narrow --name, --city, --state, --country, \
         --postal-code, --family or --lat/--lon/--distance",
  VariantNormalizeForms => "normalization accepts reference-qualified HGVS, or chromosome genomic HGVS with CAR \
@@ -83,6 +91,7 @@ singleton! {
  McpConfig => "mcp-config is a CLI command. Run biomcp mcp-config from the command line",
  McpSourceList => "source list is a CLI command. Run biomcp source list from the command line",
  McpSaved => "use the saved tool in typed MCP mode or run biomcp saved from the command line",
+ McpSavedCli => "run biomcp saved from the command line",
  McpHosted => "this command is unavailable in hosted mode", HostedHttp => "hosted mode runs only over HTTP behind the hosting front end; add --http",
  SavedRecordUnknown => "no saved search or list has this name; biomcp saved show lists the names",
  SavedNameTaken => "a saved search or list already has this name; choose another name or delete it with biomcp saved \
@@ -285,5 +294,5 @@ singleton! {
         Band => "use: --band", Dropped => "dropped in 1.0", Expression => "use: expression", Drug => "moved to the drug entity",
  Diagnostic => "moved to the diagnostic entity", PoolExpired => "pool expired; restart the search",
  PoolMismatch => "pool selectors do not match this search"
-    }
+    }; as_str
 }
