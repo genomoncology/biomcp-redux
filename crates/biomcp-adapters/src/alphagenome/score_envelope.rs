@@ -7,6 +7,7 @@ use super::{
     wire,
 };
 use biomcp_fetch::BadReply;
+use biomcp_types::Reason;
 use prost::Message;
 pub(super) const OBSERVED_GENE_ROWS: usize = 13;
 /// Measured scoring ceilings; the same limits bind transport and complete decoder admission.
@@ -38,7 +39,7 @@ pub struct ScoreEnvelope {
     complete: usize,
     active: Option<Metadata>,
     groups: Vec<ScoreGroup>,
-    failed: bool,
+    failure: Option<Reason>,
     problems: Vec<biomcp_types::Problem>,
     refusals: crate::Refusal,
 }
@@ -58,13 +59,13 @@ impl ScoreEnvelope {
             complete: 0,
             active: None,
             groups: Vec::new(),
-            failed: false,
+            failure: None,
             problems: Vec::new(),
             refusals: crate::Refusal::None,
         })
     }
     fn read(&mut self, bytes: &[u8]) -> Result<(), BadReply> {
-        if self.failed {
+        if self.failure.is_some() {
             return Err(BadReply);
         }
         self.budget.message(bytes)?;
@@ -91,7 +92,7 @@ impl ScoreEnvelope {
         }
         Ok(())
     }
-    fn data<'a>(&self, bytes: &'a [u8]) -> Result<(&'a [u8], Metadata), BadReply> {
+    fn data<'a>(&mut self, bytes: &'a [u8]) -> Result<(&'a [u8], Metadata), BadReply> {
         let mut tensor = None;
         let mut metadata = None;
         wire::fields(bytes, |tag, value| {
@@ -104,7 +105,7 @@ impl ScoreEnvelope {
         })?;
         Ok((tensor.ok_or(BadReply)?, metadata.ok_or(BadReply)?))
     }
-    fn metadata(&self, bytes: &[u8]) -> Result<Metadata, BadReply> {
+    fn metadata(&mut self, bytes: &[u8]) -> Result<Metadata, BadReply> {
         let mut variant = false;
         let mut identity = true;
         let mut tracks = 0usize;
@@ -135,6 +136,7 @@ impl ScoreEnvelope {
                 2 => {
                     tracks = tracks.checked_add(1).ok_or(BadReply)?;
                     if tracks > self.limits.dimension {
+                        self.failure = Some(Reason::TooLarge);
                         return Err(BadReply);
                     }
                     metadata.tracks.push(score_metadata::track(
@@ -147,6 +149,7 @@ impl ScoreEnvelope {
                 3 => {
                     genes = genes.checked_add(1).ok_or(BadReply)?;
                     if genes > self.limits.dimension.min(headroom(OBSERVED_GENE_ROWS)) {
+                        self.failure = Some(Reason::TooLarge);
                         return Err(BadReply);
                     }
                     metadata.genes.push(score_metadata::gene(
@@ -178,12 +181,15 @@ impl StreamDecoder for ScoreEnvelope {
     fn message(&mut self, bytes: &[u8]) -> Result<(), BadReply> {
         let result = self.read(bytes);
         if result.is_err() {
-            self.failed = true;
+            self.failure.get_or_insert(Reason::BadReply);
         }
         result
     }
+    fn message_failure(&self) -> Reason {
+        self.failure.unwrap_or(Reason::BadReply)
+    }
     fn finish(self) -> Result<ScoreReply, BadReply> {
-        if self.failed || self.active.is_some() || self.complete != self.expected {
+        if self.failure.is_some() || self.active.is_some() || self.complete != self.expected {
             return Err(BadReply);
         }
         self.tensors.finish().map_err(|_| BadReply)?;

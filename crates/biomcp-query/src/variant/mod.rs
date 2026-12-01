@@ -18,6 +18,7 @@ pub(crate) mod normalize;
 mod oncokb;
 mod predict;
 pub(crate) mod recurrence;
+mod scope;
 pub(crate) mod search;
 mod sections;
 mod shorthand;
