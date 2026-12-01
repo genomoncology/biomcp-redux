@@ -21,7 +21,7 @@
         "/page/total": 0,
         "/result/source_updated": "2026-10-28",
         "/sources/0/state": "ok",
-        "/sources/0/notices/*/message": {"includes": "openFDA last updated FAERS on 2026-10-28, before the requested end date 2026-10-31."}
+        "/sources/0/notices/*/message": {"includes": "Zero matching reports in the available FAERS data. openFDA last updated FAERS on 2026-10-28, before the requested end date 2026-10-31."}
       }
     }
   ]

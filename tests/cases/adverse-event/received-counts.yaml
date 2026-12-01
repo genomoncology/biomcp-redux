@@ -358,7 +358,7 @@
         "/page/returned": 0,
         "/result": {"omits": ["source_updated"]},
         "/sources/0/state": "ok",
-        "/sources/0/notices/*/message": {"includes": "Coverage of the full requested receipt-date range is unknown."}
+        "/sources/0/notices/*/message": {"includes": "Zero matching reports in the available FAERS data. Coverage of the full requested receipt-date range is unknown."}
       }
     },
     {
@@ -440,7 +440,7 @@
         "/page/total": 0,
         "/result": {"omits": ["source_updated"]},
         "/sources/0/state": "ok",
-        "/sources/0/notices/*/message": {"includes": "Coverage of the full requested receipt-date range is unknown."}
+        "/sources/0/notices/*/message": {"includes": "Zero matching reports in the available FAERS data. Coverage of the full requested receipt-date range is unknown."}
       }
     }
   ]
