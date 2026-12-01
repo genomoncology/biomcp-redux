@@ -18,3 +18,6 @@ fn default_limit() -> u32 {
 fn get_source() -> DiseaseSource {
     DiseaseSource::MyDisease
 }
+
+mod numeric_id;
+pub use numeric_id::NumericDiseaseId;
