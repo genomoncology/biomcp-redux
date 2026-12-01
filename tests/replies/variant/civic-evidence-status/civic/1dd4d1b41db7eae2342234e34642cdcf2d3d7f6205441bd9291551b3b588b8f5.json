@@ -4,23 +4,24 @@
   "url": "https://civicdb.org/api/graphql",
   "post": {
     "request_content_type": "application/json",
-    "request_body_sha256": "553c2342c7e6990827090e0c66633fcfcc9a486c3dc88c40d46403168e42fb96"
+    "request_body_sha256": "bdece06e6bf8711f9fb660da6ecdf74fa0e03f5bb900de7f1d9a2f30707d6aeb"
   },
   "exchanges": [
     {
+      "fetched": 1795967312,
       "status": 200,
-      "content_type": "application/json",
-      "delay_ms": 0,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 202,
       "retry_after_ms": null,
       "body": {
         "kind": "json",
         "value": {
           "data": {
             "assertions": {
-              "totalCount": 1,
+              "totalCount": 2,
               "nodes": [
                 {
-                  "id": 9101292,
+                  "id": 9101291,
                   "status": "ACCEPTED",
                   "significance": "SENSITIVITYRESPONSE",
                   "disease": {
@@ -34,14 +35,14 @@
                   ],
                   "therapyInteractionType": null,
                   "assertionType": "PREDICTIVE",
-                  "assertionDirection": "UNKNOWN",
+                  "assertionDirection": "SUPPORTS",
                   "ampLevel": "TIER_I_LEVEL_A",
                   "variantOrigin": "SOMATIC"
                 }
               ],
               "pageInfo": {
-                "hasNextPage": false,
-                "endCursor": null
+                "hasNextPage": true,
+                "endCursor": "MQ"
               }
             }
           }
