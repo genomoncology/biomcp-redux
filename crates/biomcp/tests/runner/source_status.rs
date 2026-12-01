@@ -16,7 +16,37 @@ pub(super) fn trials() -> Vec<Trial> {
             "mcp-parity/status-words-rejects-contradictory-envelopes",
             || contradictions().map_err(Into::into),
         ),
+        super::transcript::trial("source-controls/status-words-health-probes", || {
+            health_status_examples().map_err(Into::into)
+        }),
     ]
+}
+
+fn health_status_examples() -> Result<(), String> {
+    use biomcp_adapters::registry::outcome;
+    use biomcp_types::{Health, Reason, ResponseBody, Source, SourceStatus};
+
+    let failed = outcome(
+        Source::ClinGen,
+        SourceStatus::Failed(Some(Reason::Unavailable)),
+    );
+    let health = json!({"schema":Health::SCHEMA,"status":"complete","query":{},"sources":[],
+        "result":{"sources":[{"source":"clingen","use":failed.usage,"state":"failed",
+            "reason":"unavailable","disabled":false,"terms":"ClinGen","terms_url":"https://clinicalgenome.org/docs/terms-of-use/"}]}});
+    let mut failed_request = health.clone();
+    replace(&mut failed_request, "/sources", json!([failed]))?;
+    check_status_examples(&[
+        (
+            "completed report describing a failed health probe",
+            health,
+            false,
+        ),
+        (
+            "completed report with failed operation provenance",
+            failed_request,
+            true,
+        ),
+    ])
 }
 
 fn contradictions() -> Result<(), String> {

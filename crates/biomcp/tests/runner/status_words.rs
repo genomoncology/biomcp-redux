@@ -1,6 +1,7 @@
 //! Check the completeness contract across all replayed entity replies and other commands.
 use biomcp_types::{
-    ArticlePdfResult, DrugSectionPart, Reason, ResponseBody, Section, SourceOutcome,
+    ArticleCards, ArticlePdfResult, CellLineCard, DrugSectionPart, DrugSections, GeneCards,
+    ProteinCard, Reason, ResponseBody, Section, SourceOutcome, TrialCards,
 };
 use serde::Deserialize;
 use serde_json::Value;
@@ -37,7 +38,7 @@ pub(super) fn check(reply: &Value) -> Result<(), String> {
             && !explained_file_failure(reply) => {
             Err("status words: a failed reply has only current source answers and no explained file failure".into())
         }
-        Some("complete" | "absent") if result.is_some_and(|value| any_node(value, &nested_failure)) => {
+        Some("complete" | "absent") if result.is_some_and(|value| nested_failure(reply, value)) => {
             Err("status words: a complete or absent reply hides a nested failed status".into())
         }
         Some("complete") if skipped_requested(reply, sources) => {
@@ -102,12 +103,49 @@ fn unread_source(row: &Value) -> bool {
     matches!(state(row), Some("failed" | "stale" | "syncing"))
 }
 
-fn nested_failure(node: &Value) -> bool {
-    (is_source(node) && state(node) == Some("failed"))
-        || (node.get("input").is_some()
-            && node.get("status").and_then(Value::as_str) == Some("failed"))
-        || (node.pointer("/reply/status").and_then(Value::as_str) == Some("failed")
-            && DrugSectionPart::deserialize(node).is_ok())
+fn nested_failure(reply: &Value, result: &Value) -> bool {
+    let schema = reply.get("schema").and_then(Value::as_str);
+    match schema {
+        Some(DrugSections::SCHEMA) => {
+            result
+                .get("parts")
+                .and_then(Value::as_array)
+                .is_some_and(|parts| {
+                    parts.iter().any(|part| {
+                        let Some(section) = part.get("reply") else {
+                            return false;
+                        };
+                        (failed_status(section) || source_rows(section).iter().any(failed_source))
+                            && DrugSectionPart::deserialize(part).is_ok()
+                    })
+                })
+        }
+        Some(
+            GeneCards::SCHEMA | TrialCards::SCHEMA | ProteinCard::SCHEMA | ArticleCards::SCHEMA,
+        ) => result
+            .get("items")
+            .and_then(Value::as_array)
+            .is_some_and(|items| {
+                items.iter().any(|item| {
+                    failed_status(item)
+                        || (schema == Some(GeneCards::SCHEMA)
+                            && item
+                                .pointer("/sections/clingen/data")
+                                .is_some_and(|data| any_node(data, &failed_source)))
+                })
+            }),
+        Some(CellLineCard::SCHEMA) => failed_status(result),
+        // A health report's SourceHealth records describe its completed probes.
+        _ => false,
+    }
+}
+
+fn failed_source(node: &Value) -> bool {
+    state(node) == Some("failed") && SourceOutcome::deserialize(node).is_ok()
+}
+
+fn failed_status(node: &Value) -> bool {
+    node.get("status").and_then(Value::as_str) == Some("failed")
 }
 
 fn any_node(value: &Value, predicate: &impl Fn(&Value) -> bool) -> bool {
