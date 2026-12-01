@@ -12,6 +12,8 @@ steps:
       /result/items:
         count: 1
       /result/items/0/identity/ids/0: clinvar:1578170
+      /result/excluded:
+        equals: {count: 1, reason: protein-unconfirmed}
       /next:
         count: 1
       /next/0/args:

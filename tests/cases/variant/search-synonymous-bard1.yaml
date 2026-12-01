@@ -27,6 +27,12 @@
           "count": 1
         },
         "/result/items/0/identity/ids/0": "clinvar:2905096",
+        "/result/excluded": {
+          "equals": {
+            "count": 5,
+            "reason": "protein-unconfirmed"
+          }
+        },
         "/next": {
           "count": 1
         },
@@ -62,6 +68,12 @@
           "count": 1
         },
         "/result/items/0/identity/ids/0": "clinvar:2905096",
+        "/result/excluded": {
+          "equals": {
+            "count": 5,
+            "reason": "protein-unconfirmed"
+          }
+        },
         "/next": {
           "count": 1
         },

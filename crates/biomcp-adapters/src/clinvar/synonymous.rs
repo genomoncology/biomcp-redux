@@ -8,7 +8,15 @@ use biomcp_fetch::{Arg, BadReply, Input, Leg, Read, Reply, RequestError, xml::Xm
 use biomcp_types::VariantSearch;
 use std::collections::{BTreeMap, BTreeSet};
 
-pub(super) type Matches = BTreeSet<String>;
+/// How each candidate's structured record answered a synonymous query.
+#[derive(Default)]
+pub(super) struct Matches {
+    /// Candidates whose one named gene carries the asked synonymous change.
+    pub(super) confirmed: BTreeSet<String>,
+    /// Candidates without one simple allele in one named gene, so no change can be tied to the
+    /// asked gene.
+    pub(super) unsupported: BTreeSet<String>,
+}
 
 pub(super) fn matches(
     leg: &Leg<'_>,
@@ -16,7 +24,7 @@ pub(super) fn matches(
     query: &VariantSearch,
 ) -> Result<Matches, RequestError> {
     if ids.is_empty() {
-        return Ok(Matches::new());
+        return Ok(Matches::default());
     }
     let reply = leg.call(
         &FETCH,
@@ -37,28 +45,32 @@ pub(super) fn matches(
             Ok(())
         }),
     )?;
-    Ok(reply
-        .value
-        .0
-        .into_iter()
-        .filter(|(_, allele)| {
-            allele.gene.as_ref().is_some_and(|gene| {
-                allele
+    let mut matches = Matches::default();
+    for (id, allele) in reply.value.0 {
+        match allele {
+            None => {
+                matches.unsupported.insert(id);
+            }
+            Some(allele)
+                if allele
                     .changes
                     .iter()
-                    .any(|change| query.matches_synonymous_protein(gene, change))
-            })
-        })
-        .map(|(id, _)| id)
-        .collect())
+                    .any(|change| query.matches_synonymous_protein(&allele.gene, change)) =>
+            {
+                matches.confirmed.insert(id);
+            }
+            Some(_) => {}
+        }
+    }
+    Ok(matches)
 }
 
 #[derive(serde::Deserialize)]
-struct Archives(BTreeMap<String, Allele>);
+struct Archives(BTreeMap<String, Option<Allele>>);
 
-#[derive(Default, serde::Deserialize)]
+#[derive(serde::Deserialize)]
 struct Allele {
-    gene: Option<GeneSymbol>,
+    gene: GeneSymbol,
     changes: Vec<String>,
 }
 
@@ -80,10 +92,7 @@ impl XmlReply for Archives {
             let allele = archive
                 .at(&["ClassifiedRecord", "SimpleAllele"])?
                 .or(archive.at(&["IncludedRecord", "SimpleAllele"])?);
-            let allele = allele
-                .map(protein_expressions)
-                .transpose()?
-                .unwrap_or_default();
+            let allele = allele.map(protein_expressions).transpose()?.flatten();
             if records.insert(id, allele).is_some() {
                 return Err(BadReply);
             }
@@ -92,20 +101,19 @@ impl XmlReply for Archives {
     }
 }
 
-fn protein_expressions(allele: Element<'_>) -> Result<Allele, BadReply> {
+fn protein_expressions(allele: Element<'_>) -> Result<Option<Allele>, BadReply> {
     let Some(genes) = allele.child("GeneList")? else {
-        return Ok(Allele::default());
+        return Ok(None);
     };
     // The expressions are allele-scoped and do not identify a gene individually.
     let genes = genes.children("Gene")?;
     let [gene] = genes.as_slice() else {
-        return Ok(Allele::default());
+        return Ok(None);
     };
-    let gene = gene
-        .attr("Symbol")?
-        .map(|symbol| symbol.parse())
-        .transpose()
-        .map_err(|_| BadReply)?;
+    let Some(gene) = gene.attr("Symbol")? else {
+        return Ok(None);
+    };
+    let gene = gene.parse().map_err(|_| BadReply)?;
     let mut changes = Vec::new();
     if let Some(list) = allele.child("HGVSlist")? {
         for hgvs in list.children("HGVS")? {
@@ -116,5 +124,5 @@ fn protein_expressions(allele: Element<'_>) -> Result<Allele, BadReply> {
             }
         }
     }
-    Ok(Allele { gene, changes })
+    Ok(Some(Allele { gene, changes }))
 }

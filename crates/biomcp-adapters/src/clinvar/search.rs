@@ -17,6 +17,8 @@ pub struct SearchPage {
     pub total: u64,
     /// Native positions consumed, including refused records.
     pub consumed: u32,
+    /// Candidates withheld because their structured record did not confirm the asked change.
+    pub excluded: u32,
     /// Source identities in their original order.
     pub rows: Mapped<Vec<VariantHeader>>,
 }
@@ -198,6 +200,7 @@ fn mapped_page(page: Page, summaries: Option<Summaries>, matched: Option<&Matche
         list: Vec::new(),
     };
     let mut refusals = crate::Refusal::None;
+    let mut excluded = 0;
     let rows = page
         .idlist
         .into_iter()
@@ -206,8 +209,20 @@ fn mapped_page(page: Page, summaries: Option<Summaries>, matched: Option<&Matche
                 refusals = crate::Refusal::Refused;
                 return None;
             };
-            if matched.is_some_and(|ids| !ids.contains(&id.identity.get().to_string())) {
-                return None;
+            if let Some(matched) = matched {
+                let key = id.identity.get().to_string();
+                if !matched.confirmed.contains(&key) {
+                    excluded += 1;
+                    if matched.unsupported.contains(&key) {
+                        problems.list.push(biomcp_types::Problem {
+                            source: Source::ClinVar,
+                            record: Some(id.text),
+                            field: "GeneList".into(),
+                            code: biomcp_types::ProblemCode::FilterUnsupported,
+                        });
+                    }
+                    return None;
+                }
             }
             let mut ids = vec![VariantId::ClinVarVariation(id.identity)];
             let mut record_id = id.text;
@@ -257,6 +272,7 @@ fn mapped_page(page: Page, summaries: Option<Summaries>, matched: Option<&Matche
     SearchPage {
         total: page.count,
         consumed,
+        excluded,
         rows: Mapped {
             refusals,
             value: rows,
