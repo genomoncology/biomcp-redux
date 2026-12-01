@@ -7,6 +7,7 @@ from textwrap import dedent
 TIMEOUT_KEY = re.compile(r'^(?:timeout|read_timeout_seconds|deadline_seconds|delay_seconds|'
                          r'command_timeout_seconds|sync_timeout_seconds|mcp_queue_wait_seconds)$')
 CLI_OPTIONS = {'--timeout', '--max-time', '--deadline', '--time-limit'}
+REPLAY_FIELDS = {'delay_ms', 'retry_after_ms'}
 
 
 def called_name(node):
@@ -44,6 +45,8 @@ def arguments(node):
             )
             if join_wait and not (string_method or path_method):
                 yield value, f'{name}('
+        if name in {'wait_for', 'as_completed'} and len(node.args) > 1:
+            yield node.args[1], f'{name}('
         if name == 'add_argument' and node.args and any(is_option(arg) for arg in node.args):
             for keyword in node.keywords:
                 if keyword.arg == 'default':
@@ -81,6 +84,13 @@ def python_sites(content, *, embedded=False):
             else:
                 sites.extend((node.lineno + line - 1, category, expression)
                              for line, category, expression in literal)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if node.value.split('=', 1)[0] in CLI_OPTIONS and '=' in node.value:
+                sites.append((node.lineno, 'fixed', node.value))
+        if isinstance(node, ast.Dict):
+            for key, value in zip(node.keys, node.values):
+                if isinstance(key, ast.Constant) and key.value in REPLAY_FIELDS:
+                    sites.append((value.lineno, 'virtual', f'{key.value}: {ast.unparse(value)}'))
         for value, prefix in arguments(node):
             if is_none(value):
                 continue

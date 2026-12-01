@@ -9,6 +9,7 @@ TOKENS = re.compile(
     r'[a-zA-Z_][a-zA-Z_0-9]*|\d[\w.]*|::|[<>=!]=|&&|\|\||[^\s]',
     re.DOTALL,
 )
+CLI_EQUALS = re.compile(r'^"--(?:timeout|max-time|deadline|time-limit)=[0-9.]+"$')
 EXTERNAL_TEST_MODULE = re.compile(
     r'(?m)^\s*#\[cfg\(test\)\]\s*(?:#\[path = "(?P<file>[^"]+)"\]\s*)?'
     r'(?:pub(?:\([^)]*\))?\s+)?mod\s+(?P<module>\w+)\s*;'
@@ -24,11 +25,12 @@ DURATION_CALLS = {
 }
 TIMING_FIELDS = re.compile(
     r'(?:^|_)(?:budget|deadline|deadlines|timeout|timeouts|time_limit)(?:$|_(?:ms|seconds|secs)$)'
-    r'|^(?:mcp_queue_wait_seconds|transcript_fit_seconds)$'
+    r'|^(?:mcp_queue_wait|transcript_fit|auto_sync_retry|hosted_bundle_recheck|hosted_bundle_refresh_interval)_seconds$'
 )
 CONFIG_IN_STRING = re.compile(
-    r'(?:^|[,{])\s*"((?:command_timeout|sync_timeout|transcript_fit|mcp_queue_wait)_seconds)"\s*:\s*([0-9.]+)'
+    r'(?:^|[,{])\s*"([^"]+)"\s*:\s*([0-9.]+)'
 )
+REPLAY_FIELDS = {'"delay_ms"', '"retry_after_ms"'}
 CONSTRUCTORS = {'new', 'from_secs', 'from_millis', 'from_micros', 'from_nanos',
                 'from_secs_f32', 'from_secs_f64', 'from_hours', 'from_days'}
 
@@ -99,8 +101,14 @@ def timing_span(tokens, end, index):
         return end[index + 1] + 1
     if name in DURATION_CALLS and next_token == '(':
         return call_end(tokens, end, index)
+    if CLI_EQUALS.match(name):
+        return index + 1
     if name in {'"--timeout"', '"--time-limit"', '"--deadline"', '"--max-time"'} and next_token == ',':
         return value_end(tokens, end, index + 2, {',', '}', ']', ')', ';'})
+    if name in REPLAY_FIELDS and tokens[index + 1:index + 3] == [']', '=']:
+        return value_end(tokens, end, index + 3, {';', '}'})
+    if name in REPLAY_FIELDS and next_token == ':':
+        return value_end(tokens, end, index + 2, {',', '}', ';'})
     if name == 'Duration' and next_token == '::':
         constructor = tokens[index + 2]
         if constructor in CONSTRUCTORS and tokens[index + 3] == '(':
@@ -185,13 +193,18 @@ def rust_sites(path, content, *, external=False):
             continue
         line = bisect_right(lines, matches[index].start()) + 1
         stop = timing_span(tokens, end, index)
-        if stop is None or stop <= index + 1:
+        if stop is None or stop <= index:
             token = tokens[index].replace('\"', '"')
             for setting in CONFIG_IN_STRING.finditer(token):
-                yield line + token.count('\n', 0, setting.start()), 'fixed', ' '.join(setting.groups())
+                if TIMING_FIELDS.search(setting[1]):
+                    yield line + token.count('\n', 0, setting.start()), 'fixed', ' '.join(setting.groups())
             continue
         covered = stop
         first = const_start(tokens, index) if tokens[index] == 'Duration' else index
         expression_tokens = tokens[first:stop]
-        machine = is_machine_wait(tokens, end, index, stop)
-        yield line, 'machine' if machine else 'fixed', ' '.join(expression_tokens)
+        category = 'fixed'
+        if tokens[index] in REPLAY_FIELDS:
+            category = 'virtual'
+        elif is_machine_wait(tokens, end, index, stop):
+            category = 'machine'
+        yield line, category, ' '.join(expression_tokens)

@@ -37,8 +37,12 @@ mod tests;
 subprocess.run(['biomcp', '--timeout', '7'],
                timeout=8)
 child.wait(timeout=machine_wait(9))
+subprocess.run(['biomcp', '--timeout=11'])
 """,
             'tests/cases/example.yaml': """config: {"command_timeout_seconds": 10}
+args:
+  - --timeout
+  - '12'
 """,
         }
         with TemporaryDirectory() as directory:
@@ -52,12 +56,12 @@ child.wait(timeout=machine_wait(9))
         for name, numbers in [
             ('crates/example/src/command.rs', (6, 9, 10, 11, 12)),
             ('crates/example/src/external.rs', (1,)),
-            ('release/test_example.py', (2, 3)),
-            ('tests/cases/example.yaml', (1,)),
+            ('release/test_example.py', (2, 3, 5)),
+            ('tests/cases/example.yaml', (1, 3)),
         ]:
             for number in numbers:
                 self.assertIn(f'{name}:{number}: classify fixed test limit', messages)
-        self.assertEqual(len(failures), 9, messages)
+        self.assertEqual(len(failures), 11, messages)
 
     def test_bare_waits_cannot_reuse_one_stress_entry_twice(self):
         with TemporaryDirectory() as directory:

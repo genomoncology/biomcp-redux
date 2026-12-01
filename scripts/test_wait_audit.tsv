@@ -20,6 +20,7 @@ crates/biomcp/tests/runner/configuration.rs	1	"command_timeout_seconds" : second
 crates/biomcp/tests/runner/drug_name_load.rs	1	"command_timeout_seconds" : COMMAND_SECONDS	product cases/drug-name-search/slow-lookup-stays-complete-at-once: fixes the published command deadline in the concurrent lookup proved by 1279
 crates/biomcp/tests/runner/first_read/limits.rs	1	"command_timeout_seconds" : 3	product cases/gene-constraint/timed-out-first-read-asks-for-sync: expects the bundle first read to hit the configured deadline
 crates/biomcp/tests/runner/first_read/limits.rs	1	"command_timeout_seconds" : 2	product cases/disease-gene-validity/timed-out-first-read-asks-for-sync: expects the bundle first read to hit the configured deadline
+crates/biomcp/tests/runner/first_read/publisher.rs	1	"auto_sync_retry_seconds" : 300	product cases/disease-gene-validity/publisher-retry-expiry: matches the publisher wait to the local backoff and distinguishes what survives expiry
 crates/biomcp/tests/runner/first_read/sync_deadline.rs	1	"sync_timeout_seconds" : 15	product cases/disease-orphadata/sync-deadline-retains-completed-download: holds the second download past the configured sync budget
 crates/biomcp/tests/runner/first_read/sync_deadline.rs	1	Duration :: from_secs ( 31 * 86_400 )	fixture: ages an on-disk sync marker to force an expired partial download
 crates/biomcp/tests/runner/first_read.rs	1	"command_timeout_seconds" : 2	product cases/diagnostic-cdx/first-read-timeout-names-the-wait: expects the first read refusal and sync guidance at the configured deadline

@@ -16,15 +16,23 @@ AUDIT = ROOT / 'scripts/test_wait_audit.tsv'
 # Cases use YAML block keys and JSON flow keys. Capture values without matching
 # descriptions that merely mention a budget or a command.
 CASE_LIMIT = re.compile(
-    r'(?:^\s*|[,{]\s*)["\']?((?:command_timeout|sync_timeout|transcript_fit|mcp_queue_wait)_seconds)'
+    r'(?:^\s*|[,{]\s*)["\']?((?:command_timeout|sync_timeout|transcript_fit|mcp_queue_wait|'
+    r'auto_sync_retry|hosted_bundle_recheck|hosted_bundle_refresh_interval)_seconds)'
     r'["\']?\s*:\s*([\d.]+)'
 )
+CASE_INLINE_OPTION = re.compile(r'(--(?:timeout|max-time|deadline|time-limit))=([0-9.]+)')
+CASE_BLOCK_OPTION = re.compile(r'^\s*-\s*["\']?(--(?:timeout|max-time|deadline|time-limit))["\']?\s*$')
+CASE_BLOCK_VALUE = re.compile(r'^\s*-\s*["\']?([0-9.]+)["\']?\s*$')
 CASE_OPTION = re.compile(r'["\'](--(?:timeout|max-time|deadline|time-limit))["\']\s*,\s*["\']?([\d.]+)')
 
 
 def case_sites(content):
-    for line, source in enumerate(content.splitlines(), 1):
-        for pattern in (CASE_LIMIT, CASE_OPTION):
+    lines = content.splitlines()
+    for line, source in enumerate(lines, 1):
+        if line < len(lines) and (option := CASE_BLOCK_OPTION.match(source)):
+            if value := CASE_BLOCK_VALUE.match(lines[line]):
+                yield line, 'fixed', f'{option[1]} {value[1]}'
+        for pattern in (CASE_LIMIT, CASE_OPTION, CASE_INLINE_OPTION):
             for match in pattern.finditer(source):
                 yield line, 'fixed', ' '.join(match.groups())
 
@@ -89,6 +97,8 @@ def check(root, recorded, show_audit):
         key = path, expression
         if category == 'machine':
             reason = 'Harness wait scaled by the shared helper'
+        elif category == 'virtual':
+            reason = 'Fixture value sets timing on the recorded source exchange'
         elif remaining[key] > 0:
             remaining[key] -= 1
             reason = recorded[key][1]
