@@ -94,9 +94,10 @@ def clinvar(census):
 
             yield label, source_page(census, label, fetch, probe)
 
-    label = "variation type/Haplotype"
-    yield label, sample_rows(label, clinvar_haplotypes(census),
-                             lambda variant: clinvar_assertions(census, variant))
+    # Keep the original census seed for the directly interpreted Haplotype population.
+    seed = "variation type/Haplotype"
+    yield f"{seed} (directly interpreted)", sample_rows(
+        seed, clinvar_haplotypes(census), lambda variant: clinvar_assertions(census, variant))
 
 
 def gwas(census):

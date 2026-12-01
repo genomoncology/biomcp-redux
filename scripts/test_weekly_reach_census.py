@@ -97,13 +97,13 @@ class WeeklyReachCensusTest(unittest.TestCase):
         rows = {row["class"]: (row["reached"], row["sampled"], row["total"])
                 for row in map(json.loads, output.getvalue().splitlines())}
         self.assertEqual(rows, {"review status/no classification for the single variant": (1, 1, 1),
-                                "variation type/Haplotype": (1, 1, 1)})
+                                "variation type/Haplotype (directly interpreted)": (1, 1, 1)})
 
     def test_raised_floors_reject_a_lost_sampled_record(self):
         floors = json.loads(FLOORS.read_text())
         for source, group, sampled in (
             ("clinvar", "review status/no classification for the single variant", 8),
-            ("clinvar", "variation type/Haplotype", 8),
+            ("clinvar", "variation type/Haplotype (directly interpreted)", 8),
             ("fda", "biosimilar-name", 1),
             ("fda", "cell-therapy-label", 1),
             ("fda", "large-pma", 1),
