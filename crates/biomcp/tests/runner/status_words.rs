@@ -9,14 +9,7 @@ pub(super) fn check(reply: &Value) -> Result<(), String> {
     let failed = reply
         .get("sources")
         .and_then(Value::as_array)
-        .is_some_and(|rows| {
-            rows.iter().any(|row| {
-                matches!(
-                    row.get("state").and_then(Value::as_str),
-                    Some("failed" | "stale" | "syncing")
-                )
-            })
-        });
+        .is_some_and(|rows| rows.iter().any(unread_source));
     let listed = reply
         .get("incomplete")
         .and_then(Value::as_array)
@@ -59,17 +52,40 @@ fn mixed_absence(reply: &Value) -> bool {
         return false;
     };
     !absent.is_empty()
+        && !reply
+            .get("problems")
+            .and_then(Value::as_array)
+            .is_some_and(|problems| !problems.is_empty())
         && items.iter().all(|item| {
-            matches!(
-                item.get("status").and_then(Value::as_str),
-                Some("complete" | "absent")
-            )
+            item.get("input").is_some_and(Value::is_string)
+                && matches!(
+                    item.get("status").and_then(Value::as_str),
+                    Some("complete" | "absent")
+                )
+                && !has_unread_source(item)
         })
         && absent.len() < items.len()
         && absent.iter().map(Some).eq(items
             .iter()
             .filter(|item| item.get("status").and_then(Value::as_str) == Some("absent"))
-            .map(|item| item.get("input").filter(|input| input.is_string())))
+            .map(|item| item.get("input")))
+}
+
+fn unread_source(row: &Value) -> bool {
+    matches!(
+        row.get("state").and_then(Value::as_str),
+        Some("failed" | "stale" | "syncing")
+    )
+}
+
+fn has_unread_source(value: &Value) -> bool {
+    match value {
+        Value::Object(map) => {
+            (map.contains_key("use") && unread_source(value)) || map.values().any(has_unread_source)
+        }
+        Value::Array(items) => items.iter().any(has_unread_source),
+        _ => false,
+    }
 }
 
 fn unread_section(value: &Value) -> bool {
