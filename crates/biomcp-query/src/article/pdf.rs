@@ -1,5 +1,5 @@
 //! Explicit PDF download orchestration; the binary owns atomic file I/O.
-use super::sections::pdf::{load, pdf_error};
+use super::sections::pdf::{download_candidate, load, pdf_error};
 use crate::{Ctx, Outcome, status};
 use biomcp_types::ReplyBody;
 
@@ -48,13 +48,24 @@ fn execute<'a>(
     }
     let section = load(cx, &query.input, deadline, out)?;
     let Section::Data { data: link, .. } = section else {
-        crate::status::item(out, false, true, false);
+        crate::status::item(out, false, false, false);
+        out.body = (ArticlePdfResult { file: section }).with_query(query.clone());
+        return Ok(());
+    };
+    if !download_candidate(&query.input, link.url.as_str()) {
+        if let Some(source) = out.sources.last_mut() {
+            source.set_status(biomcp_types::SourceStatus::Skipped(Some(
+                Reason::OutOfScope,
+            )));
+            source.guide("PDF saves support direct PDF URLs from permitted publishers. Semantic Scholar supplied a link outside that scope.");
+        }
+        crate::status::item(out, false, false, false);
         out.body = (ArticlePdfResult {
-            file: Section::unavailable(Source::SemanticScholar, Reason::NotOpen),
+            file: Section::unavailable(Source::SemanticScholar, Reason::OutOfScope),
         })
         .with_query(query.clone());
         return Ok(());
-    };
+    }
     if !allow_save {
         out.body = ReplyData::Usage(biomcp_types::UsageError::PdfSaveRefused(link));
         return Ok(());
