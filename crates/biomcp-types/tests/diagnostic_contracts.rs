@@ -157,6 +157,7 @@ fn condition() -> Value {
 fn method() -> Value {
     json!({"test_id":"GTR000006692.3","list":"methods","index":2,"value":"Synthetic unpaired method"})
 }
+#[cfg(feature = "schema")]
 fn pma_header() -> Value {
     json!(
         {"pma_number":"P150013","supplement_number":"","trade_name":"Synthetic device","applicant":"Synthetic applicant",

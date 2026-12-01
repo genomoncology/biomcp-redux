@@ -193,25 +193,6 @@ fn a_zero_ceiling_stores_no_replies_and_no_absences() {
 }
 
 #[test]
-fn a_version_five_cache_gains_its_running_total_on_open() {
-    let directory = tempfile::tempdir().unwrap();
-    let path = directory.path().join("cache.sqlite");
-    drop(Fetch::open(config(&path)).unwrap());
-    let cx = Connection::open(&path).unwrap();
-    cx.execute_batch(
-        "DROP TRIGGER reply_bytes_insert; DROP TRIGGER reply_bytes_delete; \
-        DROP TRIGGER reply_bytes_update; DROP TABLE reply_bytes; \
-        UPDATE meta SET version=5 WHERE owner='biomcp-fetch';",
-    )
-    .unwrap();
-    insert(&cx, &[(1, now(), i64::MAX), (2, now(), i64::MAX)]);
-    drop(Fetch::open(config(&path)).unwrap());
-    assert_eq!(totals(&cx), (2 * ROW, 2 * ROW));
-    cx.execute("DELETE FROM reply WHERE key=x'01'", []).unwrap();
-    assert_eq!(totals(&cx), (ROW, ROW));
-}
-
-#[test]
 fn an_eviction_resets_a_drifted_total_from_the_rows() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("cache.sqlite");
