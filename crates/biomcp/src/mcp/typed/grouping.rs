@@ -156,6 +156,7 @@ fn entity(
     for (action, command) in &actions {
         let mut input = command.input.clone();
         super::arguments::advertise_action(&mut input, command.path, enum_limit);
+        super::arguments::advertise_candidate_paging(&mut input);
         let (verb, entity, _) = command.path;
         let primary = super::catalog::front_map::placement(&super::name(verb, entity));
         let secondary = primary != Some((name, *action));
