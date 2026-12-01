@@ -77,10 +77,10 @@ fn mixed_absence(reply: &Value) -> bool {
         return false;
     };
     !absent.is_empty()
-        && !reply
+        && reply
             .get("problems")
             .and_then(Value::as_array)
-            .is_some_and(|problems| !problems.is_empty())
+            .is_none_or(Vec::is_empty)
         && items.iter().all(|item| {
             item.get("input").is_some_and(Value::is_string)
                 && matches!(

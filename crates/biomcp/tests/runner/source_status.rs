@@ -49,25 +49,37 @@ fn contradictions() -> Result<(), String> {
     }}}]}});
 
     let mut false_absence = lookup.clone();
-    false_absence["status"] = json!("absent");
+    replace(&mut false_absence, "/status", json!("absent"))?;
     let mut confirmed_miss = false_absence.clone();
-    confirmed_miss["sources"][1]["reason"] = json!("not-found");
+    replace(&mut confirmed_miss, "/sources/1/reason", json!("not-found"))?;
     let mut false_failure = clinvar.clone();
-    false_failure["status"] = json!("failed");
+    replace(&mut false_failure, "/status", json!("failed"))?;
     let mut optional_skip = skipped.clone();
-    optional_skip["query"]["section"] = json!([]);
+    replace(&mut optional_skip, "/query/section", json!([]))?;
     let mut hidden_failure = nested.clone();
-    hidden_failure["status"] = json!("complete");
-    hidden_failure["result"]["items"][0]["status"] = json!("complete");
-    hidden_failure["incomplete"] = json!([]);
+    replace(&mut hidden_failure, "/status", json!("complete"))?;
+    replace(
+        &mut hidden_failure,
+        "/result/items/0/status",
+        json!("complete"),
+    )?;
+    replace(&mut hidden_failure, "/incomplete", json!([]))?;
     let mut failed_input = hidden_failure.clone();
-    failed_input["result"] = json!({"items":[{"input":"FGF23","status":"failed"}]});
+    replace(
+        &mut failed_input,
+        "/result",
+        json!({"items":[{"input":"FGF23","status":"failed"}]}),
+    )?;
     let failed_pdf = json!({"schema":ArticlePdfResult::SCHEMA, "status":"failed",
         "query":{"input":"41351423","save":"not-saved.pdf"},
         "sources":[outcome(Source::SemanticScholar, SourceStatus::Ok)],
         "result":ArticlePdfResult { file: Section::unavailable(Source::SemanticScholar, Reason::NotPdf) }});
     let mut unexplained_pdf = failed_pdf.clone();
-    unexplained_pdf["result"]["file"] = json!({"state":"unavailable","source":"semantic-scholar"});
+    replace(
+        &mut unexplained_pdf,
+        "/result/file",
+        json!({"state":"unavailable","source":"semantic-scholar"}),
+    )?;
 
     let mut errors = Vec::new();
     for (name, reply, rejects) in [
@@ -104,6 +116,13 @@ fn contradictions() -> Result<(), String> {
     } else {
         Err(errors.join("\n"))
     }
+}
+
+fn replace(reply: &mut Value, path: &str, replacement: Value) -> Result<(), String> {
+    *reply
+        .pointer_mut(path)
+        .ok_or_else(|| format!("missing test field {path}"))? = replacement;
+    Ok(())
 }
 
 fn call(
