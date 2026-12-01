@@ -303,45 +303,6 @@ fn parser_argument_refusal(
     })
 }
 
-/// Carry checked constructor guidance without reading caller arguments again.
-pub(super) fn checked_invalid(
-    via: biomcp_types::Rewrite,
-    verb: &str,
-    entity: &str,
-    value: &serde_json::Value,
-    cause: &biomcp_types::QueryInvalid,
-) -> super::ParseInvalid {
-    let usage = super::validation::checked(verb, entity, value, cause)
-        .map(|mut arguments| {
-            let names: Vec<_> = cause.arguments().iter().map(AsRef::as_ref).collect();
-            let corrected =
-                super::recovery::fixed(via, (verb, entity), value, cause).or_else(|| {
-                    super::validation::schema(verb, entity).and_then(|schema| {
-                        super::recovery::corrected(
-                            via,
-                            (verb, entity),
-                            &schema,
-                            value,
-                            &names,
-                            false,
-                        )
-                        .map(|(step, _)| step)
-                    })
-                });
-            super::recovery::next(&mut arguments, corrected);
-            arguments
-        })
-        .map(UsageError::Arguments)
-        .or_else(|| cause.message().map(UsageError::message));
-    super::ParseInvalid {
-        argument: None,
-        usage,
-        // A rejected value may still be an explicitly retired spelling.
-        prefer_argument_error: false,
-        dropped: false,
-    }
-}
-
 /// Derive source/filter compatibility from the same checked constructors as execution.
 pub(super) fn source_filter(
     via: biomcp_types::Rewrite,
