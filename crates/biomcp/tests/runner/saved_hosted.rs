@@ -112,21 +112,7 @@ fn hosted() -> Result<(), String> {
             folder.path().to_string_lossy().into_owned(),
         ],
     )?;
-    let list = super::mcp::request(json!(1), "tools/list", json!({}));
-    let (_, tools) = server.request("POST", "/mcp", &list.to_string())?;
-    let offered = tools
-        .pointer("/result/tools")
-        .and_then(Value::as_array)
-        .is_some_and(|tools| {
-            tools
-                .iter()
-                .any(|tool| tool.get("name") == Some(&json!("saved")))
-        });
-    if !offered {
-        return Err(format!(
-            "a hosted server with a saved-work folder offers saved: {tools}"
-        ));
-    }
+    saved_guidance(&server)?;
     let add = json!({"action":"list_add","list_add":{"name":"braf-genes","entity":"gene","ids":["BRAF"]}});
     let (_, refused) = call(&server, "saved", add.clone(), "")?;
     if refused.pointer("/error/code") != Some(&json!("usage.mcp_unavailable")) {
@@ -278,6 +264,34 @@ fn stored_rechecks(server: &Server, folder: &std::path::Path) -> Result<(), Stri
         if kept != 0 {
             return Err(format!("a refused {name} re-check keeps no snapshot"));
         }
+    }
+    Ok(())
+}
+
+fn saved_guidance(server: &Server) -> Result<(), String> {
+    let list = super::mcp::request(json!(1), "tools/list", json!({}));
+    let (_, tools) = server.request("POST", "/mcp", &list.to_string())?;
+    let offered = tools
+        .pointer("/result/tools")
+        .and_then(Value::as_array)
+        .is_some_and(|tools| {
+            tools
+                .iter()
+                .any(|tool| tool.get("name") == Some(&json!("saved")))
+        });
+    if !offered {
+        return Err(format!(
+            "a hosted server with a saved-work folder offers saved: {tools}"
+        ));
+    }
+    let (_, refused) = call(server, "biomcp", json!({"args":["saved","show"]}), "")?;
+    if refused.pointer("/error/code") != Some(&json!("usage.mcp_unavailable"))
+        || refused.pointer("/error/message").and_then(Value::as_str)
+            != Some("use the saved tool in typed MCP mode or run biomcp saved from the command line")
+    {
+        return Err(format!(
+            "the CLI argument tool must direct callers to the available saved tool: {refused}"
+        ));
     }
     Ok(())
 }
