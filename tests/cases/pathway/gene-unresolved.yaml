@@ -7,9 +7,10 @@ steps:
     /status: complete
     /result/page/total: 0
     /result/items: {equals: []}
-    /problems/0/record: NOTAGENEXYZ
+    /problems/*/record: {includes: NOTAGENEXYZ}
     /sources/1/state: skipped
-    /sources/1/reason: no-join-id
+    /sources/1/reason: not-found
+    "": {omits: [next]}
 - run: [search, pathway, --gene, "HGNC:99999999"]
   expect:
     /status: complete
@@ -17,4 +18,4 @@ steps:
     /result/items: {equals: []}
     /sources/1/source: reactome
     /sources/1/state: skipped
-    /sources/1/reason: no-join-id
+    /sources/1/reason: not-found

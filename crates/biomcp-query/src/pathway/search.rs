@@ -118,7 +118,15 @@ fn execute(
             run(Request::SearchPathway(q.at_offset(offset).with_pool(pool))),
         ));
     }
-    status::search(out);
+    if out
+        .sources
+        .iter()
+        .any(|s| s.source == Source::Reactome && s.reason == Some(Reason::NoJoinId))
+    {
+        status::search_for(out, &[Source::Reactome]);
+    } else {
+        status::search(out);
+    }
     out.body = body.with_query(q.clone());
     Ok(())
 }
