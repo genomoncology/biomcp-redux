@@ -123,10 +123,6 @@ fn read_inner(
         ));
         return Err(error);
     }
-    if source == Source::WikiPathways && !q.genes {
-        super::scope::wiki_events(out);
-        return Ok(());
-    }
     // An offset without a pool reads the current copy, or starts one, as a first page does (1061).
     if q.pool.is_some() && q.fresh {
         restart(q, out);

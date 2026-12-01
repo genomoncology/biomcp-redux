@@ -2,7 +2,7 @@
 use super::super::{SPEC, raw};
 use biodata::{GwasTraitId, Text};
 use biomcp_fetch::{
-    Arg, BadReply, Endpoint, Freshness, Input, Leg, PathSegment, Read, Reply, RequestError,
+    Arg, BadReply, Endpoint, Freshness, Input, Leg, Read, Reply, RequestError,
 };
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -63,19 +63,53 @@ impl Reply for TraitPage {
     }
 }
 
-/// Confirm an ID against its own resource, where a missing ID returns a source 404.
+/// Confirm an ID with the catalog's trait filter, which matches IDs regardless of letter case.
 pub fn trait_exists(leg: &Leg<'_>, id: &GwasTraitId) -> Result<(), RequestError> {
-    let id = super::trait_id(id);
-    let endpoint = TRAITS.with_segments(&[PathSegment::new(&id)?]);
-    leg.call(
-        &endpoint,
-        Input::Params(&[]),
-        Read::<TraitCandidate>::json().check(&|row| {
-            (super::trait_id(&row.id) == id)
+    let id = id.to_string();
+    let values: BTreeMap<String, String> = BTreeMap::from([
+        ("efo_id".into(), id.clone()),
+        ("page".into(), "0".into()),
+        ("size".into(), "1".into()),
+    ]);
+    let params: Vec<_> = values
+        .iter()
+        .map(|(key, value)| (key.as_str(), Arg::Text(value)))
+        .collect();
+    let reply = leg
+        .call(
+            &TRAITS,
+            Input::Params(&params),
+            Read::<TraitPage>::json().check(&|reply| {
+                let rows = reply
+                    .embedded
+                    .as_ref()
+                    .map(|e| e.efo_traits.as_slice())
+                    .unwrap_or_default();
+                (reply.page.number == 0
+                    && rows.len() as u64 == reply.page.total_elements.min(1)
+                    && super::identity::resource_link(
+                        reply.links.current.href.as_str(),
+                        PATH.trim_start_matches('/'),
+                        &values,
+                    )
+                    && rows
+                        .iter()
+                        .all(|row| row.id.to_string().eq_ignore_ascii_case(&id)))
                 .then_some(())
                 .ok_or(BadReply)
-        }),
-    )?;
+            }),
+        )?
+        .value;
+    if reply.page.total_elements == 0 {
+        return Err(biomcp_fetch::SourceError {
+            source: SPEC.source,
+            reason: biomcp_types::Reason::NotFound,
+            status: Some(200),
+            tls_cause: None,
+            retry_after: None,
+        }
+        .into());
+    }
     Ok(())
 }
 

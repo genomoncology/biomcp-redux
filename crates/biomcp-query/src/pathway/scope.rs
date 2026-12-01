@@ -1,4 +1,4 @@
-use crate::{Outcome, status};
+use crate::status;
 use biomcp_fetch::{LegReport, RequestError};
 use biomcp_types::{Reason, Source, SourceNotice, SourceOutcome, SourceStatus};
 
@@ -18,29 +18,12 @@ pub(super) fn report(
         } else {
             "BioMCP reads human WikiPathways pathways only."
         };
-        refuse(&mut outcome, message);
+        outcome.set_status(SourceStatus::Skipped(Some(Reason::OutOfScope)));
+        outcome.notices.push(SourceNotice::RequestGuidance {
+            data_date: None,
+            message: message.into(),
+            retry_after_seconds: None,
+        });
     }
     outcome
-}
-
-pub(super) fn wiki_events(out: &mut Outcome) {
-    let mut source = biomcp_adapters::registry::outcome(
-        Source::WikiPathways,
-        SourceStatus::Skipped(Some(Reason::OutOfScope)),
-    );
-    refuse(
-        &mut source,
-        "Pathway events are available for human Reactome pathways only.",
-    );
-    out.sources.push(source);
-    status::item(out, false, false, false);
-}
-
-fn refuse(source: &mut SourceOutcome, message: &'static str) {
-    source.set_status(SourceStatus::Skipped(Some(Reason::OutOfScope)));
-    source.notices.push(SourceNotice::RequestGuidance {
-        data_date: None,
-        message: message.into(),
-        retry_after_seconds: None,
-    });
 }
