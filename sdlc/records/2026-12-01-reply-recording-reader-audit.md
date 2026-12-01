@@ -6,7 +6,7 @@ The inventory starts with tracked `<replay>/<source>/<request hash>.json` paths 
 
 For the remaining roots, the search followed exact paths, source file references, and paths assembled from names in code or data loaded by the proof runner. The introducing commits and adjacent READMEs helped locate former readers. General fixture traversal for licensing, packaging, or structure does not count as a behavioral reader. The license proof's explicit PMC evidence reference counts because it depends on that particular reply.
 
-Each `None` entry identifies the data removed. The shared results README documents the retained card recordings. The audit concerns replay directories and preserves provenance and sidecars for retained recordings.
+Each `None` entry identifies the data removed. Three entries identify a specific source directory so the other recordings under that path stay available. The shared results README documents the retained card recordings. The audit concerns replay directories and preserves provenance and sidecars for retained recordings.
 
 A static ratchet would need an independently maintained list of paths that code constructs, including the key-check statuses, PDF failure names, and saved-search snapshots. A cheap literal-reference or parent-path check would misclassify those readers and the nested SEER recordings. The existing case and proof runs verify the preserved readers.
 
@@ -109,7 +109,7 @@ Paths in the first column are relative to `tests/replies`.
 | `trial/combined-phase` | None. |
 | `trial/condition-id-failed` | None. |
 | `trial/count-only` | None. |
-| `trial/eligibility` | None. |
+| `trial/eligibility` | None for `trial/eligibility/ctgov`. The mixed-order and unknown-heading cases declare their own child replay directories. |
 | `trial/exact-conjunction` | None. |
 | `trial/facility` | None. |
 | `trial/funder` | None. |
