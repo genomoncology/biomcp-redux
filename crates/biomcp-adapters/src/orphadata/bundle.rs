@@ -62,6 +62,9 @@ const SET: BundleSet<Native> = BundleSet {
         },
     ],
 };
+
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&SET];
+
 /// Publisher licence page; health never downloads the epidemiology files.
 pub(crate) const HEALTH_PATH: &str = "/legal-notice/";
 

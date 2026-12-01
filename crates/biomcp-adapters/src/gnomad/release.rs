@@ -47,6 +47,11 @@ const fn bundle(release: ConstraintRelease) -> Bundle<Native> {
     }
 }
 
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[
+    &bundle(ConstraintRelease::V4_0),
+    &bundle(ConstraintRelease::V4_1),
+];
+
 /// Index one complete release through the standard bundle sync.
 pub(crate) fn sync(
     fetch: &biomcp_fetch::Fetch,

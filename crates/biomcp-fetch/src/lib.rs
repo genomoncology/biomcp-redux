@@ -62,8 +62,8 @@ pub use serde_json::value::RawValue;
 pub use batch::MAX_BATCH_WORKERS;
 pub use bundle::{
     Bundle, BundleInfo, BundlePart, BundleRejection, BundleSet, BundleSync, DocumentMedia, Find,
-    KeyKind, Keys, MAX_BUNDLE_BYTES, Row, RowFormat, SetRow, bundle_sha256, decode_bundle_document,
-    encode_bundle_row,
+    KeyKind, Keys, MAX_BUNDLE_BYTES, Row, RowFormat, ScheduledBundle, ScheduledRefresh, SetRow,
+    bundle_sha256, decode_bundle_document, encode_bundle_row,
 };
 pub use cache::sql_deadline as configure_sqlite_deadline;
 pub use cache::{CACHE_NAMESPACE_VERSION, STALE_GRACE_SECONDS, SchemaOwner, VERSION, check_owners};
@@ -152,6 +152,8 @@ pub struct FetchConfig {
     pub auto_sync_max_bytes: u64,
     /// Seconds to wait after an unsuccessful automatic first fetch.
     pub auto_sync_retry_seconds: u32,
+    /// State the dates of the snapshots selected by scheduled hosted readers.
+    pub hosted_bundle_refresh: bool,
     /// Maximum stored reply body bytes, enforced when a reply is written.
     pub reply_cache_max_bytes: u64,
     /// Days after a publisher dataset date before replies flag old data.
@@ -208,21 +210,6 @@ impl fmt::Debug for Fetch {
 }
 
 impl Fetch {
-    /// Retain automatic stale refreshes until the last server transport is dropped.
-    /// One-shot commands keep their synchronous read behavior.
-    #[expect(
-        clippy::disallowed_types,
-        reason = "The server owns and joins at most one refresh worker per declared bundle"
-    )]
-    pub fn with_background_refresh(mut self) -> Self {
-        if self.background_refresh.is_none() {
-            self.background_refresh = Some(std::sync::Arc::new(BundleRefresh {
-                cancellation: Cancellation::new(None),
-                running: std::sync::Mutex::new(std::collections::BTreeMap::new()),
-            }));
-        }
-        self
-    }
     /// Bounded nonfatal settings notices for local health diagnostics.
     pub fn configuration_health(&self) -> Option<&biomcp_types::ConfigurationHealth> {
         self.config.network.configuration()
