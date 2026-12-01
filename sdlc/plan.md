@@ -25,6 +25,7 @@ How this queue checks and lands work (coordinator, 2026-11-30):
 - The batch landing gate is the only full gate, and it runs the docs check. Developers and reviewers run focused checks only: format, lint on the changed crates (or the workspace lint when one crate alone reports another crate's feature-gated code), and the affected cases, including proof the fix fails on the old code. The same focused job also runs the cheap structural checks before a reviewer accepts or a developer reports: `make ratchets` (file and function size limits), `make changed-schema-release-check` and `make docs-check`, because a file over its size limit once failed a whole batch.
 - Batches are as large as the accepted work: every ticket accepted while a gate runs goes into the next batch. A failed batch is split in half, and the ticket that broke it goes back to its developer. A ticket whose change spans many routes lands alone or after the others.
 - Nothing is pushed to main while a batch gate runs; planning edits go in right after a batch lands.
+- Once a batch gate is queued it is frozen: work accepted later goes in the next batch, because restarting a queued gate sends it to the back of the queue.
 - Batch gates get the landing machine's cores first, booked explicitly. Developer and review jobs name no machine and let the job scheduler place them, beside gates included; a job is pinned to a machine only when it truly needs that machine.
 
 ## Immediate priority

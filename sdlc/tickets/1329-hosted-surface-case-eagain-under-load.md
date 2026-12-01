@@ -1,6 +1,7 @@
 # 1329 — hosted-surface-case-eagain-under-load
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: ce6c1ab4bee1427fe6e4f7537b759dbf6d4d04db
 
 Milestone: 10
 
