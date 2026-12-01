@@ -132,7 +132,9 @@ fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
 /// Get one exact native document, without fallback or automatic section expansion.
 pub(crate) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     // The WHO eEML resolves its own names: its search page names each medicine.
-    let mut out = if query.source() == DrugSource::WhoEml {
+    let mut out = if let Some(out) = mychem_scope(query) {
+        out
+    } else if query.source() == DrugSource::WhoEml {
         who_eml::get(cx, query)
     } else if query.source() == DrugSource::FdaDsc {
         dsc::get(cx, query)
@@ -150,7 +152,9 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
 /// headings of one SPL record share one read. A name that resolves to no record answers with
 /// one outcome for all parts.
 pub(crate) fn get_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
-    let mut outcomes = if parts
+    let mut outcomes = if let Some(out) = parts.first().and_then(mychem_scope) {
+        vec![out]
+    } else if parts
         .first()
         .is_some_and(|p| p.source() == DrugSource::WhoEml)
     {
@@ -172,6 +176,22 @@ pub(crate) fn get_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
     }
     outcomes
 }
+fn mychem_scope(query: &DrugGet) -> Option<Outcome> {
+    if query.source() != DrugSource::Mychem {
+        return None;
+    }
+    let guidance = mychem::get_scope(query.input().as_str())?;
+    let mut out = empty(biomcp_types::DrugCard::into_reply(query.clone(), None));
+    let mut source = biomcp_adapters::registry::outcome(
+        Source::Mychem,
+        biomcp_types::SourceStatus::Skipped(Some(biomcp_types::Reason::OutOfScope)),
+    );
+    source.guide(guidance);
+    out.sources.push(source);
+    status::item(&mut out, false, false, false);
+    Some(out)
+}
+
 /// Get each native-ID part; label headings of one SPL record share one read.
 fn selected_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
     if parts.len() > 1

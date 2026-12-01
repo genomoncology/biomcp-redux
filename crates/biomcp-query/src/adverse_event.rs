@@ -204,15 +204,12 @@ fn suspect_limit_notice(
     error: Option<biomcp_fetch::RequestError>,
 ) {
     if query.drug_role() == biomcp_types::AdverseEventDrugRole::Suspect
-        && error.and_then(status::reason) == Some(biomcp_types::Reason::TooLarge)
+        && error.and_then(status::reason) == Some(biomcp_types::Reason::OutOfScope)
     {
-        guidance(
-            report,
-            format!(
-                "Suspect counts require checking all candidate reports (maximum {}). Narrow --received-from and --received-to.",
-                biomcp_types::SEARCH_PAGE_MAX
-            ),
-        );
+        report.set_status(biomcp_types::SourceStatus::Skipped(Some(
+            biomcp_types::Reason::OutOfScope,
+        )));
+        report.guide(faers::suspect_limit_guidance());
     }
 }
 

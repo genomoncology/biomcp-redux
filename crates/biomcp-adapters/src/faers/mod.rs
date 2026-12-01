@@ -22,6 +22,7 @@ mod counts;
 mod raw;
 mod search;
 mod suspect;
+pub use suspect::limit_guidance as suspect_limit_guidance;
 pub use counts::{CountPage, reactions};
 pub use search::{Page, expression, search};
 
