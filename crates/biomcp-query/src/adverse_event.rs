@@ -148,7 +148,7 @@ fn search<'a>(
     let mut report = status::source(source, leg.finish(), error);
     suspect_limit_notice(&mut report, query, error);
     if let (Source::Faers, Ok(page)) = (source, &reply) {
-        receipt_coverage(&mut report, query, page);
+        empty_faers_search(&mut report, query, page);
     }
     let mut out = crate::status::finish(
         [crate::status::item_status(false, true, false)],
@@ -200,12 +200,19 @@ fn search<'a>(
     out
 }
 
-fn receipt_coverage(
+fn empty_faers_search(
     report: &mut biomcp_types::SourceOutcome,
     query: &AdverseEventSearch,
     page: &faers::Page,
 ) {
-    if page.total != 0 || (query.received_from().is_none() && query.received_to().is_none()) {
+    if page.total != 0 {
+        return;
+    }
+    // The suspect role applies a local same-entry filter to the provider's matches.
+    if query.drug_role() == biomcp_types::AdverseEventDrugRole::Any {
+        report.count = Some(0);
+    }
+    if query.received_from().is_none() && query.received_to().is_none() {
         return;
     }
     // openFDA's last_updated is an endpoint update, not the last date covered by its reports.
