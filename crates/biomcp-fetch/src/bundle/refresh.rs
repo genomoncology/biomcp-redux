@@ -6,15 +6,11 @@ use std::{io::Write, thread::JoinHandle};
 impl Fetch {
     /// Retain automatic stale refreshes until the last server transport is dropped.
     /// One-shot commands keep their synchronous read behavior.
-    #[expect(
-        clippy::disallowed_types,
-        reason = "The server owns and joins at most one refresh worker per declared bundle"
-    )]
     pub fn with_background_refresh(mut self) -> Self {
         if self.background_refresh.is_none() {
             self.background_refresh = Some(std::sync::Arc::new(BundleRefresh {
                 cancellation: Cancellation::new(None),
-                running: std::sync::Mutex::new(std::collections::BTreeMap::new()),
+                running: Default::default(),
             }));
         }
         self
