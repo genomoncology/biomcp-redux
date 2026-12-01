@@ -1,6 +1,7 @@
 # 1286 — drug-sources-nothing-and-scope
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 94d6d9a224cf0d25f38c1e9edf359e06423c87a3
 
 Milestone: 10
 

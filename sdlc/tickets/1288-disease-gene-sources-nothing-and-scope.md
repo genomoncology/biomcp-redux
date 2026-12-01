@@ -1,6 +1,7 @@
 # 1288 — disease-gene-sources-nothing-and-scope
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 60c8ca594dda01cf1785e4ccb1a48ba4469b4ec3
 
 Milestone: 10
 
