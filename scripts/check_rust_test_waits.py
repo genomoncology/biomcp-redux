@@ -10,10 +10,6 @@ TOKENS = re.compile(
     re.DOTALL,
 )
 CLI_EQUALS = re.compile(r'^"--(?:timeout|max-time|deadline|time-limit)=[0-9.]+"$')
-EXTERNAL_TEST_MODULE = re.compile(
-    r'(?m)^\s*#\[cfg\(test\)\]\s*(?:#\[path = "(?P<file>[^"]+)"\]\s*)?'
-    r'(?:pub(?:\([^)]*\))?\s+)?mod\s+(?P<module>\w+)\s*;'
-)
 OPEN = {'(': ')', '[': ']', '{': '}'}
 CLOSE = set(OPEN.values())
 DURATION_CALLS = {
@@ -25,7 +21,8 @@ DURATION_CALLS = {
 }
 TIMING_FIELDS = re.compile(
     r'(?:^|_)(?:budget|deadline|deadlines|timeout|timeouts|time_limit)(?:$|_(?:ms|seconds|secs)$)'
-    r'|^(?:mcp_queue_wait|transcript_fit|auto_sync_retry|hosted_bundle_recheck|hosted_bundle_refresh_interval)_seconds$'
+    r'|^(?:mcp_queue_wait|pdf_slot_wait|transcript_fit|auto_sync_retry|'
+    r'hosted_bundle_recheck|hosted_bundle_refresh_interval)_seconds$'
 )
 CONFIG_IN_STRING = re.compile(
     r'(?:^|[,{])\s*"([^"]+)"\s*:\s*([0-9.]+)'
@@ -46,15 +43,66 @@ def delimiters(tokens):
     return pairs
 
 
+def attributes(tokens, end):
+    index = 0
+    while index < len(tokens):
+        group = []
+        while tokens[index:index + 2] == ['#', '['] and index + 1 in end:
+            close = end[index + 1]
+            group.append(tokens[index + 2:close])
+            index = close + 1
+        if group:
+            yield index, group
+        index += 1
+
+
+def test_condition(tokens):
+    if tokens == ['test']:
+        return True
+    if len(tokens) < 4 or tokens[0] not in {'all', 'any'} or tokens[1] != '(':
+        return False
+    end = delimiters(tokens)
+    if end.get(1) != len(tokens) - 1:
+        return False
+    conditions = []
+    first = 2
+    while first < end[1]:
+        stop = value_end(tokens, end, first, {',', ')'})
+        conditions.append(test_condition(tokens[first:stop]))
+        first = stop + 1
+    return bool(conditions) and (any(conditions) if tokens[0] == 'all' else all(conditions))
+
+
+def test_attributes(group):
+    return any(attribute in (['test'], ['tokio', '::', 'test'])
+               or (attribute[:2] == ['cfg', '('] and test_condition(attribute[2:-1]))
+               for attribute in group)
+
+
 def test_modules(path, content):
-    """Find #[cfg(test)] modules declared in a separate Rust source file."""
-    for module in EXTERNAL_TEST_MODULE.finditer(content):
-        if file := module['file']:
+    """Find test-only modules declared in a separate Rust source file."""
+    if 'mod' not in content or 'cfg' not in content or 'test' not in content:
+        return
+    tokens = [match[0] for match in source_tokens(content)]
+    end = delimiters(tokens)
+    for index, group in attributes(tokens, end):
+        if not test_attributes(group):
+            continue
+        if tokens[index:index + 1] == ['pub']:
+            index += 1
+            if tokens[index:index + 1] == ['(']:
+                index = end[index] + 1
+        if tokens[index:index + 1] != ['mod'] or tokens[index + 2:index + 3] != [';']:
+            continue
+        file = next((attr[2].strip('"') for attr in group
+                     if len(attr) == 3 and attr[:2] == ['path', '=']), None)
+        if file is not None:
             yield path.parent.joinpath(file).resolve()
-        else:
-            parent = path.parent if path.name in {'lib.rs', 'main.rs', 'mod.rs', 'build.rs'} else path.with_suffix('')
-            yield parent.joinpath(module['module'] + '.rs')
-            yield parent.joinpath(module['module'], 'mod.rs')
+            continue
+        module = tokens[index + 1]
+        parent = path.parent if path.name in {'lib.rs', 'main.rs', 'mod.rs', 'build.rs'} else path.with_suffix('')
+        yield parent.joinpath(module + '.rs')
+        yield parent.joinpath(module, 'mod.rs')
 
 
 def test_indexes(path, tokens, end, external):
@@ -62,14 +110,14 @@ def test_indexes(path, tokens, end, external):
             or path.endswith(('_tests.rs', '/tests.rs', '/native_contracts.rs'))):
         return range(len(tokens))
     selected = set()
-    for index in range(len(tokens) - 6):
-        if tokens[index:index + 7] != ['#', '[', 'cfg', '(', 'test', ')', ']']:
+    for index, group in attributes(tokens, end):
+        if not test_attributes(group):
             continue
-        stop = index + 7
+        stop = index
         while stop < len(tokens) and tokens[stop] not in ('{', ';'):
             stop = end.get(stop, stop) + 1
         if stop < len(tokens):
-            selected.update(range(index + 7, end.get(stop, stop) + 1))
+            selected.update(range(index, end.get(stop, stop) + 1))
     return sorted(selected)
 
 
@@ -185,9 +233,12 @@ def const_start(tokens, index):
     return index
 
 
+def source_tokens(content):
+    return [match for match in TOKENS.finditer(content) if not match[0].startswith(('//', '/*'))]
+
+
 def rust_sites(path, content, *, external=False):
-    matches = [match for match in TOKENS.finditer(content)
-               if not match[0].startswith(('//', '/*'))]
+    matches = source_tokens(content)
     tokens = [match[0] for match in matches]
     end = delimiters(tokens)
     lines = [match.start() for match in re.finditer(r'\n', content)]

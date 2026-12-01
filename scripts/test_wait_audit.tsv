@@ -3,6 +3,12 @@ crates/biomcp/src/mcp/http/call.rs	3	Duration :: ZERO	fixture: supplies an immed
 crates/biomcp/src/mcp/http/call.rs	2	Duration :: from_millis ( 7 )	fixture: supplies an immediate queue decision or a recorded duration for diagnostic formatting
 crates/biomcp/src/mcp/http/call.rs	1	const DEADLOCK_GUARD : Duration = Duration :: from_secs ( 60 )	machine forwarded: named deadlock guard is scaled wherever the fixture uses it
 crates/biomcp/src/mcp/http/call.rs	1	with_budget ( Duration :: ZERO )	product cases/http-call-unit: expires a held worker without freeing its slot before it exits
+crates/biomcp/src/mcp/http/load_benchmark.rs	1	const SYNC_GAP : Duration = Duration :: from_secs ( 1 )	tool policy: keeps the explicit HTTP benchmark's sampling gap between writes
+crates/biomcp/src/mcp/http/load_benchmark.rs	1	const WINDOW : Duration = Duration :: from_secs ( 5 * 60 )	tool policy: bounds the total sampling window of the explicit HTTP benchmark
+crates/biomcp/src/mcp/http/load_benchmark.rs	1	Duration :: ZERO	fixture: disables queue waiting because the benchmark measures sync under load with admission limits out of the way
+crates/biomcp/src/mcp/http/load_benchmark.rs	1	sleep ( SYNC_GAP )	tool policy: leaves a quiet interval to get benchmark samples outside of active writes
+crates/biomcp/src/mcp/http/load_benchmark.rs	1	Duration :: from_millis ( 100 )	poll: sets the health sampling interval in the benchmark
+crates/biomcp/src/mcp/http/load_benchmark.rs	1	park_timeout ( Duration :: from_millis ( 20 ) )	poll: checks for benchmark shutdown between health samples
 crates/biomcp/tests/runner/bundle_pinned.rs	1	const EVENT_LIMIT : Duration = Duration :: from_secs ( 15 )	machine forwarded: named base duration is used as the input to machine_wait
 crates/biomcp/tests/runner/bundle_pinned.rs	1	recv_timeout ( end . saturating_duration_since ( Instant :: now ( ) ) )	machine forwarded: uses the remainder of the scaled refresh-event allowance
 crates/biomcp/tests/runner/bundle_sync.rs	1	Duration :: from_secs ( 1 )	product cases/gene-sections/bundle-rate-limit-deadline: early Retry-After refusal must leave time in the sync budget

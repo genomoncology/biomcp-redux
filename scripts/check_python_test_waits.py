@@ -5,7 +5,8 @@ import re
 from textwrap import dedent
 
 TIMEOUT_KEY = re.compile(r'^(?:timeout|read_timeout_seconds|deadline_seconds|delay_seconds|'
-                         r'command_timeout_seconds|sync_timeout_seconds|mcp_queue_wait_seconds)$')
+                         r'(?:command_timeout|sync_timeout|mcp_queue_wait|pdf_slot_wait|transcript_fit|'
+                         r'auto_sync_retry|hosted_bundle_recheck|hosted_bundle_refresh_interval)_seconds)$')
 CLI_OPTIONS = {'--timeout', '--max-time', '--deadline', '--time-limit'}
 REPLAY_FIELDS = {'delay_ms', 'retry_after_ms'}
 
@@ -38,12 +39,13 @@ def arguments(node):
             receiver = node.func.value if isinstance(node.func, ast.Attribute) else None
             string_method = isinstance(receiver, ast.Constant) and isinstance(receiver.value, str)
             path_method = isinstance(receiver, ast.Attribute) and receiver.attr in {'path', 'pathsep'}
+            async_wait = name == 'wait' and isinstance(receiver, ast.Name) and receiver.id == 'asyncio'
             join_wait = name != 'join' or (
                 isinstance(value, ast.Constant) and isinstance(value.value, (int, float))
                 or isinstance(value, ast.Name) and 'timeout' in value.id
                 or isinstance(value, ast.Call) and called_name(value.func) == 'machine_wait'
             )
-            if join_wait and not (string_method or path_method):
+            if join_wait and not (string_method or path_method or async_wait):
                 yield value, f'{name}('
         if name in {'wait_for', 'as_completed'} and len(node.args) > 1:
             yield node.args[1], f'{name}('

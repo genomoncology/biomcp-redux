@@ -29,21 +29,36 @@ mod unit {
         };
     }
 }
-#[cfg(test)]
 #[path = "external.rs"]
+#[cfg(all(unix, test))]
+#[expect(
+    dead_code,
+    reason = "test-only fixture",
+)]
 mod tests;
+#[cfg(any(unix, test))]
+#[path = "also_production.rs"]
+mod also_production;
+// #[cfg(test)] must stay a comment.
+#[path = "also_production.rs"]
+mod also_production_again;
 """,
             'crates/example/src/external.rs': 'fn check() { fetch.deadline(Duration::from_secs(1)); }',
+            'crates/example/src/also_production.rs': 'fn check() { fetch.deadline(Duration::from_secs(1)); }',
             'release/test_example.py': """
 subprocess.run(['biomcp', '--timeout', '7'],
                timeout=8)
 child.wait(timeout=machine_wait(9))
 subprocess.run(['biomcp', '--timeout=11'])
+asyncio.wait(tasks)
+settings = {'http': {}, 'pdf_slot_wait_seconds': 4}
 """,
             'tests/cases/example.yaml': """config: {"command_timeout_seconds": 10}
 args:
   - --timeout
   - '12'
+# An example with {"pdf_slot_wait_seconds": 13} is prose.
+other: {"pdf_slot_wait_seconds": 4}
 """,
         }
         with TemporaryDirectory() as directory:
@@ -57,12 +72,12 @@ args:
         for name, numbers in [
             ('crates/example/src/command.rs', (6, 9, 10, 11, 12, 13)),
             ('crates/example/src/external.rs', (1,)),
-            ('release/test_example.py', (2, 3, 5)),
-            ('tests/cases/example.yaml', (1, 3)),
+            ('release/test_example.py', (2, 3, 5, 7)),
+            ('tests/cases/example.yaml', (1, 3, 6)),
         ]:
             for number in numbers:
                 self.assertIn(f'{name}:{number}: classify fixed test limit', messages)
-        self.assertEqual(len(failures), 12, messages)
+        self.assertEqual(len(failures), 14, messages)
 
     def test_bare_waits_cannot_reuse_one_stress_entry_twice(self):
         with TemporaryDirectory() as directory:

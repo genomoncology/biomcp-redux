@@ -16,7 +16,7 @@ AUDIT = ROOT / 'scripts/test_wait_audit.tsv'
 # Cases use YAML block keys and JSON flow keys. Capture values without matching
 # descriptions that merely mention a budget or a command.
 CASE_LIMIT = re.compile(
-    r'(?:^\s*|[,{]\s*)["\']?((?:command_timeout|sync_timeout|transcript_fit|mcp_queue_wait|'
+    r'(?:^\s*|[,{]\s*)["\']?((?:command_timeout|sync_timeout|transcript_fit|mcp_queue_wait|pdf_slot_wait|'
     r'auto_sync_retry|hosted_bundle_recheck|hosted_bundle_refresh_interval)_seconds)'
     r'["\']?\s*:\s*([\d.]+)'
 )
@@ -29,6 +29,8 @@ CASE_OPTION = re.compile(r'["\'](--(?:timeout|max-time|deadline|time-limit))["\'
 def case_sites(content):
     lines = content.splitlines()
     for line, source in enumerate(lines, 1):
+        if source.lstrip().startswith('#'):
+            continue
         if line < len(lines) and (option := CASE_BLOCK_OPTION.match(source)):
             if value := CASE_BLOCK_VALUE.match(lines[line]):
                 yield line, 'fixed', f'{option[1]} {value[1]}'
