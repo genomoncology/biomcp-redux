@@ -94,8 +94,8 @@
       "run": ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "NTRK1"],
       "expect": {
         "/status": "complete",
-        "/page/total": 2,
-        "/result/items/*/kind": ["individual", "individual"],
+        "/page/total": 4,
+        "/result/items/*/kind": ["individual", "individual", "individual", "individual"],
         "/sources/0/state": "ok",
         "/sources/0/notices/*/message": {
           "includes": "The biomarker filter searches the FDA individual companion diagnostic table. The FDA group table has no biomarker column."
