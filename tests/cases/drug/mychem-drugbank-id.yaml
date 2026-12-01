@@ -15,6 +15,7 @@ steps:
   - run: [get, drug, db09330, xrefs, --source, mychem]
     exit: 1
     expect:
+      /schema: biomcp.drug-xrefs/6
       /status: absent
       /sources/0/reason: out-of-scope
       "": {omits: [next, problems]}

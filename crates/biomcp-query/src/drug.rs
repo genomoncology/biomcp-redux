@@ -182,7 +182,7 @@ fn mychem_scope(query: &DrugGet) -> Option<Outcome> {
         return None;
     }
     let guidance = mychem::get_scope(query.input().as_str())?;
-    let mut out = empty(biomcp_types::DrugCard::into_reply(query.clone(), None));
+    let mut out = empty(mychem_body(query));
     let mut source = biomcp_adapters::registry::outcome(
         Source::Mychem,
         biomcp_types::SourceStatus::Skipped(Some(biomcp_types::Reason::OutOfScope)),
@@ -263,12 +263,8 @@ fn selected_get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     if query.source() == DrugSource::Ddinter {
         return ddinter::get(cx, query);
     }
-    let xrefs = matches!(query.sections(), [biomcp_types::DrugSection::Xrefs]);
-    let mut out = empty(if xrefs {
-        biomcp_types::DrugXrefs::into_reply(query.clone(), None)
-    } else {
-        biomcp_types::DrugCard::into_reply(query.clone(), None)
-    });
+    let mut out = empty(mychem_body(query));
+    let xrefs = matches!(out.body, biomcp_types::ReplyData::DrugXrefs { .. });
     if query.source() != DrugSource::Mychem || !query.supports_sections() {
         return unsupported(query.source(), out);
     }
@@ -321,6 +317,15 @@ fn selected_get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     command.finish(remaining);
     out
 }
+fn mychem_body(query: &DrugGet) -> biomcp_types::ReplyData {
+    match query.sections() {
+        [biomcp_types::DrugSection::Xrefs] => {
+            biomcp_types::DrugXrefs::into_reply(query.clone(), None)
+        }
+        _ => biomcp_types::DrugCard::into_reply(query.clone(), None),
+    }
+}
+
 fn link_page(
     query: &DrugGet,
     fresh: bool,
