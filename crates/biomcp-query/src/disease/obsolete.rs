@@ -1,12 +1,11 @@
 //! Obsolete disease replies use publisher flags and stated replacement IDs.
 use super::page::run;
+use crate::obsolete::{asked, reply, stated};
 use crate::{Ctx, Outcome, status};
 use biodata::Curie;
 use biomcp_adapters::ols;
 use biomcp_fetch::Deadline;
-use biomcp_types::{
-    DiseaseCard, DiseaseGet, DiseaseOntology, Request, Source, SourceNotice, StepKind,
-};
+use biomcp_types::{DiseaseCard, DiseaseGet, DiseaseOntology, Request, Source, StepKind};
 
 pub(crate) fn mondo_message(card: &DiseaseCard) -> Option<String> {
     message(card, "MONDO")
@@ -14,16 +13,15 @@ pub(crate) fn mondo_message(card: &DiseaseCard) -> Option<String> {
 
 fn message(card: &DiseaseCard, publisher: &str) -> Option<String> {
     (card.obsolete == Some(true)).then(|| {
-        let id = &card.returned_id;
-        let names = names(card.replaced_by.as_deref().unwrap_or_default());
-        if names.is_empty() {
-            format!("{publisher} marks {id} obsolete and names no replacement.")
-        } else {
-            format!("{publisher} marks {id} obsolete and names {names} as its replacement.")
-        }
+        stated(
+            publisher,
+            &card.returned_id,
+            card.replaced_by.as_deref().unwrap_or_default(),
+        )
     })
 }
 
+/// Apply the obsolete reply to a card read from MyDisease or OLS; false when the card is current.
 pub(super) fn card(
     out: &mut Outcome,
     query: &DiseaseGet,
@@ -38,14 +36,9 @@ pub(super) fn card(
     let Some(message) = message(card, publisher) else {
         return false;
     };
-    notice(out, source, message);
-    steps(
-        out,
-        query,
-        &card.returned_id,
-        card.replaced_by.as_deref().unwrap_or_default(),
-        source,
-    );
+    let ids = card.replaced_by.as_deref().unwrap_or_default();
+    let steps = steps(out, query, &card.returned_id, ids, source);
+    reply(out, source, message, steps);
     true
 }
 
@@ -57,15 +50,9 @@ pub(super) fn monarch(
     out: &mut Outcome,
 ) {
     let ids = monarch_replacements(cx, deadline, id, out);
-    let names = names(&ids);
-    let message = if names.is_empty() {
-        format!("Monarch marks {id} obsolete. No replacement was available.")
-    } else {
-        format!("Monarch marks {id} obsolete. OLS names {names} as its replacement.")
-    };
-    notice(out, Source::Monarch, message);
-    steps(out, query, id, &ids, Source::Ols);
-    status::item(out, true, false, true);
+    let message = asked("Monarch", id, "OLS", &ids);
+    let steps = steps(out, query, id, &ids, Source::Ols);
+    reply(out, Source::Monarch, message, steps);
     status::missing(out, biodata::text!("/result/items"), Source::Monarch, None);
 }
 
@@ -100,46 +87,31 @@ fn monarch_replacements(
     }
 }
 
-pub(super) fn notice(out: &mut Outcome, source: Source, message: String) {
-    if let Some(report) = out
-        .sources
-        .iter_mut()
-        .find(|report| report.source == source)
-    {
-        report.notices.push(SourceNotice::RequestGuidance {
-            data_date: None,
-            message: message.into(),
-            retry_after_seconds: None,
-        });
-    }
-}
-
-fn names(ids: &[Curie]) -> String {
-    ids.iter()
-        .map(ToString::to_string)
-        .collect::<Vec<_>>()
-        .join(", ")
-}
-
-fn steps(out: &mut Outcome, query: &DiseaseGet, old: &Curie, ids: &[Curie], source: Source) {
+/// The same source and section at each stated replacement that source serves.
+fn steps(
+    out: &mut Outcome,
+    query: &DiseaseGet,
+    old: &Curie,
+    ids: &[Curie],
+    source: Source,
+) -> Vec<crate::next::Step> {
     let target = query.source().source();
-    for id in ids.iter().filter(|id| *id != old) {
-        if !crate::prepare::get_supported(query.source(), query.section(), id.as_str()) {
-            continue;
-        }
-        if let Some(query) = crate::next::checked(
-            query.with_replacement_id(id.clone()),
-            source,
-            &mut out.problems,
-        ) {
-            let step = crate::next::Step::new(
+    ids.iter()
+        .filter(|id| *id != old)
+        .filter(|id| crate::prepare::get_supported(query.source(), query.section(), id.as_str()))
+        .filter_map(|id| {
+            crate::next::checked(
+                query.with_replacement_id(id.clone()),
+                source,
+                &mut out.problems,
+            )
+        })
+        .map(|query| {
+            crate::next::Step::new(
                 StepKind::Disambiguate,
                 &[target],
                 run(Request::GetDisease(query)),
-            );
-            if !out.next.contains(&step) {
-                out.next.push(step);
-            }
-        }
-    }
+            )
+        })
+        .collect()
 }

@@ -237,7 +237,7 @@ pub(crate) fn mondo(
     out.problems.extend(mapped.problems);
     let card = mapped.value.card;
     if let Some(alias) = &card.alias {
-        super::obsolete::notice(
+        crate::obsolete::notice(
             out,
             Source::MyDisease,
             format!(
@@ -255,7 +255,7 @@ pub(crate) fn mondo(
     } else if card.alias.is_some()
         && let Some(message) = obsolete(&card)
     {
-        super::obsolete::notice(out, Source::MyDisease, message);
+        crate::obsolete::notice(out, Source::MyDisease, message);
     }
     if !card.returned_id.as_str().starts_with("MONDO:") {
         crate::status::item(out, false, false, false);
