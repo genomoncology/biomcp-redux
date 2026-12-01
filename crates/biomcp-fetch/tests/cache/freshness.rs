@@ -2,7 +2,6 @@ use super::*;
 use biomcp_fetch::{Input, Read};
 use biomcp_test_support::wait::machine_wait;
 const CACHE_WAIT: Duration = Duration::from_secs(10);
-
 #[path = "absence.rs"]
 mod absence;
 

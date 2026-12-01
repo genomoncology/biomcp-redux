@@ -6,9 +6,7 @@
 )]
 use biomcp_fetch::{Input, Read};
 use biomcp_test_support::wait::machine_wait;
-
 const CAPTURE_WAIT: Duration = Duration::from_secs(10);
-
 mod support;
 use biomcp_fetch::{
     Arg, Fetch, FetchConfig, KeyUse, Mode, Quota, Rate, RecordError, RequestError, SourceKey,
@@ -593,11 +591,10 @@ fn head_metadata_capture_never_reads_the_object_or_collides_with_get() {
     }
 }
 
-#[path = "record/metadata.rs"]
-mod metadata;
-
 #[path = "record/errors.rs"]
 mod errors;
+#[path = "record/metadata.rs"]
+mod metadata;
 
 #[path = "record/command_budget.rs"]
 mod command_budget;

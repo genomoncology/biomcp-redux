@@ -1,11 +1,9 @@
 use super::*;
 use biomcp_fetch::{Input, Read};
-
 const INDEX_WAIT: Duration = Duration::from_secs(2);
 const SET_READ_WAIT: Duration = Duration::from_secs(3);
 const REPLACEMENT_WAIT: Duration = Duration::from_secs(5);
 const READER_WAIT: Duration = Duration::from_secs(10);
-
 #[test]
 fn indexed_tsv_rows_are_literal_and_offline() {
     let server = support::Server::<()>::new();
@@ -88,7 +86,6 @@ fn indexed_tsv_rows_are_literal_and_offline() {
         1
     );
 }
-
 #[test]
 fn revalidation_swaps_all_indexes_and_bad_rows_keep_old_rows() {
     let server = support::Server::new();
@@ -384,16 +381,16 @@ fn truncated_json_download_retains_the_complete_prior_bundle() {
         "old"
     );
 }
-
 // Complete-set atomicity remains at the existing public bundle transport boundary.
 mod sets {
     use super::super::support;
+    use super::{Duration, SET_READ_WAIT, machine_wait};
     use biomcp_fetch::{
         BundlePart, BundleSet, Fetch, FetchConfig, Find, Freshness, KeyKind, KeyUse, Keys, Quota,
         Rate, Row, RowFormat, SourceKey,
     };
     use serde::Deserialize;
-    use std::{marker::PhantomData, time::Duration};
+    use std::marker::PhantomData;
     #[derive(Debug, Deserialize)]
     struct Native {
         name: String,
@@ -549,7 +546,6 @@ mod sets {
         // Every read above is stored-only. No unresponded read request exists.
         assert!(server.requests.try_recv().is_err());
     }
-
     #[test]
     fn older_positional_writers_invalidate_computed_revision_on_replace_update_and_delete() {
         let server = support::Server::new();
