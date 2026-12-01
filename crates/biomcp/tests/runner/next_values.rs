@@ -45,6 +45,7 @@ pub(crate) fn check(
     named_sources(reply, false, &mut read);
     let mut sources = Sources {
         known: &known,
+        reply,
         replay,
         read: &read,
         recorded: None,
@@ -56,7 +57,8 @@ pub(crate) fn check(
                 || FIELD_NAMES.contains(&option.as_str())
                 || value.starts_with('<') && value.ends_with('>')
                 // A whole value of the call or reply, such as a DOI with a comma, is its own.
-                || known.lines().any(|line| line == value.to_lowercase())
+                || !short_selector(&option, &value)
+                    && known.lines().any(|line| line == value.to_lowercase())
             {
                 continue;
             }
@@ -76,6 +78,7 @@ pub(crate) fn check(
 /// replies of the sources the reply names, read once and only when needed.
 struct Sources<'a> {
     known: &'a str,
+    reply: &'a Value,
     replay: Option<&'a Path>,
     read: &'a BTreeSet<String>,
     recorded: Option<String>,
@@ -87,6 +90,9 @@ impl Sources<'_> {
     /// such as `NDA213246` may join an application type and number the reply lists apart.
     fn carries(&mut self, word: &str, option: &str, vocabulary: &BTreeSet<String>) -> bool {
         let word = word.trim_matches(|c: char| !c.is_alphanumeric());
+        if short_selector(option, word) {
+            return selector_value(self.reply, option, word);
+        }
         if word.is_empty()
             || vocabulary.contains(word)
             || biomcp_types::openfda_label_field(word).is_some()
@@ -94,11 +100,10 @@ impl Sources<'_> {
             return true;
         }
         if word.chars().all(|c| c.is_ascii_digit()) {
-            // Every reply holds small numbers, and a rule such as `integer >= 0` holds its
-            // bound, so a one- or two-digit ID must be a whole value of the call or the reply.
             return !selects_record(option)
                 || self.known.lines().any(|line| line == word)
-                || word.len() > 2 && (number(self.known, word) || number(self.recorded(), word));
+                || number(self.known, word)
+                || number(self.recorded(), word);
         }
         // In an ID that joins letters and digits, the digits name the record and must be shown;
         // a prefix of up to three letters, such as `BLA` or `chr`, names only its kind.
@@ -150,6 +155,58 @@ fn selects_record(option: &str) -> bool {
         || ["_id", "_index", "_profile"]
             .iter()
             .any(|end| option.ends_with(end))
+}
+
+/// Small selectors need a whole value in the reply field that identifies that record.
+fn short_selector(option: &str, word: &str) -> bool {
+    (1..=2).contains(&word.len())
+        && word.bytes().all(|byte| byte.is_ascii_digit())
+        && selects_record(option)
+}
+
+fn selector_value(reply: &Value, option: &str, word: &str) -> bool {
+    fn exact(value: &Value, word: &str) -> bool {
+        match value {
+            Value::Number(number) => number.as_u64().is_some_and(|n| n.to_string() == word),
+            Value::String(value) => value == word,
+            Value::Array(items) => items.iter().any(|item| exact(item, word)),
+            _ => false,
+        }
+    }
+    fn find(value: &Value, option: &str, word: &str) -> bool {
+        match value {
+            Value::Array(items) => items.iter().any(|item| find(item, option, word)),
+            Value::Object(fields) => fields.iter().any(|(name, item)| {
+                if name == "next" {
+                    return false;
+                }
+                let positional = matches!(option, "" | "id" | "input" | "query")
+                    && matches!(name.as_str(), "id" | "input" | "query");
+                let selected = match (option, name.as_str()) {
+                    ("civic_profile", "profiles" | "allele_profiles") => {
+                        row_selector(item, &["/record/id", "/id"], word)
+                    }
+                    ("drug_index", "drugs") => row_selector(&item["records"], &["/index"], word),
+                    _ => false,
+                };
+                selected
+                    || (positional || name == option) && exact(item, word)
+                    || find(item, option, word)
+            }),
+            _ => false,
+        }
+    }
+    fn row_selector(rows: &Value, paths: &[&str], word: &str) -> bool {
+        rows.as_array().into_iter().flatten().any(|row| {
+            paths
+                .iter()
+                .any(|path| row.pointer(path).is_some_and(|id| exact(id, word)))
+        })
+    }
+    let error = &reply["error"];
+    let option_names = error["option"].as_str().map(key);
+    (option_names.as_deref() == Some(option) && exact(&error["valid_values"], word))
+        || find(reply, option, word)
 }
 
 /// A number shown on its own, not as digits inside a longer number.
