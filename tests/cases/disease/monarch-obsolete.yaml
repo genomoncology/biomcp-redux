@@ -1,8 +1,11 @@
 feature: disease-monarch
 live_check: public
 verified: BioMCP recorded Monarch's obsolete flag and phenotype pages and OLS's replacement field in jobs j51457 and j51476.
-story: An obsolete disease's Monarch section offers the same section for the replacement stated by OLS.
+story: An obsolete disease's Monarch section offers the same section for the replacement stated by OLS, on the command line and typed MCP.
 replay: disease/monarch-obsolete
+config:
+  mcp_tool_mode: typed
+  mcp_typed_output_schema: true
 steps:
   - run: [get, disease, "MONDO:0020668", phenotypes, --source, monarch]
     expect:
@@ -26,3 +29,18 @@ steps:
         includes: Monarch marks MONDO:0002125 obsolete. No replacement was available.
       /sources/1/state: ok
       "": {omits: [next, page]}
+  - mcp_call:
+      name: disease
+      arguments:
+        action: get
+        get: {id: "MONDO:0020668", section: phenotypes, source: monarch}
+    expect:
+      /status: partial
+      /sources/0/notices/*/message:
+        includes: Monarch marks MONDO:0020668 obsolete. OLS names MONDO:0010047 as its replacement.
+      /next: {count: 1}
+      /next/0/kind: disambiguate
+      /next/0/name: disease
+      /next/0/arguments/get/id: "MONDO:0010047"
+      /next/0/arguments/get/section: phenotypes
+      /next/0/arguments/get/source: monarch
