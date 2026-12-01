@@ -43,16 +43,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &PathwayGet) -> Outcome {
         }
     }
     out.sources
-        .push(status::source(Source::Reactome, leg.finish(), error));
-    if error.and_then(status::reason) == Some(biomcp_types::Reason::OutOfScope)
-        && let Some(source) = out.sources.last_mut()
-    {
-        source.set_status(biomcp_types::SourceStatus::Skipped(Some(
-            biomcp_types::Reason::OutOfScope,
-        )));
-        source.guide(crate::route_scope::REACTOME);
-        crate::status::item(&mut out, false, false, false);
-    }
+        .push(super::scope::report(Source::Reactome, leg.finish(), error));
     if let Some(value) = &mut card {
         super::get_sections::attach(cx, q, value, deadline, &mut out);
         if !matches!(out.body, ReplyData::PoolError { .. }) {
@@ -75,7 +66,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &PathwayGet) -> Outcome {
         }
     }
     if !matches!(out.body, ReplyData::PoolError { .. }) {
-        if card.is_some() || error.is_none() {
+        if card.is_some() || error.is_none_or(super::scope::error) {
             {
                 let absent = card.is_none();
                 crate::status::item(&mut out, !absent, false, false);

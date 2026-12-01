@@ -104,11 +104,16 @@ fn read(
     }
     let leg = cx.fetch.leg(&gwas::SPEC, deadline).fresh(cx.fresh);
     let result = resource(q, &leg, out);
-    out.sources.push(status::source(
-        Source::Gwas,
-        leg.finish(),
-        result.as_ref().err().copied(),
-    ));
+    let mut source = status::source(Source::Gwas, leg.finish(), result.as_ref().err().copied());
+    if let ReplyData::GwasAssociationCard {
+        body: Some(card), ..
+    } = &out.body
+    {
+        source
+            .notices
+            .extend(map::association_scope(&card.association));
+    }
+    out.sources.push(source);
     result
 }
 fn resource(q: &GwasGet, leg: &Leg<'_>, out: &mut Outcome) -> Result<(), RequestError> {

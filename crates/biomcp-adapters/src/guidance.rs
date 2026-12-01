@@ -13,6 +13,9 @@ pub fn notices(
 ) -> Vec<SourceNotice> {
     let message = match reason {
         Some(Reason::DeadlineExceeded) => deadline(source),
+        Some(Reason::RateLimited) if retry.is_none_or(|delay| delay.is_zero()) => {
+            Some("The source rate-limited this request.")
+        }
         Some(Reason::RateLimited) => {
             Some("The source rate-limited this request; retry after the reported delay.")
         }
