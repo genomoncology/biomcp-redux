@@ -35,9 +35,14 @@ fn record() -> Check {
         if fresh {
             args.push("--fresh".into());
         }
-        let reply = invoke(&env, args, 0)?;
+        let reply = invoke(&env, args.clone(), 0)?;
         if reply.pointer("/result/items/0/hgnc_id") != Some(&json!("HGNC:6407")) {
             return Err(format!("recorded gene search failed: {reply}"));
+        }
+        args[0] = "--replay".into();
+        let replay = invoke(&env, args, 0)?;
+        if replay["status"] != reply["status"] || replay["result"] != reply["result"] {
+            return Err(format!("replayed gene search differs: {replay}"));
         }
     }
     let requests = peer.finish()?;

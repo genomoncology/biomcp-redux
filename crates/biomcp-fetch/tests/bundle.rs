@@ -210,14 +210,20 @@ fn recording_replay_replaces_warm_case_rows_once_and_ignores_user_cache() {
     .unwrap();
     let leg = record.leg(b.spec, record.deadline(Duration::from_secs(30)));
     std::thread::scope(|scope| {
-        let call = scope.spawn(|| {
-            leg.rows(&b, Find::Exact(KeyKind::Symbol, "NEW"))
-        });
+        let call = scope.spawn(|| leg.rows(&b, Find::Exact(KeyKind::Symbol, "NEW")));
         let request = server.next();
         assert!(!request.text.to_ascii_lowercase().contains("if-"));
         request.respond(200, "", "symbol\tband\tname\nNEW\t9p\t\"tab\\line\"\n");
         assert_eq!(call.join().unwrap().unwrap().len(), 1);
     });
+    let live = initial.leg(b.spec, initial.deadline(Duration::from_secs(30)));
+    assert_eq!(
+        live.rows(&b, Find::Exact(KeyKind::Symbol, "NEW"))
+            .unwrap()
+            .len(),
+        1,
+        "the recording must publish its first download to the ordinary cache"
+    );
     sync_reply(&initial, &b, &server, 200, "", TSV).unwrap();
     assert_eq!(
         leg.rows(&b, Find::Exact(KeyKind::Symbol, "NEW"))
@@ -225,6 +231,13 @@ fn recording_replay_replaces_warm_case_rows_once_and_ignores_user_cache() {
             .len(),
         1,
         "the recording must keep returning the recorded rows after a separate sync"
+    );
+    assert_eq!(
+        live.rows(&b, Find::Exact(KeyKind::Symbol, "BRAF"))
+            .unwrap()
+            .len(),
+        1,
+        "the recording must leave the independently published rows in the ordinary cache"
     );
     drop(leg);
     drop(record);
