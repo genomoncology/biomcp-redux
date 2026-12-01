@@ -27,6 +27,7 @@
                   "accession": "p00533",
                   "protein_length": 6,
                   "organism": "9606",
+                  "source_database": "reviewed",
                   "entry_protein_locations": []
                 }
               ]

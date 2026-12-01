@@ -45,6 +45,10 @@ impl Page {
                             .organism
                             .as_deref()
                             .is_some_and(|taxon| taxon.parse::<u32>().is_ok_and(|taxon| taxon > 0))
+                        && matches!(
+                            protein.source_database.as_deref(),
+                            Some("reviewed" | "unreviewed")
+                        )
                 })
         })
     }
@@ -55,7 +59,7 @@ impl Page {
             .flat_map(|entry| &entry.proteins)
             .any(|protein| {
                 protein.organism.as_deref() != Some("9606")
-                    || protein.source_database.as_deref() == Some("unreviewed")
+                    || protein.source_database.as_deref() != Some("reviewed")
             })
     }
 }
