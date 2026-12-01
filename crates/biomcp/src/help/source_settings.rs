@@ -56,7 +56,7 @@ pub(super) fn help(topic: &str) -> Help {
             .join("; ");
         description.push_str(&format!(" Publisher terms by source: {terms}."));
         for note in biomcp_query::route_scope::descriptions() {
-            description.push_str("\n");
+            description.push('\n');
             description.push_str(note);
         }
     }

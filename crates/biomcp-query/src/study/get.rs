@@ -28,7 +28,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
         Some(StudySection::Cna) => biomcp_types::StudyCopyNumber::into_reply(q.clone(), None),
         _ => biomcp_types::StudyCard::into_reply(q.clone(), None),
     });
-    if let Ok(id) = q.id().as_str().parse::<biodata::GwasStudyId>() {
+    if let Some(id) = q.gwas_accession() {
         crate::status::item(&mut out, false, false, false);
         out.next.push(crate::next::Step::run(
             StepKind::Pivot,

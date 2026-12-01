@@ -15,7 +15,7 @@
       "max_bytes": 500
     },
     {
-      "run": ["search", "drug", "measles", "--source", "who-pq"],
+      "run": ["search", "drug", "measles", "--source", "who-pq", "--exact-term"],
       "expect": {
         "/status": "complete",
         "/page/total": 0,

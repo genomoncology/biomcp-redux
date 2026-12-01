@@ -15,12 +15,18 @@
         "/status": "absent",
         "": {"omits": ["sources"]},
         "/next/0/kind": "pivot",
-        "/next/0/args": [
-          "get",
-          "gwas",
-          "GCST000035"
-        ]
+        "/next/0/args/0": "get",
+        "/next/0/args/1": "gwas",
+        "/next/0/args/2": "GCST000035"
       }
+    },
+    {
+      "follow": "pivot",
+      "expect": {
+        "/status": "complete",
+        "/result/id": "GCST000035"
+      },
+      "max_bytes": 831
     },
     {
       "run": [
@@ -31,20 +37,8 @@
       "expect": {
         "/status": "complete",
         "/result/association/id": "association:6114"
-      },
+      }
       "max_bytes": 851
-    },
-    {
-      "run": [
-        "get",
-        "gwas",
-        "GCST000035"
-      ],
-      "expect": {
-        "/status": "complete",
-        "/result/id": "GCST000035"
-      },
-      "max_bytes": 831
     }
   ]
 }
