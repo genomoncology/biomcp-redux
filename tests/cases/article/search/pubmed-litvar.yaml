@@ -11,17 +11,6 @@ steps:
       /result/items/0/pmid: '28572536'
       /next/*/args:
         includes: [search, article, --gene, EGFR, --limit, '6', --source, 'pubmed,litvar', --variant, c.2235_2249del]
-  - mcp_call:
-      name: article
-      arguments:
-        action: search
-        search: {gene: EGFR, variant: c.2235_2249del, limit: 6}
-    expect:
-      /status: complete
-      /page/returned: 6
-      /result/items/0/pmid: '28572536'
-      /next/*/arguments/search/source:
-        includes: [pubmed, litvar]
   - run: [search, article, --gene, EGFR, --limit, '6', --source, 'pubmed,litvar', --variant, c.2235_2249del]
     expect: &combined
       /status: partial
@@ -36,5 +25,10 @@ steps:
       name: article
       arguments:
         action: search
-        search: {gene: EGFR, variant: c.2235_2249del, limit: 6, source: [pubmed, litvar]}
+        search: {gene: EGFR, variant: c.2235_2249del, limit: 6}
+    expect:
+      /status: complete
+      /page/returned: 6
+      /result/items/0/pmid: '28572536'
+  - follow: disambiguate
     expect: *combined
