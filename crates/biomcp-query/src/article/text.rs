@@ -207,17 +207,7 @@ fn read_pmc<'a>(
         Ok(mapped.value)
     });
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
-    let mut source = status::source(Source::PmcOa, leg.finish(), result.as_ref().err().copied());
-    if matches!(result, Ok(None)) {
-        pmc_oa::no_open_copy(&mut source, true);
-        if source.state != biomcp_types::SourceState::Stale {
-            crate::status::item(out, false, false, false);
-        }
-    }
-    if source.state == biomcp_types::SourceState::Stale {
-        crate::status::item(out, true, false, true);
-    }
-    out.sources.push(source);
+    observe_pmc(out, leg.finish(), &result);
     if matches!(result, Err(RequestError::Source(error)) if error.reason == Reason::Disabled) {
         out.body = (ArticleTextResult {
             text_withheld: Some(biomcp_adapters::article_rights::text_withheld(
@@ -273,6 +263,24 @@ fn read_pmc<'a>(
     .with_query(query.clone());
     Ok(())
 }
+fn observe_pmc(
+    out: &mut Outcome,
+    report: biomcp_fetch::LegReport,
+    result: &Result<Option<pmc_oa::Document>, RequestError>,
+) {
+    let mut source = status::source(Source::PmcOa, report, result.as_ref().err().copied());
+    if matches!(result, Ok(None)) {
+        pmc_oa::no_open_copy(&mut source, true);
+        if source.state != biomcp_types::SourceState::Stale {
+            crate::status::item(out, false, false, false);
+        }
+    }
+    if source.state == biomcp_types::SourceState::Stale {
+        crate::status::item(out, true, false, true);
+    }
+    out.sources.push(source);
+}
+
 fn select(
     query: &ArticleText,
     selection: &super::protein_change::Selection,

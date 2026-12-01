@@ -106,10 +106,22 @@ pub(super) fn run<'a>(
         }
     }
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
-    let mut source = status::source(Source::PmcOa, leg.finish(), error);
+    let source = status::source(Source::PmcOa, leg.finish(), error);
+    if let Some(source) = observe(source, &loaded, &mut cards.items, fulltext) {
+        out.sources.push(source);
+    }
+    let state = status::status(cards.items.iter().map(|i| i.status));
+    status::get(out, [state].into_iter());
+}
+fn observe(
+    mut source: biomcp_types::SourceOutcome,
+    loaded: &[(Identity, Content)],
+    items: &mut [biomcp_types::ArticleCardItem],
+    fulltext: bool,
+) -> Option<biomcp_types::SourceOutcome> {
     let found_no_copy = loaded.iter().any(|(_, data)| matches!(data, Ok(None)))
         || (fulltext
-            && cards.items.iter().any(|item| {
+            && items.iter().any(|item| {
                 matches!(
                     item.sections.as_ref().and_then(|s| s.fulltext.as_ref()),
                     Some(Section::Unavailable {
@@ -124,22 +136,19 @@ pub(super) fn run<'a>(
             loaded.iter().all(|(_, data)| matches!(data, Ok(None))),
         );
     }
-    if !loaded.is_empty() || found_no_copy {
-        if source.state == biomcp_types::SourceState::Stale {
-            for item in &mut cards.items {
-                if item.sections.as_ref().is_some_and(|s| {
-                    matches!(s.fulltext, Some(Section::Data { .. }))
-                        || matches!(s.supplements, Some(Section::Data { .. }))
-                }) {
-                    item.status = crate::status::item_status(true, false, true);
-                }
+    if source.state == biomcp_types::SourceState::Stale {
+        for item in items {
+            if item.sections.as_ref().is_some_and(|s| {
+                matches!(s.fulltext, Some(Section::Data { .. }))
+                    || matches!(s.supplements, Some(Section::Data { .. }))
+            }) {
+                item.status = crate::status::item_status(true, false, true);
             }
         }
-        out.sources.push(source);
     }
-    let state = status::status(cards.items.iter().map(|i| i.status));
-    status::get(out, [state].into_iter());
+    (!loaded.is_empty() || found_no_copy).then_some(source)
 }
+
 fn content(result: Result<Option<pmc_oa::Document>, RequestError>) -> Content {
     result
         .map(|doc| {

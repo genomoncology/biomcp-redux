@@ -53,17 +53,7 @@ fn execute<'a>(
         return Ok(());
     };
     if !download_candidate(&query.input, link.url.as_str()) {
-        if let Some(source) = out.sources.last_mut() {
-            source.set_status(biomcp_types::SourceStatus::Skipped(Some(
-                Reason::OutOfScope,
-            )));
-            source.guide("PDF saves support direct PDF URLs from permitted publishers. Semantic Scholar supplied a link outside that scope.");
-        }
-        crate::status::item(out, false, false, false);
-        out.body = (ArticlePdfResult {
-            file: Section::unavailable(Source::SemanticScholar, Reason::OutOfScope),
-        })
-        .with_query(query.clone());
+        scope_refusal(query, out);
         return Ok(());
     }
     if !allow_save {
@@ -109,6 +99,20 @@ fn execute<'a>(
     }
     *file = Some((link, bytes));
     Ok(())
+}
+
+fn scope_refusal(query: &ArticlePdf, out: &mut Outcome) {
+    if let Some(source) = out.sources.last_mut() {
+        source.set_status(biomcp_types::SourceStatus::Skipped(Some(
+            Reason::OutOfScope,
+        )));
+        source.guide("PDF saves support direct PDF URLs from permitted publishers. Semantic Scholar supplied a link outside that scope.");
+    }
+    crate::status::item(out, false, false, false);
+    out.body = (ArticlePdfResult {
+        file: Section::unavailable(Source::SemanticScholar, Reason::OutOfScope),
+    })
+    .with_query(query.clone());
 }
 
 /// The open full-text identity for a refused PDF: the PMC or preprint the link
