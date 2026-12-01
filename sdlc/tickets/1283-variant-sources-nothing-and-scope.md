@@ -28,6 +28,7 @@ From 1317: Finding F25 of the [quality and test review](../records/2026-11-29-qu
 - gnomAD: `variant population 'NC_000017.11:g.43045700_43045800delinsA'`.
 - cBioPortal: `variant recurrence 'NC_000023.10:g.76814303_76814306del' --source cbioportal --gene ATRX --study lgg_tcga_pan_can_atlas_2018 --profile lgg_tcga_pan_can_atlas_2018_mutations --sample-set lgg_tcga_pan_can_atlas_2018_all --build GRCh37`.
 - MyVariant.info: `get variant clinvar:563563 all`.
+- The three raw MyVariant queries in the search-shorthand case can legitimately return zero even when the structured protein search finds the variant. Show the source query/index and offer the structured form when the input supports it. This supplies the MyVariant empty-result witness for ticket 1311.
 - Depends on ticket 1282 for the no-retry rule; this ticket maps the reasons. A scope fix covers every route to the source (design step 10).
 - (1317) AlphaGenome returned `bad-reply` for 3 of 5 SNVs tried with a key; cause not diagnosed. The key is in the job environment as `ALPHAGENOME_API_KEY`; never print it.
 - Merged from 1317 (coordinator, 2026-11-30): same files or pattern; each folded ticket's outcome, evidence and proof is carried here.

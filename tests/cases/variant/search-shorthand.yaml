@@ -19,8 +19,9 @@
         "/status": "complete",
         "/query/gene": "BRAF",
         "/query/protein": "V600E",
+        "/query/build": "GRCh38",
         "/page/total": 1,
-        "/result/items/0/record/id": "chr7:g.140453136A>T"
+        "/result/items/0/record/id": "chr7:g.140753336A>T"
       }
     },
     {
@@ -35,8 +36,9 @@
         "/status": "complete",
         "/query/gene": "BRAF",
         "/query/protein": "V600E",
+        "/query/build": "GRCh38",
         "/page/total": 1,
-        "/result/items/0/record/id": "chr7:g.140453136A>T"
+        "/result/items/0/record/id": "chr7:g.140753336A>T"
       }
     },
     {
@@ -53,8 +55,9 @@
         "/status": "complete",
         "/query/gene": "BRAF",
         "/query/protein": "V600E",
+        "/query/build": "GRCh38",
         "/page/total": 1,
-        "/result/items/0/record/id": "chr7:g.140453136A>T"
+        "/result/items/0/record/id": "chr7:g.140753336A>T"
       }
     },
     {
@@ -72,8 +75,9 @@
         "/status": "complete",
         "/query/gene": "BRAF",
         "/query/protein": "V600E",
+        "/query/build": "GRCh38",
         "/page/total": 1,
-        "/result/items/0/record/id": "chr7:g.140453136A>T"
+        "/result/items/0/record/id": "chr7:g.140753336A>T"
       }
     },
     {
@@ -93,8 +97,9 @@
         "/status": "complete",
         "/query/gene": "BRAF",
         "/query/protein": "V600E",
+        "/query/build": "GRCh38",
         "/page/total": 1,
-        "/result/items/0/record/id": "chr7:g.140453136A>T"
+        "/result/items/0/record/id": "chr7:g.140753336A>T"
       }
     },
     {
@@ -104,7 +109,9 @@
         "--query",
         "BRAF V600E",
         "--source",
-        "myvariant"
+        "myvariant",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/schema": "biomcp.variant-page/17",
@@ -121,7 +128,9 @@
         "variant",
         "BRAF V600E",
         "--source",
-        "myvariant"
+        "myvariant",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/schema": "biomcp.variant-page/17",
@@ -139,7 +148,8 @@
           "action": "search",
           "search": {
             "query": "BRAF V600E",
-            "source": "myvariant"
+            "source": "myvariant",
+            "build": "GRCh37"
           }
         }
       },

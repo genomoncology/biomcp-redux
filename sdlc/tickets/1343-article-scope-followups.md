@@ -1,6 +1,7 @@
 # 1343 — article-scope-followups
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 7703d7dd46724b4fa692b02b658ecd852f9ae1c1
 
 Milestone: 10
 

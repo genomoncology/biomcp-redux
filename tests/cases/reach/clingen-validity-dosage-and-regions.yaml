@@ -1,7 +1,7 @@
 {
   "feature": "gene-clingen",
   "story": "ClinGen imports the release and returns separately sampled validity, dosage labels, dosage evidence and region rows.",
-  "live_check": "Offline pinned source reach check.",
+  "live_check": "Offline pinned ClinGen source reach check with synthetic MyDisease identity replies.",
   "replay": "reach/clingen",
   "steps": [
     {
