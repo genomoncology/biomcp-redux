@@ -95,11 +95,17 @@ pub(super) fn section(
             .filter(|id| native_id(source, id))
         {
             Some(requested)
+        } else if source == AssertionSource::Erepo {
+            candidate
+                .identity
+                .ids
+                .iter()
+                .find(|id| native_id(source, id))
         } else {
             match select(source, candidates) {
                 Ok(id) => Some(id),
                 Err(Selection::Missing) => None,
-                Err(Selection::Ambiguous) => return ambiguous(source),
+                Err(Selection::Ambiguous) => return ambiguous_clinvar(),
             }
         }
     } else {
@@ -156,8 +162,8 @@ fn resolved(
     let found = super::identity::read(cx, &identity, deadline);
     let input = match select(query.source(), &found.rows) {
         Ok(id) => biomcp_types::VariantInput::from_identity(id.clone()).ok(),
-        Err(Selection::Ambiguous) => {
-            let (section, sources, _, _, _) = ambiguous(query.source());
+        Err(Selection::Ambiguous) if query.source() == AssertionSource::Clinvar => {
+            let (section, sources, _, _, _) = ambiguous_clinvar();
             return (
                 section,
                 found.sources.into_iter().chain(sources).collect(),
@@ -166,7 +172,7 @@ fn resolved(
                 found.dropped,
             );
         }
-        Err(Selection::Missing) => None,
+        Err(Selection::Missing | Selection::Ambiguous) => None,
     };
     let Some(input) = input else {
         return missing(
@@ -226,16 +232,11 @@ fn select(source: AssertionSource, candidates: &[VariantHeader]) -> Result<&Vari
     ids.into_iter().next().ok_or(Selection::Missing)
 }
 
-fn ambiguous(source: AssertionSource) -> super::sections::Result<VariantAssertions> {
-    let guidance = match source {
-        AssertionSource::Clinvar => {
-            "ClinVar assertions require one allele and one ClinVar Variation ID or VCV accession. This input produced multiple candidates."
-        }
-        AssertionSource::Erepo => {
-            "ClinGen Evidence Repository assertions require one allele with one CAid. This input produced multiple candidates."
-        }
-    };
-    super::scope::section(source.source(), guidance)
+fn ambiguous_clinvar() -> super::sections::Result<VariantAssertions> {
+    super::scope::section(
+        AssertionSource::Clinvar.source(),
+        "ClinVar assertions require one allele and one ClinVar Variation ID or VCV accession. This input produced multiple candidates.",
+    )
 }
 fn missing(
     query: &VariantAssertionsGet,
