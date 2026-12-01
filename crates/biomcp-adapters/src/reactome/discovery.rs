@@ -165,6 +165,16 @@ pub fn card(
         record: crate::mapped::text(id.as_str()).ok(),
         list: Vec::new(),
     };
+    if row.st_id == id.as_str() && reaction(&row.schema_class) {
+        return Err(biomcp_fetch::SourceError {
+            source: Source::Reactome,
+            reason: biomcp_types::Reason::OutOfScope,
+            status: Some(200),
+            tls_cause: None,
+            retry_after: None,
+        }
+        .into());
+    }
     let mut refusals = crate::Refusal::None;
     let value = if row.st_id == id.as_str() {
         match map::card(row, summary, &mut problems) {
@@ -189,6 +199,13 @@ pub fn card(
         problems: problems.list,
     })
 }
+fn reaction(class: &str) -> bool {
+    matches!(
+        class,
+        "Reaction" | "BlackBoxEvent" | "Polymerisation" | "Depolymerisation" | "FailedReaction"
+    )
+}
+
 /// Read the source database release independently from pathway version.
 pub fn release(leg: &Leg<'_>) -> Result<Text, RequestError> {
     let endpoint = SPEC.get("/data/database/version").fresh(Freshness::Days(1));

@@ -3,7 +3,16 @@ use super::literals::singleton;
 
 singleton! {
     /// Fixed input-free error and migration guidance.
-    pub ErrorMessage { BiomarkerTooBroad => "biomarker search is too broad; narrow --name or get one exact NCIt code",
+    pub ErrorMessage {
+        SnpediaNoRoute => "BioMCP has no route for MyVariant.info SNPedia annotations.",
+        CpicAllelesNoRoute => "BioMCP has no route for standalone CPIC allele records. CPIC diplotype lookup accepts a pair of alleles.",
+        ClinpgxVariantKindNoRoute => "BioMCP has no route for ClinPGx variant-kind annotations by gene.",
+        MeshDiseaseNoRoute => "BioMCP has no route for MeSH disease IDs. Search by disease name to find a supported ID.",
+        SeerPrevalenceNoRoute => "BioMCP has no route for SEER prevalence records. SEER incidence and survival use their own sections.",
+        HdeNoRoute => "BioMCP has no route for FDA humanitarian device exemptions.",
+        EuropePmcNonArticleNoRoute => "BioMCP has no route for Europe PMC patents or theses.",
+        BookshelfNoRoute => "BioMCP has no route for NCBI Bookshelf IDs.",
+        BiomarkerTooBroad => "biomarker search is too broad; narrow --name or get one exact NCIt code",
         OrganizationTooBroad => "organization search is too broad; narrow --name, --city, --state, --country, \
         --postal-code, --family or --lat/--lon/--distance",
  VariantNormalizeForms => "normalization accepts reference-qualified HGVS, or chromosome genomic HGVS with CAR \

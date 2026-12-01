@@ -24,6 +24,7 @@ pub(crate) mod paging;
 pub(crate) use options::{first_page, options, section_page};
 mod recovery;
 mod repeated;
+mod route_scope;
 pub(crate) use recovery::{cell_line_name, prepared};
 mod sections;
 pub(crate) mod source_refusal;
@@ -521,6 +522,9 @@ fn request(
     fields: &[String],
 ) -> Result<Request, ParseInvalid> {
     let value = request_arguments(verb, entity, matches)?;
+    if let Some(refusal) = route_scope::checked(verb, entity, &value) {
+        return Err(refusal);
+    }
     if let Some(reader) = sections::article_text(verb, entity, &value) {
         return Ok(reader);
     }

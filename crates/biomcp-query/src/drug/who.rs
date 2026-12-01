@@ -136,6 +136,7 @@ pub(super) fn market(cx: &Ctx<'_>, name: &Text, out: &mut Outcome) -> DrugMarket
     let error = result.as_ref().err().copied();
     let mut read = status::source(Source::WhoPq, leg.finish(), error);
     read.guide(PQ_SCOPE);
+    read.guide(crate::route_scope::WHO_VACCINES);
     command.finish(deadline.remaining());
     let reason = read.reason;
     let stale = read.state == SourceState::Stale;
@@ -200,5 +201,6 @@ fn scope(out: &mut Outcome) {
         .find(|source| source.source == Source::WhoPq)
     {
         report.guide(PQ_SCOPE);
+        report.guide(crate::route_scope::WHO_VACCINES);
     }
 }

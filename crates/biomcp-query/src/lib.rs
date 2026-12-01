@@ -7,6 +7,8 @@ mod context;
 mod next;
 mod openfda_text;
 mod pdf_find;
+/// Help and reply guidance for source record types.
+pub mod route_scope;
 mod run;
 mod status;
 mod text_find;

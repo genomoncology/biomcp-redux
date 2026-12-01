@@ -232,7 +232,7 @@ fn mark_absence(
                 Selection::Domains(_) => {
                     "BioMCP covers InterPro matches for reviewed human proteins only."
                 }
-                _ => "BioMCP covers human Complex Portal complexes only.",
+                _ => crate::route_scope::COMPLEX_PORTAL,
             });
             true
         }

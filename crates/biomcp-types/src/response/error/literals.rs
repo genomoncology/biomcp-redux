@@ -4,14 +4,26 @@
 macro_rules! singleton {
     ($(#[$doc:meta])* $visibility:vis $name:ident { $( $variant:ident => $literal:literal ),+ }) => {
         $(#[$doc])*
-        #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
         #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
         #[cfg_attr(feature = "schema", schemars(with = "str", extend("enum" = [$($literal),+])))]
         $visibility enum $name {
             // Double backticks: one literal holds single backticks.
             $(#[doc = concat!("`` ", $literal, " ``")]
-            #[serde(rename = $literal)]
             $variant,)+
+        }
+
+        impl $name {
+            /// The canonical wire text.
+            pub const fn as_str(self) -> &'static str {
+                match self { $(Self::$variant => $literal,)+ }
+            }
+        }
+
+        impl serde::Serialize for $name {
+            fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+                serializer.serialize_str(self.as_str())
+            }
         }
 
         impl<'de> serde::Deserialize<'de> for $name {
