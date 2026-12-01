@@ -1,0 +1,15 @@
+{
+  "method": "GET",
+  "source": "ctgov",
+  "url": "https://clinicaltrials.gov/api/v2/studies/NCT01811710",
+  "exchanges": [
+    {
+      "status": 404,
+      "content_type": "application/json",
+      "body": {
+        "kind": "text",
+        "value": "{}"
+      }
+    }
+  ]
+}
