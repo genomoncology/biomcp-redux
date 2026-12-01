@@ -225,8 +225,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
         status::item(&mut out, found, false, referral_error.is_some());
     }
     add_notice(&mut out, notice);
-    if referral_dated
-        && let Some(source) = out.sources.iter_mut().find(|s| s.source == Source::Ema)
+    if referral_dated && let Some(source) = out.sources.iter_mut().find(|s| s.source == Source::Ema)
     {
         source.guide(crate::route_scope::EMA_REFERRALS);
     }
