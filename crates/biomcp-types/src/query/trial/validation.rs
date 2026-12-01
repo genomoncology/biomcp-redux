@@ -15,7 +15,10 @@ impl TryFrom<Fields> for TrialSearch {
             f.id = Some(id);
             f.query = None;
         }
-        if let Some(id) = &f.condition_id {
+        if let Some(id) = &mut f.condition_id {
+            *id = crate::canonical_disease_id(id.as_str())
+                .parse()
+                .map_err(|_| QueryInvalid::new(&["condition_id", "source"]))?;
             if !f.condition.is_empty() {
                 return Err(QueryInvalid::new(&["condition_id", "condition"]));
             }
@@ -96,7 +99,7 @@ fn valid_condition_id(id: &biodata::Curie, source: TrialSource) -> bool {
         return false;
     };
     match namespace {
-        "MONDO" | "DOID" => !local.is_empty() && local.bytes().all(|v| v.is_ascii_digit()),
+        "MONDO" | "DOID" => crate::NumericDiseaseId::parse(&value).is_some(),
         "NCIT" => {
             source == TrialSource::Nci
                 && local

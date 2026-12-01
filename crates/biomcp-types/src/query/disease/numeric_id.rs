@@ -30,7 +30,19 @@ impl<'a> NumericDiseaseId<'a> {
     }
 }
 
-pub(super) fn canonical_prefix(prefix: &str) -> Option<&'static str> {
+/// A known disease namespace in its published letter case, with an uppercase local part, since sources
+/// match IDs exactly. Every disease ID check reads IDs in this one spelling.
+pub fn canonical_disease_id(id: &str) -> String {
+    match id.split_once(':') {
+        Some((prefix, local)) => canonical_prefix(prefix).map_or_else(
+            || id.to_owned(),
+            |known| format!("{known}:{}", local.to_ascii_uppercase()),
+        ),
+        None => id.to_owned(),
+    }
+}
+
+fn canonical_prefix(prefix: &str) -> Option<&'static str> {
     ["MONDO", "DOID", "NCIT", "OMIM", "ORPHA", "Orphanet", "HP"]
         .into_iter()
         .find(|known| known.eq_ignore_ascii_case(prefix))

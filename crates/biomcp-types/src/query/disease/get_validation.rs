@@ -1,5 +1,5 @@
 //! Validate disease selectors before admission.
-use super::numeric_id::{NumericDiseaseId, canonical_prefix};
+use super::numeric_id::{NumericDiseaseId, canonical_disease_id as canonical};
 use super::{
     DiseaseGet, DiseaseId, DiseaseOntology, DiseaseSection, DiseaseSource, default_limit,
     get::GetFields, get_source,
@@ -133,17 +133,6 @@ pub(super) fn orpha_id(id: &str) -> bool {
     )
 }
 
-/// A known disease namespace in its published letter case, with an uppercase local part, since sources
-/// match IDs exactly.
-fn canonical(id: &str) -> String {
-    match id.split_once(':') {
-        Some((prefix, local)) => canonical_prefix(prefix).map_or_else(
-            || id.to_owned(),
-            |known| format!("{known}:{}", local.to_ascii_uppercase()),
-        ),
-        None => id.to_owned(),
-    }
-}
 /// Bind the record to a SEER site or an ontology concept, naming the real fault.
 fn get_id(
     v: &GetFields<Text>,

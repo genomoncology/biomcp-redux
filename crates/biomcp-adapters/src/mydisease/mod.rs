@@ -76,22 +76,13 @@ const LABELS: biomcp_fetch::Endpoint = SPEC
 const LABEL_FIELDS: &str = "mondo.mondo,mondo.label,disease_ontology.doid,disease_ontology.name";
 /// Whether an identifier is a MONDO concept or one that MyDisease resolves through a MONDO cross-reference.
 pub fn supported_id(id: &str) -> bool {
-    source_id(id).is_some()
-}
-
-/// MyDisease's raw MONDO and DOID lookups require the publisher's uppercase spelling.
-fn source_id(id: &str) -> Option<NumericDiseaseId<'_>> {
-    match NumericDiseaseId::parse(id)? {
-        NumericDiseaseId::Mondo(_) if !id.starts_with("MONDO:") => None,
-        NumericDiseaseId::Doid(_) if !id.starts_with("DOID:") => None,
-        identifier => Some(identifier),
-    }
+    NumericDiseaseId::parse(id).is_some()
 }
 
 /// The MONDO cross-reference field and its source spelling for DOID, OMIM and Orphanet IDs.
 pub(super) fn xref(id: &str) -> Option<(&'static str, String)> {
-    match source_id(id)? {
-        NumericDiseaseId::Doid(_) => Some(("doid", id.to_owned())),
+    match NumericDiseaseId::parse(id)? {
+        NumericDiseaseId::Doid(code) => Some(("doid", format!("DOID:{code}"))),
         NumericDiseaseId::Omim(code) => Some(("omim", format!("OMIM:{code}"))),
         NumericDiseaseId::Orpha(code) => Some(("orphanet", format!("ORPHANET:{code}"))),
         NumericDiseaseId::Mondo(_) => None,
@@ -104,6 +95,10 @@ pub fn get(leg: &Leg<'_>, id: &Curie) -> Result<Record, RequestError> {
     if !supported_id(id.as_str()) {
         return Err(InputError::Path.into());
     }
+    // MyDisease matches IDs exactly, so read the one canonical spelling.
+    let id = &biomcp_types::canonical_disease_id(id.as_str())
+        .parse::<Curie>()
+        .map_err(|_| InputError::Path)?;
     let identifier = xref(id.as_str()).map_or_else(|| id.to_string(), |(_, spelling)| spelling);
     let fields = crate::disease_sources::components::allowed_fields(leg, FIELDS)?;
     let endpoint = GET.clone().with_segments(&[PathSegment::new(&identifier)?]);
