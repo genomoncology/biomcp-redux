@@ -8,6 +8,8 @@ import sys
 import tempfile
 import time
 
+from hosted_store_age import build_age_check
+
 # One or two public, keyless commands per source family. Keep KEGG and LitSense out.
 CHECKS = (
     ('get', 'gene', 'BRAF'),
@@ -57,8 +59,13 @@ def one_line(text):
 
 def build():
     """Return the built executable, or raise with the compiler's first error."""
+    return build_products()[0]
+
+
+def build_products():
     result = subprocess.run(BUILD, capture_output=True, text=True, check=False)
     executable, error = None, None
+    libraries = {}
     for line in result.stdout.splitlines():
         try:
             message = json.loads(line)
@@ -67,13 +74,17 @@ def build():
         target = message.get('target') or {}
         if message.get('executable') and target.get('name') == 'biomcp':
             executable = message['executable']
+        if message.get('reason') == 'compiler-artifact':
+            for path in message.get('filenames', ()):
+                if path.endswith('.rlib'):
+                    libraries[target['name']] = path
         details = message.get('message') or {}
         if error is None and details.get('level') == 'error':
             error = details.get('message')
     if result.returncode or not executable:
         lines = result.stderr.strip().splitlines()
         raise ValueError(error or (lines[-1] if lines else 'exit ' + str(result.returncode)))
-    return executable
+    return executable, libraries
 
 
 def reason(result, searching):
@@ -174,13 +185,26 @@ def check(executable, args, environment, timeout, attempt):
     return reason(result, args[0] == 'search')
 
 
+def check_hosted_store(path, libraries):
+    try:
+        with tempfile.TemporaryDirectory(prefix='biomcp-store-check-') as folder:
+            executable = build_age_check(libraries, folder)
+            result = subprocess.run([executable, path], check=False)
+    except (OSError, ValueError) as error:
+        print('FAIL hosted store: ' + one_line(error))
+        return False
+    return result.returncode == 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pause', type=float, default=1.0, help='Seconds between commands')
     parser.add_argument('--timeout', type=float, default=120.0, help='Seconds for one command')
+    parser.add_argument('--hosted-store', default=os.environ.get('BIOMCP_HOSTED_STORE'),
+                        help='Hosted store SQLite file (or set BIOMCP_HOSTED_STORE)')
     args = parser.parse_args()
     try:
-        executable = build()
+        executable, libraries = build_products()
     except (OSError, ValueError) as error:
         print('FAIL {}: {}'.format(shlex.join(BUILD), one_line(error)))
         print('live check: not run, the build failed')
@@ -208,11 +232,12 @@ def main():
             else:
                 failures.append('FAIL {}: {}'.format(command, one_line(problem)))
     # Failures come last because the failure mail carries only the end of the log.
+    store_failed = args.hosted_store is not None and not check_hosted_store(args.hosted_store, libraries)
     for line in failures:
         print(line)
     print('live check: {} of {} commands failed in {:.0f} seconds'.format(
         len(failures), len(CHECKS), time.monotonic() - started))
-    return int(bool(failures))
+    return int(store_failed or bool(failures))
 
 
 if __name__ == '__main__':

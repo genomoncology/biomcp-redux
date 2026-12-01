@@ -14,20 +14,28 @@ from nightly_live_check import CHECKS
 
 CARGO = '''#!/usr/bin/env python3
 import json, os, sys
-if sys.argv[1] == 'run':
-    if sys.argv[-1] != os.environ['FAKE_HOSTED_STORE']:
-        sys.exit('wrong hosted store')
-    if os.environ.get('FAKE_STALE_BUNDLE'):
-        print('FAIL hosted store: hgnc (hgnc) retrieved 2026-11-03 is past its refresh period')
-        sys.exit(1)
-    print('hosted store: stored copies are within their refresh periods')
-    sys.exit(0)
 if os.environ.get('FAKE_BUILD') == 'fail':
     print(json.dumps({'reason': 'compiler-message',
                       'message': {'level': 'error', 'message': 'mismatched types'}}))
     sys.exit(101)
 print(json.dumps({'reason': 'compiler-artifact', 'target': {'name': 'biomcp'},
                   'executable': os.environ['FAKE_BIOMCP']}))
+for name in ('biomcp_fetch', 'biomcp_query', 'rusqlite'):
+    print(json.dumps({'reason': 'compiler-artifact', 'target': {'name': name},
+                      'filenames': ['lib' + name + '.rlib']}))
+'''
+RUSTC = '''#!/usr/bin/env python3
+import os, shutil, sys
+shutil.copy2(os.environ['FAKE_AGE_CHECK'], sys.argv[-1])
+'''
+AGE_CHECK = '''#!/usr/bin/env python3
+import os, sys
+if sys.argv[1:] != [os.environ['FAKE_HOSTED_STORE']]:
+    sys.exit('wrong hosted store')
+if os.environ.get('FAKE_STALE_BUNDLE'):
+    print('FAIL hosted store: hgnc (hgnc) retrieved 2026-11-03 is past its refresh period')
+    sys.exit(1)
+print('hosted store: stored copies are within their refresh periods')
 '''
 # Replies keep the fields real source, search and usage replies carry.
 BIOMCP = '''#!/usr/bin/env python3
@@ -79,12 +87,14 @@ class LiveCheck(unittest.TestCase):
             seen = root / 'seen.jsonl'
             # The product sees only the allowed environment, so its settings live in the file.
             settings = 'SEEN = {!r}\nREPLIES = {!r}\n'.format(str(seen), json.dumps(replies or {}))
-            for name, body in (('cargo', CARGO), ('biomcp', BIOMCP.replace('\n', '\n' + settings, 1))):
+            for name, body in (('cargo', CARGO), ('rustc', RUSTC), ('age-check', AGE_CHECK),
+                               ('biomcp', BIOMCP.replace('\n', '\n' + settings, 1))):
                 path = root / name
                 path.write_text(body)
                 path.chmod(path.stat().st_mode | stat.S_IXUSR)
             env = {**os.environ, 'PATH': str(root) + os.pathsep + os.environ['PATH'],
                    'FAKE_BIOMCP': str(root / 'biomcp'),
+                   'RUSTC': str(root / 'rustc'), 'FAKE_AGE_CHECK': str(root / 'age-check'),
                    'NCBI_API_KEY': 'test-only-value', 'ONCOKB_TOKEN': 'test-only-value'}
             if build:
                 env['FAKE_BUILD'] = build
