@@ -35,7 +35,7 @@
         "/sources/0/source": "complex-portal",
         "/sources/0/state": "skipped",
         "/sources/0/reason": "out-of-scope",
-        "/sources/0/notices/0/message": "BioMCP covers human Complex Portal complexes only."
+        "/sources/0/notices/0/message": "BioMCP has no route for non-human Complex Portal records."
       }
     },
     {

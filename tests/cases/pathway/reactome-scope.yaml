@@ -8,7 +8,10 @@ steps:
     /status: absent
     /sources/0/state: skipped
     /sources/0/reason: out-of-scope
-    /sources/0/notices/*/message: {includes: BioMCP reads human Reactome pathways only.}
+    /sources/0/notices/*/message:
+      includes_all_of:
+      - BioMCP reads human Reactome pathways only.
+      - BioMCP has no standalone route for Reactome reactions. Pathway events lists reactions within a pathway.
     "": {omits: [next]}
 - run: [pathway, genes, R-HSA-5675206]
   exit: 1

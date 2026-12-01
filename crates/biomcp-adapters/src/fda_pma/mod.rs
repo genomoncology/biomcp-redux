@@ -44,4 +44,4 @@ pub use crate::device_search::Page as SearchPage;
 
 /// The FDA premarket approval route covers P-number submissions only.
 pub const HUMANITARIAN_DEVICE_SCOPE: &str = "FDA premarket approval covers P-number applications and their supplements. \
-     H-number humanitarian device exemptions are outside this route's scope.";
+     BioMCP has no route for FDA humanitarian device exemptions.";

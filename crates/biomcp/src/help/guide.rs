@@ -42,6 +42,10 @@ pub(super) fn tool_page(
             "\nGene and protein get queries default to GRCh38. COSMIC and CADD predictions use the resolved allele's GRCh37 representation.",
         );
     }
+    if tool == "study" {
+        text.push('\n');
+        text.push_str(biomcp_query::route_scope::GWAS);
+    }
     for route in super::source_routes::ROUTES
         .iter()
         .filter(|route| route.entity == tool)

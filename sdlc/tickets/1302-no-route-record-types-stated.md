@@ -1,6 +1,7 @@
 # 1302 — no-route-record-types-stated
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: ff9400da5692817f7bfd7b845c0acdeb4cb19845
 
 Milestone: 10
 

@@ -14,8 +14,6 @@ use biomcp_types::{
 };
 /// Exact case-sensitive catalog card or one bounded independent metadata collection.
 pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
-    let command = cx.fetch.command_deadline(cx.budget);
-    let deadline = command.deadline();
     let mut out = empty(match q.section() {
         Some(StudySection::Profiles) => biomcp_types::StudyProfiles::into_reply(q.clone(), None),
         Some(StudySection::SampleLists) => {
@@ -30,6 +28,18 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
         Some(StudySection::Cna) => biomcp_types::StudyCopyNumber::into_reply(q.clone(), None),
         _ => biomcp_types::StudyCard::into_reply(q.clone(), None),
     });
+    if let Some(id) = q.gwas_accession() {
+        crate::status::item(&mut out, false, false, false);
+        out.next.push(crate::next::Step::run(
+            StepKind::Pivot,
+            &[Source::Gwas],
+            biomcp_types::GwasGet::study(id).into(),
+            false,
+        ));
+        return out;
+    }
+    let command = cx.fetch.command_deadline(cx.budget);
+    let deadline = command.deadline();
     if super::blocked(cx, q.id().as_str(), &mut out) {
         command.finish(deadline.remaining());
         return out;
