@@ -339,6 +339,22 @@ impl Store<'_> {
             Ok(pool)
         })
     }
+    /// Whether a pool contains more than the given number of PubMed identities.
+    pub(crate) fn has_more_pmids(&self, pool: &str, limit: u32) -> Result<bool, CacheError> {
+        self.read(|connection| {
+            self.policy()
+                .authorize(connection, super::ownership::Table::Pool, pool)?;
+            connection
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM pool_item WHERE pool=?1
+                     AND json_extract(item, '$.pmid') IS NOT NULL LIMIT 1 OFFSET ?2)",
+                    params![pool, limit],
+                    |row| row.get(0),
+                )
+                .map_err(db)
+        })
+    }
+
     pub(crate) fn page(
         &self,
         pool: &str,

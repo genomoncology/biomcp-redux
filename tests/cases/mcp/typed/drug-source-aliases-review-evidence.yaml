@@ -12,18 +12,7 @@
         "/sources/3/state": "failed",
         "/page/total": 0,
         "/page/returned": 0,
-        "/next/0/kind": "fresh",
-        "/next/0/name": "biomcp",
-        "/next/0/arguments/args": [
-          "search",
-          "drug",
-          "EX-66",
-          "--limit",
-          "1",
-          "--source",
-          "opentargets",
-          "--fresh"
-        ]
+        "": {"omits": ["next"]}
       },
       "mcp_call": {
         "name": "drug",
@@ -46,16 +35,7 @@
         "/status": "failed",
         "/query/input": "EX-66",
         "/query/source": "opentargets",
-        "/next/0/kind": "fresh",
-        "/next/0/name": "biomcp",
-        "/next/0/arguments/args": [
-          "get",
-          "drug",
-          "EX-66",
-          "--source",
-          "opentargets",
-          "--fresh"
-        ]
+        "": {"omits": ["next"]}
       },
       "exit": 4,
       "mcp_call": {

@@ -3,7 +3,7 @@
 //! The candidate is the same request with the retired option renamed, or with an option
 //! that was dropped left out. It is offered only when the grammar accepts it and nothing
 //! in it is retired, so the next call never repeats the refusal.
-use biomcp_types::Step;
+use biomcp_types::{ErrorMessage, Step};
 use std::ffi::OsString;
 
 /// Retired option spellings and the option that took their place.
@@ -19,7 +19,10 @@ const REGIONS: &[(&str, &str)] = &[("who", "who-pq"), ("eu", "ema"), ("europe", 
 const DROPPED: &[&str] = &["--drug", "-d"];
 
 /// The next call for a retired request, when one checks.
-pub(crate) fn steps(root: &clap::Command, args: &[OsString]) -> Vec<Step> {
+pub(crate) fn steps(root: &clap::Command, args: &[OsString], message: ErrorMessage) -> Vec<Step> {
+    if message == ErrorMessage::DiseaseName {
+        return disease_search(root, args).into_iter().collect();
+    }
     let renamed = rename(args);
     let candidates = [Some(renamed.clone()), drop(&renamed), Some(args.to_vec())];
     candidates
@@ -28,6 +31,22 @@ pub(crate) fn steps(root: &clap::Command, args: &[OsString]) -> Vec<Step> {
         .find_map(|candidate| checked(root, &candidate))
         .into_iter()
         .collect()
+}
+
+fn disease_search(root: &clap::Command, args: &[OsString]) -> Option<Step> {
+    let words = super::words(root, args)?;
+    let ["get", "disease", name, ..] = words.positional.as_slice() else {
+        return None;
+    };
+    checked(
+        root,
+        &[
+            "search".into(),
+            "disease".into(),
+            "--".into(),
+            (*name).into(),
+        ],
+    )
 }
 
 fn rename(args: &[OsString]) -> Vec<OsString> {
