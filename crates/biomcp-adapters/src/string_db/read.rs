@@ -45,7 +45,7 @@ pub fn partners(
         .as_str()
         .split_once('-')
         .map_or(accession.as_str(), |(base, _)| base);
-    let endpoint = SPEC.get(PARTNERS).fresh(Freshness::Days(7));
+    let endpoint = SPEC.get(PARTNERS).fresh(Freshness::Days(7)).json_absence();
     let args = [
         ("identifiers", Arg::Text(canonical)),
         ("species", Arg::Num(u64::from(HUMAN))),
@@ -58,9 +58,8 @@ pub fn partners(
     let reply = leg
         .call(&endpoint, Input::Params(&args), Read::<Partners>::json())?
         .value;
-    let rows = match reply {
-        Partners::Rows(rows) => rows,
-        Partners::Missing(_) => return Ok(None),
+    let Partners::Rows(rows) = reply else {
+        return Ok(None);
     };
     let Some(first) = rows.first() else {
         return Ok(None);

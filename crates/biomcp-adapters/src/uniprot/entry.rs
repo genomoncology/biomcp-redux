@@ -1,12 +1,10 @@
 //! Exact UniProt entry identity is checked before every cache admission.
 use super::SPEC;
-use crate::Mapped;
 use biodata::{ProteinAudit, ProteinHeader, UniProtIsoform};
-use biomcp_fetch::{Freshness, Leg, RequestError};
-use biomcp_fetch::{Input, Read};
+use biomcp_fetch::{Freshness, RequestError};
 use serde::{Deserialize, Serialize};
 mod lookup;
-pub use lookup::{Lookup, Scope, lookup};
+pub use lookup::{Lookup, Scope, lookup, lookup_exact};
 pub(super) mod map;
 pub(super) mod raw;
 mod sections_map;
@@ -29,27 +27,6 @@ pub struct Entry {
     /// Direct displayed sequence, when supplied by the entry.
     pub sequence: Option<biodata::ProteinSequence>,
 }
-/// Fetch exactly the requested accession, preserving an explicit isoform suffix.
-pub fn entry(leg: &Leg<'_>, id: &UniProtIsoform) -> Result<Mapped<Option<Entry>>, RequestError> {
-    let ep = endpoint(id)?;
-    match leg
-        .call(
-            &ep,
-            Input::Params(&[]),
-            Read::<raw::Entry>::json().cache_if(&|raw| raw.admitted(id)),
-        )
-        .map(|received| received.value)
-    {
-        Ok(raw) => Ok(map::entry(raw, id)),
-        Err(RequestError::Source(e)) if e.reason == biomcp_types::Reason::NotFound => Ok(Mapped {
-            refusals: crate::Refusal::None,
-            value: None,
-            problems: Vec::new(),
-        }),
-        Err(e) => Err(e),
-    }
-}
-
 fn endpoint(id: &UniProtIsoform) -> Result<biomcp_fetch::Endpoint, RequestError> {
     Ok(SPEC
         .get("")
