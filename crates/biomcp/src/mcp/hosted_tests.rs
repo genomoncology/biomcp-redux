@@ -35,7 +35,7 @@ fn hosted_help_computes_excluded_sources_once() {
         let mut outcome = crate::command::tool(&args, context).unwrap();
         EXCLUDED.with(|count| count.set(0));
         super::project(&mut outcome, context, &args).unwrap();
-        assert_eq!(EXCLUDED.with(std::cell::Cell::get), 1, "{page:?}");
+        assert_eq!(EXCLUDED.with(|count| count.get()), 1, "{page:?}");
         let examples = outcome
             .value()
             .unwrap()
