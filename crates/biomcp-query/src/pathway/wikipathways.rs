@@ -84,6 +84,9 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PathwayGet) -> Outcome {
             out.problems.extend(mapped.problems);
             let mut card = mapped.value;
             let absent = card.is_none();
+            if absent && let Some(source) = out.sources.last_mut() {
+                source.guide(crate::route_scope::WIKI_PATHWAYS);
+            }
             if let Some(value) = &mut card {
                 super::get_sections::attach(cx, q, value, deadline, &mut out);
                 for section in &value.sections {

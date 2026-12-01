@@ -10,3 +10,5 @@ The InterPro P02340 reply is a hand-authored scope control. The live requests
 timed out or were rate-limited, so the fixture supplies only the accession, mouse
 taxon and fields needed to exercise the refusal. It makes no domain claim and
 injects no timing.
+
+The P02340 Complex Portal search was also recorded live. Its human-filtered reply has zero results.

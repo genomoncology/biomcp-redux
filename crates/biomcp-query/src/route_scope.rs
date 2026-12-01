@@ -81,7 +81,6 @@ fn notes(request: &Request, source: Source, empty: bool) -> &'static [&'static s
         (Request::SearchGene(q), Source::Hgnc) if empty && q.query().is_some() => {
             &[HGNC_GROUPS, CLINGEN_REGIONS]
         }
-        (Request::GetPathway(_), Source::WikiPathways) if empty => &[WIKI_PATHWAYS],
         (Request::SearchDrug(_) | Request::GetDrug(_), Source::Ema) => &[EMA_REFERRALS],
         (Request::GetDrug(q), Source::OpenfdaLabel)
             if q.sections().contains(&DrugSection::Label) && empty =>

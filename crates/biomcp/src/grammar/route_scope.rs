@@ -27,8 +27,8 @@ pub(super) fn checked(verb: &str, entity: &str, fields: &Value) -> Option<ParseI
         ("get", "pgx") if value("kind").is_some_and(variant) => {
             ("--kind", ErrorMessage::ClinpgxVariantKindNoRoute)
         }
-        ("get", "disease") if words("input").any(mesh) => {
-            ("input", ErrorMessage::MeshDiseaseNoRoute)
+        ("get", "disease") if value("id").is_some_and(mesh) => {
+            ("id", ErrorMessage::MeshDiseaseNoRoute)
         }
         ("get", "disease")
             if value("source").is_some_and(|source| source.eq_ignore_ascii_case("seer"))
