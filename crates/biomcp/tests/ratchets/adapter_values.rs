@@ -24,21 +24,38 @@ struct Site {
     reason: String,
 }
 pub(super) fn check(root: &Path) -> Check {
-    let audit = validate(include_str!("adapter_value_audit.json"))?;
+    let path = root.join("crates/biomcp/tests/ratchets/adapter_value_audit.json");
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => r#"{"sites":[]}"#.into(),
+        Err(error) => return Err(error.into()),
+    };
+    compare(validate(&text)?, sites(root)?)
+}
+
+pub(super) fn compare(audit: Audit, measured: Vec<DropSite>) -> Check {
+    let mut active: BTreeMap<_, _> = audit
+        .sites
+        .into_iter()
+        .map(|entry| ((entry.path, entry.site), entry.maximum))
+        .collect();
     let mut violations = Vec::new();
-    for (relative, site, count) in sites(root)? {
-        if !audit
-            .sites
-            .iter()
-            .any(|entry| entry.path == relative && entry.site == site && count <= entry.maximum)
-        {
+    for (relative, site, count) in measured {
+        let maximum = active.remove(&(relative.clone(), site.clone()));
+        if maximum != Some(count) {
             let rule = if site.starts_with("adapter serde refusal:") {
                 "raw serde default or deny_unknown_fields forbidden"
             } else {
                 "classify new optional-value drop or file rule"
             };
-            violations.push(format!("{relative}: {rule}: {site}"));
+            violations.push(format!(
+                "{relative}: {rule}: {site}: measured {count}, allowance {}",
+                maximum.map_or_else(|| "missing".into(), |value| value.to_string())
+            ));
         }
+    }
+    for ((path, site), maximum) in active {
+        violations.push(format!("{path}: stale audit allowance {maximum}: {site}"));
     }
     if violations.is_empty() {
         Ok(())
@@ -161,21 +178,6 @@ fn initial_entry(entry: &Site) -> bool {
                     .parse::<usize>()
                     .is_ok_and(|maximum| entry.maximum <= maximum)
         })
-}
-fn audit() -> Result<Audit, Box<dyn std::error::Error>> {
-    Ok(serde_json::from_str(include_str!(
-        "adapter_value_audit.json"
-    ))?)
-}
-pub(super) fn pending(
-    path: &str,
-    site: &str,
-    count: usize,
-) -> Result<bool, Box<dyn std::error::Error>> {
-    Ok(audit()?
-        .sites
-        .iter()
-        .any(|entry| entry.path == path && entry.site == site && count <= entry.maximum))
 }
 type DropSite = (String, String, usize);
 pub(crate) fn sites(root: &Path) -> Result<Vec<DropSite>, Box<dyn std::error::Error>> {
