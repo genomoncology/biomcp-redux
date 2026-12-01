@@ -455,3 +455,24 @@ fn trial_publication_values_follow_native_registry_grammar() {
     assert_eq!(source.as_str(), r"before\u{202e}after");
     assert_eq!(Text::new(source.as_str()).unwrap(), source);
 }
+
+#[test]
+fn each_name_comparison_preserves_its_separator_rules() {
+    use biomcp_types::DrugNameMatch;
+    assert!(DrugNameMatch::same_name("Élan-7", "élan-7"));
+    assert!(!DrugNameMatch::same_name("AB 7", "ab7"));
+    assert!(DrugNameMatch::same_label_name("AB 7", "ab7"));
+    assert!(!DrugNameMatch::same_label_name("AB-7", "ab7"));
+    assert!(DrugNameMatch::same_identity("AB-7", "ab 7"));
+    assert!(!DrugNameMatch::same_identity("AB/7", "ab 7"));
+}
+
+#[test]
+fn words_split_at_punctuation_and_keep_their_spelling() {
+    use biomcp_types::alphanumeric_words;
+    assert_eq!(
+        alphanumeric_words("  Élan--HER2 / β_7!").collect::<Vec<_>>(),
+        ["Élan", "HER2", "β", "7"]
+    );
+    assert_eq!(alphanumeric_words(" / -- ").count(), 0);
+}
