@@ -104,11 +104,13 @@ fn explanation(pointer: &str, assertion: &Assertion<'_>) -> bool {
     match pointer.rsplit('/').next() {
         Some("reason" | "hint" | "notice") => contains_text(value),
         Some("message") if pointer.contains("/notices/") => contains_text(value),
-        Some("notices") => value.as_array().is_some_and(|notices| {
-            notices
-                .iter()
-                .any(|notice| notice.get("message").is_some_and(contains_text))
-        }),
+        Some("notices") => {
+            let message = |notice: &Value| notice.get("message").is_some_and(contains_text);
+            message(value)
+                || value
+                    .as_array()
+                    .is_some_and(|notices| notices.iter().any(message))
+        }
         Some("excluded") => value.get("reason").is_some_and(contains_text),
         Some("included_in") if pointer.starts_with("/result/included_only/") => {
             contains_text(value)
