@@ -81,6 +81,7 @@ pub use gene_input::GeneInput;
 mod disease;
 pub use disease::{
     DiseaseGet, DiseaseId, DiseaseOntology, DiseaseSearch, DiseaseSection, DiseaseSource,
+    NumericDiseaseId,
 };
 pub use gene::QueryInvalid;
 

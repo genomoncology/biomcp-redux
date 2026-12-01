@@ -8,13 +8,10 @@ use biomcp_types::{OrphanetEpidemiology, OrphanetPrevalence};
 
 /// The ORPHAcode of an Orphanet identifier in any of its common spellings.
 pub fn orpha_code(id: &str) -> Option<&str> {
-    let (prefix, code) = id.split_once(':')?;
-    (["Orphanet", "ORPHA"]
-        .iter()
-        .any(|p| p.eq_ignore_ascii_case(prefix))
-        && !code.is_empty()
-        && code.bytes().all(|b| b.is_ascii_digit()))
-    .then_some(code)
+    match biomcp_types::NumericDiseaseId::parse(id)? {
+        biomcp_types::NumericDiseaseId::Orpha(code) => Some(code),
+        _ => None,
+    }
 }
 
 /// Read the stored estimates, onset and inheritance for each Orphanet code, in request order.

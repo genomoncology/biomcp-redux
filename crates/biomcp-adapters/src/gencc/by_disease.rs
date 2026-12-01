@@ -74,12 +74,10 @@ pub fn has_submitted_disease_namespace(id: &str) -> bool {
 }
 
 fn submitted_disease_key(id: &str) -> Option<String> {
-    let (prefix, code) = id.split_once(':')?;
-    if prefix.eq_ignore_ascii_case("OMIM")
-        && !code.is_empty()
-        && code.bytes().all(|byte| byte.is_ascii_digit())
-    {
-        return Some(format!("OMIM:{code}"));
+    use biomcp_types::NumericDiseaseId;
+    match NumericDiseaseId::parse(id)? {
+        NumericDiseaseId::Omim(code) => Some(format!("OMIM:{code}")),
+        NumericDiseaseId::Orpha(code) => Some(format!("ORPHA:{code}")),
+        _ => None,
     }
-    crate::orphadata::orpha_code(id).map(|code| format!("ORPHA:{code}"))
 }
