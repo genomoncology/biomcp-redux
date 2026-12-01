@@ -98,11 +98,11 @@
     "with-document-id": [8, 8]
   },
   "fda": {
-    "biosimilar-name": [0, 1],
+    "biosimilar-name": [1, 1],
     "biosimilar-reference": [1, 1],
-    "cell-therapy-label": [0, 1],
+    "cell-therapy-label": [1, 1],
     "discontinued-application": [1, 1],
-    "large-pma": [0, 1],
+    "large-pma": [1, 1],
     "prescription-label": [1, 1],
     "vaccine-label": [0, 1]
   },

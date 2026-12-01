@@ -99,15 +99,22 @@ class WeeklyReachCensusTest(unittest.TestCase):
         self.assertEqual(rows, {"review status/no classification for the single variant": (1, 1, 1),
                                 "variation type/Haplotype": (1, 1, 1)})
 
-    def test_clinvar_floors_reject_a_lost_sampled_record(self):
-        floors = json.loads(FLOORS.read_text())["clinvar"]
-        for group in ("review status/no classification for the single variant",
-                      "variation type/Haplotype"):
-            with self.subTest(group=group):
-                label = f"clinvar/{group}"
-                self.assertIsNone(compare(label, Measurement(99, 8, 8), floors[group]))
-                self.assertIn("reached 7/8, below floor", compare(
-                    label, Measurement(99, 7, 8), floors[group]) or "")
+    def test_raised_floors_reject_a_lost_sampled_record(self):
+        floors = json.loads(FLOORS.read_text())
+        for source, group, sampled in (
+            ("clinvar", "review status/no classification for the single variant", 8),
+            ("clinvar", "variation type/Haplotype", 8),
+            ("fda", "biosimilar-name", 1),
+            ("fda", "cell-therapy-label", 1),
+            ("fda", "large-pma", 1),
+            ("gwas", "unpublished-studies", 8),
+        ):
+            label = f"{source}/{group}"
+            floor = floors[source][group]
+            with self.subTest(label=label):
+                self.assertIsNone(compare(label, Measurement(sampled, sampled, sampled), floor))
+                self.assertIn(f"reached {sampled - 1}/{sampled}, below floor", compare(
+                    label, Measurement(sampled, sampled - 1, sampled), floor) or "")
 
     def test_same_floor_passes_then_lower_reach_names_the_class(self):
         floors = {"example": {"rare records": [3, 4]}}
