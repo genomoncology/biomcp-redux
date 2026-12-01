@@ -49,7 +49,7 @@ pub(crate) const fn component(
 pub fn get(source: Source, name: &str) -> Option<&'static Component> {
     all().find(|c| c.source == source && c.name == name)
 }
-fn disabled(source: Source) -> RequestError {
+pub(crate) fn disabled(source: Source) -> RequestError {
     SourceError {
         source,
         reason: Reason::Disabled,

@@ -11,6 +11,8 @@
         "clinvar:13961"
       ],
       "expect": {
+        "/query/build": "GRCh37",
+        "/query/build_defaulted": true,
         "/result/resolution": "resolved",
         "/result/candidates/0/identity/representations/0": {
           "omits": [
@@ -34,6 +36,16 @@
             "assembly: no GRCh38 allele; retried GRCh37 source index; allele assembly unknown"
           ]
         }
+      }
+    },
+    {
+      "run": ["get", "variant", "clinvar:13961", "--build", "GRCh38"],
+      "expect": {
+        "/query/build": "GRCh38",
+        "/query/myvariant_index": "GRCh37",
+        "/query": {"omits": ["build_defaulted"]},
+        "/result/candidates/0/identity/representations/0": {"omits": ["build"]},
+        "/next/0/args": {"includes_all_of": ["--build", "GRCh37"]}
       }
     },
     {

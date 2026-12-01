@@ -25,13 +25,12 @@
         "/status": "complete",
         "/page/total": 4,
         "/sources/*/source": [
+          "mydisease",
           "clingen",
           "gencc"
         ],
-        "/sources/*/count": [
-          2,
-          2
-        ],
+        "/sources/1/count": 2,
+        "/sources/2/count": 2,
         "/result/coverage/*/export_rows": [
           3,
           3
@@ -76,7 +75,7 @@
       "expect": {
         "/page/total": 4,
         "/page/returned": 2,
-        "/sources/1/retrieved_count": 0,
+        "/sources/2/retrieved_count": 0,
         "/next/0/kind": "page"
       }
     },

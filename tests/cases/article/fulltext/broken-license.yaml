@@ -1,0 +1,49 @@
+feature: article-fulltext
+story: A missing PMC licence field fails the supplement, body and outline readers with the same source reason.
+live_check: synthetic
+replay: article/fulltext/synthetic-broken-license
+config:
+  mcp_tool_mode: typed
+  mcp_typed_output_schema: true
+steps:
+  - run: [article, supplement, PMC7573235, supplement.xlsx]
+    exit: 4
+    expect: &supplement
+      /status: failed
+      /sources/0/source: pmc-oa
+      /sources/0/state: failed
+      /sources/0/reason: bad-reply
+  - mcp_call:
+      name: article
+      arguments:
+        action: supplement
+        supplement: {input: PMC7573235, file: supplement.xlsx}
+    is_error: true
+    expect: *supplement
+  - run: [article, text, PMC7573235, --part, '1']
+    exit: 4
+    expect: &text
+      /status: failed
+      /sources/0/source: pmc-oa
+      /sources/0/state: failed
+      /sources/0/reason: bad-reply
+  - mcp_call:
+      name: article
+      arguments:
+        action: text
+        text: {id: PMC7573235, part: 1}
+    is_error: true
+    expect: *text
+  - run: [get, article, '33123537', fulltext]
+    expect: &outline
+      /result/items/0/answer/card/pmid: '33123537'
+      /result/items/0/sections/fulltext/reason: bad-reply
+      /sources/1/source: pmc-oa
+      /sources/1/state: failed
+      /sources/1/reason: bad-reply
+  - mcp_call:
+      name: article
+      arguments:
+        action: get
+        get: {id: '33123537', section: fulltext}
+    expect: *outline
