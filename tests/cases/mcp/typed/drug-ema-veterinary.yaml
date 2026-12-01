@@ -10,7 +10,7 @@
         "arguments": {
           "action": "get",
           "get": {
-            "input": "EMEA/V/C/000131",
+            "id": "EMEA/V/C/000131",
             "source": "ema"
           }
         }

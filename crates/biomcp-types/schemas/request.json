@@ -4279,7 +4279,7 @@
     },
     {
       "additionalProperties": false,
-      "description": "Get drug and medicine details.",
+      "description": "Get drug or medicine.",
       "properties": {
         "civic_cursor": {
           "anyOf": [
@@ -4474,7 +4474,7 @@
     },
     {
       "additionalProperties": false,
-      "description": "Get drug and medicine details.",
+      "description": "Get drug or medicine.",
       "properties": {
         "command": {
           "const": "get-who-medicine",
@@ -4499,7 +4499,7 @@
     },
     {
       "additionalProperties": false,
-      "description": "Get drug and medicine details.",
+      "description": "Get drug or medicine.",
       "properties": {
         "command": {
           "const": "get-drug-markets",
