@@ -129,6 +129,7 @@
       "expect": {
         "/status": "complete",
         "/page/total": 0,
+        "/sources/0": {"omits": ["notices"]},
         "/next/0/kind": "disambiguate",
         "/next/0/args": ["search", "disease", "--limit", "50", "--source", "seer"]
       },

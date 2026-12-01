@@ -13,14 +13,20 @@
       ],
       "exit": 0,
       "full_output_bytes": true,
-      "max_bytes": 574,
+      "max_bytes": 717,
       "expect": {
         "/status": "complete",
         "/page/total": 0,
         "/page/returned": 0,
-        "/sources/0/state": "ok"
+        "/result/items": [],
+        "/sources/0/source": "seer",
+        "/sources/0/state": "ok",
+        "/sources/0/notices/0/message": "The SEER Explorer cancer-site catalog contains no sites.",
+        "/problems/*/field": {
+          "includes_all_of": ["catalog.publisher_date", "catalog.publisher_version"]
+        }
       }
     }
   ],
-  "verified": "The full CLI reply measures 499 bytes. The limit adds 15 percent."
+  "verified": "The full CLI reply is capped with room for the source notice."
 }
