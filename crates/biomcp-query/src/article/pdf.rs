@@ -1,5 +1,5 @@
 //! Explicit PDF download orchestration; the binary owns atomic file I/O.
-use super::sections::pdf::{download_candidate, load, pdf_error};
+use super::sections::pdf::{SAVE_SCOPE, download_candidate, load, pdf_error};
 use crate::{Ctx, Outcome, status};
 use biomcp_types::ReplyBody;
 
@@ -106,7 +106,7 @@ fn scope_refusal(query: &ArticlePdf, out: &mut Outcome) {
         source.set_status(biomcp_types::SourceStatus::Skipped(Some(
             Reason::OutOfScope,
         )));
-        source.guide("PDF saves support direct PDF URLs from permitted publishers. Semantic Scholar supplied a link outside that scope.");
+        source.guide(SAVE_SCOPE);
     }
     crate::status::item(out, false, false, false);
     out.body = (ArticlePdfResult {

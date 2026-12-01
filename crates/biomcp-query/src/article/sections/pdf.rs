@@ -76,7 +76,17 @@ fn save_step(input: &ArticleInput, section: &Section<PdfLink>, out: &mut Outcome
     let Section::Data { data, .. } = section else {
         return;
     };
-    if out.next.len() >= 5 || !download_candidate(input, data.url.as_str()) {
+    if !download_candidate(input, data.url.as_str()) {
+        if let Some(source) = out
+            .sources
+            .iter_mut()
+            .find(|s| s.source == Source::SemanticScholar)
+        {
+            source.guide(SAVE_SCOPE);
+        }
+        return;
+    }
+    if out.next.len() >= 5 {
         return;
     }
     let name = ArticlePdf::filename(input);
@@ -95,6 +105,9 @@ fn save_step(input: &ArticleInput, section: &Section<PdfLink>, out: &mut Outcome
         ));
     }
 }
+
+pub(in crate::article) const SAVE_SCOPE: &str = "PDF saves support direct PDF URLs from permitted publishers. \
+     Semantic Scholar supplied a link outside that scope.";
 
 /// A provider can label an HTML article page as an open PDF.
 pub(in crate::article) fn download_candidate(input: &ArticleInput, url: &str) -> bool {

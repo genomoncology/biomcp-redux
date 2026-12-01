@@ -46,38 +46,34 @@ pub(super) fn pubtator<'a>(
     entrez: Option<NcbiGeneId>,
     deadline: Deadline<'a>,
 ) -> ResultLeg {
+    if query.gene().is_some() && entrez.is_none() && !cx.fetch.disabled(Source::PubTator) {
+        return ResultLeg {
+            dropped: false,
+            problems: Vec::new(),
+            source: ArticleSource::Pubtator,
+            outcome: pubtator::gene_scope(),
+            items: Vec::new(),
+            dois: Vec::new(),
+            elapsed: Default::default(),
+            error: None,
+        };
+    }
     let leg = cx.fetch.leg(&pubtator::SPEC, deadline).fresh(cx.fresh);
     let start = leg.remaining();
     let term = pubtator::query_term(query, entrez);
-    let missing_gene =
-        query.gene().is_some() && entrez.is_none() && !cx.fetch.disabled(Source::PubTator);
-    let result = if missing_gene {
-        Ok(pubtator::Search {
-            ids: Vec::new(),
-            count: 0,
-            error: None,
-        })
-    } else {
-        pubtator::search(&leg, &term)
-    };
+    let result = pubtator::search(&leg, &term);
     let elapsed = start.saturating_sub(leg.remaining());
     let error = result
         .as_ref()
         .err()
         .copied()
         .or_else(|| result.as_ref().ok().and_then(|r| r.error));
-    let mut outcome = if missing_gene {
-        pubtator::gene_scope()
-    } else {
-        status::source(Source::PubTator, leg.finish(), error)
-    };
+    let mut outcome = status::source(Source::PubTator, leg.finish(), error);
     outcome.term = Text::new(&term).ok();
     let items = match result {
         Ok(reply) => {
-            if !missing_gene {
-                outcome.count = Some(reply.count);
-                outcome.retrieved_count = Some(reply.ids.len() as u32);
-            }
+            outcome.count = Some(reply.count);
+            outcome.retrieved_count = Some(reply.ids.len() as u32);
             reply
                 .ids
                 .into_iter()
