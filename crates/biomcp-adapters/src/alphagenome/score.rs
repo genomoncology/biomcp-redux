@@ -74,7 +74,7 @@ impl ScoreRequest {
     pub fn requested_interval(&self) -> Result<biomcp_types::AlphaGenomeInterval, BadReply> {
         let interval = self.request.interval.as_ref().ok_or(BadReply)?;
         Ok(biomcp_types::AlphaGenomeInterval {
-            chromosome: biodata::parse_chromosome(&interval.chromosome).map_err(|_| BadReply)?,
+            chromosome: interval.chromosome.parse().map_err(|_| BadReply)?,
             start: interval.start,
             end: interval.end,
             strand: biomcp_types::AlphaGenomeStrand::Unstranded,

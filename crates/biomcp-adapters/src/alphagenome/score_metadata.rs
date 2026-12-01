@@ -14,7 +14,7 @@ fn native<T: DeserializeOwned>(name: &str) -> Result<T, BadReply> {
 }
 pub(super) fn variant(value: &proto::Variant) -> Result<AlphaGenomeVariant, BadReply> {
     Ok(AlphaGenomeVariant {
-        chromosome: biodata::parse_chromosome(&value.chromosome).map_err(|_| BadReply)?,
+        chromosome: value.chromosome.parse().map_err(|_| BadReply)?,
         position: value.position,
         reference_bases: value.reference_bases.parse().map_err(|_| BadReply)?,
         alternate_bases: value.alternate_bases.parse().map_err(|_| BadReply)?,

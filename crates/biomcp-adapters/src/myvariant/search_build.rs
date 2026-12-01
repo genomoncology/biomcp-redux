@@ -5,12 +5,18 @@ use super::raw::{Hit, SourceChromosome, SourceSpan};
 use biodata::Build;
 
 pub(super) fn source_build(hit: &Hit) -> Option<Build> {
-    let (chromosome, expression) = hit.id.as_str().split_once(":g.")?;
+    let (reference, expression) = hit.id.as_str().split_once(":g.")?;
+    let contig = biodata::without_chr_prefix(reference);
     let SourceChromosome::Name(source_chromosome) = hit.chrom.as_ref()? else {
         return None;
     };
-    let chromosome = biodata::parse_chromosome(chromosome).ok()?;
-    if biodata::parse_chromosome(source_chromosome.as_str()).ok()? != chromosome {
+    let source = source_chromosome.as_str();
+    // Match native scaffolds as written, and compare primary chromosome aliases by identity.
+    if contig == reference
+        || (source != contig
+            && !biodata::parse_chromosome(contig)
+                .is_ok_and(|chromosome| biodata::parse_chromosome(source) == Ok(chromosome)))
+    {
         return None;
     }
     let (position, _) = literal_span(expression)?;
