@@ -49,8 +49,10 @@ fn run() -> Result<(), String> {
     fs::write(&ca, &stub.certificate).map_err(|e| e.to_string())?;
     env.config(&json!({"proxy":format!("http://{}",stub.address),"ca_bundle":ca}))
         .map_err(|e| e.to_string())?;
+    let keyless = Environment::new().map_err(|e| e.to_string())?;
+    register_key(&env)?;
     for stream in ["evidence", "assertions"] {
-        check(&env, stream, &root)?;
+        check(&env, &keyless, stream, &root)?;
     }
     let requests = stub.finish()?;
     fs::write(
@@ -66,7 +68,24 @@ fn run() -> Result<(), String> {
     }
     Ok(())
 }
-fn check(env: &Environment, stream: &str, root: &Path) -> Result<(), String> {
+fn register_key(env: &Environment) -> Result<(), String> {
+    let key = "synthetic-civic-context-key";
+    super::super::key_registration::invoke_without_keys(
+        env,
+        &["key", "set", "oncokb"],
+        &format!("{key}\n"),
+        0,
+        &[key],
+    )?;
+    Ok(())
+}
+
+fn check(
+    env: &Environment,
+    keyless: &Environment,
+    stream: &str,
+    root: &Path,
+) -> Result<(), String> {
     let args = [
         "get",
         "drug",
@@ -97,6 +116,28 @@ fn check(env: &Environment, stream: &str, root: &Path) -> Result<(), String> {
         }
     }
     verify(&result, stream)?;
+    let without_key = proof::retained_both(
+        keyless,
+        &replay_args,
+        0,
+        &root.join(format!("keyless-{stream}")),
+    )?;
+    let path = format!("/result/civic/data/{stream}/records/0/oncokb_lookup");
+    let has_step = without_key
+        .get("next")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .any(|step| {
+            step.get("args")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .any(|word| word == "oncokb")
+        });
+    if has_step || without_key.pointer(&path).is_some() {
+        return Err("a CIViC reply offers an OncoKB lookup without a key".into());
+    }
     let size = super::super::source_terms::size(&result, "")?;
     use std::io::Write;
     writeln!(

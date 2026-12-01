@@ -329,7 +329,7 @@ const ALLOWED: &[(&str, &str)] = &[
     ),
     (
         "crates/biomcp-fetch/tests/bundle/rejections.rs",
-        "Exercise rejected source rows, persisted revalidation and old-store migration through the public transport API.",
+        "Exercise rejected source rows, persisted revalidation and skipping outdated bundle predecessors through the public transport API.",
     ),
     (
         "crates/biomcp-fetch/tests/bundle/rows.rs",

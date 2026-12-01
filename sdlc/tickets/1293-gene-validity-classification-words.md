@@ -1,6 +1,7 @@
 # 1293 — gene-validity-classification-words
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 9677f9078c7ccea6f75561a132a6b24b4777dafa
 
 Milestone: 10
 

@@ -132,6 +132,7 @@ pub(super) fn read<'a>(
     filter_stored_text(cx, store, id, &mut rows, out)?;
     super::access::mark_licenses(query, &mut rows, &answered);
     finish(query, pool, rows, out);
+    sort_step(query, pool, store, out);
     for source in failed_lookups {
         super::access::failed(source, out);
         if !out.next.iter().any(|step| step.0 == StepKind::Fresh) {
@@ -294,16 +295,23 @@ fn finish(query: Cursor<'_>, pool: &Pool, rows: Vec<StoredItem>, out: &mut Outco
             out,
         );
     }
-    if let Cursor::Search(search) = query
-        && search.sort() != ArticleSort::Citations
-    {
-        out.next.push(crate::next::Step::run(
-            StepKind::Sort,
-            &super::next::search_sources(search),
-            Request::SearchArticle(search.ordered(ArticleSort::Citations)),
-            false,
-        ));
+}
+
+fn sort_step(query: Cursor<'_>, pool: &Pool, store: &Store<'_>, out: &mut Outcome) {
+    let Cursor::Search(search) = query else {
+        return;
+    };
+    if search.sort() == ArticleSort::Citations || !super::order::can_suggest(pool, store) {
+        return;
     }
+    let mut sources = super::next::search_sources(search);
+    sources.push(Source::Icite);
+    out.next.push(crate::next::Step::run(
+        StepKind::Sort,
+        &sources,
+        Request::SearchArticle(search.ordered(ArticleSort::Citations)),
+        false,
+    ));
 }
 
 /// One searched source's own count when it matched more than the retrieved window holds.

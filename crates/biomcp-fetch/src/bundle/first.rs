@@ -97,19 +97,6 @@ fn publisher_refusal(error: RequestError) -> Option<(u16, Option<Duration>)> {
         .map(|status| (status, error.retry_after))
 }
 
-pub(crate) fn initialize_reason(tx: &rusqlite::Transaction<'_>) -> Result<(), CacheError> {
-    let installed: bool = tx.query_row(
-        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('bundle_first_read') WHERE name='reason')",
-        [],
-        |row| row.get(0),
-    ).map_err(db_error)?;
-    if !installed {
-        tx.execute("ALTER TABLE bundle_first_read ADD COLUMN reason TEXT", [])
-            .map_err(db_error)?;
-    }
-    Ok(())
-}
-
 impl Cache {
     fn admit_first(&self, name: &str, budget: Deadline<'_>) -> Result<Admission, CacheError> {
         self.write_sql(budget, |connection| {

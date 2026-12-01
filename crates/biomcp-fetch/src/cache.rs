@@ -6,7 +6,7 @@ mod admission;
 mod contention;
 mod schema;
 pub use schema::{SchemaOwner, check_owners};
-pub(crate) use schema::{check_current_owners, check_predecessor, db_error};
+pub(crate) use schema::{check_current_owners, db_error, predecessor_is_current};
 #[expect(
     clippy::disallowed_types,
     reason = "Share bounded transport state across the request owners named by this module"
@@ -18,7 +18,7 @@ use std::{
 };
 
 /// Transport SQLite schema version checked by other owners of the shared database.
-pub const VERSION: u32 = 9;
+pub const VERSION: u32 = 10;
 /// Compatible cache namespace used by callers when naming shared cache files.
 pub const CACHE_NAMESPACE_VERSION: u32 = 1;
 const OWNER: &str = "biomcp-fetch";
@@ -120,10 +120,9 @@ impl Cache {
         // processes, so waiting openers never hold up the one doing setup.
         let deadline = Deadline::start(OPEN_WAIT, None);
         let _setup = setup_lock(path, deadline)?;
-        step("owners", &mut connection, deadline, |connection| {
-            check_owners(connection, owners)
+        step("initialize", &mut connection, deadline, |connection| {
+            Self::initialize(connection, owners)
         })?;
-        step("initialize", &mut connection, deadline, Self::initialize)?;
         // Ownership is validated before changing the file's journal mode.
         retry_wal(&connection, deadline, || enable_wal(&connection, deadline))?;
         Ok(Self(

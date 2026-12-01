@@ -1,6 +1,7 @@
 # 1280 — drop-cache-migrations
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 99ea7c2b07546d3ce431a177a53bce15f4212046
 
 Milestone: 10
 
