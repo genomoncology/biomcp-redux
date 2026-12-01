@@ -237,6 +237,30 @@ pub(crate) fn mondo(
     }
     Some(card.returned_id)
 }
+/// MONDO's own obsolete flag and stated replacements for the record read.
+pub(crate) fn obsolete(card: &biomcp_types::DiseaseCard) -> Option<String> {
+    if card.obsolete != Some(true) {
+        return None;
+    }
+    let replacement: Vec<String> = card
+        .replaced_by
+        .iter()
+        .flatten()
+        .map(ToString::to_string)
+        .collect();
+    Some(if replacement.is_empty() {
+        format!(
+            "MONDO marks {} obsolete and names no replacement.",
+            card.returned_id
+        )
+    } else {
+        format!(
+            "MONDO marks {} obsolete and names {} as its replacement.",
+            card.returned_id,
+            replacement.join(", ")
+        )
+    })
+}
 /// Plain MyDisease notices: the cross-reference that named a record read for another reply, and a
 /// cross-referenced record that MONDO marks obsolete.
 fn notices(out: &mut Outcome, card: &biomcp_types::DiseaseCard, mapping: bool) {
@@ -251,26 +275,7 @@ fn notices(out: &mut Outcome, card: &biomcp_types::DiseaseCard, mapping: bool) {
             card.requested_id, card.returned_id, alias.predicate, alias.object.id
         ));
     }
-    if card.obsolete == Some(true) {
-        let replacement: Vec<String> = card
-            .replaced_by
-            .iter()
-            .flatten()
-            .map(ToString::to_string)
-            .collect();
-        messages.push(if replacement.is_empty() {
-            format!(
-                "MONDO marks {} obsolete and names no replacement.",
-                card.returned_id
-            )
-        } else {
-            format!(
-                "MONDO marks {} obsolete and names {} as its replacement.",
-                card.returned_id,
-                replacement.join(", ")
-            )
-        });
-    }
+    messages.extend(obsolete(card));
     if let Some(source) = out
         .sources
         .iter_mut()

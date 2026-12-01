@@ -2,10 +2,7 @@
 use super::{empty, problem, recovery};
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::ols;
-use biomcp_types::{
-    PhenotypeAncestor, PhenotypeAncestors, PhenotypeGet, PhenotypeSection, ReplyBody, Request,
-    Source, StepKind,
-};
+use biomcp_types::{PhenotypeAncestors, PhenotypeGet, ReplyBody, Request, Source};
 pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
@@ -20,9 +17,11 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
         Ok(Some(page)) => {
             out.include_refusals(page.refusals);
             out.problems.extend(page.problems);
-            // OLS returned the term: a root or obsolete term has no ancestors but is not absent.
             let items = super::sections::page(&mut out, q, &page.items);
-            replacements(&mut out, &page.replaced_by);
+            if page.obsolete {
+                let ids = super::obsolete::ols_ids(&mut out, &page.replaced_by);
+                super::obsolete::apply(&mut out, q, Source::Ols, "OLS", &ids);
+            }
             out.body = (PhenotypeAncestors {
                 items,
                 obsolete: page.obsolete.then_some(true),
@@ -42,29 +41,4 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
     recovery(&mut out, Request::GetPhenotype(q.clone()));
     command.finish(deadline.remaining());
     out
-}
-/// An obsolete term has no ancestors; its named replacement does.
-fn replacements(out: &mut Outcome, terms: &[PhenotypeAncestor]) {
-    for term in terms {
-        // A replacement outside HP gets no step, only a next-step problem; the reply still names it.
-        let id = crate::next::checked(
-            term.id.to_string().parse::<biodata::HpId>(),
-            Source::Ols,
-            &mut out.problems,
-        );
-        let request = id.and_then(|id| {
-            crate::next::checked(
-                PhenotypeGet::new(id).with_section(PhenotypeSection::Ancestors),
-                Source::Ols,
-                &mut out.problems,
-            )
-        });
-        if let Some(request) = request {
-            out.next.push(crate::next::Step::new(
-                StepKind::Section,
-                &[Source::Ols],
-                super::run(Request::GetPhenotype(request)),
-            ));
-        }
-    }
 }
