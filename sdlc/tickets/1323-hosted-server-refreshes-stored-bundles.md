@@ -1,6 +1,7 @@
 # 1323 — hosted-server-refreshes-stored-bundles
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 5159e8ce221d0453446acab0508272a88aebad86
 
 Milestone: 10
 

@@ -44,6 +44,8 @@ const fn summary(name: &'static str, path: &'static str) -> Bundle<SummaryRow> {
     }
 }
 
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&ADULT, &PEDIATRIC];
+
 /// Age context of a published summary.
 #[derive(Clone, Copy, Debug)]
 pub enum Context {
