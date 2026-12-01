@@ -62,9 +62,13 @@ fn hosted_help_computes_excluded_sources_once() {
     let context = crate::command::Context::new(&globals, &fetch, &root, &settings);
     let params = json!({"name": "help", "arguments": {"command": "relations"}});
     EXCLUDED.with(|count| count.set(0));
-    let Some(Ok(call)) =
-        super::typed::parse(context, &params, crate::config::ToolMode::Typed, false, true)
-    else {
+    let Some(Ok(call)) = super::typed::parse(
+        context,
+        &params,
+        crate::config::ToolMode::Typed,
+        false,
+        true,
+    ) else {
         panic!("typed help call was refused");
     };
     let completed = super::research::execute(&call, context, true).unwrap();
