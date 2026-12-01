@@ -265,9 +265,10 @@ pub fn edges(
             }),
         )?
         .value;
+    let withheld = references && raw.elided("references");
     let data = raw.data.ok_or(biomcp_fetch::SourceError {
         source: biomcp_types::Source::SemanticScholar,
-        reason: if references && raw.elided("references") {
+        reason: if withheld {
             biomcp_types::Reason::OutOfScope
         } else {
             biomcp_types::Reason::Unavailable
