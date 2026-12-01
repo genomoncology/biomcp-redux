@@ -77,6 +77,7 @@ CASE_TRIALS = (
     'drug-who-medicines/drug/who-pq-chembl-stalled.yaml',
     'fda-document-text/pdf-read-stopped-at-memory-cap',
     'fda-document-text/pdf-read-stopped-at-time-limit',
+    'gene-bundle/gene/hgnc-first-read-deadline.yaml',
     'gene-clinvar/gene/sections/clinvar-budget.yaml',
     'gene-constraint/timed-out-first-read-asks-for-sync',
     'gene-protein/gene/sections/sequential-sources.yaml',

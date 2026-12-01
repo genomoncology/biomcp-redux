@@ -268,6 +268,7 @@ tests/cases/article/fulltext/pmid-detail-deadline.yaml	1	command_timeout_seconds
 tests/cases/drug/sync-time-limit-raised.yaml	1	sync_timeout_seconds 3	product cases/bundle-sync-time-limit/drug/sync-time-limit-raised.yaml: exercises the configured deadline in replay
 tests/cases/drug/sync-time-limit.yaml	1	sync_timeout_seconds 1	product cases/bundle-sync-time-limit/drug/sync-time-limit.yaml: exercises the configured deadline in replay
 tests/cases/drug/who-pq-chembl-stalled.yaml	1	command_timeout_seconds 15	product cases/drug-who-medicines/drug/who-pq-chembl-stalled.yaml: exercises the configured deadline in replay
+tests/cases/gene/hgnc-first-read-deadline.yaml	1	command_timeout_seconds 1	product cases/gene-bundle/gene/hgnc-first-read-deadline.yaml: expires the first HGNC read in replay and checks the sync recovery
 tests/cases/gene/sections/clinvar-budget.yaml	1	command_timeout_seconds 1	product cases/gene-clinvar/gene/sections/clinvar-budget.yaml: exercises the configured deadline in replay
 tests/cases/search/drug-names/budget-label.yaml	1	command_timeout_seconds 9	product cases/drug-name-search/search/drug-names/budget-label.yaml: exercises the configured deadline in replay
 tests/cases/search/drug-names/budget.yaml	1	command_timeout_seconds 2	product cases/drug-name-search/search/drug-names/budget.yaml: exercises the configured deadline in replay
