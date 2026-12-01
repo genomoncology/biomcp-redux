@@ -96,7 +96,7 @@ fn chembl_records(
     };
     let mut records: Vec<ChemblRecord> = Vec::new();
     let mut refusals = crate::Refusal::None;
-    let exact = |s: &str| DrugNameMatch::same_name(s, query);
+    let exact = |s: &str| DrugNameMatch::same_identity(s, query);
     for hit in page.hits {
         problems.record = None;
         let Some(hit) = problems.field("_id", Some(hit)) else {
@@ -133,7 +133,7 @@ fn chembl_records(
                 if let Some(name) = problems.text("chembl.molecule_synonyms", Some(value))
                     && !names
                         .iter()
-                        .any(|seen| DrugNameMatch::same_name(seen.as_str(), value))
+                        .any(|seen| biomcp_types::same_spelling(seen.as_str(), value))
                 {
                     names.push(name);
                 }

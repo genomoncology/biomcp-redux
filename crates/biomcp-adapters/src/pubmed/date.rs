@@ -1,4 +1,5 @@
 //! Date precision retained from PubMed summaries and article records.
+use crate::source_date::{month, named_date};
 use biodata::PartialDate;
 use biomcp_fetch::BadReply;
 
@@ -7,8 +8,7 @@ pub(super) fn date(s: &str) -> Result<PartialDate, BadReply> {
     if is_period(period)? {
         return retained_year(year);
     }
-    let month = period.map(month).transpose()?;
-    PartialDate::new(year, month, day).map_err(|_| BadReply)
+    named_date(year, period, day)
 }
 
 /// A season or same-year month range supplies year precision.
@@ -21,20 +21,14 @@ pub(super) fn period_date(s: &str) -> Result<PartialDate, BadReply> {
     }
 }
 
-fn parts(s: &str) -> Result<(u16, Option<&str>, Option<u8>), BadReply> {
+fn parts(s: &str) -> Result<(&str, Option<&str>, Option<&str>), BadReply> {
     let mut words = s.split_whitespace();
-    let year = words
-        .next()
-        .ok_or(BadReply)?
-        .parse()
-        .map_err(|_| BadReply)?;
+    let year = words.next().ok_or(BadReply)?;
     let period = words.next();
-    let day = words
-        .next()
-        .map(str::parse)
-        .transpose()
-        .map_err(|_| BadReply)?;
-    if words.next().is_some() || day.is_some_and(|day| !(1..=31).contains(&day)) {
+    let day = words.next();
+    if words.next().is_some()
+        || day.is_some_and(|value| !value.parse::<u8>().is_ok_and(|day| (1..=31).contains(&day)))
+    {
         return Err(BadReply);
     }
     Ok((year, period, day))
@@ -52,21 +46,9 @@ fn is_period(value: Option<&str>) -> Result<bool, BadReply> {
     if first.len() != 3 || last.len() != 3 {
         return Ok(false);
     }
-    Ok(month(first)? <= month(last)?)
+    Ok(month(first).ok_or(BadReply)? <= month(last).ok_or(BadReply)?)
 }
 
-fn retained_year(year: u16) -> Result<PartialDate, BadReply> {
-    PartialDate::new(year, None, None).map_err(|_| BadReply)
-}
-
-pub(super) fn month(value: &str) -> Result<u8, BadReply> {
-    value.parse().or_else(|_| {
-        let index = [
-            "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-        ]
-        .iter()
-        .position(|m| *m == value)
-        .ok_or(BadReply)?;
-        u8::try_from(index + 1).map_err(|_| BadReply)
-    })
+fn retained_year(year: &str) -> Result<PartialDate, BadReply> {
+    named_date(year, None, None)
 }

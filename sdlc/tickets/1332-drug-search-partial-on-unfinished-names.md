@@ -1,6 +1,7 @@
 # 1332 — drug-search-partial-on-unfinished-names
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 2b3efbcf92abb09872a1c49a6259daf29ecd9829
 
 Milestone: 10
 
