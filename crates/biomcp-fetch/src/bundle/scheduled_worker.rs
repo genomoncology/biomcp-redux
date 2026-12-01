@@ -26,8 +26,17 @@ impl ScheduledRefresh {
         let stop = cancel.clone();
         let schedule: Vec<_> = bundles
             .filter(|bundle| {
-                let (spec, _, fresh) = bundle.declaration();
-                !fetch.disabled(spec.source) && fresh.seconds().is_some_and(|seconds| seconds > 0)
+                let (spec, name, fresh) = bundle.declaration();
+                if fetch.disabled(spec.source) {
+                    return false;
+                }
+                // A zero period would make the loop refresh without waiting, even under an override.
+                let periodic = fresh.seconds().is_some_and(|seconds| seconds > 0);
+                if !periodic {
+                    log(json!({"event":"hosted_bundle_refresh","outcome":"skipped",
+                        "source":spec.source,"bundle":name,"reason":"no-refresh-period"}));
+                }
+                periodic
             })
             .map(|bundle| (Instant::now(), bundle))
             .collect();

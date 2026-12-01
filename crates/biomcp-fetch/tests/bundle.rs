@@ -71,6 +71,33 @@ fn sync_reply(
 }
 #[test]
 fn nonpositive_declarations_do_not_start_refresh_work() {
+    // The scheduler reports skipped bundles on the process's stderr.
+    let environment = child_environment::new().unwrap();
+    let output =
+        child_environment::command(&std::env::current_exe().unwrap(), environment.path(), &[])
+            .args(["--exact", "nonpositive_declarations_child", "--nocapture"])
+            .env("NONPOSITIVE_CHILD", "1")
+            .output()
+            .unwrap();
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(output.status.success(), "{stderr}");
+    let skipped = stderr
+        .lines()
+        .filter(|line| {
+            serde_json::from_str::<serde_json::Value>(line).is_ok_and(|event| {
+                event["outcome"] == "skipped"
+                    && event["bundle"] == "genes"
+                    && event["reason"] == "no-refresh-period"
+            })
+        })
+        .count();
+    assert_eq!(skipped, 2, "{stderr}");
+}
+#[test]
+fn nonpositive_declarations_child() {
+    if std::env::var_os("NONPOSITIVE_CHILD").is_none() {
+        return;
+    }
     for (fresh, interval) in [
         (Freshness::Days(0), None),
         (Freshness::Never, Some(Duration::from_secs(10))),
@@ -95,10 +122,7 @@ fn nonpositive_declarations_do_not_start_refresh_work() {
         let bundles: [&'static dyn ScheduledBundle; 2] =
             [Box::leak(Box::new(excluded)), Box::leak(Box::new(active))];
         let _scheduler = ScheduledRefresh::start(&fetch, bundles.into_iter(), interval).unwrap();
-        let request = server
-            .requests
-            .recv_timeout(Duration::from_secs(15))
-            .unwrap();
+        let request = server.next();
         assert!(
             request.text.starts_with("GET /active "),
             "scheduled a nonpositive declaration: {}",
