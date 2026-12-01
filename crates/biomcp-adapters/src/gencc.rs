@@ -64,12 +64,13 @@ pub fn gene(
     id: HgncId,
     symbol: &GeneSymbol,
 ) -> Result<Mapped<Option<GenccGene>>, RequestError> {
-    let (mut rows, _) = leg.stored_rows(&SUBMISSIONS, Find::Exact(KeyKind::Id, &id.to_string()))?;
-    let (rejected, _) = leg.stored_rows(
+    let (rows, _) = leg.stored_rows(
         &SUBMISSIONS,
-        Find::Exact(KeyKind::Symbol, &rejected_key(symbol)),
+        Find::Then(
+            &Find::Exact(KeyKind::Id, &id.to_string()),
+            &Find::Exact(KeyKind::Symbol, &rejected_key(symbol)),
+        ),
     )?;
-    rows.extend(rejected);
     let mut problems = Vec::new();
     let mut refusals = crate::Refusal::None;
     let submissions: Box<[_]> = rows
@@ -211,6 +212,8 @@ impl Submission {
 fn rejected_key(symbol: &GeneSymbol) -> String {
     format!("rejected-hgnc:{symbol}")
 }
+
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&SUBMISSIONS];
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;

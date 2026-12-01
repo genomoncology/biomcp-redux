@@ -18,6 +18,9 @@ const SET: BundleSet<Native> = BundleSet {
         format: None,
     }],
 };
+
+pub(super) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&SET];
+
 pub(super) fn read(
     leg: &Leg<'_>,
     find: Find<'_>,

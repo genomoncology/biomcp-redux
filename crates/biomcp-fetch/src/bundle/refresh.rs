@@ -1,7 +1,21 @@
 //! Server-owned bundle refreshes retain the ordinary publisher lock and quotas.
 use super::{Bundle, Row};
-use crate::{BundleRefresh, Leg};
+use crate::{BundleRefresh, Cancellation, Fetch, Leg};
 use std::{io::Write, thread::JoinHandle};
+
+impl Fetch {
+    /// Retain automatic stale refreshes until the last server transport is dropped.
+    /// One-shot commands keep their synchronous read behavior.
+    pub fn with_background_refresh(mut self) -> Self {
+        if self.background_refresh.is_none() {
+            self.background_refresh = Some(std::sync::Arc::new(BundleRefresh {
+                cancellation: Cancellation::new(None),
+                running: Default::default(),
+            }));
+        }
+        self
+    }
+}
 
 impl Leg<'_> {
     pub(super) fn background_read<R: Row>(&self, bundle: &Bundle<R>) -> bool {

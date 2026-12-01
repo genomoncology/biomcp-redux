@@ -255,7 +255,7 @@ fn hosted() -> Check {
         false,
         &globals,
     )?;
-    // A hosted pinned snapshot answers complete and states the local copy's date.
+    // A hosted stored snapshot answers complete and states the local copy's date.
     recovery(&reply, "ok")?;
     if !reply.to_string().contains("Local copy retrieved ") {
         return Err(format!("hosted reply omits the local copy date: {reply}"));
