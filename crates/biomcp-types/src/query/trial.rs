@@ -558,9 +558,7 @@ impl TrialSource {
 
 pub(super) mod validation;
 fn words(text: &str) -> Vec<&str> {
-    text.split(|c: char| !c.is_alphanumeric())
-        .filter(|word| !word.is_empty())
-        .collect()
+    crate::alphanumeric_words(text).collect()
 }
 /// Check a --lat/--lon point in degrees, as trial search and trial get both read it.
 pub(super) fn point(lat: &Text, lon: &Text) -> Result<(f64, f64), crate::QueryInvalid> {

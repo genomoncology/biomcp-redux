@@ -380,7 +380,7 @@ fn with_other_names(
 ) -> Found {
     if names
         .iter()
-        .all(|name| DrugNameMatch::same_name(name.as_str(), input.as_str()))
+        .all(|name| biomcp_types::same_spelling(name.as_str(), input.as_str()))
     {
         return Found::Nothing;
     }

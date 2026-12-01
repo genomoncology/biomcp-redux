@@ -1,5 +1,5 @@
 //! Summarize FDA date cells while preserving every distinct published value.
-use super::decode::MONTHS;
+use crate::source_date::named_date;
 use biodata::PartialDate;
 use biomcp_fetch::BadReply;
 
@@ -72,23 +72,11 @@ fn calendar_date(cell: &str) -> Result<PartialDate, BadReply> {
         let (month, year) = rest.split_once('-').ok_or(BadReply)?;
         (month, day, year)
     };
-    let month = MONTHS
-        .iter()
-        .position(|name| {
-            name.eq_ignore_ascii_case(month)
-                || name
-                    .get(..3)
-                    .is_some_and(|short| short.eq_ignore_ascii_case(month))
-        })
-        .ok_or(BadReply)?
-        + 1;
-    let day = day.parse().map_err(|_| BadReply)?;
-    let year_number = year.parse::<u16>().map_err(|_| BadReply)?;
-    // Two-digit years in the historical FDA export refer to 21st-century biosimilar dates.
+    // The historical FDA export writes some years in two digits; they are 21st-century biosimilar dates.
     let year = if year.len() == 2 {
-        2000 + year_number
+        format!("20{year}")
     } else {
-        year_number
+        year.to_owned()
     };
-    PartialDate::new(year, Some(month as u8), Some(day)).map_err(|_| BadReply)
+    named_date(&year, Some(month), Some(day))
 }
