@@ -59,22 +59,8 @@ pub(super) fn prepare(
         }
     }
     // Empty metadata study sections retain their successfully loaded study identity.
-    if control == "empty" && owner.feature != "study-get" {
-        if step
-            .run
-            .as_ref()
-            .is_some_and(|args| args.first().is_some_and(|arg| arg == "search"))
-        {
-            step.expect.insert("/status".into(), json!("complete"));
-        } else if owner.feature == "phenotype-associations" || owner.feature == "disease-monarch" {
-            // Monarch's recorded entity read confirms the ID, so no rows is complete (0929, 0940).
-            step.expect.insert("/status".into(), json!("complete"));
-        } else {
-            step.exit = 1;
-            if owner.feature == "disease-seer" {
-                step.expect.insert("/status".into(), json!("absent"));
-            }
-        }
+    if control == "empty" {
+        expect_empty(owner, &mut step);
     }
     let wire = if owner.string {
         json!(body.to_string()).to_string()
@@ -82,6 +68,68 @@ pub(super) fn prepare(
         body.to_string()
     };
     Ok((step, wire))
+}
+
+fn expect_empty(owner: &Owner, step: &mut Step) {
+    let (source, notice) = match owner.name {
+        "chembl-search" => ("chembl", None),
+        "mychem-search" => ("mychem", None),
+        "monarch-disease" => (
+            "monarch",
+            Some("Monarch includes gene associations for descendant diseases."),
+        ),
+        "monarch-phenotype" => (
+            "monarch",
+            Some("Monarch reads only direct links to this phenotype."),
+        ),
+        "cellosaurus-candidates" => {
+            step.expect.extend([
+                ("/sources/0/source".into(), json!("cellosaurus")),
+                ("/sources/0/state".into(), json!("ok")),
+                ("/page/offset".into(), json!(0)),
+                ("/page/total".into(), json!(0)),
+            ]);
+            return;
+        }
+        // Empty metadata sections retain their successfully loaded study identity.
+        _ if owner.feature == "study-get" => return,
+        _ => {
+            step.exit = 1;
+            if owner.feature == "disease-seer" {
+                step.expect.insert("/status".into(), json!("absent"));
+            }
+            return;
+        }
+    };
+    step.expect.extend([
+        ("/status".into(), json!("complete")),
+        ("/sources/0/source".into(), json!(source)),
+        ("/sources/0/state".into(), json!("ok")),
+    ]);
+    if let Some(notice) = notice {
+        step.expect.insert(
+            "/sources/0/notices/*/message".into(),
+            json!({"includes": notice}),
+        );
+    } else {
+        step.expect.insert("/sources/0/count".into(), json!(0));
+    }
+}
+
+pub(super) fn check_short_cellosaurus_page(
+    owner: &Owner,
+    control: &str,
+    result: &Value,
+) -> Result<(), String> {
+    // Cellosaurus supplies neither a count nor a scope notice for this name search.
+    // The stub's empty first window and the single-request check prove completeness.
+    if owner.name == "cellosaurus-candidates"
+        && control == "empty"
+        && result.pointer("/status").and_then(Value::as_str) != Some("complete")
+    {
+        return Err(format!("expected a complete empty first window: {result}"));
+    }
+    Ok(())
 }
 
 pub(super) fn kinds(owner: &Owner) -> &'static [&'static str] {

@@ -99,6 +99,7 @@ fn check(owner: &Owner) -> Result<(), String> {
                 None,
                 None,
             )
+            .and_then(|result| controls::check_short_cellosaurus_page(owner, control, &result))
             .map_err(|error| format!("{} {control} call {}: {error}", owner.name, index + 1))?;
         }
         let requests = stub.finish()?;
