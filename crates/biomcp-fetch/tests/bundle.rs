@@ -196,6 +196,9 @@ fn source_failure_retains_stale_rows_but_local_errors_do_not() {
         Err(biomcp_fetch::RequestError::Cache(_))
     ));
 }
+#[path = "bundle/recorded.rs"]
+mod recorded;
+
 #[test]
 fn recording_replay_replaces_warm_case_rows_once_and_ignores_user_cache() {
     let server = support::Server::new();
@@ -213,16 +216,7 @@ fn recording_replay_replaces_warm_case_rows_once_and_ignores_user_cache() {
         ..Default::default()
     })
     .unwrap();
-    std::thread::scope(|scope| {
-        let call = scope.spawn(|| {
-            let leg = record.leg(b.spec, record.deadline(machine_wait(CAPTURE_WAIT)));
-            leg.rows(&b, Find::Exact(KeyKind::Symbol, "NEW"))
-        });
-        let request = server.next();
-        assert!(!request.text.to_ascii_lowercase().contains("if-"));
-        request.respond(200, "", "symbol\tband\tname\nNEW\t9p\t\"tab\\line\"\n");
-        assert_eq!(call.join().unwrap().unwrap().len(), 1);
-    });
+    recorded::record_while_cache_refreshes(&server, &b, &initial, &record);
     drop(record);
     let case = biomcp_fetch::ReplayCache::temporary().unwrap();
     let recording = recording_path(&capture);
@@ -274,6 +268,7 @@ fn recording_replay_replaces_warm_case_rows_once_and_ignores_user_cache() {
     );
     assert!(server.requests.try_recv().is_err());
 }
+
 struct Child {
     process: std::process::Child,
     _environment: tempfile::TempDir,

@@ -473,7 +473,7 @@ impl Leg<'_> {
         limit.min(source_limit)
     }
 }
-fn fresh_until<R: Row>(b: &Bundle<R>, retrieved: i64) -> i64 {
+pub(super) fn fresh_until<R: Row>(b: &Bundle<R>, retrieved: i64) -> i64 {
     retrieved.saturating_add(i64::try_from(b.fresh.seconds().unwrap_or(0)).unwrap_or(i64::MAX))
 }
 fn meta<R: Row>(
