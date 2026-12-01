@@ -24,3 +24,8 @@ steps:
         sequence: {isoform: Q91ZD1-2}
     is_error: true
     expect: *refusal
+  - run: [protein, sequence, Q8N726-2]
+    expect:
+      /status: complete
+      /result/sequence/accession: Q8N726-2
+      /result/sequence/length: 85
