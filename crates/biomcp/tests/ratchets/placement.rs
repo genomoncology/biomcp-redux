@@ -293,7 +293,7 @@ const ALLOWED: &[(&str, &str)] = &[
     ),
     (
         "crates/biomcp-adapters/src/who_pq/raw_tests.rs",
-        "Map WHO Date of Prequalification cells and the shared private source date rule without a source export.",
+        "Map WHO prequalification date cells and the shared private source date rule.",
     ),
     (
         "crates/biomcp-fetch/src/xml_tests.rs",
