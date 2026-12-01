@@ -5,6 +5,7 @@ verified: BioMCP recorded the public openFDA drug-label and Drugs@FDA replies an
 replay: drug/label-combination-ingredient
 steps:
   - run: [get, drug, sacubitril, label, --label-section, boxed_warning]
+    mcp: [get, drug, sacubitril, label, --label-section, boxed_warning]
     exit: 1
     expect:
       /status: absent
