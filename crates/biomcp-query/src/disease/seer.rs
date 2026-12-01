@@ -23,37 +23,51 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DiseaseSearch) -> Outcome {
         })
         .with_query(query.clone()),
     );
-    out.sources
-        .push(status::source(Source::Seer, leg.finish(), error));
-    out.local = error.and_then(status::local);
-    if let Ok(page) = reply {
-        out.include_refusals(page.window.refusals());
-        let total = page.window.total().unwrap_or(0);
-        let returned = page.window.rows.len() as u32;
-        out.page = Some(page_info(query.offset(), returned, total));
-        if let Some(offset) = page.window.next_offset() {
-            out.next.push(crate::next::Step::new(
-                StepKind::Page,
-                &[biomcp_types::Source::Seer],
-                run(Request::SearchDisease(query.at_offset(offset))),
-            ));
-        }
-        if query.text().is_some() && total == 0 {
-            list_sites(&mut out);
-        }
-        out.problems.extend(page.problems);
-        out.body = (DiseaseSites {
-            items: page.window.rows.into(),
-            components: Box::default(),
-            fetched: fetched(page.metadata.fetched),
-            selectors: page.selectors,
-        })
-        .with_query(query.clone());
-        crate::status::search(&mut out);
+    let mut source = status::source(Source::Seer, leg.finish(), error);
+    if reply
+        .as_ref()
+        .is_ok_and(|catalog| catalog.catalog_total == 0)
+    {
+        source.count = Some(0);
+    }
+    out.sources.push(source);
+    match reply {
+        Ok(catalog) => include_catalog(&mut out, query, catalog.page),
+        Err(error) => out.local = status::local(error),
     }
     command.finish(deadline.remaining());
     out
 }
+fn include_catalog(
+    out: &mut Outcome,
+    query: &DiseaseSearch,
+    page: seer::Page<biomcp_types::DiseaseSite>,
+) {
+    out.include_refusals(page.window.refusals());
+    let total = page.window.total().unwrap_or(0);
+    let returned = page.window.rows.len() as u32;
+    out.page = Some(page_info(query.offset(), returned, total));
+    if let Some(offset) = page.window.next_offset() {
+        out.next.push(crate::next::Step::new(
+            StepKind::Page,
+            &[biomcp_types::Source::Seer],
+            run(Request::SearchDisease(query.at_offset(offset))),
+        ));
+    }
+    if query.text().is_some() && total == 0 {
+        list_sites(out);
+    }
+    out.problems.extend(page.problems);
+    out.body = (DiseaseSites {
+        items: page.window.rows.into(),
+        components: Box::default(),
+        fetched: fetched(page.metadata.fetched),
+        selectors: page.selectors,
+    })
+    .with_query(query.clone());
+    crate::status::search(out);
+}
+
 /// Preserve source stage or annual rows behind an explicit native site selection.
 pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &biodata::Text) -> Outcome {
     let mut out = empty_get(query);
@@ -149,7 +163,7 @@ fn named_site(
     Option<biomcp_fetch::RequestError>,
 ) {
     match seer::catalog_named(leg, Some(id.as_str()), u32::MAX, 0) {
-        Ok(page) => {
+        Ok(seer::CatalogPage { page, .. }) => {
             let exact: Vec<_> = page
                 .window
                 .rows

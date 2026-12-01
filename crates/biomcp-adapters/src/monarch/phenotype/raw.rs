@@ -23,6 +23,7 @@ pub(super) struct Node {
     pub narrow_synonym: Option<Box<[Box<str>]>>,
     pub related_synonym: Option<Box<[Box<str>]>>,
     pub xref: Option<Box<[biodata::Curie]>>,
+    pub xref_null: bool,
     pub node_hierarchy: Option<Hierarchy>,
 }
 #[derive(Debug, Deserialize)]
@@ -43,8 +44,18 @@ pub(super) struct ReceivedNode {
     pub broad_synonym: Option<crate::raw::Field<Vec<crate::raw::Field<Box<str>>>>>,
     pub narrow_synonym: Option<crate::raw::Field<Vec<crate::raw::Field<Box<str>>>>>,
     pub related_synonym: Option<crate::raw::Field<Vec<crate::raw::Field<Box<str>>>>>,
-    pub xref: Option<crate::raw::Field<Vec<crate::raw::Field<biodata::Curie>>>>,
+    #[serde(flatten)]
+    xref: Xrefs,
     pub node_hierarchy: Option<crate::raw::Field<Hierarchy>>,
+}
+/// Monarch uses a supplied null xref list to report zero cross-references.
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum Xrefs {
+    Supplied {
+        xref: crate::raw::Field<Option<Vec<crate::raw::Field<biodata::Curie>>>>,
+    },
+    Omitted {},
 }
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
@@ -64,6 +75,11 @@ impl From<ReceivedNode> for Node {
             record: id.as_ref().and_then(crate::mapped::record),
             list: Vec::new(),
         };
+        let xref = match row.xref {
+            Xrefs::Supplied { xref } => problems.field("xref", Some(xref)),
+            Xrefs::Omitted {} => None,
+        };
+        let xref_null = matches!(xref, Some(None));
         Self {
             id: problems.required("id", id),
             foreign_identity,
@@ -99,7 +115,10 @@ impl From<ReceivedNode> for Node {
             related_synonym: row
                 .related_synonym
                 .map(|v| problems.fields("related_synonym", Some(v))),
-            xref: row.xref.map(|v| problems.fields("xref", Some(v))),
+            xref: xref
+                .flatten()
+                .map(|v| problems.fields("xref", Some(crate::raw::Field::Value(v)))),
+            xref_null,
             node_hierarchy: problems.field("node_hierarchy", row.node_hierarchy),
             problems: problems.list,
         }
