@@ -1,8 +1,8 @@
 //! Declared variant searches keep native candidates, totals and page selectors.
 use crate::{Ctx, Outcome, status};
 use biomcp_types::Paged;
-use biomcp_types::VariantSearchExclusionReason as ExclusionReason;
 use biomcp_types::ReplyBody;
+use biomcp_types::VariantSearchExclusionReason as ExclusionReason;
 
 use biomcp_adapters::{clinvar, myvariant};
 use biomcp_types::{
@@ -136,7 +136,10 @@ fn fetch_page(
         rows: page.rows,
     })
 }
-fn exclusions(count: u32, reason: ExclusionReason) -> Option<biomcp_types::VariantSearchExclusions> {
+fn exclusions(
+    count: u32,
+    reason: ExclusionReason,
+) -> Option<biomcp_types::VariantSearchExclusions> {
     (count > 0).then_some(biomcp_types::VariantSearchExclusions { count, reason })
 }
 struct SearchPage {
