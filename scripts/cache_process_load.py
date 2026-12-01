@@ -63,6 +63,7 @@ CASE_TRIALS = (
     'diagnostic-cdx/first-read-keeps-publisher-retry-after',
     'diagnostic-cdx/first-read-timeout-names-the-wait',
     'disease-gene-validity/first-read-keeps-download-failure',
+    'disease-gene-validity/held-mondo-check-keeps-stored-curations',
     'disease-gene-validity/publisher-retry-expiry',
     'disease-gene-validity/timed-out-first-read-asks-for-sync',
     'disease-orphadata/sync-deadline-refetches-expired-download',
