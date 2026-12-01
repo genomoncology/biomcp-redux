@@ -11,9 +11,16 @@ pub(super) fn record_while_cache_refreshes(
     std::thread::scope(|scope| {
         let call = scope.spawn(|| leg.rows(b, Find::Exact(KeyKind::Symbol, "NEW")));
         let request = server.next();
-        assert!(!request.text.to_ascii_lowercase().contains("if-"));
+        assert!(
+            !request.text.to_ascii_lowercase().contains("if-"),
+            "the first recording request must bypass cached validators"
+        );
         request.respond(200, "", "symbol\tband\tname\nNEW\t9p\t\"tab\\line\"\n");
-        assert_eq!(call.join().unwrap().unwrap().len(), 1);
+        assert_eq!(
+            call.join().unwrap().unwrap().len(),
+            1,
+            "the first recording read must return the newly downloaded row"
+        );
     });
     let live = initial.leg(b.spec, initial.deadline(Duration::from_secs(30)));
     assert_eq!(
