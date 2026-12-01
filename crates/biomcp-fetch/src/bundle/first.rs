@@ -64,10 +64,11 @@ impl Limit {
 
 impl FirstFailure {
     fn report(self, leg: &Leg<'_>, fallback: Reason) -> crate::SourceError {
+        let current = now();
         let until = self
             .publisher_until
             .map_or(self.until, |publisher| publisher.max(self.until));
-        let remaining = until.saturating_sub(now()).max(0) as u64;
+        let remaining = until.saturating_sub(current).max(0) as u64;
         let reason = match (self.publisher_status, self.limit) {
             (Some(status), _) => crate::retry::status_reason(status),
             (None, Some(limit)) => limit.reason(),
@@ -75,7 +76,12 @@ impl FirstFailure {
         };
         let mut error = leg.failure(reason, self.publisher_status);
         // The rate-limit guidance already carries the timing. Keep the first-fetch context alongside it.
-        if self.publisher_status.is_some() {
+        if reason == Reason::RateLimited {
+            error.retry_after = self
+                .publisher_until
+                .filter(|publisher| *publisher > current)
+                .map(|_| Duration::from_secs(remaining));
+        } else if self.publisher_status.is_some() {
             error.retry_after = Some(Duration::from_secs(remaining));
         }
         // A retry of an oversized first read fails the same way, so it names no delay.
