@@ -55,10 +55,13 @@ steps:
       /page/total: 0
       /sources/0/notices/*/message:
         includes: MyDisease has no MONDO record for MONDO:9999993.
-  - run: [get, disease, 'MONDO:9999994', gene-validity]
+  - run: [get, disease, 'MONDO:0005835', gene-validity, --source, gencc]
     expect:
       /status: partial
-      /page/total: 0
+      /page/total: 1
       /sources/0/state: failed
       /sources/0/notices/*/message:
-        includes: MyDisease could not check whether MONDO marks MONDO:9999994 obsolete.
+        includes: MyDisease could not check whether MONDO marks MONDO:0005835 obsolete.
+      /sources/1/source: gencc
+      /sources/1/state: ok
+      /result/items/0/assertion/id: SGC-003
