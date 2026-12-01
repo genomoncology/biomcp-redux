@@ -6,10 +6,8 @@ use serde_json::Value;
 pub(super) fn check(reply: &Value) -> Result<(), String> {
     retry_steps(reply)?;
     let status = reply.get("status").and_then(Value::as_str);
-    let failed = reply
-        .get("sources")
-        .and_then(Value::as_array)
-        .is_some_and(|rows| rows.iter().any(unread_source));
+    let sources = source_rows(reply);
+    let failed = sources.iter().any(unread_source);
     let listed = reply
         .get("incomplete")
         .and_then(Value::as_array)
@@ -26,15 +24,29 @@ pub(super) fn check(reply: &Value) -> Result<(), String> {
         }
     }
     let entries = listed.len();
-    let unread = reply.get("result").is_some_and(unread_section);
+    let result = reply.get("result");
+    let unread = || result.is_some_and(unread_section);
     match status {
-        Some("complete") if unread => {
+        Some("absent") if sources.iter().any(|row| {
+            // Some publisher lookups return a definitive 404 as failed/not-found on the wire.
+            state(row) == Some("failed") && row.get("reason").and_then(Value::as_str) != Some("not-found")
+        }) => Err("status words: an absent reply has a failed source read".into()),
+        Some("failed") if !sources.is_empty() && sources.iter().all(|row| state(row) == Some("ok")) => {
+            Err("status words: a failed reply has only current source answers".into())
+        }
+        Some("complete" | "absent") if result.is_some_and(|value| any_node(value, &nested_failure)) => {
+            Err("status words: a complete or absent reply hides a nested failed status".into())
+        }
+        Some("complete") if skipped_requested(reply, sources) => {
+            Err("status words: a complete reply skips a requested source".into())
+        }
+        Some("complete") if unread() => {
             Err("status words: a complete reply has a skipped or unavailable section".into())
         }
         Some("complete") if failed || entries > 0 => {
             Err("status words: a complete reply has a failed, stale or syncing source row or an incomplete entry".into())
         }
-        Some("partial") if entries == 0 && (failed || unread || !mixed_absence(reply)) => {
+        Some("partial") if entries == 0 && (failed || unread() || !mixed_absence(reply)) => {
             Err("status words: a partial reply has no incomplete entry or named absent input".into())
         }
         Some("partial" | "complete") | None => Ok(()),
@@ -62,7 +74,7 @@ fn mixed_absence(reply: &Value) -> bool {
                     item.get("status").and_then(Value::as_str),
                     Some("complete" | "absent")
                 )
-                && !has_unread_source(item)
+                && !any_node(item, &|row| is_source(row) && unread_source(row))
         })
         && absent.len() < items.len()
         && absent.iter().map(Some).eq(items
@@ -72,35 +84,64 @@ fn mixed_absence(reply: &Value) -> bool {
 }
 
 fn unread_source(row: &Value) -> bool {
-    matches!(
-        row.get("state").and_then(Value::as_str),
-        Some("failed" | "stale" | "syncing")
-    )
+    matches!(state(row), Some("failed" | "stale" | "syncing"))
 }
 
-fn has_unread_source(value: &Value) -> bool {
+fn nested_failure(node: &Value) -> bool {
+    (is_source(node) && state(node) == Some("failed"))
+        || (node.get("input").is_some()
+            && node.get("status").and_then(Value::as_str) == Some("failed"))
+}
+
+fn any_node(value: &Value, predicate: &impl Fn(&Value) -> bool) -> bool {
     match value {
         Value::Object(map) => {
-            (map.contains_key("use") && unread_source(value)) || map.values().any(has_unread_source)
+            predicate(value) || map.values().any(|child| any_node(child, predicate))
         }
-        Value::Array(items) => items.iter().any(has_unread_source),
+        Value::Array(items) => items.iter().any(|item| any_node(item, predicate)),
         _ => false,
     }
 }
 
 fn unread_section(value: &Value) -> bool {
-    match value {
-        Value::Object(map) => {
-            (!map.contains_key("use")
-                && matches!(
-                    map.get("state").and_then(Value::as_str),
-                    Some("skipped" | "unavailable")
-                ))
-                || map.values().any(unread_section)
-        }
-        Value::Array(items) => items.iter().any(unread_section),
-        _ => false,
-    }
+    any_node(value, &|node| {
+        node.get("use").is_none() && matches!(state(node), Some("skipped" | "unavailable"))
+    })
+}
+
+fn skipped_requested(reply: &Value, sources: &[Value]) -> bool {
+    let Some(query) = reply.get("query") else {
+        return false;
+    };
+    sources
+        .iter()
+        .filter(|row| state(row) == Some("skipped"))
+        .filter_map(|row| row.get("source").and_then(Value::as_str))
+        .any(|source| {
+            ["source", "section", "sections"]
+                .into_iter()
+                .filter_map(|key| query.get(key))
+                .any(|selector| match selector {
+                    Value::String(word) => word == source,
+                    Value::Array(words) => words.iter().any(|word| word.as_str() == Some(source)),
+                    _ => false,
+                })
+        })
+}
+
+fn state(row: &Value) -> Option<&str> {
+    row.get("state").and_then(Value::as_str)
+}
+
+fn is_source(node: &Value) -> bool {
+    node.get("use").is_some() && node.get("source").is_some()
+}
+
+fn source_rows(reply: &Value) -> &[Value] {
+    reply
+        .get("sources")
+        .and_then(Value::as_array)
+        .map_or(&[], Vec::as_slice)
 }
 
 /// Check every reply in one command's output, a JSON document or JSON lines such as MCP frames,
@@ -134,11 +175,7 @@ fn replies(value: &Value) -> Result<(), String> {
 
 /// A fresh retry needs a source that can benefit from another read now.
 fn retry_steps(reply: &Value) -> Result<(), String> {
-    let rows = reply
-        .get("sources")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten();
+    let rows = source_rows(reply).iter();
     let reason = |row: &Value| -> Option<Reason> { row.get("reason")?.as_str()?.parse().ok() };
     let mut reasons = rows
         .clone()

@@ -19,29 +19,33 @@ pub(super) fn trials() -> Vec<Trial> {
 }
 
 fn contradictions() -> Result<(), String> {
-    use biomcp_types::{DrugEssentialMedicines, GeneCards, ResponseBody, VariantAssertions};
+    use biomcp_adapters::registry::outcome;
+    use biomcp_types::{
+        DrugEssentialMedicines, GeneCards, Reason, ResponseBody, Source, SourceStatus,
+        VariantAssertions,
+    };
     // The WHO eEML lookup, ClinVar identity and ClinGen part failures from F11, F18 and F6.
     let lookup = json!({"schema":DrugEssentialMedicines::SCHEMA, "status":"failed",
         "query":{"input":"lopinavir/ritonavir","source":"who-eml"},
-        "sources":[{"source":"who-eml","use":"public","state":"ok"},
-                   {"source":"mychem","use":"public","state":"failed","reason":"rejected"}]});
+        "sources":[outcome(Source::WhoEml, SourceStatus::Ok),
+                   outcome(Source::Mychem, SourceStatus::Failed(Some(Reason::Rejected)))]});
     let clinvar = json!({"schema":VariantAssertions::SCHEMA, "status":"complete",
         "query":{"id":"rs113488022","source":"clinvar"},
-        "sources":[{"source":"clinvar","use":"public","state":"ok"}]});
+        "sources":[outcome(Source::ClinVar, SourceStatus::Ok)]});
     let skipped = json!({"schema":GeneCards::SCHEMA, "status":"complete",
         "query":{"input":["FGF23"],"section":["clingen"]},
-        "sources":[{"source":"hgnc","use":"public","state":"ok"},
-                   {"source":"clingen","use":"public","state":"skipped","reason":"disabled"}]});
+        "sources":[outcome(Source::Hgnc, SourceStatus::Ok),
+                   outcome(Source::ClinGen, SourceStatus::Skipped(Some(Reason::Disabled)))]});
     let nested_at = "/result/items/0/sections/clingen/data/actionability/adult/status";
     let nested = json!({"schema":GeneCards::SCHEMA, "status":"partial",
-        "query":{"input":["FGF23"],"section":["clingen"]},
-        "sources":[{"source":"clingen","use":"public","state":"ok"}],
-        "incomplete":[{"at":nested_at,"source":"clingen","reason":"unavailable"}],
-        "result":{"items":[{"input":"FGF23","status":"partial","sections":{"clingen":{
-            "state":"data","data":{"actionability":{"adult":{"status":{
-                "source":"clingen","use":"public","state":"failed","reason":"unavailable"}
-            }}}}
-        }}}]}});
+    "query":{"input":["FGF23"],"section":["clingen"]},
+    "sources":[outcome(Source::ClinGen, SourceStatus::Ok)],
+    "incomplete":[{"at":nested_at,"source":"clingen","reason":"unavailable"}],
+    "result":{"items":[{"input":"FGF23","status":"partial","sections":{"clingen":{
+        "state":"data","data":{"actionability":{"adult":{
+            "status":outcome(Source::ClinGen, SourceStatus::Failed(Some(Reason::Unavailable)))
+        }}}
+    }}}]}});
 
     let mut false_absence = lookup.clone();
     false_absence["status"] = json!("absent");
@@ -55,6 +59,8 @@ fn contradictions() -> Result<(), String> {
     hidden_failure["status"] = json!("complete");
     hidden_failure["result"]["items"][0]["status"] = json!("complete");
     hidden_failure["incomplete"] = json!([]);
+    let mut failed_input = hidden_failure.clone();
+    failed_input["result"] = json!({"items":[{"input":"FGF23","status":"failed"}]});
 
     let mut errors = Vec::new();
     for (name, reply, rejects) in [
@@ -62,10 +68,19 @@ fn contradictions() -> Result<(), String> {
         ("failed with a current answer", false_failure, true),
         ("complete with a requested skipped source", skipped, true),
         ("complete with a failed ClinGen part", hidden_failure, true),
+        ("complete with a failed batch input", failed_input, true),
         ("failed with a rejected lookup", lookup, false),
-        ("absent with a definitive publisher miss", confirmed_miss, false),
+        (
+            "absent with a definitive publisher miss",
+            confirmed_miss,
+            false,
+        ),
         ("complete with a current answer", clinvar, false),
-        ("complete with an optional source skipped", optional_skip, false),
+        (
+            "complete with an optional source skipped",
+            optional_skip,
+            false,
+        ),
         ("partial with a named failed ClinGen part", nested, false),
     ] {
         let frame = json!({"jsonrpc":"2.0","id":1,"result":{"structuredContent":reply}});
