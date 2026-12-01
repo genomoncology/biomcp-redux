@@ -52,6 +52,10 @@ pub(super) struct Association {
     pub snp_allele: Vec<EffectAllele>,
     /// Source effect alleles with a position or an HLA name.
     pub catalog_alleles: Vec<biomcp_types::GwasCatalogAllele>,
+    /// Catalog reports statistics for a multi-SNP haplotype.
+    pub multi_snp_haplotype: bool,
+    /// Catalog reports statistics for an SNP-by-SNP interaction.
+    pub snp_interaction: bool,
     /// Reported association p value.
     pub p_value: Option<FiniteNumber>,
     /// Source exact mantissa, independent of rounded p_value.
