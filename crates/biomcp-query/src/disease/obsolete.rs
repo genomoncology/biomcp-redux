@@ -75,19 +75,21 @@ fn monarch_replacements(
     id: &Curie,
     out: &mut Outcome,
 ) -> Box<[Curie]> {
-    let Some(query) = biodata::Text::new(id.as_str())
-        .ok()
-        .and_then(|id| DiseaseGet::ols(id, DiseaseOntology::Mondo).ok())
-    else {
+    let query = biodata::Text::new(id.as_str())
+        .map_err(|_| biomcp_types::QueryInvalid::new(&["id"]))
+        .and_then(|id| DiseaseGet::ols(id, DiseaseOntology::Mondo));
+    let Some(query) = crate::next::checked(query, Source::Ols, &mut out.problems) else {
         return Box::default();
     };
     let leg = cx.fetch.leg(&ols::SPEC, deadline).fresh(cx.fresh);
-    let reply = ols::get(&leg, &query);
-    let error = reply.as_ref().err().copied();
+    let (record, error) = match ols::get(&leg, &query) {
+        Ok(record) => (record, None),
+        Err(error) => (None, Some(error)),
+    };
     out.sources
         .push(status::source(Source::Ols, leg.finish(), error));
     super::page::record_problem(out, &query, Source::Ols);
-    let Ok(Some(record)) = reply else {
+    let Some(record) = record else {
         return Box::default();
     };
     out.problems.extend(record.problems);
