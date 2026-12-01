@@ -3,9 +3,7 @@ use crate::{Ctx, Outcome, status};
 use biodata::HpId;
 use biomcp_adapters::ols;
 use biomcp_fetch::Deadline;
-use biomcp_types::{
-    PhenotypeAncestor, PhenotypeGet, PhenotypeTermCard, Request, Source, SourceNotice, StepKind,
-};
+use biomcp_types::{PhenotypeAncestor, PhenotypeGet, PhenotypeTermCard, Request, Source, StepKind};
 
 pub(super) enum Card<'a> {
     Hpo(&'a HpId),
@@ -68,44 +66,28 @@ pub(super) fn apply(
 ) {
     let ids: Vec<_> = ids.iter().filter(|id| *id != q.id()).collect();
     let id = q.id();
-    let names = ids
-        .iter()
-        .map(ToString::to_string)
-        .collect::<Vec<_>>()
-        .join(", ");
     // HPO states no obsolete flag; it serves another term's record for the requested ID.
     let message = if source == Source::Hpo {
+        let names = ids
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(", ");
         format!("HPO returns {names} when asked for {id}.")
-    } else if ids.is_empty() {
-        format!("{publisher} marks {id} obsolete. No replacement was available.")
     } else {
         let authority = if source == Source::Monarch {
             "OLS"
         } else {
             publisher
         };
-        format!("{publisher} marks {id} obsolete. {authority} names {names} as its replacement.")
+        crate::obsolete::asked(publisher, id, authority, &ids)
     };
-    if let Some(report) = out
-        .sources
-        .iter_mut()
-        .find(|report| report.source == source)
-    {
-        report.notices.push(SourceNotice::RequestGuidance {
-            data_date: None,
-            message: message.into(),
-            retry_after_seconds: None,
-        });
-    }
-    for id in ids {
-        let step = crate::next::Step::new(
+    let steps = ids.into_iter().map(|id| {
+        crate::next::Step::new(
             StepKind::Disambiguate,
             &[q.source().source()],
             super::run(Request::GetPhenotype(q.with_replacement_id(id.clone()))),
-        );
-        if !out.next.contains(&step) {
-            out.next.push(step);
-        }
-    }
-    status::item(out, true, false, true);
+        )
+    });
+    crate::obsolete::reply(out, source, message, steps);
 }

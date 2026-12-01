@@ -130,6 +130,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet) -> Outcome {
 fn apply(out: &mut Outcome, query: &DiseaseGet, record: ols::Record) {
     let components = record.card.components.clone();
     out.problems = record.problems;
+    let obsolete = super::obsolete::card(out, query, &record.card, Source::Ols);
     match query.section() {
         Some(DiseaseSection::Synonyms) => {
             out.include_refusals(record.synonyms.refusals);
@@ -158,7 +159,7 @@ fn apply(out: &mut Outcome, query: &DiseaseGet, record: ols::Record) {
             out.problems.extend(record.synonyms.problems);
             out.include_refusals(record.xrefs.refusals);
             out.problems.extend(record.xrefs.problems);
-            for section in record.card.sections.iter() {
+            for section in record.card.sections.iter().filter(|_| !obsolete) {
                 out.next.push(crate::next::Step::new(
                     StepKind::Section,
                     &[biomcp_types::Source::Ols],
@@ -168,7 +169,7 @@ fn apply(out: &mut Outcome, query: &DiseaseGet, record: ols::Record) {
             out.body = (record.card).with_query(query.clone());
         }
     }
-    if let Some(page) = &out.page {
+    if !obsolete && let Some(page) = &out.page {
         let offset = page.offset.saturating_add(page.returned);
         if page.returned > 0 && u64::from(offset) < page.total {
             out.next.push(crate::next::Step::new(
@@ -178,5 +179,5 @@ fn apply(out: &mut Outcome, query: &DiseaseGet, record: ols::Record) {
             ));
         }
     }
-    crate::status::item(out, true, false, false);
+    crate::status::item(out, true, false, obsolete);
 }

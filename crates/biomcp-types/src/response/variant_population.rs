@@ -99,6 +99,12 @@ pub struct GwasAssociation {
     /// Effect alleles identified by a Catalog position or HLA name.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub catalog_alleles: Box<[GwasCatalogAllele]>,
+    /// The Catalog reports statistics for the multi-SNP haplotype as a whole.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub multi_snp_haplotype: bool,
+    /// The Catalog reports statistics for the SNP-by-SNP interaction.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub snp_interaction: bool,
     /// Reported p value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub p_value: Option<FiniteNumber>,

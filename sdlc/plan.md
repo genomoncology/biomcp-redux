@@ -26,7 +26,7 @@ How this queue checks and lands work (coordinator, 2026-11-30):
 - Batches are as large as the accepted work: every ticket accepted while a gate runs goes into the next batch. A failed batch is split in half, and the ticket that broke it goes back to its developer. A ticket whose change spans many routes lands alone or after the others.
 - Nothing is pushed to main while a batch gate runs; planning edits go in right after a batch lands.
 - Once a batch gate is queued it is frozen: work accepted later goes in the next batch, because restarting a queued gate sends it to the back of the queue.
-- Batch gates get the landing machine's cores first, booked explicitly at 10 cores: the last gates' final wait was always for memory, so fewer cores would slow every gate and save little. Developer and review jobs name no machine and let the job scheduler place them, beside gates included; a job is pinned to a machine only when it truly needs that machine.
+- Batch gates get the landing machine's cores first, booked explicitly at 10 cores: the last gates' final wait was always for memory, so fewer cores would slow every gate and save little. Developer and review jobs name no machine and let the job scheduler place them, beside gates included; a job is pinned to a machine only when it truly needs that machine. Until the job scheduler holds memory and cores for a queued gate, any developer, review or fixer job queued while a batch gate waits goes to Blue, so the gate gets the M5's memory first: today's gates waited 11, 31, 35 and 25+ minutes for memory taken by jobs queued after them.
 
 ## Immediate priority
 

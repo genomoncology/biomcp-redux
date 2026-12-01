@@ -29,6 +29,35 @@ def replace_block(text, start, end, generated):
     return text.split(start, 1)[0] + generated + text.split(end, 1)[1]
 
 
+def registry_length_check(root):
+    path = root / "server.json"
+    original = path.read_text()
+    # Code points, not UTF-16 units or bytes: 50 of each is 100 code points, 150 UTF-16 units, 300 bytes.
+    at_limit = "é😀" * 50
+    cases = (
+        ("description", at_limit, None),
+        ("title", at_limit, None),
+        ("description", at_limit + "é", "server.json: description is 101 characters"),
+        ("title", at_limit + "é", "server.json: title is 101 characters"),
+        ("name", "io.github.x/" + "a" * 189, "server.json: name is 201 characters"),
+        ("description", "", "server.json: description is 0 characters"),
+        ("description", None, "server.json: description must be a string"),
+    )
+    for field, value, error in cases:
+        manifest = json.loads(original)
+        if value is None:
+            del manifest[field]
+        else:
+            manifest[field] = value
+        path.write_text(json.dumps(manifest))
+        result = check(root)
+        if error is None:
+            assert result.returncode == 0, (field, result.stderr)
+        else:
+            assert result.returncode == 1 and error in result.stderr, (field, result)
+    path.write_text(original)
+
+
 FAKE_SERVER = """#!/usr/bin/env python3
 import json, sys
 ACTIONS = %s
@@ -196,6 +225,7 @@ def main():
         reference.write_text(reference.read_text().replace("biomcp_help", "help"))  # as 0763's regeneration does
         result = check(root)
         assert result.returncode == 0, result.stderr
+        registry_length_check(root)
         readme = root / "README.md"
         original_readme = readme.read_text()
         readme.write_text(original_readme.replace("get gene KRAS", "get gene INVENTED"))
