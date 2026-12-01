@@ -187,7 +187,7 @@ crates/biomcp-fetch/tests/retries.rs	4	Duration :: from_millis ( 100 )	product f
 crates/biomcp-fetch/tests/retries.rs	2	deadline ( Duration :: from_millis ( 400 ) )	product fetch/retries: sets or observes the retry delay, stall threshold or caller deadline that selects fallback and refusal
 crates/biomcp-fetch/tests/retries.rs	1	deadline ( Duration :: from_millis ( 200 ) )	product fetch/retries: sets or observes the retry delay, stall threshold or caller deadline that selects fallback and refusal
 crates/biomcp-fetch/tests/support/cache_process.rs	1	park_timeout ( Duration :: from_millis ( 1 ) )	poll: watches child completion under a separate machine guard
-crates/biomcp-fetch/tests/support/cache_process.rs	2	Duration :: ZERO	product cache-process: starts an already-expired cache admission to force the bounded structured failure
+crates/biomcp-fetch/tests/support/cache_process.rs	2	Duration :: ZERO	fixture: records zero elapsed time at the start of a diagnostic phase
 crates/biomcp-fetch/tests/support/early.rs	1	recv_timeout ( Duration :: from_millis ( 10 ) )	poll: probes for an incoming request until the explicitly observed caller finishes
 crates/biomcp-fetch/tests/support/mod.rs	1	recv_timeout ( reply_timeout )	machine forwarded: the response channel inherits the scaled stub constructor allowance
 crates/biomcp-fetch/tests/transport/cancellation.rs	1	source_deadlines : [ ( Source :: PubMed , wait ) ] . into ( )	machine forwarded: the configured source limit uses the shared TLS fixture wait
@@ -260,7 +260,7 @@ scripts/source_capture.py	1	timeout=plan['deadline_seconds'] + 2	tool policy: ke
 scripts/source_capture.py	1	'--max-time' str(plan['deadline_seconds'])	tool policy: keeps the user-supplied acquisition deadline and source request spacing
 scripts/source_capture.py	1	sleep(plan['spacing_seconds']	tool policy: keeps the user-supplied acquisition deadline and source request spacing
 scripts/test_nightly_live_check.py	2	'--timeout' '1'	product python/test_nightly_live_check: passes the real command timeout to the CLI to verify how a hung command is reported
-scripts/test_source_capture_plan.py	1	deadline_seconds:2	product python/test_source_capture_plan: provides the acquisition deadline in an accepted plan
+scripts/test_source_capture_plan.py	1	deadline_seconds:min(machine_wait(2), MAX_REQUEST_DEADLINE_SECONDS)	machine forwarded: lets the loopback fixture respond within the allowed plan schema range
 tests/cases/article/fulltext/pmid-detail-deadline.yaml	1	command_timeout_seconds 1	product cases/article-fulltext/article/fulltext/pmid-detail-deadline.yaml: exercises the configured deadline in replay
 tests/cases/drug/sync-time-limit-raised.yaml	1	sync_timeout_seconds 3	product cases/bundle-sync-time-limit/drug/sync-time-limit-raised.yaml: exercises the configured deadline in replay
 tests/cases/drug/sync-time-limit.yaml	1	sync_timeout_seconds 1	product cases/bundle-sync-time-limit/drug/sync-time-limit.yaml: exercises the configured deadline in replay
