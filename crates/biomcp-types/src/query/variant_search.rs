@@ -1,9 +1,11 @@
+mod shorthand;
 use super::ProteinQuery;
 use super::gene::{QueryInvalid, present};
 use crate::chromosome::parse_named_chromosome;
 use crate::{Build, GeneSymbol, Text, text_value};
 use biodata::CodingChange;
 use serde::{Deserialize, Serialize};
+pub(super) use shorthand::parse_shorthand;
 use std::{fmt, str::FromStr};
 const MAX_FILTER_CHARS: usize = 256;
 biodata::wire_enum! {
@@ -304,56 +306,7 @@ impl TryFrom<Fields> for VariantSearch {
         Ok(Self(f))
     }
 }
-/// Parse two checked tokens. A phrase never guesses a gene or amino-acid spelling.
-pub(super) fn parse_shorthand(value: &str) -> Option<(GeneSymbol, ProteinQuery)> {
-    let (gene, protein) = shorthand_words(value)?;
-    let protein = protein.parse::<ProteinQuery>().ok()?;
-    (!protein.is_synonymous()).then_some((gene.parse().ok()?, protein))
-}
-
-fn shorthand_words(value: &str) -> Option<(&str, &str)> {
-    if value.len() > crate::VariantInput::MAX_BYTES
-        || !value.bytes().all(|b| b.is_ascii_graphic() || b == b' ')
-    {
-        return None;
-    }
-    let mut words = value.split_ascii_whitespace();
-    let gene = words.next()?;
-    let protein = words.next()?;
-    words.next().is_none().then_some((gene, protein))
-}
-
 impl VariantSearch {
-    /// Checked positional shorthand as the two original selector words.
-    pub fn shorthand_fields(value: &str) -> Option<(&str, &str)> {
-        parse_shorthand(value)?;
-        shorthand_words(value)
-    }
-
-    pub(super) fn for_shorthand(
-        gene: GeneSymbol,
-        protein: ProteinQuery,
-        build: Option<Build>,
-        limit: u32,
-        offset: u32,
-    ) -> Option<Self> {
-        Self::try_from(Fields {
-            gene: Some(gene),
-            protein: Some(protein),
-            coding: None,
-            region: None,
-            query: None,
-            build,
-            source: None,
-            review_status: None,
-            classification: None,
-            condition: None,
-            has: None,
-            limit,
-            offset,
-        })
-        .ok()
-    }
     /// Inspect one unchanged source record on the index that returned it.
     /// <https://docs.myvariant.info/en/latest/doc/variant_query_service.html#fielded-queries>
     pub fn source_record(

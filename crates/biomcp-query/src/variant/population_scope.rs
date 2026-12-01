@@ -1,9 +1,7 @@
 //! Recognize variant classes outside the gnomAD short-variant endpoint.
-use biodata::hgvs::{self, Change, Location, NaBody, NaEdit, Position, PositionAnchor};
-use biomcp_adapters::gnomad::variant::{DATASET, RELEASE};
-use biomcp_types::{
-    Reason, Source, SourceOutcome, SourceState, SourceStatus, VariantHeader, VariantInput,
-};
+use biodata::hgvs::{Location, NaEdit, Position, PositionAnchor};
+use biomcp_adapters::gnomad::variant::{DATASET, RELEASE, scope_help};
+use biomcp_types::{Reason, Source, SourceOutcome, SourceState, VariantHeader, VariantInput};
 
 pub(super) fn dataset(sources: &[SourceOutcome]) -> Option<String> {
     sources
@@ -17,10 +15,7 @@ pub(super) fn dataset(sources: &[SourceOutcome]) -> Option<String> {
 }
 
 pub(super) fn skipped() -> SourceOutcome {
-    biomcp_adapters::registry::outcome(
-        Source::Gnomad,
-        SourceStatus::Skipped(Some(Reason::OutOfScope)),
-    )
+    super::scope::outcome(Source::Gnomad, &scope_help())
 }
 
 pub(super) fn input_outside(input: &VariantInput) -> bool {
@@ -39,11 +34,10 @@ pub(super) fn candidate_outside(candidates: &[VariantHeader]) -> bool {
 }
 
 fn outside(notation: &str) -> bool {
-    let Some((reference, body)) = notation.split_once(':') else {
+    let Some((_, body)) = notation.split_once(':') else {
         return false;
     };
-    let reference = reference.split('(').next().unwrap_or(reference);
-    if body.starts_with("m.") || mitochondrial(reference) {
+    if super::scope::mitochondrial(notation) {
         return true;
     }
     // HGVS repeat and copy counts follow the motif or the end of a range.
@@ -59,33 +53,14 @@ fn outside(notation: &str) -> bool {
     if repeat && matches!(body.get(..2), Some("g." | "c." | "n.")) {
         return true;
     }
-    let biodata::Outcome::Parsed(hgvs::Hgvs {
-        change: Change::Nucleotide(change),
-        ..
-    }) = hgvs::parse(body).outcome
-    else {
-        return false;
-    };
-    match change.body {
-        NaBody::Edit {
-            edit: NaEdit::Inversion,
-            ..
-        } => true,
-        NaBody::Edit {
-            edit: NaEdit::Deletion(_) | NaEdit::Duplication(_),
-            location: Location::Range(start, end),
-        } => structural_span(start, end),
+    match super::scope::nucleotide_edit(notation) {
+        Some((NaEdit::Inversion, _)) => true,
+        Some((
+            NaEdit::Deletion(_) | NaEdit::Duplication(_) | NaEdit::Delins { .. },
+            Location::Range(start, end),
+        )) => structural_span(start, end),
         _ => false,
     }
-}
-
-fn mitochondrial(reference: &str) -> bool {
-    biodata::Chromosome::new(25).is_some_and(|chromosome| {
-        biodata::parse_chromosome(reference) == Ok(chromosome)
-            || reference
-                .parse::<biodata::Accession>()
-                .is_ok_and(|accession| accession == chromosome.accession(biodata::Build::GRCh38))
-    })
 }
 
 // gnomAD classifies structural spans starting at 50 bp.

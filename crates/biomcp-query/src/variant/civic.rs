@@ -3,9 +3,11 @@ use crate::{Ctx, status};
 use biomcp_adapters::civic::ProfileMatch;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
-    CivicMembership, Problem, Reason, Section, Source, SourceOutcome, SourceStatus, VariantCivic,
-    VariantGet, VariantHeader, VariantNamespace,
+    CivicMembership, Problem, Reason, Section, Source, SourceOutcome, SourceRecord, SourceStatus,
+    VariantCivic, VariantGet, VariantHeader, VariantNamespace,
 };
+
+const JOIN_HINT: &str = "A CIViC profile may exist even when this allele cannot be joined. Use its CIViC profile ID or exact name with civic alone.";
 
 pub(super) fn section(
     cx: &Ctx<'_>,
@@ -50,19 +52,16 @@ pub(super) fn section(
     let no_join = error.and_then(crate::status::reason) == Some(Reason::NoJoinId)
         || query.input().namespace() != VariantNamespace::CivicProfile
             && result.as_ref().is_ok_and(|mapped| {
-                mapped
-                    .value
-                    .profiles
-                    .iter()
-                    .all(|profile| profile.membership == CivicMembership::Candidate)
+                !mapped.value.profiles.is_empty()
+                    && mapped
+                        .value
+                        .profiles
+                        .iter()
+                        .all(|profile| profile.membership == CivicMembership::Candidate)
             });
     if no_join {
         source.set_status(SourceStatus::Failed(Some(Reason::NoJoinId)));
-        source.notices.push(biomcp_types::SourceNotice::RequestGuidance {
-            data_date: None,
-            message: "A CIViC profile may exist even when this allele cannot be joined. Use its CIViC profile ID or exact name with civic alone.".into(),
-            retry_after_seconds: None,
-        });
+        source.guide(JOIN_HINT);
     }
     let (value, problems) = match result {
         Ok(mapped) => (
@@ -71,7 +70,11 @@ pub(super) fn section(
             } else if mapped.value.profiles.is_empty() && mapped.value.near.is_empty() {
                 Section::Empty {
                     source: Source::Civic,
-                    record: None,
+                    record: if mapped.value.page.total == 0 {
+                        empty_record(query, candidates.first(), &mut source)
+                    } else {
+                        None
+                    },
                 }
             } else {
                 Section::Data {
@@ -96,6 +99,33 @@ pub(super) fn section(
         error.and_then(status::local),
         incomplete,
     )
+}
+
+fn empty_record(
+    query: &VariantGet,
+    candidate: Option<&VariantHeader>,
+    source: &mut SourceOutcome,
+) -> Option<SourceRecord> {
+    if let Some(id) = query.input().civic_profile_id() {
+        return SourceRecord::asked(Some("civic-molecular-profile"), id);
+    }
+    let allele = biomcp_adapters::civic::allele(candidate?)?;
+    source.guide("CIViC returned no profile joined to this CAid. Other CIViC profiles may exist for related alleles.");
+    SourceRecord::asked(None, allele)
+}
+
+pub(super) fn absent_profile(query: &VariantGet, candidates: &[VariantHeader]) -> bool {
+    query.input().civic_profile_id().is_some()
+        && matches!(
+            candidates
+                .first()
+                .and_then(|candidate| candidate.sections.as_ref())
+                .and_then(|sections| sections.civic.as_ref()),
+            Some(Section::Empty {
+                record: Some(_),
+                ..
+            })
+        )
 }
 
 /// The exact-name profile lookup a selected `civic_profile` is checked against.

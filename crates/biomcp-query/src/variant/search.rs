@@ -81,6 +81,7 @@ pub(super) fn search<'a>(
             reply.total,
             &mut out.problems,
         );
+        describe_search(query, spec.source, reply.total, &mut out);
         out.page = Some(PageInfo {
             offset: query.offset(),
             returned,
@@ -101,6 +102,30 @@ pub(super) fn search<'a>(
     }
     status::search(&mut out);
     out
+}
+
+fn describe_search(query: &VariantSearch, source: Source, total: u64, out: &mut Outcome) {
+    if source == Source::ClinVar {
+        if let Some(source) = out.sources.first_mut() {
+            source.count = Some(total);
+        }
+        return;
+    }
+    if source != Source::MyVariant || total != 0 {
+        return;
+    }
+    let Some(query) = query.structured_protein_search() else {
+        return;
+    };
+    if let Some(source) = out.sources.first_mut() {
+        source.guide("MyVariant found no records for this raw query. Search by gene and protein to query those annotation fields.");
+    }
+    out.next.push(crate::next::Step::run(
+        StepKind::Configure,
+        &[Source::MyVariant],
+        Request::SearchVariant(query),
+        false,
+    ));
 }
 fn fetch_page(
     cx: &Ctx<'_>,
