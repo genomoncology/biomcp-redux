@@ -346,6 +346,11 @@ fn has_key_kind(c: &Connection, name: &str, key: KeyKind) -> Result<bool, CacheE
 
 fn selected_rows(c: &Connection, name: &str, find: Find<'_>) -> Result<Vec<String>, CacheError> {
     let (query, a, b, k) = match find {
+        Find::Then(first, second) => {
+            let mut rows = selected_rows(c, name, *first)?;
+            rows.extend(selected_rows(c, name, *second)?);
+            return Ok(rows);
+        }
         Find::AnyExact(k, values) => (
             "SELECT row FROM bundle_row WHERE bundle=?1 AND n IN(SELECT n FROM bundle_key WHERE bundle=?1 AND \
                 kind=?4 AND key IN(SELECT value FROM json_each(?2))) ORDER BY n",
@@ -410,13 +415,24 @@ fn selected_rows(c: &Connection, name: &str, find: Find<'_>) -> Result<Vec<Strin
         }
     };
 
+    query_rows(c, name, query, a, b, k)
+}
+
+fn query_rows(
+    c: &Connection,
+    name: &str,
+    query: &str,
+    a: String,
+    b: Option<String>,
+    kind: u8,
+) -> Result<Vec<String>, CacheError> {
     let mut q = c.prepare(query).map_err(|error| db_error(error))?;
     let count = q.parameter_count();
     let mut out = Vec::new();
     let mut rows = match count {
         1 => q.query(params![name]),
         2 => q.query(params![name, a]),
-        _ => q.query(params![name, a, b, k]),
+        _ => q.query(params![name, a, b, kind]),
     }
     .map_err(|error| db_error(error))?;
     while let Some(row) = rows.next().map_err(|error| db_error(error))? {

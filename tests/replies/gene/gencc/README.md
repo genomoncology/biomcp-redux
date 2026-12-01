@@ -6,4 +6,6 @@ The full capture had 26,826,920 bytes and SHA-256 `d66768e9146ad833369eca7f6099a
 
 The initial HTTP 429 exchange and its retry delay are authored. The HGNC exchange is an authored identity fixture. These exchanges prove local behavior and make no claim about current publisher responses.
 
+The hosted refresh case serves the HGNC body from this fixture through a local test publisher. It changes one gene name for a distinct replacement and authors an HTTP 403 for the failed refresh. The case controls when the response is released and ages its own store. It adds no recorded timestamps or timing.
+
 GenCC documents the export on its [download page](https://thegencc.org/download) and publishes its [terms](https://thegencc.org/terms). Attribute GenCC and the contributing submitters when reusing its data.
