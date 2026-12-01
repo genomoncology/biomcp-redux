@@ -1,5 +1,5 @@
 //! A stale name lookup stays in the reply as skipped evidence when a later name source answers.
-use super::{
+use super::super::{
     configuration::{cached, invoke},
     launch::{Environment, fixtures},
 };
@@ -9,11 +9,11 @@ use std::fs;
 const NAME_QUERY: &str = "q=%22metformin%22";
 const GUIDE: &str = "Stale data did not settle the drug-name lookup.";
 
-pub(super) fn trials() -> Vec<libtest_mimic::Trial> {
-    vec![super::transcript::trial(
+pub(super) fn trial() -> libtest_mimic::Trial {
+    super::super::transcript::trial(
         "drug-name-search/stale-lookup-stays-as-skipped-evidence",
         || stale_lookup().map_err(Into::into),
-    )]
+    )
 }
 
 fn stale_lookup() -> Result<(), String> {
