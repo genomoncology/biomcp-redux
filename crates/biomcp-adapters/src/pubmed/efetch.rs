@@ -277,15 +277,6 @@ pub(super) fn pubdate(
     };
     let month = node.value(&["Month"])?;
     let day = node.value(&["Day"])?;
-    let value = (|| {
-        let year = year.parse().map_err(|_| BadReply)?;
-        let month = month.as_deref().map(super::date::month).transpose()?;
-        let day = day
-            .as_deref()
-            .map(str::parse)
-            .transpose()
-            .map_err(|_| BadReply)?;
-        PartialDate::new(year, month, day).map_err(|_| BadReply)
-    })();
+    let value = crate::source_date::named_date(&year, month.as_deref(), day.as_deref());
     Ok(problems.optional(field, Some(value)))
 }

@@ -12,12 +12,8 @@ biodata::canonical_enum! {
 }
 
 impl DrugNameMatch {
-    /// Case-insensitive equality of complete source names, preserving spacing and punctuation.
-    pub fn same_name(value: &str, input: &str) -> bool {
-        value.to_lowercase() == input.to_lowercase()
-    }
-    /// Compare one source-stated name with the input, ignoring case, spaces and hyphens.
-    /// Use only on candidates the source returned: this confirms identity, never finds it.
+    /// Whether a source-stated name is the same drug name as the input, ignoring case, spaces and
+    /// hyphens. Use only on candidates the source returned: this confirms identity, never finds it.
     pub fn same_identity(value: &str, input: &str) -> bool {
         let key = |text: &str| {
             text.chars()
@@ -63,12 +59,12 @@ impl DrugNameMatch {
     pub const NAMING_GUIDANCE: &'static str = "https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines";
     /// Exact generic name or the input followed by one approved term, with no recursive stripping.
     pub fn generic_name(value: &str, input: &str) -> bool {
-        Self::same_name(value, input)
+        Self::same_identity(value, input)
             || value.rsplit_once(' ').is_some_and(|(base, suffix)| {
-                Self::same_name(base, input)
+                Self::same_identity(base, input)
                     && Self::SALT_OR_ESTER_WORDS
                         .iter()
-                        .any(|word| Self::same_name(suffix, word))
+                        .any(|word| Self::same_identity(suffix, word))
             })
     }
 }

@@ -348,3 +348,47 @@ fn association_evidence_omits_empty_lists_and_keeps_populated_terms() {
         assert_eq!(output, row);
     }
 }
+
+#[test]
+fn numeric_disease_ids_keep_zeroes_and_ignore_namespace_case() {
+    use biomcp_types::NumericDiseaseId::{self, Doid, Mondo, Omim, Orpha};
+    for (id, expected) in [
+        ("mOnDo:0001", Mondo("0001")),
+        ("DoId:27", Doid("27")),
+        ("omim:612207", Omim("612207")),
+        ("orpha:77", Orpha("77")),
+        ("Orphanet:77", Orpha("77")),
+    ] {
+        assert_eq!(NumericDiseaseId::parse(id), Some(expected));
+    }
+    for id in [
+        "MONDO",
+        "MONDO:",
+        "MONDO:+1",
+        "MONDO: 1",
+        "MONDO:١",
+        "MONDO:1:2",
+        "HP:0001",
+    ] {
+        assert_eq!(NumericDiseaseId::parse(id), None, "{id}");
+    }
+}
+
+#[test]
+fn trial_condition_ids_follow_the_disease_id_case_rule() {
+    for (input, expected) in [
+        ("mondo:0005105", "MONDO:0005105"),
+        ("DoId:1612", "DOID:1612"),
+        ("MONDO:0005105", "MONDO:0005105"),
+    ] {
+        let search = roundtrip::<biomcp_types::TrialSearch>(json!({"condition_id": input}))
+            .unwrap_or_else(|error| panic!("{input}: {error}"));
+        assert_eq!(search["condition_id"], expected, "{input}");
+    }
+    for input in ["MONDO:+1", "MONDO:1a", "HP:0001"] {
+        assert!(
+            roundtrip::<biomcp_types::TrialSearch>(json!({"condition_id": input})).is_err(),
+            "{input}"
+        );
+    }
+}

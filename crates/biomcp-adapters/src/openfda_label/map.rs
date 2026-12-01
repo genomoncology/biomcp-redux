@@ -190,13 +190,13 @@ impl Record {
     pub fn has_heading(&self, heading: &str) -> bool {
         self.0.parts(heading).is_some()
     }
-    /// Complete brand equality or generic matching under the fixed single-term rule, preserving spacing.
+    /// Complete brand identity or generic matching under the fixed single-term rule.
     pub fn exact_name_match(&self, name: &biodata::Text) -> Option<biomcp_types::DrugNameMatch> {
         let exact = |names: &Option<Vec<crate::native_text::NativeText>>| {
             names
                 .iter()
                 .flatten()
-                .any(|n| biomcp_types::DrugNameMatch::same_name(n.as_str(), name.as_str()))
+                .any(|n| biomcp_types::DrugNameMatch::same_identity(n.as_str(), name.as_str()))
         };
         let generic = self
             .0
@@ -221,7 +221,7 @@ impl Record {
             .any(|n| n.as_str().starts_with("NDA") || n.as_str().starts_with("BLA"));
         let own_brand = names.brand_name.iter().flatten().any(|brand| {
             !names.generic_name.iter().flatten().any(|generic| {
-                biomcp_types::DrugNameMatch::same_name(brand.as_str(), generic.as_str())
+                biomcp_types::DrugNameMatch::same_identity(brand.as_str(), generic.as_str())
             })
         });
         LabelChoice {
