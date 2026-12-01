@@ -76,12 +76,12 @@ macro_rules! command_types {
                 "protein", "domains", ProteinDomainsQuery, "protein-domains-query", "biomcp.protein-domains-query/2", ProteinDomainsQuery,
                 "protein-domains-query", "biomcp.protein-domains-query/2", "biomcp.protein-domains-query/2", 13, Direct
             );
-            /// List protein complexes containing a protein.
+            /// List human Complex Portal complexes.
             ProteinComplexes(ProteinRelationQuery) => (
                 "protein", "complexes", ProteinRelationQuery, "protein-relation-query", "biomcp.protein-relation-query/2", ProteinRelationQuery,
                 "protein-relation-query", "biomcp.protein-relation-query/2", "biomcp.protein-relation-query/2", 14, Direct
             );
-            /// List the members of a protein complex.
+            /// Members of human complexes.
             ProteinComplexMembers(ProteinComplexMembersQuery) => (
                 "protein", "complex-members", ProteinComplexMembersQuery, "protein-complex-members-query", "biomcp.protein-complex-members-query/2",
                 ProteinComplexMembersQuery, "protein-complex-members-query", "biomcp.protein-complex-members-query/2",
