@@ -29,7 +29,8 @@ Finding F21 (MyVariant.info) and the step 2, 5 and 6 grades of the [quality and 
 
 ## Keeps
 
-- Keeps: Explicit `--build` calls.
+- Keeps: explicit `--build` calls, the requirement for a build on region searches, and the assembly the source states for each returned coordinate.
+- PM decision (2026-12-01): default unqualified MyVariant get and search to the GRCh38 index and echo the effective assembly. This changes the default search index from ticket 0107. Continue to distinguish the index queried from the assembly of a returned coordinate.
 
 ## Defers
 
