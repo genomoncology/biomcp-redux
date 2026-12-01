@@ -70,7 +70,7 @@ pub fn essential_medicines(
     let (number, hidden) = if input.bytes().all(|b| b.is_ascii_digit()) {
         (Some(input.to_owned()), false)
     } else {
-        let search = search_results(leg, input)?;
+        let search = medicines(leg, input)?;
         let number = matching_medicine(&search.hits, input).map(|header| header.id.to_string());
         (number, search.hidden)
     };
@@ -167,19 +167,17 @@ fn listings(
     Ok(listings)
 }
 
-/// Every medicine the site's own search lists for this text, in its order: each name and eEML
-/// number. The site matches names containing the text, and lists a medicine named only as a
-/// therapeutic alternative too.
-pub fn medicines(leg: &Leg<'_>, name: &str) -> Result<Vec<DrugHeader>, RequestError> {
-    search_results(leg, name).map(|results| results.hits)
+/// The visible hits and whether the source counted matches it chose to hide.
+#[derive(Debug)]
+pub struct SearchResults {
+    /// Visible medicines or therapeutic equivalents in source order.
+    pub hits: Vec<DrugHeader>,
+    /// The source explicitly hid every hit for the typed search.
+    pub hidden: bool,
 }
 
-struct SearchResults {
-    hits: Vec<DrugHeader>,
-    hidden: bool,
-}
-
-fn search_results(leg: &Leg<'_>, name: &str) -> Result<SearchResults, RequestError> {
+/// Read the eEML's own medicines search page.
+pub fn medicines(leg: &Leg<'_>, name: &str) -> Result<SearchResults, RequestError> {
     let page = leg
         .call(
             &SEARCH,

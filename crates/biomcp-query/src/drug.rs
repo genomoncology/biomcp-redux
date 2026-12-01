@@ -68,9 +68,6 @@ fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     if query.source() == DrugSource::WhoPq {
         return who::search(cx, query);
     }
-    if query.source() == DrugSource::WhoEml {
-        return who_eml::search(cx, query);
-    }
     if query.source() == DrugSource::FdaDsc {
         return dsc::search(cx, query);
     }

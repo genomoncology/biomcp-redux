@@ -138,7 +138,7 @@ fn page(query: &DrugGet, fresh: bool, body: &DrugEssentialMedicines, out: &mut O
 }
 
 /// The medicines the eEML's own search lists for the text, each with a call for its listings.
-pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
+pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> (Outcome, bool) {
     let mut out = empty(
         (DrugPage {
             items: Box::default(),
@@ -147,7 +147,7 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         .with_query(query.clone()),
     );
     let Some(name) = query.query() else {
-        return super::unsupported(query.source(), out);
+        return (super::unsupported(query.source(), out), false);
     };
     let command = cx.fetch.source_command_deadline(&who_eml::SPEC, cx.budget);
     let deadline = command.deadline();
@@ -159,11 +159,11 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     read.guide(who_eml::LISTINGS_SCOPE);
     out.sources.push(read);
     // A failed read is already in `sources`; the reply keeps no rows.
-    let hits = match result {
-        Ok(hits) => hits,
+    let who_eml::SearchResults { hits, hidden } = match result {
+        Ok(results) => results,
         Err(_) => {
             command.finish(deadline.remaining());
-            return out;
+            return (out, false);
         }
     };
     let total = hits.len() as u64;
@@ -177,5 +177,5 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     };
     super::searched(query, cx.fresh, page, &mut out);
     command.finish(deadline.remaining());
-    out
+    (out, hidden)
 }
