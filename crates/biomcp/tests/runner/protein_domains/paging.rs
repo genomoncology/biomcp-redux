@@ -103,6 +103,7 @@ fn reply(request: &str) -> Result<String, String> {
 fn row(n: u32) -> Value {
     json!(
         {"metadata":{"accession":format!("IPR{n:06}"),"name":"Native match","source_database":"interpro","type":"domain",
-        "member_databases":{}},"proteins":[{"accession":"p00533","protein_length":1210,"organism":"9606","source_database":"reviewed","entry_protein_locations":[]}]}
+        "member_databases":{}},"proteins":[{"accession":"p00533","protein_length":1210,"organism":"9606",
+        "source_database":"reviewed","entry_protein_locations":[]}]}
     )
 }
