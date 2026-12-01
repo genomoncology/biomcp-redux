@@ -7,6 +7,9 @@ use crate::{Mapped, quotas};
 use biodata::{Gene, GeneSymbol, HgncId, HgncStatus, MatchKind, Text};
 pub use omim::{OMIM_SPEC, omim_genes};
 
+/// Gene search reads the approved complete set. Exact gets also read the withdrawn file.
+pub const SEARCH_SCOPE: &str = "HGNC gene search covers approved human gene records.";
+
 use biomcp_fetch::{
     Bundle, BundleInfo, Fetch, Find, Freshness, KeyKind, KeyUse, Leg, RequestError, RowFormat,
     SourceSpec,

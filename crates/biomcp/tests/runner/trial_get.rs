@@ -12,10 +12,44 @@ type Check = Result<(), Box<dyn std::error::Error>>;
 
 pub(super) fn trials() -> Vec<Trial> {
     // The test rejoins runtime Unicode/whitespace fragments and mutates bound snapshot inputs after recording access ends.
-    vec![transcript_trial(
-        crate::runner::pool_contract::TRIAL.0,
-        || continuations().map_err(|e| e.to_string().into()),
-    )]
+    vec![
+        transcript_trial(crate::runner::pool_contract::TRIAL.0, || {
+            continuations().map_err(|e| e.to_string().into())
+        }),
+        transcript_trial("trial-get/local-error-keeps-batch-retry", || {
+            local_error_retry().map_err(|e| e.to_string().into())
+        }),
+    ]
+}
+/// A batch read again over unreadable cache rows: each trial fails with a local error that
+/// carries no source reason. Returns the replay globals and the CLI reply.
+pub(super) fn local_error_batch(
+    env: &Environment,
+) -> Result<(Vec<String>, Value), Box<dyn std::error::Error>> {
+    let replay = super::launch::fixtures().join("replies/trial/get/NCT02296125");
+    let globals = env.globals(Some(&replay), false);
+    let args = ["get", "trial", "NCT02296125", "NCT01811710"].map(str::to_owned);
+    command(env, &args, &globals, 0)?;
+    let db = rusqlite::Connection::open(env.root().join("case-cache/replay.sqlite"))?;
+    db.execute("UPDATE reply SET fresh_until = 'invalid'", [])?;
+    drop(db);
+    let cli = command(env, &args, &globals, 5)?;
+    Ok((globals, cli))
+}
+fn local_error_retry() -> Check {
+    let env = Environment::new()?;
+    let (_, cli) = local_error_batch(&env)?;
+    let retry = cli["next"].as_array().and_then(|steps| {
+        steps
+            .iter()
+            .find(|step| step["kind"] == json!("fresh"))
+            .and_then(|step| step["args"].as_array())
+    });
+    let retries = |word: &str| retry.is_some_and(|args| args.contains(&json!(word)));
+    if cli["local_error"] != json!("database") || !retries("NCT02296125") || !retries("--fresh") {
+        return Err(format!("a local error lost the batch retry: {cli}").into());
+    }
+    Ok(())
 }
 pub(super) fn original(id: &str) -> Result<Value, Box<dyn std::error::Error>> {
     let directory = super::launch::fixtures()
