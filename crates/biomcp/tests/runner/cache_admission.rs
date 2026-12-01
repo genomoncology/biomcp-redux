@@ -74,6 +74,8 @@ fn check(owner: &Owner) -> Result<(), String> {
             .find(|(request, _)| request == &target)
             .ok_or("missing recorded route")?;
         let (step, body) = controls::prepare(owner, first, control, &entry.1)?;
+        let short_cellosaurus =
+            (owner.name == "cellosaurus-candidates" && control == "empty").then(|| body.clone());
         entry.1 = body;
         let stub = Stub::for_sources(
             &hosts.iter().map(String::as_str).collect::<Vec<_>>(),
@@ -99,6 +101,10 @@ fn check(owner: &Owner) -> Result<(), String> {
                 None,
                 None,
             )
+            .and_then(|result| match &short_cellosaurus {
+                Some(wire) => controls::check_short_cellosaurus_page(wire, &result),
+                None => Ok(()),
+            })
             .map_err(|error| format!("{} {control} call {}: {error}", owner.name, index + 1))?;
         }
         let requests = stub.finish()?;

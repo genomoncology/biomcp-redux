@@ -111,6 +111,36 @@ pub(super) fn check_inventory_mutations() -> Check {
         validate(&current.to_string()).is_err(),
         "duplicate pending entry passed"
     );
+    check_inventory_counts()
+}
+
+fn check_inventory_counts() -> Check {
+    use super::source::adapter_values::{compare, sites};
+    let tree = tree()?;
+    let root = tree.path();
+    let slack = super::module_shape::limits(root, 0, 1)
+        .err()
+        .ok_or("unused module doc allowance must fail")?
+        .to_string();
+    assert!(slack.contains("lower the allowance from 1"), "{slack}");
+    let path = "crates/biomcp-adapters/src/example/details.rs";
+    let config = serde_json::json!({"sites":[{"path":path, "site":"file line limit", "maximum":302,
+        "class":"pending_audit", "owner":"example", "reason":"Planted known allowance"}]});
+    let check = || compare(serde_json::from_value(config.clone())?, sites(root)?);
+    put(root, path, &"// Adapter line\n".repeat(302))?;
+    check()?;
+    put(root, path, &"// Adapter line\n".repeat(301))?;
+    let slack = check()
+        .err()
+        .ok_or("unused audit allowance passed")?
+        .to_string();
+    assert!(slack.contains("measured 301, allowance 302"), "{slack}");
+    fs::remove_file(root.join(path))?;
+    let stale = check()
+        .err()
+        .ok_or("allowance for removed file passed")?
+        .to_string();
+    assert!(stale.contains("stale audit allowance"), "{stale}");
     Ok(())
 }
 

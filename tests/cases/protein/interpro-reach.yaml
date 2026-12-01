@@ -23,6 +23,7 @@ steps:
       /status: complete
       /sources/0/state: ok
       /page/total: 0
+      /result/native_total: 0
       /result/items: []
   - run: [protein, domains, P01116]
     expect:

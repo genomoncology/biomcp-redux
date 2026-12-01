@@ -176,7 +176,7 @@ fn fail(path: &str, rule: &str) -> Check {
     Err(format!("{path}: {rule}").into())
 }
 
-fn attributes(root: &Path, path: &str, tokens: &[String]) -> Check {
+fn attributes(path: &str, tokens: &[String]) -> Check {
     for (i, token) in tokens.iter().enumerate() {
         if token != "#" {
             continue;
@@ -245,13 +245,6 @@ fn attributes(root: &Path, path: &str, tokens: &[String]) -> Check {
                     "generated exception requires only the private closure include",
                 );
             }
-        }
-        if path.starts_with("crates/biomcp-adapters/src/")
-            && let Some(site) = adapter_values::attribute_site(tokens, i)
-            && !adapter_values::private_refusal::allowed(root, path, tokens, i)
-            && !adapter_values::pending(path, &site, 1)?
-        {
-            return fail(path, "raw serde default or deny_unknown_fields forbidden");
         }
     }
     Ok(())

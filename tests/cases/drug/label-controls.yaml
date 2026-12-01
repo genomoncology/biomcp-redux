@@ -31,7 +31,8 @@
           ]
         },
         "/sources/0/source": "openfda-label",
-        "/sources/0/state": "ok"
+        "/sources/0/state": "ok",
+        "/sources/0/count": 0
       },
       "max_bytes": 1000
     },

@@ -1,9 +1,10 @@
 use super::Step;
+mod empty;
 mod members;
 pub(super) mod offsets;
 use serde_json::Value;
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub(super) enum Assertion<'a> {
     Equals(&'a Value),
     Omits(&'a Value),
@@ -92,7 +93,8 @@ pub(super) fn prepare(step: &Step) -> Result<Expectations<'_>, String> {
             }
             Ok((pointer.as_str(), value, assertions))
         })
-        .collect()
+        .collect::<Result<_, _>>()
+        .and_then(empty::validate)
 }
 
 fn local_forms(step: &Step) -> Result<(), String> {

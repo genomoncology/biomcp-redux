@@ -11,26 +11,10 @@
       "body": {
         "kind": "json",
         "value": {
-          "size": 1,
-          "totalNumberOfResults": 1,
-          "elements": [
-            {
-              "complexAC": "CPX-715",
-              "complexName": "Synthetic complex",
-              "organismName": "Homo sapiens; 9606",
-              "predictedComplex": false,
-              "interactors": [
-                {
-                  "identifier": "P00533",
-                  "interactorType": "protein",
-                  "organismName": "Homo sapiens; 9606",
-                  "name": "Synthetic member",
-                  "stochiometry": "minValue: 1, maxValue: 1",
-                  "xrefs": []
-                }
-              ]
-            }
-          ]
+          "size": 0,
+          "totalNumberOfResults": 0,
+          "elements": [],
+          "facets": null
         }
       }
     }

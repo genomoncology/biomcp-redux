@@ -18,6 +18,7 @@
         "/result/total": 0,
         "/result/page/total": 0,
         "/result/page/returned": 0,
+        "/result/reference_occurrences": 0,
         "/result/physical_entities": 25,
         "/sources/0/source": "wikipathways",
         "/sources/0/state": "ok"

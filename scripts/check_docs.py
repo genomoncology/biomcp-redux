@@ -371,7 +371,22 @@ def registry_lengths(root):
             raise ValueError(f"server.json: {field} is {len(value)} characters; the MCP Registry allows {low} to {high}")
 
 
+def drug_help_ceilings(root):
+    # Ticket 1121 limits these two JSON help pages to 9,000 bytes each.
+    cap = 9_000
+    path = root / "tests/cases/drug/help.yaml"
+    steps = json.loads(path.read_text())["steps"]
+    for action in ("search", "get"):
+        command = ["help", action, "drug"]
+        matches = [step for step in steps
+                  if step.get("run") == command and step.get("exit", 0) == 0]
+        limit = matches[0].get("max_bytes") if len(matches) == 1 else None
+        if type(limit) is not int or not 0 < limit <= cap or matches[0].get("full_output_bytes") is not True:
+            raise ValueError(f"biomcp {' '.join(command)} requires one full-output max_bytes ceiling of at most {cap:,}")
+
+
 def check(root, executable=None):
+    drug_help_ceilings(root)
     registry_lengths(root)
     architecture(root)
     internal_names(root)
