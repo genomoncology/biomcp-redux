@@ -1,6 +1,7 @@
 # 1327 — registry-description-length-check
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 8fa2db0dd882bc1df3d7537c2b2d37ac2fd07de6
 
 Milestone: 10
 

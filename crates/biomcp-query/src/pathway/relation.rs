@@ -79,7 +79,7 @@ pub(super) fn read(cx: &Ctx<'_>, q: Selection<'_>, deadline: Deadline<'_>) -> Ou
     });
     if let Err(error) = read_inner(cx, &q, deadline, &mut out) {
         out.local = status::local(error);
-        crate::status::item(&mut out, false, true, false);
+        crate::status::item(&mut out, false, !super::scope::error(error), false);
     }
     out
 }
