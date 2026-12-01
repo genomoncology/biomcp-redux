@@ -20,11 +20,6 @@ const ACTIONS: [(&str, &[&str]); 8] = [
     ("delete", &["name", "note", "all"]),
 ];
 
-/// Stdio uses the local saved-work file. HTTP requires a configured account folder.
-pub(super) fn offered(globals: &crate::grammar::Globals, http: bool) -> bool {
-    !http || globals.saved_folder.is_some()
-}
-
 /// The tool. Its fields are named but others are not forbidden, as on entity tools: the
 /// server reads only the named ones and refuses the rest. Within the 2,400-character typed
 /// tool budget (sdlc/decisions/2026-10-26-measured-entity-caps-need-no-ask.md).
