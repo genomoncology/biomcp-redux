@@ -1,4 +1,4 @@
-use biodata::{FiniteNumber, HpId, PhenotypeAssociationCount};
+use biodata::{Curie, FiniteNumber, HpId, PhenotypeAssociationCount};
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
@@ -6,6 +6,7 @@ use serde::Deserialize;
 pub(super) struct Node {
     pub problems: Vec<biomcp_types::Problem>,
     pub id: Option<HpId>,
+    foreign_identity: bool,
     pub name: Option<Box<str>>,
     pub category: Box<str>,
     pub namespace: Option<Box<str>>,
@@ -26,7 +27,7 @@ pub(super) struct Node {
 }
 #[derive(Debug, Deserialize)]
 pub(super) struct ReceivedNode {
-    pub id: Option<crate::raw::Field<HpId>>,
+    id: Option<crate::raw::Field<NativeId>>,
     pub name: Option<crate::raw::Field<Box<str>>>,
     pub category: Box<str>,
     pub namespace: Option<Box<str>>,
@@ -45,19 +46,27 @@ pub(super) struct ReceivedNode {
     pub xref: Option<crate::raw::Field<Vec<crate::raw::Field<biodata::Curie>>>>,
     pub node_hierarchy: Option<crate::raw::Field<Hierarchy>>,
 }
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum NativeId {
+    Hp(HpId),
+    Other(Curie),
+}
 impl From<ReceivedNode> for Node {
     fn from(row: ReceivedNode) -> Self {
+        let (id, foreign_identity) = match row.id.and_then(crate::raw::Field::value) {
+            Some(NativeId::Hp(id)) => (Some(id), false),
+            Some(NativeId::Other(id)) => (None, !id.as_str().starts_with("HP:")),
+            None => (None, false),
+        };
         let mut problems = crate::mapped::Problems {
             source: biomcp_types::Source::Monarch,
-            record: row
-                .id
-                .as_ref()
-                .and_then(crate::raw::Field::as_ref)
-                .and_then(crate::mapped::record),
+            record: id.as_ref().and_then(crate::mapped::record),
             list: Vec::new(),
         };
         Self {
-            id: problems.required_field("id", row.id),
+            id: problems.required("id", id),
+            foreign_identity,
             category: row.category,
             namespace: row.namespace,
             name: problems.required_field("name", row.name),
@@ -123,6 +132,13 @@ pub(super) struct Page {
     pub offset: u32,
     pub total: u64,
     pub items: Vec<Node>,
+}
+impl Page {
+    pub(super) fn identities_admitted(&self) -> bool {
+        // A qualified ID outside HP is a scope mismatch even without a namespace field.
+        self.items.iter().all(|node| !node.foreign_identity)
+            && crate::native_window::page_identities_admitted(&self.items, |node| node.id.is_some())
+    }
 }
 impl Reply for Page {
     fn check(&self) -> Result<(), BadReply> {
