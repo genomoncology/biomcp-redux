@@ -20,11 +20,6 @@ const ACTIONS: [(&str, &[&str]); 8] = [
     ("delete", &["name", "note", "all"]),
 ];
 
-/// Stdio uses the local saved-work file. HTTP requires a configured account folder.
-pub(super) fn offered(globals: &crate::grammar::Globals, http: bool) -> bool {
-    !http || globals.saved_folder.is_some()
-}
-
 /// The tool. The server reads only its named fields. Within the 2,400-character typed
 /// tool budget (sdlc/decisions/2026-10-26-measured-entity-caps-need-no-ask.md).
 pub(super) fn tool(output_schema: bool) -> std::io::Result<Value> {
