@@ -19,13 +19,10 @@ Finding F21 (MyVariant.info) and the step 2, 5 and 6 grades of the [quality and 
 - `get variant` defaults to GRCh38 and `search variant` to the source's hg19 index, stated nowhere. `search variant --source myvariant --query '_exists_:snpedia'` returns hg19 rows with no build in `query`.
 - Ticket 1274 makes next steps carry the build; this ticket settles the default and states it.
 
-## Assembly choice
-
-MyVariant search sends and echoes GRCh38 by default, matching variant get. Ticket [0107](0107-variant-search-build-default.md) still governs region validation and returned coordinates. Regions require an explicit build, and candidate coordinates need their own source evidence. A search for fields available on the older index can use `--build GRCh37`. Ticket [1274](1274-variant-step-carries-build.md) still governs record-specific follow-ups.
-
 ## Proof
 
-- Proof: Outside-in cases on recorded replies: a search with no `--build` states its assembly; get and search agree on the default.
+- The [raw search replay](../../tests/cases/variant/candidate-search-build.yaml) checks the default lookup and search against the same GRCh38 record. The [protein search replay](../../tests/cases/variant/search-shorthand.yaml) checks GRCh38 protein selectors on the CLI and MCP.
+- The [GRCh37 protein replay](../../tests/cases/variant/search-protein-selector.yaml) preserves explicit requests against the older index.
 
 ## Starts from
 
@@ -33,7 +30,8 @@ MyVariant search sends and echoes GRCh38 by default, matching variant get. Ticke
 
 ## Keeps
 
-- Keeps: Explicit `--build` calls.
+- Keeps: explicit `--build` calls, the requirement for a build on region searches, and the assembly the source states for each returned coordinate.
+- PM decision (2026-12-01): default unqualified MyVariant get and search to the GRCh38 index and echo the effective assembly. This changes the default search index from ticket 0107. Continue to distinguish the index queried from the assembly of a returned coordinate.
 
 ## Defers
 
