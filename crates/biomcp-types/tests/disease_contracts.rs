@@ -373,3 +373,22 @@ fn numeric_disease_ids_keep_zeroes_and_ignore_namespace_case() {
         assert_eq!(NumericDiseaseId::parse(id), None, "{id}");
     }
 }
+
+#[test]
+fn trial_condition_ids_follow_the_disease_id_case_rule() {
+    for (input, expected) in [
+        ("mondo:0005105", "MONDO:0005105"),
+        ("DoId:1612", "DOID:1612"),
+        ("MONDO:0005105", "MONDO:0005105"),
+    ] {
+        let search = roundtrip::<biomcp_types::TrialSearch>(json!({"condition_id": input}))
+            .unwrap_or_else(|error| panic!("{input}: {error}"));
+        assert_eq!(search["condition_id"], expected, "{input}");
+    }
+    for input in ["MONDO:+1", "MONDO:1a", "HP:0001"] {
+        assert!(
+            roundtrip::<biomcp_types::TrialSearch>(json!({"condition_id": input})).is_err(),
+            "{input}"
+        );
+    }
+}
