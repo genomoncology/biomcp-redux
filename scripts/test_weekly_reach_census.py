@@ -1,5 +1,6 @@
 """The weekly job fails with the source and class when measured reach drops."""
 from contextlib import redirect_stdout
+import gzip
 from io import StringIO
 import json
 import subprocess
@@ -8,7 +9,7 @@ from unittest.mock import patch
 
 from reach_census_common import Census, CensusError, Measurement
 import reach_census_providers as providers
-from weekly_reach_census import CHEMBL, mychem, run
+from weekly_reach_census import CHEMBL, CLINVAR_ALLELES, CLINVAR_INCLUDED, NCBI, mychem, run
 
 
 NON_HUMAN = "This UniProt accession is non-human. BioMCP covers reviewed human proteins only."
@@ -62,6 +63,40 @@ def protein(reviewed, refusal):
 
 
 class WeeklyReachCensusTest(unittest.TestCase):
+    def test_clinvar_samples_interpreted_haplotypes_and_included_only_records(self):
+        def native(url, params, *, raw=False):
+            if url == CLINVAR_ALLELES:
+                self.assertTrue(raw)
+                return gzip.compress(
+                    b"##Variation to allele report\n#VariationID\tType\tAlleleID\tInterpreted\n"
+                    b"15762\tHaplotype\t15041\tyes\n15762\tHaplotype\t15043\tyes\n"
+                    b"32\tHaplotype\t15045\tno\n34\tVariant\t15049\tyes\n"
+                ), {}
+            self.assertEqual(url, NCBI)
+            self.assertEqual(params["term"], '"no classification for the single variant"[revstat]')
+            return {"esearchresult": {"count": "1", "idlist": ["242709"]}}, {}
+
+        def answer(args):
+            if args[2] == "clinvar:242709":
+                self.assertEqual(args[6], "vcv")
+                return 0, {"status": "complete", "result": {"assertions": [], "included_only": {
+                    "record": "VCV000242709", "included_in": ["VCV000015762.3"]}}}
+            self.assertEqual(args[2], "clinvar:15762")
+            self.assertEqual(args[6], "scv")
+            return 0, {"status": "complete", "result": {"assertions": [{"id": "SCV000053726"}]}}
+
+        census = FakeBinary(answer)
+        output = StringIO()
+        with (patch.object(census, "native", side_effect=native),
+              patch("weekly_reach_census.CLINVAR_TYPES", ()),
+              patch("weekly_reach_census.CLINVAR_REVIEWS", (CLINVAR_INCLUDED,)),
+              redirect_stdout(output)):
+            self.assertEqual(run(census, ["clinvar"], None), 0)
+        rows = {row["class"]: (row["reached"], row["sampled"], row["total"])
+                for row in map(json.loads, output.getvalue().splitlines())}
+        self.assertEqual(rows, {"review status/no classification for the single variant": (1, 1, 1),
+                                "variation type/Haplotype": (1, 1, 1)})
+
     def test_same_floor_passes_then_lower_reach_names_the_class(self):
         floors = {"example": {"rare records": [3, 4]}}
         measured = Measurement(total=40, reached=3, sampled=4)
