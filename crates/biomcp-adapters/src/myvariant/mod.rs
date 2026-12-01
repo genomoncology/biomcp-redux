@@ -41,8 +41,8 @@ const VARIANT: Endpoint = SPEC.get("/variant").fresh(Freshness::Days(1));
 const FIELDS: &str = "_id,dbsnp.rsid,dbsnp.gene.symbol,clinvar.variant_id";
 fn assembly(build: biodata::Build) -> &'static str {
     match build {
-        biodata::Build::GRCh37 => "hg19",
         biodata::Build::GRCh38 => "hg38",
+        _ => "hg19",
     }
 }
 /// Resolve the exact published rsID or ClinVar ID, keeping every native candidate.

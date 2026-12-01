@@ -48,12 +48,13 @@ pub fn search(
     reference: &Leg<'_>,
 ) -> Result<SearchPage, RequestError> {
     let fields = super::annotation_fields(leg, FIELDS);
+    let assembly = super::assembly(query.myvariant_build());
     let args = [
         ("q", Arg::Text(term)),
         ("size", Arg::Num(u64::from(query.limit()))),
         ("from", Arg::Num(u64::from(query.offset()))),
         ("fields", Arg::Text(&fields)),
-        ("assembly", Arg::Text(super::assembly(query.myvariant_build()))),
+        ("assembly", Arg::Text(assembly)),
     ];
     let page = leg
         .call(
