@@ -1,17 +1,34 @@
 //! Checked discovery pages retain usable rows and disclose refused identities on cache hits.
-use crate::runner::{configuration::invoke, gwas_search, network_stub::Stub, transcript, variant};
+use crate::runner::{
+    configuration::invoke, gwas_search, network_stub::Stub, study_catalog, transcript, variant,
+};
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 
-pub(super) fn trials() -> [Trial; 2] {
-    [
+pub(super) fn trials() -> impl Iterator<Item = Trial> {
+    let search = [
         transcript::trial("gwas-search/association-cache-admission", || {
             gwas().map_err(Into::into)
         }),
         transcript::trial("phenotype-identity/monarch-search-cache-admission", || {
             monarch().map_err(Into::into)
         }),
-    ]
+    ];
+    let study = [
+        ("samples", "/api/studies/synthetic_0/samples"),
+        (
+            "mutations",
+            "/api/molecular-profiles/synthetic_mutations/mutations/fetch",
+        ),
+        ("structural-variants", "/api/structural-variant/fetch"),
+    ];
+    search
+        .into_iter()
+        .chain(study.into_iter().map(|(section, path)| {
+            transcript::trial(format!("study-get/{section}-cache-admission"), move || {
+                study_rows(section, path).map_err(Into::into)
+            })
+        }))
 }
 
 fn gwas() -> Result<(), String> {
@@ -60,6 +77,78 @@ fn monarch() -> Result<(), String> {
         )?;
     }
     Ok(())
+}
+
+fn study_rows(section: &str, path: &'static str) -> Result<(), String> {
+    let stub = Stub::for_source("www.cbioportal.org", "application/json", move |request| {
+        study_reply(request, path).map(|value| value.to_string())
+    })?;
+    let env = variant::source_environment(&stub)?;
+    let replay = study_catalog::seed(&env, study_catalog::rows(), 200)?;
+    let mut sync = env.globals(Some(&replay), false);
+    sync.extend(["sync".into(), "cbioportal-studies".into()]);
+    invoke(&env, sync, 0)?;
+
+    let mut args = ["get", "study", "synthetic_0", section]
+        .map(str::to_owned)
+        .to_vec();
+    if section != "samples" {
+        args.extend(["--gene".into(), "BRAF".into()]);
+    }
+    for _ in 0..2 {
+        let reply = invoke(&env, args.clone(), 0)?;
+        if reply.pointer("/status") != Some(&json!("partial"))
+            || reply.pointer("/page/returned") != Some(&json!(1))
+            || reply.pointer("/page/total") != Some(&json!(2))
+            || reply.pointer("/problems/0/field") != Some(&json!("sampleId"))
+        {
+            return Err(format!(
+                "{section}: expected one accepted row and a refusal: {reply}"
+            ));
+        }
+    }
+    let requests = stub.finish()?;
+    if requests
+        .iter()
+        .filter(|(_, request)| request.contains(path))
+        .count()
+        != 1
+    {
+        return Err(format!(
+            "{section}: expected one request to {path}: {requests:?}"
+        ));
+    }
+    Ok(())
+}
+
+fn study_reply(request: &str, path: &str) -> Result<Value, String> {
+    if request.contains(path) {
+        let profile = if path == "/api/structural-variant/fetch" {
+            "synthetic_structural_variants"
+        } else {
+            "synthetic_mutations"
+        };
+        let mut row = json!({"studyId": "synthetic_0", "sampleId": "synthetic_sample",
+            "molecularProfileId": profile, "entrezGeneId": 673, "site1EntrezGeneId": 673});
+        let accepted = row.clone();
+        row["sampleId"] = json!({"bad_shape": true});
+        return Ok(json!([accepted, row]));
+    }
+    if request.contains("/api/genes/BRAF") {
+        return Ok(json!({"entrezGeneId": 673, "hugoGeneSymbol": "BRAF"}));
+    }
+    if request.contains("/api/studies/synthetic_0/molecular-profiles") {
+        return Ok(json!([
+            {"studyId": "synthetic_0", "molecularProfileId": "synthetic_mutations", "molecularAlterationType": "MUTATION_EXTENDED"},
+            {"studyId": "synthetic_0", "molecularProfileId": "synthetic_structural_variants", "molecularAlterationType": "STRUCTURAL_VARIANT"}
+        ]));
+    }
+    if request.contains("/api/studies/synthetic_0/sample-lists") {
+        return Ok(
+            json!([{"studyId": "synthetic_0", "sampleListId": "synthetic_all", "category": "all_cases_in_study", "name": "Synthetic list", "description": "Synthetic list"}]),
+        );
+    }
+    Err(format!("unexpected study request {request}"))
 }
 
 fn check(
