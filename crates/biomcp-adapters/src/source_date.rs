@@ -26,18 +26,18 @@ pub(crate) fn month_name(month: usize) -> Option<&'static str> {
 }
 
 /// A month as a number or an English name.
-pub(crate) fn month(value: &str) -> Result<u8, BadReply> {
-    if let Some(number) = two_digits(value) {
-        return Ok(number);
-    }
-    MONTHS
-        .iter()
-        .zip(1..=12)
-        .find_map(|(name, number)| {
+pub(crate) fn month(value: &str) -> Option<u8> {
+    two_digits(value).or_else(|| {
+        MONTHS.iter().zip(1..=12).find_map(|(name, number)| {
             (name.eq_ignore_ascii_case(value) || name[..3].eq_ignore_ascii_case(value))
                 .then_some(number)
         })
-        .ok_or(BadReply)
+    })
+}
+
+/// A year in four ASCII digits.
+pub(crate) fn year(value: &str) -> Option<u16> {
+    digits(value, 4..=4)
 }
 
 /// A date from its year, optional month and optional day, as the source published them.
@@ -46,8 +46,10 @@ pub(crate) fn named_date(
     month: Option<&str>,
     day: Option<&str>,
 ) -> Result<PartialDate, BadReply> {
-    let year = digits(year, 4..=4).ok_or(BadReply)?;
-    let month = month.map(self::month).transpose()?;
+    let year = self::year(year).ok_or(BadReply)?;
+    let month = month
+        .map(|month| self::month(month).ok_or(BadReply))
+        .transpose()?;
     let day = day.map(|day| two_digits(day).ok_or(BadReply)).transpose()?;
     PartialDate::new(year, month, day).map_err(|_| BadReply)
 }
@@ -88,7 +90,7 @@ impl NumericDate {
             Self::DayFirstSlash => (second, first),
             Self::MonthFirstSlash | Self::MonthFirstSlashOrDash => (first, second),
         };
-        Some((digits(year, 4..=4)?, month, day))
+        Some((self::year(year)?, month, day))
     }
 }
 

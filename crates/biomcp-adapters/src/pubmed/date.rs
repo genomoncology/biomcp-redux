@@ -46,7 +46,7 @@ fn is_period(value: Option<&str>) -> Result<bool, BadReply> {
     if first.len() != 3 || last.len() != 3 {
         return Ok(false);
     }
-    Ok(month(first)? <= month(last)?)
+    Ok(month(first).ok_or(BadReply)? <= month(last).ok_or(BadReply)?)
 }
 
 fn retained_year(year: &str) -> Result<PartialDate, BadReply> {

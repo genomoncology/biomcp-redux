@@ -98,7 +98,7 @@ fn every_source_date_reads_one_year_digit_and_month_rule() {
             "{year} {month:?} {day:?}"
         );
     }
-    assert!(matches!(month("sep"), Ok(9)));
+    assert_eq!(month("sep"), Some(9));
 }
 
 #[test]

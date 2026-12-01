@@ -163,8 +163,10 @@ impl Reply for Annotation {
 // Normalize only the documented source spelling for age assessment. Mapping keeps
 // lastUpdate itself unchanged, including missing or unrecognized source text.
 fn release_date(native: &str) -> Option<String> {
-    let date = crate::source_date::NumericDate::MonthFirstSlash.parse(native)?;
-    date.ok().map(|date| date.to_string())
+    match crate::source_date::NumericDate::MonthFirstSlash.parse(native)? {
+        Ok(date) => Some(date.to_string()),
+        Err(_) => None,
+    }
 }
 /// Read only the licensed endpoint under the existing required-key source policy.
 /// A different source query, assembly or tumor context can never enter the reply cache.
