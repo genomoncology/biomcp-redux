@@ -10,7 +10,9 @@
         "/status": "complete",
         "/page/total": 0,
         "/page/returned": 0,
+        "/sources/0/source": "faers",
         "/sources/0/state": "ok",
+        "/sources/0/count": 0,
         "/sources/0": {"omits": ["notices"]}
       }
     },
