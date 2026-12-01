@@ -9,6 +9,15 @@ TIMEOUT_KEY = re.compile(r'^(?:timeout|read_timeout_seconds|deadline_seconds|del
                          r'auto_sync_retry|hosted_bundle_recheck|hosted_bundle_refresh_interval)_seconds)$')
 CLI_OPTIONS = {'--timeout', '--max-time', '--deadline', '--time-limit'}
 REPLAY_FIELDS = {'delay_ms', 'retry_after_ms'}
+TIMEOUT_POSITION = {
+    'as_completed': 1,
+    'Barrier': 2,
+    'case_suite': 4,
+    'communicate': 1,
+    'create_connection': 1,
+    'urlopen': 2,
+    'wait_for': 1,
+}
 
 
 def called_name(node):
@@ -47,8 +56,9 @@ def arguments(node):
             )
             if join_wait and not (string_method or path_method or async_wait):
                 yield value, f'{name}('
-        if name in {'wait_for', 'as_completed'} and len(node.args) > 1:
-            yield node.args[1], f'{name}('
+        position = TIMEOUT_POSITION.get(name)
+        if position is not None and len(node.args) > position:
+            yield node.args[position], f'{name}('
         if name == 'add_argument' and node.args and any(is_option(arg) for arg in node.args):
             for keyword in node.keywords:
                 if keyword.arg == 'default':

@@ -229,8 +229,11 @@ release/published.py	2	sleep(10	tool policy: bounds publication checks and space
 release/reproduce_scan.py	1	timeout=120	tool policy: bounds the live scanner self-test download
 release/secrets.py	1	timeout=DOWNLOAD_TIMEOUT_SECONDS	tool policy: bounds the pinned scanner download and spaces attempts
 release/secrets.py	1	sleep(DOWNLOAD_RETRY_SECONDS * (attempt + 1)	tool policy: bounds the pinned scanner download and spaces attempts
+release/smoke.py	2	case_suite(timeout	product python/release.test_gate: applies the measured and capped installed-suite qualification policy to proofs and cases
 release/smoke.py	1	timeout=timeout	product python/release.test_gate: applies the measured and capped installed-suite qualification policy
-release/test_gate.py	1	timeout=limit	product python/release.test_gate: simulates expiration of the installed-suite budget and checks its report
+release/test_gate.py	1	case_suite(limit	product python/release.test_gate: exercises the suite timeout path with a simulated duration
+release/test_gate.py	1	timeout=limit	product python/release.test_gate: checks that the simulated installed-suite budget is forwarded
+release/test_gate.py	1	case_suite(0.1	product python/release.test_gate: forces the watchdog to expire against a real hung child
 release/test_mutations.py	3	sleep(0.01	poll: observes the native child or group until readiness or cleanup, with a separate guard
 release/test_mutations.py	1	timeout=timeout	fixture: simulated wait records its argument for the caller deadline assertion
 release/test_mutations.py	1	wait(timeout	product python/release.test_mutations: constructs a spent or depleted qualification deadline for budget and reporting assertions
