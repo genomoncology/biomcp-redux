@@ -28,6 +28,9 @@ pub(super) fn trials() -> Vec<Trial> {
         trial("mcp-parity/typed-owned-fresh-unavailable", || {
             fresh().map_err(Into::into)
         }),
+        trial("mcp-parity/typed-owned-unsupported-fresh", || {
+            unsupported_fresh().map_err(|e| e.to_string().into())
+        }),
     ]
 }
 fn drug() -> Result<(), String> {
@@ -237,6 +240,61 @@ fn fresh() -> Result<(), String> {
         ));
     }
     Ok(())
+}
+
+fn unsupported_fresh() -> Result<(), Box<dyn std::error::Error>> {
+    use crate::runner::trial_get::command;
+
+    let env = Environment::new()?;
+    let replay = fixtures().join("replies/trial/get/NCT02296125");
+    let globals = env.globals(Some(&replay), false);
+    let args = ["get", "trial", "NCT02296125", "NCT01811710"].map(str::to_owned);
+    command(&env, &args, &globals, 0)?;
+
+    // A bad cache row supplies a local error without a source reason.
+    let db = rusqlite::Connection::open(env.root().join("case-cache/replay.sqlite"))?;
+    db.execute("UPDATE reply SET fresh_until = 'invalid'", [])?;
+    drop(db);
+
+    let cli = command(&env, &args, &globals, 5)?;
+    if cli.get("local_error") != Some(&json!("database")) || !has_fresh(&cli) {
+        return Err(format!("CLI did not supply the local-error retry: {cli}").into());
+    }
+    env.config(&json!({"mcp_tool_mode":"typed"}))?;
+    let replies = exchange_with_globals(
+        &env,
+        &[request(
+            json!(1),
+            "tools/call",
+            crate::runner::protocol::typed_catalog::entity(
+                "get_trial",
+                json!({"input":["NCT02296125","NCT01811710"]}),
+            ),
+        )],
+        &globals,
+    )?;
+    let value = replies
+        .first()
+        .and_then(|reply| reply.pointer("/result/structuredContent"))
+        .ok_or("missing typed trial reply")?;
+    if value.get("local_error") != cli.get("local_error") || has_fresh(value) {
+        return Err(format!(
+            "typed reply lost the local error or kept the unsupported retry: {value}"
+        )
+        .into());
+    }
+    Ok(())
+}
+
+fn has_fresh(value: &Value) -> bool {
+    value
+        .get("next")
+        .and_then(Value::as_array)
+        .is_some_and(|steps| {
+            steps
+                .iter()
+                .any(|step| step.get("kind") == Some(&json!("fresh")))
+        })
 }
 
 // Direct schema-boundary checks cannot be injected through the closed command models.

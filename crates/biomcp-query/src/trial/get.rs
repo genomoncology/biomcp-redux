@@ -205,7 +205,7 @@ fn failure(reason: Option<biomcp_types::Reason>) -> biomcp_types::TrialItemFailu
 }
 /// A batch item that failed carries only its input and status; name each one, its reason
 /// and retry only the items whose source reason can change on another read.
-fn say_unread(
+pub(super) fn say_unread(
     query: &TrialGet,
     unread: &[(NctId, Option<biomcp_types::Reason>)],
     out: &mut Outcome,
@@ -363,7 +363,7 @@ fn finish(
     })
     .with_query(query.clone());
 }
-fn empty(query: &TrialGet) -> Outcome {
+pub(super) fn empty(query: &TrialGet) -> Outcome {
     crate::status::empty(
         (TrialCards {
             items: Box::default(),
