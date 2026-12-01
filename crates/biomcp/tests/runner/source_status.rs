@@ -12,7 +12,74 @@ pub(super) fn trials() -> Vec<Trial> {
         super::transcript::trial("variant-hotspots/source-status", || {
             hotspots().map_err(Into::into)
         }),
+        super::transcript::trial("status-words/rejects-contradictory-envelopes", || {
+            contradictions().map_err(Into::into)
+        }),
     ]
+}
+
+fn contradictions() -> Result<(), String> {
+    use biomcp_types::{DrugEssentialMedicines, GeneCards, ResponseBody, VariantAssertions};
+    // The WHO eEML lookup, ClinVar identity and ClinGen part failures from F11, F18 and F6.
+    let lookup = json!({"schema":DrugEssentialMedicines::SCHEMA, "status":"failed",
+        "query":{"input":"lopinavir/ritonavir","source":"who-eml"},
+        "sources":[{"source":"who-eml","use":"public","state":"ok"},
+                   {"source":"mychem","use":"public","state":"failed","reason":"rejected"}]});
+    let clinvar = json!({"schema":VariantAssertions::SCHEMA, "status":"complete",
+        "query":{"id":"rs113488022","source":"clinvar"},
+        "sources":[{"source":"clinvar","use":"public","state":"ok"}]});
+    let skipped = json!({"schema":GeneCards::SCHEMA, "status":"complete",
+        "query":{"input":["FGF23"],"section":["clingen"]},
+        "sources":[{"source":"hgnc","use":"public","state":"ok"},
+                   {"source":"clingen","use":"public","state":"skipped","reason":"disabled"}]});
+    let nested_at = "/result/items/0/sections/clingen/data/actionability/adult/status";
+    let nested = json!({"schema":GeneCards::SCHEMA, "status":"partial",
+        "query":{"input":["FGF23"],"section":["clingen"]},
+        "sources":[{"source":"clingen","use":"public","state":"ok"}],
+        "incomplete":[{"at":nested_at,"source":"clingen","reason":"unavailable"}],
+        "result":{"items":[{"input":"FGF23","status":"partial","sections":{"clingen":{
+            "state":"data","data":{"actionability":{"adult":{"status":{
+                "source":"clingen","use":"public","state":"failed","reason":"unavailable"}
+            }}}}
+        }}}]}});
+
+    let mut false_absence = lookup.clone();
+    false_absence["status"] = json!("absent");
+    let mut confirmed_miss = false_absence.clone();
+    confirmed_miss["sources"][1]["reason"] = json!("not-found");
+    let mut false_failure = clinvar.clone();
+    false_failure["status"] = json!("failed");
+    let mut optional_skip = skipped.clone();
+    optional_skip["query"]["section"] = json!([]);
+    let mut hidden_failure = nested.clone();
+    hidden_failure["status"] = json!("complete");
+    hidden_failure["result"]["items"][0]["status"] = json!("complete");
+    hidden_failure["incomplete"] = json!([]);
+
+    let mut errors = Vec::new();
+    for (name, reply, rejects) in [
+        ("absent with an unread lookup", false_absence, true),
+        ("failed with a current answer", false_failure, true),
+        ("complete with a requested skipped source", skipped, true),
+        ("complete with a failed ClinGen part", hidden_failure, true),
+        ("failed with a rejected lookup", lookup, false),
+        ("absent with a definitive publisher miss", confirmed_miss, false),
+        ("complete with a current answer", clinvar, false),
+        ("complete with an optional source skipped", optional_skip, false),
+        ("partial with a named failed ClinGen part", nested, false),
+    ] {
+        let frame = json!({"jsonrpc":"2.0","id":1,"result":{"structuredContent":reply}});
+        let output = format!("{{\"jsonrpc\":\"2.0\",\"id\":0,\"result\":{{}}}}\n{frame}\n");
+        let result = super::status_words::check_output(output.as_bytes());
+        if result.is_err() != rejects {
+            errors.push(format!("{name}: {result:?}"));
+        }
+    }
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(errors.join("\n"))
+    }
 }
 
 fn call(
