@@ -12,6 +12,7 @@ crates/biomcp-fetch/tests/support/early.rs	1	recv_timeout(Duration::from_millis(
 crates/biomcp-fetch/tests/support/mod.rs	1	recv_timeout(reply_timeout) {	machine forwarded: the stub receives the shared helper result from its constructor caller
 crates/biomcp-fetch/tests/support/mod.rs	1	with_reply_timeout(reply_timeout: Duration) -> Self {	fixture: declares the stub constructor budget argument
 crates/biomcp-fetch/tests/transport.rs	1	recv_timeout(Duration::from_millis(500))	product fetch/transport: distinguishes early peer arrival from scheduling after the deadline
+crates/biomcp/tests/runner/bundle_pinned.rs	1	recv_timeout(end.saturating_duration_since(Instant::now()))	machine forwarded: the remaining part of the shared helper's refresh-event wait
 crates/biomcp/tests/runner/bundle_sync.rs	1	.elapsed() < Duration::from_secs(1)	product cases/gene-sections/bundle-rate-limit-deadline: early Retry-After refusal must leave time in the sync budget
 crates/biomcp/tests/runner/call_queue.rs	2	"command_timeout_seconds":120	product cases/mcp-call-queue/hosted-client-that-leaves-gives-up-its-place cases/mcp-call-queue/stdio-full-queue-refuses-at-once: fixes the operation or queue deadline for each held-call check
 crates/biomcp/tests/runner/call_queue.rs	2	"command_timeout_seconds":2	product cases/mcp-call-queue/hosted-wait-ends-at-call-deadline cases/mcp-call-queue/stdio-wait-ends-at-call-deadline: fixes the operation or queue deadline for each held-call check

@@ -114,8 +114,10 @@
             "result"
           ]
         },
-        "/next/1/kind": "disambiguate",
-        "/next/1/args/2": "ADALIMUMAB"
+        "/next/0/kind": "disambiguate",
+        "/next/0/args": {
+          "includes_all_of": ["search", "drug", "Unverified brand", "--source", "openfda-label"]
+        }
       }
     }
   ]

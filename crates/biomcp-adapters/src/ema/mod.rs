@@ -262,5 +262,8 @@ pub(crate) fn bundle_state(leg: &Leg<'_>) -> Result<biomcp_types::LocalBundleSta
         .with(leg.stored_bundle_state(&referrals::REFERRALS)?))
 }
 
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] =
+    &[&MEDICINES, &referrals::REFERRALS];
+
 /// Complete source policy and command declaration.
 pub(crate) mod decl;

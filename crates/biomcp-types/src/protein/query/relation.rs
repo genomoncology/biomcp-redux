@@ -83,13 +83,13 @@ relation!(
     RelationFields,
     "RelationFields",
     {},
-    "Page five source isoforms, exact-participant complexes or PDB links. Source identities stay \
+    "Page five isoforms, human Complex Portal matches or PDB links. Source identities stay \
         separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs."
 );
 relation!(ProteinComplexMembersQuery, MemberFields, "MemberFields", {
     /// Exact complex whose native participants contain the anchor.
     complex: ComplexPortalId
-}, "Page five native participants of an exact Complex Portal complex containing the anchor. No \
+}, "Page five participants of a human Complex Portal complex containing the anchor. No \
     interaction or clinical meaning is inferred; no bioinformatics tool runs.");
 impl ProteinFeaturesQuery {
     /// Build one unfiltered native feature page for an exact accession.

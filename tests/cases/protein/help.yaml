@@ -67,6 +67,12 @@
             "all"
           ]
         },
+        "/result/commands/0/sections/*/description": {
+          "includes_all_of": [
+            "Exact human Complex Portal complex headers.",
+            "STRING partners with combined scores of 0.4 or higher."
+          ]
+        },
         "/result/commands/0/section_rule": "Select source sections or all bounded first pages; function keeps one whole text record."
       },
       "max_bytes": 2429

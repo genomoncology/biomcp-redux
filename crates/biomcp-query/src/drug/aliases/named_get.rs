@@ -116,8 +116,8 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
                 status::item(&mut part, false, true, false);
                 recovery(&mut part, Request::GetDrug(query.clone()));
             } else if let Some(stated) = &stated {
-                hint(&mut part, stated, input, query.source(), cx.fresh);
                 label.offer_candidate(&mut part, input, cx.fresh);
+                hint(&mut part, stated, input, query.source(), cx.fresh);
                 status::item(&mut part, false, false, false);
             }
             part
