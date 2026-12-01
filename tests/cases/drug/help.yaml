@@ -102,5 +102,5 @@
       "max_bytes": 395
     }
   ],
-  "verified": "Help limits are refreshed by scripts/refresh_help_cases.py from complete offline CLI stdout. Examples are embedded from case run steps and executed with only their owning explicit sync prerequisites."
+  "verified": "scripts/refresh_help_cases.py reports complete offline CLI stdout sizes for review. Examples are embedded from case run steps and executed with only their owning explicit sync prerequisites."
 }
