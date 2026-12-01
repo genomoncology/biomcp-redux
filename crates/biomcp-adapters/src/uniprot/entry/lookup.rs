@@ -6,7 +6,7 @@ use biomcp_fetch::{Absent, BadReply, Input, Leg, Read, Reply, RequestError};
 use biomcp_types::Source;
 use serde::Deserialize;
 
-/// A provider-confirmed reason that an accession cannot have a protein card.
+/// A provider-confirmed reason that an accession lies outside the supported collection.
 #[derive(Clone, Copy, Debug)]
 pub enum Scope {
     /// The entry describes an organism other than human.
@@ -92,23 +92,13 @@ fn read(leg: &Leg<'_>, id: &UniProtIsoform) -> Result<Option<Native>, RequestErr
 
 /// Read a card, following a unique native merge target by checked accession.
 pub fn lookup(leg: &Leg<'_>, id: &UniProtIsoform) -> Result<Lookup, RequestError> {
-    find(leg, id, true)
-}
-
-/// Read a scoped entry without substituting a merged accession.
-pub fn lookup_exact(leg: &Leg<'_>, id: &UniProtIsoform) -> Result<Lookup, RequestError> {
-    find(leg, id, false)
-}
-
-fn find(leg: &Leg<'_>, id: &UniProtIsoform, follow_merge: bool) -> Result<Lookup, RequestError> {
     let mut native = read(leg, id)?;
     let mut requested = id.clone();
-    if follow_merge
-        && let Some(Native::Inactive(Inactive {
-            primary_accession,
-            inactive_reason: InactiveReason::Merged { targets },
-            ..
-        })) = &native
+    if let Some(Native::Inactive(Inactive {
+        primary_accession,
+        inactive_reason: InactiveReason::Merged { targets },
+        ..
+    })) = &native
         && primary_accession == id
         && let [target] = targets.as_slice()
         && target != id

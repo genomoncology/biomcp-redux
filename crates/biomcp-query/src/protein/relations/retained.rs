@@ -39,10 +39,17 @@ pub(super) fn load(
         restart(q, out, mismatch);
         return Ok(None);
     }
-    let result = uniprot::lookup_exact(&leg, q.accession());
+    let result = uniprot::lookup(&leg, q.accession());
     let error = result.as_ref().err().copied();
-    out.sources
-        .push(status::source(Source::UniProt, leg.finish(), error));
+    let mut source = status::source(Source::UniProt, leg.finish(), error);
+    if let Ok(uniprot::Lookup::Card(mapped)) = &result
+        && let Some(entry) = &mapped.value
+        && let Some(notice) =
+            super::super::merge_notice(q.accession(), &entry.header.protein.accession)
+    {
+        source.guide(notice);
+    }
+    out.sources.push(source);
     let mapped = match result? {
         uniprot::Lookup::Card(mapped) => mapped,
         uniprot::Lookup::Outside(scope) => {

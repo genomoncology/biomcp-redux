@@ -48,7 +48,11 @@ impl Selection {
 
     fn total(&self, entry: &uniprot::Entry) -> usize {
         match self {
-            Self::Features(q) => entry.features.iter().filter(|r| accepts(q, r)).count(),
+            Self::Features(q) => entry
+                .features
+                .iter()
+                .filter(|r| accepts(q, &entry.header.protein.accession, r))
+                .count(),
             Self::Isoforms(_) => entry.isoforms.len(),
             Self::Structures(_) => entry.structures.len(),
         }
@@ -60,7 +64,7 @@ impl Selection {
                 let rows: Vec<_> = entry
                     .features
                     .into_iter()
-                    .filter(|r| accepts(q, r))
+                    .filter(|r| accepts(q, &entry.header.protein.accession, r))
                     .collect();
                 let total = rows.len();
                 out.body = ProteinFeatures::for_entry(
@@ -98,12 +102,16 @@ impl Selection {
         }
     }
 }
-fn accepts(q: &ProteinFeaturesQuery, row: &biodata::ProteinFeature) -> bool {
+fn accepts(
+    q: &ProteinFeaturesQuery,
+    primary: &UniProtIsoform,
+    row: &biodata::ProteinFeature,
+) -> bool {
     q.feature_type()
         .is_none_or(|t| row.feature.kind.label == *t)
         && q.position().is_none_or(|p| {
             let point = p.get() - 1;
-            row.feature.protein == *q.accession()
+            row.feature.protein == *primary
                 && row.feature.span.start().max().is_some_and(|n| n <= point)
                 && row.feature.span.end().min().is_some_and(|n| n > point)
         })
