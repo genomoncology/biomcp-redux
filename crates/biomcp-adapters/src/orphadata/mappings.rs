@@ -21,7 +21,7 @@ const FILE: Bundle<Native> = Bundle {
     },
 };
 
-pub(super) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&FILE];
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&FILE];
 
 pub(super) fn sync(fetch: &Fetch) -> Result<Mapped<biomcp_types::SyncResult>, RequestError> {
     fetch
