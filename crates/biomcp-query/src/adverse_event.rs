@@ -148,6 +148,11 @@ fn search<'a>(
     let error = reply.as_ref().err().copied();
     let mut report = status::source(source, leg.finish(), error);
     suspect_limit_notice(&mut report, query, error);
+    if source == Source::Faers
+        && let Ok(page) = &reply
+    {
+        receipt_coverage(&mut report, query, page);
+    }
     let mut out = crate::status::finish(
         [crate::status::item_status(false, true, false)],
         crate::status::Parts {
@@ -202,6 +207,31 @@ fn search<'a>(
         }
     }
     out
+}
+
+fn receipt_coverage(
+    report: &mut biomcp_types::SourceOutcome,
+    query: &AdverseEventSearch,
+    page: &faers::Page,
+) {
+    if page.total != 0 || (query.received_from().is_none() && query.received_to().is_none()) {
+        return;
+    }
+    // openFDA's last_updated is an endpoint update, not the last date covered by its reports.
+    // A search ending after that update cannot establish a zero through its requested end.
+    if let Some((updated, end)) = page.updated.zip(query.received_to()) {
+        let updated = updated.to_string();
+        let end = end.to_string();
+        if end.get(..updated.len()).is_some_and(|end| updated.as_str() < end) {
+            report.guide(format!(
+                "Zero matching reports in the available FAERS data. openFDA last updated FAERS +                 on {updated}, before the requested end date {end}."
+            ));
+            return;
+        }
+    }
+    report.guide(
+        "Zero matching reports in the available FAERS data. Coverage of the full requested +         receipt-date range is unknown.",
+    );
 }
 
 fn suspect_limit_notice(
