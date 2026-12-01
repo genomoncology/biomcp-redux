@@ -7,6 +7,7 @@ use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, PathSegment, Reply, 
 use biomcp_types::ArticleInput;
 use biomcp_types::Capped;
 use serde::Deserialize;
+mod elision;
 mod summary;
 const PAPER: Endpoint = super::SPEC.get("/paper").fresh(Freshness::Days(1));
 pub use summary::PaperSummary;
@@ -119,6 +120,9 @@ struct RawEdges {
     next: Option<u32>,
     #[serde(deserialize_with = "edge_data")]
     data: Option<Vec<Field<Edge>>>,
+    /// Read only for the publisher-elision notice; any other shape is ignored.
+    #[serde(rename = "citingPaperInfo")]
+    paper: Option<serde_json::Value>,
 }
 impl Reply for RawEdges {
     fn discoveries(&self) -> Option<Vec<biomcp_fetch::Identities>> {
@@ -244,9 +248,14 @@ pub fn edges(
             }),
         )?
         .value;
+    let withheld = references && elision::names(raw.paper.as_ref(), "references");
     let data = raw.data.ok_or(biomcp_fetch::SourceError {
         source: biomcp_types::Source::SemanticScholar,
-        reason: biomcp_types::Reason::Unavailable,
+        reason: if withheld {
+            biomcp_types::Reason::OutOfScope
+        } else {
+            biomcp_types::Reason::Unavailable
+        },
         status: Some(200),
         tls_cause: None,
         retry_after: None,

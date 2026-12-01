@@ -1,10 +1,10 @@
 //! Gather drug names for searches that widen multiple typed names.
 use super::name_fit::openfda;
 use super::search_names::{bounded, resolve};
-use crate::{Ctx, status};
+use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_fetch::Deadline;
-use biomcp_types::{ReplyData, SourceNotice, SourceOutcome};
+use biomcp_types::{ReplyData, Source, SourceNotice, SourceOutcome, Status};
 
 /// What the lookups for a search's typed names found, kept for its later pages.
 pub(crate) struct Gathered {
@@ -79,4 +79,17 @@ fn drop_notices(sources: &mut [SourceOutcome]) {
             .notices
             .retain(|notice| !matches!(notice, SourceNotice::DrugNameSearch { .. }));
     }
+}
+
+/// Mark a search partial when its name lookup did not finish, with the `incomplete` entry at
+/// the name notice `notice` on source row `index`. A failed search stays failed.
+pub(crate) fn unfinished(out: &mut Outcome, source: Source, index: usize, notice: usize) {
+    if out.status() == Status::Failed {
+        return;
+    }
+    status::item(out, true, false, true);
+    let at = format!("/sources/{index}/notices/{notice}")
+        .parse()
+        .unwrap_or_else(|_| biodata::text!("/sources"));
+    status::missing(out, at, source, None);
 }

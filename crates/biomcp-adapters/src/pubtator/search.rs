@@ -109,3 +109,11 @@ pub fn query_term(
         .collect::<Vec<_>>()
         .join(" AND ")
 }
+
+/// Explain the identity required by the native PubTator gene selector.
+pub fn gene_scope(outcome: &mut biomcp_types::SourceOutcome) {
+    outcome.set_status(biomcp_types::SourceStatus::Skipped(Some(
+        biomcp_types::Reason::OutOfScope,
+    )));
+    outcome.guide("PubTator gene searches require a gene with a checked NCBI Gene ID.");
+}

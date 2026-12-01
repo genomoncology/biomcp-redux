@@ -74,3 +74,10 @@ steps:
     expect:
       /status: absent
       "": {omits: [result, next]}
+  - run: [search, pgx, --variant, rs999999999, --source, clinpgx]
+    exit: 4
+    expect:
+      /status: failed
+      /sources/0/source: clinpgx
+      /sources/0/state: failed
+      /sources/0/reason: bad-reply

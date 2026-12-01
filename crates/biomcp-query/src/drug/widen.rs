@@ -14,6 +14,9 @@ pub(super) struct Saved<S> {
     problems: Vec<biomcp_types::Problem>,
     /// Why the typed name stayed as typed, for the one notice on the searched source.
     unsettled: Vec<String>,
+    /// A name lookup failed and no later source gave names, so the search may miss records.
+    #[serde(default)]
+    unfinished: bool,
     /// Each stated name left out with its short reason, for the same notice.
     left_out: Vec<String>,
     /// The discovery step chosen on the first page, for sources with more than one.
@@ -108,6 +111,7 @@ fn resolve<'a, S>(
         sources: found.sources,
         problems: found.problems,
         unsettled: found.unsettled,
+        unfinished: found.failed,
         left_out: found.left_out,
         step: None,
         rejected: false,
@@ -162,8 +166,13 @@ pub(super) fn missing(query: &DrugSearch, out: &mut Outcome) {
 pub(super) fn finish<S>(query: &DrugSearch, saved: Saved<S>, searched: &str, out: &mut Outcome) {
     let source = query.source().source();
     if let Some(input) = query.query()
-        && let Some(outcome) = out.sources.iter_mut().find(|s| s.source == source)
+        && let Some((index, outcome)) = out
+            .sources
+            .iter_mut()
+            .enumerate()
+            .find(|(_, s)| s.source == source)
     {
+        let notice = outcome.notices.len();
         outcome.notices.push(SourceNotice::DrugNameSearch {
             input: input.clone(),
             names: saved.names.clone().into(),
@@ -175,6 +184,9 @@ pub(super) fn finish<S>(query: &DrugSearch, saved: Saved<S>, searched: &str, out
             )
             .into(),
         });
+        if saved.unfinished {
+            search_names::unfinished(out, source, index, notice);
+        }
     }
     // The searched source's own outcome stands; a lookup that read it stays out of the reply.
     out.sources.extend(
