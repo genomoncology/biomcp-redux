@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 /// Complete source directory and its acquisition metadata, without file contents.
 #[derive(Debug)]
 pub struct Directory {
-    /// Native ordered references, absent when the exact directory returned 404.
+    /// Native ordered references, absent when GitHub reports a missing directory.
     pub window: Option<crate::NativeWindow<StudyFile>>,
     /// Publisher LICENSE link, discovered across the whole directory.
     pub license_notice: Option<Text>,
@@ -29,13 +29,49 @@ struct Entry {
 #[derive(Deserialize)]
 #[serde(transparent)]
 struct Entries(Vec<Entry>);
-impl Reply for Entries {
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum Contents {
+    Directory(Entries),
+    Missing(MissingDirectory),
+}
+
+#[derive(Deserialize)]
+struct MissingDirectory {
+    message: Box<str>,
+    documentation_url: Box<str>,
+    status: Box<str>,
+}
+
+impl Reply for Contents {
     fn check(&self) -> Result<(), BadReply> {
-        let mut paths = BTreeSet::new();
-        if self.0.iter().all(|r| paths.insert(r.path.as_str())) {
-            Ok(())
-        } else {
-            Err(BadReply)
+        match self {
+            Self::Directory(entries) => {
+                let mut paths = BTreeSet::new();
+                entries
+                    .0
+                    .iter()
+                    .all(|r| paths.insert(r.path.as_str()))
+                    .then_some(())
+                    .ok_or(BadReply)
+            }
+            Self::Missing(_) => Ok(()),
+        }
+    }
+
+    fn check_status(&self, status: u16) -> Result<(), BadReply> {
+        match (self, status) {
+            (Self::Directory(_), 200..=299) => Ok(()),
+            (Self::Missing(reply), 404)
+                if reply.message.as_ref() == "Not Found"
+                    && reply.status.as_ref() == "404"
+                    && reply.documentation_url.as_ref()
+                        == "https://docs.github.com/rest/repos/contents#get-repository-content" =>
+            {
+                Ok(())
+            }
+            _ => Err(BadReply),
         }
     }
 }
@@ -84,32 +120,24 @@ pub fn files(
     let endpoint = SPEC
         .download(&url)?
         .fresh(Freshness::Days(1))
-        .bytes(100_000);
-    let result = leg
-        .call(
-            &endpoint,
-            Input::Params(&[]),
-            biomcp_fetch::Read::<Entries>::json().check(&|r| {
-                if r.0.iter().all(|v| v.matches(id)) {
-                    Ok(())
-                } else {
-                    Err(BadReply)
-                }
-            }),
-        )
-        .map(|received| (received.value, received.meta));
-    let (reply, metadata) = match result {
-        Ok(value) => value,
-        Err(RequestError::Source(e))
-            if e.reason == biomcp_types::Reason::NotFound && e.status == Some(404) =>
-        {
-            return Ok(Directory {
-                window: None,
-                license_notice: None,
-                acquired: None,
-            });
-        }
-        Err(error) => return Err(error),
+        .bytes(100_000)
+        .json_absence();
+    let received = leg.call(
+        &endpoint,
+        Input::Params(&[]),
+        biomcp_fetch::Read::<Contents>::json().check(&|reply| match reply {
+            Contents::Directory(entries) if !entries.0.iter().all(|v| v.matches(id)) => {
+                Err(BadReply)
+            }
+            _ => Ok(()),
+        }),
+    )?;
+    let Contents::Directory(reply) = received.value else {
+        return Ok(Directory {
+            window: None,
+            license_notice: None,
+            acquired: None,
+        });
     };
     let license_notice = reply
         .0
@@ -123,7 +151,8 @@ pub fn files(
             limit,
         )),
         license_notice,
-        acquired: metadata
+        acquired: received
+            .meta
             .fetched
             .map(u64::try_from)
             .transpose()

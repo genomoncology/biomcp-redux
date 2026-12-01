@@ -12,5 +12,5 @@ steps:
     expect:
       /status: failed
       /sources/0/source: cbioportal
-      /sources/0/status: failed
+      /sources/0/state: failed
       /sources/0/reason: bad-reply

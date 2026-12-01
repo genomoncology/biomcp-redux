@@ -108,6 +108,9 @@ impl Leg<'_> {
                 Err(error.into())
             }
             Err(RequestError::Source(error)) => {
+                if codec.json_absence && error.status == Some(404) {
+                    return Err(error.into());
+                }
                 if let Some(reply) = stale
                     && !(matches!(self.spec.key, crate::KeyUse::Required(_))
                         && matches!(error.status, Some(401 | 403)))
@@ -248,6 +251,10 @@ impl Leg<'_> {
         let Some(mut entry) = entry else {
             return Ok(None);
         };
+        if codec.json_absence && entry.status == 404 {
+            // A status-only legacy entry cannot establish a checked absence.
+            return Ok(None);
+        }
         self.contain_response(prepared, &entry, &entry.body, entry.status)?;
         self.filter_cached(cache, prepared, codec, &mut entry)?;
         let fresh = entry.fresh_until > now();
