@@ -33,6 +33,8 @@ BioMCP reads `$XDG_CONFIG_HOME/biomcp/config.json` or `~/.config/biomcp/config.j
 | `mcp_typed_output_schema`, `mcp_typed_enum_limit`, `mcp_typed_tool_limit`, `mcp_typed_definition_bytes` | [Typed schema and catalog settings](#mcp-tools). |
 | `mcp_reply_form` | [Placement of JSON in MCP replies](#mcp-reply-form). |
 | `http_max_calls`, `http_max_connections`, `mcp_max_calls`, `mcp_queue_max_calls`, `mcp_queue_wait_seconds` | [HTTP and stdio capacity and queues](#http-capacity). |
+| `hosted_bundle_refresh` | Enable scheduled bundle refreshes on a hosted HTTP server. Defaults to `false`. |
+| `hosted_bundle_refresh_interval_seconds` | Positive interval in seconds for all scheduled hosted bundles. By default each bundle uses its declared refresh period. |
 | `hosted_max_use` | [Highest declared use allowed in hosted mode](#hosted-servers). |
 
 ## Cache and store folders

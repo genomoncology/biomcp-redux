@@ -196,13 +196,12 @@ fn diagnose(bytes: &[u8]) -> Result<ConfigFile, ConfigError> {
             Ok(Http { allowed_hosts })
         })
         .transpose()?;
-    let keys = take_keys(&mut map)?;
+    let keys = parse_keys(map.remove("keys"))?;
+    let hosted_bundle_refresh_interval_seconds =
+        take(&mut map, "hosted_bundle_refresh_interval_seconds")?;
     let file = ConfigFile {
         hosted_bundle_refresh: take(&mut map, "hosted_bundle_refresh")?,
-        hosted_bundle_refresh_interval_seconds: take(
-            &mut map,
-            "hosted_bundle_refresh_interval_seconds",
-        )?,
+        hosted_bundle_refresh_interval_seconds,
         hosted_max_use: take(&mut map, "hosted_max_use")?,
         mcp_tool_mode: take(&mut map, "mcp_tool_mode")?,
         mcp_skills: take(&mut map, "mcp_skills")?,
@@ -247,10 +246,8 @@ fn diagnose(bytes: &[u8]) -> Result<ConfigFile, ConfigError> {
     unknown(&map, "")?;
     Ok(file)
 }
-fn take_keys(
-    map: &mut Map<String, Value>,
-) -> Result<Option<BTreeMap<String, String>>, ConfigError> {
-    map.remove("keys")
+fn parse_keys(value: Option<Value>) -> Result<Option<BTreeMap<String, String>>, ConfigError> {
+    value
         .filter(|v| !v.is_null())
         .map(|value| {
             let map = object(value, "keys")?;
