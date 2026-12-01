@@ -1,5 +1,6 @@
 use super::{record::Rows, run};
 use crate::Outcome;
+use biodata::Text;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     PageInfo, PhenotypeGet, PhenotypeHierarchy, PhenotypeSection, PhenotypeSource,
@@ -19,7 +20,13 @@ pub(super) fn empty(q: &PhenotypeGet) -> ReplyData {
     }
 }
 /// Called only once the source returned the term; an unknown term never reaches here.
-pub(super) fn apply(out: &mut Outcome, echo: &PhenotypeGet, q: &PhenotypeGet, rows: Rows) {
+pub(super) fn apply(
+    out: &mut Outcome,
+    echo: &PhenotypeGet,
+    q: &PhenotypeGet,
+    rows: Rows,
+    record: Option<Text>,
+) {
     let components = rows.0.components.clone();
     let fetched = rows.4;
     match q.section() {
@@ -40,7 +47,7 @@ pub(super) fn apply(out: &mut Outcome, echo: &PhenotypeGet, q: &PhenotypeGet, ro
             out.body = (rows.0).with_query(echo.clone());
         }
         Some(PhenotypeSection::Synonyms) => {
-            let items = list(out, q, rows.1, "synonyms");
+            let items = list(out, q, rows.1, "synonyms", record);
             out.body = (PhenotypeSynonyms {
                 items,
                 components,
@@ -49,7 +56,7 @@ pub(super) fn apply(out: &mut Outcome, echo: &PhenotypeGet, q: &PhenotypeGet, ro
             .with_query(echo.clone());
         }
         Some(PhenotypeSection::Xrefs) => {
-            let items = list(out, q, rows.2, "cross-references");
+            let items = list(out, q, rows.2, "cross-references", record);
             out.body = (PhenotypeXrefs {
                 items,
                 components,
@@ -88,6 +95,7 @@ fn list<T: Clone>(
     q: &PhenotypeGet,
     rows: Option<Box<[T]>>,
     label: &str,
+    record: Option<Text>,
 ) -> Box<[T]> {
     let missing = rows.is_none();
     let rows = rows.unwrap_or_default();
@@ -100,7 +108,7 @@ fn list<T: Clone>(
                 &mut out.problems,
                 [Problem {
                     source,
-                    record: q.id().as_str().parse().ok(),
+                    record,
                     field: "xref".into(),
                     code: ProblemCode::ValueUnknown,
                 }],
