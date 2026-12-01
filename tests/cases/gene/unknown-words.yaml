@@ -1,7 +1,7 @@
 {
   "live_check": "public",
   "feature": "gene-identity",
-  "story": "A trailing word that is near no section is a gene ID, in any letter case: one not found comes back absent and is named at the top of the reply beside the found card, without making the reply partial. A real symbol that names a section elsewhere, such as PDF, is read as an ID when given first.",
+  "story": "A trailing word that is near no section is a gene ID, in any letter case. A mixed batch names the missing input and reports a partial reply. A real symbol that names a section elsewhere, such as PDF, is read as an ID when given first.",
   "replay": "gene/main",
   "steps": [
     {
@@ -12,13 +12,16 @@
         "bogussection"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/absent": [
           "bogussection"
         ],
         "/result/items/0/status": "complete",
         "/result/items/1/input": "bogussection",
-        "/result/items/1/status": "absent"
+        "/result/items/1/status": "absent",
+        "/incomplete/0/at": "/result/items/1/input",
+        "/incomplete/0/source": "hgnc",
+        "/incomplete/0/reason": "not-found"
       }
     },
     {
