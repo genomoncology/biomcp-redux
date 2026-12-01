@@ -183,8 +183,7 @@ fn finish(out: &mut Outcome, leg: Leg<'_>, source: Source, error: Option<Request
         outcome.retrieved_count = Some(page.returned);
     }
     if source == Source::Opentargets {
-        outcome.guide("BioMCP reads Open Targets drug records, their mechanisms, targets and indication phases. \
-             It has no Open Targets target or disease search.");
+        outcome.guide(crate::route_scope::OPEN_TARGETS);
     }
     out.sources.push(outcome);
     if out.status() == Status::Complete {

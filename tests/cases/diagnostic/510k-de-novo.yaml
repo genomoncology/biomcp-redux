@@ -18,6 +18,7 @@
         "/result/decision_code": "DENG",
         "/result/applicant": "Memorial Sloan-Kettering Cancer Center",
         "/sources/0/source": "fda-510k",
+        "/sources/0/notices/*/message": {"includes": "Use get diagnostic <DEN number> --source fda-510k for De Novo records present in the 510(k) dataset. BioMCP has no route to the separate De Novo database."},
         "/result/decision_reading": "de-novo-granted",
         "/result": {
           "omits": [

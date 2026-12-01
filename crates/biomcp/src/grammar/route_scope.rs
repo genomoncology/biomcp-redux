@@ -38,9 +38,7 @@ pub(super) fn checked(verb: &str, entity: &str, fields: &Value) -> Option<ParseI
         {
             ("section", ErrorMessage::SeerPrevalenceNoRoute)
         }
-        ("get", "diagnostic") if value("record").is_some_and(hde) => {
-            ("record", ErrorMessage::HdeNoRoute)
-        }
+        ("get", "diagnostic") if value("id").is_some_and(hde) => ("id", ErrorMessage::HdeNoRoute),
         ("get", "article") => words("input").find_map(article)?,
         _ => return None,
     };
@@ -58,7 +56,7 @@ pub(super) fn parser(path: &[&str], error: &clap::Error) -> Option<ParseInvalid>
         ["get", "variant"] if snpedia(word) => ("section", ErrorMessage::SnpediaNoRoute),
         ["get", "pgx"] if alleles(word) => ("section", ErrorMessage::CpicAllelesNoRoute),
         ["get", "pgx"] if variant(word) => ("--kind", ErrorMessage::ClinpgxVariantKindNoRoute),
-        ["get", "diagnostic"] if hde(word) => ("record", ErrorMessage::HdeNoRoute),
+        ["get", "diagnostic"] if hde(word) => ("id", ErrorMessage::HdeNoRoute),
         ["get", "article"] => article(word)?,
         _ => return None,
     };
@@ -99,7 +97,7 @@ fn hde(word: &str) -> bool {
 }
 
 fn article(word: &str) -> Option<(&'static str, ErrorMessage)> {
-    if prefix(word, "PAT:") || prefix(word, "THES:") {
+    if prefix(word, "PAT:") || prefix(word, "ETH:") || prefix(word, "THES:") {
         Some(("input", ErrorMessage::EuropePmcNonArticleNoRoute))
     } else if prefix(word, "NBK")
         && word.len() > 3

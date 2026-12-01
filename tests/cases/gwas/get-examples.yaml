@@ -1,9 +1,27 @@
 {
   "feature": "gwas-get",
-  "story": "Synthetic exact association and study examples preserve native identities.",
+  "story": "A GWAS Catalog accession given to get study offers the exact get gwas call. Synthetic exact association and study replies preserve native identities.",
   "live_check": "synthetic command examples",
   "replay": "gwas/synthetic",
   "steps": [
+    {
+      "run": [
+        "get",
+        "study",
+        "GCST000035"
+      ],
+      "exit": 1,
+      "expect": {
+        "/status": "absent",
+        "": {"omits": ["sources"]},
+        "/next/0/kind": "pivot",
+        "/next/0/args": [
+          "get",
+          "gwas",
+          "GCST000035"
+        ]
+      }
+    },
     {
       "run": [
         "get",

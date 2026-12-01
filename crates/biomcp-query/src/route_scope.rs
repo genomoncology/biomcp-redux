@@ -2,8 +2,10 @@
 use crate::Outcome;
 use biomcp_types::{Request, Source, Status};
 
-pub(crate) const EXPRESSION: &str = "cBioPortal expression profiles are listed as metadata. BioMCP has no route for their expression values.";
-pub(crate) const GWAS: &str = "GWAS Catalog studies use get gwas <GCST accession>.";
+pub(crate) const EXPRESSION: &str = "cBioPortal expression profiles are listed as metadata. \
+    BioMCP has no route for their expression values.";
+/// CLI route for exact GWAS Catalog study accessions.
+pub const GWAS: &str = "GWAS Catalog studies use get gwas <GCST accession>.";
 pub(crate) const HGNC_GROUPS: &str = "BioMCP has no route for HGNC gene group records.";
 pub(crate) const CLINGEN_REGIONS: &str =
     "For ClinGen dosage regions, use search gene with --band, --region or an ISCA ID.";
@@ -11,11 +13,14 @@ pub(crate) const REACTOME: &str = "BioMCP has no standalone route for Reactome r
 pub(crate) const COMPLEX_PORTAL: &str = "BioMCP has no route for non-human Complex Portal records.";
 pub(crate) const WIKI_PATHWAYS: &str = "BioMCP has no route for non-human WikiPathways records.";
 pub(crate) const WHO_VACCINES: &str = "BioMCP has no route for WHO prequalified vaccines.";
-pub(crate) const OPEN_TARGETS: &str = "BioMCP has no route for Open Targets target or disease records. The Open Targets drug route reads drugs.";
-pub(crate) const EMA_REFERRALS: &str = "BioMCP has no route for standalone EMA referral records. Drug regulatory replies can include referral-derived decision dates.";
+pub(crate) const OPEN_TARGETS: &str = "BioMCP has no route for Open Targets target or disease records. \
+    Drug records can include mechanisms, targets and indication phases.";
+pub(crate) const EMA_REFERRALS: &str = "BioMCP has no route for standalone EMA referral records. \
+    Drug regulatory replies can include referral-derived decision dates.";
 pub(crate) const VETERINARY_LABELS: &str =
     "BioMCP has no route for veterinary drug labels. This route reads human drug labels.";
-pub(crate) const DE_NOVO: &str = "Use get diagnostic <DEN number> --source fda-510k for De Novo records present in the 510(k) dataset. BioMCP has no route to the separate De Novo database.";
+pub(crate) const DE_NOVO: &str = "Use get diagnostic <DEN number> --source fda-510k for De Novo records present in the 510(k) dataset. \
+    BioMCP has no route to the separate De Novo database.";
 pub(crate) const GRANT: &str =
     "BioMCP has no route for publications or patents linked to NIH RePORTER grants.";
 pub(crate) const ORCID: &str = "BioMCP has no route for ORCID employment or funding records.";
@@ -77,7 +82,6 @@ fn notes(request: &Request, source: Source, empty: bool) -> &'static [&'static s
             &[HGNC_GROUPS, CLINGEN_REGIONS]
         }
         (Request::GetPathway(_), Source::WikiPathways) if empty => &[WIKI_PATHWAYS],
-        (Request::SearchDrug(_) | Request::GetDrug(_), Source::Opentargets) => &[OPEN_TARGETS],
         (Request::SearchDrug(_) | Request::GetDrug(_), Source::Ema) => &[EMA_REFERRALS],
         (Request::GetDrug(q), Source::OpenfdaLabel)
             if q.sections().contains(&DrugSection::Label) && empty =>

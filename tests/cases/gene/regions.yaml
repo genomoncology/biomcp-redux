@@ -8,6 +8,23 @@
       "run": [
         "search",
         "gene",
+        "16p11.2 recurrent region"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 0,
+        "/sources/0/notices/*/message": {
+          "includes_all_of": [
+            "BioMCP has no route for HGNC gene group records.",
+            "For ClinGen dosage regions, use search gene with --band, --region or an ISCA ID."
+          ]
+        }
+      }
+    },
+    {
+      "run": [
+        "search",
+        "gene",
         "--band",
         "16p11.2",
         "--limit",
