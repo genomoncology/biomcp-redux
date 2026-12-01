@@ -198,7 +198,7 @@ fn build(mut row: Claim, subject: Option<&VariantRef>, cx: &mut Problems) -> Opt
     row.native.attribution.url = Some(url.clone());
     let direction = vocabulary(&mut row, cx);
     let statement = statement::common(&row, subject, direction);
-    if statement.is_none() && !row.context_bad && row.native.therapies.len() < 2 {
+    if statement.is_none() && !row.context_bad {
         cx.required::<()>("statement", None);
     }
     Some(MappedClaim {

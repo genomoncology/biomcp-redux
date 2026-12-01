@@ -37,9 +37,15 @@ pub(super) fn section(
         |candidate| biomcp_adapters::civic::variant(&leg, query, candidate),
     );
     let error = result.as_ref().err().copied();
-    let dropped = result
-        .as_ref()
-        .is_ok_and(|mapped| mapped.refusals == biomcp_adapters::Refusal::Refused);
+    let incomplete = result.as_ref().is_ok_and(|mapped| {
+        mapped.refusals == biomcp_adapters::Refusal::Refused
+            || mapped.value.profiles.iter().any(|profile| {
+                profile
+                    .statements
+                    .iter()
+                    .any(|claim| claim.statement_unmapped)
+            })
+    });
     let mut source = status::source(Source::Civic, leg.finish(), error);
     let no_join = error.and_then(crate::status::reason) == Some(Reason::NoJoinId)
         || query.input().namespace() != VariantNamespace::CivicProfile
@@ -88,7 +94,7 @@ pub(super) fn section(
         vec![source],
         problems,
         error.and_then(status::local),
-        dropped,
+        incomplete,
     )
 }
 
