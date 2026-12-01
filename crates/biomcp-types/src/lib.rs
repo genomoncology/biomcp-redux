@@ -345,6 +345,6 @@ pub use response::{
 };
 
 mod text_match;
-pub use text_match::alphanumeric_words;
+pub use text_match::{alphanumeric_words, same_spelling};
 
 pub use query::{NumericDiseaseId, canonical_disease_id};

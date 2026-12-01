@@ -285,7 +285,7 @@ const ALLOWED: &[(&str, &str)] = &[
     ),
     (
         "crates/biomcp-adapters/src/openfda_label/search_tests.rs",
-        "Show a name lookup page dropping label sections the choice never reads, through the private record, with a made-up label.",
+        "Check made-up labels through the private record: name page sections and brand matches.",
     ),
     (
         "crates/biomcp-adapters/src/who_eml/matching_tests.rs",

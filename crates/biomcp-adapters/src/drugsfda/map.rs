@@ -182,10 +182,10 @@ impl Application {
     pub fn name_rank(&self, name: &str) -> Option<(u8, u8, Option<String>)> {
         let brand = self.0.products.iter().any(|p| {
             p.brand_name.as_ref().is_some_and(|brand| {
-                biomcp_types::DrugNameMatch::same_name(brand.as_str(), name)
+                biomcp_types::DrugNameMatch::same_identity(brand.as_str(), name)
                     && !p.active_ingredients.iter().any(|i| {
                         i.name.as_ref().is_some_and(|ingredient| {
-                            biomcp_types::DrugNameMatch::same_name(
+                            biomcp_types::DrugNameMatch::same_identity(
                                 brand.as_str(),
                                 ingredient.as_str(),
                             )

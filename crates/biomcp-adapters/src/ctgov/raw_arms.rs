@@ -58,7 +58,9 @@ impl Interventions {
                         .iter()
                         .map(Text::as_str)
                         .chain(aliases.iter().map(AsRef::as_ref))
-                        .any(|value| biomcp_types::DrugNameMatch::same_name(value, term.as_str()))
+                        .any(|value| {
+                            biomcp_types::DrugNameMatch::same_identity(value, term.as_str())
+                        })
                     {
                         matched.labels.extend(labels);
                         matched.names.extend(name.iter().cloned());
@@ -95,10 +97,10 @@ impl Matched {
                 let bare = name
                     .split_once(": ")
                     .map_or(name.as_ref(), |(_, bare)| bare);
-                biomcp_types::DrugNameMatch::same_name(name, term.as_str())
-                    || biomcp_types::DrugNameMatch::same_name(bare, term.as_str())
+                biomcp_types::DrugNameMatch::same_identity(name, term.as_str())
+                    || biomcp_types::DrugNameMatch::same_identity(bare, term.as_str())
                     || self.names.iter().any(|matched| {
-                        biomcp_types::DrugNameMatch::same_name(bare, matched.as_str())
+                        biomcp_types::DrugNameMatch::same_identity(bare, matched.as_str())
                     })
             })
     }

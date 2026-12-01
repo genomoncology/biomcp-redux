@@ -63,13 +63,13 @@ pub use search::{
     search_scoped,
 };
 impl RawRecord {
-    /// Compare complete publisher values after the established case and spacing normalization.
+    /// Compare complete publisher names under the one drug name identity rule.
     pub(super) fn name_match(&self, input: &Text) -> Option<biomcp_types::DrugNameMatch> {
         let matches = |names: &Option<Vec<crate::native_text::NativeText>>| {
             names
                 .iter()
                 .flatten()
-                .any(|name| DrugNameMatch::same_label_name(name.as_str(), input.as_str()))
+                .any(|name| DrugNameMatch::same_identity(name.as_str(), input.as_str()))
         };
         use biomcp_types::DrugNameMatch;
         DrugNameMatch::from_fields(
