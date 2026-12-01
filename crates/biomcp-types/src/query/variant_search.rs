@@ -391,13 +391,14 @@ impl VariantSearch {
     }
     /// Whether the caller selected a native ClinVar search.
     pub fn uses_clinvar_selector(&self) -> bool {
-        self.clinvar_gene_listing()
-            || self.0.coding.is_some()
-            || self
-                .0
-                .protein
-                .as_ref()
-                .is_some_and(ProteinQuery::is_synonymous)
+        self.clinvar_gene_listing() || self.0.coding.is_some() || self.uses_synonymous_selector()
+    }
+    /// Whether ClinVar candidates need an explicit unchanged protein residue.
+    pub fn uses_synonymous_selector(&self) -> bool {
+        self.0
+            .protein
+            .as_ref()
+            .is_some_and(ProteinQuery::is_synonymous)
     }
     /// Whether to list and summarize native ClinVar variation records by gene.
     pub fn clinvar_gene_listing(&self) -> bool {
