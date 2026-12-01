@@ -8,7 +8,8 @@ const CANDIDATE_LIMIT: u32 = biomcp_types::SEARCH_PAGE_MAX;
 /// Explain how to bring a suspect-role search within the candidate window.
 pub fn limit_guidance() -> String {
     format!(
-        "FAERS suspect-role searches can check at most {CANDIDATE_LIMIT} candidate reports. Narrow the receipt date range with --received-from and --received-to."
+        "FAERS suspect-role searches can check at most {CANDIDATE_LIMIT} candidate reports. \
+         Narrow the receipt date range with --received-from and --received-to."
     )
 }
 
