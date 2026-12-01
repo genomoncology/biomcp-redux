@@ -3,9 +3,9 @@
 
 use super::FETCH;
 use crate::xml_element::Element;
-use biodata::GeneSymbol;
+use biodata::{ClinVarVariationId, GeneSymbol};
 use biomcp_fetch::{Arg, BadReply, Input, Leg, Read, Reply, RequestError, xml::XmlReply};
-use biomcp_types::VariantSearch;
+use biomcp_types::{Problem, ProblemCode, Source, VariantSearch};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// How each candidate's structured record answered a synonymous query.
@@ -16,6 +16,30 @@ pub(super) struct Matches {
     /// Candidates without one simple allele in one named gene, so no change can be tied to the
     /// asked gene.
     pub(super) unsupported: BTreeSet<String>,
+}
+
+impl Matches {
+    /// Whether to withhold a candidate; a record no gene check can read is named as a problem.
+    pub(super) fn withheld(
+        &self,
+        id: &ClinVarVariationId,
+        record: &biodata::Text,
+        problems: &mut Vec<Problem>,
+    ) -> bool {
+        let key = id.get().to_string();
+        if self.confirmed.contains(&key) {
+            return false;
+        }
+        if self.unsupported.contains(&key) {
+            problems.push(Problem {
+                source: Source::ClinVar,
+                record: Some(record.clone()),
+                field: "GeneList".into(),
+                code: ProblemCode::FilterUnsupported,
+            });
+        }
+        true
+    }
 }
 
 pub(super) fn matches(

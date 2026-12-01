@@ -209,20 +209,9 @@ fn mapped_page(page: Page, summaries: Option<Summaries>, matched: Option<&Matche
                 refusals = crate::Refusal::Refused;
                 return None;
             };
-            if let Some(matched) = matched {
-                let key = id.identity.get().to_string();
-                if !matched.confirmed.contains(&key) {
-                    excluded += 1;
-                    if matched.unsupported.contains(&key) {
-                        problems.list.push(biomcp_types::Problem {
-                            source: Source::ClinVar,
-                            record: Some(id.text),
-                            field: "GeneList".into(),
-                            code: biomcp_types::ProblemCode::FilterUnsupported,
-                        });
-                    }
-                    return None;
-                }
+            if matched.is_some_and(|m| m.withheld(&id.identity, &id.text, &mut problems.list)) {
+                excluded += 1;
+                return None;
             }
             let mut ids = vec![VariantId::ClinVarVariation(id.identity)];
             let mut record_id = id.text;
