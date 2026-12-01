@@ -1,6 +1,8 @@
 """A bare limit fails at the actual source line regardless of its spelling."""
 
+from os import devnull
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -8,6 +10,34 @@ from check_test_waits import check, read_audit
 
 
 class TimingRatchet(unittest.TestCase):
+    def test_git_checkout_audits_project_tests_and_skips_ignored_dependencies(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(['git', 'init', '-q', str(root)], check=True)
+            subprocess.run(['git', '-C', str(root), 'config', 'core.excludesFile', devnull], check=True)
+            interop = root / 'tests/interop'
+            dependency = interop / '.venv/lib/python3.13/site-packages/test_dependency.py'
+            dependency.parent.mkdir(parents=True)
+            ignore = interop / '.gitignore'
+            ignore.write_text('/.venv/\n')
+            source = 'child.wait(timeout=3)\n'
+            dependency.write_text(source)
+            self.assertEqual(check(root, {}, False), [])
+
+            project = interop / 'test_project.py'
+            project.write_text(source)
+            failure = 'tests/interop/test_project.py:1: classify fixed test limit or use machine_wait: timeout=3'
+            self.assertEqual(check(root, {}, False), [failure])
+
+            subprocess.run(['git', '-C', str(root), 'add', '--', str(project)], check=True)
+            ignore.write_text('/.venv/\n/test_project.py\n')
+            self.assertEqual(check(root, {}, False), [failure])
+
+            project.unlink()
+            recorded = {('tests/interop/test_project.py', 'timeout=3'): (1, 'fixture: intentional')}
+            self.assertEqual(check(root, recorded, False),
+                             ['tests/interop/test_project.py: remove stale timing audit entry: timeout=3'])
+
     def test_planted_limits_in_rust_python_and_cases_fail_the_ratchet(self):
         samples = {
             'crates/example/src/command.rs': """
