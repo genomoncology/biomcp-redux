@@ -8,6 +8,10 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[cfg(test)]
+#[path = "scheduled_tests.rs"]
+mod tests;
+
 /// Owns the background work until the server shuts down.
 #[derive(Debug)]
 pub struct ScheduledRefresh {
