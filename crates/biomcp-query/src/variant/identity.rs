@@ -60,10 +60,8 @@ pub(super) fn read(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) -> 
         found.myvariant_build = Some(fallback.myvariant_build());
         result =
             super::myvariant_identity(&fallback, &leg, &mut found.problems, &mut found.dropped);
-        if let Ok((rows, _)) = &result
-            && !rows.is_empty()
-        {
-            found.problems.push(fallback_problem(rows));
+        if result.as_ref().is_ok_and(|(rows, _)| !rows.is_empty()) {
+            found.problems.push(fallback_problem(&result));
         }
     }
     found.elapsed = started.saturating_sub(leg.remaining());
@@ -110,11 +108,12 @@ pub(super) fn read(cx: &Ctx<'_>, query: &VariantGet, deadline: Deadline<'_>) -> 
     found
 }
 
-fn fallback_problem(rows: &[VariantHeader]) -> Problem {
-    let qualified = rows
-        .iter()
-        .flat_map(|row| row.identity.representations.iter())
-        .any(|representation| representation.build == Some(Build::GRCh37));
+fn fallback_problem<T, E>(result: &Result<(Vec<VariantHeader>, T), E>) -> Problem {
+    let qualified = result.as_ref().is_ok_and(|(rows, _)| {
+        rows.iter()
+            .flat_map(|row| row.identity.representations.iter())
+            .any(|representation| representation.build == Some(Build::GRCh37))
+    });
     let field = if qualified {
         "assembly: no GRCh38 allele; used source GRCh37 allele"
     } else {
