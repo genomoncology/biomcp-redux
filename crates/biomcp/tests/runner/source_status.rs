@@ -22,8 +22,8 @@ pub(super) fn trials() -> Vec<Trial> {
 fn contradictions() -> Result<(), String> {
     use biomcp_adapters::registry::outcome;
     use biomcp_types::{
-        DrugEssentialMedicines, GeneCards, Reason, ResponseBody, Source, SourceStatus,
-        VariantAssertions,
+        ArticlePdfResult, DrugEssentialMedicines, GeneCards, Reason, ResponseBody, Section, Source,
+        SourceStatus, VariantAssertions,
     };
     // The WHO eEML lookup, ClinVar identity and ClinGen part failures from F11, F18 and F6.
     let lookup = json!({"schema":DrugEssentialMedicines::SCHEMA, "status":"failed",
@@ -62,11 +62,18 @@ fn contradictions() -> Result<(), String> {
     hidden_failure["incomplete"] = json!([]);
     let mut failed_input = hidden_failure.clone();
     failed_input["result"] = json!({"items":[{"input":"FGF23","status":"failed"}]});
+    let failed_pdf = json!({"schema":ArticlePdfResult::SCHEMA, "status":"failed",
+        "query":{"input":"41351423","save":"not-saved.pdf"},
+        "sources":[outcome(Source::SemanticScholar, SourceStatus::Ok)],
+        "result":ArticlePdfResult { file: Section::unavailable(Source::SemanticScholar, Reason::NotPdf) }});
+    let mut unexplained_pdf = failed_pdf.clone();
+    unexplained_pdf["result"]["file"] = json!({"state":"unavailable","source":"semantic-scholar"});
 
     let mut errors = Vec::new();
     for (name, reply, rejects) in [
         ("absent with an unread lookup", false_absence, true),
         ("failed with a current answer", false_failure, true),
+        ("failed PDF save without a reason", unexplained_pdf, true),
         ("complete with a requested skipped source", skipped, true),
         ("complete with a failed ClinGen part", hidden_failure, true),
         ("complete with a failed batch input", failed_input, true),
@@ -77,6 +84,7 @@ fn contradictions() -> Result<(), String> {
             false,
         ),
         ("complete with a current answer", clinvar, false),
+        ("failed PDF save with a specific reason", failed_pdf, false),
         (
             "complete with an optional source skipped",
             optional_skip,

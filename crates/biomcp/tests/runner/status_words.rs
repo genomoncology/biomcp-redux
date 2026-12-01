@@ -1,5 +1,5 @@
 //! Check the completeness contract across all replayed entity replies and other commands.
-use biomcp_types::{Reason, SourceOutcome};
+use biomcp_types::{ArticlePdfResult, Reason, ResponseBody, Section, SourceOutcome};
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -31,8 +31,9 @@ pub(super) fn check(reply: &Value) -> Result<(), String> {
             // Some publisher lookups return a definitive 404 as failed/not-found on the wire.
             state(row) == Some("failed") && row.get("reason").and_then(Value::as_str) != Some("not-found")
         }) => Err("status words: an absent reply has a failed source read".into()),
-        Some("failed") if !sources.is_empty() && sources.iter().all(|row| state(row) == Some("ok")) => {
-            Err("status words: a failed reply has only current source answers".into())
+        Some("failed") if !sources.is_empty() && sources.iter().all(|row| state(row) == Some("ok"))
+            && !explained_file_failure(reply) => {
+            Err("status words: a failed reply has only current source answers and no explained file failure".into())
         }
         Some("complete" | "absent") if result.is_some_and(|value| any_node(value, &nested_failure)) => {
             Err("status words: a complete or absent reply hides a nested failed status".into())
@@ -53,6 +54,18 @@ pub(super) fn check(reply: &Value) -> Result<(), String> {
         Some(_) if entries > 0 => Err("status words: only a partial reply has incomplete entries".into()),
         Some(_) => Ok(()),
     }
+}
+
+fn explained_file_failure(reply: &Value) -> bool {
+    if reply.get("schema").and_then(Value::as_str) != Some(ArticlePdfResult::SCHEMA) {
+        return false;
+    }
+    // A successful metadata lookup can give the caller a URL whose file could not be saved.
+    let file = reply
+        .get("result")
+        .and_then(|result| ArticlePdfResult::deserialize(result).ok());
+    matches!(file, Some(ArticlePdfResult { file: Section::Unavailable { reason, .. } })
+        if reason != Reason::Unavailable)
 }
 
 fn mixed_absence(reply: &Value) -> bool {
