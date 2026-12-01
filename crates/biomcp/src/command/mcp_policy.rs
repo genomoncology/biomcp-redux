@@ -17,8 +17,11 @@ pub(crate) fn saved_refusal(
     }
     let typed = crate::config::mcp_tool_mode(context.globals, context.settings)
         == crate::config::ToolMode::Typed;
+    // A hosted caller's command line keeps different saved work, so it is no route there.
     let message = if typed && saved_tool_enabled(context.globals, http) {
         ErrorMessage::McpSaved
+    } else if context.globals.hosted {
+        ErrorMessage::McpHosted
     } else {
         ErrorMessage::McpSavedCli
     };
