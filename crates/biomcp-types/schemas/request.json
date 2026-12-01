@@ -1352,7 +1352,7 @@
       ]
     }
   },
-  "$id": "biomcp.request/33",
+  "$id": "biomcp.request/32",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One checked query. Housekeeping actions are separate.",
   "oneOf": [

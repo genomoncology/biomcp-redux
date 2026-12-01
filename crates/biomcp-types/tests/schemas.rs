@@ -117,7 +117,7 @@ fn registry() -> Vec<Contract> {
         Markdown => ("markdown", "biodata.markdown/2"),
         ErrorEnvelope => ("error", "biomcp.error/5"),
         CellLineSearch => ("cell-line-search-query", "biomcp.cell-line-search-query/2", query),
-        Request => ("request", "biomcp.request/33", query),
+        Request => ("request", "biomcp.request/32", query),
         HgncId => ("hgnc-id", "biodata.hgnc-id/2"),
         PartialDate => ("partial-date", "biodata.partial-date/2"),
         Position1 => ("position1", "biodata.position1/1"),
