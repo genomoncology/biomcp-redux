@@ -3,8 +3,8 @@ use crate::runner::{http::Server, launch::fixtures, mcp::request};
 use serde_json::{Value, json};
 
 pub(super) fn check() -> Result<(), String> {
-    let compact = server(&[])?;
-    let full = server(&["--catalog".into(), "full".into()])?;
+    let compact = server("trial/condition", &[])?;
+    let full = server("trial/condition", &["--catalog".into(), "full".into()])?;
     let listed = result(&compact, "tools/list", json!({}))?;
     let full_list = result(&full, "tools/list", json!({}))?;
     let available = |name| tool(&listed, name);
@@ -62,9 +62,53 @@ pub(super) fn check() -> Result<(), String> {
     Ok(())
 }
 
-fn server(flags: &[String]) -> Result<Server, String> {
+pub(super) fn followups() -> Result<(), String> {
+    for (replay, seed, kind, pointer, expected) in [
+        (
+            "trial/exact-condition-breast-cancer",
+            json!({"name":"trial","arguments":{"action":"search",
+                "search":{"condition":"breast cancer","limit":5}}}),
+            "disambiguate",
+            "/query/condition",
+            json!(["Breast Cancer"]),
+        ),
+        (
+            "gene/pathways-ubc",
+            json!({"name":"gene","arguments":{"action":"get",
+                "get":{"id":"UBC","section":"pathways"}}}),
+            "page",
+            "/result/page/offset",
+            json!(25),
+        ),
+    ] {
+        let compact = server(replay, &[])?;
+        let reply = dispatched(&compact, seed)?;
+        let step = super::super::continuation(&reply, kind)?;
+        let followed = dispatched(
+            &compact,
+            json!({"name":step["name"],"arguments":step["arguments"]}),
+        )?;
+        if followed.pointer(pointer) != Some(&expected) {
+            return Err(format!(
+                "{replay}: {step} did not give {pointer} = {expected}: {followed}"
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn dispatched(server: &Server, args: Value) -> Result<Value, String> {
+    let reply = call(server, "call_tool", args)?;
+    let value = crate::runner::mcp::one_value(&reply)?;
+    if reply["isError"] != false || value["status"] != "complete" {
+        return Err(format!("compact call did not complete: {value}"));
+    }
+    Ok(value)
+}
+
+fn server(replay: &str, flags: &[String]) -> Result<Server, String> {
     let config = json!({"mcp_tool_mode":"typed","mcp_catalog":"compact"});
-    let replay = fixtures().join("replies/trial/condition");
+    let replay = fixtures().join("replies").join(replay);
     Server::configured_globals("127.0.0.1:0", Some(config), Some(replay), None, None, flags)
 }
 
