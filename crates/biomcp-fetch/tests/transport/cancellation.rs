@@ -46,8 +46,10 @@ mod sessions {
             "",
             Certificates::from_pem(stub.certificate.as_bytes())?,
         )?;
+        let wait = machine_wait(Duration::from_secs(10));
         let shared = Fetch::open(FetchConfig {
             network,
+            source_deadlines: [(Source::PubMed, wait)].into(),
             ..Default::default()
         })?
         .with_hosted_secrets(Secrets::default());
@@ -74,20 +76,18 @@ mod sessions {
         let spec = &SPEC;
         for path in ["/first", "/second"] {
             let (call, cancellation) = shared.cancellable()?;
-            let reply = call
-                .leg(spec, call.deadline(machine_wait(spec.deadline)))
-                .call(
-                    &spec.get(path).bytes(1024),
-                    Input::Params(&[]),
-                    Read::bytes(),
-                )?;
+            let reply = call.leg(spec, call.deadline(wait)).call(
+                &spec.get(path).bytes(1024),
+                Input::Params(&[]),
+                Read::bytes(),
+            )?;
             assert_eq!(
                 reply.value.0, b"synthetic",
                 "Each call must receive its reply"
             );
             cancellation.cancel();
             let error = call
-                .leg(spec, call.deadline(machine_wait(spec.deadline)))
+                .leg(spec, call.deadline(wait))
                 .call(
                     &spec.get("/after-cancel").bytes(1024),
                     Input::Params(&[]),

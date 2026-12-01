@@ -200,7 +200,7 @@ fn concurrent_replay_legs_share_the_cache_without_spurious_local_busy_errors() {
             None,
             8,
         ))),
-        deadline: Duration::from_secs(10),
+        deadline: machine_wait(CACHE_WAIT),
         command_budget: None,
     }));
     let endpoint = spec.get("/answer").fresh(Freshness::Hours(1));

@@ -110,7 +110,6 @@ crates/biomcp-fetch/tests/cache/freshness.rs	1	deadline ( Duration :: from_secs 
 crates/biomcp-fetch/tests/cache/freshness.rs	1	deadline ( Duration :: from_millis ( 100 ) )	product fetch/cache: checks cache fallback or lock handling before or after a fixed product deadline
 crates/biomcp-fetch/tests/cache/freshness.rs	1	deadline ( Duration :: from_millis ( 500 ) )	product fetch/cache: checks cache fallback or lock handling before or after a fixed product deadline
 crates/biomcp-fetch/tests/cache/freshness.rs	1	Duration :: from_millis ( 20 )	product fetch/cache: checks cache fallback or lock handling before or after a fixed product deadline
-crates/biomcp-fetch/tests/cache/freshness.rs	1	deadline : Duration :: from_secs ( 10 )	fixture: synthetic source cap bounds its replay inputs, with no wall-clock source request
 crates/biomcp-fetch/tests/cache/freshness.rs	1	deadline : original . deadline	product fetch/cache: checks cache fallback or lock handling before or after a fixed product deadline
 crates/biomcp-fetch/tests/cache/freshness.rs	1	deadline ( Duration :: from_secs ( 5 ) )	product fetch/cache: checks cache fallback or lock handling before or after a fixed product deadline
 crates/biomcp-fetch/tests/grpc_persistence.rs	1	deadline ( Duration :: from_secs ( 5 ) )	product fetch/grpc_persistence: starts replay with five seconds to assert exactly two remain after recorded delays
@@ -182,7 +181,9 @@ crates/biomcp-fetch/tests/support/cache_process.rs	1	park_timeout ( Duration :: 
 crates/biomcp-fetch/tests/support/cache_process.rs	2	Duration :: ZERO	product cache-process: starts an already-expired cache admission to force the bounded structured failure
 crates/biomcp-fetch/tests/support/early.rs	1	recv_timeout ( Duration :: from_millis ( 10 ) )	poll: probes for an incoming request until the explicitly observed caller finishes
 crates/biomcp-fetch/tests/support/mod.rs	1	recv_timeout ( reply_timeout )	machine forwarded: the response channel inherits the scaled stub constructor allowance
-crates/biomcp-fetch/tests/transport/cancellation.rs	1	deadline : Duration :: from_secs ( 10 )	fixture: static source description used by both local TLS callers
+crates/biomcp-fetch/tests/transport/cancellation.rs	1	source_deadlines : [ ( Source :: PubMed , wait ) ] . into ( )	machine forwarded: the configured source limit uses the shared TLS fixture wait
+crates/biomcp-fetch/tests/transport/cancellation.rs	1	deadline : Duration :: from_secs ( 10 )	fixture: the static source descriptor has its effective cap overridden by the shared TLS fixture wait
+crates/biomcp-fetch/tests/transport/cancellation.rs	2	deadline ( wait )	machine forwarded: both TLS callers use the shared fixture wait
 crates/biomcp-fetch/tests/transport/network.rs	1	deadline : original . deadline	machine forwarded: source and caller both inherit the scaled local network wait
 crates/biomcp-fetch/tests/transport/network.rs	2	deadline ( wait )	machine forwarded: source and caller both inherit the scaled local network wait
 crates/biomcp-fetch/tests/transport/reachability.rs	1	deadline ( wait )	machine forwarded: source and caller both inherit the scaled local network wait
