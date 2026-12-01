@@ -5,7 +5,7 @@ use biomcp_fetch::RequestError;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     DiseaseGenes, DiseaseGet, DiseasePhenotypes, DiseaseSection, GeneGet, GeneInput, Reason,
-    ReplyData, Request, Source, SourceNotice, StepKind,
+    ReplyData, Request, Source, StepKind,
 };
 /// Read one native association page for a MONDO ID, or for the MONDO record that MyDisease finds
 /// cross-referencing another ID, without other cross-source joins.
@@ -50,27 +50,13 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &biodata::Curie) -> Outc
         out.problems = resolved.problems;
     }
     let mut source = status::source(Source::Monarch, leg.finish(), error);
-    let obsolete = matches!(held, Some(Ok(true)));
-    if obsolete {
-        source.notices.push(SourceNotice::RequestGuidance {
-            data_date: None,
-            message: format!("Monarch marks {id} obsolete.").into(),
-            retry_after_seconds: None,
-        });
-    }
     source
         .notices
         .extend(monarch::disease_scope(query.section()));
     out.sources.push(source);
     out.local = error.and_then(status::local);
-    if obsolete {
-        status::item(&mut out, true, false, true);
-        status::missing(
-            &mut out,
-            biodata::text!("/result/items"),
-            Source::Monarch,
-            None,
-        );
+    if matches!(held, Some(Ok(true))) {
+        super::obsolete::monarch(cx, deadline, query, id, &mut out);
         command.finish(deadline.remaining());
         return out;
     }
