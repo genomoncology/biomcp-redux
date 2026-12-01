@@ -12,7 +12,7 @@ pub(crate) fn reference_agrees(
     position: u64,
     reference: &str,
 ) -> Result<bool, RequestError> {
-    let chromosome = biodata::Chromosome::parse(if chromosome == "M" { "MT" } else { chromosome })
+    let chromosome = biodata::parse_chromosome(chromosome)
         .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::ClinVar, None))?;
     let accession = chromosome.accession(build).to_string();
     let params = [
