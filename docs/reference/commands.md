@@ -2310,7 +2310,7 @@ Paging: --limit and --offset.
 - `--limit`: Source candidates per page, default 10, maximum 100; all candidates remain candidates. Value form: integer; example: --limit 1.
 - `--offset`: Source offset within this command's bounded result window; larger source totals remain visible. Value form: integer; example: --offset 1.
 - `--protein`: Explicit substitution or synonymous change using checked amino-acid codes. Value form: string; example: --protein L858R.
-- `--query`: Gene and protein shorthand such as BRAF V600E. With --source myvariant this is raw MyVariant text, passed and echoed unchanged when component policy allows. Value form: string; example: --query CA123643.
+- `--query`: Gene and protein shorthand such as BRAF V600E. With --source myvariant this is raw MyVariant text, passed and echoed unchanged when component policy allows. Value form: string; example: --query "_id:\"chr10\\:g.121580919del\"".
 - `--region`: Exact one-based inclusive MyVariant region, such as chr7:55259500-55259600; requires --build. Value form: string; example: --region chr7:140453136-140453136.
 - `--review-status`: Published review status phrase. ClinVar uses its source index; MyVariant requires a protein or region selector. Value form: string; example: --review-status 'no assertion criteria provided'.
 - `--source`: Use clinvar with --gene to list VCVs. Use myvariant for raw queries. Value form: string; example: --source myvariant.
