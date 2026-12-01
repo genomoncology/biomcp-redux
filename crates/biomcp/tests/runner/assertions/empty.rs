@@ -7,12 +7,29 @@ const PAGE_COUNTS: &[&str] = &["/page/returned", "/result/page/returned"];
 const COLLECTIONS: &[&str] = &["/result/items", "/result/assertions", "/result/regions"];
 
 pub(super) fn validate(expectations: Expectations<'_>) -> Result<Expectations<'_>, String> {
+    for envelope in ["", "/metadata/envelope"] {
+        let fields = expectations
+            .iter()
+            .filter_map(|(pointer, _, assertions)| {
+                pointer
+                    .strip_prefix(envelope)
+                    .map(|path| (path, assertions.as_slice()))
+            })
+            .collect::<Vec<_>>();
+        if unexplained(&fields) {
+            return Err("complete empty result requires an asserted notice, hint or reason".into());
+        }
+    }
+    Ok(expectations)
+}
+
+fn unexplained(fields: &[(&str, &[Assertion<'_>])]) -> bool {
     let mut complete = false;
     let mut empty = false;
     let mut has_rows = false;
     let mut explained = false;
-    for (pointer, _, assertions) in &expectations {
-        for assertion in assertions {
+    for (pointer, assertions) in fields {
+        for assertion in *assertions {
             complete |= matches!(assertion, Assertion::Equals(value) if *pointer == "/status" && value.as_str() == Some("complete"));
             if TOTALS.contains(pointer) || PAGE_COUNTS.contains(pointer) {
                 empty |= matches!(assertion, Assertion::Equals(value) if value.as_u64() == Some(0));
@@ -33,13 +50,12 @@ pub(super) fn validate(expectations: Expectations<'_>) -> Result<Expectations<'_
                     && !positive(assertion);
                 has_rows |= positive(assertion);
             }
-            explained |= explanation(pointer, assertion);
+            explained |= explanation(pointer, assertion)
+                || native_zero(pointer, assertion, fields)
+                || disambiguation(pointer, assertion, fields);
         }
     }
-    if complete && empty && !has_rows && !explained {
-        return Err("complete empty result requires an asserted notice, hint or reason".into());
-    }
-    Ok(expectations)
+    complete && empty && !has_rows && !explained
 }
 
 fn positive(assertion: &Assertion<'_>) -> bool {
@@ -84,4 +100,69 @@ fn contains_text(value: &Value) -> bool {
         Value::Array(items) => items.iter().any(contains_text),
         _ => false,
     }
+}
+
+fn native_zero(
+    pointer: &str,
+    assertion: &Assertion<'_>,
+    fields: &[(&str, &[Assertion<'_>])],
+) -> bool {
+    if !matches!(assertion, Assertion::Equals(value) if value.as_u64() == Some(0)) {
+        return false;
+    }
+    if matches!(
+        pointer,
+        "/result/native_total" | "/result/reference_occurrences"
+    ) {
+        return true;
+    }
+    let Some(row) = pointer
+        .strip_prefix("/sources/")
+        .and_then(|path| path.strip_suffix("/count"))
+        .filter(|row| row.parse::<usize>().is_ok())
+    else {
+        return false;
+    };
+    // A source-specific zero is evidence only when the case checks whose count it is
+    // and that the read succeeded. The outer page total alone cannot tell us that.
+    asserts_text(fields, &format!("/sources/{row}/source"), |name| {
+        !name.is_empty()
+    }) && asserts_text(fields, &format!("/sources/{row}/state"), |state| {
+        state == "ok"
+    })
+}
+
+fn disambiguation(
+    pointer: &str,
+    assertion: &Assertion<'_>,
+    fields: &[(&str, &[Assertion<'_>])],
+) -> bool {
+    let Some(row) = pointer
+        .strip_prefix("/next/")
+        .and_then(|path| {
+            path.strip_suffix("/args")
+                .or_else(|| path.strip_suffix("/arguments"))
+        })
+        .filter(|row| row.parse::<usize>().is_ok())
+    else {
+        return false;
+    };
+    matches!(assertion, Assertion::Equals(value) if !value.is_null())
+        && positive(assertion)
+        && asserts_text(fields, &format!("/next/{row}/kind"), |kind| {
+            kind == "disambiguate"
+        })
+}
+
+fn asserts_text(
+    fields: &[(&str, &[Assertion<'_>])],
+    expected: &str,
+    check: fn(&str) -> bool,
+) -> bool {
+    fields.iter().any(|(path, values)| {
+        *path == expected
+            && values.iter().any(|value| {
+                matches!(value, Assertion::Equals(value) if value.as_str().is_some_and(check))
+            })
+    })
 }

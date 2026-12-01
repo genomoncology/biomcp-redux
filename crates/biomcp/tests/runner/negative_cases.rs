@@ -51,7 +51,8 @@ pub(super) fn cases() -> Vec<(&'static str, &'static str, &'static str)> {
         ),
         (
             "count-is-not-explanation",
-            "    expect: {'/status': {equals: complete}, '/result/items': {count: 0}, '/sources/0/notices': {count: 1}}",
+            concat!("    expect: {'/status': {equals: complete}, '/result/items': {count: 0}, ",
+                    "'/sources/0/notices': {count: 1}, '/sources/0/count': 0}"),
             "complete empty result requires an asserted notice, hint or reason",
         ),
         ("empty-operators", "    expect: {'/type': {}}", "assertion object requires an operator"),

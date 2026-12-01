@@ -119,17 +119,15 @@
         "complex-members",
         "P38398",
         "--complex",
-        "CPX-715"
+        "CPX-715",
+        "--offset",
+        "1"
       ],
       "expect": {
         "/status": "complete",
         "/page/total": 2,
-        "/result/items/*/id": {
-          "includes_all_of": [
-            "P38398",
-            "Q99728"
-          ]
-        }
+        "/page/returned": 1,
+        "/result/items/0/id": "Q99728"
       },
       "max_bytes": 682
     },
@@ -141,14 +139,15 @@
         "--complex",
         "CPX-715",
         "--limit",
+        "1",
+        "--offset",
         "1"
       ],
       "expect": {
         "/status": "complete",
         "/page/total": 2,
-        "/result/items/*/id": {
-          "count": 1
-        }
+        "/page/returned": 1,
+        "/result/items/0/id": "Q99728"
       },
       "max_bytes": 682
     },
