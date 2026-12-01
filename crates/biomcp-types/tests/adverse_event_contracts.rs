@@ -246,6 +246,29 @@ fn eight_consumer_envelopes_validate_and_identifier_pages_keep_closed_native_sco
     envelope::<AdverseEventReactions>(json!({"id":"26940567","section":"reactions"}), base.clone())
         .unwrap();
     base.as_object_mut().unwrap().remove("reactions");
+    identifier_envelopes(&base);
+    base["header"] = json!({"id":"50952244","source":"maude"});
+    base["devices"] = json!({"records":[{"index":0,"brand_name":""}],"offset":0,"total":1});
+    envelope::<AdverseEventDevices>(
+        json!({"id":"50952244","source":"maude","section":"devices"}),
+        base.clone(),
+    )
+    .unwrap();
+    base.as_object_mut().unwrap().remove("devices");
+    base["narrative"] = json!({"records":[{"index":0,"type":"N","text":"  Complete synthetic text.\n"}],"offset":0,"total":1});
+    assert_eq!(
+        roundtrip::<AdverseEventNarrative>(base.clone()).unwrap(),
+        base
+    );
+    envelope::<AdverseEventNarrative>(
+        json!({"id":"50952244","source":"maude","section":"narrative"}),
+        base,
+    )
+    .unwrap();
+}
+#[cfg(feature = "schema")]
+fn identifier_envelopes(base: &Value) {
+    use biomcp_types::AdverseEventIdentifiers;
     for (name, field) in [
         ("unii", "unii"),
         ("rxcui", "rxcui"),
@@ -272,25 +295,8 @@ fn eight_consumer_envelopes_validate_and_identifier_pages_keep_closed_native_sco
         page["arbitrary_field"] = json!([]);
         assert_eq!(roundtrip::<AdverseEventIdentifiers>(page).unwrap(), known);
     }
-    base["header"] = json!({"id":"50952244","source":"maude"});
-    base["devices"] = json!({"records":[{"index":0,"brand_name":""}],"offset":0,"total":1});
-    envelope::<AdverseEventDevices>(
-        json!({"id":"50952244","source":"maude","section":"devices"}),
-        base.clone(),
-    )
-    .unwrap();
-    base.as_object_mut().unwrap().remove("devices");
-    base["narrative"] = json!({"records":[{"index":0,"type":"N","text":"  Complete synthetic text.\n"}],"offset":0,"total":1});
-    assert_eq!(
-        roundtrip::<AdverseEventNarrative>(base.clone()).unwrap(),
-        base
-    );
-    envelope::<AdverseEventNarrative>(
-        json!({"id":"50952244","source":"maude","section":"narrative"}),
-        base,
-    )
-    .unwrap();
 }
+
 #[test]
 fn request_boundaries_reject_missing_text_null_limits_invalid_dates_and_removed_options() {
     for value in [

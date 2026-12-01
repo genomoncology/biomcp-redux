@@ -58,30 +58,7 @@ pub fn download(cx: &Ctx<'_>, query: &ArticleText, allow: bool) -> super::save::
         &mut card,
     );
     if let Err(error) = result {
-        out.local = out.local.or(status::local(error));
-        crate::status::item(&mut out, false, true, false);
-        if let ReplyData::ArticleTextResult {
-            body: Some(body), ..
-        } = &mut out.body
-        {
-            let default_source = if matches!(query.input(), ArticleInput::EuropePmc(_)) {
-                Source::EuropePmc
-            } else {
-                Source::PmcOa
-            };
-            let source = match error {
-                RequestError::Source(e) => e.source,
-                _ => default_source,
-            };
-            let reason = crate::status::reason(error).unwrap_or(Reason::Unavailable);
-            body.content = Section::unavailable(source, reason);
-        }
-        out.next.push(crate::next::Step::run(
-            StepKind::Fresh,
-            &super::next::text_sources(query.input()),
-            Request::ArticleText(query.clone()),
-            true,
-        ));
+        download_error(query, error, &mut out);
     }
     if query.is_default_pmid()
         && matches!(&out.body, ReplyData::ArticleTextResult { body: Some(body), .. }
@@ -104,6 +81,33 @@ pub fn download(cx: &Ctx<'_>, query: &ArticleText, allow: bool) -> super::save::
         file: save.file,
     }
 }
+fn download_error(query: &ArticleText, error: RequestError, out: &mut Outcome) {
+    out.local = out.local.or(status::local(error));
+    crate::status::item(out, false, true, false);
+    if let ReplyData::ArticleTextResult {
+        body: Some(body), ..
+    } = &mut out.body
+    {
+        let default_source = if matches!(query.input(), ArticleInput::EuropePmc(_)) {
+            Source::EuropePmc
+        } else {
+            Source::PmcOa
+        };
+        let source = match error {
+            RequestError::Source(e) => e.source,
+            _ => default_source,
+        };
+        let reason = crate::status::reason(error).unwrap_or(Reason::Unavailable);
+        body.content = Section::unavailable(source, reason);
+    }
+    out.next.push(crate::next::Step::run(
+        StepKind::Fresh,
+        &super::next::text_sources(query.input()),
+        Request::ArticleText(query.clone()),
+        true,
+    ));
+}
+
 pub(super) fn resolve<'a>(
     cx: &Ctx<'a>,
     input: &ArticleInput,

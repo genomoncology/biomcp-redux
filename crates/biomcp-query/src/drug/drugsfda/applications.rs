@@ -114,26 +114,7 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         }
         // Later pages keep this page's names, so the snapshot is kept only for an answer.
         let sent = widen::retain(cx, query, widened.as_ref(), deadline, true, &mut out);
-        out.problems.extend(page.problems);
-        searched(
-            &sent,
-            cx.fresh,
-            DrugPage {
-                items: page.records.iter().map(|r| r.header()).collect(),
-                total: Some(page.total),
-            },
-            &mut out,
-        );
-        out.body = (DrugFdaPage {
-            items: page
-                .records
-                .iter()
-                .map(source::Application::candidate)
-                .collect(),
-            total: page.total,
-            source_updated: page.updated.map(Into::into),
-        })
-        .with_query(sent.clone());
+        reply_page(&sent, cx.fresh, page, &mut out);
     }
     notices(query, total, (matched, read), &mut out);
     if let Some(saved) = widened {
@@ -141,6 +122,29 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     }
     command.finish(deadline.remaining());
     out
+}
+
+fn reply_page(sent: &DrugSearch, fresh: bool, page: source::Page, out: &mut Outcome) {
+    out.problems.extend(page.problems);
+    searched(
+        sent,
+        fresh,
+        DrugPage {
+            items: page.records.iter().map(|r| r.header()).collect(),
+            total: Some(page.total),
+        },
+        out,
+    );
+    out.body = (DrugFdaPage {
+        items: page
+            .records
+            .iter()
+            .map(source::Application::candidate)
+            .collect(),
+        total: page.total,
+        source_updated: page.updated.map(Into::into),
+    })
+    .with_query(sent.clone());
 }
 
 /// The adapter's order and window for this search.

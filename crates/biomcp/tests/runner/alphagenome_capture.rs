@@ -91,28 +91,33 @@ fn captured(root: &Path) -> Result<(), String> {
         ];
         args.extend(env.globals(Some(&recording), false));
         let reply = invoke(&env, &args, 0)?;
-        let groups = reply
-            .pointer(&format!("{SECTION}/data/scorers"))
-            .and_then(Value::as_array)
-            .ok_or("captured groups missing")?;
-        if groups.len() != oracle.len() {
-            return Err("captured scorer count changed".into());
-        }
-        for (group, expected) in groups.iter().zip(&oracle) {
-            page(group, expected, offset)?;
-        }
-        if reply.pointer(&format!("{SECTION}/data/requested_model_version")) != Some(&json!(""))
-            || reply
-                .pointer(&format!("{SECTION}/data/model_version"))
-                .is_some()
-            || reply.pointer(&format!("{SECTION}/data/units")).is_some()
-        {
-            return Err("request defaults were misrepresented as native metadata".into());
-        }
+        captured_page(&reply, &oracle, offset)?;
     }
     routed(&fixture, 1)?;
     fixture.finish().map_err(|e| e.to_string())
 }
+fn captured_page(reply: &Value, oracle: &[Value], offset: u32) -> Result<(), String> {
+    let groups = reply
+        .pointer(&format!("{SECTION}/data/scorers"))
+        .and_then(Value::as_array)
+        .ok_or("captured groups missing")?;
+    if groups.len() != oracle.len() {
+        return Err("captured scorer count changed".into());
+    }
+    for (group, expected) in groups.iter().zip(oracle) {
+        page(group, expected, offset)?;
+    }
+    if reply.pointer(&format!("{SECTION}/data/requested_model_version")) != Some(&json!(""))
+        || reply
+            .pointer(&format!("{SECTION}/data/model_version"))
+            .is_some()
+        || reply.pointer(&format!("{SECTION}/data/units")).is_some()
+    {
+        return Err("request defaults were misrepresented as native metadata".into());
+    }
+    Ok(())
+}
+
 fn page(group: &Value, expected: &Value, offset: u32) -> Result<(), String> {
     if group.get("shape") != expected.get("shape")
         || group.get("data_type") != Some(&json!("DATA_TYPE_FLOAT32"))

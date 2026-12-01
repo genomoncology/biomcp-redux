@@ -221,37 +221,8 @@ pub(super) fn parse_invalid(
     if let Some(refusal) = super::source_refusal::for_command(root, &path, spelling, args) {
         return refusal;
     }
-    if let Some(mut arguments) = parser_usage(command, &path, error) {
-        let registered_argument = invalid_argument(command, &path, error).is_some();
-        let mut only_dropped = false;
-        let corrected = if registered_argument {
-            parser_correction(root, &path, error, args)
-                .or_else(|| super::repeated::joined(root, &path, error, args))
-                .or_else(|| {
-                    let step = super::context::without(root, &path, error, args);
-                    only_dropped = step.is_some();
-                    step
-                })
-        } else {
-            spelling.and_then(|spelling| {
-                flag_fix(root, &path, spelling, args).or_else(|| {
-                    let step = super::recovery::dropped(root, spelling, args);
-                    only_dropped = step.is_some();
-                    step
-                })
-            })
-        };
-        let fixed = corrected.is_some();
-        super::recovery::next(&mut arguments, corrected);
-        if fixed && !registered_argument && !only_dropped {
-            shorten(&mut arguments);
-        }
-        return super::ParseInvalid {
-            argument: None,
-            usage: Some(UsageError::Arguments(arguments)),
-            prefer_argument_error: registered_argument,
-            dropped: only_dropped,
-        };
+    if let Some(refusal) = parser_argument_refusal(root, command, &path, error, args, spelling) {
+        return refusal;
     }
     if let Some(spelling) = spelling
         && let Some(arguments) = super::positional::fix(root, &path, args)
@@ -289,6 +260,47 @@ pub(super) fn parse_invalid(
         prefer_argument_error: false,
         dropped: false,
     }
+}
+
+fn parser_argument_refusal(
+    root: &Command,
+    command: &Command,
+    path: &[&str],
+    error: &clap::Error,
+    args: &[std::ffi::OsString],
+    spelling: Option<&str>,
+) -> Option<super::ParseInvalid> {
+    let mut arguments = parser_usage(command, path, error)?;
+    let registered_argument = invalid_argument(command, path, error).is_some();
+    let mut only_dropped = false;
+    let corrected = if registered_argument {
+        parser_correction(root, path, error, args)
+            .or_else(|| super::repeated::joined(root, path, error, args))
+            .or_else(|| {
+                let step = super::context::without(root, path, error, args);
+                only_dropped = step.is_some();
+                step
+            })
+    } else {
+        spelling.and_then(|spelling| {
+            flag_fix(root, path, spelling, args).or_else(|| {
+                let step = super::recovery::dropped(root, spelling, args);
+                only_dropped = step.is_some();
+                step
+            })
+        })
+    };
+    let fixed = corrected.is_some();
+    super::recovery::next(&mut arguments, corrected);
+    if fixed && !registered_argument && !only_dropped {
+        shorten(&mut arguments);
+    }
+    Some(super::ParseInvalid {
+        argument: None,
+        usage: Some(UsageError::Arguments(arguments)),
+        prefer_argument_error: registered_argument,
+        dropped: only_dropped,
+    })
 }
 
 /// Carry checked constructor guidance without reading caller arguments again.

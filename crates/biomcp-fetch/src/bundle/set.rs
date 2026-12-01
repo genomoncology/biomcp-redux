@@ -152,23 +152,14 @@ impl crate::Leg<'_> {
         if leg.budget().expired() {
             return Err(leg.failure(Reason::DeadlineExceeded, None).into());
         }
-        let retrieved_at = downloads.retrieved_at();
-        let metadata = store::Meta {
-            rejections,
+        let metadata = set_metadata(
+            set.fresh,
+            complete.len(),
             bytes,
-            rows: complete.len() as u64,
-            fresh_until: retrieved_at.saturating_add(
-                i64::try_from(set.fresh.seconds().unwrap_or(0)).unwrap_or(i64::MAX),
-            ),
-            // Publisher HTTP validators never hold a computed set digest.
-            etag: None,
-            modified: None,
-            content_revision: Some(format!(
-                "sha256:{}",
-                super::digest_hex(&revision.finalize())
-            )),
-            retrieved_at: Some(retrieved_at),
-        };
+            rejections,
+            revision,
+            downloads.retrieved_at(),
+        );
         if !cache.publish(
             &bundle,
             downloads.holder(),
@@ -181,6 +172,31 @@ impl crate::Leg<'_> {
         Ok(store::info(&bundle, &metadata))
     }
 }
+fn set_metadata(
+    fresh: Freshness,
+    rows: usize,
+    bytes: u64,
+    rejections: Vec<super::BundleRejection>,
+    revision: Sha256,
+    retrieved_at: i64,
+) -> store::Meta {
+    store::Meta {
+        rejections,
+        bytes,
+        rows: rows as u64,
+        fresh_until: retrieved_at
+            .saturating_add(i64::try_from(fresh.seconds().unwrap_or(0)).unwrap_or(i64::MAX)),
+        // Publisher HTTP validators never hold a computed set digest.
+        etag: None,
+        modified: None,
+        content_revision: Some(format!(
+            "sha256:{}",
+            super::digest_hex(&revision.finalize())
+        )),
+        retrieved_at: Some(retrieved_at),
+    }
+}
+
 fn checked_part<R: Row>(
     leg: &crate::Leg<'_>,
     downloads: &mut Parts,

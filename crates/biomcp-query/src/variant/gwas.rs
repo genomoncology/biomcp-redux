@@ -54,34 +54,7 @@ pub(super) fn section(
             });
             dropped |= page.refusals == biomcp_adapters::Refusal::Refused;
             problems.extend(page.problems);
-            let returned = page.rows.len() as u32;
-            let continuation = continuation(
-                query,
-                &id,
-                offset - offset % size,
-                page.received,
-                page.total,
-            );
-            Section::Data {
-                source: Source::Gwas,
-                data: VariantGwas {
-                    rs_id: id,
-                    total: page.total,
-                    associations: page
-                        .rows
-                        .into_iter()
-                        .map(|row| crate::gwas::map::association(row, &mut problems))
-                        .collect(),
-                    page: PageInfo {
-                        offset,
-                        returned,
-                        total: page.total,
-                        pool: None,
-                        truncated: None,
-                    },
-                    continuation,
-                },
-            }
+            association_page(query, id, page, &mut problems)
         }
         Err(e) => Section::unavailable(
             Source::Gwas,
@@ -96,6 +69,44 @@ pub(super) fn section(
         dropped,
     )
 }
+fn association_page(
+    query: &VariantGet,
+    id: VariantId,
+    page: gwas::Page,
+    problems: &mut Vec<Problem>,
+) -> Section<VariantGwas> {
+    let offset = query.section_offset();
+    let size = query.section_limit();
+    let returned = page.rows.len() as u32;
+    let continuation = continuation(
+        query,
+        &id,
+        offset - offset % size,
+        page.received,
+        page.total,
+    );
+    Section::Data {
+        source: Source::Gwas,
+        data: VariantGwas {
+            rs_id: id,
+            total: page.total,
+            associations: page
+                .rows
+                .into_iter()
+                .map(|row| crate::gwas::map::association(row, problems))
+                .collect(),
+            page: PageInfo {
+                offset,
+                returned,
+                total: page.total,
+                pool: None,
+                truncated: None,
+            },
+            continuation,
+        },
+    }
+}
+
 fn rs_id(query: &VariantGet, candidates: &[VariantHeader]) -> Option<VariantId> {
     if let Some(id @ VariantId::Rs(_)) = query.input().identity() {
         return Some(id.clone());

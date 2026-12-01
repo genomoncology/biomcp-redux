@@ -61,51 +61,7 @@ fn run(arguments: Vec<std::ffi::OsString>) -> ExitCode {
         && parsed.action.is_none()
         && parsed.key.is_none()
     {
-        let globals = parsed.globals;
-        if let Some((address, hosts)) = parsed.http {
-            return match mcp::http::serve(&address, hosts, globals, root.clone(), settings.clone())
-            {
-                Ok(()) => ExitCode::SUCCESS,
-                Err(mcp::http::StartError::Configuration(error)) => {
-                    match command::local::startup(
-                        error,
-                        command::Encoding::cli(&root, &settings, &args),
-                    ) {
-                        Ok(outcome) => exit::finish(output::command(&outcome), outcome.status),
-                        Err(error) => exit::failure(error),
-                    }
-                }
-                Err(mcp::http::StartError::AllowHost) => exit::finish(
-                    command::Encoding::Json
-                        .encode(
-                            biomcp_types::ErrorEnvelope::from(biomcp_types::UsageError::argument(
-                                "--allow-host".into(),
-                            )),
-                            exit::Status::Usage,
-                        )
-                        .and_then(|outcome| output::command(&outcome)),
-                    exit::Status::Usage,
-                ),
-                Err(mcp::http::StartError::Usage) => ExitCode::from(exit::Status::Usage.code()),
-                Err(mcp::http::StartError::Local) => ExitCode::from(exit::Status::Local.code()),
-            };
-        }
-        let fetch = config::fetch(&globals, &settings);
-        if let Err(error) = &fetch
-            && error.blocks_server_startup()
-        {
-            return match command::local::startup(
-                error.clone(),
-                command::Encoding::cli(&root, &settings, &args),
-            ) {
-                Ok(outcome) => exit::finish(output::command(&outcome), outcome.status),
-                Err(error) => exit::failure(error),
-            };
-        }
-        return exit::finish(
-            mcp::serve(globals, fetch, root.clone(), settings.clone()),
-            exit::Status::Success,
-        );
+        return start_server(parsed, &root, &settings, &args);
     }
     if let Some(outcome) = saved::cli(&root, &settings, &args) {
         return match outcome {
@@ -117,4 +73,53 @@ fn run(arguments: Vec<std::ffi::OsString>) -> ExitCode {
         Ok(outcome) => exit::finish(output::command(&outcome), outcome.status),
         Err(error) => exit::failure(error),
     }
+}
+
+fn start_server(
+    parsed: grammar::Parsed,
+    root: &std::sync::Arc<grammar::Root>,
+    settings: &std::sync::Arc<config::Settings>,
+    args: &[std::ffi::OsString],
+) -> ExitCode {
+    let globals = parsed.globals;
+    if let Some((address, hosts)) = parsed.http {
+        return match mcp::http::serve(&address, hosts, globals, root.clone(), settings.clone()) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(mcp::http::StartError::Configuration(error)) => {
+                match command::local::startup(error, command::Encoding::cli(root, settings, args)) {
+                    Ok(outcome) => exit::finish(output::command(&outcome), outcome.status),
+                    Err(error) => exit::failure(error),
+                }
+            }
+            Err(mcp::http::StartError::AllowHost) => exit::finish(
+                command::Encoding::Json
+                    .encode(
+                        biomcp_types::ErrorEnvelope::from(biomcp_types::UsageError::argument(
+                            "--allow-host".into(),
+                        )),
+                        exit::Status::Usage,
+                    )
+                    .and_then(|outcome| output::command(&outcome)),
+                exit::Status::Usage,
+            ),
+            Err(mcp::http::StartError::Usage) => ExitCode::from(exit::Status::Usage.code()),
+            Err(mcp::http::StartError::Local) => ExitCode::from(exit::Status::Local.code()),
+        };
+    }
+    let fetch = config::fetch(&globals, settings);
+    if let Err(error) = &fetch
+        && error.blocks_server_startup()
+    {
+        return match command::local::startup(
+            error.clone(),
+            command::Encoding::cli(root, settings, args),
+        ) {
+            Ok(outcome) => exit::finish(output::command(&outcome), outcome.status),
+            Err(error) => exit::failure(error),
+        };
+    }
+    exit::finish(
+        mcp::serve(globals, fetch, root.clone(), settings.clone()),
+        exit::Status::Success,
+    )
 }

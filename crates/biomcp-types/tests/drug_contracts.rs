@@ -331,6 +331,17 @@ fn native_target_identity_does_not_require_an_invented_gene() {
         )
         .is_err()
     );
+    gene_only_target(&parsed);
+    assert_eq!(serde_json::to_value(parsed).expect("target JSON"), value);
+    let mut missing = value;
+    missing
+        .as_object_mut()
+        .expect("target object")
+        .remove("native_target");
+    assert!(serde_json::from_value::<DrugTargetRelation>(missing).is_err());
+}
+fn gene_only_target(parsed: &biodata::DrugTargetRelation) {
+    use biodata::DrugTargetRelation;
     let gene = biodata::SourceGeneRef::new("source gene".parse().expect("label"), None, None, None)
         .expect("native gene");
     let gene_only = DrugTargetRelation::new(
@@ -351,14 +362,8 @@ fn native_target_identity_does_not_require_an_invented_gene() {
         serde_json::from_value::<DrugTargetRelation>(gene_json).expect("gene-only decode"),
         gene_only
     );
-    assert_eq!(serde_json::to_value(parsed).expect("target JSON"), value);
-    let mut missing = value;
-    missing
-        .as_object_mut()
-        .expect("target object")
-        .remove("native_target");
-    assert!(serde_json::from_value::<DrugTargetRelation>(missing).is_err());
 }
+
 #[test]
 fn native_indication_ids_keep_their_own_labels_stage_and_references() {
     use biodata::{DrugDiseaseReference, DrugIndicationClaim, DrugStage};
