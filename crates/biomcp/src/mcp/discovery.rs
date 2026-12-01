@@ -164,7 +164,7 @@ fn search(tools: &[Value], query: &str) -> Vec<Value> {
 }
 
 fn words(text: &str) -> impl Iterator<Item = String> {
-    text.split(|c: char| !c.is_alphanumeric())
+    biomcp_types::alphanumeric_words(text)
         .filter(|word| word.chars().count() >= 3)
         .map(str::to_lowercase)
         .filter(|word| !matches!(word.as_str(), "the" | "and" | "for" | "with" | "near"))

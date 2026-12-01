@@ -96,7 +96,7 @@ fn name_headers(
             let exact = |field| {
                 row.field(field)
                     .and_then(Result::ok)
-                    .is_some_and(|n| biomcp_types::DrugNameMatch::same_name(n, query))
+                    .is_some_and(|n| biomcp_types::DrugNameMatch::same_identity(n, query))
             };
             let fields = [
                 "active_substance",

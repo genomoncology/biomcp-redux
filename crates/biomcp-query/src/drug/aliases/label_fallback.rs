@@ -55,7 +55,7 @@ impl LabelFallback {
         if !self
             .research_names
             .iter()
-            .any(|proved| DrugNameMatch::same_name(proved.as_str(), name.as_str()))
+            .any(|proved| DrugNameMatch::same_identity(proved.as_str(), name.as_str()))
         {
             return None;
         }

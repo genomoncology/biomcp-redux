@@ -455,3 +455,40 @@ fn trial_publication_values_follow_native_registry_grammar() {
     assert_eq!(source.as_str(), r"before\u{202e}after");
     assert_eq!(Text::new(source.as_str()).unwrap(), source);
 }
+
+#[test]
+fn one_drug_name_rule_ignores_case_spaces_and_hyphens_only() {
+    use biomcp_types::{DrugNameMatch, same_spelling};
+    for (value, input) in [
+        ("Élan-7", "élan-7"),
+        ("AB 7", "ab7"),
+        ("AB-7", "ab7"),
+        ("AB-7", "ab 7"),
+        ("AB\t- 7", "AB7"),
+    ] {
+        assert!(
+            DrugNameMatch::same_identity(value, input),
+            "{value:?} {input:?}"
+        );
+    }
+    for (value, input) in [("AB/7", "ab 7"), ("AB.7", "ab7"), ("AB 7", "ab 8")] {
+        assert!(
+            !DrugNameMatch::same_identity(value, input),
+            "{value:?} {input:?}"
+        );
+    }
+    // Spelling variants of one drug remain different text, so they are still worth searching.
+    assert!(same_spelling("Élan-7", "élan-7"));
+    assert!(!same_spelling("AB 7", "AB-7"));
+    assert!(!same_spelling("AB 7", "ab7"));
+}
+
+#[test]
+fn words_split_at_punctuation_and_keep_their_spelling() {
+    use biomcp_types::alphanumeric_words;
+    assert_eq!(
+        alphanumeric_words("  Élan--HER2 / β_7!").collect::<Vec<_>>(),
+        ["Élan", "HER2", "β", "7"]
+    );
+    assert_eq!(alphanumeric_words(" / -- ").count(), 0);
+}

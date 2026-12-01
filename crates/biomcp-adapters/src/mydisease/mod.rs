@@ -6,7 +6,7 @@ mod raw;
 use biodata::Curie;
 use biomcp_fetch::{Arg, BadReply, Freshness, InputError, Leg, PathSegment, RequestError};
 use biomcp_fetch::{KeyUse, SourceSpec, Terms};
-use biomcp_types::{Source, Use};
+use biomcp_types::{NumericDiseaseId, Source, Use};
 pub use native::{Component, Record, Reference, Value};
 /// Complete exact annotation before independently bounded response pages.
 #[derive(Debug)]
@@ -78,28 +78,16 @@ const LABEL_FIELDS: &str = "mondo.mondo,mondo.label,disease_ontology.doid,diseas
 pub(crate) const ABSENCE_SCOPE: &str = "MyDisease.info found no matching record. Cross-reference lookups require a matching MONDO record.";
 /// Whether an identifier is a MONDO concept or one that MyDisease resolves through a MONDO cross-reference.
 pub fn supported_id(id: &str) -> bool {
-    id.split_once(':').is_some_and(|(namespace, local)| {
-        namespace == "MONDO" && !local.is_empty() && local.bytes().all(|v| v.is_ascii_digit())
-    }) || xref(id).is_some()
+    NumericDiseaseId::parse(id).is_some()
 }
 
-/// The MONDO cross-reference field that names this identifier, with the identifier in that field's spelling.
-/// MyDisease reads DOID, OMIM and Orphanet identifiers as the MONDO record that states them.
+/// The MONDO cross-reference field and its source spelling for DOID, OMIM and Orphanet IDs.
 pub(super) fn xref(id: &str) -> Option<(&'static str, String)> {
-    let (namespace, local) = id.split_once(':')?;
-    if local.is_empty() || !local.bytes().all(|v| v.is_ascii_digit()) {
-        return None;
-    }
-    match namespace {
-        "DOID" => Some(("doid", id.to_owned())),
-        _ if namespace.eq_ignore_ascii_case("OMIM") => Some(("omim", format!("OMIM:{local}"))),
-        _ if ["ORPHA", "Orphanet"]
-            .iter()
-            .any(|prefix| prefix.eq_ignore_ascii_case(namespace)) =>
-        {
-            Some(("orphanet", format!("ORPHANET:{local}")))
-        }
-        _ => None,
+    match NumericDiseaseId::parse(id)? {
+        NumericDiseaseId::Doid(code) => Some(("doid", format!("DOID:{code}"))),
+        NumericDiseaseId::Omim(code) => Some(("omim", format!("OMIM:{code}"))),
+        NumericDiseaseId::Orpha(code) => Some(("orphanet", format!("ORPHANET:{code}"))),
+        NumericDiseaseId::Mondo(_) => None,
     }
 }
 
@@ -109,6 +97,10 @@ pub fn get(leg: &Leg<'_>, id: &Curie) -> Result<Record, RequestError> {
     if !supported_id(id.as_str()) {
         return Err(InputError::Path.into());
     }
+    // MyDisease matches IDs exactly, so read the one canonical spelling.
+    let id = &biomcp_types::canonical_disease_id(id.as_str())
+        .parse::<Curie>()
+        .map_err(|_| InputError::Path)?;
     let identifier = xref(id.as_str()).map_or_else(|| id.to_string(), |(_, spelling)| spelling);
     let fields = crate::disease_sources::components::allowed_fields(leg, FIELDS)?;
     let endpoint = GET.clone().with_segments(&[PathSegment::new(&identifier)?]);

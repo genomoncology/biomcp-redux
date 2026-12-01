@@ -14,19 +14,19 @@ pub(super) fn matching(rows: &[(&str, Component)], query: &str) -> Option<DrugNa
         c.synonyms.as_ref().is_some_and(|v| {
             strings(v)
                 .into_iter()
-                .any(|s| DrugNameMatch::same_name(s, query))
+                .any(|s| DrugNameMatch::same_identity(s, query))
         }) || c.molecule_synonyms.iter().flatten().any(|s| {
             s.molecule_synonym
                 .as_deref()
-                .is_some_and(|s| DrugNameMatch::same_name(s, query))
+                .is_some_and(|s| DrugNameMatch::same_identity(s, query))
         })
     })
 }
 
 /// Match complete names and aliases from the reviewed projection, without salt expansion.
 pub(super) fn exact_matching(rows: &[(&str, Component)], query: &str) -> Option<DrugNameMatch> {
-    matching_with(rows, query, DrugNameMatch::same_name, |c| {
-        synonyms(c).any(|s| DrugNameMatch::same_name(&s, query))
+    matching_with(rows, query, DrugNameMatch::same_identity, |c| {
+        synonyms(c).any(|s| DrugNameMatch::same_identity(&s, query))
     })
 }
 
@@ -57,18 +57,18 @@ fn matching_with(
     generic_match: fn(&str, &str) -> bool,
     synonym_match: impl Fn(&Component) -> bool,
 ) -> Option<DrugNameMatch> {
-    let exact = |s: &str| DrugNameMatch::same_name(s, query);
+    let exact = |s: &str| DrugNameMatch::same_identity(s, query);
     let brand = rows.iter().any(|(_, c)| {
         let real_brand = |brand: &str| {
             exact(brand)
                 && !generic_names(c)
                     .into_iter()
                     .flatten()
-                    .any(|g| DrugNameMatch::same_name(brand, g))
+                    .any(|g| DrugNameMatch::same_identity(brand, g))
                 && !c.generic_name.as_ref().is_some_and(|v| {
                     strings(v)
                         .into_iter()
-                        .any(|g| DrugNameMatch::same_name(brand, g))
+                        .any(|g| DrugNameMatch::same_identity(brand, g))
                 })
         };
         c.proprietaryname.as_deref().is_some_and(real_brand)

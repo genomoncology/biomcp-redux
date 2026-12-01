@@ -32,7 +32,7 @@ impl Therapy {
             .and_then(Field::as_ref)
             .is_some_and(|names| {
                 names.iter().filter_map(Field::as_ref).any(|name| {
-                    biomcp_types::DrugNameMatch::same_name(name.as_str(), text.as_str())
+                    biomcp_types::DrugNameMatch::same_identity(name.as_str(), text.as_str())
                 })
             });
         self.header(cx).map(|mut header| {

@@ -275,9 +275,7 @@ fn names(mut values: Vec<Text>) -> biomcp_types::Capped<Text> {
 }
 
 fn words(value: &str) -> Vec<String> {
-    value
-        .split(|c: char| !c.is_alphanumeric())
-        .filter(|word| !word.is_empty())
+    biomcp_types::alphanumeric_words(value)
         .map(str::to_lowercase)
         .collect()
 }

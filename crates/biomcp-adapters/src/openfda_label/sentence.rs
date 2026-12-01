@@ -5,8 +5,7 @@ use biomcp_fetch::RequestError;
 
 /// Lowercase letter-and-digit words; openFDA's tokenizer splits label text at everything else.
 fn words(text: &str) -> Vec<String> {
-    text.split(|c: char| !c.is_alphanumeric())
-        .filter(|word| !word.is_empty())
+    biomcp_types::alphanumeric_words(text)
         .map(str::to_lowercase)
         .collect()
 }

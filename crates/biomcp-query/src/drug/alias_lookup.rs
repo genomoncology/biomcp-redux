@@ -35,7 +35,7 @@ impl Stated {
     pub(super) fn literal(&self, input: &Text) -> bool {
         self.names
             .iter()
-            .any(|name| biomcp_types::DrugNameMatch::same_name(name.as_str(), input.as_str()))
+            .any(|name| biomcp_types::DrugNameMatch::same_identity(name.as_str(), input.as_str()))
     }
 }
 
