@@ -1,7 +1,7 @@
 {
   "live_check": "synthetic authored WHO PQ export rows; no live provider observation",
   "feature": "drug-who-medicines",
-  "story": "A WHO PQ search by therapeutic area returns, in one page, only the products listed under that area in the Therapeutic Area column, newest first with undated rows last; whole words match in any letter case, dates and names narrow the same search, and the area works only with WHO PQ.",
+  "story": "A WHO PQ search by therapeutic area returns, in one page, only the products listed under that area in the Therapeutic Area column, newest first with undated rows last; whole words match in any letter case, dates and names narrow the same search, and the area works only with WHO PQ. The medicines search states its vaccine coverage.",
   "replay": "drug/who-pq-area-synthetic",
   "steps": [
     {
@@ -13,6 +13,14 @@
         "/result/rows": 8
       },
       "max_bytes": 500
+    },
+    {
+      "run": ["search", "drug", "measles", "--source", "who-pq"],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 0,
+        "/sources/*/notices/*/message": {"includes": "BioMCP has no route for WHO prequalified vaccines."}
+      }
     },
     {
       "run": [
@@ -27,7 +35,6 @@
       ],
       "expect": {
         "/status": "complete",
-        "/sources/*/notices/*/message": {"includes": "BioMCP has no route for WHO prequalified vaccines."},
         "/page/total": 4,
         "/page/returned": 4,
         "/result/items/*/reference": [
