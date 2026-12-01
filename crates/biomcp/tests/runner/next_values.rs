@@ -74,7 +74,7 @@ pub(crate) fn check(
     Ok(())
 }
 
-pub(super) fn short_selector_trial() -> libtest_mimic::Trial {
+pub(in crate::runner) fn short_selector_trial() -> libtest_mimic::Trial {
     crate::runner::transcript::trial("query-validation/short-next-selectors", || {
         check_short_selectors().map_err(Into::into)
     })
