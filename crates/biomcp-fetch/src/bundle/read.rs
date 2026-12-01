@@ -38,7 +38,7 @@ impl Leg<'_> {
 
     /// Find checked rows, synchronizing absent or stale data when policy permits.
     pub fn rows<R: Row>(&self, bundle: &Bundle<R>, find: Find<'_>) -> Result<Vec<R>, RequestError> {
-        if self.fetch.hosted || matches!(find, Find::Then(..)) {
+        if self.fetch.hosted || matches!(find, Find::Then(..)) || self.is_recording() {
             return self.rows_with_info(bundle, find).map(|(rows, _)| rows);
         }
         self.report_read_deadline(
@@ -52,13 +52,25 @@ impl Leg<'_> {
         bundle: &Bundle<R>,
         find: Find<'_>,
     ) -> Result<(Vec<R>, BundleInfo), RequestError> {
-        self.report_read_deadline(self.prepare_rows(bundle).and_then(|cache| {
-            let snapshot = cache
-                .stored_bundle(bundle.name, find, self.budget())?
-                .ok_or_else(|| self.failure(Reason::Unavailable, None))?;
+        self.report_read_deadline(self.indexed_snapshot(bundle, find).and_then(|snapshot| {
             self.hosted_bundle_date(&snapshot.meta);
             Ok((decode(snapshot.rows)?, store::info(bundle, &snapshot.meta)))
         }))
+    }
+    fn indexed_snapshot<R: Row>(
+        &self,
+        bundle: &Bundle<R>,
+        find: Find<'_>,
+    ) -> Result<store::StoredBundle, RequestError> {
+        if self.is_recording() {
+            return self.recorded_rows(bundle, find);
+        }
+        self.prepare_rows(bundle)?
+            .stored_bundle(bundle.name, find, self.budget())?
+            .ok_or_else(|| self.failure(Reason::Unavailable, None).into())
+    }
+    fn is_recording(&self) -> bool {
+        matches!(self.fetch.mode, Mode::Record { .. })
     }
     fn prepare_rows<R: Row>(
         &self,
@@ -69,19 +81,17 @@ impl Leg<'_> {
             return Err(self.failure(biomcp_types::Reason::Offline, None).into());
         }
         let cache = self.bundle_cache()?;
-        // One command can make several indexed lookups against the same bundle.
-        // Fresh revalidates once for this leg, including its concurrent children.
+        // A fresh leg revalidates each bundle once, including in its concurrent children.
         let mut refreshed = self.fresh.then(|| {
             self.refreshed_bundles
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
         });
-        let old = if matches!(self.fetch.mode, Mode::Record { .. }) {
-            None
-        } else {
-            self.import_predecessor(cache, bundle.name)?;
-            cache.bundle_info(bundle.name, self.budget())?
-        };
+        let force_fresh = refreshed
+            .as_ref()
+            .is_some_and(|names| !names.contains(bundle.name));
+        self.import_predecessor(cache, bundle.name)?;
+        let old = cache.bundle_info(bundle.name, self.budget())?;
         let replay = matches!(self.fetch.mode, Mode::Replay { .. });
         let offline = matches!(self.fetch.mode, Mode::Offline);
         let fresh = old
@@ -90,10 +100,7 @@ impl Leg<'_> {
         if offline && old.is_none() {
             return Err(self.failure(biomcp_types::Reason::Offline, None).into());
         }
-        let force_fresh = refreshed
-            .as_ref()
-            .is_some_and(|names| !names.contains(bundle.name));
-        let forced = replay || force_fresh || matches!(self.fetch.mode, Mode::Record { .. });
+        let forced = replay || force_fresh;
         let background = old.is_some()
             && !fresh
             && !forced
@@ -124,24 +131,27 @@ impl Leg<'_> {
             }
         }
         if !forced && fresh {
-            let url = format!("{}{}", self.spec.base.trim_end_matches('/'), bundle.path);
-            self.observed(
-                &crate::retry::identity(&url),
-                Some(200),
-                0,
-                crate::Shape::default(),
-                std::time::Duration::ZERO,
-                ("bundle", true, &url, crate::Provenance::default(), None),
-            );
+            self.observe_stored_bundle(bundle);
         }
         if offline && !fresh && !self.fetch.hosted {
             self.past_refresh(old.as_ref().and_then(|meta| meta.retrieved_at));
         }
         Ok(cache)
     }
+    pub(super) fn observe_stored_bundle<R: Row>(&self, bundle: &Bundle<R>) {
+        let url = format!("{}{}", self.spec.base.trim_end_matches('/'), bundle.path);
+        self.observed(
+            &crate::retry::identity(&url),
+            Some(200),
+            0,
+            crate::Shape::default(),
+            std::time::Duration::ZERO,
+            ("bundle", true, &url, crate::Provenance::default(), None),
+        );
+    }
     // Live readers share the last complete snapshot. Only an absent snapshot
     // waits for its first publisher, within the existing leg deadline.
-    fn sync_for_read<R: Row>(
+    pub(super) fn sync_for_read<R: Row>(
         &self,
         bundle: &Bundle<R>,
         size: Option<&super::first::Size>,

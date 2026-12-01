@@ -8,13 +8,15 @@ use biomcp_types::{
 fn retry(sources: &[biomcp_types::Source], request: Request) -> crate::next::Step {
     crate::next::Step::run(StepKind::Fresh, sources, request, true)
 }
-fn sync() -> crate::next::Step {
-    crate::next::Step::new(
-        StepKind::Sync,
-        &[biomcp_types::Source::Hgnc],
-        Action::Sync {
-            bundle: Bundle::HGNC,
-        },
+fn sync((source, bundle): (Source, Bundle)) -> crate::next::Step {
+    crate::next::Step::new(StepKind::Sync, &[source], Action::Sync { bundle })
+}
+const HGNC: (Source, Bundle) = (Source::Hgnc, Bundle::HGNC);
+
+fn hgnc_needs_recovery(source: &SourceOutcome) -> bool {
+    matches!(
+        source.state,
+        SourceState::Stale | SourceState::Failed | SourceState::Syncing
     )
 }
 fn get_id(
@@ -39,27 +41,28 @@ pub(crate) fn get(
     sources: &[SourceOutcome],
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Vec<crate::next::Step> {
-    let mut bundles = vec![
+    let outcome = |source| sources.iter().find(|outcome| outcome.source == source);
+    let mut bundles = Vec::new();
+    if outcome(Source::Hgnc).is_some_and(hgnc_needs_recovery) {
+        bundles.push(HGNC);
+    }
+    bundles.extend([
         (biomcp_types::Source::ClinGen, Bundle::CLIN_GEN),
         (biomcp_types::Source::Gencc, Bundle::GENCC),
-    ];
+    ]);
     if let Some(release) = query.constraint_release() {
         bundles.push((
             biomcp_types::Source::Gnomad,
             Bundle::gnomad_constraint(release),
         ));
     }
-    let outcome = |source| sources.iter().find(|outcome| outcome.source == source);
     // A bundle whose first read hit the local size or time limit fills only by an explicit
     // sync, so that sync comes first and the same read is not offered again (1247).
     let (limited, unsynced): (Vec<_>, Vec<_>) = bundles
         .into_iter()
         .filter(|(source, _)| outcome(*source).is_some_and(|o| o.state != SourceState::Ok))
         .partition(|(source, _)| outcome(*source).is_some_and(crate::next::over_limit));
-    let sync_step = |(source, bundle): (biomcp_types::Source, Bundle)| {
-        crate::next::Step::new(StepKind::Sync, &[source], Action::Sync { bundle })
-    };
-    let mut steps: Vec<_> = limited.iter().copied().map(sync_step).collect();
+    let mut steps: Vec<_> = limited.iter().copied().map(sync).collect();
     if sources.iter().any(|source| {
         matches!(
             source.state,
@@ -68,16 +71,7 @@ pub(crate) fn get(
     }) {
         steps.push(retry(&get_sources(query), Request::GetGene(query.clone())));
     }
-    if sources.iter().any(|source| {
-        source.source == biomcp_types::Source::Hgnc
-            && matches!(
-                source.state,
-                SourceState::Stale | SourceState::Failed | SourceState::Syncing
-            )
-    }) {
-        steps.push(sync());
-    }
-    steps.extend(unsynced.into_iter().map(sync_step));
+    steps.extend(unsynced.into_iter().map(sync));
     if sources.iter().any(|source| {
         source.source == biomcp_types::Source::Oncokb
             && source.state == SourceState::Skipped
@@ -190,7 +184,11 @@ pub(crate) fn search(
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Vec<crate::next::Step> {
     let mut steps = Vec::new();
-    // Regions follow every gene row, so the first step shows them alone.
+    let limited = crate::next::over_limit(source);
+    if limited {
+        steps.push(sync(HGNC));
+    }
+    // Regions follow every gene row, so offer a separate view.
     if regions
         && let Some(regions) = crate::next::checked(
             query.regions_only(),
@@ -205,15 +203,12 @@ pub(crate) fn search(
             false,
         ));
     }
-    if matches!(
-        source.state,
-        SourceState::Stale | SourceState::Failed | SourceState::Syncing
-    ) {
+    if !limited && hgnc_needs_recovery(source) {
         steps.push(retry(
             &[biomcp_types::Source::Hgnc],
             Request::SearchGene(query.clone()),
         ));
-        steps.push(sync());
+        steps.push(sync(HGNC));
     }
     if let Some(offset) = page.offset.checked_add(page.returned)
         && u64::from(offset) < page.total
