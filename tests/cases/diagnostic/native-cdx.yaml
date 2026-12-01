@@ -91,6 +91,20 @@
       }
     },
     {
+      "run": ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "NTRK1"],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 2,
+        "/result/items/*/kind": ["individual", "individual"],
+        "/sources/0/state": "ok",
+        "/sources/0/notices/*/message": {
+          "includes": "The biomarker filter searches the FDA individual companion diagnostic table. The FDA group table has no biomarker column."
+        },
+        "/problems/*/code": {"includes": "filter.unsupported"},
+        "/next/*/kind": {"excludes": "fresh"}
+      }
+    },
+    {
       "run": ["search", "diagnostic", "--source", "fda-cdx", "--biomarker", "PIK3C"],
       "expect": {"/page/total": 0}
     }

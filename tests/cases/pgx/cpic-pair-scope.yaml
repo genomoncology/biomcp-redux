@@ -1,0 +1,13 @@
+feature: cpic-pgx
+live_check: public
+story: A CPIC search with no matching pair states that the pair view excludes removed pairs.
+replay: pgx/cpic-pair-scope
+steps:
+  - run: [search, pgx, --gene, CYP2A7P1, --source, cpic]
+    expect:
+      /status: complete
+      /result/page/total: 0
+      /sources/0/state: ok
+      /sources/0/notices/*/message:
+        includes: CPIC's pair view excludes pairs that CPIC has removed.
+      "": {omits: [next]}
