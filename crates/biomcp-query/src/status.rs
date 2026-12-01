@@ -312,7 +312,7 @@ pub fn sync_status(sources: &[SourceOutcome], refusals: biomcp_adapters::Refusal
     search_status(sources, refusals == biomcp_adapters::Refusal::Refused)
 }
 
-/// Combine input outcomes without hiding a failed input behind a found one.
+/// Combine input outcomes without hiding a failed or absent input behind a found one.
 pub(crate) fn status(items: impl Iterator<Item = Status>) -> Status {
     let values: Vec<_> = items.collect();
     if values.iter().all(|v| *v == Status::Absent) {
@@ -321,7 +321,7 @@ pub(crate) fn status(items: impl Iterator<Item = Status>) -> Status {
         Status::Failed
     } else if values
         .iter()
-        .any(|v| matches!(v, Status::Failed | Status::Partial))
+        .any(|v| matches!(v, Status::Absent | Status::Failed | Status::Partial))
     {
         Status::Partial
     } else {
