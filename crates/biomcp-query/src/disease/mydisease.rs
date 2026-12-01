@@ -220,7 +220,7 @@ pub(super) fn mondo(
     out: &mut Outcome,
 ) -> Option<DiseaseCard> {
     let leg = cx.fetch.leg(&mydisease::SPEC, deadline).fresh(cx.fresh);
-    let reply = mydisease::annotation(&leg, id);
+    let reply = mydisease::mondo_annotation(&leg, id);
     let error = reply.as_ref().err().copied();
     out.sources
         .push(status::source(Source::MyDisease, leg.finish(), error));
