@@ -1,16 +1,18 @@
 //! Gene cross-references supplied by the publisher for the same GPML revision.
 use super::{SPEC, gpml_raw::MAX_BYTES};
+use crate::{mapped, raw::Field};
 use biodata::{PathwayMember, WikiPathwaysId};
 use biomcp_fetch::{BadReply, Freshness, Input, Leg, Read, Reply, RequestError};
+use biomcp_types::Problem;
 use serde::Deserialize;
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 
 /// The publisher's cross-references, indexed by GPML node ID.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GeneXrefs {
     pathway: Pathway,
-    entities_by_id: HashMap<String, Node>,
+    entities_by_id: BTreeMap<String, Field<Node>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -43,9 +45,20 @@ impl Reply for GeneXrefs {
 }
 
 impl GeneXrefs {
+    /// Identify entries whose shape cannot supply a checked cross-reference.
+    pub fn problems(&self) -> impl Iterator<Item = Problem> + '_ {
+        self.entities_by_id
+            .iter()
+            .filter(|(_, node)| node.as_ref().is_none())
+            .map(|(id, _)| mapped::problem(SPEC.source, mapped::record(id), "genes.xrefs"))
+    }
+
     /// Join on node identity and the exact native reference. Ambiguous mappings stay unresolved.
     pub fn entrez(&self, row: &PathwayMember) -> Option<&str> {
-        let node = self.entities_by_id.get(row.node_id.as_ref()?.as_str())?;
+        let node = self
+            .entities_by_id
+            .get(row.node_id.as_ref()?.as_str())?
+            .as_ref()?;
         if node.gpml_element_name != "DataNode"
             || !matches!(
                 node.wp_type.as_deref(),

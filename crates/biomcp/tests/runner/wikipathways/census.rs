@@ -13,6 +13,9 @@ use std::{
 };
 
 type Error = Box<dyn std::error::Error>;
+// The publisher's WP5098 export holds two entities that cannot supply cross-references, as the
+// pathway/wikipathways-publisher-xrefs case replays. The census must read that same export.
+const SKIPPED_XREFS: (&str, [&str; 2]) = ("WP5098", ["736167", "890310"]);
 const HGNC_URL: &str =
     "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt";
 
@@ -61,8 +64,9 @@ pub(super) fn run() -> Result<(), Error> {
         fit_deadline: FIT_DEADLINE,
     };
     let (mut hits, mut total) = (0, 0);
+    let mut skipped = BTreeSet::new();
     for id in &pathways {
-        let found = genes(&context, id)?;
+        let found = genes(&context, id, &mut skipped)?;
         if let Some(expected) = expected.remove(id.as_str()) {
             total += expected.len();
             hits += found
@@ -75,6 +79,18 @@ pub(super) fn run() -> Result<(), Error> {
     if pathways.len() != 1131 || !expected.is_empty() || total == 0 {
         return Err("incomplete WikiPathways census inputs".into());
     }
+    let (witness, records) = SKIPPED_XREFS;
+    let expected_skips: BTreeSet<_> = records
+        .iter()
+        .map(|r| (witness.to_owned(), (*r).to_owned()))
+        .collect();
+    if !expected_skips.is_subset(&skipped) {
+        let seen: Vec<_> = skipped.iter().filter(|(id, _)| id == witness).collect();
+        return Err(format!(
+            "census export differs from the publisher's: {witness} skipped xrefs {seen:?}"
+        )
+        .into());
+    }
     if hits * 100 < total * 98 {
         return Err(
             format!("WikiPathways GMT reach fell below 98%: {hits}/{total} pathway genes").into(),
@@ -83,12 +99,23 @@ pub(super) fn run() -> Result<(), Error> {
     Ok(())
 }
 
-fn genes(context: &Ctx<'_>, id: &str) -> Result<BTreeSet<HgncId>, Error> {
+fn genes(
+    context: &Ctx<'_>,
+    id: &str,
+    skipped: &mut BTreeSet<(String, String)>,
+) -> Result<BTreeSet<HgncId>, Error> {
     let mut query = PathwayGenesQuery::new(id.parse()?, HELD_PAGE_MAX)?;
     let mut genes = BTreeSet::new();
     loop {
         let result = biomcp_query::run(context, &Request::PathwayGenes(query.clone()));
         let status = result.status();
+        skipped.extend(
+            result
+                .problems
+                .iter()
+                .filter(|p| &*p.field == "genes.xrefs")
+                .filter_map(|p| Some((id.to_owned(), p.record.as_ref()?.as_str().to_owned()))),
+        );
         let ReplyData::PathwayGenes {
             body: Some(body), ..
         } = result.body

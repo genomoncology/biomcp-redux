@@ -172,7 +172,7 @@ pub(super) struct Region {
 pub(super) fn bounds(location: &str) -> Option<(&str, u64, u64)> {
     let (chromosome, range) = location.split_once(':')?;
     let (start, end) = range.split_once('-')?;
-    let chromosome = chromosome.strip_prefix("chr").unwrap_or(chromosome);
+    let chromosome = biodata::without_chr_prefix(chromosome);
     match (start.parse(), end.parse()) {
         (Ok(start), Ok(end)) => Some((chromosome, start, end)),
         // A malformed location cannot overlap any interval; the row still answers band and ID searches.

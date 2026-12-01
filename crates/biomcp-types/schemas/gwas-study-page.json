@@ -86,7 +86,7 @@
           "description": "Exact source publication identity."
         },
         "studies": {
-          "description": "Return study records for the selected publication instead of associations.",
+          "description": "Return the publication's studies.",
           "type": "boolean"
         },
         "study": {
