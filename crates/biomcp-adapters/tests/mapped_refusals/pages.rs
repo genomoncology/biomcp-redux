@@ -5,6 +5,8 @@ use super::{
 };
 use crate::value::replace;
 use biomcp_adapters::{Refusal, cbioportal, cellosaurus, monarch, seer};
+use biomcp_fetch::RequestError;
+use biomcp_types::Reason;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -21,6 +23,10 @@ pub(super) fn trials() -> Vec<Trial> {
         trial("disease-seer/refusals-follow-selected-source-rows", || {
             statistics().map_err(|e| e.to_string().into())
         }),
+        trial(
+            "disease-seer/unknown-site-scope-needs-catalog-evidence",
+            || unknown_site().map_err(|e| e.to_string().into()),
+        ),
         trial(
             "variant-recurrence/refused-mutations-carry-window-facts",
             || mutations().map_err(|e| e.to_string().into()),
@@ -198,6 +204,56 @@ fn series() -> Check {
             || retained.window.refusals() != Refusal::None
         {
             return Err("SEER statistic refusal escaped its selected native window".into());
+        }
+    }
+    Ok(())
+}
+
+/// Only SEER's own catalog turns a rejected series into a scope refusal.
+fn unknown_site() -> Check {
+    for (catalog, expected) in [
+        (None, Reason::OutOfScope),
+        (
+            Some(json!([{"value": 999, "active": true}])),
+            Reason::BadReply,
+        ),
+        (Some(json!("unreadable catalog")), Reason::BadReply),
+    ] {
+        let mut changed = catalog.is_none();
+        let (_root, fetch) = replay("disease/seer-unknown-site", |source, recording| {
+            if source == "seer"
+                && recording
+                    .get("url")
+                    .and_then(Value::as_str)
+                    .is_some_and(|url| url.contains("get_var_formats.php"))
+                && let Some(replacement) = &catalog
+                && let Some(sites) = recording.pointer_mut("/exchanges/0/body/value/CancerSites")
+            {
+                changed = true;
+                *sites = replacement.clone();
+            }
+        })?;
+        if !changed {
+            return Err("SEER native catalog recording missing".into());
+        }
+        let leg = fetch.leg(&seer::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let selection = seer::Selection {
+            site: "999".parse()?,
+            sex: "1".parse()?,
+            race: "1".parse()?,
+            age_range: "1".parse()?,
+            dataset: "4".parse()?,
+            statistic: seer::Statistic::Survival {
+                interval: "5".parse()?,
+            },
+        };
+        let reason = match seer::statistics(&leg, &selection, 1, 0) {
+            Err(RequestError::Source(error)) => error.reason,
+            Err(error) => return Err(format!("SEER unknown site failed locally: {error:?}").into()),
+            Ok(_) => return Err("SEER unknown site returned statistics".into()),
+        };
+        if reason != expected {
+            return Err(format!("SEER unknown site read {reason:?}, expected {expected:?}").into());
         }
     }
     Ok(())

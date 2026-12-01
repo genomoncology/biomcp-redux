@@ -63,7 +63,7 @@
         "/status": "complete",
         "/result/page/total": 0,
         "/sources/0/notices/*/message": {
-          "includes": "CPIC lists no UGT1A1 pair with drug RxNorm:11289, so it has no recommendations for it; search pgx --gene UGT1A1 --source cpic lists the gene's pairs."
+          "includes": "CPIC lists no UGT1A1 pair with drug RxNorm:11289 in its pair view. CPIC's pair view excludes pairs that CPIC has removed."
         }
       },
       "max_bytes": 2000

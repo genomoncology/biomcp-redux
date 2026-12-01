@@ -84,21 +84,20 @@ pub(super) fn record(
             ),
             "annotation.consider",
             &mut problems,
+            iri_id,
         ),
         Field::Invalid(_) => {
             problems.required::<()>("annotation", None);
             None
         }
     });
-    let replaced_by = ids(
-        array(
-            term.term_replaced_by.as_ref(),
-            "term_replaced_by",
-            &mut problems,
-        ),
-        "term_replaced_by",
-        &mut problems,
-    );
+    let replaced_by = problems
+        .field("term_replaced_by", term.term_replaced_by)
+        .and_then(|values| {
+            ids(&values.values(), "term_replaced_by", &mut problems, |id| {
+                iri_id(id).or_else(|_| short_form_id(id))
+            })
+        });
     let definition = definition(term.description.as_ref(), &mut problems);
     Ok(Record {
         card: DiseaseCard {
@@ -153,7 +152,12 @@ fn array<'a, T>(value: Option<&'a Field<Vec<T>>>, field: &str, problems: &mut Pr
         None => &[],
     }
 }
-fn ids(values: &[Field<String>], field: &str, problems: &mut Problems) -> Option<Box<[Curie]>> {
+fn ids(
+    values: &[Field<String>],
+    field: &str,
+    problems: &mut Problems,
+    parse: impl Fn(&str) -> Result<Curie, Error>,
+) -> Option<Box<[Curie]>> {
     if values.is_empty() {
         return None;
     }
@@ -162,7 +166,7 @@ fn ids(values: &[Field<String>], field: &str, problems: &mut Problems) -> Option
             .iter()
             .filter_map(|v| {
                 let id = match v {
-                    Field::Value(v) => iri_id(v.as_str()),
+                    Field::Value(v) => parse(v),
                     Field::Invalid(_) => Err(Error::CurieInvalid),
                 };
                 problems.optional(field, Some(id))
