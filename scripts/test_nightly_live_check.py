@@ -14,6 +14,14 @@ from nightly_live_check import CHECKS
 
 CARGO = '''#!/usr/bin/env python3
 import json, os, sys
+if sys.argv[1] == 'run':
+    if sys.argv[-1] != os.environ['FAKE_HOSTED_STORE']:
+        sys.exit('wrong hosted store')
+    if os.environ.get('FAKE_STALE_BUNDLE'):
+        print('FAIL hosted store: hgnc (hgnc) retrieved 2026-11-03 is past its refresh period')
+        sys.exit(1)
+    print('hosted store: stored copies are within their refresh periods')
+    sys.exit(0)
 if os.environ.get('FAKE_BUILD') == 'fail':
     print(json.dumps({'reason': 'compiler-message',
                       'message': {'level': 'error', 'message': 'mismatched types'}}))
@@ -65,7 +73,7 @@ PARTIAL = {'schema': 'biomcp.gene-cards/14', 'status': 'partial',
 
 
 class LiveCheck(unittest.TestCase):
-    def run_check(self, replies=None, build=None, extra=()):
+    def run_check(self, replies=None, build=None, extra=(), hosted=None):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             seen = root / 'seen.jsonl'
@@ -80,11 +88,28 @@ class LiveCheck(unittest.TestCase):
                    'NCBI_API_KEY': 'test-only-value', 'ONCOKB_TOKEN': 'test-only-value'}
             if build:
                 env['FAKE_BUILD'] = build
+            env.pop('BIOMCP_HOSTED_STORE', None)
+            if hosted is not None:
+                store = str(root / 'hosted.sqlite')
+                env.update(BIOMCP_HOSTED_STORE=store, FAKE_HOSTED_STORE=store)
+                if not hosted:
+                    env['FAKE_STALE_BUNDLE'] = '1'
             result = subprocess.run(
                 [sys.executable, 'scripts/nightly_live_check.py', '--pause', '0', *extra],
                 cwd=ROOT, env=env, capture_output=True, text=True, check=False)
             rows = [json.loads(line) for line in seen.read_text().splitlines()] if seen.exists() else []
         return result, rows
+
+    def test_configured_hosted_store_contributes_to_exit_status(self):
+        for fresh, code, message in (
+            (True, 0, 'stored copies are within their refresh periods'),
+            (False, 1, 'hgnc (hgnc) retrieved 2026-11-03'),
+        ):
+            with self.subTest(fresh=fresh):
+                result, rows = self.run_check(hosted=fresh)
+                self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+                self.assertIn(message, result.stdout)
+                self.assertEqual(len(rows), len(CHECKS))
 
     def test_passing_run_checks_every_command_and_exits_zero(self):
         result, rows = self.run_check()
