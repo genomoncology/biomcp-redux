@@ -1,6 +1,6 @@
 feature: drug-recall
-story: A recall search returns typed-name results marked partial when its name lookups cannot finish, and complete when those lookups are disabled.
-live_check: Recorded public recall response with authored name-source outages.
+story: A drug search returns typed-name results marked partial when its name lookups cannot finish, on its first and later pages, and complete when those lookups are disabled.
+live_check: Recorded public recall response, synthetic EMA rows and authored name-source outages.
 replay: drug/search-unfinished-names
 config:
   mcp_tool_mode: typed
@@ -31,3 +31,29 @@ steps:
       /status: complete
       /page/total: 91
       /sources: {count: 1}
+  - run: [sync, ema]
+    expect:
+      /status: complete
+  - run: [search, drug, Tibsovo, --source, ema, --limit, "1"]
+    expect:
+      /status: partial
+      /result/total: 2
+      /page/returned: 1
+      /sources/0/notices/1/kind: drug-name-search
+      /sources/0/notices/1/message: {includes: "name lookup unfinished; typed only"}
+      /sources/1/source: mychem
+      /sources/1/state: skipped
+      /incomplete: {count: 1}
+      /incomplete/0/source: ema
+      /incomplete/0/at: /sources/0/notices/1
+  - follow: page
+    expect:
+      /status: partial
+      /result/total: 2
+      /page/offset: 1
+      /page/returned: 1
+      /sources/0/notices/1/kind: drug-name-search
+      /sources/1/source: mychem
+      /incomplete: {count: 1}
+      /incomplete/0/source: ema
+      /incomplete/0/at: /sources/0/notices/1
