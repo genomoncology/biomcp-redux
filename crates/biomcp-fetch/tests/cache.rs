@@ -9,6 +9,7 @@
     reason = "Scoped callers exercise public cache behavior against controlled local peers"
 )]
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
 #[path = "support/cache_process.rs"]
 mod cache_process;
 #[path = "support/early.rs"]
@@ -49,7 +50,7 @@ fn get(
     params: &[(&str, Arg<'_>)],
 ) -> Result<Answer, RequestError> {
     fetch
-        .leg(spec, fetch.deadline(Duration::from_secs(10)))
+        .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
         .call(endpoint, Input::Params(params), Read::json())
         .map(|received| received.value)
 }

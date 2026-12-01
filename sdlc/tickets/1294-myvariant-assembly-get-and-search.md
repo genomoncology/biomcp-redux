@@ -1,6 +1,7 @@
 # 1294 — myvariant-assembly-get-and-search
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 55ec72f141bfa9c981633b5202c7b5e1b355bb84
 
 Milestone: 10
 
@@ -21,7 +22,8 @@ Finding F21 (MyVariant.info) and the step 2, 5 and 6 grades of the [quality and 
 
 ## Proof
 
-- Proof: Outside-in cases on recorded replies: a search with no `--build` states its assembly; get and search agree on the default.
+- The [raw search replay](../../tests/cases/variant/candidate-search-build.yaml) checks the default lookup and search against the same GRCh38 record. The [protein search replay](../../tests/cases/variant/search-shorthand.yaml) checks GRCh38 protein selectors on the CLI and MCP.
+- The [GRCh37 protein replay](../../tests/cases/variant/search-protein-selector.yaml) preserves explicit requests against the older index.
 
 ## Starts from
 

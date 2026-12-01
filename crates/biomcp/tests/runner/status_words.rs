@@ -9,14 +9,7 @@ pub(super) fn check(reply: &Value) -> Result<(), String> {
     let failed = reply
         .get("sources")
         .and_then(Value::as_array)
-        .is_some_and(|rows| {
-            rows.iter().any(|row| {
-                matches!(
-                    row.get("state").and_then(Value::as_str),
-                    Some("failed" | "stale" | "syncing")
-                )
-            })
-        });
+        .is_some_and(|rows| rows.iter().any(unread_source));
     let listed = reply
         .get("incomplete")
         .and_then(Value::as_array)
@@ -33,19 +26,65 @@ pub(super) fn check(reply: &Value) -> Result<(), String> {
         }
     }
     let entries = listed.len();
+    let unread = reply.get("result").is_some_and(unread_section);
     match status {
-        Some("complete") if reply.get("result").is_some_and(unread_section) => {
+        Some("complete") if unread => {
             Err("status words: a complete reply has a skipped or unavailable section".into())
         }
         Some("complete") if failed || entries > 0 => {
             Err("status words: a complete reply has a failed, stale or syncing source row or an incomplete entry".into())
         }
-        Some("partial") if entries == 0 => {
-            Err("status words: a partial reply has no incomplete entry".into())
+        Some("partial") if entries == 0 && (failed || unread || !mixed_absence(reply)) => {
+            Err("status words: a partial reply has no incomplete entry or named absent input".into())
         }
         Some("partial" | "complete") | None => Ok(()),
         Some(_) if entries > 0 => Err("status words: only a partial reply has incomplete entries".into()),
         Some(_) => Ok(()),
+    }
+}
+
+fn mixed_absence(reply: &Value) -> bool {
+    let Some((absent, items)) = reply
+        .get("absent")
+        .and_then(Value::as_array)
+        .zip(reply.pointer("/result/items").and_then(Value::as_array))
+    else {
+        return false;
+    };
+    !absent.is_empty()
+        && reply
+            .get("problems")
+            .and_then(Value::as_array)
+            .is_none_or(Vec::is_empty)
+        && items.iter().all(|item| {
+            item.get("input").is_some_and(Value::is_string)
+                && matches!(
+                    item.get("status").and_then(Value::as_str),
+                    Some("complete" | "absent")
+                )
+                && !has_unread_source(item)
+        })
+        && absent.len() < items.len()
+        && absent.iter().map(Some).eq(items
+            .iter()
+            .filter(|item| item.get("status").and_then(Value::as_str) == Some("absent"))
+            .map(|item| item.get("input")))
+}
+
+fn unread_source(row: &Value) -> bool {
+    matches!(
+        row.get("state").and_then(Value::as_str),
+        Some("failed" | "stale" | "syncing")
+    )
+}
+
+fn has_unread_source(value: &Value) -> bool {
+    match value {
+        Value::Object(map) => {
+            (map.contains_key("use") && unread_source(value)) || map.values().any(has_unread_source)
+        }
+        Value::Array(items) => items.iter().any(has_unread_source),
+        _ => false,
     }
 }
 

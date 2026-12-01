@@ -3,6 +3,7 @@ use super::{
     bundle_wait::wait_for_reader, configuration::invoke, launch::Environment, network_stub::Stub,
 };
 use crate::runner::transcript::trial as transcript_trial;
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::{
@@ -14,10 +15,56 @@ use std::{
 };
 
 type Check = Result<(), String>;
-pub(super) fn live_trial() -> Trial {
-    transcript_trial("cache-resilience/hgnc-trials-during-live-sync", || {
-        live().map_err(Into::into)
-    })
+pub(super) fn live_trials() -> [Trial; 2] {
+    [
+        transcript_trial("cache-resilience/hgnc-trials-during-live-sync", || {
+            live().map_err(Into::into)
+        }),
+        transcript_trial("gene-bundle/hgnc-record-downloads-once-per-command", || {
+            record().map_err(Into::into)
+        }),
+    ]
+}
+fn record() -> Check {
+    let env = Environment::new().map_err(|error| error.to_string())?;
+    let peer = Stub::new()?;
+    configure(&env, &peer)?;
+    for (directory, fresh) in [("first-recording", false), ("second-recording", true)] {
+        let capture = env.root().join(directory);
+        let mut args = vec!["--record".into(), capture.to_string_lossy().into_owned()];
+        args.extend(["search", "gene", "KRAS"].map(str::to_owned));
+        if fresh {
+            args.push("--fresh".into());
+        }
+        let reply = invoke(&env, args.clone(), 0)?;
+        let status = reply
+            .get("status")
+            .and_then(Value::as_str)
+            .ok_or("recorded gene search has no status")?;
+        let result = reply
+            .get("result")
+            .ok_or("recorded gene search has no result")?;
+        if result.pointer("/items/0/hgnc_id") != Some(&json!("HGNC:6407")) {
+            return Err(format!("recorded gene search failed: {reply}"));
+        }
+        *args.first_mut().ok_or("missing recording mode")? = "--replay".into();
+        let replay = invoke(&env, args, 0)?;
+        let replay_status = replay.get("status").and_then(Value::as_str);
+        if replay_status != Some(status) || replay.get("result") != Some(result) {
+            return Err(format!("replayed gene search differs: {replay}"));
+        }
+    }
+    let requests = peer.finish()?;
+    if requests.len() != 2
+        || requests
+            .iter()
+            .any(|(_, request)| !request.contains("hgnc_complete_set"))
+    {
+        return Err(format!(
+            "expected one complete-set request per search: {requests:?}"
+        ));
+    }
+    Ok(())
 }
 tool_only! {
     pub(super) fn trials() -> Vec<Trial> {
@@ -129,7 +176,7 @@ impl Pending {
             .stderr(Stdio::null())
             .spawn()
             .map_err(|e| e.to_string())?;
-        let end = Instant::now() + Duration::from_secs(15);
+        let end = Instant::now() + machine_wait(Duration::from_secs(15));
         loop {
             match listener.accept() {
                 Ok((socket, _)) => {
@@ -227,7 +274,7 @@ fn fresh_wait(env: &Environment, pending: &mut Pending) -> Check {
         waiting?;
         complete(
             completion
-                .recv_timeout(Duration::from_secs(15))
+                .recv_timeout(machine_wait(Duration::from_secs(15)))
                 .map_err(|e| e.to_string())??,
         )
     })
@@ -316,7 +363,7 @@ tool_only! {
         let (done, completion) = mpsc::channel();
         let result = std::thread::scope(|scope| {
             access
-                .admit(fetch.deadline(Duration::from_secs(60)), || {
+                .admit(fetch.deadline(machine_wait(Duration::from_secs(60))), || {
                     scope.spawn(|| {
                         let _ = done.send(biomcp_query::run(
                             &biomcp_query::Ctx {
@@ -332,7 +379,7 @@ tool_only! {
                         ));
                     });
                     // A watchdog only: the read ends with its own short budget.
-                    Ok(completion.recv_timeout(Duration::from_secs(30)))
+                    Ok(completion.recv_timeout(machine_wait(Duration::from_secs(30))))
                 })
                 .map_err(|e| e.to_string())
         })?

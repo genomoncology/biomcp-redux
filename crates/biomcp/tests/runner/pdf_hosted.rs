@@ -1,5 +1,6 @@
 //! Hosted FDA PDF admission, memory, and worker cleanup through real HTTP calls.
 use super::super::{self as runner, http::Server, launch::Environment};
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::{
@@ -99,7 +100,7 @@ fn send(server: &Server, body: &str) -> Result<TcpStream, Error> {
          Mcp-Method: tools/call\r\nMcp-Name: biomcp\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{body}",
         body.len()
     )?;
-    stream.set_read_timeout(Some(GUARD))?;
+    stream.set_read_timeout(Some(machine_wait(GUARD)))?;
     Ok(stream)
 }
 
@@ -126,7 +127,7 @@ fn until<T>(
     event: &str,
     mut observe: impl FnMut() -> Result<Option<T>, Error>,
 ) -> Result<T, Error> {
-    let end = Instant::now() + GUARD;
+    let end = Instant::now() + machine_wait(GUARD);
     loop {
         if let Some(observed) = observe()? {
             return Ok(observed);
@@ -227,7 +228,7 @@ fn receive(mut stream: TcpStream) -> Result<Value, Error> {
 fn pending(stream: &TcpStream) -> Result<(), Error> {
     stream.set_read_timeout(Some(Duration::from_millis(200)))?;
     let result = stream.peek(&mut [0]);
-    stream.set_read_timeout(Some(GUARD))?;
+    stream.set_read_timeout(Some(machine_wait(GUARD)))?;
     match result {
         Err(error)
             if matches!(

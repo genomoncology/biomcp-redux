@@ -2,6 +2,7 @@
 
 use biomcp_adapters::{civic, gnomad, mygene};
 use biomcp_fetch::{Fetch, FetchConfig, Mode, RequestError};
+use biomcp_test_support::wait::machine_wait;
 use std::time::Duration;
 #[test]
 fn public_batches_reject_empty_and_oversized_inputs_before_io() {
@@ -14,7 +15,10 @@ fn public_batches_reject_empty_and_oversized_inputs_before_io() {
     })
     .unwrap();
     for count in [0, 21] {
-        let civic_leg = fetch.leg(&civic::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let civic_leg = fetch.leg(
+            &civic::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let civic_ids: Vec<_> = (1..=count)
             .map(|id| {
                 (
@@ -26,7 +30,10 @@ fn public_batches_reject_empty_and_oversized_inputs_before_io() {
         assert!(
             matches!(civic::genes(&civic_leg,&civic_ids), Err(RequestError::Source(e)) if e.reason == biomcp_types::Reason::BadReply)
         );
-        let gnomad_leg = fetch.leg(&gnomad::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let gnomad_leg = fetch.leg(
+            &gnomad::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let ids: Vec<_> = (0..count)
             .map(|id| format!("ENSG{id:011}").parse().unwrap())
             .collect();
@@ -34,7 +41,10 @@ fn public_batches_reject_empty_and_oversized_inputs_before_io() {
             matches!(gnomad::constraints(&gnomad_leg,&ids), Err(RequestError::Source(e)) if e.reason == biomcp_types::Reason::BadReply)
         );
     }
-    let leg = fetch.leg(&mygene::SPEC, fetch.deadline(Duration::from_secs(20)));
+    let leg = fetch.leg(
+        &mygene::SPEC,
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
+    );
     assert!(mygene::genes(&leg, &[]).is_empty());
 }
 #[test]
@@ -47,7 +57,10 @@ fn synthetic_chunk_failure_does_not_hide_a_successful_chunk() {
         ..Default::default()
     })
     .unwrap();
-    let leg = fetch.leg(&mygene::SPEC, fetch.deadline(Duration::from_secs(20)));
+    let leg = fetch.leg(
+        &mygene::SPEC,
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
+    );
     assert!(mygene::genes(&leg, &[]).is_empty());
     let ids: Vec<_> = (1..=201)
         .map(|id| biodata::NcbiGeneId::new(id).unwrap())
@@ -80,7 +93,10 @@ fn indexed_lookups_keep_literal_band_and_xref_namespaces() {
         ..Default::default()
     })
     .unwrap();
-    let leg = fetch.leg(&hgnc::SPEC, fetch.deadline(Duration::from_secs(120)));
+    let leg = fetch.leg(
+        &hgnc::SPEC,
+        fetch.deadline(machine_wait(Duration::from_secs(120))),
+    );
     for key in ["673", "ensembl:673", "entrez:ENSG00000157764"] {
         assert!(
             hgnc::lookup(&leg, Find::Exact(KeyKind::Xref, key))

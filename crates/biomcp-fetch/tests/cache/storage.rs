@@ -78,7 +78,7 @@ fn rejected_bodies_are_not_stored_and_negative_expiry_never_falls_back() {
     expire(&path);
     assert!(
         exchange(&server, 404, "unchecked-private-error-text", || fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| Some(received.value))
             .or_else(|error| match error {
@@ -93,7 +93,7 @@ fn rejected_bodies_are_not_stored_and_negative_expiry_never_falls_back() {
     // A negative hit returns absence without decoding the empty stored body.
     assert!(
         fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| Some(received.value))
             .or_else(|error| match error {
@@ -134,7 +134,7 @@ fn stale_fallback_retains_original_failure_across_later_success() {
     expire(&path);
     let report = thread::scope(|scope| {
         let worker = scope.spawn(|| {
-            let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+            let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
             for _ in 0..3 {
                 assert!(
                     leg.call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
@@ -219,7 +219,7 @@ fn every_cached_read_obeys_current_reply_type_body_limit_and_sql_contract() {
     // A stricter public type invalidates and replaces the previous checked body.
     let strict = exchange(&server, 200, r#"{"answer":false}"#, || {
         fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(&endpoint, Input::Params(&[]), Read::<Strict>::json())
             .map(|received| received.value)
     })
@@ -234,7 +234,10 @@ fn every_cached_read_obeys_current_reply_type_body_limit_and_sql_contract() {
     expire(&path);
     let error = exchange(&server, 400, "rejected", || {
         limited
-            .leg(spec, limited.deadline(Duration::from_secs(10)))
+            .leg(
+                spec,
+                limited.deadline(machine_wait(Duration::from_secs(10))),
+            )
             .call(&endpoint, Input::Params(&[]), Read::<Strict>::json())
             .map(|received| received.value)
     })
@@ -251,7 +254,10 @@ fn every_cached_read_obeys_current_reply_type_body_limit_and_sql_contract() {
     })
     .unwrap();
     let cached = offline
-        .leg(spec, offline.deadline(Duration::from_secs(10)))
+        .leg(
+            spec,
+            offline.deadline(machine_wait(Duration::from_secs(10))),
+        )
         .call(&endpoint, Input::Params(&[]), Read::<Strict>::json())
         .unwrap();
     assert!(!cached.value.answer);

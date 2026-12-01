@@ -5,6 +5,7 @@
     reason = "Local HTTP fixtures and scoped public API callers"
 )]
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
 
 mod support;
 use biomcp_fetch::{
@@ -79,7 +80,7 @@ fn checked_get_and_form_xml_preserve_text_and_select_media() {
         thread::scope(|scope| {
             let worker = scope.spawn(|| {
                 fetch
-                    .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                    .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
                     .call(
                         &ep,
                         Input::Params(&[("q", Arg::Num(1))]),
@@ -121,7 +122,7 @@ fn invoke(
     spec: &'static biomcp_fetch::SourceSpec,
 ) -> Result<Answer, biomcp_fetch::RequestError> {
     invoke_leg(
-        &fetch.leg(spec, fetch.deadline(Duration::from_secs(10))),
+        &fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10)))),
         spec,
     )
 }
@@ -288,7 +289,7 @@ fn xml_cache_codec_invalid_entries_and_stale_fallback_remain_checked() {
     database
         .execute_batch("UPDATE reply SET fresh_until=0")
         .unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     thread::scope(|scope| {
         let worker = scope.spawn(|| invoke_leg(&leg, spec));
         server.next().respond(403, "", "unchecked-secret");
@@ -317,7 +318,7 @@ fn xml_cache_codec_invalid_entries_and_stale_fallback_remain_checked() {
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
                 .call(&endpoint, Input::Params(&[]), Read::<JsonAnswer>::json())
                 .map(|received| received.value)
         });
@@ -397,7 +398,10 @@ fn record_xml_text_replays_without_http_and_offline_uses_checked_codec() {
         ..config()
     })
     .unwrap();
-    let leg = offline.leg(spec, offline.deadline(Duration::from_secs(10)));
+    let leg = offline.leg(
+        spec,
+        offline.deadline(machine_wait(Duration::from_secs(10))),
+    );
     assert!(
         leg.call(
             &spec.get("/answer").fresh(Freshness::Days(1)),
@@ -419,7 +423,7 @@ fn ordinary_xml_replies_use_default_serde_decoding() {
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
                 .call(
                     &spec.get("/plain"),
                     Input::Params(&[]),
@@ -492,7 +496,7 @@ fn application_octet_stream_permission_keeps_xml_checks_and_bounds() {
         thread::scope(|scope| {
             let worker = scope.spawn(|| {
                 fetch
-                    .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                    .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
                     .call(&endpoint, Input::Params(&[]), Read::<Answer>::xml())
                     .map(|received| received.value)
             });

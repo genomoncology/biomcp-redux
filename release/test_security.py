@@ -22,6 +22,8 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
+from release.test_wait import machine_wait
+
 ROOT = Path(__file__).resolve().parents[1]
 # A cold scanner download may exhaust its retries before the scan itself starts.
 SCREENING_TIMEOUT_SECONDS = secret_scan.DOWNLOAD_BUDGET_SECONDS + 180
@@ -105,7 +107,7 @@ class Screening(unittest.TestCase):
                     [sys.executable, str(ROOT / "release/secrets.py"), "artifacts", str(artifacts),
                      "--cache", str(ROOT / "target/security-tools")],
                     cwd=ROOT, env={**environment(root), "PATH": os.defpath},
-                    capture_output=True, text=True, timeout=SCREENING_TIMEOUT_SECONDS)
+                    capture_output=True, text=True, timeout=machine_wait(SCREENING_TIMEOUT_SECONDS))
                 print("AlphaGenome public-literal screening exit=" + str(result.returncode)
                       + " expected=" + str(expected))
                 self.assertEqual(result.returncode, expected, "artifact screening boundary changed")
@@ -225,7 +227,7 @@ class Screening(unittest.TestCase):
             artifacts, tools = root / "artifacts", root / "tools"
             artifacts.mkdir()
             tools.mkdir()
-            for name in ["secrets.py", "smoke.py", "toolchain.py", "toolchain.json", "public_fixtures.py"]:
+            for name in ["secrets.py", "smoke.py", "test_wait.py", "toolchain.py", "toolchain.json", "public_fixtures.py"]:
                 shutil.copy2(ROOT / "release" / name, tools / name)
             def key():
                 return subprocess.check_output([shutil.which("openssl"), "genpkey", "-algorithm", "RSA",
@@ -362,7 +364,7 @@ class Screening(unittest.TestCase):
                 archive.add(inner, arcname="layer/payload.whl")
             for mode, target in [("history", repo), ("artifacts", artifacts)]:
                 result = subprocess.run([sys.executable, str(ROOT / "release/secrets.py"), mode, str(target)],
-                                        cwd=ROOT, env=env, capture_output=True, text=True, timeout=SCREENING_TIMEOUT_SECONDS)
+                                        cwd=ROOT, env=env, capture_output=True, text=True, timeout=machine_wait(SCREENING_TIMEOUT_SECONDS))
                 self.assertEqual(result.returncode, 1, "planted fixture must fail secret screening")
                 self.assertTrue(token not in result.stdout + result.stderr, "scanner disclosed matched text")
                 self.assertTrue("access_token =" not in result.stdout + result.stderr, "scanner disclosed a source line")
@@ -493,7 +495,7 @@ class Screening(unittest.TestCase):
             tools, repo = root / "tools", root / "repo"
             tools.mkdir()
             repo.mkdir()
-            for name in ["secrets.py", "smoke.py", "toolchain.py", "toolchain.json"]:
+            for name in ["secrets.py", "smoke.py", "test_wait.py", "toolchain.py", "toolchain.json"]:
                 shutil.copy2(ROOT / "release" / name, tools / name)
             env = {**environment(root), "PATH": os.defpath, "GIT_CONFIG_NOSYSTEM": "1"}
             def git(*args):
@@ -556,7 +558,7 @@ class Screening(unittest.TestCase):
             tools, repo = root / "tools", root / "repo"
             tools.mkdir()
             repo.mkdir()
-            for name in ["secrets.py", "smoke.py", "toolchain.py", "toolchain.json"]:
+            for name in ["secrets.py", "smoke.py", "test_wait.py", "toolchain.py", "toolchain.json"]:
                 shutil.copy2(ROOT / "release" / name, tools / name)
             env = {**environment(root), "PATH": os.defpath, "GIT_CONFIG_NOSYSTEM": "1"}
             def git(*args):
@@ -659,9 +661,9 @@ class Screening(unittest.TestCase):
             (project / "Cargo.toml").write_text('[package]\nname="audit-fixture"\nversion="0.1.0"\nedition="2021"\nlicense="MIT"\n[dependencies]\nsource-fixture={git="https://unknown.example.invalid/dependency"}\n')
             for name in ["Makefile", "deny.toml"]:
                 (project / name).write_bytes((ROOT / name).read_bytes())
-            resolved = subprocess.run(["cargo", "generate-lockfile"], cwd=project, env=env, capture_output=True, text=True, timeout=120)
+            resolved = subprocess.run(["cargo", "generate-lockfile"], cwd=project, env=env, capture_output=True, text=True, timeout=machine_wait(120))
             self.assertEqual(resolved.returncode, 0, resolved.stderr)
-            result = subprocess.run(["make", "audit"], cwd=project, env=env, capture_output=True, text=True, timeout=120)
+            result = subprocess.run(["make", "audit"], cwd=project, env=env, capture_output=True, text=True, timeout=machine_wait(120))
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("unknown.example.invalid/dependency", result.stdout + result.stderr)
             self.assertIn("source", result.stdout + result.stderr)

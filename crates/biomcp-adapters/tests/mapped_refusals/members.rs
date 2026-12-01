@@ -5,6 +5,7 @@ use super::{
 };
 use crate::value::replace;
 use biomcp_adapters::{Refusal, civic, icite, litvar, myvariant, oncokb, pubtator};
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::Section;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
@@ -68,7 +69,10 @@ fn cosmic() -> Check {
         if !changed {
             return Err("MyVariant native COSMIC fragment missing".into());
         }
-        let leg = fetch.leg(&myvariant::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &myvariant::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = myvariant::cosmic::get(&leg, "chr7:g.140453136A>T", biodata::Build::GRCh37)?;
         let expected = if matches!(case, "object-identity" | "array-identity") {
             Refusal::Refused
@@ -115,7 +119,10 @@ fn civic_genes() -> Check {
         if !changed {
             return Err("CIViC native gene missing".into());
         }
-        let leg = fetch.leg(&civic::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &civic::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mut rows = civic::genes(&leg, &[("ERBB2".parse()?, biodata::NcbiGeneId::new(2064)?)])?;
         let mapped = rows.pop().ok_or("CIViC alias missing")?.civic;
         let expected = if case == "identity" {
@@ -153,7 +160,10 @@ fn oncokb_genes() -> Check {
         if !changed {
             return Err("OncoKB native gene missing".into());
         }
-        let leg = fetch.leg(&oncokb::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &oncokb::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = oncokb::gene(&leg, &"TP53".parse()?, biodata::NcbiGeneId::new(7157)?)?;
         let expected = if case == "identity" {
             Refusal::Refused
@@ -190,7 +200,10 @@ fn citations() -> Check {
         if !changed {
             return Err("iCite native records missing".into());
         }
-        let leg = fetch.leg(&icite::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &icite::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = icite::publications(&leg, &[biodata::Pmid::new(33123537)?])?;
         let expected = if case == "identity" {
             Refusal::Refused
@@ -243,7 +256,10 @@ fn candidates() -> Check {
         if !changed {
             return Err("LitVar native candidates missing".into());
         }
-        let leg = fetch.leg(&litvar::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &litvar::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mapped = litvar::select(&leg, None, "rs121434592")?;
         let expected = if case == "identity" {
             Refusal::Refused
@@ -299,7 +315,10 @@ fn annotations() -> Check {
         if !changed {
             return Err("PubTator native document missing".into());
         }
-        let leg = fetch.leg(&pubtator::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &pubtator::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let mut rows = pubtator::annotations(&leg, &[biodata::Pmid::new(33123537)?])?;
         let mapped = rows
             .pop()

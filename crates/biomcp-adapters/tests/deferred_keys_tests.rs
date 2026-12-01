@@ -1,5 +1,6 @@
 //! Source admission resolves only the required credential.
 use biomcp_fetch::{Fetch, FetchConfig, Mode};
+use biomcp_test_support::wait::machine_wait;
 use std::sync::mpsc;
 #[test]
 fn alphagenome_resolves_only_its_own_key_at_source_admission() {
@@ -17,7 +18,10 @@ fn alphagenome_resolves_only_its_own_key_at_source_admission() {
     .unwrap();
     assert_eq!(received.try_iter().count(), 0);
     let source = &biomcp_adapters::alphagenome::SPEC;
-    let leg = fetch.leg(source, fetch.deadline(std::time::Duration::from_secs(1)));
+    let leg = fetch.leg(
+        source,
+        fetch.deadline(machine_wait(std::time::Duration::from_secs(1))),
+    );
     let request = biomcp_adapters::alphagenome::ScoreRequest::human_legacy(
         biodata::Build::GRCh38,
         "7".parse().unwrap(),

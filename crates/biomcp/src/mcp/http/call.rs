@@ -285,6 +285,7 @@ mod tests {
         mcp::research::{Call, Projection},
     };
     use biomcp_fetch::Cancellation;
+    use biomcp_test_support::wait::machine_wait;
     use serde_json::json;
     use std::{sync::mpsc, time::Duration};
 
@@ -346,10 +347,12 @@ mod tests {
             )
         });
         let rejected = TcpStream::connect(address).unwrap();
-        observed.recv_timeout(DEADLOCK_GUARD).unwrap();
+        observed.recv_timeout(machine_wait(DEADLOCK_GUARD)).unwrap();
         drop(rejected);
         let mut client = TcpStream::connect(address).unwrap();
-        client.set_read_timeout(Some(DEADLOCK_GUARD)).unwrap();
+        client
+            .set_read_timeout(Some(machine_wait(DEADLOCK_GUARD)))
+            .unwrap();
         write!(client, "GET /health HTTP/1.1\r\nHost: {address}\r\n\r\n").unwrap();
         let mut reply = String::new();
         client.read_to_string(&mut reply).unwrap();
@@ -463,7 +466,7 @@ mod tests {
                 secrets: None,
                 excluded: Default::default(),
                 declared_use: Some(crate::command::DeclaredUse::Academic),
-                scope: Some(Cancellation::with_budget(DEADLOCK_GUARD)),
+                scope: Some(Cancellation::with_budget(machine_wait(DEADLOCK_GUARD))),
                 account: None,
                 confirmation: None,
             },
@@ -481,14 +484,14 @@ mod tests {
         });
         drop(releases);
         for _ in 0..MAX_CONNECTIONS {
-            observed.recv_timeout(DEADLOCK_GUARD).unwrap();
+            observed.recv_timeout(machine_wait(DEADLOCK_GUARD)).unwrap();
         }
         assert!(
             finish.try_recv().is_err(),
             "shutdown must own workers still held before actual exit"
         );
         drop(exits);
-        finish.recv_timeout(DEADLOCK_GUARD).unwrap();
+        finish.recv_timeout(machine_wait(DEADLOCK_GUARD)).unwrap();
         cleanup.join().unwrap();
     }
 }

@@ -40,7 +40,9 @@ fn capturing_callback() -> Result<(), Box<dyn std::error::Error>> {
     })?;
     let env = Environment::new()?;
     stub.retain(env.shared_root());
+    let wait = biomcp_test_support::wait::machine_wait(Duration::from_secs(5));
     let fetch = Fetch::open(FetchConfig {
+        source_deadlines: [(biomcp_types::Source::PubMed, wait)].into(),
         network: Network::new(
             None,
             Some(Secret::new(format!("http://{}", stub.address))),
@@ -49,11 +51,15 @@ fn capturing_callback() -> Result<(), Box<dyn std::error::Error>> {
         )?,
         ..FetchConfig::default()
     })?;
-    let source = biomcp_query::sources::requests().find(|spec| spec.source == biomcp_types::Source::PubMed).ok_or("missing source declaration")?;
+    let source = biomcp_query::sources::requests()
+        .find(|spec| spec.source == biomcp_types::Source::PubMed)
+        .ok_or("missing source declaration")?;
     for (path, expected) in [("/first", "captured!"), ("/second", "captured!!")] {
-        let body = fetch
-            .leg(source, fetch.deadline(Duration::from_secs(5)))
-            .call(&source.get(path).bytes(64), Input::Params(&[]), Read::bytes())?;
+        let body = fetch.leg(source, fetch.deadline(wait)).call(
+            &source.get(path).bytes(64),
+            Input::Params(&[]),
+            Read::bytes(),
+        )?;
         if body.value.0 != expected.as_bytes() {
             return Err("single-source callback lost its captured mutable state".into());
         }

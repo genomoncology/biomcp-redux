@@ -55,7 +55,7 @@ def write_store(path, copies):
 
 # Replies keep the fields real source, search and usage replies carry.
 BIOMCP = '''#!/usr/bin/env python3
-import json, os, sys, time
+import json, os, sys, threading
 with open(SEEN, 'a') as seen:
     seen.write(json.dumps({'args': sys.argv[1:], 'env': sorted(os.environ)}) + '\\n')
 words = ' '.join(sys.argv[1:])
@@ -66,7 +66,7 @@ for key, (code, body, *once) in replies.items():
         if once == ['sequence']:
             code, body = body[min(tries - 1, len(body) - 1)]
         if body == 'hang':
-            time.sleep(30)
+            threading.Event().wait()
         print(body if isinstance(body, str) else json.dumps(body))
         print('crash detail', file=sys.stderr) if code == 101 else None
         sys.exit(code)

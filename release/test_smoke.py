@@ -10,6 +10,8 @@ import unittest
 
 from release.smoke import configured_timeout_seconds
 
+from release.test_wait import machine_wait
+
 
 INSTALLED_SMOKE_HANG_GUARD_SECONDS = configured_timeout_seconds("BIOMCP_INSTALLED_SMOKE_HANG_GUARD_SECONDS", "600")
 
@@ -41,7 +43,7 @@ else:
     raise AssertionError('wrong candidate commit passed')
 """
             result = subprocess.run([sys.executable, '-c', script, str(binary)],
-                                    capture_output=True, text=True, timeout=120)
+                                    capture_output=True, text=True, timeout=machine_wait(120))
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     @unittest.skipUnless(sys.platform == 'darwin' and shutil.which('brew'), 'staged formula installation needs macOS Homebrew')
@@ -66,7 +68,7 @@ else:
             (root / 'release.json').write_text(json.dumps(record))
             command = [sys.executable, 'release/gate.py', '--artifacts', str(root),
                        '--scratch', str(root / 'check'), '--staged-formula', str(staged / 'biomcp.rb')]
-            result = subprocess.run(command, capture_output=True, text=True, timeout=300)
+            result = subprocess.run(command, capture_output=True, text=True, timeout=machine_wait(300))
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             rows = json.loads((root / 'check/report.json').read_text())
             self.assertEqual([row['command'] for row in rows], [['version'], ['version', '--verbose'], ['health', '--offline']])
@@ -85,12 +87,12 @@ else:
             env["BIOMCP_TEST_EXECUTABLE"] = str(binary)
             command = [str(runner), "variant-alphagenome/alphagenome-native-groups-local-tls", "--exact"]
             env["BIOMCP_TEST_FIXTURES"] = str(Path("tests").resolve())
-            result = subprocess.run(command, env=env, cwd=root, capture_output=True, text=True, timeout=120)
+            result = subprocess.run(command, env=env, cwd=root, capture_output=True, text=True, timeout=machine_wait(120))
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn("variant-alphagenome/alphagenome-native-groups-local-tls", result.stdout)
             self.assertIn("1 passed", result.stdout)
             invalid = subprocess.run(command + ["--invalid-option"], env=env, cwd=root,
-                                     capture_output=True, text=True, timeout=120)
+                                     capture_output=True, text=True, timeout=machine_wait(120))
             self.assertNotEqual(invalid.returncode, 0)
             if os.name != "nt":
                 # Keep the actual CLI but break only its transport through a closed local proxy.
@@ -101,7 +103,7 @@ else:
                 broken.write_text(f"#!{sys.executable}\nimport os, sys\nos.execv({str(binary)!r}, [{str(binary)!r}] + sys.argv[1:] + ['--config', {str(config)!r}])\n")
                 broken.chmod(0o755)
                 env["BIOMCP_TEST_EXECUTABLE"] = str(broken)
-                result = subprocess.run(command, env=env, cwd=root, capture_output=True, text=True, timeout=120)
+                result = subprocess.run(command, env=env, cwd=root, capture_output=True, text=True, timeout=machine_wait(120))
                 self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn("variant-alphagenome/alphagenome-native-groups-local-tls", result.stdout)
                 self.assertIn("1 failed", result.stdout)
@@ -145,7 +147,7 @@ finally:
                     if configured:
                         env["TMPDIR"] = str(parent)
                     selected = installed / ("absent" if fail else binary.name)
-                    result = subprocess.run([sys.executable, "-c", script, str(selected), str(installed / ("case-runner" + runner.suffix)), str(fixtures), version], env=env, capture_output=True, text=True, timeout=INSTALLED_SMOKE_HANG_GUARD_SECONDS)
+                    result = subprocess.run([sys.executable, "-c", script, str(selected), str(installed / ("case-runner" + runner.suffix)), str(fixtures), version], env=env, capture_output=True, text=True, timeout=machine_wait(INSTALLED_SMOKE_HANG_GUARD_SECONDS))
                     print(result.stdout, end="", flush=True)
                     self.assertEqual(result.returncode == 0, not fail, result.stdout + result.stderr)
                     roots = json.loads(result.stdout.splitlines()[-1])["temporary_roots"]

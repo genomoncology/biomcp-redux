@@ -15,6 +15,8 @@ from parity import LEDGER_END, LEDGER_START, UPGRADE_END, UPGRADE_START, rows, t
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from release.tools import check as check_manifest_tools, check_read_only  # noqa: E402
 
+from release.test_wait import machine_wait
+
 
 def architecture(root):
     text = (root / "sdlc/planning/architecture.md").read_text()
@@ -192,7 +194,7 @@ def catalog(executable, mode="typed"):
         reply = subprocess.run([str(executable.resolve()), "serve", "--tool-mode", mode, "--offline"],
                                cwd=directory, env=configuration_examples.isolated_environment(directory),
                                input="".join(json.dumps(frame) + "\n" for frame in frames),
-                               capture_output=True, text=True, timeout=60, check=False)
+                               capture_output=True, text=True, timeout=machine_wait(60), check=False)
     for line in reply.stdout.splitlines():
         message = json.loads(line)
         if message.get("id") == 2:

@@ -8,8 +8,13 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from release.test_wait import machine_wait
 
 NIGHTLY = "https://civicdb.org/downloads/nightly/nightly-"
 KINDS = ("gene_with_caid", "gene_without_caid", "factor", "fusion", "region")
@@ -18,7 +23,6 @@ BUCKETS = ("all", "with_therapy", "without_therapy") + tuple(
     name for kind in KINDS for name in (kind, f"{kind}/with_therapy", f"{kind}/without_therapy")
 )
 
-ROOT = Path(__file__).resolve().parents[1]
 VARIANT_IDS = "/result/candidates/0/sections/civic/data/profiles/0/statements/*/record/id"
 DRUG_IDS = "/result/civic/data/evidence/records/*/claim/record/id"
 # Each case pins its evidence IDs from retained CIViC replies. Keep class names here,
@@ -84,7 +88,7 @@ def replay(binary, env, path, args):
     result = subprocess.run(
         [binary, "--format", "json", "--replay", str(path),
          "--case-cache", str(Path(env["HOME"]) / "case-cache"), *args],
-        env=env, capture_output=True, check=False, timeout=30,
+        env=env, capture_output=True, check=False, timeout=machine_wait(30),
     )
     try:
         return json.loads(result.stdout), result.returncode

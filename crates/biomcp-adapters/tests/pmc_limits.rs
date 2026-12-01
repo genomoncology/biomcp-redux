@@ -1,6 +1,7 @@
 //! Confined native request identities with synthetic response-only boundary variants.
 use biomcp_adapters::pmc_oa;
 use biomcp_fetch::{Fetch, FetchConfig, Mode, RequestError};
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::Reason;
 use serde_json::Value;
 use std::{fs, path::Path, time::Duration};
@@ -47,7 +48,10 @@ fn read(
         },
         ..FetchConfig::default()
     })?;
-    let leg = fetch.leg(&pmc_oa::SPEC, fetch.deadline(Duration::from_secs(20)));
+    let leg = fetch.leg(
+        &pmc_oa::SPEC,
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
+    );
     Ok(
         pmc_oa::read(&leg, "PMC5606870".parse()?, Some("28944238".parse()?))
             .map(|mapped| mapped.value),

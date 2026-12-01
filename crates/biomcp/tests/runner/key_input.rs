@@ -1,5 +1,6 @@
 //! Observe the first caller consuming stdin before starting the competing writer.
 use super::{capture::Capture, launch::Environment, process::Process};
+use biomcp_test_support::wait::machine_wait;
 use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
 use serde_json::Value;
 use std::{
@@ -94,7 +95,7 @@ fn spawn(env: &Environment, args: &[String]) -> Result<(Capture, Process), Strin
     Ok((command, Process::new(child)?))
 }
 fn consumed(observer: &UnixStream) -> Result<(), String> {
-    let deadline = Instant::now() + Duration::from_secs(30);
+    let deadline = Instant::now() + machine_wait(Duration::from_secs(30));
     let mut descriptors = [PollFd::new(observer.as_fd(), PollFlags::POLLIN)];
     loop {
         match poll(&mut descriptors, PollTimeout::ZERO) {

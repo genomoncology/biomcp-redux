@@ -16,6 +16,9 @@ import sys
 import tarfile
 import tempfile
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -32,7 +35,7 @@ def main():
         record = scratch / "record" / str(at)
         record.mkdir(parents=True)
         result = subprocess.run([str(binary), "--record", str(record), *args],
-                                capture_output=True, env=env, timeout=600)
+                                capture_output=True, env=env, timeout=machine_wait(600))
         print(f"### {at} exit={result.returncode} biomcp {' '.join(args)}")
         print(result.stdout.decode("utf-8", "replace")[:3000])
     diff = subprocess.run(["git", "diff", "--binary"], cwd=ROOT, capture_output=True,

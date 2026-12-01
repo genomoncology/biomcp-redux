@@ -1,6 +1,7 @@
 //! Unfinished license lookups are reported as such and never stored as the answer.
 use super::{fixture, run, search};
 use biomcp_fetch::Fetch;
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{ArticleItem, ArticleSearch, Reason, ReplyData, Request, Status};
 use std::{
     sync::{
@@ -71,7 +72,7 @@ fn failed_lookup_is_not_a_refusal_and_is_not_stored_as_whole() {
     let again = biomcp_query::run(
         &biomcp_query::Ctx {
             fetch: &fetch,
-            budget: Duration::from_secs(20),
+            budget: machine_wait(Duration::from_secs(20)),
             fresh: false,
             ncbi_email: None,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
@@ -154,7 +155,7 @@ fn papers_past_the_lookup_cap_say_they_went_unchecked() {
     let late = biomcp_query::run(
         &biomcp_query::Ctx {
             fetch: &fetch,
-            budget: Duration::from_secs(20),
+            budget: machine_wait(Duration::from_secs(20)),
             fresh: false,
             ncbi_email: None,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
@@ -197,7 +198,7 @@ fn pubmed_checks_licenses_before_its_own_call_and_keeps_an_unchecked_abstract() 
     });
     let leg = fetch.leg(
         &biomcp_adapters::pubmed::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     let articles = biomcp_adapters::pubmed::fetch_articles(&leg, &["1002".parse().unwrap()], None)
         .unwrap()
@@ -249,7 +250,7 @@ fn a_card_with_an_unchecked_license_is_partial_until_the_lookup_recovers() {
         biomcp_query::run(
             &biomcp_query::Ctx {
                 fetch: &fetch,
-                budget: Duration::from_secs(20),
+                budget: machine_wait(Duration::from_secs(20)),
                 fresh: false,
                 ncbi_email: None,
                 drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
@@ -287,7 +288,7 @@ fn repeat_reads_keep_refusal_markers_and_write_nothing_new() {
     let read_pubmed = || {
         let leg = fetch.leg(
             &biomcp_adapters::pubmed::SPEC,
-            fetch.deadline(Duration::from_secs(20)),
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
         );
         let articles =
             biomcp_adapters::pubmed::fetch_articles(&leg, &["1002".parse().unwrap()], None)
@@ -329,7 +330,7 @@ fn repeat_reads_keep_refusal_markers_and_write_nothing_new() {
     let again = biomcp_query::run(
         &biomcp_query::Ctx {
             fetch: &fetch,
-            budget: Duration::from_secs(20),
+            budget: machine_wait(Duration::from_secs(20)),
             fresh: false,
             ncbi_email: None,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
@@ -350,7 +351,7 @@ fn repeat_reads_keep_refusal_markers_and_write_nothing_new() {
         .unwrap();
     let leg = fetch.leg(
         &biomcp_adapters::litsense::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     let rows = biomcp_adapters::litsense::search(&leg, "rights witness")
         .unwrap()
@@ -386,7 +387,7 @@ fn a_stated_restriction_withholds_the_abstract_in_any_spelling() {
         });
         let leg = fetch.leg(
             &biomcp_adapters::europepmc::SPEC,
-            fetch.deadline(Duration::from_secs(20)),
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
         );
         let (article, _) =
             biomcp_adapters::europepmc::core(&leg, &"PPR1002".parse().unwrap()).unwrap();
@@ -402,7 +403,7 @@ fn both_sources(fetch: &Fetch) -> biomcp_query::Outcome {
     biomcp_query::run(
         &biomcp_query::Ctx {
             fetch,
-            budget: Duration::from_secs(20),
+            budget: machine_wait(Duration::from_secs(20)),
             fresh: false,
             ncbi_email: None,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,

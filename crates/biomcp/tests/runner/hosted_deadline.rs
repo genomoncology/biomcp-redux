@@ -1,4 +1,6 @@
 //! Feature mcp-hosted: the call timer covers a blocked settings read before source work.
+#[cfg(unix)]
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 
 // Bounds diagnose a stuck fixture; no assertion measures admission or cleanup speed.
@@ -45,7 +47,7 @@ fn blocked_settings() -> Result<(), String> {
     let address = server.address;
     let worker = std::thread::spawn(move || request(address));
     // A successful nonblocking writer open witnesses the blocked reader's admission.
-    let end = Instant::now() + DEADLOCK_GUARD;
+    let end = Instant::now() + machine_wait(DEADLOCK_GUARD);
     let mut writer = loop {
         match OpenOptions::new()
             .write(true)
@@ -107,7 +109,7 @@ fn request(address: std::net::SocketAddr) -> Result<serde_json::Value, String> {
     .to_string();
     let mut stream = std::net::TcpStream::connect(address).map_err(|e| e.to_string())?;
     stream
-        .set_read_timeout(Some(DEADLOCK_GUARD))
+        .set_read_timeout(Some(machine_wait(DEADLOCK_GUARD)))
         .map_err(|e| e.to_string())?;
     let frame = format!(
         "POST /mcp HTTP/1.1\r\nHost: {address}\r\nContent-Type: application/json\r\n\
@@ -196,7 +198,7 @@ fn replay_partial() -> Result<(), String> {
         .diagnostics
         .lock()
         .map_err(|_| "diagnostic receiver poisoned")?
-        .recv_timeout(DEADLOCK_GUARD)
+        .recv_timeout(machine_wait(DEADLOCK_GUARD))
         .map_err(|e| e.to_string())?;
     let event: Value = serde_json::from_str(&event).map_err(|e| e.to_string())?;
     if event.get("tool") != Some(&json!("biomcp"))

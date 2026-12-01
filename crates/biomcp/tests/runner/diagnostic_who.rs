@@ -1,5 +1,6 @@
 //! Feature diagnostic-who: exact cards consume a complete explicit stored export.
 
+use biomcp_test_support::wait::machine_wait;
 mod search;
 use super::{configuration::invoke, launch::Environment};
 use crate::runner::transcript::trial as transcript_trial;
@@ -76,7 +77,7 @@ pub(super) fn concurrent() -> Check {
             }
             admitted.send(()).map_err(|e| e.to_string())?;
             released
-                .recv_timeout(std::time::Duration::from_secs(20))
+                .recv_timeout(machine_wait(std::time::Duration::from_secs(20)))
                 .map_err(|e| e.to_string())?;
             Ok(replacement.clone())
         },
@@ -92,7 +93,7 @@ pub(super) fn concurrent() -> Check {
     std::thread::scope(|scope| -> Check {
         let sync = scope.spawn(|| plain(&["sync", "who-ivd"]));
         receiving
-            .recv_timeout(std::time::Duration::from_secs(20))
+            .recv_timeout(machine_wait(std::time::Duration::from_secs(20)))
             .map_err(|e| e.to_string())?;
         let readers = scope.spawn(|| plain(&args));
         let other = plain(&args);

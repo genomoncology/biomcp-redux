@@ -14,6 +14,11 @@ import time
 
 from toolchain import manifest
 
+if __package__:
+    from .test_wait import machine_wait
+else:
+    from test_wait import machine_wait
+
 CAP_SECONDS = 90 * 60
 CALIBRATION_SIZE = 20
 RULE_FILES = ('crates/biomcp-query/src/status.rs', 'crates/biomcp-query/src/**/next.rs',
@@ -38,7 +43,7 @@ def git(*args):
 
 
 def process_rows(columns):
-    output = subprocess.check_output(['ps', '-axo', columns], text=True, timeout=2)
+    output = subprocess.check_output(['ps', '-axo', columns], text=True, timeout=machine_wait(2))
     return [line.split() for line in output.splitlines()]
 
 
@@ -68,7 +73,7 @@ def stop(child):
                     raise
         if sig == signal.SIGTERM:
             try:
-                child.wait(timeout=2)
+                child.wait(timeout=machine_wait(2))
             except subprocess.TimeoutExpired:
                 pass
     child.wait()

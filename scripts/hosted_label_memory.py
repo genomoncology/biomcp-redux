@@ -22,6 +22,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from release.test_wait import machine_wait  # noqa: E402
 RECORDED = ROOT / "tests/replies/drug/label-many-names/openfda-label"
 ARGS = ["get", "drug", "metformin", "label", "--label-section", "indications_and_usage"]
 SLOTS = 8  # DEFAULT_HTTP_CAPACITY in crates/biomcp/src/config.rs
@@ -99,7 +101,7 @@ def post(address, index, users):
         # Each caller key has its own openFDA bucket, as separate callers have.
         headers[KEY_HEADER] = f"synthetic-measurement-key-{index % users}"
     request = urllib.request.Request(f"http://{address}/mcp", data=body, headers=headers)
-    with urllib.request.urlopen(request, timeout=120) as response:
+    with urllib.request.urlopen(request, timeout=machine_wait(120)) as response:
         reply = json.loads(response.read())
     result = reply.get("result", {})
     content = result.get("structuredContent") or json.loads(result["content"][0]["text"])
@@ -133,7 +135,7 @@ def scenario(binary, name, calls, users, sizes):
             address = ready["listening"]
             threading.Thread(target=lambda: shutil.copyfileobj(server.stderr, open(os.devnull, "w")),
                              daemon=True).start()
-            urllib.request.urlopen(f"http://{address}/health", timeout=30).read()
+            urllib.request.urlopen(f"http://{address}/health", timeout=machine_wait(30)).read()
             idle = rss_kib(server.pid)
             samples, done = [], threading.Event()
 

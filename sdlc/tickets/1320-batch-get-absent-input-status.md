@@ -1,6 +1,7 @@
 # 1320 — batch-get-absent-input-status
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: e4d553ae9a6d3f29d2e52c8e143d1cae0cf90243
 
 Milestone: 10
 
