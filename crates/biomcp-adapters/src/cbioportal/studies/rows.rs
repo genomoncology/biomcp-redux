@@ -87,7 +87,7 @@ fn samples_all(
                     Err(BadReply)
                 }
             })
-            .cache_if(&|v| v.0.iter().all(|r| r.value.as_ref().is_some())),
+            .cache_if(&|v| super::super::scope::page_identities_admitted(&v.0)),
     )?;
     Ok((received.value, received.meta))
 }
@@ -173,7 +173,7 @@ pub fn mutations(
                     Err(BadReply)
                 }
             })
-            .cache_if(&|v| v.0.iter().all(|r| r.value.as_ref().is_some())),
+            .cache_if(&|v| super::super::scope::page_identities_admitted(&v.0)),
     )?;
     let mut problems = problems(q.id());
     problems.list.extend(list_problems);

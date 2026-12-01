@@ -78,8 +78,15 @@ impl<T> NativeWindow<T> {
     }
     /// Admit valid native empty pages or pages with at least one accepted identity.
     pub fn identities_admitted(&self) -> bool {
-        self.refusals
-            .identities_admitted(self.rows.len(), self.received as usize)
+        self.identities_admitted_if(|_| true)
+    }
+
+    /// Apply a later identity check without losing the original native window.
+    pub(crate) fn identities_admitted_if(&self, accepts: impl FnMut(&T) -> bool) -> bool {
+        identities_admitted(
+            self.provider_empty() && self.refusals == crate::Refusal::None,
+            self.rows.iter().any(accepts),
+        )
     }
     /// Whether native rows indicate a further window, independent of accepted rows.
     pub fn has_more(&self) -> bool {
@@ -107,9 +114,15 @@ impl<T> NativeWindow<T> {
     }
 }
 
-impl crate::Refusal {
-    /// Admit an accepted identity or a native collection with no refused records.
-    pub(crate) fn identities_admitted(self, accepted: usize, received: usize) -> bool {
-        accepted > 0 || (received == 0 && self == Self::None)
-    }
+/// Test the identities in a checked native page before any rows are removed.
+pub(crate) fn page_identities_admitted<T>(
+    rows: impl IntoIterator<Item = T>,
+    accepts: impl FnMut(T) -> bool,
+) -> bool {
+    let mut rows = rows.into_iter().peekable();
+    identities_admitted(rows.peek().is_none(), rows.any(accepts))
+}
+
+fn identities_admitted(native_empty: bool, accepted_identity: bool) -> bool {
+    native_empty || accepted_identity
 }

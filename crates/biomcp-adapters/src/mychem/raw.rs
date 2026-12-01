@@ -8,17 +8,9 @@ pub(super) struct Page {
 }
 impl Page {
     pub(super) fn identities_admitted(&self) -> bool {
-        let accepted = self
-            .hits
-            .iter()
-            .filter(|hit| hit.as_ref().is_some_and(|hit| hit.identity().is_ok()))
-            .count();
-        let refusals = if accepted < self.hits.len() {
-            crate::Refusal::Refused
-        } else {
-            crate::Refusal::None
-        };
-        refusals.identities_admitted(accepted, self.hits.len())
+        crate::native_window::page_identities_admitted(&self.hits, |hit| {
+            hit.as_ref().is_some_and(|hit| hit.identity().is_ok())
+        })
     }
 }
 impl Reply for Page {

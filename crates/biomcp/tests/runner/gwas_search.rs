@@ -42,7 +42,7 @@ fn url(pairs: &[(&str, &str)]) -> String {
         .join("&");
     format!("{BASE}?{encoded}")
 }
-fn body(url: &str, page: u32, total: u32) -> Value {
+pub(super) fn body(url: &str, page: u32, total: u32) -> Value {
     let rows = (page * 3..(page * 3 + 3).min(total))
         .map(|n| {
             json!(

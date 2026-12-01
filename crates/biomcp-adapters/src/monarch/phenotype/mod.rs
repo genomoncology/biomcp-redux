@@ -66,7 +66,7 @@ pub fn search(leg: &Leg<'_>, q: &PhenotypeSearch) -> Result<Page, RequestError> 
                         Ok(())
                     }
                 })
-                .cache_if(&|page| page.items.iter().all(|node| node.id.is_some())),
+                .cache_if(&raw::Page::identities_admitted),
         )
         .map(|received| (received.value, received.meta))?;
     let received = page.items.len() as u32;
