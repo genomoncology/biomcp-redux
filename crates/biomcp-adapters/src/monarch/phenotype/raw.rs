@@ -43,18 +43,17 @@ pub(super) struct ReceivedNode {
     pub broad_synonym: Option<crate::raw::Field<Vec<crate::raw::Field<Box<str>>>>>,
     pub narrow_synonym: Option<crate::raw::Field<Vec<crate::raw::Field<Box<str>>>>>,
     pub related_synonym: Option<crate::raw::Field<Vec<crate::raw::Field<Box<str>>>>>,
-    #[serde(flatten)]
+    #[serde(default)]
     xref: Xrefs,
     pub node_hierarchy: Option<crate::raw::Field<Hierarchy>>,
 }
 /// Monarch uses a supplied null xref list to report zero cross-references.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 #[serde(untagged)]
 enum Xrefs {
-    Supplied {
-        xref: crate::raw::Field<Option<Vec<crate::raw::Field<biodata::Curie>>>>,
-    },
-    Omitted {},
+    Supplied(crate::raw::Field<Option<Vec<crate::raw::Field<biodata::Curie>>>>),
+    #[default]
+    Omitted,
 }
 impl From<ReceivedNode> for Node {
     fn from(row: ReceivedNode) -> Self {
@@ -68,8 +67,8 @@ impl From<ReceivedNode> for Node {
             list: Vec::new(),
         };
         let xref = match row.xref {
-            Xrefs::Supplied { xref } => problems.field("xref", Some(xref)),
-            Xrefs::Omitted {} => None,
+            Xrefs::Supplied(xref) => problems.field("xref", Some(xref)),
+            Xrefs::Omitted => None,
         };
         let xref_null = matches!(xref, Some(None));
         Self {
