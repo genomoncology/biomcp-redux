@@ -6,8 +6,8 @@ use biomcp_fetch::RequestError;
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    GnomadCounts, PageInfo, Reason, Request, Section, Source, StepKind, VariantPopulationQuery,
-    VariantPopulationResult,
+    GnomadCounts, PageInfo, Reason, Request, Section, Source, SourceStatus, StepKind,
+    VariantPopulationQuery, VariantPopulationResult,
 };
 
 pub(crate) fn get(cx: &Ctx<'_>, query: &VariantPopulationQuery) -> Outcome {
@@ -113,6 +113,10 @@ fn read(
         local: None,
     };
     if cx.fetch.disabled(Source::Gnomad) {
+        read.sources.push(biomcp_adapters::registry::outcome(
+            Source::Gnomad,
+            SourceStatus::Skipped(Some(Reason::Disabled)),
+        ));
         return read.unavailable(Reason::Disabled);
     }
     let identity = match query.identity() {
