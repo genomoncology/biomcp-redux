@@ -3,8 +3,8 @@ use biodata::Pmid;
 use biomcp_adapters::pubtator;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
-    Annotations, ArticleCardItem, ArticleResolution, Problem, Section, Source, SourceOutcome,
-    SourceState,
+    Annotations, ArticleCardItem, ArticleResolution, Problem, Reason, Section, Source,
+    SourceOutcome, SourceState, SourceStatus,
 };
 pub(super) struct Result {
     pub refused: Vec<Pmid>,
@@ -67,10 +67,24 @@ pub(super) fn run<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, ids: &[Pmid]) -
         }
     }
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
+    let mut source = status::source(Source::PubTator, leg.finish(), error);
+    if values.iter().any(|(_, section)| outside_scope(section)) {
+        if error.is_none()
+            && refused.is_empty()
+            && values.iter().all(|(_, section)| outside_scope(section))
+            && source.state == SourceState::Ok
+        {
+            source.set_status(SourceStatus::Skipped(Some(Reason::OutOfScope)));
+        }
+        source.guide(
+            "PubTator exports annotations for articles in its index. Its export did not include \
+             a document for the requested PMID.",
+        );
+    }
     Result {
         refused,
         values,
-        source: status::source(Source::PubTator, leg.finish(), error),
+        source,
         problems,
         local,
     }
@@ -84,7 +98,7 @@ pub(super) fn join(items: &mut [ArticleCardItem], result: &Result) {
         else {
             continue;
         };
-        if matches!(section, Section::Unavailable { .. })
+        if (matches!(section, Section::Unavailable { .. }) && !outside_scope(section))
             || result.source.state == SourceState::Stale
             || result.refused.contains(id)
         {
@@ -94,4 +108,14 @@ pub(super) fn join(items: &mut [ArticleCardItem], result: &Result) {
             sections.annotations = Some(section.clone());
         }
     }
+}
+
+fn outside_scope(section: &Section<Annotations>) -> bool {
+    matches!(
+        section,
+        Section::Unavailable {
+            reason: Reason::OutOfScope,
+            ..
+        }
+    )
 }

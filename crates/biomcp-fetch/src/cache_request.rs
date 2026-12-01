@@ -108,6 +108,9 @@ impl Leg<'_> {
                 Err(error.into())
             }
             Err(RequestError::Source(error)) => {
+                if codec.json_absence && error.status == Some(404) {
+                    return Err(error.into());
+                }
                 if let Some(reply) = stale
                     && !(matches!(self.spec.key, crate::KeyUse::Required(_))
                         && matches!(error.status, Some(401 | 403)))
@@ -248,25 +251,16 @@ impl Leg<'_> {
         let Some(mut entry) = entry else {
             return Ok(None);
         };
+        if codec.json_absence && entry.status == 404 {
+            // A status-only legacy entry cannot establish a checked absence.
+            return Ok(None);
+        }
         self.contain_response(prepared, &entry, &entry.body, entry.status)?;
         self.filter_cached(cache, prepared, codec, &mut entry)?;
         let fresh = entry.fresh_until > now();
         if entry.status == 404 {
             if fresh {
-                self.observed(
-                    &prepared.identity,
-                    Some(404),
-                    0,
-                    crate::Shape::default(),
-                    std::time::Duration::ZERO,
-                    (
-                        std::any::type_name::<T>(),
-                        true,
-                        &prepared.url,
-                        codec.provenance(prepared, &entry.body, Some(entry.status)),
-                        None,
-                    ),
-                );
+                self.observe_cached(prepared, codec, &entry, crate::Shape::default());
             }
             return Ok(Some(Checked::Absent { fresh }));
         }
@@ -287,19 +281,11 @@ impl Leg<'_> {
                 .into());
         }
         if self.fetch.config.observations.is_some() && (fresh || self.fetch.mode == Mode::Offline) {
-            self.observed(
-                &prepared.identity,
-                Some(entry.status),
-                0,
+            self.observe_cached(
+                prepared,
+                codec,
+                &entry,
                 crate::Shape::inspect(&entry.body, codec.name()),
-                std::time::Duration::ZERO,
-                (
-                    std::any::type_name::<T>(),
-                    true,
-                    &prepared.url,
-                    codec.provenance(prepared, &entry.body, Some(entry.status)),
-                    None,
-                ),
             );
         }
         Ok(Some(Checked::Positive(
@@ -313,6 +299,29 @@ impl Leg<'_> {
             entry.pagination,
         )))
     }
+    fn observe_cached<T: Reply>(
+        &self,
+        prepared: &crate::prepared::Prepared,
+        codec: &Read<T>,
+        entry: &Entry,
+        shape: crate::Shape,
+    ) {
+        self.observed(
+            &prepared.identity,
+            Some(entry.status),
+            0,
+            shape,
+            std::time::Duration::ZERO,
+            (
+                std::any::type_name::<T>(),
+                true,
+                &prepared.url,
+                codec.provenance(prepared, &entry.body, Some(entry.status)),
+                None,
+            ),
+        );
+    }
+
     /// Sanitize a checked positive entry before either reuse or a persistent rewrite.
     fn filter_cached<T: Reply>(
         &self,

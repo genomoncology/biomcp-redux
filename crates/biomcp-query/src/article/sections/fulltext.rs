@@ -68,10 +68,13 @@ pub(super) fn run<'a>(
         };
         let identity = (id, card.pmid);
         if !loaded.iter().any(|(found, _)| *found == identity) {
-            let result = pmc_oa::read(&leg, id, card.pmid).map(|mapped| {
-                out.dropped |= mapped.refusals == biomcp_adapters::Refusal::Refused;
+            let result = pmc_oa::read(&leg, id, card.pmid).and_then(|mapped| {
                 out.problems.extend(mapped.problems);
-                mapped.value
+                if mapped.value.is_none() && mapped.refusals == biomcp_adapters::Refusal::Refused {
+                    return Err(biomcp_fetch::bad_reply(Source::PmcOa, Some(200)));
+                }
+                out.dropped |= mapped.refusals == biomcp_adapters::Refusal::Refused;
+                Ok(mapped.value)
             });
             if let Err(e) = result {
                 error.get_or_insert(e);
@@ -86,7 +89,7 @@ pub(super) fn run<'a>(
         let Some((_, data)) = loaded.iter().find(|(found, _)| *found == identity) else {
             continue;
         };
-        if data.is_err() || matches!(data, Ok(None)) {
+        if data.is_err() {
             item.status = crate::status::item_status(true, false, true);
         }
         if fulltext && sections.fulltext.is_none() {
@@ -104,22 +107,48 @@ pub(super) fn run<'a>(
     }
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
     let source = status::source(Source::PmcOa, leg.finish(), error);
-    if !loaded.is_empty() {
-        if source.state == biomcp_types::SourceState::Stale {
-            for item in &mut cards.items {
-                if item.sections.as_ref().is_some_and(|s| {
-                    matches!(s.fulltext, Some(Section::Data { .. }))
-                        || matches!(s.supplements, Some(Section::Data { .. }))
-                }) {
-                    item.status = crate::status::item_status(true, false, true);
-                }
-            }
-        }
+    if let Some(source) = observe(source, &loaded, &mut cards.items, fulltext) {
         out.sources.push(source);
     }
     let state = status::status(cards.items.iter().map(|i| i.status));
     status::get(out, [state].into_iter());
 }
+fn observe(
+    mut source: biomcp_types::SourceOutcome,
+    loaded: &[(Identity, Content)],
+    items: &mut [biomcp_types::ArticleCardItem],
+    fulltext: bool,
+) -> Option<biomcp_types::SourceOutcome> {
+    let found_no_copy = loaded.iter().any(|(_, data)| matches!(data, Ok(None)))
+        || (fulltext
+            && items.iter().any(|item| {
+                matches!(
+                    item.sections.as_ref().and_then(|s| s.fulltext.as_ref()),
+                    Some(Section::Unavailable {
+                        reason: Reason::NotOpen,
+                        ..
+                    })
+                )
+            }));
+    if found_no_copy {
+        pmc_oa::no_open_copy(
+            &mut source,
+            loaded.iter().all(|(_, data)| matches!(data, Ok(None))),
+        );
+    }
+    if source.state == biomcp_types::SourceState::Stale {
+        for item in items {
+            if item.sections.as_ref().is_some_and(|s| {
+                matches!(s.fulltext, Some(Section::Data { .. }))
+                    || matches!(s.supplements, Some(Section::Data { .. }))
+            }) {
+                item.status = crate::status::item_status(true, false, true);
+            }
+        }
+    }
+    (!loaded.is_empty() || found_no_copy).then_some(source)
+}
+
 fn content(result: Result<Option<pmc_oa::Document>, RequestError>) -> Content {
     result
         .map(|doc| {
