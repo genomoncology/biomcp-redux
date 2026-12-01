@@ -36,7 +36,6 @@ pub(super) fn checked(verb: &str, entity: &str, fields: &Value) -> Option<ParseI
         {
             ("section", ErrorMessage::SeerPrevalenceNoRoute)
         }
-        ("get", "diagnostic") if value("id").is_some_and(hde) => ("id", ErrorMessage::HdeNoRoute),
         ("get", "article") => words("input").find_map(article)?,
         _ => return None,
     };
@@ -54,7 +53,6 @@ pub(super) fn parser(path: &[&str], error: &clap::Error) -> Option<ParseInvalid>
         ["get", "variant"] if snpedia(word) => ("section", ErrorMessage::SnpediaNoRoute),
         ["get", "pgx"] if alleles(word) => ("section", ErrorMessage::CpicAllelesNoRoute),
         ["get", "pgx"] if variant(word) => ("--kind", ErrorMessage::ClinpgxVariantKindNoRoute),
-        ["get", "diagnostic"] if hde(word) => ("id", ErrorMessage::HdeNoRoute),
         ["get", "article"] => article(word)?,
         _ => return None,
     };
@@ -92,10 +90,6 @@ fn variant(word: &str) -> bool {
 
 fn mesh(word: &str) -> bool {
     numbered_id(word, "MESH:D") || numbered_id(word, "MESH:C")
-}
-
-fn hde(word: &str) -> bool {
-    word.len() == 7 && numbered_id(word, "H")
 }
 
 fn article(word: &str) -> Option<(&'static str, ErrorMessage)> {

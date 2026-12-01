@@ -51,7 +51,7 @@ pub fn descriptions() -> impl Iterator<Item = &'static str> {
         ErrorMessage::ClinpgxVariantKindNoRoute.as_str(),
         ErrorMessage::MeshDiseaseNoRoute.as_str(),
         ErrorMessage::SeerPrevalenceNoRoute.as_str(),
-        ErrorMessage::HdeNoRoute.as_str(),
+        biomcp_adapters::fda_pma::HUMANITARIAN_DEVICE_SCOPE,
         ErrorMessage::EuropePmcNonArticleNoRoute.as_str(),
         ErrorMessage::BookshelfNoRoute.as_str(),
     ]

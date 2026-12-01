@@ -27,11 +27,6 @@ steps:
     is_error: true
     expect:
       /error/message: BioMCP has no route for SEER prevalence records. SEER incidence and survival use their own sections.
-  - run: [get, diagnostic, H140006, --source, fda-pma]
-    exit: 2
-    is_error: true
-    expect:
-      /error/message: BioMCP has no route for FDA humanitarian device exemptions.
   - run: [get, article, 'PAT:US2020123456']
     exit: 2
     is_error: true

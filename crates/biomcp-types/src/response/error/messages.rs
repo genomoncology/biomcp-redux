@@ -9,7 +9,6 @@ singleton! {
         ClinpgxVariantKindNoRoute => "BioMCP has no route for ClinPGx variant-kind annotations by gene.",
         MeshDiseaseNoRoute => "BioMCP has no route for MeSH disease IDs. Search by disease name to find a supported ID.",
         SeerPrevalenceNoRoute => "BioMCP has no route for SEER prevalence records. SEER incidence and survival use their own sections.",
-        HdeNoRoute => "BioMCP has no route for FDA humanitarian device exemptions.",
         EuropePmcNonArticleNoRoute => "BioMCP has no route for Europe PMC patents or theses.",
         BookshelfNoRoute => "BioMCP has no route for NCBI Bookshelf IDs.",
         BiomarkerTooBroad => "biomarker search is too broad; narrow --name or get one exact NCIt code",
