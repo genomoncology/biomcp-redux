@@ -39,6 +39,7 @@
       "is_error": true
     },
     {
+      "unadvertised_arguments": ["name"],
       "mcp_call": {
         "name": "diagnostic",
         "arguments": {
@@ -58,6 +59,7 @@
       "is_error": true
     },
     {
+      "unadvertised_arguments": ["keyword"],
       "mcp_call": {
         "name": "diagnostic",
         "arguments": {
@@ -77,6 +79,7 @@
       "is_error": true
     },
     {
+      "unadvertised_arguments": ["keywords"],
       "mcp_call": {
         "name": "diagnostic",
         "arguments": {
@@ -120,6 +123,7 @@
       "is_error": true
     },
     {
+      "unadvertised_arguments": ["input"],
       "mcp_call": {
         "name": "diagnostic",
         "arguments": {
@@ -143,6 +147,7 @@
       "is_error": true
     },
     {
+      "unadvertised_arguments": ["input"],
       "mcp_call": {
         "name": "diagnostic",
         "arguments": {
@@ -187,6 +192,7 @@
       "is_error": true
     },
     {
+      "unadvertised_arguments": ["sections"],
       "mcp_call": {
         "name": "diagnostic",
         "arguments": {
@@ -210,6 +216,7 @@
       "is_error": true
     },
     {
+      "unadvertised_arguments": ["input", "sections"],
       "mcp_call": {
         "name": "diagnostic",
         "arguments": {

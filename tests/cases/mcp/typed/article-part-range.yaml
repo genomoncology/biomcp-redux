@@ -14,7 +14,7 @@
         "arguments": {
           "action": "text",
           "text": {
-            "input": "PMC5606870",
+            "id": "PMC5606870",
             "part": 1
           }
         }
@@ -31,7 +31,7 @@
         "arguments": {
           "action": "text",
           "text": {
-            "input": "PMC5606870",
+            "id": "PMC5606870",
             "part": 2
           }
         }
@@ -48,7 +48,7 @@
         "arguments": {
           "action": "text",
           "text": {
-            "input": "PMC5606870",
+            "id": "PMC5606870",
             "part": 3
           }
         }
@@ -65,7 +65,7 @@
         "arguments": {
           "action": "text",
           "text": {
-            "input": "PMC5606870",
+            "id": "PMC5606870",
             "part": 4
           }
         }

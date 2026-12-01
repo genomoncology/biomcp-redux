@@ -43,7 +43,7 @@
         "name": "protein",
         "arguments": {
           "action": "get",
-          "get": {"input": ["Q05BU3"], "section": ["interactions"]}
+          "get": {"id": ["Q05BU3"], "section": ["interactions"]}
         }
       },
       "expect": {

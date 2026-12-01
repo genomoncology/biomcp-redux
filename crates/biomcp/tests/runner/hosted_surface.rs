@@ -61,7 +61,8 @@ fn surface(mode: &str) -> Check {
             .and_then(Value::as_str)
             .and_then(|text| text.split_once("Sections:"))
             .map(|(_, rest)| rest.split_whitespace().next().unwrap_or_default());
-        if !validator.is_valid(&json!({"input":["BRAF"]}))
+        if !validator.is_valid(&json!({"id":["BRAF"]}))
+            || validator.is_valid(&json!({"input":["BRAF"]}))
             || sections.is_none_or(|sections| sections.contains("oncokb"))
         {
             return Err("hosted gene schema disagrees with supported input/OncoKB policy".into());

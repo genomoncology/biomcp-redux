@@ -257,6 +257,7 @@ fn examples(tools: &[Value], local: bool) -> Result<(), String> {
     let directory = crate::runner::launch::fixtures().join("cases/mcp/typed");
     crate::runner::case_data::collect(&directory, &mut paths).map_err(|e| e.to_string())?;
     let mut sent = Vec::new();
+    let mut failures = Vec::new();
     for path in &paths {
         let case = crate::runner::case_data::read_case(path)?;
         for (index, step) in case.steps.iter().enumerate() {
@@ -264,14 +265,20 @@ fn examples(tools: &[Value], local: bool) -> Result<(), String> {
                 continue;
             };
             let tool = tools.iter().find(|tool| tool["name"] == call.name.as_str());
-            if let Some(tool) = tool.filter(|_| local) {
-                jsonschema::validator_for(&tool["inputSchema"])
-                    .map_err(|e| e.to_string())?
-                    .validate(&call.arguments)
-                    .map_err(|e| format!("{} step {}: {e}", path.display(), index + 1))?;
+            if let Some(tool) = tool.filter(|_| local)
+                && let Err(error) = example_schema(
+                    &tool["inputSchema"],
+                    &call.arguments,
+                    &step.unadvertised_arguments,
+                )
+            {
+                failures.push(format!("{} step {}: {error}", path.display(), index + 1));
             }
             sent.push((call.name.clone(), call.arguments.clone()));
         }
+    }
+    if !failures.is_empty() {
+        return Err(failures.join("\n"));
     }
     let mut found = 0;
     for tool in tools {
@@ -295,6 +302,35 @@ fn examples(tools: &[Value], local: bool) -> Result<(), String> {
     }
     if found == 0 {
         return Err("typed catalog advertises no example call".into());
+    }
+    Ok(())
+}
+
+fn example_schema(
+    schema: &Value,
+    arguments: &Value,
+    unadvertised: &[String],
+) -> Result<(), String> {
+    use jsonschema::error::ValidationErrorKind;
+
+    let validator = jsonschema::validator_for(schema).map_err(|error| error.to_string())?;
+    if unadvertised.is_empty() {
+        return validator
+            .validate(arguments)
+            .map_err(|error| error.to_string());
+    }
+    let mut rejected = BTreeSet::new();
+    for error in validator.iter_errors(arguments) {
+        let ValidationErrorKind::AdditionalProperties { unexpected } = error.kind() else {
+            return Err(error.to_string());
+        };
+        rejected.extend(unexpected.iter().cloned());
+    }
+    let expected = unadvertised.iter().cloned().collect::<BTreeSet<_>>();
+    if rejected != expected {
+        return Err(format!(
+            "schema rejected {rejected:?}, expected {expected:?}"
+        ));
     }
     Ok(())
 }

@@ -47,8 +47,9 @@ fn component_catalog(server: &Server) -> Check {
         .ok_or("search adverse event")?;
     let validator = jsonschema::validator_for(search.get("inputSchema").ok_or("search schema")?)
         .map_err(|e| e.to_string())?;
-    if !validator.is_valid(&json!({"text":"Synthetic medicine","source":"faers"}))
-        || validator.is_valid(&json!({"text":"device","source":"maude"}))
+    if !validator.is_valid(&json!({"query":"Synthetic medicine","source":"faers"}))
+        || validator.is_valid(&json!({"text":"Synthetic medicine","source":"faers"}))
+        || validator.is_valid(&json!({"query":"device","source":"maude"}))
         || search.pointer("/inputSchema/properties/reaction").is_some()
         || search
             .pointer("/inputSchema/properties/aggregate")

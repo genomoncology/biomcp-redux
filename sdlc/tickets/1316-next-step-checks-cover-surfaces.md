@@ -1,6 +1,7 @@
 # 1316 — next-step-checks-cover-surfaces
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 5520cd1a1da6cbb34ee2d184d8d7563264652067
 
 Milestone: 10
 

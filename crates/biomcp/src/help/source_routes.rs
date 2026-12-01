@@ -141,7 +141,7 @@ pub(crate) const ROUTES: &[Route] = &[
         entity: "article",
         source: "pmc-oa",
         cli: "article text 28944238",
-        typed: r#"{"action":"text","text":{"input":"28944238"}}. Find searches the whole open paper. Get fulltext gives the outline."#,
+        typed: r#"{"action":"text","text":{"id":"28944238"}}. Find searches the whole open paper. Get fulltext gives the outline."#,
         note: concat!(
             "Alias: get article 28944238 text. Opens part 1. Get fulltext gives the outline. ",
             "--find TEXT searches the whole paper. --save PATH writes its Markdown.",

@@ -41,6 +41,9 @@ pub(crate) struct Step {
     #[serde(default)]
     pub(crate) http: bool,
     pub(crate) mcp_call: Option<McpCall>,
+    /// Direct-call aliases which the advertised schema must reject by name.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) unadvertised_arguments: Vec<String>,
     #[serde(default)]
     pub(crate) is_error: bool,
     #[serde(default)]
