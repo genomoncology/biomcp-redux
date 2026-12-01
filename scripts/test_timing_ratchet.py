@@ -28,7 +28,11 @@ mod unit {
         };
     }
 }
+#[cfg(test)]
+#[path = "external.rs"]
+mod tests;
 """,
+            'crates/example/src/external.rs': 'fn check() { fetch.deadline(Duration::from_secs(1)); }',
             'release/test_example.py': """
 subprocess.run(['biomcp', '--timeout', '7'],
                timeout=8)
@@ -47,12 +51,13 @@ child.wait(timeout=machine_wait(9))
         messages = '\n'.join(failures)
         for name, numbers in [
             ('crates/example/src/command.rs', (6, 9, 10, 11, 12)),
+            ('crates/example/src/external.rs', (1,)),
             ('release/test_example.py', (2, 3)),
             ('tests/cases/example.yaml', (1,)),
         ]:
             for number in numbers:
                 self.assertIn(f'{name}:{number}: classify fixed test limit', messages)
-        self.assertEqual(len(failures), 8, messages)
+        self.assertEqual(len(failures), 9, messages)
 
     def test_bare_waits_cannot_reuse_one_stress_entry_twice(self):
         with TemporaryDirectory() as directory:

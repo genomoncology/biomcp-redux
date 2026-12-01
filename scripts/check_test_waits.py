@@ -8,7 +8,7 @@ import sys
 
 from cache_process_load import checks
 from check_python_test_waits import python_sites
-from check_rust_test_waits import rust_sites
+from check_rust_test_waits import rust_sites, test_modules
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = ROOT / 'scripts/test_wait_audit.tsv'
@@ -30,7 +30,11 @@ def case_sites(content):
 
 
 def sites(root):
-    paths = list((root / 'crates').rglob('*.rs'))
+    rust_sources = {path: path.read_text(encoding='utf-8')
+                    for path in (root / 'crates').rglob('*.rs')}
+    external_tests = {test for path, source in rust_sources.items()
+                      for test in test_modules(path, source)}
+    paths = list(rust_sources)
     paths += [path for folder in ('release', 'scripts', 'tests')
               for path in (root / folder).rglob('*.py')]
     paths += [path for suffix in ('*.yaml', '*.yml') for path in (root / 'tests/cases').rglob(suffix)]
@@ -39,13 +43,12 @@ def sites(root):
         if relative in {'scripts/check_test_waits.py', 'scripts/check_rust_test_waits.py',
                         'scripts/check_python_test_waits.py'}:
             continue
-        content = path.read_text(encoding='utf-8')
         if path.suffix == '.rs':
-            found = rust_sites(relative, content)
+            found = rust_sites(relative, rust_sources[path], external=path in external_tests)
         elif path.suffix == '.py':
-            found = python_sites(content)
+            found = python_sites(path.read_text(encoding='utf-8'))
         else:
-            found = case_sites(content)
+            found = case_sites(path.read_text(encoding='utf-8'))
         for number, category, expression in found:
             yield relative, number, category, expression
 

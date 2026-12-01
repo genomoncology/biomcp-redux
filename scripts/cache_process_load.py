@@ -145,6 +145,7 @@ def checks():
     listed.update({f'fetch/{name}': ('fetch', name) for name in FETCH_TESTS})
     listed.update({f'query/{name}': ('query', name) for name in QUERY_TESTS})
     listed['fetch/dns-deadline'] = ('biomcp_fetch', 'grpc::control::tests::stalled_dns_returns_at_deadline_without_starting_a_stream')
+    listed['fetch/cache-contention'] = ('biomcp_fetch', 'cache::contention')
     listed['fetch/quota-expiry'] = ('biomcp_fetch', 'quota::limiter::tests')
     listed['fetch/retry-after-parser'] = ('biomcp_fetch', 'retry_after_boundaries_accept_only_seconds_and_http_dates')
     listed['cases/http-call-unit'] = ('biomcp/unit', 'mcp::http::call::tests')

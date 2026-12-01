@@ -9,6 +9,10 @@ TOKENS = re.compile(
     r'[a-zA-Z_][a-zA-Z_0-9]*|\d[\w.]*|::|[<>=!]=|&&|\|\||[^\s]',
     re.DOTALL,
 )
+EXTERNAL_TEST_MODULE = re.compile(
+    r'(?m)^\s*#\[cfg\(test\)\]\s*(?:#\[path = "(?P<file>[^"]+)"\]\s*)?'
+    r'(?:pub(?:\([^)]*\))?\s+)?mod\s+(?P<module>\w+)\s*;'
+)
 OPEN = {'(': ')', '[': ']', '{': '}'}
 CLOSE = set(OPEN.values())
 DURATION_CALLS = {
@@ -40,8 +44,19 @@ def delimiters(tokens):
     return pairs
 
 
-def test_indexes(path, tokens, end):
-    if ('/tests/' in path or '/biomcp-test-support/' in path
+def test_modules(path, content):
+    """Find #[cfg(test)] modules declared in a separate Rust source file."""
+    for module in EXTERNAL_TEST_MODULE.finditer(content):
+        if file := module['file']:
+            yield path.parent.joinpath(file).resolve()
+        else:
+            parent = path.parent if path.name in {'lib.rs', 'main.rs', 'mod.rs', 'build.rs'} else path.with_suffix('')
+            yield parent.joinpath(module['module'] + '.rs')
+            yield parent.joinpath(module['module'], 'mod.rs')
+
+
+def test_indexes(path, tokens, end, external):
+    if (external or '/tests/' in path or '/biomcp-test-support/' in path
             or path.endswith(('_tests.rs', '/tests.rs', '/native_contracts.rs'))):
         return range(len(tokens))
     selected = set()
@@ -95,7 +110,7 @@ def timing_span(tokens, end, index):
     if TIMING_FIELDS.search(name.strip('"')) and next_token == ':':
         if tokens[index + 2] == 'None':
             return None
-        if tokens[index + 2] in {'Duration', 'Option', 'bool', 'u32', 'u64', 'usize',
+        if tokens[index + 2] in {'Duration', 'Option', 'bool', 'i32', 'i64', 'u32', 'u64', 'usize',
                                   'NonZeroU32', 'NonZeroU64', 'HashMap', 'BTreeMap'} and (
                 tokens[index + 3] != '::' or tokens[index + 4] not in CONSTRUCTORS | {'ZERO', 'MAX'}):
             return None
@@ -109,16 +124,18 @@ def is_machine_wait(tokens, end, index, stop):
         return True
     first = index + 2
     last = stop if tokens[index + 1] == ':' else stop - 1
+    if name in {'start', 'timeout', 'timeout_at'} and tokens[index + 1] == '(':
+        last = min(last, value_end(tokens, end, first, {',', ')'}))
     if name in {'source_budget', 'source_command_deadline'}:
         first = value_end(tokens, end, first, {','}) + 1
+    if last > first and tokens[last - 1] == ',':
+        last -= 1
     if tokens[first:first + 2] == ['Some', '('] and end[first + 1] == last - 1:
         first += 2
         last -= 1
     for module in ('biomcp_test_support', 'wait'):
         if tokens[first:first + 2] == [module, '::']:
             first += 2
-    if last > first and tokens[last - 1] == ',':
-        last -= 1
     if name == 'source_deadlines' and tokens[first] == '[':
         suffix = tokens[end[first] + 1:last]
         return suffix in ([], ['.', 'into', '(', ')']) and all(
@@ -156,14 +173,14 @@ def const_start(tokens, index):
     return index
 
 
-def rust_sites(path, content):
+def rust_sites(path, content, *, external=False):
     matches = [match for match in TOKENS.finditer(content)
                if not match[0].startswith(('//', '/*'))]
     tokens = [match[0] for match in matches]
     end = delimiters(tokens)
     lines = [match.start() for match in re.finditer(r'\n', content)]
     covered = -1
-    for index in test_indexes(path, tokens, end):
+    for index in test_indexes(path, tokens, end, external):
         if index < covered or index + 4 >= len(tokens):
             continue
         line = bisect_right(lines, matches[index].start()) + 1
