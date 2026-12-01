@@ -4577,7 +4577,7 @@ Options:
 
 ```
 
-Page human Complex Portal members. Sources: complex-portal.
+Members of human complexes. Sources: complex-portal.
 Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 

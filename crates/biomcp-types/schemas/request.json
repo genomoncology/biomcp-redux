@@ -2096,7 +2096,7 @@
     },
     {
       "additionalProperties": false,
-      "description": "Page human Complex Portal members.",
+      "description": "Members of human complexes.",
       "properties": {
         "accession": {
           "$ref": "#/$defs/UniProtIsoform",
