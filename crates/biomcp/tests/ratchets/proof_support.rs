@@ -124,7 +124,13 @@ fn check_inventory_counts() -> Check {
     let mut inventory = serde_json::from_str(include_str!("adapter_value_audit.json"))?;
     let entry = audit_sites(&mut inventory)?
         .iter()
-        .find(|entry| entry.get("site").and_then(serde_json::Value::as_str) == Some("file line limit"))
+        .find(|entry| {
+            entry.get("site").and_then(serde_json::Value::as_str) == Some("file line limit")
+                && entry
+                    .get("maximum")
+                    .and_then(serde_json::Value::as_u64)
+                    .is_some_and(|maximum| maximum > 301)
+        })
         .ok_or("missing file limit for proof")?;
     let path = entry
         .get("path")
@@ -146,7 +152,10 @@ fn check_inventory_counts() -> Check {
     let slack = super::source::check(root)
         .expect_err("unused audit allowance passed")
         .to_string();
-    assert!(slack.contains("allowance"), "{slack}");
+    assert!(
+        slack.contains(&format!("measured {}, allowance {maximum}", maximum - 1)),
+        "{slack}"
+    );
     fs::remove_file(root.join(path))?;
     let stale = super::source::check(root)
         .expect_err("allowance for removed file passed")

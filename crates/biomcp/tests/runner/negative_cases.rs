@@ -44,6 +44,16 @@ pub(super) fn cases() -> Vec<(&'static str, &'static str, &'static str)> {
         ("unequal-success", "    mcp: [schema, biomcp.error/5]", "CLI/MCP parity: unequal results"),
         ("no-command", "  - expect: {}", "step requires run, mcp or mcp_call"),
         ("unknown", "    expect: {'/type': {equal: string}}", "unknown assertion operator equal"),
+        (
+            "unexplained-empty",
+            "    expect: {'/status': complete, '/page/total': 0}",
+            "complete empty result requires an asserted notice, hint or reason",
+        ),
+        (
+            "count-is-not-explanation",
+            "    expect: {'/status': {equals: complete}, '/result/items': {count: 0}, '/sources/0/notices': {count: 1}}",
+            "complete empty result requires an asserted notice, hint or reason",
+        ),
         ("empty-operators", "    expect: {'/type': {}}", "assertion object requires an operator"),
         (
             "object-equality-explicit",
