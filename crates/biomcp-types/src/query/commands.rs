@@ -81,7 +81,7 @@ macro_rules! command_types {
                 "protein", "complexes", ProteinRelationQuery, "protein-relation-query", "biomcp.protein-relation-query/2", ProteinRelationQuery,
                 "protein-relation-query", "biomcp.protein-relation-query/2", "biomcp.protein-relation-query/2", 14, Direct
             );
-            /// List the members of a protein complex.
+            /// Page human Complex Portal members.
             ProteinComplexMembers(ProteinComplexMembersQuery) => (
                 "protein", "complex-members", ProteinComplexMembersQuery, "protein-complex-members-query", "biomcp.protein-complex-members-query/2",
                 ProteinComplexMembersQuery, "protein-complex-members-query", "biomcp.protein-complex-members-query/2",

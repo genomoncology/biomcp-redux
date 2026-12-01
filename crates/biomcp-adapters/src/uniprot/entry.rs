@@ -6,7 +6,7 @@ use biomcp_fetch::{Freshness, Leg, RequestError};
 use biomcp_fetch::{Input, Read};
 use serde::{Deserialize, Serialize};
 mod lookup;
-pub use lookup::{Lookup, Scope, lookup};
+pub use lookup::{Lookup, Scope, lookup, lookup_exact};
 pub(super) mod map;
 pub(super) mod raw;
 mod sections_map;

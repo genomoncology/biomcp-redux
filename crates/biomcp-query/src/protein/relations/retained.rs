@@ -39,7 +39,7 @@ pub(super) fn load(
         restart(q, out, mismatch);
         return Ok(None);
     }
-    let result = uniprot::lookup(&leg, q.accession());
+    let result = uniprot::lookup_exact(&leg, q.accession());
     let error = result.as_ref().err().copied();
     out.sources
         .push(status::source(Source::UniProt, leg.finish(), error));

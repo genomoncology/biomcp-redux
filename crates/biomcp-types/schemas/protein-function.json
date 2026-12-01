@@ -308,7 +308,7 @@
         " Native InterPro entry matches.",
         " Native alternative products.",
         " Exact human Complex Portal complex headers.",
-        " STRING partners with scores of 0.4 or higher.",
+        " STRING partners with combined scores of 0.4 or higher.",
         " ChEMBL single-protein target with its assay and activity totals.",
         " Native structure cross-reference links.",
         " One whole native function text record with all source paragraphs.",

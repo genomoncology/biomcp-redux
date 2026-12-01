@@ -19,7 +19,7 @@ biodata::wire_enum! { described
         Isoforms => "isoforms",
         /// Exact human Complex Portal complex headers.
         Complexes => "complexes",
-        /// STRING partners with scores of 0.4 or higher.
+        /// STRING partners with combined scores of 0.4 or higher.
         Interactions => "interactions",
         /// ChEMBL single-protein target with its assay and activity totals.
         Chembl => "chembl",

@@ -169,7 +169,7 @@ pub(super) fn alternative_sequence(
             if reason == Reason::NotFound {
                 sections.sequence = Some(Section::Empty {
                     source: Source::UniProt,
-                    record: biomcp_types::SourceRecord::asked(Some("UniProt"), id),
+                    record: SourceRecord::asked(Some("UniProt"), id),
                 });
                 return None;
             }

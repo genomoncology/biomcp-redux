@@ -196,27 +196,10 @@ fn load(
             None
         };
         let mut source = status::source(q.source(), leg.finish(), error);
-        match error.and_then(status::reason) {
-            Some(Reason::OutOfScope) => {
-                source.set_status(SourceStatus::Skipped(Some(Reason::OutOfScope)));
-                source.guide(match q {
-                    Selection::Domains(_) => {
-                        "BioMCP covers InterPro matches for reviewed human proteins only."
-                    }
-                    _ => "BioMCP covers human Complex Portal complexes only.",
-                });
-            }
-            Some(Reason::NotFound) if matches!(q, Selection::Members(_)) => {
-                source.set_status(SourceStatus::Ok);
-            }
-            _ => {}
-        }
         source.notices.extend(omitted);
-        let state = source.status();
+        let absent = mark_absence(q, &mut source, error.and_then(status::reason));
         out.sources.push(source);
-        if matches!(state, SourceStatus::Skipped(Some(Reason::OutOfScope)))
-            || error.and_then(status::reason) == Some(Reason::NotFound) && state == SourceStatus::Ok
-        {
+        if absent {
             status::item(out, false, false, false);
             return Ok(None);
         }
@@ -235,6 +218,30 @@ fn load(
         (saved, pool.map(|p| p.info))
     };
     Ok(Some(loaded))
+}
+
+fn mark_absence(
+    q: &Selection,
+    source: &mut biomcp_types::SourceOutcome,
+    reason: Option<Reason>,
+) -> bool {
+    match (q, reason) {
+        (_, Some(Reason::OutOfScope)) => {
+            source.set_status(SourceStatus::Skipped(reason));
+            source.guide(match q {
+                Selection::Domains(_) => {
+                    "BioMCP covers InterPro matches for reviewed human proteins only."
+                }
+                _ => "BioMCP covers human Complex Portal complexes only.",
+            });
+            true
+        }
+        (Selection::Members(_), Some(Reason::NotFound)) => {
+            source.set_status(SourceStatus::Ok);
+            true
+        }
+        _ => false,
+    }
 }
 
 fn unintegrated_notice(

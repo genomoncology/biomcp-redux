@@ -16,7 +16,7 @@ fn read(
     if q.isoform.as_str().contains('-') {
         return uniprot::sequence(leg, &q.isoform).absent().map(no_problems);
     }
-    let mapped = match uniprot::lookup(leg, &q.isoform)? {
+    let mapped = match uniprot::lookup_exact(leg, &q.isoform)? {
         uniprot::Lookup::Card(mapped) => mapped,
         uniprot::Lookup::Outside(scope) => {
             super::refuse(out, "isoform", super::scope_message(scope).0);

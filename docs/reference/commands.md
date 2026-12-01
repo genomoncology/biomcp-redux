@@ -2755,7 +2755,7 @@ Select source sections or all bounded first pages; function keeps one whole text
 - `domains`: Source InterPro entry matches.
 - `isoforms`: Source alternative products.
 - `complexes`: Exact human Complex Portal complex headers.
-- `interactions`: STRING partners with scores of 0.4 or higher.
+- `interactions`: STRING partners with combined scores of 0.4 or higher.
 - `chembl`: ChEMBL single-protein target with its assay and activity totals.
 - `structures`: Source structure cross-reference links.
 - `function`: One whole source function text record with all source paragraphs.
@@ -4577,7 +4577,7 @@ Options:
 
 ```
 
-List the members of a protein complex. Sources: complex-portal.
+Page human Complex Portal members. Sources: complex-portal.
 Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
