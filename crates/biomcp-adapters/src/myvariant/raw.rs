@@ -66,6 +66,28 @@ impl Reply for Hit {
 }
 
 impl Hit {
+    pub(super) fn uncertain_genomic_allele(&self) -> bool {
+        use biodata::hgvs::{self, Change, Hgvs, Location, NaBody};
+        let Some((reference, notation)) = self.id.as_str().split_once(':') else {
+            return false;
+        };
+        if !reference.starts_with("chr") || biodata::parse_chromosome(reference).is_err() {
+            return false;
+        }
+        // The source sometimes omits the genomic prefix on published uncertain records.
+        // Use it only to recognize the scope of the returned key.
+        let notation = notation.strip_prefix("g.").unwrap_or(notation);
+        matches!(
+            hgvs::parse(&format!("g.{notation}")).outcome,
+            biodata::Outcome::Parsed(Hgvs { change: Change::Nucleotide(change), .. })
+                if matches!(change.body, NaBody::Edit { location: Location::Uncertain { .. }, .. })
+        )
+    }
+
+    pub(super) fn checked_lookup_hit(&self, query: &str) -> bool {
+        self.matches(query) && (self.check().is_ok() || self.uncertain_genomic_allele())
+    }
+
     pub(super) fn matches(&self, query: &str) -> bool {
         if query.starts_with("rs") {
             self.dbsnp

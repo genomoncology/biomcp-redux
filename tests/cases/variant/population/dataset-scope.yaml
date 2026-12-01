@@ -17,7 +17,8 @@
             "reason": "out-of-scope"
           }
         },
-        "/sources/1/state": "skipped"
+        "/sources/0/source": "gnomad",
+        "/sources/0/reason": "out-of-scope"
       }
     },
     {

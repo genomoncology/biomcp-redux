@@ -151,27 +151,22 @@ fn germline(counts: [u64; 10]) -> ClinVarGermlineCounts {
 pub fn gene_counts(leg: &Leg<'_>, gene_id: u32) -> Result<ClinVarGeneCounts, RequestError> {
     let base = format!("{gene_id}[gid]");
     let plp = format!("{base} AND ({P} OR {LP})");
-    let reviews: Vec<String> = REVIEW
-        .iter()
-        .map(|status| format!("{plp} AND \"{status}\"[rvst]"))
-        .collect();
     let (build, updated) = info(leg)?;
     let mut numbers = [0u64; 10];
-    for (number, term) in numbers.iter_mut().zip(count_terms(&base, &plp)) {
-        *number = count(leg, &term)?;
-    }
-    let mut lists = Vec::new();
-    for term in &reviews {
-        let (total, mut found) = ids(leg, term, 0)?;
-        // Later pages for a status listing more than one page of records.
-        for page in 1..total.div_ceil(ID_PAGE) {
-            found.extend(ids(leg, term, page * ID_PAGE)?.1);
+    numbers[0] = count(leg, &base)?;
+    if numbers[0] != 0 {
+        for (number, term) in numbers.iter_mut().zip(count_terms(&base, &plp)).skip(1) {
+            *number = count(leg, &term)?;
         }
-        lists.push((total, found));
     }
     let [records, p, lp, both, .., grch38] = numbers;
     let germline = germline(numbers);
     let total = (p + lp).saturating_sub(both);
+    let lists = if records == 0 {
+        Vec::new()
+    } else {
+        review_lists(leg, &plp)?
+    };
     let review = review_counts(leg, &lists, total)?;
     Ok(ClinVarGeneCounts {
         build,
@@ -189,4 +184,18 @@ pub fn gene_counts(leg: &Leg<'_>, gene_id: u32) -> Result<ClinVarGeneCounts, Req
         pathogenic_or_likely_grch38: grch38,
         pathogenic_or_likely_review: review,
     })
+}
+
+fn review_lists(leg: &Leg<'_>, plp: &str) -> Result<Vec<(u64, Vec<u64>)>, RequestError> {
+    REVIEW
+        .iter()
+        .map(|status| {
+            let term = format!("{plp} AND \"{status}\"[rvst]");
+            let (total, mut found) = ids(leg, &term, 0)?;
+            for page in 1..total.div_ceil(ID_PAGE) {
+                found.extend(ids(leg, &term, page * ID_PAGE)?.1);
+            }
+            Ok((total, found))
+        })
+        .collect()
 }

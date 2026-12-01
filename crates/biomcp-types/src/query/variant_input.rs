@@ -17,7 +17,7 @@ enum InputKind {
     Chromosome,
     Coordinates { hgvs: String, single_base: bool },
     Protein(Box<(crate::GeneSymbol, super::ProteinQuery)>),
-    CivicProfile,
+    CivicProfile { id: Option<u64> },
 }
 /// Namespace selected solely from the published identifier form.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -96,7 +96,7 @@ impl VariantInput {
                 kind: InputKind::ClinvarAssertion(assertion),
             });
         }
-        if let Some(pair) = super::variant_search::parse_shorthand(value) {
+        if let Some(pair) = super::variant_shorthand::parse_shorthand(value) {
             return Ok(Self {
                 text: crate::Text::new(value).map_err(|_| Error::VariantInputInvalid)?,
                 kind: InputKind::Protein(Box::new(pair)),
@@ -113,22 +113,39 @@ impl VariantInput {
         }
         Ok(Self {
             text,
-            kind: InputKind::CivicProfile,
+            kind: InputKind::CivicProfile { id: None },
         })
     }
 
     pub(super) fn for_get(mut self, civic_only: bool) -> Result<Self, Error> {
         let numeric = self.as_str().bytes().all(|b| b.is_ascii_digit());
         if civic_only && (numeric || self.protein().is_some()) {
-            if numeric && self.as_str().parse::<i32>().ok().is_none_or(|id| id <= 0) {
-                return Err(Error::VariantInputInvalid);
-            }
-            self.kind = InputKind::CivicProfile;
+            let id = if numeric {
+                let id = self
+                    .as_str()
+                    .parse::<i32>()
+                    .map_err(|_| Error::VariantInputInvalid)?;
+                if id <= 0 {
+                    return Err(Error::VariantInputInvalid);
+                }
+                Some(id as u64)
+            } else {
+                None
+            };
+            self.kind = InputKind::CivicProfile { id };
         }
-        if !civic_only && matches!(self.kind, InputKind::CivicProfile) {
+        if !civic_only && matches!(self.kind, InputKind::CivicProfile { .. }) {
             return Err(Error::VariantInputInvalid);
         }
         Ok(self)
+    }
+
+    /// Checked numeric CIViC molecular-profile ID, when the request selected one.
+    pub fn civic_profile_id(&self) -> Option<u64> {
+        match self.kind {
+            InputKind::CivicProfile { id } => id,
+            _ => None,
+        }
     }
 
     pub(super) fn protein(&self) -> Option<&(crate::GeneSymbol, super::ProteinQuery)> {
@@ -288,7 +305,7 @@ impl VariantInput {
             InputKind::Id(_) | InputKind::ClinvarAssertion(_) => VariantNamespace::Unsupported,
             InputKind::Hgvs(_) => VariantNamespace::Hgvs,
             InputKind::Protein(_) => VariantNamespace::Protein,
-            InputKind::CivicProfile => VariantNamespace::CivicProfile,
+            InputKind::CivicProfile { .. } => VariantNamespace::CivicProfile,
             InputKind::Chromosome | InputKind::Coordinates { .. } => VariantNamespace::Chromosome,
         }
     }
