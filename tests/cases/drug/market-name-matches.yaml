@@ -2,6 +2,9 @@ feature: drug-markets
 story: A market row reports zero matches for a requested brand absent from Drugs@FDA, with a runnable follow-up for the ingredient actually searched. The ingredient and direct brand lookups each keep the FDA product's identity, status and count.
 live_check: public
 replay: drug/market-name-matches
+config:
+  mcp_tool_mode: typed
+  mcp_typed_output_schema: true
 steps:
   - run: [get, drug, Hefiya, markets, --source, drugsfda]
     exit: 1
