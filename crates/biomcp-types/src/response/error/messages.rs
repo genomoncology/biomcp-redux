@@ -293,5 +293,5 @@ singleton! {
         Band => "use: --band", Dropped => "dropped in 1.0", Expression => "use: expression", Drug => "moved to the drug entity",
  Diagnostic => "moved to the diagnostic entity", PoolExpired => "pool expired; restart the search",
  PoolMismatch => "pool selectors do not match this search"
-    }
+    }; as_str
 }
