@@ -29,7 +29,8 @@ Finding F19 (fixture concentration, CIViC reach floor) and the step 7 grades of 
 
 ## Keeps
 
-- Keeps: No floor lowered.
+- Keeps: the historical CIViC table-eligibility floors.
+- PM decision (2026-12-01): measure observed reach separately from table eligibility. Use a pinned, class-stratified cohort of expected evidence IDs and count the distinct IDs actually returned by each public route. Report both denominators. A missing eligible ID must lower observed reach and fail its check.
 
 ## Defers
 
