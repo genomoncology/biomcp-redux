@@ -1,12 +1,12 @@
 //! Native min and base tiers; complete bounded collections stay in the shared cache.
-use super::SPEC;
+use super::{SPEC, collection_reply::Collection};
 use crate::{Mapped, mapped::Problems, pgx_sources::Native as NativeRow, raw::Field};
 use biodata::{
     ClinPgxAccession, GeneSymbol, PgxAnnotationDetail, PgxAnnotationHeader, PgxAnnotationReference,
 };
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, Reply, RequestError};
 use biomcp_fetch::{Input, Read};
-use biomcp_types::{PgxAnnotationGet, PgxAnnotationKind, PgxGet, PgxSearch, Reason};
+use biomcp_types::{PgxAnnotationGet, PgxAnnotationKind, PgxGet, PgxSearch};
 use serde::Deserialize;
 /// Bounded whole native collection with no claimed server-wide total.
 #[derive(Debug, Deserialize)]
@@ -25,6 +25,7 @@ impl<T: serde::de::DeserializeOwned> Reply for Native<T> {
         }
     }
 }
+
 fn collection<T: serde::de::DeserializeOwned + NativeRow>(
     leg: &Leg<'_>,
     path: &'static str,
@@ -34,25 +35,21 @@ fn collection<T: serde::de::DeserializeOwned + NativeRow>(
     let endpoint = SPEC
         .get(path)
         .fresh(Freshness::Days(1))
-        .bytes(4 * 1024 * 1024);
-    let reply = leg.call(
-        &endpoint,
-        Input::Params(&[
-            (selector.0, Arg::Text(selector.1)),
-            ("view", Arg::Text("min")),
-        ]),
-        Read::json().check(&|_| Ok(())).cache_if(&|_| true),
-    );
-    let data: Vec<Field<T>> = match reply {
-        Err(RequestError::Source(error))
-            if error.status == Some(404) && error.reason == Reason::NotFound =>
-        {
-            Vec::new()
-        }
-        other => {
-            let body: Native<Vec<Field<T>>> = other?.value;
-            body.data
-        }
+        .bytes(4 * 1024 * 1024)
+        .json_absence();
+    let reply: Collection<T> = leg
+        .call(
+            &endpoint,
+            Input::Params(&[
+                (selector.0, Arg::Text(selector.1)),
+                ("view", Arg::Text("min")),
+            ]),
+            Read::json(),
+        )?
+        .value;
+    let data = match reply {
+        Collection::Success(rows) => rows,
+        Collection::Fail(_) => Vec::new(),
     };
     let mut cx = Problems {
         source: biomcp_types::Source::ClinPgx,

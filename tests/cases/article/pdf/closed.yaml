@@ -1,7 +1,7 @@
 {
   "live_check": "synthetic",
   "feature": "article-pdf",
-  "story": "Inspect a publisher link and save only to an explicit destination.",
+  "story": "An article with no open PDF reports the same scope on the article card and the save route.",
   "replay": "article/pdf/closed",
   "steps": [
     {
@@ -14,6 +14,23 @@
       "expect": {
         "/result/items/0/sections/pdf/state": "unavailable",
         "/result/items/0/sections/pdf/reason": "not-open"
+      }
+    },
+    {
+      "run": [
+        "article",
+        "pdf",
+        "17611497",
+        "--save",
+        "unavailable.pdf"
+      ],
+      "exit": 1,
+      "expect": {
+        "/status": "absent",
+        "/result/file/reason": "not-open",
+        "/sources/0/source": "semantic-scholar",
+        "/sources/0/state": "skipped",
+        "/sources/0/reason": "not-open"
       }
     }
   ]
