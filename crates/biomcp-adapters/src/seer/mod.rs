@@ -93,6 +93,14 @@ pub struct Page<T> {
     /// Publisher code labels for required statistic selectors; empty for statistic pages.
     pub selectors: Box<[biodata::StatisticSelector]>,
 }
+/// A filtered site page and the publisher's unfiltered site count.
+#[derive(Debug)]
+pub struct CatalogPage {
+    /// Matching sites and returned selector metadata.
+    pub page: Page<DiseaseSite>,
+    /// Site entries before applying the local name filter.
+    pub catalog_total: usize,
+}
 /// Publisher policy shared by health, admission and response outcomes.
 pub static SPEC: SourceSpec = SourceSpec {
     destinations: biomcp_fetch::Destinations::Primary,
@@ -113,7 +121,7 @@ const CATALOG: Endpoint = SPEC.get("/get_var_formats.php").fresh(Freshness::Days
 pub(crate) const SITE_SCOPE: &str = "The requested site code is outside the SEER Explorer cancer-site catalog used for incidence and survival.";
 /// Read the native catalog without selecting an ontology mapping.
 pub fn catalog(leg: &Leg<'_>, limit: u32, offset: u32) -> Result<Page<DiseaseSite>, RequestError> {
-    catalog_named(leg, None, limit, offset)
+    catalog_named(leg, None, limit, offset).map(|catalog| catalog.page)
 }
 /// Filter the full publisher catalog before local paging; no guessed identities.
 pub fn catalog_named(
@@ -121,8 +129,9 @@ pub fn catalog_named(
     text: Option<&str>,
     limit: u32,
     offset: u32,
-) -> Result<Page<DiseaseSite>, RequestError> {
+) -> Result<CatalogPage, RequestError> {
     let (mut raw, metadata) = read_catalog(leg)?;
+    let catalog_total = raw.sites.len();
     if let Some(text) = text {
         let text = text.trim().to_lowercase();
         raw.sites.retain(|site| {
@@ -184,11 +193,14 @@ pub fn catalog_named(
             refusals = crate::Refusal::Refused;
         }
     }
-    Ok(Page {
-        window: crate::NativeWindow::new(rows, offset, limit, Some(total), received, refusals),
-        metadata,
-        problems: problems.list,
-        selectors,
+    Ok(CatalogPage {
+        page: Page {
+            window: crate::NativeWindow::new(rows, offset, limit, Some(total), received, refusals),
+            metadata,
+            problems: problems.list,
+            selectors,
+        },
+        catalog_total,
     })
 }
 fn read_catalog(leg: &Leg<'_>) -> Result<(raw::Catalog, ReplyMetadata), RequestError> {

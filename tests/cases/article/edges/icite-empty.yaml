@@ -12,6 +12,7 @@ steps:
       /result/items: []
       /sources/0/source: icite
       /sources/0/state: ok
+      /sources/0/notices/0/message: iCite lists no citing papers for PMID 30010954.
   - mcp_call:
       name: article
       arguments:
@@ -24,6 +25,7 @@ steps:
       /status: absent
       /sources/0/source: icite
       /sources/0/state: ok
+      /sources/0: {omits: [notices]}
   - mcp_call:
       name: article
       arguments:
