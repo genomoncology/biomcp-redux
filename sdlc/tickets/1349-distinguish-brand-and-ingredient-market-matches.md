@@ -1,6 +1,7 @@
 # 1349 — distinguish-brand-and-ingredient-market-matches
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: ad8cfc3a752defb62e349ecf76eff9f1ef571e09
 
 Milestone: 10
 

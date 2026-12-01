@@ -62,6 +62,11 @@ impl DrugMarketsGet {
             source: None,
         })
     }
+    /// Restrict the lookup to one market's source.
+    pub fn for_source(mut self, source: DrugSource) -> Result<Self, QueryInvalid> {
+        self.0.source = Some(source);
+        self.0.try_into()
+    }
 }
 
 /// One row per market read, in the order drugsfda, ema, who-pq; `--source` reads one market.

@@ -9,9 +9,9 @@ use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_adapters::drugsfda;
 use biomcp_types::{
-    DrugGet, DrugHeader, DrugMarket, DrugMarketState, DrugMarkets, DrugMarketsGet, DrugSearch,
-    DrugSection, DrugSource, Reason, ReplyBody, ReplyData, Request, Section, Source, SourceState,
-    SourceStatus, Status, StepKind,
+    DrugGet, DrugHeader, DrugMarket, DrugMarketState, DrugMarkets, DrugMarketsGet, DrugNameMatch,
+    DrugSearch, DrugSection, DrugSource, Reason, ReplyBody, ReplyData, Request, Section, Source,
+    SourceState, SourceStatus, Status, StepKind,
 };
 
 pub(crate) fn get(cx: &Ctx<'_>, query: &DrugMarketsGet) -> Outcome {
@@ -107,6 +107,9 @@ fn fda(cx: &Ctx<'_>, name: &Text, out: &mut Outcome) -> DrugMarket {
         }
         return unanswered(row, &sub, Source::Drugsfda);
     };
+    if !requested_name(&mut row, &card.header, name, out, cx.fresh) {
+        return row;
+    }
     fda_application(cx, name, &card.header, row, out)
 }
 
@@ -117,7 +120,6 @@ fn fda_application(
     mut row: DrugMarket,
     out: &mut Outcome,
 ) -> DrugMarket {
-    resolution(&mut row, header);
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&drugsfda::SPEC, deadline).fresh(cx.fresh);
@@ -189,7 +191,9 @@ fn ema(cx: &Ctx<'_>, name: &Text, out: &mut Outcome) -> DrugMarket {
     else {
         return unanswered(row, &sub, Source::Ema);
     };
-    resolution(&mut row, &body.identity);
+    if !requested_name(&mut row, &body.identity, name, out, cx.fresh) {
+        return row;
+    }
     row.state = DrugMarketState::Found;
     row.record = text(&body.identity.id.to_string(), Source::Ema, "record", out);
     row.name = body.identity.name.clone();
@@ -238,12 +242,38 @@ fn unanswered(mut row: DrugMarket, sub: &Outcome, source: Source) -> DrugMarket 
     row
 }
 
-/// The name lookup's own count and ranking rule.
-fn resolution(row: &mut DrugMarket, header: &DrugHeader) {
-    if let Some(resolution) = &header.name_resolution {
+/// A source-stated retry can return a record for a different name. Keep that lookup runnable
+/// and count only matches for the requested name in this row.
+fn requested_name(
+    row: &mut DrugMarket,
+    header: &DrugHeader,
+    name: &Text,
+    out: &mut Outcome,
+    fresh: bool,
+) -> bool {
+    let Some(resolution) = &header.name_resolution else {
+        return true;
+    };
+    if DrugNameMatch::same_identity(resolution.input.as_str(), name.as_str()) {
         row.matches = Some(resolution.total);
         row.choice = Some(resolution.ranking.clone());
+        return true;
     }
+    row.matches = Some(0);
+    let source = row.source.source();
+    if let Some(query) = crate::next::checked(
+        DrugMarketsGet::new(resolution.input.clone()).for_source(row.source),
+        source,
+        &mut out.problems,
+    ) {
+        out.next.push(crate::next::Step::run(
+            StepKind::Disambiguate,
+            &[source],
+            Request::GetDrugMarkets(query),
+            fresh,
+        ));
+    }
+    false
 }
 
 /// Keep each source read, attribution and problem once, and the sync steps of a market's read.
