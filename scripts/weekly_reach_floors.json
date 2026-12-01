@@ -120,8 +120,8 @@
     "autosome/snv/genome-only": [8, 8],
     "autosome/snv/joint": [8, 8],
     "sex-chromosome/other-small-variant/exome-only": [8, 8],
-    "sex-chromosome/other-small-variant/genome-only": [2, 8],
-    "sex-chromosome/other-small-variant/joint": [2, 8],
+    "sex-chromosome/other-small-variant/genome-only": [8, 8],
+    "sex-chromosome/other-small-variant/joint": [8, 8],
     "sex-chromosome/snv/exome-only": [8, 8],
     "sex-chromosome/snv/genome-only": [8, 8],
     "sex-chromosome/snv/joint": [8, 8]

@@ -107,6 +107,8 @@ class WeeklyReachCensusTest(unittest.TestCase):
             ("fda", "biosimilar-name", 1),
             ("fda", "cell-therapy-label", 1),
             ("fda", "large-pma", 1),
+            ("gnomad", "sex-chromosome/other-small-variant/genome-only", 8),
+            ("gnomad", "sex-chromosome/other-small-variant/joint", 8),
             ("gwas", "unpublished-studies", 8),
         ):
             label = f"{source}/{group}"
