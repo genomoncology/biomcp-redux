@@ -86,7 +86,7 @@ The `value.unknown` membership and method problems identify facts the structured
 
 ## Disease IDs read through MONDO
 
-`get disease ORPHA:115` and `get disease OMIM:121050` read the MONDO record whose cross-references state that code, and `alias` names the cross-reference row used. Gene and phenotype sections read Monarch for that MONDO record, and a MyDisease notice names the mapping. The mapping is MONDO's cross-reference, not Orphanet's own mapping relation, so the MONDO record may be broader than the code asked for, such as a group for a subtype code. A MONDO record that MONDO marks obsolete is still returned, with a notice naming any replacement MONDO gives.
+`get disease ORPHA:115` and `get disease OMIM:121050` read the MONDO record whose cross-references state that code, and `alias` names the cross-reference row used. Gene and phenotype sections read Monarch for that MONDO record, and a MyDisease notice names the mapping. The mapping is MONDO's cross-reference, not Orphanet's own mapping relation, so the MONDO record may be broader than the code asked for, such as a group for a subtype code. An obsolete MONDO record returns `partial` with a notice. If the source names a replacement, the reply offers a command to read it. When Monarch marks a disease obsolete, BioMCP checks OLS for a stated replacement and offers the same section for that ID.
 
 ## Orphanet prevalence
 
