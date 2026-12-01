@@ -19,6 +19,8 @@ const CATALOG: Bundle<raw::CatalogRow> = Bundle {
     row: PhantomData,
 };
 
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&CATALOG];
+
 /// Acquire a native catalog while preserving the last good catalog on refusal.
 /// The second value reports stale serving from the retained active catalog.
 pub fn sync(fetch: &Fetch) -> Result<(crate::Mapped<SyncResult>, bool), RequestError> {
