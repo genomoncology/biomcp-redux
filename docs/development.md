@@ -6,7 +6,7 @@ Run `make schema-release-check` to compare the generated schemas with the record
 
 Use the shared `machine_wait` helper for wall-clock guards around test setup, readiness, I/O, process exit and cleanup. It multiplies the base duration by `BIOMCP_TEST_WAIT_MULTIPLIER` (default 2, minimum 1). Set a larger multiplier when the host is heavily shared. Poll intervals and simulated-clock advances do not set wall-clock limits. Product deadlines and the bounds used to assert them stay fixed. Start a product deadline after unrelated setup finishes and synchronize on readiness where possible.
 
-`make stress` repeats real-time and multi-process checks offline under CPU load at 1.5 times the job's booked cores. Run affected entries with `make stress STRESS_ARGS="--only fetch/retries"` and list selectors with `make stress STRESS_ARGS=--list`. A failure stops the run. `make ratchets` checks new test wait sites, and `python3 scripts/check_test_waits.py --audit` lists their current source lines and classifications.
+`make stress` is the long suite for those tests: it repeats every real-time and multi-process check offline under CPU load at 1.5 times the job's booked cores, and the first failure ends the run. It runs at final release. A ticket that adds or changes such a test runs only that check, for example `make stress STRESS_ARGS="--only fetch/retries"`; `make stress STRESS_ARGS=--list` shows the names. A failure is never retried: fix or delete the test, or fix the product. `make ratchets` checks new test wait sites, and `python3 scripts/check_test_waits.py --audit` lists their current source lines and classifications.
 
 ## Compare replies while restructuring
 

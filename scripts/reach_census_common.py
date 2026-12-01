@@ -12,11 +12,10 @@ from urllib.request import Request, urlopen
 
 from nightly_live_check import PASSED_ENVIRONMENT, RETRY_WAIT
 
-import sys as _sys
-from pathlib import Path as _Path
+import sys
 
-_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
-from release.test_wait import machine_wait  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
 
 MAX_SOURCE_BYTES = 64 * 1024 * 1024
 SAMPLE_SIZE = 8

@@ -8,11 +8,10 @@ import sys
 import textwrap
 from capture_outcome import Kind, Outcome, classify, comparison_eligible
 
-import sys as _sys
-from pathlib import Path as _Path
+from pathlib import Path
 
-_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
-from release.test_wait import machine_wait  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
 
 def setup(root):
  global ROOT,OUT,PLAN,ENVNAMES,BINARY,SHA,POLICY,PORT,CAPS,COUNTS,LOCK,PHYSICAL,LOCAL,CACHE,FAILED,CURRENT,COMMANDS,RUNNING,ALLOWED,LABELS,CHEMBL,PAGES,LAST,BASES,OVERRIDES

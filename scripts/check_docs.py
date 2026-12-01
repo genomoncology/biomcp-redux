@@ -15,11 +15,7 @@ from parity import LEDGER_END, LEDGER_START, UPGRADE_END, UPGRADE_START, rows, t
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from release.tools import check as check_manifest_tools, check_read_only  # noqa: E402
 
-import sys as _sys
-from pathlib import Path as _Path
-
-_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
-from release.test_wait import machine_wait  # noqa: E402
+from release.test_wait import machine_wait
 
 
 def architecture(root):

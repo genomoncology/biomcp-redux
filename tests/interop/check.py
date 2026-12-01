@@ -11,11 +11,8 @@ from pathlib import Path
 
 from mcp import Client, StdioServerParameters
 
-import sys as _sys
-from pathlib import Path as _Path
-
-_sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from release.test_wait import machine_wait  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from release.test_wait import machine_wait
 
 CURRENT = "2026-07-28"
 LEGACY = "2025-11-25"

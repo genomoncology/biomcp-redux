@@ -11,11 +11,11 @@ from urllib.request import urlopen
 
 from nightly_live_check import PASSED_ENVIRONMENT, build
 
-import sys as _sys
-from pathlib import Path as _Path
+import sys
+from pathlib import Path
 
-_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
-from release.test_wait import machine_wait  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
 
 MECHANISMS = 'https://www.ebi.ac.uk/chembl/api/data/mechanism.json'
 PAGE_SIZE = 100

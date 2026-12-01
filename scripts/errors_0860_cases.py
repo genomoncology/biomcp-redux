@@ -5,11 +5,10 @@ import subprocess
 import sys
 import tempfile
 
-import sys as _sys
-from pathlib import Path as _Path
+from pathlib import Path
 
-_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
-from release.test_wait import machine_wait  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
 
 RECORD = {"normalize-car-reason", "normalize-mutalyzer-reason", "normalize-vv-reason", "study-cna-profile"}
 PMIDS = [str(30000000 + n) for n in range(21)]
