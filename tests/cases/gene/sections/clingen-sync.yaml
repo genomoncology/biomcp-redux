@@ -12,8 +12,8 @@
       "expect": {
         "/status": "complete",
         "/query/source": "clingen",
-        "/result/rows": 537,
-        "/result/bytes": 106948,
+        "/result/rows": 542,
+        "/result/bytes": 107885,
         "/sources/0/source": "clingen"
       }
     }
