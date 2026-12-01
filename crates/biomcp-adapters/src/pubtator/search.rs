@@ -111,11 +111,9 @@ pub fn query_term(
 }
 
 /// Explain the identity required by the native PubTator gene selector.
-pub fn gene_scope() -> biomcp_types::SourceOutcome {
-    let mut outcome = crate::registry::outcome(
-        Source::PubTator,
-        biomcp_types::SourceStatus::Skipped(Some(biomcp_types::Reason::OutOfScope)),
-    );
+pub fn gene_scope(outcome: &mut biomcp_types::SourceOutcome) {
+    outcome.set_status(biomcp_types::SourceStatus::Skipped(Some(
+        biomcp_types::Reason::OutOfScope,
+    )));
     outcome.guide("PubTator gene searches require a gene with a checked NCBI Gene ID.");
-    outcome
 }

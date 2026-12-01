@@ -135,11 +135,13 @@ impl Raw {
         };
         let row = row.as_ref()?;
         let ids = if references {
-            &row.cited_pmids
+            row.cited_pmids.as_ref()?.as_ref()?.as_slice()
         } else {
-            &row.cited_by_pmids
+            let CitingList::Supplied { ids } = &row.citing else {
+                return None;
+            };
+            ids.as_ref()?.as_deref().unwrap_or(&[])
         };
-        let ids = ids.as_ref()?.as_ref()?;
         let mut seen = BTreeSet::new();
         biomcp_fetch::Identities::bounded(
             "pmid",
@@ -197,20 +199,22 @@ impl Reply for Raw {
 struct Row {
     pmid: Id,
     cited_by_pmid_count: Option<Field<u64>>,
-    #[serde(default, deserialize_with = "citing_ids")]
-    cited_by_pmids: Option<Field<Vec<Id>>>,
+    #[serde(flatten)]
+    citing: CitingList,
     cited_pmids: Option<Field<Vec<Id>>>,
     citing_clinical_pmids: Option<Field<Vec<Id>>>,
     rcr: Option<Field<FiniteNumber>>,
     rcr_is_provisional: Option<Field<bool>>,
 }
 // iCite sends null for an uncited paper. An omitted field still means unknown.
-fn citing_ids<'de, D: serde::Deserializer<'de>>(
-    decoder: D,
-) -> Result<Option<Field<Vec<Id>>>, D::Error> {
-    Ok(Some(
-        Option::<Field<Vec<Id>>>::deserialize(decoder)?.unwrap_or_else(|| Field::Value(Vec::new())),
-    ))
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum CitingList {
+    Supplied {
+        #[serde(rename = "citedByPmids")]
+        ids: Field<Option<Vec<Id>>>,
+    },
+    Omitted {},
 }
 fn distinct(ids: Vec<Id>) -> Vec<Pmid> {
     let mut seen = BTreeSet::new();
@@ -224,7 +228,11 @@ impl Row {
         let mut problems = Vec::new();
         let id = self.pmid.0;
         let count = field(self.cited_by_pmid_count, id, "cited_by", &mut problems);
-        let citing = field(self.cited_by_pmids, id, "cited_by", &mut problems).map(distinct);
+        let citing = match self.citing {
+            CitingList::Supplied { ids } => field(Some(ids), id, "cited_by", &mut problems)
+                .map(|ids| distinct(ids.unwrap_or_default())),
+            CitingList::Omitted {} => None,
+        };
         let references = field(self.cited_pmids, id, "references", &mut problems).map(distinct);
         let clinical = field(
             self.citing_clinical_pmids,

@@ -28,7 +28,8 @@ pub(super) fn create<'a>(
     );
     *deadline = super::consume(*deadline, started, leg.remaining());
     let error = result.as_ref().err().copied();
-    let mut source = source(leg.finish(), error);
+    let mut source = status::source(Source::SemanticScholar, leg.finish(), error);
+    scope(&mut source);
     let Window {
         mut items,
         count,
@@ -90,11 +91,7 @@ pub(super) fn create<'a>(
     });
     Ok(Some(items))
 }
-pub(super) fn source(
-    report: biomcp_fetch::LegReport,
-    error: Option<RequestError>,
-) -> biomcp_types::SourceOutcome {
-    let mut source = status::source(Source::SemanticScholar, report, error);
+pub(super) fn scope(source: &mut biomcp_types::SourceOutcome) {
     if source.reason == Some(Reason::OutOfScope) {
         source.set_status(biomcp_types::SourceStatus::Skipped(Some(
             Reason::OutOfScope,
@@ -104,7 +101,6 @@ pub(super) fn source(
              The source did not make this paper's references available.",
         );
     }
-    source
 }
 
 struct Window {

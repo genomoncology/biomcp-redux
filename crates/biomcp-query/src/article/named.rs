@@ -47,11 +47,14 @@ pub(super) fn pubtator<'a>(
     deadline: Deadline<'a>,
 ) -> ResultLeg {
     if query.gene().is_some() && entrez.is_none() && !cx.fetch.disabled(Source::PubTator) {
+        let mut outcome =
+            biomcp_adapters::registry::outcome(Source::PubTator, biomcp_types::SourceStatus::Ok);
+        pubtator::gene_scope(&mut outcome);
         return ResultLeg {
             dropped: false,
             problems: Vec::new(),
             source: ArticleSource::Pubtator,
-            outcome: pubtator::gene_scope(),
+            outcome,
             items: Vec::new(),
             dois: Vec::new(),
             elapsed: Default::default(),
