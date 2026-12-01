@@ -149,3 +149,35 @@ pub(super) fn status_only_404_entry_cannot_answer_a_json_absence_read() {
         "a status-only 404 entry must not stand in for a checked absence"
     );
 }
+
+#[test]
+fn failed_invalidation_removal_cannot_reuse_an_unchecked_stale_entry() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("cache.sqlite");
+    let server = Server::new();
+    let spec = spec(&server, KeyUse::None);
+    let fetch = Fetch::open(config(&path)).unwrap();
+    let endpoint = spec.get("/answer").fresh(Freshness::Hours(1));
+    exchange(&server, 200, r#"{"answer":true}"#, || {
+        get(&fetch, spec, &endpoint, &[])
+    })
+    .unwrap();
+    let connection = Connection::open(&path).unwrap();
+    connection
+        .execute(
+            "UPDATE reply SET body=?1, fresh_until=0",
+            [b"{}".as_slice()],
+        )
+        .unwrap();
+    connection.execute_batch("BEGIN IMMEDIATE").unwrap();
+    let (result, report) = exchange(&server, 400, "rejected", || {
+        let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(2))));
+        let result = leg
+            .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
+            .map(|received| received.value);
+        (result, leg.finish())
+    });
+    assert_eq!(source(result.unwrap_err()).reason, Reason::Rejected);
+    assert_eq!(report.cache_problems, [CacheError::Busy]);
+    assert!(!report.stale);
+}
