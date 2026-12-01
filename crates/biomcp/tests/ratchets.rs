@@ -37,6 +37,8 @@ mod source_declarations;
 mod spellings;
 #[path = "ratchets/transport_sources.rs"]
 mod transport_sources;
+#[path = "ratchets/unread_replies.rs"]
+mod unread_replies;
 
 #[path = "ratchets/required.rs"]
 mod required;
@@ -56,6 +58,7 @@ fn check(root: &Path) -> Check {
         noncommercial_replies::check(root),
         noncommercial_replies::ids(root),
         openfda_owner::check(root),
+        unread_replies::check(root),
     ])
 }
 

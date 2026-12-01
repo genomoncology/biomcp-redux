@@ -6,9 +6,9 @@ The inventory starts with tracked `<replay>/<source>/<request hash>.json` paths 
 
 For the remaining roots, the search followed exact paths, source file references, and paths assembled from names in code or data loaded by the proof runner. The introducing commits and adjacent READMEs helped locate former readers. General fixture traversal for licensing, packaging, or structure does not count as a behavioral reader. The license proof's explicit PMC evidence reference counts because it depends on that particular reply.
 
-Each `None` entry identifies the data removed. Three entries identify a specific source directory so the other recordings under that path stay available. The shared results README documents the retained card recordings. The audit concerns replay directories and preserves provenance and sidecars for retained recordings.
+Each `None` entry identifies the data removed. Five entries identify a specific source directory so the other recordings under that path stay available. The shared results README documents the retained card recordings. The audit concerns replay directories and preserves provenance and sidecars for retained recordings.
 
-A static ratchet would need an independently maintained list of paths that code constructs, including the key-check statuses, PDF failure names, and saved-search snapshots. A cheap literal-reference or parent-path check would misclassify those readers and the nested SEER recordings. The existing case and proof runs verify the preserved readers.
+The `unread_replies` check in `make ratchets` keeps this true. It fails on a folder of recordings that no case replay, quoted path or quoted `replies/` path names. A parent path never names a child folder, so the nested SEER and eligibility recordings stay separate. Folders that code reaches by joining a name at runtime, such as the key-check statuses, PDF failure names and saved-search snapshots, are listed with their code in the check itself. The check works per folder: a reader of one source folder counts for its siblings, so source folders such as `trial/gene/ctgov` were found by this audit, not by the check.
 
 ## Readers outside declared case replays
 
@@ -79,17 +79,17 @@ Paths in the first column are relative to `tests/replies`.
 | `gene/pathways/synthetic-error-200` | None. |
 | `gene/pathways/synthetic-mixed` | None. |
 | `gene/pathways/synthetic-union` | None. |
-| `gene/protein` | `crates/biomcp-adapters/tests/mapped_refusals/records.rs` |
+| `gene/protein` | None for its hgnc, mygene and uniprot source directories. `crates/biomcp-adapters/tests/mapped_refusals/records.rs` reads only the separate synthetic-optional directory. |
 | `gene/protein/synthetic-optional` | `crates/biomcp-adapters/tests/mapped_refusals/records.rs` |
 | `gene/synthetic-429` | None. |
 | `gwas/deadline` | None. |
-| `hgnc` | `crates/biomcp/tests/runner/source_queries.rs` |
+| `hgnc` | `crates/biomcp-adapters/tests/batch_bounds.rs` |
 | `interpro/deadline` | None. |
 | `key-check/could-not-check` | crates/biomcp/tests/runner/key_check.rs joins the status in provider(). |
 | `key-check/rejected` | crates/biomcp/tests/runner/key_check.rs joins the status in provider(). |
 | `key-check/working` | crates/biomcp/tests/runner/key_check.rs joins the status in provider() and hosted(). |
 | `local/health-budget` | `crates/biomcp/tests/runner/configuration.rs` |
-| `mygene` | `crates/biomcp-adapters/tests/batch_bounds.rs`, `crates/biomcp-adapters/tests/mapped_refusals/families.rs` |
+| `mygene` | None for `mygene/mygene`. `crates/biomcp-adapters/tests/batch_bounds.rs` and `crates/biomcp-adapters/tests/mapped_refusals/families.rs` read only the separate synthetic-twochunks directory. |
 | `mygene/synthetic-twochunks` | `crates/biomcp-adapters/tests/batch_bounds.rs`, `crates/biomcp-adapters/tests/mapped_refusals/families.rs` |
 | `orcid/translated-title` | `crates/biomcp-adapters/tests/mapped_refusals/source_pages.rs` |
 | `paging/walks/gwas` | crates/biomcp/tests/runner/offset_walks.rs reads the replay declared in offset_walks.json. |
