@@ -7,6 +7,7 @@
 use biomcp_adapters::registry;
 use biomcp_fetch::{Fetch, FetchConfig, Mode};
 use biomcp_test_support::network_stub::Stub;
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{Reason, Source, SourceState};
 use std::{path::Path, time::Duration};
 
@@ -39,7 +40,7 @@ fn capture(root: &Path) -> std::path::PathBuf {
     let spec = &biomcp_adapters::mygene::SPEC;
     registry::probe(
         spec,
-        &fetch.leg(spec, fetch.deadline(Duration::from_secs(20))),
+        &fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(20)))),
     )
     .unwrap();
     let files: Vec<_> = std::fs::read_dir(root.join("mygene"))

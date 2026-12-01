@@ -1,9 +1,10 @@
 //! The server owner interrupts a held publisher before joining its worker.
 use super::*;
+use biomcp_test_support::wait::machine_wait;
 
 #[test]
 fn caller_cancellation_leaves_the_server_owned_refresh_running() {
-    let server = support::Server::with_reply_timeout(Duration::from_secs(60));
+    let server = support::Server::with_reply_timeout(machine_wait(Duration::from_secs(60)));
     let bundle = declared(&server);
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("cache.sqlite");
@@ -12,7 +13,10 @@ fn caller_cancellation_leaves_the_server_owned_refresh_running() {
     let db = rusqlite::Connection::open(&path).unwrap();
     db.execute("UPDATE bundle SET fresh_until=0", []).unwrap();
     let (call, cancellation) = fetch.cancellable().unwrap();
-    let leg = call.leg(bundle.spec, call.deadline(Duration::from_secs(30)));
+    let leg = call.leg(
+        bundle.spec,
+        call.deadline(machine_wait(Duration::from_secs(30))),
+    );
     assert_eq!(
         leg.rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF"))
             .unwrap()
@@ -29,8 +33,11 @@ fn caller_cancellation_leaves_the_server_owned_refresh_running() {
     // Only the original worker can publish: this observer cannot start a
     // replacement download after an incorrectly inherited caller cancellation.
     let offline = cached(&path).offline();
-    let leg = offline.leg(bundle.spec, offline.deadline(Duration::from_secs(30)));
-    let watchdog = std::time::Instant::now() + Duration::from_secs(30);
+    let leg = offline.leg(
+        bundle.spec,
+        offline.deadline(machine_wait(Duration::from_secs(30))),
+    );
+    let watchdog = std::time::Instant::now() + machine_wait(Duration::from_secs(30));
     while leg.stored_bundle_state(&bundle).unwrap() != biomcp_types::LocalBundleState::Fresh {
         assert!(
             std::time::Instant::now() < watchdog,
@@ -50,7 +57,7 @@ fn caller_cancellation_leaves_the_server_owned_refresh_running() {
 fn last_refresh_owner_stops_a_held_download_before_its_response_is_released() {
     // Keep the upstream open beyond the shutdown watchdog: its own timeout
     // must not accidentally satisfy the cancellation contract.
-    let server = support::Server::with_reply_timeout(Duration::from_secs(60));
+    let server = support::Server::with_reply_timeout(machine_wait(Duration::from_secs(60)));
     let bundle = declared(&server);
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("cache.sqlite");
@@ -59,7 +66,10 @@ fn last_refresh_owner_stops_a_held_download_before_its_response_is_released() {
     let db = rusqlite::Connection::open(&path).unwrap();
     db.execute("UPDATE bundle SET fresh_until=0", []).unwrap();
     let (call, cancellation) = fetch.cancellable().unwrap();
-    let leg = call.leg(bundle.spec, call.deadline(Duration::from_secs(30)));
+    let leg = call.leg(
+        bundle.spec,
+        call.deadline(machine_wait(Duration::from_secs(30))),
+    );
     let rows = leg
         .rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF"))
         .unwrap();
@@ -93,7 +103,7 @@ fn last_refresh_owner_stops_a_held_download_before_its_response_is_released() {
         drop(fetch);
         stopped.send(()).unwrap();
     });
-    let result = completion.recv_timeout(Duration::from_secs(30));
+    let result = completion.recv_timeout(machine_wait(Duration::from_secs(30)));
     let finished = part.try_lock();
     let disconnected = wait_for_disconnect(&mut held);
     db.execute_batch("ROLLBACK").unwrap();
@@ -118,7 +128,10 @@ fn last_refresh_owner_stops_a_held_download_before_its_response_is_released() {
         "shutdown retried the download"
     );
     let offline = cached(&path).offline();
-    let leg = offline.leg(bundle.spec, offline.deadline(Duration::from_secs(30)));
+    let leg = offline.leg(
+        bundle.spec,
+        offline.deadline(machine_wait(Duration::from_secs(30))),
+    );
     let retained = leg
         .rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF"))
         .unwrap();
@@ -134,11 +147,14 @@ fn second_stale_read(fetch: &Fetch, bundle: &Bundle<Gene>, held: &support::Reque
     std::thread::scope(|scope| {
         let (replied, reply) = std::sync::mpsc::channel();
         let reader = scope.spawn(move || {
-            let leg = fetch.leg(bundle.spec, fetch.deadline(Duration::from_secs(30)));
+            let leg = fetch.leg(
+                bundle.spec,
+                fetch.deadline(machine_wait(Duration::from_secs(30))),
+            );
             let rows = leg.rows(bundle, Find::Exact(KeyKind::Symbol, "BRAF"));
             replied.send((rows, leg.finish())).unwrap();
         });
-        let response = reply.recv_timeout(Duration::from_secs(30));
+        let response = reply.recv_timeout(machine_wait(Duration::from_secs(30)));
         if response.is_err() {
             // Release the original publisher before reaping a reader that
             // incorrectly joined it, preserving the failed assertion witness.

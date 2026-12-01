@@ -1,6 +1,7 @@
 # 1345 — europe-pmc-unreadable-doi-candidate
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 534aa9a6b644a28cff18bd68ba50368687037229
 
 Milestone: 10
 

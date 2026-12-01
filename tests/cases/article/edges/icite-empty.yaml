@@ -2,18 +2,31 @@ feature: article-citations
 story: iCite distinguishes an uncited paper from a PMID missing from its index.
 live_check: public
 replay: article/edges/icite-empty
+config: {mcp_tool_mode: typed, mcp_typed_output_schema: true}
 steps:
   - run: [article, citations, '30010954']
-    expect:
+    expect: &uncited
       /status: complete
       /page/total: 0
       /page/returned: 0
       /result/items: []
       /sources/0/source: icite
       /sources/0/state: ok
+  - mcp_call:
+      name: article
+      arguments:
+        action: citations
+        citations: {pmid: '30010954'}
+    expect: *uncited
   - run: [article, citations, '99999999']
     exit: 1
-    expect:
+    expect: &missing
       /status: absent
       /sources/0/source: icite
       /sources/0/state: ok
+  - mcp_call:
+      name: article
+      arguments:
+        action: citations
+        citations: {pmid: '99999999'}
+    expect: *missing

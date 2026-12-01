@@ -2,7 +2,7 @@
   "feature": "variant-search",
   "live_check": "synthetic projection of native identity facts",
   "replay": "variant/search/protein-selector",
-  "story": "Default protein search includes changes spanning two bases, preserves native candidate order, and keeps the confirmed BRAF V600E allele.",
+  "story": "GRCh37 protein search includes changes spanning two bases, preserves native candidate order, and keeps the confirmed BRAF V600E allele.",
   "steps": [
     {
       "run": [
@@ -11,7 +11,9 @@
         "--gene",
         "BRAF",
         "--protein",
-        "V600K"
+        "V600K",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/status": "complete",
@@ -32,7 +34,9 @@
         "--gene",
         "BRAF",
         "--protein",
-        "V600R"
+        "V600R",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/status": "complete",
@@ -54,7 +58,9 @@
         "--gene",
         "KRAS",
         "--protein",
-        "G12F"
+        "G12F",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/status": "complete",
@@ -75,7 +81,9 @@
         "--gene",
         "EGFR",
         "--protein",
-        "L858R"
+        "L858R",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/status": "complete",
@@ -96,7 +104,7 @@
         },
         "/result/items/1/identity/representations/0/build": "GRCh37"
       },
-      "max_bytes": 1566
+      "max_bytes": 1610
     },
     {
       "run": [
@@ -105,7 +113,9 @@
         "--gene",
         "BRAF",
         "--protein",
-        "V600E"
+        "V600E",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/status": "complete",

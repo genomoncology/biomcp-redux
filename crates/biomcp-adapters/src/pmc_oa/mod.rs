@@ -72,15 +72,8 @@ pub fn read(
         record: crate::mapped::record(id),
         list: Vec::new(),
     };
-    let license_code = problems.required_field("license", record.license_code);
-    let Some(license_code) = license_code else {
-        return Ok(crate::Mapped {
-            refusals: crate::Refusal::Refused,
-            value: None,
-            problems: problems.list,
-        });
-    };
-    permitted(leg, Source::PmcOa, license(&license_code))?;
+    let license = license(&record.license_code);
+    permitted(leg, Source::PmcOa, license)?;
     let loc =
         location::Location::checked(&record.xml_url, &directory).map_err(|_| invalid_reply)?;
     if !loc.path.ends_with(".xml") {
@@ -99,8 +92,8 @@ pub fn read(
         value: Some(Document {
             url,
             supplements,
-            license: license(&license_code),
-            license_stated: stated(&license_code),
+            license,
+            license_stated: stated(&record.license_code),
             version: Some(version),
             manuscript,
             problems: problems.list.clone(),
@@ -128,10 +121,7 @@ pub fn record_license(
     let Some((_, record)) = metadata(leg, id, pmid)? else {
         return Ok(None);
     };
-    Ok(record
-        .license_code
-        .and_then(crate::raw::Field::value)
-        .map(|code| license(&code)))
+    Ok(Some(license(&record.license_code)))
 }
 fn metadata(
     leg: &Leg<'_>,

@@ -7,6 +7,11 @@ import shutil
 import subprocess
 import tempfile
 
+if __package__:
+    from .test_wait import machine_wait
+else:
+    from test_wait import machine_wait
+
 
 def declared(root):
     protocol = (root / "crates/biomcp/src/mcp/protocol.rs").read_text()
@@ -63,7 +68,7 @@ def candidate(binary):
     ]
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory).resolve()
-        result = subprocess.run([str(binary.resolve()), "serve"], input="".join(json.dumps(frame) + "\n" for frame in frames), cwd=root, env=environment(root), capture_output=True, text=True, timeout=60, check=True)
+        result = subprocess.run([str(binary.resolve()), "serve"], input="".join(json.dumps(frame) + "\n" for frame in frames), cwd=root, env=environment(root), capture_output=True, text=True, timeout=machine_wait(60), check=True)
     replies = [json.loads(line) for line in result.stdout.splitlines()]
     if result.stderr or len(replies) != 2 or [reply.get("id") for reply in replies] != [1, 2]:
         raise ValueError("candidate tool discovery failed")
@@ -78,7 +83,7 @@ def skill_guide(binary, output):
         from smoke import environment
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory).resolve()
-        subprocess.run([str(binary.resolve()), "skill", "install", "guide"], cwd=root, env=environment(root), stdin=subprocess.DEVNULL, capture_output=True, timeout=60, check=True)
+        subprocess.run([str(binary.resolve()), "skill", "install", "guide"], cwd=root, env=environment(root), stdin=subprocess.DEVNULL, capture_output=True, timeout=machine_wait(60), check=True)
         shutil.copy2(root / "guide/skills/biomcp/SKILL.md", output / "SKILL.md")
 
 

@@ -2,6 +2,7 @@
 use biomcp_adapters::{Refusal, ctgov};
 use biomcp_fetch::{Fetch, FetchConfig, Mode};
 use biomcp_test_support::recordings;
+use biomcp_test_support::wait::machine_wait;
 use serde_json::{Value, json};
 use std::{path::Path, time::Duration};
 type Check<T = ()> = Result<T, Box<dyn std::error::Error>>;
@@ -41,7 +42,10 @@ fn protocol() -> Value {
 
 fn detail(body: Value) -> Check<ctgov::detail::Detail> {
     let (_root, fetch) = replay("trial/get/NCT04303780", body)?;
-    let leg = fetch.leg(&ctgov::SPEC, fetch.deadline(Duration::from_secs(20)));
+    let leg = fetch.leg(
+        &ctgov::SPEC,
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
+    );
     Ok(ctgov::detail::get(&leg, "NCT04303780".parse()?)?.0)
 }
 
@@ -174,7 +178,10 @@ fn search_refusals_preserve_native_continuation_and_retained_studies() -> Check 
                 "totalCount":1,"studies":[row],"nextPageToken":"native-cursor"
             }),
         )?;
-        let leg = fetch.leg(&ctgov::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &ctgov::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let page = ctgov::search(&leg, &params, &[], &[])?;
         assert_eq!(
             page.refusals, expected,

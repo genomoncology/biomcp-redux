@@ -63,7 +63,10 @@ fn rejected_rows_preserve_siblings_and_survive_revalidation_and_reuse() {
                 },
             ]
         );
-        let leg = fetch.leg(bundle.spec, fetch.deadline(Duration::from_secs(2)));
+        let leg = fetch.leg(
+            bundle.spec,
+            fetch.deadline(machine_wait(Duration::from_secs(2))),
+        );
         assert_eq!(
             leg.rows(&bundle, Find::Exact(KeyKind::Symbol, "LAST"))
                 .unwrap()
@@ -108,7 +111,7 @@ fn obsolete_predecessor_is_skipped_without_reading_its_bundle() {
     })
     .unwrap();
     assert!(matches!(
-        fetch.leg(bundle.spec, fetch.deadline(Duration::from_secs(2)))
+        fetch.leg(bundle.spec, fetch.deadline(machine_wait(Duration::from_secs(2))))
             .stored_rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF")),
         Err(biomcp_fetch::RequestError::Source(problem))
             if problem.reason == biomcp_types::Reason::Offline
@@ -165,7 +168,10 @@ fn punctuation_only_word_keys_are_rejected_without_losing_indexed_siblings() {
                 reason: "no usable query key".into()
             }]
         );
-        let leg = fetch.leg(bundle.spec, fetch.deadline(Duration::from_secs(2)));
+        let leg = fetch.leg(
+            bundle.spec,
+            fetch.deadline(machine_wait(Duration::from_secs(2))),
+        );
         let (rows, _) = leg.stored_rows(&bundle, Find::Words("sibling")).unwrap();
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].name, "valid sibling");
@@ -181,7 +187,10 @@ fn reopen_and_import(
     let reopened = cached(path);
     assert_eq!(
         reopened
-            .leg(bundle.spec, reopened.deadline(Duration::from_secs(2)))
+            .leg(
+                bundle.spec,
+                reopened.deadline(machine_wait(Duration::from_secs(2)))
+            )
             .stored_rows(bundle, Find::Exact(KeyKind::Symbol, "GOOD"))
             .unwrap()
             .1
@@ -197,7 +206,10 @@ fn reopen_and_import(
     })
     .unwrap();
     let (_, imported) = reopened
-        .leg(bundle.spec, reopened.deadline(Duration::from_secs(2)))
+        .leg(
+            bundle.spec,
+            reopened.deadline(machine_wait(Duration::from_secs(2))),
+        )
         .stored_rows(bundle, Find::Exact(KeyKind::Symbol, "GOOD"))
         .unwrap();
     assert_eq!(

@@ -14,9 +14,14 @@ import time
 
 from nightly_live_check import PASSED_ENVIRONMENT
 
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
+
 
 def invoke(executable, env, *args):
-    result = subprocess.run([executable, *args], env=env, capture_output=True, timeout=120)
+    result = subprocess.run([executable, *args], env=env, capture_output=True, timeout=machine_wait(120))
     if not result.stdout:
         raise SystemExit(f"BioMCP did not return JSON for {' '.join(args[-4:])}")
     return json.loads(result.stdout)

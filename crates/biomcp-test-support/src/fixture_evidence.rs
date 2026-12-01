@@ -3,6 +3,7 @@
     clippy::disallowed_types,
     reason = "The local fixture shares I/O diagnostics and owned scratch with its worker thread"
 )]
+use crate::wait::machine_wait;
 use serde::Serialize;
 use std::{
     fs, io,
@@ -63,11 +64,11 @@ impl Evidence {
         }
         self.check(
             "read timeout setup",
-            socket.set_read_timeout(Some(std::time::Duration::from_secs(10))),
+            socket.set_read_timeout(Some(machine_wait(std::time::Duration::from_secs(10)))),
         )?;
         self.check(
             "write timeout setup",
-            socket.set_write_timeout(Some(std::time::Duration::from_secs(10))),
+            socket.set_write_timeout(Some(machine_wait(std::time::Duration::from_secs(10)))),
         )?;
         Ok(socket)
     }

@@ -1,5 +1,6 @@
 use super::{hosted, record, run};
 use biomcp_fetch::Fetch;
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::ReplyData;
 use std::time::Duration;
 
@@ -17,7 +18,7 @@ fn restricted_abstracts_and_passages_follow_the_same_record_policy_before_cache_
 fn check_pubmed(fetch: &Fetch) {
     let leg = fetch.leg(
         &biomcp_adapters::pubmed::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     let articles = biomcp_adapters::pubmed::fetch_articles(&leg, &["1002".parse().unwrap()], None)
         .unwrap()
@@ -39,7 +40,7 @@ fn check_pubmed(fetch: &Fetch) {
 fn check_pubtator(fetch: &Fetch) {
     let leg = fetch.leg(
         &biomcp_adapters::pubtator::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     let annotations = biomcp_adapters::pubtator::annotations(
         &leg,
@@ -62,7 +63,7 @@ fn check_pubtator(fetch: &Fetch) {
 fn check_europepmc(fetch: &Fetch) {
     let leg = fetch.leg(
         &biomcp_adapters::europepmc::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     let (noncommercial, _) =
         biomcp_adapters::europepmc::core(&leg, &"PPR1002".parse().unwrap()).unwrap();
@@ -125,7 +126,7 @@ fn check_cache(fetch: &Fetch) {
 fn check_abstract_sentences(fetch: &Fetch) {
     let leg = fetch.leg(
         &biomcp_adapters::litsense::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     let result = biomcp_adapters::litsense::search(&leg, "abstract rights witness").unwrap();
     assert_eq!(

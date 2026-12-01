@@ -7,6 +7,11 @@ import re
 import subprocess
 import tempfile
 
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
+
 DOCUMENT = "docs/configuration.md"
 REPLAYS = {
     "gene": "gene/main",
@@ -49,14 +54,14 @@ def call(executable, replay, tool, arguments, compact, sync):
         globals_ = ["--replay", str(replay), "--case-cache", str(directory / "case-cache")]
         if sync:
             prepared = subprocess.run([executable, "sync", sync, *globals_], cwd=directory, env=env,
-                                      capture_output=True, text=True, timeout=60)
+                                      capture_output=True, text=True, timeout=machine_wait(60))
             if prepared.returncode or not json.loads(prepared.stdout).get("result"):
                 raise ValueError(f"sync {sync} failed: {prepared.stdout or prepared.stderr}")
         options = ["--catalog", "compact"] if compact else []
         process = subprocess.run(
             [executable, "serve", "--tool-mode", "typed", *options, *globals_],
             input="".join(json.dumps({"jsonrpc": "2.0", **frame}) + "\n" for frame in frames),
-            cwd=directory, env=env, capture_output=True, text=True, timeout=60,
+            cwd=directory, env=env, capture_output=True, text=True, timeout=machine_wait(60),
         )
     messages = map(json.loads, process.stdout.splitlines())
     response = next((message for message in messages if message.get("id") == 2), {})

@@ -28,6 +28,7 @@ from urllib.parse import urlsplit
 from capture_outcome import classify
 
 HEADER_BYTES = 64 * 1024
+MAX_REQUEST_DEADLINE_SECONDS = 300
 
 
 def digest(data):
@@ -70,7 +71,7 @@ def outside_git(path):
 
 def load_plan(path):
     plan = json.loads(path.read_text())
-    for name, maximum in [('deadline_seconds', 300), ('max_bytes', 64 * 1024 * 1024),
+    for name, maximum in [('deadline_seconds', MAX_REQUEST_DEADLINE_SECONDS), ('max_bytes', 64 * 1024 * 1024),
                           ('spacing_seconds', 3600)]:
         value = plan[name]
         if isinstance(value, bool) or not isinstance(value, (int, float)):

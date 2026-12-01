@@ -5,7 +5,7 @@ fn publisher_destinations_refuse_private_hosts_and_applicable_proxies_before_con
     let stub = Stub::new(200, "application/pdf", "%PDF-owned", None);
     let spec = Box::leak(Box::new(SourceSpec {
         destinations: biomcp_fetch::Destinations::PublisherPdf,
-        ..*stub.spec(KeyUse::None, Duration::from_secs(5))
+        ..*stub.spec(KeyUse::None, machine_wait(Duration::from_secs(5)))
     }));
     for url in [
         "http://127.0.0.1/file.pdf",
@@ -36,7 +36,7 @@ fn publisher_destinations_refuse_private_hosts_and_applicable_proxies_before_con
             ..Default::default()
         })
         .unwrap();
-        let deadline = fetch.deadline(Duration::from_secs(5));
+        let deadline = fetch.deadline(machine_wait(Duration::from_secs(5)));
         let leg = fetch.leg(spec, deadline);
         let endpoint = spec.download(&url).unwrap().bytes(1024);
         let error = leg
@@ -54,7 +54,7 @@ fn publisher_destinations_refuse_private_hosts_and_applicable_proxies_before_con
             secret: SecretName::SemanticScholarApiKey,
             place: KeyPlace::Header("x-api-key"),
         }),
-        Duration::from_secs(5),
+        machine_wait(Duration::from_secs(5)),
     );
     assert!(keyed.download("https://example.org/file.pdf").is_err());
     assert!(
@@ -68,10 +68,10 @@ fn pdf_document_media_asks_for_a_pdf() -> Result<(), Box<dyn std::error::Error>>
     // FDA answered `Accept: application/octet-stream` with HTTP 406 and served
     // `application/pdf` (pm job j40668), so PDF reads name the PDF media type.
     let stub = Stub::new(200, "application/pdf", "%PDF-owned", None);
-    let spec = stub.spec(KeyUse::None, Duration::from_secs(5));
+    let spec = stub.spec(KeyUse::None, machine_wait(Duration::from_secs(5)));
     let fetch = Fetch::open(FetchConfig::default())?;
     let bytes = fetch
-        .leg(spec, fetch.deadline(Duration::from_secs(5)))
+        .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
         .call(
             &spec.get("/file.pdf").bytes(1024),
             Input::Params(&[]),

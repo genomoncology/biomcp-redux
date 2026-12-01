@@ -4,6 +4,7 @@
     reason = "Scoped callers exercise shared public transport state against controlled local HTTP peers"
 )]
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
 
 #[path = "support/early.rs"]
 mod early;
@@ -49,7 +50,7 @@ fn only_approved_get_statuses_retry_and_exhaust_after_three_attempts() {
         thread::scope(|scope| {
             let worker = scope.spawn(|| {
                 fetch
-                    .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                    .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                     .call(
                         &spec.get("/answer"),
                         Input::Params(&[]),
@@ -88,7 +89,7 @@ fn retry_after_seconds_dates_and_malformed_fallback_replace_backoff() {
         thread::scope(|scope| {
             let worker = scope.spawn(|| {
                 fetch
-                    .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                    .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                     .call(
                         &spec.get("/answer"),
                         Input::Params(&[]),
@@ -122,7 +123,7 @@ fn throttle_waits_outlast_three_attempts_only_where_declared() {
         thread::scope(|scope| {
             let worker = scope.spawn(|| {
                 fetch
-                    .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                    .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
                     .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
                     .map(|received| received.value)
             });
@@ -175,7 +176,7 @@ fn throttle_retry_sends_a_refused_post_once_more_and_names_its_wait() {
         thread::scope(|scope| {
             let worker = scope.spawn(|| {
                 fetch
-                    .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                    .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
                     .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
                     .map(|received| received.value)
             });
@@ -211,7 +212,7 @@ fn a_post_without_throttle_retry_is_sent_once() {
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                 .call(
                     &spec.post_form("/answer"),
                     Input::Params(&[]),
@@ -298,7 +299,7 @@ fn ordinary_backoff_expiry_is_deadline_exceeded_and_releases_permit() {
         assert!(server.requests.try_recv().is_err());
         let next = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                 .call(
                     &spec.get("/next"),
                     Input::Params(&[]),
@@ -319,7 +320,7 @@ fn retry_backoff_releases_in_flight_permit_before_reacquiring() {
     thread::scope(|scope| {
         let retrying = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                 .call(
                     &spec.get("/retry"),
                     Input::Params(&[]),
@@ -330,7 +331,7 @@ fn retry_backoff_releases_in_flight_permit_before_reacquiring() {
         server.next().respond(503, "Retry-After: 1\r\n", "");
         let peer = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                 .call(
                     &spec.get("/peer"),
                     Input::Params(&[]),
@@ -362,7 +363,7 @@ fn body_truncation_decode_and_check_failures_do_not_retry_and_release_permits() 
         thread::scope(|scope| {
             let worker = scope.spawn(|| {
                 fetch
-                    .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                    .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                     .call(
                         &spec.get("/bad"),
                         Input::Params(&[]),
@@ -378,7 +379,7 @@ fn body_truncation_decode_and_check_failures_do_not_retry_and_release_permits() 
             assert!(server.requests.try_recv().is_err());
             let peer = scope.spawn(|| {
                 fetch
-                    .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                    .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                     .call(
                         &spec.get("/peer"),
                         Input::Params(&[]),
@@ -422,7 +423,7 @@ fn a_stalled_first_try_gets_exactly_one_more_request() {
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                 .call(
                     &spec.get("/stall").stall_retry(Duration::from_millis(100)),
                     Input::Params(&[]),
@@ -471,7 +472,7 @@ fn a_kept_first_try_can_still_win_while_the_second_stalls() {
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                 .call(
                     &spec.get("/stall").stall_retry(Duration::from_millis(100)),
                     Input::Params(&[]),

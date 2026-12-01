@@ -5,6 +5,7 @@
 )]
 use biomcp_fetch::{Fetch, FetchConfig, Mode, PacingOverride, PacingRate, SourcePacing};
 use biomcp_test_support::recordings as recording_support;
+use biomcp_test_support::wait::machine_wait;
 use std::{path::PathBuf, time::Duration};
 fn replay(dir: PathBuf) -> Fetch {
     replay_paced(dir, SourcePacing::default())
@@ -41,7 +42,7 @@ fn context(fetch: &Fetch) -> biomcp_query::Ctx<'_> {
     biomcp_query::Ctx {
         ncbi_email: None,
         fetch,
-        budget: Duration::from_secs(20),
+        budget: machine_wait(Duration::from_secs(20)),
         fresh: false,
         drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
         label_bytes: biomcp_query::LABEL_BYTES,

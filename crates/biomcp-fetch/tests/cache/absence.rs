@@ -39,7 +39,7 @@ pub(super) fn legacy_json_absence_removes_a_positive() {
         "offline must observe the same seeded case cache"
     );
     let leg = replay
-        .leg(spec, replay.deadline(Duration::from_secs(10)))
+        .leg(spec, replay.deadline(machine_wait(Duration::from_secs(10))))
         .fresh(true);
     let absence = leg
         .call(
@@ -65,7 +65,7 @@ pub(super) fn legacy_json_absence_removes_a_positive() {
         "retry_after_ms":null,"body":{"kind":"json","value":{"answer":true}}}]});
     std::fs::write(file, unknown_positive.to_string()).unwrap();
     let replay = replay_case(directory.path(), case);
-    let leg = replay.leg(spec, replay.deadline(Duration::from_secs(10)));
+    let leg = replay.leg(spec, replay.deadline(machine_wait(Duration::from_secs(10))));
     let answer = leg
         .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
         .unwrap();
@@ -110,7 +110,7 @@ pub(super) fn unchecked_json_404_cannot_fall_back_to_a_stale_positive() {
     .unwrap();
     expire(&path);
     let (result, report) = exchange(&server, 404, r#"{"message":"Not Found"}"#, || {
-        let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+        let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
         let result = leg
             .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| received.value.answer);
