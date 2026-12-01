@@ -101,7 +101,11 @@ fn protein_expressions(allele: Element<'_>) -> Result<Allele, BadReply> {
     let [gene] = genes.as_slice() else {
         return Ok(Allele::default());
     };
-    let gene = gene.attr("Symbol")?.and_then(|symbol| symbol.parse().ok());
+    let gene = gene
+        .attr("Symbol")?
+        .map(|symbol| symbol.parse())
+        .transpose()
+        .map_err(|_| BadReply)?;
     let mut changes = Vec::new();
     if let Some(list) = allele.child("HGVSlist")? {
         for hgvs in list.children("HGVS")? {

@@ -1,7 +1,9 @@
 //! E-utilities reply shapes for ClinVar gene counts and variation summaries.
-use biomcp_fetch::{BadReply, Reply};
+use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Input, Leg, Read, Reply, RequestError};
 use serde::Deserialize;
 use std::collections::BTreeMap;
+
+const SUMMARY: Endpoint = super::SPEC.get("/esummary.fcgi").fresh(Freshness::Days(1));
 
 #[derive(Deserialize)]
 pub(super) struct Info {
@@ -113,4 +115,37 @@ impl<T: serde::de::DeserializeOwned> Reply for Summary<T> {
         }
         Ok(())
     }
+}
+
+pub(super) type Summaries = BTreeMap<String, VariationSummary>;
+
+pub(super) fn summaries(leg: &Leg<'_>, ids: &[Box<str>]) -> Result<Summaries, RequestError> {
+    if ids.is_empty() {
+        return Ok(Summaries::new());
+    }
+    let reply = leg.call(
+        &SUMMARY,
+        Input::Params(&[
+            ("db", Arg::Text("clinvar")),
+            ("id", Arg::Ids(ids)),
+            ("retmode", Arg::Text("json")),
+            ("tool", Arg::Text("biomcp")),
+        ]),
+        Read::<Summary<VariationSummary>>::json().check(&|reply| {
+            let records = &reply.result.records;
+            if records.len() != ids.len()
+                || ids.iter().any(|id| {
+                    records.get(id.as_ref()).is_none_or(|row| {
+                        row.uid != id.as_ref()
+                            || row.accession.version().is_some()
+                            || row.accession.get().to_string() != id.as_ref()
+                    })
+                })
+            {
+                return Err(BadReply);
+            }
+            Ok(())
+        }),
+    )?;
+    Ok(reply.value.result.records)
 }
