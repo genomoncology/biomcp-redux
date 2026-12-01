@@ -91,6 +91,13 @@ pub(super) fn resolve<'a>(
             Ok(None)
         }
         _ => {
+            if query
+                .sources()
+                .contains(&biomcp_types::ArticleSource::Pubtator)
+                && !cx.fetch.disabled(Source::PubTator)
+            {
+                out.sources.push(biomcp_adapters::pubtator::gene_scope());
+            }
             crate::status::item(out, false, false, false);
             Ok(None)
         }

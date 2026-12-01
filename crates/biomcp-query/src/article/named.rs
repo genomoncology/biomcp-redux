@@ -4,7 +4,7 @@ use biodata::{NcbiGeneId, Text};
 
 use biomcp_adapters::{litsense, pubtator};
 use biomcp_fetch::Deadline;
-use biomcp_types::{ArticleItem, ArticleKey, ArticleSearch, ArticleSource, Reason, Source};
+use biomcp_types::{ArticleItem, ArticleKey, ArticleSearch, ArticleSource, Source};
 /// Literal gene input and words remain separate from HGNC's resolved entity join.
 pub(super) fn litsense<'a>(
     cx: &Ctx<'a>,
@@ -49,31 +49,35 @@ pub(super) fn pubtator<'a>(
     let leg = cx.fetch.leg(&pubtator::SPEC, deadline).fresh(cx.fresh);
     let start = leg.remaining();
     let term = pubtator::query_term(query, entrez);
-    let result =
-        if query.gene().is_some() && entrez.is_none() && !cx.fetch.disabled(Source::PubTator) {
-            Err(biomcp_fetch::SourceError {
-                source: Source::PubTator,
-                reason: Reason::NoJoinId,
-                status: None,
-                tls_cause: None,
-                retry_after: None,
-            }
-            .into())
-        } else {
-            pubtator::search(&leg, &term)
-        };
+    let missing_gene =
+        query.gene().is_some() && entrez.is_none() && !cx.fetch.disabled(Source::PubTator);
+    let result = if missing_gene {
+        Ok(pubtator::Search {
+            ids: Vec::new(),
+            count: 0,
+            error: None,
+        })
+    } else {
+        pubtator::search(&leg, &term)
+    };
     let elapsed = start.saturating_sub(leg.remaining());
     let error = result
         .as_ref()
         .err()
         .copied()
         .or_else(|| result.as_ref().ok().and_then(|r| r.error));
-    let mut outcome = status::source(Source::PubTator, leg.finish(), error);
+    let mut outcome = if missing_gene {
+        pubtator::gene_scope()
+    } else {
+        status::source(Source::PubTator, leg.finish(), error)
+    };
     outcome.term = Text::new(&term).ok();
     let items = match result {
         Ok(reply) => {
-            outcome.count = Some(reply.count);
-            outcome.retrieved_count = Some(reply.ids.len() as u32);
+            if !missing_gene {
+                outcome.count = Some(reply.count);
+                outcome.retrieved_count = Some(reply.ids.len() as u32);
+            }
             reply
                 .ids
                 .into_iter()

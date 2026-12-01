@@ -2,7 +2,7 @@
 use biomcp_fetch::{Input, Read};
 mod map;
 mod search;
-pub use search::{Search, query_term, search};
+pub use search::{Search, gene_scope, query_term, search};
 mod raw;
 use crate::{Mapped, quotas};
 use biodata::Pmid;
