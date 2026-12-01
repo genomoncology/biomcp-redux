@@ -1,0 +1,24 @@
+feature: article-evidence
+story: Citation evidence reports a bad PMC reply when the citing article's metadata omits its licence.
+live_check: synthetic
+replay: article/fulltext/synthetic-broken-license
+config:
+  mcp_tool_mode: typed
+  mcp_typed_output_schema: true
+  disable_sources: [semantic-scholar]
+steps:
+  - run: [article, citation-evidence, PMC7573235, 10.1038/nature05933, --fulltext]
+    exit: 4
+    expect: &evidence
+      /status: failed
+      /result/fulltext/reason: bad-reply
+      /sources/0/source: pmc-oa
+      /sources/0/state: failed
+      /sources/0/reason: bad-reply
+  - mcp_call:
+      name: article
+      arguments:
+        action: citation_evidence
+        citation_evidence: {citing: PMC7573235, cited: 10.1038/nature05933, fulltext: true}
+    is_error: true
+    expect: *evidence
