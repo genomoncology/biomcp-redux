@@ -58,9 +58,7 @@
       "expect": {
         "/status": "absent",
         "/next/0/kind": "pivot",
-        "/next/0/args/0": "get",
-        "/next/0/args/1": "gwas",
-        "/next/0/args/2": "GCST000035"
+        "/next/0/arguments/action": "gwas_get"
       }
     }
   ]

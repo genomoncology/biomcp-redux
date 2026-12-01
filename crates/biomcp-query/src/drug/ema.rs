@@ -167,6 +167,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     let leg = cx.fetch.leg(&ema::SPEC, deadline).fresh(cx.fresh);
     let mut notice = None;
     let mut referral_error = None;
+    let mut referral_dated = false;
     let result = if regulatory {
         ema::regulatory(&leg, &id).map(|mapped| {
             out.include_refusals(mapped.refusals);
@@ -181,6 +182,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
             } else {
                 body.as_ref().and_then(ema::decision_date_notice)
             };
+            referral_dated = error.is_none() && notice.is_some();
             let found = body.is_some();
             out.body = biomcp_types::DrugRegulatory::into_reply(
                 query.clone(),
@@ -223,6 +225,11 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
         status::item(&mut out, found, false, referral_error.is_some());
     }
     add_notice(&mut out, notice);
+    if referral_dated
+        && let Some(source) = out.sources.iter_mut().find(|s| s.source == Source::Ema)
+    {
+        source.guide(crate::route_scope::EMA_REFERRALS);
+    }
     sync_step(&mut out);
     command.finish(deadline.remaining());
     out
