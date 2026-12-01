@@ -69,7 +69,7 @@ def sites(root):
         scanned = test_regions(relative, content) if path.suffix == '.rs' else enumerate(lines, 1)
         for number, line in scanned:
             stripped = line.strip()
-            if stripped.startswith(('//', '#', 'def ', 'fn ', 'pub fn ')):
+            if stripped.startswith(('//', '#')):
                 continue
             if stripped.endswith('(') and number < len(lines):
                 stripped += lines[number].strip()
