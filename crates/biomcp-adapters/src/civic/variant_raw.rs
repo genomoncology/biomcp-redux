@@ -149,10 +149,10 @@ impl Profiles {
         use biomcp_types::CivicClaimKind;
         self.data.molecular_profiles.progresses(after)
             && self.data.molecular_profiles.nodes.iter().all(|profile| {
-                (super::variant::evidence_filtered(query)
+                (super::variant_filter::evidence_filtered(query)
                     || query.civic_kind() == Some(CivicClaimKind::Assertions)
                     || profile.evidence_items.progresses(query.civic_cursor()))
-                    && (super::variant::names_filtered(query)
+                    && (super::variant_filter::assertions_filtered(query)
                         || query.civic_kind() == Some(CivicClaimKind::Evidence)
                         || profile.assertions.progresses(query.civic_cursor()))
             })

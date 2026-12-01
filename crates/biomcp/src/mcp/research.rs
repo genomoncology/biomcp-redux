@@ -145,7 +145,7 @@ pub(super) fn execute(
     } else {
         crate::command::tool(&call.args, context)?
     };
-    super::hosted::project(&mut outcome, context, &call.args)?;
+    super::hosted::project(&mut outcome, context, &call.args, call.catalog.as_ref())?;
     super::hosted::transport_next(&mut outcome, context, http)?;
     let view = if matches!(
         outcome.status,

@@ -2,7 +2,7 @@
   "feature": "variant-civic",
   "live_check": "public",
   "story": "Read native evidence and assertions by CIViC profile ID or exact name without an allele or required therapy. Disease, drug and evidence selectors apply before paging. The TMB High profile exposes submitted evidence, and both routes return the same accepted evidence status for the evidence they share.",
-  "verified": "CIViC CC0 https://civicdb.org/releases/licensing. Public keyless GraphQL responses recorded on 2026-11-27. MSI High is profile 5118; EID1940 belongs to the separate BRAF V600E AND MSI High profile.",
+  "verified": "CIViC CC0 https://civicdb.org/releases/licensing. Public keyless GraphQL responses recorded on 2026-11-27. MSI High is profile 5118; EID1940 belongs to the separate BRAF V600E AND MSI High profile. Status-specific assertion replays project the complete recorded non-rejected results.",
   "replay": "variant/civic-profiles",
   "steps": [
     {

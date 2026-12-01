@@ -4,7 +4,7 @@
   "url": "https://civicdb.org/api/graphql",
   "post": {
     "request_content_type": "application/json",
-    "request_body_sha256": "442ac279b6e07beeebf9ce9fcf97ef895dc059990c93b4ac02047e9a861dd67c"
+    "request_body_sha256": "cb441d009013a8fbf1587cbcfaf5d3334c5248b4ee949f5696a6d6bc3c9d1bce"
   },
   "exchanges": [
     {
