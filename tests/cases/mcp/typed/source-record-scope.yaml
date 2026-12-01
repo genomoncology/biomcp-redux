@@ -54,7 +54,6 @@
     },
     {
       "mcp_call": {"name": "study", "arguments": {"action": "get", "get": {"id": "GCST000035"}}},
-      "offline": true,
       "exit": 1,
       "expect": {
         "/status": "absent",
