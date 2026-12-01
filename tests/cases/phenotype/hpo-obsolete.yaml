@@ -2,6 +2,9 @@ feature: phenotype-identity
 live_check: public
 story: A retired HPO ID that HPO answers with another term is partial and offers only that term, never the same ID again or a fresh retry, on the command line and typed MCP.
 replay: phenotype/hpo-obsolete
+config:
+  mcp_tool_mode: typed
+  mcp_typed_output_schema: true
 steps:
   - run: [get, phenotype, 'HP:0000057']
     expect:
