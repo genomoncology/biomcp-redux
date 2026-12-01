@@ -25,7 +25,7 @@ How this queue checks and lands work (coordinator, 2026-11-30):
 - Batches are as large as the accepted work: every ticket accepted while a gate runs goes into the next batch. A failed batch is split in half, and the ticket that broke it goes back to its developer. A ticket whose change spans many routes lands alone or after the others.
 - Nothing is pushed to main while a batch gate runs; planning edits go in right after a batch lands.
 - Once a batch gate is queued it is frozen: work accepted later goes in the next batch, because restarting a queued gate sends it to the back of the queue.
-- Book 10 cores for the batch on the landing machine. The scheduler reserves capacity as soon as a landing queues and accounts for memory already in use (pm notice m42983). Let it place focused jobs according to their resource needs.
+- Book 10 cores for the batch on the landing machine. The scheduler reserves capacity as soon as a landing queues and accounts for memory already in use (pm notice m42983). The installed scheduler selects only preferred machines when one is eligible. If the landing machine is busy and the secondary build machine is free, assign the next small focused check to it explicitly. Leave queued batches in place.
 
 ## Persona qualification
 
