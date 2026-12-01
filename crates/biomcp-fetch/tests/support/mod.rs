@@ -180,6 +180,14 @@ impl<T: Default + Send + 'static> Server<T> {
         request
     }
     pub(super) fn spec(&self, quota: &'static Quota, key: KeyUse) -> &'static SourceSpec {
+        self.spec_with_deadline(quota, key, machine_wait(Duration::from_secs(10)))
+    }
+    pub(super) fn spec_with_deadline(
+        &self,
+        quota: &'static Quota,
+        key: KeyUse,
+        deadline: Duration,
+    ) -> &'static SourceSpec {
         Box::leak(Box::new(SourceSpec {
             destinations: biomcp_fetch::Destinations::Primary,
             user_agent: None,
@@ -192,7 +200,7 @@ impl<T: Default + Send + 'static> Server<T> {
             base: self.base,
             key,
             quota,
-            deadline: machine_wait(Duration::from_secs(10)),
+            deadline,
             command_budget: None,
         }))
     }

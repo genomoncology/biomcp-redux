@@ -168,7 +168,7 @@ crates/biomcp-fetch/tests/record.rs	1	Duration :: ZERO	product fetch/record: set
 crates/biomcp-fetch/tests/record.rs	1	deadline ( Duration :: from_secs ( 20 ) )	product fetch/record: sets or measures virtual retry, exchange and concurrent quota budgets with isolated clock domains
 crates/biomcp-fetch/tests/record.rs	3	deadline ( Duration :: from_secs ( 10 ) )	product fetch/record: sets or measures virtual retry, exchange and concurrent quota budgets with isolated clock domains
 crates/biomcp-fetch/tests/record.rs	1	Duration :: from_secs ( 4 )	product fetch/record: sets or measures virtual retry, exchange and concurrent quota budgets with isolated clock domains
-crates/biomcp-fetch/tests/record.rs	1	Duration :: from_secs ( 10 )	product fetch/record: sets or measures virtual retry, exchange and concurrent quota budgets with isolated clock domains
+crates/biomcp-fetch/tests/record.rs	2	Duration :: from_secs ( 10 )	product fetch/record: keeps the virtual source cap fixed for the eight concurrent calls and checks the remainder of an isolated deadline
 crates/biomcp-fetch/tests/retries.rs	1	Duration :: from_secs ( 2 )	product fetch/retries: sets or observes the retry delay, stall threshold or caller deadline that selects fallback and refusal
 crates/biomcp-fetch/tests/retries.rs	1	Duration :: from_millis ( minimum )	product fetch/retries: sets or observes the retry delay, stall threshold or caller deadline that selects fallback and refusal
 crates/biomcp-fetch/tests/retries.rs	1	Duration :: from_millis ( 245 )	product fetch/retries: sets or observes the retry delay, stall threshold or caller deadline that selects fallback and refusal

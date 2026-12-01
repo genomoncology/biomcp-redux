@@ -256,7 +256,7 @@ fn concurrent_same_key_reserves_each_exchange_once_and_shares_virtual_quota() {
         }
     });
     let quota = quota("virtual-shared", 1, 2);
-    let slow = server.spec(quota, KeyUse::None);
+    let slow = server.spec_with_deadline(quota, KeyUse::None, Duration::from_secs(10));
     let replay = fetch(Mode::Replay {
         dir: dir.path().to_owned(),
     });
