@@ -96,5 +96,5 @@ fn entry(id: &str, refused: bool) -> Value {
     }
     json!({"metadata":{"accession":id,"name":"Synthetic domain","source_database":"interpro",
         "type":"domain","member_databases":{}},"proteins":[{"accession":"p04637","protein_length":393,
-        "organism":"9606","entry_protein_locations":[{"fragments":fragments}]}]})
+        "organism":"9606","source_database":"reviewed","entry_protein_locations":[{"fragments":fragments}]}]})
 }

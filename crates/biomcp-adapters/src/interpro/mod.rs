@@ -95,8 +95,18 @@ pub fn page(
         Err(error) if cursor.is_none() && no_content(error) => raw::Page::default(),
         Err(error) => return Err(error),
     };
-    if !raw.admitted(id) {
+    if !raw.matches(id) {
         return Err(biomcp_fetch::bad_reply(Source::InterPro, Some(200)));
+    }
+    if raw.outside_scope() {
+        return Err(biomcp_fetch::SourceError {
+            source: Source::InterPro,
+            reason: biomcp_types::Reason::OutOfScope,
+            status: Some(200),
+            tls_cause: None,
+            retry_after: None,
+        }
+        .into());
     }
     let cursor = raw
         .next
