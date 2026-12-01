@@ -1,8 +1,9 @@
 //! The registry's unusable replies are asked for again; its accepted allele is kept.
 use super::routes;
 use crate::runner::{
-    assertions, case_data::read_case, launch, network_stub::Stub, schema::Registry, transcript,
-    variant,
+    assertions,
+    case_data::{Step, read_case},
+    launch, network_stub::Stub, schema::Registry, transcript, variant,
 };
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
@@ -18,6 +19,7 @@ pub(super) fn trials() -> Vec<Trial> {
 // an unusable one (wrong identity, or an error code on a 2xx reply) is requested again.
 const CONTROLS: &[(&str, i32, usize)] = &[
     ("accepted", 0, 1),
+    ("optional-field", 0, 1),
     ("wrong-identity", 4, 2),
     ("error-reply", 4, 2),
 ];
@@ -37,22 +39,8 @@ fn check() -> Result<(), String> {
         let target = entry.0.clone();
         let mut body: Value = serde_json::from_str(&entry.1).map_err(|e| e.to_string())?;
         let mut step = first.clone();
-        match control {
-            "wrong-identity" => {
-                *body.pointer_mut("/@id").ok_or("registry identity")? =
-                    json!("http://reg.genome.network/allele/not-an-id");
-            }
-            "error-reply" => {
-                body.as_object_mut()
-                    .ok_or("registry allele")?
-                    .insert("errorType".into(), json!("InternalServerError"));
-            }
-            _ => {}
-        }
-        if control != "accepted" {
-            step.expect.clear();
-            step.exit = exit;
-        }
+        step.exit = exit;
+        prepare_control(control, &mut body, &mut step)?;
         entry.1 = body.to_string();
         let stub = Stub::for_sources(
             &hosts.iter().map(String::as_str).collect::<Vec<_>>(),
@@ -96,4 +84,36 @@ fn check() -> Result<(), String> {
     } else {
         Err(failures.join("\n"))
     }
+}
+
+fn prepare_control(control: &str, body: &mut Value, step: &mut Step) -> Result<(), String> {
+    match control {
+        "optional-field" => {
+            *body
+                .pointer_mut("/genomicAlleles/0/referenceGenome")
+                .ok_or("registry assembly")? = json!(false);
+            step.expect.insert(
+                "/problems/0/field".into(),
+                json!("genomicAlleles.referenceGenome"),
+            );
+        }
+        "wrong-identity" => {
+            *body.pointer_mut("/@id").ok_or("registry identity")? =
+                json!("http://reg.genome.network/allele/not-an-id");
+            step.expect.extend([
+                ("/result/results/0/outcome".into(), json!("unavailable")),
+                ("/sources/0/state".into(), json!("failed")),
+                ("/sources/0/reason".into(), json!("bad-reply")),
+                ("/problems/0/field".into(), json!("@id")),
+            ]);
+        }
+        "error-reply" => {
+            body.as_object_mut()
+                .ok_or("registry allele")?
+                .insert("errorType".into(), json!("InternalServerError"));
+            step.expect.clear();
+        }
+        _ => {}
+    }
+    Ok(())
 }
