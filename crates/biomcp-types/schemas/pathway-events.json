@@ -270,7 +270,7 @@
       "description": "Read Reactome event objects and unresolved native integer references in source order. Membership names a source and release; it implies no therapy, response or actionability. No enrichment is calculated.",
       "properties": {
         "id": {
-          "description": "Events require a human Reactome stable pathway ID (R-HSA-…).",
+          "description": "Human Reactome pathway ID (R-HSA-…).",
           "pattern": "^R-HSA-[1-9][0-9]*$",
           "type": "string",
           "x-positional": 0

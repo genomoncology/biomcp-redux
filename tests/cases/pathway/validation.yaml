@@ -9,7 +9,7 @@
       "exit": 2,
       "expect": {
         "/error/code": "usage.arguments",
-        "/error/valid_values/0": "Events require a human Reactome stable pathway ID (R-HSA-…).",
+        "/error/valid_values/0": "Human Reactome pathway ID (R-HSA-…).",
         "/next/*/kind": {"excludes": "fresh"}
       }
     },

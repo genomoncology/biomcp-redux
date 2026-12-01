@@ -535,7 +535,7 @@ Options:
           Exact source publication identity.
 
       --studies[=<studies>]
-          Return study records for the selected publication instead of associations.
+          Return the publication's studies.
 
           [default: false]
           [possible values: true, false]
@@ -580,7 +580,7 @@ Paging: --limit and --offset.
 - `--pubmed`: Exact source publication identity. Value form: string; example: --pubmed 17529967.
 - `query`: Exact source mapped gene; legacy positional query aliases this field.
 Form: search gwas QUERY; not --query.
-- `--studies`: Return study records for the selected publication instead of associations. Value form: boolean; example: --studies.
+- `--studies`: Return the publication's studies. Value form: boolean; example: --studies.
 - `--study`: Exact source study accession. Value form: string; example: --study GCST000035.
 - `--trait`: Exact source efo_trait label; never searches reported_trait prose. Value form: string; example: --trait 'Alzheimer disease'.
 - `--trait-id`: Exact source ontology identity. Value form: string; example: --trait-id MONDO_0004989.
@@ -4822,7 +4822,7 @@ Usage: biomcp pathway events [OPTIONS] <id>
 
 Arguments:
   <id>
-          Events require a human Reactome stable pathway ID (R-HSA-…).
+          Human Reactome pathway ID (R-HSA-…).
 
 Options:
       --format <format>
@@ -4867,7 +4867,7 @@ List events within a biological pathway. Sources: reactome.
 Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
-- `id`: Events require a human Reactome stable pathway ID (R-HSA-…).
+- `id`: Human Reactome pathway ID (R-HSA-…).
 Form: pathway events ID; not --id.
 - `--limit`: Five complete relation rows by default, at most 200. Value form: integer; example: --limit 50.
 - `--offset`: Offset within the retained selected relation. Value form: integer; example: --offset 0.

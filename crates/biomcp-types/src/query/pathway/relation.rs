@@ -35,7 +35,7 @@ macro_rules! fields {
 fields!(
     EventFields,
     "^R-HSA-[1-9][0-9]*$",
-    "Events require a human Reactome stable pathway ID (R-HSA-…).",
+    "Human Reactome pathway ID (R-HSA-…).",
 );
 fields!(GeneFields, "^(R-HSA-|WP)[1-9][0-9]*$", "Checked source-owned human pathway identity.",
     /// Include every physical entity context for these references; never clips source text.
