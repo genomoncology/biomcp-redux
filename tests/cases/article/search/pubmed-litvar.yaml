@@ -3,12 +3,14 @@ story: Following the offered LitVar search preserves the PubMed articles and add
 live_check: public
 replay: article/search/pubmed-litvar
 steps:
-  - run: [search, article, --gene, EGFR, --variant, c.2235_2249del]
+  - run: [search, article, --gene, EGFR, --variant, c.2235_2249del, --limit, '6']
     expect:
       /status: complete
       /page/returned: 6
       /result/items/0/pmid: '28572536'
-  - follow: disambiguate
+      /next/*/args:
+        includes: [search, article, --gene, EGFR, --limit, '6', --source, 'pubmed,litvar', --variant, c.2235_2249del]
+  - run: [search, article, --gene, EGFR, --limit, '6', --source, 'pubmed,litvar', --variant, c.2235_2249del]
     expect:
       /status: partial
       /page/returned: 6
