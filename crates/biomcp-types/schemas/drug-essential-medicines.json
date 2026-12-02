@@ -446,7 +446,7 @@
           "x-positional": 1
         },
         "section_limit": {
-          "description": "Page size. Label-history reads in order, up to 10 PDFs. Max 200 for approvals, interactions, label, regulatory, xrefs and essential-medicines, 50 elsewhere.",
+          "description": "Page size. Label-history: up to 10 PDFs in order. Max 200 for approvals, interactions, label, regulatory, xrefs, essential-medicines. Other: 50.",
           "format": "uint32",
           "maximum": 200,
           "minimum": 1,

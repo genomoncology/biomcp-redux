@@ -41,7 +41,7 @@ pub(super) struct GetFields {
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     #[cfg_attr(feature = "schema", schemars(title = "Source sections.", extend("x-positional" = 1)))]
     pub(super) section: Box<[DrugSection]>,
-    /// Page size. Label-history reads in order, up to 10 PDFs. Max 200 for approvals, interactions, label, regulatory, xrefs and essential-medicines, 50 elsewhere.
+    /// Page size. Label-history: up to 10 PDFs in order. Max 200 for approvals, interactions, label, regulatory, xrefs, essential-medicines. Other: 50.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(range(min = 1, max = crate::HELD_PAGE_MAX)))]
     pub(super) section_limit: Option<u32>,
