@@ -185,11 +185,12 @@ pub(super) fn checkout() -> std::path::PathBuf {
     reason = "Installed runners read source expectations from prepared fixtures"
 )]
 pub(super) fn proof_input(relative: &str) -> std::path::PathBuf {
-    std::env::var_os("BIOMCP_TEST_FIXTURES").map_or_else(
-        || checkout().join("../.."),
-        |root| std::path::PathBuf::from(root).join("support"),
-    )
-    .join(relative)
+    std::env::var_os("BIOMCP_TEST_FIXTURES")
+        .map_or_else(
+            || checkout().join("../.."),
+            |root| std::path::PathBuf::from(root).join("support"),
+        )
+        .join(relative)
 }
 
 pub(super) fn fixture_text(relative: &str) -> Result<String, String> {
