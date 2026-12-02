@@ -70,6 +70,15 @@ def main():
     no_direction = row(9)
     no_direction['evidenceDirection'] = 'NA'
     put('A', 3, None, [no_direction], 1)
+    folder = ROOT / 'tests/replies/drug/civic-assertion-status/civic'
+    assertion = json.loads(next(p for p in folder.glob('0929*.json')).read_text())
+    query = ('query($id:Int!,$after:String){therapy(id:$id){id name link} '
+             'assertions(therapyId:$id,molecularProfileId:5117,status:SUBMITTED,first:200,after:$after)'
+             '{totalCount pageInfo{hasNextPage endCursor} nodes{' + COMMON
+             + ' assertionType assertionDirection ampLevel variantOrigin ' + MEMBERS + '}}}')
+    record('drug/civic-assertion-status', {'query': query, 'variables': {'id': 138, 'after': None}},
+           assertion['exchanges'][0]['body']['value'])
+
 
 
 if __name__ == '__main__':
