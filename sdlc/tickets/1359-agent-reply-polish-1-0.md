@@ -24,7 +24,7 @@ Each of these cost 1–3 calls in the 1.0 qualification run. The skill-render hi
 
 ## Proof
 
-- Proof: regression witnesses on f7ac21c53, from the 1.0 qualification run (BioMCP-Eval branch ticket/0023-final-1-0-qualification-run; run record `sdlc/records/2026-12-02-final-1-0-run.md`; call logs under `~/workspace/data/agent-runs/records/<batch>/<case>/<arm>/1/1/record/calls-01-answer.jsonl`, call numbers 1-based) on candidate f7ac21c53:
+- Proof: regression witnesses on f7ac21c53, from the 1.0 qualification run (BioMCP-Eval branch ticket/0023-final-1-0-qualification-run; run record `sdlc/records/2026-12-02-final-1-0-run.md`; call logs at `records/<batch>/<case>/<arm>/1/1/record/calls-01-answer.jsonl` in the eval run data, call numbers 1-based) on candidate f7ac21c53:
   1. q10-r1-sol-o-run pn-1b call 2, and to-3 rerun call 2.
   2. q10-civic-luna-o-1-run civic-k009 calls 11–12.
   3. q10-civic-luna-o-7-run civic-k097 calls 7–8.
