@@ -98,11 +98,7 @@ fn history(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<Erro
         remove(fields, &["find", "label_section", "every_version"]);
         fields.insert("section".into(), json!(["approvals"]));
         fields.insert("source".into(), json!(DrugSource::Drugsfda));
-        return Some(if metadata {
-            ErrorMessage::DrugHistoryNeedsFind
-        } else {
-            ErrorMessage::DrugHistoryApprovals
-        });
+        return Some(ErrorMessage::DrugHistoryApprovals);
     }
     if !matches!(
         cause.message(),
@@ -120,7 +116,7 @@ fn history(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<Erro
         if present(fields, "section_offset") {
             fields.insert("every_version".into(), json!(true));
         }
-        return Some(ErrorMessage::DrugHistoryHeading);
+        return cause.message();
     }
     remove(
         fields,

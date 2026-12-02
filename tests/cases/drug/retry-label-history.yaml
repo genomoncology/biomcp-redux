@@ -21,7 +21,7 @@
         "/next/0/args": {
           "includes": "label-history"
         },
-        "/error/message": "label-history searches whole sections. Next searches the parent section across archived labels."
+        "/error/message": "label-history reads only the label sections in valid_values; give --label-section one of them, or read another section with: get drug <NAME> label --label-section NAME"
       },
       "exit": 2
     },

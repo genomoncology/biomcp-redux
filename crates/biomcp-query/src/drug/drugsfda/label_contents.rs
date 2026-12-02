@@ -242,9 +242,12 @@ fn boxed(
     listed: &[Listed],
     places: &[Option<usize>],
 ) -> Found {
-    let Some(Some(one)) =
-        (listed.first().is_some_and(|l| l.number == 1)).then(|| places.first().copied().flatten())
-    else {
+    let one = listed
+        .first()
+        .filter(|section| section.number == 1)
+        .and_then(|_| places.first().copied().flatten())
+        .or_else(|| boxed_body_end(flat, body));
+    let Some(one) = one else {
         return titled(block);
     };
     let region = flat.get(body..one).unwrap_or_default();
@@ -261,6 +264,28 @@ fn boxed(
         return titled(block);
     }
     Found::Absent
+}
+
+/// Two-column contents can put section 6 before section 1. A box immediately after the full
+/// prescribing-information heading still ends at the body's numbered indications heading.
+fn boxed_body_end(flat: &str, body: usize) -> Option<usize> {
+    let text = flat.get(body..)?;
+    if !text.trim_start().starts_with("WARNING:") {
+        return None;
+    }
+    TITLES
+        .first()?
+        .1
+        .iter()
+        .flat_map(|title| {
+            [
+                format!("1 {title}"),
+                format!("1. {title}"),
+                format!("1 1.1 {title}"),
+            ]
+        })
+        .filter_map(|form| heading_from(flat, &form, body))
+        .min()
 }
 
 /// The nearest subsection before the hit whose full listed title also occurs in the section body.

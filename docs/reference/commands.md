@@ -3447,7 +3447,7 @@ Options:
           CIViC profile. Selects a molecular profile for this drug. Only with --source civic.
 
       --decision-from <decision_from>
-          Earliest FDA decision date, inclusive (YYYY, YYYY-MM or YYYY-MM-DD). With approvals or label-history.
+          From date, inclusive (YYYY, YYYY-MM, YYYY-MM-DD). Approvals or label-history.
 
       --source_pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
@@ -3456,7 +3456,7 @@ Options:
           Read configuration from this file. Example: --config config.json.
 
       --decision-to <decision_to>
-          Latest FDA decision date, inclusive (YYYY, YYYY-MM or YYYY-MM-DD). With approvals or label-history.
+          To date, inclusive (YYYY, YYYY-MM, YYYY-MM-DD). Approvals or label-history.
 
       --document-id <document_id>
           Exact approval letter ID. Limits: 25 MiB, 100 pages and 6144 escaped bytes per fragment. Reports scans without text.
@@ -3494,7 +3494,7 @@ Options:
 
       --find <find>...
           Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.
-          Current labels: omit label_section to search all fields. Up to two excerpts per section, five explicit sections and five SPL set IDs.
+          Label: search all fields if no section. Two excerpts per section, up to five named sections and five SPL sets.
           Only with section label or label-history.
 
       --fresh[=<fresh>]
@@ -3504,8 +3504,8 @@ Options:
           [possible values: true, false]
 
       --label-section <label_section>
-          Exact openFDA SPL fields.
-          Comma-separated. Use whole section numbers or names. Omit to list fields.
+          SPL fields or whole section numbers.
+          Comma-separated. Omit to list fields.
           Current subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.
           warnings_and_precautions reads warnings_and_cautions.
           For Drugs@FDA history: boxed_warning, indications_and_usage, contraindications,
@@ -3520,10 +3520,10 @@ Options:
           Application product number. Only with --source drugsfda. Only with section approvals.
 
       --section-limit <section_limit>
-          Page size. Label-history: up to 10 PDFs in order. Max 200 for approvals, interactions, label, regulatory, xrefs, essential-medicines. Other: 50.
+          Page size. History reads up to 10 PDFs in order. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines. Else 50.
 
       --section-offset <section_offset>
-          Section offset. With label-history --every-version or --limit, start at this zero-based version. Requires a section.
+          Zero-based section offset. History needs --every-version or --limit.
 
       --source <source>
           Omit to infer the source from the section. Identity and mixed; help get drug
@@ -3539,8 +3539,8 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 - `--civic-cursor`: CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor 0:A2.
 - `--civic-kind`: CIViC collection. Evidence or assertions in this profile. Only with --source civic. Value form: string; example: --civic-kind assertions.
 - `--civic-profile`: CIViC profile. Selects a molecular profile for this drug. Only with --source civic. Value form: integer; example: --civic-profile 5117.
-- `--decision-from`: Earliest FDA decision date, inclusive (YYYY, YYYY-MM or YYYY-MM-DD). With approvals or label-history. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda.
-- `--decision-to`: Latest FDA decision date, inclusive (YYYY, YYYY-MM or YYYY-MM-DD). With approvals or label-history. Value form: string; example: --decision-to 2020-08-31; only with --source drugsfda.
+- `--decision-from`: From date, inclusive (YYYY, YYYY-MM, YYYY-MM-DD). Approvals or label-history. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda.
+- `--decision-to`: To date, inclusive (YYYY, YYYY-MM, YYYY-MM-DD). Approvals or label-history. Value form: string; example: --decision-to 2020-08-31; only with --source drugsfda.
 - `--document-id`: Exact approval letter ID. Limits: 25 MiB, 100 pages and 6144 escaped bytes per fragment. Reports scans without text.
 Only with --source drugsfda. Only with section approvals. Value form: string; example: --document-id 64255.
 - `--every-version`: Read every version. In order up to the limit, instead of halving. Only with section label-history. Value form: boolean; example: --every-version.
@@ -3554,12 +3554,12 @@ Only with --source civic on get drug, and the civic section on get variant. Valu
 Defaults to accepted and submitted. Also filters assertions.
 Only with --source civic on get drug, and the civic section on get variant. Value form: string; example: --evidence-status submitted.
 - `--find`: Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.
-Current labels: omit label_section to search all fields. Up to two excerpts per section, five explicit sections and five SPL set IDs.
+Label: search all fields if no section. Two excerpts per section, up to five named sections and five SPL sets.
 Only with section label or label-history. Value form: repeatable values (repeat the flag); example: --find vasculitis.
 - `input`: Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. Exact brands rank first. Drugs@FDA ranks NDA/BLA before ANDA, then earliest approval. EMA uses earliest authorisation. Others use search order. Replies show up to five alternatives and their total. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
 Form: get drug INPUT SECTION...; not --input.
-- `--label-section`: Exact openFDA SPL fields.
-Comma-separated. Use whole section numbers or names. Omit to list fields.
+- `--label-section`: SPL fields or whole section numbers.
+Comma-separated. Omit to list fields.
 Current subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.
 warnings_and_precautions reads warnings_and_cautions.
 For Drugs@FDA history: boxed_warning, indications_and_usage, contraindications,
@@ -3570,8 +3570,8 @@ Only with section interactions. Value form: string; example: --partner DDInter90
 - `--product-number`: Application product number. Only with --source drugsfda. Only with section approvals. Value form: string; example: --product-number 001.
 - `section`: Source sections.
 Form: get drug INPUT SECTION...; not --section.
-- `--section-limit`: Page size. Label-history: up to 10 PDFs in order. Max 200 for approvals, interactions, label, regulatory, xrefs, essential-medicines. Other: 50. Value form: integer; example: --section-limit 2.
-- `--section-offset`: Section offset. With label-history --every-version or --limit, start at this zero-based version. Requires a section. Value form: integer; example: --section-offset 35.
+- `--section-limit`: Page size. History reads up to 10 PDFs in order. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines. Else 50. Value form: integer; example: --section-limit 2.
+- `--section-offset`: Zero-based section offset. History needs --every-version or --limit. Value form: integer; example: --section-offset 35.
 - `--source`: Omit to infer the source from the section. Identity and mixed sections default to MyChem. Value form: string; example: --source ema.
 
 Named disclosures of the selected source, each its own part of one reply; empty means identity only.
