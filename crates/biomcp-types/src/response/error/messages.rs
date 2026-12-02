@@ -75,12 +75,10 @@ singleton! {
  DrugApprovalDocumentFind => "next reads the named FDA approval document. Search for the phrase in the document text in the reply.",
  DrugHistoryApprovals => "next reads the application's FDA submissions, with any decision dates kept. To find when text first appeared, \
   use label-history with --label-section and --find.",
- DrugHistoryHeading => "next uses the equivalent section name for the historical text search.",
- DrugHistoryCurrentLabel => "next reads the current label. To find when text first appeared, use label-history with --label-section and --find.",
- DrugLabelFindHeading => "a label match needs --label-section. Next checks the current warnings and adverse reactions. \
-  To search another heading, name it with --label-section.",
- DrugLabelFindPaging => "a label match returns bounded excerpts without section paging. Next searches the same \
-  current label sections for the same text.",
+ DrugHistoryNeedsFind => "label-history needs --find and --label-section. Next lists the application's FDA submissions using the supplied filters.",
+ DrugHistoryHeading => "label-history searches whole sections. Next searches the parent section across archived labels.",
+ DrugHistoryCurrentLabel => "label-history needs both --label-section and --find to date a match. Next reads the current label.",
+ DrugLabelFindPaging => "a label match returns bounded excerpts without section paging. Next searches the current label for the same text.",
  PmaSupplementRead => "next reads the named PMA supplement card. Summary text and --find are available on the base PMA only.",
  DrugWithdrawalQuery => "search FDA withdrawals by drug, indication or withdrawal year: search drug <TEXT> \
  --source fda-withdrawn-approvals",

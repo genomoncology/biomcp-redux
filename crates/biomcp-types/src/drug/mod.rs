@@ -89,16 +89,18 @@ const PRINTED_LABEL_HEADINGS: [(&str, &str); 1] =
 /// The openFDA label field a section name reads: the field of that name, or the field the
 /// printed label's name for the section is filed under.
 pub fn openfda_label_field(name: &str) -> Option<&'static str> {
-    OPENFDA_LABEL_HEADINGS
-        .iter()
-        .find(|heading| **heading == name)
-        .or_else(|| {
-            PRINTED_LABEL_HEADINGS
-                .iter()
-                .find(|(printed, _)| *printed == name)
-                .map(|(_, field)| field)
-        })
-        .copied()
+    numbered_label_field(name).or_else(|| {
+        OPENFDA_LABEL_HEADINGS
+            .iter()
+            .find(|heading| **heading == name)
+            .or_else(|| {
+                PRINTED_LABEL_HEADINGS
+                    .iter()
+                    .find(|(printed, _)| *printed == name)
+                    .map(|(_, field)| field)
+            })
+            .copied()
+    })
 }
 
 /// Primary openFDA fields for the standard prescribing-information headings (21 CFR 201.56(d)(1)).
@@ -121,6 +123,11 @@ const NUMBERED_LABEL_HEADINGS: [&str; 17] = [
     "how_supplied",
     "information_for_patients",
 ];
+
+fn numbered_label_field(name: &str) -> Option<&'static str> {
+    let index = name.parse::<usize>().ok()?.checked_sub(1)?;
+    NUMBERED_LABEL_HEADINGS.get(index).copied()
+}
 
 /// Resolve printed section numbers before splitting a request into individual label reads.
 fn normalize_label_numbers(
@@ -146,12 +153,7 @@ fn normalize_label_numbers(
             let (major, subsection) = selector
                 .split_once('.')
                 .map_or((selector, None), |(major, tail)| (major, Some(tail)));
-            let heading = major
-                .parse::<usize>()
-                .ok()
-                .and_then(|number| number.checked_sub(1))
-                .and_then(|index| NUMBERED_LABEL_HEADINGS.get(index).copied())
-                .ok_or_else(invalid)?;
+            let heading = numbered_label_field(major).ok_or_else(invalid)?;
             match subsection {
                 None => Ok(Cow::Borrowed(heading)),
                 Some(tail)
@@ -174,6 +176,31 @@ fn normalize_label_numbers(
 
 /// Default submission page size for a native Drugs@FDA application.
 pub const DEFAULT_DRUG_APPROVALS_LIMIT: u32 = 10;
+
+fn decision_date_key(date: biodata::PartialDate, upper: bool) -> (u16, u8, u8) {
+    let (month, day) = if upper { (12, 31) } else { (1, 1) };
+    (
+        date.year(),
+        date.month().unwrap_or(month),
+        date.day().unwrap_or(day),
+    )
+}
+
+/// Whether a Drugs@FDA status date falls in the inclusive decision window.
+/// A partial bound covers the whole named year or month. Undated rows only fit an open window.
+pub fn in_decision_window(
+    date: Option<biodata::PartialDate>,
+    (from, to): (Option<biodata::PartialDate>, Option<biodata::PartialDate>),
+) -> bool {
+    if from.is_none() && to.is_none() {
+        return true;
+    }
+    let Some(date) = date.map(|date| decision_date_key(date, false)) else {
+        return false;
+    };
+    from.is_none_or(|from| decision_date_key(from, false) <= date)
+        && to.is_none_or(|to| date <= decision_date_key(to, true))
+}
 
 mod indication;
 pub use indication::{DrugIndicationRow, DrugIndications, DrugIndicationsPart};

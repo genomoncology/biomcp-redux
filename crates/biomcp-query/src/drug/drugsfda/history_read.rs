@@ -43,6 +43,8 @@ pub(super) struct Search<'a, 'b> {
     pub(super) stopped: bool,
     pub(super) pdf_busy: bool,
     pub(super) coverage_gap: bool,
+    pub(super) limit: usize,
+    pub(super) windowed: bool,
 }
 
 impl Search<'_, '_> {
@@ -58,7 +60,7 @@ impl Search<'_, '_> {
             return false;
         };
         // A read needs time to fetch and parse; with under a second left, stop and say so.
-        if self.opened.len() >= MOST_READS
+        if self.opened.len() >= self.limit
             || self.leg.remaining() < std::time::Duration::from_secs(1)
         {
             self.stopped = true;

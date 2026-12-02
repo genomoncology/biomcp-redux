@@ -25,22 +25,22 @@ pub(super) fn check(
         ]));
     }
     if limit.is_some() || offset.is_some() {
-        return Err(QueryInvalid::new(&[
-            "find",
-            "section_limit",
-            "section_offset",
-        ]));
+        let option = if limit.is_some() {
+            "section_limit"
+        } else {
+            "section_offset"
+        };
+        return Err(
+            QueryInvalid::new(&[option]).with_message(crate::ErrorMessage::DrugLabelFindPaging)
+        );
     }
-    let Some(headings) = headings else {
-        return Err(QueryInvalid::new(&["find", "label_section"]));
-    };
-    let names = headings
-        .as_str()
-        .split(',')
-        .map(str::trim)
-        .collect::<Vec<_>>();
-    if names.len() > MAX_SECTIONS || names.iter().any(|name| name.is_empty()) {
-        return Err(QueryInvalid::new(&["label_section"]));
+    if let Some(headings) = headings {
+        let names = headings.as_str().split(',');
+        if names.clone().count() > MAX_SECTIONS
+            || names.into_iter().any(|name| name.trim().is_empty())
+        {
+            return Err(QueryInvalid::new(&["label_section"]));
+        }
     }
     if finds.iter().any(|term| term.as_str().chars().count() > 150) {
         return Err(QueryInvalid::new(&["find"]));

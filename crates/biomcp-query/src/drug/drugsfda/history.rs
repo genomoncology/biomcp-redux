@@ -1,5 +1,5 @@
 //! Run one bounded Drugs@FDA label-history query and offer a continuation when needed.
-use super::history_read::{Opened, Search};
+use super::history_read::{MOST_READS, Opened, Search};
 use super::history_reply::reply;
 use super::history_search::{Path, search};
 use super::history_timeline::timeline;
@@ -21,7 +21,15 @@ pub(super) fn select(
 ) -> Result<(), RequestError> {
     let (finds, every, section) = query.label_history();
     let section = section.unwrap_or(LabelHistorySection::BoxedWarning);
-    let (versions, coverage_gap) = timeline(cx, row, deadline, out)?;
+    let (mut versions, coverage_gap) = timeline(cx, row, deadline, out)?;
+    if section == LabelHistorySection::BoxedWarning {
+        super::history_timeline::readable_boxed_warning(&mut versions)?;
+    }
+    let window = query.decision_window();
+    versions.retain(|version| biomcp_types::in_decision_window(version.approved, window));
+    let limit = query
+        .section_limit()
+        .map(|limit| (limit as usize).min(MOST_READS));
     let leg = cx.fetch.leg(&source::DOCUMENTS, deadline).fresh(cx.fresh);
     let mut found = Search {
         leg: &leg,
@@ -32,8 +40,10 @@ pub(super) fn select(
         stopped: false,
         pdf_busy: false,
         coverage_gap,
+        limit: limit.unwrap_or(MOST_READS),
+        windowed: window.0.is_some() || window.1.is_some(),
     };
-    let path = if every {
+    let path = if every || limit.is_some() || found.windowed {
         let from = query.section_offset().unwrap_or(0) as usize;
         found.in_order(from);
         Path::Every(from)

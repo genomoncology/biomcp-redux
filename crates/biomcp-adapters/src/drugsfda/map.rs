@@ -165,14 +165,12 @@ impl Application {
         offset: u32,
         limit: u32,
     ) -> Result<(Box<[DrugFdaSubmission]>, u64), RequestError> {
-        let inside = |s: &&Submission| {
-            (from.is_none() && to.is_none())
-                || s.submission_status_date.is_some_and(|d| {
-                    let d = d.to_string();
-                    from.is_none_or(|f| f.to_string() <= d) && to.is_none_or(|t| d <= t.to_string())
-                })
-        };
-        let rows: Vec<_> = self.0.newest_first().into_iter().filter(inside).collect();
+        let rows: Vec<_> = self
+            .0
+            .newest_first()
+            .into_iter()
+            .filter(|s| biomcp_types::in_decision_window(s.submission_status_date, (from, to)))
+            .collect();
         let total = rows.len() as u64;
         let page = rows
             .into_iter()

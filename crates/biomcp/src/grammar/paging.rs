@@ -198,3 +198,30 @@ pub(crate) fn listed<'a>(
     };
     paging(name).then_some(taught)
 }
+
+/// Keep the supplied CLI alias on a refusal after the fields have been normalized.
+pub(super) fn supplied_spelling(
+    path: (&str, &str),
+    mut error: super::ParseInvalid,
+    args: &[std::ffi::OsString],
+) -> super::ParseInvalid {
+    if path == ("get", "drug")
+        && let Some(biomcp_types::UsageError::Arguments(usage)) = &mut error.usage
+        && let Some((alias, _)) = [
+            ("--limit", "--section-limit"),
+            ("--offset", "--section-offset"),
+        ]
+        .into_iter()
+        .find(|(alias, field)| {
+            usage.argument.as_deref() == Some(*field)
+                && args
+                    .iter()
+                    .map_while(|arg| arg.to_str())
+                    .take_while(|arg| *arg != "--")
+                    .any(|arg| arg.split('=').next() == Some(*alias))
+        })
+    {
+        usage.argument = Some(alias.into());
+    }
+    error
+}

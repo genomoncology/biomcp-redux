@@ -139,6 +139,56 @@
           "count": 1
         }
       }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA214012",
+        "label-history",
+        "--label-section",
+        "1",
+        "--find",
+        "late witness",
+        "--limit",
+        "1",
+        "--offset",
+        "2"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "NDA214012",
+        "label-history",
+        "--label-section",
+        "1",
+        "--find",
+        "late witness",
+        "--limit",
+        "1",
+        "--offset",
+        "2"
+      ],
+      "expect": {
+        "/result/read/0/submission": "SUPPL 2",
+        "/result/answer": {
+          "includes": "versions 3–3 of 4 versions"
+        },
+        "/result/stopped": true
+      }
+    },
+    {
+      "follow": "page",
+      "expect": {
+        "/result/first/submission": "SUPPL 21",
+        "/result/answer": {
+          "includes": "On this page (versions 4–4 of 4 versions)"
+        },
+        "/result/read": {
+          "count": 1
+        },
+        "/result/on_or_before": true
+      }
     }
   ],
   "verified": "NDA214012 metadata from the sponsor-original-approval recording. SUPPL 2 lacks its link and SUPPL 6 has status TA in this replay. The label text is synthetic.",
