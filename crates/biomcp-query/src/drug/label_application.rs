@@ -3,7 +3,6 @@ use super::resolve::{carry, within};
 use crate::Action;
 use crate::{Ctx, Outcome, status};
 use biodata::DrugId;
-use biomcp_fetch::RequestError;
 use biomcp_types::{
     DrugGet, DrugSearch, DrugSection, DrugSource, QueryInvalid, ReplyData, Request, Source,
     SourceNotice, SourceState, StepKind, UsageError,
@@ -119,17 +118,19 @@ fn read_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
     let none = matches!(&found.body, ReplyData::DrugPage { body: Some(page), .. } if page.total == Some(0));
     let Some(label) = label.filter(|_| read) else {
         if read && none {
-            match recover(
+            no_label(cx, query, &mut found);
+            let application = match query.native_input() {
+                Ok(application) => application,
+                Err(_) => return vec![super::rejected_input(query.source(), "input", found)],
+            };
+            if let Some(recovered) = super::openfda_label::recover(
                 &within(cx, deadline.remaining()),
                 queries,
-                query,
+                biomcp_adapters::dailymed::Filter::Application(&application),
                 &mut found,
             ) {
-                Ok(Some(recovered)) => return recovered,
-                Ok(None) => {}
-                Err(error) => super::openfda_label::disclose_failure(&mut found, error),
+                return recovered;
             }
-            no_label(cx, query, &mut found);
         } else {
             choices(queries, &mut found);
         }
@@ -150,49 +151,6 @@ fn read_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
             out
         })
         .collect()
-}
-
-/// Use the application's own product name only after its label index has returned no rows.
-fn recover(
-    cx: &Ctx<'_>,
-    queries: &[DrugGet],
-    query: &DrugGet,
-    discovery: &mut Outcome,
-) -> Result<Option<Vec<Outcome>>, RequestError> {
-    use biomcp_adapters::drugsfda as fda;
-    let application = query
-        .native_input()
-        .map_err(|_| biomcp_fetch::InputError::Serialization)?;
-    let command = cx.fetch.command_deadline(cx.budget);
-    let deadline = command.deadline();
-    let leg = cx.fetch.leg(&fda::SPEC, deadline).fresh(cx.fresh);
-    let page = fda::get(&leg, &application)?;
-    let report = status::source(Source::Drugsfda, leg.finish(), None);
-    let remaining = deadline.remaining();
-    command.finish(remaining);
-    let [row] = page.records.as_slice() else {
-        return Ok(None);
-    };
-    if report.state != SourceState::Ok {
-        return Ok(None);
-    }
-    let Some(brand) = row.candidate().name else {
-        return Ok(None);
-    };
-    let Some(mut found) = super::openfda_label::recover(
-        &within(cx, remaining),
-        queries,
-        &brand,
-        Some(query.input().as_str()),
-        discovery,
-    ) else {
-        return Ok(None);
-    };
-    for part in &mut found {
-        part.sources.push(report.clone());
-        part.problems.extend(page.problems.iter().cloned());
-    }
-    Ok(Some(found))
 }
 
 /// Each label offered to choose from is offered as the read that was asked for: the same

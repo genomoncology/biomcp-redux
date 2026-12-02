@@ -4,19 +4,14 @@
   "url": "https://api.fda.gov/drug/label.json?search=openfda.brand_name%3A%22Exkivity%22%20OR%20openfda.generic_name%3A%22Exkivity%22&limit=50&sort=effective_time%3Adesc",
   "exchanges": [
     {
-      "fetched": 1796140800,
+      "fetched": 1796230265,
       "status": 404,
-      "content_type": "application/json",
-      "delay_ms": 0,
+      "content_type": "application/json; charset=utf-8",
+      "delay_ms": 377,
       "retry_after_ms": null,
       "body": {
-        "kind": "json",
-        "value": {
-          "error": {
-            "code": "NOT_FOUND",
-            "message": "No matches found!"
-          }
-        }
+        "kind": "sidecar",
+        "value": "141316bb96720070907aababf40bf7971f0b085efd7eb26d3f7164f5b826071e-0.bin"
       }
     }
   ]

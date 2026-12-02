@@ -4,10 +4,10 @@
   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/213721s000lbl.pdf",
   "exchanges": [
     {
-      "fetched": 1796140800,
+      "fetched": 1796231090,
       "status": 200,
       "content_type": "application/pdf",
-      "delay_ms": 0,
+      "delay_ms": 631,
       "retry_after_ms": null,
       "body": {
         "kind": "sidecar",

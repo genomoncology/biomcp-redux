@@ -1,6 +1,6 @@
 //! Share one source read across requested headings for a label.
 use super::{
-    SOURCE,
+    SOURCE, currency,
     section::{fail_source, select},
 };
 use crate::status;
@@ -11,19 +11,19 @@ use biomcp_types::DrugSource;
 use biomcp_types::{DrugGet, DrugSection, ReplyBody, Section};
 
 /// Read each SPL set once, with one source budget across the request.
-pub(in crate::drug) fn get(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
+pub(in crate::drug) fn get(cx: &Ctx<'_>, queries: &[DrugGet], check: bool) -> Vec<Outcome> {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let outcomes = queries
         .chunk_by(|a, b| a.input() == b.input())
-        .flat_map(|group| read(cx, group, deadline))
+        .flat_map(|group| read(cx, group, deadline, check))
         .collect();
     command.finish(deadline.remaining());
     outcomes
 }
 
 /// Read one SPL record once and answer each query that names it, such as one per label heading.
-fn read(cx: &Ctx<'_>, queries: &[DrugGet], deadline: Deadline<'_>) -> Vec<Outcome> {
+fn read(cx: &Ctx<'_>, queries: &[DrugGet], deadline: Deadline<'_>, check: bool) -> Vec<Outcome> {
     let Some(first) = queries.first() else {
         return Vec::new();
     };
@@ -62,7 +62,7 @@ fn read(cx: &Ctx<'_>, queries: &[DrugGet], deadline: Deadline<'_>) -> Vec<Outcom
         // The label budget is per reply: sections named together share it in order, and a
         // section left without room returns no text and continues by its remaining fragments.
         let mut left = cx.label_bytes;
-        let outcomes = queries
+        let mut outcomes: Vec<_> = queries
             .iter()
             .enumerate()
             .map(|(at, query)| {
@@ -90,6 +90,9 @@ fn read(cx: &Ctx<'_>, queries: &[DrugGet], deadline: Deadline<'_>) -> Vec<Outcom
                 part
             })
             .collect();
+        if check {
+            currency::check(cx, deadline, &id, &mut outcomes);
+        }
         return outcomes;
     }
     queries.iter().map(|query| fork(&out, query)).collect()
