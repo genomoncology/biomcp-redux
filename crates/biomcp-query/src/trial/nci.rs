@@ -109,10 +109,10 @@ fn apply(
     fresh: bool,
     out: &mut Outcome,
     source: &mut biomcp_types::SourceOutcome,
-    page: nci::Page,
+    mut page: nci::Page,
 ) {
     out.include_refusals(page.refusals);
-    out.problems.extend(page.problems);
+    out.problems.append(&mut page.problems);
     source.count = Some(page.total);
     source.retrieved_count = Some(page.data.len() as u32);
     {
