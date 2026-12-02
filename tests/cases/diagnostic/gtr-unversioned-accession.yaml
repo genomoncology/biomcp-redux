@@ -43,4 +43,16 @@ steps:
       /status: complete
       /query/id: GTR000527948
       /result/header/id: GTR000527948.7
+      /result/native_status/now_current: "1"
+      /sources/0/notices/0/message: GTR resolved GTR000527948 to current version GTR000527948.7.
+  - mcp_call:
+      name: diagnostic
+      arguments:
+        action: get
+        get: {id: GTR000527948, source: gtr}
+    expect:
+      /status: complete
+      /query/id: GTR000527948
+      /result/header/id: GTR000527948.7
+      /result/native_status/now_current: "1"
       /sources/0/notices/0/message: GTR resolved GTR000527948 to current version GTR000527948.7.
