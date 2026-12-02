@@ -28,6 +28,7 @@ How this queue checks and lands work (coordinator, 2026-11-30):
 - Nothing is pushed to main while a batch gate runs; planning edits go in right after a batch lands.
 - Once a batch gate is queued it is frozen: work accepted later goes in the next batch, because restarting a queued gate sends it to the back of the queue.
 - Book 10 cores for the batch on the landing machine. The scheduler reserves capacity as soon as a landing queues and accounts for memory already in use (pm notice m42983). The installed scheduler selects only preferred machines when one is eligible. If the landing machine is busy and the secondary build machine is free, assign the next small focused check to it explicitly. Leave queued batches in place.
+- Final qualification records one `make stress` job tied to the selected build. The development guide and ticket 0641 say the long stress suite runs at final release, but the landing gate, the tag workflow and the release preflight don't run it. One planned run is enough; it doesn't repeat at every landing ([adversarial review, finding 16](records/2026-12-02-adversarial-review-1-0.md)).
 
 ## Persona qualification
 
