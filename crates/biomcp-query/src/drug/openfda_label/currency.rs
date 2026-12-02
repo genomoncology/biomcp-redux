@@ -69,9 +69,9 @@ pub(super) fn search(
     let mut unchecked = false;
     for item in items {
         match checks.listed(&leg, item) {
-            Some(true) => active.push(item.id.to_string()),
-            Some(false) => archived.push(item.id.to_string()),
-            None => unchecked = true,
+            Ok(Some(true)) => active.push(item.id.to_string()),
+            Ok(Some(false)) => archived.push(item.id.to_string()),
+            Ok(None) | Err(_) => unchecked = true,
         }
     }
     if !active.is_empty() {
@@ -101,8 +101,8 @@ pub(super) fn search(
 #[derive(Default)]
 struct PageChecks<'a> {
     counts: BTreeMap<String, usize>,
-    names: BTreeMap<String, Option<Vec<CurrentLabel>>>,
-    sets: BTreeMap<&'a DrugId, Option<bool>>,
+    names: BTreeMap<String, Result<Option<Vec<CurrentLabel>>, RequestError>>,
+    sets: BTreeMap<&'a DrugId, Result<Option<bool>, RequestError>>,
 }
 
 impl<'a> PageChecks<'a> {
@@ -117,32 +117,30 @@ impl<'a> PageChecks<'a> {
         checks
     }
 
-    fn listed(&mut self, leg: &Leg<'_>, item: &'a DrugHeader) -> Option<bool> {
+    fn listed(
+        &mut self,
+        leg: &Leg<'_>,
+        item: &'a DrugHeader,
+    ) -> Result<Option<bool>, RequestError> {
         if let Some(name) = &item.name {
             let key = name.as_str().to_lowercase();
             if self.counts.get(&key).is_some_and(|count| *count > 1) {
-                let listing = self.names.entry(key).or_insert_with(|| {
-                    match current(leg, Filter::Name(name)) {
-                        Ok(Some(rows)) => Some(rows),
-                        Ok(None) | Err(_) => None,
-                    }
-                });
-                if listing
-                    .as_ref()
-                    .is_some_and(|rows| rows.iter().any(|row| row.setid == item.id))
-                {
-                    return Some(true);
+                let listing = self
+                    .names
+                    .entry(key)
+                    .or_insert_with(|| current(leg, Filter::Name(name)));
+                if listing.as_ref().is_ok_and(|rows| {
+                    rows.as_ref()
+                        .is_some_and(|rows| rows.iter().any(|row| row.setid == item.id))
+                }) {
+                    return Ok(Some(true));
                 }
             }
         }
         // A name listing can omit a set filed under another name. Confirm misses by set ID.
-        *self
-            .sets
-            .entry(&item.id)
-            .or_insert_with(|| match current(leg, Filter::Set(&item.id)) {
-                Ok(Some(rows)) => Some(!rows.is_empty()),
-                Ok(None) | Err(_) => None,
-            })
+        *self.sets.entry(&item.id).or_insert_with(|| {
+            current(leg, Filter::Set(&item.id)).map(|rows| rows.map(|rows| !rows.is_empty()))
+        })
     }
 }
 
