@@ -11,8 +11,10 @@ steps:
     expect: &reply
       /status: failed
       /result/content/state: unavailable
+      /result/content/reason: not-stated
       /sources/0/source: pmc-oa
       /sources/0/state: failed
+      /sources/0/reason: not-stated
       /sources/0/notices/0/message: PMC lists no license for this article, so BioMCP won't read its text.
       /next/0/args: [get, article, PMC8385469]
       /next/1/args: [search, article, ketoacidosis, --source, litsense]

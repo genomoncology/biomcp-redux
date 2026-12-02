@@ -1,5 +1,5 @@
 feature: article-evidence
-story: Citation evidence reports a bad PMC reply when the citing article's metadata omits its licence.
+story: Citation evidence offers the citing article's abstract when PMC omits its license.
 live_check: synthetic
 replay: article/fulltext/synthetic-broken-license
 config:
@@ -13,7 +13,8 @@ steps:
       /status: failed
       /sources/0/source: pmc-oa
       /sources/0/state: failed
-      /sources/0/reason: bad-reply
+      /sources/0/reason: not-stated
+      /next/0/args: [get, article, PMC7573235]
   - mcp_call:
       name: article
       arguments:

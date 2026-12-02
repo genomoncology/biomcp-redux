@@ -12,7 +12,8 @@ steps:
       /status: failed
       /sources/0/source: pmc-oa
       /sources/0/state: failed
-      /sources/0/reason: bad-reply
+      /sources/0/reason: not-stated
+      /next/0/args: [get, article, PMC7573235]
   - mcp_call:
       name: article
       arguments:
@@ -26,9 +27,9 @@ steps:
       /status: failed
       /sources/0/source: pmc-oa
       /sources/0/state: failed
-      /sources/0/reason: bad-reply
+      /sources/0/reason: not-stated
       /sources/0/notices/*/message:
-        includes: BioMCP could not validate the PMC Open Access listing, article metadata or full-text files.
+        includes: PMC lists no license for this article, so BioMCP won't read its text.
   - mcp_call:
       name: article
       arguments:
@@ -39,10 +40,12 @@ steps:
   - run: [get, article, '33123537', fulltext]
     expect: &outline
       /result/items/0/answer/card/pmid: '33123537'
-      /result/items/0/sections/fulltext/reason: bad-reply
+      /result/items/0/sections/fulltext/reason: not-stated
       /sources/1/source: pmc-oa
       /sources/1/state: failed
-      /sources/1/reason: bad-reply
+      /sources/1/reason: not-stated
+      /next/*/args:
+        includes: [get, article, '33123537']
   - mcp_call:
       name: article
       arguments:

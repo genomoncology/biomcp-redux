@@ -72,7 +72,9 @@ pub fn read(
         record: crate::mapped::record(id),
         list: Vec::new(),
     };
-    let license = license(&record.license_code);
+    let code = license_code(&record)?;
+    let license = license(code);
+    let license_stated = stated(code);
     permitted(leg, Source::PmcOa, license)?;
     let loc =
         location::Location::checked(&record.xml_url, &directory).map_err(|_| invalid_reply)?;
@@ -93,7 +95,7 @@ pub fn read(
             url,
             supplements,
             license,
-            license_stated: stated(&record.license_code),
+            license_stated,
             version: Some(version),
             manuscript,
             problems: problems.list.clone(),
@@ -121,7 +123,23 @@ pub fn record_license(
     let Some((_, record)) = metadata(leg, id, pmid)? else {
         return Ok(None);
     };
-    Ok(Some(license(&record.license_code)))
+    Ok(Some(license(license_code(&record)?)))
+}
+fn license_code(record: &raw::Record) -> Result<&str, RequestError> {
+    record
+        .license_code
+        .as_deref()
+        .filter(|code| !code.trim().is_empty())
+        .ok_or_else(|| {
+            biomcp_fetch::SourceError {
+                source: Source::PmcOa,
+                reason: biomcp_types::Reason::NotStated,
+                status: None,
+                tls_cause: None,
+                retry_after: None,
+            }
+            .into()
+        })
 }
 fn metadata(
     leg: &Leg<'_>,
