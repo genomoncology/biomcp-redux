@@ -1,5 +1,6 @@
 //! User-visible guidance for invalid input and commands waiting for data.
 use super::{Check, Environment, trial};
+use crate::runner::network_stub::Stub;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 
@@ -33,12 +34,8 @@ fn check(output: &std::process::Output, exit: i32, text: &str) -> Check {
 
 fn flag_like_input() -> Check {
     let env = Environment::new()?;
-    let proxy = std::net::TcpListener::bind("127.0.0.1:0")?;
-    proxy.set_nonblocking(true)?;
-    env.config(&json!({
-        "proxy": format!("http://{}", proxy.local_addr()?),
-        "command_timeout_seconds": 1
-    }))?;
+    let peer = Stub::new()?;
+    configure_proxy(&env, &peer)?;
     for (words, invalid) in [
         (vec!["get", "gene", "-"], "-"),
         (vec!["get", "gene", "--", "--unknown"], "--unknown"),
@@ -51,10 +48,17 @@ fn flag_like_input() -> Check {
             return Err(format!("expected usage refusal for {invalid:?}: {value}").into());
         }
     }
-    match proxy.accept() {
-        Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => Ok(()),
-        _ => Err("invalid gene input reached the proxy".into()),
+    if !peer.finish()?.is_empty() {
+        return Err("invalid gene input reached the proxy".into());
     }
+    Ok(())
+}
+
+fn configure_proxy(env: &Environment, peer: &Stub) -> Check {
+    let ca = env.root().join("ca.pem");
+    std::fs::write(&ca, &peer.certificate)?;
+    env.config(&json!({"proxy":format!("http://{}",peer.address),"ca_bundle":ca}))?;
+    Ok(())
 }
 
 fn config_file() -> Check {
@@ -108,10 +112,10 @@ fn cache_clear() -> Check {
 
 #[cfg(unix)]
 mod terminal {
-    use super::{Check, Environment, check, trial};
+    use super::{Check, Environment, check, configure_proxy, trial};
     use crate::runner::network_stub::{self, Stub};
+    use biomcp_test_support::wait::machine_wait;
     use libtest_mimic::Trial;
-    use serde_json::json;
     use std::{fs::File, process::Stdio, sync::mpsc, time::Duration};
 
     pub(super) fn trials() -> [Trial; 2] {
@@ -132,7 +136,13 @@ mod terminal {
             .spawn()?;
         let mut master = File::from(terminal.master);
         std::io::Write::write_all(&mut master, b"\x04")?;
-        let output = command.wait_with_output(child)?;
+        let (status, stdout, stderr) = crate::runner::process::Process::new(child)?.finish()?;
+        command.record(status, &stdout, "cli")?;
+        let output = std::process::Output {
+            status,
+            stdout,
+            stderr,
+        };
         check(&output, 0, "waiting for MCP requests")?;
         if !output.stdout.is_empty() || output.stderr.iter().filter(|&&b| b == b'\n').count() != 1 {
             return Err("expected one terminal notice on stderr".into());
@@ -150,14 +160,12 @@ mod terminal {
                 let withdrawn = request.contains("withdrawn.txt");
                 if !withdrawn {
                     // Keep the first download in progress past the notice threshold.
-                    let _ = held.recv_timeout(Duration::from_secs(2));
+                    let _ = held.recv_timeout(machine_wait(Duration::from_secs(2)));
                 }
                 network_stub::body(withdrawn)
             },
         )?;
-        let ca = env.root().join("ca.pem");
-        std::fs::write(&ca, &peer.certificate)?;
-        env.config(&json!({"proxy":format!("http://{}",peer.address),"ca_bundle":ca}))?;
+        configure_proxy(&env, &peer)?;
         let args = ["search", "gene", "BRAF"].map(str::to_owned);
         let terminal = nix::pty::openpty(None, None)?;
         let mut command = env.command(env!("CARGO_BIN_EXE_biomcp"), &args);
