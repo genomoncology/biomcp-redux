@@ -121,6 +121,10 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "Exercise published drug identifier, neutral record and consumer schema contracts through the public library API before adapters exist.",
     ),
     (
+        "crates/biomcp-types/tests/drug_contracts/relations.rs",
+        "Exercise native drug targets and indication relations through the public library API.",
+    ),
+    (
         "crates/biomcp-types/tests/core.rs",
         "Exercise checked values and schema contracts through the public library API.",
     ),
@@ -159,6 +163,10 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
     (
         "crates/biomcp-types/tests/schemas/compatibility_cases.rs",
         "Exercise checked values and schema contracts through the public library API.",
+    ),
+    (
+        "crates/biomcp-types/tests/schemas/compatibility_cases/evolution.rs",
+        "Exercise reviewed schema transitions and extensible contracts through the compatibility checker.",
     ),
     (
         "crates/biomcp-types/tests/schemas/policy.rs",
@@ -341,6 +349,10 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "Exercise transport ownership, local server behavior and cache/record failures through its public API.",
     ),
     (
+        "crates/biomcp-fetch/tests/bundle/sets.rs",
+        "Exercise complete-set publication and failed replacement through the public transport API.",
+    ),
+    (
         "crates/biomcp-fetch/tests/bundle/streamed.rs",
         "Exercise streamed gzip XML parts and their decoded bound through the public transport API.",
     ),
@@ -367,6 +379,10 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
     (
         "crates/biomcp-fetch/tests/cache/freshness.rs",
         "Exercise transport ownership, local server behavior and cache/record failures through its public API.",
+    ),
+    (
+        "crates/biomcp-fetch/tests/cache/absence.rs",
+        "Exercise failed cache invalidation while reading an absent source record through the public API.",
     ),
     (
         "crates/biomcp-fetch/tests/cache/storage.rs",
@@ -411,6 +427,10 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
     (
         "crates/biomcp-fetch/tests/record.rs",
         "Exercise transport ownership, local server behavior and cache/record failures through its public API.",
+    ),
+    (
+        "crates/biomcp-fetch/tests/record/bytes.rs",
+        "Exercise binary capture and replay, path confinement, and partial body refusal through the public API.",
     ),
     (
         "crates/biomcp-fetch/tests/record/command_budget.rs",

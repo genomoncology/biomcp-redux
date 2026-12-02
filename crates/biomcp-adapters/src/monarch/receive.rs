@@ -75,26 +75,24 @@ impl From<ReceivedRow> for super::raw::Row {
                 .field("primary_knowledge_source", row.primary_knowledge_source),
             provided_by: problems.field("provided_by", row.provided_by),
             provided_by_link: problems.field("provided_by_link", row.provided_by_link),
-            has_evidence: row
-                .has_evidence
-                .map(|v| problems.fields("has_evidence", Some(v))),
-            has_evidence_links: row
-                .has_evidence_links
-                .map(|v| problems.fields("has_evidence_links", Some(v))),
-            publications: row
-                .publications
-                .map(|v| problems.fields("publications", Some(v))),
-            publications_links: row
-                .publications_links
-                .map(|v| problems.fields("publications_links", Some(v))),
+            has_evidence: collection(&mut problems, "has_evidence", row.has_evidence),
+            has_evidence_links: collection(
+                &mut problems,
+                "has_evidence_links",
+                row.has_evidence_links,
+            ),
+            publications: collection(&mut problems, "publications", row.publications),
+            publications_links: collection(
+                &mut problems,
+                "publications_links",
+                row.publications_links,
+            ),
             original_predicate: problems.field("original_predicate", row.original_predicate),
             category: problems.field("category", row.category),
             agent_type: problems.field("agent_type", row.agent_type),
             knowledge_level: problems.field("knowledge_level", row.knowledge_level),
             evidence_count: problems.field("evidence_count", row.evidence_count),
-            qualifiers: row
-                .qualifiers
-                .map(|v| problems.fields("qualifiers", Some(v))),
+            qualifiers: collection(&mut problems, "qualifiers", row.qualifiers),
             frequency_qualifier: problems.field("frequency_qualifier", row.frequency_qualifier),
             frequency_qualifier_label: problems
                 .field("frequency_qualifier_label", row.frequency_qualifier_label),
@@ -123,15 +121,19 @@ impl From<ReceivedRow> for super::raw::Row {
             has_total: problems.field("has_total", row.has_total),
             has_percentage: problems.field("has_percentage", row.has_percentage),
             has_quotient: problems.field("has_quotient", row.has_quotient),
-            subject_closure: row
-                .subject_closure
-                .map(|v| problems.fields("subject_closure", Some(v))),
-            object_closure: row
-                .object_closure
-                .map(|v| problems.fields("object_closure", Some(v))),
+            subject_closure: collection(&mut problems, "subject_closure", row.subject_closure),
+            object_closure: collection(&mut problems, "object_closure", row.object_closure),
             problems: problems.list,
         }
     }
+}
+
+fn collection<T>(
+    problems: &mut crate::mapped::Problems,
+    field: &str,
+    values: Option<crate::raw::Field<Vec<crate::raw::Field<T>>>>,
+) -> Option<Box<[T]>> {
+    values.map(|value| problems.fields(field, Some(value)))
 }
 
 fn fields(row: &ReceivedRow) -> crate::mapped::Problems {

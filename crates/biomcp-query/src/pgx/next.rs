@@ -87,22 +87,8 @@ fn success_steps(
             },
         ) => {
             search_page(q, &body.page, native_consumed, next);
-            if body.page.total > 0
-                && let Some(gene) = q.gene()
-                && let Some(card) = gene_query(gene, &mut out.problems)
-            {
-                next.push(crate::next::Step::new(
-                    StepKind::Section,
-                    &[biomcp_types::Source::Cpic],
-                    run(Request::GetPgx(card.clone())),
-                ));
-                if let Some(r) = section(&card, PgxSection::Recommendations, &mut out.problems) {
-                    next.push(crate::next::Step::new(
-                        StepKind::Section,
-                        &[biomcp_types::Source::Cpic],
-                        run(r),
-                    ));
-                }
+            if body.page.total > 0 {
+                cpic_search_steps(q, next, &mut out.problems);
             }
         }
         (
@@ -159,6 +145,29 @@ fn success_steps(
         _ => {}
     }
 }
+fn cpic_search_steps(
+    q: &PgxSearch,
+    next: &mut Vec<crate::next::Step>,
+    problems: &mut Vec<biomcp_types::Problem>,
+) {
+    if let Some(gene) = q.gene()
+        && let Some(card) = gene_query(gene, problems)
+    {
+        next.push(crate::next::Step::new(
+            StepKind::Section,
+            &[biomcp_types::Source::Cpic],
+            run(Request::GetPgx(card.clone())),
+        ));
+        if let Some(r) = section(&card, PgxSection::Recommendations, problems) {
+            next.push(crate::next::Step::new(
+                StepKind::Section,
+                &[biomcp_types::Source::Cpic],
+                run(r),
+            ));
+        }
+    }
+}
+
 fn search_page(
     q: &PgxSearch,
     page: &PgxPageInfo,

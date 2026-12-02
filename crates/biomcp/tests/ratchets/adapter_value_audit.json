@@ -129,14 +129,6 @@
       "reason": "Existing adapter violation awaits its family audit"
     },
     {
-      "path": "crates/biomcp-adapters/src/ctgov/detail.rs",
-      "site": "file line limit",
-      "maximum": 384,
-      "class": "pending_audit",
-      "owner": "ctgov",
-      "reason": "Existing adapter violation awaits its family audit"
-    },
-    {
       "path": "crates/biomcp-adapters/src/ctgov/raw.rs",
       "site": "check: > { let studies = self . studies . as_deref ( ) . unwrap_or_default ( )",
       "maximum": 1,

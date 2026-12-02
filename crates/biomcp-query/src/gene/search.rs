@@ -42,32 +42,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &GeneSearch) -> Outcome {
     let matched = regions.len() as u64;
     let regions_total = (regions.len() > MAX_REGIONS).then_some(matched);
     regions.truncate(MAX_REGIONS);
-    let mut headers = result.unwrap_or_default();
-    headers.retain(|(_, header)| {
-        query
-            .locus_group()
-            .is_none_or(|group| header.locus_group == Some(group))
-    });
-    // Stable sort preserves published row order inside each rank and locus group.
-    headers.sort_by_key(|(rank, header)| {
-        (*rank, header.locus_group != Some(LocusGroup::ProteinCoding))
-    });
-    let mut seen = std::collections::BTreeSet::new();
-    headers.retain(|(_, header)| seen.insert(header.hgnc_id));
-    let total = headers.len() as u64;
-    let items: Vec<_> = headers
-        .into_iter()
-        .skip(query.offset() as usize)
-        .take(query.limit() as usize)
-        .map(|(_, header)| header)
-        .collect();
-    let page = PageInfo {
-        pool: None,
-        truncated: None,
-        offset: query.offset(),
-        returned: items.len() as u32,
-        total,
-    };
+    let (items, page) = gene_page(query, result.unwrap_or_default());
     let next = match sources.first() {
         Some(source) if source.source == Source::Hgnc => {
             next::search(query, &items, &page, source, matched > 0, &mut problems)
@@ -93,6 +68,38 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &GeneSearch) -> Outcome {
         },
     )
 }
+fn gene_page(
+    query: &GeneSearch,
+    mut headers: Vec<(u8, GeneHeader)>,
+) -> (Vec<GeneHeader>, PageInfo) {
+    headers.retain(|(_, header)| {
+        query
+            .locus_group()
+            .is_none_or(|group| header.locus_group == Some(group))
+    });
+    // Stable sort preserves published row order inside each rank and locus group.
+    headers.sort_by_key(|(rank, header)| {
+        (*rank, header.locus_group != Some(LocusGroup::ProteinCoding))
+    });
+    let mut seen = std::collections::BTreeSet::new();
+    headers.retain(|(_, header)| seen.insert(header.hgnc_id));
+    let total = headers.len() as u64;
+    let items: Vec<_> = headers
+        .into_iter()
+        .skip(query.offset() as usize)
+        .take(query.limit() as usize)
+        .map(|(_, header)| header)
+        .collect();
+    let page = PageInfo {
+        pool: None,
+        truncated: None,
+        offset: query.offset(),
+        returned: items.len() as u32,
+        total,
+    };
+    (items, page)
+}
+
 type Genes = Result<Vec<(u8, GeneHeader)>, RequestError>;
 fn read_genes(
     cx: &Ctx<'_>,

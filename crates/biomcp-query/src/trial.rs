@@ -103,16 +103,14 @@ fn search<'a>(
     let searched = if typed_only { query } else { &widened.query };
     let rejected = request_rejected(result.as_ref().err());
     let generic_rejected = search_notices.is_empty() && rejected;
-    let version = match &result {
-        Ok(page) => ctgov::version(&leg).inspect(|_| {
-            if search_notices.is_empty() {
-                let notice =
-                    ctgov::sponsor_notice(&leg, searched, gene.as_deref(), conditions, page);
-                search_notices.extend(notice);
-            }
-        }),
-        Err(error) => Err(*error),
-    };
+    let version = version_and_sponsor_notice(
+        &leg,
+        searched,
+        gene.as_deref(),
+        conditions,
+        &result,
+        &mut search_notices,
+    );
     let error = result
         .as_ref()
         .err()
@@ -150,6 +148,28 @@ fn search<'a>(
     outcome.sources.push(source);
     outcome
 }
+fn version_and_sponsor_notice(
+    leg: &biomcp_fetch::Leg<'_>,
+    searched: &TrialSearch,
+    gene: Option<&str>,
+    conditions: &[biodata::Text],
+    result: &Result<ctgov::SearchPage, biomcp_fetch::RequestError>,
+    search_notices: &mut Vec<biomcp_types::SourceNotice>,
+) -> Result<
+    biomcp_adapters::Mapped<Option<biomcp_types::SourceTimestamp>>,
+    biomcp_fetch::RequestError,
+> {
+    match result {
+        Ok(page) => ctgov::version(leg).inspect(|_| {
+            if search_notices.is_empty() {
+                let notice = ctgov::sponsor_notice(leg, searched, gene, conditions, page);
+                search_notices.extend(notice);
+            }
+        }),
+        Err(error) => Err(*error),
+    }
+}
+
 fn finish_version(
     outcome: &mut Outcome,
     version: Result<

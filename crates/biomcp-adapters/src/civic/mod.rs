@@ -18,6 +18,7 @@ mod variant_order;
 mod variant_profile;
 mod variant_protein;
 mod variant_raw;
+mod variant_request;
 mod variant_subject;
 use crate::{Mapped, quotas, raw::Field};
 use biodata::{GeneSymbol, NcbiGeneId, Text};

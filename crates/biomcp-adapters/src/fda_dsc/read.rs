@@ -1,7 +1,7 @@
 //! FDA's index joined with the shipped seed; pages the seed lacks are read one at a time, only
 //! while FDA's 30-second spacing allows, and a row not yet read is kept, marked, never dropped.
-use super::html::Date;
 use super::page::{Listed, Page, index, page};
+use super::read_map::{row, with_page};
 use super::seed::{SearchRow, Seed, seed};
 use super::{INDEX_PATH, SITE, SPEC};
 use crate::{Mapped, Refusal};
@@ -9,7 +9,7 @@ use biodata::{PartialDate, Text};
 use biomcp_fetch::{
     DocumentMedia, Endpoint, Freshness, Input, Leg, PathSegment, Read, RequestError,
 };
-use biomcp_types::{DrugSafetyCommunication, Problem, ProblemCode, Source};
+use biomcp_types::{DrugSafetyCommunication, Problem, Source};
 use std::time::Duration;
 
 const INDEX: Endpoint = SPEC
@@ -216,73 +216,6 @@ fn read_page(leg: &Leg<'_>, path: &str, cache_only: bool) -> Result<Page, Reques
 }
 
 /// A row from a page just read, before the index's facts are laid over it.
-fn with_page(listed: &Listed, page: Page, problems: &mut Vec<Problem>) -> DrugSafetyCommunication {
-    DrugSafetyCommunication {
-        id: listed.id.clone(),
-        title: listed.title.clone(),
-        date: None,
-        issued: reported_date(page.issued, &listed.id, "issued", problems),
-        updated: reported_date(page.updated, &listed.id, "updated", problems),
-        url: listed.url.clone(),
-        applications: page.applications.into(),
-        drugs: page.drugs.into(),
-        page_read: true,
-        matched_in: Box::default(),
-    }
-}
-
-/// FDA's index states the title, date and address; a page read adds what it states.
-fn row(
-    listed: &Listed,
-    read: Option<DrugSafetyCommunication>,
-    problems: &mut Vec<Problem>,
-) -> DrugSafetyCommunication {
-    let mut row = read.unwrap_or_else(|| DrugSafetyCommunication {
-        id: listed.id.clone(),
-        title: listed.title.clone(),
-        date: None,
-        issued: None,
-        updated: None,
-        url: listed.url.clone(),
-        applications: Box::default(),
-        drugs: Box::default(),
-        page_read: false,
-        matched_in: Box::default(),
-    });
-    row.title = listed.title.clone();
-    row.url = listed.url.clone();
-    row.date = reported_date(listed.date, &row.id, "date", problems);
-    if row.date.zip(row.issued).is_some_and(|(a, b)| a != b) {
-        problems.push(Problem {
-            source: Source::FdaDsc,
-            record: Some(row.id.clone()),
-            field: "issued".into(),
-            code: ProblemCode::IdentityConflict,
-        });
-    }
-    row
-}
-
-fn reported_date(
-    date: Date,
-    id: &Text,
-    field: &str,
-    problems: &mut Vec<Problem>,
-) -> Option<PartialDate> {
-    match date.transpose() {
-        Ok(date) => date,
-        Err(code) => {
-            problems.push(Problem {
-                source: Source::FdaDsc,
-                record: Some(id.clone()),
-                field: field.into(),
-                code,
-            });
-            None
-        }
-    }
-}
-
 fn newest_first(items: &mut [SearchRow]) {
     items.sort_by_key(|row| std::cmp::Reverse(row.header.issued.or(row.header.date).map(key)));
 }

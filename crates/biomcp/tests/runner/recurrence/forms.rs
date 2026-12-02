@@ -113,35 +113,7 @@ fn shared_forms(env: &Environment) -> Result<(), String> {
                 )
             })
     {
-        let output = env
-            .command(env!("CARGO_BIN_EXE_biomcp"), &["schema".into(), id.into()])
-            .output()
-            .map_err(|e| e.to_string())?;
-        let schema: Value = serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;
-        let name = match (verb, entity) {
-            ("get", "variant") => "VariantGetLookupInput",
-            (_, "recurrence") => "RecurrenceInput",
-            _ => "VariantLookupInput",
-        };
-        if schema.pointer("/properties/input/$ref") != Some(&json!(format!("#/$defs/{name}"))) {
-            return Err(format!(
-                "{id} no longer uses the shared variant input contract"
-            ));
-        }
-        if entity == "recurrence"
-            && !schema
-                .pointer(&format!("/$defs/{name}/description"))
-                .and_then(Value::as_str)
-                .is_some_and(|text| {
-                    text.contains(biomcp_types::VariantRecurrenceQuery::INPUT_REQUIREMENT)
-                })
-        {
-            return Err("recurrence schema lost its exact-replacement requirement".into());
-        }
-        let pattern = schema
-            .pointer(&format!("/$defs/{name}/pattern"))
-            .cloned()
-            .ok_or("variant input schema")?;
+        let pattern = input_pattern(env, verb, entity, id)?;
         if verb == "get" {
             getter = Some(pattern);
         } else {
@@ -181,6 +153,38 @@ fn shared_forms(env: &Environment) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+fn input_pattern(env: &Environment, verb: &str, entity: &str, id: &str) -> Result<Value, String> {
+    let output = env
+        .command(env!("CARGO_BIN_EXE_biomcp"), &["schema".into(), id.into()])
+        .output()
+        .map_err(|e| e.to_string())?;
+    let schema: Value = serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;
+    let name = match (verb, entity) {
+        ("get", "variant") => "VariantGetLookupInput",
+        (_, "recurrence") => "RecurrenceInput",
+        _ => "VariantLookupInput",
+    };
+    if schema.pointer("/properties/input/$ref") != Some(&json!(format!("#/$defs/{name}"))) {
+        return Err(format!(
+            "{id} no longer uses the shared variant input contract"
+        ));
+    }
+    if entity == "recurrence"
+        && !schema
+            .pointer(&format!("/$defs/{name}/description"))
+            .and_then(Value::as_str)
+            .is_some_and(|text| {
+                text.contains(biomcp_types::VariantRecurrenceQuery::INPUT_REQUIREMENT)
+            })
+    {
+        return Err("recurrence schema lost its exact-replacement requirement".into());
+    }
+    schema
+        .pointer(&format!("/$defs/{name}/pattern"))
+        .cloned()
+        .ok_or_else(|| "variant input schema".into())
 }
 
 const UNSUPPORTED: [&str; 3] = [

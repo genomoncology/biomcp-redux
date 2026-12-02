@@ -272,25 +272,3 @@ pub(crate) struct TracksMetadata {
     #[prost(message, repeated, tag = "1")]
     pub(crate) metadata: ::prost::alloc::vec::Vec<TrackMetadata>,
 }
-/// Message containing metadata for a splice junctions.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub(crate) struct JunctionMetadata {
-    /// Name of the junction track, e.g. "Brain_Cerebellum".
-    #[prost(string, tag = "1")]
-    pub(crate) name: ::prost::alloc::string::String,
-    /// Ontology term for the junction track.
-    #[prost(message, optional, tag = "2")]
-    pub(crate) ontology_term: ::core::option::Option<OntologyTerm>,
-    /// Biosample for the junction track.
-    #[prost(message, optional, tag = "3")]
-    pub(crate) biosample: ::core::option::Option<Biosample>,
-    /// Optional GTEx tissue for the junction track.
-    #[prost(string, optional, tag = "4")]
-    pub(crate) gtex_tissue: ::core::option::Option<::prost::alloc::string::String>,
-    /// Optional data source for the track. e.g. "encode".
-    #[prost(string, optional, tag = "5")]
-    pub(crate) data_source: ::core::option::Option<::prost::alloc::string::String>,
-    /// Optional assay for the track. e.g. "polyA plus RNA-seq".
-    #[prost(string, optional, tag = "6")]
-    pub(crate) assay: ::core::option::Option<::prost::alloc::string::String>,
-}
