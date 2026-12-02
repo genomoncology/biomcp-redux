@@ -8,7 +8,7 @@ steps:
     expect:
       /status: partial
       /result/unread_quarter_ids:
-        includes: Q1 2008
+        includes: Q3 2026
       /next/0/args: [sync, fda-safety-signals]
   - follow: sync
     expect:
@@ -17,4 +17,4 @@ steps:
     expect:
       /status: complete
       /result/unread_quarters: 0
-      /result/items/0/quarter: January - March 2008
+      /result/items/0/quarter: October - December 2026

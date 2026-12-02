@@ -143,9 +143,7 @@ fn shipped_reports() -> Result<(PartialDate, BTreeMap<Quarter, SeedReport>), Req
 }
 
 pub(super) fn archive_ready(leg: &Leg<'_>) -> Result<bool, RequestError> {
-    let Ok(reports) = archive::inventory(leg, true) else {
-        return Ok(false);
-    };
+    let reports = archive::inventory(leg, true).or_else(|_| archive::shipped())?;
     let (_, seed) = shipped_reports()?;
     Ok(reports.into_iter().all(|(key, report)| {
         seed.contains_key(&key) || report_rows(leg, &report, Access::Cached).is_ok()

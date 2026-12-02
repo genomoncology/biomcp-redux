@@ -2,7 +2,7 @@
   "feature": "drug-civic",
   "live_check": "public",
   "story": "A selected CIViC assertion stream honors the requested review status.",
-  "verified": "Public keyless CIViC GraphQL response for pembrolizumab. Replay matches the exact request hash. CIViC CC0 https://civicdb.org/releases/licensing.",
+  "verified": "Replays the captured public CIViC assertion for pembrolizumab under a synthetic first:200 request. CIViC CC0 https://civicdb.org/releases/licensing.",
   "replay": "drug/civic-assertion-status",
   "steps": [
     {

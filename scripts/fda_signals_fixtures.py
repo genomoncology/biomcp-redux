@@ -21,8 +21,11 @@ def put(root, url, body):
 def main():
     root = ROOT / "tests/replies/drug/safety-signals-archive/fda-safety-signals"
     root.mkdir(parents=True, exist_ok=True)
-    put(root, CURRENT, f'<a href="{FDA}unused-active">April - June 2026</a>')
-    put(root, ARCHIVE, f'<a href="{REPORT}">January - March 2008</a>')
+    active = FDA + "example-current-report"
+    put(root, CURRENT, f'<a href="{active}">July - September 2026</a>')
+    put(root, ARCHIVE, f'<a href="{REPORT}">October - December 2026</a>')
+    put(root, active, """<table><tr><th>Product Name</th><th>Potential Signal</th><th>Additional Information</th></tr>
+<tr><td>Active medicine</td><td>Active signal</td><td>Follow-up.</td></tr></table>""")
     put(root, REPORT, """<table><tr><th>Product Name</th><th>Potential Signal</th><th>Additional Information</th></tr>
 <tr><td>Example archive medicine</td><td>Example archive signal</td><td>Follow-up.</td></tr></table>""")
 

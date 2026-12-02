@@ -34,8 +34,12 @@ def table_from(body):
             tag = tag.lower()
             spans = "".join(f' {name.lower()}="{count}"' for name, count in SPAN.findall(attrs))
             return f"<{tag}{spans}>{html.escape(text(value), quote=False)}</{tag}>"
+        data_rows = [
+            row for row in rows
+            if not (len(row) == 1 and text(row[0][2]) == "No new safety information to report at this time.")
+        ]
         return "<table>" + "".join(
-            "<tr>" + "".join(cell_markup(cell) for cell in row) + "</tr>" for row in rows
+            "<tr>" + "".join(cell_markup(cell) for cell in row) + "</tr>" for row in data_rows
         ) + "</table>"
     raise ValueError("FDA quarterly table was not found")
 

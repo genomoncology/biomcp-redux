@@ -16,7 +16,7 @@
       "expect": {
         "/result/items/0/quarter": "April - June 2026",
         "/result/items/0/signal": "Pneumonitis",
-        "/result/unread_quarters": 32,
+        "/result/unread_quarters": 1,
         "/result/seed_date": "2026-11-21"
       }
     },
@@ -98,8 +98,8 @@
         "fda-safety-signals"
       ],
       "expect": {
-        "/status": "partial",
-        "/page/returned": 6,
+        "/status": "complete",
+        "/page/returned": 7,
         "/result/items/0/signal": "Pneumonitis"
       }
     }
