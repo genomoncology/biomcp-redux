@@ -8,8 +8,8 @@ Milestone: 10
 
 BioMCP can say reliably whether a drug has a current label:
 
-- `get drug Gavreto` and `get drug NDA213721` (label) find the current openFDA label that search finds: set 16edd46e, with brand_name Gavreto and application_number NDA213721.
-- A label reached through free-text fallback or a set-ID read that lacks openFDA brand or application metadata, or isn't the holder's current set, is marked not verified as current. Examples are Exkivity, Truseltiq, Aliqopa and Pepaxto. It must not read like current prescribing information.
+- `get drug Gavreto` and `get drug NDA213721` (label) find Gavreto's current label. Live openFDA gives all three Gavreto sets (16edd46e, 59984249, beb226ab) an empty openfda metadata block, so identity and currency come from DailyMed's list of current SPLs for the brand or application: DailyMed lists only 16edd46e. When openFDA holds an older version of that set than DailyMed (8 against 9), BioMCP serves it and names both versions. (Ruling 2026-12-02, PM, after review found the openFDA-metadata design cannot work on live data.)
+- A label reached through free-text fallback or a set-ID read is marked not current only when DailyMed doesn't list that set as current; when DailyMed can't be checked, the reply says currency wasn't checked. A current set such as 16edd46e carries no warning. Examples are Exkivity, Truseltiq, Aliqopa and Pepaxto. It must not read like current prescribing information.
 - Label history keeps the original submission's identity. The September 4, 2020 Gavreto original is ORIG 1, not SUPPL 1. Label history doesn't call a first-match date `complete` when an earlier approval is missing. Gavreto's medullary thyroid approval was December 1, 2020, but the history gave November 10, 2021 as `complete`.
 - fda-withdrawn-approvals reads its page without the first read timing out. It lists the whole page when given no query, and its `valid_values` name only its own options.
 
@@ -26,7 +26,7 @@ The 1.0 persona review graded regulatory affairs B against an A- bar. The Sol MC
   - Calls 4 and 8–9: withdrawn-approvals refused, then timed out.
   - q10-r1-glm-o-run ra-3 call 12.
   - The saved sources are in BioMCP-Eval `cases/round-1/cases/ra-3/sources/`.
-- Proof: outside-in CLI and typed-MCP cases for each of the four outcomes.
+- Proof: outside-in CLI and typed-MCP cases for each of the four outcomes, replaying real saved openFDA and DailyMed replies, never hand-edited ones; one case proves a current set read carries no warning.
 - Proof: focused checks and the landing gate through `pm job`.
 
 ## Starts from
