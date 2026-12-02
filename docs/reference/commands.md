@@ -47,8 +47,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -66,7 +66,7 @@ Options:
           [possible values: true, false]
 
 -h, --help: Print scoped command help without source requests.
---version: Print the installed version without source requests.
+-V, --version: Print the installed version without source requests.
 Entity-first order also runs on the command line: gene get BRAF runs get gene BRAF.
 
 ```
@@ -96,7 +96,7 @@ Options are local to the command and independent of source selection.
 
 - `--format`: Choose JSON or Markdown output; configuration can change the default. Value form: string; example: --format json.
 - `--disable-sources`: Exclude source names or source terms groups. Value form: string; example: --disable-sources civic.
-- `--source_pacing`: Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Value form: string; example: --source_pacing '{}'.
+- `--source-pacing`: Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Value form: string; example: --source-pacing '{}'.
 - `--config`: Read configuration from this file. Value form: string; example: --config config.json.
 - `--offline`: Read local data without source requests. Value form: boolean; example: --offline.
 - `--fresh`: Request fresh source data instead of cached replies. Value form: boolean; example: --fresh.
@@ -143,8 +143,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -195,8 +195,8 @@ Options:
       --pool <pool>
           Snapshot identity retained by continuation commands.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -265,8 +265,8 @@ Options:
           Source; auto uses PubMed if Semantic Scholar is off.
           PubMed accepts names or topics and returns unresolved names on papers.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -327,8 +327,8 @@ Options:
       --family <family>
           Source organization family.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -430,8 +430,8 @@ Options:
   -l, --limit <limit>
           Source page size.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -516,8 +516,8 @@ Options:
   -l, --limit <limit>
           Maximum association rows.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -620,8 +620,8 @@ Options:
       --pool <pool>
           Exact retained collection identity.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -693,8 +693,8 @@ Options:
       --offset <offset>
           Source row offset; a ranked HP ID set has no further pages.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -771,8 +771,8 @@ Options:
       --offset <offset>
           Source Reactome Start row or retained WikiPathways catalog offset.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -846,8 +846,8 @@ Options:
       --pool <pool>
           Opaque continuation retaining the catalog revision and selectors.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -907,8 +907,8 @@ Options:
       --limit <limit>
           Rows per source page.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -984,8 +984,8 @@ Options:
           FDA recall class.
           Source enforcement classification; FDA device recalls only. Selects enforcement records, which carry no product code.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --classification-name <classification_name>
           FDA classification name phrase.
@@ -1223,8 +1223,8 @@ Options:
           MAUDE event type.
           MAUDE report event type on source event_type: malfunction, injury, death or other. Reports with an empty or "No answer provided" event type match no value and fall outside every event-type count.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -1397,8 +1397,8 @@ Options:
           OLS ontology, default MONDO; help search disease
           OLS ontology, default MONDO.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -1482,8 +1482,8 @@ Options:
       --approved-to <approved_to>
           Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --classification <classification>
           FDA recall classification; help search drug
@@ -1657,8 +1657,8 @@ Options:
       --offset <offset>
           Number of results to skip.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -1738,8 +1738,8 @@ Options:
           Drug words.
           Available for command sources except LitVar.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -1952,8 +1952,8 @@ Options:
           NCIt code.
           NCI only: exact biomarker in trial criteria such as C96022 (CD274 Gene, PD-L1). Does not establish positivity or eligibility.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --biomarker-use <biomarker_use>
           NCI criterion; help search trial
@@ -2247,8 +2247,8 @@ Options:
       --condition <condition>
           Exact MyVariant clinvar.rcv.conditions.name phrase; source text is not a local diagnosis. Requires a declared protein or region selector.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2348,8 +2348,8 @@ Options:
       --limit <limit>
           Ten award rows by default, one to 100.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2425,8 +2425,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2473,8 +2473,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2522,8 +2522,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2577,8 +2577,8 @@ Options:
       --section-offset <section_offset>
           Offset within each independently requested collection.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2651,8 +2651,8 @@ Options:
       --snapshot <snapshot>
           Retained ancestry reply for a local page.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2719,8 +2719,8 @@ Options:
       --section-limit <section_limit>
           First-page row limit; function keeps one whole source text record and does not page its paragraphs.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2799,8 +2799,8 @@ Options:
           HPO or Monarch for cards, synonyms and xrefs; Monarch only; help get phenotype
           HPO or Monarch for cards, synonyms and xrefs; Monarch only for hierarchy, diseases and genes; OLS only for ancestors. Defaults to HPO for cards, synonyms and xrefs, OLS for ancestors, otherwise Monarch.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2884,8 +2884,8 @@ Options:
       --section-limit <section_limit>
           Bounded initial section size; each all section has its own first page.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2959,8 +2959,8 @@ Options:
       --section-offset <section_offset>
           Offset in one section.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3037,8 +3037,8 @@ Options:
       --drug-id <drug_id>
           Exact published CPIC drug key; recommendations only.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3146,8 +3146,8 @@ Options:
       --section-offset <section_offset>
           Zero-based source row or fragment offset.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3237,8 +3237,8 @@ Options:
       --snapshot <snapshot>
           Checked retained report snapshot for source-free continuation.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3326,8 +3326,8 @@ Options:
       --interval <interval>
           Survival interval code.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3449,8 +3449,8 @@ Options:
       --decision-from <decision_from>
           From YYYY[-MM[-DD]], inclusive. Approvals or label-history.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3622,8 +3622,8 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3691,8 +3691,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3763,8 +3763,8 @@ Options:
       --lon <lon>
           Longitude in degrees.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3878,8 +3878,8 @@ Options:
       --civic-profile <civic_profile>
           Selected CIViC molecular profile for source claim paging. Only with section civic or all.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --clinvar-kind <clinvar_kind>
           Kind; help get variant
@@ -4033,8 +4033,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4095,8 +4095,8 @@ Options:
       --pool <pool>
           Retained collection identity.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4153,8 +4153,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4197,8 +4197,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4249,8 +4249,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4305,8 +4305,8 @@ Options:
       --position <position>
           Source one-based residue; zero fails during deserialization.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4370,8 +4370,8 @@ Options:
       --pool <pool>
           Retained collection identity.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4430,8 +4430,8 @@ Options:
       --pool <pool>
           Retained collection identity.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --type <type>
           Exact source InterPro type, not a normalized domain label.
@@ -4494,8 +4494,8 @@ Options:
       --pool <pool>
           Retained collection identity.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4557,8 +4557,8 @@ Options:
       --pool <pool>
           Retained collection identity.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4618,8 +4618,8 @@ Options:
       --pool <pool>
           Retained collection identity.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4670,8 +4670,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4716,8 +4716,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4779,8 +4779,8 @@ Options:
       --pool <pool>
           Immutable relation snapshot.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4843,8 +4843,8 @@ Options:
       --pool <pool>
           Immutable relation snapshot.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4899,8 +4899,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4961,8 +4961,8 @@ Options:
       --rows <rows>
           Inclusive original row range.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5036,8 +5036,8 @@ Options:
       --save <save>
           Destination file or existing folder.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5100,8 +5100,8 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5175,8 +5175,8 @@ Options:
 
           iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5245,8 +5245,8 @@ Options:
 
           iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5318,8 +5318,8 @@ Options:
       --pool <pool>
           Stored checked source scan and original hit positions.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5384,8 +5384,8 @@ Options:
       --pool <pool>
           Fixed recommendation pool.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5435,8 +5435,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5497,8 +5497,8 @@ Options:
       --save <save>
           Save to a file or folder.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5554,8 +5554,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5612,8 +5612,8 @@ Options:
       --limit <limit>
           Assertions per page; omitted uses the source default.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5694,8 +5694,8 @@ Options:
       --offset <offset>
           Source rows to skip.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5765,8 +5765,8 @@ Options:
       --page <page>
           Zero-based source page.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5846,8 +5846,8 @@ Options:
       --offset <offset>
           Source mapping rows to skip per service.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5916,8 +5916,8 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5968,8 +5968,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6010,8 +6010,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6052,8 +6052,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6098,8 +6098,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6151,8 +6151,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6199,8 +6199,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6241,8 +6241,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6289,8 +6289,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6339,8 +6339,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6384,8 +6384,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6429,8 +6429,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6467,8 +6467,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6515,8 +6515,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6557,8 +6557,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6609,8 +6609,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6662,8 +6662,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6711,8 +6711,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6777,8 +6777,8 @@ Options:
 
           [default: 1]
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6789,11 +6789,11 @@ Options:
       --http [<http>]
           Listen on an HTTP address; omit its value for the loopback default.
 
-      --http_max_calls <http_max_calls>
-          Limit tool calls in flight. Example: --http_max_calls 8.
+      --http-max-calls <http_max_calls>
+          Limit tool calls in flight. Example: --http-max-calls 8.
 
-      --http_max_connections <http_max_connections>
-          Limit open HTTP connections; must cover http_max_calls. Example: --http_max_connections 64.
+      --http-max-connections <http_max_connections>
+          Limit open HTTP connections; must cover --http-max-calls. Example: --http-max-connections 64.
 
       --allow-host <allow-host>
           Allow an HTTP Host authority; required for non-loopback listeners. Example: --allow-host api.example.org.
@@ -6825,8 +6825,8 @@ Options are local to the command and independent of source selection.
 - `--rate-share`: Use this share of keyed source rates in hosted mode (greater than 0, at most 1). Value form: string; example: --rate-share 1.
 - `--saved-folder`: Keep each account's saved work in hosted mode under DIR, in the folder its account header names. Value form: string; example: --saved-folder <saved-folder> (syntax; replace the placeholder with your retained value).
 - `--http`: Listen on an HTTP address; omit its value for the loopback default. Value form: string; example: --http 127.0.0.1:8080.
-- `--http_max_calls`: Limit tool calls in flight. Value form: string; example: --http_max_calls 8.
-- `--http_max_connections`: Limit open HTTP connections; must cover http_max_calls. Value form: string; example: --http_max_connections 64.
+- `--http-max-calls`: Limit tool calls in flight. Value form: string; example: --http-max-calls 8.
+- `--http-max-connections`: Limit open HTTP connections; must cover --http-max-calls. Value form: string; example: --http-max-connections 64.
 - `--allow-host`: Allow an HTTP Host authority; required for non-loopback listeners. Value form: string; example: --allow-host api.example.org.
 
 ## biomcp schema
@@ -6850,8 +6850,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6961,8 +6961,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7024,8 +7024,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7062,8 +7062,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7102,8 +7102,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7140,8 +7140,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7180,8 +7180,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7218,8 +7218,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7258,8 +7258,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7296,8 +7296,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7336,8 +7336,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7374,8 +7374,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7412,8 +7412,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7450,8 +7450,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7488,8 +7488,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7526,8 +7526,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7564,8 +7564,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7602,8 +7602,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7642,8 +7642,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7682,8 +7682,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7722,8 +7722,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7760,8 +7760,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7820,8 +7820,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7858,8 +7858,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7898,8 +7898,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7942,8 +7942,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7986,8 +7986,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8032,8 +8032,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8076,8 +8076,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8122,8 +8122,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8166,8 +8166,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8210,8 +8210,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8254,8 +8254,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8298,8 +8298,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8342,8 +8342,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8386,8 +8386,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8430,8 +8430,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8476,8 +8476,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8522,8 +8522,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8568,8 +8568,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8608,8 +8608,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8651,8 +8651,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8689,8 +8689,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8732,8 +8732,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8770,8 +8770,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8819,8 +8819,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8857,8 +8857,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8895,8 +8895,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8933,8 +8933,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8971,8 +8971,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9009,8 +9009,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9047,8 +9047,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9085,8 +9085,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9129,8 +9129,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9167,8 +9167,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9205,8 +9205,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9254,8 +9254,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9292,8 +9292,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9330,8 +9330,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9368,8 +9368,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9406,8 +9406,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9444,8 +9444,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9482,8 +9482,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9520,8 +9520,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9563,8 +9563,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9601,8 +9601,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9647,8 +9647,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9685,8 +9685,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9723,8 +9723,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9761,8 +9761,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9799,8 +9799,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9857,8 +9857,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9895,8 +9895,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9933,8 +9933,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9971,8 +9971,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10009,8 +10009,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10047,8 +10047,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10085,8 +10085,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10123,8 +10123,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10161,8 +10161,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10199,8 +10199,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10237,8 +10237,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10275,8 +10275,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10313,8 +10313,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10351,8 +10351,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10389,8 +10389,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10427,8 +10427,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10465,8 +10465,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10509,8 +10509,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10549,8 +10549,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10587,8 +10587,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10625,8 +10625,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10663,8 +10663,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10704,8 +10704,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10744,8 +10744,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10782,8 +10782,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10820,8 +10820,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10860,8 +10860,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10903,8 +10903,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10941,8 +10941,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10993,8 +10993,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11036,8 +11036,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11074,8 +11074,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11112,8 +11112,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11150,8 +11150,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11190,8 +11190,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11228,8 +11228,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11266,8 +11266,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11304,8 +11304,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11342,8 +11342,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11380,8 +11380,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11422,8 +11422,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11462,8 +11462,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11500,8 +11500,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11538,8 +11538,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11576,8 +11576,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11614,8 +11614,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11652,8 +11652,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11690,8 +11690,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11732,8 +11732,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11772,8 +11772,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11810,8 +11810,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11852,8 +11852,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11896,8 +11896,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11940,8 +11940,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11984,8 +11984,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12028,8 +12028,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12072,8 +12072,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12116,8 +12116,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12156,8 +12156,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12194,8 +12194,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12232,8 +12232,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12270,8 +12270,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12308,8 +12308,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12346,8 +12346,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12384,8 +12384,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12422,8 +12422,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12460,8 +12460,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12498,8 +12498,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12536,8 +12536,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12574,8 +12574,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12612,8 +12612,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12656,8 +12656,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12702,8 +12702,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12743,8 +12743,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12781,8 +12781,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12821,8 +12821,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12868,8 +12868,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12908,8 +12908,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -12948,8 +12948,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.

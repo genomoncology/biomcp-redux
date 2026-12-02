@@ -218,6 +218,15 @@ pub(super) fn parse_invalid(
         }
         _ => None,
     };
+    if let Some(arguments) = spelling.and_then(|spelling| {
+        super::process_arguments::renamed(root, command, &path, spelling, args)
+    }) {
+        return super::ParseInvalid {
+            usage: Some(UsageError::Arguments(arguments)),
+            prefer_argument_error: true,
+            ..Default::default()
+        };
+    }
     if spelling.is_some()
         && path == ["get", "pathway"]
         && let Some(refusal) = super::sections::pathway_multiple(root, command, args)

@@ -116,13 +116,26 @@ pub(crate) fn saved_parser() -> Command {
 pub(crate) fn saved(args: &[OsString]) -> Result<(Globals, clap::ArgMatches), ParseInvalid> {
     let parser = saved_parser();
     let matches = parser
+        .clone()
         .try_get_matches_from(std::iter::once(OsString::from("biomcp")).chain(args.iter().cloned()))
-        .map_err(|error| ParseInvalid {
-            argument: match error.get(clap::error::ContextKind::InvalidArg) {
+        .map_err(|error| {
+            let argument = match error.get(clap::error::ContextKind::InvalidArg) {
                 Some(clap::error::ContextValue::String(argument)) => Some(argument.clone()),
                 _ => None,
-            },
-            ..ParseInvalid::default()
+            };
+            let usage = argument
+                .as_deref()
+                .filter(|_| error.kind() == clap::error::ErrorKind::UnknownArgument)
+                .and_then(|spelling| {
+                    let (command, path) = context::command(&parser, &error, args);
+                    process_arguments::renamed(&parser, command, &path, spelling, args)
+                })
+                .map(biomcp_types::UsageError::Arguments);
+            ParseInvalid {
+                argument,
+                usage,
+                ..ParseInvalid::default()
+            }
         })?;
     let globals = globals(&matches)?;
     let (_, matches) = matches.subcommand().ok_or_else(ParseInvalid::default)?;
@@ -351,7 +364,7 @@ pub(crate) fn parse(root: &Command, args: &[OsString]) -> Result<Parsed, ParseIn
 }
 
 // Presentation uses the same grammar without requiring valid command operands.
-// Unknown tokens still stop the parser; aliases and positional data keep their grammar meaning.
+// On a refusal, recover process options that come after the parser stopped.
 pub(crate) fn presentation(
     root: &Command,
     args: &[OsString],
@@ -360,11 +373,18 @@ pub(crate) fn presentation(
     let args = entry::arguments(args, &parser);
     let args = arguments::boolean_literals(&args, &parser);
     let matches = parser
-        .try_get_matches_from(std::iter::once(OsString::from("biomcp")).chain(args))
+        .try_get_matches_from(std::iter::once(OsString::from("biomcp")).chain(args.iter().cloned()))
         .ok()?;
     Some((
-        explicit_format(&matches),
-        matches.get_one::<PathBuf>("config").cloned(),
+        explicit_format(&matches).or_else(|| match entry::process_value(root, &args, "format")? {
+            value if value.eq_ignore_ascii_case("md") => Some(Format::Md),
+            value if value.eq_ignore_ascii_case("json") => Some(Format::Json),
+            _ => None,
+        }),
+        matches
+            .get_one::<PathBuf>("config")
+            .cloned()
+            .or_else(|| entry::process_value(root, &args, "config").map(PathBuf::from)),
     ))
 }
 

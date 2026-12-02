@@ -140,11 +140,26 @@ fn cli(
                 .collect::<String>()
         ));
     }
-    if !output.stderr.is_empty() {
-        return Err("error output: expected empty stderr".into());
+    let markdown = assertions::markdown(step);
+    if step.exit == 0 && !output.stderr.is_empty() {
+        return Err("successful command wrote to stderr".into());
     }
-    if assertions::markdown(step) {
-        assertions::check_markdown(&output.stdout, step, expectations, paired_json)?;
+    if markdown {
+        let reply = if step.exit == 0 {
+            output.stdout
+        } else {
+            if !output.stdout.is_empty() {
+                return Err("Markdown error wrote to stdout".into());
+            }
+            output.stderr
+        };
+        assertions::check_markdown(&reply, step, expectations, paired_json)?;
+        return String::from_utf8(reply)
+            .map(Value::String)
+            .map_err(|error| error.to_string());
+    }
+    if step.exit != 0 && String::from_utf8_lossy(&output.stderr).lines().count() != 1 {
+        return Err("failed JSON command must write one diagnostic line".into());
     }
     if let Some(expected) = &step.stdout {
         if serde_json::from_slice::<Value>(&output.stdout).is_ok() {
@@ -157,11 +172,6 @@ fn cli(
             ));
         }
         return Ok(Value::String(expected.clone()));
-    }
-    if assertions::markdown(step) {
-        return String::from_utf8(output.stdout)
-            .map(Value::String)
-            .map_err(|error| error.to_string());
     }
     let value =
         serde_json::from_slice::<Value>(&output.stdout).map_err(|error| error.to_string())?;

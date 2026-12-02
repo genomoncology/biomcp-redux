@@ -39,11 +39,60 @@ pub(super) fn trials() -> Vec<Trial> {
                 format,
                 2,
                 "usage.arguments",
-                "biomcp skill",
+                "biomcp skill list",
             )
         }));
     }
+    for (name, args) in [
+        ("source-pacing", vec!["health", "--source_pacing", "{}"]),
+        (
+            "http-max-calls",
+            vec!["serve", "--http", "--http_max_calls", "4"],
+        ),
+        (
+            "http-max-connections",
+            vec!["serve", "--http", "--http_max_connections=16"],
+        ),
+    ] {
+        trials.push(trial(format!("cli-errors/old-{name}"), move || {
+            renamed(&args, name)
+        }));
+    }
+    trials.push(trial("cli-errors/short-version", version));
     trials
+}
+
+fn renamed(args: &[&str], name: &str) -> Check {
+    let env = Environment::new()?;
+    let args: Vec<_> = args.iter().map(|word| (*word).to_owned()).collect();
+    let output = env.command(env!("CARGO_BIN_EXE_biomcp"), &args).output()?;
+    let reply: Value = serde_json::from_slice(&output.stdout)?;
+    let dashed = format!("--{name}");
+    let corrected = reply.pointer("/next/0/args").and_then(Value::as_array);
+    if output.status.code() != Some(2)
+        || reply.pointer("/error/code") != Some(&json!("usage.arguments"))
+        || !corrected.is_some_and(|words| {
+            words.iter().any(|word| {
+                word.as_str().and_then(|word| word.split('=').next()) == Some(dashed.as_str())
+            })
+        })
+    {
+        return Err(format!("expected a usage refusal with {dashed} in next: {reply}").into());
+    }
+    Ok(())
+}
+
+fn version() -> Check {
+    let env = Environment::new()?;
+    let output = env
+        .command(env!("CARGO_BIN_EXE_biomcp"), &["-V".into()])
+        .output()?;
+    let expected = concat!("biomcp ", env!("CARGO_PKG_VERSION"), "\n");
+    if !output.status.success() || output.stdout != expected.as_bytes() || !output.stderr.is_empty()
+    {
+        return Err(format!("short version did not print {expected:?}: {output:?}").into());
+    }
+    Ok(())
 }
 
 fn reply(
@@ -75,7 +124,11 @@ fn reply(
         || !stderr.contains(code)
         || !stderr.contains(fix)
     {
-        return Err(format!("status: {}; stdout: {stdout:?}; stderr: {stderr:?}", output.status).into());
+        return Err(format!(
+            "status: {}; stdout: {stdout:?}; stderr: {stderr:?}",
+            output.status
+        )
+        .into());
     }
     Ok(())
 }

@@ -11,7 +11,7 @@ impl EntryAlias {
     pub(crate) fn flags(self) -> &'static [&'static str] {
         match self {
             Self::Help => &["-h", "--help"],
-            Self::Version => &["--version"],
+            Self::Version => &["-V", "--version"],
         }
     }
     pub(crate) fn description(self) -> &'static str {
@@ -105,6 +105,39 @@ pub(super) fn argument<'a>(command: &'a Command, word: &str) -> Option<(&'a clap
             })
         })
         .map(|arg| (arg, inline))
+}
+
+// A usage error can occur before Clap reaches a later presentation option.
+pub(super) fn process_value<'a>(root: &Command, args: &'a [OsString], id: &str) -> Option<&'a str> {
+    let mut words = args.iter().peekable();
+    while let Some(word) = words.next() {
+        let Some(word) = word.to_str() else { continue };
+        if word == "--" {
+            break;
+        }
+        let Some((option, inline)) = argument(root, word) else {
+            continue;
+        };
+        if option.get_id() == id {
+            return if inline {
+                word.split_once('=').map(|(_, value)| value)
+            } else {
+                words
+                    .next()?
+                    .to_str()
+                    .filter(|value| !value.starts_with("--"))
+            };
+        }
+        if !inline
+            && takes_value(option, &mut words)
+            && words
+                .peek()
+                .is_some_and(|value| value.to_str().is_none_or(|value| !value.starts_with('-')))
+        {
+            words.next();
+        }
+    }
+    None
 }
 
 fn takes_value(

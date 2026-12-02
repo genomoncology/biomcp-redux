@@ -39,84 +39,77 @@ fn main() -> ExitCode {
 fn run(arguments: Vec<std::ffi::OsString>) -> ExitCode {
     let root = match grammar::root() {
         Ok(root) => std::sync::Arc::new(root),
-        Err(_) => return exit::failure(std::io::Error::other("command grammar unavailable")),
+        Err(_) => {
+            return output::finish(
+                Err(std::io::Error::other("command grammar unavailable")),
+                command::Encoding::Json,
+            );
+        }
     };
     let args = grammar::entity_first(&root, arguments);
     let parsed = grammar::parse(&root, &args);
+    let (format, path) = parsed.as_ref().map_or_else(
+        |_| grammar::presentation(&root, &args).unwrap_or_default(),
+        |parsed| (parsed.globals.format, parsed.globals.config.clone()),
+    );
     if let Ok(parsed) = &parsed
         && let Some(command) = &parsed.housekeeping
     {
+        let encoding = command::Encoding::from_format(format);
         return match command.render(&parsed.globals) {
             Ok(bytes) => exit::finish(output::bytes(&bytes), exit::Status::Success),
-            Err(error) => exit::failure(error),
+            Err(error) => output::finish(command.failure(error, encoding), encoding),
         };
     }
     let settings = std::sync::Arc::new(if grammar::plain_housekeeping(&root, &args) {
         Ok(None)
     } else {
-        let (_, path) = grammar::presentation(&root, &args).unwrap_or_default();
         config::file::read_file(path.as_ref())
     });
+    let encoding = command::Encoding::from_format(format.or_else(|| config::format(&settings)));
     if let Ok(parsed) = parsed
         && parsed.action.is_none()
         && parsed.key.is_none()
     {
-        return start_server(parsed, &root, &settings, &args);
+        return start_server(parsed, &root, &settings, encoding);
     }
     if let Some(outcome) = saved::cli(&root, &settings, &args) {
-        return match outcome {
-            Ok(outcome) => exit::finish(output::command(&outcome), outcome.status),
-            Err(error) => exit::failure(error),
-        };
+        return output::finish(outcome, encoding);
     }
-    match command::dispatch(&root, &settings, &args) {
-        Ok(outcome) => exit::finish(output::command(&outcome), outcome.status),
-        Err(error) => exit::failure(error),
-    }
+    output::finish(command::dispatch(&root, &settings, &args), encoding)
 }
 
 fn start_server(
     parsed: grammar::Parsed,
     root: &std::sync::Arc<grammar::Root>,
     settings: &std::sync::Arc<config::Settings>,
-    args: &[std::ffi::OsString],
+    encoding: command::Encoding,
 ) -> ExitCode {
     let globals = parsed.globals;
     if let Some((address, hosts)) = parsed.http {
         return match mcp::http::serve(&address, hosts, globals, root.clone(), settings.clone()) {
             Ok(()) => ExitCode::SUCCESS,
             Err(mcp::http::StartError::Configuration(error)) => {
-                match command::local::startup(error, command::Encoding::cli(root, settings, args)) {
-                    Ok(outcome) => exit::finish(output::command(&outcome), outcome.status),
-                    Err(error) => exit::failure(error),
-                }
+                output::finish(command::local::startup(error, encoding), encoding)
             }
-            Err(mcp::http::StartError::AllowHost) => exit::finish(
-                command::Encoding::Json
-                    .encode(
-                        biomcp_types::ErrorEnvelope::from(biomcp_types::UsageError::argument(
-                            "--allow-host".into(),
-                        )),
-                        exit::Status::Usage,
-                    )
-                    .and_then(|outcome| output::command(&outcome)),
-                exit::Status::Usage,
+            Err(mcp::http::StartError::Usage(error)) => {
+                output::finish(encoding.usage(error), encoding)
+            }
+            Err(mcp::http::StartError::Bind) => {
+                let reply = biomcp_types::ErrorEnvelope::configuration("--http".into());
+                output::finish(encoding.encode(reply, exit::Status::Local), encoding)
+            }
+            Err(mcp::http::StartError::Local) => output::finish(
+                encoding.encode(biomcp_types::ErrorEnvelope::local(), exit::Status::Local),
+                encoding,
             ),
-            Err(mcp::http::StartError::Usage) => ExitCode::from(exit::Status::Usage.code()),
-            Err(mcp::http::StartError::Local) => ExitCode::from(exit::Status::Local.code()),
         };
     }
     let fetch = config::fetch(&globals, settings);
     if let Err(error) = &fetch
         && error.blocks_server_startup()
     {
-        return match command::local::startup(
-            error.clone(),
-            command::Encoding::cli(root, settings, args),
-        ) {
-            Ok(outcome) => exit::finish(output::command(&outcome), outcome.status),
-            Err(error) => exit::failure(error),
-        };
+        return output::finish(command::local::startup(error.clone(), encoding), encoding);
     }
     exit::finish(
         mcp::serve(globals, fetch, root.clone(), settings.clone()),

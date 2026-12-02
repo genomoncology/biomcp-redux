@@ -1,8 +1,29 @@
 //! The command output boundary.
+use crate::{command::Encoding, exit::Status};
+use serde_json::Value;
 use std::io::{self, Write};
 
-pub(crate) fn command(outcome: &crate::command::Outcome) -> io::Result<()> {
-    bytes(outcome.bytes()?)
+pub(crate) fn finish(
+    outcome: io::Result<crate::command::Outcome>,
+    encoding: Encoding,
+) -> std::process::ExitCode {
+    let outcome =
+        outcome.or_else(|_| encoding.encode(biomcp_types::ErrorEnvelope::local(), Status::Local));
+    match outcome {
+        Ok(outcome) => crate::exit::finish(command(&outcome), outcome.status),
+        Err(error) => crate::exit::finish(Err(error), Status::Local),
+    }
+}
+
+fn command(outcome: &crate::command::Outcome) -> io::Result<()> {
+    let reply = outcome.bytes()?;
+    if outcome.status.code() != 0 {
+        if matches!(outcome.encoding, Encoding::Markdown) {
+            return io::stderr().lock().write_all(reply);
+        }
+        diagnostic(summary(&serde_json::from_slice(reply)?, outcome.status).as_bytes());
+    }
+    bytes(reply)
 }
 
 pub(crate) fn bytes(bytes: &[u8]) -> io::Result<()> {
@@ -15,4 +36,68 @@ pub(crate) fn bytes(bytes: &[u8]) -> io::Result<()> {
 
 pub(crate) fn diagnostic(message: &[u8]) {
     let _ = io::stderr().lock().write_all(message);
+}
+
+fn summary(reply: &Value, status: Status) -> String {
+    let field = |path| reply.pointer(path).and_then(Value::as_str);
+    let (fallback, advice) = match status {
+        Status::Absent => ("result.absent", "Check the identifier or search terms."),
+        Status::Usage => (
+            "usage.arguments",
+            "Run biomcp help for accepted commands and options.",
+        ),
+        Status::Expired => ("pool.expired", "Start a new search."),
+        Status::Failed => (
+            "source.failed",
+            "Inspect the source outcomes before retrying.",
+        ),
+        Status::Local | Status::Success => (
+            "local.failure",
+            "Check the local configuration, cache or recording before retrying.",
+        ),
+    };
+    let code = field("/error/code")
+        .or_else(|| field("/problems/0/code"))
+        .unwrap_or(fallback);
+    let message = field("/error/message").map(one_line);
+    let fix = next_command(reply).unwrap_or_else(|| {
+        if matches!(status, Status::Local)
+            && let Some(option) = field("/error/option")
+        {
+            return if option == "--http" {
+                "Choose an available IP address and port for --http.".into()
+            } else {
+                format!("Check the config.json setting {option}.")
+            };
+        }
+        if let Some(value) = field("/error/valid_values/0").map(one_line) {
+            return match field("/error/option").map(one_line) {
+                Some(option) => format!("Use {value} for {option}."),
+                None => format!("Use {value}."),
+            };
+        }
+        advice.into()
+    });
+    match message {
+        Some(message) => format!("biomcp: {code}: {message} {fix}\n"),
+        None => format!("biomcp: {code}: {fix}\n"),
+    }
+}
+
+fn one_line(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn next_command(reply: &Value) -> Option<String> {
+    let args = reply.pointer("/next/0/args")?.as_array()?;
+    if args.is_empty() {
+        return None;
+    }
+    let words = args.iter().map(Value::as_str).collect::<Option<Vec<_>>>()?;
+    // Keep the preview on one plain line. The envelope holds the exact argv.
+    if words.iter().any(|word| word.chars().any(char::is_control)) {
+        return None;
+    }
+    let command = shlex::try_join(std::iter::once("biomcp").chain(words)).ok()?;
+    Some(format!("Try {command}."))
 }

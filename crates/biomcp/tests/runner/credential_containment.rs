@@ -108,7 +108,7 @@ fn invoke(env: &Environment, mut args: Vec<String>, bad: bool) -> Result<Value, 
     for bytes in [&output.stdout, &output.stderr] {
         clean(bytes)?;
     }
-    if output.status.code() != Some(if bad { 4 } else { 0 }) || !output.stderr.is_empty() {
+    if output.status.code() != Some(if bad { 4 } else { 0 }) || output.stderr.is_empty() == bad {
         let parsed: Value = serde_json::from_slice(&output.stdout).unwrap_or(Value::Null);
         return Err(format!(
             "containment command exit {:?}, expected {}; status {:?}, source reason {:?}",

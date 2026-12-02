@@ -16,6 +16,7 @@ enum Payload {
 pub(crate) struct Outcome {
     payload: Payload,
     pub(crate) status: crate::exit::Status,
+    pub(crate) encoding: Encoding,
 }
 impl Outcome {
     pub(crate) fn bytes(&self) -> io::Result<&[u8]> {
@@ -43,11 +44,12 @@ impl Encoding {
         settings: &crate::config::Settings,
         args: &[OsString],
     ) -> Self {
-        if crate::grammar::plain_housekeeping(root, args) {
-            return Self::Json;
-        }
         let (format, _) = crate::grammar::presentation(root, args).unwrap_or_default();
-        match format.or_else(|| crate::config::format(settings)) {
+        Self::from_format(format.or_else(|| crate::config::format(settings)))
+    }
+
+    pub(crate) fn from_format(format: Option<crate::grammar::Format>) -> Self {
+        match format {
             Some(crate::grammar::Format::Md) => Self::Markdown,
             Some(crate::grammar::Format::Json) | None => Self::Json,
         }
@@ -83,7 +85,11 @@ impl Encoding {
             Self::Markdown => Payload::Bytes(crate::view::markdown(&serde_json::to_value(reply)?)?),
             Self::Mcp => Payload::Value(serde_json::to_value(reply)?),
         };
-        Ok(Outcome { payload, status })
+        Ok(Outcome {
+            payload,
+            status,
+            encoding: self,
+        })
     }
     pub(crate) fn schema(self, text: &str) -> io::Result<Outcome> {
         let payload = match self {
@@ -93,6 +99,7 @@ impl Encoding {
         Ok(Outcome {
             payload,
             status: crate::exit::Status::Success,
+            encoding: self,
         })
     }
 }

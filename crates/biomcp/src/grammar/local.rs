@@ -40,15 +40,15 @@ pub(super) fn serve_command() -> Command {
         )
         .arg(
             Arg::new("http_max_calls")
-                .long("http_max_calls")
-                .help("Limit tool calls in flight. Example: --http_max_calls 8.")
+                .long("http-max-calls")
+                .help("Limit tool calls in flight. Example: --http-max-calls 8.")
                 .value_parser(clap::value_parser!(std::num::NonZeroUsize))
                 .requires("http"),
         )
         .arg(
             Arg::new("http_max_connections")
-                .long("http_max_connections")
-                .help("Limit open HTTP connections; must cover http_max_calls. Example: --http_max_connections 64.")
+                .long("http-max-connections")
+                .help("Limit open HTTP connections; must cover --http-max-calls. Example: --http-max-connections 64.")
                 .value_parser(clap::value_parser!(std::num::NonZeroUsize))
                 .requires("http"),
         )
