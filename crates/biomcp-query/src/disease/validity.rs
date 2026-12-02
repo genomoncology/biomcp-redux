@@ -162,8 +162,8 @@ fn read(
     status::search_for(out, selected);
 }
 
-/// Reads the MONDO descendant set. When it cannot be used, the read falls back to exact matches,
-/// lists OLS among the sources, marks the reply partial and returns the reason for each publisher.
+/// Reads the MONDO descendant set. When it cannot be used, the read falls back to exact matches and
+/// returns the reason, which each publisher's notices carry.
 fn descendants(
     cx: &Ctx<'_>,
     exact: &DiseaseId,
@@ -172,34 +172,33 @@ fn descendants(
 ) -> (Option<ols::Descendants>, Option<String>) {
     let hierarchy_deadline = deadline.child(deadline.remaining() / IDENTITY_BUDGET_DIVISOR);
     let leg = cx.fetch.leg(&ols::SPEC, hierarchy_deadline).fresh(cx.fresh);
-    let (found, error) = match ols::descendants(&leg, exact) {
-        Ok(found) => (found.filter(|found| found.total > 0), None),
-        Err(error) => (None, Some(error)),
-    };
-    if found.is_none() && error.is_none() {
-        return (None, None);
-    }
-    let source = status::source(Source::Ols, leg.finish(), error);
-    out.dropped |= source.state != SourceState::Ok;
-    let issue = match (&found, error) {
-        (_, Some(error)) => Some(match status::reason(error) {
-            Some(reason) => format!("OLS could not check MONDO descendants ({reason})."),
-            None => "OLS could not check MONDO descendants.".to_owned(),
-        }),
-        (Some(found), None) if found.ids.is_empty() => {
-            out.dropped = true;
-            Some(format!(
-                "{} has {} MONDO descendants, more than the {} one read expands. Query a narrower MONDO term for their curations.",
-                found.root,
-                found.total,
-                ols::MAX_DESCENDANTS
-            ))
+    let found = match ols::descendants(&leg, exact) {
+        Ok(found) => found.filter(|found| found.total > 0),
+        Err(error) => {
+            let reason = status::reason(error).map(|reason| format!(" ({reason})"));
+            let reason = reason.unwrap_or_default();
+            return (
+                None,
+                Some(format!("OLS could not check MONDO descendants{reason}.")),
+            );
         }
-        _ => None,
     };
+    let Some(found) = found else {
+        return (None, None);
+    };
+    let source = status::source(Source::Ols, leg.finish(), None);
+    out.dropped |= source.state != SourceState::Ok;
     out.sources.push(source);
-    let found = found.filter(|found| !found.ids.is_empty());
-    (found, issue)
+    if found.ids.is_empty() {
+        let issue = format!(
+            "{} has {} MONDO descendants, more than the {} one read expands. Query a narrower MONDO term for their curations.",
+            found.root,
+            found.total,
+            ols::MAX_DESCENDANTS
+        );
+        return (None, Some(issue));
+    }
+    (Some(found), None)
 }
 
 fn scope_notice<'a>(

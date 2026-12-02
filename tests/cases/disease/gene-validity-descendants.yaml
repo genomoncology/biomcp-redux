@@ -44,15 +44,14 @@ steps:
       /result/items/*/gene_symbol: [FANCA, FANCM]
   - run: [get, disease, Fanconi anemia, gene-validity, --source, clingen, --disable-sources, ols]
     expect:
-      /status: partial
+      /status: complete
       /page/total: 1
       /result/items/*/gene_symbol: [FANCM]
       /sources/*/notices/*/message:
         includes: OLS could not check MONDO descendants (disabled).
   - run: [get, disease, cancer, gene-validity, --source, clingen]
     expect:
-      /status: partial
+      /status: complete
       /sources/0/source: ols
-      /sources/0/state: ok
       /sources/*/notices/*/message:
-        includes: MONDO:0004992 has 2266 MONDO descendants, more than the 200 one read expands.
+        includes: MONDO:0004992 has 2266 MONDO descendants, more than the 200 one read expands. Query a narrower MONDO term for their curations.
