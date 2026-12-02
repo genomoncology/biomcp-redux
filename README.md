@@ -1,6 +1,6 @@
 # BioMCP
 
-BioMCP retrieves source records about genes, variants, drugs, trials, articles and more for biomedical research.
+BioMCP retrieves source records about genes, variants, drugs, trials, articles and more for biomedical research. It does not make treatment decisions or run bioinformatics tools.
 
 ## Install
 
