@@ -39,36 +39,35 @@ pub(super) fn arguments(args: &[OsString], root: &Command) -> Vec<OsString> {
     let mut command = root;
     let mut path = Vec::new();
     let mut globals = Vec::new();
+    let mut help = false;
     let mut words = args.iter().peekable();
     while let Some(word) = words.next() {
         let Some(text) = word.to_str() else { break };
         if text == "--" {
             break;
         }
-        if matches!(EntryAlias::parse(text), Some(EntryAlias::Help)) {
-            globals.push("help".into());
-            globals.extend(
-                path.into_iter()
-                    .filter(|name| *name != "help")
-                    .map(OsString::from),
-            );
-            return globals;
-        }
-        if matches!(EntryAlias::parse(text), Some(EntryAlias::Version)) && path.is_empty() {
-            globals.push("version".into());
-            globals.extend(words.cloned());
-            return globals;
-        }
-        if let Some(child) = command.find_subcommand(text) {
-            path.push(child.get_name());
-            command = child;
-            continue;
-        }
-        if !text.starts_with('-') && command.get_subcommands().next().is_some() {
-            return args.to_vec();
+        if !help {
+            if matches!(EntryAlias::parse(text), Some(EntryAlias::Help)) {
+                help = true;
+                continue;
+            }
+            if matches!(EntryAlias::parse(text), Some(EntryAlias::Version)) && path.is_empty() {
+                globals.push("version".into());
+                globals.extend(words.cloned());
+                return globals;
+            }
+            if let Some(child) = command.find_subcommand(text) {
+                path.push(child.get_name());
+                command = child;
+                continue;
+            }
+            if !text.starts_with('-') && command.get_subcommands().next().is_some() {
+                return args.to_vec();
+            }
         }
         if let Some((argument, inline)) = argument(command, text) {
-            let is_global = argument.is_global_set();
+            // The flag ends the command path, but its output format can follow it.
+            let is_global = argument.is_global_set() && (!help || argument.get_id() == "format");
             if is_global {
                 globals.push(word.clone());
             }
@@ -81,8 +80,13 @@ pub(super) fn arguments(args: &[OsString], root: &Command) -> Vec<OsString> {
             }
         }
     }
-    if path.is_empty() && globals.len() == args.len() {
+    if help || (path.is_empty() && globals.len() == args.len()) {
         globals.push("help".into());
+        globals.extend(
+            path.into_iter()
+                .filter(|name| *name != "help")
+                .map(OsString::from),
+        );
         return globals;
     }
     args.to_vec()

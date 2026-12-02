@@ -1,6 +1,7 @@
 # 1363 — help-and-skill-polish-1-0
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 32f2f8a85f812fc2d402544490f970ca94249d9d
 
 Milestone: 10
 
