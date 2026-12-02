@@ -214,7 +214,6 @@ impl DiagnosticGet {
         if matches!(&q.fields.id, DiagnosticId::GtrAccession(accession)
             if id.as_str().split_once('.').is_some_and(|(base, _)| base == accession.as_str()))
         {
-            q.record = id.as_str().into();
             q.fields.id = DiagnosticId::Gtr(id.clone());
         }
         q
