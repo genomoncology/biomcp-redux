@@ -1,0 +1,47 @@
+feature: drug-label-history
+story: Label history explains what a page size needs, and current labels redirect version searches to the archive.
+live_check: Local validation only.
+config: {mcp_tool_mode: typed}
+steps:
+  - run: [get, drug, BLA761077, label-history, --source, drugsfda, --section-limit, "20"]
+    exit: 2
+    expect:
+      /error/option: --section-limit
+      /error/message: {includes: "--section-limit with label-history needs --find"}
+  - mcp_call:
+      name: drug
+      arguments:
+        action: get
+        get: {id: BLA761077, section: label-history, source: drugsfda, section_limit: 20}
+    is_error: true
+    expect:
+      /error/option: section_limit
+      /error/message: {includes: "--section-limit with label-history needs --find"}
+  - run: [get, drug, Opzelura, label, --source, openfda-label, --label-section, boxed_warning, --every-version, --section-limit, "8", --find, major adverse cardiovascular events]
+    exit: 2
+    expect:
+      /error/option: --every-version
+      /next/0/args: {includes_all_of: [label-history, --every-version, Opzelura, "8"]}
+  - mcp_call:
+      name: drug
+      arguments:
+        action: get
+        get: {id: Opzelura, source: openfda-label, section: label, label_section: boxed_warning, every_version: true, section_limit: 8, find: major adverse cardiovascular events}
+    is_error: true
+    expect:
+      /error/option: every_version
+      /next/0/name: drug
+      /next/0/arguments/get/section: [label-history]
+      /next/0/arguments/get/every_version: true
+      /next/0/arguments/get/section_limit: 8
+  - mcp_call:
+      name: drug
+      arguments:
+        action: get
+        get: {id: NDA207924, section: label-history, decision_from: "2021-12", decision_to: "2021-12"}
+    is_error: true
+    expect:
+      /error/message: {includes: "decision"}
+      /next/0/arguments/get/section: [approvals]
+      /next/0/arguments/get/decision_from: "2021-12"
+      /next/0/arguments/get/decision_to: "2021-12"
