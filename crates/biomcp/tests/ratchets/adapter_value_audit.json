@@ -1105,22 +1105,6 @@
       "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
     },
     {
-      "path": "crates/biomcp-query/src/diagnostic/get.rs",
-      "site": "pinned: revision . and_then ( | value | value . parse ( ) . ok ( )",
-      "maximum": 1,
-      "class": "legitimate_absence",
-      "owner": "diagnostic",
-      "reason": "This existing optional query projection keeps its established None or fallback path. The refactor preserves the owning caller and independently retained source outcome; no new source record is silently admitted."
-    },
-    {
-      "path": "crates/biomcp-query/src/diagnostic/get.rs",
-      "site": "gtr_get: ; finish ( & mut out , leg , error ) ; if let Ok ( Some ( message ) ) = guidance & & let Some (",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "diagnostic",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
       "path": "crates/biomcp-query/src/diagnostic/mod.rs",
       "site": "search: ) . and_then ( | v | v . parse ( ) . ok ( )",
       "maximum": 1,
