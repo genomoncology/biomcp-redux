@@ -29,8 +29,10 @@
         "/result/before/state": "no-match",
         "/result/read/0/state": "no-match",
         "/result/read/0/submission": "ORIG 1",
-        "/result/answer": {
-          "includes": "First found"
+        "/result": {
+          "omits": [
+            "on_or_before"
+          ]
         }
       },
       "max_bytes": 3000,

@@ -175,14 +175,16 @@ fn answer(body: &DrugLabelHistory, path: Path, coverage_gap: bool) -> String {
 
 fn page_scope(search: &Search<'_, '_>, from: usize) -> String {
     let count = search.versions.len();
-    let total = if search.windowed {
-        format!("{count} versions in the decision window")
+    let window = if search.windowed {
+        " in the decision window"
     } else {
-        format!("{count} versions")
+        ""
     };
+    let first = from + 1;
     match search.opened.keys().next_back() {
-        Some(&last) => format!("versions {}–{} of {total}", from + 1, last + 1),
-        None => format!("no versions opened from version {} of {total}", from + 1),
+        Some(&last) if last == from => format!("version {first} of {count}{window}"),
+        Some(&last) => format!("versions {first}–{} of {count}{window}", last + 1),
+        None => format!("no versions opened from version {first} of {count}{window}"),
     }
 }
 
@@ -203,7 +205,7 @@ fn page_answer(body: &DrugLabelHistory, scope: &str) -> String {
         format!("On this page ({scope}), no matching {section} text was found.")
     } else {
         format!(
-            "On this page ({scope}), no matching {section} text was confirmed. {unread} could not be read."
+            "On this page ({scope}), no matching {section} text was confirmed. Unread versions: {unread}."
         )
     }
 }

@@ -21,9 +21,7 @@
         "/next/0/args": {
           "includes": "label-history"
         },
-        "/error/message": {
-          "includes": "searches whole sections"
-        }
+        "/error/message": "label-history searches whole sections. Next searches the parent section across archived labels."
       },
       "exit": 2
     },

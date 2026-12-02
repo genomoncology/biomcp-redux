@@ -44,7 +44,7 @@
         "/result/first/submission": "SUPPL 30",
         "/result/before/state": "no-match",
         "/result/on_or_before": true,
-        "/result/answer": {"includes": "the earliest confirmed match in warnings_and_cautions is SUPPL 30, approved 2012-01-01."}
+        "/result/answer": "On this page (versions 3–4 of 4), the earliest confirmed match in warnings_and_cautions is SUPPL 30, approved 2012-01-01."
       }
     }
   ],

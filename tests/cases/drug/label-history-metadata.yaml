@@ -132,9 +132,7 @@
       "expect": {
         "/result/section": "indications_and_usage",
         "/result/read/0/submission": "SUPPL 21",
-        "/result/answer": {
-          "includes": "On this page"
-        },
+        "/result/answer": "On this page (version 1 of 1 in the decision window), the earliest confirmed match in indications_and_usage is SUPPL 21, approved 2026-08-19.",
         "/result/read": {
           "count": 1
         }
@@ -171,9 +169,7 @@
       ],
       "expect": {
         "/result/read/0/submission": "SUPPL 2",
-        "/result/answer": {
-          "includes": "versions 3–3 of 4 versions"
-        },
+        "/result/answer": "On this page (version 3 of 4), no matching indications_and_usage text was confirmed. Unread versions: 1.",
         "/result/stopped": true
       }
     },
@@ -181,9 +177,7 @@
       "follow": "page",
       "expect": {
         "/result/first/submission": "SUPPL 21",
-        "/result/answer": {
-          "includes": "On this page (versions 4–4 of 4 versions)"
-        },
+        "/result/answer": "On this page (version 4 of 4), the earliest confirmed match in indications_and_usage is SUPPL 21, approved 2026-08-19.",
         "/result/read": {
           "count": 1
         },

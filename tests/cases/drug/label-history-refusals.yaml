@@ -196,9 +196,7 @@
       "is_error": true,
       "expect": {
         "/error/option": "--limit",
-        "/error/message": {
-          "includes": "needs --find and --label-section"
-        },
+        "/error/message": "label-history needs --find and --label-section. Next lists the application's FDA submissions using the supplied filters.",
         "/next/0/args": {
           "includes_all_of": [
             "NDA022363",
@@ -222,9 +220,7 @@
       },
       "is_error": true,
       "expect": {
-        "/error/message": {
-          "includes": "needs --find and --label-section"
-        },
+        "/error/message": "label-history needs --find and --label-section. Next lists the application's FDA submissions using the supplied filters.",
         "/next/0/arguments/get/section": [
           "approvals"
         ],

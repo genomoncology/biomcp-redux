@@ -81,9 +81,7 @@
         "/result/read": {
           "count": 10
         },
-        "/result/method": {
-          "includes": "versions 1–10 of 12 versions"
-        },
+        "/result/method": "Read in order: versions 1–10 of 12. 10/12 opened (limit 10).",
         "/result/stopped": true,
         "/next/0/kind": "page"
       }
