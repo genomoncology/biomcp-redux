@@ -19,7 +19,7 @@
       "expect": {
         "/status": "complete",
         "/result/identity/id": "16edd46e-28b8-f06d-e063-6394a90ae31b",
-        "/result/identity/name": "GAVRETO",
+        "/result/identity/name": "Gavreto",
         "/result/identity/version": "8",
         "/sources/*/notices/*/message": {
           "includes": "openFDA supplies version 8; DailyMed lists version 9 for this set."
@@ -41,7 +41,7 @@
       "expect": {
         "/status": "complete",
         "/result/identity/id": "16edd46e-28b8-f06d-e063-6394a90ae31b",
-        "/result/identity/name": "GAVRETO",
+        "/result/identity/name": "Gavreto",
         "/result/identity/version": "8",
         "/sources/*/notices/*/message": {
           "includes": "openFDA supplies version 8; DailyMed lists version 9 for this set."
