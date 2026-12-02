@@ -159,16 +159,7 @@ fn cli(
         return Err("failed JSON command must write one diagnostic line".into());
     }
     if let Some(expected) = &step.stdout {
-        if serde_json::from_slice::<Value>(&output.stdout).is_ok() {
-            return Err("literal stdout requires plain text, not a JSON reply".into());
-        }
-        if output.stdout != expected.as_bytes() {
-            return Err(format!(
-                "stdout: expected {expected:?}, actual {:?}",
-                String::from_utf8_lossy(&output.stdout)
-            ));
-        }
-        return Ok(Value::String(expected.clone()));
+        return literal_stdout(&output.stdout, expected);
     }
     if markdown {
         let view = if error_view {
@@ -209,6 +200,19 @@ fn cli(
     }
     Ok(value)
 }
+fn literal_stdout(actual: &[u8], expected: &str) -> Result<Value, String> {
+    if serde_json::from_slice::<Value>(actual).is_ok() {
+        return Err("literal stdout requires plain text, not a JSON reply".into());
+    }
+    if actual != expected.as_bytes() {
+        return Err(format!(
+            "stdout: expected {expected:?}, actual {:?}",
+            String::from_utf8_lossy(actual)
+        ));
+    }
+    Ok(Value::String(expected.to_owned()))
+}
+
 pub(super) fn output(
     command: &mut super::capture::Capture,
     input: Option<&str>,
