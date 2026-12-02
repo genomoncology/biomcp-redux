@@ -17,7 +17,11 @@ steps:
   - run: [get, disease, Fanconi anemia, gene-validity]
     expect:
       /status: complete
-      /page/total: 2
+      /page/total: 4
+      /result/items/*/gene_id: ['HGNC:7127', 'HGNC:7326', 'HGNC:7127', 'HGNC:7326']
+      /result/items/*/source: [clingen, clingen, gencc, gencc]
+      /sources/*/notices/*/message:
+        includes: Matching curations on MONDO descendants of MONDO:0019391 total 0.
   - run: [get, disease, fAnCoNi ANEMIA, gene-validity, --source-title-prefix, --limit, '2']
     expect:
       /status: complete

@@ -145,13 +145,13 @@
         "gencc"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/page/total": 1,
         "/sources/*/source": [
           "mydisease",
-          "ols",
           "gencc"
         ],
+        "/sources/1/notices/*/message": {"includes": "No unambiguous MONDO term could be resolved. Descendants were not checked."},
         "/result/items/0/assertion/id": "SGC-001",
         "/result/items/0/assertion/disease_id": "MONDO:0019391"
       }
