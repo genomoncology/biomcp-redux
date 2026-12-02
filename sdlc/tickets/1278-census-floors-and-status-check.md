@@ -12,7 +12,7 @@ Depends on: 1275
 
 ## Outcome
 
-The weekly census floors stand at measured reach where a fix has landed, the two ClinVar classes use terms ClinVar knows, and the general status check in the case runner fails on `absent` beside a failed row, `failed` with every source `ok`, `complete` beside a skipped row for a source the caller asked for, and a nested failed status.
+The weekly census floors stand at measured reach where a fix has landed, and the two ClinVar classes use terms ClinVar knows. The general status check rejects an absence that hides a failed read, an unexplained failure when the reads succeeded, an unexplained skipped request in a complete reply, and a failed operation hidden inside a complete result.
 
 ## Why
 
@@ -25,6 +25,7 @@ Finding F19 of the [quality and test review](../records/2026-11-29-quality-and-t
 - `crates/biomcp/tests/runner/status_words.rs` checks `complete` and `partial` only, and of other statuses only that they carry no `incomplete` entry.
 - PM decision (2026-11-30, owner ruling relayed by the coordinator): a census floor is raised to the measured level when a fix lands. Raise floors only upward, to what one full census through `pm job` measures; never lower one.
 - Order: this extends a check that will surface faults the blocking tickets (1264 to 1275) fix; build it after they land, and fix or ticket each newly failing case rather than exempting it (watch for a proof spiral, `skills/proof-spiral.md`).
+- The combined run `j52360` exposed three necessary distinctions. In a health report the probe states are the requested data. A successful source read can still leave an identity or range request unsatisfied, with a specific diagnostic. A confirmed missing input or an explicitly reported exclusion can explain a skipped source. Check the structured evidence for the particular operation and retain a failing control when that evidence is removed.
 
 ## Proof
 
