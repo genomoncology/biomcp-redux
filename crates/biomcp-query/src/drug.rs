@@ -143,6 +143,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     } else {
         selected_get(cx, query)
     };
+    openfda_label::unverified_set(query, &mut out);
     mark_bad_reply(query, &mut out);
     out
 }
@@ -170,6 +171,7 @@ pub(crate) fn get_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
         selected_parts(cx, parts)
     };
     for (part, out) in parts.iter().zip(&mut outcomes) {
+        openfda_label::unverified_set(part, out);
         mark_bad_reply(part, out);
     }
     outcomes

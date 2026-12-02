@@ -71,6 +71,16 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
         return outcomes;
     }
     let input = query.input();
+    if query.source() == DrugSource::OpenfdaLabel
+        && let Some(found) = crate::drug::openfda_label::recover(
+            &within(cx, deadline.remaining()),
+            queries,
+            input,
+            None,
+        )
+    {
+        return found;
+    }
     let mut label = LabelFallback::default();
     let (found, stated, evidence) = with_aliases(
         &within(cx, deadline.remaining()),

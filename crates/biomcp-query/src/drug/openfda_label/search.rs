@@ -87,7 +87,7 @@ fn disclosure(out: &mut Outcome, selector: Option<biodata::Text>) {
             .push(biomcp_types::SourceNotice::RequestGuidance {
             data_date: None,
             message:
-                "Exact and word name searches found no matching product; searched label free text."
+                "Exact and word name searches found no matching product; searched label free text. These hits are not verified as current."
                     .into(),
             retry_after_seconds: None,
         });

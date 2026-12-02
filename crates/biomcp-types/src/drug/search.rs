@@ -57,7 +57,7 @@ pub struct DrugSearch(SearchFields);
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct SearchFields {
-    /// Drug name or text. FDA signals match report text. FDA withdrawals match drug names, indications or dates (YYYY, YYYY-MM or YYYY-MM-DD). Omit text to list all withdrawals.
+    /// Drug name or text. FDA signals match report text. FDA withdrawals match indications or dates (YYYY, YYYY-MM or YYYY-MM-DD).
     /// Optional for safety communications or with recall, WHO, label or applicant filters.
     /// Labels and Drugs@FDA try exact names, then words. Labels also search label text.
     /// Recall aliases keep display names.
