@@ -209,7 +209,7 @@ fn build(mut row: Claim, subject: Option<&VariantRef>, cx: &mut Problems) -> Opt
     Some(MappedClaim {
         claim: CivicStatement {
             statement_unmapped: statement.is_none(),
-            native: Some(row.native),
+            native: statement.is_none().then_some(row.native),
             statement,
             record: SourceRecord {
                 namespace: biodata::IdentifierNamespace::Unknown,

@@ -140,7 +140,7 @@ pub struct CivicStatement {
     /// Common source-attributed claim.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub statement: Option<CivicCommonStatement>,
-    /// Native claim facts, including source therapy identifiers when available.
+    /// Native claim facts when the common statement cannot represent the claim.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub native: Option<CivicNativeClaim>,
     /// Native claim identity, retained even when no common proposition applies.
