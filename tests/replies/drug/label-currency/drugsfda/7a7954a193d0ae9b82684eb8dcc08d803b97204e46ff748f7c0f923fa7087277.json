@@ -1,0 +1,86 @@
+{
+  "method": "GET",
+  "source": "drugsfda",
+  "url": "https://api.fda.gov/drug/drugsfda.json?search=application_number%3A%22NDA213721%22&limit=1",
+  "exchanges": [
+    {
+      "fetched": 1796140800,
+      "status": 200,
+      "content_type": "application/json",
+      "delay_ms": 0,
+      "retry_after_ms": null,
+      "body": {
+        "kind": "json",
+        "value": {
+          "meta": {
+            "last_updated": "2026-12-01",
+            "results": {
+              "limit": 1,
+              "skip": 0,
+              "total": 1
+            }
+          },
+          "results": [
+            {
+              "application_number": "NDA213721",
+              "sponsor_name": "BLUEPRINT MEDICINES",
+              "products": [
+                {
+                  "product_number": "001",
+                  "brand_name": "GAVRETO",
+                  "active_ingredients": [
+                    {
+                      "name": "PRALSETINIB"
+                    }
+                  ]
+                }
+              ],
+              "submissions": [
+                {
+                  "submission_type": "SUPPL",
+                  "submission_number": "1",
+                  "submission_status": "AP",
+                  "submission_status_date": "20200904",
+                  "application_docs": [
+                    {
+                      "id": "11",
+                      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/213721s000lbl.pdf",
+                      "date": "20200904",
+                      "type": "Label"
+                    },
+                    {
+                      "id": "12",
+                      "url": "http://www.accessdata.fda.gov/drugsatfda_docs/appletter/2020/213721Orig1s000ltr.pdf",
+                      "date": "20200904",
+                      "type": "Letter"
+                    }
+                  ]
+                },
+                {
+                  "submission_type": "SUPPL",
+                  "submission_number": "4",
+                  "submission_status": "AP",
+                  "submission_status_date": "20211110",
+                  "application_docs": [
+                    {
+                      "id": "41",
+                      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/213721s004lbl.pdf",
+                      "date": "20211110",
+                      "type": "Label"
+                    },
+                    {
+                      "id": "42",
+                      "url": "http://www.accessdata.fda.gov/drugsatfda_docs/appletter/2021/213721Orig1s004ltr.pdf",
+                      "date": "20211110",
+                      "type": "Letter"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

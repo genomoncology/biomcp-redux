@@ -1,0 +1,78 @@
+{
+  "feature": "drug-fda-withdrawn-approvals",
+  "story": "FDA withdrawal searches can page the entire table and wait for the first live page within the source budget.",
+  "replay": "drug/label-currency",
+  "config": {
+    "mcp_tool_mode": "typed",
+    "mcp_typed_output_schema": true
+  },
+  "steps": [
+    {
+      "run": [
+        "search",
+        "drug",
+        "--source",
+        "fda-withdrawn-approvals",
+        "--limit",
+        "2"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/returned": 2,
+        "/next/0/kind": "page"
+      }
+    },
+    {
+      "mcp_call": {
+        "name": "drug",
+        "arguments": {
+          "action": "search",
+          "search": {
+            "source": "fda-withdrawn-approvals",
+            "limit": 2
+          }
+        }
+      },
+      "expect": {
+        "/status": "complete",
+        "/page/returned": 2,
+        "/next/0/kind": "page"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "--source",
+        "fda-withdrawn-approvals",
+        "--limit",
+        "10",
+        "2026-09",
+        "--exact-term"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1
+      }
+    },
+    {
+      "mcp_call": {
+        "name": "drug",
+        "arguments": {
+          "action": "search",
+          "search": {
+            "source": "fda-withdrawn-approvals",
+            "limit": 10,
+            "query": "2026-09",
+            "exact_term": true
+          }
+        }
+      },
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1
+      }
+    }
+  ],
+  "verified": "The public FDA table replay adds 8.5 seconds of virtual transport time to reproduce the qualification timeout."
+}

@@ -1,0 +1,78 @@
+{
+  "feature": "drug-label",
+  "story": "When openFDA name and application indexes miss Gavreto, the matching label is recovered from label text with independent brand and application metadata.",
+  "replay": "drug/label-currency",
+  "config": {
+    "mcp_tool_mode": "typed",
+    "mcp_typed_output_schema": true
+  },
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "Gavreto",
+        "label",
+        "--label-section",
+        "indications_and_usage"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "16edd46e-28b8-f06d-e063-6394a90ae31b",
+        "/result/identity/application_numbers/0": "NDA213721"
+      }
+    },
+    {
+      "mcp_call": {
+        "name": "drug",
+        "arguments": {
+          "action": "get",
+          "get": {
+            "id": "Gavreto",
+            "section": "label",
+            "label_section": "indications_and_usage"
+          }
+        }
+      },
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "16edd46e-28b8-f06d-e063-6394a90ae31b",
+        "/result/identity/application_numbers/0": "NDA213721"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA213721",
+        "label",
+        "--label-section",
+        "indications_and_usage"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "16edd46e-28b8-f06d-e063-6394a90ae31b",
+        "/result/identity/application_numbers/0": "NDA213721"
+      }
+    },
+    {
+      "mcp_call": {
+        "name": "drug",
+        "arguments": {
+          "action": "get",
+          "get": {
+            "id": "NDA213721",
+            "section": "label",
+            "label_section": "indications_and_usage"
+          }
+        }
+      },
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "16edd46e-28b8-f06d-e063-6394a90ae31b",
+        "/result/identity/application_numbers/0": "NDA213721"
+      }
+    }
+  ],
+  "verified": "Local replay of the qualification trace, with selected public openFDA metadata and synthetic label text where source documents were not saved."
+}
