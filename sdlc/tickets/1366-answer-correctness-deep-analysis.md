@@ -1,6 +1,6 @@
 # 1366 — answer-correctness-deep-analysis
 
-Status: OPEN.
+Status: COMPLETE. Report committed as sdlc/records/2026-12-02-answer-correctness-deep-analysis.md; findings ticketed 1372-1377
 
 Milestone: 10
 

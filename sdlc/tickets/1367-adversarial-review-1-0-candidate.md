@@ -1,6 +1,6 @@
 # 1367 — adversarial-review-1-0-candidate
 
-Status: OPEN.
+Status: COMPLETE. Weighed report committed as sdlc/records/2026-12-02-adversarial-review-1-0.md; findings ticketed core 1369-1371,1378-1380 and hosting 0151-0154
 
 Milestone: 10
 

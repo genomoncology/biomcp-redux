@@ -1,4 +1,4 @@
-"""Run the short landing check, or the full suite with --full, and report stage costs."""
+"""Run the landing, handoff or full-suite checks and report stage costs."""
 import subprocess
 import sys
 import time
@@ -11,14 +11,35 @@ import time
 # gate; the full suite runs them all (0944). Changed-schema-release-check compares the reply
 # schemas with the release baseline when the branch changed their inputs; the full suite
 # always compares (0997).
-LANDING = ('rights', 'audit', 'secrets', 'pre-job', 'first-read-check', 'workflow-lint', 'cases',
-           'changed-tool-proofs', 'changed-library-tests', 'changed-schema-release-check')
+# In landing order. True marks stages that also run at handoff.
+LANDING = (
+    ('rights', False),
+    ('audit', False),
+    ('secrets', True),
+    ('pre-job', False),
+    ('first-read-check', False),
+    ('workflow-lint', False),
+    ('cases', True),
+    ('changed-tool-proofs', True),
+    ('changed-library-tests', True),
+    ('changed-schema-release-check', False),
+)
+# At landing these targets run inside pre-job's check-cheap.
+HANDOFF_PRECHECKS = ('fmt', 'ratchets', 'lint-tools')
 FULL = ('audit', 'secrets-full', 'pre-job', 'workflow-lint', 'docs-check',
         'tensor-proto-check', 'library-tests', 'schema-release-check', 'tool-proofs', 'coverage')
 
 
 def main():
-    stages = FULL if sys.argv[1:] == ['--full'] else LANDING
+    mode = sys.argv[1:]
+    if mode == ['--handoff']:
+        commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        print(f'handoff commit={commit}', flush=True)
+        stages = (*HANDOFF_PRECHECKS, *(stage for stage, at_handoff in LANDING if at_handoff))
+    elif mode == ['--full']:
+        stages = FULL
+    else:
+        stages = (stage for stage, _ in LANDING)
     started = time.monotonic()
     status = 0
     try:
