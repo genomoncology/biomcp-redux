@@ -4,7 +4,9 @@ use crate::drug::{resolve::within, selected_as};
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugId, Text};
 use biomcp_adapters::openfda_label::{self as source, LabelHolder};
-use biomcp_types::{DrugGet, DrugHeader, DrugNameMatch, DrugSource, ReplyData, SourceState, Status};
+use biomcp_types::{
+    DrugGet, DrugHeader, DrugNameMatch, DrugSource, ReplyData, SourceState, Status,
+};
 
 const CANDIDATES: u32 = 50;
 
@@ -31,7 +33,7 @@ pub(in crate::drug) fn recover(
             && choice.holder == LabelHolder::Brand
             && record.exact_name_match(name) == Some(DrugNameMatch::Brand)
             && header_matches(&header, name, application))
-            .then_some(header)
+        .then_some(header)
     });
     let chosen = matches.next()?;
     if matches.any(|other| chosen.id != other.id) {
@@ -55,16 +57,22 @@ pub(in crate::drug) fn recover(
 }
 
 fn header_matches(header: &DrugHeader, name: &Text, application: Option<&str>) -> bool {
-    header.name.as_ref().is_some_and(|brand| {
-        DrugNameMatch::same_identity(brand.as_str(), name.as_str())
-    }) && !header.application_numbers.is_empty()
+    header
+        .name
+        .as_ref()
+        .is_some_and(|brand| DrugNameMatch::same_identity(brand.as_str(), name.as_str()))
+        && !header.application_numbers.is_empty()
         && application.is_none_or(|id| {
-            header.application_numbers.iter().any(|number| number.as_str() == id)
+            header
+                .application_numbers
+                .iter()
+                .any(|number| number.as_str() == id)
         })
 }
 
 pub(in crate::drug) fn unverified_set(query: &DrugGet, out: &mut Outcome) {
-    if query.source() != DrugSource::OpenfdaLabel || query.is_name() || query.is_label_application() {
+    if query.source() != DrugSource::OpenfdaLabel || query.is_name() || query.is_label_application()
+    {
         return;
     }
     if identity(out).is_some()
@@ -76,8 +84,12 @@ pub(in crate::drug) fn unverified_set(query: &DrugGet, out: &mut Outcome) {
 
 fn identity(out: &Outcome) -> Option<&DrugHeader> {
     match &out.body {
-        ReplyData::DrugLabel { body: Some(body), .. } => Some(&body.identity),
-        ReplyData::DrugCard { body: Some(body), .. } => Some(&body.header),
+        ReplyData::DrugLabel {
+            body: Some(body), ..
+        } => Some(&body.identity),
+        ReplyData::DrugCard {
+            body: Some(body), ..
+        } => Some(&body.header),
         _ => None,
     }
 }

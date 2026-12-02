@@ -1,23 +1,15 @@
 //! Read and classify archived Drugs@FDA labels within the per-call PDF budget.
-use super::history::text;
+use super::history_timeline::Version;
 use super::label_sections::{self, Found};
 use super::label_text;
 use biomcp_adapters::{drugsfda as source, pdf};
 use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::{LabelHistorySection, LabelVersionState as State, PdfTextState};
-use std::collections::{BTreeMap, btree_map::Entry};
+use std::collections::BTreeMap;
 
 /// Most label PDFs one call reads: halving reads about log2(n) + 2 of n versions, 9 for
 /// Keytruda's 102, and reading in order stops here.
 pub(crate) const MOST_READS: usize = 10;
-
-/// One label version: a distinct label PDF and the supplement it came with.
-pub(super) struct Version {
-    pub(super) approved: Option<biodata::PartialDate>,
-    pub(super) submission: biodata::Text,
-    pub(super) label: Option<biodata::Text>,
-    pub(super) letter: Option<biodata::Text>,
-}
 
 /// What reading one version found.
 pub(super) struct Opened {
@@ -41,79 +33,6 @@ impl Opened {
     }
 }
 
-/// One document under the links Drugs@FDA gives it: without its scheme or a `#page=` part.
-fn document(url: &str) -> &str {
-    let url = url.split('#').next().unwrap_or(url);
-    url.strip_prefix("https://")
-        .or_else(|| url.strip_prefix("http://"))
-        .unwrap_or(url)
-}
-
-/// The application's label versions, oldest first, one per distinct PDF.
-pub(super) fn versions(row: &source::Application) -> Result<Vec<Version>, RequestError> {
-    let mut found: Vec<Version> = Vec::new();
-    let (submissions, _) = row.submissions((None, None), 0, u32::MAX)?;
-    let mut linked = BTreeMap::new();
-    for submission in submissions.iter() {
-        let docs = submission.application_docs.as_deref().unwrap_or_default();
-        let kind = submission.event.kind.as_ref().map_or("", |k| k.as_str());
-        let name = format!("{kind} {}", submission.submission_number.as_str());
-        let approved = submission
-            .event
-            .status
-            .as_ref()
-            .filter(|status| status.as_str() == "AP")
-            .and_then(|_| submission.event.dates.first().map(|d| d.date));
-        let letter = of(docs, "Letter").find_map(|doc| doc.url.clone());
-        for label in of(docs, "Label") {
-            let version = Version {
-                approved,
-                submission: text(name.trim())?,
-                label: label.url.clone(),
-                letter: letter.clone(),
-            };
-            if let Some(url) = &label.url {
-                match linked.entry(document(url.as_str())) {
-                    Entry::Vacant(entry) => {
-                        entry.insert(version);
-                    }
-                    Entry::Occupied(mut entry) => {
-                        let rank = |v: &Version| (v.approved.is_none(), version_key(v));
-                        if rank(&version) < rank(entry.get()) {
-                            entry.insert(version);
-                        }
-                    }
-                }
-            } else {
-                found.push(version);
-            }
-        }
-    }
-    found.extend(linked.into_values());
-    found.sort_by_cached_key(version_key);
-    Ok(found)
-}
-
-fn version_key(v: &Version) -> (Option<String>, usize, String) {
-    let n = v
-        .submission
-        .as_str()
-        .rsplit(' ')
-        .next()
-        .unwrap_or_default()
-        .trim_start_matches('0');
-    (v.approved.map(|d| d.to_string()), n.len(), n.to_owned())
-}
-
-/// The documents of one kind, including those without a link.
-fn of<'a>(
-    docs: &'a [biomcp_types::DrugFdaDocument],
-    kind: &'a str,
-) -> impl Iterator<Item = &'a biomcp_types::DrugFdaDocument> + 'a {
-    docs.iter()
-        .filter(move |d| d.r#type.as_ref().is_some_and(|t| t.as_str() == kind))
-}
-
 pub(super) struct Search<'a, 'b> {
     pub(super) leg: &'a Leg<'b>,
     pub(super) versions: &'a [Version],
@@ -123,6 +42,7 @@ pub(super) struct Search<'a, 'b> {
     /// The read bound or the time limit stopped the search before it finished.
     pub(super) stopped: bool,
     pub(super) pdf_busy: bool,
+    pub(super) coverage_gap: bool,
 }
 
 impl Search<'_, '_> {

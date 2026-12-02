@@ -47,8 +47,7 @@
         "fda-withdrawn-approvals",
         "--limit",
         "10",
-        "2026-09",
-        "--exact-term"
+        "2026-09"
       ],
       "expect": {
         "/status": "complete",
@@ -63,8 +62,7 @@
           "search": {
             "source": "fda-withdrawn-approvals",
             "limit": 10,
-            "query": "2026-09",
-            "exact_term": true
+            "query": "2026-09"
           }
         }
       },

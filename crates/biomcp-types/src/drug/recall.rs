@@ -92,7 +92,9 @@ pub(super) fn validate_search(
     to: Option<PartialDate>,
 ) -> Result<(), crate::QueryInvalid> {
     if source == super::DrugSource::FdaWithdrawnApprovals && filters {
-        return Err(crate::QueryInvalid::new(&["source", "query", "limit", "offset"]));
+        return Err(crate::QueryInvalid::new(&[
+            "source", "query", "limit", "offset",
+        ]));
     }
     let recall = source == super::DrugSource::FdaDrugRecall;
     if !recall && (filters || !query) {

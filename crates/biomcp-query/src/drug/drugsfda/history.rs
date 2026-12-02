@@ -1,7 +1,8 @@
 //! Run one bounded Drugs@FDA label-history query and offer a continuation when needed.
-use super::history_read::{Opened, Search, versions};
+use super::history_read::{Opened, Search};
 use super::history_reply::reply;
 use super::history_search::{Path, search};
+use super::history_timeline::timeline;
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::drugsfda as source;
 use biomcp_fetch::{Leg, RequestError};
@@ -20,7 +21,7 @@ pub(super) fn select(
 ) -> Result<(), RequestError> {
     let (finds, every, section) = query.label_history();
     let section = section.unwrap_or(LabelHistorySection::BoxedWarning);
-    let versions = versions(row)?;
+    let (versions, coverage_gap) = timeline(cx, row, deadline, out)?;
     let leg = cx.fetch.leg(&source::DOCUMENTS, deadline).fresh(cx.fresh);
     let mut found = Search {
         leg: &leg,
@@ -30,6 +31,7 @@ pub(super) fn select(
         opened: BTreeMap::new(),
         stopped: false,
         pdf_busy: false,
+        coverage_gap,
     };
     let path = if every {
         let from = query.section_offset().unwrap_or(0) as usize;
@@ -52,7 +54,8 @@ pub(super) fn select(
         body.before = None;
         body.on_or_before = false;
     }
-    let open = !consistent
+    let open = coverage_gap
+        || !consistent
         || found.stopped
         || (body.first.is_none() && body.not_opened > 0)
         || body.on_or_before;

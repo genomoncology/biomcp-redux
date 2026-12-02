@@ -9,7 +9,9 @@ const SOURCE: Source = Source::FdaWithdrawnApprovals;
 
 pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
     let mut out = status::empty(DrugWithdrawalPage::into_reply(q.clone(), None));
-    let command = cx.fetch.source_command_deadline(&fda_withdrawals::SPEC, cx.budget);
+    let command = cx
+        .fetch
+        .source_command_deadline(&fda_withdrawals::SPEC, cx.budget);
     let deadline = command.deadline();
     let leg = cx
         .fetch

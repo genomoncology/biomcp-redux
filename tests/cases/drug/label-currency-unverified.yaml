@@ -21,7 +21,7 @@
       "expect": {
         "/result/items/0/id": "f1a91500-a944-4cb8-b4a8-ae278bcf728d",
         "/sources/*/notices/*/message": {
-          "includes": "not verified as current"
+          "includes": "Exact and word name searches found no matching product; searched label free text. These hits are not verified as current."
         }
       }
     },
@@ -41,7 +41,7 @@
       "expect": {
         "/result/items/0/id": "f1a91500-a944-4cb8-b4a8-ae278bcf728d",
         "/sources/*/notices/*/message": {
-          "includes": "not verified as current"
+          "includes": "Exact and word name searches found no matching product; searched label free text. These hits are not verified as current."
         }
       }
     },
@@ -57,7 +57,7 @@
       "expect": {
         "/result/identity/id": "f1a91500-a944-4cb8-b4a8-ae278bcf728d",
         "/sources/*/notices/*/message": {
-          "includes": "not verified as current"
+          "includes": "This set ID is not verified as current. Use a brand or application lookup to check for current prescribing information."
         }
       }
     },
@@ -76,7 +76,7 @@
       "expect": {
         "/result/identity/id": "f1a91500-a944-4cb8-b4a8-ae278bcf728d",
         "/sources/*/notices/*/message": {
-          "includes": "not verified as current"
+          "includes": "This set ID is not verified as current. Use a brand or application lookup to check for current prescribing information."
         }
       }
     }
