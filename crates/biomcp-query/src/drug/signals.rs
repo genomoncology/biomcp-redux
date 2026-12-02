@@ -1,9 +1,9 @@
 //! FDA potential safety signals by quarter, product, signal or follow-up text.
 use super::fda_list;
-use crate::{Ctx, Outcome, status};
+use crate::{Action, Bundle, Ctx, Outcome, status};
 use biomcp_adapters::fda_signals;
 use biomcp_fetch::RequestError;
-use biomcp_types::{DrugSafetySignalPage, DrugSearch, ReplyBody, Source};
+use biomcp_types::{DrugSafetySignalPage, DrugSearch, ReplyBody, Source, StepKind};
 
 const SOURCE: Source = Source::FdaSafetySignals;
 const CAUTION: &str = concat!(
@@ -19,6 +19,8 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
     let leg = cx.fetch.leg(&fda_signals::SPEC, deadline).fresh(cx.fresh);
     let result = fda_signals::read(&leg, q.query().map(biodata::Text::as_str));
     let mut report = leg.finish();
+    let mut unpublished = None;
+    let mut needs_sync = false;
     let error = match result {
         Ok(found) => {
             let needle = q
@@ -36,14 +38,28 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
                 )
             });
             let items = fda_list::page(cx, q, matching, &mut out);
-            report.stale |= found.seed_date.is_some() || found.unread_quarters != 0;
-            if let Some(RequestError::Source(error)) = found.index_error {
-                report.failures.push(error);
+            needs_sync = !found.unread.is_empty();
+            unpublished = found.unpublished;
+            if unpublished.is_some() {
+                report.stale = false;
+                report.failures.clear();
+            } else {
+                report.stale |= needs_sync
+                    || found.index_error.is_some()
+                    || found.quarter_only && found.seed_date.is_some();
+                if let Some(RequestError::Source(error)) = found.index_error {
+                    report.failures.push(error);
+                }
             }
             out.body = DrugSafetySignalPage {
                 total: out.page.as_ref().map_or(0, |page| page.total),
                 seed_date: found.seed_date,
-                unread_quarters: found.unread_quarters,
+                unread_quarters: found.unread.len() as u32,
+                unread_quarter_ids: found
+                    .unread
+                    .into_iter()
+                    .map(String::into_boxed_str)
+                    .collect(),
                 caution: CAUTION.into(),
                 items,
             }
@@ -53,6 +69,19 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
         Err(error) => Some(error),
     };
     fda_list::source(SOURCE, &mut out, report, error);
+    if let Some(source) = out.sources.last_mut() {
+        if let Some(quarter) = unpublished {
+            source.guide(format!(
+                "FDA has not yet published a safety-signal report for {quarter}."
+            ));
+        } else if needs_sync && let Some(bundle) = Bundle::named(fda_signals::NAME) {
+            source.guide("Run biomcp sync fda-safety-signals from the command line to read the listed unread quarters.");
+            out.next.insert(
+                0,
+                crate::next::Step::new(StepKind::Sync, &[SOURCE], Action::Sync { bundle }),
+            );
+        }
+    }
     command.finish(deadline.remaining());
     out
 }

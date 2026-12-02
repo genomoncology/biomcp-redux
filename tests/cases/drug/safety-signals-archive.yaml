@@ -7,8 +7,8 @@ steps:
   - run: [search, drug, Example archive medicine, --source, fda-safety-signals]
     expect:
       /status: partial
-      /sources/0/notices/*/message:
-        includes: Unread FDA safety-signal quarters include Q1 2008.
+      /result/unread_quarter_ids:
+        includes: Q1 2008
       /next/0/args: [sync, fda-safety-signals]
   - follow: sync
     expect:

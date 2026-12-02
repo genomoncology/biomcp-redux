@@ -1,8 +1,17 @@
 //! FDA website identity and pacing shared by the quarterly index and reports.
 use crate::decl::{Guidance, Probe, SourceDecl};
-use biomcp_fetch::{KeyUse, SourceSpec};
+use biomcp_fetch::{KeyUse, Quota, Rate, SourceKey, SourceSpec};
 use biomcp_types::Source;
 use std::time::Duration;
+
+/// The command and source selector for FDA safety signals.
+pub const NAME: &str = "fda-safety-signals";
+pub(super) static ARCHIVE_QUOTA: Quota = Quota::new(
+    SourceKey::declare("fda-safety-signal-archive"),
+    Rate::per_second(1),
+    None,
+    1,
+);
 
 pub(super) const INDEX: &str = concat!(
     "/drugs/fda-adverse-event-monitoring-system-aems/",
@@ -30,7 +39,7 @@ pub(crate) static DECL: SourceDecl = SourceDecl {
     probe: Probe::Get(INDEX, &[]),
     components: &[],
     auxiliary: &[],
-    bundles: &[],
+    bundles: &[&BUNDLE],
     guidance: Guidance {
         deadline: None,
         quota: Some(
@@ -38,4 +47,13 @@ pub(crate) static DECL: SourceDecl = SourceDecl {
         ),
     },
     key: None,
+};
+
+pub(crate) static BUNDLE: crate::decl::BundleDecl = crate::decl::BundleDecl {
+    name: NAME,
+    help: "Read and cache FDA's listed safety-signal quarters, including the archive.",
+    source: super::SOURCE,
+    order: 20,
+    sync: super::sync::sync,
+    state: super::sync::state,
 };

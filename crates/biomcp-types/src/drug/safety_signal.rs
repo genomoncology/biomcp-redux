@@ -31,6 +31,9 @@ pub struct DrugSafetySignalPage {
     pub seed_date: Option<PartialDate>,
     /// Listed reports that could not be read.
     pub unread_quarters: u32,
+    /// FDA-listed quarters whose tables could not be read, as Q1–Q4 and year.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub unread_quarter_ids: Box<[Box<str>]>,
     /// FDA's statement on the meaning of a listing.
     pub caution: Box<str>,
     /// Matching rows.

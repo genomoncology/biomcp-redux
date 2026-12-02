@@ -1,0 +1,102 @@
+//! Read the archive inventory and FDA's linked public snapshots.
+use super::{
+    SOURCE, SPEC,
+    read::{Quarter, Report, Reports, decode, quarter_key},
+};
+use biomcp_fetch::{Endpoint, Freshness, Input, Leg, Read, RequestError, SourceSpec};
+use serde::Deserialize;
+
+const ARCHIVE_INDEX: Endpoint = SPEC
+    .get("/drugs/fda-adverse-event-monitoring-system-aems/archived-quarterly-reports-new-safety-information-or-potential-signals-serious-risks-identified-fda")
+    .bytes(1024 * 1024)
+    .fresh(Freshness::Days(1));
+const WAYBACK: SourceSpec = SourceSpec {
+    base: "https://web.archive.org",
+    quota: &super::decl::ARCHIVE_QUOTA,
+    ..SPEC
+};
+const ARCHIVE_IT: SourceSpec = SourceSpec {
+    base: "https://wayback.archive-it.org",
+    ..WAYBACK
+};
+
+#[derive(Deserialize)]
+struct Entry {
+    quarter: String,
+    path: String,
+}
+
+pub(super) fn inventory(leg: &Leg<'_>, cache_only: bool) -> Result<Reports, RequestError> {
+    let body = crate::fda_html::read(leg, &ARCHIVE_INDEX, SOURCE, cache_only)?;
+    collect(crate::fda_html::anchors(&body).map(|(path, quarter)| (path.into(), quarter)))
+}
+
+pub(super) fn shipped() -> Result<Reports, RequestError> {
+    let entries: Vec<Entry> =
+        serde_json::from_str(include_str!("archive.json")).map_err(|_| super::read::malformed())?;
+    collect(entries.into_iter().map(|entry| (entry.path, entry.quarter)))
+}
+
+fn collect(links: impl IntoIterator<Item = (String, String)>) -> Result<Reports, RequestError> {
+    let reports: Reports = links
+        .into_iter()
+        .filter_map(|(path, quarter)| {
+            let key = quarter_key(&quarter)?;
+            Some((
+                key,
+                Report {
+                    path,
+                    quarter,
+                    archived: true,
+                },
+            ))
+        })
+        .collect();
+    if reports.is_empty() {
+        Err(super::read::malformed())
+    } else {
+        Ok(reports)
+    }
+}
+
+pub(super) fn table(
+    parent: &Leg<'_>,
+    report: &Report,
+    cache_only: bool,
+) -> Result<Vec<biomcp_types::DrugSafetySignal>, RequestError> {
+    let spec = archive_spec(&report.path).ok_or_else(super::read::malformed)?;
+    let leg = parent.sibling(spec);
+    let endpoint = spec
+        .download(&report.path)?
+        .bytes(2 * 1024 * 1024)
+        .fresh(Freshness::Days(365));
+    let parse = |bytes: &biomcp_fetch::Bytes| {
+        let body = std::str::from_utf8(&bytes.0).map_err(|_| super::read::malformed())?;
+        decode(body, &report.path, &report.quarter)
+    };
+    let validate = |bytes: &biomcp_fetch::Bytes| parse(bytes).is_ok();
+    let read = Read::bytes()
+        .document_media(biomcp_fetch::DocumentMedia::Html)
+        .cache_if(&validate);
+    let read = if cache_only { read.cache_only() } else { read };
+    parse(&leg.call(&endpoint, Input::Params(&[]), read)?.value)
+}
+
+fn archive_spec(url: &str) -> Option<&'static SourceSpec> {
+    [&WAYBACK, &ARCHIVE_IT].into_iter().find(|spec| {
+        url.strip_prefix(spec.base).is_some_and(|suffix| {
+            suffix.starts_with('/')
+                && ([
+                    "/https://www.fda.gov/",
+                    "/https:/www.fda.gov/",
+                    "/http://www.fda.gov/",
+                ]
+                .iter()
+                .any(|prefix| suffix.contains(prefix)))
+        })
+    })
+}
+
+pub(super) fn identifier((year, quarter): Quarter) -> String {
+    format!("Q{quarter} {year:04}")
+}

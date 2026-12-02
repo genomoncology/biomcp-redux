@@ -3,6 +3,11 @@ set -euo pipefail
 
 mode="${1:-focused}"
 case "$mode" in
+  generate)
+    make fmt schema-generate docs-generate
+    git diff --binary | base64
+    exit
+    ;;
   focused|recheck) make fmt test-wait-check ;;
   witness) make fmt ;;
   *) exit 2 ;;
@@ -18,7 +23,9 @@ python3 scripts/trials.py mcp-parity/recent/skill-guide \
   --case-file article/search/europepmc-deadline-recovery.yaml \
   --case-file article/search/europepmc-deadline-typed.yaml \
   --case-file article/fulltext/broken-license.yaml \
-  --case-file drug/safety-signals-quarter.yaml --case-file diagnostic/pma-parent-summary.yaml
+  --case-file drug/safety-signals-quarter.yaml --case-file drug/safety-signals-archive.yaml \
+  --case-file drug/civic-assertion-status.yaml --case-file organization/native-parameters.yaml \
+  --case-file trial/distance.yaml --case-file diagnostic/pma-parent-summary.yaml
 
 if [[ "$mode" != witness ]]; then
   python3 scripts/trials.py mcp-parity/typed-hosted-catalog mcp-parity/compact-typed-schemas \
