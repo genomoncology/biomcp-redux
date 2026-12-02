@@ -67,9 +67,9 @@ class GateStages(unittest.TestCase):
                                      'make', '--no-print-directory', 'pre-job'],
                                     cwd=ROOT, env=env, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn('cargo fmt --all -- --check', result.stdout)
+            self.assertIn('cargo fmt --all -- --check', result.stdout, result.stderr)
             self.assertIn('cargo clippy --keep-going --workspace', result.stdout)
-            self.assertIn('cargo clippy --keep-going --locked -p biomcp --test tools', result.stdout)
+            self.assertIn('cargo clippy --keep-going --locked -p biomcp --test cases --test tools', result.stdout)
             self.assertIn('plain-cli-build', result.stderr)
             self.assertIn('gate stage=pre-job', result.stdout)
 
