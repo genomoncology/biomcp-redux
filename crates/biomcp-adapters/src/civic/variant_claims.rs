@@ -261,6 +261,7 @@ fn vocabulary(row: &mut Claim, cx: &mut Problems) -> Option<Direction> {
     let direction = match row.direction.as_ref().map(Text::as_str) {
         Some("SUPPORTS") => Some(Direction::Supports),
         Some("DOES_NOT_SUPPORT") => Some(Direction::Disputes),
+        Some(biomcp_types::CivicStatement::DIRECTION_NOT_APPLICABLE) => return None,
         _ => None,
     };
     cx.required(field, direction)

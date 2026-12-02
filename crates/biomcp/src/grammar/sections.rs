@@ -289,6 +289,41 @@ fn heading(word: &str) -> Option<&'static str> {
     matches.next().is_none().then_some(*first)
 }
 
+/// A pathway accepts one section selector; the existing all section reads both relations.
+pub(super) fn pathway_multiple(
+    root: &Command,
+    command: &Command,
+    args: &[OsString],
+) -> Option<super::ParseInvalid> {
+    let (mut kept, words) = super::positional::split(root, command, "get", "pathway", args)?;
+    let [id, first, second] = words.as_slice() else {
+        return None;
+    };
+    if !matches!(
+        id.parse::<biodata::PathwayId>().ok()?,
+        biodata::PathwayId::Reactome(_)
+    ) || !((first.eq_ignore_ascii_case("genes") && second.eq_ignore_ascii_case("events"))
+        || (first.eq_ignore_ascii_case("events") && second.eq_ignore_ascii_case("genes")))
+    {
+        return None;
+    }
+    kept.extend([id.as_str().into(), "all".into()]);
+    let schema = super::validation::schema("get", "pathway")?;
+    let matches = root
+        .clone()
+        .try_get_matches_from(std::iter::once(OsString::from("biomcp")).chain(kept))
+        .ok()?;
+    let matches = matches
+        .subcommand_matches("get")?
+        .subcommand_matches("pathway")?;
+    let candidate = super::request_arguments("get", "pathway", matches).ok()?;
+    let mut refusal = refusal(("get", "pathway"), &schema, &candidate)?;
+    if let Some(UsageError::Arguments(arguments)) = &mut refusal.usage {
+        arguments.message = Some(ErrorMessage::PathwayMultipleSections);
+    }
+    Some(refusal)
+}
+
 /// A section word typed after a record word that took the section's place, as in
 /// `get pgx G6PD recommendations`: the record word moves to the command's record option.
 pub(super) fn misplaced(

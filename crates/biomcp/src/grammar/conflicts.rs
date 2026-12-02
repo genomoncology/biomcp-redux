@@ -35,10 +35,8 @@ fn next(
     let message = match path {
         ("get", "drug") => drug(&mut fields, cause)?,
         ("get", "diagnostic") if exact(cause, &["supplement", "section"]) => {
-            remove(
-                &mut fields,
-                &["section", "find", "section_limit", "section_offset"],
-            );
+            fields.remove("supplement");
+            fields.remove("bundle_revision");
             ErrorMessage::PmaSupplementRead
         }
         // Any search word here would be an example a caller could copy as theirs (1255).

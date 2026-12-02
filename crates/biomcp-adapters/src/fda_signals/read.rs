@@ -38,33 +38,59 @@ pub struct Signals {
     pub seed_date: Option<PartialDate>,
     /// Number of quarters with no readable table.
     pub unread_quarters: u32,
+    /// Only the named quarter contributes rows and coverage.
+    pub quarter_only: bool,
     /// The index failure when only the shipped list was available.
     pub index_error: Option<RequestError>,
 }
 
 /// Read FDA's current index and use shipped tables if a quarter cannot be refreshed yet.
-pub fn read(leg: &Leg<'_>) -> Result<Signals, RequestError> {
+pub fn read(leg: &Leg<'_>, query: Option<&str>) -> Result<Signals, RequestError> {
     if leg.disabled_source(SOURCE) {
         return Err(biomcp_fetch::SourceError::disabled(SOURCE).into());
     }
-    let seed: Seed = serde_json::from_str(include_str!("seed.json")).map_err(|_| malformed())?;
-    let (current, index_error) =
-        match fda_html::read(leg, &INDEX_READ, SOURCE, false).and_then(index_reports) {
-            Ok(current) => (current, None),
+    let mut seed: Seed =
+        serde_json::from_str(include_str!("seed.json")).map_err(|_| malformed())?;
+    let quarter = query.and_then(quarter_key);
+    if let Some(key) = &quarter {
+        seed.reports
+            .retain(|report| quarter_key(&report.quarter).as_ref() == Some(key));
+    }
+    // A shipped report already provides an exact FDA address. Read it directly
+    // so the index request cannot consume the FDA quota before the table read.
+    let (current, index_error) = match (&quarter, seed.reports.first()) {
+        (Some(key), Some(report)) => (
+            BTreeMap::from([(key.clone(), (report.path.clone(), report.quarter.clone()))]),
+            None,
+        ),
+        _ => match fda_html::read(leg, &INDEX_READ, SOURCE, false).and_then(index_reports) {
+            Ok(mut current) => {
+                if let Some(key) = &quarter {
+                    current.retain(|candidate, _| candidate == key);
+                }
+                (current, None)
+            }
             Err(error) => (BTreeMap::new(), Some(error)),
-        };
+        },
+    };
     let mut signals = Signals {
         items: Vec::new(),
         seed_date: None,
         unread_quarters: 0,
+        quarter_only: quarter.is_some(),
         index_error,
     };
     let mut spaced = false;
     let mut updated = BTreeMap::new();
     for (key, (path, quarter)) in current.into_iter().rev() {
-        match leg.dependency(&SPEC, PAGE_WAIT, |child| {
-            page_rows(child, &path, &quarter, spaced)
-        }) {
+        let result = if signals.quarter_only {
+            page_rows(leg, &path, &quarter, false)
+        } else {
+            leg.dependency(&SPEC, PAGE_WAIT, |child| {
+                page_rows(child, &path, &quarter, spaced)
+            })
+        };
+        match result {
             Ok(rows) => {
                 updated.insert(key, Some(rows));
             }
@@ -82,8 +108,12 @@ pub fn read(leg: &Leg<'_>) -> Result<Signals, RequestError> {
             *rows = Some(decode(&report.table, &report.path, &report.quarter)?);
         }
     }
-    signals.unread_quarters = seed.unread_archived_quarters
-        + updated.values().filter(|rows| rows.is_none()).count() as u32;
+    signals.unread_quarters = if signals.quarter_only {
+        u32::from(updated.values().all(Option::is_none))
+    } else {
+        seed.unread_archived_quarters
+            + updated.values().filter(|rows| rows.is_none()).count() as u32
+    };
     signals.items = updated.into_values().rev().flatten().flatten().collect();
     Ok(signals)
 }

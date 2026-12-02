@@ -20,6 +20,9 @@ pub fn notices(
             Some("The source rate-limited this request; retry after the reported delay.")
         }
         Some(Reason::LocalQuota) => crate::decl::decl(source).guidance.quota,
+        Some(Reason::BadReply) if source == Source::PmcOa => Some(
+            "BioMCP could not validate the PMC Open Access listing, article metadata or full-text files.",
+        ),
         Some(Reason::NotFound) if source == Source::MyDisease => {
             Some(crate::mydisease::ABSENCE_SCOPE)
         }

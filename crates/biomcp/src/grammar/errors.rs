@@ -218,6 +218,12 @@ pub(super) fn parse_invalid(
         }
         _ => None,
     };
+    if spelling.is_some()
+        && path == ["get", "pathway"]
+        && let Some(refusal) = super::sections::pathway_multiple(root, command, args)
+    {
+        return refusal;
+    }
     if let Some(refusal) = super::source_refusal::for_command(root, &path, spelling, args) {
         return refusal;
     }

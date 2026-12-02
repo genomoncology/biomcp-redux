@@ -1,4 +1,4 @@
-//! FDA potential safety signals by product, signal or follow-up text.
+//! FDA potential safety signals by quarter, product, signal or follow-up text.
 use super::fda_list;
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::fda_signals;
@@ -17,11 +17,14 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&fda_signals::SPEC, deadline).fresh(cx.fresh);
-    let result = fda_signals::read(&leg);
+    let result = fda_signals::read(&leg, q.query().map(biodata::Text::as_str));
     let mut report = leg.finish();
     let error = match result {
         Ok(found) => {
-            let needle = q.query().map(|text| text.as_str().to_lowercase());
+            let needle = q
+                .query()
+                .filter(|_| !found.quarter_only)
+                .map(|text| text.as_str().to_lowercase());
             let matching = found.items.into_iter().filter(|row| {
                 fda_list::matches(
                     needle.as_deref(),

@@ -36,7 +36,14 @@ pub(super) fn validate_sections(fields: &GetFields) -> Result<(), QueryInvalid> 
                     | DrugSection::EssentialMedicines
             )
         });
-    let most = if held { crate::HELD_PAGE_MAX } else { 50 };
+    let civic_evidence = fields.source == Some(DrugSource::Civic)
+        && fields.section.as_ref() == [DrugSection::Civic]
+        && fields.civic_kind == Some(CivicClaimKind::Evidence);
+    let most = if held || civic_evidence {
+        crate::HELD_PAGE_MAX
+    } else {
+        50
+    };
     if fields
         .section_limit
         .is_some_and(|n| !(1..=most).contains(&n))

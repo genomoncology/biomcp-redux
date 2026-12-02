@@ -180,6 +180,7 @@ pub(in crate::query) fn radius_miles(distance: &Text) -> Result<f64, QueryInvali
         })
         .ok_or_else(|| QueryInvalid::new(&["distance"]))?;
     number
+        .trim_end()
         .parse::<f64>()
         .ok()
         .filter(|value| value.is_finite() && *value > 0.0)

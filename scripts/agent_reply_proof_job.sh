@@ -19,6 +19,10 @@ python3 scripts/trials.py mcp-parity/recent/skill-guide \
   --case-file drug/safety-signals-quarter.yaml --case-file diagnostic/pma-parent-summary.yaml
 
 if [[ "${1:-focused}" == focused ]]; then
+  python3 scripts/trials.py \
+    --case-file variant/civic-evidence-status.yaml --case-file drug/civic-claim-page-next.yaml \
+    --case-file pathway-sections/all.yaml --case-file diagnostic/pma.yaml \
+    --case-file drug/fda-safety-signals.yaml --case-file drug/fda-safety-signals-seed.yaml
   cargo test --locked -p biomcp --test ratchets
   make catalog-size schema-release-check
 fi
