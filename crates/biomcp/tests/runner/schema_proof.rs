@@ -335,7 +335,10 @@ fn discovery() -> Result<(), String> {
             replies.insert(id);
         }
     }
-    let advertised = tool_definitions(&environment)?;
+    environment.config(&json!({"mcp_tool_mode":"typed"}))
+        .map_err(|error| error.to_string())?;
+    let listed = listed_tools(&environment)?;
+    let advertised = super::protocol::typed_discovery::definitions(&environment, &listed)?;
     for tool in &advertised {
         replies.extend(reply_ids(
             tool.get("outputSchema").ok_or("missing output schema")?,
@@ -411,7 +414,7 @@ pub(super) fn reply_ids(schema: &Value) -> std::collections::BTreeSet<&str> {
 }
 
 tool_only! {
-fn tool_definitions(environment: &super::launch::Environment) -> Result<Vec<Value>, String> {
+fn listed_tools(environment: &super::launch::Environment) -> Result<Vec<Value>, String> {
     let mut reply = super::mcp::exchange(
         environment,
         &[super::mcp::request(json!(1), "tools/list", json!({}))],

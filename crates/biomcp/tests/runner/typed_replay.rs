@@ -423,6 +423,7 @@ fn compare(
         &[
             request(json!(1), "tools/call", call),
             request(json!(2), "tools/list", json!({})),
+            super::super::typed_discovery::definition_request(json!(3), &called),
         ],
         &typed_globals,
     )?;
@@ -432,6 +433,7 @@ fn compare(
         .and_then(|reply| reply.pointer("/result/tools"))
         .and_then(Value::as_array)
         .ok_or("typed catalog")?;
+    let discovery = reply.iter().find(|reply| reply["id"] == 3);
     let reply = reply
         .iter()
         .find(|reply| reply["id"] == 1)
@@ -457,9 +459,10 @@ fn compare(
         &[],
         expected.get("status") != Some(&json!("usage")),
     )?;
-    let schema = tools.iter()
-        .find(|tool| tool.get("name").and_then(Value::as_str) == Some(called.as_str()))
-        .and_then(|tool| tool.get("outputSchema"))
+    let definition = super::super::typed_discovery::definition(
+        discovery.ok_or("missing discovery reply")?,
+    )?;
+    let schema = definition.get("outputSchema")
         .ok_or_else(|| format!("{called}: missing advertised output schema"))?;
     jsonschema::validator_for(schema)
         .map_err(|e| e.to_string())?

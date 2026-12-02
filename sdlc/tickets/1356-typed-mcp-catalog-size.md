@@ -6,7 +6,9 @@ Milestone: 10
 
 ## Outcome
 
-The typed MCP catalog (`serve --tool-mode typed`, the full catalog the hosted service uses) costs no more tokens than the 2026-11-07 entity tool map measured, about 19,400 o200k tokens, or a recorded PM ruling says why it is larger. A case fails when it grows past its ceiling.
+The full typed MCP catalog (`serve --tool-mode typed`, also used by the hosted service) costs at most 24,000 o200k tokens. The `tools/list` case fails above its measured size plus at most 5%.
+
+PM ruling, 2026-12-02. Move detailed typed reply schemas to on-demand discovery. Each full-list tool points to the existing help or `biomcp schema` route. Keep structured replies, every input action, option and description, and the compact and single modes. Trim input text only where it repeats information.
 
 ## Why
 

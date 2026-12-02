@@ -1,4 +1,4 @@
-//! Default typed tool discovery and its advertised schemas against recorded replies.
+//! On-demand typed tool discovery and its advertised schemas against recorded replies.
 use super::super::super::{
     launch,
     mcp::{exchange_with_globals, request},
@@ -38,7 +38,7 @@ fn reply_validators(tools: &[Value]) -> Result<Validators<'_>, String> {
                 .ok_or("tool name")?;
             let schema = tool
                 .get("outputSchema")
-                .ok_or_else(|| format!("{name}: missing default outputSchema"))?;
+                .ok_or_else(|| format!("{name}: missing discovered outputSchema"))?;
             let validator = jsonschema::validator_for(schema)
                 .map_err(|error| format!("{name}: invalid outputSchema: {error}"))?;
             Ok((name, validator))

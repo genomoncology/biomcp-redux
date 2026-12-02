@@ -94,7 +94,7 @@ The catalog defaults to `full`, and it applies only to typed mode.
 
 A client can also request the compact list from a full typed server by including `"biomcp/compactCatalog": true` in `tools/list` request metadata.
 
-Typed mode includes compact output schemas for entity tools, `help` and `saved` by default. These schemas describe the reply envelope, the names and JSON types of the result's top-level fields, and one row's fields when applicable. Use the advertised schema ID with `biomcp schema <id>` for the full contract. Command help also lists reply schema IDs. Set `"mcp_typed_output_schema": false` to omit the compact schemas. The shared `biomcp`, research `search` and `fetch` tools advertise their output schemas in either setting.
+The full typed list gives each tool’s inputs and points to its reply schema. Call `search_tools` with `{"name":"trial"}` (or another tool name) to load a definition with its output schema. Entity tools, `help` and `saved` describe the reply envelope, result fields and one row’s fields when applicable. Command help lists reply schema IDs, which you can pass to `biomcp schema <id>` for the full contract. Set `"mcp_typed_output_schema": false` to omit those on-demand output schemas. The shared `biomcp`, research `search` and `fetch` tools advertise their output schemas in both settings.
 
 `mcp_skills` defaults to `true`. BioMCP serves the `biomcp-research` skill for multi-step evidence questions over stdio and HTTP. Clients can discover it through Skills over MCP or list and read its Markdown resources starting at `skill://biomcp-research/SKILL.md`. Hosted manifests omit worked examples that require excluded sources. Set `"mcp_skills": false` to disable skill discovery and resource reads.
 

@@ -74,7 +74,14 @@ pub(super) fn catalog(
     let mut tools = ENTITY_TOOLS
         .iter()
         .filter_map(|tool| {
-            entity(tool, &commands, include_output(tool.0), &excluded, enum_limit).transpose()
+            entity(
+                tool,
+                &commands,
+                include_output(tool.0),
+                &excluded,
+                enum_limit,
+            )
+            .transpose()
         })
         .collect::<io::Result<Vec<_>>>()?;
     if crate::command::mcp_policy::saved_tool_enabled(context.globals, read_only) {

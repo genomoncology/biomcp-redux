@@ -132,6 +132,7 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
             "tools/call",
             crate::runner::protocol::typed_catalog::entity("get_gene", json!({})),
         ),
+        super::typed_discovery::definition_request(json!(4), "gene"),
     ];
     let server = Server::configured_globals(
         "127.0.0.1:0",
@@ -156,7 +157,14 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
         .and_then(|v| v.pointer("/result/tools"))
         .and_then(Value::as_array)
         .ok_or("tools")?;
-    for (index, frame) in frames.iter().enumerate().skip(1) {
+    let definition = super::typed_discovery::definition(
+        replies
+            .iter()
+            .find(|reply| reply["id"] == 4)
+            .ok_or("gene discovery reply")?,
+    )?;
+    let schema = definition.get("outputSchema").ok_or("gene output schema")?;
+    for (index, frame) in frames.iter().enumerate().skip(1).take(2) {
         let first = replies
             .iter()
             .find(|v| v["id"] == frame["id"])
@@ -165,7 +173,13 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
             .then(|| http_wire(&server, frame, ""))
             .transpose()?;
         for (transport, reply) in std::iter::once(first).chain(http.as_ref()).enumerate() {
-            check_reply(reply, form, tools, (index == 1 && !restricted, restricted))?;
+            check_reply(
+                reply,
+                form,
+                tools,
+                schema,
+                (index == 1 && !restricted, restricted),
+            )?;
             if form == "both" && !hosted && !restricted && index == 1 && transport == 0 {
                 check_wrong_argument(reply, tools)?;
             }
@@ -221,6 +235,7 @@ fn check_reply(
     reply: &Value,
     form: &str,
     tools: &[Value],
+    schema: &Value,
     (section_expected, restricted): (bool, bool),
 ) -> Result<(), String> {
     let result = reply.get("result").ok_or("result")?;
@@ -253,11 +268,7 @@ fn check_reply(
     if text.contains("--config") || text.contains("--replay") || text.contains("--case-cache") {
         return Err(format!("server arguments leaked: {text:.400}"));
     }
-    let owner = tools
-        .iter()
-        .find(|tool| tool["name"] == "gene")
-        .ok_or("gene")?;
-    jsonschema::validator_for(&owner["outputSchema"])
+    jsonschema::validator_for(schema)
         .map_err(|e| e.to_string())?
         .validate(&value)
         .map_err(|e| e.to_string())?;

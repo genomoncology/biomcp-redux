@@ -117,7 +117,7 @@ fn cdx_shared_fields(env: &Environment, local: &[Value], hosted: &[Value]) -> Re
             .ok_or("diagnostic tool description")
     };
     for text in [description(local)?, description(hosted)?] {
-        if !text.ends_with(SENTENCE) {
+        if !text.contains(SENTENCE) {
             return Err(format!(
                 "diagnostic tool lacks the CDx shared fields: {text}"
             ));

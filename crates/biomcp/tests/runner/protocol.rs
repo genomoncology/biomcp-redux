@@ -34,7 +34,7 @@ mod typed_bridge;
 #[path = "typed_catalog.rs"]
 pub(super) mod typed_catalog;
 #[path = "typed_discovery.rs"]
-mod typed_discovery;
+pub(super) mod typed_discovery;
 #[path = "typed_dispatch.rs"]
 mod typed_dispatch;
 #[path = "typed_entity.rs"]

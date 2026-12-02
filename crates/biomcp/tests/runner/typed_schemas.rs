@@ -92,7 +92,7 @@ pub(super) fn check(env: &Environment) -> Result<(), String> {
     super::typed_catalog::budgets(env, &tools)?;
     settings(env, &tools)
 }
-/// The typed tools themselves: one-line descriptions and compact default output schemas.
+/// The full list points to reply schemas and keeps only the shared tools’ output schemas.
 fn top_level(tools: &[Value], failures: &mut Vec<String>) {
     let bytes = json!(tools).to_string().len();
     if bytes > 90_000 {
@@ -102,21 +102,21 @@ fn top_level(tools: &[Value], failures: &mut Vec<String>) {
     }
     for tool in tools {
         let name = field(tool, "name");
-        if ["biomcp", "search", "fetch"].contains(&name.as_str().unwrap_or_default()) {
-            continue; // Protocol tools keep the output schemas they had before.
-        }
-        if field(tool, "description")
+        if !tool["description"]
             .as_str()
-            .is_some_and(|s| s.contains('\n'))
+            .is_some_and(|text| !text.contains('\n') && text.contains("biomcp schema <id>"))
         {
             failures.push(format!(
-                "{name}: full schema prose leaked into tool summary"
+                "{name}: expected a one-line description with a reply schema route"
             ));
         }
-        if let Err(error) = compact_output(tool) {
-            failures.push(format!("{name}: {error}"));
+        if tool.get("outputSchema").is_some() != shared_output(tool) {
+            failures.push(format!("{name}: unexpected full-list output schema"));
         }
     }
+}
+fn shared_output(tool: &Value) -> bool {
+    matches!(tool["name"].as_str(), Some("biomcp" | "search" | "fetch"))
 }
 fn compact_output(tool: &Value) -> Result<(), String> {
     let schema = tool
@@ -320,13 +320,16 @@ fn report(tools: &[Value]) -> Result<(), String> {
     .map_err(|e| e.to_string())
 }
 fn settings(env: &Environment, default: &[Value]) -> Result<(), String> {
-    let enabled = catalog(
+    let listed = catalog(
         env,
-        json!({"mcp_tool_mode":"typed", "mcp_typed_output_schema":true,"mcp_typed_definition_bytes":200000}),
+        json!({"mcp_tool_mode":"typed", "mcp_typed_output_schema":true}),
     )?;
-    report(&enabled)?;
-    if enabled != default {
-        return Err("explicit output schemas differ from the default".into());
+    if listed != default {
+        return Err("enabling on-demand output schemas changed the full list".into());
+    }
+    let enabled = super::typed_discovery::definitions(env, &listed)?;
+    for tool in enabled.iter().filter(|tool| !shared_output(tool)) {
+        compact_output(tool).map_err(|error| format!("{}: {error}", tool["name"]))?;
     }
     for (name, id) in [
         (
@@ -351,23 +354,23 @@ fn settings(env: &Environment, default: &[Value]) -> Result<(), String> {
             return Err(format!("{name} output schema omits {id}"));
         }
     }
-    let disabled = catalog(
+    let listed = catalog(
         env,
         json!({"mcp_tool_mode":"typed","mcp_typed_output_schema":false}),
     )?;
-    for (tool, disabled) in enabled.into_iter().zip(disabled) {
-        let mut expected = tool;
-        if !matches!(
-            field(&expected, "name").as_str(),
-            Some("biomcp" | "search" | "fetch")
-        ) {
+    if listed != default {
+        return Err("disabling on-demand output schemas changed the full list".into());
+    }
+    let disabled = super::typed_discovery::definitions(env, &listed)?;
+    for (mut expected, disabled) in enabled.into_iter().zip(disabled) {
+        if !shared_output(&expected) {
             expected
                 .as_object_mut()
                 .ok_or("tool object")?
                 .remove("outputSchema");
         }
         if expected != disabled {
-            return Err("explicit opt-out changed more than the typed output schemas".into());
+            return Err("explicit opt-out changed more than the on-demand output schemas".into());
         }
     }
     enum_settings(env, default)
