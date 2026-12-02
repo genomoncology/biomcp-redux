@@ -27,6 +27,14 @@ pub(crate) fn startup(
     error: crate::config::StartupError,
     encoding: super::Encoding,
 ) -> std::io::Result<super::Outcome> {
+    let diagnostic = match &error {
+        crate::config::StartupError::Configuration(error)
+            if !matches!(encoding, super::Encoding::Mcp) =>
+        {
+            error.diagnostic()
+        }
+        _ => None,
+    };
     let envelope = match error {
         crate::config::StartupError::Cache(error) => {
             let mut envelope = ErrorEnvelope::local();
@@ -51,10 +59,10 @@ pub(crate) fn startup(
             envelope.local_error = Some(error.into());
             envelope
         }
-        crate::config::StartupError::Configuration(error) => {
-            error.envelope(!matches!(encoding, super::Encoding::Mcp))
-        }
+        crate::config::StartupError::Configuration(error) => ErrorEnvelope::configuration(error.0),
         crate::config::StartupError::Local => ErrorEnvelope::local(),
     };
-    encoding.encode(envelope, crate::exit::Status::Local)
+    let mut outcome = encoding.encode(envelope, crate::exit::Status::Local)?;
+    outcome.diagnostic = diagnostic;
+    Ok(outcome)
 }

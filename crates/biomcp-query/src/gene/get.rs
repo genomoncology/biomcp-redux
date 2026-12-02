@@ -36,7 +36,11 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     } else {
         Vec::new()
     };
-    let hgnc = status::source(Source::Hgnc, leg.finish(), hgnc_error);
+    let mut hgnc = status::source(Source::Hgnc, leg.finish(), hgnc_error);
+    let help = next::absent_word(query, &items).map(|(notice, step)| {
+        hgnc.notices.push(notice);
+        step
+    });
     mark_stale_identity(hgnc.state, &mut items);
     let mut sources = vec![hgnc];
     let mut jobs = sections::jobs(cx, deadline, query, &genes, &mappings);
@@ -65,17 +69,14 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
         }
     }
     sections::offer_oncokb(query, &mut items, &sources);
-    // An absent gene is a completed lookup, so it does not lower a found batch's status.
-    let found = items.iter().any(|item| item.status == Status::Complete);
-    let states = items
-        .iter()
-        .map(|item| item.status)
-        .filter(|state| !found || *state != Status::Absent);
-    let state = status::status(states);
+    let state = batch_status(&items);
     let mut next = next::get(query, &items, &sources, &mut problems);
-    if let Some((notice, help)) = next::absent_word(query, &items) {
-        sources[0].notices.push(notice);
-        next.insert(0, help);
+    if let Some(help) = help {
+        if state == Status::Complete {
+            next.insert(0, help);
+        } else {
+            next.push(help);
+        }
     }
     if query.section_only() {
         retain_identities(&mut items);
@@ -97,6 +98,16 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     );
     out.incomplete = incomplete;
     out
+}
+// Clean gene misses are completed reads. Real source or section gaps still lower the status.
+fn batch_status(items: &[GeneItem]) -> Status {
+    let found = items.iter().any(|item| item.status == Status::Complete);
+    status::status(
+        items
+            .iter()
+            .map(|item| item.status)
+            .filter(|state| !found || *state != Status::Absent),
+    )
 }
 fn mark_stale_identity(state: SourceState, items: &mut [GeneItem]) {
     if state == SourceState::Stale {

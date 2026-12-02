@@ -107,7 +107,7 @@ pub(crate) fn run(
             },
         )),
         Err(Failure::Configuration(error)) => {
-            encoding.encode(error.envelope(true), crate::exit::Status::Local)
+            crate::command::local::startup(error.into(), encoding)
         }
         Err(Failure::Replace) => encoding.encode(
             biomcp_types::ErrorEnvelope::from(biomcp_types::UsageError::argument(

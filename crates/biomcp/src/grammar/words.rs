@@ -65,7 +65,7 @@ pub(super) fn flag_input(verb: &str, entity: &str, value: &Value) -> Option<Pars
     Some(ParseInvalid {
         usage: Some(UsageError::Arguments(UsageArguments {
             argument: Some(if plain(word) { word } else { "input" }.into()),
-            message: Some(ErrorMessage::ArgumentValue),
+            message: Some(ErrorMessage::FlagLikeInput),
             valid_values: None,
             next: vec![super::validation::help([verb, entity])],
         })),
