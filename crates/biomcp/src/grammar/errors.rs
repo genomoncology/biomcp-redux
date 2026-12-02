@@ -219,7 +219,7 @@ pub(super) fn parse_invalid(
         _ => None,
     };
     if let Some(arguments) = spelling.and_then(|spelling| {
-        super::process_arguments::renamed(root, command, &path, spelling, args)
+        super::renamed_process_options::usage(root, command, &path, spelling, args)
     }) {
         return super::ParseInvalid {
             usage: Some(UsageError::Arguments(arguments)),

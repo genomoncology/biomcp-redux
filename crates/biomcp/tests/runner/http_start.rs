@@ -11,7 +11,6 @@ const HTTP_STARTUP_GUARD: Duration = Duration::from_secs(15);
 pub(super) fn errors() -> super::Check {
     use std::net::TcpListener;
     let listener = TcpListener::bind("127.0.0.1:0").map_err(|error| error.to_string())?;
-    let busy = listener.local_addr().map_err(|error| error.to_string())?;
     let busy = listener
         .local_addr()
         .map_err(|error| error.to_string())?

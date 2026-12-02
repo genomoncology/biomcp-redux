@@ -24,6 +24,7 @@ mod options;
 pub(crate) mod paging;
 pub(crate) use options::{first_page, options, section_page};
 mod recovery;
+mod renamed_process_options;
 mod repeated;
 mod route_scope;
 pub(crate) use recovery::{cell_line_name, prepared};
@@ -128,7 +129,7 @@ pub(crate) fn saved(args: &[OsString]) -> Result<(Globals, clap::ArgMatches), Pa
                 .filter(|_| error.kind() == clap::error::ErrorKind::UnknownArgument)
                 .and_then(|spelling| {
                     let (command, path) = context::command(&parser, &error, args);
-                    process_arguments::renamed(&parser, command, &path, spelling, args)
+                    renamed_process_options::usage(&parser, command, &path, spelling, args)
                 })
                 .map(biomcp_types::UsageError::Arguments);
             ParseInvalid {
