@@ -2193,7 +2193,7 @@
           "x-positional": 1
         },
         "section_limit": {
-          "description": "Section page size. Max 200 for approvals, interactions, label, regulatory, xrefs, essential-medicines and CIViC evidence. Otherwise 50.",
+          "description": "Max 200 rows for approvals, interactions, label, regulatory, xrefs, essential-medicines and CIViC evidence. Max 50 elsewhere.",
           "format": "uint32",
           "maximum": 200,
           "minimum": 1,

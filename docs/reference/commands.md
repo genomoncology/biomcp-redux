@@ -3520,7 +3520,7 @@ Options:
           Application product number. Only with --source drugsfda. Only with section approvals.
 
       --section-limit <section_limit>
-          Section page size. Max 200 for approvals, interactions, label, regulatory, xrefs, essential-medicines and CIViC evidence. Otherwise 50.
+          Max 200 rows for approvals, interactions, label, regulatory, xrefs, essential-medicines and CIViC evidence. Max 50 elsewhere.
 
       --section-offset <section_offset>
           Section offset. With label-history --every-version, start at this version. Requires a section.
@@ -3570,7 +3570,7 @@ Only with section interactions. Value form: string; example: --partner DDInter90
 - `--product-number`: Application product number. Only with --source drugsfda. Only with section approvals. Value form: string; example: --product-number 001.
 - `section`: Source sections.
 Form: get drug INPUT SECTION...; not --section.
-- `--section-limit`: Section page size. Max 200 for approvals, interactions, label, regulatory, xrefs, essential-medicines and CIViC evidence. Otherwise 50. Value form: integer; example: --section-limit 2.
+- `--section-limit`: Max 200 rows for approvals, interactions, label, regulatory, xrefs, essential-medicines and CIViC evidence. Max 50 elsewhere. Value form: integer; example: --section-limit 2.
 - `--section-offset`: Section offset. With label-history --every-version, start at this version. Requires a section. Value form: integer; example: --section-offset 35.
 - `--source`: Omit to infer the source from the section. Identity and mixed sections default to MyChem. Value form: string; example: --source ema.
 

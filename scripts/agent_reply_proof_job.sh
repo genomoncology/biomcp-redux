@@ -21,10 +21,11 @@ python3 scripts/trials.py mcp-parity/recent/skill-guide \
   --case-file drug/safety-signals-quarter.yaml --case-file diagnostic/pma-parent-summary.yaml
 
 if [[ "$mode" != witness ]]; then
-  python3 scripts/trials.py \
+  python3 scripts/trials.py mcp-parity/typed-hosted-catalog mcp-parity/compact-typed-schemas \
     --case-file variant/civic-evidence-status.yaml --case-file drug/civic-claim-page-next.yaml \
     --case-file pathway-sections/all.yaml --case-file diagnostic/pma.yaml \
     --case-file drug/fda-safety-signals.yaml --case-file drug/fda-safety-signals-seed.yaml
   cargo test --locked -p biomcp --test ratchets
-  make catalog-size schema-release-check docs-check
+  make catalog-size schema-release-check
+  cargo test --locked -p biomcp --bin biomcp grammar::reference::reference_matches_grammar
 fi
