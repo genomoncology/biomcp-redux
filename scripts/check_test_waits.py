@@ -50,6 +50,7 @@ def project_files(root):
     listing = subprocess.check_output([
         'git', '-C', str(root), 'ls-files', '-z', '--cached', '--others', '--exclude-standard',
         '--', *(f':(glob){pattern}' for pattern in SOURCE_PATTERNS),
+        ':(glob,exclude)**/.venv/**',
     ])
     paths = {root / fsdecode(name) for name in listing.split(b'\0') if name}
     return sorted(path for path in paths if path.is_file())
