@@ -1,6 +1,6 @@
 //! Label search widens drug names by default, keeps native SPL membership and the discovery
 //! step chosen on its first page, and searches the typed name alone with --exact-term.
-use super::{Check, Environment, Stub, Value, invoke, json};
+use super::{Check, Environment, Stub, Value, dailymed, invoke, json};
 mod checks;
 pub(super) fn trials() -> Vec<libtest_mimic::Trial> {
     [
@@ -24,9 +24,12 @@ pub(super) fn trials() -> Vec<libtest_mimic::Trial> {
 fn setup(mode: u8, extra: Value) -> Result<(Environment, Stub), String> {
     let mut lookups = 0;
     let stub = Stub::with_headers(
-        &["mychem.info", "api.fda.gov"],
+        &["mychem.info", dailymed::OPENFDA, dailymed::HOST],
         |_| "application/json",
         move |request| {
+            if let Some(reply) = dailymed::reply(request) {
+                return reply;
+            }
             let target = request.split_whitespace().nth(1).ok_or("request target")?;
             let url = url::Url::parse(&format!("https://synthetic.test{target}"))
                 .map_err(|e| e.to_string())?;

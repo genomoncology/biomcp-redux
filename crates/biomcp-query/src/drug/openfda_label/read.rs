@@ -90,7 +90,8 @@ fn read(cx: &Ctx<'_>, queries: &[DrugGet], deadline: Deadline<'_>, check: bool) 
                 part
             })
             .collect();
-        if check {
+        // A bare set-ID get returns an identity card without prescribing information.
+        if check && first.sections() == [DrugSection::Label] {
             currency::check(cx, deadline, &id, &mut outcomes);
         }
         return outcomes;

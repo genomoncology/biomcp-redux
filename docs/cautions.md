@@ -18,7 +18,7 @@ An answered reply is `partial` when a requested section is `skipped` or `unavail
 
 If optional drug-name expansion cannot finish, `search article` and `search trial` can still return a complete search for the typed term. The source notices say that records under other drug names may be missing. `--exact-term` skips the expansion.
 
-When the openFDA name or application index misses a drug label, BioMCP can use DailyMed's current set listing to recover it. Label text still comes from openFDA. If openFDA supplies an older version, the reply names both versions. Reads by set ID and free-text search results say when DailyMed does not list a set as current or when its currency could not be checked.
+When the openFDA name or application index misses a drug label, BioMCP can use DailyMed's current set listing to recover it. Label text still comes from openFDA. If openFDA supplies an older version, the reply names both versions. Label reads by set ID and free-text search results say when DailyMed does not list a set as current or when its currency could not be checked.
 
 ## Trial documents
 

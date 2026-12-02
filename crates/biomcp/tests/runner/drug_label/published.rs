@@ -76,7 +76,7 @@ pub(super) fn sections() -> Check {
             return Err(format!("wrong record sections: {unknown}"));
         }
     }
-    if stub.finish()?.len() != 1 {
+    if super::dailymed::openfda_reads(stub)? != 1 {
         return Err("section selections refetched cached label".into());
     }
     Ok(())
