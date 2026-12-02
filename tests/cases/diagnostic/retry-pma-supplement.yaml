@@ -1,6 +1,6 @@
 {
   "feature": "diagnostic-pma",
-  "story": "A PMA summary and supplement conflict offers the specific supplement card.",
+  "story": "A PMA summary and supplement conflict offers the parent PMA's summary search, and the supplement card stays readable on its own.",
   "live_check": "Replay only",
   "replay": "diagnostic/pma-supplement-retry",
   "steps": [
@@ -21,13 +21,31 @@
       "expect": {
         "/status": "usage",
         "/next/0/args": {
-          "includes": "S023"
+          "includes_all_of": [
+            "get",
+            "diagnostic",
+            "P190032",
+            "summary",
+            "--source",
+            "fda-pma",
+            "--find",
+            "H1047R"
+          ],
+          "excludes": "S023"
         }
       },
       "exit": 2
     },
     {
-      "follow": "configure",
+      "run": [
+        "get",
+        "diagnostic",
+        "P190032",
+        "--source",
+        "fda-pma",
+        "--supplement",
+        "S023"
+      ],
       "expect": {
         "/status": "complete",
         "/query/id": "P190032",
@@ -53,11 +71,26 @@
       "is_error": true,
       "expect": {
         "/status": "usage",
-        "/next/0/arguments/get/supplement": "S023"
+        "/next/0/arguments/get": {
+          "omits": [
+            "supplement"
+          ]
+        },
+        "/next/0/arguments/get/find": "H1047R"
       }
     },
     {
-      "follow": "configure",
+      "mcp_call": {
+        "name": "diagnostic",
+        "arguments": {
+          "action": "get",
+          "get": {
+            "id": "P190032",
+            "source": "fda-pma",
+            "supplement": "S023"
+          }
+        }
+      },
       "expect": {
         "/status": "complete",
         "/query/id": "P190032",
