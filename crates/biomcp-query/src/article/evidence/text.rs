@@ -52,7 +52,7 @@ pub(super) fn read<'a>(
         pmc_oa::no_open_copy(&mut report, true);
     }
     if report.reason == Some(biomcp_types::Reason::NotStated) {
-        super::super::next::abstract_step(query.citing().clone(), &mut out.next, &mut out.problems);
+        super::super::next::abstract_step(query.citing().clone(), &mut out.next);
     }
     source(snapshot, report);
     snapshot.fulltext = Some(match result {

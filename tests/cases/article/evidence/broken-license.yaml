@@ -9,7 +9,7 @@ config:
 steps:
   - run: [article, citation-evidence, PMC7573235, 10.1038/nature05933, --fulltext]
     exit: 4
-    expect: &evidence
+    expect:
       /status: failed
       /sources/0/source: pmc-oa
       /sources/0/state: failed
@@ -21,4 +21,9 @@ steps:
         action: citation_evidence
         citation_evidence: {citing: PMC7573235, cited: 10.1038/nature05933, fulltext: true}
     is_error: true
-    expect: *evidence
+    expect:
+      /status: failed
+      /sources/0/source: pmc-oa
+      /sources/0/state: failed
+      /sources/0/reason: not-stated
+      /next/0/arguments/get/id: [PMC7573235]

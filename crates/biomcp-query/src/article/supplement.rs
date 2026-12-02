@@ -51,7 +51,7 @@ pub fn download(cx: &Ctx<'_>, query: &ArticleSupplement, allow: bool) -> super::
             );
         }
         if status::reason(error) == Some(Reason::NotStated) {
-            super::next::abstract_step(query.input().clone(), &mut out.next, &mut out.problems);
+            super::next::abstract_step(query.input().clone(), &mut out.next);
         } else {
             out.next.push(crate::next::Step::run(
                 StepKind::Fresh,

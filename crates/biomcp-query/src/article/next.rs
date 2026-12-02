@@ -30,7 +30,7 @@ pub(super) fn get(query: &ArticleGet, out: &mut Outcome) {
             continue;
         };
         if missing_license_outline(item) {
-            abstract_step(input.clone(), &mut out.next, &mut out.problems);
+            abstract_step(input.clone(), &mut out.next);
         }
         if !item.more.is_empty() {
             let words = item
@@ -282,7 +282,7 @@ pub(super) fn text(query: &biomcp_types::ArticleText, out: &mut Outcome) {
         }
     );
     if !matches!(body.content, biomcp_types::Section::Data { .. }) {
-        abstract_step(query.input().clone(), &mut out.next, &mut out.problems);
+        abstract_step(query.input().clone(), &mut out.next);
     }
     if missing_license && let Some(term) = query.find() {
         push(
@@ -294,23 +294,14 @@ pub(super) fn text(query: &biomcp_types::ArticleText, out: &mut Outcome) {
     }
 }
 
-pub(super) fn abstract_step(
-    input: ArticleInput,
-    next: &mut Vec<crate::next::Step>,
-    problems: &mut Vec<biomcp_types::Problem>,
-) {
-    if let Some(get) = crate::next::checked(
-        ArticleGet::new(vec![input].into()),
-        Source::PubMed,
-        problems,
-    ) {
-        push(
-            next,
-            StepKind::Disambiguate,
-            &get_sources(&get),
-            Request::GetArticle(get),
-        );
-    }
+pub(super) fn abstract_step(input: ArticleInput, next: &mut Vec<crate::next::Step>) {
+    let get = ArticleGet::single(input);
+    push(
+        next,
+        StepKind::Disambiguate,
+        &get_sources(&get),
+        Request::GetArticle(get),
+    );
 }
 
 /// Native abstract provider plus explicitly requested section providers.

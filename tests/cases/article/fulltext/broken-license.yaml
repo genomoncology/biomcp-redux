@@ -8,7 +8,7 @@ config:
 steps:
   - run: [article, supplement, PMC7573235, supplement.xlsx]
     exit: 4
-    expect: &supplement
+    expect:
       /status: failed
       /sources/0/source: pmc-oa
       /sources/0/state: failed
@@ -20,7 +20,12 @@ steps:
         action: supplement
         supplement: {input: PMC7573235, file: supplement.xlsx}
     is_error: true
-    expect: *supplement
+    expect:
+      /status: failed
+      /sources/0/source: pmc-oa
+      /sources/0/state: failed
+      /sources/0/reason: not-stated
+      /next/0/arguments/get/id: [PMC7573235]
   - run: [article, text, PMC7573235, --part, '1']
     exit: 4
     expect: &text
@@ -38,7 +43,7 @@ steps:
     is_error: true
     expect: *text
   - run: [get, article, '33123537', fulltext]
-    expect: &outline
+    expect:
       /result/items/0/answer/card/pmid: '33123537'
       /result/items/0/sections/fulltext/reason: not-stated
       /sources/1/source: pmc-oa
@@ -51,4 +56,10 @@ steps:
       arguments:
         action: get
         get: {id: '33123537', section: fulltext}
-    expect: *outline
+    expect:
+      /result/items/0/answer/card/pmid: '33123537'
+      /result/items/0/sections/fulltext/reason: not-stated
+      /sources/1/source: pmc-oa
+      /sources/1/state: failed
+      /sources/1/reason: not-stated
+      /next/0/arguments/get/id: ['33123537']
