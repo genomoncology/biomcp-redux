@@ -107,7 +107,9 @@ fn command(
 }
 
 fn details(output: &mut String, entry: &biomcp_types::HelpCommand) -> std::fmt::Result {
-    writeln!(output, "{}\n", entry.description)?;
+    if !entry.description.is_empty() {
+        writeln!(output, "{}\n", entry.description)?;
+    }
     for arg in &entry.arguments {
         writeln!(output, "- `{}`: {}", arg.name, arg.description)?;
     }

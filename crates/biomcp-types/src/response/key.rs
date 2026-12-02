@@ -12,6 +12,9 @@ pub struct KeyHelp {
     pub config: crate::Text,
     /// Environment variable name.
     pub environment: crate::Text,
+    /// Online reference for configuring this source.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub docs_url: Option<String>,
 }
 impl super::ResponseBody for KeyHelp {
     const SCHEMA: &'static str = "biomcp.key/6";

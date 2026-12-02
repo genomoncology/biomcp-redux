@@ -4,6 +4,8 @@ mod argument_details;
 #[path = "../coverage.rs"]
 pub(crate) mod coverage;
 mod discovery;
+mod documentation;
+pub(crate) use documentation::{documentation, key_documentation};
 pub(crate) mod guide;
 pub(crate) use discovery::{plain, relations};
 pub(crate) const FRONT_MAP: &str = include_str!(concat!(env!("OUT_DIR"), "/front-map.txt"));
@@ -95,7 +97,7 @@ pub(crate) fn dispatch(root: &crate::grammar::Root, path: &[String]) -> io::Resu
         map.command.clear();
         commands.insert(0, map);
     }
-    Ok(Help { commands })
+    Ok(Help::new(commands))
 }
 /// An entity page lists commands without their options, sections or option-wide lines.
 fn without_options(command: &mut HelpCommand) {
@@ -183,7 +185,7 @@ fn section_help(
     if entity == "cell-line" {
         fields_line(&mut commands, &path);
     }
-    Ok(Some(Help { commands }))
+    Ok(Some(Help::new(commands)))
 }
 
 /// The markets request's own arguments: a name and at most a source, which infers nothing and
@@ -286,7 +288,7 @@ pub(crate) fn source_prose(text: &str) -> String {
 pub(crate) fn reference(root: &crate::grammar::Root) -> io::Result<Help> {
     let mut commands = commands(root)?;
     public_grammar::canonical(root, &mut commands)?;
-    Ok(Help { commands })
+    Ok(Help::new(commands))
 }
 pub(crate) fn commands(root: &crate::grammar::Root) -> io::Result<Vec<HelpCommand>> {
     let examples: BTreeMap<String, Vec<Vec<String>>> =
@@ -562,17 +564,15 @@ fn network(setting: &str) -> Help {
                 Publisher PDF downloads are refused when a proxy applies."
         }
     };
-    Help {
-        commands: vec![HelpCommand {
-            reply_schemas: crate::schema::local_replies(&["help".into()]),
-            command: vec!["help".into(), "network".into(), setting.into()],
-            description: description.into(),
-            arguments: Vec::new(),
-            sections: Vec::new(),
-            section_rule: None,
-            examples: Vec::new(),
-        }],
-    }
+    Help::new(vec![HelpCommand {
+        reply_schemas: crate::schema::local_replies(&["help".into()]),
+        command: vec!["help".into(), "network".into(), setting.into()],
+        description: description.into(),
+        arguments: Vec::new(),
+        sections: Vec::new(),
+        section_rule: None,
+        examples: Vec::new(),
+    }])
 }
 
 fn topic(name: &str, description: String) -> HelpCommand {

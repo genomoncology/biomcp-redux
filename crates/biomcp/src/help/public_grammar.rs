@@ -222,8 +222,7 @@ fn add(commands: &mut Vec<HelpCommand>, parser: &Command, path: Vec<String>, roo
             description: parser
                 .get_about()
                 .map(ToString::to_string)
-                .filter(|description| !description.is_empty())
-                .unwrap_or_else(|| format!("Describe {}.", path.join(" "))),
+                .unwrap_or_default(),
             arguments,
             sections: Vec::new(),
             section_rule: None,

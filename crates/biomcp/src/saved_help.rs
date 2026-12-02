@@ -52,12 +52,10 @@ pub(crate) fn help(
     if commands.is_empty() {
         return usage(encoding, help_usage(UsageError::arguments()));
     }
+    let mut help = Help::new(commands);
+    help.docs_url = Some(crate::help::documentation(root, &path));
     encoding.encode(
-        Envelope::new(
-            Status::Complete,
-            HelpQuery { command: path },
-            Some(Help { commands }),
-        ),
+        Envelope::new(Status::Complete, HelpQuery { command: path }, Some(help)),
         Exit::Success,
     )
 }

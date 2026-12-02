@@ -6184,7 +6184,7 @@ Options are local to the command and independent of source selection.
 ```text
 List source names as JSON. No source requests or key reads.
 
-Usage: biomcp source [OPTIONS] <COMMAND>
+Usage: biomcp source [OPTIONS] [COMMAND]
 
 Commands:
   list  List the source names a hosted request may leave out.
@@ -7082,8 +7082,6 @@ Options:
 
 ```
 
-Describe help search biomarker.
-
 
 ## biomcp help search author
 
@@ -7159,8 +7157,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search organization.
 
 
 ## biomcp help search cell-line
@@ -7238,8 +7234,6 @@ Options:
 
 ```
 
-Describe help search gwas.
-
 
 ## biomcp help search protein
 
@@ -7315,8 +7309,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search phenotype.
 
 
 ## biomcp help search pathway
@@ -7394,8 +7386,6 @@ Options:
 
 ```
 
-Describe help search study.
-
 
 ## biomcp help search pgx
 
@@ -7431,8 +7421,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search pgx.
 
 
 ## biomcp help search diagnostic
@@ -7470,8 +7458,6 @@ Options:
 
 ```
 
-Describe help search diagnostic.
-
 
 ## biomcp help search adverse-event
 
@@ -7507,8 +7493,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search adverse-event.
 
 
 ## biomcp help search disease
@@ -7546,8 +7530,6 @@ Options:
 
 ```
 
-Describe help search disease.
-
 
 ## biomcp help search drug
 
@@ -7584,8 +7566,6 @@ Options:
 
 ```
 
-Describe help search drug.
-
 
 ## biomcp help search gene
 
@@ -7621,8 +7601,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search gene.
 
 
 ## biomcp help search article
@@ -7780,8 +7758,6 @@ Options:
 
 ```
 
-Describe help search grant.
-
 
 ## biomcp help get
 
@@ -7877,8 +7853,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help get biomarker.
 
 
 ## biomcp help get author
@@ -8006,8 +7980,6 @@ Options:
 
 ```
 
-Describe help get gwas.
-
 - `section`: One section of the get command to describe.
 Form: help get gwas SECTION; not --section.
 
@@ -8095,8 +8067,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help get phenotype.
 
 - `section`: One section of the get command to describe.
 Form: help get phenotype SECTION; not --section.
@@ -8186,8 +8156,6 @@ Options:
 
 ```
 
-Describe help get study.
-
 - `section`: One section of the get command to describe.
 Form: help get study SECTION; not --section.
 
@@ -8229,8 +8197,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help get pgx.
 
 - `section`: One section of the get command to describe.
 Form: help get pgx SECTION; not --section.
@@ -8274,8 +8240,6 @@ Options:
 
 ```
 
-Describe help get diagnostic.
-
 - `section`: One section of the get command to describe.
 Form: help get diagnostic SECTION; not --section.
 
@@ -8317,8 +8281,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help get adverse-event.
 
 - `section`: One section of the get command to describe.
 Form: help get adverse-event SECTION; not --section.
@@ -8362,8 +8324,6 @@ Options:
 
 ```
 
-Describe help get disease.
-
 - `section`: One section of the get command to describe.
 Form: help get disease SECTION; not --section.
 
@@ -8406,8 +8366,6 @@ Options:
 
 ```
 
-Describe help get drug.
-
 - `section`: One section of the get command to describe.
 Form: help get drug SECTION; not --section.
 
@@ -8449,8 +8407,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help get gene.
 
 - `section`: One section of the get command to describe.
 Form: help get gene SECTION; not --section.
@@ -8628,8 +8584,6 @@ Options:
 
 ```
 
-Describe help get clingen.
-
 
 ## biomcp help author
 
@@ -8709,8 +8663,6 @@ Options:
 
 ```
 
-Describe help author papers.
-
 
 ## biomcp help cell-line
 
@@ -8789,8 +8741,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help cell-line assay-count.
 
 
 ## biomcp help protein
@@ -8877,8 +8827,6 @@ Options:
 
 ```
 
-Describe help protein features.
-
 
 ## biomcp help protein isoforms
 
@@ -8914,8 +8862,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help protein isoforms.
 
 
 ## biomcp help protein domains
@@ -8953,8 +8899,6 @@ Options:
 
 ```
 
-Describe help protein domains.
-
 
 ## biomcp help protein complexes
 
@@ -8990,8 +8934,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help protein complexes.
 
 
 ## biomcp help protein complex-members
@@ -9029,8 +8971,6 @@ Options:
 
 ```
 
-Describe help protein complex-members.
-
 
 ## biomcp help protein structures
 
@@ -9067,8 +9007,6 @@ Options:
 
 ```
 
-Describe help protein structures.
-
 
 ## biomcp help protein sequence
 
@@ -9104,8 +9042,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help protein sequence.
 
 
 ## biomcp help pathway
@@ -9187,8 +9123,6 @@ Options:
 
 ```
 
-Describe help pathway genes.
-
 
 ## biomcp help pathway events
 
@@ -9224,8 +9158,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help pathway events.
 
 
 ## biomcp help article
@@ -9312,8 +9244,6 @@ Options:
 
 ```
 
-Describe help article supplement.
-
 
 ## biomcp help article pdf
 
@@ -9349,8 +9279,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help article pdf.
 
 
 ## biomcp help article text
@@ -9388,8 +9316,6 @@ Options:
 
 ```
 
-Describe help article text.
-
 
 ## biomcp help article citations
 
@@ -9425,8 +9351,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help article citations.
 
 
 ## biomcp help article references
@@ -9464,8 +9388,6 @@ Options:
 
 ```
 
-Describe help article references.
-
 
 ## biomcp help article citation-evidence
 
@@ -9502,8 +9424,6 @@ Options:
 
 ```
 
-Describe help article citation-evidence.
-
 
 ## biomcp help article recommendations
 
@@ -9539,8 +9459,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help article recommendations.
 
 
 ## biomcp help trial
@@ -9620,8 +9538,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help trial document.
 
 
 ## biomcp help variant
@@ -9705,8 +9621,6 @@ Options:
 
 ```
 
-Describe help variant assertions.
-
 
 ## biomcp help variant population
 
@@ -9742,8 +9656,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help variant population.
 
 
 ## biomcp help variant recurrence
@@ -9781,8 +9693,6 @@ Options:
 
 ```
 
-Describe help variant recurrence.
-
 
 ## biomcp help variant normalize
 
@@ -9818,8 +9728,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help variant normalize.
 
 
 ## biomcp help sync
@@ -9915,8 +9823,6 @@ Options:
 
 ```
 
-Describe help sync hgnc.
-
 
 ## biomcp help sync clingen
 
@@ -9952,8 +9858,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync clingen.
 
 
 ## biomcp help sync gencc
@@ -9991,8 +9895,6 @@ Options:
 
 ```
 
-Describe help sync gencc.
-
 
 ## biomcp help sync wikipathways
 
@@ -10028,8 +9930,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync wikipathways.
 
 
 ## biomcp help sync cbioportal-studies
@@ -10067,8 +9967,6 @@ Options:
 
 ```
 
-Describe help sync cbioportal-studies.
-
 
 ## biomcp help sync ema
 
@@ -10104,8 +10002,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync ema.
 
 
 ## biomcp help sync ddinter
@@ -10143,8 +10039,6 @@ Options:
 
 ```
 
-Describe help sync ddinter.
-
 
 ## biomcp help sync who-pq
 
@@ -10180,8 +10074,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync who-pq.
 
 
 ## biomcp help sync gtr
@@ -10219,8 +10111,6 @@ Options:
 
 ```
 
-Describe help sync gtr.
-
 
 ## biomcp help sync who-ivd
 
@@ -10256,8 +10146,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync who-ivd.
 
 
 ## biomcp help sync fda-cdx
@@ -10295,8 +10183,6 @@ Options:
 
 ```
 
-Describe help sync fda-cdx.
-
 
 ## biomcp help sync orphadata
 
@@ -10332,8 +10218,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync orphadata.
 
 
 ## biomcp help sync purple-book
@@ -10371,8 +10255,6 @@ Options:
 
 ```
 
-Describe help sync purple-book.
-
 
 ## biomcp help sync gnomad-constraint-v4.0
 
@@ -10408,8 +10290,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync gnomad-constraint-v4.0.
 
 
 ## biomcp help sync gnomad-constraint-v4.1
@@ -10447,8 +10327,6 @@ Options:
 
 ```
 
-Describe help sync gnomad-constraint-v4.1.
-
 
 ## biomcp help sync fda-safety-signals
 
@@ -10484,8 +10362,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync fda-safety-signals.
 
 
 ## biomcp help skill
@@ -10528,8 +10404,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help skill.
 
 
 ## biomcp help skill list
@@ -10607,8 +10481,6 @@ Options:
 
 ```
 
-Describe help skill render.
-
 
 ## biomcp help skill status
 
@@ -10645,8 +10517,6 @@ Options:
 
 ```
 
-Describe help skill status.
-
 
 ## biomcp help skill install
 
@@ -10682,8 +10552,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help skill install.
 
 
 ## biomcp help source
@@ -10723,8 +10591,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help source.
 
 
 ## biomcp help source list
@@ -10802,8 +10668,6 @@ Options:
 
 ```
 
-Describe help version.
-
 
 ## biomcp help mcp-config
 
@@ -10839,8 +10703,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help mcp-config.
 
 
 ## biomcp help health
@@ -10960,8 +10822,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help store clean.
 
 
 ## biomcp help key
@@ -11094,8 +10954,6 @@ Options:
 
 ```
 
-Describe help key set.
-
 
 ## biomcp help key check
 
@@ -11132,8 +10990,6 @@ Options:
 
 ```
 
-Describe help key check.
-
 
 ## biomcp help key remove
 
@@ -11169,8 +11025,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help key remove.
 
 
 ## biomcp help serve
@@ -11248,8 +11102,6 @@ Options:
 
 ```
 
-Describe help schema.
-
 
 ## biomcp help biomarker
 
@@ -11285,8 +11137,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help biomarker.
 
 
 ## biomcp help papers
@@ -11324,8 +11174,6 @@ Options:
 
 ```
 
-Describe help papers.
-
 
 ## biomcp help organization
 
@@ -11362,8 +11210,6 @@ Options:
 
 ```
 
-Describe help organization.
-
 
 ## biomcp help assay-count
 
@@ -11399,8 +11245,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help assay-count.
 
 
 ## biomcp help gwas
@@ -11442,8 +11286,6 @@ Options:
 
 ```
 
-Describe help gwas.
-
 - `section`: One section of the get command to describe.
 Form: help gwas SECTION; not --section.
 
@@ -11482,8 +11324,6 @@ Options:
 
 ```
 
-Describe help features.
-
 
 ## biomcp help isoforms
 
@@ -11519,8 +11359,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help isoforms.
 
 
 ## biomcp help domains
@@ -11558,8 +11396,6 @@ Options:
 
 ```
 
-Describe help domains.
-
 
 ## biomcp help complexes
 
@@ -11595,8 +11431,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help complexes.
 
 
 ## biomcp help complex-members
@@ -11634,8 +11468,6 @@ Options:
 
 ```
 
-Describe help complex-members.
-
 
 ## biomcp help structures
 
@@ -11672,8 +11504,6 @@ Options:
 
 ```
 
-Describe help structures.
-
 
 ## biomcp help sequence
 
@@ -11709,8 +11539,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sequence.
 
 
 ## biomcp help phenotype
@@ -11752,8 +11580,6 @@ Options:
 
 ```
 
-Describe help phenotype.
-
 - `section`: One section of the get command to describe.
 Form: help phenotype SECTION; not --section.
 
@@ -11792,8 +11618,6 @@ Options:
 
 ```
 
-Describe help genes.
-
 
 ## biomcp help events
 
@@ -11829,8 +11653,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help events.
 
 
 ## biomcp help study
@@ -11871,8 +11693,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help study.
 
 - `section`: One section of the get command to describe.
 Form: help study SECTION; not --section.
@@ -11916,8 +11736,6 @@ Options:
 
 ```
 
-Describe help pgx.
-
 - `section`: One section of the get command to describe.
 Form: help pgx SECTION; not --section.
 
@@ -11959,8 +11777,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help diagnostic.
 
 - `section`: One section of the get command to describe.
 Form: help diagnostic SECTION; not --section.
@@ -12004,8 +11820,6 @@ Options:
 
 ```
 
-Describe help adverse-event.
-
 - `section`: One section of the get command to describe.
 Form: help adverse-event SECTION; not --section.
 
@@ -12047,8 +11861,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help disease.
 
 - `section`: One section of the get command to describe.
 Form: help disease SECTION; not --section.
@@ -12092,8 +11904,6 @@ Options:
 
 ```
 
-Describe help drug.
-
 - `section`: One section of the get command to describe.
 Form: help drug SECTION; not --section.
 
@@ -12136,8 +11946,6 @@ Options:
 
 ```
 
-Describe help gene.
-
 - `section`: One section of the get command to describe.
 Form: help gene SECTION; not --section.
 
@@ -12176,8 +11984,6 @@ Options:
 
 ```
 
-Describe help supplement.
-
 
 ## biomcp help pdf
 
@@ -12213,8 +12019,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help pdf.
 
 
 ## biomcp help text
@@ -12252,8 +12056,6 @@ Options:
 
 ```
 
-Describe help text.
-
 
 ## biomcp help citations
 
@@ -12289,8 +12091,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help citations.
 
 
 ## biomcp help references
@@ -12328,8 +12128,6 @@ Options:
 
 ```
 
-Describe help references.
-
 
 ## biomcp help citation-evidence
 
@@ -12365,8 +12163,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help citation-evidence.
 
 
 ## biomcp help recommendations
@@ -12404,8 +12200,6 @@ Options:
 
 ```
 
-Describe help recommendations.
-
 
 ## biomcp help document
 
@@ -12441,8 +12235,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help document.
 
 
 ## biomcp help assertions
@@ -12480,8 +12272,6 @@ Options:
 
 ```
 
-Describe help assertions.
-
 
 ## biomcp help population
 
@@ -12517,8 +12307,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help population.
 
 
 ## biomcp help recurrence
@@ -12556,8 +12344,6 @@ Options:
 
 ```
 
-Describe help recurrence.
-
 
 ## biomcp help normalize
 
@@ -12594,8 +12380,6 @@ Options:
 
 ```
 
-Describe help normalize.
-
 
 ## biomcp help grant
 
@@ -12631,8 +12415,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help grant.
 
 
 ## biomcp help help
@@ -12763,8 +12545,6 @@ Options:
 
 ```
 
-Describe help sources.
-
 
 ## biomcp help config
 
@@ -12800,8 +12580,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help config.
 
 
 ## biomcp help exit

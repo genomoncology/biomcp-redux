@@ -4,7 +4,7 @@ mod escape;
 mod help;
 mod hints;
 pub(crate) mod protein;
-use biomcp_types::{Help, ResponseBody};
+use biomcp_types::{Help, KeyHelp, ResponseBody};
 use escape::{escape, source_link};
 use serde_json::Value;
 use std::{collections::BTreeSet, io};
@@ -84,6 +84,11 @@ pub(crate) fn markdown(value: &Value) -> io::Result<Vec<u8>> {
     } else {
         view.object(value, &schema, 2, &mut out);
     }
+    if matches!(identity, Help::SCHEMA | KeyHelp::SCHEMA)
+        && let Some(url) = value.pointer("/result/docs_url").and_then(Value::as_str)
+    {
+        out.push_str(&format!("\n[BioMCP documentation]({url})\n"));
+    }
     Ok(out.into_bytes())
 }
 struct View<'a> {
@@ -105,6 +110,7 @@ impl View<'_> {
             // The coordinate note already leads the text as prose.
             if name == "schema"
                 || name == "coordinate_note"
+                || name == "docs_url"
                 || (name == "arms" && arm_section.is_some())
                 || (name == "query"
                     && (value.is_null()

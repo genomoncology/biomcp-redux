@@ -15,6 +15,18 @@ pub struct Help {
     /// Commands available at this help path.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub commands: Vec<HelpCommand>,
+    /// Online reference for the requested help.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub docs_url: Option<String>,
+}
+impl Help {
+    /// Build help from the commands available at this path.
+    pub fn new(commands: Vec<HelpCommand>) -> Self {
+        Self {
+            commands,
+            docs_url: None,
+        }
+    }
 }
 impl super::ResponseBody for Help {
     const SCHEMA: &'static str = "biomcp.help/7";
