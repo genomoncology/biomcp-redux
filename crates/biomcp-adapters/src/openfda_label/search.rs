@@ -189,31 +189,24 @@ fn discover(
     if found.window.total().is_some_and(|total| total > 0) {
         return Ok(found);
     }
-    let (found, selector) = text_page(leg, name, limit, offset, scoped)?;
-    *free_text = Some(selector);
-    Ok(found)
-}
-
-fn text_page(
-    leg: &Leg<'_>,
-    name: &Text,
-    limit: u32,
-    offset: u32,
-    scoped: impl Fn(String) -> String,
-) -> Result<(Page, Text), RequestError> {
-    let phrase = literal(name.as_str());
-    let selector = scoped(format!("indications_and_usage:{phrase}"));
+    let selector = scoped(format!("indications_and_usage:{}", literal(name.as_str())));
     let found = candidates(leg, &selector, limit, offset)?;
-    let (found, selector) = if found.window.total().is_some_and(|total| total > 0) {
-        (found, selector)
-    } else {
-        let selector = scoped(phrase);
-        (candidates(leg, &selector, limit, offset)?, selector)
-    };
-    let selector = selector
-        .parse()
-        .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::OpenfdaLabel, Some(200)))?;
-    Ok((found, selector))
+    if found.window.total().is_some_and(|total| total > 0) {
+        *free_text =
+            Some(selector.parse().map_err(|_| {
+                biomcp_fetch::bad_reply(biomcp_types::Source::OpenfdaLabel, Some(200))
+            })?);
+        return Ok(found);
+    }
+    let selector = scoped(literal(name.as_str()));
+    *free_text = Some(
+        selector
+            .parse()
+            .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::OpenfdaLabel, Some(200)))?,
+    );
+    // The publisher searched label text, so a matching passage need not name
+    // this product. Preserve its candidates and mark exact name matches separately.
+    candidates(leg, &selector, limit, offset)
 }
 
 fn candidates(
