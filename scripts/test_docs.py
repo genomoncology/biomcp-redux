@@ -148,10 +148,14 @@ def tools_check(root, readme, original_readme):
     result = check(root)
     assert result.returncode != 0 and "does not list every retired tool name" in result.stderr, result
     notes.write_text(original_notes)
-    readme.write_text(original_readme.replace('`{"action":"get","get":{"id":"BRAF"}}`', '`{"action":"get","id":"BRAF"}`'))
+    config = root / "docs/configuration.md"
+    original_config = config.read_text()
+    example = '`{"action":"get","get":{"id":"BRAF"}}`'
+    assert example in original_config
+    config.write_text(original_config.replace(example, '`{"action":"get","id":"BRAF"}`', 1))
     result = check(root)
     assert result.returncode != 0 and "not an action with one object" in result.stderr, result
-    readme.write_text(original_readme)
+    config.write_text(original_config)
     server = root / "fake-biomcp"
     actions = sorted({row[2] for row in mapping(root)} - {"none"})
     server.write_text(FAKE_SERVER % (repr(actions), repr(sorted(ENTITY_TOOLS | SHARED_TOOLS))))
@@ -170,13 +174,13 @@ def tools_check(root, readme, original_readme):
         result = run()
         assert result.returncode != 0 and f"{filename}: read-only description conflicts" in result.stderr, result
         path.write_text(original)
-    readme.write_text(original_readme.replace('`{"action":"get","get":{"id":"BRAF"}}`', '`{"action":"get","get":{"id":5}}`'))
+    config.write_text(original_config.replace(example, '`{"action":"get","get":{"id":5}}`', 1))
     result = run()
     assert result.returncode != 0 and "fails its schema" in result.stderr, result
-    readme.write_text(original_readme.replace('`{"action":"get","get":{"id":"BRAF"}}`', '`{"action":"fetch","fetch":{"id":"BRAF"}}`'))
+    config.write_text(original_config.replace(example, '`{"action":"fetch","fetch":{"id":"BRAF"}}`', 1))
     result = run()
     assert result.returncode != 0 and "does not offer" in result.stderr, result
-    readme.write_text(original_readme)
+    config.write_text(original_config)
 
 
 def commercial_check(root, readme, original_readme):

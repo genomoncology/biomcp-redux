@@ -40,7 +40,7 @@ BioMCP reads `$XDG_CONFIG_HOME/biomcp/config.json` or `~/.config/biomcp/config.j
 
 ## API keys
 
-Use `biomcp key set oncokb` to enter your own key at a prompt that hides input. Keys stay in the configuration folder and out of shell history. `biomcp key list` reports credential names and origins without values. Run `biomcp help key oncokb` to see the supported OncoKB environment variables. A source that requires your account or license sends no request without your key. An optional key raises its source's limit; the source remains available at its public limit without it.
+Use `biomcp key set oncokb` to enter your own key at a prompt that hides input. Keys stay in the configuration folder and out of shell history. `biomcp key list` reports credential names and origins without values. Run `biomcp help key oncokb` to see the supported OncoKB environment variables. A source that requires your account or license sends no request without your key. An optional key raises its source's public limit.
 
 Use `biomcp key check ncbi` to test the configured key with its publisher. Checks are also available for `nci`, `openfda`, `alphagenome` and `semantic-scholar`. ClinicalTrials.gov (`ctgov`) requires no key.
 

@@ -45,7 +45,7 @@ The [command reference](reference/commands.md) lists the accepted arguments and 
 | --- | --- | --- |
 | `search article` | `search article TEXT` | Use positional text in place of `--keyword`. The `--query` alias still works. Use `--since` / `--until` for date bounds. PubMed is the default. Use `--sort` for a supported source order. Ranking weights, source caps, sessions, debug plans and `--full` were removed. |
 | `get article` | `get article ID [SECTION...]`, `article text ID`, `article pdf ID` or `article supplement ID FILE` | `fulltext` gives the outline and `article text ID --part N` replaces line ranges. `pdf` gives link and license information. `supplements` lists files by exact name. Use `--save PATH` on the reader in place of `--output` or `--out`. The old asset view and paging flags were removed. |
-| `article authors` | `get article ID` or `get article ID indexing` | The card carries authors; indexing adds affiliation and ORCID data. |
+| `article authors` | `get article ID` or `get article ID indexing` | The card carries authors. Indexing adds affiliation and ORCID data. |
 | `article entities` | `get article ID annotations` | Annotations have one bounded shape, without the old `--limit` and `--full` modes. |
 | `article batch` | `get article ID1 ID2 ...` | One command returns cards in input order. |
 | `article citations` | `article citations ID --source semantic-scholar` | Keeps Semantic Scholar citation contexts and intents. iCite is now the default. |
@@ -86,7 +86,7 @@ The [command reference](reference/commands.md) lists the accepted arguments and 
 | `gene drugs` | Unavailable | Reverse gene-to-drug lookup was removed. Use `get drug ID SECTION` to inspect a known drug's source records. |
 | `gene pathways` | `get gene SYMBOL pathways` or `search pathway --gene SYMBOL` | The section gives a short list. Use search for membership paging. |
 | `gene cell-lines` | Unavailable | There is no verified join from the expression records to cell-line IDs. |
-| `search variant` | `search variant --gene SYMBOL --protein CHANGE` or `search variant --region REGION --build BUILD` | `--protein` replaces `--hgvsp`. Use `--query` for gene/protein shorthand, or for raw MyVariant text with explicit `--source myvariant`. Use supported filters in the command reference; the old score and frequency filters are unavailable. |
+| `search variant` | `search variant --gene SYMBOL --protein CHANGE` or `search variant --region REGION --build BUILD` | `--protein` replaces `--hgvsp`. Use `--query` for gene/protein shorthand, or for raw MyVariant text with explicit `--source myvariant`. The command reference lists supported filters. The old score and frequency filters are unavailable. |
 | `get variant` | `get variant ID [SECTION...] --build BUILD` | `--build` replaces `--assembly` and is required for chromosome notation. Search gene and protein shorthand first. Use `predict` for `predictions`, `variant population ID --detail` for `population-details` and `variant recurrence ID --source cbioportal` with explicit gene, study, profile and sample set for the old cBioPortal section. |
 | `variant oncokb` | `get variant ID oncokb --build BUILD --tumor-type TEXT` | Uses the caller's OncoKB key and explicit build and tumor type. |
 | `variant erepo` | `variant assertions CAID --source erepo` | The CAid is positional. Use `--assertion ID` and optional `--version` for detail. The gene-wide option was removed. |
@@ -95,7 +95,7 @@ The [command reference](reference/commands.md) lists the accepted arguments and 
 | `gene cspec document`, `variant cspec` | Unavailable | The ClinGen CSpec document reader is unavailable in 1.0. |
 | `search gwas` | `search gwas --gene SYMBOL` or `search gwas --trait TEXT` | Uses the GWAS Catalog's mapped gene or trait selectors. A p-value threshold uses the source's ascending p-value order. |
 | `search phenotype` | `search phenotype TEXT` | Discovery uses literal Monarch term search. Source-listed associations are separate from phenotype term ranking. |
-| `search pathway` | `search pathway TEXT`, `search pathway --gene SYMBOL` or `search pathway --top-level` | Positional text replaces `--query`. Gene and top-level selectors are explicit; the old type filter was removed. |
+| `search pathway` | `search pathway TEXT`, `search pathway --gene SYMBOL` or `search pathway --top-level` | Positional text replaces `--query`. Gene and top-level selectors are explicit. The old type filter was removed. |
 | `get pathway` | `get pathway ID [SECTION]` | Supply a human Reactome or WikiPathways ID and select a section supported by that source. |
 | `pathway drugs` | Unavailable | Whole-pathway and reverse gene-to-drug lookup were removed. |
 | `pathway articles` | `search article TEXT` | Supply the article search words directly in place of automatic title matching. |
