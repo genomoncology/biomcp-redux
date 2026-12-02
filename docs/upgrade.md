@@ -46,7 +46,7 @@ The [command reference](reference/commands.md) lists the accepted arguments and 
 | 0.9 command | 1.0 command | Why it changed |
 | --- | --- | --- |
 | `search article` | `search article TEXT` | Use positional text in place of `--keyword`. The `--query` alias still works. Use `--since` / `--until` for date bounds. PubMed is the default. Use `--sort` for a supported source order. Ranking weights, source caps, sessions, debug plans and `--full` were removed. |
-| `get article` | `get article ID [SECTION...]`, `article text ID`, `article pdf ID` or `article supplement ID FILE` | `fulltext` gives the outline and `article text ID --part N` replaces line ranges. `pdf` gives link and license information. `supplements` lists files by exact name. Use `--save PATH` on the reader in place of `--output` or `--out`. The old asset view and paging flags were removed. |
+| `get article` | `get article ID [SECTION...]`, `article text ID`, `article pdf ID --save PATH` or `article supplement ID FILE` | `fulltext` gives the outline and `article text ID --part N` replaces line ranges. `pdf` gives link and license information. `supplements` lists files by exact name. Use `--save PATH` on the reader in place of `--output` or `--out`. The old asset view and paging flags were removed. |
 | `article authors` | `get article ID` or `get article ID indexing` | The card carries authors. Indexing adds affiliation and ORCID data. |
 | `article entities` | `get article ID annotations` | Annotations have one bounded shape, without the old `--limit` and `--full` modes. |
 | `article batch` | `get article ID1 ID2 ...` | One command returns cards in input order. |
@@ -74,7 +74,7 @@ The [command reference](reference/commands.md) lists the accepted arguments and 
 | `variant trials` | `search trial --gene SYMBOL --variant CHANGE` | Protein spellings can widen a source search. Discovery does not determine eligibility. |
 | `disease trials` | `search trial --condition TEXT` | The registry searches the supplied condition. The NCI source uses condition codes. |
 | `drug trials` | `search trial --intervention NAME` | Uses the registry intervention field. `--exact-term` replaces `--no-alias-expand`. |
-| `search adverse-event` | `search adverse-event TEXT` or `search adverse-event TEXT --source maude` | Choose FAERS for drug reports and MAUDE for device reports. FAERS supports repeated exact `--drug` fields, `--received-from` / `--received-to` and `--serious`. The outcome, suspect-only, demographic, reporter, count and classification filters were removed. For a recall instead of a report, use `search drug --source fda-drug-recall` or `search diagnostic --source fda-device-recall`. |
+| `search adverse-event` | `search adverse-event TEXT` or `search adverse-event TEXT --source maude` | Choose FAERS for drug reports and MAUDE for device reports. FAERS supports repeated exact `--drug` fields, `--received-from` / `--received-to` and `--serious VALUE`; bare `--serious` now needs `any`. The outcome, suspect-only, demographic, reporter, count and classification filters were removed. For a recall instead of a report, use `search drug --source fda-drug-recall` or `search diagnostic --source fda-device-recall`. |
 | `get adverse-event` | `get adverse-event ID --source SOURCE [SECTION]` | Use the native report ID and a source-specific section. Unbounded `all`, guidance and historical report versions are unavailable. |
 | `drug adverse-events` | `search adverse-event NAME` | Reads reports directly. The old trial fallback was removed. |
 
