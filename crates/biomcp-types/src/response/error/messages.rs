@@ -24,7 +24,7 @@ singleton! {
  SourceSelector => "choose one of the source selector values", UnsupportedFilter => "a selected source does not support the requested filters",
  DrugFdaRegulatorySection => "Drugs@FDA does not have a regulatory section. Use approvals for the application's FDA submission history.",
  DrugBiosimilarsSection => "biosimilars is not a drug get section. Search the FDA Purple Book for the reference drug's biosimilar roster.",
- FieldsLabelText => "--fields selects fragment row fields from valid_values. Find the text at result.label.data.text in each label reply.",
+ FieldsLabelText => "--fields selects label identity or fragment row fields. Find the text at result.label.data.text in each label reply.",
  TooManyPmids => "citation ordering exceeds the PMID limit; narrow the search",
  McpResultTooBroad => "MCP tool result exceeds the character cap in error.count; narrow \
  --limit or --section-limit, select one source or section, or fetch one exact record",

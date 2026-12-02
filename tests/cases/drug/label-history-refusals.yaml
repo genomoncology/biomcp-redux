@@ -230,7 +230,10 @@
         "/next/0/arguments/get/section": [
           "label-history"
         ],
-        "/next/0/arguments/get/section_limit": 2
+        "/next/0/arguments/get/section_limit": 2,
+        "/next/0/arguments/get/find": [
+          "warning"
+        ]
       }
     }
   ],
