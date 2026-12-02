@@ -10,7 +10,7 @@ Every source and component field is enabled by default, including noncommercial 
 {"disable_sources": ["noncommercial", "licensed"]}
 ```
 
-BioMCP reads `$XDG_CONFIG_HOME/biomcp/config.json` or `~/.config/biomcp/config.json` on Unix, and `%APPDATA%/biomcp/config.json` on Windows. Use `--config PATH` for another file. Source names and the `noncommercial` and `licensed` groups also work with `--disable-sources`. Configuration and command exclusions combine. Exclusions also prevent disabled data from returning through cache, replay or stored collections.
+BioMCP reads `$XDG_CONFIG_HOME/biomcp/config.json` or `~/.config/biomcp/config.json` on Unix, and `%APPDATA%/biomcp/config.json` on Windows. Use `--config PATH` for another file. Source names and the `noncommercial` and `licensed` groups also work with `--disable-sources`. Configuration and command exclusions combine. Exclusions also prevent disabled data from returning through cached replies, recordings used in test runs, or stored collections.
 
 ## Configuration keys
 
@@ -37,6 +37,16 @@ BioMCP reads `$XDG_CONFIG_HOME/biomcp/config.json` or `~/.config/biomcp/config.j
 | `hosted_bundle_refresh_interval_seconds` | Positive interval in seconds for all scheduled hosted bundles. By default each bundle uses its declared refresh period. |
 | `hosted_bundle_recheck_seconds` | Positive interval in seconds for checking whether a missing hosted bundle has been acquired. Defaults to 60 seconds. |
 | `hosted_max_use` | [Highest declared use allowed in hosted mode](#hosted-servers). |
+
+## API keys
+
+Use `biomcp key set oncokb` to enter your own key at a prompt that hides input. Keys stay in the configuration folder and out of shell history. `biomcp key list` reports credential names and origins without values. Run `biomcp help key oncokb` to see the supported OncoKB environment variables. A source that requires your account or license sends no request without your key. An optional key raises its source's limit; the source remains available at its public limit without it.
+
+Use `biomcp key check ncbi` to test the configured key with its publisher. Checks are also available for `nci`, `openfda`, `alphagenome` and `semantic-scholar`. ClinicalTrials.gov (`ctgov`) requires no key.
+
+## Network trust and proxies
+
+For company networks, `ca_bundle` adds PEM certificates to platform trust and keeps verification enabled. `proxy` sets an explicit HTTP or HTTPS proxy. Otherwise BioMCP prefers `https_proxy`, `http_proxy` and `no_proxy` over `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`. Use `biomcp help network ca_bundle` or `biomcp help network proxy` for details.
 
 ## Cache and store folders
 
@@ -126,6 +136,12 @@ In typed MCP, use the same section and fields in a call to `gene`.
 ```
 
 Each resolved row includes its requested input, HGNC ID and symbol, and the constraint section with its release, transcript and source. Omit `--section-only` or `section_only` to read the full cards.
+
+## HTTP listener
+
+Run `biomcp serve --http` to listen at `http://127.0.0.1:8080/mcp`. Supply an address after `--http` to select another listener. A non-loopback listener requires `--allow-host HOST` or `http.allowed_hosts` in configuration. These settings check the Host header. Authenticate callers at your front end and restrict access to trusted clients. BioMCP refuses browser origins.
+
+HTTP refuses synchronization, store cleaning, fresh requests and file saves. Ordinary stdio MCP permits explicit `sync` and `store clean` commands under the same limits as the CLI. Stdio saves must use a new file path. `GET /health` checks the local server and store without upstream requests.
 
 ## HTTP capacity
 

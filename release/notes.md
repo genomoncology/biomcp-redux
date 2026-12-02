@@ -14,7 +14,7 @@ Run `biomcp serve --tool-mode typed --catalog compact` to discover typed tools w
 
 Run `biomcp mcp-config` to generate stdio wiring for the installed executable. The client starts `biomcp serve` with the selected tool mode. HTTP uses `biomcp serve --http [ADDR]` with `/mcp`; it refuses browser origins and requires allowed hosts for non-loopback listeners. Hosted deployments need caller credential isolation and source pacing configuration. See the [MCP setup](https://github.com/genomoncology/biomcp/blob/main/README.md#connect-an-mcp-client).
 
-The [upgrade table](https://github.com/genomoncology/biomcp/blob/main/sdlc/planning/upgrade.md#commands) lists every 0.9 leaf command and each removed or deferred option, with its replacement or retirement ruling. Read the linked entity sections for positional sections and aliases. The [1.0 command reference](https://github.com/genomoncology/biomcp/blob/main/docs/reference/commands.md) gives accepted arguments. Major changes include:
+The [upgrade table](https://github.com/genomoncology/biomcp/blob/main/docs/upgrade.md#commands) maps 0.9 commands, options and sections to their 1.0 replacements and explains which capabilities are unavailable. The [1.0 command reference](https://github.com/genomoncology/biomcp/blob/main/docs/reference/commands.md) gives accepted arguments. Major changes include:
 
 - Replace global `-j` and `--json` with `--format json`. Replace `--no-cache` with `--fresh`; this requests fresh source replies under the 1.0 store rules.
 - Run `mcp-config` without `--absolute-path`; it always prints the executable's absolute path. Keep `--client CLIENT` for client-specific configuration.
@@ -210,7 +210,7 @@ Hosted servers gain these settings and limits:
 
 ## Configuration migration
 
-Create a JSON configuration file at the platform path described in the [upgrade guide](https://github.com/genomoncology/biomcp/blob/main/sdlc/planning/upgrade.md#configuration-and-keys). Unknown fields fail. Replace the old `cache.toml` fields `[cache].dir`, `[cache].max_size`, `[cache].min_disk_free` and `[cache].max_age_secs`. The old cache mode, size and disk policies no longer apply. The following 0.9 operator variables no longer configure 1.0:
+Create a JSON configuration file at the platform path described in the [upgrade guide](https://github.com/genomoncology/biomcp/blob/main/docs/upgrade.md#configuration-and-keys). Unknown fields fail. Replace the old `cache.toml` fields `[cache].dir`, `[cache].max_size`, `[cache].min_disk_free` and `[cache].max_age_secs`. The old cache mode, size and disk policies no longer apply. The following 0.9 operator variables no longer configure 1.0:
 
 - `BIOMCP_CACHE_DIR`, `BIOMCP_CACHE_MODE`, `BIOMCP_CACHE_MAX_AGE`, `BIOMCP_CACHE_MAX_SIZE`, `BIOMCP_CACHE_MIN_DISK_FREE`: use the platform store and explicit `store clean`; there is no user cache eviction policy.
 - `BIOMCP_DISABLE_SOURCES` and `BIOMCP_DISABLE_KEGG`: move exclusions to JSON `disable_sources` or repeat `--disable-sources SOURCE`. The old environment variables no longer exclude sources. Replace the old `non-commercial`, `license-required` and `commercial-restricted` group names with the current `noncommercial` and `licensed` groups as appropriate. To exclude both groups, set `{"disable_sources": ["noncommercial", "licensed"]}`. Review source terms again before upgrading because group membership follows the current source registry.

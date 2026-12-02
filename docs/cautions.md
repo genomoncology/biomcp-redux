@@ -6,6 +6,8 @@ Keep cache and store folders on a local disk, or a local Docker named volume. Sh
 
 ## Article text and supplement saves
 
+Use `biomcp article text PMID` or `biomcp get article PMID text` to read the first part of an open PMC article. For an outline, run `biomcp get article PMID fulltext`. For a numbered part, run `biomcp article text PMID --part N`.
+
 CLI saves require `--replace` for existing files. Stdio MCP allows new-file saves and refuses `--save` with `--replace` before provider requests or file changes. HTTP server calls refuse saves. CLI and stdio MCP saves belong to the caller and create no download directory or saved-file registry.
 
 ## Article open-access flags
@@ -16,9 +18,13 @@ A `search article` row's `open_access` comes from the source named in `open_acce
 
 An answered reply is `partial` when a requested section is `skipped` or `unavailable`, including when its source is disabled, a key is missing, or a join ID could not be established. A `not-applicable` section or an empty answer from an available source can coexist with `complete` status. A failed, stale or syncing source also makes an answered reply `partial`. The `incomplete` list gives each unread gap's source, reason or problem code, and a pointer to its detail in the reply. A batch get that finds some inputs and confirms others are missing reports `partial` and lists the missing inputs in `absent`. When it confirms that every input is missing, it reports `absent` and exits 1. A record read that finds nothing reports `failed` if a lookup failed, used stale data, or was still syncing. Sources skipped because they were disabled, lacked a key, or were out of scope do not by themselves turn a miss into a failure. When every source answered `not-found`, the read reports `absent` and exits 1. Searches use their own status rule. When an article search's open-access or licence check fails, the search's own source row stays as the search left it and carries a notice naming the check, and the reply is `partial` with an entry at the first unchecked row.
 
-If optional drug-name expansion cannot finish, `search article` and `search trial` can still return a complete search for the typed term. The source notices say that records under other drug names may be missing. `--exact-term` skips the expansion.
+Trial and article searches expand a whole drug name to the other names stated by an existing drug source when it identifies one drug. Source notices, the explanations attached to a source's entry in the reply, list the names searched and count any left out. Ambiguous names stay as typed. When a lookup fails to finish, the search runs on the typed term. The reply can still be complete. It explains that records under other names may be missing and why the lookup sources were skipped. Use `--exact-term` to skip expansion. The provider still controls matching and ranking.
 
 When the openFDA name or application index misses a drug label, BioMCP can use DailyMed's current set listing to recover it. Label text still comes from openFDA. If openFDA supplies an older version, the reply names both versions. Label reads by set ID and free-text search results say when DailyMed does not list a set as current or when its currency could not be checked.
+
+## Trial search terms
+
+Trial search's `--variant` searches a trial's general text and its eligibility criteria in one ClinicalTrials.gov query. A protein change (V600E) also searches its other spellings (Val600Glu, p.V600E, p.Val600Glu), and an exon deletion or insertion (exon 19 deletion) its common short forms (ex19del, 19del, del19). With `--gene`, a protein change also searches its codon (V600, V600X), which matches trials written for any change at that position; the reply names each returned trial that matched only that way. `--criteria` searches the same spellings in eligibility criteria. A source notice lists what was searched. To search only the typed text, add `--exact-term`. With `--variant`, that exact search uses general text only.
 
 ## Trial documents
 
@@ -177,7 +183,7 @@ A FAERS card, drug row or reaction row keeps every source code and puts the word
 
 ## Local bundles
 
-HGNC and ClinGen reads can synchronize absent or stale bundles under `auto_sync_max_bytes`. Other stored sources, such as EMA, WHO, FDA companion diagnostics, Orphadata and cBioPortal studies, fetch a missing bundle on a live first read under the same limit and never refresh a stored one on read. Offline mode and replay never download. A missing bundle over the limit, such as GTR, offers an explicit sync command; stale stored rows remain readable with a stale marker. A hosted server answers from its stored copy past the refresh date without the stale marker, and the reply states the date that copy was retrieved.
+Some sources use local bundles, which are copies of publisher datasets kept on disk. A live read can fetch a missing bundle within the command's time limit and `auto_sync_max_bytes` (32 MiB by default). A bundle over that size, such as GTR, offers an explicit sync command. For bundles that refresh only through explicit sync, such as FDA companion diagnostics and Orphadata, a failed first fetch adds a source notice with the cause, the size when known, and the wait before another automatic attempt. If the first fetch exceeds the size limit, the reply offers the sync command immediately. Explicit sync can run immediately. Local live servers return stale HGNC and ClinGen rows immediately, marked stale, while refreshing in the background. On a hosted server, a stored copy past its refresh date can still answer with its retrieval date and without a stale marker. One-shot commands and `--fresh` reads wait for refresh. Other stored sources refresh only through explicit synchronization. Offline mode and tests that use recorded replies never download. Stale stored rows remain readable with a stale marker.
 
 EMA's medicines file also lists veterinary medicines, whose product numbers start `EMEA/V/C/`. They are out of scope: EMA searches and name lookups leave them out of rows and totals and add a notice saying so, and a lookup whose only EMA matches are veterinary, or a veterinary product number, says `absent` with the EMA source `skipped` for `out-of-scope` and offers no next step.
 

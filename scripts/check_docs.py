@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 import configuration_examples
-from parity import LEDGER_END, LEDGER_START, UPGRADE_END, UPGRADE_START, rows, table, upgrade
+from parity import LEDGER_END, LEDGER_START, UPGRADE_END, UPGRADE_START, inventory, rows, table, upgrade
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from release.tools import check as check_manifest_tools, check_read_only  # noqa: E402
@@ -388,8 +388,15 @@ def drug_help_ceilings(root):
 def reader_upgrade_links(root):
     for name in ("README.md", "CHANGELOG.md", "release/notes.md"):
         for number, line in enumerate((root / name).read_text().splitlines(), 1):
-            if re.search(r"\]\(<?[^)\s]*\bsdlc/", line):
+            if re.search(r"(?:\]\(\s*|\]:\s*|<)<?[^)\s>]*\bsdlc/", line):
                 raise ValueError(f"{name}:{number}: link to the public upgrade guide instead of sdlc/")
+
+    commands = set()
+    for old_column in re.findall(r"^\|([^|]*)\|", (root / "docs/upgrade.md").read_text(), re.MULTILINE):
+        commands.update(re.findall(r"`([^`]+)`", old_column))
+    missing = inventory(root).keys() - commands
+    if missing:
+        raise ValueError(f"docs/upgrade.md: missing 0.9 commands: {', '.join(sorted(missing))}")
 
 
 def check(root, executable=None):

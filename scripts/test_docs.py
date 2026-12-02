@@ -243,6 +243,7 @@ def main():
             "skills/SKILL.md",
             "docs/reference/commands.md",
             "docs/configuration.md",
+            "docs/upgrade.md",
             "release/notes.md",
             "sdlc/features.md",
             "sdlc/planning/upgrade.md",
