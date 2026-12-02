@@ -55,4 +55,4 @@ steps:
       /sources/0/source: ols
       /sources/0/state: ok
       /sources/*/notices/*/message:
-        includes: MONDO:0004992 has 2266 MONDO descendants, more than the 500 one read expands.
+        includes: MONDO:0004992 has 2266 MONDO descendants, more than the 200 one read expands.

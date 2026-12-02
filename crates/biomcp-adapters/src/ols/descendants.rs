@@ -9,10 +9,10 @@ use std::collections::BTreeSet;
 /// OLS serves at most 50 terms a page and 20 by default.
 const PAGE_SIZE: u64 = 50;
 
-/// Most descendants one read expands: ten pages, which fit the hierarchy share of the read budget.
-/// Broader terms such as "cancer" would otherwise spend that budget paging, and expand only once
-/// enough pages were cached, so the same command would answer differently on a later run.
-pub const MAX_DESCENDANTS: u64 = 500;
+/// Most descendants one read expands: four pages. OLS takes about a second a page, and four fit
+/// the hierarchy share of the read budget. Broader terms, such as "epilepsy" or "cancer", would
+/// otherwise run out of budget while paging, then expand on a later run once pages were cached.
+pub const MAX_DESCENDANTS: u64 = 200;
 
 /// The root and all descendant identifiers reported by MONDO through OLS.
 #[derive(Debug)]
