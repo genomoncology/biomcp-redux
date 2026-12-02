@@ -66,8 +66,17 @@ fn related(
         );
     }
     report.notices.extend(observed.notices);
-    let Ok(page) = result else {
-        return Ok(false);
+    let page = match result {
+        Ok(page) => page,
+        Err(error) => {
+            status::missing(
+                out,
+                text("/result/versions")?,
+                Source::Drugsfda,
+                status::reason(error),
+            );
+            return Ok(false);
+        }
     };
     out.problems.extend(page.problems);
     let complete = complete

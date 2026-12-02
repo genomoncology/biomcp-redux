@@ -44,7 +44,12 @@ pub struct CurrentLabel {
 impl CurrentLabel {
     /// Verify both the set and the revision, since openFDA's revision can lag DailyMed.
     pub fn matches(&self, id: &DrugId, version: Option<&Text>) -> bool {
-        self.setid == *id && version.and_then(|v| v.as_str().parse().ok()) == Some(self.spl_version)
+        self.setid == *id
+            && version.is_some_and(|v| {
+                v.as_str()
+                    .parse::<u32>()
+                    .is_ok_and(|number| number == self.spl_version)
+            })
     }
 }
 impl Reply for Listing {

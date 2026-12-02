@@ -31,7 +31,7 @@ pub(super) fn reply(
         before: settled.before.and_then(|at| version(search, at, true)),
         on_or_before: settled.on_or_before,
         not_opened: (search.versions.len() - search.opened.len()) as u32,
-        stopped: search.stopped || search.coverage_gap,
+        stopped: search.stopped,
         read: search
             .opened
             .keys()

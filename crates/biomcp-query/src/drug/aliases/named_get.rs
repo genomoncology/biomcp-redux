@@ -77,6 +77,7 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
             queries,
             input,
             None,
+            out,
         )
     {
         return found;

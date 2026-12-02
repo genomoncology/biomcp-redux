@@ -2,8 +2,9 @@
 use super::SOURCE;
 use crate::drug::{resolve::within, selected_as};
 use crate::{Ctx, Outcome, status};
-use biodata::{DrugId, Text};
+use biodata::Text;
 use biomcp_adapters::openfda_label::{self as source, LabelHolder, dailymed};
+use biomcp_fetch::RequestError;
 use biomcp_types::{
     DrugGet, DrugHeader, DrugNameMatch, DrugSource, ReplyData, SourceState, Status,
 };
@@ -15,59 +16,107 @@ pub(in crate::drug) fn recover(
     queries: &[DrugGet],
     name: &Text,
     application: Option<&str>,
+    discovery: &mut Outcome,
 ) -> Option<Vec<Outcome>> {
+    match recover_current(cx, queries, name, application) {
+        Ok(found) => found,
+        Err(error) => {
+            disclose_failure(discovery, error);
+            None
+        }
+    }
+}
+
+pub(in crate::drug) fn disclose_failure(out: &mut Outcome, error: RequestError) {
+    // Older recordings have no exchange for this optional second lookup.
+    if status::reason(error) != Some(biomcp_types::Reason::ReplayMiss)
+        && let Some(source) = out.sources.iter_mut().find(|row| row.source == SOURCE)
+    {
+        source.guide(format!(
+            "Could not verify a current label after the index miss ({error})."
+        ));
+    }
+}
+
+fn recover_current(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    name: &Text,
+    application: Option<&str>,
+) -> Result<Option<Vec<Outcome>>, RequestError> {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&source::SPEC, deadline).fresh(cx.fresh);
-    let page = source::search_text(&leg, name, CANDIDATES).ok()?;
+    let page = source::search_text(&leg, name, CANDIDATES)?;
     let report = status::source(SOURCE, leg.finish(), None);
-    if report.state != SourceState::Ok || page.window.total()? != page.window.rows.len() as u64 {
-        return None;
+    if report.state != SourceState::Ok || page.window.total() != Some(page.window.rows.len() as u64)
+    {
+        return Ok(None);
     }
-    let mut matches = page.window.rows.iter().filter_map(|record| {
+    let mut matches = Vec::new();
+    for record in &page.window.rows {
         let choice = record.choice();
-        let header = record.header().ok()?;
-        (choice.original
+        if choice.original
             && choice.holder == LabelHolder::Brand
             && record.exact_name_match(name) == Some(DrugNameMatch::Brand)
-            && header_matches(&header, name, application))
-        .then_some(header)
-    });
-    let mut matches = matches.peekable();
-    matches.peek()?;
+        {
+            let header = record.header()?;
+            if header_matches(&header, name, application) {
+                matches.push(header);
+            }
+        }
+    }
+    if matches.is_empty() {
+        return Ok(None);
+    }
     let leg = cx.fetch.leg(&dailymed::SPEC, deadline).fresh(cx.fresh);
-    let current = dailymed::current(&leg, name).ok()?;
+    let current = dailymed::current(&leg, name)?;
     let listed = status::source(SOURCE, leg.finish(), None);
     let budget = deadline.remaining();
     command.finish(budget);
     if listed.state != SourceState::Ok {
-        return None;
+        return Ok(None);
     }
-    let mut matches = matches.filter(|label| {
+    matches.retain(|label| {
         current
             .iter()
             .any(|row| row.matches(&label.id, label.version.as_ref()))
     });
-    let chosen = matches.next()?;
-    if matches.any(|other| chosen.id != other.id) {
-        return None;
+    let Some(chosen) = matches.first() else {
+        return Ok(None);
+    };
+    if matches.iter().any(|other| chosen.id != other.id) {
+        return Ok(None);
     }
-    let mut parts = selected_as(&within(cx, budget), queries, &chosen.id).ok()?;
+    read_match(&within(cx, budget), queries, name, chosen, page.problems)
+}
+
+fn read_match(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    name: &Text,
+    chosen: &DrugHeader,
+    problems: Vec<biomcp_types::Problem>,
+) -> Result<Option<Vec<Outcome>>, RequestError> {
+    let mut parts =
+        selected_as(cx, queries, &chosen.id).map_err(|_| biomcp_fetch::bad_reply(SOURCE, None))?;
     for part in &mut parts {
-        let header = identity(part)?;
+        let Some(header) = identity(part) else {
+            return Ok(None);
+        };
         if header.version != chosen.version
             || header.application_numbers != chosen.application_numbers
-            || !header_matches(header, name, application)
+            || !header_matches(header, name, None)
             || !matches!(part.status(), Status::Complete | Status::Absent)
         {
-            return None;
+            return Ok(None);
         }
         if let Some(label) = part.sources.iter_mut().find(|row| row.source == SOURCE) {
             label.guide("Recovered through label text. openFDA identifies the original packager, brand and application. DailyMed lists this set and version as current.");
         }
-        part.problems.extend(page.problems.iter().cloned());
+        part.problems.extend(problems.iter().cloned());
     }
-    Some(parts)
+    Ok(Some(parts))
 }
 
 fn header_matches(header: &DrugHeader, name: &Text, application: Option<&str>) -> bool {
