@@ -63,6 +63,21 @@ def capture(output):
     def named(name, suffix=""):
         return f'openfda.brand_name{suffix}:"{name}" OR openfda.generic_name{suffix}:"{name}"'
 
+    if folder.parent.name.startswith("biomcp-dailymed-filters"):
+        current = "3aef8dbc-34d0-4150-89f0-3b16cf0fbfdb"
+        other = "097d166f-b73b-41d3-9b37-7653cd2a0c41"
+        for selectors in [
+            [("setid", current), ("setid", other)],
+            [("drug_name", "INLEXZO"), ("drug_name", "KEYTRUDA QLEX")],
+            {"drug_name": "INLEXZO,KEYTRUDA QLEX"},
+            {"drug_name": "INLEXZO OR KEYTRUDA QLEX"},
+            {"drug_name": "INLEXZO"},
+            {"drug_name": "KEYTRUDA QLEX"},
+            {"drug_name": "Cladribine"},
+        ]:
+            record(DAILYMED, selectors)
+        return
+
     if folder.parent.name.startswith("biomcp-dailymed-batch"):
         names = ["INLEXZO", "KEYTRUDA QLEX", "KEYTRUDA", "Unituxin", "Cladribine",
                  "Cysview", "Mavenclad", "ADSTILADRIN", "TICE BCG"]
