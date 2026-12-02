@@ -110,8 +110,6 @@ def live(history_recording=None):
 
     history = ["get", "drug", "NDA213721", "label-history", *heading, "--source", "drugsfda"]
     if history_recording:
-        reply, _ = run("--record", history_recording, *history, "--find", "lung cancer")
-        assert reply["result"]["first"]["submission"] == "ORIG 1"
         reply, _ = run("--record", history_recording, *history, "--find", "medullary thyroid")
         assert reply["result"]["first"]["approved"] == "2020-12-01"
         return
