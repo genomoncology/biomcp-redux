@@ -42,3 +42,10 @@ steps:
       /status: complete
       /page/total: 2
       /result/items/*/gene_symbol: [FANCA, FANCM]
+  - run: [get, disease, Fanconi anemia, gene-validity, --source, clingen, --disable-sources, ols]
+    expect:
+      /status: partial
+      /page/total: 1
+      /result/items/*/gene_symbol: [FANCM]
+      /sources/*/notices/*/message:
+        includes: OLS could not check MONDO descendants (disabled).

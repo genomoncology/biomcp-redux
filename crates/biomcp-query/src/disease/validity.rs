@@ -57,16 +57,12 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
     let resolved = resolved.map(|card| DiseaseId::Concept(card.returned_id));
     // A checked MONDO mapping takes precedence so that both identifiers page the same rows.
     let exact = resolved.as_ref().unwrap_or_else(|| query.id());
-    let expanded = if query.source_title_prefix().is_none()
+    let (expanded, hierarchy_issue) = if query.source_title_prefix().is_none()
         && selected.iter().any(|source| !cx.fetch.disabled(*source))
     {
         descendants(cx, exact, deadline, &mut out)
     } else {
-        Ok(None)
-    };
-    let (expanded, hierarchy_issue) = match expanded {
-        Ok(found) => (found, None),
-        Err(error) => (None, status::reason(error)),
+        (None, None)
     };
     let lookup = match (query.source_title_prefix(), expanded.as_ref()) {
         (Some(prefix), _) => CurationLookup::TitlePrefix(prefix),
@@ -95,7 +91,7 @@ fn read(
     query: &DiseaseGet,
     selected: &[Source],
     lookup: CurationLookup<'_>,
-    hierarchy_issue: Option<Reason>,
+    hierarchy_issue: Option<String>,
     deadline: Deadline<'_>,
     out: &mut Outcome,
 ) {
@@ -131,8 +127,8 @@ fn read(
                     source.notices.push(order_notice(selected));
                 }
                 source.notices.extend(unlisted);
-                if let Some(reason) = hierarchy_issue {
-                    source.guide(format!("OLS could not check MONDO descendants ({reason})."));
+                if let Some(issue) = &hierarchy_issue {
+                    source.guide(issue.clone());
                 }
                 source.count = Some((rows.len() - before) as u64);
                 out.include_refusals(result.rows.refusals);
@@ -166,21 +162,44 @@ fn read(
     status::search_for(out, selected);
 }
 
+/// Reads the MONDO descendant set. When it cannot be used, the read falls back to exact matches,
+/// lists OLS among the sources, marks the reply partial and returns the reason for each publisher.
 fn descendants(
     cx: &Ctx<'_>,
     exact: &DiseaseId,
     deadline: Deadline<'_>,
     out: &mut Outcome,
-) -> Result<Option<ols::Descendants>, RequestError> {
+) -> (Option<ols::Descendants>, Option<String>) {
     let hierarchy_deadline = deadline.child(deadline.remaining() / IDENTITY_BUDGET_DIVISOR);
     let leg = cx.fetch.leg(&ols::SPEC, hierarchy_deadline).fresh(cx.fresh);
-    let found = ols::descendants(&leg, exact)?.filter(|found| !found.ids.is_empty());
-    if found.is_some() {
-        let source = status::source(Source::Ols, leg.finish(), None);
-        out.dropped |= source.state != SourceState::Ok;
-        out.sources.push(source);
+    let (found, error) = match ols::descendants(&leg, exact) {
+        Ok(found) => (found.filter(|found| found.total > 0), None),
+        Err(error) => (None, Some(error)),
+    };
+    if found.is_none() && error.is_none() {
+        return (None, None);
     }
-    Ok(found)
+    let source = status::source(Source::Ols, leg.finish(), error);
+    out.dropped |= source.state != SourceState::Ok;
+    let issue = match (&found, error) {
+        (_, Some(error)) => Some(match status::reason(error) {
+            Some(reason) => format!("OLS could not check MONDO descendants ({reason})."),
+            None => "OLS could not check MONDO descendants.".to_owned(),
+        }),
+        (Some(found), None) if found.ids.is_empty() => {
+            out.dropped = true;
+            Some(format!(
+                "{} has {} MONDO descendants, more than the {} one read expands. Query a narrower MONDO term for their curations.",
+                found.root,
+                found.total,
+                ols::MAX_DESCENDANTS
+            ))
+        }
+        _ => None,
+    };
+    out.sources.push(source);
+    let found = found.filter(|found| !found.ids.is_empty());
+    (found, issue)
 }
 
 fn scope_notice<'a>(

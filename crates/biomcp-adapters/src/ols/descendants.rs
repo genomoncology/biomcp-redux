@@ -6,13 +6,21 @@ use biomcp_types::{DiseaseId, DiseaseOntology, NumericDiseaseId, Source};
 use serde::Deserialize;
 use std::collections::BTreeSet;
 
+/// Most descendants one read expands. OLS serves 20 terms a page, so this caps a read at 25 pages;
+/// broader terms such as "cancer" would otherwise spend the read budget paging and expand only
+/// once their pages are cached.
+pub const MAX_DESCENDANTS: u64 = 500;
+
 /// The root and all descendant identifiers reported by MONDO through OLS.
 #[derive(Debug)]
 pub struct Descendants {
     /// The MONDO concept used for the lookup.
     pub root: String,
     /// Descendant CURIEs folded to the case used by the bundle index.
+    /// Empty when `total` exceeds [`MAX_DESCENDANTS`].
     pub ids: BTreeSet<String>,
+    /// Descendant count OLS reports for the root.
+    pub total: u64,
 }
 
 /// Read the complete MONDO descendant set for a MONDO ID or an unambiguous exact label.
@@ -29,8 +37,8 @@ pub fn descendants(leg: &Leg<'_>, id: &DiseaseId) -> Result<Option<Descendants>,
         },
         DiseaseId::SeerSite(_) => return Ok(None),
     };
-    let ids = pages(leg, &root)?;
-    Ok(Some(Descendants { root, ids }))
+    let (ids, total) = pages(leg, &root)?;
+    Ok(Some(Descendants { root, ids, total }))
 }
 
 fn exact_label(leg: &Leg<'_>, label: &str) -> Result<Option<Curie>, RequestError> {
@@ -75,7 +83,7 @@ fn exact_label(leg: &Leg<'_>, label: &str) -> Result<Option<Curie>, RequestError
         }))
 }
 
-fn pages(leg: &Leg<'_>, root: &str) -> Result<BTreeSet<String>, RequestError> {
+fn pages(leg: &Leg<'_>, root: &str) -> Result<(BTreeSet<String>, u64), RequestError> {
     let endpoint = SPEC
         .get("/api/ontologies/mondo/descendants")
         .fresh(Freshness::Days(1));
@@ -102,6 +110,9 @@ fn pages(leg: &Leg<'_>, root: &str) -> Result<BTreeSet<String>, RequestError> {
             .value;
         let page = reply.page;
         first.get_or_insert(page);
+        if page.total_elements > MAX_DESCENDANTS {
+            return Ok((BTreeSet::new(), page.total_elements));
+        }
         for term in reply
             .embedded
             .into_iter()
@@ -115,7 +126,7 @@ fn pages(leg: &Leg<'_>, root: &str) -> Result<BTreeSet<String>, RequestError> {
             break;
         }
     }
-    Ok(ids)
+    Ok((ids, first.map_or(0, |page| page.total_elements)))
 }
 
 #[derive(Deserialize)]

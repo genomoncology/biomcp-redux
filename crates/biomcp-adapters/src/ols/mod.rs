@@ -27,7 +27,7 @@ mod raw;
 mod search;
 mod xrefs;
 pub use ancestors::{Ancestors, ancestors};
-pub use descendants::{Descendants, descendants};
+pub use descendants::{Descendants, MAX_DESCENDANTS, descendants};
 pub use get::{Record, get};
 pub use map::components;
 pub use search::{SearchPage, search};
