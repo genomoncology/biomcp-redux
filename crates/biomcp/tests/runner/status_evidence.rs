@@ -56,9 +56,9 @@ pub(super) fn explains_failure(reply: &Value) -> bool {
 }
 
 fn uncovered_name(reply: &Value) -> bool {
-    reply.pointer("/query/source").and_then(Value::as_str) == Some(Source::Mychem.as_str())
+    super::source(reply.pointer("/query/source")) == Some(Source::Mychem)
         && super::source_rows(reply).iter().any(|row| {
-            row.get("source").and_then(Value::as_str) == Some(Source::Mychem.as_str())
+            super::source(row.get("source")) == Some(Source::Mychem)
                 && row
                     .get("retrieved_count")
                     .and_then(Value::as_u64)
@@ -90,7 +90,7 @@ fn unavailable_archive_version(reply: &Value) -> bool {
 fn missing_assertion_identity(reply: &Value) -> bool {
     // `variant::identity::missing` supplies the input-form problem. The conversion step
     // must target the same input, so unrelated identity diagnostics cannot cover the failure.
-    reply.pointer("/query/source").and_then(Value::as_str) == Some(Source::Erepo.as_str())
+    super::source(reply.pointer("/query/source")) == Some(Source::Erepo)
         && value_problem(
             reply,
             Source::Erepo,
@@ -154,7 +154,7 @@ pub(super) fn value_problem(
                     problem.source == source
                         && problem.code == ProblemCode::ValueUnknown
                         && problem.field.as_ref() == field
-                        && problem.record.as_ref().map(biomcp_types::Text::as_str) == record
+                        && problem.record.as_ref().map(|text| text.as_str()) == record
                 })
         })
 }

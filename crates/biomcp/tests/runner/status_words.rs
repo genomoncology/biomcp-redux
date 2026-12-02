@@ -187,7 +187,7 @@ fn names_source(selector: &Value, source: &str) -> bool {
     }
 }
 
-fn explained_skip(reply: &Value, row: &Value, source: &str, sources: &[Value]) -> bool {
+fn explained_skip(reply: &Value, row: &Value, skipped_name: &str, sources: &[Value]) -> bool {
     let reason = row.get("reason").and_then(Value::as_str);
     match (reply.get("schema").and_then(Value::as_str), reason) {
         (Some(ArticlePage::SCHEMA), Some("disabled")) => {
@@ -197,15 +197,18 @@ fn explained_skip(reply: &Value, row: &Value, source: &str, sources: &[Value]) -
                         && other
                             .get("source")
                             .and_then(Value::as_str)
-                            .is_some_and(|name| name != source && names_source(selected, name))
+                            .is_some_and(|name| {
+                                name != skipped_name && names_source(selected, name)
+                            })
                 })
             })
         }
-        (Some(PathwayPage::SCHEMA), Some("not-found")) if source == Source::Reactome.as_str() => {
+        (Some(PathwayPage::SCHEMA), Some("not-found"))
+            if source(row.get("source")) == Some(Source::Reactome) =>
+        {
             reply.pointer("/result/page/total").and_then(Value::as_u64) == Some(0)
                 && sources.iter().any(|row| {
-                    state(row) == Some("ok")
-                        && row.get("source").and_then(Value::as_str) == Some(Source::Hgnc.as_str())
+                    state(row) == Some("ok") && source(row.get("source")) == Some(Source::Hgnc)
                 })
                 && reply
                     .pointer("/query/gene")
@@ -216,6 +219,10 @@ fn explained_skip(reply: &Value, row: &Value, source: &str, sources: &[Value]) -
         }
         _ => false,
     }
+}
+
+fn source(value: Option<&Value>) -> Option<Source> {
+    value?.as_str()?.parse().ok()
 }
 
 fn state(row: &Value) -> Option<&str> {
