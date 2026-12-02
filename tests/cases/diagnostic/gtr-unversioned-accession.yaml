@@ -1,0 +1,38 @@
+{
+  "feature": "diagnostic-gtr",
+  "story": "An unversioned GTR accession currently returns a generic argument error and offers only help on both caller surfaces.",
+  "config": {
+    "mcp_tool_mode": "typed",
+    "mcp_typed_output_schema": true
+  },
+  "steps": [
+    {
+      "run": ["get", "diagnostic", "GTR000500168", "--source", "gtr"],
+      "exit": 2,
+      "offline": true,
+      "expect": {
+        "/error/code": "usage.arguments",
+        "/error/message": "error.option is not accepted with the other options as given; valid_values names every option involved",
+        "/error/valid_values": ["id", "--source"],
+        "/next": {"count": 1},
+        "/next/0/args": ["help", "get", "diagnostic"]
+      }
+    },
+    {
+      "mcp_call": {
+        "name": "diagnostic",
+        "arguments": {"action": "get", "get": {"id": "GTR000500168", "source": "gtr"}}
+      },
+      "is_error": true,
+      "offline": true,
+      "expect": {
+        "/error/code": "usage.arguments",
+        "/error/message": "error.option is not accepted with the other options as given; valid_values names every option involved",
+        "/error/valid_values": ["id", "--source"],
+        "/next": {"count": 1},
+        "/next/0/name": "help",
+        "/next/0/arguments/command": "get diagnostic"
+      }
+    }
+  ]
+}
