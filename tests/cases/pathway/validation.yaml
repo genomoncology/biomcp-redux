@@ -72,7 +72,7 @@
       "exit": 2,
       "is_error": true,
       "expect": {
-        "/error/message": {"includes": "only one section"},
+        "/error/message": "get pathway allows only one section. Use all to read genes and events together.",
         "/next/0/args": ["get", "pathway", "R-HSA-5693579", "all"]
       }
     }

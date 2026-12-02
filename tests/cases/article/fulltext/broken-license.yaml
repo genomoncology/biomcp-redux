@@ -27,8 +27,8 @@ steps:
       /sources/0/source: pmc-oa
       /sources/0/state: failed
       /sources/0/reason: bad-reply
-      /sources/0/notices/0/message:
-        includes: PMC Open Access
+      /sources/0/notices/*/message:
+        includes: BioMCP could not validate the PMC Open Access listing, article metadata or full-text files.
   - mcp_call:
       name: article
       arguments:

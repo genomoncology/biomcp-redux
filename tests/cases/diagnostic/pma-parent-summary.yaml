@@ -20,5 +20,8 @@ steps:
     expect:
       /error/code: usage.arguments
       /next/0/name: diagnostic
-      /next/0/arguments/get:
-        equals: {id: P170019, source: fda-pma, section: summary, find: tissue}
+      /next/0/arguments/get: {omits: [supplement]}
+      /next/0/arguments/get/id: P170019
+      /next/0/arguments/get/source: fda-pma
+      /next/0/arguments/get/section: summary
+      /next/0/arguments/get/find: tissue
