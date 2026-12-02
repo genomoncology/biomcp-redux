@@ -30,7 +30,7 @@ type Names = BTreeMap<String, (String, BTreeSet<String>)>;
 
 /// Each proprietary name, proper name and BLA in the shipped file.
 fn shipped_names() -> Result<Names, Box<dyn std::error::Error>> {
-    let seed = launch::checkout().join("../biomcp-adapters/src/purple_book/seed.csv");
+    let seed = launch::proof_input("crates/biomcp-adapters/src/purple_book/seed.csv");
     let mut reader = csv::ReaderBuilder::new()
         .has_headers(false)
         .flexible(true)

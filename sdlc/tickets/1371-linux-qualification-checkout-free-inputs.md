@@ -1,6 +1,7 @@
 # 1371 — linux-qualification-checkout-free-inputs
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 7975482b658f018d17e95b7fbb7d798c91034a2d
 
 Milestone: 10
 

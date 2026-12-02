@@ -1,7 +1,7 @@
 //! The published research skill as seen by stdio and HTTP MCP clients.
 use crate::runner::{
     http::Server,
-    launch::{Environment, checkout},
+    launch::{Environment, proof_input},
     mcp::{exchange_with_globals, request},
     transcript::trial,
 };
@@ -280,7 +280,7 @@ fn check_file(file: &Value, read: &Value, replies: &[Value]) -> Check {
 }
 
 fn use_cases() -> std::path::PathBuf {
-    checkout().join("../../skills/use-cases")
+    proof_input("skills/use-cases")
 }
 
 fn match_resources(reply: &Value, expected: BTreeSet<&str>) -> Check {
