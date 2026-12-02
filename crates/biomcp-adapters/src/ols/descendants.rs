@@ -7,6 +7,7 @@ use serde::Deserialize;
 use std::collections::BTreeSet;
 
 /// The root and all descendant identifiers reported by MONDO through OLS.
+#[derive(Debug)]
 pub struct Descendants {
     /// The MONDO concept used for the lookup.
     pub root: String,
