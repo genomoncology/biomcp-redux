@@ -49,7 +49,7 @@ impl Command {
             )?;
             outcome.diagnostic = Some(format!(
                 "Cannot install BioMCP guidance in {:?}: {}. Check the destination and choose a writable directory.",
-                directory.display().to_string(),
+                directory,
                 error.to_string().escape_default(),
             ));
             return Ok(outcome);

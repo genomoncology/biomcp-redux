@@ -262,7 +262,8 @@ fn get_sources(query: &GeneGet) -> Vec<biomcp_types::Source> {
 pub(super) fn absent_word(
     query: &GeneGet,
     items: &[GeneItem],
-) -> Option<(biomcp_types::SourceNotice, crate::next::Step)> {
+    source: &mut SourceOutcome,
+) -> Option<crate::next::Step> {
     if !items.iter().skip(1).any(|item| {
         item.status == biomcp_types::Status::Absent && matches!(item.input, GeneInput::Text(_))
     }) {
@@ -273,18 +274,16 @@ pub(super) fn absent_word(
         .map(|section| section.as_str())
         .collect::<Vec<_>>()
         .join(", ");
-    Some((
-        biomcp_types::SourceNotice::RequestGuidance {
-            data_date: None,
-            message: format!(
-                "Some gene IDs were absent. If you meant a section, use {sections}. Run biomcp help get gene."
-            ).into(),
-            retry_after_seconds: None,
-        },
-        crate::next::Step::new(
-            StepKind::Configure,
-            &[],
-            Action::QueryHelp(Request::GetGene(query.clone())),
-        ),
+    source.notices.push(biomcp_types::SourceNotice::RequestGuidance {
+        data_date: None,
+        message: format!(
+            "Some gene IDs were absent. If you meant a section, use {sections}. Run biomcp help get gene."
+        ).into(),
+        retry_after_seconds: None,
+    });
+    Some(crate::next::Step::new(
+        StepKind::Configure,
+        &[],
+        Action::QueryHelp(Request::GetGene(query.clone())),
     ))
 }

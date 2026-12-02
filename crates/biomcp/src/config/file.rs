@@ -47,7 +47,6 @@ enum ConfigScope {
 impl ConfigError {
     pub(crate) fn diagnostic(&self) -> Option<String> {
         let file = self.2.as_ref()?;
-        let path = file.path.display().to_string();
         let setting = if self.0 == "config.json" {
             String::new()
         } else {

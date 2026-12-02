@@ -37,10 +37,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
         Vec::new()
     };
     let mut hgnc = status::source(Source::Hgnc, leg.finish(), hgnc_error);
-    let help = next::absent_word(query, &items).map(|(notice, step)| {
-        hgnc.notices.push(notice);
-        step
-    });
+    let help = next::absent_word(query, &items, &mut hgnc);
     mark_stale_identity(hgnc.state, &mut items);
     let mut sources = vec![hgnc];
     let mut jobs = sections::jobs(cx, deadline, query, &genes, &mappings);

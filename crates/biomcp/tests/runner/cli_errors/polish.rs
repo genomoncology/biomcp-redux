@@ -4,7 +4,7 @@ use libtest_mimic::Trial;
 use serde_json::{Value, json};
 
 pub(super) fn trials() -> Vec<Trial> {
-    let mut trials = vec![
+    let trials = vec![
         trial("cli-errors/flag-like-gene-input", flag_like_input),
         trial("cli-errors/config-file-path", config_file),
         trial("cli-errors/empty-key-input", empty_key),
@@ -14,7 +14,7 @@ pub(super) fn trials() -> Vec<Trial> {
         trial("cli-errors/retired-cache-clear", cache_clear),
     ];
     #[cfg(unix)]
-    trials.extend(terminal::trials());
+    let trials = trials.into_iter().chain(terminal::trials()).collect();
     trials
 }
 
