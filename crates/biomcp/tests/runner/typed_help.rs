@@ -67,11 +67,19 @@ fn discovery_contract(single: &[Value], typed: &[Value]) -> Result<(), String> {
         .and_then(Value::as_array)
         .ok_or("single catalog")?;
     for name in ["search", "fetch"] {
-        let expected = original
+        let mut expected = original
             .iter()
             .find(|t| t.get("name") == Some(&json!(name)))
+            .cloned()
             .ok_or("research tool")?;
-        if !tools.contains(expected) {
+        let description = expected
+            .get_mut("description")
+            .ok_or("research description")?;
+        let original = description.as_str().ok_or("research description text")?;
+        *description = json!(format!(
+            "{original} Reply schemas: help or biomcp schema <id>."
+        ));
+        if !tools.contains(&expected) {
             return Err(format!("{name} contract changed"));
         }
     }
