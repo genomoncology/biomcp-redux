@@ -8,7 +8,7 @@ steps:
     expect: &labels
       /status: complete
       /page/returned: 3
-      /sources/0/notices/*/message: {includes: "name lookup unfinished; typed only"}
+      /sources/0/notices/*/message: {includes: "Name expansion timed out. Searched only the typed name."}
       /sources/1/source: mychem
       /sources/1/reason: deadline-exceeded
   - mcp_call:
