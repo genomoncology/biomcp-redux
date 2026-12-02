@@ -16,7 +16,7 @@ fn sync_result(leg: &Leg<'_>) -> Result<Mapped<SyncResult>, RequestError> {
     }
     Ok(Mapped {
         value: SyncResult {
-            data_date: report.seed_date.map(|date| date.to_string().into()),
+            data_date: None,
             snapshot: None,
             etag: None,
             last_modified: None,
