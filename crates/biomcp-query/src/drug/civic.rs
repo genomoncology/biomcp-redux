@@ -141,7 +141,15 @@ pub(super) fn matched_therapies(
     out.next.splice(0..0, reads);
     // Models read a complete reply as the whole answer; the unread therapies make it partial.
     if out.status() == biomcp_types::Status::Complete {
-        crate::status::item(out, true, false, true);
+        status::item(out, true, false, true);
+    }
+    if out.status() == biomcp_types::Status::Partial {
+        status::missing(
+            out,
+            biodata::text!("/result/identity/name_resolution/reason"),
+            Source::Civic,
+            None,
+        );
     }
 }
 

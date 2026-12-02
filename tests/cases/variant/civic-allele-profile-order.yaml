@@ -69,7 +69,7 @@
         "civic"
       ],
       "expect": {
-        "/status": "partial",
+        "/status": "complete",
         "/result/candidates/0/sections/civic/data/total": 1,
         "/result/candidates/0/sections/civic/data/profiles/0/record/id": "4324",
         "/result/candidates/0/sections/civic/data/profiles/0/compound": false,

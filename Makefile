@@ -132,6 +132,7 @@ endif
 
 reach-check:
 	cargo test --locked -p biomcp --test cases reach/ $(TEST_THREADS)
+	$(PYTHON) scripts/civic_reach.py --biomcp "$(BIOMCP_DEBUG)" --pinned
 
 .PHONY: rights
 rights:
@@ -197,6 +198,7 @@ script-tests:
 	$(PYTHON) scripts/test_cache_process_load.py
 	$(PYTHON) scripts/test_nightly_live_check.py
 	$(PYTHON) scripts/test_weekly_reach_census.py
+	$(PYTHON) scripts/test_civic_reach.py
 
 # Release fixtures use local files, stubs and loopback servers.
 RELEASE_TEST_SUITES = release.test_linux release.test_artifacts.ReleaseCommands \

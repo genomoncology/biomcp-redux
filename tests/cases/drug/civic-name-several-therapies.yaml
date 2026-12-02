@@ -20,6 +20,7 @@
         "/result/identity/id": "4287",
         "/result/identity/name_resolution/total": 2,
         "/status": "partial",
+        "/incomplete/*/at": {"includes": "/result/identity/name_resolution/reason"},
         "/result/identity/name_resolution/reason": "CIViC lists 2 therapies under this name, each with its own evidence and assertions; this reply reads therapy 4287 only and does not read therapy 2460; get each alternative to read the others",
         "/result/identity/name_resolution/alternatives/0/args": ["get", "drug", "2460", "civic", "--source", "civic"],
         "/result/civic/data/evidence/page/total": 3,

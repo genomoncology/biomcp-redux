@@ -114,26 +114,12 @@ pub(super) fn subject(
         return None;
     }
     match (compound, members.as_slice()) {
-        (Some(false), [member]) => member.subject.clone(),
+        (Some(false), [member]) => member.subject.clone().or_else(|| source_member(member, cx)),
         (Some(true), [_, ..]) => {
             let label = label?;
             let native = members
                 .iter()
-                .map(|member| {
-                    let id = cx.optional(
-                        "variants.id",
-                        Some(format!("civic:{}", member.record.id).parse()),
-                    )?;
-                    cx.optional(
-                        "variants.subject",
-                        Some(VariantRef::source_with_feature(
-                            id,
-                            member.feature.clone()?,
-                            member.feature_record.clone(),
-                            member.subject.clone().into_iter().collect(),
-                        )),
-                    )
-                })
+                .map(|member| source_member(member, cx))
                 .collect::<Option<Vec<_>>>()?;
             let expression = cx.required_field("rawName", raw_name.cloned().map(Field::Value))?;
             let expression = cx.optional(
@@ -152,6 +138,22 @@ pub(super) fn subject(
         }
         _ => None,
     }
+}
+// A native identity can name a variant even when CIViC supplies no protein form.
+fn source_member(member: &CivicMember, cx: &mut Problems) -> Option<VariantRef> {
+    let id = cx.optional(
+        "variants.id",
+        Some(format!("civic:{}", member.record.id).parse()),
+    )?;
+    cx.optional(
+        "variants.subject",
+        Some(VariantRef::source_with_feature(
+            id,
+            member.feature.clone()?,
+            member.feature_record.clone(),
+            member.subject.clone().into_iter().collect(),
+        )),
+    )
 }
 pub(super) fn record(id: u64, link: Option<&Text>, cx: &mut Problems) -> Option<SourceRecord> {
     let id = cx.optional("id", Some(Text::new(&id.to_string())))?;

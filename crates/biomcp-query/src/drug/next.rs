@@ -106,7 +106,7 @@ fn tumor(row: &DrugCivicClaim) -> Option<&Text> {
     row.claim
         .statement
         .as_ref()
-        .and_then(|s| s.condition.as_ref())
+        .and_then(|s| s.claim.condition.as_ref())
         .map(|c| &c.label)
         .or_else(|| {
             row.claim

@@ -237,6 +237,172 @@
       ],
       "type": "object"
     },
+    "Reply_CivicCommonStatement": {
+      "description": "A common statement with CIViC's relationship between the listed therapies.",
+      "properties": {
+        "allele_origin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Term"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source-stated origin."
+        },
+        "attribution": {
+          "$ref": "#/$defs/Reply_Attribution",
+          "description": "One source record and its provenance."
+        },
+        "citations": {
+          "description": "Source publications.",
+          "items": {
+            "$ref": "#/$defs/Reply_Pmid"
+          },
+          "type": "array"
+        },
+        "classification": {
+          "$ref": "#/$defs/Reply_Term",
+          "description": "Whole source classification label."
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Concept"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source disease or tumor context."
+        },
+        "criteria": {
+          "description": "Source criterion labels in source order.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "criteria_not_met": {
+          "description": "Criteria assessed and not met.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Direction"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source-stated assessment direction."
+        },
+        "gene_context": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_GeneRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source gene context."
+        },
+        "method": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Method"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source method."
+        },
+        "mode_of_inheritance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Term"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source inheritance mode."
+        },
+        "predicate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Predicate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source-stated relationship."
+        },
+        "proposition": {
+          "$ref": "#/$defs/Reply_Proposition",
+          "description": "Claim domain."
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Term"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source record status."
+        },
+        "strength": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Term"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source evidence level or review status."
+        },
+        "subject": {
+          "$ref": "#/$defs/Reply_Subject",
+          "description": "Source-owned subject reference."
+        },
+        "therapies": {
+          "description": "Source therapies in their native order.",
+          "items": {
+            "$ref": "#/$defs/Reply_Concept"
+          },
+          "type": "array"
+        },
+        "therapy_interaction_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Original CIViC therapy relationship. COMBINATION means given together, SUBSTITUTES means each taken alone, and SEQUENTIAL means given in order."
+        }
+      },
+      "required": [
+        "subject",
+        "proposition",
+        "classification",
+        "attribution"
+      ],
+      "type": "object"
+    },
     "Reply_CivicCondition": {
       "description": "Native disease fields remain independent when one value is malformed.",
       "properties": {
@@ -341,7 +507,7 @@
       "type": "string"
     },
     "Reply_CivicNativeClaim": {
-      "description": "Source facts retained without inventing a common-model subject or proposition.",
+      "description": "Facts as supplied by CIViC.",
       "properties": {
         "allele_origin": {
           "anyOf": [
@@ -416,7 +582,7 @@
       "type": "string"
     },
     "Reply_CivicStatement": {
-      "description": "One CIViC claim with native labels that exceed the common statement model.",
+      "description": "One CIViC claim with its native facts and common statement when available.",
       "properties": {
         "amp_level": {
           "anyOf": [
@@ -460,7 +626,7 @@
               "type": "null"
             }
           ],
-          "description": "Complete native claim facts when the common subject or proposition is unavailable."
+          "description": "Native claim facts when the common statement cannot represent the claim."
         },
         "record": {
           "$ref": "#/$defs/Reply_SourceRecord",
@@ -480,7 +646,7 @@
         "statement": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Statement"
+              "$ref": "#/$defs/Reply_CivicCommonStatement"
             },
             {
               "type": "null"
@@ -512,7 +678,7 @@
               "type": "null"
             }
           ],
-          "description": "Native relationship between therapies; the common statement cannot express it."
+          "description": "Original CIViC relationship between therapies."
         }
       },
       "required": [
@@ -3171,161 +3337,6 @@
       "required": [
         "start",
         "end"
-      ],
-      "type": "object"
-    },
-    "Reply_Statement": {
-      "description": "One source claim, kept in its own framework and context.",
-      "properties": {
-        "allele_origin": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Term"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source-stated origin."
-        },
-        "attribution": {
-          "$ref": "#/$defs/Reply_Attribution",
-          "description": "One source record and its provenance."
-        },
-        "citations": {
-          "description": "Source publications.",
-          "items": {
-            "$ref": "#/$defs/Reply_Pmid"
-          },
-          "type": "array"
-        },
-        "classification": {
-          "$ref": "#/$defs/Reply_Term",
-          "description": "Whole source classification label."
-        },
-        "condition": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Concept"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source disease or tumor context."
-        },
-        "criteria": {
-          "description": "Source criterion labels in source order.",
-          "items": {
-            "$ref": "#/$defs/Reply_Text"
-          },
-          "type": "array"
-        },
-        "criteria_not_met": {
-          "description": "Criteria assessed and not met.",
-          "items": {
-            "$ref": "#/$defs/Reply_Text"
-          },
-          "type": "array"
-        },
-        "direction": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Direction"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source-stated assessment direction."
-        },
-        "gene_context": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_GeneRef"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source gene context."
-        },
-        "method": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Method"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source method."
-        },
-        "mode_of_inheritance": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Term"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source inheritance mode."
-        },
-        "predicate": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Predicate"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source-stated relationship."
-        },
-        "proposition": {
-          "$ref": "#/$defs/Reply_Proposition",
-          "description": "Claim domain."
-        },
-        "status": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Term"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source record status."
-        },
-        "strength": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Term"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source evidence level or review status."
-        },
-        "subject": {
-          "$ref": "#/$defs/Reply_Subject",
-          "description": "Source-owned subject reference."
-        },
-        "therapies": {
-          "description": "Source therapies in their native order.",
-          "items": {
-            "$ref": "#/$defs/Reply_Concept"
-          },
-          "type": "array"
-        }
-      },
-      "required": [
-        "subject",
-        "proposition",
-        "classification",
-        "attribution"
       ],
       "type": "object"
     },

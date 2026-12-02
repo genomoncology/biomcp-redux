@@ -1,8 +1,9 @@
-"""Check observed CIViC replay reach and historical nightly eligibility."""
+"""Check CIViC replay reach and pinned or live release eligibility."""
 import argparse
 from collections import Counter
 import csv
 from email.utils import parsedate_to_datetime
+import gzip
 import io
 import json
 from pathlib import Path
@@ -17,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 from release.test_wait import machine_wait
 
 NIGHTLY = "https://civicdb.org/downloads/nightly/nightly-"
+PINNED = ROOT / "tests/fixtures/civic-reach"
 KINDS = ("gene_with_caid", "gene_without_caid", "factor", "fusion", "region")
 ROUTES = ("variant", "drug", "profile", "any")
 BUCKETS = ("all", "with_therapy", "without_therapy") + tuple(
@@ -56,6 +58,11 @@ def nightly(name):
     if not rows:
         raise ValueError(f"empty CIViC {name} export")
     return date, rows
+
+
+def pinned(name, release):
+    with gzip.open(release / f"{name}.tsv.gz", "rt", encoding="utf-8", newline="") as text:
+        return release.name, list(csv.DictReader(text, delimiter="\t"))
 
 
 def index(rows, key):
@@ -168,11 +175,11 @@ def profile_class(members):
     return kinds, allele
 
 
-def eligibility():
-    releases = [nightly(name) for name in ("ClinicalEvidence", "MolecularProfile", "Variant")]
+def eligibility(load):
+    releases = [load(name) for name in ("ClinicalEvidence", "MolecularProfile", "Variant")]
     dates = {date for date, _ in releases}
     if len(dates) != 1:
-        raise ValueError(f"CIViC nightly exports have different dates {sorted(dates)}")
+        raise ValueError(f"CIViC exports have different dates {sorted(dates)}")
     evidence = index(releases[0][1], "evidence_id")
     profiles = index(releases[1][1], "molecular_profile_id")
     variants = index(releases[2][1], "variant_id")
@@ -190,31 +197,44 @@ def eligibility():
             counts[bucket]["total"] += 1
             counts[bucket].update(route for route, ok in zip(ROUTES, (*eligible, any(eligible))) if ok)
     if not counts["all"]["total"]:
-        raise ValueError("CIViC nightly export contains no accepted evidence")
+        raise ValueError("CIViC export contains no accepted evidence")
     return {"release_date": dates.pop(), "buckets": counts}
 
 
-def regressions(current, floor):
+def regressions(current, floor, *, pinned):
     for bucket in BUCKETS:
-        live = current["buckets"][bucket]
+        measured = current["buckets"][bucket]
         minimum = floor["buckets"][bucket]
         for route in ROUTES:
-            if live[route] < minimum[route] or live[route] * minimum["total"] < minimum[route] * live["total"]:
-                yield f"nightly eligibility {bucket}/{route}: {live[route]}/{live['total']} below {minimum[route]}/{minimum['total']}"
+            count, target = measured[route], minimum[route]
+            total, baseline_total = measured["total"], minimum["total"]
+            if pinned:
+                if count < target or count * baseline_total < target * total:
+                    yield f"pinned eligibility {bucket}/{route}: {count}/{total} below {target}/{baseline_total}"
+            elif count < target:
+                yield f"nightly eligibility {bucket}/{route}: {count} below reachable count {target}"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--biomcp", type=Path, required=True)
     parser.add_argument("--report-only", action="store_true", help="measure without applying a floor")
-    parser.add_argument("--replay-only", action="store_true", help="check the observed cohort offline")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--replay-only", action="store_true", help="check only the observed cohort offline")
+    mode.add_argument("--pinned", action="store_true", help="check the recorded release offline")
     args = parser.parse_args()
     observed, failures = observe_reach(args.biomcp.resolve())
     result = {"observed_reach": observed}
     if not args.replay_only and (not failures or args.report_only):
-        result["nightly_eligibility"] = eligibility()
         floor = json.loads(Path(__file__).with_name("civic_reach_floor.json").read_text())
-        failures.extend(regressions(result["nightly_eligibility"], floor))
+        if args.pinned:
+            folder = PINNED / floor["release_date"]
+            current = eligibility(lambda name: pinned(name, folder))
+            result["pinned_eligibility"] = current
+        else:
+            current = eligibility(nightly)
+            result["nightly_eligibility"] = current
+        failures.extend(regressions(current, floor, pinned=args.pinned))
     print(json.dumps(result, separators=(",", ":")))
     if failures and not args.report_only:
         parser.exit(1, "\n".join(failures) + "\n")

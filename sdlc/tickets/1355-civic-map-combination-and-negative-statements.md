@@ -1,6 +1,7 @@
 # 1355 — civic-map-combination-and-negative-statements
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 8122c808f5207a7447ebeb637c1a2c40eefb7269
 
 Milestone: 10
 

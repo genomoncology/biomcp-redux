@@ -20,12 +20,12 @@
         "2"
       ],
       "expect": {
-        "/status": "partial",
+        "/status": "complete",
         "/result/candidates/0/sections/civic/data/profiles/0/record/id": "591",
         "/result/candidates/0/sections/civic/data/profiles/0/label": "SRSF2 MUTATION",
         "/result/candidates/0/sections/civic/data/profiles/0/evidence_page/total": 1,
         "/result/candidates/0/sections/civic/data/profiles/0/statements/0/record/id": "EID1514",
-        "/result/candidates/0/sections/civic/data/profiles/0/statements/0/native/condition/label": "Acute Myeloid Leukemia"
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/0/statement/condition/label": "Acute Myeloid Leukemia"
       }
     },
     {
@@ -42,7 +42,7 @@
         "2"
       ],
       "expect": {
-        "/status": "partial",
+        "/status": "complete",
         "/result/candidates/0/sections/civic/data/profiles/0/record/id": "591",
         "/result/candidates/0/sections/civic/data/profiles/0/statements/0/record/id": "EID1514"
       }
