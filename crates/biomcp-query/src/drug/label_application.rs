@@ -118,6 +118,7 @@ fn read_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
     let none = matches!(&found.body, ReplyData::DrugPage { body: Some(page), .. } if page.total == Some(0));
     let Some(label) = label.filter(|_| read) else {
         if read && none {
+            no_label(cx, query, &mut found);
             let application = match query.native_input() {
                 Ok(application) => application,
                 Err(_) => return vec![super::rejected_input(query.source(), "input", found)],
@@ -130,7 +131,6 @@ fn read_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
             ) {
                 return recovered;
             }
-            no_label(cx, query, &mut found);
         } else {
             choices(queries, &mut found);
         }
