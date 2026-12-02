@@ -21,7 +21,7 @@ pub(super) fn trials() -> Vec<Trial> {
         }));
         trials.push(trial(format!("cli-errors/config-{format}"), move || {
             let env = Environment::new()?;
-            env.config(&json!({"command_timeout_seconds": 0}))?;
+            env.config(&json!({"command_timeout_seconds": "invalid"}))?;
             reply(
                 &env,
                 &["health"],
