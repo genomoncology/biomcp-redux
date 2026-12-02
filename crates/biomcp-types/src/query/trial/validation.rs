@@ -49,6 +49,11 @@ impl TryFrom<Fields> for TrialSearch {
             return Err(QueryInvalid::new(&["updated_since", "updated_until"]));
         }
         validate_location(&f)?;
+        // ClinicalTrials.gov refuses a space before the unit, as in `100 mi`.
+        if let Some(distance) = &mut f.distance {
+            *distance = Text::new(&distance.as_str().split_whitespace().collect::<String>())
+                .map_err(|_| QueryInvalid::new(&["distance"]))?;
+        }
         if f.sponsor_role.is_some() && f.sponsor.is_none() {
             // Name the missing --sponsor, not the role, as the argument to fix.
             return Err(QueryInvalid::new(&["sponsor", "sponsor_role"]));

@@ -38,7 +38,52 @@
         "/result/source_updated/timezone": "in-value"
       },
       "max_bytes": 6409
+    },
+    {
+      "run": [
+        "search",
+        "trial",
+        "--condition",
+        "melanoma",
+        "--lat",
+        "42.3601",
+        "--lon",
+        "-71.0589",
+        "--distance",
+        "50 mi"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 424,
+        "/query/distance": "50mi",
+        "/result/items/0/nct_id": "NCT05355701"
+      }
+    },
+    {
+      "mcp_call": {
+        "name": "trial",
+        "arguments": {
+          "action": "search",
+          "search": {
+            "condition": [
+              "melanoma"
+            ],
+            "lat": "42.3601",
+            "lon": "-71.0589",
+            "distance": "50 mi"
+          }
+        }
+      },
+      "expect": {
+        "/status": "complete",
+        "/page/total": 424,
+        "/query/distance": "50mi",
+        "/result/items/0/nct_id": "NCT05355701"
+      }
     }
   ],
-  "harvest": "Required-provenance exception measured by j10455: 5362 bytes minus 2057 bytes for exact source parameters, processing timestamp, attribution, row URLs, update dates and intervention names leaves 3305 bytes; comparable 0.9 output was 4534 bytes. Preserve every required fact. Bound-continuation change adds 46 bytes for one versioned store capability replacing the 39-character source token; retain the previous measured ceiling headroom."
+  "harvest": "Required-provenance exception measured by j10455: 5362 bytes minus 2057 bytes for exact source parameters, processing timestamp, attribution, row URLs, update dates and intervention names leaves 3305 bytes; comparable 0.9 output was 4534 bytes. Preserve every required fact. Bound-continuation change adds 46 bytes for one versioned store capability replacing the 39-character source token; retain the previous measured ceiling headroom.",
+  "config": {
+    "mcp_tool_mode": "typed"
+  }
 }
