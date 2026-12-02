@@ -1,6 +1,6 @@
 # Why BioMCP developers' focused checks pass and the landing gate then fails
 
-Scope: BioMCP core (genomoncology/biomcp-redux), `make landing-gate` runs from 2026-12-01 08:20 to 2026-12-02 19:00 (jobs j51800 and later), read from `pm job show`, `pm job log` and `pm inbox --all`. Rules read: `sdlc/plan.md` on origin/main (line 25, "How this queue checks and lands work"), `AGENTS.md` line 5, `scripts/landing_gate.py`, the `Makefile`, and the shared skills `developer.md`, `reviewer.md` and `build-efficiency.md` in repos/agents.
+Scope: BioMCP core, `make landing-gate` runs from 2026-12-01 08:20 to 2026-12-02 19:00 (jobs j51800 and later), read from `pm job show`, `pm job log` and `pm inbox --all`. Rules read: `sdlc/plan.md` on origin/main (line 25, "How this queue checks and lands work"), `AGENTS.md` line 5, `scripts/landing_gate.py`, the `Makefile`, and the shared skills `developer.md`, `reviewer.md` and `build-efficiency.md` in repos/agents.
 
 ## What keeps happening
 
