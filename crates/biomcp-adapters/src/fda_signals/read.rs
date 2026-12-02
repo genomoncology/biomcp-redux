@@ -207,12 +207,16 @@ fn report_rows(
     if report.archived && !report.path.starts_with('/') && !report.path.starts_with(SPEC.base) {
         return archive::table(leg, report, matches!(access, Access::Cached));
     }
-    let read = |child, cache_only| page_rows(child, &report.path, &report.quarter, cache_only);
     if matches!(access, Access::Direct) {
-        read(leg, false)
+        page_rows(leg, &report.path, &report.quarter, false)
     } else {
         leg.dependency(&SPEC, PAGE_WAIT, |child| {
-            read(child, matches!(access, Access::Cached))
+            page_rows(
+                child,
+                &report.path,
+                &report.quarter,
+                matches!(access, Access::Cached),
+            )
         })
     }
 }
