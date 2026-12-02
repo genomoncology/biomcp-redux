@@ -3,7 +3,7 @@ use super::{launch::Environment, transcript::trial};
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 
-type Check = Result<(), Box<dyn std::error::Error>>;
+type Check = Result<(), libtest_mimic::Failed>;
 
 pub(super) fn trials() -> Vec<Trial> {
     let mut trials = Vec::new();
