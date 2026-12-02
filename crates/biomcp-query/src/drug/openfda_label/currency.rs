@@ -99,13 +99,13 @@ pub(super) fn search(
 
 /// Share a product listing across rows of that name and an exact lookup across repeated IDs.
 #[derive(Default)]
-struct PageChecks<'a> {
+struct PageChecks {
     counts: BTreeMap<String, usize>,
     names: BTreeMap<String, Result<Option<Vec<CurrentLabel>>, RequestError>>,
-    sets: BTreeMap<&'a DrugId, Result<Option<bool>, RequestError>>,
+    sets: BTreeMap<String, Result<Option<bool>, RequestError>>,
 }
 
-impl<'a> PageChecks<'a> {
+impl PageChecks {
     fn new(items: &[DrugHeader]) -> Self {
         let mut checks = Self::default();
         for name in items.iter().filter_map(|item| item.name.as_ref()) {
@@ -117,11 +117,7 @@ impl<'a> PageChecks<'a> {
         checks
     }
 
-    fn listed(
-        &mut self,
-        leg: &Leg<'_>,
-        item: &'a DrugHeader,
-    ) -> Result<Option<bool>, RequestError> {
+    fn listed(&mut self, leg: &Leg<'_>, item: &DrugHeader) -> Result<Option<bool>, RequestError> {
         if let Some(name) = &item.name {
             let key = name.as_str().to_lowercase();
             if self.counts.get(&key).is_some_and(|count| *count > 1) {
@@ -138,7 +134,7 @@ impl<'a> PageChecks<'a> {
             }
         }
         // A name listing can omit a set filed under another name. Confirm misses by set ID.
-        *self.sets.entry(&item.id).or_insert_with(|| {
+        *self.sets.entry(item.id.to_string()).or_insert_with(|| {
             current(leg, Filter::Set(&item.id)).map(|rows| rows.map(|rows| !rows.is_empty()))
         })
     }
