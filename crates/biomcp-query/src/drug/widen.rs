@@ -214,3 +214,6 @@ fn label_lookup_timed_out<S>(query: &DrugSearch, saved: &Saved<S>, out: &Outcome
             .iter()
             .all(|lookup| lookup.reason == Some(Reason::DeadlineExceeded))
 }
+
+#[cfg(test)]
+mod tests;
