@@ -107,6 +107,7 @@ fn checked_search_rejects_cross_source_selectors_before_io() {
 #[test]
 fn checked_get_keeps_base_supplement_and_section_scope() {
     for query in [
+        json!({"source":"gtr","id":"GTR000006692"}),
         json!({"source":"gtr","id":"GTR000006692.3","section":"genes"}),
         json!({"source":"gtr","id":"GTR000006692.3","section":"conditions"}),
         json!({"source":"gtr","id":"GTR000006692.3","section":"methods"}),
@@ -124,7 +125,7 @@ fn checked_get_keeps_base_supplement_and_section_scope() {
     }
     for query in [
         json!({"id":"GTR000006692.3"}),
-        json!({"source":"gtr","id":"GTR000006692"}),
+        json!({"source":"gtr","id":"GTR000006692.0"}),
         json!({"source":"gtr","id":"GTR000006692.3","section":"all"}),
         json!({"source":"gtr","id":"GTR000006692.3","supplement":"S020"}),
         json!({"source":"who-ivd","id":"0999-999-99","section":"genes"}),
