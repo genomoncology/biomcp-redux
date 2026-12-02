@@ -32,9 +32,15 @@ fn check(output: &std::process::Output, exit: i32, text: &str) -> Check {
 
 fn flag_like_input() -> Check {
     let env = Environment::new()?;
+    let proxy = std::net::TcpListener::bind("127.0.0.1:0")?;
+    proxy.set_nonblocking(true)?;
+    env.config(&json!({
+        "proxy": format!("http://{}", proxy.local_addr()?),
+        "command_timeout_seconds": 1
+    }))?;
     for (words, invalid) in [
-        (vec!["get", "gene", "-", "--offline"], "-"),
-        (vec!["get", "gene", "--offline", "--", "--unknown"], "--unknown"),
+        (vec!["get", "gene", "-"], "-"),
+        (vec!["get", "gene", "--", "--unknown"], "--unknown"),
     ] {
         let output = run(&env, &words)?;
         let value: Value = serde_json::from_slice(&output.stdout)?;
@@ -44,7 +50,10 @@ fn flag_like_input() -> Check {
             return Err(format!("expected usage refusal for {invalid:?}: {value}").into());
         }
     }
-    Ok(())
+    match proxy.accept() {
+        Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => Ok(()),
+        _ => Err("invalid gene input reached the proxy".into()),
+    }
 }
 
 fn config_file() -> Check {
@@ -100,7 +109,9 @@ fn cache_clear() -> Check {
 mod terminal {
     use super::{Check, Environment, check, trial};
     use libtest_mimic::Trial;
-    use std::{fs::File, process::Stdio};
+    use crate::runner::network_stub::{self, Stub};
+    use serde_json::json;
+    use std::{fs::File, process::Stdio, sync::mpsc, time::Duration};
 
     pub(super) fn trials() -> [Trial; 2] {
         [
@@ -118,7 +129,8 @@ mod terminal {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()?;
-        std::io::Write::write_all(&mut File::from(terminal.master), b"\x04")?;
+        let mut master = File::from(terminal.master);
+        std::io::Write::write_all(&mut master, b"\x04")?;
         let output = command.wait_with_output(child)?;
         check(&output, 0, "waiting for MCP requests")?;
         if !output.stdout.is_empty() || output.stderr.iter().filter(|&&b| b == b'\n').count() != 1 {
@@ -129,14 +141,26 @@ mod terminal {
 
     fn download() -> Check {
         let env = Environment::new()?;
-        let replay = crate::runner::response_cases::replay(&env, Some("gene/main"), false)?;
-        let mut args = env.globals(replay.as_deref(), false);
-        args.extend(["get".into(), "gene".into(), "BRAF".into()]);
+        let (hold, held) = mpsc::channel::<()>();
+        let peer = Stub::for_source("storage.googleapis.com", "text/tab-separated-values", move |request| {
+            let withdrawn = request.contains("withdrawn.txt");
+            if !withdrawn {
+                // Keep the first download in progress past the notice threshold.
+                let _ = held.recv_timeout(Duration::from_secs(2));
+            }
+            network_stub::body(withdrawn)
+        })?;
+        let ca = env.root().join("ca.pem");
+        std::fs::write(&ca, &peer.certificate)?;
+        env.config(&json!({"proxy":format!("http://{}",peer.address),"ca_bundle":ca}))?;
+        let args = ["search", "gene", "BRAF"].map(str::to_owned);
         let terminal = nix::pty::openpty(None, None)?;
         let mut command = env.command(env!("CARGO_BIN_EXE_biomcp"), &args);
         let first = command.stdin(File::from(terminal.slave)).output()?;
         check(&first, 0, "First-time download")?;
         let warm = command.output()?;
+        drop(hold);
+        peer.finish()?;
         if first.stderr.iter().filter(|&&b| b == b'\n').count() != 1
             || !warm.status.success()
             || !warm.stderr.is_empty()

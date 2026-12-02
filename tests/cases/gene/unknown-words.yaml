@@ -18,6 +18,9 @@
         "/result/items/1/input": "bogussection",
         "/result/items/1/status": "absent",
         "/next/0/args": ["help", "get", "gene"],
+        "/sources/0/notices/*/message": {
+          "includes": "Some gene IDs were absent. If you meant a section, use protein, civic, clingen, gencc, clinvar, constraint, expression, pathways, oncokb, all. Run biomcp help get gene."
+        },
         "": {"omits": ["incomplete"]}
       }
     },
