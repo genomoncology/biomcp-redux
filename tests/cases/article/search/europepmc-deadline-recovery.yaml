@@ -9,6 +9,8 @@ steps:
       /status: failed
       /sources/0/source: europepmc
       /sources/0/reason: deadline-exceeded
+      /sources/0/notices/*/message:
+        includes: The Europe PMC search exceeded BioMCP's wait limit before a usable reply arrived.
       /next/0/args:
         includes_all_of: [search, article, tebentafusp, --source, pubmed, --exact-term, --limit, "3"]
         excludes: europepmc

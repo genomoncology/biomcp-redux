@@ -109,16 +109,16 @@ fn limit() -> u32 {
 crate::query::validation::checked_query!(OrganizationSearch, Fields);
 impl TryFrom<Fields> for OrganizationSearch {
     type Error = QueryInvalid;
-    fn try_from(v: Fields) -> Result<Self, Self::Error> {
+    fn try_from(mut v: Fields) -> Result<Self, Self::Error> {
         if !(1..=50).contains(&v.limit) {
             return Err(QueryInvalid::new(&["limit"]));
         }
-        validate_radius(&v)?;
+        validate_radius(&mut v)?;
         Ok(Self(v))
     }
 }
-fn validate_radius(v: &Fields) -> Result<(), QueryInvalid> {
-    match (&v.lat, &v.lon, &v.distance) {
+fn validate_radius(v: &mut Fields) -> Result<(), QueryInvalid> {
+    match (&v.lat, &v.lon, &mut v.distance) {
         (None, None, None) => Ok(()),
         (Some(lat), Some(lon), Some(distance)) => {
             let lat = lat
@@ -131,13 +131,10 @@ fn validate_radius(v: &Fields) -> Result<(), QueryInvalid> {
                 .parse::<f64>()
                 .ok()
                 .filter(|n| (-180.0..=180.0).contains(n));
-            let distance = distance
-                .as_str()
-                .strip_suffix("mi")
-                .or_else(|| distance.as_str().strip_suffix("km"))
-                .and_then(|n| n.parse::<f64>().ok())
-                .filter(|n| n.is_finite() && *n > 0.0);
-            if lat.is_none() || lon.is_none() || distance.is_none() {
+            if lat.is_none()
+                || lon.is_none()
+                || super::trial::validation::normalize_radius(distance).is_err()
+            {
                 return Err(QueryInvalid::new(&["lat", "lon", "distance"]));
             }
             Ok(())

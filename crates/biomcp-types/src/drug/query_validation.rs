@@ -24,22 +24,9 @@ pub(super) fn validate_sections(fields: &GetFields) -> Result<(), QueryInvalid> 
     }
     let approvals = fields.source == Some(DrugSource::Drugsfda)
         && fields.section.as_ref() == [DrugSection::Approvals];
-    let held = !fields.section.is_empty()
-        && fields.section.iter().all(|section| {
-            matches!(
-                section,
-                DrugSection::Approvals
-                    | DrugSection::Interactions
-                    | DrugSection::Label
-                    | DrugSection::Regulatory
-                    | DrugSection::Xrefs
-                    | DrugSection::EssentialMedicines
-            )
-        });
-    let most = if held { crate::HELD_PAGE_MAX } else { 50 };
     if fields
         .section_limit
-        .is_some_and(|n| !(1..=most).contains(&n))
+        .is_some_and(|n| !(1..=section_limit(fields)).contains(&n))
     {
         return Err(QueryInvalid::new(&["section_limit"]));
     }
@@ -79,6 +66,29 @@ pub(super) fn validate_sections(fields: &GetFields) -> Result<(), QueryInvalid> 
     }
     Ok(())
 }
+fn section_limit(fields: &GetFields) -> u32 {
+    let held = !fields.section.is_empty()
+        && fields.section.iter().all(|section| {
+            matches!(
+                section,
+                DrugSection::Approvals
+                    | DrugSection::Interactions
+                    | DrugSection::Label
+                    | DrugSection::Regulatory
+                    | DrugSection::Xrefs
+                    | DrugSection::EssentialMedicines
+            )
+        });
+    let civic_claims = fields.source == Some(DrugSource::Civic)
+        && fields.section.as_ref() == [DrugSection::Civic]
+        && fields.civic_kind.is_some();
+    if held || civic_claims {
+        crate::HELD_PAGE_MAX
+    } else {
+        50
+    }
+}
+
 fn validate_label_options(fields: &GetFields) -> Result<(), QueryInvalid> {
     let options = (
         &*fields.find,

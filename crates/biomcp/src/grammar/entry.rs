@@ -95,11 +95,14 @@ pub(super) fn argument<'a>(command: &'a Command, word: &str) -> Option<(&'a clap
     command
         .get_arguments()
         .find(|arg| {
-            name.strip_prefix("--")
-                .is_some_and(|name| arg.get_long() == Some(name))
-                || name.strip_prefix('-').is_some_and(|name| {
-                    name.len() == 1 && arg.get_short().is_some_and(|short| name.starts_with(short))
-                })
+            name.strip_prefix("--").is_some_and(|name| {
+                arg.get_long() == Some(name)
+                    || arg
+                        .get_all_aliases()
+                        .is_some_and(|aliases| aliases.contains(&name))
+            }) || name.strip_prefix('-').is_some_and(|name| {
+                name.len() == 1 && arg.get_short().is_some_and(|short| name.starts_with(short))
+            })
         })
         .map(|arg| (arg, inline))
 }

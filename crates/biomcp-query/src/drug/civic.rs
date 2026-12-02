@@ -183,7 +183,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
                 incomplete |= stream
                     .records
                     .iter()
-                    .any(|row| row.claim.statement_unmapped);
+                    .any(|row| row.claim.mapping_incomplete(&out.problems));
                 if let Some(next) = &stream.page.next {
                     out.next.push(crate::next::Step::run(
                         StepKind::Page,

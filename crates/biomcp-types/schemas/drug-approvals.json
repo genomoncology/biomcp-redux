@@ -841,7 +841,7 @@
           "x-positional": 1
         },
         "section_limit": {
-          "description": "Page size. History reads up to 10 PDFs in order. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines. Else 50.",
+          "description": "Page size. History: up to 10 PDFs. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines, CIViC claims. Else 50.",
           "format": "uint32",
           "maximum": 200,
           "minimum": 1,

@@ -59,9 +59,6 @@ def inventory(root):
             continue
         relative = path.relative_to(directory).as_posix()
         licenses = list(recorded_licenses(record))
-        for license_code in licenses:
-            if license_code not in ALLOWED:
-                raise ValueError(f"{relative}: disallowed article fixture license: {license_code}")
         identity = re.search(r"(?:PMC|PPR)[0-9]+", url)
         origin = origins.get(identity[0]) if identity else None
         # Only the retained generated PDF stub may bypass article licensing.
@@ -79,6 +76,15 @@ def inventory(root):
             exchange["body"]["kind"] == "sidecar" or "<article" in str(exchange["body"].get("value", ""))
             for exchange in record["exchanges"]
         )
+        # A missing license is evidence of a refusal only on a PMC metadata-only replay.
+        metadata = pmc and re.fullmatch(
+            r"https://pmc-oa-opendata\.s3\.amazonaws\.com/(PMC\d+\.\d+)/\1\.json", url
+        ) and all(exchange["body"]["kind"] == "json" for exchange in record["exchanges"])
+        for license_code in licenses:
+            if license_code is None and metadata and not article:
+                continue
+            if license_code not in ALLOWED:
+                raise ValueError(f"{relative}: disallowed article fixture license: {license_code}")
         if article and not origin and not generated_publisher:
             raise ValueError(f"{relative}: article capture has no recorded reuse license")
         label = origin["license"] if origin else "no article bytes"

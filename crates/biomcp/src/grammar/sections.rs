@@ -98,18 +98,33 @@ pub(super) fn fix(verb: &str, entity: &str, value: &Value) -> Option<super::Pars
     let valid = |word: &str| words.iter().any(|known| known.as_str() == word);
     let (word, mut candidate) = wrong_word(value, property, &valid)?;
     replace(verb, entity, &schema, &word, candidate.as_object_mut()?)?;
-    refusal((verb, entity), &schema, &candidate)
+    refusal(
+        (verb, entity),
+        &schema,
+        &candidate,
+        ErrorMessage::ArgumentValue,
+    )
 }
 
 /// Refuse a label read that names a label heading as a second section.
 pub(super) fn label(verb: &str, entity: &str, value: &Value) -> Option<super::ParseInvalid> {
     let schema = super::validation::schema(verb, entity)?;
     let candidate = label_word(&schema, value)?;
-    refusal((verb, entity), &schema, &candidate)
+    refusal(
+        (verb, entity),
+        &schema,
+        &candidate,
+        ErrorMessage::ArgumentValue,
+    )
 }
 
 /// The section refusal whose next call is the checked candidate.
-fn refusal(path: (&str, &str), schema: &Value, candidate: &Value) -> Option<super::ParseInvalid> {
+fn refusal(
+    path: (&str, &str),
+    schema: &Value,
+    candidate: &Value,
+    message: ErrorMessage,
+) -> Option<super::ParseInvalid> {
     let property = schema.get("properties")?.get("section")?;
     let next = vec![super::positional::complete(path, schema, candidate)?];
     let argument = if property.get("x-positional").is_some() {
@@ -121,7 +136,7 @@ fn refusal(path: (&str, &str), schema: &Value, candidate: &Value) -> Option<supe
         argument: None,
         usage: Some(UsageError::Arguments(UsageArguments {
             argument: Some(argument.into()),
-            message: Some(ErrorMessage::ArgumentValue),
+            message: Some(message),
             valid_values: super::validation::accepted(schema, property),
             next,
         })),
@@ -287,6 +302,45 @@ fn heading(word: &str) -> Option<&'static str> {
         .filter(|heading| heading.starts_with(&prefix) && !heading.ends_with("_table"));
     let first = matches.next()?;
     matches.next().is_none().then_some(*first)
+}
+
+/// A pathway accepts one section selector; the existing all section reads both relations.
+pub(super) fn pathway_multiple(
+    root: &Command,
+    command: &Command,
+    args: &[OsString],
+) -> Option<super::ParseInvalid> {
+    let (mut kept, words) = super::positional::split(root, command, "get", "pathway", args)?;
+    let [id, first, second] = words.as_slice() else {
+        return None;
+    };
+    if !matches!(
+        id.parse::<biodata::PathwayId>().ok()?,
+        biodata::PathwayId::Reactome(_)
+    ) || !((first.eq_ignore_ascii_case("genes") && second.eq_ignore_ascii_case("events"))
+        || (first.eq_ignore_ascii_case("events") && second.eq_ignore_ascii_case("genes")))
+    {
+        return None;
+    }
+    kept.extend([id.as_str().into(), "all".into()]);
+    let schema = super::validation::schema("get", "pathway")?;
+    let matches = root
+        .clone()
+        .try_get_matches_from(std::iter::once(OsString::from("biomcp")).chain(kept))
+        .ok()?;
+    let matches = matches
+        .subcommand_matches("get")?
+        .subcommand_matches("pathway")?;
+    let mut candidate = super::request_arguments("get", "pathway", matches).ok()?;
+    let fields = candidate.as_object_mut()?;
+    fields.remove("section_offset");
+    fields.remove("pool");
+    refusal(
+        ("get", "pathway"),
+        &schema,
+        &candidate,
+        ErrorMessage::PathwayMultipleSections,
+    )
 }
 
 /// A section word typed after a record word that took the section's place, as in

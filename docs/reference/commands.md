@@ -382,7 +382,7 @@ Paging: --limit and --offset.
 
 - `--city`: Source organization city. Value form: string; example: --city Boston.
 - `--country`: Source organization country. Value form: string; example: --country 'United States'.
-- `--distance`: Positive radius with explicit mi or km units. Value form: string; example: --distance 10mi.
+- `--distance`: Positive radius with explicit mi or km units. Value form: string; example: --distance '10 mi'.
 - `--family`: Source organization family. Value form: string; example: --family 'Dana-Farber/Harvard Cancer Center'.
 - `--lat`: Radius center latitude in degrees; requires lon and distance. Value form: string; example: --lat 42.3469.
 - `--limit`: Five headers by default, at most fifty. Value form: integer; example: --limit 5.
@@ -3520,7 +3520,7 @@ Options:
           Application product number. Only with --source drugsfda. Only with section approvals.
 
       --section-limit <section_limit>
-          Page size. History reads up to 10 PDFs in order. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines. Else 50.
+          Page size. History: up to 10 PDFs. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines, CIViC claims. Else 50.
 
       --section-offset <section_offset>
           Zero-based section offset. History needs --every-version or --limit.
@@ -3570,7 +3570,7 @@ Only with section interactions. Value form: string; example: --partner DDInter90
 - `--product-number`: Application product number. Only with --source drugsfda. Only with section approvals. Value form: string; example: --product-number 001.
 - `section`: Source sections.
 Form: get drug INPUT SECTION...; not --section.
-- `--section-limit`: Page size. History reads up to 10 PDFs in order. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines. Else 50. Value form: integer; example: --section-limit 2.
+- `--section-limit`: Page size. History: up to 10 PDFs. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines, CIViC claims. Else 50. Value form: integer; example: --section-limit 2.
 - `--section-offset`: Zero-based section offset. History needs --every-version or --limit. Value form: integer; example: --section-offset 35.
 - `--source`: Omit to infer the source from the section. Identity and mixed sections default to MyChem. Value form: string; example: --source ema.
 
@@ -5895,7 +5895,7 @@ Arguments:
           Local source bundle to synchronize.
 
           [default: hgnc]
-          [possible values: hgnc, clingen, gencc, wikipathways, cbioportal-studies, ema, ddinter, who-pq, gtr, who-ivd, fda-cdx, orphadata, purple-book, gnomad-constraint-v4.0, gnomad-constraint-v4.1]
+          [possible values: hgnc, clingen, gencc, wikipathways, cbioportal-studies, ema, ddinter, who-pq, gtr, who-ivd, fda-cdx, orphadata, purple-book, gnomad-constraint-v4.0, gnomad-constraint-v4.1, fda-safety-signals]
 
 Options:
       --file <PATH>
@@ -9845,6 +9845,7 @@ Commands:
   purple-book
   gnomad-constraint-v4.0
   gnomad-constraint-v4.1
+  fda-safety-signals
 
 Options:
       --format <format>
@@ -10447,6 +10448,44 @@ Options:
 ```
 
 Describe help sync gnomad-constraint-v4.1.
+
+
+## biomcp help sync fda-safety-signals
+
+```text
+Usage: biomcp help sync fda-safety-signals [OPTIONS]
+
+Options:
+      --format <format>
+          Choose JSON or Markdown output; configuration can change the default.
+
+          [default: json]
+          [possible values: json, md]
+
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --source_pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
+```
+
+Describe help sync fda-safety-signals.
 
 
 ## biomcp help skill

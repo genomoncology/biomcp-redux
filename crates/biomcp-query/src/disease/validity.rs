@@ -234,7 +234,12 @@ fn scope_notice<'a>(
     rows: impl Iterator<Item = &'a DiseaseCuration>,
 ) -> SourceNotice {
     let CurationLookup::Expanded { root, .. } = lookup else {
-        return guidance("Coverage excludes curations for descendant diseases.".into());
+        return guidance(match lookup {
+            CurationLookup::TitlePrefix(_) => {
+                "Title-prefix matches can include descendant diseases. No ontology expansion was applied."
+            }
+            _ => "Coverage excludes curations for descendant diseases.",
+        }.into());
     };
     let count = rows
         .filter(|row| {

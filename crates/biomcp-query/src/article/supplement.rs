@@ -50,12 +50,16 @@ pub fn download(cx: &Ctx<'_>, query: &ArticleSupplement, allow: bool) -> super::
                 crate::status::reason(error).unwrap_or(biomcp_types::Reason::Unavailable),
             );
         }
-        out.next.push(crate::next::Step::run(
-            StepKind::Fresh,
-            &super::next::text_sources(query.input()),
-            Request::ArticleSupplement(query.clone()),
-            true,
-        ));
+        if status::reason(error) == Some(Reason::NotStated) {
+            super::next::abstract_step(query.input().clone(), &mut out.next);
+        } else {
+            out.next.push(crate::next::Step::run(
+                StepKind::Fresh,
+                &super::next::text_sources(query.input()),
+                Request::ArticleSupplement(query.clone()),
+                true,
+            ));
+        }
     }
     super::save::Download {
         out,

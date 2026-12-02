@@ -121,6 +121,13 @@
           "minimum": 0,
           "type": "integer"
         },
+        "unread_quarter_ids": {
+          "description": "FDA-listed quarters whose tables could not be read, as Q1–Q4 and year.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "unread_quarters": {
           "description": "Listed reports that could not be read.",
           "format": "uint32",

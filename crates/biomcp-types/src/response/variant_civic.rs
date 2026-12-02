@@ -165,6 +165,20 @@ pub struct CivicStatement {
     pub therapy_interaction_type: Option<Text>,
 }
 
+impl CivicStatement {
+    /// The publisher explicitly says direction does not apply.
+    pub const DIRECTION_NOT_APPLICABLE: &str = "NA";
+
+    /// Whether native facts alone leave an unresolved mapping problem.
+    pub fn mapping_incomplete(&self, problems: &[crate::Problem]) -> bool {
+        self.statement_unmapped
+            && (self.direction.as_ref().map(Text::as_str) != Some(Self::DIRECTION_NOT_APPLICABLE)
+                || problems
+                    .iter()
+                    .any(|problem| problem.record.as_ref() == Some(&self.record.id)))
+    }
+}
+
 /// A common statement with CIViC's relationship between the listed therapies.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

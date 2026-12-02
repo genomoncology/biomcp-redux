@@ -463,14 +463,18 @@ impl ArticleSearch {
         v.0.limit = limit();
         v
     }
-}
-
-impl ArticleSearch {
     /// Start a PubMed search for one source-stated gene.
     pub fn for_gene(gene: GeneInput) -> Self {
+        Self::for_term(Some(gene), None)
+    }
+    /// Start a LitSense search with the caller's original text.
+    pub fn for_sentence(text: Text) -> Self {
+        Self::for_term(None, Some(text)).with_source(ArticleSource::Litsense)
+    }
+    fn for_term(gene: Option<GeneInput>, text: Option<Text>) -> Self {
         Self(Fields {
-            gene: Some(gene),
-            text: None,
+            gene,
+            text,
             variant: None,
             disease: None,
             drug: None,
@@ -573,9 +577,6 @@ impl ArticleSearch {
         value.0.source = Box::new([ArticleSource::Pubmed, ArticleSource::Litvar]);
         value
     }
-}
-
-impl ArticleSearch {
     /// Whether any named unsupported capability is requested.
     pub fn rejects(&self, filters: &[ArticleFilter]) -> Option<ArticleFilter> {
         filters.iter().copied().find(|filter| match filter {
