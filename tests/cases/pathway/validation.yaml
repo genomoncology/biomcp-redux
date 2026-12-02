@@ -65,6 +65,16 @@
       },
       "max_bytes": 463,
       "is_error": true
+    },
+    {
+      "run": ["get", "pathway", "R-HSA-5693579", "genes", "events"],
+      "mcp": ["get", "pathway", "R-HSA-5693579", "genes", "events"],
+      "exit": 2,
+      "is_error": true,
+      "expect": {
+        "/error/message": {"includes": "only one section"},
+        "/next/0/args": ["get", "pathway", "R-HSA-5693579", "all"]
+      }
     }
   ]
 }

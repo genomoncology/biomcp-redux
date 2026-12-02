@@ -255,7 +255,11 @@ fn guide() -> Result<(), String> {
                 item["name"] == tool
                     && item["description"]
                         .as_str()
-                        .is_some_and(|text| text.contains("skill render"))
+                        .is_some_and(|text| text.contains(if mode == "single" {
+                            "help skill render"
+                        } else {
+                            "command: skill render"
+                        }))
             })
         {
             return Err(format!(

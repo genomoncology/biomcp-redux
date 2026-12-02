@@ -1,0 +1,23 @@
+feature: drug-fda-safety-signals
+story: A quarter search returns its own FDA rows, with coverage scoped to that quarter.
+live_check: Synthetic FDA index and table, with the shipped April to June 2023 table for the offline case.
+replay: drug/fda-safety-signals
+config:
+  mcp_tool_mode: typed
+steps:
+  - run: [search, drug, July - September 2026, --source, fda-safety-signals]
+    expect: &quarter
+      /status: complete
+      /page/total: 4
+      /result/items/0/quarter: July - September 2026
+      /result/unread_quarters: 0
+  - mcp_call:
+      name: drug
+      arguments:
+        action: search
+        search: {source: fda-safety-signals, query: July - September 2026}
+    expect: *quarter
+  - run: [--offline, search, drug, April - June 2023, --source, fda-safety-signals]
+    expect:
+      /status: partial
+      /result/items/0/quarter: April - June 2023

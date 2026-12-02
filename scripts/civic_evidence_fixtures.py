@@ -66,6 +66,10 @@ def main():
     put('B', 2, 'B1', [row(5, 'B')], 2)
     put('C', 2, None, [row(6, 'C', 'SUBMITTED')], 1, status='SUBMITTED')
     put(None, 2, None, [row(7, 'D', 'REJECTED')], 1, status='REJECTED')
+    put('A', 200, None, [row(8)], 1)
+    no_direction = row(9)
+    no_direction['evidenceDirection'] = 'NA'
+    put('A', 3, None, [no_direction], 1)
 
 
 if __name__ == '__main__':
