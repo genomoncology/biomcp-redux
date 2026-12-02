@@ -2,14 +2,15 @@ use super::{empty, finish, next, unsupported};
 use crate::{Ctx, Outcome, status};
 use biodata::{GtrGeneReference, GtrTestId, GtrTestRelation, Text};
 use biomcp_adapters::gtr;
+use biomcp_fetch::RequestError;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     DiagnosticCard, DiagnosticConditionReference, DiagnosticConditionRow, DiagnosticConditions,
     DiagnosticCountUnit, DiagnosticGeneRow, DiagnosticGenes, DiagnosticGet, DiagnosticGetSource,
-    DiagnosticMethods, DiagnosticSection, PageInfo, Request, Source, StepKind,
+    DiagnosticId, DiagnosticMethods, DiagnosticSection, PageInfo, Request, Source, StepKind,
 };
 use std::collections::BTreeSet;
-/// Read one exact GTR test or its independently paged native relations.
+/// Read a diagnostic record or an independently paged native section.
 pub(crate) fn get(cx: &Ctx<'_>, q: &DiagnosticGet) -> Outcome {
     if let Some(id) = q.recall_number() {
         return super::recall::get(cx, q, id);
@@ -23,47 +24,120 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &DiagnosticGet) -> Outcome {
     if q.source() == DiagnosticGetSource::FdaPma {
         return super::pma::get(cx, q);
     }
-    let mut out = empty(biomcp_types::DiagnosticCard::into_reply(q.clone(), None));
-    let biomcp_types::DiagnosticId::Gtr(id) = q.id() else {
-        return unsupported(
-            if q.source() == DiagnosticGetSource::WhoIvd {
-                Source::WhoIvd
-            } else {
-                Source::FdaPma
-            },
-            out,
-        );
-    };
+    gtr_get(cx, q)
+}
+
+fn gtr_get(cx: &Ctx<'_>, q: &DiagnosticGet) -> Outcome {
+    let mut out = empty(DiagnosticCard::into_reply(q.clone(), None));
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&gtr::SPEC, deadline);
-    let mut non_current = false;
-    let result = gtr::get(&leg, q, id);
-    let error = result.as_ref().err().copied();
-    if let Ok(record) = result {
-        let query = record
-            .info
-            .content_revision
-            .as_deref()
-            .and_then(|v| v.parse().ok())
-            .map_or_else(|| q.clone(), |v| q.with_bundle_revision(v));
-        if let Some(problem) = record.conflict {
-            out.problems.push(problem);
-        } else {
-            non_current = record
-                .card
-                .as_ref()
-                .is_some_and(|card| &*card.native_status.now_current == "0");
-            selected(&mut out, q, &query, id, record, cx.fresh);
-        }
-    }
+    let guidance = match q.id() {
+        DiagnosticId::Gtr(id) => gtr::get(&leg, q, id)
+            .and_then(|record| describe_record(&mut out, q, q.clone(), id, record, cx.fresh)),
+        DiagnosticId::GtrAccession(accession) => gtr::get_accession(&leg, q, accession)
+            .and_then(|record| describe_accession(&mut out, q, accession, record, cx.fresh))
+            .map(Some),
+        _ => return unsupported(Source::FdaPma, out),
+    };
+    let (error, message) = match guidance {
+        Ok(message) => (None, message),
+        Err(error) => (Some(error), None),
+    };
     finish(&mut out, leg, error);
-    if non_current && let Some(source) = out.sources.last_mut() {
-        source.guide("GTR marks this exact test version as non-current.");
+    if let Some(message) = message
+        && let Some(source) = out.sources.last_mut()
+    {
+        source.guide(message);
     }
     command.finish(deadline.remaining());
     out
 }
+
+fn describe_record(
+    out: &mut Outcome,
+    echo: &DiagnosticGet,
+    exact: DiagnosticGet,
+    id: &GtrTestId,
+    record: gtr::Record,
+    fresh: bool,
+) -> Result<Option<Box<str>>, RequestError> {
+    if let Some(problem) = record.conflict {
+        out.problems.push(problem);
+        return Ok(None);
+    }
+    let query = pinned(exact, record.info.content_revision.as_deref())?;
+    let non_current = record
+        .card
+        .as_ref()
+        .is_some_and(|card| &*card.native_status.now_current == "0");
+    selected(out, echo, &query, id, record, fresh);
+    Ok(non_current.then(|| "GTR marks this exact test version as non-current.".into()))
+}
+
+fn describe_accession(
+    out: &mut Outcome,
+    q: &DiagnosticGet,
+    accession: &Text,
+    record: gtr::Accession,
+    fresh: bool,
+) -> Result<Box<str>, RequestError> {
+    let message = match record {
+        gtr::Accession::Current(id, record) => {
+            let conflict = record.conflict.is_some();
+            describe_record(out, q, q.with_gtr_version(&id), &id, *record, fresh)?;
+            if conflict {
+                format!("GTR lists conflicting records for current version {id}.")
+            } else {
+                format!("GTR resolved {accession} to current version {id}.")
+            }
+        }
+        gtr::Accession::Historical {
+            id,
+            deletion_date,
+            revision,
+        } => {
+            let exact = pinned(q.with_gtr_version(&id), revision.as_deref())?;
+            status::item(out, false, false, false);
+            next::push(
+                out,
+                StepKind::Configure,
+                &[Source::Gtr],
+                Request::GetDiagnostic(exact),
+                fresh,
+            );
+            let date = if deletion_date.is_empty() {
+                String::new()
+            } else {
+                format!(" GTR reports a deletion date of {deletion_date}.")
+            };
+            format!(
+                "GTR has no current version for {accession}. Historical lookup: {id}, the last recorded version.{date}"
+            )
+        }
+        gtr::Accession::Missing => {
+            status::item(out, false, false, false);
+            format!("GTR has no version records for {accession}.")
+        }
+        gtr::Accession::Conflict => {
+            format!(
+                "GTR lists more than one current version for {accession}. Supply an exact version."
+            )
+        }
+    };
+    Ok(message.into())
+}
+
+fn pinned(query: DiagnosticGet, revision: Option<&str>) -> Result<DiagnosticGet, RequestError> {
+    let Some(revision) = revision else {
+        return Ok(query);
+    };
+    let revision = revision
+        .parse()
+        .map_err(|_| biomcp_fetch::bad_reply(Source::Gtr, None))?;
+    Ok(query.with_bundle_revision(revision))
+}
+
 fn selected(
     out: &mut Outcome,
     echo: &DiagnosticGet,

@@ -3472,7 +3472,7 @@
         },
         "id": {
           "$ref": "#/$defs/Text",
-          "description": "Exact native identity, including version for GTR.",
+          "description": "Native identity. Omit the GTR version to look up the current version.",
           "x-positional": 0
         },
         "section": {
@@ -3503,7 +3503,7 @@
         },
         "source": {
           "$ref": "#/$defs/DiagnosticGetSource",
-          "description": "Explicit source: GTR accession/version, WHO Product ID, PMA P number,\n510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY."
+          "description": "Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,\n510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY."
         },
         "supplement": {
           "anyOf": [

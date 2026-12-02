@@ -1,6 +1,7 @@
 # 1354 — gtr-get-unversioned-accession
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: be0cc9fe3dd07f67b1f1deb6e1efaeb06df8eec4
 
 Milestone: 10
 

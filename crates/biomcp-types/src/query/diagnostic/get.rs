@@ -1,8 +1,8 @@
 use super::DiagnosticId;
 use super::{DiagnosticGetSource, DiagnosticSection, QueryInvalid, limit};
-use biodata::{PmaSupplement, Text};
+use biodata::{GtrTestId, PmaSupplement, Text};
 use serde::{Deserialize, Serialize};
-/// Get one exact source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.
+/// Get one source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "GetFields")]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -18,10 +18,10 @@ pub struct DiagnosticGet {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "schema", schemars(rename = "GetFields"))]
 struct GetFields<I = Text> {
-    /// Exact native identity, including version for GTR.
+    /// Native identity. Omit the GTR version to look up the current version.
     #[cfg_attr(feature = "schema", schemars(extend("x-positional" = 0)))]
     id: I,
-    /// Explicit source: GTR accession/version, WHO Product ID, PMA P number,
+    /// Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,
     /// 510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY.
     source: DiagnosticGetSource,
     /// GTR: genes, conditions, methods. PMA: regulatory, supplements, summary.
@@ -61,9 +61,7 @@ impl TryFrom<GetFields> for DiagnosticGet {
     fn try_from(v: GetFields) -> Result<Self, Self::Error> {
         let invalid = || QueryInvalid::new(&["id", "source"]);
         let id = match v.source {
-            DiagnosticGetSource::Gtr => {
-                DiagnosticId::Gtr(v.id.as_str().parse().map_err(|_| invalid())?)
-            }
+            DiagnosticGetSource::Gtr => DiagnosticId::gtr(&v.id).ok_or_else(invalid)?,
             DiagnosticGetSource::WhoIvd => {
                 DiagnosticId::Who(v.id.as_str().parse().map_err(|_| invalid())?)
             }
@@ -125,7 +123,7 @@ impl DiagnosticGet {
         })
     }
 
-    /// Exact checked source identity.
+    /// Checked source identity or GTR accession.
     pub fn id(&self) -> &DiagnosticId {
         &self.fields.id
     }
@@ -210,6 +208,17 @@ impl DiagnosticGet {
             record: self.record.clone(),
         })
     }
+    /// Use an exact version of the requested GTR accession in a follow-up.
+    pub fn with_gtr_version(&self, id: &GtrTestId) -> Self {
+        let mut q = self.clone();
+        if matches!(&q.fields.id, DiagnosticId::GtrAccession(accession)
+            if id.as_str().split_once('.').is_some_and(|(base, _)| base == accession.as_str()))
+        {
+            q.fields.id = DiagnosticId::Gtr(id.clone());
+        }
+        q
+    }
+
     /// Bind the selected record to one immutable stored revision.
     pub fn with_bundle_revision(&self, revision: Text) -> Self {
         let mut q = self.clone();
