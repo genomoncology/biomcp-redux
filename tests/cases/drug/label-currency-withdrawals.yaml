@@ -1,7 +1,7 @@
 {
   "feature": "drug-fda-withdrawn-approvals",
-  "story": "FDA withdrawal searches can page the entire table and wait for the first live page within the source budget.",
-  "replay": "drug/label-currency",
+  "story": "FDA withdrawal searches can page the entire table or filter it by withdrawal date.",
+  "replay": "drug/fda-withdrawn-approvals",
   "config": {
     "mcp_tool_mode": "typed",
     "mcp_typed_output_schema": true
@@ -72,5 +72,5 @@
       }
     }
   ],
-  "verified": "The public FDA table replay adds 8.5 seconds of virtual transport time to reproduce the qualification timeout."
+  "verified": "The unmodified FDA table recording is shared with the withdrawal search cases."
 }
