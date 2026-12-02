@@ -196,7 +196,7 @@
       "is_error": true,
       "expect": {
         "/error/option": "--limit",
-        "/error/message": "--section-limit with label-history needs --find and --label-section. Next gives a runnable example. Use your own search text and section.",
+        "/error/message": "--section-limit with label-history needs --find and --label-section. Next uses --label-section boxed_warning and --find warning as an example. Use your own search text and section.",
         "/next/0/args": {
           "includes_all_of": [
             "NDA022363",
@@ -222,7 +222,7 @@
       },
       "is_error": true,
       "expect": {
-        "/error/message": "--section-limit with label-history needs --find and --label-section. Next gives a runnable example. Use your own search text and section.",
+        "/error/message": "--section-limit with label-history needs --find and --label-section. Next uses --label-section boxed_warning and --find warning as an example. Use your own search text and section.",
         "/next/0/arguments/get/section": [
           "label-history"
         ],
