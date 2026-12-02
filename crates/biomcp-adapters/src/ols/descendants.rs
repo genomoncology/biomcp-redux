@@ -6,9 +6,12 @@ use biomcp_types::{DiseaseId, DiseaseOntology, NumericDiseaseId, Source};
 use serde::Deserialize;
 use std::collections::BTreeSet;
 
-/// Most descendants one read expands. OLS serves 20 terms a page, so this caps a read at 25 pages;
-/// broader terms such as "cancer" would otherwise spend the read budget paging and expand only
-/// once their pages are cached.
+/// OLS serves at most 50 terms a page and 20 by default.
+const PAGE_SIZE: u64 = 50;
+
+/// Most descendants one read expands: ten pages, which fit the hierarchy share of the read budget.
+/// Broader terms such as "cancer" would otherwise spend that budget paging, and expand only once
+/// enough pages were cached, so the same command would answer differently on a later run.
 pub const MAX_DESCENDANTS: u64 = 500;
 
 /// The root and all descendant identifiers reported by MONDO through OLS.
@@ -93,7 +96,11 @@ fn pages(leg: &Leg<'_>, root: &str) -> Result<(BTreeSet<String>, u64), RequestEr
         let reply = leg
             .call(
                 &endpoint,
-                Input::Params(&[("obo_id", Arg::Text(root)), ("page", Arg::Num(number))]),
+                Input::Params(&[
+                    ("obo_id", Arg::Text(root)),
+                    ("page", Arg::Num(number)),
+                    ("size", Arg::Num(PAGE_SIZE)),
+                ]),
                 Read::<ReplyPage>::json().check(&|reply| {
                     if reply.page.number != number
                         || first.is_some_and(|page| !page.same_window(reply.page))
