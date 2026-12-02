@@ -12504,7 +12504,7 @@ Options:
 
 ```
 
-Describe help network.
+
 Listed choices accept any letter case; replies use their listed spelling.
 
 - `setting`: Network setting to describe.
