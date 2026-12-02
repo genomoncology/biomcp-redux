@@ -5,6 +5,9 @@ replay: drug/fda-safety-signals
 config:
   mcp_tool_mode: typed
 steps:
+  - run: [search, drug, ocrelizumab, --source, fda-safety-signals]
+    expect:
+      /result/items/0/quarter: April - June 2026
   - run: [search, drug, July - September 2026, --source, fda-safety-signals]
     expect: &quarter
       /status: complete

@@ -1,24 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-case "${1:-focused}" in
-  focused)
-    make fmt test-wait-check
-    cargo clippy --locked -p biomcp --test cases --test tools -- -D warnings
-    ;;
+mode="${1:-focused}"
+case "$mode" in
+  focused|recheck) make fmt test-wait-check ;;
   witness) make fmt ;;
   *) exit 2 ;;
 esac
+if [[ "$mode" == focused ]]; then
+  cargo clippy --locked -p biomcp --test cases --test tools -- -D warnings
+fi
 
 python3 scripts/trials.py mcp-parity/recent/skill-guide \
   --case-file drug/civic-evidence-maximum.yaml --case-file drug/civic-evidence-na.yaml \
   --case-file pathway/validation.yaml --case-file trial/sites/spaced-radius.yaml \
   --case-file disease/curation-title-prefix.yaml \
   --case-file article/search/europepmc-deadline-recovery.yaml \
+  --case-file article/search/europepmc-deadline-typed.yaml \
   --case-file article/fulltext/broken-license.yaml \
   --case-file drug/safety-signals-quarter.yaml --case-file diagnostic/pma-parent-summary.yaml
 
-if [[ "${1:-focused}" == focused ]]; then
+if [[ "$mode" != witness ]]; then
   python3 scripts/trials.py \
     --case-file variant/civic-evidence-status.yaml --case-file drug/civic-claim-page-next.yaml \
     --case-file pathway-sections/all.yaml --case-file diagnostic/pma.yaml \
