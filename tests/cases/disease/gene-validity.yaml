@@ -26,11 +26,12 @@
         "/page/total": 4,
         "/sources/*/source": [
           "mydisease",
+          "ols",
           "clingen",
           "gencc"
         ],
-        "/sources/1/count": 2,
         "/sources/2/count": 2,
+        "/sources/3/count": 2,
         "/result/coverage/*/export_rows": [
           3,
           3
@@ -75,7 +76,7 @@
       "expect": {
         "/page/total": 4,
         "/page/returned": 2,
-        "/sources/2/retrieved_count": 0,
+        "/sources/3/retrieved_count": 0,
         "/next/0/kind": "page"
       }
     },
@@ -131,7 +132,7 @@
         "/status": "complete",
         "/page/total": 0,
         "/result/coverage/0/matched": 2,
-        "/sources/*/notices/*/message": {"includes": "Coverage excludes curations for descendant diseases."}
+        "/sources/*/notices/*/message": {"includes": "Matching curations on MONDO descendants of MONDO:0019391 total 0."}
       }
     },
     {
@@ -144,12 +145,13 @@
         "gencc"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/page/total": 1,
         "/sources/*/source": [
           "mydisease",
           "gencc"
         ],
+        "/sources/1/notices/*/message": {"includes": "No unambiguous MONDO term could be resolved. Descendants were not checked."},
         "/result/items/0/assertion/id": "SGC-001",
         "/result/items/0/assertion/disease_id": "MONDO:0019391"
       }

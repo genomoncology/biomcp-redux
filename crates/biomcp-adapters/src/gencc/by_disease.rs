@@ -15,11 +15,13 @@ pub fn by_disease(
         _ => None,
     };
     // Retained bundles may predate the submitted disease index.
-    let find = submitted.as_deref().map_or_else(
-        || lookup.find(&key),
-        |key| Find::ExactOrUnindexed(KeyKind::Alias, key),
-    );
-    let (rows, snapshot) = leg.stored_rows(&super::SUBMISSIONS, find)?;
+    let (rows, snapshot) = match submitted.as_deref() {
+        Some(key) => leg.stored_rows(
+            &super::SUBMISSIONS,
+            Find::ExactOrUnindexed(KeyKind::Alias, key),
+        ),
+        None => lookup.read(&key, |find| leg.stored_rows(&super::SUBMISSIONS, find)),
+    }?;
     let mut refusals = bundle_mapping::bundle_refusals(&snapshot);
     let mut problems = bundle_mapping::bundle_problems(Source::Gencc, &snapshot);
     let value = rows

@@ -62,6 +62,6 @@ steps:
       /sources/0/state: failed
       /sources/0/notices/*/message:
         includes: MyDisease could not check whether MONDO marks MONDO:0005835 obsolete.
-      /sources/1/source: gencc
-      /sources/1/state: ok
+      /sources/2/source: gencc
+      /sources/2/state: ok
       /result/items/0/assertion/id: SGC-003

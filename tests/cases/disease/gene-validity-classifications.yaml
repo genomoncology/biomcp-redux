@@ -27,7 +27,7 @@ steps:
     expect:
       /status: complete
       /result/items/*/source: [clingen]
-      /sources/1/notices/*/message:
+      /sources/2/notices/*/message:
         includes: "Rows are ordered by publisher, ClinGen first and then GenCC, in each publisher's export order."
       /next/0/kind: page
   - run: [get, disease, 'MONDO:0016248', gene-validity, --classification, refuted]
@@ -35,14 +35,14 @@ steps:
       /status: complete
       /query/classification: Refuted
       /page/total: 3
-      /sources/1/count: 3
-      /sources/2/count: 0
+      /sources/2/count: 3
+      /sources/3/count: 0
       /result/items/*/assertion/classification: [Refuted, Refuted, Refuted]
   - run: [get, disease, 'MONDO:0016248', gene-validity, --classification, refuted evidence]
     expect:
       /status: complete
       /query/classification: Refuted Evidence
       /page/total: 3
-      /sources/1/count: 0
-      /sources/2/count: 3
+      /sources/2/count: 0
+      /sources/3/count: 3
       /result/items/*/assertion/classification: [Refuted Evidence, Refuted Evidence, Refuted Evidence]

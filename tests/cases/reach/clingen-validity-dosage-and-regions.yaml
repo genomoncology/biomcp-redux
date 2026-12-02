@@ -1,7 +1,7 @@
 {
   "feature": "gene-clingen",
   "story": "ClinGen imports the release and returns separately sampled validity, dosage labels, dosage evidence and region rows.",
-  "live_check": "Offline pinned ClinGen source reach check with synthetic MyDisease identity replies.",
+  "live_check": "Offline pinned ClinGen source reach check with synthetic MyDisease identity replies and trimmed MONDO descendant replies from OLS.",
   "replay": "reach/clingen",
   "steps": [
     {
@@ -72,11 +72,15 @@
       ],
       "expect": {
         "/status": "complete",
-        "/page/total": 1,
+        "/page/total": 3,
         "/result/items/*/gene_id": [
+          "HGNC:29401",
+          "HGNC:27030",
           "HGNC:26922"
         ],
         "/result/items/*/assertion/classification": [
+          "Definitive",
+          "Definitive",
           "Definitive"
         ]
       }
@@ -94,11 +98,13 @@
       ],
       "expect": {
         "/status": "complete",
-        "/page/total": 1,
+        "/page/total": 2,
         "/result/items/*/gene_id": [
+          "HGNC:9382",
           "HGNC:8533"
         ],
         "/result/items/*/assertion/classification": [
+          "Disputed",
           "Disputed"
         ]
       }

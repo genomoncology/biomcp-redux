@@ -57,7 +57,11 @@ fn held_mondo_check() -> Check {
 
     let mydisease =
         Stub::for_source_with_held_response("mydisease.info", "application/json", |_| Ok(None))?;
-    super::configure(&env, &mydisease, json!({"command_timeout_seconds":3}))?;
+    super::configure(
+        &env,
+        &mydisease,
+        json!({"command_timeout_seconds":3,"disable_sources":["ols"]}),
+    )?;
     let reply = invoke(
         &env,
         words(&[
@@ -247,7 +251,10 @@ fn validity_oversized() -> Check {
         |_| Ok(String::new()),
         |_, _| 27_143_351,
     )?;
-    let (env, stub) = configured(stub, json!({"auto_sync_max_bytes":1_000_000}))?;
+    let (env, stub) = configured(
+        stub,
+        json!({"auto_sync_max_bytes":1_000_000,"disable_sources":["ols"]}),
+    )?;
     let first = invoke(&env, words(GENCC_VALIDITY), 4)?;
     let again = invoke(&env, words(GENCC_VALIDITY), 4)?;
     let requests = stub.finish()?;
@@ -257,6 +264,8 @@ fn validity_oversized() -> Check {
     for reply in [&first, &again] {
         limited(reply, "gencc", "too-large", "size limit", GENCC_SYNC)?;
     }
+    // The recovery uses replay for both the hierarchy and the newly synced export.
+    env.config(&json!({})).map_err(|error| error.to_string())?;
     served_after_sync(&env, GENCC_REPLAY, GENCC_SYNC, GENCC_VALIDITY, |reply| {
         reply
             .pointer("/page/returned")
@@ -267,7 +276,10 @@ fn validity_oversized() -> Check {
 
 fn validity_timed_out() -> Check {
     let stub = Stub::for_source_with_held_response("thegencc.org", "text/html", |_| Ok(None))?;
-    let (env, stub) = configured(stub, json!({"command_timeout_seconds":2}))?;
+    let (env, stub) = configured(
+        stub,
+        json!({"command_timeout_seconds":2,"disable_sources":["ols"]}),
+    )?;
     // A failed source exits 4, not the busy-store 5 (1256).
     let first = invoke(&env, words(GENCC_VALIDITY), 4)?;
     let again = invoke(&env, words(GENCC_VALIDITY), 4)?;

@@ -8,7 +8,7 @@ steps:
       /status: complete
       /result/items/*/assertion/classification:
         includes: Synthetic Unlisted Label
-      /sources/1/notices/*/message:
+      /sources/2/notices/*/message:
         includes: "The export uses classification labels that --classification does not accept yet: Synthetic Unlisted Label. These rows are returned when --classification is not given."
   - run: [get, disease, 'MONDO:0016248', gene-validity, --source, clingen, --classification, Synthetic Unlisted Label]
     exit: 2

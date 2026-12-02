@@ -205,9 +205,12 @@ impl DiseaseGet {
         q.fields.section_offset = offset;
         q
     }
-    /// Start the same source and section at the replacement identifier.
+    /// Start the same source and section at a replacement or disambiguated identifier.
     pub fn with_replacement_id(&self, id: biodata::Curie) -> Result<Self, QueryInvalid> {
-        if !matches!(self.id(), DiseaseId::Concept(_)) {
+        if !matches!(
+            self.id(),
+            DiseaseId::Concept(_) | DiseaseId::CurationName(_)
+        ) {
             return Err(QueryInvalid::new(&["id"]));
         }
         let mut q = self.at_section_offset(0);

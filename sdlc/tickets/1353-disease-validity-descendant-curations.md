@@ -1,6 +1,7 @@
 # 1353 — disease-validity-descendant-curations
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: dcdc388c24535d4cea7e4a0feb251753d8f5dd2e
 
 Milestone: 10
 

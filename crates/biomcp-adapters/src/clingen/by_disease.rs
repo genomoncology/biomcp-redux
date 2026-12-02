@@ -10,7 +10,7 @@ pub fn by_disease(
     lookup: CurationLookup<'_>,
 ) -> Result<CurationMatches, RequestError> {
     let key = lookup.key();
-    let (rows, snapshot) = leg.rows_with_info(&super::VALIDITY, lookup.find(&key))?;
+    let (rows, snapshot) = lookup.read(&key, |find| leg.rows_with_info(&super::VALIDITY, find))?;
     let mut refusals = bundle_mapping::bundle_refusals(&snapshot);
     let mut problems = Problems {
         source: Source::ClinGen,

@@ -3,7 +3,7 @@ use super::page::{empty, page_info, run, slice};
 use super::validity_classification;
 use crate::{Action, Bundle, Ctx, Outcome, status};
 use biodata::Text;
-use biomcp_adapters::{CurationLookup, CurationMatches, clingen, gencc, received_date};
+use biomcp_adapters::{CurationLookup, CurationMatches, clingen, gencc, ols, received_date};
 use biomcp_fetch::{Deadline, Leg, RequestError, SourceSpec};
 use biomcp_types::{
     DiseaseCard, DiseaseCuration, DiseaseCurationCoverage, DiseaseGet, DiseaseId, DiseaseValidity,
@@ -56,11 +56,32 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
     }
     let resolved = resolved.map(|card| DiseaseId::Concept(card.returned_id));
     // A checked MONDO mapping takes precedence so that both identifiers page the same rows.
-    let lookup = query.source_title_prefix().map_or(
-        CurationLookup::Exact(resolved.as_ref().unwrap_or_else(|| query.id())),
-        CurationLookup::TitlePrefix,
+    let exact = resolved.as_ref().unwrap_or_else(|| query.id());
+    let (expanded, hierarchy_issue) = if query.source_title_prefix().is_none()
+        && selected.iter().any(|source| !cx.fetch.disabled(*source))
+    {
+        descendants(cx, query, exact, deadline, &mut out)
+    } else {
+        (None, None)
+    };
+    let lookup = match (query.source_title_prefix(), expanded.as_ref()) {
+        (Some(prefix), _) => CurationLookup::TitlePrefix(prefix),
+        (None, Some(scope)) => CurationLookup::Expanded {
+            exact,
+            root: &scope.root,
+            descendants: &scope.ids,
+        },
+        (None, None) => CurationLookup::Exact(exact),
+    };
+    read(
+        cx,
+        query,
+        selected,
+        lookup,
+        hierarchy_issue,
+        deadline,
+        &mut out,
     );
-    read(cx, query, selected, lookup, deadline, &mut out);
     command.finish(deadline.remaining());
     out
 }
@@ -70,6 +91,7 @@ fn read(
     query: &DiseaseGet,
     selected: &[Source],
     lookup: CurationLookup<'_>,
+    hierarchy_issue: Option<String>,
     deadline: Deadline<'_>,
     out: &mut Outcome,
 ) {
@@ -87,16 +109,8 @@ fn read(
     for (bundle, mut source, result) in crate::fan_out::run(jobs) {
         match result {
             Ok(result) => {
-                source.notices.push(guidance(
-                    "Coverage excludes curations for descendant diseases.".into(),
-                ));
-                if coverage.is_empty() {
-                    source.notices.push(order_notice(selected));
-                }
                 let labels = result.rows.value.iter().filter_map(classification_of);
-                if let Some(notice) = unlisted_notice(source.source, labels.map(Text::as_str)) {
-                    source.notices.push(notice);
-                }
+                let unlisted = unlisted_notice(source.source, labels.map(Text::as_str));
                 let matched = result.rows.value.len() as u64;
                 let before = rows.len();
                 rows.extend(
@@ -106,6 +120,13 @@ fn read(
                         .into_iter()
                         .filter(|row| matches(query, row)),
                 );
+                source
+                    .notices
+                    .push(scope_notice(lookup, rows.iter().skip(before)));
+                if coverage.is_empty() {
+                    source.notices.push(order_notice(selected));
+                }
+                source.notices.extend(unlisted);
                 source.count = Some((rows.len() - before) as u64);
                 out.include_refusals(result.rows.refusals);
                 out.problems.extend(result.rows.problems);
@@ -126,6 +147,9 @@ fn read(
                 }
             }
         }
+        if let Some(issue) = &hierarchy_issue {
+            source.guide(issue.clone());
+        }
         out.sources.push(source);
     }
     let (items, total) = slice(rows, query);
@@ -136,6 +160,96 @@ fn read(
         .extend(next_page(cx, query, selected, returned, total));
     out.body = body(query, items, coverage);
     status::search_for(out, selected);
+}
+
+/// Reads the MONDO descendant set. When it cannot be used, the read falls back to exact matches and
+/// returns the reason, which each publisher's notices carry.
+fn descendants(
+    cx: &Ctx<'_>,
+    query: &DiseaseGet,
+    exact: &DiseaseId,
+    deadline: Deadline<'_>,
+    out: &mut Outcome,
+) -> (Option<ols::Descendants>, Option<String>) {
+    let hierarchy_deadline = deadline.child(deadline.remaining() / IDENTITY_BUDGET_DIVISOR);
+    let leg = cx.fetch.leg(&ols::SPEC, hierarchy_deadline).fresh(cx.fresh);
+    let found = match ols::descendants(&leg, exact) {
+        Ok(ols::DescendantLookup::Checked(found)) if found.total == 0 => return (None, None),
+        Ok(ols::DescendantLookup::Checked(found)) => found,
+        Ok(ols::DescendantLookup::Ambiguous(candidates)) => {
+            for id in candidates {
+                if let Some(query) = crate::next::checked(
+                    query.with_replacement_id(id),
+                    Source::Ols,
+                    &mut out.problems,
+                ) {
+                    out.next.push(crate::next::Step::new(
+                        StepKind::Disambiguate,
+                        &[Source::Ols],
+                        run(Request::GetDisease(query)),
+                    ));
+                }
+            }
+            return unchecked(out, "Several MONDO terms match this disease name. Choose a MONDO ID to check its descendants.".into());
+        }
+        Ok(ols::DescendantLookup::NoMondo) => {
+            return unchecked(
+                out,
+                "No unambiguous MONDO term could be resolved. Descendants were not checked.".into(),
+            );
+        }
+        Err(error) => {
+            let reason = status::reason(error).map(|reason| format!(" ({reason})"));
+            return unchecked(
+                out,
+                format!(
+                    "OLS could not check MONDO descendants{}.",
+                    reason.unwrap_or_default()
+                ),
+            );
+        }
+    };
+    let source = status::source(Source::Ols, leg.finish(), None);
+    out.dropped |= source.state != SourceState::Ok;
+    out.sources.push(source);
+    if found.ids.is_empty() {
+        let issue = format!(
+            "{} has {} MONDO descendants, more than the {} one read expands. Query a narrower MONDO term for their curations.",
+            found.root,
+            found.total,
+            ols::MAX_DESCENDANTS
+        );
+        return unchecked(out, issue);
+    }
+    (Some(found), None)
+}
+
+fn unchecked(out: &mut Outcome, issue: String) -> (Option<ols::Descendants>, Option<String>) {
+    out.dropped = true;
+    (None, Some(issue))
+}
+
+fn scope_notice<'a>(
+    lookup: CurationLookup<'_>,
+    rows: impl Iterator<Item = &'a DiseaseCuration>,
+) -> SourceNotice {
+    let CurationLookup::Expanded { root, .. } = lookup else {
+        return guidance("Coverage excludes curations for descendant diseases.".into());
+    };
+    let count = rows
+        .filter(|row| {
+            let id = match row {
+                DiseaseCuration::ClinGen { assertion, .. } => Some(assertion.mondo_id.as_str()),
+                DiseaseCuration::Gencc { assertion, .. } => {
+                    assertion.disease_id.as_ref().map(Text::as_str)
+                }
+            };
+            id.is_some_and(|id| lookup.is_descendant(id))
+        })
+        .count();
+    guidance(format!(
+        "Matching curations on MONDO descendants of {root} total {count}."
+    ))
 }
 
 fn count_returned(sources: &mut [SourceOutcome], items: &[DiseaseCuration]) {

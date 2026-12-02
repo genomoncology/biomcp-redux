@@ -36,7 +36,10 @@ pub(super) fn retry_peer(host: &str) -> Result<Stub, String> {
 }
 
 fn cold() -> Check {
-    let (env, stub) = configured(retry_peer("thegencc.org")?, json!({}))?;
+    let (env, stub) = configured(
+        retry_peer("thegencc.org")?,
+        json!({"disable_sources":["ols"]}),
+    )?;
     let first = invoke(&env, words(GENCC_VALIDITY), 4)?;
     let repeated = invoke(&env, words(GENCC_VALIDITY), 4)?;
     for reply in [&first, &repeated] {
@@ -131,7 +134,7 @@ fn retry_expiry() -> Check {
     )?;
     let (env, stub) = configured(
         stub,
-        json!({"mcp_tool_mode":"typed","auto_sync_retry_seconds":300}),
+        json!({"mcp_tool_mode":"typed","auto_sync_retry_seconds":300,"disable_sources":["ols"]}),
     )?;
     check_wait(&env)?;
     // Expire the saved publisher and local admission waits without sleeping.
@@ -186,7 +189,11 @@ fn check_wait(env: &super::Environment) -> Check {
 }
 
 fn stale() -> Check {
-    let (env, stub) = live("thegencc.org", "disease/gene-validity/gencc", json!({}))?;
+    let (env, stub) = live(
+        "thegencc.org",
+        "disease/gene-validity/gencc",
+        json!({"disable_sources":["ols"]}),
+    )?;
     invoke(&env, words(GENCC_VALIDITY), 0)?;
     database(&env)?
         .execute(
@@ -196,7 +203,11 @@ fn stale() -> Check {
         .map_err(|e| e.to_string())?;
     let reply = invoke(&env, words(GENCC_VALIDITY), 0)?;
     let requests = stub.finish()?;
-    if reply.pointer("/sources/0/state") != Some(&json!("stale"))
+    if reply.get("status") != Some(&json!("partial"))
+        || reply.pointer("/sources/0/state") != Some(&json!("stale"))
+        || !reply
+            .to_string()
+            .contains("OLS could not check MONDO descendants (disabled).")
         || reply.pointer("/page/returned") != Some(&json!(2))
         || requests.len() != 1
     {

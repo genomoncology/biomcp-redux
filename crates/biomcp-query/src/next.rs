@@ -216,7 +216,9 @@ fn navigation(body: &biomcp_types::ReplyData) -> Navigation<'_> {
         | ReplyData::StudyMutations { .. }
         | ReplyData::StudyCopyNumber { .. }
         | ReplyData::StudyFiles { .. } => Navigation::Bounded,
-        ReplyData::PathwayPage { .. } | ReplyData::PhenotypePage { .. } => Navigation::Selectable,
+        ReplyData::PathwayPage { .. }
+        | ReplyData::PhenotypePage { .. }
+        | ReplyData::DiseaseValidity { .. } => Navigation::Selectable,
         ReplyData::PhenotypeTermCard { .. }
         | ReplyData::PhenotypeSynonyms { .. }
         | ReplyData::PhenotypeXrefs { .. }

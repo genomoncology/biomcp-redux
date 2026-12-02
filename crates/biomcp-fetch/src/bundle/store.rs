@@ -344,6 +344,15 @@ fn has_key_kind(c: &Connection, name: &str, key: KeyKind) -> Result<bool, CacheE
     .map_err(db_error)
 }
 
+fn indexed(find: Find<'_>) -> Option<(KeyKind, Find<'_>)> {
+    match find {
+        Find::ExactOrUnindexed(k, key) => Some((k, Find::Exact(k, key))),
+        Find::PrefixOrUnindexed(k, prefix) => Some((k, Find::Prefix(k, prefix))),
+        Find::AnyExactOrUnindexed(k, keys) => Some((k, Find::AnyExact(k, keys))),
+        _ => None,
+    }
+}
+
 fn selected_rows(c: &Connection, name: &str, find: Find<'_>) -> Result<Vec<String>, CacheError> {
     let (query, a, b, k) = match find {
         Find::Then(first, second) => {
@@ -370,13 +379,12 @@ fn selected_rows(c: &Connection, name: &str, find: Find<'_>) -> Result<Vec<Strin
             None,
             kind(k),
         ),
-        Find::ExactOrUnindexed(k, v) | Find::PrefixOrUnindexed(k, v) => {
-            if has_key_kind(c, name, k)? {
-                let indexed = if matches!(find, Find::PrefixOrUnindexed(..)) {
-                    Find::Prefix(k, v)
-                } else {
-                    Find::Exact(k, v)
-                };
+        Find::ExactOrUnindexed(..)
+        | Find::PrefixOrUnindexed(..)
+        | Find::AnyExactOrUnindexed(..) => {
+            if let Some((kind, indexed)) = indexed(find)
+                && has_key_kind(c, name, kind)?
+            {
                 return selected_rows(c, name, indexed);
             }
             (
