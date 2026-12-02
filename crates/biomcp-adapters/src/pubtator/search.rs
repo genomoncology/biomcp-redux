@@ -14,6 +14,8 @@ pub struct Search {
     pub ids: Vec<Pmid>,
     /// Provider's total, separate from our fetched prefix.
     pub count: u64,
+    /// The provider did not fill the requested native prefix.
+    pub short: bool,
     /// A later-page failure never discards earlier successful pages.
     pub error: Option<RequestError>,
 }
@@ -22,6 +24,7 @@ pub fn search(leg: &Leg<'_>, term: &str) -> Result<Search, RequestError> {
     let mut result = Search {
         ids: Vec::new(),
         count: 0,
+        short: false,
         error: None,
     };
     let mut previous = Vec::new();
@@ -53,6 +56,13 @@ pub fn search(leg: &Leg<'_>, term: &str) -> Result<Search, RequestError> {
             result.error = Some(biomcp_fetch::bad_reply(Source::PubTator, None));
             break;
         }
+        let limit = reply.page_size.min((LIMIT - result.ids.len()) as u32);
+        result.short = crate::native_page_short(
+            result.ids.len() as u32,
+            limit,
+            Some(result.count),
+            ids.len() as u32,
+        );
         let terminal = ids.is_empty() || page >= reply.total_pages;
         for id in &ids {
             if result.ids.len() < LIMIT {
@@ -60,7 +70,10 @@ pub fn search(leg: &Leg<'_>, term: &str) -> Result<Search, RequestError> {
             }
         }
         previous = ids;
-        if terminal || result.ids.len() >= LIMIT {
+        if terminal {
+            result.short |= (result.ids.len() as u64) < result.count.min(LIMIT as u64);
+        }
+        if terminal || result.short || result.ids.len() >= LIMIT {
             break;
         }
         if page == LIMIT as u64 {
@@ -76,7 +89,7 @@ struct Page {
     count: u64,
     current: u64,
     total_pages: u64,
-    page_size: u64,
+    page_size: u32,
 }
 #[derive(Deserialize)]
 struct Row {
@@ -86,7 +99,7 @@ impl Reply for Page {
     fn check(&self) -> Result<(), BadReply> {
         if self.page_size == 0
             || self.page_size > 100
-            || self.results.len() as u64 > self.page_size
+            || self.results.len() > self.page_size as usize
             || self.current == 0
             || self.results.len() as u64 > self.count
         {

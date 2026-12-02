@@ -175,7 +175,7 @@ mod source_text;
 mod native_window;
 #[cfg(test)]
 mod native_window_tests;
-pub use native_window::NativeWindow;
+pub use native_window::{NativeWindow, native_page_short};
 
 mod graphql;
 mod openfda;

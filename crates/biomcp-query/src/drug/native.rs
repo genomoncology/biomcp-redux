@@ -43,6 +43,9 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let error = result.as_ref().err().copied();
     if let Ok(window) = result {
         out.include_refusals(window.refusals());
+        if window.is_short() {
+            status::unread(&mut out, biodata::text!("/page"), query.source().source());
+        }
         let next_offset = window.next_offset().filter(|_| window.total().is_some());
         let page = DrugPage {
             total: window.total(),
@@ -124,14 +127,14 @@ fn search_page(
             query.limit(),
         )?;
         problems.extend(opentargets::version(leg));
-        let skipped = (query.offset() % query.limit()) as usize;
-        let received = page.received().saturating_sub(skipped) as u32;
-        let mapped = opentargets::search_headers(page, skipped);
+        let skipped = query.offset() % query.limit();
+        let received = page.received().saturating_sub(skipped as usize) as u32;
+        let mapped = opentargets::search_headers(page, skipped as usize);
         problems.extend(mapped.problems);
         Ok(NativeWindow::new(
             mapped.value.items.into_vec(),
             query.offset(),
-            query.limit(),
+            query.limit() - skipped,
             mapped.value.total,
             received,
             mapped.refusals,

@@ -46,7 +46,14 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &DiseaseSearch) -> Outcome {
             disambiguate(&mut out, &rows.value);
             let offset = query.offset();
             let end = u64::from(offset) + u64::from(returned);
-            let total = if returned == 0 { total.min(end) } else { total };
+            crate::status::native_page(
+                &mut out,
+                Source::Ols,
+                offset,
+                query.limit(),
+                Some(total),
+                returned,
+            );
             if let Some(next) = offset.checked_add(returned)
                 && returned > 0
                 && end < total

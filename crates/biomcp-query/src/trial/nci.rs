@@ -127,6 +127,16 @@ fn apply(
         .next_page()
         .and_then(|v| v.as_str().parse::<u32>().ok())
         .unwrap_or_default();
+    if !q.count_only() {
+        status::native_page(
+            out,
+            Source::Nci,
+            offset,
+            q.limit(),
+            Some(page.total),
+            page.received,
+        );
+    }
     let returned = if q.count_only() {
         0
     } else {

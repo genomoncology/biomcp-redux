@@ -9,7 +9,7 @@ pub struct Outcome {
     /// Overall outcome.
     status: Status,
     pub(crate) publish_error: Option<biomcp_fetch::CacheError>,
-    /// At least one native record was refused by its adapter.
+    /// At least one requested native member was refused or left unread.
     pub(crate) dropped: bool,
     /// Typed response body.
     pub body: ReplyData,
@@ -237,6 +237,15 @@ pub(crate) fn empty(body: ReplyData) -> Outcome {
     }
 }
 
+/// Preserve an unread part of the requested scope through status and storage.
+pub(crate) fn unread(out: &mut Outcome, at: biodata::Text, source: Source) {
+    out.dropped = true;
+    missing(out, at, source, None);
+    if out.status == Status::Complete {
+        item(out, true, false, true);
+    }
+}
+
 /// Name missing data that no source row or `unavailable` marker states, and make the item partial.
 pub(crate) fn missing(
     out: &mut Outcome,
@@ -250,6 +259,20 @@ pub(crate) fn missing(
         reason,
         code: None,
     });
+}
+
+/// Apply a short native window before deciding whether a page is complete.
+pub(crate) fn native_page(
+    out: &mut Outcome,
+    source: Source,
+    offset: u32,
+    limit: u32,
+    total: Option<u64>,
+    received: u32,
+) {
+    if biomcp_adapters::native_page_short(offset, limit, total, received) {
+        unread(out, biodata::text!("/page"), source);
+    }
 }
 
 /// Start a body whose successful local construction is already an answer.

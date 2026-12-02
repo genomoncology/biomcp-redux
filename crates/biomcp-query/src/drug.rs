@@ -111,6 +111,14 @@ fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     if let Ok((page, received)) = result {
         out.include_refusals(page.refusals);
         out.problems = page.problems;
+        status::native_page(
+            &mut out,
+            Source::Mychem,
+            query.offset(),
+            query.limit(),
+            page.value.total,
+            received,
+        );
         search_results(query, cx.fresh, page.value, &mut out, received);
         if ranked && let Some(source) = out.sources.first_mut() {
             source.notices.push(biomcp_types::SourceNotice::RequestGuidance {

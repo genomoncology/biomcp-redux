@@ -65,8 +65,8 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
         }
     }
     let sent = super::widen::retain(cx, q, widened.as_ref(), deadline, true, &mut out);
-    answer(cx.fresh, &sent, found, &names, &mut out);
     finish(&mut out, report, error);
+    answer(cx.fresh, &sent, found, &names, &mut out);
     status::search(&mut out);
     if let Some(saved) = widened {
         super::widen::finish(q, saved, SEARCHED, &mut out);
@@ -83,8 +83,21 @@ fn answer(
     names: &[Text],
     out: &mut Outcome,
 ) {
-    let searched = found.items.len() as u64;
-    let text_searched = found.items.iter().filter(|row| row.text.is_some()).count() as u64;
+    let listed = found.items.len() as u64;
+    let unread = found.items.iter().filter(|row| row.text.is_none());
+    let mut searched = listed;
+    if let Some(source) = out.sources.last_mut() {
+        for row in unread {
+            searched -= 1;
+            source.guide(format!(
+                "Unread communication: {} ({})",
+                row.header.title, row.header.url
+            ));
+        }
+    }
+    if searched < listed {
+        status::unread(out, biodata::text!("/result/items"), Source::FdaDsc);
+    }
     let names: Vec<_> = names
         .iter()
         .map(|name| name.as_str().to_lowercase())
@@ -131,15 +144,15 @@ fn answer(
     out.body = DrugSafetyCommunicationPage {
         total,
         searched: Some(searched),
-        text_searched: Some(text_searched),
+        text_searched: Some(searched),
         list_starts: found.list_starts,
         seed_date: Some(found.seed_date),
         items,
-        hint: if returned == 0 || text_searched < searched {
+        hint: if returned == 0 || searched < listed {
             let detail = found.hint.as_ref().map_or("", Text::as_str);
             match Text::new(&format!(
                 "Zero matches does not establish that FDA issued no communication about this drug. \
-                 Searched {searched} communications, with page text for {text_searched}. FDA index {}. {detail}",
+                 Searched the full text of {searched} of {listed} communications. FDA index {}. {detail}",
                 source::index_url()
             )) {
                 Ok(hint) => Some(hint),

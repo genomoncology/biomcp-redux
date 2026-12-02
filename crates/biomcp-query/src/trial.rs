@@ -288,6 +288,16 @@ fn apply_page(
     if refused {
         crate::status::item(outcome, true, false, false);
     }
+    if !query.count_only() {
+        status::native_page(
+            outcome,
+            Source::ClinicalTrialsGov,
+            query.offset(),
+            query.limit(),
+            page.total,
+            page.received,
+        );
+    }
     outcome.problems.append(&mut page.problems);
     let short = page.items.len() < query.limit() as usize
         && page

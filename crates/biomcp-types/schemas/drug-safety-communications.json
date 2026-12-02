@@ -172,7 +172,7 @@
           "description": "The oldest date on FDA's index: FDA links an archived copy for earlier communications."
         },
         "searched": {
-          "description": "Communications whose titles were searched.",
+          "description": "Communications whose page text was searched.",
           "format": "uint64",
           "minimum": 0,
           "type": [

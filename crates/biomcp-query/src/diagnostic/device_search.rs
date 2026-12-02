@@ -44,6 +44,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
         Ok((page, skipped, counts))
     });
     let mut skipped = 0;
+    let mut aggregate_coverage = None;
     let error = match result {
         Ok((page, excluded, product_code_counts)) => {
             skipped = excluded;
@@ -74,6 +75,17 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
                 DiagnosticCountUnit::DeviceSubmissions,
                 source_query(),
             );
+            if let Some(counts) = product_code_counts
+                .as_ref()
+                .filter(|counts| !counts.sum_matches_total)
+            {
+                aggregate_coverage = Some((counts.sum, page.total));
+                status::unread(
+                    &mut out,
+                    biodata::text!("/result/product_code_counts"),
+                    source,
+                );
+            }
             body.product_code_counts = product_code_counts;
             out.body = body.with_query(q.clone());
             None
@@ -81,7 +93,10 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
         Err(error) => Some(error),
     };
     out.local = error.and_then(status::local);
-    let report = status::source(source, leg.finish(), error);
+    let mut report = status::source(source, leg.finish(), error);
+    if let Some((covered, total)) = aggregate_coverage {
+        report.guide(format!("The returned product-code groups account for {covered} of {total} records reported by the search."));
+    }
     finish(&mut out, q, report, skipped, cx.fresh);
     command.finish(deadline.remaining());
     out

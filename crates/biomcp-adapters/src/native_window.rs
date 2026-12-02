@@ -72,6 +72,10 @@ impl<T> NativeWindow<T> {
     pub fn received(&self) -> u32 {
         self.received
     }
+    /// Whether the source supplied fewer slots than the requested window needed.
+    pub fn is_short(&self) -> bool {
+        native_page_short(self.offset, self.limit, self.total, self.received)
+    }
     /// Whether the native window contained no rows before filtering.
     pub fn provider_empty(&self) -> bool {
         self.received == 0
@@ -112,6 +116,16 @@ impl<T> NativeWindow<T> {
             self.refusals,
         )
     }
+}
+
+/// A known total can show that a source page stopped before its requested window was filled.
+pub fn native_page_short(offset: u32, limit: u32, total: Option<u64>, received: u32) -> bool {
+    total.is_some_and(|total| {
+        u64::from(received)
+            < total
+                .saturating_sub(u64::from(offset))
+                .min(u64::from(limit))
+    })
 }
 
 /// Test the identities in a checked native page before any rows are removed.
