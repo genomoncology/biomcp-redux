@@ -104,6 +104,12 @@ crate::query::validation::checked_query!(DrugGet, GetFields);
 impl TryFrom<GetFields> for DrugGet {
     type Error = QueryInvalid;
     fn try_from(mut fields: GetFields) -> Result<Self, Self::Error> {
+        if fields.section.is_empty()
+            && fields.label_section.is_some()
+            && matches!(fields.source, None | Some(DrugSource::OpenfdaLabel))
+        {
+            fields.section = Box::new([DrugSection::Label]);
+        }
         let implicit_source = fields.source.is_none();
         let source = fields
             .source

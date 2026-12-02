@@ -24,6 +24,7 @@ pub(super) fn standalone(schema: &Value, call: &Call, reply: &str) -> Vec<List> 
         ("adverse-event", "adverse-event-reactions") if requested(call, "reactions") => {
             &[(&["reactions", "records"], true)]
         }
+        ("drug", "drug-label") if requested(call, "label") => &[(&[], false)],
         ("drug", "drug-markets") if requested(call, "markets") => &[(&["markets"], true)],
         ("sequence", "protein-sequence") if call.verb == "protein" => &[(&["sequence"], false)],
         ("cell-line", "cell-line-identity") if requested(call, "identity") => IDENTITY,

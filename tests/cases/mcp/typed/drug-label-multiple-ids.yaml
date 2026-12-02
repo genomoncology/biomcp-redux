@@ -18,3 +18,14 @@ steps:
     expect:
       /status: complete
       /result/identity/id: 11111111-1111-1111-1111-111111111111
+  - mcp_call:
+      name: drug
+      arguments:
+        action: get
+        get: {id: [Xeljanz, Olumiant, Rinvoq, Cibinqo], source: openfda-label, section: [label], label_section: [boxed_warning]}
+    offline: true
+    is_error: true
+    expect:
+      /error/option: id
+      /error/message: {includes: "one ID per call"}
+      /next/*/arguments/get/id: [Xeljanz, Olumiant, Rinvoq, Cibinqo]

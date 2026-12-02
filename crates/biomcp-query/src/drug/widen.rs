@@ -184,7 +184,7 @@ pub(super) fn finish<S>(query: &DrugSearch, saved: Saved<S>, searched: &str, out
             )
             .into(),
         });
-        if saved.unfinished {
+        if saved.unfinished && !label_lookup_timed_out(query, &saved, out) {
             search_names::unfinished(out, source, index, notice);
         }
     }
@@ -196,4 +196,16 @@ pub(super) fn finish<S>(query: &DrugSearch, saved: Saved<S>, searched: &str, out
             .filter(|lookup| lookup.source != source),
     );
     out.problems.extend(saved.problems);
+}
+
+/// The label search itself answered; optional name lookup deadlines are notices only.
+fn label_lookup_timed_out<S>(query: &DrugSearch, saved: &Saved<S>, out: &Outcome) -> bool {
+    use biomcp_types::{DrugSource, Reason, Status};
+    query.source() == DrugSource::OpenfdaLabel
+        && out.status() == Status::Complete
+        && !saved.sources.is_empty()
+        && saved
+            .sources
+            .iter()
+            .all(|lookup| lookup.reason == Some(Reason::DeadlineExceeded))
 }

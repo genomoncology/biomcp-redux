@@ -15,7 +15,7 @@ steps:
         get: {id: Opzelura, source: openfda-label, section: label, label_section: boxed_warning, every_version: true, section_limit: 8, find: major adverse cardiovascular events}
     is_error: true
     expect:
-      /error/option: every_version
+      /error/option: --every-version
       /next/0/name: drug
       /next/0/arguments/get/section: [label-history]
       /next/0/arguments/get/every_version: true

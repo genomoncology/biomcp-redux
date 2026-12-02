@@ -8,6 +8,7 @@ steps:
     expect:
       /error/option: --section-limit
       /error/message: {includes: "--section-limit with label-history needs --find"}
+      /next/0/args: {includes_all_of: [label-history, --find, --label-section, BLA761077, "20"]}
   - mcp_call:
       name: drug
       arguments:
@@ -15,5 +16,8 @@ steps:
         get: {id: BLA761077, section: label-history, source: drugsfda, section_limit: 20}
     is_error: true
     expect:
-      /error/option: section_limit
+      /error/option: --section-limit
       /error/message: {includes: "--section-limit with label-history needs --find"}
+      /next/0/arguments/get/section: [label-history]
+      /next/0/arguments/get/find: [warning]
+      /next/0/arguments/get/section_limit: 20

@@ -1,7 +1,7 @@
 {
   "live_check": "local-only command help, validation or stored-state behavior; no recorded source replies",
   "feature": "drug-label-history",
-  "story": "A label-history call refused before any source is read names every cause in one refusal: --offset without --every-version is refused with that cause and the same call reading every version from that offset; without --find or --label-section it also names those, with the seven sections; a --label-section that label-history does not read is refused with the seven sections it reads and the call that reads that section from the label, with --offset also named when given, and --find too when it is missing (1081).",
+  "story": "A label-history call refused before any source is read names every cause in one refusal: --offset without --every-version is refused with that cause and the same call reading every version from that offset; without --find or --label-section it also names those, with the seven sections; a --label-section that label-history does not read is refused with the seven sections it reads and the call that reads that section from the label, with --offset also named when given, and --find too when it is missing (1081). A limit without a search offers an example that keeps the limit.",
   "steps": [
     {
       "run": [
@@ -196,11 +196,15 @@
       "is_error": true,
       "expect": {
         "/error/option": "--limit",
-        "/error/message": "next reads the application's FDA submissions, with any decision dates kept. To find when text first appeared, use label-history with --label-section and --find.",
+        "/error/message": {
+          "includes": "--section-limit with label-history needs --find"
+        },
         "/next/0/args": {
           "includes_all_of": [
             "NDA022363",
-            "approvals",
+            "label-history",
+            "--label-section",
+            "--find",
             "2"
           ]
         }
@@ -220,9 +224,11 @@
       },
       "is_error": true,
       "expect": {
-        "/error/message": "next reads the application's FDA submissions, with any decision dates kept. To find when text first appeared, use label-history with --label-section and --find.",
+        "/error/message": {
+          "includes": "--section-limit with label-history needs --find"
+        },
         "/next/0/arguments/get/section": [
-          "approvals"
+          "label-history"
         ],
         "/next/0/arguments/get/section_limit": 2
       }
