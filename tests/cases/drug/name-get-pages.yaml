@@ -65,6 +65,7 @@
       "expect": {
         "/status": "failed",
         "/sources/0/source": "mychem",
+        "/sources/0/state": "ok",
         "/sources/0/count": 1000,
         "/sources/0/retrieved_count": 250,
         "/sources/0/notices/0/message": "Read the first 250 of 1000 matches without a drug record of that exact name; later matches were not examined."
@@ -102,7 +103,8 @@
         "/status": "failed",
         "/sources/0/source": "mychem",
         "/sources/0/notices/0/message": "Read the first 250 of 251 matches without a drug record of that exact name; later matches were not examined.",
-        "/sources/0/state": "failed"
+        "/sources/0/state": "failed",
+        "/sources/0": {"omits": ["count", "retrieved_count"]}
       },
       "max_bytes": 9000
     },
