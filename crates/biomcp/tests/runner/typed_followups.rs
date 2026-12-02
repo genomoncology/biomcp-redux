@@ -120,19 +120,7 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
             .to_string_lossy()
             .into_owned(),
     ]);
-    let frames = [
-        request(json!(1), "tools/list", json!({})),
-        request(
-            json!(2),
-            "tools/call",
-            crate::runner::protocol::typed_catalog::entity("get_gene", json!({"input":["BRAF"]})),
-        ),
-        request(
-            json!(3),
-            "tools/call",
-            crate::runner::protocol::typed_catalog::entity("get_gene", json!({})),
-        ),
-    ];
+    let frames = gene_frames();
     let server = Server::configured_globals(
         "127.0.0.1:0",
         Some(config),
@@ -156,7 +144,14 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
         .and_then(|v| v.pointer("/result/tools"))
         .and_then(Value::as_array)
         .ok_or("tools")?;
-    for (index, frame) in frames.iter().enumerate().skip(1) {
+    let definition = super::typed_discovery::definition(
+        replies
+            .iter()
+            .find(|reply| reply["id"] == 4)
+            .ok_or("gene discovery reply")?,
+    )?;
+    let schema = definition.get("outputSchema").ok_or("gene output schema")?;
+    for (index, frame) in frames.iter().enumerate().skip(1).take(2) {
         let first = replies
             .iter()
             .find(|v| v["id"] == frame["id"])
@@ -165,13 +160,36 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
             .then(|| http_wire(&server, frame, ""))
             .transpose()?;
         for (transport, reply) in std::iter::once(first).chain(http.as_ref()).enumerate() {
-            check_reply(reply, form, tools, (index == 1 && !restricted, restricted))?;
+            check_reply(
+                reply,
+                form,
+                tools,
+                schema,
+                (index == 1 && !restricted, restricted),
+            )?;
             if form == "both" && !hosted && !restricted && index == 1 && transport == 0 {
                 check_wrong_argument(reply, tools)?;
             }
         }
     }
     Ok(())
+}
+
+fn gene_frames() -> [Value; 4] {
+    [
+        request(json!(1), "tools/list", json!({})),
+        request(
+            json!(2),
+            "tools/call",
+            crate::runner::protocol::typed_catalog::entity("get_gene", json!({"input":["BRAF"]})),
+        ),
+        request(
+            json!(3),
+            "tools/call",
+            crate::runner::protocol::typed_catalog::entity("get_gene", json!({})),
+        ),
+        super::typed_discovery::definition_request(json!(4), "gene"),
+    ]
 }
 
 fn hosted_frame(server: &Server, frame: &Value) -> Result<Value, String> {
@@ -221,6 +239,7 @@ fn check_reply(
     reply: &Value,
     form: &str,
     tools: &[Value],
+    schema: &Value,
     (section_expected, restricted): (bool, bool),
 ) -> Result<(), String> {
     let result = reply.get("result").ok_or("result")?;
@@ -253,11 +272,7 @@ fn check_reply(
     if text.contains("--config") || text.contains("--replay") || text.contains("--case-cache") {
         return Err(format!("server arguments leaked: {text:.400}"));
     }
-    let owner = tools
-        .iter()
-        .find(|tool| tool["name"] == "gene")
-        .ok_or("gene")?;
-    jsonschema::validator_for(&owner["outputSchema"])
+    jsonschema::validator_for(schema)
         .map_err(|e| e.to_string())?
         .validate(&value)
         .map_err(|e| e.to_string())?;

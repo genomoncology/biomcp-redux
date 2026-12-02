@@ -27,8 +27,8 @@ pub(super) fn check() -> Result<(), String> {
     let definition = described
         .pointer("/structuredContent/tools/0")
         .ok_or("missing definition")?;
-    if definition != tool(&full_list, name)? {
-        return Err("discovered definition differs from the full typed list".into());
+    if definition["inputSchema"] != tool(&full_list, name)?["inputSchema"] {
+        return Err("discovery changed the full typed list's trial inputs".into());
     }
     let inputs = [
         json!({"action":"search","search":{"condition":"melanoma"}}),

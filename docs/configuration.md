@@ -94,7 +94,7 @@ The catalog defaults to `full`, and it applies only to typed mode.
 
 A client can also request the compact list from a full typed server by including `"biomcp/compactCatalog": true` in `tools/list` request metadata.
 
-Typed mode includes compact output schemas for entity tools, `help` and `saved` by default. These schemas describe the reply envelope, the names and JSON types of the result's top-level fields, and one row's fields when applicable. Use the advertised schema ID with `biomcp schema <id>` for the full contract. Command help also lists reply schema IDs. Set `"mcp_typed_output_schema": false` to omit the compact schemas. The shared `biomcp`, research `search` and `fetch` tools advertise their output schemas in either setting.
+The full typed list gives each tool’s inputs and points to its reply schema. Call `search_tools` with `{"name":"trial"}` (or another tool name) to load a definition with its output schema. Entity tools, `help` and `saved` describe the reply envelope, result fields and one row’s fields when applicable. Each reply names its schema ID in its `schema` field, and each full-list description says to pass that ID to `biomcp schema <id>` for the full contract; `biomcp schema` lists every ID. Set `"mcp_typed_output_schema": false` to omit those on-demand output schemas. The shared `biomcp`, research `search` and `fetch` tools advertise their output schemas in both settings.
 
 `mcp_skills` defaults to `true`. BioMCP serves the `biomcp-research` skill for multi-step evidence questions over stdio and HTTP. Clients can discover it through Skills over MCP or list and read its Markdown resources starting at `skill://biomcp-research/SKILL.md`. Hosted manifests omit worked examples that require excluded sources. Set `"mcp_skills": false` to disable skill discovery and resource reads.
 
@@ -107,7 +107,7 @@ Typed mode includes compact output schemas for entity tools, `help` and `saved` 
 }
 ```
 
-`mcp_typed_tool_limit` and `mcp_typed_definition_bytes` set positive ceilings on the typed catalog. The defaults are 20 tools and 192 KiB of compact UTF-8 definitions. Setting `"mcp_typed_output_schema": false` uses a 128 KiB byte ceiling. An explicit `mcp_typed_definition_bytes` value overrides either default. These ceilings apply to the full typed list. [Typed budget configuration](../crates/biomcp/src/config/mcp.rs)
+`mcp_typed_tool_limit` and `mcp_typed_definition_bytes` set positive ceilings on the typed catalog. The defaults are 20 tools and 192 KiB of compact UTF-8 definitions. Setting `"mcp_typed_output_schema": false` still changes the default byte ceiling to 128 KiB, even though detailed reply schemas are loaded on demand. An explicit `mcp_typed_definition_bytes` value overrides either default. These ceilings apply to the full typed list. [Typed budget configuration](../crates/biomcp/src/config/mcp.rs)
 
 The 18-tool default typed `tools/list` catalog stays within its 196,608-byte ceiling. Run `make catalog-size` to print the current size and ceiling reported over stdio. This measures the `tools` array, including titles, descriptions, annotations and output schemas. The JSON-RPC envelope and server instructions are outside that count. A catalog exceeding either ceiling returns an error naming the required size and configured limits.
 

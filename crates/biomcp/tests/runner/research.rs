@@ -6,6 +6,7 @@ mod readable;
 use super::{
     launch::Environment,
     mcp::{exchange, request},
+    protocol::typed_discovery,
     trial_get::command,
 };
 use crate::runner::transcript::trial as transcript_trial;
@@ -52,11 +53,14 @@ pub(super) fn call_checked(
         .and_then(Value::as_str)
         .ok_or("tool name")?
         .to_owned();
-    let replies = super::mcp::exchange_with_globals(
-        env,
-        &[request(json!(1), "tools/call", params)],
-        globals,
-    )?;
+    let mut frames = vec![request(json!(1), "tools/call", params)];
+    if tools
+        .iter()
+        .any(|tool| tool["name"] == called && tool.get("outputSchema").is_none())
+    {
+        frames.push(typed_discovery::definition_request(json!(2), &called));
+    }
+    let replies = super::mcp::exchange_with_globals(env, &frames, globals)?;
     let result = replies
         .iter()
         .find(|v| v.get("id") == Some(&json!(1)))
@@ -66,7 +70,15 @@ pub(super) fn call_checked(
         return Err("named MCP is_error mismatch".into());
     }
     let value = &super::mcp::one_value(result)?;
-    validate_reply_schema(&tools, &called, value)?;
+    let definition = replies
+        .iter()
+        .find(|reply| reply.get("id") == Some(&json!(2)))
+        .map(typed_discovery::definition)
+        .transpose()?;
+    let advertised = definition
+        .as_ref()
+        .map_or(tools.as_slice(), std::slice::from_ref);
+    validate_reply_schema(advertised, &called, value)?;
     use std::io::Write;
     writeln!(
         std::io::stderr(),
@@ -110,7 +122,7 @@ pub(super) fn validate_reply_schema(
         .find(|v| v.get("name") == Some(&json!(name)))
         .ok_or("tool definition missing")?;
     let Some(schema) = tool.get("outputSchema") else {
-        // Shared help intentionally omits an advertised output schema; its reply
+        // A help definition can omit its output schema by configuration. Its reply
         // must still satisfy its complete canonical artifact schema.
         if name == "help" {
             return super::schema::Registry::embedded()?.validate(value, &[], false);

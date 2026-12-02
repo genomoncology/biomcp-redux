@@ -21,6 +21,47 @@ fn discovery(id: &str, arguments: Value) -> Value {
     )
 }
 
+pub(in crate::runner) fn definition_request(id: Value, name: &str) -> Value {
+    request(
+        id,
+        "tools/call",
+        json!({"name":"search_tools","arguments":{"name":name}}),
+    )
+}
+
+pub(in crate::runner) fn definition(reply: &Value) -> Result<Value, String> {
+    let result = reply.get("result").ok_or("missing discovery result")?;
+    let value = match result.get("structuredContent") {
+        Some(value) => value.clone(),
+        None => crate::runner::mcp::one_value(result)?,
+    };
+    value
+        .pointer("/tools/0")
+        .cloned()
+        .ok_or_else(|| "missing tool definition".into())
+}
+
+pub(in crate::runner) fn definitions(
+    env: &Environment,
+    tools: &[Value],
+) -> Result<Vec<Value>, String> {
+    let frames = tools
+        .iter()
+        .map(|tool| {
+            let name = tool["name"].as_str().ok_or("tool name")?;
+            Ok(definition_request(json!(name), name))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let mut definitions = Vec::with_capacity(frames.len());
+    for batch in frames.chunks(8) {
+        let replies = exchange_with_globals(env, batch, &["--offline".into()])?;
+        for frame in batch {
+            definitions.push(definition(reply(&replies, &frame["id"])?)?);
+        }
+    }
+    Ok(definitions)
+}
+
 pub(super) fn check() -> Result<(), String> {
     let env = Environment::new().map_err(|e| e.to_string())?;
     env.config(&json!({"mcp_tool_mode":"typed"}))
@@ -28,7 +69,7 @@ pub(super) fn check() -> Result<(), String> {
     let frames = [
         compact_list()?,
         discovery("search", json!({"query":"trials near a city"})),
-        discovery("definition", json!({"name":"trial"})),
+        definition_request(json!("definition"), "trial"),
         request(json!("full"), "tools/list", json!({})),
         discovery("miss", json!({"query":"qqzzxx"})),
         request(
@@ -71,13 +112,14 @@ pub(super) fn check() -> Result<(), String> {
         .as_array()
         .into_iter()
         .flatten()
-        .find(|tool| tool.get("name").and_then(Value::as_str) == Some("trial"));
-    let definition = get("definition")?
-        .pointer("/result/structuredContent/tools/0")
-        .ok_or("requested definition")?;
-    if Some(definition) != expected || !definition.get("outputSchema").is_some_and(Value::is_object)
+        .find(|tool| tool["name"] == "trial")
+        .ok_or("trial tool in full list")?;
+    let definition = definition(get("definition")?)?;
+    if definition.get("name") != expected.get("name")
+        || definition.get("inputSchema") != expected.get("inputSchema")
+        || !definition.get("outputSchema").is_some_and(Value::is_object)
     {
-        return Err("trial definition differs from the full typed catalog".into());
+        return Err("trial discovery must add its reply schema and keep its inputs".into());
     }
     if get("miss")?.pointer("/result/structuredContent/tools") != Some(&json!([])) {
         return Err("no-match discovery must return an empty tools array".into());
@@ -89,7 +131,38 @@ pub(super) fn check() -> Result<(), String> {
     {
         return Err("discovered trial tool did not complete its recorded search".into());
     }
+    reply_schema_route(&env, expected, get("trial")?)?;
     default_list(&env)
+}
+
+/// Follow the full list's reply schema pointer over MCP: the reply's schema ID through `biomcp schema`.
+fn reply_schema_route(env: &Environment, tool: &Value, call: &Value) -> Result<(), String> {
+    let description = tool["description"].as_str().unwrap_or_default();
+    if !description.contains("biomcp schema <id>") || !description.contains("schema field") {
+        return Err(format!(
+            "trial must say how to read its reply schema: {description}"
+        ));
+    }
+    let id = call
+        .pointer("/result/structuredContent/schema")
+        .and_then(Value::as_str)
+        .ok_or("trial reply schema ID")?;
+    let frame = request(
+        json!("schema"),
+        "tools/call",
+        json!({"name":"biomcp","arguments":{"args":["schema", id]}}),
+    );
+    let replies = exchange_with_globals(env, &[frame], &["--offline".into()])?;
+    let result = reply(&replies, &json!("schema"))?
+        .get("result")
+        .ok_or("schema result")?;
+    let schema = crate::runner::mcp::one_value(result)?;
+    if result.get("isError") == Some(&json!(true)) || schema.get("$id") != Some(&json!(id)) {
+        return Err(format!(
+            "biomcp schema {id} did not return the reply schema: {result}"
+        ));
+    }
+    Ok(())
 }
 
 fn default_list(env: &Environment) -> Result<(), String> {
