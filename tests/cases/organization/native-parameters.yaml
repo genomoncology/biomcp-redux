@@ -1,7 +1,7 @@
 {
   "feature": "organization-nci",
   "live_check": "synthetic",
-  "story": "Every documented filter keeps its exact native parameter and no size or offset reaches NCI.",
+  "story": "Each filter reaches NCI in its native parameter, including a radius whose input separates the number and unit.",
   "replay": "organization/synthetic-filters",
   "config": {
     "keys": {
@@ -33,7 +33,7 @@
         "--lon",
         "-71.1025",
         "--distance",
-        "10mi"
+        "10 mi"
       ],
       "expect": {
         "/page/total": 1,

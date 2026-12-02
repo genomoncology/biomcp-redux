@@ -19,5 +19,12 @@ steps:
       name: drug
       arguments:
         action: search
-        search: {source: fda-safety-signals, query: July - September 2026}
+        search: {source: fda-safety-signals, query: Q3 2026}
     expect: *quarter
+  - run: [search, drug, Q4 2099, --source, fda-safety-signals]
+    expect:
+      /status: complete
+      /page/total: 0
+      /result/unread_quarters: 0
+      /sources/0/notices/*/message:
+        includes: FDA has not yet published a safety-signal report for Q4 2099.
