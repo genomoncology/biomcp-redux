@@ -82,8 +82,6 @@ singleton! {
  DrugLabelFindPaging => "a label match returns bounded excerpts without section paging. Next searches the same \
   current label sections for the same text.",
  PmaSupplementRead => "next reads the named PMA supplement card. Summary text and --find are available on the base PMA only.",
- DrugWithdrawalQuery => "search FDA withdrawals by drug, indication or withdrawal year: search drug <TEXT> \
- --source fda-withdrawn-approvals",
  McpSync => "sync is unavailable over MCP; run it from the command line",
  McpStoreClean => "store clean is unavailable over MCP; run it from the command line", McpKey => "key is unavailable over MCP; run it from the command line",
  McpVersion => "version is a CLI command. Run biomcp version from the command line",

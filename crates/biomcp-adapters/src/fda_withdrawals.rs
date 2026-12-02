@@ -6,7 +6,6 @@ use crate::{
 use biodata::{PartialDate, Text};
 use biomcp_fetch::{Endpoint, Freshness, KeyUse, Leg, RequestError, SourceSpec};
 use biomcp_types::{DrugWithdrawal, ProblemCode, Source};
-use std::time::Duration;
 
 const SOURCE: Source = Source::FdaWithdrawnApprovals;
 const PATH: &str = "/drugs/cancer-approvals/withdrawn-cancer-accelerated-approvals";
@@ -21,8 +20,9 @@ pub static SPEC: SourceSpec = SourceSpec {
     terms: fda_dsc::SPEC.terms,
     quota: &crate::quotas::FDA_DSC,
     key: KeyUse::None,
-    deadline: Duration::from_secs(8),
-    command_budget: None,
+    // Share the site budget as well as its 30-second pacing interval.
+    deadline: fda_dsc::SPEC.deadline,
+    command_budget: fda_dsc::SPEC.command_budget,
 };
 
 pub(crate) static DECL: SourceDecl = SourceDecl {

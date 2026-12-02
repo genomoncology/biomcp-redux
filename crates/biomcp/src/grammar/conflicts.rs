@@ -41,10 +41,6 @@ fn next(
             );
             ErrorMessage::PmaSupplementRead
         }
-        // Any search word here would be an example a caller could copy as theirs (1255).
-        ("search", "drug") if empty_withdrawals(&fields, cause) => {
-            return Some((ErrorMessage::DrugWithdrawalQuery, Vec::new()));
-        }
         _ => return None,
     };
     let step = |fields| {
@@ -200,24 +196,6 @@ fn safety_headings(fields: &mut Map<String, Value>) {
 
 fn heading(fields: &Map<String, Value>) -> Option<&'static str> {
     biomcp_types::openfda_label_field(&fields.get("label_section")?.as_str()?.to_ascii_lowercase())
-}
-
-fn empty_withdrawals(fields: &Map<String, Value>, cause: &QueryInvalid) -> bool {
-    fields.get("source").and_then(Value::as_str) == Some(DrugSource::FdaWithdrawnApprovals.as_str())
-        && !present(fields, "query")
-        && exact(
-            cause,
-            &[
-                "source",
-                "query",
-                "firm",
-                "classification",
-                "status",
-                "reason",
-                "initiated_from",
-                "initiated_to",
-            ],
-        )
 }
 
 fn present(fields: &Map<String, Value>, name: &str) -> bool {
