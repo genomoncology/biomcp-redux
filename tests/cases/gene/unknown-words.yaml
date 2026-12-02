@@ -1,7 +1,7 @@
 {
   "live_check": "public",
   "feature": "gene-identity",
-  "story": "A trailing word that is near no section is a gene ID, in any letter case. A mixed batch names the missing input and reports a partial reply. A real symbol that names a section elsewhere, such as PDF, is read as an ID when given first.",
+  "story": "An unknown trailing section is refused in usage before source reads. A real symbol that names a section elsewhere, such as PDF, is read as an ID when given first.",
   "replay": "gene/main",
   "steps": [
     {
@@ -11,15 +11,12 @@
         "BRAF",
         "bogussection"
       ],
+      "exit": 2,
+      "is_error": true,
       "expect": {
-        "/status": "partial",
-        "/absent": [
-          "bogussection"
-        ],
-        "/result/items/0/status": "complete",
-        "/result/items/1/input": "bogussection",
-        "/result/items/1/status": "absent",
-        "": {"omits": ["incomplete"]}
+        "/error/code": "usage.arguments",
+        "/error/option": "bogussection",
+        "/error/message": "unknown section: error.option is not a section of this record; valid_values lists them"
       }
     },
     {
