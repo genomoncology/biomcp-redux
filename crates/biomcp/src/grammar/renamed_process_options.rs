@@ -62,7 +62,7 @@ fn corrected_call(
         .iter()
         .take_while(|word| **word != "--")
         .position(|word| word.split('=').next() == Some(old))?;
-    let value = words[index].split_once('=').map(|(_, value)| value);
+    let value = words.get(index)?.split_once('=').map(|(_, value)| value);
     let input = value.or_else(|| words.get(index + 1).copied())?;
     if id == "source_pacing" {
         let pacing = crate::config::file::pacing(serde_json::from_str(input).ok()?).ok()?;
@@ -71,7 +71,7 @@ fn corrected_call(
         input.parse::<std::num::NonZeroUsize>().ok()?;
     }
     let option = value.map_or_else(|| new.to_owned(), |value| format!("{new}={value}"));
-    words[index] = &option;
+    *words.get_mut(index)? = &option;
     root.clone()
         .try_get_matches_from(std::iter::once("biomcp").chain(words.iter().copied()))
         .ok()?;
