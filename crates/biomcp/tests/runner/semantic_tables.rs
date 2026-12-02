@@ -125,7 +125,14 @@ fn failures() -> Check {
                 reply(record, json!({"data":[]}));
             }
         },
-        json!({"/status":"complete","/page/total":0,"/page/truncated":false,}),
+        json!({
+            "/status": "complete",
+            "/page/total": 0,
+            "/page/truncated": false,
+            "/sources/0/source": "semantic-scholar",
+            "/sources/0/state": "ok",
+            "/sources/0/count": 0,
+        }),
         0,
     )
 }

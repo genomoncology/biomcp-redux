@@ -1,3 +1,5 @@
+//! Cache admission keeps empty native pages and pages with usable identities.
+
 use super::native_window::page_identities_admitted;
 
 #[test]

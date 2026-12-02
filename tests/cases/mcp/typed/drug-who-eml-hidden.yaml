@@ -40,6 +40,7 @@
         "/status": "complete",
         "/page/total": 0,
         "/result/items": [],
+        "/sources/0/notices/0/message": "eEML Model List listings only. Removed medicines and rejected applications are hidden. WHO's PDF lists are binding.",
         "/sources/0/state": "ok",
         "": {"omits": ["next", "problems"]}
       }

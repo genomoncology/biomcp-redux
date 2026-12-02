@@ -95,6 +95,8 @@
         "/page/total": 0,
         "/sources/0/source": "drugsfda",
         "/sources/0/state": "ok",
+        "/sources/0/notices/0/names": ["qzxvbnt"],
+        "/sources/0/notices/0/message": "no other names",
         "/sources/1/source": "mychem",
         "/sources/*/source": {
           "excludes": "purple-book"

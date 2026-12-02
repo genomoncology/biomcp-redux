@@ -16,6 +16,8 @@ steps:
     expect:
       /status: complete
       /sources/0/source: pubmed
+      /sources/0/state: ok
+      /sources/0/count: 0
       /page/total: 0
   - mcp: [search, article, tebentafusp, --source, europepmc, --exact-term, --limit, "3"]
     http: true

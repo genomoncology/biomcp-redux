@@ -22,6 +22,9 @@
       "expect": {
         "/status": "complete",
         "/page/total": 0,
+        "/sources/1/notices/*/message": {
+          "includes": "ClinicalTrials.gov general text (query.term=\"L576P AND KIT\"). The total counts this search's matches. Use --acronym or --official-title to search those fields."
+        },
         "/next": [
           {
             "kind": "disambiguate",

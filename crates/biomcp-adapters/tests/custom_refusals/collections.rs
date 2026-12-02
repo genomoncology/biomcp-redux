@@ -15,7 +15,7 @@ fn complex_xref_refusal_preserves_participant_and_snapshot() -> Check {
         (json!([false]), Refusal::Refused),
     ] {
         let mut changed = false;
-        let (_root, fetch) = replay("protein/examples", |source, record| {
+        let (_root, fetch) = replay("protein/complex-xref-synthetic", |source, record| {
             if source == "complex-portal"
                 && let Some(value) =
                     record.pointer_mut("/exchanges/0/body/value/elements/0/interactors/0/xrefs")

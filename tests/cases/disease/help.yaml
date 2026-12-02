@@ -85,5 +85,5 @@
     }
   ],
   "story": "Disease help exposes exact source selectors, independent sections and two executable examples per command.",
-  "verified": "Help limits are refreshed by scripts/refresh_help_cases.py from complete offline CLI stdout. Source outcome terms use the shared validated deduction; component terms remain counted."
+  "verified": "scripts/refresh_help_cases.py reports complete offline CLI stdout sizes for review. Source outcome terms use the shared validated deduction; component terms remain counted."
 }

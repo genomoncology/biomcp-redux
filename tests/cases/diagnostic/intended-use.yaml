@@ -67,7 +67,10 @@
         "/page/total": 0,
         "/page/returned": 0,
         "/result/items": [],
-        "/result/source_query": "trade_name:\"cell-free\""
+        "/result/source_query": "trade_name:\"cell-free\"",
+        "/sources/0/notices/*/message": {
+          "includes": "--name matched the PMA trade name only; the FDA applicant is searched with --manufacturer."
+        }
       }
     },
     {

@@ -4583,9 +4583,9 @@ Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
 Form: protein complex-members ACCESSION; not --accession.
-- `--complex`: Exact complex whose source participants contain the anchor. Value form: string; example: --complex CPX-715.
+- `--complex`: Exact complex whose source participants contain the anchor. Value form: string; example: --complex=CPX-715.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
-- `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
+- `--offset`: Source or retained page offset. Value form: integer; example: --offset=1.
 - `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 
 ## biomcp protein structures
