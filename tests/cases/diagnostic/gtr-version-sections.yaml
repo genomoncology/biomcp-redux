@@ -6,6 +6,17 @@
   "replay": "diagnostic/gtr-version-sections",
   "steps": [
     {
+      "run": ["get", "diagnostic", "GTR000500168", "--source", "gtr"],
+      "mcp_call": {"name": "diagnostic", "arguments": {"action": "get", "get": {"id": "GTR000500168", "source": "gtr"}}},
+      "exit": 2,
+      "is_error": true,
+      "offline": true,
+      "expect": {
+        "/error/code": "usage.arguments",
+        "/error/valid_values": ["id", "--source"]
+      }
+    },
+    {
       "run": ["sync", "gtr"],
       "expect": {"/status": "complete"}
     },
