@@ -12,9 +12,9 @@ Command help now includes summaries from shared command metadata, and typed tool
 
 Run `biomcp serve --tool-mode typed --catalog compact` to discover typed tools with `search_tools` and invoke them with `call_tool`. See the [MCP tools reference](../docs/configuration.md#mcp-tools).
 
-Run `biomcp mcp-config` to generate stdio wiring for the installed executable. The client starts `biomcp serve` with the selected tool mode. HTTP uses `biomcp serve --http [ADDR]` with `/mcp`; it refuses browser origins and requires allowed hosts for non-loopback listeners. Hosted deployments need caller credential isolation and source pacing configuration. See the [MCP setup](https://github.com/genomoncology/biomcp/blob/main/README.md#connect-an-mcp-client).
+Run `biomcp mcp-config` to generate stdio wiring for the installed executable. The client starts `biomcp serve` with the selected tool mode. HTTP uses `biomcp serve --http [ADDR]` with `/mcp`; it refuses browser origins and requires allowed hosts for non-loopback listeners. Hosted deployments need caller credential isolation and source pacing configuration. See the [MCP setup](../README.md#connect-an-mcp-client).
 
-The [upgrade table](https://github.com/genomoncology/biomcp/blob/main/docs/upgrade.md#commands) maps 0.9 commands, options and sections to their 1.0 replacements and explains which capabilities are unavailable. The [1.0 command reference](https://github.com/genomoncology/biomcp/blob/main/docs/reference/commands.md) gives accepted arguments. Major changes include:
+The [upgrade table](../docs/upgrade.md#commands) maps 0.9 commands, options and sections to their 1.0 replacements and explains which capabilities are unavailable. The [1.0 command reference](../docs/reference/commands.md) gives accepted arguments. Major changes include:
 
 - Replace global `-j` and `--json` with `--format json`. Replace `--no-cache` with `--fresh`; this requests fresh source replies under the 1.0 store rules.
 - Run `mcp-config` without `--absolute-path`; it always prints the executable's absolute path. Keep `--client CLIENT` for client-specific configuration.
@@ -210,7 +210,7 @@ Hosted servers gain these settings and limits:
 
 ## Configuration migration
 
-Create a JSON configuration file at the platform path described in the [upgrade guide](https://github.com/genomoncology/biomcp/blob/main/docs/upgrade.md#configuration-and-keys). Unknown fields fail. Replace the old `cache.toml` fields `[cache].dir`, `[cache].max_size`, `[cache].min_disk_free` and `[cache].max_age_secs`. The old cache mode, size and disk policies no longer apply. The following 0.9 operator variables no longer configure 1.0:
+Create a JSON configuration file at the platform path described in the [upgrade guide](../docs/upgrade.md#configuration-and-keys). Unknown fields fail. Replace the old `cache.toml` fields `[cache].dir`, `[cache].max_size`, `[cache].min_disk_free` and `[cache].max_age_secs`. The old cache mode, size and disk policies no longer apply. The following 0.9 operator variables no longer configure 1.0:
 
 - `BIOMCP_CACHE_DIR`, `BIOMCP_CACHE_MODE`, `BIOMCP_CACHE_MAX_AGE`, `BIOMCP_CACHE_MAX_SIZE`, `BIOMCP_CACHE_MIN_DISK_FREE`: use the platform store and explicit `store clean`; there is no user cache eviction policy.
 - `BIOMCP_DISABLE_SOURCES` and `BIOMCP_DISABLE_KEGG`: move exclusions to JSON `disable_sources` or repeat `--disable-sources SOURCE`. The old environment variables no longer exclude sources. Replace the old `non-commercial`, `license-required` and `commercial-restricted` group names with the current `noncommercial` and `licensed` groups as appropriate. To exclude both groups, set `{"disable_sources": ["noncommercial", "licensed"]}`. Review source terms again before upgrading because group membership follows the current source registry.
@@ -255,7 +255,7 @@ The 0.9 metadata and error fields change as follows:
 | Variant `filter_evaluation`, `requested_variant`, `resolution` at the reply root | Read the variant result's checked request, source outcomes and native candidates. Do not reuse old top-level projections. |
 | Preview `values`, `returned`, `total`, `has_more`, `omitted_oversized` | Read the section or page schema and follow its continuation. A preview count never supplies a population denominator. |
 
-The seven 0.9 public entity schemas also change their entire root contract: gene, variant, article, trial, drug, disease and pathway records now sit inside command-specific envelopes. Their [1.0 schemas](https://github.com/genomoncology/biomcp/tree/main/crates/biomcp-types/schemas) define every field. Source-specific sections no longer flatten into those seven shared records. Rebuild integrations against their command schema rather than treating a field of the same name as the same contract.
+The seven 0.9 public entity schemas also change their entire root contract: gene, variant, article, trial, drug, disease and pathway records now sit inside command-specific envelopes. Their [1.0 schemas](../crates/biomcp-types/schemas/) define every field. Source-specific sections no longer flatten into those seven shared records. Rebuild integrations against their command schema rather than treating a field of the same name as the same contract.
 
 The following 0.9 entity fields leave the reply root. Every nested path beneath these roots also changes. Read each command's `result` schema for the new nesting and source-specific values. Derived clinical summaries and local analysis fields have no replacement unless their source record appears in that schema.
 
@@ -288,7 +288,7 @@ Identifier schemas now enforce the same bounds as their checked values. These ex
 
 ClinVar VCV, RCV and SCV equality and hashing include the version. Rust callers can use `same_accession` to compare accessions across versions. Variable-width accession output uses its canonical spelling, so `LRG_0001t01` becomes `LRG_1t1`. Fixed-width accessions such as `NM_000546` retain their zero padding.
 
-The schema identity changes below compare this release's schemas with the preserved `release/migration-schema-baseline.tar.gz` history. The [schema directory](https://github.com/genomoncology/biomcp/tree/main/crates/biomcp-types/schemas) defines output fields and required values. In particular, adverse-event snapshot fields become optional when a cache write fails; callers must handle their absence. A major bump permits an intentional breaking schema change. The schema check does not prohibit all breaking changes.
+The schema identity changes below compare this release's schemas with the preserved `release/migration-schema-baseline.tar.gz` history. The [schema directory](../crates/biomcp-types/schemas/) defines output fields and required values. In particular, adverse-event snapshot fields become optional when a cache write fails; callers must handle their absence. A major bump permits an intentional breaking schema change. The schema check does not prohibit all breaking changes.
 
 Posted trial results are an explicit exception to the 1.0 command freeze. `get trial ID results` adds the ClinicalTrials.gov results section, including native group values, units, parameter and dispersion labels, analyses and adverse-event tables. The trial-cards reply schema adds `card.results_first_posted` and `sections.results`; the trial-get schema adds the `results` section. The card date is the first public posting date, not submission or last update. Values are reported source values, with no clinical calculations.
 

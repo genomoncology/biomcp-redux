@@ -2,6 +2,8 @@
 
 Upgrade through the package manager or verified installer that installed 0.9. For uv, run `uv tool upgrade biomcp-cli`, then run `biomcp version` to confirm the installed version. The package name `biomcp-cli` and the executable name `biomcp` stay the same.
 
+To remove a standalone install, delete only the executable you installed. The installer defaults to `$HOME/.local/bin/biomcp` (`biomcp.exe` on Windows). For a custom install, remove it from the directory you passed as `INSTALL_DIR` or set in `BIOMCP_INSTALL_DIR`.
+
 ## Update scripts and MCP clients
 
 JSON is now the default CLI output. For Markdown, add `--format md` to the command or set `"format": "md"` in configuration. MCP returns JSON. Scripts should read the advertised schema, get records from `result`, check `status` and `sources`, and pass a returned `next[].args` array as separate arguments. See the [output migration](../release/notes.md#output-migration) for the old-to-new field map.
@@ -37,7 +39,7 @@ The [command reference](reference/commands.md) lists the accepted arguments and 
 | `mcp-config` with `--absolute-path` | `mcp-config` | The executable path is always absolute. Keep `--client CLIENT` if needed. |
 | `version`, `version --verbose` | Same commands | The verbose reply includes build, schema and path details. |
 | `skill install`, `skill list`, `skill render`, `skill status` | Same commands | The installed skill uses 1.0 commands. Use `skill install DIR --force` to refresh a managed copy. |
-| `update`, `uninstall` | Your package manager or installer | The installer owns updates and removal. For uv, use `uv tool upgrade biomcp-cli` or `uv tool uninstall biomcp-cli`. |
+| `update`, `uninstall` | Your package manager or installer | For uv, use `uv tool upgrade biomcp-cli` or `uv tool uninstall biomcp-cli`. For a standalone executable, use the removal steps above. |
 
 ### Articles and authors
 
