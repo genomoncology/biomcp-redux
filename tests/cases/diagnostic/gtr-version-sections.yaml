@@ -2,7 +2,7 @@
   "live_check": "recorded version and relation exports with a synthetic XML stub",
   "feature": "diagnostic-gtr",
   "story": "Exact GTR gets keep native version status. GTR marks both a deleted-only version and a version with a known successor as non-current. Exact gets keep the version in the link and read that version's section data when the relation report has no rows for it.",
-  "verified": "NCBI's GTR test_version.gz and test_condition_gene.txt were recorded on 2026-11-23 and cut to GTR000527948.3, GTR000527948.7 and GTR000004542.11, with cells unchanged. The held test_version.gz (SHA-256 b9d49d8284fe122245cd3bc39d31a7576702d1ad7a4bb04239906e0b55aec850) supplied the unchanged GTR000004062.1 cells. The held export and live export checked on 2026-12-01 both list only .1 for accession GTR000004062. The XML stub contains one unrelated synthetic lab. NCBI's /gtr/tests/527948.3/ lists 70 genes and Solid tumor.",
+  "verified": "NCBI's GTR test_version.gz and test_condition_gene.txt were recorded on 2026-11-23 and cut to GTR000527948.3, GTR000527948.7 and GTR000004542.11, with cells unchanged. The held test_version.gz (SHA-256 b9d49d8284fe122245cd3bc39d31a7576702d1ad7a4bb04239906e0b55aec850) supplied the unchanged GTR000004062.1 cells. The published and held exports (SHA-256 af93476f8145db9337f4837baa59e8f45e21bfbb32c3a39064c6207a276f4849) supplied the unchanged GTR000500168.1 cells. The held export and live export checked on 2026-12-01 both list only .1 for accession GTR000004062. The XML stub contains one unrelated synthetic lab. NCBI's /gtr/tests/527948.3/ lists 70 genes and Solid tumor.",
   "replay": "diagnostic/gtr-version-sections",
   "steps": [
     {

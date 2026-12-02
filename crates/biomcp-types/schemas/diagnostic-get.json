@@ -47,7 +47,7 @@
   "$id": "biomcp.diagnostic-get/2",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "Get one exact source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.",
+  "description": "Get one source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.",
   "properties": {
     "bundle_revision": {
       "anyOf": [
@@ -66,7 +66,7 @@
     },
     "id": {
       "$ref": "#/$defs/Text",
-      "description": "Exact native identity, including version for GTR.",
+      "description": "Native identity. Omit the GTR version to look up the current version.",
       "x-positional": 0
     },
     "section": {
@@ -98,7 +98,7 @@
     },
     "source": {
       "$ref": "#/$defs/DiagnosticGetSource",
-      "description": "Explicit source: GTR accession/version, WHO Product ID,; help get diagnostic\nExplicit source: GTR accession/version, WHO Product ID, PMA P number,\n510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY."
+      "description": "Explicit source: GTR accession with optional version, WHO Product ID,; help get diagnostic\nExplicit source: GTR accession with optional version, WHO Product ID, PMA P number,\n510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY."
     },
     "supplement": {
       "anyOf": [

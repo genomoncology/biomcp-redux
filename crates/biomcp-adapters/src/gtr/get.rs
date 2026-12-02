@@ -1,6 +1,6 @@
 use super::{bundle, map, raw::Native};
-use biodata::{GtrMethod, GtrTestRelation, GtrTestVersion, Text};
-use biomcp_fetch::{BundleInfo, Find, KeyKind, Leg, RequestError};
+use biodata::{GtrMethod, GtrTestId, GtrTestRelation, GtrTestVersion, Text};
+use biomcp_fetch::{BundleInfo, Find, KeyKind, Leg, RequestError, SetRow};
 use biomcp_types::{DiagnosticGet, DiagnosticSection, GtrCard, Problem};
 /// Exact source identity and independent relation collections under one local snapshot.
 #[derive(Debug)]
@@ -23,13 +23,80 @@ pub struct Record {
     pub info: BundleInfo,
 }
 /// Read one exact accession/version; no latest-version fallback, and no refresh of the stored pair.
-pub fn get(
+pub fn get(leg: &Leg<'_>, query: &DiagnosticGet, id: &GtrTestId) -> Result<Record, RequestError> {
+    let (rows, info) = bundle::read(leg, Find::Exact(KeyKind::Id, id.as_str()))?;
+    super::revision(query.bundle_revision(), &info)?;
+    exact_record(leg, query, id, rows, info)
+}
+
+/// Result of looking up a GTR accession without a version.
+#[derive(Debug)]
+pub enum Accession {
+    /// The unique version marked current and its exact record.
+    Current(GtrTestId, Box<Record>),
+    /// The highest recorded version when GTR marks none current.
+    Historical {
+        /// Full accession and version.
+        id: GtrTestId,
+        /// Native deletion date, when GTR supplied one.
+        deletion_date: Box<str>,
+        /// Snapshot holding the historical version.
+        revision: Option<Box<str>>,
+    },
+    /// This accession has no readable version records.
+    Missing,
+    /// GTR identifies more than one version as current.
+    Conflict,
+}
+
+/// Resolve an accession using the same indexed snapshot as its card and sections.
+pub fn get_accession(
     leg: &Leg<'_>,
     query: &DiagnosticGet,
-    id: &biodata::GtrTestId,
-) -> Result<Record, RequestError> {
-    let (rows, info) = bundle::read(leg, Find::Exact(KeyKind::Id, query.id().as_str()))?;
+    accession: &Text,
+) -> Result<Accession, RequestError> {
+    let prefix = format!("{accession}.");
+    let (mut rows, info) = bundle::read(leg, Find::Prefix(KeyKind::Id, &prefix))?;
     super::revision(query.bundle_revision(), &info)?;
+    let versions = rows.iter().filter_map(|row| match &row.value {
+        Native::Version(version) => Some(version),
+        _ => None,
+    });
+    let mut current = versions
+        .clone()
+        .filter(|version| version.now_current.as_ref() == "1");
+    if let Some(version) = current.next() {
+        let id = version.test_accession_ver.clone();
+        if current.any(|other| other.test_accession_ver != id) {
+            return Ok(Accession::Conflict);
+        }
+        rows.retain(|row| row.value.id() == Some(&id));
+        let record = exact_record(leg, query, &id, rows, info)?;
+        return Ok(Accession::Current(id, Box::new(record)));
+    }
+    Ok(versions
+        .max_by_key(|version| version_order(&version.test_accession_ver))
+        .map_or(Accession::Missing, |last| Accession::Historical {
+            id: last.test_accession_ver.clone(),
+            deletion_date: last.test_deletion_date.clone(),
+            revision: info.content_revision,
+        }))
+}
+
+// Valid versions contain digits without leading zeroes, so this orders any
+// version numerically without narrowing to a fixed-width integer.
+fn version_order(id: &GtrTestId) -> (usize, &str) {
+    let (_, version) = id.as_str().split_once('.').unwrap_or_default();
+    (version.len(), version)
+}
+
+fn exact_record(
+    leg: &Leg<'_>,
+    query: &DiagnosticGet,
+    id: &GtrTestId,
+    rows: Vec<SetRow<Native>>,
+    info: BundleInfo,
+) -> Result<Record, RequestError> {
     let mut versions = Vec::new();
     let mut xml = None;
     let mut relations = Vec::new();

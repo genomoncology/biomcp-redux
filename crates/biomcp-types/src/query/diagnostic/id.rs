@@ -1,4 +1,4 @@
-use biodata::{DeviceRecallNumber, DiagnosticDeviceId, GtrTestId, PmaNumber, WhoProductId};
+use biodata::{DeviceRecallNumber, DiagnosticDeviceId, GtrTestId, PmaNumber, Text, WhoProductId};
 use serde::Serialize;
 /// Checked source-native diagnostic identity.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -6,6 +6,8 @@ use serde::Serialize;
 pub enum DiagnosticId {
     /// Complete GTR accession and version.
     Gtr(GtrTestId),
+    /// GTR accession whose current version will be looked up.
+    GtrAccession(Text),
     /// WHO product listing.
     Who(WhoProductId),
     /// PMA base application.
@@ -18,6 +20,17 @@ pub enum DiagnosticId {
     Recall(DeviceRecallNumber),
 }
 impl DiagnosticId {
+    pub(super) fn gtr(input: &Text) -> Option<Self> {
+        if let Ok(id) = input.as_str().parse() {
+            return Some(Self::Gtr(id));
+        }
+        // Reuse the native ID parser for the accession portion.
+        format!("{input}.1")
+            .parse::<GtrTestId>()
+            .ok()
+            .map(|_| Self::GtrAccession(input.clone()))
+    }
+
     /// Recognize a native HDE number so the PMA source can explain its scope.
     pub fn humanitarian_device(input: &str) -> Option<DiagnosticDeviceId> {
         if !input.starts_with('H') {
@@ -30,6 +43,7 @@ impl DiagnosticId {
     pub fn as_str(&self) -> &str {
         match self {
             Self::Gtr(id) => id.as_str(),
+            Self::GtrAccession(id) => id.as_str(),
             Self::Who(id) => id.as_str(),
             Self::Pma(id) => id.as_str(),
             Self::Clearance(id) | Self::HumanitarianDevice(id) => id.as_str(),

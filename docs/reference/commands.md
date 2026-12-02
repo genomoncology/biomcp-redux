@@ -2406,7 +2406,7 @@ Commands:
   pathway        Get a human Reactome R-HSA or WikiPathways WP card, summary, genes, Reactome events or bounded all sections. Reactome genes includes database release and pre-page HGNC counts. Membership implies no therapy, response or actionability. No enrichment is calculated.
   study          Exact case-sensitive study card or bounded metadata section. No frequency, denominator, survival or comparison is calculated. Source counts keep their source names.
   pgx            PGx card or section. No phenotype, phase or dose is calculated.
-  diagnostic     Get one exact source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.
+  diagnostic     Get one source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.
   adverse-event  Exact source report identity and an optional independently paged section.
   disease        Disease details and sections.
   drug           Retrieve a drug by source ID, brand or generic name, with explicit source-scoped sections.
@@ -3113,13 +3113,13 @@ One named section; omitted means the CPIC gene card.
 ## biomcp get diagnostic
 
 ```text
-Get one exact source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.
+Get one source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.
 
 Usage: biomcp get diagnostic [OPTIONS] --source <source> <id> [section]
 
 Arguments:
   <id>
-          Exact source identity, including version for GTR.
+          Native identity. Omit the GTR version to look up the current version.
 
   [section]
           GTR: genes, conditions, methods. PMA: regulatory,; help get diagnostic
@@ -3153,8 +3153,8 @@ Options:
           Read configuration from this file. Example: --config config.json.
 
       --source <source>
-          Explicit source: GTR accession/version, WHO Product ID,; help get diagnostic
-          Explicit source: GTR accession/version, WHO Product ID, PMA P number,
+          Explicit source: GTR accession with optional version, WHO Product ID,; help get diagnostic
+          Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,
           510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY.
 
       --supplement <supplement>
@@ -3181,13 +3181,13 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 
 - `--bundle-revision`: Immutable stored bundle revision retained by a continuation. Value form: string; example: --bundle-revision <bundle-revision> (syntax; replace the placeholder with your retained value).
 - `--find`: PMA summary: case-insensitive exact text to find; section offset then counts passages. Value form: string; example: --find 'PBLAC score of ≥ 150 for 3 months prior to study enrollment; OR PBLAC score ≥ 150 for one month'.
-- `id`: Exact source identity, including version for GTR.
+- `id`: Native identity. Omit the GTR version to look up the current version.
 Form: get diagnostic ID SECTION; not --id.
 - `section`: GTR: genes, conditions, methods. PMA: regulatory,… (full rule with the sections).
 Form: get diagnostic ID SECTION; not --section.
 - `--section-limit`: Maximum source rows; omitted means five rows, or one regulatory fragment. Value form: integer; example: --section-limit 70.
 - `--section-offset`: Zero-based source row or fragment offset. Value form: integer; example: --section-offset 9.
-- `--source`: Explicit source: GTR accession/version, WHO Product ID, PMA P number,
+- `--source`: Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,
 510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY. Value form: string; example: --source who-ivd.
 - `--supplement`: Exact source PMA supplement; absent selects the base row. Value form: string; example: --supplement S020.
 

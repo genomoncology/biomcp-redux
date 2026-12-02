@@ -13,7 +13,7 @@ use biomcp_fetch::{KeyUse, SourceSpec, Terms};
 use biomcp_types::{Source, Use};
 pub(crate) use bundle::state as bundle_state;
 pub use bundle::sync;
-pub use get::{Record, get};
+pub use get::{Accession, Record, get, get_accession};
 pub use search::{Search, search};
 use std::time::Duration;
 /// One publisher declaration for health, outcomes and admission before any I/O.
