@@ -24,7 +24,8 @@ fn run(env: &Environment, args: &[&str]) -> std::io::Result<std::process::Output
 }
 
 fn check(output: &std::process::Output, exit: i32, text: &str) -> Check {
-    if output.status.code() == Some(exit) && String::from_utf8_lossy(&output.stderr).contains(text) {
+    if output.status.code() == Some(exit) && String::from_utf8_lossy(&output.stderr).contains(text)
+    {
         return Ok(());
     }
     Err(format!("expected exit {exit} and {text:?} on stderr: {output:?}").into())
@@ -108,8 +109,8 @@ fn cache_clear() -> Check {
 #[cfg(unix)]
 mod terminal {
     use super::{Check, Environment, check, trial};
-    use libtest_mimic::Trial;
     use crate::runner::network_stub::{self, Stub};
+    use libtest_mimic::Trial;
     use serde_json::json;
     use std::{fs::File, process::Stdio, sync::mpsc, time::Duration};
 
@@ -142,14 +143,18 @@ mod terminal {
     fn download() -> Check {
         let env = Environment::new()?;
         let (hold, held) = mpsc::channel::<()>();
-        let peer = Stub::for_source("storage.googleapis.com", "text/tab-separated-values", move |request| {
-            let withdrawn = request.contains("withdrawn.txt");
-            if !withdrawn {
-                // Keep the first download in progress past the notice threshold.
-                let _ = held.recv_timeout(Duration::from_secs(2));
-            }
-            network_stub::body(withdrawn)
-        })?;
+        let peer = Stub::for_source(
+            "storage.googleapis.com",
+            "text/tab-separated-values",
+            move |request| {
+                let withdrawn = request.contains("withdrawn.txt");
+                if !withdrawn {
+                    // Keep the first download in progress past the notice threshold.
+                    let _ = held.recv_timeout(Duration::from_secs(2));
+                }
+                network_stub::body(withdrawn)
+            },
+        )?;
         let ca = env.root().join("ca.pem");
         std::fs::write(&ca, &peer.certificate)?;
         env.config(&json!({"proxy":format!("http://{}",peer.address),"ca_bundle":ca}))?;

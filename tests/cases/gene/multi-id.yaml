@@ -11,7 +11,7 @@
         "PDF, 673"
       ],
       "expect": {
-        "/status": "partial",
+        "/status": "complete",
         "/absent": ["PDF"],
         "/result/items/*/input": [
           "PDF",

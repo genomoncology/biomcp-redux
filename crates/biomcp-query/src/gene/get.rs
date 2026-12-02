@@ -65,8 +65,18 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
         }
     }
     sections::offer_oncokb(query, &mut items, &sources);
-    let state = status::status(items.iter().map(|item| item.status));
-    let next = next::get(query, &items, &sources, &mut problems);
+    // An absent gene is a completed lookup, so it does not lower a found batch's status.
+    let found = items.iter().any(|item| item.status == Status::Complete);
+    let states = items
+        .iter()
+        .map(|item| item.status)
+        .filter(|state| !found || *state != Status::Absent);
+    let state = status::status(states);
+    let mut next = next::get(query, &items, &sources, &mut problems);
+    if let Some((notice, help)) = next::absent_word(query, &items) {
+        sources[0].notices.push(notice);
+        next.insert(0, help);
+    }
     if query.section_only() {
         retain_identities(&mut items);
     }
