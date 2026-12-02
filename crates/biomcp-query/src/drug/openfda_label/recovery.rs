@@ -3,7 +3,7 @@ use super::SOURCE;
 use crate::drug::{resolve::within, selected_as};
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugId, Text};
-use biomcp_adapters::openfda_label::{self as source, LabelHolder};
+use biomcp_adapters::openfda_label::{self as source, LabelHolder, dailymed};
 use biomcp_types::{
     DrugGet, DrugHeader, DrugNameMatch, DrugSource, ReplyData, SourceState, Status,
 };
@@ -21,8 +21,6 @@ pub(in crate::drug) fn recover(
     let leg = cx.fetch.leg(&source::SPEC, deadline).fresh(cx.fresh);
     let page = source::search_text(&leg, name, CANDIDATES).ok()?;
     let report = status::source(SOURCE, leg.finish(), None);
-    let budget = deadline.remaining();
-    command.finish(budget);
     if report.state != SourceState::Ok || page.window.total()? != page.window.rows.len() as u64 {
         return None;
     }
@@ -35,6 +33,21 @@ pub(in crate::drug) fn recover(
             && header_matches(&header, name, application))
         .then_some(header)
     });
+    let mut matches = matches.peekable();
+    matches.peek()?;
+    let leg = cx.fetch.leg(&dailymed::SPEC, deadline).fresh(cx.fresh);
+    let current = dailymed::current(&leg, name).ok()?;
+    let listed = status::source(SOURCE, leg.finish(), None);
+    let budget = deadline.remaining();
+    command.finish(budget);
+    if listed.state != SourceState::Ok {
+        return None;
+    }
+    let mut matches = matches.filter(|label| {
+        current
+            .iter()
+            .any(|row| row.matches(&label.id, label.version.as_ref()))
+    });
     let chosen = matches.next()?;
     if matches.any(|other| chosen.id != other.id) {
         return None;
@@ -42,14 +55,15 @@ pub(in crate::drug) fn recover(
     let mut parts = selected_as(&within(cx, budget), queries, &chosen.id).ok()?;
     for part in &mut parts {
         let header = identity(part)?;
-        if header.application_numbers != chosen.application_numbers
+        if header.version != chosen.version
+            || header.application_numbers != chosen.application_numbers
             || !header_matches(header, name, application)
             || !matches!(part.status(), Status::Complete | Status::Absent)
         {
             return None;
         }
         if let Some(label) = part.sources.iter_mut().find(|row| row.source == SOURCE) {
-            label.guide("Recovered through label text; openFDA identifies this as the original packager’s label and confirms its brand and application.");
+            label.guide("Recovered through label text. openFDA identifies the original packager, brand and application. DailyMed lists this set and version as current.");
         }
         part.problems.extend(page.problems.iter().cloned());
     }

@@ -29,7 +29,7 @@
             "matched_name"
           ]
         },
-        "/sources/0/notices/0/message": "Exact and word name searches found no matching product; searched label free text.",
+        "/sources/0/notices/0/message": "Exact and word name searches found no matching product; searched label free text. These hits are not verified as current.",
         "/sources/0/term": "\"CAVHANZA\"",
         "/result/items/0/name": "CAVHANZA"
       },

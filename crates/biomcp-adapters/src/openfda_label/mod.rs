@@ -19,6 +19,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     command_budget: None,
 };
 mod admit;
+pub mod dailymed;
 mod excerpt_text;
 mod excerpts;
 mod map;
