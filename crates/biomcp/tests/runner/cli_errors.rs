@@ -21,19 +21,8 @@ pub(super) fn trials() -> Vec<Trial> {
         }));
         trials.push(trial(format!("cli-errors/config-{format}"), move || {
             let env = Environment::new()?;
-            env.config(&json!({"command_timeout_seconds": "invalid"}))?;
-            reply(
-                &env,
-                &["health"],
-                format,
-                5,
-                "local.failure",
-                if format == "md" {
-                    r"command\_timeout\_seconds"
-                } else {
-                    "command_timeout_seconds"
-                },
-            )
+            env.config(&json!({"proxy": false}))?;
+            reply(&env, &["health"], format, 5, "local.failure", "proxy")
         }));
         trials.push(trial(format!("cli-errors/skill-{format}"), move || {
             let env = Environment::new()?;
