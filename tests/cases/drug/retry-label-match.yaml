@@ -29,9 +29,9 @@
         "/status": "complete",
         "/result/identity/id": "b998ed05-94b0-47fd-b28f-cddd1e128fd8",
         "/result/label/data/search/matched": true,
-        "/result/label/data/heading": "warnings_and_cautions",
+        "/result/label/data/heading": "adverse_reactions",
         "/result/sections": {
-          "includes": "adverse_reactions"
+          "includes": "warnings_and_cautions"
         }
       }
     },

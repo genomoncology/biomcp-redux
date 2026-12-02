@@ -269,12 +269,11 @@ fn find_all(
         (false, true, _) => {
             Some("No matches in readable sections. Some sections could not be searched.")
         }
-        (true, true, _) => Some(
-            "Some sections could not be searched. Use label_section to read the other matching sections listed here.",
-        ),
-        (true, false, false) => {
-            Some("Use label_section to read the other matching sections listed here.")
+        (true, true, true) => Some("Some sections could not be searched."),
+        (true, true, false) => {
+            Some("Some sections could not be searched. Use label_section to read other matches.")
         }
+        (true, false, false) => Some("Use label_section to read other matches."),
         (true, false, true) => None,
     };
     if unread {

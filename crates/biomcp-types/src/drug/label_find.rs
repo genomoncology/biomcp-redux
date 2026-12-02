@@ -35,10 +35,8 @@ pub(super) fn check(
         );
     }
     if let Some(headings) = headings {
-        let names = headings.as_str().split(',');
-        if names.clone().count() > MAX_SECTIONS
-            || names.into_iter().any(|name| name.trim().is_empty())
-        {
+        let mut names = headings.as_str().split(',');
+        if names.clone().count() > MAX_SECTIONS || names.any(|name| name.trim().is_empty()) {
             return Err(QueryInvalid::new(&["label_section"]));
         }
     }
