@@ -50,7 +50,7 @@ Run `make reach-check` to replay the standing source-class cases offline. The Li
 
 Run `make civic-reach-census` to replay a fixed cohort through the CLI and check the current CIViC nightly release. The replay counts distinct source evidence IDs returned by the allele, drug and profile routes. The retained cases set the expected IDs for each sampled class, including submitted evidence and a continuation page. Accepted and submitted queries on the same profile must return their own IDs. Use `make civic-reach-census CIVIC_REACH_ARGS=--replay-only` for the offline check.
 
-The nightly eligibility check applies the historical floor to accepted evidence in the release tables. An allele ID, a named therapy or a profile ID qualifies an item for the corresponding route. Compound profiles can appear in more than one feature class, and each evidence item counts once per class. The floor checks both the eligible count and its share of the class. The live download runs separately from the landing gate.
+The landing reach check uses the pinned CIViC release and enforces the historical eligible count and share. Run `make civic-reach-census CIVIC_REACH_ARGS=--pinned` to run that census on its own. The live census reports the current counts and totals and fails if an eligible count falls below the same floor. An allele ID, a named therapy or a profile ID qualifies an item for the corresponding route. Compound profiles can appear in more than one feature class, and each accepted item counts once per class.
 
 ## Check a change
 
