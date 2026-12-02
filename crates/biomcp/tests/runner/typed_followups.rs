@@ -120,20 +120,7 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
             .to_string_lossy()
             .into_owned(),
     ]);
-    let frames = [
-        request(json!(1), "tools/list", json!({})),
-        request(
-            json!(2),
-            "tools/call",
-            crate::runner::protocol::typed_catalog::entity("get_gene", json!({"input":["BRAF"]})),
-        ),
-        request(
-            json!(3),
-            "tools/call",
-            crate::runner::protocol::typed_catalog::entity("get_gene", json!({})),
-        ),
-        super::typed_discovery::definition_request(json!(4), "gene"),
-    ];
+    let frames = gene_frames();
     let server = Server::configured_globals(
         "127.0.0.1:0",
         Some(config),
@@ -186,6 +173,23 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
         }
     }
     Ok(())
+}
+
+fn gene_frames() -> [Value; 4] {
+    [
+        request(json!(1), "tools/list", json!({})),
+        request(
+            json!(2),
+            "tools/call",
+            crate::runner::protocol::typed_catalog::entity("get_gene", json!({"input":["BRAF"]})),
+        ),
+        request(
+            json!(3),
+            "tools/call",
+            crate::runner::protocol::typed_catalog::entity("get_gene", json!({})),
+        ),
+        super::typed_discovery::definition_request(json!(4), "gene"),
+    ]
 }
 
 fn hosted_frame(server: &Server, frame: &Value) -> Result<Value, String> {

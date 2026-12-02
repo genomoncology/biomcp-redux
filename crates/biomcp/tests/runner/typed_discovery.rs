@@ -115,9 +115,9 @@ pub(super) fn check() -> Result<(), String> {
         .find(|tool| tool["name"] == "trial")
         .ok_or("trial tool in full list")?;
     let definition = definition(get("definition")?)?;
-    if definition["name"] != expected["name"]
-        || definition["inputSchema"] != expected["inputSchema"]
-        || !definition["outputSchema"].is_object()
+    if definition.get("name") != expected.get("name")
+        || definition.get("inputSchema") != expected.get("inputSchema")
+        || !definition.get("outputSchema").is_some_and(Value::is_object)
     {
         return Err("trial discovery must add its reply schema and keep its inputs".into());
     }
