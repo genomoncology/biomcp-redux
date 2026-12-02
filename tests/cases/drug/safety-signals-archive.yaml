@@ -4,6 +4,14 @@ live_check: Synthetic FDA current and archive index plus retained report.
 replay: drug/safety-signals-archive
 cache_acquired: 42
 steps:
+  - run: [help, sync, fda-safety-signals]
+    expect:
+      /result/commands/0/command: [sync, fda-safety-signals]
+  - run: [help, sync, fda-safety-signals, --unknown-option]
+    exit: 2
+    is_error: true
+    expect:
+      /error/code: usage.arguments
   - run: [search, drug, Example archive medicine, --source, fda-safety-signals]
     expect:
       /status: partial

@@ -1,20 +1,17 @@
 //! Join FDA's currently listed reports with the shipped quarterly tables.
+use super::table::{decode, page_rows};
 use super::{
     SPEC, archive,
     decl::{INDEX, SOURCE},
 };
 use crate::fda_html;
-use biodata::{PartialDate, Text};
-use biomcp_fetch::{Endpoint, Freshness, Leg, PathSegment, RequestError};
+use biodata::PartialDate;
+use biomcp_fetch::{Endpoint, Freshness, Leg, RequestError};
 use biomcp_types::DrugSafetySignal;
 use serde::Deserialize;
 use std::{collections::BTreeMap, time::Duration};
 
 const INDEX_READ: Endpoint = SPEC.get(INDEX).bytes(1024 * 1024).fresh(Freshness::Days(1));
-const PAGE: Endpoint = SPEC
-    .get("")
-    .bytes(2 * 1024 * 1024)
-    .fresh(Freshness::Days(30));
 const PAGE_WAIT: Duration = Duration::from_secs(1);
 
 #[derive(Deserialize)]
@@ -255,61 +252,6 @@ pub(super) fn quarter_key(quarter: &str) -> Option<Quarter> {
     let (start, end) = months.split_once(['-', '–', '—'])?;
     let (start, end) = (month(start.trim())?, month(end.trim())?);
     (matches!(start, 1 | 4 | 7 | 10) && end == start + 2).then_some((year, start / 3 + 1))
-}
-
-fn page_rows(
-    leg: &Leg<'_>,
-    path: &str,
-    quarter: &str,
-    cache_only: bool,
-) -> Result<Vec<DrugSafetySignal>, RequestError> {
-    let path = path.strip_prefix(SPEC.base).unwrap_or(path);
-    let segments = path
-        .trim_start_matches('/')
-        .split('/')
-        .map(PathSegment::new)
-        .collect::<Result<Vec<_>, _>>()
-        .map_err(RequestError::Input)?;
-    let body = fda_html::read(
-        leg,
-        &PAGE.clone().with_segments(&segments),
-        SOURCE,
-        cache_only,
-    )?;
-    decode(&body, path, quarter)
-}
-
-pub(super) fn decode(
-    body: &str,
-    path: &str,
-    quarter: &str,
-) -> Result<Vec<DrugSafetySignal>, RequestError> {
-    let quarter = Text::new(quarter).map_err(|_| malformed())?;
-    let url = if path.starts_with("https://") {
-        Text::new(path)
-    } else {
-        Text::new(&format!("{}{path}", SPEC.base))
-    }
-    .map_err(|_| malformed())?;
-    fda_html::rows(body, |[product, signal, info]| {
-        product.to_ascii_lowercase().starts_with("product name")
-            && signal.to_ascii_lowercase().contains("potential signal")
-            && info
-                .to_ascii_lowercase()
-                .starts_with("additional information")
-    })
-    .map_err(|_| malformed())?
-    .into_iter()
-    .map(|[product, signal, additional_information]| {
-        Ok(DrugSafetySignal {
-            product: crate::native_text::admit(&product.text).map_err(|_| malformed())?,
-            signal: crate::native_text::admit(&signal.text).map_err(|_| malformed())?,
-            additional_information: additional_information.text.into(),
-            quarter: quarter.clone(),
-            url: url.clone(),
-        })
-    })
-    .collect()
 }
 
 pub(super) fn malformed() -> RequestError {

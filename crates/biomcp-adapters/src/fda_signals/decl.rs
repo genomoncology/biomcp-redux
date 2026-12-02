@@ -46,7 +46,10 @@ pub(crate) static DECL: SourceDecl = SourceDecl {
     registry_order: Some(67),
     probe: Probe::Get(INDEX, &[]),
     components: &[],
-    auxiliary: &[&WAYBACK, &ARCHIVE_IT],
+    auxiliary: &[
+        &crate::fda_signals::decl::WAYBACK,
+        &crate::fda_signals::decl::ARCHIVE_IT,
+    ],
     bundles: &[&BUNDLE],
     guidance: Guidance {
         deadline: None,

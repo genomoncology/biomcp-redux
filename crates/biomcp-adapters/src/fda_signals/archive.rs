@@ -2,7 +2,8 @@
 use super::decl::{ARCHIVE_IT, SOURCE, WAYBACK};
 use super::{
     SPEC,
-    read::{Quarter, Report, Reports, decode, quarter_key},
+    read::{Quarter, Report, Reports, quarter_key},
+    table::decode,
 };
 use biomcp_fetch::{Endpoint, Freshness, Input, Leg, Read, RequestError, SourceSpec};
 use serde::Deserialize;
