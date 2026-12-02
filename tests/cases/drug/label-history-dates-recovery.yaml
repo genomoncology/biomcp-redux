@@ -7,7 +7,7 @@ steps:
     exit: 2
     expect:
       /error/option: --decision-from
-      /error/message: {includes: "label-history needs --find and --label-section"}
+      /error/message: "label-history needs --find and --label-section. Next keeps your decision dates and lists FDA submissions."
       /next/0/args: {includes_all_of: [approvals, BLA761077, "2023-01-01", "2025-12-31", "30"], excludes: label-history}
   - mcp_call:
       name: drug
@@ -16,7 +16,7 @@ steps:
         get: {id: NDA207924, section: label-history, decision_from: "2021-12", decision_to: "2021-12"}
     is_error: true
     expect:
-      /error/message: {includes: "decision"}
+      /error/message: "label-history needs --find and --label-section. Next keeps your decision dates and lists FDA submissions."
       /next/0/arguments/get/section: [approvals]
       /next/0/arguments/get/decision_from: "2021-12"
       /next/0/arguments/get/decision_to: "2021-12"
