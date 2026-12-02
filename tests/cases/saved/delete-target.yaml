@@ -16,7 +16,10 @@ steps:
     exit: 2
     expect: &missing-target
       /error/code: usage.arguments
-      /error/message: "saved delete needs a name, --note ID, or --all"
+      /error/message: "required option missing: add error.option with a value valid_values accepts"
+      /error/option: target
+      /error/valid_values:
+        equals: [NAME, "--note ID", --all]
   - run: [saved, show]
     expect: &saved-records
       /result/searches/*/name:
