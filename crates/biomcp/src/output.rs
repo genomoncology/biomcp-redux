@@ -58,26 +58,29 @@ fn summary(reply: &Value, status: Status) -> String {
     };
     let code = field("/error/code")
         .or_else(|| field("/problems/0/code"))
+        .or_else(|| field("/sources/0/reason"))
         .unwrap_or(fallback);
     let message = field("/error/message").map(one_line);
-    let fix = next_command(reply).unwrap_or_else(|| {
-        if matches!(status, Status::Local)
-            && let Some(option) = field("/error/option")
-        {
-            return if option == "--http" {
-                "Choose an available IP address and port for --http.".into()
-            } else {
-                format!("Check the config.json setting {option}.")
-            };
-        }
-        if let Some(value) = field("/error/valid_values/0").map(one_line) {
-            return match field("/error/option").map(one_line) {
-                Some(option) => format!("Use {value} for {option}."),
-                None => format!("Use {value}."),
-            };
-        }
-        advice.into()
-    });
+    let fix = retry_advice(reply)
+        .or_else(|| next_command(reply))
+        .unwrap_or_else(|| {
+            if matches!(status, Status::Local)
+                && let Some(option) = field("/error/option")
+            {
+                return if option == "--http" {
+                    "Choose an available IP address and port for --http.".into()
+                } else {
+                    format!("Check the config.json setting {option}.")
+                };
+            }
+            if let Some(value) = field("/error/valid_values/0").map(one_line) {
+                return match field("/error/option").map(one_line) {
+                    Some(option) => format!("Use {value} for {option}."),
+                    None => format!("Use {value}."),
+                };
+            }
+            advice.into()
+        });
     match message {
         Some(message) => format!("biomcp: {code}: {message} {fix}\n"),
         None => format!("biomcp: {code}: {fix}\n"),
@@ -86,6 +89,18 @@ fn summary(reply: &Value, status: Status) -> String {
 
 fn one_line(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn retry_advice(reply: &Value) -> Option<String> {
+    let sources = reply.get("sources")?.as_array()?;
+    let seconds = sources
+        .iter()
+        .filter(|source| source.get("reason").and_then(Value::as_str) == Some("rate-limited"))
+        .filter_map(|source| source.get("notices")?.as_array())
+        .flatten()
+        .filter_map(|notice| notice.get("retry_after_seconds")?.as_u64())
+        .max()?;
+    Some(format!("Retry after {seconds} seconds."))
 }
 
 fn next_command(reply: &Value) -> Option<String> {

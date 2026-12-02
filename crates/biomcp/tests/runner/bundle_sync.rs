@@ -275,6 +275,7 @@ fn rate_limited(output: &std::process::Output) -> Check {
     if output.status.code() != Some(4)
         || value.pointer("/sources/0/reason") != Some(&json!("rate-limited"))
         || value.pointer("/sources/0/notices/0/retry_after_seconds") != Some(&json!(16433))
+        || stderr.lines().count() != 1
         || !stderr.contains("rate-limited")
         || !stderr.contains("16433")
     {
