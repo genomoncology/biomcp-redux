@@ -197,14 +197,19 @@ fn build(mut row: Claim, subject: Option<&VariantRef>, cx: &mut Problems) -> Opt
     row.native.attribution.record = Some(id.clone());
     row.native.attribution.url = Some(url.clone());
     let direction = vocabulary(&mut row, cx);
-    let statement = statement::common(&row, subject, direction);
-    if statement.is_none() && !row.context_bad {
-        cx.required::<()>("statement", None);
-    }
+    let statement = if row.context_bad {
+        None
+    } else {
+        cx.required("molecularProfile.subject", subject)
+            .zip(direction)
+            .and_then(|(subject, direction)| {
+                cx.required("statement", statement::common(&row, subject, direction))
+            })
+    };
     Some(MappedClaim {
         claim: CivicStatement {
             statement_unmapped: statement.is_none(),
-            native: statement.is_none().then_some(row.native),
+            native: Some(row.native),
             statement,
             record: SourceRecord {
                 namespace: biodata::IdentifierNamespace::Unknown,
@@ -248,20 +253,15 @@ fn vocabulary(row: &mut Claim, cx: &mut Problems) -> Option<Direction> {
             row.context_bad = true;
         }
     }
-    match row.direction.as_ref().map(Text::as_str) {
+    let field = if row.assertion {
+        "assertionDirection"
+    } else {
+        "evidenceDirection"
+    };
+    let direction = match row.direction.as_ref().map(Text::as_str) {
         Some("SUPPORTS") => Some(Direction::Supports),
         Some("DOES_NOT_SUPPORT") => Some(Direction::Disputes),
-        Some(_) => {
-            cx.required::<()>(
-                if row.assertion {
-                    "assertionDirection"
-                } else {
-                    "evidenceDirection"
-                },
-                None,
-            );
-            None
-        }
-        None => None,
-    }
+        _ => None,
+    };
+    cx.required(field, direction)
 }

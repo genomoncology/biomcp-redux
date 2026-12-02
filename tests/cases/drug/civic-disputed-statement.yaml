@@ -19,6 +19,8 @@
         "/result/civic/data/evidence/records/0/claim/statement/attribution/record": "EID7311",
         "/result/civic/data/evidence/records/0/claim/direction": "DOES_NOT_SUPPORT",
         "/result/civic/data/evidence/records/0/claim/statement/direction": "disputes",
+        "/result/civic/data/evidence/records/0/claim/statement/subject/record": "civic:2654",
+        "/result/civic/data/evidence/records/0/claim/native/therapies/0/id/id": 429,
         "/result/civic/data/evidence/records/0/claim/statement/predicate": "predicts_sensitivity_to",
         "/result/civic/data/evidence/records/0/claim/statement/therapies/*/label": [
           "Palbociclib"

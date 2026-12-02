@@ -105,10 +105,11 @@ pub use response::{
     RnaAbundance, RnaUnit, TissueNtpm,
 };
 pub use response::{
-    CivicClaimPage, CivicCondition, CivicFeatureType, CivicMember, CivicMembership,
-    CivicNativeClaim, CivicProfile, CivicProfileName, CivicStatement, CivicTherapy,
-    HotspotAlternate, HotspotMembership, HotspotRecord, OncokbCitation, OncokbConcept,
-    OncokbVariantRecord, VariantCivic, VariantHotspots, VariantOncokb, VariantSections,
+    CivicClaimPage, CivicCommonStatement, CivicCondition, CivicFeatureType, CivicMember,
+    CivicMembership, CivicNativeClaim, CivicProfile, CivicProfileName, CivicStatement,
+    CivicTherapy, HotspotAlternate, HotspotMembership, HotspotRecord, OncokbCitation,
+    OncokbConcept, OncokbVariantRecord, VariantCivic, VariantHotspots, VariantOncokb,
+    VariantSections,
 };
 pub use response::{
     ConfigurationHealth, ConfigurationNotice, ConfigurationNoticeCode, ConfigurationVariable,

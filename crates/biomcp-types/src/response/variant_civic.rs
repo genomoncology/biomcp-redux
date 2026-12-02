@@ -130,7 +130,7 @@ pub struct CivicClaimPage<Continuation = VariantGet> {
     pub next: Option<Continuation>,
 }
 
-/// One CIViC claim with native labels that exceed the common statement model.
+/// One CIViC claim with its native facts and common statement when available.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct CivicStatement {
@@ -139,8 +139,8 @@ pub struct CivicStatement {
     pub statement_unmapped: bool,
     /// Common source-attributed claim.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub statement: Option<Statement>,
-    /// Complete native claim facts when the common subject or proposition is unavailable.
+    pub statement: Option<CivicCommonStatement>,
+    /// Native claim facts, including source therapy identifiers when available.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub native: Option<CivicNativeClaim>,
     /// Native claim identity, retained even when no common proposition applies.
@@ -160,12 +160,24 @@ pub struct CivicStatement {
     /// Exact nullable native AMP value, including Not Applicable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub amp_level: Option<Text>,
-    /// Native relationship between therapies; the common statement cannot express it.
+    /// Original CIViC relationship between therapies.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub therapy_interaction_type: Option<Text>,
 }
 
-/// Source facts retained without inventing a common-model subject or proposition.
+/// A common statement with CIViC's relationship between the listed therapies.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct CivicCommonStatement {
+    /// Common source-attributed claim.
+    #[serde(flatten)]
+    pub claim: Statement,
+    /// CIViC interaction for a multi-therapy statement, in its original spelling.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub therapy_interaction_type: Option<Text>,
+}
+
+/// Facts as supplied by CIViC.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct CivicNativeClaim {
