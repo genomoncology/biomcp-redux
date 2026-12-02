@@ -34,7 +34,7 @@ steps:
       /page/total: 0
       /result/unread_quarter_ids: [Q1 2007]
       /sources/0/notices/*/message:
-        includes: FDA's live archive was not checked for Q1 2007.
+        includes: FDA's live archive was not checked for Q1 2007. Run biomcp sync fda-safety-signals from the command line to refresh the archive.
   - mcp_call:
       name: drug
       arguments:

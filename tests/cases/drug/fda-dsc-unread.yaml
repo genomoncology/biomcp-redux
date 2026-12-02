@@ -28,7 +28,7 @@
         "/result/items/2/id": "760e4ace-aa81-4112-8779-efb5725411df",
         "/result/searched": 44,
         "/sources/0/notices/*/message": {
-          "includes": "synthetic-tofacitinib-communication"
+          "includes": "Unread communication: Synthetic communication naming tofacitinib, not yet read (https://www.fda.gov/drugs/drug-safety-communications/synthetic-tofacitinib-communication)"
         }
       }
     },
@@ -59,7 +59,7 @@
         "/result/items/2/id": "760e4ace-aa81-4112-8779-efb5725411df",
         "/result/searched": 44,
         "/sources/0/notices/*/message": {
-          "includes": "synthetic-tofacitinib-communication"
+          "includes": "Unread communication: Synthetic communication naming tofacitinib, not yet read (https://www.fda.gov/drugs/drug-safety-communications/synthetic-tofacitinib-communication)"
         }
       }
     },
