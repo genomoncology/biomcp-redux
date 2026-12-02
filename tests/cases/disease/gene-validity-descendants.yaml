@@ -1,0 +1,17 @@
+feature: disease-gene-validity
+story: Fanconi anemia includes gene validity assertions submitted under its MONDO descendants on the CLI and the typed disease tool.
+live_check: Replay of the saved 2026-11-27 ClinGen export. The MONDO descendant IDs match 16 rows in addition to the exact FANCM Refuted row.
+replay: reach/clingen
+config: {mcp_tool_mode: typed, mcp_typed_output_schema: true}
+steps:
+  - run: [get, disease, Fanconi anemia, gene-validity, --source, clingen]
+    expect: &curations
+      /status: complete
+      /page/total: 17
+      /result/items/*/gene_symbol: {includes: FANCA}
+  - mcp_call:
+      name: disease
+      arguments:
+        action: get
+        get: {id: Fanconi anemia, section: gene-validity, source: clingen}
+    expect: *curations
