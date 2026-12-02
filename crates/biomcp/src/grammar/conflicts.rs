@@ -86,48 +86,21 @@ fn drug(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<ErrorMe
 }
 
 fn history(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<ErrorMessage> {
-    if exact(
-        cause,
-        &[
-            "decision_from",
-            "decision_to",
-            "source",
-            "section",
-            "document_id",
-        ],
-    ) || exact(cause, &["document_id", "source", "section"])
-        || exact(cause, &["section", "find", "label_section"])
-            && !present(fields, "find")
-            && !present(fields, "label_section")
-            && application(fields)
-        || exact(cause, &["section_limit", "section"])
-            && !present(fields, "find")
-            && !present(fields, "label_section")
+    let metadata = !present(fields, "find") && !present(fields, "label_section");
+    let argument = cause.arguments().first().map(AsRef::as_ref);
+    if metadata
+        && (matches!(
+            argument,
+            Some("decision_from" | "decision_to" | "section_limit")
+        ) || exact(cause, &["section", "find", "label_section"]) && application(fields))
+        || exact(cause, &["document_id", "source", "section"])
     {
-        if present(fields, "document_id")
-            && (present(fields, "decision_from") || present(fields, "decision_to"))
-        {
-            return None;
-        }
-        remove(
-            fields,
-            &["find", "label_section", "every_version", "section_offset"],
-        );
+        remove(fields, &["find", "label_section", "every_version"]);
         fields.insert("section".into(), json!(["approvals"]));
         fields.insert("source".into(), json!(DrugSource::Drugsfda));
         return Some(ErrorMessage::DrugHistoryApprovals);
     }
-    if exact(cause, &["section_limit", "section"]) {
-        fields.remove("section_limit");
-        if let Some(heading) = heading(fields)
-            && heading.parse::<LabelHistorySection>().is_ok()
-            && present(fields, "find")
-        {
-            fields.insert("label_section".into(), json!(heading));
-            return Some(ErrorMessage::ArgumentCombination);
-        }
-        // The same call may also need a selector; recover the question below.
-    } else if !matches!(
+    if !matches!(
         cause.message(),
         Some(ErrorMessage::LabelHistorySectionUnknown | ErrorMessage::LabelHistoryOffsetSection)
     ) && !exact(cause, &["section", "find", "label_section"])
@@ -140,18 +113,28 @@ fn history(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<Erro
         && present(fields, "find")
     {
         fields.insert("label_section".into(), json!(heading));
-        return Some(ErrorMessage::DrugHistoryHeading);
+        if present(fields, "section_offset") {
+            fields.insert("every_version".into(), json!(true));
+        }
+        return cause.message();
     }
-    remove(fields, &["every_version", "section_offset"]);
+    remove(
+        fields,
+        &[
+            "every_version",
+            "section_offset",
+            "section_limit",
+            "decision_from",
+            "decision_to",
+        ],
+    );
     fields.insert("section".into(), json!(["label"]));
     fields.insert("source".into(), json!(DrugSource::OpenfdaLabel));
     match heading {
         Some(heading) => {
             fields.insert("label_section".into(), json!(heading));
         }
-        None if !present(fields, "label_section") && present(fields, "find") => {
-            safety_headings(fields);
-        }
+        None if !present(fields, "label_section") && present(fields, "find") => {}
         None => return None,
     }
     // Preserve the established message for a heading known only to current labels.
@@ -175,27 +158,23 @@ fn application(fields: &Map<String, Value>) -> bool {
 }
 
 fn current_label(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<ErrorMessage> {
-    if exact(cause, &["find", "section_limit", "section_offset"]) {
-        remove(fields, &["section_limit", "section_offset"]);
-        if present(fields, "label_section") {
-            return Some(ErrorMessage::DrugLabelFindPaging);
-        }
-    } else if !exact(cause, &["find", "label_section"]) {
+    if cause.message() != Some(ErrorMessage::DrugLabelFindPaging) {
         return None;
     }
-    safety_headings(fields);
-    Some(ErrorMessage::DrugLabelFindHeading)
-}
-
-fn safety_headings(fields: &mut Map<String, Value>) {
-    fields.insert(
-        "label_section".into(),
-        json!("warnings_and_cautions,adverse_reactions"),
-    );
+    remove(fields, &["section_limit", "section_offset"]);
+    cause.message()
 }
 
 fn heading(fields: &Map<String, Value>) -> Option<&'static str> {
-    biomcp_types::openfda_label_field(&fields.get("label_section")?.as_str()?.to_ascii_lowercase())
+    let name = fields.get("label_section")?.as_str()?;
+    let parent = name.split_once(':').map(|(parent, _)| parent).or_else(|| {
+        let (parent, child) = name.split_once('.')?;
+        child
+            .bytes()
+            .all(|byte| byte.is_ascii_digit())
+            .then_some(parent)
+    });
+    biomcp_types::openfda_label_field(parent.unwrap_or(name))
 }
 
 fn present(fields: &Map<String, Value>, name: &str) -> bool {

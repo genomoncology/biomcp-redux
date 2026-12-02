@@ -232,6 +232,26 @@ fn document(url: &str) -> &str {
         .unwrap_or(url)
 }
 
+/// FDA Reference ID 4271150 has two archive copies. The application-linked PDF has
+/// image-only pages for the contents and the full boxed warning. Use FDA's text-bearing copy
+/// for that warning, retaining the same submission, approval date and one-PDF read.
+pub(super) fn readable_boxed_warning(versions: &mut [Version]) -> Result<(), RequestError> {
+    const ORIGINAL: &str =
+        "www.accessdata.fda.gov/drugsatfda_docs/label/2018/207924Orig1s000lbl.pdf";
+    const TEXT_COPY: &str =
+        "https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/207924s000lbl.pdf";
+    for version in versions {
+        if version
+            .label
+            .as_ref()
+            .is_some_and(|url| document(url.as_str()) == ORIGINAL)
+        {
+            version.label = Some(text(TEXT_COPY)?);
+        }
+    }
+    Ok(())
+}
+
 fn version_key(v: &Version) -> (Option<String>, usize, String) {
     let n = v
         .submission

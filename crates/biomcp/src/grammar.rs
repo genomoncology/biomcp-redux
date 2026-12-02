@@ -333,7 +333,8 @@ pub(crate) fn parse(root: &Command, args: &[OsString]) -> Result<Parsed, ParseIn
         local::sync(matches)?
     } else {
         let (entity, matches) = matches.subcommand().ok_or_else(ParseInvalid::default)?;
-        let request = request(verb, entity, matches, &globals.fields)?;
+        let request = request(verb, entity, matches, &globals.fields)
+            .map_err(|error| paging::supplied_spelling((verb, entity), error, &args))?;
         Action::Run {
             request,
             fresh: globals.fresh,

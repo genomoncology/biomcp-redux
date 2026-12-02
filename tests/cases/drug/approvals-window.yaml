@@ -186,13 +186,47 @@
         "--source",
         "drugsfda",
         "--decision-from",
-        "2024-01"
+        "2024",
+        "--decision-to",
+        "2024",
+        "--section-limit",
+        "200"
       ],
-      "exit": 2,
+      "mcp": [
+        "get",
+        "drug",
+        "BLA125514",
+        "approvals",
+        "--source",
+        "drugsfda",
+        "--decision-from",
+        "2024",
+        "--decision-to",
+        "2024",
+        "--section-limit",
+        "200"
+      ],
       "expect": {
-        "/error/code": "usage.arguments",
-        "/error/option": "--decision-from"
-      }
+        "/status": "complete",
+        "/page/total": 10,
+        "/result/approvals/data/records/*/submission_number": [
+          "162",
+          "164",
+          "161",
+          "157",
+          "158",
+          "155",
+          "154",
+          "160",
+          "124",
+          "147"
+        ]
+      },
+      "max_bytes": 23000
     }
-  ]
+  ],
+  "config": {
+    "mcp_tool_mode": "typed",
+    "mcp_typed_output_schema": true
+  }
 }

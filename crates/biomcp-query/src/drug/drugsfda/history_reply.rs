@@ -1,6 +1,6 @@
 //! Build the structured label-history reply and word only the claims it supports.
 use super::history::text;
-use super::history_read::{MOST_READS, Search};
+use super::history_read::Search;
 use super::history_search::Path;
 use super::history_settle::{holds, settle};
 use biomcp_adapters::drugsfda as source;
@@ -40,7 +40,16 @@ pub(super) fn reply(
     };
     let consistent = holds(search, &body);
     if consistent {
-        body.answer = text(&answer(&body, path, search.coverage_gap))?;
+        let page = match path {
+            Path::Every(from) if search.windowed || from != 0 || body.not_opened != 0 => {
+                Some(page_scope(search, from))
+            }
+            _ => None,
+        };
+        body.answer = text(&page.map_or_else(
+            || answer(&body, path, search.coverage_gap),
+            |scope| page_answer(&body, &scope),
+        ))?;
     } else {
         body.first = None;
         body.before = None;
@@ -164,6 +173,43 @@ fn answer(body: &DrugLabelHistory, path: Path, coverage_gap: bool) -> String {
     said
 }
 
+fn page_scope(search: &Search<'_, '_>, from: usize) -> String {
+    let count = search.versions.len();
+    let window = if search.windowed {
+        " in the decision window"
+    } else {
+        ""
+    };
+    let first = from + 1;
+    match search.opened.keys().next_back() {
+        Some(&last) if last == from => format!("version {first} of {count}{window}"),
+        Some(&last) => format!("versions {first}–{} of {count}{window}", last + 1),
+        None => format!("no versions opened from version {first} of {count}{window}"),
+    }
+}
+
+fn page_answer(body: &DrugLabelHistory, scope: &str) -> String {
+    let section = body.section;
+    if let Some(first) = &body.first {
+        let name = named(&first.version);
+        return format!(
+            "On this page ({scope}), the earliest confirmed match in {section} is {name}."
+        );
+    }
+    let unread = body
+        .read
+        .iter()
+        .filter(|version| !version.state.read())
+        .count();
+    if unread == 0 {
+        format!("On this page ({scope}), no matching {section} text was found.")
+    } else {
+        format!(
+            "On this page ({scope}), no matching {section} text was confirmed. Unread versions: {unread}."
+        )
+    }
+}
+
 fn method(path: Path, search: &Search<'_, '_>) -> String {
     let count = search.versions.len();
     let read = search.opened.len();
@@ -178,10 +224,7 @@ fn method(path: Path, search: &Search<'_, '_>) -> String {
             "Read from both ends, sampled between them and halved toward a match.".to_owned()
         }
         Path::Removed => "Read from both ends, then in order.".to_owned(),
-        Path::Every(from) => format!(
-            "Read in order from version {}. This page uses only its own reads.",
-            from + 1
-        ),
+        Path::Every(from) => format!("Read in order: {}.", page_scope(search, from)),
         Path::Unreadable => "Looked for readable labels.".to_owned(),
     };
     let assumption = if matches!(path, Path::Halved(_) | Path::Returned) {
@@ -189,5 +232,6 @@ fn method(path: Path, search: &Search<'_, '_>) -> String {
     } else {
         ""
     };
-    format!("{strategy} {read}/{count} opened (limit {MOST_READS}).{assumption}")
+    let limit = search.limit;
+    format!("{strategy} {read}/{count} opened (limit {limit}).{assumption}")
 }

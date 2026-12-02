@@ -1,6 +1,7 @@
 # 1357 — drug-label-argument-rules
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 2ece4284dd98ffa6fe44bb5c94cfaf81599f6096
 
 Milestone: 10
 

@@ -1,6 +1,6 @@
 {
   "feature": "drug-label-history",
-  "story": "A page-size conflict returns the same label history and text search so it can run within the history reader\u2019s own bounds.",
+  "story": "A subsection selector explains that archived labels are searched by whole section. Both entry points offer the same runnable parent section search.",
   "live_check": "Replay only",
   "replay": "drug/label-history-aimovig",
   "steps": [
@@ -11,18 +11,17 @@
         "BLA761077",
         "label-history",
         "--label-section",
-        "warnings_and_cautions",
+        "5.4",
         "--find",
-        "Raynaud",
-        "--section-limit",
-        "15"
+        "Raynaud"
       ],
       "is_error": true,
       "expect": {
         "/status": "usage",
         "/next/0/args": {
           "includes": "label-history"
-        }
+        },
+        "/error/message": "label-history reads only the label sections in valid_values; give --label-section one of them, or read another section with: get drug <NAME> label --label-section NAME"
       },
       "exit": 2
     },
@@ -46,9 +45,8 @@
           "get": {
             "id": "BLA761077",
             "section": "label-history",
-            "label_section": "warnings_and_cautions",
-            "find": "Raynaud",
-            "section_limit": 15
+            "label_section": "5.4",
+            "find": "Raynaud"
           }
         }
       },
@@ -57,7 +55,8 @@
         "/status": "usage",
         "/next/0/arguments/get/section": [
           "label-history"
-        ]
+        ],
+        "/next/0/arguments/get/label_section": "warnings_and_cautions"
       }
     },
     {

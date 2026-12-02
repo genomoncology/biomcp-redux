@@ -10,7 +10,7 @@ pub(super) struct Settled {
 
 pub(super) fn settle(search: &Search<'_, '_>) -> Settled {
     let mut before = None;
-    let mut gap = search.coverage_gap;
+    let mut gap = search.coverage_gap || search.omitted_earlier;
     for (at, version) in search.versions.iter().enumerate() {
         match search.get(at).map(|opened| opened.state) {
             Some(State::Match) => {

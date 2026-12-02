@@ -2,7 +2,7 @@
   "feature": "drug-label",
   "live_check": "Replay only",
   "replay": "drug/label-printed-names",
-  "story": "A current-label find without a heading offers a bounded safety-section match with the same drug and text.",
+  "story": "An unscoped current-label find reads the matching sections. An excerpt search with section paging offers a retry with the original heading and text.",
   "steps": [
     {
       "run": [
@@ -15,30 +15,54 @@
         "--find",
         "Raynaud"
       ],
+      "mcp": [
+        "get",
+        "drug",
+        "Aimovig",
+        "label",
+        "--source",
+        "openfda-label",
+        "--find",
+        "Raynaud"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "b998ed05-94b0-47fd-b28f-cddd1e128fd8",
+        "/result/label/data/search/matched": true,
+        "/result/label/data/heading": "adverse_reactions",
+        "/result/sections": {
+          "includes": "warnings_and_cautions"
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Aimovig",
+        "label",
+        "--source",
+        "openfda-label",
+        "--find",
+        "Raynaud",
+        "--label-section",
+        "warnings_and_cautions",
+        "--limit",
+        "10"
+      ],
       "exit": 2,
       "is_error": true,
       "expect": {
+        "/error/option": "--limit",
         "/next/0/args": {
-          "includes_all_of": [
-            "Aimovig",
-            "Raynaud",
-            "warnings_and_cautions,adverse_reactions"
-          ]
+          "excludes": "--limit"
         }
       }
     },
     {
       "follow": "configure",
       "expect": {
-        "/status": "complete",
-        "/query/find": [
-          "Raynaud"
-        ],
-        "/result/identity/id": "b998ed05-94b0-47fd-b28f-cddd1e128fd8",
-        "/result/parts/*/reply/result/label/data/search/matched": [
-          true,
-          true
-        ]
+        "/result/label/data/search/matched": true
       }
     },
     {
@@ -50,13 +74,19 @@
             "id": "Aimovig",
             "section": "label",
             "source": "openfda-label",
-            "find": "Raynaud"
+            "label_section": "warnings_and_cautions",
+            "find": "Raynaud",
+            "section_limit": 10
           }
         }
       },
       "is_error": true,
       "expect": {
-        "/next/0/arguments/get/id": "Aimovig",
+        "/next/0/arguments/get": {
+          "omits": [
+            "section_limit"
+          ]
+        },
         "/next/0/arguments/get/find": [
           "Raynaud"
         ]
@@ -65,15 +95,7 @@
     {
       "follow": "configure",
       "expect": {
-        "/status": "complete",
-        "/query/find": [
-          "Raynaud"
-        ],
-        "/result/identity/id": "b998ed05-94b0-47fd-b28f-cddd1e128fd8",
-        "/result/parts/*/reply/result/label/data/search/matched": [
-          true,
-          true
-        ]
+        "/result/label/data/search/matched": true
       }
     }
   ],
