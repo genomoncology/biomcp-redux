@@ -75,7 +75,17 @@ pub(super) fn read<'a>(
         crate::status::item(out, false, true, false);
         return Ok(());
     }
-    out.dropped |= pool.dropped;
+    // Older named PubTator pools can still show the native shortfall in their source counters.
+    out.dropped |= pool.dropped
+        || pool.sources.iter().any(|source| {
+            source.source == Source::PubTator
+                && source
+                    .count
+                    .zip(source.retrieved_count)
+                    .is_some_and(|(count, received)| {
+                        biomcp_adapters::pubtator::short_prefix(count, received)
+                    })
+        });
     status::append(&mut out.problems, pool.problems.clone());
     let id = pool.info.id.as_str();
     let mut rows = store.page(id, query.offset(), query.limit())?;

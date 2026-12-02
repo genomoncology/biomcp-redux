@@ -71,7 +71,7 @@ pub fn search(leg: &Leg<'_>, term: &str) -> Result<Search, RequestError> {
         }
         previous = ids;
         if terminal {
-            result.short |= (result.ids.len() as u64) < result.count.min(LIMIT as u64);
+            result.short |= short_prefix(result.count, result.ids.len() as u32);
         }
         if terminal || result.short || result.ids.len() >= LIMIT {
             break;
@@ -81,6 +81,11 @@ pub fn search(leg: &Leg<'_>, term: &str) -> Result<Search, RequestError> {
         }
     }
     Ok(result)
+}
+
+/// Check source counters against the requested prefix, including in retained search pools.
+pub fn short_prefix(count: u64, received: u32) -> bool {
+    crate::native_page_short(0, LIMIT as u32, Some(count), received)
 }
 
 #[derive(Deserialize)]
