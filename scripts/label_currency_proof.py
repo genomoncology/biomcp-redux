@@ -161,7 +161,7 @@ def live(history_recording=None):
         if not history_recording.endswith("-a"):
             assert reply["page"]["returned"] == 10
             messages = [notice["message"] for source in reply["sources"]
-                        for notice in source["notices"] if "message" in notice]
+                        for notice in source.get("notices", []) if "message" in notice]
             assert not any("wasn't checked" in message for message in messages)
             marked = " ".join(message for message in messages if "sets as current:" in message)
             assert all(row["id"] in marked for row in reply["result"]["items"])
