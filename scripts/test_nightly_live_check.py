@@ -1,5 +1,6 @@
 """Run the live check with fake cargo and product commands."""
 import contextlib
+from copy import deepcopy
 from datetime import datetime, timezone
 import json
 import os
@@ -94,6 +95,16 @@ USAGE = {'schema': 'biomcp.error/5', 'status': 'usage',
 PARTIAL = {'schema': 'biomcp.gene-cards/14', 'status': 'partial',
            'sources': [{'source': 'hgnc', 'state': 'ok'},
                        {'source': 'gnomad', 'state': 'failed', 'reason': 'timeout'}]}
+CIVIC_COMMAND = 'get variant 12 civic --civic-kind evidence --section-limit 1'
+CIVIC_PROFILE_REPLY = {'record': {'id': '12'}, 'statements': [{
+    'record': {'id': 'EID79'}, 'statement': {'attribution': {'record': 'EID79'}},
+}]}
+CIVIC_COMPLETE = {
+    'status': 'complete', 'sources': [{'source': 'civic', 'state': 'ok'}],
+    'result': {'candidates': [{'sections': {'civic': {
+        'state': 'data', 'data': {'profiles': [CIVIC_PROFILE_REPLY]},
+    }}}]},
+}
 
 
 class LiveCheck(unittest.TestCase):
@@ -102,7 +113,8 @@ class LiveCheck(unittest.TestCase):
             root = Path(folder)
             seen = root / 'seen.jsonl'
             # The product sees only the allowed environment, so its settings live in the file.
-            settings = 'SEEN = {!r}\nREPLIES = {!r}\n'.format(str(seen), json.dumps(replies or {}))
+            replies = {CIVIC_COMMAND: [0, CIVIC_COMPLETE], **(replies or {})}
+            settings = 'SEEN = {!r}\nREPLIES = {!r}\n'.format(str(seen), json.dumps(replies))
             for name, body in (('cargo', CARGO), ('rustc', RUSTC),
                                ('biomcp', BIOMCP.replace('\n', '\n' + settings, 1))):
                 path = root / name
@@ -163,6 +175,27 @@ class LiveCheck(unittest.TestCase):
         self.assertEqual(len(rows), len(CHECKS))
         self.assertIn('live check: 0 of {} commands failed in '.format(len(CHECKS)),
                       result.stdout.splitlines()[-1])
+        self.assertIn('ok biomcp ' + CIVIC_COMMAND, result.stdout)
+
+    def test_civic_requires_a_successful_read_and_the_expected_mapped_claim(self):
+        failed = {'status': 'failed', 'sources': [
+            {'source': 'civic', 'state': 'failed', 'reason': 'unavailable'}]}
+        empty = {**CIVIC_COMPLETE, 'result': {'candidates': []}}
+        native_only = deepcopy(CIVIC_COMPLETE)
+        profiles = native_only['result']['candidates'][0]['sections']['civic']['data']['profiles']
+        claim = profiles[0]['statements'][0]
+        del claim['statement']
+        claim['statement_unmapped'] = True
+        for code, body, reason in (
+                (4, failed, 'civic: unavailable'),
+                (0, {**CIVIC_COMPLETE, 'sources': []}, 'no successful CIViC source read'),
+                (0, empty, 'missing CIViC profile 12 evidence EID79'),
+                (0, native_only, 'missing mapped CIViC statement for EID79'),
+                (0, {**native_only, 'status': 'partial'}, 'exit 0, status partial')):
+            with self.subTest(reason=reason):
+                result, _ = self.run_check({CIVIC_COMMAND: [code, body]})
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f'FAIL biomcp {CIVIC_COMMAND}: {reason}', result.stdout)
 
     def test_each_failure_is_one_line_with_command_and_reason_at_the_end(self):
         result, _ = self.run_check({

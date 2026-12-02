@@ -11,12 +11,18 @@ import time
 
 from hosted_store_age import hosted_bundles, stale_copies
 
+# BRAF V600E profile 12 returns the mapped diagnostic evidence EID79.
+CIVIC_PROFILE = '12'
+CIVIC_EVIDENCE = 'EID79'
+CIVIC_CHECK = ('get', 'variant', CIVIC_PROFILE, 'civic', '--civic-kind', 'evidence',
+               '--section-limit', '1')
+
 # One or two public, keyless commands per source family. Keep KEGG and LitSense out.
 CHECKS = (
     ('get', 'gene', 'BRAF'),
     ('search', 'gene', 'KRAS'),
     ('search', 'variant', '--gene', 'EGFR', '--protein', 'L858R', '--build', 'GRCh37'),
-    ('get', 'variant', 'CA123643', 'civic', '--disable-sources', 'myvariant'),
+    CIVIC_CHECK,
     ('search', 'article', 'AKT1 E17K'),
     ('article', 'citations', '17611497'),
     ('article', 'recommendations', '34096690', '--limit', '5'),
@@ -88,7 +94,30 @@ def build_products():
     return executable, libraries
 
 
-def reason(result, searching):
+def civic_reason(reply):
+    if not any(row.get('source') == 'civic' and row.get('state') == 'ok'
+               for row in reply.get('sources', [])):
+        return 'no successful CIViC source read'
+    missing_record = f'missing CIViC profile {CIVIC_PROFILE} evidence {CIVIC_EVIDENCE}'
+    try:
+        section = reply['result']['candidates'][0]['sections']['civic']
+        profile = section['data']['profiles'][0]
+        claim = profile['statements'][0]
+        if (section['state'] != 'data' or profile['record']['id'] != CIVIC_PROFILE
+                or claim['record']['id'] != CIVIC_EVIDENCE):
+            return missing_record
+    except (IndexError, KeyError, TypeError):
+        return missing_record
+    try:
+        if (not claim.get('statement_unmapped')
+                and claim['statement']['attribution']['record'] == CIVIC_EVIDENCE):
+            return None
+    except (KeyError, TypeError):
+        pass
+    return f'missing mapped CIViC statement for {CIVIC_EVIDENCE}'
+
+
+def reason(result, args):
     """Name why a command failed from its reply, or return None when it answered."""
     try:
         reply = json.loads(result.stdout)
@@ -110,8 +139,10 @@ def reason(result, searching):
         return 'no results'
     # Some searches have no top-level page, and an empty list may be left out of the reply.
     body = reply.get('result')
-    if searching and not (isinstance(body, dict) and body.get('items')):
+    if args[0] == 'search' and not (isinstance(body, dict) and body.get('items')):
         return 'no results'
+    if args == CIVIC_CHECK:
+        return civic_reason(reply)
     return None
 
 
@@ -183,7 +214,7 @@ def check(executable, args, environment, timeout, attempt):
         attempt_record(args, attempt, started, failure=type(error).__name__)
         return str(error)
     attempt_record(args, attempt, started, result=result)
-    return reason(result, args[0] == 'search')
+    return reason(result, args)
 
 
 def check_hosted_store(path, libraries):
