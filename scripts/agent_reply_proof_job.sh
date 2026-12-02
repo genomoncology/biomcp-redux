@@ -3,6 +3,14 @@ set -euo pipefail
 
 mode="${1:-focused}"
 case "$mode" in
+  live-fda)
+    make plain-cli-build
+    scratch="$(mktemp -d)"
+    export XDG_CACHE_HOME="$scratch/cache" XDG_CONFIG_HOME="$scratch/config"
+    target/debug/biomcp sync fda-safety-signals || status=$?
+    target/debug/biomcp search drug pneumonitis --source fda-safety-signals --limit 1
+    exit "${status:-0}"
+    ;;
   generate)
     make fmt schema-generate docs-generate
     git diff --binary | base64
