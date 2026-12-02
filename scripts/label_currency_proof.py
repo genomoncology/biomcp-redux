@@ -63,6 +63,17 @@ def capture(output):
     def named(name, suffix=""):
         return f'openfda.brand_name{suffix}:"{name}" OR openfda.generic_name{suffix}:"{name}"'
 
+    if folder.parent.name.startswith("biomcp-gavreto-page"):
+        labels(" OR ".join(named(name, ".exact") for name in ("GAVRETO", "Gavreto", "gavreto")), 10)
+        labels(named("Gavreto"), 10)
+        records = labels('indications_and_usage:"Gavreto"', 10)
+        labels('"Gavreto"', 10)
+        for row in records:
+            print(row["set_id"], str(row.get("openfda"))[:300], str(row.get("spl_product_data_elements"))[:170])
+        record(DAILYMED, {"drug_name": "Gavreto"})
+        record(DAILYMED, {"setid": CURRENT + "," + "9333c79b-d487-4538-a9f0-71b91a02b287"})
+        return
+
     labels(named("Gavreto"), 50)
     labels(named("Exkivity"), 50)
     labels('openfda.application_number.exact:"NDA213721"', 50)
@@ -109,6 +120,16 @@ def live(history_recording=None):
         return reply, " ".join(notices)
 
     history = ["get", "drug", "NDA213721", "label-history", *heading, "--source", "drugsfda"]
+    if history_recording and pathlib.Path(history_recording).name.startswith("biomcp-gavreto-plain"):
+        started = time.monotonic()
+        reply, _ = run("--record", history_recording, "search", "drug", "Gavreto",
+                       "--source", "openfda-label", "--limit", "10")
+        print("page", reply.get("page"), "items",
+              [(r["id"], r.get("name"), r.get("application_numbers"))
+               for r in reply.get("result", {}).get("items", [])],
+              "seconds", round(time.monotonic() - started, 2), flush=True)
+        return
+
     if history_recording:
         reply, _ = run("--record", history_recording, *history, "--find", "medullary thyroid")
         assert reply["result"]["first"]["approved"] == "2020-12-01"
