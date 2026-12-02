@@ -378,6 +378,16 @@ pub(crate) fn verbs(
             return crate::saved_note::delete(at, matches);
         }
         "note" => return crate::saved_note::note(at, matches),
+        "delete" if name.is_none() && !matches.get_flag("all") => {
+            if matches!(encoding, Encoding::Mcp) {
+                return usage(encoding, UsageError::arguments());
+            }
+            let targets = ["NAME", "--note ID", "--all"]
+                .into_iter()
+                .filter_map(|target| Text::new(target).ok())
+                .collect();
+            return missing_qualifier(encoding, "target", targets);
+        }
         "delete" => match open(at, false)? {
             Err(outcome) => return Ok(outcome),
             Ok(None) if name.is_some() => Err(SavedError::Unknown),

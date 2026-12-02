@@ -57,8 +57,7 @@ pub(crate) fn grammar(node: Command) -> Command {
 pub(crate) fn delete_grammar(node: Command) -> Command {
     let name = Arg::new("name")
         .value_name("NAME")
-        .help("Saved search or list name.")
-        .required_unless_present_any(["all", "note"]);
+        .help("Saved search or list name.");
     node.about(
         "Delete a saved search or list and its notes, one note with --note, or everything \
          with --all; reply with what was deleted.",
