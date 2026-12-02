@@ -75,8 +75,7 @@ fn get_named_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
         && let Some(found) = crate::drug::openfda_label::recover(
             &within(cx, deadline.remaining()),
             queries,
-            input,
-            None,
+            biomcp_adapters::dailymed::Filter::Name(input),
             out,
         )
     {

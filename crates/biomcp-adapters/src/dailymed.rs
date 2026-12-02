@@ -3,7 +3,7 @@ use biodata::{DrugId, Text};
 use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, Read, Reply, RequestError, SourceSpec};
 use serde::Deserialize;
 
-/// Credential-free NLM lookup used to verify an openFDA label recovered from text.
+/// Credential-free NLM lookup for a current Structured Product Label.
 pub static SPEC: SourceSpec = SourceSpec {
     destinations: biomcp_fetch::Destinations::Primary,
     user_agent: None,
@@ -25,6 +25,17 @@ const CURRENT: biomcp_fetch::Endpoint = SPEC
     .fresh(Freshness::Days(1))
     .bytes(128 * 1024);
 
+/// A publisher filter for the current DailyMed SPL catalog.
+#[derive(Clone, Copy, Debug)]
+pub enum Filter<'a> {
+    /// The publisher's brand or generic name lookup.
+    Name(&'a Text),
+    /// The exact FDA application number.
+    Application(&'a DrugId),
+    /// The exact SPL set ID.
+    Set(&'a DrugId),
+}
+
 #[derive(Debug, Deserialize)]
 struct Listing {
     data: Vec<CurrentLabel>,
@@ -35,22 +46,15 @@ struct Metadata {
     total_elements: usize,
     current_page: usize,
 }
-/// The set and version published in DailyMed's current label listing.
+/// A set in DailyMed's current label listing.
 #[derive(Debug, Deserialize)]
 pub struct CurrentLabel {
-    setid: DrugId,
-    spl_version: u32,
-}
-impl CurrentLabel {
-    /// Verify both the set and the revision, since openFDA's revision can lag DailyMed.
-    pub fn matches(&self, id: &DrugId, version: Option<&Text>) -> bool {
-        self.setid == *id
-            && version.is_some_and(|v| {
-                v.as_str()
-                    .parse::<u32>()
-                    .is_ok_and(|number| number == self.spl_version)
-            })
-    }
+    /// The SPL set shared with openFDA.
+    pub setid: DrugId,
+    /// The version DailyMed currently lists.
+    pub spl_version: u32,
+    /// The publisher's full title, which typically starts with the brand and ingredient.
+    pub title: Text,
 }
 impl Reply for Listing {
     fn check(&self) -> Result<(), BadReply> {
@@ -62,9 +66,30 @@ impl Reply for Listing {
     }
 }
 
-/// Fetch one bounded page. A partial listing cannot establish absence.
-pub fn current(leg: &Leg<'_>, brand: &Text) -> Result<Vec<CurrentLabel>, RequestError> {
-    let args = [("drug_name", Arg::Text(brand.as_str()))];
+/// Fetch one bounded page. A truncated listing cannot establish which label to choose.
+pub fn current(
+    leg: &Leg<'_>,
+    filter: Filter<'_>,
+) -> Result<Option<Vec<CurrentLabel>>, RequestError> {
+    let native;
+    let (key, value) = match filter {
+        Filter::Name(name) => ("drug_name", name.as_str()),
+        Filter::Application(id) => {
+            native = id.to_string();
+            ("application_number", native.as_str())
+        }
+        Filter::Set(id) => {
+            native = id.to_string();
+            ("setid", native.as_str())
+        }
+    };
+    let args = [(key, Arg::Text(value))];
     let response = leg.call(&CURRENT, Input::Params(&args), Read::<Listing>::json())?;
-    Ok(response.value.data)
+    let listing = response.value;
+    if let Filter::Set(id) = filter
+        && (listing.metadata.total_elements > 1 || listing.data.iter().any(|row| row.setid != *id))
+    {
+        return Err(biomcp_fetch::bad_reply(SPEC.source, Some(200)));
+    }
+    Ok((listing.metadata.total_elements == listing.data.len()).then_some(listing.data))
 }

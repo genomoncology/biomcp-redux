@@ -194,11 +194,6 @@ fn discover(
     Ok(found)
 }
 
-/// Recover a bounded first page of free-text candidates after a verified index miss.
-pub fn search_text(leg: &Leg<'_>, name: &Text, limit: u32) -> Result<Page, RequestError> {
-    text_page(leg, name, limit, 0, |selector| selector).map(|(page, _)| page)
-}
-
 fn text_page(
     leg: &Leg<'_>,
     name: &Text,

@@ -1,7 +1,9 @@
 """Capture real label replay exchanges and exercise the live label currency contract."""
 import hashlib
 import json
+import os
 import pathlib
+import subprocess
 import sys
 import time
 from urllib.error import HTTPError
@@ -77,5 +79,65 @@ def capture(output):
     record(DAILYMED, {"application_number": "NDA213721"})
 
 
+def live():
+    subprocess.run(["cargo", "build", "--locked", "-q", "-p", "biomcp"], check=True)
+    target = pathlib.Path(os.environ.get("CARGO_TARGET_DIR", "target"))
+    binary = (target / "debug/biomcp").resolve()
+    scratch = pathlib.Path(os.environ["TMPDIR"])
+    env = {**os.environ, **{
+        "XDG_CONFIG_HOME": str(scratch / "config"),
+        "XDG_CACHE_HOME": str(scratch / "cache"),
+        "XDG_DATA_HOME": str(scratch / "data"),
+    }}
+    env.pop("OPENFDA_API_KEY", None)
+    heading = ["--label-section", "indications_and_usage"]
+
+    def run(*args):
+        result = subprocess.run([str(binary), *args], env=env, capture_output=True)
+        try:
+            reply = json.loads(result.stdout)
+        except ValueError:
+            raise RuntimeError(f"{args}: no JSON reply (exit {result.returncode})") from None
+        notices = [notice.get("message", "") for source in reply.get("sources", [])
+                   for notice in source.get("notices", [])]
+        result = reply.get("result", {})
+        print(args, reply.get("status"), result.get("identity", {}).get("id"),
+              result.get("first", {}).get("approved"), notices, flush=True)
+        return reply, " ".join(notices)
+
+    for name in ["Gavreto", "NDA213721", CURRENT]:
+        reply, notices = run("get", "drug", name, "label", *heading)
+        identity = reply["result"]["identity"]
+        assert reply["status"] == "complete" and identity["id"] == CURRENT
+        assert "does not list" not in notices and "wasn't checked" not in notices
+        if name == "NDA213721":
+            assert "NDA213721" in identity["application_numbers"]
+        if identity["version"] == "8":
+            assert "supplies version 8" in notices and "lists version 9" in notices
+
+    reply, _ = run("get", "drug", "Exkivity", "label", *heading)
+    assert reply["status"] == "absent"
+    reply, notices = run("get", "drug", ARCHIVED, "label", *heading)
+    assert reply["result"]["identity"]["id"] == ARCHIVED and "does not list this set" in notices
+    reply, notices = run("search", "drug", "Exkivity", "--exact-term", "--source", "openfda-label")
+    assert ARCHIVED in [item["id"] for item in reply["result"]["items"]]
+    assert ARCHIVED in notices and "does not list" in notices
+
+    history = ["get", "drug", "NDA213721", "label-history", *heading, "--source", "drugsfda"]
+    reply, _ = run(*history, "--find", "lung cancer")
+    assert reply["result"]["first"]["submission"] == "ORIG 1"
+    reply, _ = run(*history, "--find", "medullary thyroid", "--every-version")
+    assert reply["result"]["first"]["approved"] == "2020-12-01"
+
+    reply, _ = run("search", "drug", "--source", "fda-withdrawn-approvals", "--limit", "2")
+    assert reply["status"] == "complete" and reply["page"]["returned"] == 2
+    assert any(step["kind"] == "page" for step in reply["next"])
+    reply, _ = run("search", "drug", "--source", "fda-withdrawn-approvals", "--firm", "test")
+    assert reply["error"]["valid_values"] == ["--source", "query", "--limit", "--offset"]
+
+
 if __name__ == "__main__":
-    capture(sys.argv[1])
+    if sys.argv[1] == "live":
+        live()
+    else:
+        capture(sys.argv[1])

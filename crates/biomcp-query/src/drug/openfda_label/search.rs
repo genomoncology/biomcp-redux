@@ -1,5 +1,5 @@
 //! Search current SPL labels by name or indication.
-use super::{SOURCE, names, search_page};
+use super::{SOURCE, currency, names, search_page};
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::openfda_label as source;
 use biomcp_types::{DrugPage, DrugSearch, ReplyBody};
@@ -55,7 +55,6 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         Err(error) => (None, Some(error)),
     };
     out.local = error.and_then(status::local);
-    let remaining = leg.command_remaining();
     out.sources
         .push(status::source(SOURCE, leg.finish(), error));
     let sent = super::super::widen::retain(
@@ -67,14 +66,18 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         &mut out,
     );
     search_page::mechanism(query, &mut out);
+    let free_text = discovery.free_text.is_some();
     disclosure(&mut out, discovery.free_text);
     if let Some(window) = window {
+        if free_text {
+            currency::search(cx, deadline, &window.rows, &mut out);
+        }
         let total = window.total().unwrap_or(0);
         search_page::apply(cx, &sent, window, total, &mut out);
     }
     status::search(&mut out);
     names::finish(query, expanded, &mut out);
-    command.finish(remaining);
+    command.finish(deadline.remaining());
     out
 }
 fn disclosure(out: &mut Outcome, selector: Option<biodata::Text>) {
@@ -87,7 +90,7 @@ fn disclosure(out: &mut Outcome, selector: Option<biodata::Text>) {
             .push(biomcp_types::SourceNotice::RequestGuidance {
             data_date: None,
             message:
-                "Exact and word name searches found no matching product; searched label free text. These hits are not verified as current."
+                "Exact and word name searches found no matching product; searched label free text."
                     .into(),
             retry_after_seconds: None,
         });
