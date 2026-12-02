@@ -1,6 +1,7 @@
 # 1362 — reader-upgrade-guide-and-readme-front
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: ffc95f359f10e87306678e4dd491a5650f385ae8
 
 Milestone: 10
 

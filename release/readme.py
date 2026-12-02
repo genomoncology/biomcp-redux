@@ -1,13 +1,25 @@
-"""Render the repository README for package indexes."""
+"""Render repository documentation links for published artifacts."""
 import re
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "https://github.com/genomoncology/biomcp/blob/main/"
+REPOSITORY = "https://github.com/genomoncology/biomcp"
 
 
-def description():
-    text = (ROOT / "README.md").read_text()
-    return re.sub(r"(!?\[[^\]]*\]\()([^ )]+)(\))",
-                  lambda m: m[1] + urljoin(BASE, m[2]) + m[3], text)
+def release_links(text, version, source):
+    """Resolve local links relative to their Markdown file at the release tag."""
+    tag = f"v{version}"
+    base = f"{REPOSITORY}/blob/{tag}/"
+
+    def replace(match):
+        url = urljoin(base + source, match[2])
+        if url.startswith(base) and urlsplit(url).path.endswith("/"):
+            url = f"{REPOSITORY}/tree/{tag}/" + url[len(base):]
+        return match[1] + url + match[3]
+
+    return re.sub(r"(!?\[[^\]]*\]\()([^ )]+)(\))", replace, text)
+
+
+def description(version):
+    return release_links((ROOT / "README.md").read_text(), version, "README.md")

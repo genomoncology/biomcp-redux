@@ -11,9 +11,11 @@ import zipfile
 
 if __package__:
     from .notes import schema_changes
+    from .readme import release_links
     from .toolchain import manifest
 else:
     from notes import schema_changes
+    from readme import release_links
     from toolchain import manifest
 
 
@@ -144,8 +146,9 @@ def plugin(source, output, version, native_output):
 
 
 def release_notes(output, version, revision):
+    notes = Path(__file__).with_name("notes.md").read_text()
     (output / "RELEASE-NOTES.md").write_text(
-        (Path(__file__).with_name("notes.md").read_text()
+        (release_links(notes, version, "release/notes.md")
          + f"\n\n## Platform support\n\nmacOS downloads require macOS {macos_floor()} or later.\n\n"
          + f"Source commit: `{revision}`.\n\n" + schema_changes() + "\n\n")
         + "Before installation, verify each downloaded release artifact with a current GitHub CLI:\n\n"
