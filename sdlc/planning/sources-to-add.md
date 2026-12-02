@@ -56,3 +56,12 @@ From bench ticket 0039's review of the eleven blind-graded persona runs (`person
 | Orphanet, GARD/NORD, GeneReviews, PanelApp | Rare-disease prevalence, summaries and gene panels | Rare disease |
 | NMPA (China) approvals | Approvals outside the US and EU | Life-sciences competitive intelligence |
 | CPT codes, CLIA documents, proficiency testing, interference data | Lab test billing and validation | Diagnostics lab director |
+
+## From the 1.0 qualification run of 2026-12-02
+
+From the Round 2 misses in BioMCP-Eval's 1.0 run (`sdlc/records/2026-12-02-final-1-0-run.md` on branch ticket/0023-final-1-0-qualification-run).
+
+| Source | What it answers | Asked by |
+|---|---|---|
+| EMA product information and assessment reports | EU SmPC wording and assessment text | ckd-ketoacidosis |
+| Publisher correction notices and author manuscripts | Corrections and letters not in PubMed or PMC | predimed-citation-repair |
