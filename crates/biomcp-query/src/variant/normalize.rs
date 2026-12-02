@@ -3,11 +3,11 @@ use crate::{Ctx, Outcome, status};
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 
-use biomcp_adapters::{allele_registry, mutalyzer, variantvalidator};
+use biomcp_adapters::{Refusal, allele_registry, mutalyzer, variantvalidator};
 use biomcp_fetch::{Deadline, RequestError, SourceSpec};
 use biomcp_types::{
-    NormalizationResult, NormalizationSource, Request, SourceOutcome, StepKind,
-    VariantNormalization, VariantNormalize, VariantResolution,
+    NormalizationResult, NormalizationSource, Reason, Request, Source, SourceOutcome, SourceStatus,
+    StepKind, VariantNormalization, VariantNormalize, VariantResolution,
 };
 type Row = (
     biomcp_adapters::Mapped<NormalizationResult>,
@@ -131,16 +131,14 @@ fn service(
 ) -> Row {
     let leg = cx.fetch.leg(spec, deadline).fresh(cx.fresh);
     let result = match spec.source {
-        biomcp_types::Source::AlleleRegistry => {
-            allele_registry::normalize(&leg, query.hgvs(), query.build())
-        }
-        biomcp_types::Source::Mutalyzer => mutalyzer::normalize(&leg, query.hgvs()),
+        Source::AlleleRegistry => allele_registry::normalize(&leg, query.hgvs(), query.build()),
+        Source::Mutalyzer => mutalyzer::normalize(&leg, query.hgvs()),
         _ => query
             .build()
             .ok_or(
                 biomcp_fetch::SourceError {
                     source: spec.source,
-                    reason: biomcp_types::Reason::Rejected,
+                    reason: Reason::Rejected,
                     status: None,
                     tls_cause: None,
                     retry_after: None,
@@ -152,14 +150,19 @@ fn service(
     let error = result.as_ref().err().copied();
     let mut source = status::source(spec.source, leg.finish(), error);
     let result = result.unwrap_or_else(|_| biomcp_adapters::Mapped {
-        refusals: biomcp_adapters::Refusal::None,
+        refusals: Refusal::None,
         value: NormalizationResult::unavailable(spec.source),
         problems: Vec::new(),
     });
-    if result.value.outcome == VariantResolution::Rejected {
-        source.set_status(biomcp_types::SourceStatus::Failed(Some(
-            biomcp_types::Reason::Rejected,
-        )));
+    let reason = match (result.value.outcome, spec.source, result.refusals) {
+        (VariantResolution::Rejected, ..) => Some(Reason::Rejected),
+        (VariantResolution::Unavailable, Source::AlleleRegistry, Refusal::Refused) => {
+            Some(Reason::BadReply)
+        }
+        _ => None,
+    };
+    if let Some(reason) = reason {
+        source.set_status(SourceStatus::Failed(Some(reason)));
     }
     (result, source, error.and_then(status::local))
 }
