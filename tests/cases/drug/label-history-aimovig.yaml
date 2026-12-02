@@ -13,7 +13,19 @@
         "--source",
         "drugsfda",
         "--label-section",
-        "warnings_and_cautions",
+        "warnings_and_precautions",
+        "--find",
+        "Raynaud"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "BLA761077",
+        "label-history",
+        "--source",
+        "drugsfda",
+        "--label-section",
+        "warnings_and_precautions",
         "--find",
         "Raynaud"
       ],
@@ -35,5 +47,9 @@
       "max_bytes": 3000
     }
   ],
-  "verified": "2026-11-19 capture in pm job j43445 with --record, label PDFs replaced by synthetic PDFs of the reader's text (tests/replies/drug/label-history-README.md). The measured live reply was 2848 bytes; the 3000-byte ceiling is the ticket's limit."
+  "verified": "2026-11-19 capture in pm job j43445 with --record, label PDFs replaced by synthetic PDFs of the reader's text (tests/replies/drug/label-history-README.md). The measured live reply was 2848 bytes; the 3000-byte ceiling is the ticket's limit.",
+  "config": {
+    "mcp_tool_mode": "typed",
+    "mcp_typed_output_schema": true
+  }
 }

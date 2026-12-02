@@ -93,7 +93,57 @@
       "expect": {
         "/result/answer": "First found in the indications_and_usage section of ORIG 1, approved 2021-12-22. The latest label read on this page, SUPPL 21, approved 2026-08-19, lacks it. The last match read is ORIG 1, approved 2021-12-22."
       }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA214012",
+        "label-history",
+        "--label-section",
+        "1",
+        "--find",
+        "late witness",
+        "--decision-from",
+        "2026-08",
+        "--decision-to",
+        "2026",
+        "--every-version",
+        "--limit",
+        "1"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "NDA214012",
+        "label-history",
+        "--label-section",
+        "1",
+        "--find",
+        "late witness",
+        "--decision-from",
+        "2026-08",
+        "--decision-to",
+        "2026",
+        "--every-version",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/result/section": "indications_and_usage",
+        "/result/read/0/submission": "SUPPL 21",
+        "/result/answer": {
+          "includes": "On this page"
+        },
+        "/result/read": {
+          "count": 1
+        }
+      }
     }
   ],
-  "verified": "NDA214012 metadata from the sponsor-original-approval recording. SUPPL 2 lacks its link and SUPPL 6 has status TA in this replay. The label text is synthetic."
+  "verified": "NDA214012 metadata from the sponsor-original-approval recording. SUPPL 2 lacks its link and SUPPL 6 has status TA in this replay. The label text is synthetic.",
+  "config": {
+    "mcp_tool_mode": "typed",
+    "mcp_typed_output_schema": true
+  }
 }
