@@ -5,6 +5,7 @@ use crate::runner::transcript::trial as transcript_trial;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 type Check = Result<(), String>;
+mod dailymed;
 mod holder;
 mod names;
 mod published;
@@ -104,16 +105,27 @@ fn setup_raw(body: String, selector: String, status: u16) -> Result<(Environment
     let expected = format!(
         "GET /drug/label.json?search={selector}&limit=1&sort=effective_time%3Adesc HTTP/1.1"
     );
-    let stub = Stub::for_source_status(
-        "api.fda.gov",
-        "application/json",
+    let stub = Stub::with_headers(
+        &[dailymed::OPENFDA, dailymed::HOST],
+        |_| "application/json",
         move |request| {
+            if let Some(reply) = dailymed::reply(request) {
+                return reply;
+            }
             if request.lines().next() != Some(expected.as_str()) {
                 return Err(format!("unexpected request: {request}"));
             }
             Ok(body.clone())
         },
-        move |_| status,
+        |_, bytes| bytes,
+        move |request| {
+            if dailymed::set(request).is_some() {
+                200
+            } else {
+                status
+            }
+        },
+        |_| String::new(),
     )?;
     environment(stub)
 }
@@ -212,7 +224,7 @@ fn headings() -> Check {
             return Err(format!("native heading or text changed: {heading}"));
         }
     }
-    if stub.finish()?.len() != 1 {
+    if dailymed::openfda_reads(stub)? != 1 {
         return Err("cached field selections fetched the label again".into());
     }
     Ok(())

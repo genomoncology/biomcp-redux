@@ -93,7 +93,101 @@
       "expect": {
         "/result/answer": "First found in the indications_and_usage section of ORIG 1, approved 2021-12-22. The latest label read on this page, SUPPL 21, approved 2026-08-19, lacks it. The last match read is ORIG 1, approved 2021-12-22."
       }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA214012",
+        "label-history",
+        "--label-section",
+        "1",
+        "--find",
+        "late witness",
+        "--decision-from",
+        "2026-08",
+        "--decision-to",
+        "2026",
+        "--every-version",
+        "--limit",
+        "1"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "NDA214012",
+        "label-history",
+        "--label-section",
+        "1",
+        "--find",
+        "late witness",
+        "--decision-from",
+        "2026-08",
+        "--decision-to",
+        "2026",
+        "--every-version",
+        "--limit",
+        "1"
+      ],
+      "expect": {
+        "/result/section": "indications_and_usage",
+        "/result/read/0/submission": "SUPPL 21",
+        "/result/answer": "On this page (version 1 of 1 in the decision window), the earliest confirmed match in indications_and_usage is SUPPL 21, approved 2026-08-19.",
+        "/result/read": {
+          "count": 1
+        }
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA214012",
+        "label-history",
+        "--label-section",
+        "1",
+        "--find",
+        "late witness",
+        "--limit",
+        "1",
+        "--offset",
+        "2"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "NDA214012",
+        "label-history",
+        "--label-section",
+        "1",
+        "--find",
+        "late witness",
+        "--limit",
+        "1",
+        "--offset",
+        "2"
+      ],
+      "expect": {
+        "/result/read/0/submission": "SUPPL 2",
+        "/result/answer": "On this page (version 3 of 4), no matching indications_and_usage text was confirmed. Unread versions: 1.",
+        "/result/stopped": true
+      }
+    },
+    {
+      "follow": "page",
+      "expect": {
+        "/result/first/submission": "SUPPL 21",
+        "/result/answer": "On this page (version 4 of 4), the earliest confirmed match in indications_and_usage is SUPPL 21, approved 2026-08-19.",
+        "/result/read": {
+          "count": 1
+        },
+        "/result/on_or_before": true
+      }
     }
   ],
-  "verified": "NDA214012 metadata from the sponsor-original-approval recording. SUPPL 2 lacks its link and SUPPL 6 has status TA in this replay. The label text is synthetic."
+  "verified": "NDA214012 metadata from the sponsor-original-approval recording. SUPPL 2 lacks its link and SUPPL 6 has status TA in this replay. The label text is synthetic.",
+  "config": {
+    "mcp_tool_mode": "typed",
+    "mcp_typed_output_schema": true
+  }
 }

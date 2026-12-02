@@ -73,7 +73,7 @@ impl LabelVersionState {
 }
 
 /// Whether a get's label-history options fit together: the section alone, from Drugs@FDA and
-/// unpaged, with at least one text to find and one of its section names; `--every-version` only
+/// with at least one text to find and one of its section names; `--every-version` only
 /// with it.
 fn valid(
     sections: &[super::DrugSection],
@@ -86,8 +86,7 @@ fn valid(
     sections.len() == 1 && drugsfda && !find.is_empty() && self::section(section).is_some()
 }
 
-/// Refuse label-history options that do not fit together. `--every-version` continues from
-/// `--section-offset`; label history takes no other paging.
+/// Validate the selectors and allow offsets on ordered pages.
 pub(super) fn checked(
     sections: &[super::DrugSection],
     drugsfda: bool,
@@ -101,10 +100,10 @@ pub(super) fn checked(
             LabelHistoryOffset, LabelHistoryOffsetIncomplete, LabelHistoryOffsetSection,
             LabelHistorySectionUnknown,
         };
-        if limit.is_some() {
+        if limit.is_some() && options.0.is_empty() && options.2.is_none() {
             return Err(crate::QueryInvalid::new(&["section_limit", "section"]));
         }
-        let offset = offset.is_some() && !options.1;
+        let offset = offset.is_some() && !options.1 && limit.is_none();
         let unknown = options.2.is_some() && section(options.2).is_none();
         // Without --find, the refusal that names it also names the sections to choose from.
         let incomplete = options.0.is_empty() || options.2.is_none();
@@ -127,8 +126,7 @@ pub(super) fn checked(
             return Err(crate::QueryInvalid::new(names).with_message(message));
         }
     }
-    let paged = limit.is_some() || offset.is_some() && !options.1;
-    if !valid(sections, drugsfda && !paged, options) {
+    if !valid(sections, drugsfda, options) {
         return Err(crate::QueryInvalid::new(&[
             "section",
             "find",
@@ -146,7 +144,7 @@ pub(super) fn checked(
 
 /// The label-history section a `--label-section` value names.
 pub(super) fn section(value: Option<&Text>) -> Option<LabelHistorySection> {
-    value.and_then(|s| s.as_str().parse().ok())
+    value.and_then(|s| super::openfda_label_field(s.as_str())?.parse().ok())
 }
 
 /// The version of one section of an application's label in which searched text first appears.

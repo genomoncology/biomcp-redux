@@ -25,6 +25,8 @@ Each original label below is named by its FDA URL, SHA-256 and size.
 - https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/207924Orig1s006lbl.pdf: sha256 78ce9553c664c7d4146e2fa925106abb5b4f01008186f6a0e96b54a7d1678caf, 1576189 bytes
 - https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/207924s004lbl.pdf: sha256 187f667d7cb6bda0164c0a6d6efae090d56ac81380d2b872187ca337ace78d5f, 1391034 bytes
 
+- The FDA text-bearing copy of the 2018 original, [207924s000lbl.pdf](https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/207924s000lbl.pdf), carries Reference ID 4271150, the same as the application-linked archive copy. Its first four pages are represented by a synthetic PDF from the retained qualification source (SHA-256 9770ea064ad5b4639b8af27733db2ea0f9383a80594d32849e222c42d1c2f4f3).
+
 ## label-history-xeljanz
 
 - https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/203214s000lbl.pdf: sha256 59aea7c7eccf6f966b91337f0bcda23d4d009cb2e355b07063e9a7fe18630f71, 422010 bytes

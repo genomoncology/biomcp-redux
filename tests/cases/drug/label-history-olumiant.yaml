@@ -1,6 +1,6 @@
 {
   "feature": "drug-label-history",
-  "story": "Olumiant's boxed warning first names major adverse cardiovascular events in SUPPL 4, approved 2021-12-02, after FDA's JAK-inhibitor safety review; the reply names the version before it and the matching sentences, and is partial because the 2018 original's text lost its contents list, so that version is unread, never read as lacking the box.",
+  "story": "The 2018 Olumiant label has a boxed warning without MACE text. A search of that history finds MACE first in SUPPL 4, approved 2021-12-02.",
   "live_check": "public",
   "replay": "drug/label-history-olumiant",
   "steps": [
@@ -18,7 +18,7 @@
         "major adverse cardiovascular"
       ],
       "expect": {
-        "/status": "partial",
+        "/status": "complete",
         "/result/section": "boxed_warning",
         "/result/versions": 9,
         "/result/first/submission": "SUPPL 4",
@@ -27,10 +27,32 @@
         "/result/before/submission": "SUPPL 2",
         "/result/before/approved": "2020-07-08",
         "/result/before/state": "no-match",
-        "/result/read/0/state": "section-not-bounded"
+        "/result/read/0/state": "no-match",
+        "/result/read/0/submission": "ORIG 1",
+        "/result": {
+          "omits": [
+            "on_or_before"
+          ]
+        }
       },
-      "max_bytes": 3000
+      "max_bytes": 3000,
+      "mcp": [
+        "get",
+        "drug",
+        "NDA207924",
+        "label-history",
+        "--source",
+        "drugsfda",
+        "--label-section",
+        "boxed_warning",
+        "--find",
+        "major adverse cardiovascular"
+      ]
     }
   ],
-  "verified": "2026-11-19 capture in pm job j43445 with --record, label PDFs replaced by synthetic PDFs of the reader's text (tests/replies/drug/label-history-README.md). The measured live reply was 2891 bytes; the 3000-byte ceiling is the ticket's limit."
+  "verified": "2026-11-19 capture in pm job j43445 with --record, label PDFs replaced by synthetic PDFs of the reader's text (tests/replies/drug/label-history-README.md). The measured live reply was 2891 bytes; the 3000-byte ceiling is the ticket's limit.",
+  "config": {
+    "mcp_tool_mode": "typed",
+    "mcp_typed_output_schema": true
+  }
 }

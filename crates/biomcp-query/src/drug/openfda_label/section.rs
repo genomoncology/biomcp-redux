@@ -193,7 +193,10 @@ fn find(
     out: &mut Outcome,
 ) -> Result<(), RequestError> {
     let identity = record.header()?;
-    let asked = query.label_section().map_or("", biodata::Text::as_str);
+    let Some(asked) = query.label_section().map(biodata::Text::as_str) else {
+        out.body = find_all(record, query, fetched, out)?.with_query(query.clone());
+        return Ok(());
+    };
     let result = biomcp_types::openfda_label_field(asked).map_or(Ok(None), |heading| {
         record.find_label(heading, query.label_find())
     });
@@ -231,6 +234,75 @@ fn find(
     }
     .with_query(query.clone());
     Ok(())
+}
+
+/// Search the label once. Show one set of excerpts and name any other matching sections.
+fn find_all(
+    record: &source::Record,
+    query: &DrugGet,
+    fetched: Option<i64>,
+    out: &mut Outcome,
+) -> Result<DrugLabel, RequestError> {
+    let mut readable = None;
+    let mut matched = None;
+    let mut sections = Vec::new();
+    let mut unread = false;
+    for heading in source::HEADINGS {
+        match record.find_label(heading, query.label_find()) {
+            Ok(Some(data)) if data.search.as_ref().is_some_and(|search| search.matched) => {
+                if matched.is_some() {
+                    sections.push(data.heading);
+                } else {
+                    matched = Some(data);
+                }
+            }
+            Ok(Some(data)) if readable.is_none() => readable = Some(data),
+            Ok(_) => {}
+            Err(error) => {
+                unread = true;
+                fail_source(out, error);
+            }
+        }
+    }
+    let hint = match (matched.is_some(), unread, sections.is_empty()) {
+        (false, false, _) => Some("No matches in the label sections."),
+        (false, true, _) => {
+            Some("No matches in readable sections. Some sections could not be searched.")
+        }
+        (true, true, true) => Some("Some sections could not be searched."),
+        (true, true, false) => {
+            Some("Some sections could not be searched. Use label_section to read other matches.")
+        }
+        (true, false, false) => Some("Use label_section to read other matches."),
+        (true, false, true) => None,
+    };
+    if unread {
+        crate::status::item(out, true, false, true);
+    }
+    let label = match matched.or(readable) {
+        Some(mut data) => {
+            data.retrieved = received_date(fetched);
+            Section::Data {
+                source: SOURCE,
+                data,
+            }
+        }
+        None if unread => Section::unavailable(SOURCE, biomcp_types::Reason::BadReply),
+        None => Section::Empty {
+            source: SOURCE,
+            record: None,
+        },
+    };
+    Ok(DrugLabel {
+        identity: record.header()?,
+        recent_major_changes: Box::default(),
+        label,
+        sections: sections.into(),
+        hint: hint
+            .map(str::parse)
+            .transpose()
+            .map_err(|_| biomcp_fetch::bad_reply(SOURCE, Some(200)))?,
+    })
 }
 
 /// Keep the source read's counts and notices when its label section cannot be used.

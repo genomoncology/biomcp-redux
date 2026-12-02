@@ -1,57 +1,24 @@
 {
   "feature": "drug-fda-withdrawn-approvals",
-  "story": "An empty withdrawal search is refused with the query form and help, never with an example search a caller could take as theirs.",
-  "live_check": "Replay only",
-  "replay": "drug/fda-withdrawn-approvals",
+  "story": "A recall filter on a withdrawal search reports only the options the withdrawal list accepts.",
+  "live_check": "Input validation only",
   "steps": [
     {
-      "run": [
-        "search",
-        "drug",
-        "--source",
-        "fda-withdrawn-approvals",
-        "--limit",
-        "50"
-      ],
-      "is_error": true,
+      "run": ["search", "drug", "--source", "fda-withdrawn-approvals", "--firm", "Example"],
+      "exit": 2,
       "expect": {
         "/status": "usage",
-        "/error/message": "search FDA withdrawals by drug, indication or withdrawal year: search drug <TEXT> --source fda-withdrawn-approvals",
-        "/next": {
-          "count": 1
-        },
-        "/next/0/args": [
-          "help",
-          "search",
-          "drug"
-        ]
-      },
-      "exit": 2
+        "/error/valid_values": ["--source", "query", "--limit", "--offset"]
+      }
     },
     {
-      "mcp_call": {
-        "name": "drug",
-        "arguments": {
-          "action": "search",
-          "search": {
-            "source": "fda-withdrawn-approvals",
-            "limit": 50
-          }
-        }
-      },
+      "mcp_call": {"name": "drug", "arguments": {"action": "search", "search": {"source": "fda-withdrawn-approvals", "firm": "Example"}}},
       "is_error": true,
       "expect": {
         "/status": "usage",
-        "/error/message": "search FDA withdrawals by drug, indication or withdrawal year: search drug <TEXT> --source fda-withdrawn-approvals",
-        "/next": {
-          "count": 1
-        },
-        "/next/0/name": "help"
+        "/error/valid_values": ["--source", "query", "--limit", "--offset"]
       }
     }
   ],
-  "config": {
-    "mcp_tool_mode": "typed",
-    "mcp_typed_output_schema": true
-  }
+  "config": {"mcp_tool_mode": "typed", "mcp_typed_output_schema": true}
 }

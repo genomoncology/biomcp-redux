@@ -264,7 +264,7 @@ impl TryFrom<SearchFields> for DrugSearch {
                 || fields.applicant.is_some()
                 || (source == DrugSource::WhoPq && who_filters)
                 // FDA's safety communications list newest first with no name.
-                || source == DrugSource::FdaDsc,
+                || matches!(source, DrugSource::FdaDsc | DrugSource::FdaWithdrawnApprovals),
             fields.firm.is_some()
                 || fields.classification.is_some()
                 || fields.status.is_some()

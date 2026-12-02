@@ -1,5 +1,5 @@
 //! Choose which archived labels to read within the budget.
-use super::history_read::{MOST_READS, Opened, Search};
+use super::history_read::{Opened, Search};
 use biomcp_types::LabelVersionState as State;
 use std::collections::BTreeSet;
 
@@ -83,7 +83,7 @@ impl Search<'_, '_> {
         if high <= low + 1 {
             return None;
         }
-        let left = MOST_READS.saturating_sub(self.opened.len());
+        let left = self.limit.saturating_sub(self.opened.len());
         let picks: BTreeSet<usize> = (1..=left)
             .map(|step| low + step * (high - low) / (left + 1))
             .filter(|at| low < *at && *at < high && self.get(*at).is_none())

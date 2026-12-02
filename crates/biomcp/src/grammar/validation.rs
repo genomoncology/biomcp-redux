@@ -70,8 +70,8 @@ pub(super) fn unknown_option_message(path: &[&str], spelling: &str) -> biomcp_ty
 /// the fix is to drop it or add what it needs, and there is no value to choose.
 fn drops_option(message: biomcp_types::ErrorMessage) -> bool {
     use biomcp_types::ErrorMessage::{
-        DeviceRecallClassificationProductCode, DrugMarketsSource, LabelHistoryOffset,
-        PhenotypeSetOffset,
+        DeviceRecallClassificationProductCode, DrugLabelFindPaging, DrugMarketsSource,
+        LabelHistoryOffset, PhenotypeSetOffset,
     };
     matches!(
         message,
@@ -79,6 +79,7 @@ fn drops_option(message: biomcp_types::ErrorMessage) -> bool {
             | PhenotypeSetOffset
             | DeviceRecallClassificationProductCode
             | LabelHistoryOffset
+            | DrugLabelFindPaging
     )
 }
 

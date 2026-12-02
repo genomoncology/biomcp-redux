@@ -108,30 +108,26 @@ fn validate_label_options(fields: &GetFields) -> Result<(), QueryInvalid> {
     }
 }
 fn validate_window(fields: &GetFields, approvals: bool) -> Result<(), QueryInvalid> {
-    let window = [
-        ("decision_from", fields.decision_from),
-        ("decision_to", fields.decision_to),
-    ];
-    if window.iter().any(|(_, date)| date.is_some()) && (!approvals || fields.document_id.is_some())
+    let history_search = fields.source == Some(DrugSource::Drugsfda)
+        && fields.section.as_ref() == [DrugSection::LabelHistory]
+        && !fields.find.is_empty();
+    let window = (fields.decision_from, fields.decision_to);
+    if let Some(option) = window
+        .0
+        .map(|_| "decision_from")
+        .or(window.1.map(|_| "decision_to"))
+        && ((!approvals && !history_search) || fields.document_id.is_some())
     {
         return Err(QueryInvalid::new(&[
-            "decision_from",
-            "decision_to",
+            option,
             "source",
             "section",
             "document_id",
         ]));
     }
-    for (name, date) in window {
-        if date.is_some_and(|d| d.day().is_none()) {
-            return Err(QueryInvalid::new(&[name]));
-        }
-    }
-    if fields
-        .decision_from
-        .zip(fields.decision_to)
-        .is_some_and(|(a, b)| a.to_string() > b.to_string())
-    {
+    if window.0.zip(window.1).is_some_and(|(from, to)| {
+        super::decision_date_key(from, false) > super::decision_date_key(to, true)
+    }) {
         return Err(QueryInvalid::new(&["decision_from", "decision_to"]));
     }
     Ok(())
