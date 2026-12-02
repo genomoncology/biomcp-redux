@@ -10,7 +10,7 @@ steps:
       /page/total: 17
       /result/items/*/gene_symbol: [BRCA2, BRIP1, FANCA, FANCB, FANCC]
       /next/0/kind: page
-      /sources/*/notices/*/message: {includes: "16 matching curations are on MONDO descendants of MONDO:0019391."}
+      /sources/*/notices/*/message: {includes: "Matching curations on MONDO descendants of MONDO:0019391 total 16."}
   - follow: page
     expect:
       /page/offset: 5

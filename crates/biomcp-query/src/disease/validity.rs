@@ -62,7 +62,11 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
     {
         descendants(cx, exact, deadline, &mut out)
     } else {
-        None
+        Ok(None)
+    };
+    let (expanded, hierarchy_issue) = match expanded {
+        Ok(found) => (found, None),
+        Err(error) => (None, status::reason(error)),
     };
     let lookup = match (query.source_title_prefix(), expanded.as_ref()) {
         (Some(prefix), _) => CurationLookup::TitlePrefix(prefix),
@@ -73,7 +77,15 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
         },
         (None, None) => CurationLookup::Exact(exact),
     };
-    read(cx, query, selected, lookup, deadline, &mut out);
+    read(
+        cx,
+        query,
+        selected,
+        lookup,
+        hierarchy_issue,
+        deadline,
+        &mut out,
+    );
     command.finish(deadline.remaining());
     out
 }
@@ -83,6 +95,7 @@ fn read(
     query: &DiseaseGet,
     selected: &[Source],
     lookup: CurationLookup<'_>,
+    hierarchy_issue: Option<Reason>,
     deadline: Deadline<'_>,
     out: &mut Outcome,
 ) {
@@ -119,6 +132,9 @@ fn read(
                 source
                     .notices
                     .push(scope_notice(lookup, rows.iter().skip(before)));
+                if let Some(reason) = hierarchy_issue {
+                    source.guide(format!("OLS could not check MONDO descendants ({reason})."));
+                }
                 source.count = Some((rows.len() - before) as u64);
                 out.include_refusals(result.rows.refusals);
                 out.problems.extend(result.rows.problems);
@@ -156,17 +172,16 @@ fn descendants(
     exact: &DiseaseId,
     deadline: Deadline<'_>,
     out: &mut Outcome,
-) -> Option<ols::Descendants> {
+) -> Result<Option<ols::Descendants>, RequestError> {
     let hierarchy_deadline = deadline.child(deadline.remaining() / IDENTITY_BUDGET_DIVISOR);
     let leg = cx.fetch.leg(&ols::SPEC, hierarchy_deadline).fresh(cx.fresh);
-    let found = ols::descendants(&leg, exact).ok().flatten()?;
-    if found.ids.is_empty() {
-        return None;
+    let found = ols::descendants(&leg, exact)?.filter(|found| !found.ids.is_empty());
+    if found.is_some() {
+        let source = status::source(Source::Ols, leg.finish(), None);
+        out.dropped |= source.state != SourceState::Ok;
+        out.sources.push(source);
     }
-    let source = status::source(Source::Ols, leg.finish(), None);
-    out.dropped |= source.state != SourceState::Ok;
-    out.sources.push(source);
-    Some(found)
+    Ok(found)
 }
 
 fn scope_notice<'a>(
@@ -188,7 +203,7 @@ fn scope_notice<'a>(
         })
         .count();
     guidance(format!(
-        "{count} matching curations are on MONDO descendants of {root}."
+        "Matching curations on MONDO descendants of {root} total {count}."
     ))
 }
 
