@@ -111,7 +111,7 @@ pub(super) fn tools(
     for tool in &mut tools {
         if let Some(description) = tool["description"].as_str() {
             tool["description"] = json!(format!(
-                "{description} Reply schemas: help or biomcp schema <id>."
+                "{description} Reply schema: biomcp schema <id>, id from the reply's schema field."
             ));
         }
     }

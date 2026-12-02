@@ -94,8 +94,8 @@ pub(super) fn check(env: &Environment) -> Result<(), String> {
 }
 /// The full list points to reply schemas and keeps only the shared tools’ output schemas.
 fn top_level(tools: &[Value], failures: &mut Vec<String>) {
-    // 95,844 UTF-8 bytes after moving detailed reply schemas out of the full list (1356).
-    const FULL_LIST_BYTES: usize = 100_636;
+    // 96,294 UTF-8 bytes after moving detailed reply schemas out of the full list (1356).
+    const FULL_LIST_BYTES: usize = 101_108;
     let bytes = json!(tools).to_string().len();
     if bytes > FULL_LIST_BYTES {
         failures.push(format!(
@@ -106,7 +106,7 @@ fn top_level(tools: &[Value], failures: &mut Vec<String>) {
         let name = field(tool, "name");
         if !tool["description"]
             .as_str()
-            .is_some_and(|text| !text.contains('\n') && text.contains("biomcp schema <id>"))
+            .is_some_and(|text| !text.contains('\n') && text.contains("biomcp schema <id>, id from the reply's schema field"))
         {
             failures.push(format!(
                 "{name}: expected a one-line description with a reply schema route"

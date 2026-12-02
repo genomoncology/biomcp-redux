@@ -131,7 +131,34 @@ pub(super) fn check() -> Result<(), String> {
     {
         return Err("discovered trial tool did not complete its recorded search".into());
     }
+    reply_schema_route(&env, expected, get("trial")?)?;
     default_list(&env)
+}
+
+/// Follow the full list's reply schema pointer over MCP: the reply's schema ID through `biomcp schema`.
+fn reply_schema_route(env: &Environment, tool: &Value, call: &Value) -> Result<(), String> {
+    let description = tool["description"].as_str().unwrap_or_default();
+    if !description.contains("biomcp schema <id>") || !description.contains("schema field") {
+        return Err(format!("trial must say how to read its reply schema: {description}"));
+    }
+    let id = call
+        .pointer("/result/structuredContent/schema")
+        .and_then(Value::as_str)
+        .ok_or("trial reply schema ID")?;
+    let frame = request(
+        json!("schema"),
+        "tools/call",
+        json!({"name":"biomcp","arguments":{"args":["schema", id]}}),
+    );
+    let replies = exchange_with_globals(env, &[frame], &["--offline".into()])?;
+    let result = reply(&replies, &json!("schema"))?
+        .get("result")
+        .ok_or("schema result")?;
+    let schema = crate::runner::mcp::one_value(result)?;
+    if result.get("isError") == Some(&json!(true)) || schema.get("$id") != Some(&json!(id)) {
+        return Err(format!("biomcp schema {id} did not return the reply schema: {result}"));
+    }
+    Ok(())
 }
 
 fn default_list(env: &Environment) -> Result<(), String> {

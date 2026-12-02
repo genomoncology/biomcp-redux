@@ -77,7 +77,7 @@ fn discovery_contract(single: &[Value], typed: &[Value]) -> Result<(), String> {
             .ok_or("research description")?;
         let original = description.as_str().ok_or("research description text")?;
         *description = json!(format!(
-            "{original} Reply schemas: help or biomcp schema <id>."
+            "{original} Reply schema: biomcp schema <id>, id from the reply's schema field."
         ));
         if !tools.contains(&expected) {
             return Err(format!("{name} contract changed"));
