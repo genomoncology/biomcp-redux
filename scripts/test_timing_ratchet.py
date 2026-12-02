@@ -20,13 +20,11 @@ def checkout():
 
 
 class TimingRatchet(unittest.TestCase):
-    def test_git_checkout_audits_project_tests_and_skips_ignored_dependencies(self):
+    def test_git_checkout_audits_project_tests_and_skips_virtual_environments(self):
         with checkout() as root:
             interop = root / 'tests/interop'
             dependency = interop / '.venv/lib/python3.13/site-packages/test_dependency.py'
             dependency.parent.mkdir(parents=True)
-            ignore = interop / '.gitignore'
-            ignore.write_text('/.venv/\n')
             source = 'child.wait(timeout=3)\n'
             dependency.write_text(source)
             self.assertEqual(check(root, {}, False), [])
@@ -37,7 +35,7 @@ class TimingRatchet(unittest.TestCase):
             self.assertEqual(check(root, {}, False), [failure])
 
             subprocess.run(['git', '-C', str(root), 'add', '--', str(project)], check=True)
-            ignore.write_text('/.venv/\n/test project.py\n')
+            (interop / '.gitignore').write_text('/test project.py\n')
             self.assertEqual(check(root, {}, False), [failure])
 
             project.unlink()
