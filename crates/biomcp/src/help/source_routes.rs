@@ -58,7 +58,7 @@ pub(crate) const ROUTES: &[Route] = &[
             r#"{"action":"get","get":{"id":"VPS13A-related","section":"gene-validity","#,
             r#""source":"clingen","source_title_prefix":true,"section_limit":2}}. Title match only."#,
         ),
-        note: "A publisher title prefix matches wording. It does not establish disease equivalence.",
+        note: "Gene validity includes checked MONDO descendants. A title prefix matches wording without establishing disease equivalence.",
     },
     Route {
         entity: "disease",

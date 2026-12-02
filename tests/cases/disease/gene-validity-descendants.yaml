@@ -1,6 +1,6 @@
 feature: disease-gene-validity
 story: Fanconi anemia includes gene validity assertions submitted under its MONDO descendants on the CLI and the typed disease tool.
-live_check: Replay of the saved 2026-11-27 ClinGen export. The MONDO descendant IDs match 16 rows in addition to the exact FANCM Refuted row.
+live_check: Replay of the saved 2026-11-27 ClinGen export. The OLS descendant IDs match 16 rows in addition to the exact FANCM Refuted row. GenCC rows are synthetic.
 replay: reach/clingen
 config: {mcp_tool_mode: typed, mcp_typed_output_schema: true}
 steps:
@@ -8,10 +8,37 @@ steps:
     expect: &curations
       /status: complete
       /page/total: 17
-      /result/items/*/gene_symbol: {includes: FANCA}
+      /result/items/*/gene_symbol: [BRCA2, BRIP1, FANCA, FANCB, FANCC]
+      /next/0/kind: page
+      /sources/*/notices/*/message: {includes: "16 matching curations are on MONDO descendants of MONDO:0019391."}
+  - follow: page
+    expect:
+      /page/offset: 5
+      /page/total: 17
+      /result/items/0/gene_symbol: FANCD2
   - mcp_call:
       name: disease
       arguments:
         action: get
         get: {id: Fanconi anemia, section: gene-validity, source: clingen}
     expect: *curations
+  - follow: page
+    expect:
+      /page/offset: 5
+      /page/total: 17
+      /result/items/0/gene_symbol: FANCD2
+  - run: [get, disease, Fanconi anemia complementation group A, gene-validity, --source, clingen]
+    expect:
+      /status: complete
+      /page/total: 1
+      /result/items/*/gene_symbol: [FANCA]
+      /result/items/0/assertion/classification: Definitive
+  - run: [sync, gencc]
+    expect:
+      /status: complete
+      /result/rows: 3
+  - run: [get, disease, Fanconi anemia, gene-validity, --source, gencc]
+    expect:
+      /status: complete
+      /page/total: 2
+      /result/items/*/gene_symbol: [FANCA, FANCM]

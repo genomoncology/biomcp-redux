@@ -3,7 +3,7 @@ use super::page::{empty, page_info, run, slice};
 use super::validity_classification;
 use crate::{Action, Bundle, Ctx, Outcome, status};
 use biodata::Text;
-use biomcp_adapters::{CurationLookup, CurationMatches, clingen, gencc, received_date};
+use biomcp_adapters::{CurationLookup, CurationMatches, clingen, gencc, ols, received_date};
 use biomcp_fetch::{Deadline, Leg, RequestError, SourceSpec};
 use biomcp_types::{
     DiseaseCard, DiseaseCuration, DiseaseCurationCoverage, DiseaseGet, DiseaseId, DiseaseValidity,
@@ -56,10 +56,23 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
     }
     let resolved = resolved.map(|card| DiseaseId::Concept(card.returned_id));
     // A checked MONDO mapping takes precedence so that both identifiers page the same rows.
-    let lookup = query.source_title_prefix().map_or(
-        CurationLookup::Exact(resolved.as_ref().unwrap_or_else(|| query.id())),
-        CurationLookup::TitlePrefix,
-    );
+    let exact = resolved.as_ref().unwrap_or_else(|| query.id());
+    let expanded = if query.source_title_prefix().is_none()
+        && selected.iter().any(|source| !cx.fetch.disabled(*source))
+    {
+        descendants(cx, exact, deadline, &mut out)
+    } else {
+        None
+    };
+    let lookup = match (query.source_title_prefix(), expanded.as_ref()) {
+        (Some(prefix), _) => CurationLookup::TitlePrefix(prefix),
+        (None, Some(scope)) => CurationLookup::Expanded {
+            exact,
+            root: &scope.root,
+            descendants: &scope.ids,
+        },
+        (None, None) => CurationLookup::Exact(exact),
+    };
     read(cx, query, selected, lookup, deadline, &mut out);
     command.finish(deadline.remaining());
     out
@@ -87,9 +100,6 @@ fn read(
     for (bundle, mut source, result) in crate::fan_out::run(jobs) {
         match result {
             Ok(result) => {
-                source.notices.push(guidance(
-                    "Coverage excludes curations for descendant diseases.".into(),
-                ));
                 if coverage.is_empty() {
                     source.notices.push(order_notice(selected));
                 }
@@ -106,6 +116,9 @@ fn read(
                         .into_iter()
                         .filter(|row| matches(query, row)),
                 );
+                source
+                    .notices
+                    .push(scope_notice(lookup, rows.iter().skip(before)));
                 source.count = Some((rows.len() - before) as u64);
                 out.include_refusals(result.rows.refusals);
                 out.problems.extend(result.rows.problems);
@@ -136,6 +149,47 @@ fn read(
         .extend(next_page(cx, query, selected, returned, total));
     out.body = body(query, items, coverage);
     status::search_for(out, selected);
+}
+
+fn descendants(
+    cx: &Ctx<'_>,
+    exact: &DiseaseId,
+    deadline: Deadline<'_>,
+    out: &mut Outcome,
+) -> Option<ols::Descendants> {
+    let hierarchy_deadline = deadline.child(deadline.remaining() / IDENTITY_BUDGET_DIVISOR);
+    let leg = cx.fetch.leg(&ols::SPEC, hierarchy_deadline).fresh(cx.fresh);
+    let found = ols::descendants(&leg, exact).ok().flatten()?;
+    if found.ids.is_empty() {
+        return None;
+    }
+    let source = status::source(Source::Ols, leg.finish(), None);
+    out.dropped |= source.state != SourceState::Ok;
+    out.sources.push(source);
+    Some(found)
+}
+
+fn scope_notice<'a>(
+    lookup: CurationLookup<'_>,
+    rows: impl Iterator<Item = &'a DiseaseCuration>,
+) -> SourceNotice {
+    let CurationLookup::Expanded { root, .. } = lookup else {
+        return guidance("Coverage excludes curations for descendant diseases.".into());
+    };
+    let count = rows
+        .filter(|row| {
+            let id = match row {
+                DiseaseCuration::ClinGen { assertion, .. } => Some(assertion.mondo_id.as_str()),
+                DiseaseCuration::Gencc { assertion, .. } => {
+                    assertion.disease_id.as_ref().map(Text::as_str)
+                }
+            };
+            id.is_some_and(|id| lookup.is_descendant(id))
+        })
+        .count();
+    guidance(format!(
+        "{count} matching curations are on MONDO descendants of {root}."
+    ))
 }
 
 fn count_returned(sources: &mut [SourceOutcome], items: &[DiseaseCuration]) {

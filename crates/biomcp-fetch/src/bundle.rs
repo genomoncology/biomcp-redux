@@ -179,6 +179,9 @@ pub enum Find<'a> {
     ExactOrUnindexed(KeyKind, &'a str),
     /// Select several complete keys in one indexed snapshot.
     AnyExact(KeyKind, &'a [&'a str]),
+    /// Select several complete keys, or all rows if this key namespace is absent.
+    /// The caller must check the keys on returned rows.
+    AnyExactOrUnindexed(KeyKind, &'a [&'a str]),
     /// Literal key prefix.
     Prefix(KeyKind, &'a str),
     /// Find a literal prefix, or return all rows if the key namespace is absent.
