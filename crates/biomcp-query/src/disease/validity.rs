@@ -113,13 +113,8 @@ fn read(
     for (bundle, mut source, result) in crate::fan_out::run(jobs) {
         match result {
             Ok(result) => {
-                if coverage.is_empty() {
-                    source.notices.push(order_notice(selected));
-                }
                 let labels = result.rows.value.iter().filter_map(classification_of);
-                if let Some(notice) = unlisted_notice(source.source, labels.map(Text::as_str)) {
-                    source.notices.push(notice);
-                }
+                let unlisted = unlisted_notice(source.source, labels.map(Text::as_str));
                 let matched = result.rows.value.len() as u64;
                 let before = rows.len();
                 rows.extend(
@@ -132,6 +127,10 @@ fn read(
                 source
                     .notices
                     .push(scope_notice(lookup, rows.iter().skip(before)));
+                if coverage.is_empty() {
+                    source.notices.push(order_notice(selected));
+                }
+                source.notices.extend(unlisted);
                 if let Some(reason) = hierarchy_issue {
                     source.guide(format!("OLS could not check MONDO descendants ({reason})."));
                 }

@@ -125,7 +125,7 @@ fn keep_failure() -> Check {
         |_| Ok("truncated".into()),
         |_, bytes| bytes + 10,
     )?;
-    let (env, stub) = configured(stub, json!({}))?;
+    let (env, stub) = configured(stub, json!({"disable_sources":["ols"]}))?;
     let read = words(GENCC_VALIDITY);
     let first = invoke(&env, read.clone(), 4)?;
     let again = invoke(&env, read, 4)?;
