@@ -108,10 +108,10 @@ pub(super) fn call(
         args.get("name").and_then(Value::as_str),
     ) {
         (Some(query), _) if !query.trim().is_empty() => {
-            typed::discovery_tools(context, read_only, false).map(|tools| search(&tools, query))
+            typed::discovery_tools(context, read_only, None).map(|tools| search(&tools, query))
         }
         (_, Some(name)) if !name.trim().is_empty() => {
-            typed::discovery_tools(context, read_only, true).map(|tools| {
+            typed::discovery_tools(context, read_only, Some(name)).map(|tools| {
                 tools
                     .into_iter()
                     .filter(|tool| tool.get("name").and_then(Value::as_str) == Some(name))

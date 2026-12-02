@@ -107,7 +107,14 @@ pub(super) fn tools(
     context: crate::command::Context<'_>,
     read_only: bool,
 ) -> io::Result<Vec<Value>> {
-    let tools = discovery_tools(context, read_only, true)?;
+    let mut tools = discovery_tools(context, read_only, None)?;
+    for tool in &mut tools {
+        if let Some(description) = tool["description"].as_str() {
+            tool["description"] = json!(format!(
+                "{description} Reply schemas: help or biomcp schema <id>."
+            ));
+        }
+    }
     grouping::check_budget(context.settings, &tools)?;
     Ok(tools)
 }
@@ -115,18 +122,18 @@ pub(super) fn tools(
 pub(super) fn discovery_tools(
     context: crate::command::Context<'_>,
     read_only: bool,
-    with_output_schemas: bool,
+    definition: Option<&str>,
 ) -> io::Result<Vec<Value>> {
-    Ok(build_catalog(context, read_only, with_output_schemas)?.tools)
+    Ok(build_catalog(context, read_only, definition)?.tools)
 }
 fn catalog(context: crate::command::Context<'_>, read_only: bool) -> io::Result<grouping::Catalog> {
-    build_catalog(context, read_only, false)
+    build_catalog(context, read_only, None)
 }
 
 fn build_catalog(
     context: crate::command::Context<'_>,
     read_only: bool,
-    discovery: bool,
+    definition: Option<&str>,
 ) -> io::Result<grouping::Catalog> {
     let enum_limit = crate::config::mcp_typed_schema_options(context.settings).1;
     let excluded = catalog::excluded(context)?;
@@ -170,7 +177,7 @@ fn build_catalog(
         .into_iter()
         .flatten()
         .collect::<Vec<_>>();
-    grouping::catalog(context, read_only, discovery, commands, excluded)
+    grouping::catalog(context, read_only, definition, commands, excluded)
 }
 pub(super) fn parse(
     context: crate::command::Context<'_>,

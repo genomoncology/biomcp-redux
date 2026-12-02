@@ -65,22 +65,22 @@ pub(super) struct Command {
 pub(super) fn catalog(
     context: crate::command::Context<'_>,
     read_only: bool,
-    discovery: bool,
+    definition: Option<&str>,
     commands: Vec<Command>,
     excluded: BTreeSet<biomcp_types::Source>,
 ) -> io::Result<Catalog> {
-    let output_schema = discovery && crate::config::mcp_typed_schema_options(context.settings).0;
-    let enum_limit = crate::config::mcp_typed_schema_options(context.settings).1;
+    let (output_schema, enum_limit) = crate::config::mcp_typed_schema_options(context.settings);
+    let include_output = |name| output_schema && definition == Some(name);
     let mut tools = ENTITY_TOOLS
         .iter()
         .filter_map(|tool| {
-            entity(tool, &commands, output_schema, &excluded, enum_limit).transpose()
+            entity(tool, &commands, include_output(tool.0), &excluded, enum_limit).transpose()
         })
         .collect::<io::Result<Vec<_>>>()?;
     if crate::command::mcp_policy::saved_tool_enabled(context.globals, read_only) {
-        tools.push(super::saved::tool(output_schema)?);
+        tools.push(super::saved::tool(include_output(super::saved::NAME))?);
     }
-    tools.push(super::help::tool(output_schema)?);
+    tools.push(super::help::tool(include_output("help"))?);
     // MCP tool schemas default to 2020-12. Omit the repeated default in typed discovery.
     for tool in &mut tools {
         for key in ["inputSchema", "outputSchema"] {
