@@ -58,6 +58,8 @@
       ],
       "expect": {
         "/page/total": 3,
+        "/status": "complete",
+        "/next/*/kind": {"includes": "page"},
         "/result/items/0/name": "Isopropyl alcohol"
       }
     }

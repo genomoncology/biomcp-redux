@@ -54,13 +54,14 @@
         "1"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/query/intervention": [
           "pembrolizumab",
           "nivolumab"
         ],
         "/query/sponsor": "National Cancer Institute",
-        "/page/total": 1
+        "/page/total": 1,
+        "/page/returned": 0
       },
       "max_bytes": 2000
     }

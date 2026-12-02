@@ -2,9 +2,8 @@
 use super::{empty, next};
 use crate::{Ctx, Outcome, status};
 use biomcp_types::{
-    DiagnosticAggregate, DiagnosticCountUnit, DiagnosticProductCodeCounts, DiagnosticSearch,
-    PageInfo, Paged, Reason, ReplyBody, Request, Source, SourceNotice, SourceOutcome, SourceStatus,
-    StepKind,
+    DiagnosticAggregate, DiagnosticCountUnit, DiagnosticProductCodeCounts, DiagnosticSearch, Paged,
+    Reason, ReplyBody, Request, Source, SourceNotice, SourceOutcome, SourceStatus, StepKind,
 };
 pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     let source = q.source().source();
@@ -43,10 +42,11 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
         };
         Ok((page, skipped, counts))
     });
-    let mut skipped = 0;
-    let error = match result {
-        Ok((page, excluded, product_code_counts)) => {
-            skipped = excluded;
+    let skipped = result.as_ref().map_or(0, |(_, skipped, _)| *skipped);
+    let error = result.as_ref().err().copied();
+    let mut report = status::source(source, leg.finish(), error);
+    match result {
+        Ok((page, _, counts)) => {
             let returned = page.items.len() as u32;
             let consumed = returned + skipped;
             out.problems = page.problems;
@@ -55,36 +55,47 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
                 next::push(
                     &mut out,
                     StepKind::Page,
-                    &[q.source().source()],
+                    &[source],
                     Request::SearchDiagnostic(
                         q.without_aggregate().at_offset(q.offset() + consumed),
                     ),
                     cx.fresh,
                 );
             }
-            out.page = Some(PageInfo {
-                offset: q.offset(),
-                returned,
-                total: page.total,
-                pool: None,
-                truncated: None,
-            });
+            out.page = Some(status::page_info(q.offset(), returned, page.total));
+            aggregate_coverage(&mut out, &mut report, page.total, counts.as_ref());
             let mut body = super::device_page(
                 page.items,
                 DiagnosticCountUnit::DeviceSubmissions,
                 source_query(),
             );
-            body.product_code_counts = product_code_counts;
+            body.product_code_counts = counts;
             out.body = body.with_query(q.clone());
-            None
         }
-        Err(error) => Some(error),
-    };
-    out.local = error.and_then(status::local);
-    let report = status::source(source, leg.finish(), error);
+        Err(error) => out.local = status::local(error),
+    }
     finish(&mut out, q, report, skipped, cx.fresh);
     command.finish(deadline.remaining());
     out
+}
+
+fn aggregate_coverage(
+    out: &mut Outcome,
+    report: &mut SourceOutcome,
+    total: u64,
+    counts: Option<&DiagnosticProductCodeCounts>,
+) {
+    if let Some(counts) = counts.filter(|counts| !counts.sum_matches_total) {
+        status::unread(
+            out,
+            biodata::text!("/result/product_code_counts"),
+            report.source,
+        );
+        report.guide(format!(
+            "The returned product-code groups account for {} of {total} records reported by the search.",
+            counts.sum
+        ));
+    }
 }
 
 fn finish(

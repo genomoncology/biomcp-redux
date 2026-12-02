@@ -49,6 +49,14 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &PhenotypeSearch) -> Outcome {
     out.local = error.and_then(status::local);
     if let Ok(page) = reply {
         out.include_refusals(page.refusals);
+        status::native_page(
+            &mut out,
+            Source::Monarch,
+            q.offset(),
+            q.limit(),
+            Some(page.total),
+            page.received,
+        );
         out.problems.extend(page.problems);
         let returned = page.items.len() as u32;
         for item in &page.items {

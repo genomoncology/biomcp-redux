@@ -143,11 +143,12 @@ impl Reply for Page {
 pub fn search(
     leg: &Leg<'_>,
     query: &GrantSearch,
-) -> Result<(u64, Vec<Grant>, Vec<Problem>), RequestError> {
+) -> Result<(crate::NativeWindow<Grant>, Vec<Problem>), RequestError> {
     let body = body(query);
     let received = leg.call(&SEARCH, biomcp_fetch::Input::json(&[], &body), Read::json())?;
     let page: Page = received.value;
     let mut problems = Vec::new();
+    let count = page.results.len() as u32;
     let mut rows = Vec::new();
     for row in page.results {
         let mut p = Problems {
@@ -163,7 +164,17 @@ pub fn search(
         }
         rows.extend(grant);
     }
-    Ok((page.meta.total, rows, problems))
+    Ok((
+        crate::NativeWindow::new(
+            rows,
+            query.offset(),
+            query.limit(),
+            Some(page.meta.total),
+            count,
+            crate::Refusal::None,
+        ),
+        problems,
+    ))
 }
 fn body(query: &GrantSearch) -> Body<'_> {
     Body {

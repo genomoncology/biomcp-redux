@@ -1,6 +1,7 @@
 # 1372 — claims-state-their-coverage
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 14e101dd65b0d3a92449c162cfa6c2722e0dc5f5
 
 Milestone: 10
 

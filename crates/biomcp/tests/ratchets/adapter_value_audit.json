@@ -1162,14 +1162,6 @@
     },
     {
       "path": "crates/biomcp-query/src/drug.rs",
-      "site": "search: Mychem , leg . finish ( ) , error ) ) ; if let Ok ( ( page , received ) ) = result { out . include_refusals",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "drug.rs",
-      "reason": "This existing success or checked-selector branch retains its established failure or absence path in the owning function; it does not admit a source record by ignoring an identity error."
-    },
-    {
-      "path": "crates/biomcp-query/src/drug.rs",
       "site": "selected_get: Mychem , leg . finish ( ) , error ) ) ; if let Ok ( document ) = result { { let unavailable = out . sources",
       "maximum": 1,
       "class": "migrated",

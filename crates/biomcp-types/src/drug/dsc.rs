@@ -59,7 +59,7 @@ pub struct DrugSafetyCommunicationPage {
     // Totals come before the rows (0939).
     /// Matching communications.
     pub total: u64,
-    /// Communications whose titles were searched.
+    /// Communications whose page text was searched.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub searched: Option<u64>,
     /// Communications whose page text was available to search.
