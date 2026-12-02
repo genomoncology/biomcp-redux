@@ -158,6 +158,17 @@ def live(history_recording=None):
               [(r["id"], r.get("name"), r.get("application_numbers"))
                for r in reply.get("result", {}).get("items", [])],
               "seconds", round(time.monotonic() - started, 2), flush=True)
+        if history_recording.endswith("-b"):
+            assert reply["page"]["returned"] == 10
+            messages = [notice["message"] for source in reply["sources"]
+                        for notice in source["notices"] if "message" in notice]
+            assert not any("wasn't checked" in message for message in messages)
+            marked = " ".join(message for message in messages if "sets as current:" in message)
+            assert all(row["id"] in marked for row in reply["result"]["items"])
+            calls = sum("dailymed.nlm.nih.gov/dailymed/services/" in json.loads(record.read_text())["url"]
+                        for record in pathlib.Path(history_recording).glob("openfda-label/*.json"))
+            print("DailyMed lookups for the page:", calls, flush=True)
+            assert calls < 10
         return
 
     if history_recording:

@@ -5,6 +5,7 @@ use biodata::DrugId;
 use biomcp_adapters::dailymed::{self, CurrentLabel, Filter};
 use biomcp_fetch::{Deadline, Leg, RequestError};
 use biomcp_types::{DrugHeader, ReplyData};
+use std::collections::BTreeMap;
 
 pub(super) const UNCHECKED: &str = "Label currency wasn't checked with DailyMed.";
 const ARCHIVED: &str = "DailyMed does not list this set as current.";
@@ -62,17 +63,25 @@ pub(super) fn search(
     out: &mut Outcome,
 ) {
     let leg = cx.fetch.leg(&dailymed::SPEC, deadline).fresh(cx.fresh);
+    let mut checks = PageChecks::new(items);
+    let mut active = Vec::new();
     let mut archived = Vec::new();
     let mut unchecked = false;
     for item in items {
-        match current(&leg, Filter::Set(&item.id)) {
-            Ok(Some(rows)) if rows.is_empty() => archived.push(item.id.to_string()),
-            Ok(Some(_)) => {}
-            Ok(None) | Err(_) => {
-                unchecked = true;
-                break;
-            }
+        match checks.listed(&leg, item) {
+            Some(true) => active.push(item.id.to_string()),
+            Some(false) => archived.push(item.id.to_string()),
+            None => unchecked = true,
         }
+    }
+    if !active.is_empty() {
+        guide(
+            out,
+            format!(
+                "DailyMed lists these sets as current: {}.",
+                active.join(", ")
+            ),
+        );
     }
     if !archived.is_empty() {
         guide(
@@ -85,6 +94,55 @@ pub(super) fn search(
     }
     if unchecked {
         guide(out, UNCHECKED);
+    }
+}
+
+/// Share a product listing across rows of that name and an exact lookup across repeated IDs.
+#[derive(Default)]
+struct PageChecks<'a> {
+    counts: BTreeMap<String, usize>,
+    names: BTreeMap<String, Option<Vec<CurrentLabel>>>,
+    sets: BTreeMap<&'a DrugId, Option<bool>>,
+}
+
+impl<'a> PageChecks<'a> {
+    fn new(items: &[DrugHeader]) -> Self {
+        let mut checks = Self::default();
+        for name in items.iter().filter_map(|item| item.name.as_ref()) {
+            *checks
+                .counts
+                .entry(name.as_str().to_lowercase())
+                .or_default() += 1;
+        }
+        checks
+    }
+
+    fn listed(&mut self, leg: &Leg<'_>, item: &'a DrugHeader) -> Option<bool> {
+        if let Some(name) = &item.name {
+            let key = name.as_str().to_lowercase();
+            if self.counts.get(&key).is_some_and(|count| *count > 1) {
+                let listing = self.names.entry(key).or_insert_with(|| {
+                    match current(leg, Filter::Name(name)) {
+                        Ok(Some(rows)) => Some(rows),
+                        Ok(None) | Err(_) => None,
+                    }
+                });
+                if listing
+                    .as_ref()
+                    .is_some_and(|rows| rows.iter().any(|row| row.setid == item.id))
+                {
+                    return Some(true);
+                }
+            }
+        }
+        // A name listing can omit a set filed under another name. Confirm misses by set ID.
+        *self
+            .sets
+            .entry(&item.id)
+            .or_insert_with(|| match current(leg, Filter::Set(&item.id)) {
+                Ok(Some(rows)) => Some(!rows.is_empty()),
+                Ok(None) | Err(_) => None,
+            })
     }
 }
 
