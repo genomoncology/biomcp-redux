@@ -188,7 +188,8 @@ quotas! {
     /// before starting a new URL request"; Drug Safety Communication pages follow it.
     FDA_DSC = Quota::new(SourceKey::declare("fda-dsc"), Rate::every_seconds(30), None, 1);
 
-    /// Checked 2026-12-02: https://support.archive-it.org/hc/en-us/articles/46146481143828-Archive-It-product-updates-January-2026 . No numeric replay limit in the release notes or replay help. Use a conservative local rate and one in-flight read.
+    /// Checked 2026-12-02: https://support.archive-it.org/hc/en-us/articles/46146481143828-Archive-It-product-updates-January-2026 .
+    /// No numeric replay limit in the release notes or replay help. Use a conservative local rate and one in-flight read.
     FDA_ARCHIVE = Quota::new(SourceKey::declare("fda-safety-signal-archive"), Rate::per_second(1), None, 1);
 
     /// Checked 2026-11-01: https://api.cpicpgx.org/ . No published numeric limit found in service documentation/terms and provider-domain policy search;
