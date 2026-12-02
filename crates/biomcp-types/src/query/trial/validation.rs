@@ -48,12 +48,7 @@ impl TryFrom<Fields> for TrialSearch {
         {
             return Err(QueryInvalid::new(&["updated_since", "updated_until"]));
         }
-        validate_location(&f)?;
-        // ClinicalTrials.gov refuses a space before the unit, as in `100 mi`.
-        if let Some(distance) = &mut f.distance {
-            *distance = Text::new(&distance.as_str().split_whitespace().collect::<String>())
-                .map_err(|_| QueryInvalid::new(&["distance"]))?;
-        }
+        validate_location(&mut f)?;
         if f.sponsor_role.is_some() && f.sponsor.is_none() {
             // Name the missing --sponsor, not the role, as the argument to fix.
             return Err(QueryInvalid::new(&["sponsor", "sponsor_role"]));
@@ -152,7 +147,7 @@ fn validate_source_filters(f: &Fields) -> Result<(), QueryInvalid> {
     Ok(())
 }
 
-fn validate_location(f: &Fields) -> Result<(), QueryInvalid> {
+fn validate_location(f: &mut Fields) -> Result<(), QueryInvalid> {
     if f.facility.is_some() && (f.lat.is_some() || f.lon.is_some() || f.distance.is_some()) {
         return Err(QueryInvalid::new(&["facility", "lat", "lon", "distance"])
             .with_message(crate::ErrorMessage::TrialFacilityRadius));
@@ -166,29 +161,46 @@ fn validate_location(f: &Fields) -> Result<(), QueryInvalid> {
     {
         return Err(QueryInvalid::new(&["lat", "lon", "distance"]));
     }
-    if let (Some(lat), Some(lon), Some(distance)) = (&f.lat, &f.lon, &f.distance) {
+    if let (Some(lat), Some(lon), Some(distance)) = (&f.lat, &f.lon, &mut f.distance) {
         super::point(lat, lon)?;
-        radius_miles(distance)?;
+        normalize_radius(distance)?;
     }
     Ok(())
 }
 
 /// Check a positive radius with explicit units and return miles.
 pub(in crate::query) fn radius_miles(distance: &Text) -> Result<f64, QueryInvalid> {
+    let (_, unit, value) = parse_radius(distance)?;
+    Ok(if unit == "mi" {
+        value
+    } else {
+        value / 1.609_344
+    })
+}
+
+/// Preserve the supplied number and unit without whitespace between them.
+pub(in crate::query) fn normalize_radius(distance: &mut Text) -> Result<(), QueryInvalid> {
+    let (number, unit, _) = parse_radius(distance)?;
+    if distance.as_str().len() != number.len() + unit.len() {
+        *distance =
+            Text::new(&format!("{number}{unit}")).map_err(|_| QueryInvalid::new(&["distance"]))?;
+    }
+    Ok(())
+}
+
+fn parse_radius(distance: &Text) -> Result<(&str, &str, f64), QueryInvalid> {
     let text = distance.as_str();
-    let (number, unit_miles) = text
-        .strip_suffix("mi")
-        .map(|number| (number, 1.0))
-        .or_else(|| {
-            text.strip_suffix("km")
-                .map(|number| (number, 1.0 / 1.609_344))
+    let (number, unit) = ["mi", "km"]
+        .into_iter()
+        .find_map(|unit| {
+            text.strip_suffix(unit)
+                .map(|number| (number.trim_end(), unit))
         })
         .ok_or_else(|| QueryInvalid::new(&["distance"]))?;
-    number
-        .trim_end()
+    let value = number
         .parse::<f64>()
         .ok()
         .filter(|value| value.is_finite() && *value > 0.0)
-        .map(|value| value * unit_miles)
-        .ok_or_else(|| QueryInvalid::new(&["distance"]))
+        .ok_or_else(|| QueryInvalid::new(&["distance"]))?;
+    Ok((number, unit, value))
 }

@@ -79,10 +79,10 @@ fn section_limit(fields: &GetFields) -> u32 {
                     | DrugSection::EssentialMedicines
             )
         });
-    let civic_evidence = fields.source == Some(DrugSource::Civic)
+    let civic_claims = fields.source == Some(DrugSource::Civic)
         && fields.section.as_ref() == [DrugSection::Civic]
-        && fields.civic_kind == Some(CivicClaimKind::Evidence);
-    if held || civic_evidence {
+        && fields.civic_kind.is_some();
+    if held || civic_claims {
         crate::HELD_PAGE_MAX
     } else {
         50

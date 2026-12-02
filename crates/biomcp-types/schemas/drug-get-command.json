@@ -286,7 +286,7 @@
       "x-section-rule": "Named disclosures of the selected source, each its own part of one reply; empty means identity only."
     },
     "section_limit": {
-      "description": "Page size. Max 200 rows for approvals, interactions, label, regulatory, xrefs, essential-medicines and CIViC evidence. Max 50 elsewhere.",
+      "description": "Page size. Max 200 rows for approvals, interactions, label, regulatory, xrefs, essential-medicines and CIViC evidence or assertions. Max 50 elsewhere.",
       "format": "uint32",
       "maximum": 200,
       "minimum": 1,
