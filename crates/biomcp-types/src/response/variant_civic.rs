@@ -172,7 +172,7 @@ pub struct CivicCommonStatement {
     /// Common source-attributed claim.
     #[serde(flatten)]
     pub claim: Statement,
-    /// How CIViC relates the listed therapies, in its original spelling: COMBINATION is a claim about the therapies given together, not about any one alone; SUBSTITUTES is a claim about each listed therapy taken alone; SEQUENTIAL is a claim about the therapies given in sequence.
+    /// Original CIViC therapy relationship. COMBINATION means given together, SUBSTITUTES means each taken alone, and SEQUENTIAL means given in order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub therapy_interaction_type: Option<Text>,
 }
