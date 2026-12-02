@@ -2,6 +2,7 @@ feature: drug-fda-safety-signals
 story: A quarter search returns its own FDA rows, with coverage scoped to that quarter.
 live_check: Synthetic FDA index and table, with the shipped April to June 2023 table for the offline case.
 replay: drug/fda-safety-signals
+cache_acquired: 42
 config:
   mcp_tool_mode: typed
 steps:
