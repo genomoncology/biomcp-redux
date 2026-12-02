@@ -38,7 +38,7 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
                 )
             });
             let items = fda_list::page(cx, q, matching, &mut out);
-            needs_sync = !found.unread.is_empty();
+            needs_sync = !found.unread.is_empty() || found.index_error.is_some();
             unpublished = found.unpublished;
             if unpublished.is_some() {
                 report.stale = false;

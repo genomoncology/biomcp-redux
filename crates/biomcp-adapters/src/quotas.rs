@@ -188,6 +188,9 @@ quotas! {
     /// before starting a new URL request"; Drug Safety Communication pages follow it.
     FDA_DSC = Quota::new(SourceKey::declare("fda-dsc"), Rate::every_seconds(30), None, 1);
 
+    /// FDA-linked public snapshots share a conservative local rate and one in-flight read.
+    FDA_ARCHIVE = Quota::new(SourceKey::declare("fda-safety-signal-archive"), Rate::per_second(1), None, 1);
+
     /// Checked 2026-11-01: https://api.cpicpgx.org/ . No published numeric limit found in service documentation/terms and provider-domain policy search;
     /// retain conservative local ceiling.
     CPIC = Quota::new(SourceKey::declare("cpic"), Rate::per_second(1), None, 1);

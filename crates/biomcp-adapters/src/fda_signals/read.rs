@@ -3,7 +3,7 @@ use super::{SOURCE, SPEC, archive, decl::INDEX};
 use crate::fda_html;
 use biodata::{PartialDate, Text};
 use biomcp_fetch::{Endpoint, Freshness, Leg, PathSegment, RequestError};
-use biomcp_types::{DrugSafetySignal, Source};
+use biomcp_types::DrugSafetySignal;
 use serde::Deserialize;
 use std::{collections::BTreeMap, time::Duration};
 

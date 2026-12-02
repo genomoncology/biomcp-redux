@@ -1,4 +1,5 @@
 //! Read the archive inventory and FDA's linked public snapshots.
+use super::decl::{ARCHIVE_IT, WAYBACK};
 use super::{
     SOURCE, SPEC,
     read::{Quarter, Report, Reports, decode, quarter_key},
@@ -10,16 +11,6 @@ const ARCHIVE_INDEX: Endpoint = SPEC
     .get("/drugs/fda-adverse-event-monitoring-system-aems/archived-quarterly-reports-new-safety-information-or-potential-signals-serious-risks-identified-fda")
     .bytes(1024 * 1024)
     .fresh(Freshness::Days(1));
-const WAYBACK: SourceSpec = SourceSpec {
-    base: "https://web.archive.org",
-    quota: &super::decl::ARCHIVE_QUOTA,
-    ..SPEC
-};
-const ARCHIVE_IT: SourceSpec = SourceSpec {
-    base: "https://wayback.archive-it.org",
-    ..WAYBACK
-};
-
 #[derive(Deserialize)]
 struct Entry {
     quarter: String,

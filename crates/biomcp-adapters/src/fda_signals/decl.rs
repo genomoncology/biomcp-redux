@@ -1,18 +1,11 @@
 //! FDA website identity and pacing shared by the quarterly index and reports.
 use crate::decl::{Guidance, Probe, SourceDecl};
-use biomcp_fetch::{KeyUse, Quota, Rate, SourceKey, SourceSpec};
+use biomcp_fetch::{KeyUse, SourceSpec};
 use biomcp_types::Source;
 use std::time::Duration;
 
 /// The command and source selector for FDA safety signals.
 pub const NAME: &str = "fda-safety-signals";
-pub(super) static ARCHIVE_QUOTA: Quota = Quota::new(
-    SourceKey::declare("fda-safety-signal-archive"),
-    Rate::per_second(1),
-    None,
-    1,
-);
-
 pub(super) const INDEX: &str = concat!(
     "/drugs/fda-adverse-event-monitoring-system-aems/",
     "new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse-event-monitoring"
@@ -31,6 +24,20 @@ pub static SPEC: SourceSpec = SourceSpec {
     command_budget: None,
 };
 
+pub(super) static WAYBACK: SourceSpec = SourceSpec {
+    source: Source::FdaSafetySignals,
+    terms: crate::fda_dsc::SPEC.terms,
+    base: "https://web.archive.org",
+    quota: &crate::quotas::FDA_ARCHIVE,
+    ..SPEC
+};
+pub(super) static ARCHIVE_IT: SourceSpec = SourceSpec {
+    source: Source::FdaSafetySignals,
+    terms: crate::fda_dsc::SPEC.terms,
+    base: "https://wayback.archive-it.org",
+    ..WAYBACK
+};
+
 pub(crate) static DECL: SourceDecl = SourceDecl {
     spec: &crate::fda_signals::decl::SPEC,
     display: "FDA Potential Safety Signals",
@@ -38,7 +45,7 @@ pub(crate) static DECL: SourceDecl = SourceDecl {
     registry_order: Some(67),
     probe: Probe::Get(INDEX, &[]),
     components: &[],
-    auxiliary: &[],
+    auxiliary: &[&WAYBACK, &ARCHIVE_IT],
     bundles: &[&BUNDLE],
     guidance: Guidance {
         deadline: None,
