@@ -63,6 +63,21 @@ def capture(output):
     def named(name, suffix=""):
         return f'openfda.brand_name{suffix}:"{name}" OR openfda.generic_name{suffix}:"{name}"'
 
+    if folder.parent.name.startswith("biomcp-dailymed-batch"):
+        names = ["INLEXZO", "KEYTRUDA QLEX", "KEYTRUDA", "Unituxin", "Cladribine",
+                 "Cysview", "Mavenclad", "ADSTILADRIN", "TICE BCG"]
+        terms = " OR ".join(f'NAME:("{name}")' for name in names)
+        url = "https://dailymed.nlm.nih.gov/dailymed/search.cfm?" + urlencode(
+            {"adv": "1", "query": terms}, quote_via=quote)
+        with urlopen(url, timeout=machine_wait(30)) as response:
+            raw = response.read()
+            (folder / "search.html").write_bytes(raw)
+        import re
+        print("body bytes", len(raw))
+        print("totals", re.findall(r"\b\d+ results?\b", raw.decode())[:12])
+        print("ids", sorted(set(re.findall(rb"setid=([a-f0-9-]{36})", raw, re.I))))
+        return
+
     if folder.parent.name.startswith("biomcp-gavreto-page"):
         labels(" OR ".join(named(name, ".exact") for name in ("GAVRETO", "Gavreto", "gavreto")), 10)
         labels(named("Gavreto"), 10)
