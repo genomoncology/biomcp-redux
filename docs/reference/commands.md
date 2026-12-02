@@ -3119,7 +3119,7 @@ Usage: biomcp get diagnostic [OPTIONS] --source <source> <id> [section]
 
 Arguments:
   <id>
-          Native identity. Omit the GTR version to look up the current version.
+          Source identity. Omit the GTR version to look up the current version.
 
   [section]
           GTR: genes, conditions, methods. PMA: regulatory,; help get diagnostic
@@ -3153,7 +3153,7 @@ Options:
           Read configuration from this file. Example: --config config.json.
 
       --source <source>
-          Explicit source: GTR accession with optional version, WHO Product ID,; help get diagnostic
+          Explicit source: GTR accession with optional version, WHO; help get diagnostic
           Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,
           510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY.
 
@@ -3181,7 +3181,7 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 
 - `--bundle-revision`: Immutable stored bundle revision retained by a continuation. Value form: string; example: --bundle-revision <bundle-revision> (syntax; replace the placeholder with your retained value).
 - `--find`: PMA summary: case-insensitive exact text to find; section offset then counts passages. Value form: string; example: --find 'PBLAC score of ≥ 150 for 3 months prior to study enrollment; OR PBLAC score ≥ 150 for one month'.
-- `id`: Native identity. Omit the GTR version to look up the current version.
+- `id`: Source identity. Omit the GTR version to look up the current version.
 Form: get diagnostic ID SECTION; not --id.
 - `section`: GTR: genes, conditions, methods. PMA: regulatory,… (full rule with the sections).
 Form: get diagnostic ID SECTION; not --section.

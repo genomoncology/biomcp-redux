@@ -1106,7 +1106,7 @@
     },
     {
       "path": "crates/biomcp-query/src/diagnostic/get.rs",
-      "site": "get: ) . and_then ( | v | v . parse ( ) . ok ( )",
+      "site": "pinned: revision . and_then ( | value | value . parse ( ) . ok ( )",
       "maximum": 1,
       "class": "legitimate_absence",
       "owner": "diagnostic",
@@ -1114,7 +1114,7 @@
     },
     {
       "path": "crates/biomcp-query/src/diagnostic/get.rs",
-      "site": "get: as_ref ( ) . err ( ) . copied ( ) ; if let Ok ( record ) = result { let query = record . info .",
+      "site": "gtr_get: ; finish ( & mut out , leg , error ) ; if let Ok ( Some ( message ) ) = guidance & & let Some (",
       "maximum": 1,
       "class": "migrated",
       "owner": "diagnostic",
