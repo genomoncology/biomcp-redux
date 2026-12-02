@@ -48,7 +48,7 @@ pub(super) struct GetFields {
     /// Zero-based section offset. History needs --every-version or --limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) section_offset: Option<u32>,
-    /// SPL fields or whole section numbers.
+    /// SPL field or section number.
     /// Comma-separated. Omit to list fields.
     /// Current subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.
     /// warnings_and_precautions reads warnings_and_cautions.
@@ -61,11 +61,11 @@ pub(super) struct GetFields {
     /// Application product number. Only with --source drugsfda. Only with section approvals.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) product_number: Option<Text>,
-    /// From date, inclusive (YYYY, YYYY-MM, YYYY-MM-DD). Approvals or label-history.
+    /// From YYYY[-MM[-DD]], inclusive. Approvals or label-history.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
     pub(super) decision_from: Option<biodata::PartialDate>,
-    /// To date, inclusive (YYYY, YYYY-MM, YYYY-MM-DD). Approvals or label-history.
+    /// To YYYY[-MM[-DD]], inclusive. Approvals or label-history.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
     pub(super) decision_to: Option<biodata::PartialDate>,

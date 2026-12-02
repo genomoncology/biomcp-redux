@@ -3447,7 +3447,7 @@ Options:
           CIViC profile. Selects a molecular profile for this drug. Only with --source civic.
 
       --decision-from <decision_from>
-          From date, inclusive (YYYY, YYYY-MM, YYYY-MM-DD). Approvals or label-history.
+          From YYYY[-MM[-DD]], inclusive. Approvals or label-history.
 
       --source_pacing <source_pacing>
           Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
@@ -3456,7 +3456,7 @@ Options:
           Read configuration from this file. Example: --config config.json.
 
       --decision-to <decision_to>
-          To date, inclusive (YYYY, YYYY-MM, YYYY-MM-DD). Approvals or label-history.
+          To YYYY[-MM[-DD]], inclusive. Approvals or label-history.
 
       --document-id <document_id>
           Exact approval letter ID. Limits: 25 MiB, 100 pages and 6144 escaped bytes per fragment. Reports scans without text.
@@ -3504,7 +3504,7 @@ Options:
           [possible values: true, false]
 
       --label-section <label_section>
-          SPL fields or whole section numbers.
+          SPL field or section number.
           Comma-separated. Omit to list fields.
           Current subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.
           warnings_and_precautions reads warnings_and_cautions.
@@ -3539,8 +3539,8 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 - `--civic-cursor`: CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor 0:A2.
 - `--civic-kind`: CIViC collection. Evidence or assertions in this profile. Only with --source civic. Value form: string; example: --civic-kind assertions.
 - `--civic-profile`: CIViC profile. Selects a molecular profile for this drug. Only with --source civic. Value form: integer; example: --civic-profile 5117.
-- `--decision-from`: From date, inclusive (YYYY, YYYY-MM, YYYY-MM-DD). Approvals or label-history. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda.
-- `--decision-to`: To date, inclusive (YYYY, YYYY-MM, YYYY-MM-DD). Approvals or label-history. Value form: string; example: --decision-to 2020-08-31; only with --source drugsfda.
+- `--decision-from`: From YYYY[-MM[-DD]], inclusive. Approvals or label-history. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda.
+- `--decision-to`: To YYYY[-MM[-DD]], inclusive. Approvals or label-history. Value form: string; example: --decision-to 2020-08-31; only with --source drugsfda.
 - `--document-id`: Exact approval letter ID. Limits: 25 MiB, 100 pages and 6144 escaped bytes per fragment. Reports scans without text.
 Only with --source drugsfda. Only with section approvals. Value form: string; example: --document-id 64255.
 - `--every-version`: Read every version. In order up to the limit, instead of halving. Only with section label-history. Value form: boolean; example: --every-version.
@@ -3558,7 +3558,7 @@ Label: search all fields if no section. Two excerpts per section, up to five nam
 Only with section label or label-history. Value form: repeatable values (repeat the flag); example: --find vasculitis.
 - `input`: Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. Exact brands rank first. Drugs@FDA ranks NDA/BLA before ANDA, then earliest approval. EMA uses earliest authorisation. Others use search order. Replies show up to five alternatives and their total. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
 Form: get drug INPUT SECTION...; not --input.
-- `--label-section`: SPL fields or whole section numbers.
+- `--label-section`: SPL field or section number.
 Comma-separated. Omit to list fields.
 Current subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.
 warnings_and_precautions reads warnings_and_cautions.
