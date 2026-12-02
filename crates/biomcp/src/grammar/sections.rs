@@ -98,18 +98,33 @@ pub(super) fn fix(verb: &str, entity: &str, value: &Value) -> Option<super::Pars
     let valid = |word: &str| words.iter().any(|known| known.as_str() == word);
     let (word, mut candidate) = wrong_word(value, property, &valid)?;
     replace(verb, entity, &schema, &word, candidate.as_object_mut()?)?;
-    refusal((verb, entity), &schema, &candidate)
+    refusal(
+        (verb, entity),
+        &schema,
+        &candidate,
+        ErrorMessage::ArgumentValue,
+    )
 }
 
 /// Refuse a label read that names a label heading as a second section.
 pub(super) fn label(verb: &str, entity: &str, value: &Value) -> Option<super::ParseInvalid> {
     let schema = super::validation::schema(verb, entity)?;
     let candidate = label_word(&schema, value)?;
-    refusal((verb, entity), &schema, &candidate)
+    refusal(
+        (verb, entity),
+        &schema,
+        &candidate,
+        ErrorMessage::ArgumentValue,
+    )
 }
 
 /// The section refusal whose next call is the checked candidate.
-fn refusal(path: (&str, &str), schema: &Value, candidate: &Value) -> Option<super::ParseInvalid> {
+fn refusal(
+    path: (&str, &str),
+    schema: &Value,
+    candidate: &Value,
+    message: ErrorMessage,
+) -> Option<super::ParseInvalid> {
     let property = schema.get("properties")?.get("section")?;
     let next = vec![super::positional::complete(path, schema, candidate)?];
     let argument = if property.get("x-positional").is_some() {
@@ -121,7 +136,7 @@ fn refusal(path: (&str, &str), schema: &Value, candidate: &Value) -> Option<supe
         argument: None,
         usage: Some(UsageError::Arguments(UsageArguments {
             argument: Some(argument.into()),
-            message: Some(ErrorMessage::ArgumentValue),
+            message: Some(message),
             valid_values: super::validation::accepted(schema, property),
             next,
         })),
@@ -316,12 +331,16 @@ pub(super) fn pathway_multiple(
     let matches = matches
         .subcommand_matches("get")?
         .subcommand_matches("pathway")?;
-    let candidate = super::request_arguments("get", "pathway", matches).ok()?;
-    let mut refusal = refusal(("get", "pathway"), &schema, &candidate)?;
-    if let Some(UsageError::Arguments(arguments)) = &mut refusal.usage {
-        arguments.message = Some(ErrorMessage::PathwayMultipleSections);
-    }
-    Some(refusal)
+    let mut candidate = super::request_arguments("get", "pathway", matches).ok()?;
+    let fields = candidate.as_object_mut()?;
+    fields.remove("section_offset");
+    fields.remove("pool");
+    refusal(
+        ("get", "pathway"),
+        &schema,
+        &candidate,
+        ErrorMessage::PathwayMultipleSections,
+    )
 }
 
 /// A section word typed after a record word that took the section's place, as in

@@ -24,5 +24,5 @@ if [[ "${1:-focused}" == focused ]]; then
     --case-file pathway-sections/all.yaml --case-file diagnostic/pma.yaml \
     --case-file drug/fda-safety-signals.yaml --case-file drug/fda-safety-signals-seed.yaml
   cargo test --locked -p biomcp --test ratchets
-  make catalog-size schema-release-check
+  make catalog-size schema-release-check docs-check
 fi

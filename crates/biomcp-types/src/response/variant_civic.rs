@@ -169,10 +169,13 @@ impl CivicStatement {
     /// The publisher explicitly says direction does not apply.
     pub const DIRECTION_NOT_APPLICABLE: &str = "NA";
 
-    /// Whether common mapping failed for a claim with an applicable direction.
-    pub fn mapping_incomplete(&self) -> bool {
+    /// Whether native facts alone leave an unresolved mapping problem.
+    pub fn mapping_incomplete(&self, problems: &[crate::Problem]) -> bool {
         self.statement_unmapped
-            && self.direction.as_ref().map(Text::as_str) != Some(Self::DIRECTION_NOT_APPLICABLE)
+            && (self.direction.as_ref().map(Text::as_str) != Some(Self::DIRECTION_NOT_APPLICABLE)
+                || problems
+                    .iter()
+                    .any(|problem| problem.record.as_ref() == Some(&self.record.id)))
     }
 }
 

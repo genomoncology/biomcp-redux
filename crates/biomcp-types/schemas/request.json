@@ -4443,7 +4443,7 @@
           "x-positional": 1
         },
         "section_limit": {
-          "description": "Page size. Requires a section. Max 200 for approvals, interactions, label, regulatory, xrefs and essential-medicines, 50 elsewhere.",
+          "description": "Section page size. Max 200 for approvals, interactions, label, regulatory, xrefs, essential-medicines and CIViC evidence. Otherwise 50.",
           "format": "uint32",
           "maximum": 200,
           "minimum": 1,

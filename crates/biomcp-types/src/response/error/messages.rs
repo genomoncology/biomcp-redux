@@ -40,7 +40,7 @@ singleton! {
  GeneSourceSection => "get gene rejects --source. Use clingen for ClinGen, gencc for GenCC, or constraint for gnomAD.",
  GeneSearchSource => "search gene does not take --source. It looks up HGNC names and aliases. Use get disease NAME gene-validity for disease curation.",
  PathwaySourceImplicit => "get pathway rejects --source. The Reactome stable ID selects Reactome.",
- PathwayMultipleSections => "get pathway allows only one section. Use all to read genes and events together.",
+ PathwayMultipleSections => "get pathway allows only one section. Use all for the first pages of genes and events. Page each section separately.",
  ArgumentValue => "value not accepted: give error.option a value valid_values accepts",
  ArgumentTextUnplaced => "this command takes no text outside an option; next gives the words to error.option",
  ArgumentRepeated => "option repeated: give error.option once, in the form valid_values shows",
