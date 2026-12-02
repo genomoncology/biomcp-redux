@@ -1,5 +1,8 @@
 //! Join FDA's currently listed reports with the shipped quarterly tables.
-use super::{SOURCE, SPEC, archive, decl::INDEX};
+use super::{
+    SPEC, archive,
+    decl::{INDEX, SOURCE},
+};
 use crate::fda_html;
 use biodata::{PartialDate, Text};
 use biomcp_fetch::{Endpoint, Freshness, Leg, PathSegment, RequestError};
@@ -42,6 +45,7 @@ pub struct Signals {
     pub unpublished: Option<String>,
     /// The active index failure when only the shipped list was available.
     pub index_error: Option<RequestError>,
+    pub(super) read_error: Option<RequestError>,
 }
 
 pub(super) type Quarter = (u16, u8);
@@ -66,12 +70,7 @@ pub(super) fn gather(
     if leg.disabled_source(SOURCE) {
         return Err(biomcp_fetch::SourceError::disabled(SOURCE).into());
     }
-    let seed: Seed = serde_json::from_str(include_str!("seed.json")).map_err(|_| malformed())?;
-    let seed_by_quarter: BTreeMap<_, _> = seed
-        .reports
-        .into_iter()
-        .map(|report| Ok((quarter_key(&report.quarter).ok_or_else(malformed)?, report)))
-        .collect::<Result<_, RequestError>>()?;
+    let (seed_date, seed_by_quarter) = shipped_reports()?;
     let (mut reports, index_error) = reports(leg, quarter, &seed_by_quarter, syncing)?;
     let unpublished = quarter
         .filter(|key| !reports.contains_key(key) && (index_error.is_none() || in_future(leg, *key)))
@@ -87,6 +86,7 @@ pub(super) fn gather(
         quarter_only: quarter.is_some(),
         unpublished,
         index_error,
+        read_error: None,
     };
     let mut spaced = false;
     for (key, report) in reports.into_iter().rev() {
@@ -103,12 +103,13 @@ pub(super) fn gather(
             (Ok(rows), _) => signals.items.extend(rows),
             (Err(_), Some(report)) => {
                 spaced |= !syncing && !report.path.starts_with("https://");
-                signals.seed_date = Some(seed.date);
+                signals.seed_date = Some(seed_date);
                 signals
                     .items
                     .extend(decode(&report.table, &report.path, &report.quarter)?);
             }
-            (Err(_), None) => {
+            (Err(error), None) => {
+                signals.read_error.get_or_insert(error);
                 spaced |= !report.archived;
                 signals.unread.push(archive::identifier(key));
             }
@@ -123,6 +124,26 @@ pub(super) fn gather(
         signals.unread.push(archive::identifier(key));
     }
     Ok(signals)
+}
+
+fn shipped_reports() -> Result<(PartialDate, BTreeMap<Quarter, SeedReport>), RequestError> {
+    let seed: Seed = serde_json::from_str(include_str!("seed.json")).map_err(|_| malformed())?;
+    let reports = seed
+        .reports
+        .into_iter()
+        .map(|report| Ok((quarter_key(&report.quarter).ok_or_else(malformed)?, report)))
+        .collect::<Result<_, RequestError>>()?;
+    Ok((seed.date, reports))
+}
+
+pub(super) fn archive_ready(leg: &Leg<'_>) -> Result<bool, RequestError> {
+    let Ok(reports) = archive::inventory(leg, true) else {
+        return Ok(false);
+    };
+    let (_, seed) = shipped_reports()?;
+    Ok(reports.into_iter().all(|(key, report)| {
+        seed.contains_key(&key) || report_rows(leg, &report, false, false, true, false).is_ok()
+    }))
 }
 
 fn reports(
@@ -224,7 +245,7 @@ pub(super) fn quarter_key(quarter: &str) -> Option<Quarter> {
     }
     let (start, end) = months.split_once(['-', '–', '—'])?;
     let (start, end) = (month(start.trim())?, month(end.trim())?);
-    (matches!(start, 1 | 4 | 7 | 10) && end == start + 2).then_some((year, (start - 1) / 3 + 1))
+    (matches!(start, 1 | 4 | 7 | 10) && end == start + 2).then(|| (year, (start - 1) / 3 + 1))
 }
 
 fn page_rows(

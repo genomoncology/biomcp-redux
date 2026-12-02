@@ -12,7 +12,7 @@ pub(super) fn sync(fetch: &Fetch) -> BundleReply {
 fn sync_result(leg: &Leg<'_>) -> Result<Mapped<SyncResult>, RequestError> {
     let report = super::read::gather(leg, None, true)?;
     if !report.unread.is_empty() {
-        return Err(super::read::malformed());
+        return Err(report.read_error.unwrap_or_else(super::read::malformed));
     }
     Ok(Mapped {
         value: SyncResult {
@@ -32,7 +32,7 @@ fn sync_result(leg: &Leg<'_>) -> Result<Mapped<SyncResult>, RequestError> {
 }
 
 pub(super) fn state(leg: &Leg<'_>) -> Result<LocalBundleState, RequestError> {
-    Ok(if super::archive::inventory(leg, true).is_ok() {
+    Ok(if super::read::archive_ready(leg)? {
         LocalBundleState::Fresh
     } else {
         LocalBundleState::Missing

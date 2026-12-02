@@ -6,6 +6,7 @@ use std::time::Duration;
 
 /// The command and source selector for FDA safety signals.
 pub const NAME: &str = "fda-safety-signals";
+pub(super) const SOURCE: Source = Source::FdaSafetySignals;
 pub(super) const INDEX: &str = concat!(
     "/drugs/fda-adverse-event-monitoring-system-aems/",
     "new-safety-information-or-potential-signals-serious-risks-identified-fda-adverse-event-monitoring"
@@ -59,7 +60,7 @@ pub(crate) static DECL: SourceDecl = SourceDecl {
 pub(crate) static BUNDLE: crate::decl::BundleDecl = crate::decl::BundleDecl {
     name: NAME,
     help: "Read and cache FDA's listed safety-signal quarters, including the archive.",
-    source: super::SOURCE,
+    source: SOURCE,
     order: 20,
     sync: super::sync::sync,
     state: super::sync::state,

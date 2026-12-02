@@ -1,7 +1,7 @@
 //! Read the archive inventory and FDA's linked public snapshots.
-use super::decl::{ARCHIVE_IT, WAYBACK};
+use super::decl::{ARCHIVE_IT, SOURCE, WAYBACK};
 use super::{
-    SOURCE, SPEC,
+    SPEC,
     read::{Quarter, Report, Reports, decode, quarter_key},
 };
 use biomcp_fetch::{Endpoint, Freshness, Input, Leg, Read, RequestError, SourceSpec};
