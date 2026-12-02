@@ -1,12 +1,43 @@
 //! Coordinate missing-bundle reads across commands sharing the store.
 use super::{Bundle, Row};
 use crate::{
-    CacheError, Deadline, Leg, RequestError,
+    CacheError, Deadline, Fetch, Leg, RequestError,
     cache::{Cache, db_error, now, write_transaction},
 };
 use biomcp_types::{Reason, SourceNotice};
 use rusqlite::{OptionalExtension, params};
 use std::time::Duration;
+
+impl Fetch {
+    /// Notify an interactive caller when an automatic first download takes over one second.
+    pub fn with_first_download_notice(mut self, notice: fn(&str)) -> Self {
+        self.first_download_notice = Some(notice);
+        self
+    }
+}
+
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Join the optional progress timer without moving the download to another thread"
+)]
+fn with_notice<T>(notice: Option<fn(&str)>, name: &str, download: impl FnOnce() -> T) -> T {
+    let Some(notice) = notice else {
+        return download();
+    };
+    std::thread::scope(|scope| {
+        let (done, pending) = std::sync::mpsc::channel::<()>();
+        let _ = std::thread::Builder::new().spawn_scoped(scope, move || {
+            if pending.recv_timeout(Duration::from_secs(1))
+                == Err(std::sync::mpsc::RecvTimeoutError::Timeout)
+            {
+                notice(name);
+            }
+        });
+        let result = download();
+        drop(done);
+        result
+    })
+}
 
 /// A response can disclose its length before reading its body fails.
 #[derive(Default)]
@@ -178,7 +209,9 @@ impl Leg<'_> {
         };
         let size = Size::default();
         // Publishing removes the claim in the same transaction as the new bundle.
-        let Err(error) = fetch(&size) else {
+        let Err(error) = with_notice(self.fetch.first_download_notice, bundle.name, || {
+            fetch(&size)
+        }) else {
             return Ok(());
         };
         if matches!(error, RequestError::Source(source) if source.reason == Reason::Syncing) {
