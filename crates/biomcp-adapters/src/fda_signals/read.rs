@@ -91,14 +91,20 @@ pub(super) fn gather(
     let mut spaced = false;
     for (key, report) in reports.into_iter().rev() {
         let fallback = seed_by_quarter.get(&key);
-        let rows = report_rows(
-            leg,
-            &report,
-            quarter.is_some(),
-            syncing,
-            spaced,
-            fallback.is_some(),
-        );
+        let access = if syncing {
+            if fallback.is_some() {
+                Access::Cached
+            } else {
+                Access::Direct
+            }
+        } else if report.archived || spaced && quarter.is_none() {
+            Access::Cached
+        } else if quarter.is_some() {
+            Access::Direct
+        } else {
+            Access::Opportunistic
+        };
+        let rows = report_rows(leg, &report, access);
         match (rows, fallback) {
             (Ok(rows), _) => signals.items.extend(rows),
             (Err(_), Some(report)) => {
@@ -142,7 +148,7 @@ pub(super) fn archive_ready(leg: &Leg<'_>) -> Result<bool, RequestError> {
     };
     let (_, seed) = shipped_reports()?;
     Ok(reports.into_iter().all(|(key, report)| {
-        seed.contains_key(&key) || report_rows(leg, &report, false, false, true, false).is_ok()
+        seed.contains_key(&key) || report_rows(leg, &report, Access::Cached).is_ok()
     }))
 }
 
@@ -186,28 +192,29 @@ fn seeded_report(report: &SeedReport) -> Report {
     }
 }
 
+#[derive(Clone, Copy)]
+enum Access {
+    Cached,
+    Direct,
+    Opportunistic,
+}
+
 fn report_rows(
     leg: &Leg<'_>,
     report: &Report,
-    scoped: bool,
-    syncing: bool,
-    spaced: bool,
-    has_seed: bool,
+    access: Access,
 ) -> Result<Vec<DrugSafetySignal>, RequestError> {
     if report.archived && !report.path.starts_with('/') && !report.path.starts_with(SPEC.base) {
-        return archive::table(leg, report, !syncing || has_seed);
+        return archive::table(leg, report, matches!(access, Access::Cached));
     }
-    if scoped || syncing {
-        return page_rows(leg, &report.path, &report.quarter, syncing && has_seed);
+    let read = |child, cache_only| page_rows(child, &report.path, &report.quarter, cache_only);
+    if matches!(access, Access::Direct) {
+        read(leg, false)
+    } else {
+        leg.dependency(&SPEC, PAGE_WAIT, |child| {
+            read(child, matches!(access, Access::Cached))
+        })
     }
-    leg.dependency(&SPEC, PAGE_WAIT, |child| {
-        page_rows(
-            child,
-            &report.path,
-            &report.quarter,
-            spaced || report.archived,
-        )
-    })
 }
 
 fn in_future(leg: &Leg<'_>, (year, quarter): Quarter) -> bool {
@@ -245,7 +252,7 @@ pub(super) fn quarter_key(quarter: &str) -> Option<Quarter> {
     }
     let (start, end) = months.split_once(['-', '–', '—'])?;
     let (start, end) = (month(start.trim())?, month(end.trim())?);
-    (matches!(start, 1 | 4 | 7 | 10) && end == start + 2).then(|| (year, (start - 1) / 3 + 1))
+    (matches!(start, 1 | 4 | 7 | 10) && end == start + 2).then_some((year, start / 3 + 1))
 }
 
 fn page_rows(
