@@ -32,13 +32,35 @@ pub(crate) enum McpCatalog {
 }
 
 #[derive(Clone, Debug)]
-pub(crate) struct ConfigError(pub(crate) String, ConfigScope);
+pub(crate) struct ConfigError(pub(crate) String, ConfigScope, Option<FileFailure>);
+
+#[derive(Clone, Debug)]
+struct FileFailure {
+    path: PathBuf,
+    message: biomcp_types::ErrorMessage,
+}
 #[derive(Clone, Debug)]
 enum ConfigScope {
     SourcePacing,
     Other,
 }
 impl ConfigError {
+    pub(crate) fn envelope(self, include_path: bool) -> biomcp_types::ErrorEnvelope {
+        match self.2 {
+            Some(file) => biomcp_types::ErrorEnvelope::configuration_file(
+                self.0,
+                file.message,
+                include_path.then(|| file.path.to_string_lossy().into_owned()),
+            ),
+            None => biomcp_types::ErrorEnvelope::configuration(self.0),
+        }
+    }
+
+    fn in_file(mut self, path: PathBuf, message: biomcp_types::ErrorMessage) -> Self {
+        self.2 = Some(FileFailure { path, message });
+        self
+    }
+
     pub(super) fn is_pacing(&self) -> bool {
         matches!(self.1, ConfigScope::SourcePacing)
     }
@@ -61,6 +83,7 @@ impl ConfigError {
                 "config.json".into()
             },
             scope,
+            None,
         )
     }
 }
@@ -295,14 +318,17 @@ pub(crate) fn read_file(
     override_path: Option<&PathBuf>,
 ) -> Result<Option<ConfigFile>, ConfigError> {
     config_path(override_path)?
-        .map(|path| match fs::read(path) {
-            Ok(bytes) => decode(&bytes).map(Some),
+        .map(|path| match fs::read(&path) {
+            Ok(bytes) => decode(&bytes)
+                .map(Some)
+                .map_err(|error| error.in_file(path, biomcp_types::ErrorMessage::ConfigInvalid)),
             Err(error)
                 if error.kind() == std::io::ErrorKind::NotFound && override_path.is_none() =>
             {
                 Ok(None)
             }
-            Err(_) => Err(ConfigError::field("config.json")),
+            Err(_) => Err(ConfigError::field("config.json")
+                .in_file(path, biomcp_types::ErrorMessage::ConfigUnreadable)),
         })
         .transpose()
         .map(Option::flatten)

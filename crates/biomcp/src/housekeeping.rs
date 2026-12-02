@@ -42,6 +42,13 @@ impl Command {
                 },
             ));
         }
+        if let Self::Skill(crate::skill::Skill::Install { directory, .. }) = self {
+            let mut reply = biomcp_types::ErrorEnvelope::local_message(
+                biomcp_types::ErrorMessage::SkillInstall,
+            );
+            reply.path = Some(directory.to_string_lossy().into_owned());
+            return encoding.encode(reply, crate::exit::Status::Local);
+        }
         Err(error)
     }
 

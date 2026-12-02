@@ -26,7 +26,7 @@ mod skill;
 mod spell;
 mod view;
 
-use std::process::ExitCode;
+use std::{io::IsTerminal, process::ExitCode};
 
 fn main() -> ExitCode {
     let arguments = config::arguments();
@@ -37,6 +37,16 @@ fn main() -> ExitCode {
 }
 
 fn run(arguments: Vec<std::ffi::OsString>) -> ExitCode {
+    if arguments.is_empty() {
+        return exit::finish(
+            output::bytes(
+                b"Usage: biomcp <command> [arguments]
+Run biomcp --help for commands.
+",
+            ),
+            exit::Status::Success,
+        );
+    }
     let root = match grammar::root() {
         Ok(root) => std::sync::Arc::new(root),
         Err(_) => {
@@ -110,6 +120,12 @@ fn start_server(
         && error.blocks_server_startup()
     {
         return output::finish(command::local::startup(error.clone(), encoding), encoding);
+    }
+    if std::io::stdin().is_terminal() {
+        output::diagnostic(
+            b"biomcp: waiting for MCP requests on stdin.
+",
+        );
     }
     exit::finish(
         mcp::serve(globals, fetch, root.clone(), settings.clone()),

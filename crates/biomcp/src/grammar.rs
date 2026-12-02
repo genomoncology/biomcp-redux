@@ -572,6 +572,9 @@ fn property_type(property: &Value) -> Option<&str> {
         .then_some(kind)
 }
 
-pub(crate) fn unknown_command(root: &Command, args: &[OsString]) -> Option<Vec<String>> {
+pub(crate) fn unknown_command(
+    root: &Command,
+    args: &[OsString],
+) -> Option<(Option<String>, Vec<String>)> {
     entry::unknown_command(args, root)
 }

@@ -51,7 +51,9 @@ pub(crate) fn startup(
             envelope.local_error = Some(error.into());
             envelope
         }
-        crate::config::StartupError::Configuration(error) => ErrorEnvelope::configuration(error.0),
+        crate::config::StartupError::Configuration(error) => {
+            error.envelope(!matches!(encoding, super::Encoding::Mcp))
+        }
         crate::config::StartupError::Local => ErrorEnvelope::local(),
     };
     encoding.encode(envelope, crate::exit::Status::Local)

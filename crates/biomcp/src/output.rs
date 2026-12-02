@@ -61,9 +61,24 @@ fn summary(reply: &Value, status: Status) -> String {
         .or_else(|| field("/sources/0/reason"))
         .unwrap_or(fallback);
     let message = field("/error/message").map(one_line);
+    let message = if code == "usage.unknown_command" {
+        field("/error/option")
+            .map(|word| format!("Unknown command {word:?}."))
+            .or(message)
+    } else {
+        message
+    };
     let fix = retry_advice(reply)
         .or_else(|| next_command(reply))
         .unwrap_or_else(|| {
+            if let Some(path) = field("/path") {
+                return match field("/error/option") {
+                    Some(option) if option != "config.json" => {
+                        format!("File {path:?}, setting {option}.")
+                    }
+                    _ => format!("Path {path:?}."),
+                };
+            }
             if matches!(status, Status::Local)
                 && let Some(option) = field("/error/option")
             {

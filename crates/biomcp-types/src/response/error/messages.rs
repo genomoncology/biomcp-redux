@@ -4,6 +4,12 @@ use super::literals::singleton;
 singleton! {
     /// Fixed input-free error and migration guidance.
     pub ErrorMessage {
+        ConfigUnreadable => "Cannot read the configuration file. Check that the path exists and is readable.",
+        ConfigInvalid => "Invalid configuration file. Correct the JSON or named setting, then retry.",
+        EmptyKey => "No API key was supplied. Enter it at the prompt or pass one line on stdin.",
+        SkillInstall => "Cannot install BioMCP guidance. Use a writable directory without symbolic links or parent traversal.",
+        CacheMaintenance => "Use store clean for supported cache maintenance.",
+        SearchAll => "Cross-entity search has been retired. Choose an entity from biomcp help search.",
         SnpediaNoRoute => "BioMCP has no route for MyVariant.info SNPedia annotations.",
         CpicAllelesNoRoute => "BioMCP has no route for standalone CPIC allele records. CPIC diplotype lookup accepts a pair of alleles.",
         ClinpgxVariantKindNoRoute => "BioMCP has no route for ClinPGx variant-kind annotations by gene.",

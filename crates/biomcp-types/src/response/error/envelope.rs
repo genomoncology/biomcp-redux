@@ -45,6 +45,9 @@ pub struct ErrorEnvelope {
     /// Path to a damaged cache file that needs local attention.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cache_path: Option<String>,
+    /// Path to the local file or directory named by this refusal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
     /// Typed restart when a snapshot cannot answer this query.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub next: Vec<Step>,
@@ -67,9 +70,10 @@ impl From<crate::UsageError> for ErrorEnvelope {
                 out.error.code = ErrorCode::SchemaUsage;
                 out.error.message = ErrorMessage::SchemaUsage.into();
             }
-            UsageError::UnknownCommand { next } => {
+            UsageError::UnknownCommand { word, next } => {
                 out.error.code = ErrorCode::UnknownCommand;
                 out.error.message = ErrorMessage::UnknownCommand.into();
+                out.error.option = word.map(String::into_boxed_str);
                 out.next = vec![next];
             }
             UsageError::Retired(message, next) => out.retired(message, next),
@@ -212,6 +216,13 @@ impl ErrorEnvelope {
         out.error.option = Some(option.into_boxed_str());
         out
     }
+    /// Report a rejected configuration file while preserving the field name.
+    pub fn configuration_file(option: String, message: ErrorMessage, path: Option<String>) -> Self {
+        let mut out = Self::local_message(message);
+        out.error.option = Some(option.into_boxed_str());
+        out.path = path;
+        out
+    }
     /// Report an expired pool independently of command usage.
     pub fn expired_pool(restart: Step) -> Self {
         let mut out = Self::empty(
@@ -240,6 +251,7 @@ impl ErrorEnvelope {
             },
             local_error: None,
             cache_path: None,
+            path: None,
             next: Vec::new(),
         }
     }
