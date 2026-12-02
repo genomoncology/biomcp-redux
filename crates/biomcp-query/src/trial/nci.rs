@@ -123,45 +123,7 @@ fn apply(
                 .any(|s| s.state != biomcp_types::SourceState::Ok);
         crate::status::item(out, true, false, unavailable);
     };
-    let offset = q
-        .next_page()
-        .and_then(|v| v.as_str().parse::<u32>().ok())
-        .unwrap_or_default();
-    if !q.count_only() {
-        status::native_page(
-            out,
-            Source::Nci,
-            offset,
-            q.limit(),
-            Some(page.total),
-            page.received,
-        );
-    }
-    let returned = if q.count_only() {
-        0
-    } else {
-        page.data.len() as u32
-    };
-    out.page = Some(biomcp_types::PageInfo {
-        offset,
-        returned,
-        total: page.total,
-        pool: None,
-        truncated: None,
-    });
-    // The next page starts after every received row, refused ones included.
-    let read = offset.saturating_add(page.received);
-    if !q.count_only() && page.received > 0 && u64::from(read) < page.total {
-        let token = Text::new(&read.to_string());
-        if let Some(token) = crate::next::checked(token, Source::Nci, &mut out.problems) {
-            out.next.push(crate::next::Step::run(
-                StepKind::Page,
-                &[Source::Nci],
-                Request::SearchTrial(q.at_page(token, read)),
-                fresh,
-            ));
-        }
-    }
+    pagination(q, fresh, out, &page);
     if let ReplyData::NciTrialPage {
         body: Some(body), ..
     } = &mut out.body
@@ -192,6 +154,42 @@ fn apply(
             .collect();
         out.problems.extend(items.iter().filter_map(phase_problem));
         body.items = Some(items);
+    }
+}
+
+fn pagination(q: &TrialSearch, fresh: bool, out: &mut Outcome, page: &nci::Page) {
+    let offset = q
+        .next_page()
+        .and_then(|v| v.as_str().parse::<u32>().ok())
+        .unwrap_or_default();
+    if !q.count_only() {
+        status::native_page(
+            out,
+            Source::Nci,
+            offset,
+            q.limit(),
+            Some(page.total),
+            page.received,
+        );
+    }
+    let returned = if q.count_only() {
+        0
+    } else {
+        page.data.len() as u32
+    };
+    out.page = Some(status::page_info(offset, returned, page.total));
+    // The next page starts after every received row, refused ones included.
+    let read = offset.saturating_add(page.received);
+    if !q.count_only() && page.received > 0 && u64::from(read) < page.total {
+        let token = Text::new(&read.to_string());
+        if let Some(token) = crate::next::checked(token, Source::Nci, &mut out.problems) {
+            out.next.push(crate::next::Step::run(
+                StepKind::Page,
+                &[Source::Nci],
+                Request::SearchTrial(q.at_page(token, read)),
+                fresh,
+            ));
+        }
     }
 }
 

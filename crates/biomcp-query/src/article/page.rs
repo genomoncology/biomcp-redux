@@ -75,17 +75,7 @@ pub(super) fn read<'a>(
         crate::status::item(out, false, true, false);
         return Ok(());
     }
-    // Older named PubTator pools can still show the native shortfall in their source counters.
-    out.dropped |= pool.dropped
-        || pool.sources.iter().any(|source| {
-            source.source == Source::PubTator
-                && source
-                    .count
-                    .zip(source.retrieved_count)
-                    .is_some_and(|(count, received)| {
-                        biomcp_adapters::pubtator::short_prefix(count, received)
-                    })
-        });
+    out.dropped |= pool.dropped || pubtator_short(&pool.sources);
     status::append(&mut out.problems, pool.problems.clone());
     let id = pool.info.id.as_str();
     let mut rows = store.page(id, query.offset(), query.limit())?;
@@ -320,6 +310,19 @@ fn sort_step(query: Cursor<'_>, pool: &Pool, store: &Store<'_>, out: &mut Outcom
         Request::SearchArticle(search.ordered(ArticleSort::Citations)),
         false,
     ));
+}
+
+// Older named PubTator pools can still show the shortfall in their native source counters.
+fn pubtator_short(sources: &[biomcp_types::SourceOutcome]) -> bool {
+    sources.iter().any(|source| {
+        source.source == Source::PubTator
+            && source
+                .count
+                .zip(source.retrieved_count)
+                .is_some_and(|(count, received)| {
+                    biomcp_adapters::pubtator::short_prefix(count, received)
+                })
+    })
 }
 
 /// One searched source's own count when it matched more than the retrieved window holds.
