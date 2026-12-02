@@ -22,6 +22,8 @@ pub(crate) fn grammar() -> Command {
             .value_parser(clap::value_parser!(PathBuf))
     };
     Command::new("skill").after_help("Example: biomcp skill list")
+        .arg(Arg::new("example").index(1).hide(true))
+        .subcommand_precedence_over_arg(true)
         .about("Read embedded guidance and worked examples. No source requests. \
             Overview and catalog are bounded by the embedded payload; install and status return one summary. \
             Install writes only inside DIR and refuses symbolic links and parent traversal.")
@@ -36,9 +38,14 @@ pub(crate) fn grammar() -> Command {
             Existing files remain unchanged without --force.")
             .arg(directory())
             .arg(crate::grammar::boolean_argument(Arg::new("force").long("force").help("Repair managed files; retain unrelated files."))))
-        .allow_external_subcommands(true)
 }
 pub(crate) fn parse(matches: &clap::ArgMatches) -> Option<Skill> {
+    if let Some(name) = matches.get_one::<String>("example") {
+        return matches
+            .subcommand()
+            .is_none()
+            .then(|| Skill::Show(name.clone()));
+    }
     Some(match matches.subcommand() {
         None | Some(("render", _)) => Skill::Overview,
         Some(("list", _)) => Skill::List,
@@ -47,15 +54,7 @@ pub(crate) fn parse(matches: &clap::ArgMatches) -> Option<Skill> {
             force: args.get_flag("force"),
         },
         Some(("status", args)) => Skill::Status(args.get_one::<PathBuf>("directory")?.clone()),
-        Some((name, args)) => {
-            if args
-                .get_many::<std::ffi::OsString>("")
-                .is_some_and(|mut values| values.next().is_some())
-            {
-                return None;
-            }
-            Skill::Show(name.into())
-        }
+        Some(_) => return None,
     })
 }
 impl Skill {

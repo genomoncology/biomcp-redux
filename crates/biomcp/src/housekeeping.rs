@@ -144,7 +144,7 @@ pub(crate) fn help(root: &clap::Command) -> Vec<biomcp_types::HelpCommand> {
                 .unwrap_or_default(),
             arguments: command
                 .get_arguments()
-                .filter(|arg| !arg.is_global_set())
+                .filter(|arg| !arg.is_global_set() && !arg.is_hide_set())
                 .map(|arg| biomcp_types::HelpArgument {
                     name: arg
                         .get_long()
