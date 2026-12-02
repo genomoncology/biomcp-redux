@@ -104,10 +104,10 @@ fn top_level(tools: &[Value], failures: &mut Vec<String>) {
     }
     for tool in tools {
         let name = field(tool, "name");
-        if !tool["description"]
-            .as_str()
-            .is_some_and(|text| !text.contains('\n') && text.contains("biomcp schema <id>, id from the reply's schema field"))
-        {
+        if !tool["description"].as_str().is_some_and(|text| {
+            !text.contains('\n')
+                && text.contains("biomcp schema <id>, id from the reply's schema field")
+        }) {
             failures.push(format!(
                 "{name}: expected a one-line description with a reply schema route"
             ));

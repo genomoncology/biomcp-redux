@@ -139,7 +139,9 @@ pub(super) fn check() -> Result<(), String> {
 fn reply_schema_route(env: &Environment, tool: &Value, call: &Value) -> Result<(), String> {
     let description = tool["description"].as_str().unwrap_or_default();
     if !description.contains("biomcp schema <id>") || !description.contains("schema field") {
-        return Err(format!("trial must say how to read its reply schema: {description}"));
+        return Err(format!(
+            "trial must say how to read its reply schema: {description}"
+        ));
     }
     let id = call
         .pointer("/result/structuredContent/schema")
@@ -156,7 +158,9 @@ fn reply_schema_route(env: &Environment, tool: &Value, call: &Value) -> Result<(
         .ok_or("schema result")?;
     let schema = crate::runner::mcp::one_value(result)?;
     if result.get("isError") == Some(&json!(true)) || schema.get("$id") != Some(&json!(id)) {
-        return Err(format!("biomcp schema {id} did not return the reply schema: {result}"));
+        return Err(format!(
+            "biomcp schema {id} did not return the reply schema: {result}"
+        ));
     }
     Ok(())
 }
