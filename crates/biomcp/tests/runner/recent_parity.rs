@@ -253,13 +253,13 @@ fn guide() -> Result<(), String> {
             .flatten()
             .any(|item| {
                 item["name"] == tool
-                    && item["description"]
-                        .as_str()
-                        .is_some_and(|text| text.contains(if mode == "single" {
+                    && item["description"].as_str().is_some_and(|text| {
+                        text.contains(if mode == "single" {
                             "help skill render"
                         } else {
                             "command: skill render"
-                        }))
+                        })
+                    })
             })
         {
             return Err(format!(
