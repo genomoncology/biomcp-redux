@@ -28,7 +28,11 @@ pub(super) fn trials() -> Vec<Trial> {
                 format,
                 5,
                 "local.failure",
-                "command_timeout_seconds",
+                if format == "md" {
+                    r"command\_timeout\_seconds"
+                } else {
+                    "command_timeout_seconds"
+                },
             )
         }));
         trials.push(trial(format!("cli-errors/skill-{format}"), move || {
