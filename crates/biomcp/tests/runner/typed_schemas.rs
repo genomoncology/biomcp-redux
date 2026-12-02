@@ -95,9 +95,9 @@ pub(super) fn check(env: &Environment) -> Result<(), String> {
 /// The typed tools themselves: one-line descriptions and compact default output schemas.
 fn top_level(tools: &[Value], failures: &mut Vec<String>) {
     let bytes = json!(tools).to_string().len();
-    if bytes >= 200_000 {
+    if bytes > 90_000 {
         failures.push(format!(
-            "the default typed catalog uses {bytes} bytes, budget is under 200,000"
+            "the default typed catalog uses {bytes} bytes, budget is 90,000"
         ));
     }
     for tool in tools {
