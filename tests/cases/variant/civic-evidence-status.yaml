@@ -79,6 +79,8 @@
         "/result/candidates/0/sections/civic/data/profiles/0/statements/0/statement/attribution/record": "AID9101291",
         "/result/candidates/0/sections/civic/data/profiles/0/statements/1/status": "ACCEPTED",
         "/result/candidates/0/sections/civic/data/profiles/0/statements/1/statement_unmapped": true,
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/1/native/attribution/record": "AID9101292",
+        "/result/candidates/0/sections/civic/data/profiles/0/statements/1/direction": "UNKNOWN",
         "/problems/*/field": {
           "includes": "assertionDirection"
         }
