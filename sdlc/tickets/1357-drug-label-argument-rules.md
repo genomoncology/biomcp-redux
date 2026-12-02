@@ -24,7 +24,7 @@ The 1.0 persona review graded pharmacovigilance B+ against an A- bar. The answer
 
 ## Proof
 
-- Proof: regression witnesses on f7ac21c53, from the 1.0 qualification run (BioMCP-Eval branch ticket/0023-final-1-0-qualification-run; run record `sdlc/records/2026-12-02-final-1-0-run.md`; call logs under `~/workspace/data/agent-runs/records/<batch>/<case>/<arm>/1/1/record/calls-01-answer.jsonl`, call numbers 1-based) on candidate f7ac21c53:
+- Proof: regression witnesses on f7ac21c53, from the 1.0 qualification run (BioMCP-Eval branch ticket/0023-final-1-0-qualification-run; run record `sdlc/records/2026-12-02-final-1-0-run.md`; call logs at `records/<batch>/<case>/<arm>/1/1/record/calls-01-answer.jsonl` in the eval run data, call numbers 1-based) on candidate f7ac21c53:
   - `find` without a section: q10-r1-sol-o-run pv-3b calls 3–5, msl-3 call 5; q10-modes-sol-m-run tb-2b calls 16 and 20.
   - `section_limit` on label-history: q10-r1-sol-o-run pv-2 calls 8–10, tb-2b 27–28; q10-r1-sol-l-run pv-2 calls 15–17, where the reply names `--section-limit` for a `--limit` request.
   - `decision_*` filters: q10-modes-sol-m-run pv-3b calls 12–15.

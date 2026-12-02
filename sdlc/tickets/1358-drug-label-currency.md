@@ -19,7 +19,7 @@ The 1.0 persona review graded regulatory affairs B against an A- bar. The Sol MC
 
 ## Proof
 
-- Proof: regression witnesses on f7ac21c53, from the 1.0 qualification run (BioMCP-Eval branch ticket/0023-final-1-0-qualification-run; run record `sdlc/records/2026-12-02-final-1-0-run.md`; call logs under `~/workspace/data/agent-runs/records/<batch>/<case>/<arm>/1/1/record/calls-01-answer.jsonl`, call numbers 1-based) on candidate f7ac21c53:
+- Proof: regression witnesses on f7ac21c53, from the 1.0 qualification run (BioMCP-Eval branch ticket/0023-final-1-0-qualification-run; run record `sdlc/records/2026-12-02-final-1-0-run.md`; call logs at `records/<batch>/<case>/<arm>/1/1/record/calls-01-answer.jsonl` in the eval run data, call numbers 1-based) on candidate f7ac21c53:
   - q10-r1-sol-o-run ra-3 calls 20 and 33: Gavreto absent. Calls 56 and 62–64: search finds it.
   - Calls 46 and 51: an outdated Exkivity set is shown as plain text.
   - Calls 52 and 57: SUPPL 1, and a `complete` first match on the wrong date.
