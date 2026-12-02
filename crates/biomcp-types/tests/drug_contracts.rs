@@ -448,7 +448,7 @@ fn chembl_name_selector_is_explicit_and_source_scoped() {
 
 #[test]
 #[cfg(feature = "schema")]
-fn drug_recall_name_omission_and_present_values_match_the_schema() {
+fn drug_search_name_omission_and_present_values_match_the_schema() {
     let schema = schemars::schema_for!(DrugSearch).to_value();
     let validator = jsonschema::draft202012::new(&schema).expect("drug search schema");
     for (query, valid) in [
@@ -470,12 +470,19 @@ fn drug_recall_name_omission_and_present_values_match_the_schema() {
         );
     }
     for source in biomcp_types::DrugSource::ALL {
-        // Recalls search filters alone; safety communications list newest first.
-        if !matches!(source.as_str(), "fda-drug-recall" | "fda-dsc") {
-            assert!(
-                serde_json::from_value::<DrugSearch>(json!({"source":source})).is_err(),
-                "{source}"
-            );
+        // Recalls can use filters alone. FDA communications and withdrawals can list their pages.
+        let valid = matches!(
+            source.as_str(),
+            "fda-drug-recall" | "fda-dsc" | "fda-withdrawn-approvals"
+        );
+        let query = json!({"source":source});
+        if valid {
+            assert!(validator.is_valid(&query), "{query}");
         }
+        assert_eq!(
+            serde_json::from_value::<DrugSearch>(query).is_ok(),
+            valid,
+            "{source}"
+        );
     }
 }
