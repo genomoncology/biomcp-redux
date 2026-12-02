@@ -61,7 +61,8 @@
         "--every-version"
       ],
       "expect": {
-        "/result/first/approved": "2020-12-01"
+        "/result/first/approved": "2020-12-01",
+        "/result/first/submission": "NDA214701 ORIG 1"
       }
     },
     {
@@ -80,9 +81,10 @@
         }
       },
       "expect": {
-        "/result/first/approved": "2020-12-01"
+        "/result/first/approved": "2020-12-01",
+        "/result/first/submission": "NDA214701 ORIG 1"
       }
     }
   ],
-  "verified": "Local replay of the qualification trace, with selected public openFDA metadata and synthetic label text where source documents were not saved."
+  "verified": "The Drugs@FDA metadata and first two PDFs are unmodified live recordings from pm job j52610. Later PDFs are omitted to keep the replay small. The live job also verified the complete default history."
 }

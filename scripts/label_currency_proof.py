@@ -150,10 +150,21 @@ def live(history_recording=None):
     assert "wasn't checked" in notices and "does not list" not in notices
 
 
+def focused():
+    subprocess.run(["make", "fmt", "test-wait-check", "ratchets"], check=True)
+    subprocess.run(["cargo", "clippy", "--locked", "-p", "biomcp", "-p", "biomcp-adapters",
+                    "-p", "biomcp-query", "-p", "biomcp-types", "--lib", "--bins", "--",
+                    "-D", "warnings"], check=True)
+    subprocess.run(["cargo", "test", "--locked", "-p", "biomcp", "--test", "cases",
+                    "/drug/", "--", "--nocapture"], check=True)
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "live":
         live()
     elif sys.argv[1] == "history":
         live(sys.argv[2])
+    elif sys.argv[1] == "focused":
+        focused()
     else:
         capture(sys.argv[1])
