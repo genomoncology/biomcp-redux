@@ -109,29 +109,31 @@ fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         })
     };
     let error = result.as_ref().err().copied();
-    out.local = error.and_then(status::local);
     let remaining = leg.command_remaining();
     out.sources
         .push(status::source(Source::Mychem, leg.finish(), error));
-    if let Ok((page, received, short)) = result {
-        out.include_refusals(page.refusals);
-        out.problems = page.problems;
-        if short {
-            status::unread(&mut out, biodata::text!("/page"), Source::Mychem);
-        }
-        let unfinished_rank = ranked && offset < mychem::RANKED_ROWS && short;
-        let advance = if unfinished_rank { 0 } else { received };
-        search_results(query, cx.fresh, page.value, &mut out, advance);
-        if ranked && let Some(source) = out.sources.first_mut() {
-            if unfinished_rank {
-                source.guide("MyChem did not fill the native window used to rank names. The unread rows could change the ranking.");
-            } else {
-                source.guide(format!(
-                    "Total counts MyChem source rows. Exact names and synonyms rank first within the first {} rows. matched_name also marks synonyms.",
-                    mychem::RANKED_ROWS
-                ));
+    match result {
+        Ok((page, received, short)) => {
+            out.include_refusals(page.refusals);
+            out.problems = page.problems;
+            if short {
+                status::unread(&mut out, biodata::text!("/page"), Source::Mychem);
+            }
+            let unfinished_rank = ranked && offset < mychem::RANKED_ROWS && short;
+            let advance = if unfinished_rank { 0 } else { received };
+            search_results(query, cx.fresh, page.value, &mut out, advance);
+            if ranked && let Some(source) = out.sources.first_mut() {
+                if unfinished_rank {
+                    source.guide("MyChem did not fill the native window used to rank names. The unread rows could change the ranking.");
+                } else {
+                    source.guide(format!(
+                        "Total counts MyChem source rows. Exact names and synonyms rank first within the first {} rows. matched_name also marks synonyms.",
+                        mychem::RANKED_ROWS
+                    ));
+                }
             }
         }
+        Err(error) => out.local = status::local(error),
     }
     component_outcomes(cx, &mut out, true, ranked);
     command.finish(remaining);

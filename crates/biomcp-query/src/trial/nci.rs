@@ -123,7 +123,11 @@ fn apply(
                 .any(|s| s.state != biomcp_types::SourceState::Ok);
         crate::status::item(out, true, false, unavailable);
     };
-    pagination(q, fresh, out, &page);
+    let offset = q
+        .next_page()
+        .and_then(|v| v.as_str().parse::<u32>().ok())
+        .unwrap_or_default();
+    pagination(q, fresh, offset, out, &page);
     if let ReplyData::NciTrialPage {
         body: Some(body), ..
     } = &mut out.body
@@ -157,11 +161,7 @@ fn apply(
     }
 }
 
-fn pagination(q: &TrialSearch, fresh: bool, out: &mut Outcome, page: &nci::Page) {
-    let offset = q
-        .next_page()
-        .and_then(|v| v.as_str().parse::<u32>().ok())
-        .unwrap_or_default();
+fn pagination(q: &TrialSearch, fresh: bool, offset: u32, out: &mut Outcome, page: &nci::Page) {
     if !q.count_only() {
         status::native_page(
             out,

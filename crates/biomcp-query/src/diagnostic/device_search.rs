@@ -45,31 +45,35 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     let skipped = result.as_ref().map_or(0, |(_, skipped, _)| *skipped);
     let error = result.as_ref().err().copied();
     let mut report = status::source(source, leg.finish(), error);
-    if let Ok((page, _, counts)) = result {
-        let returned = page.items.len() as u32;
-        let consumed = returned + skipped;
-        out.problems = page.problems;
-        next::candidates(&mut out, q, &page.items, cx.fresh);
-        if u64::from(q.offset()) + u64::from(consumed) < page.total && consumed > 0 {
-            next::push(
-                &mut out,
-                StepKind::Page,
-                &[source],
-                Request::SearchDiagnostic(q.without_aggregate().at_offset(q.offset() + consumed)),
-                cx.fresh,
+    match result {
+        Ok((page, _, counts)) => {
+            let returned = page.items.len() as u32;
+            let consumed = returned + skipped;
+            out.problems = page.problems;
+            next::candidates(&mut out, q, &page.items, cx.fresh);
+            if u64::from(q.offset()) + u64::from(consumed) < page.total && consumed > 0 {
+                next::push(
+                    &mut out,
+                    StepKind::Page,
+                    &[source],
+                    Request::SearchDiagnostic(
+                        q.without_aggregate().at_offset(q.offset() + consumed),
+                    ),
+                    cx.fresh,
+                );
+            }
+            out.page = Some(status::page_info(q.offset(), returned, page.total));
+            aggregate_coverage(&mut out, &mut report, page.total, counts.as_ref());
+            let mut body = super::device_page(
+                page.items,
+                DiagnosticCountUnit::DeviceSubmissions,
+                source_query(),
             );
+            body.product_code_counts = counts;
+            out.body = body.with_query(q.clone());
         }
-        out.page = Some(status::page_info(q.offset(), returned, page.total));
-        aggregate_coverage(&mut out, &mut report, page.total, counts.as_ref());
-        let mut body = super::device_page(
-            page.items,
-            DiagnosticCountUnit::DeviceSubmissions,
-            source_query(),
-        );
-        body.product_code_counts = counts;
-        out.body = body.with_query(q.clone());
+        Err(error) => out.local = status::local(error),
     }
-    out.local = error.and_then(status::local);
     finish(&mut out, q, report, skipped, cx.fresh);
     command.finish(deadline.remaining());
     out
