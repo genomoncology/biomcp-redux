@@ -1,7 +1,7 @@
 {
   "live_check": "public",
   "feature": "gene-identity",
-  "story": "An unknown trailing section is refused in usage before source reads. A real symbol that names a section elsewhere, such as PDF, is read as an ID when given first.",
+  "story": "A clean miss in a gene batch keeps the reply complete and explains where to find sections. A real symbol such as PDF is read as an ID when given first.",
   "replay": "gene/main",
   "steps": [
     {
@@ -11,12 +11,14 @@
         "BRAF",
         "bogussection"
       ],
-      "exit": 2,
-      "is_error": true,
       "expect": {
-        "/error/code": "usage.arguments",
-        "/error/option": "bogussection",
-        "/error/message": "unknown section: error.option is not a section of this record; valid_values lists them"
+        "/status": "complete",
+        "/absent": ["bogussection"],
+        "/result/items/0/status": "complete",
+        "/result/items/1/input": "bogussection",
+        "/result/items/1/status": "absent",
+        "/next/0/args": ["help", "get", "gene"],
+        "": {"omits": ["incomplete"]}
       }
     },
     {
