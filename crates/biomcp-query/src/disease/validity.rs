@@ -60,7 +60,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DiseaseGet, selected: &[Source]) -> Outc
     let (expanded, hierarchy_issue) = if query.source_title_prefix().is_none()
         && selected.iter().any(|source| !cx.fetch.disabled(*source))
     {
-        descendants(cx, exact, deadline, &mut out)
+        descendants(cx, query, exact, deadline, &mut out)
     } else {
         (None, None)
     };
@@ -127,9 +127,6 @@ fn read(
                     source.notices.push(order_notice(selected));
                 }
                 source.notices.extend(unlisted);
-                if let Some(issue) = &hierarchy_issue {
-                    source.guide(issue.clone());
-                }
                 source.count = Some((rows.len() - before) as u64);
                 out.include_refusals(result.rows.refusals);
                 out.problems.extend(result.rows.problems);
@@ -150,6 +147,9 @@ fn read(
                 }
             }
         }
+        if let Some(issue) = &hierarchy_issue {
+            source.guide(issue.clone());
+        }
         out.sources.push(source);
     }
     let (items, total) = slice(rows, query);
@@ -166,6 +166,7 @@ fn read(
 /// returns the reason, which each publisher's notices carry.
 fn descendants(
     cx: &Ctx<'_>,
+    query: &DiseaseGet,
     exact: &DiseaseId,
     deadline: Deadline<'_>,
     out: &mut Outcome,
@@ -173,18 +174,40 @@ fn descendants(
     let hierarchy_deadline = deadline.child(deadline.remaining() / IDENTITY_BUDGET_DIVISOR);
     let leg = cx.fetch.leg(&ols::SPEC, hierarchy_deadline).fresh(cx.fresh);
     let found = match ols::descendants(&leg, exact) {
-        Ok(found) => found.filter(|found| found.total > 0),
-        Err(error) => {
-            let reason = status::reason(error).map(|reason| format!(" ({reason})"));
-            let reason = reason.unwrap_or_default();
-            return (
-                None,
-                Some(format!("OLS could not check MONDO descendants{reason}.")),
+        Ok(ols::DescendantLookup::Checked(found)) if found.total == 0 => return (None, None),
+        Ok(ols::DescendantLookup::Checked(found)) => found,
+        Ok(ols::DescendantLookup::Ambiguous(candidates)) => {
+            for id in candidates {
+                if let Some(query) = crate::next::checked(
+                    query.with_replacement_id(id),
+                    Source::Ols,
+                    &mut out.problems,
+                ) {
+                    out.next.push(crate::next::Step::new(
+                        StepKind::Disambiguate,
+                        &[Source::Ols],
+                        run(Request::GetDisease(query)),
+                    ));
+                }
+            }
+            return unchecked(out, "Several MONDO terms match this disease name. Choose a MONDO ID to check its descendants.".into());
+        }
+        Ok(ols::DescendantLookup::NoMondo) => {
+            return unchecked(
+                out,
+                "No unambiguous MONDO term could be resolved. Descendants were not checked.".into(),
             );
         }
-    };
-    let Some(found) = found else {
-        return (None, None);
+        Err(error) => {
+            let reason = status::reason(error).map(|reason| format!(" ({reason})"));
+            return unchecked(
+                out,
+                format!(
+                    "OLS could not check MONDO descendants{}.",
+                    reason.unwrap_or_default()
+                ),
+            );
+        }
     };
     let source = status::source(Source::Ols, leg.finish(), None);
     out.dropped |= source.state != SourceState::Ok;
@@ -196,9 +219,14 @@ fn descendants(
             found.total,
             ols::MAX_DESCENDANTS
         );
-        return (None, Some(issue));
+        return unchecked(out, issue);
     }
     (Some(found), None)
+}
+
+fn unchecked(out: &mut Outcome, issue: String) -> (Option<ols::Descendants>, Option<String>) {
+    out.dropped = true;
+    (None, Some(issue))
 }
 
 fn scope_notice<'a>(

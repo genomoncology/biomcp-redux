@@ -37,6 +37,6 @@ steps:
     expect: *hereditary_pancreatitis
   - run: [get, disease, 'Orphanet:676', gene-validity, --source, gencc, --section-limit, '1']
     expect:
-      /sources/*/source: [mydisease, gencc]
-      /sources/1/notices/*/message: {includes_all_of: [Coverage excludes curations for descendant diseases.]}
+      /sources/*/source: [mydisease, ols, gencc]
+      /sources/2/notices/*/message: {includes_all_of: [Matching curations on MONDO descendants of MONDO:0008185 total 0.]}
       /next/0/args: {includes_all_of: ['Orphanet:676', --offset, '1']}

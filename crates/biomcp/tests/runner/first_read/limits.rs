@@ -264,6 +264,8 @@ fn validity_oversized() -> Check {
     for reply in [&first, &again] {
         limited(reply, "gencc", "too-large", "size limit", GENCC_SYNC)?;
     }
+    // The recovery uses replay for both the hierarchy and the newly synced export.
+    env.config(&json!({})).map_err(|error| error.to_string())?;
     served_after_sync(&env, GENCC_REPLAY, GENCC_SYNC, GENCC_VALIDITY, |reply| {
         reply
             .pointer("/page/returned")

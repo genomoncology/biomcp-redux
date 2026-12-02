@@ -203,7 +203,11 @@ fn stale() -> Check {
         .map_err(|e| e.to_string())?;
     let reply = invoke(&env, words(GENCC_VALIDITY), 0)?;
     let requests = stub.finish()?;
-    if reply.pointer("/sources/0/state") != Some(&json!("stale"))
+    if reply.get("status") != Some(&json!("partial"))
+        || reply.pointer("/sources/0/state") != Some(&json!("stale"))
+        || !reply
+            .to_string()
+            .contains("OLS could not check MONDO descendants (disabled).")
         || reply.pointer("/page/returned") != Some(&json!(2))
         || requests.len() != 1
     {
