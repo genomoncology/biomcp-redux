@@ -31,10 +31,13 @@ export RUST_TEST_THREADS ?= $(PM_WORKERS)
 endif
 TEST_THREADS = $(if $(strip $(RUST_TEST_THREADS)),-- --test-threads $(RUST_TEST_THREADS))
 
-.PHONY: landing-gate full-suite plain-cli-build fmt lint ratchets test audit coverage unreached
+.PHONY: landing-gate handoff-check full-suite plain-cli-build fmt lint ratchets test audit coverage unreached
 
 landing-gate:
 	+BIOMCP_LANDING_GATE=1 $(PYTHON) scripts/landing_gate.py
+
+handoff-check:
+	+BIOMCP_LANDING_GATE= $(PYTHON) scripts/landing_gate.py --handoff
 
 full-suite:
 	+$(PYTHON) scripts/landing_gate.py --full
@@ -102,7 +105,7 @@ lint-workspace:
 	cargo clippy --keep-going --workspace --all-targets --locked -- -D warnings
 
 lint-tools:
-	cargo clippy --keep-going --locked -p biomcp --test tools -- -D warnings
+	cargo clippy --keep-going --locked -p biomcp --test cases --test tools -- -D warnings
 
 lint-rustdoc:
 	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked --keep-going

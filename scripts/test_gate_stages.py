@@ -67,9 +67,9 @@ class GateStages(unittest.TestCase):
                                      'make', '--no-print-directory', 'pre-job'],
                                     cwd=ROOT, env=env, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn('cargo fmt --all -- --check', result.stdout)
+            self.assertIn('cargo fmt --all -- --check', result.stdout, result.stderr)
             self.assertIn('cargo clippy --keep-going --workspace', result.stdout)
-            self.assertIn('cargo clippy --keep-going --locked -p biomcp --test tools', result.stdout)
+            self.assertIn('cargo clippy --keep-going --locked -p biomcp --test cases --test tools', result.stdout)
             self.assertIn('plain-cli-build', result.stderr)
             self.assertIn('gate stage=pre-job', result.stdout)
 
@@ -96,6 +96,21 @@ class GateStages(unittest.TestCase):
                     expected = stages[:stages.index(failing) + 1] if failing in stages else stages
                     self.assertEqual(re.findall(r'gate stage=(\S+)', result.stdout), expected)
                     self.assertEqual(result.returncode, 7 if failing in stages else 0)
+
+    def test_handoff_names_the_commit_and_reports_a_failed_case_stage(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            tools = Path(temporary)
+            make = tools / 'make'
+            make.write_text('#!/bin/sh\nfor goal; do :; done\n[ "$goal" != cases ] || exit 7\n')
+            make.chmod(0o755)
+            env = {**environment(tools), 'PATH': str(tools) + os.pathsep + os.environ['PATH']}
+            commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+            result = subprocess.run([shutil.which('make'), '--no-print-directory', 'handoff-check'],
+                                    cwd=ROOT, env=env, capture_output=True, text=True)
+            output = result.stdout + result.stderr
+            self.assertNotEqual(result.returncode, 0, output)
+            self.assertIn(f'handoff commit={commit}', output)
+            self.assertRegex(output, r'gate stage=cases elapsed_seconds=\d+\.\d+ exit=7')
 
     def test_changed_library_tests_run_and_name_the_branch_crates(self):
         with tempfile.TemporaryDirectory() as temporary:
