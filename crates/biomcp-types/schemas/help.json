@@ -30,13 +30,6 @@
             "$ref": "#/$defs/Reply_HelpCommand"
           },
           "type": "array"
-        },
-        "docs_url": {
-          "description": "Online reference for the requested help.",
-          "type": [
-            "string",
-            "null"
-          ]
         }
       },
       "type": "object"

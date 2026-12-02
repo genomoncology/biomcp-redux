@@ -476,12 +476,10 @@ fn key_help(name: biomcp_fetch::SecretName, encoding: Encoding) -> io::Result<Ou
         source,
         config: biodata::Text::new(&format!("keys.{}", name.config())).map_err(io::Error::other)?,
         environment: biodata::Text::new(name.environment()).map_err(io::Error::other)?,
-        docs_url: (!matches!(encoding, Encoding::Mcp))
-            .then(|| crate::help::key_documentation(biomcp_query::sources::key_name(name))),
     };
-    encoding.encode(
+    encoding.encode_help(
         Envelope::new(Status::Complete, biomcp_types::EmptyQuery {}, Some(data)),
-        crate::exit::Status::Success,
+        || crate::help::key_documentation(biomcp_query::sources::key_name(name)),
     )
 }
 

@@ -18,11 +18,8 @@ pub(super) fn help_response(
     if !mcp && path.is_empty() {
         help.commands.push(crate::saved_help::root_help());
     }
-    if !mcp {
-        help.docs_url = Some(crate::help::documentation(root, &path));
-    }
-    encoding.encode(
-        Envelope::new(Status::Complete, HelpQuery { command: path }, Some(help)),
-        crate::exit::Status::Success,
-    )
+    let reply = Envelope::new(Status::Complete, HelpQuery { command: path }, Some(help));
+    encoding.encode_help(&reply, || {
+        crate::help::documentation(root, &reply.query.command)
+    })
 }

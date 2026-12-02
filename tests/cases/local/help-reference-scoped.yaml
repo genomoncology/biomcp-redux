@@ -4,11 +4,16 @@ story: Scoped help points to the corresponding entity guide or command reference
 steps:
 - run: [help, gene]
   expect:
-    /result/docs_url: https://biomcp.org/user-guide/gene/
     /result/commands/*/description: {excludes: "Describe help gene."}
 - run: [help, gene, --format, md]
   expect:
-    '': {includes: "[BioMCP documentation](https://biomcp.org/user-guide/gene/)"}
+    '': {includes: "<https://biomcp.org/user-guide/gene/>"}
 - run: [get, gene, --help, --format=md]
   expect:
-    '': {includes: "[BioMCP documentation](https://biomcp.org/reference/commands/get-gene/)"}
+    '': {includes: "<https://biomcp.org/reference/commands/get-gene/>"}
+- run: [help, key, oncokb, --format, md]
+  expect:
+    '': {includes: "<https://biomcp.org/reference/commands/help-key-oncokb/>"}
+- run: [--format, md, help, saved]
+  expect:
+    '': {includes: "<https://biomcp.org/reference/commands/saved/>"}

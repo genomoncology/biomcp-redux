@@ -2,9 +2,6 @@ live_check: "local-only help; no recorded source replies"
 feature: schema-discovery
 story: The help flag accepts a following Markdown format option and points to the command reference.
 steps:
-- run: [--help]
-  expect:
-    /result/docs_url: https://biomcp.org/reference/commands/
 - run: [--help, --format, md]
   expect:
-    '': {includes: "[BioMCP documentation](https://biomcp.org/reference/commands/)"}
+    '': {includes: "<https://biomcp.org/reference/commands/>"}

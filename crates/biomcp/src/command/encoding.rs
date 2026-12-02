@@ -85,6 +85,19 @@ impl Encoding {
         };
         Ok(Outcome { payload, status })
     }
+    pub(crate) fn encode_help(
+        self,
+        reply: impl serde::Serialize,
+        documentation: impl FnOnce() -> String,
+    ) -> io::Result<Outcome> {
+        let mut outcome = self.encode(reply, crate::exit::Status::Success)?;
+        if matches!(self, Self::Markdown)
+            && let Payload::Bytes(bytes) = &mut outcome.payload
+        {
+            bytes.extend_from_slice(format!("\n<{}>\n", documentation()).as_bytes());
+        }
+        Ok(outcome)
+    }
     pub(crate) fn schema(self, text: &str) -> io::Result<Outcome> {
         let payload = match self {
             Self::Mcp => Payload::Value(serde_json::from_str(text)?),

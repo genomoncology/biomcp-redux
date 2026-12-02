@@ -25,7 +25,7 @@
             "PGx, biomarker, organization and diagnostic search by flags.",
             "Run the command first. Follow refusal guidance and next steps.",
             "Read help if stuck. Use listed fields.",
-            "[worked use cases](https://github.com/genomoncology/biomcp/tree/main/skills/use-cases)",
+            "[Worked use cases](https://github.com/genomoncology/biomcp/tree/main/skills/use-cases)",
             "Run `biomcp sync gnomad-constraint-v4.0` on a fresh store.",
             "Sections are words after the ID",
             "Stop paging at a page's total.",
