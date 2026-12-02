@@ -65,6 +65,8 @@
       "expect": {
         "/status": "failed",
         "/sources/0/source": "mychem",
+        "/sources/0/count": 1000,
+        "/sources/0/retrieved_count": 250,
         "/sources/0/notices/0/message": "Read the first 250 of 1000 matches without a drug record of that exact name; later matches were not examined."
       },
       "max_bytes": 9000
