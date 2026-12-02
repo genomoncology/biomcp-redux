@@ -79,7 +79,7 @@ def capture(output):
     record(DAILYMED, {"application_number": "NDA213721"})
 
 
-def live():
+def live(history_recording=None):
     subprocess.run(["cargo", "build", "--locked", "-q", "-p", "biomcp"], check=True)
     target = pathlib.Path(os.environ.get("CARGO_TARGET_DIR", "target"))
     binary = (target / "debug/biomcp").resolve()
@@ -102,8 +102,16 @@ def live():
                    for notice in source.get("notices", [])]
         result = reply.get("result", {})
         print(args, reply.get("status"), result.get("identity", {}).get("id"),
-              result.get("first", {}).get("approved"), notices, flush=True)
+              (result.get("first") or {}).get("approved"), notices, flush=True)
         return reply, " ".join(notices)
+
+    history = ["get", "drug", "NDA213721", "label-history", *heading, "--source", "drugsfda"]
+    if history_recording:
+        reply, _ = run("--record", history_recording, *history, "--find", "lung cancer")
+        assert reply["result"]["first"]["submission"] == "ORIG 1"
+        reply, _ = run("--record", history_recording, *history, "--find", "medullary thyroid")
+        assert reply["result"]["first"]["approved"] == "2020-12-01"
+        return
 
     for name in ["Gavreto", "NDA213721", CURRENT]:
         reply, notices = run("get", "drug", name, "label", *heading)
@@ -123,7 +131,6 @@ def live():
     assert ARCHIVED in [item["id"] for item in reply["result"]["items"]]
     assert ARCHIVED in notices and "does not list" in notices
 
-    history = ["get", "drug", "NDA213721", "label-history", *heading, "--source", "drugsfda"]
     reply, _ = run(*history, "--find", "lung cancer")
     assert reply["result"]["first"]["submission"] == "ORIG 1"
     reply, _ = run(*history, "--find", "medullary thyroid", "--every-version")
@@ -135,9 +142,17 @@ def live():
     reply, _ = run("search", "drug", "--source", "fda-withdrawn-approvals", "--firm", "test")
     assert reply["error"]["valid_values"] == ["--source", "query", "--limit", "--offset"]
 
+    env.update(https_proxy="http://127.0.0.1:9", no_proxy="api.fda.gov",
+               XDG_CACHE_HOME=str(scratch / "isolated-cache"))
+    reply, notices = run("get", "drug", CURRENT, "label", *heading)
+    assert reply["result"]["identity"]["id"] == CURRENT
+    assert "wasn't checked" in notices and "does not list" not in notices
+
 
 if __name__ == "__main__":
     if sys.argv[1] == "live":
         live()
+    elif sys.argv[1] == "history":
+        live(sys.argv[2])
     else:
         capture(sys.argv[1])
