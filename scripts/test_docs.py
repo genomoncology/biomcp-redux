@@ -239,6 +239,7 @@ def main():
         for name in (
             "ROADMAP.md",
             "README.md",
+            "CHANGELOG.md",
             "skills/SKILL.md",
             "docs/reference/commands.md",
             "docs/configuration.md",

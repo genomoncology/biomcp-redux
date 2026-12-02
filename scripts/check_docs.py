@@ -385,7 +385,15 @@ def drug_help_ceilings(root):
             raise ValueError(f"biomcp {' '.join(command)} requires one full-output max_bytes ceiling of at most {cap:,}")
 
 
+def reader_upgrade_links(root):
+    for name in ("README.md", "CHANGELOG.md", "release/notes.md"):
+        for number, line in enumerate((root / name).read_text().splitlines(), 1):
+            if re.search(r"\]\(<?[^)\s]*\bsdlc/", line):
+                raise ValueError(f"{name}:{number}: link to the public upgrade guide instead of sdlc/")
+
+
 def check(root, executable=None):
+    reader_upgrade_links(root)
     drug_help_ceilings(root)
     registry_lengths(root)
     architecture(root)
