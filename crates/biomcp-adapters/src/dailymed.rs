@@ -7,7 +7,7 @@ use serde::Deserialize;
 pub static SPEC: SourceSpec = SourceSpec {
     destinations: biomcp_fetch::Destinations::Primary,
     user_agent: None,
-    source: super::SPEC.source,
+    source: biomcp_types::Source::OpenfdaLabel,
     terms: biomcp_fetch::Terms {
         name: "DailyMed REST web services",
         url: "https://dailymed.nlm.nih.gov/dailymed/app-support-web-services.cfm",

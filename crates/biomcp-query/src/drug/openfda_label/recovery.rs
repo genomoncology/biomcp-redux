@@ -3,7 +3,8 @@ use super::SOURCE;
 use crate::drug::{resolve::within, selected_as};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
-use biomcp_adapters::openfda_label::{self as source, LabelHolder, dailymed};
+use biomcp_adapters::dailymed;
+use biomcp_adapters::openfda_label::{self as source, LabelHolder};
 use biomcp_fetch::RequestError;
 use biomcp_types::{
     DrugGet, DrugHeader, DrugNameMatch, DrugSource, ReplyData, SourceState, Status,
@@ -112,7 +113,10 @@ fn read_match(
             return Ok(None);
         }
         if let Some(label) = part.sources.iter_mut().find(|row| row.source == SOURCE) {
-            label.guide("Recovered through label text. openFDA identifies the original packager, brand and application. DailyMed lists this set and version as current.");
+            label.guide(
+                "Recovered through label text. openFDA confirms the original packager, brand and application. \
+                 DailyMed lists this set and version as current.",
+            );
         }
         part.problems.extend(problems.iter().cloned());
     }
