@@ -10,6 +10,9 @@ from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import urlopen
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
+
 CURRENT = "16edd46e-28b8-f06d-e063-6394a90ae31b"
 ARCHIVED = "f1a91500-a944-4cb8-b4a8-ae278bcf728d"
 DAILYMED = "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json"
@@ -24,7 +27,7 @@ def capture(output):
         url = f"{base}?{urlencode(params, quote_via=quote)}"
         started = time.monotonic()
         try:
-            response = urlopen(url, timeout=30)
+            response = urlopen(url, timeout=machine_wait(30))
         except HTTPError as error:
             response = error
         with response:
@@ -93,7 +96,7 @@ def live(history_recording=None):
     heading = ["--label-section", "indications_and_usage"]
 
     def run(*args):
-        result = subprocess.run([str(binary), *args], env=env, capture_output=True)
+        result = subprocess.run([str(binary), *args], env=env, capture_output=True, timeout=machine_wait(90))
         try:
             reply = json.loads(result.stdout)
         except ValueError:
