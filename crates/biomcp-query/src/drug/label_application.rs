@@ -119,6 +119,18 @@ fn read_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
     let Some(label) = label.filter(|_| read) else {
         if read && none {
             no_label(cx, query, &mut found);
+            let application = match query.native_input() {
+                Ok(application) => application,
+                Err(_) => return vec![super::rejected_input(query.source(), "input", found)],
+            };
+            if let Some(recovered) = super::openfda_label::recover(
+                &within(cx, deadline.remaining()),
+                queries,
+                biomcp_adapters::dailymed::Filter::Application(&application),
+                &mut found,
+            ) {
+                return recovered;
+            }
         } else {
             choices(queries, &mut found);
         }

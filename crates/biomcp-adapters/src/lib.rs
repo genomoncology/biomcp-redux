@@ -88,6 +88,7 @@ pub mod gwas;
 pub mod drug_sources;
 
 pub mod chembl;
+pub mod dailymed;
 pub mod ddinter;
 pub mod drugsfda;
 /// EMA medicines bundle, fetched on first read and refreshed by explicit synchronization.

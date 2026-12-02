@@ -1,6 +1,7 @@
 # 1358 — drug-label-currency
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 982457f651c9abf6518a10951fc71869d0556f29
 
 Milestone: 10
 

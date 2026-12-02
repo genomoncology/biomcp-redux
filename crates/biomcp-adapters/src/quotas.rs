@@ -64,6 +64,10 @@ quotas! {
     /// read, as NCBI counts a fourth request inside a second; at five per two seconds no read drew one, so that is the keyless default.
     NCBI = Quota::new(SourceKey::declare("ncbi-eutils"), Rate::per_second(3), Some(Rate::per_second(10)), 3).default_rate(Rate::per_period(5, 2));
 
+    /// Checked 2026-12-02: https://dailymed.nlm.nih.gov/dailymed/app-support-web-services.cfm . No numeric rate is published.
+    /// Keep page checks at three requests per second with one in flight.
+    DAILYMED = Quota::new(SourceKey::declare("dailymed"), Rate::per_second(3), None, 1);
+
     /// Checked 2026-11-01: https://groups.google.com/a/ebi.ac.uk/g/epmc-webservices/c/xcwqYEGosp4 . Published staff policy 2022-07-11: 10 per second AND
     /// 500 per minute; evenly space 500/minute. Per-IP scope confirmed at https://groups.google.com/a/ebi.ac.uk/g/epmc-webservices/c/cZLnV1JhCj8 .
     EUROPEPMC = Quota::new(SourceKey::declare("europepmc"), Rate::per_period(500, 60), None, 1);

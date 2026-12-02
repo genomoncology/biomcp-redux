@@ -7,6 +7,7 @@ mod history_read;
 mod history_reply;
 mod history_search;
 mod history_settle;
+mod history_timeline;
 mod label_contents;
 mod label_plain;
 mod label_sections;

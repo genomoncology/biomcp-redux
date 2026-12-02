@@ -18,6 +18,8 @@ An answered reply is `partial` when a requested section is `skipped` or `unavail
 
 If optional drug-name expansion cannot finish, `search article` and `search trial` can still return a complete search for the typed term. The source notices say that records under other drug names may be missing. `--exact-term` skips the expansion.
 
+When the openFDA name or application index misses a drug label, BioMCP can use DailyMed's current set listing to recover it. Label text still comes from openFDA. If openFDA supplies an older version, the reply names both versions. Label reads by set ID and free-text search results say when DailyMed does not list a set as current or when its currency could not be checked.
+
 ## Trial documents
 
 The reply preserves the source URL, document metadata and license without granting reuse rights. `trial document` reads embedded text from up to 100 physical pages per call and can find a phrase regardless of case. Follow `next` to continue, or use `--page-start N` to start at a specific page. Part and match offsets apply within those pages. If text extraction is refused, use the CLI save command when offered or open the source URL.
@@ -26,7 +28,7 @@ The reply preserves the source URL, document metadata and license without granti
 
 FDA's quarterly `fda-safety-signals` search uses a shipped snapshot of current and available archived reports for first and offline reads. Each result page carries FDA's wording on causality. It reports the snapshot date when used and the count of unread quarters, including [archived reports](https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/archived-quarterly-reports-new-safety-information-or-potential-signals-serious-risks-identified-fda) unavailable for collection. Use `biomcp search drug ocrelizumab --source fda-safety-signals`.
 
-The `fda-withdrawn-approvals` source returns one row per withdrawn cancer indication with FDA's wording and dates. A query can use drug or indication text, or a withdrawal date in FDA's printed form or ISO year, month or day format. The shipped table also works offline. Use `biomcp search drug tazemetostat --source fda-withdrawn-approvals`.
+The `fda-withdrawn-approvals` source returns one row per withdrawn cancer indication with FDA's wording and dates. A query can use drug or indication text, or a withdrawal date in FDA's printed form or ISO year, month or day format. Omit the query to page through the whole list. The shipped table also works offline. Use `biomcp search drug tazemetostat --source fda-withdrawn-approvals`.
 
 ## FDA approval documents
 

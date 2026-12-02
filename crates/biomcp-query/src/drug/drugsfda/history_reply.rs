@@ -40,7 +40,7 @@ pub(super) fn reply(
     };
     let consistent = holds(search, &body);
     if consistent {
-        body.answer = text(&answer(&body, path))?;
+        body.answer = text(&answer(&body, path, search.coverage_gap))?;
     } else {
         body.first = None;
         body.before = None;
@@ -93,7 +93,7 @@ fn named(v: &LabelVersion) -> String {
     }
 }
 
-fn answer(body: &DrugLabelHistory, path: Path) -> String {
+fn answer(body: &DrugLabelHistory, path: Path, coverage_gap: bool) -> String {
     let section = body.section;
     let Some(first) = &body.first else {
         let count = body.versions as usize;
@@ -103,7 +103,11 @@ fn answer(body: &DrugLabelHistory, path: Path) -> String {
             .read
             .iter()
             .any(|v| matches!(v.state, State::NoMatch | State::SectionAbsent));
-        return if !usable {
+        return if unread == 0 && coverage_gap {
+            format!(
+                "No matching {section} text in the labels read. Separate FDA approvals could not be checked."
+            )
+        } else if !usable {
             format!(
                 "BioMCP could not tell: no label version could be read for its {section} section; \
                  {unread} of {count} versions could not be read or were not opened."
@@ -122,6 +126,10 @@ fn answer(body: &DrugLabelHistory, path: Path) -> String {
     let mut said = if first.version.approved.is_none() {
         format!(
             "Text in the {section} section of {name}. Its approval date and the first appearance are uncertain."
+        )
+    } else if body.on_or_before && coverage_gap {
+        format!(
+            "Text in {section} on or before {name}. Separate FDA approvals could not be checked."
         )
     } else if body.on_or_before {
         format!("Text in {section} on or before {name}. Older labels remain unchecked.")

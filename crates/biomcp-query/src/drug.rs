@@ -141,7 +141,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     } else if query.is_name() {
         aliases::get(cx, query)
     } else {
-        selected_get(cx, query)
+        selected_get(cx, query, true)
     };
     mark_bad_reply(query, &mut out);
     out
@@ -167,7 +167,7 @@ pub(crate) fn get_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
     } else if parts.first().is_some_and(DrugGet::is_name) {
         aliases::get_parts(cx, parts)
     } else {
-        selected_parts(cx, parts)
+        native_parts(cx, parts, true)
     };
     for (part, out) in parts.iter().zip(&mut outcomes) {
         mark_bad_reply(part, out);
@@ -192,14 +192,21 @@ fn mychem_scope(query: &DrugGet) -> Option<Outcome> {
 
 /// Get each native-ID part; label headings of one SPL record share one read.
 fn selected_parts(cx: &Ctx<'_>, parts: &[DrugGet]) -> Vec<Outcome> {
-    if parts.len() > 1
+    native_parts(cx, parts, false)
+}
+
+fn native_parts(cx: &Ctx<'_>, parts: &[DrugGet], check: bool) -> Vec<Outcome> {
+    if !parts.is_empty()
         && parts
             .iter()
             .all(|part| part.source() == DrugSource::OpenfdaLabel)
     {
-        return openfda_label::get(cx, parts);
+        return openfda_label::get(cx, parts, check);
     }
-    parts.iter().map(|part| selected_get(cx, part)).collect()
+    parts
+        .iter()
+        .map(|part| selected_get(cx, part, check))
+        .collect()
 }
 /// Open a discovered native record with all the original section selectors.
 fn selected_as(
@@ -236,7 +243,7 @@ fn mark_bad_reply(query: &DrugGet, out: &mut Outcome) {
         });
     }
 }
-fn selected_get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
+fn selected_get(cx: &Ctx<'_>, query: &DrugGet, check: bool) -> Outcome {
     if query.source() == DrugSource::FdaDrugRecall {
         return recall::get(cx, query);
     }
@@ -247,7 +254,7 @@ fn selected_get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
         return native::get(cx, query);
     }
     if query.source() == DrugSource::OpenfdaLabel {
-        return openfda_label::get(cx, std::slice::from_ref(query))
+        return openfda_label::get(cx, std::slice::from_ref(query), check)
             .pop()
             .unwrap_or_else(|| empty(biomcp_types::DrugCard::into_reply(query.clone(), None)));
     }
