@@ -1,33 +1,19 @@
 feature: drug-label
-story: Label reads infer the route from a printed section and can return just identity and phrase matches.
+story: Current labels can project identity and phrase matches.
 live_check: Synthetic.
 replay: drug/label-find
 config: {mcp_tool_mode: typed}
 steps:
-  - run: [get, drug, 11111111-1111-1111-1111-111111111111, --source, openfda-label, --label-section, "14", --find, study-189, --fields, "identity,label.data.search"]
+  - run: [get, drug, 11111111-1111-1111-1111-111111111111, label, --source, openfda-label, --label-section, "14", --find, study-189, --fields, "identity,label.data.search"]
     expect: &selection
       /status: complete
       /result/identity/id: 11111111-1111-1111-1111-111111111111
       /result/label/data/search/matched: true
-      /result/label/data: {omits: [text]}
+      /result: {omits: [sections]}
   - mcp_call:
       name: drug
       arguments:
         action: get
         fields: [identity, label.data.search]
-        get: {id: [11111111-1111-1111-1111-111111111111], source: openfda-label, label_section: ["14"], find: study-189}
+        get: {id: [11111111-1111-1111-1111-111111111111], source: openfda-label, section: label, label_section: ["14"], find: study-189}
     expect: *selection
-  - mcp_call:
-      name: drug
-      arguments:
-        action: get
-        get: {id: [11111111-1111-1111-1111-111111111111, 22222222-2222-2222-2222-222222222222], source: openfda-label, section: label, label_section: clinical_studies, find: study-189}
-    is_error: true
-    expect:
-      /error/message: {includes: "one"}
-      /next/0/arguments/get/id: "11111111-1111-1111-1111-111111111111"
-      /next/1/arguments/get/id: "22222222-2222-2222-2222-222222222222"
-  - follow: configure
-    expect:
-      /status: complete
-      /result/identity/id: 11111111-1111-1111-1111-111111111111

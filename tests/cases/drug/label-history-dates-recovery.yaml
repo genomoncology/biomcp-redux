@@ -1,0 +1,16 @@
+feature: drug-label-history
+story: A decision window without label text selectors offers the dated FDA submissions.
+live_check: Local validation only.
+config: {mcp_tool_mode: typed}
+steps:
+  - mcp_call:
+      name: drug
+      arguments:
+        action: get
+        get: {id: NDA207924, section: label-history, decision_from: "2021-12", decision_to: "2021-12"}
+    is_error: true
+    expect:
+      /error/message: {includes: "decision"}
+      /next/0/arguments/get/section: [approvals]
+      /next/0/arguments/get/decision_from: "2021-12"
+      /next/0/arguments/get/decision_to: "2021-12"
