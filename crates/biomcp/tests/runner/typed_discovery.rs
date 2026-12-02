@@ -31,10 +31,13 @@ pub(in crate::runner) fn definition_request(id: Value, name: &str) -> Value {
 
 pub(in crate::runner) fn definition(reply: &Value) -> Result<Value, String> {
     let result = reply.get("result").ok_or("missing discovery result")?;
-    let mut value = crate::runner::mcp::one_value(result)?;
+    let value = match result.get("structuredContent") {
+        Some(value) => value.clone(),
+        None => crate::runner::mcp::one_value(result)?,
+    };
     value
-        .pointer_mut("/tools/0")
-        .map(Value::take)
+        .pointer("/tools/0")
+        .cloned()
         .ok_or_else(|| "missing tool definition".into())
 }
 
