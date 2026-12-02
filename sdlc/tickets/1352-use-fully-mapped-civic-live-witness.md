@@ -1,6 +1,7 @@
 # 1352 — use-fully-mapped-civic-live-witness
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: e302626bf26a641fe480e8669ad05803b793c978
 
 Milestone: 10
 
