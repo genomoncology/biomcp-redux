@@ -1,6 +1,7 @@
 # 1351 — report-refused-required-identities
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: fc63c4e89cdf39910eaa1183eab197ed5fdae06f
 
 Milestone: 10
 
