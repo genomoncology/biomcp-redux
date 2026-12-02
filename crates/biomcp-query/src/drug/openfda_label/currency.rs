@@ -118,17 +118,16 @@ impl PageChecks {
     }
 
     fn listed(&mut self, leg: &Leg<'_>, item: &DrugHeader) -> Result<Option<bool>, RequestError> {
+        if self.listed_by_name(&item.id) {
+            return Ok(Some(true));
+        }
         if let Some(name) = &item.name {
             let key = name.as_str().to_lowercase();
             if self.counts.get(&key).is_some_and(|count| *count > 1) {
-                let listing = self
-                    .names
+                self.names
                     .entry(key)
                     .or_insert_with(|| current(leg, Filter::Name(name)));
-                if listing.as_ref().is_ok_and(|rows| {
-                    rows.as_ref()
-                        .is_some_and(|rows| rows.iter().any(|row| row.setid == item.id))
-                }) {
+                if self.listed_by_name(&item.id) {
                     return Ok(Some(true));
                 }
             }
@@ -136,6 +135,15 @@ impl PageChecks {
         // A name listing can omit a set filed under another name. Confirm misses by set ID.
         *self.sets.entry(item.id.to_string()).or_insert_with(|| {
             current(leg, Filter::Set(&item.id)).map(|rows| rows.map(|rows| !rows.is_empty()))
+        })
+    }
+
+    fn listed_by_name(&self, id: &DrugId) -> bool {
+        self.names.values().any(|listing| {
+            listing.as_ref().is_ok_and(|rows| {
+                rows.as_ref()
+                    .is_some_and(|rows| rows.iter().any(|row| row.setid == *id))
+            })
         })
     }
 }

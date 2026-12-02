@@ -158,7 +158,7 @@ def live(history_recording=None):
               [(r["id"], r.get("name"), r.get("application_numbers"))
                for r in reply.get("result", {}).get("items", [])],
               "seconds", round(time.monotonic() - started, 2), flush=True)
-        if history_recording.endswith("-b"):
+        if not history_recording.endswith("-a"):
             assert reply["page"]["returned"] == 10
             messages = [notice["message"] for source in reply["sources"]
                         for notice in source["notices"] if "message" in notice]
