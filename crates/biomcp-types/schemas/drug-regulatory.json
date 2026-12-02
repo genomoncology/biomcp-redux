@@ -759,7 +759,7 @@
               "type": "null"
             }
           ],
-          "description": "Earliest status date, inclusive (YYYY-MM-DD). Only with section approvals.",
+          "description": "Earliest FDA decision date, inclusive (YYYY, YYYY-MM or YYYY-MM-DD). With approvals or label-history.",
           "x-required-component": "drugsfda"
         },
         "decision_to": {
@@ -771,7 +771,7 @@
               "type": "null"
             }
           ],
-          "description": "Latest status date, inclusive (YYYY-MM-DD). Only with section approvals.",
+          "description": "Latest FDA decision date, inclusive (YYYY, YYYY-MM or YYYY-MM-DD). With approvals or label-history.",
           "x-required-component": "drugsfda"
         },
         "document_id": {
@@ -819,7 +819,7 @@
           "description": "Status\nDefaults to accepted and submitted. Also filters assertions.\nOnly with --source civic on get drug, and the civic section on get variant."
         },
         "find": {
-          "description": "Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.\nCurrent labels: two excerpts per section, up to five sections and five comma-separated SPL set IDs.\nOnly with section label or label-history.",
+          "description": "Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.\nCurrent labels: omit label_section to search all fields. Up to two excerpts per section, five explicit sections and five SPL set IDs.\nOnly with section label or label-history.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -840,7 +840,7 @@
               "type": "null"
             }
           ],
-          "description": "Exact openFDA SPL fields.\nComma-separated. Omit to list fields.\nCurrent subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.\nwarnings_and_precautions reads warnings_and_cautions.\nFor Drugs@FDA history: boxed_warning, indications_and_usage, contraindications,\nwarnings_and_cautions, adverse_reactions, drug_interactions or use_in_specific_populations.\nOnly with section label or label-history.",
+          "description": "Exact openFDA SPL fields.\nComma-separated. Use whole section numbers or names. Omit to list fields.\nCurrent subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.\nwarnings_and_precautions reads warnings_and_cautions.\nFor Drugs@FDA history: boxed_warning, indications_and_usage, contraindications,\nwarnings_and_cautions, adverse_reactions, drug_interactions or use_in_specific_populations.\nOnly with section label or label-history.",
           "x-comma-separated": true
         },
         "partner": {
@@ -876,7 +876,7 @@
           "x-positional": 1
         },
         "section_limit": {
-          "description": "Page size. Requires a section. Max 200 for approvals, interactions, label, regulatory, xrefs and essential-medicines, 50 elsewhere.",
+          "description": "Page size. Label-history reads in order, up to 10 PDFs. Max 200 for approvals, interactions, label, regulatory, xrefs and essential-medicines, 50 elsewhere.",
           "format": "uint32",
           "maximum": 200,
           "minimum": 1,
@@ -886,7 +886,7 @@
           ]
         },
         "section_offset": {
-          "description": "Section offset. With label-history --every-version, start at this version. Requires a section.",
+          "description": "Section offset. With label-history --every-version or --limit, start at this zero-based version. Requires a section.",
           "format": "uint32",
           "minimum": 0,
           "type": [

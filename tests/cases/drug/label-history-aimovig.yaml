@@ -45,6 +45,48 @@
         "/result/read/0/state": "section-absent"
       },
       "max_bytes": 3000
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "BLA761077",
+        "label-history",
+        "--source",
+        "drugsfda",
+        "--label-section",
+        "warnings_and_precautions",
+        "--find",
+        "Raynaud",
+        "--every-version",
+        "--limit",
+        "50"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "BLA761077",
+        "label-history",
+        "--source",
+        "drugsfda",
+        "--label-section",
+        "warnings_and_precautions",
+        "--find",
+        "Raynaud",
+        "--every-version",
+        "--limit",
+        "50"
+      ],
+      "expect": {
+        "/result/read": {
+          "count": 10
+        },
+        "/result/method": {
+          "includes": "versions 1–10 of 12 versions"
+        },
+        "/result/stopped": true,
+        "/next/0/kind": "page"
+      }
     }
   ],
   "verified": "2026-11-19 capture in pm job j43445 with --record, label PDFs replaced by synthetic PDFs of the reader's text (tests/replies/drug/label-history-README.md). The measured live reply was 2848 bytes; the 3000-byte ceiling is the ticket's limit.",

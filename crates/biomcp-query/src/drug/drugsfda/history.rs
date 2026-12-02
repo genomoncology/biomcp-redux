@@ -26,7 +26,11 @@ pub(super) fn select(
         super::history_timeline::readable_boxed_warning(&mut versions)?;
     }
     let window = query.decision_window();
-    versions.retain(|version| biomcp_types::in_decision_window(version.approved, window));
+    let inside = |version: &super::history_timeline::Version| {
+        biomcp_types::in_decision_window(version.approved, window)
+    };
+    let omitted_earlier = versions.first().is_some_and(|first| !inside(first));
+    versions.retain(inside);
     let limit = query
         .section_limit()
         .map(|limit| (limit as usize).min(MOST_READS));
@@ -42,6 +46,7 @@ pub(super) fn select(
         coverage_gap,
         limit: limit.unwrap_or(MOST_READS),
         windowed: window.0.is_some() || window.1.is_some(),
+        omitted_earlier,
     };
     let path = if every || limit.is_some() || found.windowed {
         let from = query.section_offset().unwrap_or(0) as usize;
@@ -55,11 +60,7 @@ pub(super) fn select(
         body.answer = text(
             "BioMCP could not finish the label history because the hosted PDF reader was busy. Retry shortly.",
         )?;
-        body.method = text(&format!(
-            "Stopped when the next PDF slot was unavailable. {} of {} PDFs read.",
-            found.opened.len(),
-            found.versions.len(),
-        ))?;
+        body.method = text(&format!("{} PDF reader busy.", body.method.as_str()))?;
         body.first = None;
         body.before = None;
         body.on_or_before = false;

@@ -41,15 +41,15 @@ pub(super) struct GetFields {
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     #[cfg_attr(feature = "schema", schemars(title = "Source sections.", extend("x-positional" = 1)))]
     pub(super) section: Box<[DrugSection]>,
-    /// Page size. Requires a section. Max 200 for approvals, interactions, label, regulatory, xrefs and essential-medicines, 50 elsewhere.
+    /// Page size. Label-history reads in order, up to 10 PDFs. Max 200 for approvals, interactions, label, regulatory, xrefs and essential-medicines, 50 elsewhere.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(range(min = 1, max = crate::HELD_PAGE_MAX)))]
     pub(super) section_limit: Option<u32>,
-    /// Section offset. With label-history --every-version, start at this version. Requires a section.
+    /// Section offset. With label-history --every-version or --limit, start at this zero-based version. Requires a section.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) section_offset: Option<u32>,
     /// Exact openFDA SPL fields.
-    /// Comma-separated. Omit to list fields.
+    /// Comma-separated. Use whole section numbers or names. Omit to list fields.
     /// Current subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.
     /// warnings_and_precautions reads warnings_and_cautions.
     /// For Drugs@FDA history: boxed_warning, indications_and_usage, contraindications,
@@ -61,11 +61,11 @@ pub(super) struct GetFields {
     /// Application product number. Only with --source drugsfda. Only with section approvals.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) product_number: Option<Text>,
-    /// Earliest status date, inclusive (YYYY-MM-DD). Only with section approvals.
+    /// Earliest FDA decision date, inclusive (YYYY, YYYY-MM or YYYY-MM-DD). With approvals or label-history.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
     pub(super) decision_from: Option<biodata::PartialDate>,
-    /// Latest status date, inclusive (YYYY-MM-DD). Only with section approvals.
+    /// Latest FDA decision date, inclusive (YYYY, YYYY-MM or YYYY-MM-DD). With approvals or label-history.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
     pub(super) decision_to: Option<biodata::PartialDate>,
@@ -86,7 +86,7 @@ pub(super) struct GetFields {
     #[serde(flatten)]
     pub(super) evidence_filter: crate::CivicEvidenceFilter,
     /// Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.
-    /// Current labels: two excerpts per section, up to five sections and five comma-separated SPL set IDs.
+    /// Current labels: omit label_section to search all fields. Up to two excerpts per section, five explicit sections and five SPL set IDs.
     /// Only with section label or label-history.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     #[cfg_attr(feature = "schema", schemars(length(max = 5)))]

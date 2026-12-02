@@ -45,6 +45,7 @@ pub(super) struct Search<'a, 'b> {
     pub(super) coverage_gap: bool,
     pub(super) limit: usize,
     pub(super) windowed: bool,
+    pub(super) omitted_earlier: bool,
 }
 
 impl Search<'_, '_> {
