@@ -30,10 +30,11 @@
     "review status/criteria provided, multiple submitters, no conflicts": [8, 8],
     "review status/criteria provided, single submitter": [8, 8],
     "review status/no assertion criteria provided": [8, 8],
-    "review status/no classification for the individual variant": [0, 0],
+    "review status/no classification for the single variant": [8, 8],
     "review status/no classification provided": [8, 8],
     "review status/practice guideline": [8, 8],
     "review status/reviewed by expert panel": [8, 8],
+    "variation type/Haplotype (directly interpreted)": [8, 8],
     "variation type/Variation": [8, 8],
     "variation type/complex": [8, 8],
     "variation type/copy number gain": [8, 8],
@@ -42,7 +43,6 @@
     "variation type/diplotype": [8, 8],
     "variation type/duplication": [8, 8],
     "variation type/fusion": [5, 5],
-    "variation type/haplotype": [0, 0],
     "variation type/indel": [8, 8],
     "variation type/insertion": [8, 8],
     "variation type/inversion": [8, 8],
@@ -98,11 +98,11 @@
     "with-document-id": [8, 8]
   },
   "fda": {
-    "biosimilar-name": [0, 1],
+    "biosimilar-name": [1, 1],
     "biosimilar-reference": [1, 1],
-    "cell-therapy-label": [0, 1],
+    "cell-therapy-label": [1, 1],
     "discontinued-application": [1, 1],
-    "large-pma": [0, 1],
+    "large-pma": [1, 1],
     "prescription-label": [1, 1],
     "vaccine-label": [0, 1]
   },
@@ -120,8 +120,8 @@
     "autosome/snv/genome-only": [8, 8],
     "autosome/snv/joint": [8, 8],
     "sex-chromosome/other-small-variant/exome-only": [8, 8],
-    "sex-chromosome/other-small-variant/genome-only": [2, 8],
-    "sex-chromosome/other-small-variant/joint": [2, 8],
+    "sex-chromosome/other-small-variant/genome-only": [8, 8],
+    "sex-chromosome/other-small-variant/joint": [8, 8],
     "sex-chromosome/snv/exome-only": [8, 8],
     "sex-chromosome/snv/genome-only": [8, 8],
     "sex-chromosome/snv/joint": [8, 8]
@@ -131,7 +131,7 @@
     "association/rsid": [20, 20],
     "associations": [40, 40],
     "studies": [8, 8],
-    "unpublished-studies": [4, 8]
+    "unpublished-studies": [8, 8]
   },
   "interpro": {
     "interpro": [8, 8],

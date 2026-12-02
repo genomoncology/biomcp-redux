@@ -7,6 +7,7 @@ Re-use the sampling seed across runs to reduce variation from the draw itself.
 import argparse
 from collections import defaultdict
 import csv
+import gzip
 import io
 import json
 from pathlib import Path
@@ -24,13 +25,15 @@ import reach_census_providers as providers
 from chembl_reach_census import MECHANISMS, child_only_parents
 
 NCBI = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
+CLINVAR_ALLELES = "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variation_allele.txt.gz"
+CLINVAR_INCLUDED = "no classification for the single variant"
 GWAS = "https://www.ebi.ac.uk/gwas/rest/api/v2"
 CHEMBL = "https://www.ebi.ac.uk/chembl/api/data"
 FLOORS = Path(__file__).with_name("weekly_reach_floors.json")
 CLINVAR_TYPES = (
     "single nucleotide variant", "deletion", "duplication", "insertion", "indel",
     "microsatellite", "copy number gain", "copy number loss", "inversion",
-    "translocation", "complex", "fusion", "haplotype", "diplotype", "protein only",
+    "translocation", "complex", "fusion", "diplotype", "protein only",
     "Variation", "tandem duplication",
 )
 CLINVAR_REVIEWS = (
@@ -38,8 +41,35 @@ CLINVAR_REVIEWS = (
     "criteria provided, multiple submitters, no conflicts",
     "criteria provided, conflicting classifications", "reviewed by expert panel",
     "practice guideline", "no classification provided",
-    "no classification for the individual variant",
+    CLINVAR_INCLUDED,
 )
+
+
+def clinvar_assertions(census, variant, *, included_only=False):
+    reply = census.reply(("variant", "assertions", f"clinvar:{variant}", "--source",
+                          "clinvar", "--kind", "vcv" if included_only else "scv", "--limit", "1"))
+    if included_only:
+        record = read(reply, "result", "included_only") or {}
+        return record.get("record") == f"VCV{variant.zfill(9)}" and bool(record.get("included_in"))
+    return bool(read(reply, "result", "assertions"))
+
+
+def clinvar_haplotypes(census):
+    # Haplotype is a ClinVar record type, but is not indexed by ESearch's vartype field.
+    # The publisher's variation-to-allele report repeats each haplotype for its member alleles.
+    data, _ = census.native(CLINVAR_ALLELES, {}, raw=True)
+    with gzip.GzipFile(fileobj=io.BytesIO(data)) as rows:
+        for line in rows:
+            if line.rstrip() == b"#VariationID\tType\tAlleleID\tInterpreted":
+                break
+        else:
+            raise CensusError("ClinVar variation-to-allele report has no expected header")
+        haplotypes = set()
+        for line in rows:
+            variant, kind, _, interpreted = line.rstrip().split(b"\t")
+            if kind == b"Haplotype" and interpreted == b"yes":
+                haplotypes.add(variant.decode())
+        return sorted(haplotypes, key=int)
 
 
 def clinvar(census):
@@ -54,16 +84,20 @@ def clinvar(census):
                 params = {"db": "clinvar", "retmode": "json", "retmax": 1,
                           "retstart": offset, "term": f'"{member}"[{field}]'}
                 result = census.native(NCBI, params)[0]["esearchresult"]
-                if (result.get("errorlist") or {}).get("fieldsnotfound"):
-                    raise CensusError("ClinVar did not recognize the census field")
+                errors = result.get("errorlist") or {}
+                if errors.get("fieldsnotfound") or errors.get("phrasesnotfound"):
+                    raise CensusError(f"ClinVar did not recognize {label}")
                 return int(result["count"]), next(iter(result["idlist"]), None)
 
             def probe(variant):
-                reply = census.reply(("variant", "assertions", f"clinvar:{variant}",
-                                     "--source", "clinvar", "--kind", "scv", "--limit", "1"))
-                return bool(read(reply, "result", "assertions"))
+                return clinvar_assertions(census, variant, included_only=member == CLINVAR_INCLUDED)
 
             yield label, source_page(census, label, fetch, probe)
+
+    # Keep the original census seed for the directly interpreted Haplotype population.
+    seed = "variation type/Haplotype"
+    yield f"{seed} (directly interpreted)", sample_rows(
+        seed, clinvar_haplotypes(census), lambda variant: clinvar_assertions(census, variant))
 
 
 def gwas(census):
@@ -266,7 +300,7 @@ def run(census, sources, floors):
                     failure = compare(label, measured, floors.get(source, {}).get(group))
                     if failure:
                         failures.append(failure)
-        except (OSError, ValueError, KeyError, TypeError, IndexError, ParseError,
+        except (EOFError, OSError, ValueError, KeyError, TypeError, IndexError, ParseError,
                 subprocess.SubprocessError) as error:
             # Provider text and exception arguments can contain URLs or credentials.
             detail = type(error).__name__

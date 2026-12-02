@@ -232,12 +232,15 @@ pub(in crate::drug::resolve) fn mychem(
     else {
         return (out, candidates, false);
     };
-    out.dropped |= candidates.is_empty();
     if let Some(source) = out
         .sources
         .iter_mut()
         .find(|s| s.source == biomcp_types::Source::Mychem)
     {
+        if candidates.is_empty() && !out.dropped && source.state == SourceState::Ok {
+            source.count = Some(total);
+            source.retrieved_count = Some(rows);
+        }
         source
             .notices
             .push(biomcp_types::SourceNotice::RequestGuidance {
@@ -250,6 +253,7 @@ pub(in crate::drug::resolve) fn mychem(
                 retry_after_seconds: None,
             });
     }
+    out.dropped |= candidates.is_empty();
     (out, candidates, true)
 }
 pub(in crate::drug::resolve) fn chembl(

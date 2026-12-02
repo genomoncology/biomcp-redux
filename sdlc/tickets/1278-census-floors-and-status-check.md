@@ -1,6 +1,7 @@
 # 1278 — census-floors-and-status-check
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 122c7f1f7bea6532f161b8846470618707e6d79d
 
 Milestone: 10
 
