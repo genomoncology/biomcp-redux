@@ -1,6 +1,7 @@
 # 1379 — installer-checks-banner-before-replace
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 7a6ffc26d307dc6b91cd2ba299d64487220917cf
 
 Milestone: 10
 

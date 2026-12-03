@@ -1,6 +1,7 @@
 # 1380 — licensed-fixture-predicate
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 2354663137b59445638d8c36267d8f212e0ebb82
 
 Milestone: 10
 
