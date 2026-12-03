@@ -37,7 +37,7 @@ debug = false
 lopdf = { version = "=0.47.0", default-features = false }
 biomcp-test-support = { version = "=1.0.0", path = "crates/biomcp-test-support" }
 # Pin BioData to the exact revision used to generate and check the reply schemas.
-biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "e85ed3803015df52da2e8043cf0dd488acfb1355", features = ["schema"] }
+biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "d725fe9e69fac01cd838e6695339cf317032824f", features = ["schema"] }
 biomcp-adapters = { version = "=1.0.0", path = "crates/biomcp-adapters" }
 biomcp-fetch = { version = "=1.0.0", path = "crates/biomcp-fetch" }
 biomcp-query = { version = "=1.0.0", path = "crates/biomcp-query" }
