@@ -483,7 +483,7 @@ pub struct LegReport {
     /// Acquisition receipts selected for the caller's source outcome.
     pub copies: Vec<biomcp_types::CopyReceipt>,
     /// Registry version from a separate version-only request.
-    pub registry_version: Option<biodata::Text>,
+    pub registry_version: Option<biomcp_types::Text>,
     /// Whether any request served a checked stale reply.
     pub stale: bool,
     /// Typed failures behind stale replies, and the reason a bundle read stopped on a busy store.
