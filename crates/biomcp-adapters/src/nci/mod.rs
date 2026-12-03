@@ -12,6 +12,7 @@ pub use parameters::parameters;
 mod sites;
 mod trial_biomarker;
 mod trial_map;
+mod trial_protocol;
 mod trial_raw;
 use biodata::{NctId, Text};
 
@@ -80,10 +81,9 @@ impl Reply for Page {
 pub struct Trial {
     /// Actual refused native child records.
     pub refusals: crate::Refusal,
-    nci_id: Text,
+    /// Shared protocol indexed by NCI identity.
+    pub protocol: biodata::TrialCard,
     nct_id: NctId,
-    brief_title: Option<Text>,
-    current_trial_status: Option<Text>,
     phase: Option<biomcp_types::NciTrialPhase>,
     brief_summary: Option<Box<str>>,
     diseases: Vec<NciDisease>,
@@ -107,6 +107,8 @@ pub struct Detail {
     pub problems: Vec<biomcp_types::Problem>,
     /// Compact source-native card.
     pub card: NciTrial,
+    /// Shared protocol, including the registry cross-reference.
+    pub protocol: biodata::TrialCard,
     /// Complete source summary, without trimming or rewriting.
     pub summary: Option<Box<str>>,
     /// Original disease concepts, without deduplication or inferred ranking.
@@ -120,7 +122,7 @@ pub struct Detail {
 }
 impl Reply for Trial {
     fn check(&self) -> Result<(), BadReply> {
-        if !self.nci_id.as_str().starts_with("NCI-") {
+        if !self.protocol.id.id.as_str().starts_with("NCI-") {
             return Err(BadReply);
         }
         Ok(())
@@ -134,10 +136,18 @@ impl Trial {
     /// Native publisher card, with no clinical interpretation or inferred fields.
     pub fn card(&self, summary: bool) -> NciTrial {
         NciTrial {
-            nci_id: self.nci_id.clone(),
+            nci_id: self.protocol.id.id.clone(),
             nct_id: self.nct_id,
-            brief_title: self.brief_title.clone(),
-            current_trial_status: self.current_trial_status.clone(),
+            brief_title: self
+                .protocol
+                .title
+                .as_deref()
+                .and_then(|text| Text::new(text).ok()),
+            current_trial_status: self
+                .protocol
+                .status
+                .as_deref()
+                .and_then(|text| Text::new(text).ok()),
             phase: self.phase.clone(),
             matched_biomarkers: Box::default(),
             matched_site: None,
@@ -174,6 +184,7 @@ impl Trial {
             refusals: self.refusals,
             problems: self.problems,
             card,
+            protocol: self.protocol,
             summary: self.brief_summary,
             diseases: self.diseases.into(),
             eligibility: self.eligibility,

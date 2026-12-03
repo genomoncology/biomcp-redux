@@ -4,7 +4,7 @@ use crate::mapped::{Problems, push_problem};
 use biomcp_fetch::Reply;
 use biomcp_types::Source;
 impl From<raw::Trial> for Trial {
-    fn from(row: raw::Trial) -> Self {
+    fn from(mut row: raw::Trial) -> Self {
         let mut p = Problems {
             source: biomcp_types::Source::Nci,
             record: crate::mapped::record(row.nct_id),
@@ -14,27 +14,31 @@ impl From<raw::Trial> for Trial {
         let eligibility = p
             .field("eligibility", row.eligibility)
             .map(|v| v.map(&mut p, &mut refusals));
-        let diseases = p
-            .records("diseases", row.diseases, &mut refusals)
+        let diseases: Vec<_> = p
+            .records("diseases", row.diseases.take(), &mut refusals)
             .into_vec()
             .into_iter()
             .map(|v| disease(v, &mut p))
             .collect();
         let outcomes = p
-            .records("outcome_measures", row.outcome_measures, &mut refusals)
+            .records(
+                "outcome_measures",
+                row.outcome_measures.take(),
+                &mut refusals,
+            )
             .into_vec()
             .into_iter()
             .map(|v| outcome(v, &mut p))
             .collect();
-        let arms = arms(row.arms, &mut p, &mut refusals);
+        let arms = arms(row.arms.take(), &mut p, &mut refusals);
+        let (protocol, phase, brief_summary) =
+            super::trial_protocol::protocol(&mut row, &mut p, &diseases, &arms);
         Self {
             refusals,
-            nci_id: row.nci_id,
+            protocol,
             nct_id: row.nct_id,
-            brief_title: p.source_field("brief_title", row.brief_title),
-            current_trial_status: p.field("current_trial_status", row.current_trial_status),
-            phase: p.field("phase", row.phase),
-            brief_summary: p.field("brief_summary", row.brief_summary),
+            phase,
+            brief_summary,
             diseases,
             eligibility,
             arms,
