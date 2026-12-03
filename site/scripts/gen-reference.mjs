@@ -751,7 +751,7 @@ for (const r of registry) {
     `| Terms | ${mcell(r.terms)} |`,
     `| Terms page | [${r.terms_url}](${r.terms_url}) |`,
     `| Key | ${key ? `${use}. Set it with ${code('biomcp key set ' + key.name)} or the environment variable ${code(key.environment)}. See [${code('help key ' + key.name)}](/reference/commands/help-key-${key.name}/).` : 'None.'} |`,
-    ...(n.bundle ? [`| Local bundle | [${code('biomcp sync ' + n.bundle)}](/reference/commands/sync-${n.bundle.replaceAll('.', '')}/) |`] : []),
+    ...(n.bundle ? [`| Local bundle | [${code('biomcp sync ' + n.bundle)}](/reference/commands/sync/#arguments) |`] : []),
     ...(r.source === 'purple-book' ? [`| Import a local CSV | ${code('biomcp sync purple-book --file PATH')} |`] : []),
     '',
     '## Example',
