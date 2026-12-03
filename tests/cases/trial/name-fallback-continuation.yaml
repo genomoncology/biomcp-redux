@@ -43,7 +43,7 @@
         "/query/country": [
           "United States"
         ],
-        "/sources/0/notices/0/kind": "request-guidance",
+        "/sources/0/notices/0/kind": "registry-release",
         "/sources/0/retrieved_count": 1,
         "/page/offset": 0
       },
@@ -64,7 +64,7 @@
         "/query/country": [
           "United States"
         ],
-        "/sources/0/notices/0/kind": "request-guidance",
+        "/sources/0/notices/0/kind": "registry-release",
         "/sources/0/retrieved_count": 1,
         "/page/offset": 1,
         "/query/offset": 1

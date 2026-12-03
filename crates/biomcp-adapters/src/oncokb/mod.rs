@@ -114,7 +114,7 @@ pub fn version(leg: &Leg<'_>) -> Result<Mapped<Option<Text>>, RequestError> {
     let value = cx
         .field("dataVersion", info.data_version)
         .and_then(|value| cx.field("dataVersion.version", value.version));
-    leg.registry_release(None, value.as_ref().map(|v| v.as_str()));
+    leg.registry_release(None, value.as_ref());
     Ok(Mapped {
         refusals: crate::Refusal::None,
         value,

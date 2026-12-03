@@ -89,6 +89,9 @@ pub struct SourceOutcome {
     /// Acquisition provenance of contributing copies without their own dated payload.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub copies: Vec<CopyReceipt>,
+    /// Version from a registry request made independently of the returned records.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub registry_version: Option<crate::Text>,
     /// Source notices and request recovery guidance.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notices: Vec<SourceNotice>,
@@ -105,6 +108,7 @@ impl SourceOutcome {
             count: None,
             retrieved_count: None,
             copies: Vec::new(),
+            registry_version: None,
             notices: Vec::new(),
         }
     }

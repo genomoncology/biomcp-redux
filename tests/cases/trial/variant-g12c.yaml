@@ -41,7 +41,7 @@
         "/page/total": 202,
         "/sources/0/notices/*/kind": {
           "equals": [
-            "request-guidance",
+            "registry-release",
             "request-guidance",
             "request-guidance"
           ]

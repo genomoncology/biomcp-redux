@@ -74,7 +74,7 @@
         "/status": "complete",
         "/page/total": 0,
         "/page/returned": 0,
-        "/sources/0/notices/0/kind": "request-guidance",
+        "/sources/0/notices/0/kind": "registry-release",
         "/sources/0/notices/2/message": "The completed queries in opentargets found no matching record for \"Orphan code\". mychem record KTUFNOKKBVMGRW-UHFFFAOYSA-M matches the input; its presence does not establish a record in opentargets.",
         "/sources/1/source": "mychem",
         "/next/0/name": "drug",

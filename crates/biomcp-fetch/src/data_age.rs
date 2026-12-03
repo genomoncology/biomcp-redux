@@ -69,14 +69,14 @@ impl Leg<'_> {
     }
 
     /// Disclose the release from a request independent of the returned records.
-    pub fn registry_release(&self, date: Option<&str>, version: Option<&str>) {
+    pub fn registry_release(&self, date: Option<&str>, version: Option<&biodata::Text>) {
         if let Some(date) = date {
             self.retain_date_notice(self.fetch.registry_date_notice(date));
         } else if let Some(version) = version {
-            self.retain_date_notice(SourceNotice::RegistryRelease {
-                data_date: None,
-                message: format!("Separate registry release check reported {version}.").into(),
-            });
+            self.report
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .registry_version = Some(version.clone());
         }
     }
 
@@ -151,7 +151,7 @@ impl Fetch {
             use std::fmt::Write;
             let _ = write!(
                 message,
-                " Registry date exceeds the configured {}-day age limit.",
+                " Old data: registry date exceeds the configured {}-day age limit.",
                 self.config.source_data_max_age_days
             );
         }

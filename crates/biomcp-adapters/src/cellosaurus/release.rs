@@ -23,7 +23,7 @@ pub fn release(
         updated: problems.required_field("release.updated", release.updated),
     };
     let date = value.updated.map(|date| date.to_string());
-    leg.registry_release(date.as_deref(), value.version.as_ref().map(|v| v.as_str()));
+    leg.registry_release(date.as_deref(), value.version.as_ref());
     Ok(crate::Mapped {
         refusals: crate::Refusal::None,
         value,

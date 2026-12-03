@@ -241,7 +241,7 @@ pub fn release(leg: &Leg<'_>) -> Result<crate::Mapped<CellLineRelease>, RequestE
         updated: problems.required_field("chembl_release_date", r.chembl_release_date),
     };
     let date = value.updated.map(|date| date.to_string());
-    leg.registry_release(date.as_deref(), value.version.as_ref().map(|v| v.as_str()));
+    leg.registry_release(date.as_deref(), value.version.as_ref());
     Ok(crate::Mapped {
         refusals: crate::Refusal::None,
         value,

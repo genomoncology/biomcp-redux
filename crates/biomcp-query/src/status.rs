@@ -405,6 +405,7 @@ pub(crate) fn source(
         }));
     outcome.notices.extend(report.data_notices);
     outcome.copies = report.copies;
+    outcome.registry_version = report.registry_version;
     outcome
 }
 pub(crate) fn local(error: RequestError) -> Option<RequestError> {
@@ -423,6 +424,9 @@ pub(crate) fn append(
 
 /// Preserve a failed or stale source leg when later metadata from it succeeds.
 pub(crate) fn retain_source_state(target: &mut SourceOutcome, incoming: &SourceOutcome) {
+    if let Some(version) = &incoming.registry_version {
+        target.registry_version = Some(version.clone());
+    }
     for notice in &incoming.notices {
         if !target.notices.contains(notice) {
             target.notices.push(notice.clone());
