@@ -139,7 +139,7 @@
       "run": [
         "saved",
         "delete",
-        "--all"
+        "--all=true"
       ],
       "expect": {
         "/result/searches/*/name": {
