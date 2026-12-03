@@ -229,7 +229,7 @@ pub fn edges(
     let data = data
         .into_iter()
         .filter_map(|v| {
-            let mut row = p.member("paper_id", v.value().ok_or(()), &mut edge_refusals)?;
+            let mut row = p.record("paper_id", v, &mut edge_refusals)?;
             if references && let Some(notice) = &mut row.text_withheld {
                 notice.url = crate::article_rights::text_withheld(input).url;
             }

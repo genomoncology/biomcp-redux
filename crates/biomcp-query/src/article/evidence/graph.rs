@@ -104,6 +104,7 @@ pub(super) fn read<'a>(
             Ok(reply) => {
                 out.include_refusals(reply.refusals);
                 snapshot.unreadable_edge |= reply.edge_refusals == Refusal::Refused;
+                status::append(&mut snapshot.problems, reply.problems.iter().cloned());
                 out.problems.extend(reply.problems);
                 for edge in reply.data {
                     out.problems.extend(edge.problems.clone());
