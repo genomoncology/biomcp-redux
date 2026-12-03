@@ -16,8 +16,10 @@
       "expect": {
         "/result/items/0/answer/card/corrections/0/pmid": "40635220",
         "/result/items/0/answer/card/corrections/0/relation": "original",
+        "/result/items/0/answer/card/corrections/0/raw_relation": "ErratumFor",
         "/result/items/0/answer/card/corrections/1/pmid": "1234",
         "/result/items/0/answer/card/corrections/1/raw_relation": "UpdateIn",
+        "/result/items/0/answer/card/corrections/1/relation": "unknown",
         "/status": "complete"
       }
     },
@@ -34,8 +36,10 @@
       "expect": {
         "/result/items/0/answer/card/corrections/0/pmid": "40635220",
         "/result/items/0/answer/card/corrections/0/relation": "original",
+        "/result/items/0/answer/card/corrections/0/raw_relation": "ErratumFor",
         "/result/items/0/answer/card/corrections/1/pmid": "1234",
         "/result/items/0/answer/card/corrections/1/raw_relation": "UpdateIn",
+        "/result/items/0/answer/card/corrections/1/relation": "unknown",
         "/status": "complete"
       }
     }

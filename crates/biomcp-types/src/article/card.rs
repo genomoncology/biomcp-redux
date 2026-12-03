@@ -130,6 +130,8 @@ biodata::canonical_enum! {
         Erratum => "erratum",
         /// Expression of concern relationship.
         ExpressionOfConcern => "expression-of-concern",
+        /// Publisher relation without a mapped correction kind.
+        Unknown => "unknown",
     }
 }
 biodata::canonical_enum! {
@@ -139,6 +141,8 @@ biodata::canonical_enum! {
         Notice => "notice",
         /// The related record is the original.
         Original => "original",
+        /// Publisher relation without a mapped direction.
+        Unknown => "unknown",
     }
 }
 /// One correction relationship supplied by PubMed.
@@ -149,6 +153,14 @@ pub struct Correction {
     pub kind: CorrectionKind,
     /// Whether the related record is a notice or original.
     pub relation: CorrectionRelation,
+    /// Publisher's literal RefType.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
+    pub raw_relation: Option<Text>,
     /// Related PMID, when supplied.
     #[serde(
         default,
