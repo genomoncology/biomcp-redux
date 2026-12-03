@@ -28,7 +28,7 @@ A trial search with its rows removed shows the envelope:
 | `status` | The outcome of the whole command. |
 | `query` | Your request as BioMCP understood it, with defaults filled in. |
 | `result` | The rows or the record. Its shape depends on the schema. |
-| `sources` | Source outcomes include the use group, state and any reason or notice. Searches can include `count` (matches reported by the source) and `retrieved_count` (identities retrieved). |
+| `sources` | Source outcomes include the [use group](/sources/#use-groups), state and any reason or notice. Searches can include `count` (matches reported by the source) and `retrieved_count` (identities retrieved). |
 | `problems` | Present when a source sent a value BioMCP could not check, such as an unknown field value. Each names the source, record, field and a code. [Look up a variant](/how-to/annotate-variants/#3-read-population-counts) shows a population reply. |
 | `next` | Commands to run next, each with a `kind` and complete `args`. |
 
