@@ -157,13 +157,14 @@ const plainOf = (c) => {
 const sourcesFor = (c) => c.arguments.find((a) => a.name === '--source')?.choices ?? [];
 const canonical = new Set(registry.map((r) => r.source));
 
-// Reply schemas: every schema ID that `biomcp version --verbose` lists whose root is a reply envelope.
-const schemaIds = (run(['version', '--verbose']).match(/^Schemas: (.*)$/m)?.[1] ?? '').split(', ').filter(Boolean);
+// The public schema catalog lists every artifact without parsing version text.
+const schemaIds = json(['schema']).result.schemas.map(({ id }) => id);
 const replySchemas = schemaIds.map((id) => ({ id, schema: json(['schema', id]) })).filter(({ id, schema }) => {
   const identity = schema.properties?.schema;
   const def = identity?.$ref?.startsWith('#/$defs/') ? schema.$defs?.[identity.$ref.split('/').pop()] : identity;
   return def?.const === id || (def?.enum?.length === 1 && def.enum[0] === id);
 });
+if (!replySchemas.length) throw new Error('reference: the CLI schema catalog has no reply envelopes');
 // The CLI declares each command's canonical reply schemas; no source requests are needed.
 const schemaOf = new Map([...help, ...topics].map((c) => [name(c), c.reply_schemas ?? []]));
 // ---------- reply schemas: where each type is defined ----------
@@ -401,7 +402,11 @@ function sketch(reply, { width = 80, maxLines = 40 } = {}) {
 const schemaReplies = {};
 // The commands that return each reply schema, found by scripts/map-schemas.mjs against the live sources.
 const schemaCalls = {};
-const noCommand = { ...(schemaNotes.no_command ?? {}), 'biomcp.error/4': 'Invalid commands and local failures return this error reply.' };
+const errorSchema = replySchemas.find(({ id }) => id.startsWith('biomcp.error/'));
+const noCommand = {
+  ...(schemaNotes.no_command ?? {}),
+  ...(errorSchema && { [errorSchema.id]: 'Invalid commands and local failures return this error reply.' }),
+};
 
 // ---------- one page per command ----------
 const usage = (c) => {
