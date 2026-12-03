@@ -22,7 +22,7 @@ pub(crate) fn documentation(root: &Root, path: &[String]) -> String {
         [entity]
             if crate::grammar::command_paths()
                 .iter()
-                .any(|(_, name, _)| entity.as_str() == *name) =>
+                .any(|(verb, name, _)| matches!(*verb, "get" | "search") && entity == name) =>
         {
             format!("{SITE}/user-guide/{entity}/")
         }
