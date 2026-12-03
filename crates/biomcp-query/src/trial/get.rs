@@ -73,7 +73,7 @@ fn fetch(
     for (id, row) in query.input().iter().zip(rows) {
         match row {
             Ok((detail, metadata)) => {
-                let canonical = detail.card.nct_id;
+                let canonical = detail.nct_id;
                 if *id != canonical
                     && let Some(source) = out.sources.last_mut()
                 {
