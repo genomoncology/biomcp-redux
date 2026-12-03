@@ -1,6 +1,7 @@
 # 1388 — label-history-refusal-names-missing-selectors
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: f16925550d78375a2d8b1b331ecbeb85c9e003b3
 
 Milestone: 10
 

@@ -195,13 +195,14 @@
       "exit": 2,
       "is_error": true,
       "expect": {
-        "/error/option": "--limit",
-        "/error/message": "--section-limit with label-history needs --find and --label-section. Next uses --label-section boxed_warning and --find warning as an example. Use your own search text and section.",
+        "/error/option": "--find",
+        "/error/message": "label-history needs --find TEXT and a supported --label-section. Next adds --find warning as an example and keeps your section if supported, or uses boxed_warning.",
         "/next/0/args": {
           "includes_all_of": [
             "NDA022363",
             "label-history",
             "--label-section",
+            "boxed_warning",
             "--find",
             "2"
           ]
@@ -222,11 +223,12 @@
       },
       "is_error": true,
       "expect": {
-        "/error/message": "--section-limit with label-history needs --find and --label-section. Next uses --label-section boxed_warning and --find warning as an example. Use your own search text and section.",
+        "/error/message": "label-history needs --find TEXT and a supported --label-section. Next adds --find warning as an example and keeps your section if supported, or uses boxed_warning.",
         "/next/0/arguments/get/section": [
           "label-history"
         ],
         "/next/0/arguments/get/section_limit": 2,
+        "/next/0/arguments/get/label_section": "boxed_warning",
         "/next/0/arguments/get/find": [
           "warning"
         ]
