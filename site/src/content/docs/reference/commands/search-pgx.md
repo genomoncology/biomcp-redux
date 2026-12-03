@@ -1,7 +1,7 @@
 ---
 title: biomcp search pgx
-description: "The BioMCP 1.0.0 command biomcp search pgx: Finds CPIC gene-drug
-  pairs for a gene."
+description: "The BioMCP 1.0.0 command biomcp search pgx: Finds pharmacogenomic
+  records using the selectors the chosen source supports."
 goal: Look up the arguments, sections and examples of biomcp search pgx.
 reader: A BioMCP user or agent checking one command
 sidebar:

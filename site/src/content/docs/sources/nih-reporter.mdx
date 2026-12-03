@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 import Example from '../../../components/Example.astro';
 
-NIH RePORTER is a BioMCP source. Replies and `--disable-sources` use the name `nih-reporter`.
+BioMCP searches NIH RePORTER for research awards by text, investigator, organization or fiscal year. Replies and `--disable-sources` use the name `nih-reporter`.
 
 | Field | Value |
 | --- | --- |
@@ -52,7 +52,7 @@ These commands read NIH RePORTER as part of their reply. They do not take `--sou
 
 ## Limits
 
-Check the publisher terms above and the source notices in each reply. Availability and returned content can change.
+A row represents one fiscal-year award or a subproject. A parent award amount can already include its subprojects.
 
 ## Turn it off
 
@@ -60,4 +60,4 @@ Leave this source out of one command with `--disable-sources nih-reporter`, or a
 
 ## Next
 
-The task guide for NIH RePORTER is [Data sources and their terms](/sources/). [Data sources](/sources/) lists every source.
+See [biomcp search grant](/reference/commands/search-grant/). [Data sources](/sources/) lists every source.

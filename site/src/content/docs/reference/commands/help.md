@@ -1,7 +1,7 @@
 ---
 title: biomcp help
-description: "The BioMCP 1.0.0 command biomcp help: Prints the help for every
-  command, or for one, as JSON."
+description: "The BioMCP 1.0.0 command biomcp help: Lists command groups or
+  shows help for a command or topic."
 goal: Look up the arguments, sections and examples of biomcp help.
 reader: A BioMCP user or agent checking one command
 sidebar:

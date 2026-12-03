@@ -1,8 +1,7 @@
 ---
 title: biomcp search trial
 description: "The BioMCP 1.0.0 command biomcp search trial: Finds clinical
-  trials in ClinicalTrials.gov, the default, or NCI, by condition, drug, gene,
-  location and more."
+  trials with the filters the selected registry supports."
 goal: Look up the arguments, sections and examples of biomcp search trial.
 reader: A BioMCP user or agent checking one command
 sidebar:

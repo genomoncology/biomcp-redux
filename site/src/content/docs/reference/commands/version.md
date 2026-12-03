@@ -1,8 +1,7 @@
 ---
 title: biomcp version
-description: "The BioMCP 1.0.0 command biomcp version: Prints the version;
-  --verbose adds the commit it was built from, the schema IDs and the paths
-  BioMCP uses."
+description: "The BioMCP 1.0.0 command biomcp version: Prints the version. The
+  verbose form adds the commit, target, configuration path and cache path."
 goal: Look up the arguments, sections and examples of biomcp version.
 reader: A BioMCP user or agent checking one command
 sidebar:

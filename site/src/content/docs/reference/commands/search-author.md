@@ -1,7 +1,7 @@
 ---
 title: biomcp search author
-description: "The BioMCP 1.0.0 command biomcp search author: Finds author
-  records by name in Semantic Scholar."
+description: "The BioMCP 1.0.0 command biomcp search author: Searches by author
+  name and returns the selected source’s matches."
 goal: Look up the arguments, sections and examples of biomcp search author.
 reader: A BioMCP user or agent checking one command
 sidebar:

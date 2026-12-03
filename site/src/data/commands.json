@@ -32,7 +32,7 @@
     "command": "search author",
     "entity": "author",
     "route": "/reference/commands/search-author/",
-    "description": "Finds author records by name in Semantic Scholar.",
+    "description": "Searches by author name and returns the selected source’s matches.",
     "schemas": [
       "biomcp.author-page/6"
     ]
@@ -160,7 +160,7 @@
     "command": "protein structures",
     "entity": "protein",
     "route": "/reference/commands/protein-structures/",
-    "description": "Lists the PDB structures of one protein, five at a time.",
+    "description": "Lists PDB structure references recorded for one protein, five at a time.",
     "schemas": [
       "biomcp.protein-structures/6"
     ]
@@ -207,7 +207,7 @@
     "command": "get phenotype",
     "entity": "phenotype",
     "route": "/reference/commands/get-phenotype/",
-    "description": "Reads one HP term from HPO or Monarch, and optionally its synonyms, links, related diseases or genes.",
+    "description": "Reads one phenotype term by identifier, and optionally its synonyms, links, related diseases or genes.",
     "schemas": [
       "biomcp.phenotype-ancestors/2",
       "biomcp.phenotype-card/6",
@@ -283,7 +283,7 @@
     "command": "search pgx",
     "entity": "pgx",
     "route": "/reference/commands/search-pgx/",
-    "description": "Finds CPIC gene-drug pairs for a gene.",
+    "description": "Finds pharmacogenomic records using the selectors the chosen source supports.",
     "schemas": [
       "biomcp.pgx-discovery/1",
       "biomcp.pgx-page/7"
@@ -307,7 +307,7 @@
     "command": "search diagnostic",
     "entity": "diagnostic",
     "route": "/reference/commands/search-diagnostic/",
-    "description": "Finds diagnostic tests in one source, such as GTR, the FDA companion diagnostic list or WHO's prequalified tests.",
+    "description": "Finds records in one source, such as tests, device decisions, recalls or companion diagnostics.",
     "schemas": [
       "biomcp.diagnostic-companion/6",
       "biomcp.diagnostic-page/7"
@@ -357,7 +357,7 @@
     "command": "search disease",
     "entity": "disease",
     "route": "/reference/commands/search-disease/",
-    "description": "Finds disease concepts by text, or lists SEER cancer sites.",
+    "description": "Finds disease concepts by text or lists cancer sites.",
     "schemas": [
       "biomcp.disease-hpo-page/1",
       "biomcp.disease-page/6",
@@ -368,7 +368,7 @@
     "command": "get disease",
     "entity": "disease",
     "route": "/reference/commands/get-disease/",
-    "description": "Reads one disease concept or SEER cancer site, and optionally a section such as its genes or incidence.",
+    "description": "Reads a disease concept or cancer site, with optional sections supported by the source.",
     "schemas": [
       "biomcp.disease-card/7",
       "biomcp.disease-genes/10",
@@ -389,7 +389,7 @@
     "command": "search drug",
     "entity": "drug",
     "route": "/reference/commands/search-drug/",
-    "description": "Finds drugs by name in one source.",
+    "description": "Finds drug records using the query and filters the selected source supports.",
     "schemas": [
       "biomcp.drug-fda-page/8",
       "biomcp.drug-page/8",
@@ -406,7 +406,7 @@
     "command": "get drug",
     "entity": "drug",
     "route": "/reference/commands/get-drug/",
-    "description": "Reads one drug record by its ID in one source, and optionally a section such as its label or approvals.",
+    "description": "Reads a drug from the selected source and can include sections such as its label or approvals.",
     "schemas": [
       "biomcp.drug-approvals/9",
       "biomcp.drug-card/7",
@@ -494,7 +494,7 @@
     "command": "article citations",
     "entity": "article",
     "route": "/reference/commands/article-citations/",
-    "description": "Lists the papers that cite one PubMed article, a page at a time.",
+    "description": "Lists papers that cite an article, a page at a time.",
     "schemas": [
       "biomcp.article-edges/12"
     ]
@@ -503,7 +503,7 @@
     "command": "article references",
     "entity": "article",
     "route": "/reference/commands/article-references/",
-    "description": "Lists the papers one PubMed article cites, a page at a time.",
+    "description": "Lists the papers an article cites, a page at a time.",
     "schemas": [
       "biomcp.article-edges/12"
     ]
@@ -530,7 +530,7 @@
     "command": "search trial",
     "entity": "trial",
     "route": "/reference/commands/search-trial/",
-    "description": "Finds clinical trials in ClinicalTrials.gov, the default, or NCI, by condition, drug, gene, location and more.",
+    "description": "Finds clinical trials with the filters the selected registry supports.",
     "schemas": [
       "biomcp.nci-trial-page/11",
       "biomcp.trial-page/18"
@@ -540,7 +540,7 @@
     "command": "get trial",
     "entity": "trial",
     "route": "/reference/commands/get-trial/",
-    "description": "Reads clinical trials by NCT ID, and optionally sections such as eligibility or locations.",
+    "description": "Reads clinical trials by registry ID and optionally returns sections such as eligibility or locations.",
     "schemas": [
       "biomcp.nci-trial-cards/9",
       "biomcp.trial-cards/11"
@@ -550,7 +550,7 @@
     "command": "trial document",
     "entity": "trial",
     "route": "/reference/commands/trial-document/",
-    "description": "Downloads one document a trial posted on ClinicalTrials.gov, such as its protocol PDF, to a file you name.",
+    "description": "Reads, searches or saves one document posted with a ClinicalTrials.gov trial.",
     "schemas": [
       "biomcp.trial-document-text/1",
       "biomcp.trial-document/8"
@@ -560,7 +560,7 @@
     "command": "variant assertions",
     "entity": "variant",
     "route": "/reference/commands/variant-assertions/",
-    "description": "Lists the assertions one source, such as ClinVar, makes about a variant, a page at a time.",
+    "description": "Lists the assertions one source makes about a variant, a page at a time.",
     "schemas": [
       "biomcp.variant-assertions/9"
     ]
@@ -569,7 +569,7 @@
     "command": "get variant",
     "entity": "variant",
     "route": "/reference/commands/get-variant/",
-    "description": "Reads a variant by rsID, ClinVar ID, ClinGen allele ID or HGVS, and optionally sections such as ClinVar or population.",
+    "description": "Reads a variant by rsID, ClinVar ID, CAid or HGVS, and optionally sections such as ClinVar or population.",
     "schemas": [
       "biomcp.variant-card/16"
     ]
@@ -676,7 +676,7 @@
     "command": "version",
     "entity": "version",
     "route": "/reference/commands/version/",
-    "description": "Prints the version; --verbose adds the commit it was built from, the schema IDs and the paths BioMCP uses.",
+    "description": "Prints the version. The verbose form adds the commit, target, configuration path and cache path.",
     "schemas": []
   },
   {
@@ -699,7 +699,7 @@
     "command": "health",
     "entity": "health",
     "route": "/reference/commands/health/",
-    "description": "Lists every source with its terms and checks that each one answers.",
+    "description": "Reports source terms and availability. Use --offline to check policy without contacting sources.",
     "schemas": [
       "biomcp.health/7"
     ]
@@ -708,7 +708,7 @@
     "command": "sync",
     "entity": "sync",
     "route": "/reference/commands/sync/",
-    "description": "Downloads a source's bundle, a local copy that commands read.",
+    "description": "Refreshes a local source bundle or imports a supported file.",
     "schemas": [
       "biomcp.sync/8",
       "biomcp.wikipathways-sync/5"
@@ -718,7 +718,7 @@
     "command": "help",
     "entity": "help",
     "route": "/reference/commands/help/",
-    "description": "Prints the help for every command, or for one, as JSON.",
+    "description": "Lists command groups or shows help for a command or topic.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1016,7 +1016,7 @@
     "command": "schema",
     "entity": "schema",
     "route": "/reference/commands/schema/",
-    "description": "Prints one reply schema as JSON Schema.",
+    "description": "Lists the schemas or prints the requested JSON Schema.",
     "schemas": [
       "biomcp.schema-catalog/5"
     ]

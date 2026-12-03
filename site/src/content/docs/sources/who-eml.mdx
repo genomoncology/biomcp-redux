@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 import Example from '../../../components/Example.astro';
 
-WHO Essential Medicines List is a BioMCP source. Replies and `--disable-sources` use the name `who-eml`.
+BioMCP reads medicine listings and their indications from WHO's electronic Model List of Essential Medicines. Replies and `--disable-sources` use the name `who-eml`.
 
 | Field | Value |
 | --- | --- |
@@ -48,12 +48,12 @@ Pick this source with `--source who-eml` on these commands:
 
 | Command | Description |
 | --- | --- |
-| [`biomcp search drug`](/reference/commands/search-drug/) | Finds drugs by name in one source. |
-| [`biomcp get drug`](/reference/commands/get-drug/) | Reads one drug record by its ID in one source, and optionally a section such as its label or approvals. |
+| [`biomcp search drug`](/reference/commands/search-drug/) | Finds drug records using the query and filters the selected source supports. |
+| [`biomcp get drug`](/reference/commands/get-drug/) | Reads a drug from the selected source and can include sections such as its label or approvals. |
 
 ## Limits
 
-Check the publisher terms above and the source notices in each reply. Availability and returned content can change.
+WHO's PDF Model Lists are the binding versions. The electronic list can differ from the PDFs or omit medicines that were removed.
 
 ## Turn it off
 
@@ -61,4 +61,4 @@ Leave this source out of one command with `--disable-sources who-eml`, or add `"
 
 ## Next
 
-The task guide for WHO Essential Medicines List is [Data sources and their terms](/sources/). [Data sources](/sources/) lists every source.
+The task guide for WHO Essential Medicines List is [Look up drugs, labels, safety reports and pharmacogenomics](/drugs-and-safety/). [Data sources](/sources/) lists every source.

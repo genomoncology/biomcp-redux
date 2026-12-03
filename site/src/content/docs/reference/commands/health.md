@@ -1,7 +1,7 @@
 ---
 title: biomcp health
-description: "The BioMCP 1.0.0 command biomcp health: Lists every source with
-  its terms and checks that each one answers."
+description: "The BioMCP 1.0.0 command biomcp health: Reports source terms and
+  availability. Use --offline to check policy without contacting sources."
 goal: Look up the arguments, sections and examples of biomcp health.
 reader: A BioMCP user or agent checking one command
 sidebar:

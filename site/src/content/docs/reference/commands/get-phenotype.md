@@ -1,7 +1,7 @@
 ---
 title: biomcp get phenotype
-description: "The BioMCP 1.0.0 command biomcp get phenotype: Reads one HP term
-  from HPO or Monarch, and optionally its synonyms, links, related diseases or
+description: "The BioMCP 1.0.0 command biomcp get phenotype: Reads one phenotype
+  term by identifier, and optionally its synonyms, links, related diseases or
   genes."
 goal: Look up the arguments, sections and examples of biomcp get phenotype.
 reader: A BioMCP user or agent checking one command

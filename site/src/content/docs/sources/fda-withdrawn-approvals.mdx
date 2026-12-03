@@ -1,9 +1,9 @@
 ---
-title: FDA Withdrawn Cancer Accelerated Approvals (fda-withdrawn-approvals)
-description: "How BioMCP 1.0.0 uses FDA Withdrawn Cancer Accelerated Approvals:
-  what it reads, an example, the key, the use group, terms and limits."
-goal: Find what BioMCP reads from FDA Withdrawn Cancer Accelerated Approvals,
-  which commands reach it, its key, its terms and its limits.
+title: FDA withdrawn cancer approvals (fda-withdrawn-approvals)
+description: "How BioMCP 1.0.0 uses FDA withdrawn cancer approvals: what it
+  reads, an example, the key, the use group, terms and limits."
+goal: Find what BioMCP reads from FDA withdrawn cancer approvals, which commands
+  reach it, its key, its terms and its limits.
 reader: A BioMCP user checking one data source
 sidebar:
   label: fda-withdrawn-approvals
@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 import Example from '../../../components/Example.astro';
 
-FDA Withdrawn Cancer Accelerated Approvals is a BioMCP source. Replies and `--disable-sources` use the name `fda-withdrawn-approvals`.
+BioMCP reads FDA's list of withdrawn cancer indications with the original indication wording and withdrawal dates. Replies and `--disable-sources` use the name `fda-withdrawn-approvals`.
 
 | Field | Value |
 | --- | --- |
@@ -48,11 +48,11 @@ Pick this source with `--source fda-withdrawn-approvals` on these commands:
 
 | Command | Description |
 | --- | --- |
-| [`biomcp search drug`](/reference/commands/search-drug/) | Finds drugs by name in one source. |
+| [`biomcp search drug`](/reference/commands/search-drug/) | Finds drug records using the query and filters the selected source supports. |
 
 ## Limits
 
-Check the publisher terms above and the source notices in each reply. Availability and returned content can change.
+Each row is one listed indication. A withdrawal for one indication does not describe the drug's other indications.
 
 ## Turn it off
 
@@ -60,4 +60,4 @@ Leave this source out of one command with `--disable-sources fda-withdrawn-appro
 
 ## Next
 
-The task guide for FDA Withdrawn Cancer Accelerated Approvals is [Data sources and their terms](/sources/). [Data sources](/sources/) lists every source.
+The task guide for FDA withdrawn cancer approvals is [Look up drugs, labels, safety reports and pharmacogenomics](/drugs-and-safety/). [Data sources](/sources/) lists every source.
