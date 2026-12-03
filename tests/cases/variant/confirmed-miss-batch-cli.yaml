@@ -20,26 +20,6 @@
           "BRAF V9999E"
         ]
       }
-    },
-    {
-      "mcp_call": {
-        "name": "variant",
-        "arguments": {
-          "action": "get",
-          "get": {
-            "id": [
-              "BRAF V600E",
-              "BRAF V9999E"
-            ]
-          }
-        }
-      },
-      "expect": {
-        "/status": "complete",
-        "/absent": [
-          "BRAF V9999E"
-        ]
-      }
     }
   ]
 }

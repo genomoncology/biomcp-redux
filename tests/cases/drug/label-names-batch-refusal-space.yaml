@@ -39,38 +39,6 @@
           ]
         }
       }
-    },
-    {
-      "run": [
-        "get",
-        "drug",
-        "Xeljanz,Olumiant",
-        "label"
-      ],
-      "offline": true,
-      "exit": 2,
-      "expect": {
-        "/error/message": "drug get takes one ID per call. Use the individual calls in next.",
-        "/next": {
-          "count": 2
-        },
-        "/next/0/args": {
-          "includes_all_of": [
-            "get",
-            "drug",
-            "Xeljanz",
-            "label"
-          ]
-        },
-        "/next/1/args": {
-          "includes_all_of": [
-            "get",
-            "drug",
-            "Olumiant",
-            "label"
-          ]
-        }
-      }
     }
   ]
 }

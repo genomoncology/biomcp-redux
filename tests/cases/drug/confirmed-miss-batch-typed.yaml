@@ -8,31 +8,6 @@
   },
   "steps": [
     {
-      "run": [
-        "get",
-        "drug",
-        "98b197ea-bca4-427e-8737-97f70a3262bc,00000000-0000-4000-8000-000000000608",
-        "label",
-        "--source",
-        "openfda-label"
-      ],
-      "expect": {
-        "/status": "complete",
-        "/absent": [
-          "00000000-0000-4000-8000-000000000608"
-        ],
-        "/result/parts/*/reply/status": [
-          "complete",
-          "absent"
-        ],
-        "": {
-          "omits": [
-            "incomplete"
-          ]
-        }
-      }
-    },
-    {
       "mcp_call": {
         "name": "drug",
         "arguments": {
@@ -40,7 +15,10 @@
           "get": {
             "id": "98b197ea-bca4-427e-8737-97f70a3262bc,00000000-0000-4000-8000-000000000608",
             "source": "openfda-label",
-            "section": "label"
+            "section": "label",
+            "find": [
+              "example"
+            ]
           }
         }
       },

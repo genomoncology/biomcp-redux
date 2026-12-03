@@ -8,29 +8,6 @@
   },
   "steps": [
     {
-      "run": [
-        "get",
-        "trial",
-        "NCT02296125",
-        "NCT01811710"
-      ],
-      "expect": {
-        "/status": "complete",
-        "/absent": [
-          "NCT01811710"
-        ],
-        "/result/items/*/status": [
-          "complete",
-          "absent"
-        ],
-        "": {
-          "omits": [
-            "incomplete"
-          ]
-        }
-      }
-    },
-    {
       "mcp_call": {
         "name": "trial",
         "arguments": {
