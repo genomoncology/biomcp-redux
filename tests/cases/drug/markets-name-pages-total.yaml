@@ -13,7 +13,8 @@ steps:
       /sources/0/reason: bad-reply
       /result/markets/0/state: failed
       /result/markets/0: {omits: [record, matches, choice]}
-  - mcp_call:
+  - is_error: true
+    mcp_call:
       name: drug
       arguments:
         action: get
