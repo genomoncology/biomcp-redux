@@ -212,6 +212,8 @@ const EXAMPLE_CASES: &[(&str, usize)] = &[
 ];
 
 const GUIDE_CASES: &[(&str, usize)] = &[
+    ("saved/changed.yaml", 1),
+    ("saved/delete-target.yaml", 0),
     ("variant/search-coding-flcn.yaml", 0),
     ("drug/label-discovery.yaml", 0),
     ("drug/label-controls.yaml", 1),
