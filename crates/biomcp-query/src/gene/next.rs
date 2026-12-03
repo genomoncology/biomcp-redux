@@ -280,12 +280,35 @@ fn get_sources(query: &GeneGet) -> Vec<biomcp_types::Source> {
     sources
 }
 
-/// A free-text miss after the first ID may have been intended as a section.
-pub(super) fn absent_word(
+/// A missed band has its own search. Other trailing text may have been intended as a section.
+pub(super) fn absence(
     query: &GeneGet,
     items: &[GeneItem],
     source: &mut SourceOutcome,
+    problems: &mut Vec<biomcp_types::Problem>,
 ) -> Option<crate::next::Step> {
+    let band = items.iter().find_map(|item| match &item.input {
+        GeneInput::Text(text) if item.status == biomcp_types::Status::Absent => {
+            biodata::Cytoband::new(text.as_str()).ok()
+        }
+        _ => None,
+    });
+    if let Some(band) = band {
+        source.guide(format!(
+            "{band} is a cytogenetic band. Search by band to find its genes."
+        ));
+        let search = crate::next::checked(
+            GeneSearch::new(None, Some(band), 10, 0),
+            Source::Hgnc,
+            problems,
+        )?;
+        return Some(crate::next::Step::run(
+            StepKind::Configure,
+            &[Source::Hgnc],
+            Request::SearchGene(search),
+            false,
+        ));
+    }
     if !items.iter().skip(1).any(|item| {
         item.status == biomcp_types::Status::Absent && matches!(item.input, GeneInput::Text(_))
     }) {
