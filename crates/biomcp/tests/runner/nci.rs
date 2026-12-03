@@ -89,8 +89,7 @@ fn wire() -> Result<(), String> {
     let get_dir = env.root().join("get");
     let page = invoke(&env, &globals(&search, "--record", &search_dir), 0)?;
     if page.pointer("/sources/0/count") != Some(&json!(7))
-        || page.pointer("/result/items/0/status")
-            != Some(&json!("Temporarily Closed to Accrual"))
+        || page.pointer("/result/items/0/status") != Some(&json!("Temporarily Closed to Accrual"))
         || page.pointer("/result/items/0/id")
             != Some(&json!({"namespace": "nci", "id": "NCI-2026-00001"}))
         || page.pointer("/result/items/0/phases") != Some(&json!(["II/III"]))

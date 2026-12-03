@@ -34,12 +34,15 @@ pub(crate) fn search(entity: &str, row: &Value, envelope: &Value) -> Option<Rese
             )
         }
         "article" => article(row, row.get("header").unwrap_or(row)),
+        "trial" if row.pointer("/id/namespace").and_then(Value::as_str) == Some("nci") => {
+            native::search(entity, row, envelope)
+        }
         "trial" if text(row, &["/url"]).is_none() => native::search(entity, row, envelope),
         "trial" => {
-            let id = text(row, &["/nct_id", "/nci_id"])?;
+            let id = text(row, &["/nct_id", "/id/id"])?;
             hit(
                 vec![entity.into(), id.into()],
-                text(row, &["/title", "/brief_title"]).unwrap_or(id),
+                text(row, &["/title"]).unwrap_or(id),
                 text(row, &["/url"])?,
             )
         }
@@ -136,7 +139,7 @@ pub(super) fn fetch(entity: &str, id: &str, envelope: &Value) -> Option<Research
         }
         "trial" => {
             let row = first?.get("card")?;
-            let native_id = text(row, &["/nct_id", "/id"])?;
+            let native_id = text(row, &["/id/id", "/nct_id", "/id"])?;
             if text(row, &["/url"]).is_none() {
                 native::project(
                     entity,

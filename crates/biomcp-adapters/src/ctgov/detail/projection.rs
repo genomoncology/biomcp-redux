@@ -89,11 +89,13 @@ impl Protocol {
         TrialProtocol {
             id: self.identification_module.nct_id.into(),
             secondary_ids: self.identification_module.secondary_ids(problems),
-            url: Some(format!(
-                "https://clinicaltrials.gov/study/{}",
-                self.identification_module.nct_id
-            )
-            .into()),
+            url: Some(
+                format!(
+                    "https://clinicaltrials.gov/study/{}",
+                    self.identification_module.nct_id
+                )
+                .into(),
+            ),
             title: problems
                 .required_native_text("briefTitle", self.identification_module.brief_title.take()),
             status: problems

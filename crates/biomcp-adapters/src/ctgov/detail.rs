@@ -12,8 +12,8 @@ mod results;
 mod sites;
 use crate::{mapped::Problems, raw::Field};
 use biodata::{
-    Markdown, NctId, StudyType, TrialArm, TrialEligibility, TrialIntervention,
-    TrialOutcome, TrialPhase, TrialProtocol, TrialSex, TrialStatus,
+    Markdown, NctId, StudyType, TrialArm, TrialEligibility, TrialIntervention, TrialOutcome,
+    TrialPhase, TrialProtocol, TrialSex, TrialStatus,
 };
 use biomcp_types::Source;
 use posted::Enrollment;

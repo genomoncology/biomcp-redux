@@ -12,8 +12,9 @@ pub use parameters::parameters;
 mod sites;
 mod trial_biomarker;
 mod trial_map;
+mod trial_protocol;
 mod trial_raw;
-use biodata::{NctId, Text};
+use biodata::{NctId, TrialProtocol};
 
 use biomcp_fetch::{
     Arg, BadReply, Credential, Endpoint, Freshness, KeyPlace, KeyUse, Leg, Reply, RequestError,
@@ -80,11 +81,9 @@ impl Reply for Page {
 pub struct Trial {
     /// Actual refused native child records.
     pub refusals: crate::Refusal,
-    nci_id: Text,
-    nct_id: NctId,
-    brief_title: Option<Text>,
-    current_trial_status: Option<Text>,
-    phase: Option<biomcp_types::NciTrialPhase>,
+    /// Shared protocol and the registry's original values.
+    pub protocol: TrialProtocol,
+    nct_id: Option<NctId>,
     brief_summary: Option<Box<str>>,
     diseases: Vec<NciDisease>,
     biomarkers: Option<crate::raw::Field<Vec<crate::raw::Field<trial_biomarker::Biomarker>>>>,
@@ -107,6 +106,8 @@ pub struct Detail {
     pub problems: Vec<biomcp_types::Problem>,
     /// Compact source-native card.
     pub card: NciTrial,
+    /// Cross-reference used by the exact retrieval route and continuations.
+    pub nct_id: NctId,
     /// Complete source summary, without trimming or rewriting.
     pub summary: Option<Box<str>>,
     /// Original disease concepts, without deduplication or inferred ranking.
@@ -120,7 +121,7 @@ pub struct Detail {
 }
 impl Reply for Trial {
     fn check(&self) -> Result<(), BadReply> {
-        if !self.nci_id.as_str().starts_with("NCI-") {
+        if !self.protocol.id.id.as_str().starts_with("NCI-") {
             return Err(BadReply);
         }
         Ok(())
@@ -133,16 +134,16 @@ impl Trial {
     }
     /// Native publisher card, with no clinical interpretation or inferred fields.
     pub fn card(&self, summary: bool) -> NciTrial {
+        let mut protocol = self.protocol.clone();
+        protocol.brief_summary = None;
+        protocol.conditions = Box::default();
+        protocol.interventions = Box::default();
         NciTrial {
-            nci_id: self.nci_id.clone(),
-            nct_id: self.nct_id,
-            brief_title: self.brief_title.clone(),
-            current_trial_status: self.current_trial_status.clone(),
-            phase: self.phase.clone(),
+            protocol,
             matched_biomarkers: Box::default(),
             matched_site: None,
             matching_sites: None,
-            brief_summary: if summary {
+            summary: if summary {
                 self.brief_summary
                     .as_ref()
                     .map(|s| biomcp_types::NciTextPage {
@@ -168,12 +169,13 @@ impl Trial {
             ),
         }
     }
-    fn detail(self) -> Detail {
+    fn detail(self, nct_id: NctId) -> Detail {
         let card = self.card(true);
         Detail {
             refusals: self.refusals,
             problems: self.problems,
             card,
+            nct_id,
             summary: self.brief_summary,
             diseases: self.diseases.into(),
             eligibility: self.eligibility,
@@ -221,7 +223,7 @@ pub fn get(
             &endpoint,
             Input::Params(&[]),
             Read::<Trial>::json().check(&|r| {
-                if r.nct_id == id {
+                if r.nct_id == Some(id) {
                     Ok(())
                 } else {
                     Err(BadReply)
@@ -229,7 +231,7 @@ pub fn get(
             }),
         )
         .map(|received| (received.value, received.meta))?;
-    Ok((raw.detail(), metadata))
+    Ok((raw.detail(id), metadata))
 }
 
 /// Complete source policy and command declaration.
