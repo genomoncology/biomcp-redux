@@ -9,6 +9,9 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
+
 
 def check(binary, home):
     env = {
@@ -24,7 +27,7 @@ def check(binary, home):
             env[name] = os.environ[name]
 
     def run(*args, code=0, plain=False):
-        call = subprocess.run([binary, *args], env=env, capture_output=True, text=True, timeout=90)
+        call = subprocess.run([binary, *args], env=env, capture_output=True, text=True, timeout=machine_wait(90))
         command = "biomcp " + " ".join(args)
         if call.returncode != code:
             reply = json.loads(call.stdout)
@@ -60,7 +63,7 @@ def check(binary, home):
         (["--tool-mode", "typed", "--catalog", "compact"], {"search_tools", "call_tool"}),
     ):
         call = subprocess.run([binary, "serve", *args], input=frames, env=env, check=True,
-                              capture_output=True, text=True, timeout=30)
+                              capture_output=True, text=True, timeout=machine_wait(30))
         catalog = next(reply["result"]["tools"] for reply in map(json.loads, call.stdout.splitlines())
                        if reply.get("id") == 2)
         assert expected <= {tool["name"] for tool in catalog}
