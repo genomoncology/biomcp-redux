@@ -1,6 +1,6 @@
 {
   "feature": "adverse-event-get",
-  "story": "A fatal myocarditis FAERS card, and its drugs and reactions sections, label the report's serious flag 1 or 2 as serious or not serious in the header; the card labels seriousness 1 and the age unit with openFDA's own words, labels the undocumented 2 as not recorded, and shows the case event date openFDA carries in place of a narrative; an off-list drug role code is named as unmapped.",
+  "story": "The FAERS card keeps the report's serious code and its wording, and each independent seriousness flag carries its status and native code.",
   "live_check": "public",
   "replay": "adverse-event/faers-recorded-labels",
   "steps": [
@@ -28,15 +28,6 @@
         "/result/header/id": "27298481",
         "/result/header/serious": "1",
         "/result/header/serious_label": "serious",
-        "/result/seriousness/death": "1",
-        "/result/seriousness/death_label": "The adverse event resulted in death",
-        "/result/seriousness/lifethreatening": "2",
-        "/result/seriousness/lifethreatening_label": "The report did not record that the adverse event resulted in a life threatening condition",
-        "/result/seriousness/hospitalization": "2",
-        "/result/seriousness/hospitalization_label": "The report did not record that the adverse event resulted in a hospitalization",
-        "/result/seriousness/disabling_label": "The report did not record that the adverse event resulted in disability",
-        "/result/seriousness/congenitalanomali_label": "The report did not record that the adverse event resulted in a congenital anomaly",
-        "/result/seriousness/other_label": "The report did not record that the adverse event resulted in some other serious condition",
         "/result/patient/age/value": 76.0,
         "/result/patient/age/unit": "801",
         "/result/patient/age_unit_label": "Year",
@@ -51,6 +42,52 @@
         "/result": {
           "omits": [
             "unmapped_codes"
+          ]
+        },
+        "/result/seriousness/death": {
+          "equals": {
+            "status": "recorded",
+            "code": "1"
+          }
+        },
+        "/result/seriousness/life_threatening": {
+          "equals": {
+            "status": "not_recorded",
+            "code": "2"
+          }
+        },
+        "/result/seriousness/hospitalization": {
+          "equals": {
+            "status": "not_recorded",
+            "code": "2"
+          }
+        },
+        "/result/seriousness/disability": {
+          "equals": {
+            "status": "not_recorded",
+            "code": "2"
+          }
+        },
+        "/result/seriousness/congenital_anomaly": {
+          "equals": {
+            "status": "not_recorded",
+            "code": "2"
+          }
+        },
+        "/result/seriousness/other": {
+          "equals": {
+            "status": "not_recorded",
+            "code": "2"
+          }
+        },
+        "/result/seriousness": {
+          "omits": [
+            "death_label",
+            "lifethreatening_label",
+            "hospitalization_label",
+            "disabling_label",
+            "congenitalanomali_label",
+            "other_label"
           ]
         }
       }

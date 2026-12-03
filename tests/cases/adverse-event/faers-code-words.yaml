@@ -17,7 +17,12 @@
         "/result/reporter/qualification": "1",
         "/result/reporter/qualification_label": "Physician",
         "/result/reporter/country": "US",
-        "/result/seriousness/death": "3",
+        "/result/seriousness/death": {
+          "equals": {
+            "status": "unrecognized",
+            "code": "3"
+          }
+        },
         "/result/seriousness": {
           "omits": [
             "death_label"
