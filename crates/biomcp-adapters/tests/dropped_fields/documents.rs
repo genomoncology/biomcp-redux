@@ -30,18 +30,17 @@ pub(super) fn check(spec: &SourceSpec, recording: &str, expected: &str) -> Check
         .and_then(Value::as_str)
         .ok_or("PDF sidecar missing")?;
     let bytes = fs::read(path.with_file_name(sidecar))?;
-    let project = |bytes| {
-        pdf::embedded(bytes, pdf::MAX_PAGES, &|| false)
-            .map(|read| format!("{read:?}"))
-            .map_err(|reason| format!("PDF reader refused the document: {reason:?}"))
-    };
-    let baseline = project(&bytes)?;
-    let read = pdf::embedded(&bytes, pdf::MAX_PAGES, &|| false)
-        .map_err(|reason| format!("PDF reader refused the document: {reason:?}"))?;
+    let read = read_document(&bytes)?;
     if read.text.trim().is_empty() {
         return Err("recorded FDA PDF has no text".into());
     }
-    let document = Document::load_mem(&bytes)?;
+    let baseline = format!("{read:?}");
+    let mut document = Document::load_mem(&bytes)?;
+    let mut rewritten = Vec::new();
+    document.save_to(&mut rewritten)?;
+    if format!("{:?}", read_document(&rewritten)?) != baseline {
+        return Err("resaving the PDF changed its projected text".into());
+    }
     let id = document.trailer.get(b"Info")?.as_reference()?;
     let fields = document.get_dictionary(id)?.iter();
     let mut dropped = BTreeSet::new();
@@ -50,9 +49,14 @@ pub(super) fn check(spec: &SourceSpec, recording: &str, expected: &str) -> Check
         edited.get_object_mut(id)?.as_dict_mut()?.remove(key);
         let mut bytes = Vec::new();
         edited.save_to(&mut bytes)?;
-        if project(&bytes).is_ok_and(|value| value == baseline) {
+        if read_document(&bytes).is_ok_and(|value| format!("{value:?}") == baseline) {
             dropped.insert(format!("/Info/{}", std::str::from_utf8(key)?));
         }
     }
     verify(recording, expected, &dropped)
+}
+
+fn read_document(bytes: &[u8]) -> Check<pdf::Embedded> {
+    pdf::embedded(bytes, pdf::MAX_PAGES, &|| false)
+        .map_err(|reason| format!("PDF reader refused the document: {reason:?}").into())
 }

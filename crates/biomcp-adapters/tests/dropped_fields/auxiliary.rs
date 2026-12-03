@@ -16,11 +16,11 @@ pub(super) fn requests() -> Vec<(&'static SourceSpec, Trial)> {
                 check_request(
                     &dailymed::SPEC,
                     "drug/label-currency/openfda-label/4fa35a5abdd48ea50b14f9581f0f2fcd810959c97a9857d20e3d8848f6d6e3bf.json",
-                    Format::JsonRows("/data"),
+                    Format::JsonTextRows("/data"),
                     false,
                     include_str!("dailymed.txt"),
                     |_fetch, leg| {
-                        dailymed::current(leg, dailymed::Filter::Name(&"Gavreto".into()))
+                        dailymed::current(leg, dailymed::Filter::Name(&biodata::text!("Gavreto")))
                             .map_err(Into::into)
                     },
                 )

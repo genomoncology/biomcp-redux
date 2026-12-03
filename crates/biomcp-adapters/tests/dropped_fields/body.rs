@@ -14,6 +14,7 @@ pub(super) enum Format {
     Json,
     JsonRows(&'static str),
     JsonText,
+    JsonTextRows(&'static str),
     Csv {
         delimiter: u8,
         preamble_lines: usize,
@@ -29,17 +30,23 @@ pub(super) fn dropped(
 ) -> Check<BTreeSet<String>> {
     let mut lost = BTreeSet::new();
     match format {
-        Format::Json | Format::JsonRows(_) | Format::JsonText => {
-            let document = match format {
-                Format::JsonText => serde_json::from_str(text(body)?)?,
-                _ => body.clone(),
+        Format::Json | Format::JsonRows(_) | Format::JsonText | Format::JsonTextRows(_) => {
+            let is_text = matches!(format, Format::JsonText | Format::JsonTextRows(_));
+            let document = if is_text {
+                serde_json::from_str(text(body)?)?
+            } else {
+                body.clone()
             };
             let rows = match format {
-                Format::JsonRows(pointer) => document.pointer(pointer).and_then(Value::as_array),
+                Format::JsonRows(pointer) | Format::JsonTextRows(pointer) => Some(
+                    document
+                        .pointer(pointer)
+                        .and_then(Value::as_array)
+                        .ok_or("recorded JSON reply has no rows")?,
+                ),
                 _ => document.as_array(),
             };
             if rows.is_some_and(Vec::is_empty)
-                || matches!(format, Format::JsonRows(_)) && rows.is_none()
                 || document.as_object().is_some_and(serde_json::Map::is_empty)
             {
                 return Err("recorded JSON reply has no rows".into());
@@ -52,7 +59,7 @@ pub(super) fn dropped(
             for field in fields {
                 let mut candidate = document.clone();
                 paths::remove(&mut candidate, &field);
-                if matches!(format, Format::JsonText) {
+                if is_text {
                     candidate = Value::from(serde_json::to_string(&candidate)?);
                 }
                 if unchanged(candidate)? {

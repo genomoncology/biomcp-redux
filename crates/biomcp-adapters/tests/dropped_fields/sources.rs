@@ -110,7 +110,9 @@ inventory_trials![
     source!(
         faers,
         "adverse-event/faers-recorded-labels/faers/df82d5e9e15361c3af7d4441e80b1c12912d49210b1b005f8820c4d86b353d01.json",
-        |leg| faers::detail::get(leg, &"27298481".parse()?)
+        Format::JsonRows("/results"),
+        false,
+        |_fetch, leg| faers::detail::get(leg, &"27298481".parse()?)
     ),
     source!(
         maude,
@@ -152,7 +154,9 @@ inventory_trials![
     source!(
         interpro,
         "protein/examples/interpro/af1cf634fa4548e459a8749e851eb0b636824e9713f2decc18b7be13b1e7fdca.json",
-        |leg| interpro::page(leg, &"P00533".parse()?, None, 25)
+        Format::JsonRows("/results"),
+        false,
+        |_fetch, leg| interpro::page(leg, &"P00533".parse()?, None, 25)
     ),
     source!(
         litsense,
@@ -186,7 +190,9 @@ inventory_trials![
     source!(
         pubtator,
         "article/annotations/live/pubtator/9b8cd1569f8a677a1806757a5adeebcb55406cd068cc6cb901e8e0ff8b4f2720.json",
-        |leg| pubtator::annotations(leg, &["33123537".parse()?])
+        Format::JsonRows("/PubTator3"),
+        false,
+        |_fetch, leg| pubtator::annotations(leg, &["33123537".parse()?])
     ),
     source!(
         string_db,
@@ -230,7 +236,9 @@ inventory_trials![
     source!(
         drugsfda,
         "drug/name-get/drugsfda/56472d6dfccdf8f19a1899d79c4144c44701106dc65d545c10054bdb01b7d65e.json",
-        |leg| drugsfda::get(leg, &"NDA001111".parse()?)
+        Format::JsonRows("/results"),
+        false,
+        |_fetch, leg| drugsfda::get(leg, &"NDA001111".parse()?)
     ),
     source!(
         erepo,
@@ -280,7 +288,9 @@ inventory_trials![
     source!(
         icite,
         "article/citations/live/icite/2fa5d0d4dc8db3146ab8ac07527dce3aaef9cff87e3b5b94ebeb87053cd199b0.json",
-        |leg| icite::publications(leg, &["33123537".parse()?])
+        Format::JsonRows("/data"),
+        false,
+        |_fetch, leg| icite::publications(leg, &["33123537".parse()?])
     ),
     source!(
         litvar,
@@ -302,7 +312,7 @@ inventory_trials![
         "variant/candidate-search-build/myvariant/4ab72b87973630a166a80f7ea74b8ab7d79045fd4b1b51a8db406aac67535d4d.json",
         Format::JsonRows("/hits"),
         false,
-        |_fetch, leg| myvariant::lookup(leg, "rs35054928", biodata::Build::GRCh38)
+        |_fetch, leg| myvariant::population_lookup(leg, "rs35054928", biodata::Build::GRCh38)
     ),
     source!(
         nih_reporter,
@@ -345,7 +355,9 @@ inventory_trials![
     source!(
         seer,
         "disease/seer-unknown-site/seer/223a28d053d7e4bbf1a87ce337a5b800d2839356b691fa24ee0df85d7d52be5c.json",
-        |leg| seer::catalog(leg, 50, 0)
+        Format::JsonRows("/CancerSites"),
+        false,
+        |_fetch, leg| seer::catalog(leg, 50, 0)
     ),
     source!(
         semantic_scholar,
