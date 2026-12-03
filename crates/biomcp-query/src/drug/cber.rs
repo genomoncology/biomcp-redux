@@ -3,8 +3,8 @@ use crate::{Ctx, Outcome};
 use biodata::Text;
 use biomcp_adapters::purple_book::{self, CberProduct};
 use biomcp_types::{
-    CopyOrigin, CopyReceipt, DrugApprovals, DrugGet, DrugLabel, DrugSearch, DrugSection,
-    DrugSource, ReplyBody, Request, Source, SourceNotice, SourceStatus, StepKind,
+    CopyReceipt, DrugApprovals, DrugGet, DrugLabel, DrugSearch, DrugSection, DrugSource, ReplyBody,
+    Request, Source, SourceNotice, SourceStatus, StepKind,
 };
 
 const SOURCE: Source = Source::PurpleBook;
@@ -81,11 +81,7 @@ pub(super) fn disclose(cx: &Ctx<'_>, product: CberProduct, label_missing: bool, 
             None
         }
     };
-    source.copies.push(CopyReceipt {
-        origin: CopyOrigin::Bundled,
-        acquired: None,
-        captured,
-    });
+    source.copies.push(CopyReceipt::bundled(captured));
     let mut message = format!(
         "Drugs@FDA excludes CBER-regulated products. Purple Book record: {}",
         product.url()

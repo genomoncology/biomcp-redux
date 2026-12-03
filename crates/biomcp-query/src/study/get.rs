@@ -9,8 +9,8 @@ use crate::{Ctx, Outcome};
 use biomcp_adapters::cbioportal::{SPEC, studies};
 use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::{
-    PageInfo, Problem, ProblemCode, ReplyData, Request, Section, Source, Status, StepKind,
-    StudyCard, StudyGet, StudyProfiles, StudySampleLists, StudySection,
+    CopyReceipt, PageInfo, Problem, ProblemCode, ReplyData, Request, Section, Source, Status,
+    StepKind, StudyCard, StudyGet, StudyProfiles, StudySampleLists, StudySection,
 };
 /// Exact case-sensitive catalog card or one bounded independent metadata collection.
 pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
@@ -127,10 +127,13 @@ fn card(leg: &Leg<'_>, q: &StudyGet, out: &mut Outcome) -> Result<(), RequestErr
     out.problems.extend(row.problems);
     let row = row.value;
     let snapshot = studies::snapshot(&info)?;
-    {
-        let found = row.is_some();
-        crate::status::item(out, found, false, false);
-    };
+    if row.is_none() {
+        leg.retain_copy(CopyReceipt::cached(
+            info.retrieved_at,
+            Some(snapshot.revision.clone()),
+        ));
+    }
+    crate::status::item(out, row.is_some(), false, false);
     let source_url = format!("https://www.cbioportal.org/study/summary?id={}", q.id())
         .parse()
         .map_err(|_| biomcp_fetch::bad_reply(Source::Cbioportal, None))?;

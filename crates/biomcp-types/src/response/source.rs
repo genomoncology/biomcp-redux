@@ -41,6 +41,30 @@ pub struct CopyReceipt {
     /// Capture date when the copy is dated only to a calendar day.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub captured: Option<crate::PartialDate>,
+    /// Immutable content revision when the retained copy has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revision: Option<crate::Text>,
+}
+impl CopyReceipt {
+    /// Describe the consumption of a shipped copy.
+    pub fn bundled(captured: Option<crate::PartialDate>) -> Self {
+        Self {
+            origin: CopyOrigin::Bundled,
+            acquired: None,
+            captured,
+            revision: None,
+        }
+    }
+
+    /// Describe the consumption of a retained catalog or dataset.
+    pub fn cached(acquired: Option<i64>, revision: Option<crate::Text>) -> Self {
+        Self {
+            origin: CopyOrigin::Cache,
+            acquired,
+            captured: None,
+            revision,
+        }
+    }
 }
 /// One source's outcome with source notices and request guidance.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

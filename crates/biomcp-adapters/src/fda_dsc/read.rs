@@ -9,7 +9,7 @@ use biodata::{PartialDate, Text};
 use biomcp_fetch::{
     DocumentMedia, Endpoint, Freshness, Input, Leg, PathSegment, Read, RequestError,
 };
-use biomcp_types::{DrugSafetyCommunication, Problem, Source};
+use biomcp_types::{CopyReceipt, DrugSafetyCommunication, Problem, Source};
 use std::time::Duration;
 
 const INDEX: Endpoint = SPEC
@@ -146,7 +146,10 @@ pub fn communication(
     let listed = match current {
         Ok(Some(row)) => Some(row),
         unresolved => match seed.items.iter().find(|row| row.header.id.as_str() == id) {
-            Some(row) => Some(seed_listing(&row.header)),
+            Some(row) => {
+                leg.retain_copy(CopyReceipt::bundled(Some(seed.date)));
+                Some(seed_listing(&row.header))
+            }
             None => unresolved?,
         },
     };

@@ -31,6 +31,17 @@ impl Leg<'_> {
         (year, month)
     }
 
+    /// Attach provenance from a contributing local or shipped copy.
+    pub fn retain_copy(&self, receipt: CopyReceipt) {
+        let mut report = self
+            .report
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if !report.copies.contains(&receipt) {
+            report.copies.push(receipt);
+        }
+    }
+
     /// Disclose acquisition of checked responses whose payload has no copy date.
     pub fn retain_reply_copies(&self) {
         let mut report = self
@@ -46,6 +57,7 @@ impl Leg<'_> {
                 origin: reply.origin,
                 acquired: reply.fetched,
                 captured: None,
+                revision: None,
             })
             .collect();
     }

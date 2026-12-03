@@ -5,8 +5,8 @@ use biodata::{Curie, DiseaseRelation};
 use biomcp_adapters::{mydisease, orphadata};
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    DiseaseGet, DiseasePrevalence, DiseaseSection, DiseaseXrefs, OrphanetEpidemiology, Reason,
-    Request, Source, SourceNotice, SourceState, SourceStatus, StepKind,
+    CopyReceipt, DiseaseGet, DiseasePrevalence, DiseaseSection, DiseaseXrefs, OrphanetEpidemiology,
+    Reason, Request, Source, SourceNotice, SourceState, SourceStatus, StepKind,
 };
 
 pub(super) fn card(
@@ -83,15 +83,17 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &Curie) -> Outcome {
     let leg = cx.fetch.leg(&orphadata::SPEC, deadline);
     let reply = orphadata::epidemiology(&leg, &codes);
     let error = reply.as_ref().err().copied();
-    let source = status::source(Source::Orphadata, leg.finish(), error);
+    let mut source = status::source(Source::Orphadata, leg.finish(), error);
     let sync = crate::next::wants_sync(&source);
-    out.sources.push(source);
     out.local = out.local.or(error.and_then(status::local));
     match reply {
-        Ok(mapped) => {
+        Ok((mapped, acquired)) => {
             out.include_refusals(mapped.refusals);
             out.problems.extend(mapped.problems);
             let (items, total) = slice(mapped.value, query);
+            if items.is_empty() {
+                source.copies.push(CopyReceipt::cached(acquired, None));
+            }
             page(&mut out, query, items.len() as u32, total);
             let found = total > 0;
             out.body = body(query, items, links);
@@ -102,6 +104,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &Curie) -> Outcome {
             status::item(&mut out, false, true, false);
         }
     }
+    out.sources.push(source);
     if sync {
         sync_step(&mut out, Bundle::ORPHADATA);
     }

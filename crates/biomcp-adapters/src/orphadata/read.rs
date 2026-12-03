@@ -15,11 +15,11 @@ pub fn orpha_code(id: &str) -> Option<&str> {
 }
 
 /// Read the stored estimates, onset and inheritance for each Orphanet code, in request order.
-/// A code absent from both files has no item.
+/// A code absent from both files has no item. Return the selected copy's acquisition time.
 pub fn epidemiology(
     leg: &Leg<'_>,
     ids: &[Curie],
-) -> Result<crate::Mapped<Vec<OrphanetEpidemiology>>, RequestError> {
+) -> Result<(crate::Mapped<Vec<OrphanetEpidemiology>>, Option<i64>), RequestError> {
     let mut codes: Vec<&str> = Vec::new();
     for code in ids.iter().filter_map(|id| orpha_code(id.as_str())) {
         if !codes.contains(&code) {
@@ -32,11 +32,11 @@ pub fn epidemiology(
         refusals: crate::Refusal::None,
     };
     if codes.is_empty() {
-        return Ok(mapped);
+        return Ok((mapped, None));
     }
     let keys: Vec<String> = codes.iter().map(|code| Native::key(code)).collect();
     let keys: Vec<&str> = keys.iter().map(String::as_str).collect();
-    let (rows, _) = super::bundle::read(leg, Find::AnyExact(KeyKind::Id, &keys))?;
+    let (rows, info) = super::bundle::read(leg, Find::AnyExact(KeyKind::Id, &keys))?;
     for code in codes {
         let rows: Vec<&SetRow<Native>> = rows
             .iter()
@@ -49,7 +49,7 @@ pub fn epidemiology(
             mapped.value.push(item(id, &rows, &mut mapped.problems));
         }
     }
-    Ok(mapped)
+    Ok((mapped, info.retrieved_at))
 }
 
 fn item(
