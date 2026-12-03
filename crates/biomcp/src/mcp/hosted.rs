@@ -441,12 +441,12 @@ fn instructions_with_excluded(excluded: &BTreeSet<Source>) -> io::Result<String>
             .collect::<Vec<_>>()
             .join(",");
         groups
-            .entry(*verb)
+            .entry(verb)
             .or_default()
             .push(format!("{entity}: {sources}"));
     }
     for (verb, entities) in groups {
-        rows.push(format!("{verb} (command → sources)"));
+        rows.push(format!("{verb}:"));
         rows.extend(entities);
     }
     Ok(rows.join("\n"))
