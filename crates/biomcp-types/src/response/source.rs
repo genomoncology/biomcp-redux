@@ -16,6 +16,32 @@ SourceState {
     Skipped => "skipped",
 }
 }
+biodata::wire_enum! {
+/// Where BioMCP obtained the copy used in the answer.
+CopyOrigin {
+    /// An HTTP response fetched for this read.
+    Live => "live",
+    /// A previously fetched response served from the local cache.
+    Cache => "cache",
+    /// Data shipped with BioMCP.
+    Bundled => "bundled",
+    /// A response served directly from a saved recording.
+    Archive => "archive",
+}
+}
+/// Acquisition provenance of one copy used by the source.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct CopyReceipt {
+    /// Where the selected copy came from.
+    pub origin: CopyOrigin,
+    /// The copy's original acquisition in Unix seconds, when known to that precision.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acquired: Option<i64>,
+    /// Capture date when the copy is dated only to a calendar day.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub captured: Option<crate::PartialDate>,
+}
 /// One source's outcome with source notices and request guidance.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -36,6 +62,9 @@ pub struct SourceOutcome {
     /// Number of retrieved identities.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub retrieved_count: Option<u32>,
+    /// Acquisition provenance of contributing copies without their own dated payload.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub copies: Vec<CopyReceipt>,
     /// Source notices and request recovery guidance.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notices: Vec<SourceNotice>,
@@ -51,6 +80,7 @@ impl SourceOutcome {
             term: None,
             count: None,
             retrieved_count: None,
+            copies: Vec::new(),
             notices: Vec::new(),
         }
     }

@@ -4,10 +4,11 @@ use crate::{
     Endpoint, Leg, Mode, Reply, RequestError,
     cache::{Cache, Entry, now},
 };
-use biomcp_types::Reason;
+use biomcp_types::{CopyOrigin, Reason};
 
 type CachedReply<T> = (
     T,
+    CopyOrigin,
     Option<i64>,
     Option<crate::ContentRange>,
     Option<crate::Pagination>,
@@ -28,6 +29,14 @@ enum Checked<T> {
 }
 
 impl Leg<'_> {
+    fn fetched_origin(&self) -> CopyOrigin {
+        if matches!(self.fetch.mode, Mode::Replay { .. }) {
+            CopyOrigin::Archive
+        } else {
+            CopyOrigin::Live
+        }
+    }
+
     fn cache_result(&self, result: Result<(), crate::CacheError>) {
         if let Err(error) = result {
             let mut report = self
@@ -72,6 +81,7 @@ impl Leg<'_> {
                 } = decoded;
                 (
                     reply,
+                    self.fetched_origin(),
                     fetched,
                     range.as_deref().and_then(crate::ContentRange::parse),
                     pagination,
@@ -82,7 +92,7 @@ impl Leg<'_> {
         if matches!(self.fetch.mode, Mode::Live { .. } | Mode::Replay { .. }) && !self.fresh {
             match self.checked_cached(cache, prepared, codec)? {
                 Some(Checked::Positive(reply, true, fetched, range, pagination)) => {
-                    return Ok((reply, fetched, range, pagination));
+                    return Ok((reply, CopyOrigin::Cache, fetched, range, pagination));
                 }
                 Some(Checked::Positive(reply, false, fetched, range, pagination)) => {
                     stale = Some((reply, fetched, range, pagination))
@@ -111,7 +121,7 @@ impl Leg<'_> {
                 if codec.json_absence && error.status == Some(404) {
                     return Err(error.into());
                 }
-                if let Some(reply) = stale
+                if let Some((reply, fetched, range, pagination)) = stale
                     && !(matches!(self.spec.key, crate::KeyUse::Required(_))
                         && matches!(error.status, Some(401 | 403)))
                 {
@@ -121,7 +131,7 @@ impl Leg<'_> {
                         .unwrap_or_else(std::sync::PoisonError::into_inner);
                     report.stale = true;
                     report.failures.push(error);
-                    Ok(reply)
+                    Ok((reply, CopyOrigin::Cache, fetched, range, pagination))
                 } else {
                     Err(error.into())
                 }
@@ -155,6 +165,7 @@ impl Leg<'_> {
         let Some(acquired) = fetched else {
             return Ok((
                 reply,
+                self.fetched_origin(),
                 None,
                 range.as_deref().and_then(crate::ContentRange::parse),
                 pagination,
@@ -174,6 +185,7 @@ impl Leg<'_> {
         }
         Ok((
             reply,
+            self.fetched_origin(),
             fetched,
             entry
                 .content_range
@@ -203,7 +215,7 @@ impl Leg<'_> {
                             .unwrap_or_else(std::sync::PoisonError::into_inner)
                             .stale = true;
                     }
-                    return Ok((reply, fetched, range, pagination));
+                    return Ok((reply, CopyOrigin::Cache, fetched, range, pagination));
                 }
                 Some(Checked::Absent { fresh: true }) => {
                     return Err(self.failure(Reason::NotFound, Some(404)).into());

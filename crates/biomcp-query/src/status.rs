@@ -404,6 +404,7 @@ pub(crate) fn source(
             }
         }));
     outcome.notices.extend(report.data_notices);
+    outcome.copies = report.copies;
     outcome
 }
 pub(crate) fn local(error: RequestError) -> Option<RequestError> {

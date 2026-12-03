@@ -70,6 +70,7 @@ fn pairs(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32) {
         consumed = page.consumed;
         body(page.items, page.total)
     });
+    leg.retain_reply_copies();
     let mut out = finish(leg, reply, body(vec![], 0), query.source().source());
     if empty_pairs && let Some(source) = out.sources.first_mut() {
         source.guide(cpic::PAIR_SCOPE);

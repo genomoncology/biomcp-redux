@@ -20,6 +20,7 @@ steps:
     expect:
       /status: complete
       /result/page/total: 0
+      /sources/0/copies/*/acquired: [1796095044, 1796095045]
       /sources/0/notices/*/message:
         includes: CPIC's pair view excludes pairs that CPIC has removed.
       "": {omits: [next]}

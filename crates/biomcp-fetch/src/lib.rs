@@ -480,6 +480,8 @@ pub struct LegReport {
     pub(crate) downloaded_bytes: u64,
     /// Successful replies with their canonical identity and original fetch time.
     pub replies: Vec<ReplyMetadata>,
+    /// Acquisition receipts selected for the caller's source outcome.
+    pub copies: Vec<biomcp_types::CopyReceipt>,
     /// Whether any request served a checked stale reply.
     pub stale: bool,
     /// Typed failures behind stale replies, and the reason a bundle read stopped on a busy store.
@@ -577,6 +579,8 @@ impl Leg<'_> {
 pub struct ReplyMetadata {
     /// Credential-free request identity.
     pub identity: [u8; 32],
+    /// Whether the copy came from a provider, cache or recording.
+    pub origin: biomcp_types::CopyOrigin,
     /// Original fetch time in Unix seconds, absent in legacy recordings without a timestamp.
     pub fetched: Option<i64>,
     /// Native exact count and selected bounds, when supplied by the provider.

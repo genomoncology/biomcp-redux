@@ -1,6 +1,6 @@
 //! Disclose publisher dataset dates without treating acquisition as publication.
 use crate::{Fetch, Leg, RecordError, record::Recordings};
-use biomcp_types::{SourceNotice, SourceOutcome};
+use biomcp_types::{CopyReceipt, SourceNotice, SourceOutcome};
 use std::{fs, io::Read, path::Path};
 
 impl Leg<'_> {
@@ -14,6 +14,25 @@ impl Leg<'_> {
         };
         let (year, month, _) = civil_date(today);
         (year, month)
+    }
+
+    /// Disclose acquisition of checked responses whose payload has no copy date.
+    pub fn retain_reply_copies(&self) {
+        let mut report = self
+            .report
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut seen = std::collections::BTreeSet::new();
+        report.copies = report
+            .replies
+            .iter()
+            .filter(|reply| seen.insert((reply.identity, reply.fetched)))
+            .map(|reply| CopyReceipt {
+                origin: reply.origin,
+                acquired: reply.fetched,
+                captured: None,
+            })
+            .collect();
     }
 
     /// Retain a native dataset date or timestamp after the adapter identifies its role.
