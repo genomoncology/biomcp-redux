@@ -12,7 +12,7 @@ Variant accepts `--query 'BRAF V600E'` (typed `query`). PGx, biomarker, organiza
 
 Run the command first. Follow refusal guidance and next steps.
 Read help if stuck. Use listed fields.
-Resolve relative docs_url values against https://biomcp.org/reference/commands/.
+Resolve docs_url against https://biomcp.org/reference/commands/.
 [Worked use cases](https://github.com/genomoncology/biomcp/tree/main/skills/use-cases) or `biomcp skill list`.
 Sections are words after the ID. Where a get takes several sections, ask for all you need in one get.
 Stop paging at a page's total. Read its `total` before you report a count or call a list complete.
@@ -39,7 +39,7 @@ Batch gene/protein/article/trial IDs (CLI space/comma, typed `get.id`).
 - `search drug --source openfda-label --application-type nda,bla
   --mechanism-of-action "Janus kinase" --limit 3 --fields name,application_numbers,matched_sentence`.
 - `search drug --indication "pancreatic cancer" --source openfda-label --limit 2`. Literal label matches. Read `total` and follow `next`.
-  Avoid `biomcp search drug --indication "pancreatic cancer" --source openfda-label --limit 50`. Long pages can be clipped.
+  Keep that page small to avoid clipping.
 
 - `search diagnostic --source fda-510k|fda-pma|fda-device-recall`; `search disease --source seer`; `get disease SITE survival|incidence --source seer`.
 - `search article --author "Surname AB" --sort date|citations`; `article citation-evidence CITING CITED --fulltext`.

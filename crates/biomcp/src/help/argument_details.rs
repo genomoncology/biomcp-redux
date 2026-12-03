@@ -1,5 +1,5 @@
 //! Combine schema argument facts, recorded examples and registry source coverage.
-use crate::grammar::paging::help_line;
+use crate::grammar::{SHORT_ENUM_CASE_GUIDANCE, paging::help_line};
 use biomcp_types::{HelpArgument, HelpCommand};
 use std::collections::BTreeSet;
 
@@ -175,7 +175,6 @@ fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String], c
 pub(super) const SOURCE_OPTIONS: &str = "Options apply to every listed source unless noted.";
 pub(super) const LOCAL_OPTIONS: &str =
     "Options are local to the command and independent of source selection.";
-const SHORT_ENUM_CASE_GUIDANCE: &str = "Choices ignore case. Replies use listed spelling.";
 pub(super) fn case_guidance(line: &str) -> Option<&'static str> {
     [crate::grammar::ENUM_CASE_GUIDANCE, SHORT_ENUM_CASE_GUIDANCE]
         .into_iter()

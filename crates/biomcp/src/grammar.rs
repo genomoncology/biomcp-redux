@@ -6,7 +6,7 @@ mod checked_request;
 mod choices;
 mod conflicts;
 mod context;
-pub(crate) use choices::ENUM_CASE_GUIDANCE;
+pub(crate) use choices::{ENUM_CASE_GUIDANCE, SHORT_ENUM_CASE_GUIDANCE};
 mod command_words;
 pub(crate) use command_words::canonical as canonical_command;
 pub(crate) use command_words::cli as command_arguments;

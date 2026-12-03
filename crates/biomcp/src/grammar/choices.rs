@@ -4,6 +4,9 @@ use serde_json::{Map, Value};
 pub(crate) const ENUM_CASE_GUIDANCE: &str =
     "Listed choices accept any letter case; replies use their listed spelling.";
 
+pub(crate) const SHORT_ENUM_CASE_GUIDANCE: &str =
+    "Choices ignore case. Replies use listed spelling.";
+
 pub(super) fn matching<'a>(value: &Value, choices: &'a [Value]) -> Option<&'a Value> {
     let text = value.as_str()?;
     choices.iter().find(|choice| *choice == value).or_else(|| {

@@ -21,8 +21,8 @@ pub(super) fn instructions(
         INSTRUCTIONS.into()
     };
     instructions.push('\n');
-    instructions.push_str(crate::grammar::ENUM_CASE_GUIDANCE);
-    instructions.push_str("\nResolve relative docs_url values against ");
+    instructions.push_str(crate::grammar::SHORT_ENUM_CASE_GUIDANCE);
+    instructions.push_str("\nResolve docs_url against ");
     instructions.push_str(crate::help::COMMAND_REFERENCE);
     instructions.push('.');
     if crate::config::mcp_skills(context.settings) {
