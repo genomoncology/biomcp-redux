@@ -34,3 +34,8 @@ These are items 4–7 of 1373, which the analysis marks as blocking 1.0. 1373 la
 ## Changes
 
 - Changes: the adapters and queries for these routes, and their cases.
+
+## Review notes from 1373
+
+- VariantValidator adds refused records to a count of mapping fields (`crates/biomcp-adapters/src/variantvalidator/normalization.rs:34,51`). A real record holds several mapping fields, so one refused record can understate the total. Count records and fields consistently, with a recorded multi-field case.
+- A wholly malformed list (the entire HPA nTPM map, or a whole Mutalyzer group) is still only a field-level problem. Treat it as refusing every member it held.
