@@ -17,8 +17,8 @@ All top-level settings are optional. [Write config.json](/getting-started/api-ke
 | `ca_bundle` | string | Platform trust roots | `{"ca_bundle":"/etc/ssl/certs/company-root.pem"}` | PEM file of extra trust certificates. See [network settings](/getting-started/api-keys/config-file/#company-networks). |
 | `command_timeout_seconds` | positive integer | 20 | `{"command_timeout_seconds":30}` | Overall command deadline, in seconds. |
 | `disable_sources` | array of strings | `[]` | `{"disable_sources":["noncommercial","licensed"]}` | Source names or supported use groups to exclude. See [source exclusions](/sources/#turn-sources-off). |
-| `drug_approvals_limit` | nonnegative integer | 10 | `{"drug_approvals_limit":20}` | Default page size for drug approval records, from 1 to 50. |
-| `drug_label_bytes` | nonnegative integer | 28672 | `{"drug_label_bytes":24576}` | Total bytes allowed for drug label text in one reply. |
+| `drug_approvals_limit` | positive integer | 10 | `{"drug_approvals_limit":20}` | Default page size for drug approval records, from 1 to 50. |
+| `drug_label_bytes` | positive integer | 28672 | `{"drug_label_bytes":24576}` | Total bytes allowed for drug label text in one reply. |
 | `drug_search_name_limit` | positive integer | 30 | `{"drug_search_name_limit":12}` | Maximum names to consider when widening a drug search. |
 | `format` | `"json"`, `"md"` | json | `{"format":"md"}` | Default CLI reply format. The `--format` flag overrides it. |
 | `hosted_bundle_recheck_seconds` | positive integer | 60 | `{"hosted_bundle_recheck_seconds":120}` | Check for a missing hosted bundle at this interval. |
