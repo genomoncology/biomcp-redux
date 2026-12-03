@@ -102,8 +102,10 @@ fn nci_trial_children_refuse_records_without_refusing_optional_fields() -> Check
                 .card(false)
                 .protocol
                 .secondary_ids
-                .first()
+                .as_deref()
+                .and_then(|ids| ids.first())
                 .ok_or("missing NCT cross-reference")?
+                .identifier
                 .to_string(),
             "nct:NCT04303780"
         );

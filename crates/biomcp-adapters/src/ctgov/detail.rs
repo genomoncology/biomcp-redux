@@ -12,8 +12,8 @@ mod results;
 mod sites;
 use crate::{mapped::Problems, raw::Field};
 use biodata::{
-    Markdown, NctId, StudyType, TrialArm, TrialEligibility, TrialIntervention, TrialOutcome,
-    TrialPhase, TrialProtocol, TrialSex, TrialStatus,
+    CtgovStudyType, CtgovTrialPhase, CtgovTrialStatus, Markdown, NctId, TrialArm, TrialEligibility,
+    TrialIntervention, TrialOutcome, TrialProtocol, TrialSex,
 };
 use biomcp_types::Source;
 use posted::Enrollment;
@@ -153,7 +153,7 @@ struct Identification {
 #[derive(Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Status {
-    overall_status: Option<Field<TrialStatus>>,
+    overall_status: Option<Field<CtgovTrialStatus>>,
     why_stopped: Option<Field<Box<str>>>,
     results_first_post_date_struct: Option<Field<RawDate>>,
     last_update_post_date_struct: Option<Field<RawDate>>,
@@ -171,8 +171,8 @@ pub(in crate::ctgov) struct RawDate {
 #[derive(Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Design {
-    study_type: Option<Field<StudyType>>,
-    phases: Option<Field<Vec<Field<TrialPhase>>>>,
+    study_type: Option<Field<CtgovStudyType>>,
+    phases: Option<Field<Vec<Field<CtgovTrialPhase>>>>,
     enrollment_info: Option<Field<Enrollment>>,
 }
 #[derive(Deserialize)]

@@ -1,7 +1,7 @@
 //! Map registry cross-references into shared trial identifiers.
 use super::Identification;
 use crate::{mapped::Problems, native_text::NativeText, raw::Field};
-use biodata::{Identifier, Text};
+use biodata::{Identifier, Text, TrialIdentifier};
 
 #[derive(serde::Deserialize)]
 pub(super) struct SecondaryId {
@@ -12,10 +12,16 @@ pub(super) struct SecondaryId {
 }
 
 impl Identification {
-    pub(super) fn secondary_ids(&mut self, problems: &mut Problems) -> Box<[Identifier<Text>]> {
+    pub(super) fn secondary_ids(&mut self, problems: &mut Problems) -> Box<[TrialIdentifier]> {
         let organization = problems
             .field("orgStudyIdInfo", self.org_study_id_info.take())
-            .and_then(|id| id.mapped("orgStudyIdInfo", problems));
+            .and_then(|id| {
+                id.mapped(
+                    "orgStudyIdInfo",
+                    Some(biodata::text!("org_study_id")),
+                    problems,
+                )
+            });
         let aliases = problems
             .fields("secondaryIdInfos", self.secondary_id_infos.take())
             .into_vec();
@@ -24,20 +30,28 @@ impl Identification {
             .chain(
                 aliases
                     .into_iter()
-                    .filter_map(|id| id.mapped("secondaryIdInfos", problems)),
+                    .filter_map(|id| id.mapped("secondaryIdInfos", None, problems)),
             )
             .collect()
     }
 }
 
 impl SecondaryId {
-    fn mapped(self, path: &str, problems: &mut Problems) -> Option<Identifier<Text>> {
+    fn mapped(
+        self,
+        path: &str,
+        fallback: Option<Text>,
+        problems: &mut Problems,
+    ) -> Option<TrialIdentifier> {
         let id = problems.required_source_field(&format!("{path}.id"), self.id)?;
         let domain = problems.source_field(&format!("{path}.domain"), self.domain);
         let kind = problems.source_field(&format!("{path}.type"), self.kind);
-        Some(Identifier {
-            namespace: domain.or(kind).into(),
-            id,
+        Some(TrialIdentifier {
+            identifier: Identifier {
+                namespace: domain.or(fallback).or_else(|| kind.clone()).into(),
+                id,
+            },
+            kind,
         })
     }
 }

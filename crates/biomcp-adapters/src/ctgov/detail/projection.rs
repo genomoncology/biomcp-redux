@@ -88,7 +88,7 @@ impl Protocol {
         );
         TrialProtocol {
             id: self.identification_module.nct_id.into(),
-            secondary_ids: self.identification_module.secondary_ids(problems),
+            secondary_ids: Some(self.identification_module.secondary_ids(problems)),
             url: Some(
                 format!(
                     "https://clinicaltrials.gov/study/{}",
@@ -106,7 +106,9 @@ impl Protocol {
                 .iter()
                 .map(|phase| phase.as_str().into())
                 .collect(),
-            study_type: problems.required_field("studyType", design.study_type),
+            study_type: problems
+                .required_field("studyType", design.study_type)
+                .map(|study_type| study_type.as_str().into()),
             conditions: problems
                 .field("conditionsModule", self.conditions_module.take())
                 .map_or_else(Box::default, |v| {

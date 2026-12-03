@@ -3,7 +3,7 @@ use crate::{
     mapped::Problems,
     registry::records::{RecordKind, record_url},
 };
-use biodata::{Identifier, Markdown, TrialProtocol};
+use biodata::{Identifier, Markdown, TrialIdentifier, TrialProtocol};
 use biomcp_types::{NciArmRecord, NciDisease, Problem, ProblemCode, Source};
 
 pub(super) fn protocol(
@@ -27,7 +27,15 @@ pub(super) fn protocol(
     }
     TrialProtocol {
         id: Identifier::new(biodata::text!("nci"), row.nci_id.clone()),
-        secondary_ids: row.nct_id.into_iter().map(Into::into).collect(),
+        secondary_ids: Some(
+            row.nct_id
+                .into_iter()
+                .map(|id| TrialIdentifier {
+                    identifier: id.into(),
+                    kind: None,
+                })
+                .collect(),
+        ),
         title: problems
             .source_field("brief_title", row.brief_title.take())
             .map(|text| text.as_str().into()),

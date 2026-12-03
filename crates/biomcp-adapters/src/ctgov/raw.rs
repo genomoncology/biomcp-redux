@@ -3,7 +3,7 @@ use crate::{
     mapped::{Mapped, Problems},
     raw::Field,
 };
-use biodata::{NctId, PartialDate, Text, TrialPhase, TrialStatus};
+use biodata::{CtgovTrialPhase, CtgovTrialStatus, NctId, PartialDate, Text};
 use biomcp_types::Source;
 
 use super::detail::RawDate;
@@ -112,7 +112,7 @@ struct Identification {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Status {
-    overall_status: Option<Field<TrialStatus>>,
+    overall_status: Option<Field<CtgovTrialStatus>>,
     why_stopped: Option<Field<Box<str>>>,
     start_date_struct: Option<Field<RawDate>>,
     primary_completion_date_struct: Option<Field<RawDate>>,
@@ -134,7 +134,7 @@ struct Updated {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Design {
-    phases: Option<Field<Vec<Field<TrialPhase>>>>,
+    phases: Option<Field<Vec<Field<CtgovTrialPhase>>>>,
     design_info: Option<Field<DesignInfo>>,
 }
 #[derive(Deserialize)]

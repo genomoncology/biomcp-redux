@@ -74,9 +74,9 @@ pub(super) fn render(
             out.problems.push(problem.clone());
         }
     }
-    // Keep standalone cards complete and avoid repeating secondary IDs on section pages.
+    // Omit secondary IDs on section pages. An empty list means the source gave none.
     if !query.sections().is_empty() && !query.sections().contains(&TrialSection::All) {
-        snapshot.detail.card.secondary_ids = Box::default();
+        snapshot.detail.card.secondary_ids = None;
     }
     Ok(TrialCardItem {
         input,
