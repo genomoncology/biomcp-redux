@@ -164,7 +164,7 @@ inventory_trials![
     ),
     source!(
         litsense,
-        "article/litsense/full-window/litsense/68325abd2abb819a17a7f02bdc94cdce1a705f282b312a9712c7e997337d91dd.json",
+        "article/litsense/licensed-subset/litsense/68325abd2abb819a17a7f02bdc94cdce1a705f282b312a9712c7e997337d91dd.json",
         |leg| litsense::search(leg, "xqzvw zzyzxq kinase")
     ),
     source!(
