@@ -36,6 +36,7 @@ fn temporal_property_check_rejects_conflicting_definition_types() -> Result<(), 
 mod values;
 
 use biodata::*;
+use biomcp_types::Article;
 use biomcp_types::*;
 use schemars::{JsonSchema, generate::SchemaSettings};
 use serde_json::Value;
