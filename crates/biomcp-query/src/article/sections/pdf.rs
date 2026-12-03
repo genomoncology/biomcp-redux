@@ -24,9 +24,10 @@ pub(super) fn run<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Outco
             let Some(ArticleResolution::Resolved { card, .. }) = &item.answer else {
                 return None;
             };
-            card.pmid
+            card.identity
+                .pmid()
                 .map(ArticleInput::Pmid)
-                .or_else(|| card.doi.clone().map(ArticleInput::Doi))
+                .or_else(|| card.identity.doi().cloned().map(ArticleInput::Doi))
                 .map(|input| (index, input))
         })
         .collect();
@@ -144,14 +145,17 @@ fn open_text(item: &biomcp_types::ArticleCardItem) -> Option<ArticleInput> {
     let Some(ArticleResolution::Resolved { card, .. }) = &item.answer else {
         return None;
     };
-    if card.pmcid.is_none() && card.europepmc_id.is_none()
+    if card.identity.pmcid().is_none() && card.identity.europepmc_id().is_none()
         || item.sections.as_ref().is_none_or(|s| s.fulltext.is_some())
     {
         return None;
     }
-    card.pmid
-        .map(ArticleInput::Pmid)
-        .or_else(|| card.europepmc_id.clone().map(ArticleInput::EuropePmc))
+    card.identity.pmid().map(ArticleInput::Pmid).or_else(|| {
+        card.identity
+            .europepmc_id()
+            .cloned()
+            .map(ArticleInput::EuropePmc)
+    })
 }
 /// When Semantic Scholar fails, offer one `get article IDS fulltext` step for the
 /// papers whose PMC or Europe PMC copy, and its license, may still be readable.

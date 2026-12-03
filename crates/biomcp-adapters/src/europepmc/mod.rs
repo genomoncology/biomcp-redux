@@ -12,10 +12,10 @@ use crate::{
 pub use access::{Access, access};
 use biodata::{Doi, EuropePmcId, PartialDate, Pmcid, Pmid};
 
+use biodata::ArticleCitation as ArticleHeader;
 use biomcp_fetch::{
     Arg, BadReply, Endpoint, Freshness, KeyUse, Leg, Reply, RequestError, SourceSpec,
 };
-use biomcp_types::ArticleHeader;
 use biomcp_types::{ArticleItem, ArticleKey, ArticleSort, Source};
 pub use core::{core, read};
 mod doi;

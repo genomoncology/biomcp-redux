@@ -18,13 +18,16 @@ pub(in crate::article) fn join(
             continue;
         };
         // Europe PMC owns its core cards even when they carry a related PMID.
-        if card.europepmc_id.is_some() {
+        if card.identity.europepmc_id().is_some() {
             continue;
         }
         let Some(section) = &mut item.sections else {
             continue;
         };
-        if let Some((record, _)) = records.iter().find(|(r, _)| r.article.pmid == card.pmid) {
+        if let Some((record, _)) = records
+            .iter()
+            .find(|(r, _)| r.article.identity.pmid() == card.identity.pmid())
+        {
             let data = record.indexing.clone();
             section.indexing = Some(
                 if data.mesh.is_empty()
@@ -35,7 +38,8 @@ pub(in crate::article) fn join(
                     Section::Empty {
                         source: Source::PubMed,
                         record: card
-                            .pmid
+                            .identity
+                            .pmid()
                             .and_then(|id| biomcp_types::SourceRecord::asked(Some("PMID"), id)),
                     }
                 } else {

@@ -2,34 +2,19 @@ use crate::{
     ComponentLabel, DiseaseGet, DiseaseOntology, DiseaseSearch, DiseaseSection, ResponseBody,
 };
 use biodata::{
-    Attribution, Curie, DiseaseAssociation, DiseaseRelation, DiseaseStatistic, DiseaseSynonym, Text,
+    Attribution, Curie, Disease, DiseaseAssociation, DiseaseRelation, DiseaseStatistic,
+    DiseaseSynonym, Text,
 };
 use serde::{Deserialize, Serialize};
-/// A disease identity whose optional display label never determines record admission.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct DiseaseConcept {
-    /// Source-stated exact identifier.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub id: Option<Curie>,
-    /// Native display label when supplied and valid.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
-    pub label: Option<Text>,
-}
 /// One source candidate without a selected identity.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct DiseaseHeader {
-    /// Native concept and optional exact ID.
-    pub concept: DiseaseConcept,
     /// The explicit queried ontology.
     pub ontology: DiseaseOntology,
-    /// Publisher obsolete flag when supplied.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub obsolete: Option<bool>,
     /// Source record and version.
-    pub attribution: Attribution,
+    #[serde(flatten)]
+    pub disease: Disease,
 }
 /// Exact identity and available pages without hidden enrichment.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -42,27 +27,9 @@ pub struct DiseaseCard {
     /// Native relation proving a source-accepted alternate identifier.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub alias: Option<DiseaseRelation>,
-    /// Native identity and complete primary label.
-    pub concept: DiseaseConcept,
-    /// Complete source definition when supplied.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub definition: Option<Text>,
-    /// Orphadata disorder type when supplied.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
-    pub disorder_type: Option<Text>,
-    /// Publisher obsolete flag.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub obsolete: Option<bool>,
-    /// Publisher alternatives, never an automatic replacement.
-    #[serde(default, skip_serializing_if = "biodata::absent_or_empty")]
-    pub consider: Option<Box<[Curie]>>,
-    /// Publisher explicit replacement identifiers; null preserves no native replacement.
-    #[serde(default)]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub replaced_by: Option<Box<[Curie]>>,
-    /// Publisher record and version.
-    pub attribution: Attribution,
+    /// Native disease content and its attribution.
+    #[serde(flatten)]
+    pub disease: Disease,
     /// Available named sections.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub sections: Box<[DiseaseSection]>,

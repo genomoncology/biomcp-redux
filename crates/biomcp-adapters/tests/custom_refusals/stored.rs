@@ -91,7 +91,10 @@ fn citation_indexing_refusals_preserve_the_article() -> Check {
             row.refusals, expected,
             "citation lost actual indexing refusal"
         );
-        assert_eq!(row.article.pmid.map(|id| id.get()), Some(28944238));
+        assert_eq!(
+            row.article.identity.pmid().map(|id| id.get()),
+            Some(28944238)
+        );
     }
     Ok(())
 }

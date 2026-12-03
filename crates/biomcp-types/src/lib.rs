@@ -165,11 +165,12 @@ pub use query::{OrganizationSearch, OrganizationSource};
 
 mod article;
 
-pub use article::{
-    AbstractPart, Article, ArticleInput, ArticleMatchKind, Correction, CorrectionKind,
-    CorrectionRelation,
+pub use article::{Article, ArticleInput, ArticleMatchKind, Indexing};
+pub use biodata::{
+    AbstractPart, ArticleCitation as ArticleHeader, DiseaseConcept, MeshHeading, MeshQualifier,
+    PublicationRelation as Correction, PublicationRelationDirection as CorrectionRelation,
+    PublicationRelationKind as CorrectionKind, PublicationType,
 };
-pub use article::{ArticleHeader, Indexing, MeshHeading, MeshQualifier, PublicationType};
 
 pub use query::GeneInput;
 pub use response::{GeneHeader, GeneIdentity, GeneResolution, Match, WithdrawnGene};
@@ -188,11 +189,10 @@ pub use query::{
 };
 
 pub use response::{
-    DiseaseAssociationItem, DiseaseCard, DiseaseConcept, DiseaseGenes, DiseaseHeader,
-    DiseaseHierarchy, DiseaseIncidence, DiseasePage, DiseasePhenotypes, DiseasePrevalence,
-    DiseaseSite, DiseaseSites, DiseaseSurvival, DiseaseSynonymItem, DiseaseSynonyms,
-    DiseaseXrefItem, DiseaseXrefs, OrphadataExportAttributions, OrphanetEpidemiology,
-    OrphanetPrevalence,
+    DiseaseAssociationItem, DiseaseCard, DiseaseGenes, DiseaseHeader, DiseaseHierarchy,
+    DiseaseIncidence, DiseasePage, DiseasePhenotypes, DiseasePrevalence, DiseaseSite, DiseaseSites,
+    DiseaseSurvival, DiseaseSynonymItem, DiseaseSynonyms, DiseaseXrefItem, DiseaseXrefs,
+    OrphadataExportAttributions, OrphanetEpidemiology, OrphanetPrevalence,
 };
 mod drug;
 pub use drug::{

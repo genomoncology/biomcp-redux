@@ -5,7 +5,7 @@ use crate::mapped::{Problems, field_text, push_problem};
 use crate::{Mapped, raw::Field};
 use biodata::{PartialDate, Pmid};
 
-use biomcp_types::{ArticleHeader, PublicationType as P};
+use biodata::{ArticleCitation as ArticleHeader, PublicationType as P};
 use biomcp_types::{Problem, Source};
 /// Preserve selected identities when a summary is absent, invalid or mismatched.
 pub(super) fn summaries(reply: Summary, ids: &[Box<str>]) -> Mapped<Vec<ArticleHeader>> {

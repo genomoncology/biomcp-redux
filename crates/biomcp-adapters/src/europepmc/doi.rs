@@ -32,7 +32,7 @@ pub fn by_doi(
         } else {
             core::article(leg, &row.source, &row.id, None)?
         };
-        if card.value.doi.as_ref() != Some(doi) {
+        if card.value.identity.doi() != Some(doi) {
             return Err(bad_reply());
         }
         return Ok(Some((card, metadata)));

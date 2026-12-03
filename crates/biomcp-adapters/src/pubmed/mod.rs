@@ -13,11 +13,11 @@ mod raw;
 use crate::{Mapped, quotas};
 use biodata::Pmid;
 
+use biodata::ArticleCitation as ArticleHeader;
 use biomcp_fetch::{
     Arg, Credential, Endpoint, Freshness, KeyPlace, KeyUse, Leg, RequestError, Secret, SecretName,
     SourceSpec,
 };
-use biomcp_types::ArticleHeader;
 use biomcp_types::{ArticleSort, Source, SourceNotice};
 use std::time::Duration;
 /// Shared NCBI E-utilities policy.
