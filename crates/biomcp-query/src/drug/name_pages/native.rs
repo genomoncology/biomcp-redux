@@ -12,18 +12,21 @@ use std::cmp::Reverse;
 pub(super) fn plain(name: u8, tier: u8, key: String) -> Rank {
     (name, tier, 0, Reverse(0), key)
 }
-pub(super) struct NativePage {
-    pub(super) candidates: Vec<(Rank, DrugHeader)>,
+pub(super) struct NativePage<C> {
+    pub(super) candidates: Vec<C>,
     pub(super) next_offset: Option<u32>,
     pub(super) problems: Vec<biomcp_types::Problem>,
     pub(super) refusals: biomcp_adapters::Refusal,
 }
-pub(super) fn native_names(
+pub(super) fn native_names<C>(
     cx: &Ctx<'_>,
     query: &DrugSearch,
     spec: &'static biomcp_fetch::SourceSpec,
-    mut read: impl FnMut(&biomcp_fetch::Leg<'_>, u32) -> Result<NativePage, biomcp_fetch::RequestError>,
-) -> (Outcome, Vec<(Rank, DrugHeader)>) {
+    mut read: impl FnMut(
+        &biomcp_fetch::Leg<'_>,
+        u32,
+    ) -> Result<NativePage<C>, biomcp_fetch::RequestError>,
+) -> (Outcome, Vec<C>) {
     let mut out = status::empty(biomcp_types::DrugPage::into_reply(query.clone(), None));
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();

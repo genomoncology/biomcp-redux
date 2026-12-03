@@ -20,7 +20,7 @@ pub(in crate::drug) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     get_with_name_state(cx, query).0
 }
 
-/// Also report whether MyChem stopped reading before it settled the name.
+/// Also report whether MyChem left the name unresolved or tied.
 pub(in crate::drug) fn get_with_name_state(cx: &Ctx<'_>, query: &DrugGet) -> (Outcome, bool) {
     let mut unsettled = false;
     let mut out = resolve_parts(cx, std::slice::from_ref(query), &mut unsettled);
@@ -43,13 +43,10 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
     };
     let product = cber::for_query(cx, query);
     let deadline = lookup_deadline(cx);
-    let search = match DrugSearch::named(query.input().clone(), query.source(), 50) {
-        Ok(search) => search,
-        Err(_) => {
-            return vec![status::empty(ReplyData::Usage(UsageError::argument(
-                "input".into(),
-            )))];
-        }
+    let Ok(search) = DrugSearch::named(query.input().clone(), query.source(), 50) else {
+        return vec![status::empty(ReplyData::Usage(UsageError::argument(
+            "input".into(),
+        )))];
     };
     let (mut discovery, mut candidates, mychem) = discover(cx, query, &search, product);
     *unsettled = mychem.as_ref().is_some_and(|names| names.unfinished);

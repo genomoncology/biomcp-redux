@@ -43,8 +43,7 @@ pub(in crate::drug::resolve) fn mychem(
 ) -> (Outcome, MychemNames) {
     let rows = crate::drug::search_names::NAME_ROWS;
     let mut read = Read::default();
-    let mut hits = Vec::new();
-    let (mut out, _) = native_names(cx, query, &mychem::SPEC, |leg, offset| {
+    let (mut out, mut hits) = native_names(cx, query, &mychem::SPEC, |leg, offset| {
         let mapped = mychem::search_names(leg, get.input().as_str(), rows, offset)?;
         let page = mapped.value;
         read.page(offset, &page);
@@ -58,9 +57,8 @@ pub(in crate::drug::resolve) fn mychem(
             && page.received > 0
             && read.rows < NAME_CAP
             && u64::from(read.rows) < read.total;
-        hits.extend(page.matches);
         Ok(NativePage {
-            candidates: Vec::new(),
+            candidates: page.matches,
             next_offset: more.then_some(read.rows),
             problems: mapped.problems,
             refusals: mapped.refusals,
