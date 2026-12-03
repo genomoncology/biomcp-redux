@@ -39,18 +39,24 @@ const bySlug = new Map(all.map((p) => [p.slug, p]));
 const line = (p) => `- [${p.data.title}](${abs(p.twin)}): ${p.data.description}`;
 const spine = product.spine.map((s) => bySlug.get(s)).filter(Boolean);
 const sections = new Map();
+const optional = [];
 for (const p of all) {
   if (spine.includes(p)) continue;
   const top = p.slug.split('/')[0] || 'home';
+  if (top === 'blog' || top === 'archive-0-9') {
+    optional.push(p);
+    continue;
+  }
   const name = product.sectionNames?.[top] ?? top;
   if (!sections.has(name)) sections.set(name, []);
   sections.get(name).push(p);
 }
 let llms = `# ${product.name}\n\n> ${product.description}\n\nVersion ${site.version}. Every page below is Markdown. The full text of every page is in ${abs('/llms-full.txt')}.\n\n## Start here, in order\n\n${spine.map(line).join('\n')}\n`;
 for (const [name, ps] of sections) llms += `\n## ${name}\n\n${ps.map(line).join('\n')}\n`;
+if (optional.length) llms += `\n## Optional\n\n${optional.map(line).join('\n')}\n`;
 fs.writeFileSync(path.join(dist, 'llms.txt'), llms);
 
-const ordered = [...spine, ...[...sections.values()].flat()];
+const ordered = [...spine, ...[...sections.values()].flat(), ...optional];
 fs.writeFileSync(
   path.join(dist, 'llms-full.txt'),
   `# ${product.name} ${site.version}: full documentation\n\n` +
