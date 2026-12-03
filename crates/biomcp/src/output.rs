@@ -7,26 +7,33 @@ pub(crate) fn finish(
     outcome: io::Result<crate::command::Outcome>,
     encoding: Encoding,
 ) -> std::process::ExitCode {
-    let outcome =
-        outcome.or_else(|_| encoding.encode(biomcp_types::ErrorEnvelope::local(), Status::Local));
+    // The envelope stays free of paths; the local cause goes only to stderr.
+    let (outcome, cause) = match outcome {
+        Ok(outcome) => (Ok(outcome), None),
+        Err(error) => (
+            encoding.encode(biomcp_types::ErrorEnvelope::local(), Status::Local),
+            Some(one_line(&error.to_string())),
+        ),
+    };
     match outcome {
-        Ok(outcome) => crate::exit::finish(command(&outcome), outcome.status),
+        Ok(outcome) => crate::exit::finish(command(&outcome, cause.as_deref()), outcome.status),
         Err(error) => crate::exit::finish(Err(error), Status::Local),
     }
 }
 
-fn command(outcome: &crate::command::Outcome) -> io::Result<()> {
+fn command(outcome: &crate::command::Outcome, cause: Option<&str>) -> io::Result<()> {
     let reply = outcome.bytes()?;
     if outcome.status.code() != 0 {
+        let cause = outcome.diagnostic.as_deref().or(cause);
         if matches!(outcome.encoding, Encoding::Markdown) {
             let mut stderr = io::stderr().lock();
             stderr.write_all(reply)?;
-            if let Some(cause) = &outcome.diagnostic {
+            if let Some(cause) = cause {
                 writeln!(stderr, "biomcp: local.failure: {cause}")?;
             }
             return Ok(());
         }
-        let line = match &outcome.diagnostic {
+        let line = match cause {
             Some(cause) => format!("biomcp: local.failure: {cause}\n"),
             None => summary(&serde_json::from_slice(reply)?, outcome.status),
         };

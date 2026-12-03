@@ -36,6 +36,20 @@ pub(super) fn trials() -> Vec<Trial> {
                 "biomcp skill list",
             )
         }));
+        trials.push(trial(
+            format!("cli-errors/local-cause-{format}"),
+            move || {
+                let env = Environment::new()?;
+                reply(
+                    &env,
+                    &["skill", "install", "../outside"],
+                    format,
+                    5,
+                    "local.failure",
+                    "parent traversal",
+                )
+            },
+        ));
     }
     for (name, args) in [
         ("source-pacing", vec!["health", "--source_pacing", "{}"]),
