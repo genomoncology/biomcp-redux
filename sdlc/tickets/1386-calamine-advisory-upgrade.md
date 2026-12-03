@@ -1,6 +1,7 @@
 # 1386 — calamine-advisory-upgrade
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: d992a400d50d5a7d0e2dd01360b0c2635974a35b
 
 Milestone: 10
 
