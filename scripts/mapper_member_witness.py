@@ -55,7 +55,7 @@ def pubmed(binary, folder):
             xml = ET.fromstring(response.read())
         links = [(row.get("RefType"), row.findtext("PMID"))
                  for row in xml.findall(".//CommentsCorrections")]
-        reply = run(binary, ["get", "article", "43035845", "--source", "pubmed"],
+        reply = run(binary, ["get", "article", "43035845"],
                     folder / "pubmed-home")
         def find_corrections(value):
             if isinstance(value, dict):
@@ -65,7 +65,8 @@ def pubmed(binary, folder):
                 return [link for child in value for link in find_corrections(child)]
             return []
         print("PubMed", links, reply["status"], find_corrections(reply), flush=True)
-        return ("ErratumFor", "40635220") in links and not find_corrections(reply)
+        return (("ErratumFor", "40635220") in links and reply["status"] == "complete"
+                and not find_corrections(reply))
     except (OSError, ValueError):
         print("PubMed live witness unavailable", flush=True)
         return False
@@ -117,4 +118,7 @@ def main(binary):
 
 
 if __name__ == "__main__":
+    if sys.argv[2:] == ["pubmed"]:
+        with tempfile.TemporaryDirectory() as scratch:
+            sys.exit(1 if pubmed(sys.argv[1], Path(scratch)) else 2)
     sys.exit(main(sys.argv[1]))
