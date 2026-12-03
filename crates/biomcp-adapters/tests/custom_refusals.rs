@@ -97,7 +97,10 @@ fn nci_trial_children_refuse_records_without_refusing_optional_fields() -> Check
         );
         let trial = page.data.first().ok_or("missing retained trial")?;
         assert_eq!(trial.refusals, expected);
-        assert_eq!(trial.card(false).nct_id.to_string(), "NCT04303780");
+        assert_eq!(
+            trial.card(false).protocol.secondary_ids[0].to_string(),
+            "nct:NCT04303780"
+        );
     }
     Ok(())
 }

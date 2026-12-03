@@ -5,7 +5,7 @@
   },
   "secondary_ids": [
     {
-      "namespace": null,
+      "namespace": "unknown",
       "id": "20190009"
     },
     {

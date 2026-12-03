@@ -46,7 +46,7 @@ pub(super) fn invoke(env: &Environment, args: &[String], exit: i32) -> Result<Va
 }
 
 fn reply(request: &str) -> Result<String, String> {
-    let card = json!(
+    let mut card = json!(
         {"nci_id":"NCI-2026-00001","nct_id":"NCT02296125","brief_title":"Synthetic trial",
         "current_trial_status":"Temporarily Closed to Accrual","phase":"II/III","brief_summary":"Original source summary Ω",
         "diseases":[{"name":"Synthetic disease","nci_thesaurus_concept_id":"C3224"}]}
@@ -54,6 +54,9 @@ fn reply(request: &str) -> Result<String, String> {
     Ok(if request.starts_with("GET /api/v2/trials/NCT02296125 ") {
         card
     } else {
+        card.as_object_mut()
+            .ok_or("synthetic trial is not an object")?
+            .remove("nct_id");
         json!({"total":7,"data":[card]})
     }
     .to_string())
@@ -92,6 +95,7 @@ fn wire() -> Result<(), String> {
         || page.pointer("/result/items/0/status") != Some(&json!("Temporarily Closed to Accrual"))
         || page.pointer("/result/items/0/id")
             != Some(&json!({"namespace": "nci", "id": "NCI-2026-00001"}))
+        || page.pointer("/result/items/0/secondary_ids").is_some()
         || page.pointer("/result/items/0/phases") != Some(&json!(["II/III"]))
     {
         return Err("native NCI status or count changed".into());
