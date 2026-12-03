@@ -13,6 +13,38 @@ const CSV: Format = Format::Csv {
 
 use biomcp_adapters::{clingen, clinvar, fda_signals, gtr};
 
+pub(super) fn ddinter_pairs(
+    fetch: &biomcp_fetch::Fetch,
+    leg: &biomcp_fetch::Leg<'_>,
+    id: &biodata::DrugId,
+    partner: Option<&str>,
+) -> super::Check<impl std::fmt::Debug> {
+    Ok({
+        ddinter::sync(fetch)?;
+        ddinter::interactions(leg, id, partner, 50, 0).map(|mapped| {
+            let pairs = mapped.value.and_then(|value| {
+                let biomcp_types::Section::Data { data, .. } = value.interactions else {
+                    return None;
+                };
+                // Compare the native pair independently of the imported file hash.
+                Some(
+                    data.records
+                        .iter()
+                        .map(|row| {
+                            (
+                                row.anchor().clone(),
+                                row.partner().clone(),
+                                row.level().cloned(),
+                            )
+                        })
+                        .collect::<Vec<_>>(),
+                )
+            });
+            (pairs, mapped.problems, mapped.refusals)
+        })?
+    })
+}
+
 inventory_trials![
     source!(
         cbioportal,
@@ -31,30 +63,7 @@ inventory_trials![
         "drug/ddinter-synthetic/ddinter/ab8a43a5baef4ab68d915b5d00232703730dff6c3205756437e5027d0e8bdf9a.json",
         CSV,
         true,
-        |fetch, leg| {
-            ddinter::sync(fetch)?;
-            ddinter::interactions(leg, &"DDInter9001".parse()?, None, 50, 0).map(|mapped| {
-                let pairs = mapped.value.and_then(|value| {
-                    let biomcp_types::Section::Data { data, .. } = value.interactions else {
-                        return None;
-                    };
-                    // Compare the native pair independently of the imported file hash.
-                    Some(
-                        data.records
-                            .iter()
-                            .map(|row| {
-                                (
-                                    row.anchor().clone(),
-                                    row.partner().clone(),
-                                    row.level().cloned(),
-                                )
-                            })
-                            .collect::<Vec<_>>(),
-                    )
-                });
-                (pairs, mapped.problems, mapped.refusals)
-            })
-        }
+        |fetch, leg| { ddinter_pairs(fetch, leg, &"DDInter9001".parse()?, None) }
     ),
     source!(
         ema,

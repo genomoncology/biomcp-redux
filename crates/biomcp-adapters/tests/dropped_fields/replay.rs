@@ -23,15 +23,18 @@ pub(super) struct Replay {
 }
 
 impl Replay {
+    pub(super) fn open(recording: &str, companions: bool) -> Check<Self> {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/replies");
+        Self::open_at(&root, recording, companions)
+    }
+
     #[expect(
         clippy::disallowed_methods,
         reason = "Open retained captures and prepare an isolated replay directory for the adapter"
     )]
-    pub(super) fn open(recording: &str, companions: bool) -> Check<Self> {
+    pub(super) fn open_at(root: &Path, recording: &str, companions: bool) -> Check<Self> {
         let path = Path::new(recording);
-        let file = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../tests/replies")
-            .join(path);
+        let file = root.join(path);
         let mut record: Value = serde_json::from_slice(&fs::read(&file)?)?;
         let source_id = serde_json::from_value(
             record

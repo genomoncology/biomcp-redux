@@ -124,6 +124,7 @@ fn trial(name: &str, run: impl FnOnce() -> Check + Send + 'static) -> Trial {
 pub(super) fn trials() -> Vec<Trial> {
     let mut cases = sources::trials();
     cases.extend(bundles::trials());
+    cases.extend(private::trials());
     cases.extend(auxiliary::requests().into_iter().map(|(_, trial)| trial));
     cases.extend([
         trial("alphagenome", protobuf::alphagenome),
@@ -140,6 +141,7 @@ mod auxiliary;
 mod bundles;
 mod documents;
 mod local;
+mod private;
 mod protobuf;
 mod sources;
 
