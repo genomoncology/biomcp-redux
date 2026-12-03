@@ -1,6 +1,7 @@
 # 1390 — suspect-search-too-broad-is-not-absent
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 49a226c436ce405bb05e9a0956ec79b241ead750
 
 Milestone: 10
 

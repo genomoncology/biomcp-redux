@@ -1,14 +1,31 @@
 feature: adverse-event-search
-story: A suspect-role search over BioMCP's FAERS candidate cap explains which dates can narrow the result.
-live_check: Recorded tafasitamab search with the FAERS candidate page reduced to report identities.
+story: An over-cap FAERS suspect search reports its candidate total and gives a date-bounded call that returns reports.
+live_check: Recorded Brukinsa and zanubrutinib suspect-role receipt-date searches.
 replay: adverse-event/faers-suspect-cap
 steps:
-  - run: [search, adverse-event, tafasitamab, --drug-role, suspect]
-    exit: 1
+  - run: [search, adverse-event, Brukinsa, --drug-role, suspect]
     expect:
-      /status: absent
+      /status: partial
       /sources/0/source: faers
-      /sources/0/state: skipped
-      /sources/0/reason: out-of-scope
-      /sources/0/notices/*/message: {includes: "FAERS suspect-role searches can check at most 100 candidate reports. Narrow the receipt date range with --received-from and --received-to."}
-      "": {omits: [next, result, page]}
+      /sources/0/count: 4583
+      /sources/0/notices/*/message: {includes: "FAERS returned 4583 candidates. This suspect-role search is too broad because BioMCP can check at most 100 candidate reports."}
+      /next/0/kind: configure
+      /next/0/args: {includes_all_of: [Brukinsa, --drug-role, suspect, --received-from, --received-to]}
+      "": {omits: [result, page]}
+  - follow: configure
+    expect:
+      /status: complete
+      /query/received_from: "2026-09-30"
+      /query/received_to: "2026-09-30"
+      /page/returned: 5
+      /page/total: 5
+  - run: [search, adverse-event, Brukinsa, --drug-role, suspect, --received-from, "2026-09-01", --received-to, "2026-09-10", --limit, "100"]
+    expect:
+      /status: complete
+      /page/returned: 34
+      /page/total: 34
+  - run: [search, adverse-event, zanubrutinib, --drug-role, suspect, --received-from, "2026-09-01", --received-to, "2026-09-10", --limit, "100"]
+    expect:
+      /status: complete
+      /page/returned: 34
+      /page/total: 34
