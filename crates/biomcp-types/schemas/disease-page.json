@@ -260,39 +260,14 @@
       "properties": {
         "attribution": {
           "$ref": "#/$defs/Reply_Attribution",
-          "description": "Publisher record and version."
+          "description": "Source record and version."
         },
         "concept": {
           "$ref": "#/$defs/Reply_DiseaseConcept",
-          "description": "Native identity and complete primary label."
-        },
-        "consider": {
-          "description": "Publisher alternatives, never an automatic replacement.",
-          "items": {
-            "$ref": "#/$defs/Reply_Curie"
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "definition": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Complete source definition when supplied."
-        },
-        "disorder_type": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Orphadata disorder type when supplied."
+          "description": "Native concept and optional exact ID."
         },
         "obsolete": {
-          "description": "Publisher obsolete flag.",
+          "description": "Publisher obsolete flag when supplied.",
           "type": [
             "boolean",
             "null"
@@ -301,21 +276,11 @@
         "ontology": {
           "$ref": "#/$defs/Reply_DiseaseOntology",
           "description": "The explicit queried ontology."
-        },
-        "replaced_by": {
-          "description": "Publisher explicit replacement identifiers; null preserves no native replacement.",
-          "items": {
-            "$ref": "#/$defs/Reply_Curie"
-          },
-          "type": [
-            "array",
-            "null"
-          ]
         }
       },
       "required": [
-        "ontology",
         "concept",
+        "ontology",
         "attribution"
       ],
       "type": "object"

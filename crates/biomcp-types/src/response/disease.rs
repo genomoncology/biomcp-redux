@@ -2,19 +2,35 @@ use crate::{
     ComponentLabel, DiseaseGet, DiseaseOntology, DiseaseSearch, DiseaseSection, ResponseBody,
 };
 use biodata::{
-    Attribution, Curie, Disease, DiseaseAssociation, DiseaseRelation, DiseaseStatistic,
-    DiseaseSynonym, Text,
+    Attribution, Curie, Disease, DiseaseAssociation, DiseaseConcept, DiseaseRelation,
+    DiseaseStatistic, DiseaseSynonym, Text,
 };
 use serde::{Deserialize, Serialize};
 /// One source candidate without a selected identity.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct DiseaseHeader {
+    /// Native concept and optional exact ID.
+    pub concept: DiseaseConcept,
     /// The explicit queried ontology.
     pub ontology: DiseaseOntology,
+    /// Publisher obsolete flag when supplied.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub obsolete: Option<bool>,
     /// Source record and version.
-    #[serde(flatten)]
-    pub disease: Disease,
+    pub attribution: Attribution,
+}
+
+impl DiseaseHeader {
+    /// Project the publisher record into the fields available in search.
+    pub fn from_record(disease: Disease, ontology: DiseaseOntology) -> Self {
+        Self {
+            concept: disease.concept,
+            ontology,
+            obsolete: disease.obsolete,
+            attribution: disease.attribution,
+        }
+    }
 }
 /// Exact identity and available pages without hidden enrichment.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
