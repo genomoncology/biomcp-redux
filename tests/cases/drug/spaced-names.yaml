@@ -23,6 +23,16 @@
       "max_bytes": 3000
     },
     {
+      "run": ["get", "drug", "metamizole sodium", "approvals", "--source", "drugsfda"],
+      "exit": 1,
+      "expect": {
+        "/status": "absent",
+        "/query/input": "metamizole sodium",
+        "/query/section": ["approvals"],
+        "/query/source": "drugsfda"
+      }
+    },
+    {
       "run": [
         "get",
         "drug",
