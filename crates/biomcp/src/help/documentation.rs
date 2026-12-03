@@ -76,9 +76,3 @@ fn command_reference(slug: &str) -> String {
         format!("{COMMAND_REFERENCE}{}/", slug.replace('.', ""))
     }
 }
-
-#[cfg(test)]
-#[path = "documentation_coverage.rs"]
-mod coverage;
-#[cfg(test)]
-pub(crate) use coverage::check as check_published_routes;

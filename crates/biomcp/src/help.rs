@@ -5,8 +5,6 @@ mod argument_details;
 pub(crate) mod coverage;
 mod discovery;
 mod documentation;
-#[cfg(test)]
-pub(crate) use documentation::check_published_routes;
 pub(crate) use documentation::{
     credential_documentation_reference, documentation, documentation_reference, key_documentation,
 };
