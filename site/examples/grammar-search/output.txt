@@ -3,8 +3,8 @@
   "args": [
     "get",
     "variant",
-    "chr7:g.140453136A>T",
+    "chr7:g.140753336A>T",
     "--build",
-    "GRCh37"
+    "GRCh38"
   ]
 }

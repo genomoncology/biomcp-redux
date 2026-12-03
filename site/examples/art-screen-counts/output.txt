@@ -1,5 +1,5 @@
-4	--variant 'BRAF V600E'
-10	--variant 'V600'
-28	--gene BRAF
-98	--criteria 'BRAF'
-486	(condition and status only)
+10	--variant 'BRAF V600E'
+31	--variant 'V600'
+25	--gene BRAF
+93	--criteria 'BRAF'
+476	(condition and status only)

@@ -7,13 +7,13 @@
   },
   {
     "source": "mygene",
-    "use": "restricted",
-    "state": "skipped",
-    "reason": "disabled"
+    "use": "open",
+    "state": "ok",
+    "reason": null
   },
   {
     "source": "oncokb",
-    "use": "restricted",
+    "use": "licensed",
     "state": "skipped",
     "reason": "disabled"
   }

@@ -1,7 +1,6 @@
 {
   "ids": [
-    "rs121913530",
-    "clinvar:12578"
+    "rs2135806200"
   ],
-  "next": "get variant chr12:g.25398285C>A --build GRCh37"
+  "next": "get variant chr12:g.25245351C>A --build GRCh38"
 }

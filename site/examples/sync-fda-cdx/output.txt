@@ -1,8 +1,9 @@
 {
   "status": "complete",
   "result": {
-    "rows": 241,
-    "bytes": 178564
+    "rows": 244,
+    "bytes": 180999,
+    "downloaded_bytes": 180999
   },
   "sources": [
     {

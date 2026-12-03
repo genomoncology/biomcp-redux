@@ -17,6 +17,11 @@
       "reason": null
     },
     {
+      "source": "drugcentral",
+      "state": "ok",
+      "reason": null
+    },
+    {
       "source": "gtopdb",
       "state": "ok",
       "reason": null
@@ -28,6 +33,11 @@
     },
     {
       "source": "ndc",
+      "state": "ok",
+      "reason": null
+    },
+    {
+      "source": "openfda-xref",
       "state": "ok",
       "reason": null
     }

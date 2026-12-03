@@ -1,8 +1,13 @@
 {
-  "status": "partial",
+  "status": "complete",
   "sources": [
     {
       "source": "myvariant",
+      "state": "ok",
+      "reason": null
+    },
+    {
+      "source": "car",
       "state": "ok",
       "reason": null
     },

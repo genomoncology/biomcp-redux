@@ -4,9 +4,11 @@
     "mychem",
     "drugbank-open",
     "chembl",
+    "drugcentral",
     "gtopdb",
     "unii",
-    "ndc"
+    "ndc",
+    "openfda-xref"
   ],
   "drug": {
     "id": "FVICRBSEYSHKFY-JYQNNKODSA-N",

@@ -1,18 +1,18 @@
 {
-  "status": "partial",
+  "status": "complete",
   "sources": [
     {
       "source": "fda-cdx",
       "state": "ok",
-      "reason": "unsupported"
+      "reason": null
     }
   ]
 }
 {
-  "diagnostic": "Guardant360 CDx (Guardant Health, Inc.)",
-  "indication": "Colorectal Cancer (CRC) - Plasma"
+  "diagnostic": null,
+  "indication": null
 }
 {
-  "diagnostic": "cobas 4800 BRAF V600 Mutation Test (Roche Molecular Syst…",
-  "indication": "Melanoma - Tissue"
+  "diagnostic": null,
+  "indication": null
 }

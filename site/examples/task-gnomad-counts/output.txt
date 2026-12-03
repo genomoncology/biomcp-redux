@@ -1,5 +1,5 @@
 {
-  "status": "partial",
+  "status": "complete",
   "variant": "10-112998590-C-T",
   "release": "4.1.0",
   "genome": {

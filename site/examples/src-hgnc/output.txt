@@ -14,7 +14,7 @@
   "name": "B-Raf proto-oncogene, serine/threonine kinase"
 }
 {
-  "hgnc_id": "HGNC:43877",
-  "symbol": "BANCR",
-  "name": "BRAF-activated non-protein coding RNA"
+  "hgnc_id": "HGNC:379",
+  "symbol": "AKAP9",
+  "name": "A-kinase anchoring protein 9"
 }

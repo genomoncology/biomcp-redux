@@ -15,11 +15,11 @@
 }
 {
   "pmid": "35402264",
-  "cited_by": 683,
+  "cited_by": 701,
   "title": "PI3K/Akt/mTOR Pathway and Its Role in Cancer Thera…"
 }
 {
   "pmid": "34175443",
-  "cited_by": 647,
+  "cited_by": 670,
   "title": "Attacking the PI3K/Akt/mTOR signaling pathway for …"
 }

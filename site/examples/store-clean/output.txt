@@ -1,5 +1,3 @@
-**query:** null
-
 ## Result
 
 **files:** 0

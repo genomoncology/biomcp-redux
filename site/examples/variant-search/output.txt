@@ -1,5 +1,16 @@
 {
   "ids": [
+    "rs121913377"
+  ],
+  "genes": [
+    "BRAF"
+  ],
+  "hgvs": [
+    "null chr7:g.140753335_140753336delinsTT"
+  ]
+}
+{
+  "ids": [
     "rs113488022",
     "clinvar:13961"
   ],
@@ -7,6 +18,6 @@
     "BRAF"
   ],
   "hgvs": [
-    "GRCh37 chr7:g.140453136A>T"
+    "GRCh38 chr7:g.140753336A>T"
   ]
 }

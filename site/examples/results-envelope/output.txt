@@ -1,5 +1,5 @@
 {
-  "schema": "biomcp.trial-page/14",
+  "schema": "biomcp.trial-page/18",
   "status": "complete",
   "query": {
     "condition": [
@@ -12,18 +12,21 @@
     {
       "source": "ctgov",
       "use": "attribution",
-      "terms": "ClinicalTrials.gov attribution and source processi…",
-      "terms_url": "https://clinicaltrials.gov/about-site/terms-conditions",
       "state": "ok",
-      "count": 3783,
+      "count": 3791,
       "retrieved_count": 2,
       "notices": [
         {
+          "kind": "registry-release",
+          "data_date": "2026-12-03T10:00:05Z",
+          "message": "Separate registry release check reported 2026-12-03T10:00:05Z."
+        },
+        {
           "kind": "request-guidance",
-          "data_date": "2026-11-09T10:00:05Z",
-          "message": "Publisher dataset date: 2026-11-09T10:00:05Z. This is distinct from retrieval and record event dates."
+          "message": "Trial NCT01245556: interventions omitted: 1; read all registered interventions with biomcp get trial NCT01245556 arms."
         }
-      ]
+      ],
+      "terms": null
     }
   ],
   "next": [
@@ -37,7 +40,7 @@
         "--limit",
         "2",
         "--next-page",
-        "ZVNj7o2Elu8o3lpyBYqp6rLumpOQJJxubfOn0A",
+        "biomcp:ctgov-page:v1:5544639cebdf7f46c3f39654d1ce438017c0eb63e7ee2beb3be005472aac5d2d",
         "--offset",
         "2"
       ]

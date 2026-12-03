@@ -3,6 +3,6 @@
   "title": "B-Raf proto-oncogene, serine/threonine kinase"
 }
 {
-  "id": "gene HGNC:43877",
-  "title": "BRAF-activated non-protein coding RNA"
+  "id": "gene HGNC:379",
+  "title": "A-kinase anchoring protein 9"
 }

@@ -1,4 +1,4 @@
-total: 1409
-RBMX	biolink:has_phenotype	Seizure
-TBL1XR1	biolink:has_phenotype	Seizure
-TBK1	biolink:has_phenotype	Seizure
+total: 2631
+PDE4D	biolink:has_phenotype	Seizure
+MTRR	biolink:has_phenotype	Seizure
+TARS2	biolink:has_phenotype	Seizure

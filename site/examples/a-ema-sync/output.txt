@@ -1,7 +1,9 @@
 {
   "status": "complete",
   "result": {
-    "rows": 2754,
-    "bytes": 6795904
+    "data_date": "2026-12-03T06:02:44Z",
+    "rows": 3358,
+    "bytes": 7555935,
+    "downloaded_bytes": 7555935
   }
 }

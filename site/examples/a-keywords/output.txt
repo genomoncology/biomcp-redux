@@ -7,5 +7,5 @@
     "mutation",
     "prognisis"
   ],
-  "mesh": []
+  "mesh": null
 }

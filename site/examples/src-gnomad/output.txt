@@ -19,7 +19,7 @@
     {
       "source": "oncokb",
       "state": "skipped",
-      "reason": "no_key"
+      "reason": "disabled"
     }
   ]
 }

@@ -18,6 +18,6 @@
   "title": "BRAF V600E Mutation in Ameloblastoma: A Systematic Revie…"
 }
 {
-  "pmid": "41368991",
-  "title": "BRAF V600E in thyroid cancer: navigating prognostic unce…"
+  "pmid": "36582791",
+  "title": "Resistance mechanisms in BRAF(V600E) paediatric high-gra…"
 }

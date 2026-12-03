@@ -1,5 +1,11 @@
 ## Next
 
+**page:**
+
+```sh
+biomcp search gene BRAF --limit 3 --offset 3
+```
+
 **disambiguate:**
 
 ```sh
@@ -12,7 +18,7 @@ biomcp get gene HGNC:1097
 
 **returned:** 3
 
-**total:** 3
+**total:** 4
 
 ## Query
 
@@ -29,13 +35,13 @@ biomcp get gene HGNC:1097
 | Symbol | Name | Hgnc id | Location | Status | Locus group | Kind | Text |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | BRAF | B-Raf proto-oncogene, serine/threonine kinase | HGNC:1097 | 7q34 | approved | protein\_coding | symbol | BRAF |
-| BANCR | BRAF-activated non-protein coding RNA | HGNC:43877 |  | approved | non\_coding\_rna |  |  |
-| BRAFP1 | BRAF pseudogene 1 | HGNC:18615 | Xq13.3 | approved | pseudogene |  |  |
+| AKAP9 | A-kinase anchoring protein 9 | HGNC:379 | 7q21.2 | approved | protein\_coding |  |  |
+| BANCR | BRAF-activated non-protein coding RNA | HGNC:43877 | 9q21.11-q21.12 | approved | non\_coding\_rna |  |  |
 
 ## Sources
 
-| Source | State | Terms | Terms url | Use |
-| --- | --- | --- | --- | --- |
-| hgnc | ok | CC0 1.0 | https://www.genenames.org/about/license/ | open |
+| Source | State | Use |
+| --- | --- | --- |
+| hgnc | ok | open |
 
 **status:** complete

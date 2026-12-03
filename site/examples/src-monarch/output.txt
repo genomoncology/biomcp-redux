@@ -9,10 +9,10 @@
   ]
 }
 {
-  "gene": "BAP1",
+  "gene": "ACD",
   "disease": "familial melanoma"
 }
 {
-  "gene": "MITF",
+  "gene": "TERF2IP",
   "disease": "familial melanoma"
 }

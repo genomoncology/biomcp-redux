@@ -1,5 +1,5 @@
 {
-  "status": "partial",
+  "status": "complete",
   "sources": [
     {
       "source": "car",
@@ -11,10 +11,9 @@
     }
   ],
   "problems": [
-    "car representations.allele",
     "car representations.build",
-    "car representations.chromosome",
-    "car representations.expression"
+    "car representations.expression",
+    "gnomad joint.dataset_version"
   ],
   "dataset": "gnomad_r4",
   "exome": {

@@ -1,3 +1,4 @@
+biomcp: offline: Try biomcp sync gtr.
 {
   "status": "complete",
   "sources": [
