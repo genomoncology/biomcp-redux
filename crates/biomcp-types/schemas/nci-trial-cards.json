@@ -2540,7 +2540,7 @@
           "$ref": "#/$defs/Reply_Text",
           "description": "Native identifier value, with its original scalar type and precision."
         },
-        "kind": {
+        "id_type": {
           "anyOf": [
             {
               "$ref": "#/$defs/Reply_Text"
@@ -2881,7 +2881,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.nci-trial-cards/11",
+  "$id": "biomcp.nci-trial-cards/12",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -2958,7 +2958,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.nci-trial-cards/11",
+      "const": "biomcp.nci-trial-cards/12",
       "type": "string"
     },
     "sources": {
