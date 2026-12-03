@@ -341,7 +341,7 @@ fn field_admission() -> Result<(), String> {
         ("gene-strand", "genes.0.strand", "gene/strand"),
     ] {
         let fixture = fixture(changed_messages(mode), 200)?;
-        let env = environment(&fixture)?;
+        let env = configured_environment(&fixture, true)?;
         let args = [
             "get",
             "variant",
@@ -352,6 +352,25 @@ fn field_admission() -> Result<(), String> {
         ]
         .map(str::to_owned);
         let reply = invoke(&env, &args, 0)?;
+        let expected_status = if matches!(mode, "track" | "gene") {
+            "partial"
+        } else {
+            "complete"
+        };
+        let request = super::mcp::request(
+            json!(1),
+            "tools/call",
+            json!({"name":"variant","arguments":{"action":"get","get":{
+                "id":"CA123643","section":["alphagenome"],"section_limit":1
+            }}}),
+        );
+        let frames = super::mcp::exchange(&env, &[request])?;
+        let typed = super::mcp::one_value(&frames[0]["result"])?;
+        for response in [&reply, &typed] {
+            if response.get("status") != Some(&json!(expected_status)) {
+                return Err(format!("{mode} reported status {}", response["status"]));
+            }
+        }
         let scorer = format!("{SECTION}/data/scorers/0");
         let expected = format!("scorers.0.{field}");
         let problems = reply
@@ -396,12 +415,16 @@ fn field_admission() -> Result<(), String> {
     Ok(())
 }
 fn environment(fixture: &support::Fixture) -> Result<Environment, String> {
+    configured_environment(fixture, false)
+}
+fn configured_environment(fixture: &support::Fixture, typed: bool) -> Result<Environment, String> {
     let env = Environment::new().map_err(|e| e.to_string())?;
     let ca = env.root().join("ca.pem");
     std::fs::write(&ca, &fixture.certificate).map_err(|e| e.to_string())?;
     env.config(
         &json!({"proxy":format!("http://{}",fixture.address), "ca_bundle":ca,
-        "keys":{"alphagenome_api_key":KEY}}),
+        "keys":{"alphagenome_api_key":KEY},
+        "mcp_tool_mode": if typed { "typed" } else { "single" }}),
     )
     .map_err(|e| e.to_string())?;
     Ok(env)
