@@ -237,9 +237,15 @@ class GateStages(unittest.TestCase):
                     (['tests/replies/trial/gene/hgnc/reply.json'], hgnc, [cargo_line(hgnc)]),
                     (['tests/replies/article/edges/live/pubmed/a.json', 'tests/fixtures/drug/civic/a.body'],
                      f'{article},{native}', [cargo_line(article), cargo_line(native)]),
+                    (['tests/cases/gene/hgnc.yaml'], f'{help_proof},{native}',
+                     [cargo_line(help_proof), cargo_line(native)]),
                     *[([path], help_proof, [cargo_line(help_proof)]) for path in (
-                        'tests/cases/gene/hgnc.yaml', 'skills/SKILL.md', 'docs/reference/commands.md',
+                        'skills/SKILL.md', 'docs/reference/commands.md',
                         'docs/reference/source-pacing.md', 'docs/recipes.md')],
+                    *[([path], 'all', [every]) for path in (
+                        '.cargo/config.toml', 'crates/biomcp/Cargo.toml', 'crates/biomcp/build.rs',
+                        'scripts/changed_tool_proofs.py', 'sdlc/features.md', 'Cargo.toml',
+                        'rust-toolchain', 'rust-toolchain.toml')],
                     (['tests/fixtures/drug/civic/caf\u00e9 \u00e9.body'], native, [cargo_line(native)]),
                     (['crates/biomcp-adapters/src/ctgov/search.rs'], 'all', [every]),
                     (['crates/biomcp-adapters/src/gtr/map.rs'], 'all', [every]),

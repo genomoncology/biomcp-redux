@@ -9,7 +9,7 @@ Every proof runs product code, so every proof is selected by a change to product
 (crates/biomcp/src/, crates/biomcp-types/, crates/biomcp-query/, crates/biomcp-fetch/,
 crates/biomcp-adapters/), to the case runner and proof code (crates/biomcp/tests/,
 crates/biomcp/Cargo.toml, crates/biomcp/build.rs, crates/biomcp/build/,
-crates/biomcp-test-support/), the
+crates/biomcp-test-support/, and sdlc/features.md, which the proof binary embeds), the
 Makefile that names the proof command, this script, or the workspace manifest, lock file,
 toolchain or .cargo/. Which adapters a proof reaches is not listed by hand, because such a
 list drifts. 0944 left the two slowest proofs out of product changes; 0960 made them fast,
@@ -17,7 +17,8 @@ so none is left out.
 
 Files outside product code that a proof reads, or that the binary's build script embeds,
 add the proofs that read them (PROOF_INPUTS): recorded HGNC, gene search and article
-replies, the CIViC fixtures, and skills/, tests/cases/ and the embedded docs.
+replies, the CIViC fixtures, and skills/, tests/cases/ and the embedded docs. The native
+evidence proof discovers and checks the whole tests/cases/ catalog, so tests/cases/ selects it too.
 Every other path, such as other tests/replies/ data, docs and scripts,
 selects no proof. When no base can be found it runs every proof rather than none.
 """
@@ -30,7 +31,7 @@ EVERY = ''
 WORKSPACE_FILES = ('Cargo.toml', 'Cargo.lock', 'rust-toolchain', 'rust-toolchain.toml', 'Makefile')
 EVERY_INPUTS = ('.cargo/', 'crates/biomcp/tests/', 'crates/biomcp/Cargo.toml', 'crates/biomcp/build.rs',
                 'crates/biomcp/build/', 'crates/biomcp-test-support/', 'scripts/changed_tool_proofs.py',
-                'crates/biomcp/src/',
+                'crates/biomcp/src/', 'sdlc/features.md',
                 'crates/biomcp-types/', 'crates/biomcp-query/', 'crates/biomcp-fetch/', 'crates/biomcp-adapters/')
 HELP = 'schema-discovery/catalog-and-help-reply-discovery'
 NATIVE = 'schema-discovery/persistent-native-evidence'
@@ -40,7 +41,7 @@ PROOF_INPUTS = {
     'tests/replies/gene/main/': ('schema-discovery/recorded-reply-accepts-future-fields-and-enum-names',),
     'tests/replies/article/edges/live/': ('article-semantic-sections/',),
     'tests/fixtures/drug/civic/': (NATIVE,),
-    'skills/': (HELP,), 'tests/cases/': (HELP,), 'docs/reference/commands.md': (HELP,),
+    'skills/': (HELP,), 'tests/cases/': (HELP, NATIVE), 'docs/reference/commands.md': (HELP,),
     'docs/reference/source-pacing.md': (HELP,), 'docs/recipes.md': (HELP,),
 }
 
