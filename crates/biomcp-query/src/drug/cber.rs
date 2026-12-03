@@ -69,10 +69,22 @@ fn missing(cx: &Ctx<'_>, product: CberProduct, label: bool, out: &mut Outcome) {
 
 pub(super) fn disclose(cx: &Ctx<'_>, product: CberProduct, label_missing: bool, out: &mut Outcome) {
     let mut source = biomcp_adapters::registry::outcome(SOURCE, SourceStatus::Ok);
+    let captured = match purple_book::cber_capture_date() {
+        Ok(date) => Some(date),
+        Err(_) => {
+            out.problems.push(biomcp_types::Problem {
+                source: SOURCE,
+                record: None,
+                field: "capture_date".into(),
+                code: biomcp_types::ProblemCode::ValueUnknown,
+            });
+            None
+        }
+    };
     source.copies.push(CopyReceipt {
         origin: CopyOrigin::Bundled,
         acquired: None,
-        captured: Some(product.captured),
+        captured,
     });
     let mut message = format!(
         "Drugs@FDA excludes products regulated by FDA’s Center for Biologics Evaluation and Research (CBER). Purple Book record: {}",

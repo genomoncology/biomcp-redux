@@ -1,6 +1,6 @@
 //! Dated FDA Purple Book snapshots from bundled public data or manual CSV imports.
 mod cber;
-pub use cber::{CberProduct, cber_product};
+pub use cber::{CberProduct, cber_capture_date, cber_product};
 mod dates;
 pub(crate) mod decl;
 mod decode;

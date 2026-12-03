@@ -1,13 +1,25 @@
 //! The monthly CSV omits the regulating center. The advanced search table publishes it.
-use biomcp_types::DrugNameMatch;
+use biomcp_fetch::BadReply;
+use biomcp_types::{DrugNameMatch, PartialDate};
+
+const TABLE: &str = include_str!("cber.tsv");
+
+/// Date the shipped advanced-search results were captured.
+pub fn cber_capture_date() -> Result<PartialDate, BadReply> {
+    TABLE
+        .lines()
+        .next()
+        .and_then(|line| line.strip_prefix("# captured "))
+        .ok_or(BadReply)?
+        .parse()
+        .map_err(|_| BadReply)
+}
 
 /// A product listed under CBER in FDA's Purple Book.
 #[derive(Clone, Copy, Debug)]
 pub struct CberProduct {
     /// FDA's six-digit BLA number.
     pub number: &'static str,
-    /// Date the shipped advanced-search results were captured.
-    pub captured: biodata::PartialDate,
     /// Proprietary name when it identifies this center.
     pub brand: &'static str,
     /// Proper name when it identifies this center.
@@ -27,16 +39,11 @@ impl CberProduct {
 
 /// Resolve an exact published name to one CBER licence, preferring the proprietary name.
 pub fn cber_product(name: &str) -> Option<CberProduct> {
-    let mut lines = include_str!("cber.tsv").lines();
-    let Ok(captured) = lines.next()?.strip_prefix("# captured ")?.parse() else {
-        return None;
-    };
-    let rows = lines.filter_map(|line| {
+    let rows = TABLE.lines().filter_map(|line| {
         let (number, names) = line.split_once('\t')?;
         let (brand, proper) = names.split_once('\t')?;
         Some(CberProduct {
             number,
-            captured,
             brand,
             proper,
         })
