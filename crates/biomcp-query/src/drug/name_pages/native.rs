@@ -72,12 +72,18 @@ pub(in crate::drug::resolve) fn fda(
     query: &DrugSearch,
     approvals: bool,
 ) -> (Outcome, Vec<(Rank, DrugHeader)>) {
-    native_names(
+    let mut pages = biomcp_adapters::drugsfda::NamePages::default();
+    let mut agreed = true;
+    let (out, mut candidates) = native_names(
         cx,
         query,
         &biomcp_adapters::drugsfda::SPEC,
         |leg, offset| {
             let page = biomcp_adapters::drugsfda::search_names(leg, name, 50, offset)?;
+            agreed = pages.agree(&page);
+            if !agreed {
+                return Err(biomcp_fetch::bad_reply(query.source().source(), Some(200)));
+            }
             let next = offset + page.records.len() as u32;
             Ok(NativePage {
                 candidates: page
@@ -98,7 +104,11 @@ pub(in crate::drug::resolve) fn fda(
                 refusals: page.refusals,
             })
         },
-    )
+    );
+    if !agreed {
+        candidates.clear();
+    }
+    (out, candidates)
 }
 pub(in crate::drug::resolve) fn label(
     cx: &Ctx<'_>,

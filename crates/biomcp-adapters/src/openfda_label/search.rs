@@ -2,6 +2,7 @@
 //! Native application numbers remain exact, separate from brand or ingredient identity.
 //! Publisher fields: <https://open.fda.gov/apis/drug/label/searchable-fields/>.
 use super::{Page, literal, page};
+use crate::openfda::PageAgreement;
 use biodata::{DrugId, Text};
 use biomcp_fetch::{Leg, RequestError};
 mod expanded;
@@ -78,6 +79,8 @@ pub fn search_names(leg: &Leg<'_>, name: &Text) -> Result<Vec<Page>, RequestErro
         format!("openfda.brand_name:{name} OR openfda.generic_name:{name}")
     };
     let first = choice_fields(page(leg, &selector, NAME_PAGE, 0, None)?);
+    let mut agreement = PageAgreement::default();
+    check_name_page(&mut agreement, &first)?;
     let Some(next) = first.window.next_offset() else {
         return Ok(vec![first]);
     };
@@ -90,9 +93,27 @@ pub fn search_names(leg: &Leg<'_>, name: &Text) -> Result<Vec<Page>, RequestErro
     for found in leg.batch(&offsets, |child, offset| {
         page(child, &selector, NAME_PAGE, *offset, None).map(choice_fields)
     }) {
-        pages.push(found?);
+        let found = found?;
+        check_name_page(&mut agreement, &found)?;
+        pages.push(found);
     }
     Ok(pages)
+}
+fn check_name_page(agreement: &mut PageAgreement, page: &Page) -> Result<(), RequestError> {
+    let total = page.window.total().unwrap_or_default();
+    if agreement.metadata_gap(total, page.updated).is_some()
+        || page
+            .window
+            .rows
+            .iter()
+            .any(|row| agreement.repeated(&row.0.id))
+    {
+        return Err(biomcp_fetch::bad_reply(
+            biomcp_types::Source::OpenfdaLabel,
+            Some(200),
+        ));
+    }
+    Ok(())
 }
 /// Look for a known proprietary and proper name together in an unharmonized label's own
 /// product data field. Require both complete names at the start of that field.

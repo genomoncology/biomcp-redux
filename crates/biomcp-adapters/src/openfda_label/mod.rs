@@ -51,6 +51,7 @@ const LABEL: Endpoint = SPEC
 pub struct Page {
     /// Source revisions and native positions before name filtering.
     pub window: crate::NativeWindow<Record>,
+    updated: Option<biodata::PartialDate>,
     /// Rejected native source fields.
     pub problems: Vec<biomcp_types::Problem>,
     /// This reply's actual original retrieval metadata.
@@ -135,9 +136,9 @@ fn page(
         },
     )
     .map(|received| (received.value, received.meta))?;
-    let (records, total) = match reply {
-        raw::Response::Page { meta, results } => (results, meta.results.total),
-        raw::Response::Absent { .. } => (Vec::new(), 0),
+    let (records, total, updated) = match reply {
+        raw::Response::Page { meta, results } => (results, meta.results.total, meta.last_updated),
+        raw::Response::Absent { .. } => (Vec::new(), 0, None),
     };
     let problems = records
         .iter()
@@ -153,6 +154,7 @@ fn page(
             received,
             crate::Refusal::None,
         ),
+        updated,
         problems,
         metadata,
     })
