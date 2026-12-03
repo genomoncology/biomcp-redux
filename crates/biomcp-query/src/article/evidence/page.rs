@@ -33,6 +33,7 @@ pub(super) fn render(
     out: &mut Outcome,
 ) -> Result<(), RequestError> {
     out.dropped |= snapshot.dropped;
+    crate::status::append(&mut out.problems, std::mem::take(&mut snapshot.problems));
     let mut context_end = query.offset();
     let mut paragraph_end = query.paragraph_offset();
     let mut more = false;

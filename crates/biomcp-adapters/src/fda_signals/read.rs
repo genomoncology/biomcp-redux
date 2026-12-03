@@ -4,10 +4,10 @@ use super::{
     SPEC, archive,
     decl::{INDEX, SOURCE},
 };
-use crate::fda_html;
+use crate::{Mapped, Refusal, fda_html};
 use biodata::PartialDate;
 use biomcp_fetch::{Endpoint, Freshness, Leg, RequestError};
-use biomcp_types::DrugSafetySignal;
+use biomcp_types::{DrugSafetySignal, Problem};
 use serde::Deserialize;
 use std::{collections::BTreeMap, time::Duration};
 
@@ -36,6 +36,12 @@ pub struct Signals {
     pub seed_date: Option<PartialDate>,
     /// FDA-listed quarters whose tables could not be read.
     pub unread: Vec<String>,
+    /// Archive report links whose quarter could not be read.
+    pub unmapped_quarters: u32,
+    /// Refused native archive members or tables.
+    pub problems: Vec<Problem>,
+    /// Whether a native member could not be read.
+    pub refusals: Refusal,
     /// Only the named quarter contributes rows and coverage.
     pub quarter_only: bool,
     /// A past quarter missing from the available indexes.
@@ -45,6 +51,14 @@ pub struct Signals {
     /// The active index failure when only the shipped list was available.
     pub index_error: Option<RequestError>,
     pub(super) read_error: Option<RequestError>,
+}
+
+impl Signals {
+    fn include_table(&mut self, table: Mapped<Vec<DrugSafetySignal>>) {
+        self.items.extend(table.value);
+        self.problems.extend(table.problems);
+        self.refusals.include(table.refusals);
+    }
 }
 
 pub(super) type Quarter = (u16, u8);
@@ -70,7 +84,8 @@ pub(super) fn gather(
         return Err(biomcp_fetch::SourceError::disabled(SOURCE).into());
     }
     let (seed_date, seed_by_quarter) = shipped_reports()?;
-    let (mut reports, index_error) = reports(leg, quarter, &seed_by_quarter, syncing)?;
+    let (mut inventory, index_error) = reports(leg, quarter, &seed_by_quarter, syncing)?;
+    let reports = &mut inventory.value;
     let missing = quarter.filter(|key| !reports.contains_key(key));
     // Search uses a shipped or cached archive inventory. Only an absent current or future
     // quarter can be reported as unpublished on that evidence.
@@ -87,6 +102,9 @@ pub(super) fn gather(
         items: Vec::new(),
         seed_date: None,
         unread: archive_unchecked.iter().cloned().collect(),
+        unmapped_quarters: inventory.problems.len() as u32,
+        problems: inventory.problems,
+        refusals: inventory.refusals,
         quarter_only: quarter.is_some(),
         unpublished,
         archive_unchecked,
@@ -94,7 +112,7 @@ pub(super) fn gather(
         read_error: None,
     };
     let mut spaced = false;
-    for (key, report) in reports.into_iter().rev() {
+    for (key, report) in inventory.value.into_iter().rev() {
         let fallback = seed_by_quarter.get(&key);
         let access = if syncing {
             if fallback.is_some() {
@@ -111,13 +129,11 @@ pub(super) fn gather(
         };
         let rows = report_rows(leg, &report, access);
         match (rows, fallback) {
-            (Ok(rows), _) => signals.items.extend(rows),
+            (Ok(table), _) => signals.include_table(table),
             (Err(_), Some(report)) => {
                 spaced |= !syncing && !report.path.starts_with("https://");
                 signals.seed_date = Some(seed_date);
-                signals
-                    .items
-                    .extend(decode(&report.table, &report.path, &report.quarter)?);
+                signals.include_table(decode(&report.table, &report.path, &report.quarter)?);
             }
             (Err(error), None) => {
                 signals.read_error.get_or_insert(error);
@@ -150,9 +166,12 @@ fn shipped_reports() -> Result<(PartialDate, BTreeMap<Quarter, SeedReport>), Req
 pub(super) fn archive_ready(leg: &Leg<'_>) -> Result<bool, RequestError> {
     let reports = archive::inventory(leg, true).or_else(|_| archive::shipped())?;
     let (_, seed) = shipped_reports()?;
-    Ok(reports.into_iter().all(|(key, report)| {
-        seed.contains_key(&key) || report_rows(leg, &report, Access::Cached).is_ok()
-    }))
+    Ok(reports.refusals == Refusal::None
+        && reports.value.into_iter().all(|(key, report)| {
+            seed.contains_key(&key)
+                || report_rows(leg, &report, Access::Cached)
+                    .is_ok_and(|table| table.refusals == Refusal::None)
+        }))
 }
 
 fn reports(
@@ -160,12 +179,19 @@ fn reports(
     quarter: Option<Quarter>,
     seed: &BTreeMap<Quarter, SeedReport>,
     syncing: bool,
-) -> Result<(Reports, Option<RequestError>), RequestError> {
+) -> Result<(Mapped<Reports>, Option<RequestError>), RequestError> {
     if let Some(key) = quarter
         && let Some(report) = seed.get(&key)
     {
         // The shipped address avoids spending the FDA quota on the index first.
-        return Ok((BTreeMap::from([(key, seeded_report(report))]), None));
+        return Ok((
+            Mapped {
+                value: BTreeMap::from([(key, seeded_report(report))]),
+                problems: Vec::new(),
+                refusals: Refusal::None,
+            },
+            None,
+        ));
     }
     let active = fda_html::read(leg, &INDEX_READ, SOURCE, false).and_then(index_reports);
     let (active, error) = match active {
@@ -180,9 +206,12 @@ fn reports(
         leg.dependency(&SPEC, PAGE_WAIT, |child| archive::inventory(child, true))
             .or_else(|_| archive::shipped())?
     };
-    reports.extend(active);
+    reports.value.extend(active);
     for (key, report) in seed {
-        reports.entry(*key).or_insert_with(|| seeded_report(report));
+        reports
+            .value
+            .entry(*key)
+            .or_insert_with(|| seeded_report(report));
     }
     Ok((reports, error))
 }
@@ -206,7 +235,7 @@ fn report_rows(
     leg: &Leg<'_>,
     report: &Report,
     access: Access,
-) -> Result<Vec<DrugSafetySignal>, RequestError> {
+) -> Result<Mapped<Vec<DrugSafetySignal>>, RequestError> {
     if report.archived && !report.path.starts_with('/') && !report.path.starts_with(SPEC.base) {
         return archive::table(leg, report, matches!(access, Access::Cached));
     }

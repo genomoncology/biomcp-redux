@@ -18,6 +18,9 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
             out.include_refusals(page.refusals);
             out.problems.extend(page.problems);
             let items = super::sections::page(&mut out, q, &page.items);
+            if let Some(info) = &mut out.page {
+                info.total = page.total;
+            }
             if page.obsolete {
                 let ids = super::obsolete::ols_ids(&mut out, &page.replaced_by);
                 super::obsolete::apply(&mut out, q, Source::Ols, "OLS", &ids);

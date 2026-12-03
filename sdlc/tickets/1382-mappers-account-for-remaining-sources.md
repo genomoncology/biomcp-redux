@@ -1,6 +1,7 @@
 # 1382 — mappers-account-for-remaining-sources
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: b92e99d0f6643b737aec0b85d405d0f3e8df3d7f
 
 Milestone: 10
 

@@ -41,6 +41,7 @@ fn publish(
     query: &GrantSearch,
     page: biomcp_adapters::NativeWindow<biomcp_types::Grant>,
 ) {
+    out.include_refusals(page.refusals());
     if page.is_short() {
         status::unread(out, biodata::text!("/page"), Source::NihReporter);
     }

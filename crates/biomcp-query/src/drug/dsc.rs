@@ -83,6 +83,7 @@ fn answer(
     names: &[Text],
     out: &mut Outcome,
 ) {
+    out.include_refusals(found.refusals);
     let listed = found.items.len() as u64;
     let unread = found.items.iter().filter(|row| row.text.is_none());
     let mut searched = listed;
@@ -114,12 +115,10 @@ fn answer(
         .take(sent.limit() as usize)
         .collect();
     let returned = items.len() as u32;
-    out.problems.extend(
-        found
-            .problems
-            .into_iter()
-            .filter(|p| items.iter().any(|row| p.record.as_ref() == Some(&row.id))),
-    );
+    out.problems.extend(found.problems.into_iter().filter(|p| {
+        p.code == biomcp_types::ProblemCode::RecordDeclined
+            || items.iter().any(|row| p.record.as_ref() == Some(&row.id))
+    }));
     record_steps(fresh, &items, out);
     if let Some(offset) = sent
         .offset()
@@ -185,8 +184,9 @@ pub(super) fn get(cx: &Ctx<'_>, q: &DrugGet) -> Outcome {
             return out;
         }
     };
+    out.include_refusals(mapped.refusals);
     out.problems.extend(mapped.problems);
-    let found = mapped.value.is_some();
+    let found = mapped.value.is_some() || mapped.refusals == biomcp_adapters::Refusal::Refused;
     if let Some((header, text)) = mapped.value {
         let card = DrugSafetyCommunicationCard {
             header,

@@ -113,7 +113,13 @@ fn present(
     mut source: SourceOutcome,
     pool: Option<crate::store::Pool>,
 ) {
-    let total = groups.len() as u64;
+    let admitted = groups.len() as u64;
+    let refused = out
+        .problems
+        .iter()
+        .filter(|problem| problem.code == biomcp_types::ProblemCode::RecordDeclined)
+        .count() as u64;
+    let total = admitted + refused;
     let rows: Box<[_]> = groups
         .into_iter()
         .skip(q.offset() as usize)
@@ -123,7 +129,7 @@ fn present(
     let offset = q.offset().saturating_add(returned);
     if let Some(pool) = pool
         .as_ref()
-        .filter(|_| u64::from(offset) < total && returned > 0)
+        .filter(|_| u64::from(offset) < admitted && returned > 0)
     {
         out.next.push(crate::next::Step::new(
             StepKind::Page,

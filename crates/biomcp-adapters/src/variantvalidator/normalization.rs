@@ -28,10 +28,24 @@ pub fn normalize(
         VariantResolution::Resolved
     };
     let metadata = std::mem::take(&mut raw.metadata);
-    let native_records = raw.variants.len();
     let mut refusals = crate::Refusal::None;
-    let records = raw.records(input, &mut problems, &mut refusals);
-    let refused = native_records - records.len();
+    let (records, declined) = raw.records(input, &mut problems, &mut refusals);
+    // The total counts mapping fields, so a refused record counts the fields it held.
+    let refused: usize = declined
+        .into_iter()
+        .map(|(key, row)| {
+            let mut fields = Vec::new();
+            let mut scratch = Problems {
+                source: Source::VariantValidator,
+                record: None,
+                list: Vec::new(),
+            };
+            if let Some(row) = row {
+                add_record(&key, row, &mut fields, &mut Vec::new(), &mut scratch);
+            }
+            fields.len().max(1)
+        })
+        .sum();
     let mut mappings = Vec::new();
     let mut messages = Vec::new();
     for (key, row) in records {
