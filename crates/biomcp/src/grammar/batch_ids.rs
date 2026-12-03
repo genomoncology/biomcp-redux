@@ -179,8 +179,9 @@ pub(super) fn drug_label_names(
         .into_iter()
         .map(|id| {
             let mut candidate = value.clone();
-            candidate["input"] = Value::from(id);
-            candidate["section"] = Value::from(sections);
+            let object = candidate.as_object_mut()?;
+            object.insert("input".to_owned(), Value::from(id));
+            object.insert("section".to_owned(), Value::from(sections));
             let request =
                 super::rewrite::request(Rewrite::GetDrug, "get", "drug", candidate).ok()?;
             biomcp_query::Action::Run {
