@@ -297,7 +297,9 @@ fn decode(payload: &str) -> Result<Option<Snapshot>, CacheError> {
     // Older scans cannot isolate refusals from the matching edge's contexts.
     let (dropped, problems, unreadable_edge, contexts_refused) = match refusals {
         SavedRefusals::Boolean(dropped) => (dropped, Vec::new(), dropped && !matched, dropped),
-        SavedRefusals::Named(dropped, problems) => (dropped, problems, dropped && !matched, dropped),
+        SavedRefusals::Named(dropped, problems) => {
+            (dropped, problems, dropped && !matched, dropped)
+        }
         SavedRefusals::Scanned(dropped, problems, unreadable_edge) => {
             (dropped, problems, unreadable_edge, dropped)
         }
