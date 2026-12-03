@@ -15,7 +15,8 @@ function fields(source, name) {
   });
 }
 
-const valueType = (type) => {
+const valueType = (name, type) => {
+  if (name === 'drug_approvals_limit' || name === 'drug_label_bytes') return 'positive integer';
   if (type === 'bool') return 'boolean';
   if (/^(String|PathBuf)$/.test(type)) return 'string';
   if (/^(?:u\d+|usize)$/.test(type)) return 'nonnegative integer';
@@ -66,6 +67,6 @@ export function configRows(notes, defaults, validate) {
     validate(name, example);
     const base = info.from ? rustDefault(info.from) : Array.isArray(info.default) ? jsonCode(info.default) : String(info.default);
     const defaultValue = info.alternate ? `${base} with output schemas enabled, ${rustDefault(info.alternate)} otherwise` : base;
-    return `| \`${name}\` | ${valueType(type)} | ${defaultValue} | ${jsonCode(example)} | ${notes[name]} |`;
+    return `| \`${name}\` | ${valueType(name, type)} | ${defaultValue} | ${jsonCode(example)} | ${notes[name]} |`;
   });
 }
