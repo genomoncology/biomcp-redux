@@ -63,6 +63,11 @@ const normalized = (c) => ({ command: [], ...c, arguments: (c.arguments ?? []).m
 const grammar = fs.readFileSync(path.resolve('../docs/reference/commands.md'), 'utf8');
 const commandPaths = [...grammar.matchAll(/^## biomcp (.+)$/gm)].map((m) => m[1].split(' '));
 const help = [...new Map(JSON.parse(fs.readFileSync(path.resolve('src/data/help.json'), 'utf8')).commands.map(normalized).filter((c) => c.command.length).map((c) => [c.command.join(' '), c])).values()];
+// Saved commands have their own CLI help and are outside the shared MCP grammar.
+const savedRoot = json(['help']).result.commands.find((c) => c.command?.join(' ') === 'saved');
+if (!savedRoot) throw new Error('reference: CLI help did not list saved work');
+const savedCommands = json(['help', 'saved']).result.commands.filter((c) => c.command?.[0] === 'saved');
+help.push(...[savedRoot, ...savedCommands].map(normalized));
 const TOPICS = [['network', 'proxy'], ['network', 'ca_bundle']];
 const topics = TOPICS.map((t) => normalized(json(['help', ...t]).result.commands[0])).filter((c) => !help.some((h) => h.command.join(' ') === c.command.join(' ')));
 const health = json(['--offline', 'health']).result;
