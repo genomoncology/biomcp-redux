@@ -7,8 +7,6 @@ pub mod received;
 pub use crate::faers::SPEC as FAERS;
 /// Canonical MAUDE service declaration.
 pub use crate::maude::SPEC as MAUDE;
-pub(crate) use received::report_date;
-pub use received::report_date_text;
 
 // Both report services share the publisher's exceptions, without granting component rights.
 pub(crate) const FDA_TERMS: biomcp_fetch::Terms = crate::openfda::TERMS;

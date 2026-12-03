@@ -1,5 +1,5 @@
 use crate::Outcome;
-use biodata::{FaersReport, Text};
+use biodata::{FaersReport, ReportDate, Text};
 use biomcp_adapters::{
     NativePositions,
     faers::{
@@ -34,10 +34,7 @@ pub(super) fn render(
         serious: r.serious.clone(),
         serious_label: label(words::SERIOUS_SHORT, r.serious.as_deref()),
         event_type: None,
-        first_received: r
-            .received
-            .as_ref()
-            .map(biomcp_adapters::adverse_event_sources::report_date_text),
+        first_received: r.received.as_ref().map(ReportDate::to_source_text),
     };
     let components = if q.section() == Some(S::Reactions) {
         biomcp_adapters::adverse_event_sources::components::labels(

@@ -35,20 +35,17 @@ pub(super) fn report(mut r: raw::Report) -> crate::Mapped<super::positions::Repo
     let value = FaersReport {
         report_id: r.safetyreportid,
         report_version: problems.field("safetyreportversion", r.safetyreportversion),
-        received: dated(
-            problems.field("receivedate", r.receivedate),
-            received_format.as_deref(),
-        ),
+        received: problems
+            .field("receivedate", r.receivedate)
+            .map(|text| ReportDate::from_e2b(text, received_format.as_deref())),
         received_format,
-        latest_received: dated(
-            problems.field("receiptdate", r.receiptdate),
-            latest_received_format.as_deref(),
-        ),
+        latest_received: problems
+            .field("receiptdate", r.receiptdate)
+            .map(|text| ReportDate::from_e2b(text, latest_received_format.as_deref())),
         latest_received_format,
-        transmitted: dated(
-            problems.field("transmissiondate", r.transmissiondate),
-            transmitted_format.as_deref(),
-        ),
+        transmitted: problems
+            .field("transmissiondate", r.transmissiondate)
+            .map(|text| ReportDate::from_e2b(text, transmitted_format.as_deref())),
         transmitted_format,
         serious: problems.field("serious", r.serious),
         seriousness,
@@ -208,10 +205,9 @@ fn drug(r: raw::Drug, p: &mut crate::mapped::Problems) -> FaersDrug {
         cumulative_dose_unit: p.field("drugcumulativedosageunit", r.drugcumulativedosageunit),
         dose_form: p.field("drugdosageform", r.drugdosageform),
         dosage_text: p.field("drugdosagetext", r.drugdosagetext),
-        end_date: dated(
-            p.field("drugenddate", r.drugenddate),
-            end_date_format.as_deref(),
-        ),
+        end_date: p
+            .field("drugenddate", r.drugenddate)
+            .map(|text| ReportDate::from_e2b(text, end_date_format.as_deref())),
         end_date_format,
         dose_interval_definition: p.field(
             "drugintervaldosagedefinition",
@@ -221,10 +217,9 @@ fn drug(r: raw::Drug, p: &mut crate::mapped::Problems) -> FaersDrug {
             .field("drugintervaldosageunitnumb", r.drugintervaldosageunitnumb),
         readministration_result: p.field("drugrecurreadministration", r.drugrecurreadministration),
         separate_dose_count: p.field("drugseparatedosagenumb", r.drugseparatedosagenumb),
-        start_date: dated(
-            p.field("drugstartdate", r.drugstartdate),
-            start_date_format.as_deref(),
-        ),
+        start_date: p
+            .field("drugstartdate", r.drugstartdate)
+            .map(|text| ReportDate::from_e2b(text, start_date_format.as_deref())),
         start_date_format,
         structured_dose: p.field("drugstructuredosagenumb", r.drugstructuredosagenumb),
         structured_dose_unit: p.field("drugstructuredosageunit", r.drugstructuredosageunit),
@@ -265,16 +260,4 @@ fn age(
         return None;
     }
     Some(biodata::WithUnit { value, unit })
-}
-
-// E2B date format codes used in openFDA, including the month precision seen in drug rows.
-fn dated(text: Option<Box<str>>, format: Option<&str>) -> Option<ReportDate> {
-    let text = text?;
-    let width = match format {
-        Some("102") => 8,
-        Some("610") => 6,
-        Some("602") => 4,
-        _ => return Some(ReportDate::SourceText(text)),
-    };
-    Some(crate::adverse_event_sources::report_date(text, width))
 }

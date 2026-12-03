@@ -1,6 +1,5 @@
 use super::raw;
-use crate::adverse_event_sources::report_date;
-use biodata::{MaudeDevice, MaudeNarrative, MaudeReport};
+use biodata::{MaudeDevice, MaudeNarrative, MaudeReport, ReportDate};
 pub(super) fn device(row: raw::Device, p: &mut crate::mapped::Problems) -> MaudeDevice {
     MaudeDevice {
         sequence: p.field("device_sequence_number", row.device_sequence_number),
@@ -17,15 +16,15 @@ pub(super) fn device(row: raw::Device, p: &mut crate::mapped::Problems) -> Maude
         implant_flag: p.field("implant_flag", row.implant_flag),
         implanted: p
             .field("implant_date_year", row.implant_date_year)
-            .map(|text| report_date(text, 4)),
+            .map(|text| ReportDate::from_compact(text, 4)),
         removal_flag: p.field("date_removed_flag", row.date_removed_flag),
         removed: p
             .field("date_removed_year", row.date_removed_year)
-            .map(|text| report_date(text, 4)),
+            .map(|text| ReportDate::from_compact(text, 4)),
         device_age_text: p.field("device_age_text", row.device_age_text),
         expiration_date: p
             .field("expiration_date_of_device", row.expiration_date_of_device)
-            .map(|text| report_date(text, 8)),
+            .map(|text| ReportDate::from_compact(text, 8)),
         availability: p.field("device_availability", row.device_availability),
         manufacturer_evaluation: p.field(
             "device_evaluated_by_manufacturer",
@@ -34,7 +33,7 @@ pub(super) fn device(row: raw::Device, p: &mut crate::mapped::Problems) -> Maude
         device_event_id: p.field("device_event_key", row.device_event_key),
         received: p
             .field("date_received", row.date_received)
-            .map(|text| report_date(text, 8)),
+            .map(|text| ReportDate::from_compact(text, 8)),
         other_id: p.field("other_id_number", row.other_id_number),
         combination_product_flag: p.field("combination_product_flag", row.combination_product_flag),
         third_party_service_flag: p
@@ -65,19 +64,19 @@ pub(super) fn report(row: raw::Report) -> crate::Mapped<super::Report> {
         event_type: p.field("event_type", row.event_type),
         event_date: p
             .field("date_of_event", row.date_of_event)
-            .map(|text| report_date(text, 8)),
+            .map(|text| ReportDate::from_compact(text, 8)),
         received: p
             .field("date_received", row.date_received)
-            .map(|text| report_date(text, 8)),
+            .map(|text| ReportDate::from_compact(text, 8)),
         report_date: p
             .field("report_date", row.report_date)
-            .map(|text| report_date(text, 8)),
+            .map(|text| ReportDate::from_compact(text, 8)),
         reported: p
             .field("date_report", row.date_report)
-            .map(|text| report_date(text, 8)),
+            .map(|text| ReportDate::from_compact(text, 8)),
         reported_to_fda: p
             .field("date_report_to_fda", row.date_report_to_fda)
-            .map(|text| report_date(text, 8)),
+            .map(|text| ReportDate::from_compact(text, 8)),
         reported_device_count: p.field("number_devices_in_event", row.number_devices_in_event),
         reported_patient_count: p.field("number_patients_in_event", row.number_patients_in_event),
         devices: devices

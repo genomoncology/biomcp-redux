@@ -1,4 +1,5 @@
 use super::{SPEC, raw};
+use biodata::ReportDate;
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, RequestError};
 use biomcp_types::{AdverseEventHeader, AdverseEventSearch, AdverseEventSource, Source};
 fn phrase(field: &str, text: &biodata::Text) -> String {
@@ -111,9 +112,6 @@ pub fn header(row: &biodata::MaudeReport) -> AdverseEventHeader {
         serious: None,
         serious_label: None,
         event_type: row.event_type.clone(),
-        first_received: row
-            .received
-            .as_ref()
-            .map(crate::adverse_event_sources::report_date_text),
+        first_received: row.received.as_ref().map(ReportDate::to_source_text),
     }
 }

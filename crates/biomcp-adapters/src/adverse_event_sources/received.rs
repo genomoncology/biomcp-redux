@@ -231,24 +231,3 @@ fn periods(
     }
     Ok(items)
 }
-
-pub(crate) fn report_date(text: Box<str>, width: usize) -> biodata::ReportDate {
-    let Some(year) = text
-        .get(..4)
-        .filter(|_| text.len() == width && text.bytes().all(|byte| byte.is_ascii_digit()))
-    else {
-        return biodata::ReportDate::SourceText(text);
-    };
-    match crate::source_date::named_date(year, text.get(4..6), text.get(6..8)) {
-        Ok(date) => biodata::ReportDate::Date(date),
-        Err(_) => biodata::ReportDate::SourceText(text),
-    }
-}
-
-/// Return the original compact spelling for a date in an openFDA search or detail header.
-pub fn report_date_text(date: &biodata::ReportDate) -> Box<str> {
-    match date {
-        biodata::ReportDate::Date(date) => date.to_string().replace('-', "").into(),
-        biodata::ReportDate::SourceText(text) => text.clone(),
-    }
-}
