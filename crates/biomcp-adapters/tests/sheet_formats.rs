@@ -26,7 +26,9 @@ fn xlsx_reader_refuses_ods_bytes() -> Result<(), Box<dyn std::error::Error>> {
         },
         ..FetchConfig::default()
     })?;
-    let deadline = fetch.deadline(machine_wait(Duration::from_secs(20))).local();
+    let deadline = fetch
+        .deadline(machine_wait(Duration::from_secs(20)))
+        .local();
     let reply = sheet::read(&bytes, FileKind::Xlsx, deadline);
     assert!(matches!(reply, Err(Reason::BadReply)), "{reply:?}");
     Ok(())
