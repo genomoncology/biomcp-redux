@@ -775,6 +775,7 @@ for (const r of registry) {
     '## Example',
     '',
     ...(hasExample ? [
+      ...(n.example_note ? [mdx(n.example_note), ''] : []),
       `<Example id="${exampleId}" />`,
     ] : [
       'Inspect the source registry without a network request:',
