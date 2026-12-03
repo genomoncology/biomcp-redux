@@ -271,7 +271,7 @@ def schema_errors(schema, value, root, path="$"):
 
 
 def validate_examples(root, executable):
-    """Check the served schemas and run the configuration guide examples."""
+    """Check the served schemas and run the MCP reference examples."""
     check_read_only(root, catalog(executable, "single"))
     tools = catalog(executable)
     if set(tools) != ENTITY_TOOLS | SHARED_TOOLS:

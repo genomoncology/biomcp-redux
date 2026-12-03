@@ -11,6 +11,7 @@ from pathlib import Path
 import check_docs
 from check_docs import ENTITY_TOOLS, SHARED_TOOLS, mapping
 from check_front_map import catalog_ceiling, check_configuration_catalog, compact_bytes
+from configuration_examples import DOCUMENT as MCP_REFERENCE
 from parity import LEDGER_END, LEDGER_START, UPGRADE_END, UPGRADE_START, table, upgrade
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -148,14 +149,14 @@ def tools_check(root, readme, original_readme):
     result = check(root)
     assert result.returncode != 0 and "does not list every retired tool name" in result.stderr, result
     notes.write_text(original_notes)
-    config = root / "docs/configuration.md"
-    original_config = config.read_text()
+    reference = root / MCP_REFERENCE
+    original_reference = reference.read_text()
     example = '`{"action":"get","get":{"id":"BRAF"}}`'
-    assert example in original_config
-    config.write_text(original_config.replace(example, '`{"action":"get","id":"BRAF"}`', 1))
+    assert example in original_reference
+    reference.write_text(original_reference.replace(example, '`{"action":"get","id":"BRAF"}`', 1))
     result = check(root)
     assert result.returncode != 0 and "not an action with one object" in result.stderr, result
-    config.write_text(original_config)
+    reference.write_text(original_reference)
     server = root / "fake-biomcp"
     actions = sorted({row[2] for row in mapping(root)} - {"none"})
     server.write_text(FAKE_SERVER % (repr(actions), repr(sorted(ENTITY_TOOLS | SHARED_TOOLS))))
@@ -174,13 +175,13 @@ def tools_check(root, readme, original_readme):
         result = run()
         assert result.returncode != 0 and f"{filename}: read-only description conflicts" in result.stderr, result
         path.write_text(original)
-    config.write_text(original_config.replace(example, '`{"action":"get","get":{"id":5}}`', 1))
+    reference.write_text(original_reference.replace(example, '`{"action":"get","get":{"id":5}}`', 1))
     result = run()
     assert result.returncode != 0 and "fails its schema" in result.stderr, result
-    config.write_text(original_config.replace(example, '`{"action":"fetch","fetch":{"id":"BRAF"}}`', 1))
+    reference.write_text(original_reference.replace(example, '`{"action":"fetch","fetch":{"id":"BRAF"}}`', 1))
     result = run()
     assert result.returncode != 0 and "does not offer" in result.stderr, result
-    config.write_text(original_config)
+    reference.write_text(original_reference)
 
 
 def commercial_check(root, readme, original_readme):
@@ -215,9 +216,9 @@ def commercial_check(root, readme, original_readme):
 
 
 def typed_catalog_ceiling(root):
-    docs = root / "docs"
-    docs.mkdir(parents=True)
-    (docs / "configuration.md").write_text("## MCP tools\n\n| `trial` | Trial | `search` |\n")
+    reference = root / MCP_REFERENCE
+    reference.parent.mkdir(parents=True)
+    reference.write_text("## Tool modes\n\n| `trial` | Trial | `search` |\n")
     tool = {"name": "trial", "description": "", "inputSchema": {"properties": {"action": {}, "search": {}}}}
     tools = [tool]
     catalog = {"tools": tools, "_meta": {"biomcp/catalogBudget": {"definitionBytes": 1024}}}
@@ -246,6 +247,7 @@ def main():
             "CHANGELOG.md",
             "skills/SKILL.md",
             "docs/reference/commands.md",
+            MCP_REFERENCE,
             "docs/configuration.md",
             "docs/upgrade.md",
             "release/notes.md",
