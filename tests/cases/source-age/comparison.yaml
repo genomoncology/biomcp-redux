@@ -31,7 +31,7 @@
         "/result/indication_attribution/source": "opentargets",
         "/result/indication_attribution/record": "CHEMBL941",
         "/sources/0/notices/0/data_date": "2026-09",
-        "/sources/0/notices/0/message": "Publisher dataset date: 2026-09. This is distinct from retrieval and record event dates.",
+        "/sources/0/notices/0/message": "Separate registry release check reported 2026-09.",
         "/result/regulatory_context": "FDA application events by drug name: request the regulatory section."
       }
     },

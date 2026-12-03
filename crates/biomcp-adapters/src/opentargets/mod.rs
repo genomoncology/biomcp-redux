@@ -126,7 +126,7 @@ pub fn version(leg: &Leg<'_>) -> Vec<biomcp_types::Problem> {
         list: Vec::new(),
     };
     if let Some(date) = problems.optional("meta.dataVersion", Some(date)) {
-        leg.data_date(&date);
+        leg.registry_release(Some(&date), None);
     }
     problems.list
 }

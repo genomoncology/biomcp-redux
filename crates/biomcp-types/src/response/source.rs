@@ -214,6 +214,14 @@ pub enum SourceNotice {
         #[serde(skip_serializing_if = "Option::is_none")]
         retry_after_seconds: Option<u64>,
     },
+    /// Release metadata from a registry request made independently of the returned records.
+    RegistryRelease {
+        /// Date or processing timestamp the registry reported, when available.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        data_date: Option<Box<str>>,
+        /// Description of the independently checked release.
+        message: Box<str>,
+    },
     /// Registered conditions lack the literal words requested in a condition search.
     ConditionWordMismatch {
         /// The source searches several fields and can expand terms; no expansion cause is inferred.

@@ -339,7 +339,8 @@ fn restore(
             .iter_mut()
             .find(|source| source.source == Source::ClinicalTrialsGov)
     {
-        cx.fetch.retain_data_date(source, version.value.as_str());
+        cx.fetch
+            .retain_registry_date(source, version.value.as_str());
     }
     let item = page::render(
         query,

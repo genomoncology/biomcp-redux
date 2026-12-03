@@ -209,5 +209,8 @@ pub fn release(leg: &Leg<'_>) -> Result<Text, RequestError> {
             biomcp_fetch::Read::<raw::Version>::json_text(),
         )?
         .value;
-    Text::new(&value.0.to_string()).map_err(|_| biomcp_fetch::InputError::Serialization.into())
+    let version = value.0.to_string();
+    let text = Text::new(&version).map_err(|_| biomcp_fetch::InputError::Serialization)?;
+    leg.registry_release(None, Some(text.as_str()));
+    Ok(text)
 }

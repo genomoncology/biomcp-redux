@@ -65,7 +65,22 @@ impl Leg<'_> {
     /// Retain a native dataset date or timestamp after the adapter identifies its role.
     /// Invalid dates and dates without day precision are disclosed without an age claim.
     pub fn data_date(&self, date: &str) {
-        let notice = self.fetch.data_date_notice(date);
+        self.retain_date_notice(self.fetch.data_date_notice(date));
+    }
+
+    /// Disclose the release from a request independent of the returned records.
+    pub fn registry_release(&self, date: Option<&str>, version: Option<&str>) {
+        if let Some(date) = date {
+            self.retain_date_notice(self.fetch.registry_date_notice(date));
+        } else if let Some(version) = version {
+            self.retain_date_notice(SourceNotice::RegistryRelease {
+                data_date: None,
+                message: format!("Separate registry release check reported {version}.").into(),
+            });
+        }
+    }
+
+    fn retain_date_notice(&self, notice: SourceNotice) {
         let mut report = self
             .report
             .lock()
@@ -114,22 +129,55 @@ impl Leg<'_> {
 }
 
 impl Fetch {
-    /// Attach a retained publisher dataset date without repeating the same fact.
-    pub fn retain_data_date(&self, source: &mut SourceOutcome, date: &str) {
-        if !source.notices.iter().any(|notice| matches!(notice, SourceNotice::RequestGuidance { data_date: Some(known), .. } if known.as_ref() == date)) {
-            source.notices.push(self.data_date_notice(date));
+    /// Retain the independent registry check on a continuation, including old snapshots.
+    pub fn retain_registry_date(&self, source: &mut SourceOutcome, date: &str) {
+        let updated = self.registry_date_notice(date);
+        if let Some(notice) = source.notices.iter_mut().find(|notice| {
+            matches!(notice,
+                SourceNotice::RequestGuidance { data_date: Some(known), .. }
+                | SourceNotice::RegistryRelease { data_date: Some(known), .. }
+                if known.as_ref() == date
+            )
+        }) {
+            *notice = updated;
+        } else {
+            source.notices.push(updated);
+        }
+    }
+
+    fn registry_date_notice(&self, date: &str) -> SourceNotice {
+        let mut message = format!("Separate registry release check reported {date}.");
+        if self.older_than_limit(date) {
+            use std::fmt::Write;
+            let _ = write!(
+                message,
+                " Registry date exceeds the configured {}-day age limit.",
+                self.config.source_data_max_age_days
+            );
+        }
+        SourceNotice::RegistryRelease {
+            data_date: Some(date.into()),
+            message: message.into(),
         }
     }
     /// Reassess retained publisher dates when returning stored continuations.
     pub fn refresh_data_dates(&self, sources: &mut [SourceOutcome]) {
         for source in sources {
             for notice in &mut source.notices {
-                if let SourceNotice::RequestGuidance {
-                    data_date: Some(date),
-                    ..
-                } = notice
-                {
-                    *notice = self.data_date_notice(date);
+                match notice {
+                    SourceNotice::RequestGuidance {
+                        data_date: Some(date),
+                        ..
+                    } => {
+                        *notice = self.data_date_notice(date);
+                    }
+                    SourceNotice::RegistryRelease {
+                        data_date: Some(date),
+                        ..
+                    } => {
+                        *notice = self.registry_date_notice(date);
+                    }
+                    _ => {}
                 }
             }
         }
@@ -138,11 +186,7 @@ impl Fetch {
     /// Describe one native publisher dataset date using the current configured age limit.
     pub fn data_date_notice(&self, date: &str) -> SourceNotice {
         let max_days = self.config.source_data_max_age_days;
-        let old = day(date).is_some_and(|date| {
-            let today = crate::cache::now().div_euclid(86_400);
-            today.saturating_sub(date) > i64::from(max_days)
-        });
-        let message = if old {
+        let message = if self.older_than_limit(date) {
             format!(
                 "Publisher dataset date: {date}. Old data: exceeds the configured {max_days}-day age limit. Retrieval does not establish a newer data date."
             )
@@ -156,6 +200,12 @@ impl Fetch {
             message: message.into(),
             retry_after_seconds: None,
         }
+    }
+    fn older_than_limit(&self, value: &str) -> bool {
+        day(value).is_some_and(|date| {
+            let today = crate::cache::now().div_euclid(86_400);
+            today.saturating_sub(date) > i64::from(self.config.source_data_max_age_days)
+        })
     }
 }
 

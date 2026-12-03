@@ -12,3 +12,4 @@ steps:
       /page/total: 0
       /sources/0/source: orphadata
       /sources/0/copies/0/origin: cache
+      /sources/0/copies/*/acquired: {count: 1}
