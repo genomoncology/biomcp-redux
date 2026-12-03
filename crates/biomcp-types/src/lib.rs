@@ -172,7 +172,7 @@ pub use article::{
 pub use article::{ArticleHeader, Indexing, MeshHeading, MeshQualifier, PublicationType};
 
 pub use query::GeneInput;
-pub use response::{GeneHeader, GeneIdentity, GeneResolution, Match};
+pub use response::{GeneHeader, GeneIdentity, GeneResolution, Match, WithdrawnGene};
 
 pub use response::TrialHeader;
 
@@ -191,7 +191,8 @@ pub use response::{
     DiseaseAssociationItem, DiseaseCard, DiseaseConcept, DiseaseGenes, DiseaseHeader,
     DiseaseHierarchy, DiseaseIncidence, DiseasePage, DiseasePhenotypes, DiseasePrevalence,
     DiseaseSite, DiseaseSites, DiseaseSurvival, DiseaseSynonymItem, DiseaseSynonyms,
-    DiseaseXrefItem, DiseaseXrefs, OrphanetEpidemiology, OrphanetPrevalence,
+    DiseaseXrefItem, DiseaseXrefs, OrphadataExportAttributions, OrphanetEpidemiology,
+    OrphanetPrevalence,
 };
 mod drug;
 pub use drug::{

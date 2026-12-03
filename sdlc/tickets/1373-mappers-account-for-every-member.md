@@ -1,6 +1,7 @@
 # 1373 — mappers-account-for-every-member
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 2d54787e70c70be031d7245fa208daff3bf02cf3
 
 Milestone: 10
 

@@ -9,7 +9,7 @@ pub(super) fn check_card(
 ) -> Result<(), BadReply> {
     match reply {
         raw::Response::Missing { code: 404, message }
-            if message == &format!("Item not found, ac: {accession}") =>
+            if source.is_none() && message == &format!("Item not found, ac: {accession}") =>
         {
             Ok(())
         }
@@ -18,25 +18,51 @@ pub(super) fn check_card(
             if row.accession()? != accession {
                 return Err(BadReply);
             }
-            if let Some(id) = source {
-                let database = native_database(id).ok_or(BadReply)?;
-                if !row
-                    .xref_list
-                    .as_deref()
-                    .unwrap_or_default()
-                    .iter()
-                    .any(|r| {
-                        r.database.as_str() == database && r.accession.as_str() == id.accession()
-                    })
-                {
-                    return Err(BadReply);
-                }
+            if source.is_some_and(|id| !qualified(row, id)) {
+                return Err(BadReply);
             }
             Ok(())
         }
         _ => Err(BadReply),
     }
 }
+fn qualified(row: &raw::Record, id: &CellLineSourceId) -> bool {
+    native_database(id).is_some_and(|database| {
+        row.xref_list
+            .as_deref()
+            .unwrap_or_default()
+            .iter()
+            .any(|r| r.database.as_str() == database && r.accession.as_str() == id.accession())
+    })
+}
+
+pub(super) fn qualified_rows(rows: &mut Vec<raw::Record>, id: &CellLineSourceId) -> crate::Refusal {
+    let mut seen = std::collections::BTreeSet::new();
+    let mut refusals = crate::Refusal::None;
+    rows.retain(|row| match row.accession() {
+        Ok(accession) if qualified(row, id) => {
+            let distinct = seen.insert(accession.clone());
+            if !distinct {
+                refusals = crate::Refusal::Refused;
+            }
+            distinct
+        }
+        Ok(_) => {
+            if row
+                .problems
+                .iter()
+                .any(|problem| problem.field.as_ref() == "xref-list")
+            {
+                refusals = crate::Refusal::Refused;
+            }
+            false
+        }
+        // The header mapper reports invalid primary accessions.
+        Err(_) => true,
+    });
+    refusals
+}
+
 /// Public supported source IDs map only to reviewed native database names.
 pub fn native_database(id: &CellLineSourceId) -> Option<&'static str> {
     match id.database() {

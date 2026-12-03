@@ -92,14 +92,21 @@ pub(crate) fn get(
         }
     }
     for item in items {
-        if let Some(GeneResolution::Ambiguous { candidates }) = &item.answer {
-            for candidate in candidates {
-                if let Some(step) = get_id(candidate.hgnc_id, problems)
-                    && !steps.contains(&step)
-                    && steps.len() < 5
-                {
-                    steps.push(step);
-                }
+        let candidates: Vec<_> = match &item.answer {
+            Some(GeneResolution::Ambiguous { candidates }) => {
+                candidates.iter().map(|row| row.hgnc_id).collect()
+            }
+            Some(GeneResolution::AmbiguousWithdrawn { candidates }) => {
+                candidates.iter().map(|row| row.hgnc_id).collect()
+            }
+            _ => continue,
+        };
+        for id in candidates {
+            if let Some(step) = get_id(id, problems)
+                && !steps.contains(&step)
+                && steps.len() < 5
+            {
+                steps.push(step);
             }
         }
     }

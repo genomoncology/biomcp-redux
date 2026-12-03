@@ -5,7 +5,7 @@ use super::raw::Recommendation;
 use super::search::medicines;
 use crate::{Mapped, Refusal, mapped::Problems, quotas};
 use biomcp_fetch::{
-    Endpoint, Freshness, Input, KeyUse, Leg, PathSegment, Read, RequestError, SourceSpec,
+    BadReply, Endpoint, Freshness, Input, KeyUse, Leg, PathSegment, Read, RequestError, SourceSpec,
 };
 use biomcp_types::{
     DrugEssentialMedicineListing, DrugEssentialMedicines, DrugHeader, DrugRecords, DrugSource,
@@ -81,7 +81,7 @@ pub fn essential_medicines(
         .call(
             &MEDICINE.clone().with_segments(&[segment]),
             Input::Params(&[]),
-            Read::json(),
+            Read::<Medicine>::json().check(&|reply| check_id(&reply.id, "/medicines", &number)),
         )?
         .value;
     let mut cx = Problems {
@@ -149,18 +149,29 @@ fn listings(
 ) -> Result<Vec<DrugEssentialMedicineListing>, RequestError> {
     let mut listings = Vec::new();
     for (id, alternative) in numbers {
-        let segment = PathSegment::new(&id.to_string()).map_err(RequestError::Input)?;
+        let number = id.to_string();
+        let segment = PathSegment::new(&number).map_err(RequestError::Input)?;
         let recommendation: Recommendation = leg
             .call(
                 &RECOMMENDATION.clone().with_segments(&[segment]),
                 Input::Params(&[]),
-                Read::json(),
+                Read::<Recommendation>::json()
+                    .check(&|reply| check_id(&reply.id, "/recommendations", &number)),
             )?
             .value;
         let url = format!("{}/recommendations/{id}", SPEC.base);
         listings.extend(recommendation.map(*id, &url, *alternative, cx));
     }
     Ok(listings)
+}
+
+fn check_id(observed: &str, path: &str, number: &str) -> Result<(), BadReply> {
+    let observed = observed.strip_prefix(SPEC.base).unwrap_or(observed);
+    if observed == format!("{path}/{number}") {
+        Ok(())
+    } else {
+        Err(BadReply)
+    }
 }
 
 /// The eEML medicine's identity: its number, name and page.

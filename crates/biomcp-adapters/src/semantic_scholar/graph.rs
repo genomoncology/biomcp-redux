@@ -21,9 +21,9 @@ pub fn summary(leg: &Leg<'_>, input: &ArticleInput) -> Result<PaperSummary, Requ
         &paper_endpoint(input)?,
         biomcp_fetch::Input::Params(&[(
             "fields",
-            Arg::Text("tldr,citationCount,influentialCitationCount"),
+            Arg::Text("paperId,externalIds,tldr,citationCount,influentialCitationCount"),
         )]),
-        biomcp_fetch::Read::json(),
+        biomcp_fetch::Read::<PaperSummary>::json().check(&|paper| paper.check_identity(input)),
     )
     .map(|received| received.value)
 }

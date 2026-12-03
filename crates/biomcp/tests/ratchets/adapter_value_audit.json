@@ -425,22 +425,6 @@
       "reason": "Typed IDs, symbols and source indexing admit record or lookup identities; optional metadata is disclosed by the mapper"
     },
     {
-      "path": "crates/biomcp-adapters/src/hpa/map.rs",
-      "site": "numbers: ( ) & & number > = 0 . 0 & & let Ok ( number ) = RnaAbundance : : try_from ( number ) { return Some",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "hpa",
-      "reason": "Every rejected abundance parse or range value reaches push_problem for its received field; valid sibling tissue values remain"
-    },
-    {
-      "path": "crates/biomcp-adapters/src/hpa/map.rs",
-      "site": "numbers: let Field : : Value ( value ) = value & & let Ok ( number ) = value . parse : : < f64 > ( )",
-      "maximum": 1,
-      "class": "migrated",
-      "owner": "hpa",
-      "reason": "Every rejected abundance parse or range value reaches push_problem for its received field; valid sibling tissue values remain"
-    },
-    {
       "path": "crates/biomcp-adapters/src/icite/mod.rs",
       "site": "field: Text : : new ( & id . to_string ( ) ) . ok ( )",
       "maximum": 1,

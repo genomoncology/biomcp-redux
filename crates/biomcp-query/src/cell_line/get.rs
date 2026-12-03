@@ -4,7 +4,7 @@ use super::{
 };
 use biomcp_types::ReplyBody;
 use biomcp_types::ReplyData;
-use biomcp_types::{CellLineCard, CellLineInput, CellLineSection, CellLineSections};
+use biomcp_types::{CellLineCard, CellLineInput, CellLineSection, CellLineSections, SourceOutcome};
 pub(super) fn get(cx: &Ctx<'_>, query: &CellLineGet) -> Outcome {
     if query.section() == Some(CellLineSection::Chembl)
         && let CellLineInput::Accession(accession) = query.id()
@@ -16,12 +16,13 @@ pub(super) fn get(cx: &Ctx<'_>, query: &CellLineGet) -> Outcome {
     let leg = cx.fetch.leg(&cellosaurus::SPEC, deadline).fresh(cx.fresh);
     let mut card = vacant(query);
     let mut problems = Vec::new();
-    let reply = resolve(&leg, query, &mut card, &mut problems);
+    let mut coverage = None;
+    let reply = resolve(&leg, query, &mut card, &mut problems, &mut coverage);
     let error = reply.as_ref().err().copied();
     let mut out = empty((vacant(query)).with_query(query.clone()));
     out.problems = problems;
     out.sources
-        .push(status::source(Source::Cellosaurus, leg.finish(), error));
+        .push(source_outcome(leg.finish(), error, coverage));
     out.local = error.and_then(status::local);
     if reply.is_ok() {
         let state = card.status;
@@ -57,22 +58,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &CellLineGet) -> Outcome {
             command.finish(deadline.remaining());
             return metadata;
         }
-        if query.section().is_some()
-            && query.section() != Some(CellLineSection::All)
-            && card.candidates.is_empty()
-        {
-            super::sections::actions(query, &card, &mut out);
-        } else {
-            actions(&mut out, &card);
-        }
-        out.body = card.with_query(query.clone());
-        super::provenance::attach(cx, deadline, &mut out);
-        if let ReplyData::CellLineCard {
-            body: Some(card), ..
-        } = &mut out.body
-        {
-            super::sections::provenance(card);
-        }
+        attach_card(cx, deadline, query, card, &mut out);
     }
     if query.section() == Some(CellLineSection::All) && out.status() != Status::Failed {
         super::all::attach(cx, deadline, &mut out);
@@ -81,11 +67,64 @@ pub(super) fn get(cx: &Ctx<'_>, query: &CellLineGet) -> Outcome {
     command.finish(deadline.remaining());
     out
 }
+fn attach_card(
+    cx: &Ctx<'_>,
+    deadline: biomcp_fetch::Deadline<'_>,
+    query: &CellLineGet,
+    card: CellLineCard,
+    out: &mut Outcome,
+) {
+    if query.section().is_some()
+        && query.section() != Some(CellLineSection::All)
+        && card.candidates.is_empty()
+    {
+        super::sections::actions(query, &card, out);
+    } else {
+        actions(out, &card);
+    }
+    let state = card.status;
+    if state == Status::Partial && card.header.is_none() {
+        status::missing(
+            out,
+            biodata::text!("/result/input"),
+            Source::Cellosaurus,
+            None,
+        );
+    }
+    out.body = card.with_query(query.clone());
+    if state != Status::Failed {
+        super::provenance::attach(cx, deadline, out);
+    }
+    if let ReplyData::CellLineCard {
+        body: Some(card), ..
+    } = &mut out.body
+    {
+        super::sections::provenance(card);
+    }
+}
+fn source_outcome(
+    report: biomcp_fetch::LegReport,
+    error: Option<biomcp_fetch::RequestError>,
+    coverage: Option<(u64, u32)>,
+) -> SourceOutcome {
+    let mut source = status::source(Source::Cellosaurus, report, error);
+    if let Some((total, read)) = coverage {
+        source.count = Some(total);
+        source.retrieved_count = Some(read);
+        if u64::from(read) < total {
+            source.guide(format!(
+                "Checked {read} of {total} Cellosaurus accession matches for the exact database and accession."
+            ));
+        }
+    }
+    source
+}
 fn resolve(
     leg: &biomcp_fetch::Leg<'_>,
     query: &CellLineGet,
     card: &mut CellLineCard,
     problems: &mut Vec<biomcp_types::Problem>,
+    coverage: &mut Option<(u64, u32)>,
 ) -> Result<(), biomcp_fetch::RequestError> {
     let mut dropped = false;
     let (accession, source) = match query.id() {
@@ -94,34 +133,30 @@ fn resolve(
             if cellosaurus::native_database(id).is_none() {
                 return Err(biomcp_fetch::InputError::Path.into());
             }
-            let page = cellosaurus::reverse(leg, id)?;
-            dropped |= page.refusals == biomcp_adapters::Refusal::Refused;
-            problems.extend(page.problems);
-            card.fetched = page
+            let reply = cellosaurus::reverse(leg, id)?;
+            let window = reply.window;
+            *coverage = window.total().map(|total| (total, window.received()));
+            dropped |= window.refusals() == biomcp_adapters::Refusal::Refused;
+            let incomplete = dropped || window.has_more() || window.is_short();
+            problems.extend(reply.problems);
+            card.fetched = reply
                 .metadata
                 .fetched
                 .and_then(|value| u64::try_from(value).ok());
-            if page.items.len() != 1 {
-                card.status = if page.items.is_empty() {
-                    crate::status::item_status(false, false, false)
-                } else {
-                    crate::status::item_status(
-                        true,
-                        false,
-                        page.refusals == biomcp_adapters::Refusal::Refused,
-                    )
-                };
-                card.candidates = page.items.into();
+            if window.rows.len() != 1 || incomplete {
+                let found = !window.rows.is_empty();
+                if !found && dropped && !window.has_more() && !window.is_short() {
+                    return Err(biomcp_fetch::bad_reply(Source::Cellosaurus, None));
+                }
+                card.status = status::item_status(found, !found && incomplete, found);
+                card.candidates = window.rows.into();
                 return Ok(());
             }
-            (
-                page.items
-                    .first()
-                    .ok_or(biomcp_fetch::InputError::Serialization)?
-                    .accession
-                    .clone(),
-                Some(id),
-            )
+            let selected = window
+                .rows
+                .first()
+                .ok_or(biomcp_fetch::InputError::Serialization)?;
+            (selected.accession.clone(), Some(id))
         }
     };
     let reply = if query.section().is_some() {

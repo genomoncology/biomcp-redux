@@ -4,7 +4,7 @@ use super::raw::{Native, NativePrevalence};
 use crate::mapped::Problems;
 use biodata::{Attribution, Curie};
 use biomcp_fetch::{Find, InputError, KeyKind, Leg, RequestError, SetRow};
-use biomcp_types::{OrphanetEpidemiology, OrphanetPrevalence};
+use biomcp_types::{OrphadataExportAttributions, OrphanetEpidemiology, OrphanetPrevalence};
 
 /// The ORPHAcode of an Orphanet identifier in any of its common spellings.
 pub fn orpha_code(id: &str) -> Option<&str> {
@@ -66,6 +66,21 @@ fn item(
     let prevalence = part(PREVALENCE);
     let ages = part(AGES);
     let first = prevalence.or(ages);
+    let exports = OrphadataExportAttributions {
+        prevalence: prevalence.map(|row| file_attribution(Some(row), &mut cx)),
+        onset_and_inheritance: ages.map(|row| file_attribution(Some(row), &mut cx)),
+    };
+    let mut attribution = exports
+        .prevalence
+        .clone()
+        .or_else(|| exports.onset_and_inheritance.clone())
+        .unwrap_or_else(|| file_attribution(None, &mut cx));
+    if let (Some(prevalence), Some(ages)) = (&exports.prevalence, &exports.onset_and_inheritance)
+        && (prevalence.version.is_none() || prevalence.version != ages.version)
+    {
+        attribution.version = None;
+        attribution.release = None;
+    }
     let item = OrphanetEpidemiology {
         label: cx.text("Name", first.and_then(|r| r.name.as_deref())),
         disorder_type: cx.text(
@@ -87,24 +102,28 @@ fn item(
             .flat_map(|r| &r.inheritance)
             .filter_map(|v| cx.text("TypeOfInheritance", Some(v)))
             .collect(),
-        attribution: Attribution {
-            approved: None,
-            published: None,
-            source: SPEC.source.text(),
-            record: crate::mapped::record(&id),
-            // Both files of one release share the version; their dates differ by seconds.
-            version: cx.text("JDBOR.version", first.and_then(|r| r.version.as_deref())),
-            release: cx.text("JDBOR.date", first.map(|r| r.date.as_str())),
-            submitter: None,
-            evaluated: None,
-            url: None,
-        },
+        attribution,
+        export_attributions: Some(exports),
         notice: super::bundle::NOTICE.into(),
         id,
     };
     problems.extend(cx.list);
     item
 }
+fn file_attribution(row: Option<&Native>, cx: &mut Problems) -> Attribution {
+    Attribution {
+        approved: None,
+        published: None,
+        source: SPEC.source.text(),
+        record: cx.record.clone(),
+        version: cx.text("JDBOR.version", row.and_then(|r| r.version.as_deref())),
+        release: cx.text("JDBOR.date", row.map(|r| r.date.as_str())),
+        submitter: None,
+        evaluated: None,
+        url: None,
+    }
+}
+
 fn estimate(row: &NativePrevalence, cx: &mut Problems) -> OrphanetPrevalence {
     // A class-only estimate has no mean value; the file writes 0.0 in its place.
     let class_only = row.qualification.as_deref() == Some("Class only");

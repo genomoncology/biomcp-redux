@@ -128,7 +128,14 @@ pub fn resolve_ids(
         .call(
             &RESOLVE,
             Input::Params(&params),
-            Read::<super::raw::Search>::json(),
+            Read::<super::raw::Search>::json().check(&|reply| {
+                let result = &reply.esearchresult;
+                if result.count == result.idlist.len() as u64 {
+                    Ok(())
+                } else {
+                    Err(biomcp_fetch::BadReply)
+                }
+            }),
         )
         .map(|received| received.value)?
         .esearchresult

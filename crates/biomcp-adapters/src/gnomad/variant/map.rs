@@ -1,6 +1,6 @@
 //! Map nullable measurements without changing source allele or cohort identity.
 use super::{CohortFrequency, Derivation, Group, Subset, Va, Variant, raw};
-use crate::{Mapped, mapped::Problems, raw::Field};
+use crate::{Mapped, Refusal, mapped::Problems, raw::Field};
 use biomcp_types::Source;
 
 pub(super) fn variant(value: Option<Field<raw::Variant>>, id: &str) -> Mapped<Option<Variant>> {
@@ -21,9 +21,9 @@ pub(super) fn variant(value: Option<Field<raw::Variant>>, id: &str) -> Mapped<Op
         }
         Some(Variant {
             variant_id: value.variant_id,
-            exome: subset(value.exome, "exome", &mut problems),
-            genome: subset(value.genome, "genome", &mut problems),
-            joint: subset(value.joint, "joint", &mut problems),
+            exome: subset(value.exome, "exome", &mut problems, &mut refusals),
+            genome: subset(value.genome, "genome", &mut problems, &mut refusals),
+            joint: subset(value.joint, "joint", &mut problems, &mut refusals),
             va: problems.field("va", value.va).map(|value| Va {
                 exome: cohorts(value.exome, "va.exome", &mut problems),
                 genome: cohorts(value.genome, "va.genome", &mut problems),
@@ -41,40 +41,10 @@ fn subset(
     value: Option<Field<raw::Subset>>,
     name: &str,
     problems: &mut Problems,
+    refusals: &mut Refusal,
 ) -> Option<Subset> {
     let value = problems.field(name, value)?;
-    let native_groups = problems.fields(&format!("{name}.populations.id"), value.populations);
-    let mut identities = std::collections::BTreeMap::new();
-    for group in &native_groups {
-        *identities.entry(group.id.as_str()).or_insert(0) += 1;
-    }
-    let populations = native_groups
-        .iter()
-        .filter_map(|group| {
-            if identities.get(group.id.as_str()) != Some(&1) {
-                problems.required::<()>(&format!("{name}.populations.{}.id", group.id), None);
-                return None;
-            }
-            Some(group.id.as_str().to_owned())
-        })
-        .collect::<std::collections::BTreeSet<_>>();
-    let populations = native_groups
-        .into_vec()
-        .into_iter()
-        .filter(|group| populations.contains(group.id.as_str()))
-        .map(|group| {
-            let ac = problems.field(&format!("{name}.populations.{}.ac", group.id), group.ac);
-            let an = problems.field(&format!("{name}.populations.{}.an", group.id), group.an);
-            if ac.zip(an).is_some_and(|(ac, an)| ac > an) {
-                problems.required::<()>(&format!("{name}.populations.{}.counts", group.id), None);
-            }
-            Group {
-                ac,
-                an,
-                id: group.id,
-            }
-        })
-        .collect();
+    let populations = populations(value.populations, name, problems, refusals);
     let field = format!("{name}.filters");
     let filters = problems.field(&field, value.filters).map(|values| {
         values
@@ -95,6 +65,49 @@ fn subset(
         filters,
         populations,
     })
+}
+
+fn populations(
+    value: Option<Field<Vec<Field<raw::Group>>>>,
+    name: &str,
+    problems: &mut Problems,
+    refusals: &mut Refusal,
+) -> Vec<Group> {
+    let field = format!("{name}.populations");
+    let Some(native_groups) = problems.field(&format!("{field}.id"), value) else {
+        return Vec::new();
+    };
+    let mut identities = std::collections::BTreeMap::new();
+    for group in native_groups.iter().filter_map(Field::as_ref) {
+        *identities.entry(group.id.as_str().to_owned()).or_insert(0) += 1;
+    }
+    native_groups
+        .into_iter()
+        .enumerate()
+        .filter_map(|(index, group)| {
+            let group = problems.member(
+                &format!("{field}.{index}.id"),
+                group.value().ok_or(()),
+                refusals,
+            )?;
+            let unique = identities.get(group.id.as_str()) == Some(&1);
+            problems.member(
+                &format!("{field}.{}.id", group.id),
+                unique.then_some(()).ok_or(()),
+                refusals,
+            )?;
+            let ac = problems.field(&format!("{field}.{}.ac", group.id), group.ac);
+            let an = problems.field(&format!("{field}.{}.an", group.id), group.an);
+            if ac.zip(an).is_some_and(|(ac, an)| ac > an) {
+                problems.required::<()>(&format!("{field}.{}.counts", group.id), None);
+            }
+            Some(Group {
+                ac,
+                an,
+                id: group.id,
+            })
+        })
+        .collect()
 }
 
 fn cohorts(

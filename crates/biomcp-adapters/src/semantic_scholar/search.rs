@@ -74,14 +74,22 @@ struct RawPaper {
     authors: Option<Field<Vec<Field<RawAuthor>>>>,
 }
 #[derive(Debug, Deserialize)]
-struct RawIds {
+pub(super) struct RawIds {
     #[serde(rename = "PubMed")]
-    pubmed: Option<Field<Pmid>>,
+    pub(super) pubmed: Option<Field<Pmid>>,
     #[serde(rename = "PubMedCentral")]
-    pmc: Option<Field<String>>,
+    pub(super) pmc: Option<Field<String>>,
     #[serde(rename = "DOI")]
-    doi: Option<Field<Doi>>,
+    pub(super) doi: Option<Field<Doi>>,
 }
+pub(super) fn parse_pmcid(value: &str) -> Result<Pmcid, biodata::Error> {
+    if value.starts_with("PMC") {
+        value.parse()
+    } else {
+        format!("PMC{value}").parse()
+    }
+}
+
 #[derive(Debug, Deserialize)]
 struct RawAuthor {
     #[serde(rename = "authorId")]
@@ -97,14 +105,9 @@ impl From<RawPaper> for Paper {
         };
         let mut refusals = crate::Refusal::None;
         let external_ids = p.field("external_ids", raw.external_ids).map(|ids| {
-            let pmc = p.field("pmcid", ids.pmc).and_then(|id| {
-                let id = if id.starts_with("PMC") {
-                    id
-                } else {
-                    format!("PMC{id}")
-                };
-                p.optional("pmcid", Some(id.parse()))
-            });
+            let pmc = p
+                .field("pmcid", ids.pmc)
+                .and_then(|id| p.optional("pmcid", Some(parse_pmcid(&id))));
             ExternalIds {
                 pubmed: p.field("pmid", ids.pubmed),
                 pmc,
