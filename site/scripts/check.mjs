@@ -19,7 +19,7 @@ import words from '../src/data/words.json' with { type: 'json' };
 import redirects from '../src/data/redirects.json' with { type: 'json' };
 import { pages, splitCode } from './pages.mjs';
 import { replyStatuses } from '../src/lib/json-values.mjs';
-import { EXAMPLES, inputFiles, readExample } from '../src/lib/examples.mjs';
+import { EXAMPLES, inputFiles, readExample, trimOutput } from '../src/lib/examples.mjs';
 
 const publish = process.argv.includes('--publish');
 const dist = path.resolve('dist');
@@ -100,12 +100,19 @@ for (const p of all) {
   const files = new Set([...p.body.matchAll(/<ExampleFile\b[^>]*>/g)].map((m) => content(attr(m[0], 'id'), attr(m[0], 'file'))));
   const tags = [...p.body.matchAll(/<Example\b[^>]*>/g)];
   const ids = [...new Set(tags.map(([tag]) => attr(tag, 'id')))];
-  for (const [tag] of tags) {
-    const stated = attr(tag, 'status');
-    if (!stated) continue;
+  for (const match of tags) {
+    const [tag] = match;
+    const before = p.body.slice(0, match.index).trimEnd().split(/\n\s*\n/).at(-1);
+    const after = p.body.slice(match.index + tag.length).trimStart().split(/\n\s*\n/)[0];
+    // Check explicit claims in prose introducing or interpreting this example.
+    const adjacent = [before?.endsWith(':') ? before : '', after.endsWith(':') ? '' : after].join('\n');
+    const claims = adjacent.matchAll(/\bstatus(?:`)? (?:(?:is|was) )?`(complete|partial|absent|failed|usage|expired|local)`/g);
+    const stated = new Set([...(attr(tag, 'status') ?? '').split(/\s+/).filter(Boolean), ...Array.from(claims, ([, status]) => status)]);
+    if (!stated.size) continue;
     const id = attr(tag, 'id');
-    const statuses = replyStatuses(readExample(id).output ?? '');
-    for (const status of stated.split(/\s+/)) {
+    const lines = tag.match(/\blines=\{(\d+)\}/)?.[1];
+    const statuses = replyStatuses(trimOutput(readExample(id).output, Number(lines)));
+    for (const status of stated) {
       if (!statuses.has(status)) errors.push(`${p.route}: example ${id} states status "${status}"; saved output shows ${[...statuses].join(', ') || 'no reply status'}`);
     }
   }

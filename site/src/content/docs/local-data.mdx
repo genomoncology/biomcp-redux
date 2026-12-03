@@ -23,7 +23,7 @@ A [sync reply](#1-synchronize-a-bundle) reports the imported row count and the s
 
 ## 1. Synchronize a bundle
 
-<Example id="sync-fda-cdx" />
+<Example id="sync-fda-cdx" status="complete" />
 
 The reply gives the rows and bytes stored. A sync replaces the whole bundle at once. A failed sync keeps the last usable copy. If a command cannot fetch its missing bundle, `next` can offer an explicit sync; [studies and cell lines](/studies-and-cell-lines/#4-search-cancer-studies) shows one.
 
@@ -33,7 +33,7 @@ Local replies can return a bundle past its refresh date with state `stale`. Host
 
 `--offline` sends no request. Bundles and cached replies still answer. A source that would need the network reports `failed` with reason `offline`:
 
-<Example id="offline" />
+<Example id="offline" status="complete failed" />
 
 The first command answered from the HGNC bundle and a cached MyGene.info reply. The trial search had no cached reply, so its only source failed, its status is `failed`, and BioMCP exits with code 4. Offline mode never synchronizes a bundle.
 
