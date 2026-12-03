@@ -156,7 +156,7 @@ pub(super) fn read<'a>(
             );
         }
     }
-    snapshot.dropped |= out.dropped || snapshot.unreadable_edge;
+    snapshot.dropped |= out.dropped || (snapshot.unreadable_edge && !snapshot.matched);
     Ok(())
 }
 fn retain(snapshot: &mut Snapshot, edge: semantic_scholar::Edge) -> Result<(), RequestError> {
@@ -222,6 +222,7 @@ pub(super) fn finish(snapshot: &mut Snapshot) {
     data.source_cursor = snapshot.cursor;
     data.notice = if snapshot.matched {
         (snapshot.terminal
+            && !snapshot.unreadable_edge
             && !snapshot.dropped
             && data.contexts.total == 0
             && data.text_withheld.is_none())
