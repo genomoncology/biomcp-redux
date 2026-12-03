@@ -467,7 +467,7 @@ fn key_help(name: biomcp_fetch::SecretName, encoding: Encoding) -> io::Result<Ou
     let source = biomcp_query::sources::key_source(name);
     let word = biomcp_query::sources::key_name(name);
     let suffix = biomcp_query::sources::key_suffix(name);
-    let docs_url = crate::help::key_documentation(word);
+    let docs_url = crate::help::key_documentation(word, suffix);
     let markdown = matches!(encoding, Encoding::Markdown);
     let data = biomcp_types::KeyHelp {
         docs_url: (!markdown).then(|| docs_url.clone()),

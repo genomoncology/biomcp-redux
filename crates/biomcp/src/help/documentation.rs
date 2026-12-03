@@ -33,8 +33,12 @@ pub(crate) fn documentation(root: &crate::grammar::Root, path: &[String]) -> Str
     }
 }
 
-pub(crate) fn key_documentation(source: &str) -> String {
-    command_reference(&format!("help-key-{source}"))
+pub(crate) fn key_documentation(source: &str, suffix: &str) -> String {
+    if suffix.is_empty() {
+        command_reference("key-set")
+    } else {
+        command_reference(&format!("help-key-{source}"))
+    }
 }
 
 fn known(root: &clap::Command, path: &[String]) -> bool {
