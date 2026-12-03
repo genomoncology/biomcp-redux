@@ -135,16 +135,16 @@ fn check_page(
     Ok(())
 }
 /// Confirm Monarch holds an entity and tell whether its ID is deprecated.
-pub fn deprecated(leg: &Leg<'_>, id: &Curie) -> Result<bool, RequestError> {
+pub fn deprecated(leg: &Leg<'_>, id: &str) -> Result<bool, RequestError> {
     let endpoint = SPEC
         .get("/v3/api/entity")
-        .with_segments(&[biomcp_fetch::PathSegment::new(id.as_str())?])
+        .with_segments(&[biomcp_fetch::PathSegment::new(id)?])
         .fresh(Freshness::Days(1));
     leg.call(
         &endpoint,
         Input::Params(&[]),
         Read::<raw::Entity>::json().check(&|node| {
-            if node.id.as_ref() == Some(id) {
+            if node.id.as_ref().map(Curie::as_str) == Some(id) {
                 Ok(())
             } else {
                 Err(BadReply)

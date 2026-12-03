@@ -107,7 +107,7 @@ fn read_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
             )))];
         }
     };
-    let mut found = super::search(&within(cx, deadline.remaining()), &search);
+    let mut found = super::openfda_label::application(&within(cx, deadline.remaining()), &search);
     let label = match &found.body {
         ReplyData::DrugPage {
             body: Some(page), ..
@@ -144,7 +144,7 @@ fn read_parts(cx: &Ctx<'_>, queries: &[DrugGet]) -> Vec<Outcome> {
         Ok(resolved) => resolved,
         Err(_) => return vec![super::rejected_input(query.source(), "input", found)],
     };
-    super::selected_parts(&within(cx, deadline.remaining()), &resolved)
+    super::native_parts(&within(cx, deadline.remaining()), &resolved, true)
         .into_iter()
         .map(|mut out| {
             carry(&found, &mut out);

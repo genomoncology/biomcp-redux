@@ -8,10 +8,9 @@ use biomcp_types::{DrugGet, DrugHeader, DrugNameMatch, DrugSource, SourceNotice}
 use std::cmp::Reverse;
 
 /// The label ordering a name get applies, stated in every label name lookup.
-pub(super) const RANKING: &str = "exact brand before generic, unless a matching label carries \
-     the name as its generic name; then brand-name NDA/BLA labels, other NDA/BLA labels, then \
-     generic or other labels; then the original packager's label before repackaged copies; then \
-     most numbered indications; then newest revision";
+pub(super) const RANKING: &str = "exact brands before generics unless any match uses the name as generic; \
+     then brand-name NDA/BLA, other NDA/BLA, other labels; original packager first; \
+     most numbered indications; newest revision";
 
 /// Brand match first, then the label holder, then the original packager's label before a
 /// repackager's copy, then more numbered indications; the source's newest-first order breaks
@@ -125,7 +124,7 @@ pub(super) fn recover(
     holders.sort_by(|a, b| a.0.cmp(&b.0));
     let read = holders.first().and_then(|(_, holder)| {
         crate::next::checked(
-            super::selected_as(&within(cx, deadline.remaining()), queries, &holder.id),
+            super::selected_as(&within(cx, deadline.remaining()), queries, &holder.id, true),
             DrugSource::OpenfdaLabel.source(),
             &mut discovery.problems,
         )

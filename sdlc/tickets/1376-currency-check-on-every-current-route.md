@@ -1,6 +1,7 @@
 # 1376 — currency-check-on-every-current-route
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 872beb3dffcae0fbd3703337f0f484de60ce03c3
 
 Milestone: 10
 
