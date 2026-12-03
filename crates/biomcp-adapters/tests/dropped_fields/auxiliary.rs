@@ -160,7 +160,7 @@ requests![
         "protein/chembl-targets/chembl/b074bb3cb13ad1b6db7e60059e6ced9398f7644f81e79f9534b94847ce619b2f.json",
         Format::JsonRows("/assays"),
         true,
-        |leg| chembl::protein_targets(leg, &"Q8N726".parse()?, 5)
+        |leg| chembl::protein_targets(leg, &"O75417".parse()?, 5)
     ),
     request!(
         semantic_scholar_recommendations,
