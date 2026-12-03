@@ -10,7 +10,7 @@ Every source and component field is enabled by default, including noncommercial 
 {"disable_sources": ["noncommercial", "licensed"]}
 ```
 
-BioMCP reads `$XDG_CONFIG_HOME/biomcp/config.json` or `~/.config/biomcp/config.json` on Unix, and `%APPDATA%/biomcp/config.json` on Windows. Use `--config PATH` for another file. Individual source names and these groups work with `--disable-sources`: `open`, `attribution`, `noncommercial` and `licensed`. Configuration and command exclusions combine. Exclusions also prevent disabled data from returning through cached replies, recordings used in test runs, or stored collections.
+BioMCP reads `$XDG_CONFIG_HOME/biomcp/config.json` or `~/.config/biomcp/config.json` on Unix, and `%APPDATA%/biomcp/config.json` on Windows. Use `--config PATH` for another file. Individual source names and these groups work with `--disable-sources`: `open`, `noncommercial` and `licensed`. Configuration and command exclusions combine. Exclusions also prevent disabled data from returning through cached replies, recordings used in test runs, or stored collections.
 
 ## Configuration keys
 

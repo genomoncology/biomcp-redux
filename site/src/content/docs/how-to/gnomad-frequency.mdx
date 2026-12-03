@@ -48,7 +48,7 @@ Step 2 shows `variant` `10-112998590-C-T` and a genome `an` above 100,000.
 
 - An rsID can name several alleles. If `variant population rs7903146` asks you to choose one, use step 1 to resolve the exact allele.
 - If every count is null, BioMCP could not resolve the input to one GRCh38 allele, or gnomAD has no record for it. `sources` shows which source answered. A missing record is not a zero count.
-- `variant normalize` returns `usage.arguments` for a `chr10:` description. Write the RefSeq form the registry takes, such as `NC_000010.10:g.114758349C>T` for GRCh37.
+- `variant normalize` returns `usage.arguments` for a `chr10:` description when `--build` is missing. For the ClinGen Allele Registry, use `biomcp variant normalize --source car --hgvs "chr10:g.114758349C>T" --build GRCh37`, or supply a reference accession such as `NC_000010.10:g.114758349C>T`.
 
 ## Limits
 
