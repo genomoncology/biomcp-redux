@@ -10,42 +10,14 @@ type Patient = (
     super::Positions,
     super::Extras,
 );
-pub(super) fn report(r: raw::Report) -> crate::Mapped<super::positions::Report> {
+pub(super) fn report(mut r: raw::Report) -> crate::Mapped<super::positions::Report> {
     let mut problems = crate::mapped::Problems {
         source: biomcp_types::Source::Faers,
         record: crate::mapped::record(&r.safetyreportid),
         list: Vec::new(),
     };
     let mut refusals = crate::Refusal::None;
-    let seriousness = FaersSeriousness {
-        death: problems
-            .field("seriousnessdeath", r.seriousnessdeath)
-            .map(Into::into),
-        life_threatening: problems
-            .field("seriousnesslifethreatening", r.seriousnesslifethreatening)
-            .map(Into::into),
-        hospitalization: problems
-            .field("seriousnesshospitalization", r.seriousnesshospitalization)
-            .map(Into::into),
-        disability: problems
-            .field("seriousnessdisabling", r.seriousnessdisabling)
-            .map(Into::into),
-        congenital_anomaly: problems
-            .field(
-                "seriousnesscongenitalanomali",
-                r.seriousnesscongenitalanomali,
-            )
-            .map(Into::into),
-        other: problems
-            .field("seriousnessother", r.seriousnessother)
-            .map(Into::into),
-    };
-    let has_flags = seriousness.death.is_some()
-        || seriousness.life_threatening.is_some()
-        || seriousness.hospitalization.is_some()
-        || seriousness.disability.is_some()
-        || seriousness.congenital_anomaly.is_some()
-        || seriousness.other.is_some();
+    let seriousness = seriousness(&mut r, &mut problems);
     let raw_patient = problems.field("patient", r.patient);
     let (patient, drugs, reactions, positions, extras) = match raw_patient {
         Some(p) => patient(p, &mut problems, &mut refusals),
@@ -79,7 +51,7 @@ pub(super) fn report(r: raw::Report) -> crate::Mapped<super::positions::Report> 
         ),
         transmitted_format,
         serious: problems.field("serious", r.serious),
-        seriousness: has_flags.then_some(seriousness),
+        seriousness,
         patient,
         reporter: problems
             .field("primarysource", r.primarysource)
@@ -100,6 +72,48 @@ pub(super) fn report(r: raw::Report) -> crate::Mapped<super::positions::Report> 
         problems: problems.list,
     }
 }
+fn seriousness(
+    r: &mut raw::Report,
+    problems: &mut crate::mapped::Problems,
+) -> Option<FaersSeriousness> {
+    let seriousness = FaersSeriousness {
+        death: problems
+            .field("seriousnessdeath", r.seriousnessdeath.take())
+            .map(Into::into),
+        life_threatening: problems
+            .field(
+                "seriousnesslifethreatening",
+                r.seriousnesslifethreatening.take(),
+            )
+            .map(Into::into),
+        hospitalization: problems
+            .field(
+                "seriousnesshospitalization",
+                r.seriousnesshospitalization.take(),
+            )
+            .map(Into::into),
+        disability: problems
+            .field("seriousnessdisabling", r.seriousnessdisabling.take())
+            .map(Into::into),
+        congenital_anomaly: problems
+            .field(
+                "seriousnesscongenitalanomali",
+                r.seriousnesscongenitalanomali.take(),
+            )
+            .map(Into::into),
+        other: problems
+            .field("seriousnessother", r.seriousnessother.take())
+            .map(Into::into),
+    };
+    let has_flags = seriousness.death.is_some()
+        || seriousness.life_threatening.is_some()
+        || seriousness.hospitalization.is_some()
+        || seriousness.disability.is_some()
+        || seriousness.congenital_anomaly.is_some()
+        || seriousness.other.is_some();
+    has_flags.then_some(seriousness)
+}
+
 fn patient(
     p: raw::Patient,
     problems: &mut crate::mapped::Problems,
