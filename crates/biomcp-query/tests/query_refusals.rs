@@ -1,4 +1,6 @@
 //! Source refusals survive the shared query request boundary.
+#[path = "query_refusals/label_search_freshness.rs"]
+mod label_search_freshness;
 use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use replay_support::replay;
@@ -6,10 +8,15 @@ use serde_json::Value;
 use std::time::Duration;
 type Check = Result<(), Box<dyn std::error::Error>>;
 fn trials() -> Vec<Trial> {
-    vec![Trial::test(
-        "gene-identity/query-resolution-keeps-actual-refusals",
-        || query_resolution().map_err(|e| e.to_string().into()),
-    )]
+    vec![
+        Trial::test(
+            "gene-identity/query-resolution-keeps-actual-refusals",
+            || query_resolution().map_err(|e| e.to_string().into()),
+        ),
+        Trial::test("drug-label/stale-rows-survive-name-lookup-timeout", || {
+            label_search_freshness::check().map_err(|e| e.to_string().into())
+        }),
+    ]
 }
 fn query_resolution() -> Check {
     for refused in [false, true] {
