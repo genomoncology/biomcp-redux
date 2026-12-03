@@ -188,6 +188,7 @@ pub struct Fetch {
     clock: Option<std::sync::Arc<deadline::VirtualClock>>,
     config: std::sync::Arc<FetchConfig>,
     background_refresh: Option<std::sync::Arc<BundleRefresh>>,
+    first_download_notice: Option<fn(&str)>,
     bundle_imports: std::sync::Arc<std::sync::Mutex<std::collections::BTreeSet<&'static str>>>,
     disabled_sources: std::collections::BTreeSet<biomcp_types::Source>,
     disabled_uses: std::collections::BTreeSet<biomcp_types::Use>,
@@ -268,6 +269,7 @@ impl Fetch {
             config: std::sync::Arc::new(config),
             limiters: std::sync::Arc::default(),
             background_refresh: None,
+            first_download_notice: None,
             bundle_imports: std::sync::Arc::default(),
         })
     }

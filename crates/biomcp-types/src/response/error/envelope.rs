@@ -67,9 +67,10 @@ impl From<crate::UsageError> for ErrorEnvelope {
                 out.error.code = ErrorCode::SchemaUsage;
                 out.error.message = ErrorMessage::SchemaUsage.into();
             }
-            UsageError::UnknownCommand { next } => {
+            UsageError::UnknownCommand { word, next } => {
                 out.error.code = ErrorCode::UnknownCommand;
                 out.error.message = ErrorMessage::UnknownCommand.into();
+                out.error.option = word.map(String::into_boxed_str);
                 out.next = vec![next];
             }
             UsageError::Retired(message, next) => out.retired(message, next),

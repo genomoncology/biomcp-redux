@@ -394,9 +394,10 @@ fn parse_refusal(
     {
         return usage_envelope(UsageError::Arguments(arguments.clone()), encoding);
     }
-    if let Some(path) = crate::grammar::unknown_command(root, args) {
+    if let Some((word, path)) = crate::grammar::unknown_command(root, args) {
         return usage_envelope(
             UsageError::UnknownCommand {
+                word,
                 next: biomcp_types::Step {
                     kind: biomcp_types::StepKind::Configure,
                     args: std::iter::once("help".into())
