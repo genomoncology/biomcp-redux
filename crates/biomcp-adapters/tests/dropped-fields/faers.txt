@@ -1,1 +1,19 @@
 # First report in the recorded exact FAERS reply, excluding the response envelope.
+/authoritynumb
+/fulfillexpeditecriteria
+/patient/drug/*/activesubstance
+/patient/drug/*/activesubstance/activesubstancename
+/patient/drug/*/openfda/brand_name
+/patient/drug/*/openfda/generic_name
+/patient/drug/*/openfda/manufacturer_name
+/patient/drug/*/openfda/product_type
+/patient/drug/*/openfda/route
+/patient/drug/*/openfda/substance_name
+/primarysourcecountry
+/receiver
+/receiver/receiverorganization
+/receiver/receivertype
+/reporttype
+/sender
+/sender/senderorganization
+/sender/sendertype
