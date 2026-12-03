@@ -1,6 +1,6 @@
 ---
-title: The 17 worked use cases
-description: The 17 worked examples embedded in BioMCP 1.0's agent skill, the command each starts with, and the guide that explains it.
+title: Worked use cases
+description: Worked examples embedded in BioMCP 1.0's agent skill, the command each starts with, and the guide that explains it.
 goal: The reader finds the embedded worked example for a kind of question, reads it with biomcp skill, and follows it to the guide page.
 reader: An agent builder or researcher looking for a worked example of a question type
 kind: index
@@ -11,7 +11,7 @@ sidebar:
 import Example from '../../../components/Example.astro';
 import Fact from '../../../components/Fact.astro';
 
-BioMCP <Fact k="version" /> embeds <Fact k="counts.use_cases" /> worked examples in its agent skill. Each shows a command, what to read in its reply, and where the answer stops. They install with the skill (see [give a shell agent the BioMCP skill](/getting-started/mcp-clients/agent-skill/)) and print from the command line.
+BioMCP <Fact k="version" /> embeds worked examples alongside its agent skill. Each shows a command, what to read in its reply, and where the answer stops. Run `biomcp skill list` to see the examples available in your installed version.
 
 ## Read one use case
 
@@ -40,8 +40,7 @@ BioMCP <Fact k="version" /> embeds <Fact k="counts.use_cases" /> worked examples
 | 15-negative-evidence | `biomcp get gene BRAF` | [Results](/results/) |
 | 16-normalize-to-codes | `biomcp search variant --gene EGFR --protein L858R --build GRCh37` | [Look up a variant](/how-to/annotate-variants/) |
 | 17-exact-variant-literature | `biomcp get article 33123537` | [Search and read biomedical literature](/how-to/find-articles/) |
-
-`biomcp skill list` prints the names and titles.
+| 18-trial-sites-nearby | `biomcp get trial NCT00627419 locations --lat 39.96 --lon -83.00 --limit 20 --fields=facility,city,state,status,distance_mi` | [Find clinical trials by condition, gene or variant](/how-to/find-trials/) |
 
 ## Limits
 

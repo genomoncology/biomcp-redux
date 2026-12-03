@@ -24,11 +24,11 @@ In Claude Code, add the marketplace, then install the plugin:
 <InstallLine k="install.plugin" />
 <InstallLine k="install.plugin_install" />
 
-The plugin registers the MCP server and installs the skill, which teaches Claude the command grammar and <Fact k="counts.use_cases" /> worked examples.
+The plugin registers the MCP server and installs the skill, which teaches Claude the command grammar and links to worked examples.
 
 ## Or add the server by hand
 
-`claude mcp add biomcp -- PATH serve` registers the server, where `PATH` is the `command` path that `biomcp mcp-config` prints. That command is a fragment; this page shows no output for it. The [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp) covers its scopes.
+`claude mcp add biomcp -- PATH serve` registers the server, where `PATH` is the `command` path that `biomcp mcp-config` prints. The [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp) covers its scopes.
 
 For a server that every user of one project gets, put the `mcpServers` entry in `.mcp.json` at the project root:
 
