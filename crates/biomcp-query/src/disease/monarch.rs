@@ -78,6 +78,14 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &biodata::Curie) -> Outc
 
 fn apply_page(out: &mut Outcome, query: &DiseaseGet, page: monarch::Page) {
     out.include_refusals(page.refusals);
+    status::native_page(
+        out,
+        Source::Monarch,
+        query.section_offset(),
+        query.section_limit(),
+        Some(page.total),
+        page.received,
+    );
     out.problems.extend(page.problems);
     let returned = page.items.len() as u32;
     out.page = Some(page_info(query.section_offset(), returned, page.total));

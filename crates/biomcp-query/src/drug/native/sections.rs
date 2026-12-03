@@ -169,12 +169,15 @@ fn page<T>(
     fresh: bool,
 ) -> Section<DrugRecords<T>> {
     out.include_refusals(window.refusals());
+    let source = query.source().source();
+    if window.is_short() {
+        crate::status::unread(out, biodata::text!("/page"), source);
+    }
     let offset = window.offset();
     let total = window.total().unwrap_or(0);
     let next_offset = window.next_offset();
     let records = window.rows.into_boxed_slice();
     let returned = records.len() as u32;
-    let source = query.source().source();
     {
         let found = total != 0;
         crate::status::item(out, found, false, false);

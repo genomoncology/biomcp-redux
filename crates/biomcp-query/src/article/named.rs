@@ -73,10 +73,17 @@ pub(super) fn pubtator<'a>(
         .or_else(|| result.as_ref().ok().and_then(|r| r.error));
     let mut outcome = status::source(Source::PubTator, leg.finish(), error);
     outcome.term = Text::new(&term).ok();
+    let dropped = result.as_ref().is_ok_and(|reply| reply.short);
     let items = match result {
         Ok(reply) => {
             outcome.count = Some(reply.count);
             outcome.retrieved_count = Some(reply.ids.len() as u32);
+            if reply.short {
+                outcome.guide(format!(
+                    "PubTator supplied {} rows before the requested search window was filled.",
+                    reply.ids.len(),
+                ));
+            }
             reply
                 .ids
                 .into_iter()
@@ -103,7 +110,7 @@ pub(super) fn pubtator<'a>(
         Err(_) => Vec::new(),
     };
     ResultLeg {
-        dropped: false,
+        dropped,
         problems: Vec::new(),
         source: ArticleSource::Pubtator,
         outcome,

@@ -20,7 +20,9 @@
       ],
       "expect": {
         "/result/identity/id": "CHEMBL941",
+        "/status": "complete",
         "/page/total": 134,
+        "/next/*/kind": {"includes": "page"},
         "/page/offset": 36,
         "/page/returned": 1,
         "/result/indications/data/records/0/disease_references/0/id": "EFO:0000220",

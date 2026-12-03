@@ -19,9 +19,9 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &GrantSearch) -> Outcome {
     out.sources
         .push(status::source(Source::NihReporter, leg.finish(), error));
     match reply {
-        Ok((total, items, problems)) => {
+        Ok((page, problems)) => {
             out.problems = problems;
-            publish(&mut out, query, total, items);
+            publish(&mut out, query, page);
         }
         Err(error) => out.local = status::local(error),
     }
@@ -36,21 +36,32 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &GrantSearch) -> Outcome {
     command.finish(deadline.remaining());
     out
 }
-fn publish(out: &mut Outcome, query: &GrantSearch, total: u64, items: Vec<biomcp_types::Grant>) {
-    let returned = u32::try_from(items.len()).unwrap_or(u32::MAX);
-    let next = u64::from(query.offset()) + u64::from(returned);
-    out.page = Some(status::page_info(query.offset(), returned, total));
+fn publish(
+    out: &mut Outcome,
+    query: &GrantSearch,
+    page: biomcp_adapters::NativeWindow<biomcp_types::Grant>,
+) {
+    if page.is_short() {
+        status::unread(out, biodata::text!("/page"), Source::NihReporter);
+    }
+    let returned = page.rows.len() as u32;
+    out.page = Some(status::page_info(
+        query.offset(),
+        returned,
+        page.total().unwrap_or_default(),
+    ));
     status::search(out);
+    let next = page.next_offset();
     out.body = (GrantPage {
         hint: biomcp_types::GRANT_HINT.into(),
-        items: items.into(),
+        items: page.rows.into(),
     })
     .with_query(query.clone());
-    if returned > 0 && next < total && next <= MAX_OFFSET {
+    if let Some(next) = next.filter(|next| u64::from(*next) <= MAX_OFFSET) {
         out.next.push(crate::next::Step::run(
             StepKind::Page,
             &[Source::NihReporter],
-            Request::SearchGrant(query.at_offset(u32::try_from(next).unwrap_or(u32::MAX))),
+            Request::SearchGrant(query.at_offset(next)),
             false,
         ));
     }

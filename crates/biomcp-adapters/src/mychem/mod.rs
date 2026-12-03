@@ -79,15 +79,19 @@ pub const RANKED_ROWS: u32 = 250;
 const RANK_FIELDS: &str = "drugbank.synonyms,chembl.molecule_synonyms.molecule_synonym,drugcentral.synonyms,\
                     gtopdb.synonyms,openfda.generic_name,openfda.brand_name";
 /// Rank one fixed prefix before applying user offsets. Later rows retain the source order.
+/// Return consumed page slots and whether the native read was short.
 pub fn search_ranked(
     leg: &Leg<'_>,
     query: &str,
     limit: u32,
     offset: u32,
-) -> Result<(crate::Mapped<DrugPage>, u32), RequestError> {
+) -> Result<(crate::Mapped<DrugPage>, u32, bool), RequestError> {
     let fields = format!("{SEARCH_FIELDS},{RANK_FIELDS}");
     if offset >= RANKED_ROWS {
-        return search_fields(leg, query, limit, offset, &fields, names::exact_matching);
+        let (mapped, received) =
+            search_fields(leg, query, limit, offset, &fields, names::exact_matching)?;
+        let short = crate::native_page_short(offset, limit, mapped.value.total, received);
+        return Ok((mapped, received, short));
     }
     let (mut mapped, received) =
         search_fields(leg, query, RANKED_ROWS, 0, &fields, names::exact_matching)?;
@@ -105,7 +109,8 @@ pub fn search_ranked(
         .skip(offset as usize)
         .take(consumed as usize)
         .collect();
-    Ok((mapped, consumed))
+    let short = crate::native_page_short(0, RANKED_ROWS, mapped.value.total, received);
+    Ok((mapped, consumed, short))
 }
 /// One source row stating a name, with the structure that row describes.
 #[derive(Debug)]

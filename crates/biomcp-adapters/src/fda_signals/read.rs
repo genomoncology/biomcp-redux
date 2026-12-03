@@ -38,6 +38,8 @@ pub struct Signals {
     pub unread: Vec<String>,
     /// Only the named quarter contributes rows and coverage.
     pub quarter_only: bool,
+    /// A past quarter missing from the available indexes.
+    pub archive_unchecked: Option<String>,
     /// A named quarter outside the published inventory.
     pub unpublished: Option<String>,
     /// The active index failure when only the shipped list was available.
@@ -69,9 +71,14 @@ pub(super) fn gather(
     }
     let (seed_date, seed_by_quarter) = shipped_reports()?;
     let (mut reports, index_error) = reports(leg, quarter, &seed_by_quarter, syncing)?;
-    let unpublished = quarter
-        .filter(|key| !reports.contains_key(key) && (index_error.is_none() || in_future(leg, *key)))
-        .map(archive::identifier);
+    let missing = quarter.filter(|key| !reports.contains_key(key));
+    // Search uses a shipped or cached archive inventory. Only an absent current or future
+    // quarter can be reported as unpublished on that evidence.
+    let (unpublished, archive_unchecked) = match missing {
+        Some(key) if in_future(leg, key) => (Some(archive::identifier(key)), None),
+        Some(key) => (None, Some(archive::identifier(key))),
+        None => (None, None),
+    };
     if let Some(key) = quarter {
         reports.retain(|candidate, _| *candidate == key);
     }
@@ -79,9 +86,10 @@ pub(super) fn gather(
     let mut signals = Signals {
         items: Vec::new(),
         seed_date: None,
-        unread: Vec::new(),
+        unread: archive_unchecked.iter().cloned().collect(),
         quarter_only: quarter.is_some(),
         unpublished,
+        archive_unchecked,
         index_error,
         read_error: None,
     };

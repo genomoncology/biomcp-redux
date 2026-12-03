@@ -21,6 +21,7 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
     let mut report = leg.finish();
     let mut unpublished = None;
     let mut needs_sync = false;
+    let mut archive_unchecked = None;
     let error = match result {
         Ok(found) => {
             let needle = q
@@ -40,6 +41,7 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
             let items = fda_list::page(cx, q, matching, &mut out);
             needs_sync = !found.unread.is_empty() || found.index_error.is_some();
             unpublished = found.unpublished;
+            archive_unchecked = found.archive_unchecked;
             if unpublished.is_some() {
                 report.stale = false;
                 report.failures.clear();
@@ -75,7 +77,13 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
                 "FDA has not yet published a safety-signal report for {quarter}."
             ));
         } else if needs_sync && let Some(bundle) = Bundle::named(fda_signals::NAME) {
-            source.guide("Run biomcp sync fda-safety-signals from the command line to read the listed unread quarters.");
+            if let Some(quarter) = archive_unchecked {
+                source.guide(format!(
+                    "FDA's live archive was not checked for {quarter}. Run biomcp sync fda-safety-signals from the command line to refresh the archive."
+                ));
+            } else {
+                source.guide("Run biomcp sync fda-safety-signals from the command line to read the listed unread quarters.");
+            }
             out.next.insert(
                 0,
                 crate::next::Step::new(StepKind::Sync, &[SOURCE], Action::Sync { bundle }),

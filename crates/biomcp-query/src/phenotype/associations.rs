@@ -36,6 +36,14 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
     out.local = error.and_then(status::local);
     if let Ok(page) = reply {
         out.include_refusals(page.refusals);
+        crate::status::native_page(
+            &mut out,
+            Source::Monarch,
+            q.section_offset(),
+            q.section_limit(),
+            Some(page.total),
+            page.received,
+        );
         out.problems.extend(page.problems);
         if matches!(held, Some(Ok(true))) {
             super::obsolete::monarch(cx, deadline, q, &mut out, record.clone());
