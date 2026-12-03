@@ -8,16 +8,17 @@ against its merge base with main and runs only the proofs those paths can change
 Every proof runs product code, so every proof is selected by a change to product code
 (crates/biomcp/src/, crates/biomcp-types/, crates/biomcp-query/, crates/biomcp-fetch/,
 crates/biomcp-adapters/), to the case runner and proof code (crates/biomcp/tests/,
-crates/biomcp/Cargo.toml, crates/biomcp/build.rs, crates/biomcp-test-support/), the
+crates/biomcp/Cargo.toml, crates/biomcp/build.rs, crates/biomcp/build/,
+crates/biomcp-test-support/), the
 Makefile that names the proof command, this script, or the workspace manifest, lock file,
 toolchain or .cargo/. Which adapters a proof reaches is not listed by hand, because such a
 list drifts. 0944 left the two slowest proofs out of product changes; 0960 made them fast,
 so none is left out.
 
 Files outside product code that a proof reads, or that the binary's build script embeds,
-add the proofs that read them (PROOF_INPUTS): recorded HGNC replies, the recorded
-article replies, the CIViC fixtures, and skills/, tests/cases/ and the embedded docs.
-Every other path, such as other tests/cases/ and tests/replies/ data, docs and scripts,
+add the proofs that read them (PROOF_INPUTS): recorded HGNC, gene search and article
+replies, the CIViC fixtures, and skills/, tests/cases/ and the embedded docs.
+Every other path, such as other tests/replies/ data, docs and scripts,
 selects no proof. When no base can be found it runs every proof rather than none.
 """
 import os
@@ -28,13 +29,15 @@ BASE_REF = os.environ.get('TOOL_PROOFS_BASE', 'origin/main')
 EVERY = ''
 WORKSPACE_FILES = ('Cargo.toml', 'Cargo.lock', 'rust-toolchain', 'rust-toolchain.toml', 'Makefile')
 EVERY_INPUTS = ('.cargo/', 'crates/biomcp/tests/', 'crates/biomcp/Cargo.toml', 'crates/biomcp/build.rs',
-                'crates/biomcp-test-support/', 'scripts/changed_tool_proofs.py', 'crates/biomcp/src/',
+                'crates/biomcp/build/', 'crates/biomcp-test-support/', 'scripts/changed_tool_proofs.py',
+                'crates/biomcp/src/',
                 'crates/biomcp-types/', 'crates/biomcp-query/', 'crates/biomcp-fetch/', 'crates/biomcp-adapters/')
 HELP = 'schema-discovery/catalog-and-help-reply-discovery'
 NATIVE = 'schema-discovery/persistent-native-evidence'
 # Files a proof reads, or the binary's build script embeds, and the proofs they select.
 PROOF_INPUTS = {
     'tests/replies/trial/gene/hgnc/': ('cache-resilience/hgnc-',),
+    'tests/replies/gene/main/': ('schema-discovery/recorded-reply-accepts-future-fields-and-enum-names',),
     'tests/replies/article/edges/live/': ('article-semantic-sections/',),
     'tests/fixtures/drug/civic/': (NATIVE,),
     'skills/': (HELP,), 'tests/cases/': (HELP,), 'docs/reference/commands.md': (HELP,),
