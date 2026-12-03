@@ -100,8 +100,9 @@ pub(super) fn checked(
             LabelHistoryOffset, LabelHistoryOffsetIncomplete, LabelHistoryOffsetSection,
             LabelHistorySectionUnknown,
         };
-        if limit.is_some() && options.0.is_empty() && options.2.is_none() {
-            return Err(crate::QueryInvalid::new(&["section_limit", "section"]));
+        if limit.is_some() && options.0.is_empty() {
+            return Err(crate::QueryInvalid::new(&["section_limit"])
+                .with_message(crate::ErrorMessage::DrugHistoryLimitNeedsText));
         }
         let offset = offset.is_some() && !options.1 && limit.is_none();
         let unknown = options.2.is_some() && section(options.2).is_none();

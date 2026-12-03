@@ -1,7 +1,7 @@
 //! Command transport selection preserves server-owned resources under offline restrictions.
 use crate::{command::Context, config::StartupError, grammar::Globals};
 use biomcp_fetch::{Fetch, Secrets};
-use std::io;
+use std::io::{self, IsTerminal};
 use std::sync::Arc;
 pub(super) struct Transport {
     pub(super) fetch: Fetch,
@@ -69,7 +69,13 @@ fn fetch_using(
             Ok(fetch) => snapshot(fetch, globals, settings, context, None),
             Err(error) => Ok(Err(error)),
         },
-        _ => Ok(crate::config::fetch(globals, settings)),
+        _ => Ok(crate::config::fetch(globals, settings).map(|fetch| {
+            if context.is_none() && io::stdin().is_terminal() {
+                fetch.with_first_download_notice(crate::output::first_download)
+            } else {
+                fetch
+            }
+        })),
     }
 }
 fn snapshot(

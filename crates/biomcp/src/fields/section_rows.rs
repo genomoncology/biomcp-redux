@@ -24,6 +24,7 @@ pub(super) fn standalone(schema: &Value, call: &Call, reply: &str) -> Vec<List> 
         ("adverse-event", "adverse-event-reactions") if requested(call, "reactions") => {
             &[(&["reactions", "records"], true)]
         }
+        ("drug", "drug-label") if requested(call, "label") => &[(&[], false)],
         ("drug", "drug-markets") if requested(call, "markets") => &[(&["markets"], true)],
         ("sequence", "protein-sequence") if call.verb == "protein" => &[(&["sequence"], false)],
         ("cell-line", "cell-line-identity") if requested(call, "identity") => IDENTITY,
@@ -41,7 +42,19 @@ pub(super) fn standalone(schema: &Value, call: &Call, reply: &str) -> Vec<List> 
     schema
         .pointer("/properties/result")
         .map_or_else(Vec::new, |result| {
-            rows(schema, &[Step::Key("result".into())], result, paths)
+            let mut fields = rows(schema, &[Step::Key("result".into())], result, paths);
+            if reply == "drug-label" {
+                for label in &mut fields {
+                    label.row.names.retain(|name| name == "identity");
+                    label.row.paths.retain(|path| {
+                        path.starts_with("identity.")
+                            || path == "label.data.search"
+                            || path.starts_with("label.data.search.")
+                    });
+                    label.row.kept.insert("hint".into());
+                }
+            }
+            fields
         })
 }
 

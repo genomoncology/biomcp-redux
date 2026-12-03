@@ -78,6 +78,8 @@
       "is_error": true,
       "expect": {
         "/error/code": "usage.arguments",
+        "/error/option": "--help",
+        "/error/message": "A record ID cannot start with a dash. Supply a record ID and use help to check the options.",
         "/next/*/args": {
           "includes": [
             "help",

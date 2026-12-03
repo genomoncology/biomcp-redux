@@ -158,12 +158,15 @@ fn takes_value(
                     .is_some_and(|word| word.to_str().is_some_and(|word| word.starts_with('-'))))
 }
 
-pub(super) fn unknown_command(args: &[OsString], root: &Command) -> Option<Vec<String>> {
+pub(super) fn unknown_command(
+    args: &[OsString],
+    root: &Command,
+) -> Option<(Option<String>, Vec<String>)> {
     let mut commands = super::command_words(root, args);
     match (commands.next(), commands.next()) {
         (Some("schema"), _) => return None,
         (Some("variant" | "study"), Some("gwas-get")) => {
-            return Some(vec!["get".into(), "gwas".into()]);
+            return Some((Some("gwas-get".into()), vec!["get".into(), "gwas".into()]));
         }
         _ => {}
     }
@@ -197,14 +200,15 @@ pub(super) fn unknown_command(args: &[OsString], root: &Command) -> Option<Vec<S
         if word.starts_with('-') && path.first().is_none_or(|name| name != "serve") {
             return None;
         }
+        let named = command_word(word);
         if let Some(typed) = typed_order(root, &path, word, words.clone()) {
-            return Some(typed);
+            return Some((named, typed));
         }
         if help
             && path.is_empty()
             && let Some(page) = help_reordered(command, word, words.clone())
         {
-            return Some(page);
+            return Some((named, page));
         }
         if command.get_subcommands().next().is_some() {
             let word = word.to_lowercase();
@@ -213,22 +217,32 @@ pub(super) fn unknown_command(args: &[OsString], root: &Command) -> Option<Vec<S
                 .min_by_key(|child| distance(&word, child.get_name()))?;
             // A far guess under help names an unrelated page; the parent's help lists the real ones.
             if help && 2 * distance(&word, nearest.get_name()) > nearest.get_name().len() {
-                return Some(path);
+                return Some((named, path));
             }
             // A help suggestion never names help twice; plain help lists every command.
             if nearest.get_name() != "help" {
                 path.push(nearest.get_name().to_owned());
             }
-            return Some(path);
+            return Some((named, path));
         }
         // A word past a help leaf: the leaf's own help is the working next step.
         if help && !path.is_empty() {
-            return Some(path);
+            return Some((named, path));
         }
         return (path.first().is_some_and(|name| name == "serve") && word.starts_with('-'))
-            .then_some(path);
+            .then_some((named, path));
     }
     None
+}
+
+// Only repeat a bounded command word. Values following a valid leaf never reach this.
+fn command_word(word: &str) -> Option<String> {
+    (!word.is_empty()
+        && word.len() <= 64
+        && word
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_')))
+    .then(|| word.to_owned())
 }
 
 // `help interactions drug`: a later word names an entity, so its page (or that get

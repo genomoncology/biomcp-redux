@@ -8,7 +8,7 @@ steps:
     expect:
       /$id: biomcp.source/1
   # Only the command line's root help names saved work, which MCP cannot run (0831).
-  - run: []
+  - run: [--help]
     expect:
       /schema: biomcp.help/7
       /status: complete

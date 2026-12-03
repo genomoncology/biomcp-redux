@@ -165,6 +165,7 @@ pub(super) fn missing(query: &DrugSearch, out: &mut Outcome) {
 /// `searched` says how the source combined the names, for a search that widened.
 pub(super) fn finish<S>(query: &DrugSearch, saved: Saved<S>, searched: &str, out: &mut Outcome) {
     let source = query.source().source();
+    let timed_out = saved.unfinished && label_lookup_timed_out(query, &saved, out);
     if let Some(input) = query.query()
         && let Some((index, outcome)) = out
             .sources
@@ -176,15 +177,19 @@ pub(super) fn finish<S>(query: &DrugSearch, saved: Saved<S>, searched: &str, out
         outcome.notices.push(SourceNotice::DrugNameSearch {
             input: input.clone(),
             names: saved.names.clone().into(),
-            message: search_names::compact(
-                searched,
-                (saved.names.len() > 1, saved.rejected),
-                &saved.unsettled,
-                &saved.left_out,
-            )
-            .into(),
+            message: if timed_out {
+                "Name expansion timed out. Searched only the typed name.".into()
+            } else {
+                search_names::compact(
+                    searched,
+                    (saved.names.len() > 1, saved.rejected),
+                    &saved.unsettled,
+                    &saved.left_out,
+                )
+                .into()
+            },
         });
-        if saved.unfinished {
+        if saved.unfinished && !timed_out {
             search_names::unfinished(out, source, index, notice);
         }
     }
@@ -196,4 +201,16 @@ pub(super) fn finish<S>(query: &DrugSearch, saved: Saved<S>, searched: &str, out
             .filter(|lookup| lookup.source != source),
     );
     out.problems.extend(saved.problems);
+}
+
+/// The label search itself answered; optional name lookup deadlines are notices only.
+fn label_lookup_timed_out<S>(query: &DrugSearch, saved: &Saved<S>, out: &Outcome) -> bool {
+    use biomcp_types::{DrugSource, Reason, Status};
+    query.source() == DrugSource::OpenfdaLabel
+        && out.status() == Status::Complete
+        && !saved.sources.is_empty()
+        && saved
+            .sources
+            .iter()
+            .all(|lookup| lookup.reason == Some(Reason::DeadlineExceeded))
 }

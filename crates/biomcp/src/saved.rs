@@ -300,15 +300,18 @@ pub(crate) fn open(at: At<'_>, create: bool) -> io::Result<Result<Option<SavedSt
         Ok(path) => path,
         Err(outcome) => return Ok(Err(outcome)),
     };
-    if !create && !path.exists() {
-        return Ok(Ok(None));
-    }
-    if let Some(parent) = path.parent().filter(|parent| !parent.exists())
+    if !create {
+        match path.try_exists() {
+            Ok(true) => {}
+            Ok(false) => return Ok(Ok(None)),
+            Err(_) => return failure(encoding, SavedError::Database, "").map(Err),
+        }
+    } else if let Some(parent) = path.parent().filter(|parent| !parent.exists())
         && crate::config::create_private_directory(parent).is_err()
     {
         return failure(encoding, SavedError::Database, "").map(Err);
     }
-    Ok(match SavedStore::open(Path::new(&path)) {
+    Ok(match SavedStore::open(&path) {
         Ok(store) => Ok(Some(store)),
         Err(error) => Err(failure(encoding, error, "")?),
     })
@@ -365,10 +368,7 @@ pub(crate) fn verbs(
         "export" => match open(at, false)? {
             Err(outcome) => return Ok(outcome),
             Ok(None) => Ok(Saved::default()),
-            Ok(Some(store)) => store.show(None).and_then(|mut saved| {
-                saved.snapshots = store.all_snapshots(&mut saved.skipped)?;
-                Ok(saved)
-            }),
+            Ok(Some(mut store)) => store.export(),
         },
         "changed" => return crate::saved_changed::changed(root, settings, globals, at, name),
         "delete" if crate::saved_note::note_id(matches).is_some() => {

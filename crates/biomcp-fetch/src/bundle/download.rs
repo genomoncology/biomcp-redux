@@ -122,7 +122,12 @@ impl Leg<'_> {
                 result => return result,
             }
         }
-        self.download(bundle, url, transfer, old)
+        let notice = self.fetch.first_download_notice.filter(|_| {
+            transfer.auto && old.is_none() && matches!(self.fetch.mode, Mode::Live { .. })
+        });
+        super::first::with_notice(notice, bundle.name, || {
+            self.download(bundle, url, transfer, old)
+        })
     }
 
     fn replay_bundle<R: Row>(&self, b: &Bundle<R>) -> Result<BundleSync, RequestError> {
