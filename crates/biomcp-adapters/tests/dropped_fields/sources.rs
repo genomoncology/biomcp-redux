@@ -57,6 +57,27 @@ fn an_unknown_protocol_field_breaks_the_inventory() -> Check {
     super::verify(CTGOV_CAPTURE, CTGOV_DROPS, &actual)
 }
 
+fn an_empty_page_cannot_define_an_inventory() -> Check {
+    const CAPTURE: &str = "variant/id-forms/myvariant/752ded2f07fc01156d13b907a613b32e56f3cb7950c4c3152c18396bae9e1d76.json";
+    let failure = check(
+        CAPTURE,
+        Format::JsonRows("/hits"),
+        false,
+        "",
+        |_fetch, leg| {
+            Ok(myvariant::lookup(
+                leg,
+                "clinvar.variant_id:13961",
+                biodata::Build::GRCh38,
+            )?)
+        },
+    )
+    .err()
+    .ok_or("empty source page passed inventory")?;
+    assert!(failure.to_string().contains("no rows"));
+    Ok(())
+}
+
 use biomcp_adapters::{
     allele_registry, cellosaurus, chembl, civic, clinpgx, complex_portal, drugsfda, erepo,
     europepmc, fda_510k, fda_device_recall, fda_drug_recall, fda_pma, gnomad, gwas, icite, litvar,
@@ -73,6 +94,10 @@ macro_rules! query {
 
 inventory_trials![
     trial("ctgov", ctgov),
+    trial(
+        "an_empty_page_cannot_define_an_inventory",
+        an_empty_page_cannot_define_an_inventory
+    ),
     trial(
         "an_unknown_protocol_field_breaks_the_inventory",
         an_unknown_protocol_field_breaks_the_inventory
@@ -98,9 +123,10 @@ inventory_trials![
     ),
     source!(
         cpic,
-        "pgx/cpic-synthetic/cpic/d7403c58b0fd0c234f20935355e02fb360d607c0d0c8faa4544938d4127948de.json",
+        "pgx/cpic-drug-discovery/cpic/dc053971ed18acf8b0623095d57660493010894437f8b8379f16ae1d34382933.json",
         |leg| {
-            let query: PgxSearch = serde_json::from_value(json!({"gene":"DPYD","source":"cpic"}))?;
+            let query: PgxSearch =
+                serde_json::from_value(json!({"drug":"warfarin","source":"cpic","limit":7}))?;
             cpic::search(leg, &query)
         }
     ),
@@ -116,10 +142,10 @@ inventory_trials![
     ),
     source!(
         hpo,
-        "phenotype/synthetic/hpo/8895429e687848cdf57d513727003f947582e6e5ba7ad8dadf24b69f664e9531.json",
+        "phenotype/obsolete/hpo/a89b5180038dd8cdba2cad315ef8606429f9b3094a3426283811d69c253ca2ba.json",
         |leg| {
             let query: PhenotypeGet =
-                serde_json::from_value(json!({"id":"HP:0000001","source":"hpo"}))?;
+                serde_json::from_value(json!({"id":"HP:0000057","source":"hpo"}))?;
             hpo::get(leg, &query)
         }
     ),
@@ -135,10 +161,10 @@ inventory_trials![
     ),
     source!(
         monarch,
-        "phenotype/synthetic/monarch/1bc8f8a666921496086ca6e3f19a78d701c1e0a24d56427d37c3e749b25b87fd.json",
+        "phenotype/obsolete/monarch/28b0b950b9ff7d0aa328af7dda100884ad8ec815bf539397012c75d1d1da89da.json",
         |leg| {
             let query: PhenotypeGet =
-                serde_json::from_value(json!({"id":"HP:0000001","source":"monarch"}))?;
+                serde_json::from_value(json!({"id":"HP:0000057","source":"monarch"}))?;
             monarch::phenotype::get(leg, &query)
         }
     ),
@@ -159,7 +185,7 @@ inventory_trials![
     ),
     source!(
         pubtator,
-        "article/annotations/synthetic-key-domains/pubtator/9b8cd1569f8a677a1806757a5adeebcb55406cd068cc6cb901e8e0ff8b4f2720.json",
+        "article/annotations/live/pubtator/9b8cd1569f8a677a1806757a5adeebcb55406cd068cc6cb901e8e0ff8b4f2720.json",
         |leg| pubtator::annotations(leg, &["33123537".parse()?])
     ),
     source!(
@@ -213,8 +239,8 @@ inventory_trials![
     ),
     source!(
         europepmc,
-        "article/fold/synthetic-fold/europepmc/92c1ffa061fc715411428288850b2680fd9a7c9a76faa35cf88c8d7ebd45a550.json",
-        |leg| europepmc::search(leg, "AKT1 E17K", ArticleSort::Rank)
+        "article/get/doi/europepmc/36cd55da4b27e4b6fb7fb2c860fe02222e5fcc212b51168f9155021706fd707e.json",
+        |leg| europepmc::core(leg, &"PPR1191464".parse()?).map(|(article, _)| article)
     ),
     source!(
         fda_510k,
@@ -253,8 +279,8 @@ inventory_trials![
     ),
     source!(
         icite,
-        "article/citations/synthetic-edges/icite/880856f26b22c6e1591405347ac49f3b79e615e56b61fdf309f1959f939fe755.json",
-        |leg| icite::publications(leg, &["1111".parse()?])
+        "article/citations/live/icite/2fa5d0d4dc8db3146ab8ac07527dce3aaef9cff87e3b5b94ebeb87053cd199b0.json",
+        |leg| icite::publications(leg, &["33123537".parse()?])
     ),
     source!(
         litvar,
@@ -268,13 +294,15 @@ inventory_trials![
     ),
     source!(
         mydisease,
-        "disease/gene-validity/mydisease/a6b7b1f1fc7db056aa36fa50e4fdb4df4d0efd987aca28f2d911a106c7bc1244.json",
-        |leg| mydisease::mondo_annotation(leg, &"MONDO:0019391".parse()?)
+        "disease/native-mydisease/mydisease/a42bcd0787354a28a9b9d27d7066eb4f1c17ab3d945137b7f44ce5a9271dc35d.json",
+        |leg| mydisease::mondo_annotation(leg, &"MONDO:0007254".parse()?)
     ),
     source!(
         myvariant,
-        "variant/id-forms/myvariant/752ded2f07fc01156d13b907a613b32e56f3cb7950c4c3152c18396bae9e1d76.json",
-        |leg| myvariant::lookup(leg, "clinvar.variant_id:13961", biodata::Build::GRCh38)
+        "variant/candidate-search-build/myvariant/4ab72b87973630a166a80f7ea74b8ab7d79045fd4b1b51a8db406aac67535d4d.json",
+        Format::JsonRows("/hits"),
+        false,
+        |_fetch, leg| myvariant::lookup(leg, "rs35054928", biodata::Build::GRCh38)
     ),
     source!(
         nih_reporter,
@@ -316,7 +344,7 @@ inventory_trials![
     ),
     source!(
         seer,
-        "disease/seer-synthetic/seer/223a28d053d7e4bbf1a87ce337a5b800d2839356b691fa24ee0df85d7d52be5c.json",
+        "disease/seer-unknown-site/seer/223a28d053d7e4bbf1a87ce337a5b800d2839356b691fa24ee0df85d7d52be5c.json",
         |leg| seer::catalog(leg, 50, 0)
     ),
     source!(
@@ -326,7 +354,7 @@ inventory_trials![
     ),
     source!(
         uniprot,
-        "protein/examples/uniprot/fcb933bb1832fa80fd0fe52eb58b7ff7104506b9941552f00448711403bbb9da.json",
+        "protein/native-sections/uniprot/fcb933bb1832fa80fd0fe52eb58b7ff7104506b9941552f00448711403bbb9da.json",
         |leg| uniprot::lookup(leg, &"P00533".parse()?)
     ),
 ];

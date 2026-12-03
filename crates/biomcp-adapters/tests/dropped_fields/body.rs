@@ -12,6 +12,7 @@ mod xml;
 
 pub(super) enum Format {
     Json,
+    JsonRows(&'static str),
     JsonText,
     Csv {
         delimiter: u8,
@@ -28,11 +29,21 @@ pub(super) fn dropped(
 ) -> Check<BTreeSet<String>> {
     let mut lost = BTreeSet::new();
     match format {
-        Format::Json | Format::JsonText => {
+        Format::Json | Format::JsonRows(_) | Format::JsonText => {
             let document = match format {
                 Format::JsonText => serde_json::from_str(text(body)?)?,
                 _ => body.clone(),
             };
+            let rows = match format {
+                Format::JsonRows(pointer) => document.pointer(pointer).and_then(Value::as_array),
+                _ => document.as_array(),
+            };
+            if rows.is_some_and(Vec::is_empty)
+                || matches!(format, Format::JsonRows(_)) && rows.is_none()
+                || document.as_object().is_some_and(serde_json::Map::is_empty)
+            {
+                return Err("recorded JSON reply has no rows".into());
+            }
             let mut fields = BTreeSet::new();
             paths::paths(&document, &mut Vec::new(), &mut fields);
             if fields.is_empty() {

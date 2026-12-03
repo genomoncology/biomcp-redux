@@ -20,8 +20,8 @@ impl<'a> Table<'a> {
             .from_reader(table.as_bytes())
             .records()
             .collect::<Result<Vec<_>, _>>()?;
-        if rows.is_empty() {
-            return Err("missing table rows".into());
+        if rows.len() < 2 {
+            return Err("recorded table has no rows".into());
         }
         Ok(Self {
             prologue,
