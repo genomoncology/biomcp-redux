@@ -183,12 +183,13 @@ fn report_member_refusal_preserves_native_indexes_and_optional_values() -> Check
 
 #[test]
 fn faers_normalizes_received_dates_and_keeps_native_spelling() -> Check {
-    for (native, expected) in [
-        ("20240229", Some("2024-02-29")),
-        ("202402", Some("2024-02")),
-        ("2024", Some("2024")),
-        ("20240230", None),
-        ("", None),
+    for (native, format, expected) in [
+        ("20240229", Some("102"), Some("2024-02-29")),
+        ("202402", None, Some("2024-02")),
+        ("2024", None, Some("2024")),
+        ("20240230", Some("102"), None),
+        ("202402", Some("102"), None),
+        ("", None, None),
     ] {
         let (_root, fetch) = replay("adverse-event/faers-synthetic", |source, record| {
             if source == "faers"
@@ -197,6 +198,7 @@ fn faers_normalizes_received_dates_and_keeps_native_spelling() -> Check {
                     .and_then(Value::as_object_mut)
             {
                 report.insert("receivedate".into(), json!(native));
+                report.insert("receivedateformat".into(), json!(format));
             }
         })?;
         let leg = fetch.leg(

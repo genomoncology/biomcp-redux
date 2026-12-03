@@ -37,10 +37,16 @@ pub use positions::{Extras, Positions};
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
 
-// openFDA's received date is year-first. Keep the native text separately when
-// the date is incomplete or unparseable.
-fn received_date(value: &str) -> Option<biodata::PartialDate> {
-    if value.bytes().all(|byte| byte.is_ascii_digit()) && matches!(value.len(), 4 | 6 | 8) {
+// openFDA publishes year-first dates and 102 for day precision.
+// https://open.fda.gov/fields/drugevent_reference.pdf
+fn received_date(value: &str, format: Option<&str>) -> Option<biodata::PartialDate> {
+    let compact = value.bytes().all(|byte| byte.is_ascii_digit());
+    match format {
+        Some("102") if compact && value.len() == 8 => {}
+        Some(_) => return None,
+        None => {}
+    }
+    if compact && matches!(value.len(), 4 | 6 | 8) {
         crate::source_date::named_date(value.get(..4)?, value.get(4..6), value.get(6..8)).ok()
     } else {
         value.parse().ok()
