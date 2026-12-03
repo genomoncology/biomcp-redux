@@ -19,3 +19,4 @@ Refresh the site against the selected release code before the cut. In the same r
 - Changes: the squashed site commit, the gate target, the install.sh copy and its check.
 - Defers: publishing the site, which needs Ian.
 
+Nightly live examples: once the site is on main, the PM schedules `make site-live-check SITE_EXAMPLE_CONFIG=` nightly as a pm job (M5, 2 cores, 6 GiB, 60-minute timeout) on main's head, per the fifth docs review.
