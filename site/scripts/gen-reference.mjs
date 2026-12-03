@@ -481,11 +481,8 @@ for (const c of [...help, ...topics]) {
   if (n === 'key set') lines.push('See [CA certificates](/reference/commands/help-network-ca_bundle/) for the separate certificate setting.', '');
   if (n === 'help') {
     lines.push('## Topics', '',
-      ...rootHelp.commands.map((command) => {
-        const topic = help.find((entry) => name(entry) === name(command));
-        return topic ? `- [${code('help ' + name(topic))}](${route(topic)})` : `- ${code('help ' + name(command))}`;
-      }),
-      ...topics.map((topic) => `- [${code('help ' + name(topic))}](${route(topic)})`), '',
+      ...[...help.filter((command) => command.command[0] === 'help' && command.command.length === 2), ...topics]
+        .map((topic) => `- [${code(name(topic))}](${route(topic)})`), '',
       '## Examples', '',
       '```sh', 'biomcp help get gene', 'biomcp help network ca_bundle', 'biomcp help get gene --format md', '```', '');
   }

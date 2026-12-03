@@ -12,7 +12,7 @@ import Example from '../../../components/Example.astro';
 import Fact from '../../../components/Fact.astro';
 import CommandTable from '../../../components/CommandTable.astro';
 
-BioMCP <Fact k="version" />, the command-line tool and MCP server for biomedical data, groups its commands by [entity](/reference/entities/), the kind of record they read. This page covers `diagnostic`. A genetic test or diagnostic device from GTR, WHO prequalified diagnostics, the FDA companion diagnostics list, or an FDA PMA or 510(k) record. Choose the source with `--source`. A listing is not an authorization, and a companion row is not a treatment recommendation.
+A genetic test or diagnostic device from GTR, WHO prequalified diagnostics, the FDA companion diagnostics list, or an FDA PMA or 510(k) record. Choose the source with `--source`. A listing is not an authorization, and a companion row is not a treatment recommendation.
 
 ## Commands
 
@@ -26,7 +26,7 @@ See [get diagnostic](/reference/commands/get-diagnostic/#sections) for supported
 
 The [source reference](/reference/data-sources/) lists source terms and links to the commands each source supports.
 
-`gtr`, `who-ivd` and `fda-cdx` read local bundles. The FDA companion diagnostics example synchronizes its bundle before searching. If a first read fails, check the source reason and follow the returned sync command when present. [Local data](/local-data/) lists the bundle sizes.
+`gtr`, `who-ivd` and `fda-cdx` read local bundles. The FDA companion diagnostics example synchronizes its bundle before searching. If a first read fails, check the source reason and follow the returned sync command when present. [Local data](/local-data/) explains how to check download size.
 
 ## Example
 
