@@ -2,7 +2,7 @@ use super::{Snapshot, source};
 use crate::{Ctx, Outcome, status};
 use biodata::{Doi, Pmid};
 
-use biomcp_adapters::{pubmed, semantic_scholar};
+use biomcp_adapters::{Refusal, pubmed, semantic_scholar};
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::ArticleInput;
 use biomcp_types::{
@@ -103,7 +103,7 @@ pub(super) fn read<'a>(
         match semantic_scholar::edges(&leg, query.citing(), true, snapshot.cursor) {
             Ok(reply) => {
                 out.include_refusals(reply.refusals);
-                snapshot.unreadable_edge |= reply.edge_refusals == biomcp_adapters::Refusal::Refused;
+                snapshot.unreadable_edge |= reply.edge_refusals == Refusal::Refused;
                 out.problems.extend(reply.problems);
                 for edge in reply.data {
                     out.problems.extend(edge.problems.clone());
