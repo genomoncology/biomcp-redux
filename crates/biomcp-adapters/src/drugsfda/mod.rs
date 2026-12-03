@@ -72,9 +72,10 @@ pub struct Page {
     /// The source's total when BioMCP read the whole match set to order or window it; past
     /// `WHOLE_MOST` nothing beyond the first read is fetched and no rows are returned.
     pub matched: Option<u64>,
-    /// How many of `matched` BioMCP read; fewer when a later read came back empty early, so the
-    /// order or window covers only those.
+    /// How many distinct applications BioMCP read for the whole-set order or window.
     pub read: Option<u64>,
+    /// Why the whole set cannot be claimed when pages disagree or repeat IDs.
+    pub read_gap: Option<&'static str>,
     /// Actual transport retrieval metadata.
     pub metadata: ReplyMetadata,
     /// Native dataset last_updated date; distinct from record events and retrieval.
@@ -217,6 +218,7 @@ fn read(
         total,
         matched: None,
         read: None,
+        read_gap: None,
         metadata,
         updated,
     })
