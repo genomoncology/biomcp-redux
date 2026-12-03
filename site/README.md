@@ -15,7 +15,7 @@ The documentation site, built with Astro and Starlight. It builds to `site/dist/
 1. Build the program from this commit: `cargo build --locked -p biomcp --bin biomcp` in the repository root.
 2. Install the site's packages: `npm ci` in `site/`.
 3. Run every example and save its output: `npm run examples`. Only this command changes files in `examples/`.
-4. Build and check the site: `npm run build`. The build changes no tracked file.
+4. Build and check the site: `npm run build`. The build regenerates the answer pages from the question list and saved runs.
 
 `npm run dev` serves the site while you write. `npm run readme` renders the facts and example output in the repository README; the build only checks them.
 
@@ -78,4 +78,4 @@ Publish only after the release that `site.json` names has its artifacts, since e
 
 `dist/` holds every page, its Markdown twin, `llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap-index.xml` and the same index at `sitemap.xml`, and `version.json` (the version, the source commit and branch, the program's build commit and the build time).
 
-Every install line runs `https://biomcp.org/install.sh`. The build copies `release/install.sh` to `dist/install.sh` and refuses a missing or changed copy. Publishing preserves that file.
+The shell installer lives at `https://biomcp.org/install.sh`. The build copies `release/install.sh` to `dist/install.sh` and refuses a missing or changed copy. Publishing preserves that file.
