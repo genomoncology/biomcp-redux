@@ -1,0 +1,97 @@
+//! Keep HTTP identity and response envelopes unchanged across source-body mutations.
+use super::Check;
+use biomcp_fetch::{Fetch, FetchConfig, KeyUse, Leg, Mode, Secret, Secrets, SourceSpec};
+use biomcp_test_support::recordings::{cache_acquisition, copy_capture};
+use serde_json::Value;
+use std::{
+    fmt::Debug,
+    fs,
+    path::{Path, PathBuf},
+    time::Duration,
+};
+
+const BODY: &str = "/exchanges/0/body/value";
+const KIND: &str = "/exchanges/0/body/kind";
+
+pub(super) struct Replay {
+    _temp: tempfile::TempDir,
+    dir: PathBuf,
+    output: PathBuf,
+    record: Value,
+    spec: &'static SourceSpec,
+}
+
+impl Replay {
+    pub(super) fn open(recording: &str, companions: bool) -> Check<Self> {
+        let path = Path::new(recording);
+        let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/replies")
+            .join(path);
+        let mut record: Value = serde_json::from_slice(&fs::read(&file)?)?;
+        let source_id = serde_json::from_value(record["source"].clone())?;
+        let spec = biomcp_adapters::decl::decl(source_id).spec;
+        let temp = tempfile::tempdir()?;
+        let dir = temp.path().join("replay");
+        let parent = path.parent().ok_or("source directory")?;
+        let source = parent.file_name().ok_or("source name")?;
+        if companions {
+            let capture = file
+                .parent()
+                .and_then(Path::parent)
+                .ok_or("capture directory")?;
+            copy_capture(capture, &dir, |_, record| cache_acquisition(record, 42))?;
+        }
+        fs::create_dir_all(dir.join(source))?;
+        let output = dir
+            .join(source)
+            .join(path.file_name().ok_or("recording name")?);
+        if record.pointer(KIND) == Some(&Value::from("sidecar")) {
+            let sidecar = path.with_extension("bin");
+            if record.pointer(BODY).and_then(Value::as_str)
+                != sidecar.file_name().and_then(|name| name.to_str())
+            {
+                return Err("recording does not name its own sidecar".into());
+            }
+            let text = fs::read_to_string(file.with_extension("bin"))?;
+            *record.pointer_mut(KIND).ok_or("body kind")? = Value::from("text");
+            *record.pointer_mut(BODY).ok_or("body missing")? = Value::from(text);
+        }
+        cache_acquisition(&mut record, 42);
+        Ok(Self {
+            _temp: temp,
+            dir,
+            output,
+            record,
+            spec,
+        })
+    }
+
+    pub(super) fn body(&self) -> Check<Value> {
+        self.record
+            .pointer(BODY)
+            .cloned()
+            .ok_or_else(|| "body missing".into())
+    }
+
+    pub(super) fn project<T: Debug, E>(
+        &mut self,
+        body: &Value,
+        project: impl Fn(&Fetch, &Leg<'_>) -> Result<T, E>,
+    ) -> Check<Result<String, E>> {
+        *self.record.pointer_mut(BODY).ok_or("body missing")? = body.clone();
+        fs::write(&self.output, serde_json::to_vec(&self.record)?)?;
+        let mut secrets = Secrets::default();
+        if let KeyUse::Required(key) = self.spec.key {
+            secrets.insert(key.secret, Secret::new("synthetic-replay-key"));
+        }
+        let fetch = Fetch::open(FetchConfig {
+            mode: Mode::Replay {
+                dir: self.dir.clone(),
+            },
+            secrets,
+            ..Default::default()
+        })?;
+        let leg = fetch.leg(self.spec, fetch.deadline(Duration::from_secs(30)));
+        Ok(project(&fetch, &leg).map(|mapped| format!("{mapped:?}")))
+    }
+}

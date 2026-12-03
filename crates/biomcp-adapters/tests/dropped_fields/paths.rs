@@ -55,7 +55,10 @@ pub(super) fn remove(value: &mut Value, path: &[Step<'_>]) {
 pub(super) fn pointer(path: &[Step<'_>]) -> String {
     path.iter()
         .map(|step| match step {
-            Step::Key(key) => format!("/{}", key.replace('~', "~0").replace('/', "~1")),
+            Step::Key(key) => format!(
+                "/{}",
+                key.replace('~', "~0").replace('/', "~1").replace('*', "~2")
+            ),
             Step::Item => "/*".into(),
         })
         .collect()

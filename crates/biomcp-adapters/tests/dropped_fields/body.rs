@@ -1,0 +1,74 @@
+//! A source field is tested by removing it at each occurrence in the reply.
+use super::Check;
+use serde_json::Value;
+use std::collections::BTreeSet;
+
+mod paths;
+mod table;
+mod xml;
+
+pub(super) enum Format {
+    Json,
+    JsonText,
+    Csv {
+        delimiter: u8,
+        preamble_lines: usize,
+    },
+    Xml,
+}
+
+pub(super) fn dropped(
+    body: &Value,
+    format: Format,
+    mut unchanged: impl FnMut(Value) -> Check<bool>,
+) -> Check<BTreeSet<String>> {
+    let mut lost = BTreeSet::new();
+    match format {
+        Format::Json | Format::JsonText => {
+            let document = match format {
+                Format::JsonText => serde_json::from_str(text(body)?)?,
+                _ => body.clone(),
+            };
+            let mut fields = BTreeSet::new();
+            paths::paths(&document, &mut Vec::new(), &mut fields);
+            if fields.is_empty() {
+                return Err("recorded JSON reply has no fields".into());
+            }
+            for field in fields {
+                let mut candidate = document.clone();
+                paths::remove(&mut candidate, &field);
+                if matches!(format, Format::JsonText) {
+                    candidate = Value::from(serde_json::to_string(&candidate)?);
+                }
+                if unchanged(candidate)? {
+                    lost.insert(paths::pointer(&field));
+                }
+            }
+        }
+        Format::Csv {
+            delimiter,
+            preamble_lines,
+        } => {
+            let table = table::Table::read(text(body)?, delimiter, preamble_lines)?;
+            for (index, name) in table.columns().enumerate() {
+                if unchanged(Value::from(table.remove(index)?))? {
+                    lost.insert(name.to_owned());
+                }
+            }
+        }
+        Format::Xml => {
+            let text = text(body)?;
+            for (path, edits) in xml::fields(text)? {
+                if unchanged(Value::from(xml::remove(text, &edits)?))? {
+                    lost.insert(path);
+                }
+            }
+        }
+    }
+    Ok(lost)
+}
+
+fn text(body: &Value) -> Check<&str> {
+    body.as_str()
+        .ok_or_else(|| "recorded text body missing".into())
+}
