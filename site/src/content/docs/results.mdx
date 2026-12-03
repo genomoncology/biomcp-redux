@@ -22,15 +22,13 @@ A trial search with its rows removed shows the envelope:
 
 <Example id="results-envelope" />
 
-The filter cuts the `terms` text at 50 characters, marked with …; the reply carries the whole sentence.
-
 | Field | What it holds |
 | --- | --- |
 | `schema` | The reply's schema name and version. Pass that value to `biomcp schema` to inspect its fields. |
 | `status` | The outcome of the whole command. |
 | `query` | Your request as BioMCP understood it, with defaults filled in. |
 | `result` | The rows or the record. Its shape depends on the schema. |
-| `sources` | One entry per source the command asked: its use group, terms, terms page, state, and a reason when it did not answer. Search sources add `count`, the source's own total, and `fetched`. |
+| `sources` | Source outcomes include the use group, state and any reason or notice. Searches can include `count` (matches reported by the provider) and `retrieved_count` (identities retrieved). |
 | `problems` | Present when a source sent a value BioMCP could not check, such as an unknown field value. Each names the source, record, field and a code. [Look up a variant](/how-to/annotate-variants/#3-read-population-counts) shows a population reply. |
 | `next` | Commands to run next, each with a `kind` and complete `args`. |
 
@@ -52,7 +50,7 @@ The `reason` says why a source did not answer. In the quickstart, OncoKB was ski
 
 <Example id="qs-get-gene" lines={26} />
 
-`no-key` means OncoKB needs your key. Other common reasons are `disabled` (you turned the source off), `offline` (you ran with `--offline`), `deadline-exceeded` (the source took too long) and `rate-limited`. A skipped or failed source is always listed. BioMCP never drops it silently and never substitutes another source.
+Read the saved reply's `reason`. `disabled` means source settings excluded it; `no-key` means a required credential is missing. Other reasons include `offline`, `deadline-exceeded` and `rate-limited`.
 
 ## Empty is not absence
 
@@ -70,7 +68,7 @@ Absent means "not found by these sources for this input". A missing variant in o
 
 ## Terms travel with the data
 
-Each source outcome carries `use`, `terms` and `terms_url`. Keep them with any claim you take from that source. [Data sources](/sources/) explains the use groups and how to turn groups off.
+Use each outcome's `use` to find its source in the [source reference](/reference/data-sources/). Check the publisher's terms and any record-specific license before reuse.
 
 ## JSON or Markdown
 

@@ -9,7 +9,7 @@ verified: 2026-11-10
 import Example from '../../../components/Example.astro';
 import Fact from '../../../components/Fact.astro';
 
-BioMCP <Fact k="version" /> reads variants from MyVariant.info, the ClinGen Allele Registry, ClinVar, the ClinGen Evidence Repository, CIViC, gnomAD, Cancer Hotspots and the GWAS Catalog. This page starts from BRAF V600E and ends with source assertions and population counts. Each source keeps its own record; BioMCP does not merge them into one record.
+Start with BRAF V600E and read source assertions and population counts. The [variant guide](/user-guide/variant/) links to the current sources and commands.
 
 ## Requirements
 
@@ -41,7 +41,7 @@ biomcp get variant 'chr7:g.140753336A>T' --build GRCh38
 
 <Example id="variant-population" />
 
-`ac` is the allele count and `an` the allele number, as gnomAD reports them for the named release. BioMCP does not compute a frequency, and exome and genome counts stay separate. This reply is `partial` because the allele registry (`car`) sent fields BioMCP could not check. Every entry in `problems` names `car` and a `representations` field, the other spellings of the allele. gnomAD answered with state `ok` and no problems, so `ac` and `an` are the values gnomAD sent. `--detail` adds the ancestry rows.
+The reply is `complete`. `ac` is the allele count and `an` the allele number for the named release. Exome and genome counts stay separate. The `problems` list also names a gnomAD field BioMCP could not check, `joint.dataset_version`. `--detail` adds the ancestry rows.
 
 ## 4. Read ClinVar assertions
 
@@ -59,16 +59,7 @@ Each row keeps ClinVar's own domain, classification and record. The full reply a
 
 ## Other sections
 
-| Section | Source | What it returns |
-| --- | --- | --- |
-| `erepo` | ClinGen Evidence Repository | Expert panel assertions |
-| `population` | gnomAD | Population observations |
-| `gwas` | GWAS Catalog | Associations for an rsID |
-| `hotspots` | Cancer Hotspots | Residue counts at the position |
-| `predict` | MyVariant.info | Predictor scores |
-| `conservation` | MyVariant.info | Conservation scores |
-| `cosmic` | MyVariant.info | Historical COSMIC fragments |
-| `oncokb` | OncoKB | Annotation for a tumor type and build, with your key |
+The [get variant reference](/reference/commands/get-variant/#sections) lists the available sections. The [variant normalization reference](/reference/commands/variant-normalize/) describes the supported services.
 
 `variant recurrence ID --source cbioportal --gene GENE --study ID --profile ID --sample-set ID` counts samples with the variant in one cBioPortal study. BioMCP verifies that the sample list belongs to the requested study before fetching mutations. An unknown, malformed or mismatched list yields no recurrence count. A verified list can still have an unknown total sample count.
 

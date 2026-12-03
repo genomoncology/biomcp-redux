@@ -19,7 +19,7 @@ BioMCP <Fact k="version" /> searches ClinicalTrials.gov by default and the NCI C
 
 <Example id="trial-search" />
 
-The columns are the NCT identifier, the overall status, the phases and the date of the last registry update. `--variant` and `--gene` search the registry's text fields for those words. They do not match a molecular profile.
+The columns show the trial ID, overall status, phases and last registry update. ClinicalTrials.gov searches general text and eligibility criteria with `--variant`, including alternate spellings. Adding `--gene` can also match the variant's codon. Read the registry record to assess the match.
 
 Useful filters: `--condition`, `--gene`, `--variant`, `--intervention`, `--status`, `--phase`, `--study-type`, `--sponsor`, `--age`, `--sex`, `--criteria` (words in the eligibility text), `--updated-since`, and `--lat`, `--lon` and `--distance` for sites near a point. Use signed decimal coordinates, as in `--lon -74.0060`; see [trials near a location](/answers/trials-near-location/). The [search trial reference](/reference/commands/search-trial/) lists every filter and value.
 
@@ -49,7 +49,7 @@ The `locations` section lists each site with its own recruitment status:
 
 <Example id="trial-locations" />
 
-Other sections: `outcomes`, `arms`, `contacts`, `references`, `documents` and `all`. `biomcp trial document NCT ID FILE --save PATH` downloads a posted protocol or analysis plan PDF that `documents` lists.
+The [get trial reference](/reference/commands/get-trial/#sections) lists all sections. `biomcp trial document NCT FILE --save PATH` saves one exact filename listed in `documents`.
 
 ## Search NCI instead
 
@@ -61,7 +61,7 @@ The only source was skipped, so the status is `failed` and BioMCP exits with cod
 
 ## Make a screen complete
 
-An exact variant search is a starting point. Before you call a list of trials complete:
+A variant search is a starting point. Before you call a list of trials complete:
 
 1. Run the broader searches: the gene without the variant, and the condition alone.
 2. Follow every `page` command until the source has no more.

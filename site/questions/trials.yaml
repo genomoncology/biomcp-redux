@@ -17,9 +17,9 @@
   answer: |
     Search ClinicalTrials.gov with the condition, the variant text and the status: `biomcp search trial --condition "non-small cell lung cancer" --variant "KRAS G12C" --status RECRUITING`. This BioMCP 1.0 run returns the first three recruiting trials that mention KRAS G12C in their registry text for that condition.
   why: |
-    `--condition` searches the registry's condition field, `--variant` searches its text for the words you give, and `--status RECRUITING` keeps trials whose overall status is recruiting. The registry ranks the results. Each NCT identifier goes to `biomcp get trial NCT eligibility` for the eligibility text.
+    `--condition` searches the registry's condition field, `--variant` searches general text and eligibility criteria, including alternate spellings, and `--status RECRUITING` keeps trials whose overall status is recruiting. The registry ranks the results. Each NCT identifier goes to `biomcp get trial NCT eligibility` for the eligibility text.
   limits: |
-    Registry text decides the match, so trials that write "G12C" without "KRAS", or name only the drug, can be missed. Run the broader searches too: `--gene KRAS` without the variant, and `--intervention` with a drug name. BioMCP makes no eligibility judgment, and a listing is not an enrollment recommendation.
+    Registry text decides the match, so trials that name only the drug or use wording outside the search terms can be missed. Run the broader searches too: `--gene KRAS` without the variant, and `--intervention` with a drug name. BioMCP makes no eligibility judgment, and a listing is not an enrollment recommendation.
   explain:
     nct_id: "The trial's ClinicalTrials.gov identifier. `biomcp get trial` takes it."
     title: "The registered title. The `cut` filter shortens it to 56 characters and adds …."
