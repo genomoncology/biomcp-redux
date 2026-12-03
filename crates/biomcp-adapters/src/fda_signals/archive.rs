@@ -40,7 +40,9 @@ pub(super) fn shipped(leg: &Leg<'_>) -> Result<Reports, RequestError> {
             .into_iter()
             .map(|entry| (entry.path, entry.quarter)),
     )?;
-    leg.retain_copy(biomcp_types::CopyReceipt::bundled_by(inventory.collected_by));
+    leg.retain_copy(biomcp_types::CopyReceipt::bundled_by(
+        inventory.collected_by,
+    ));
     Ok(reports)
 }
 
