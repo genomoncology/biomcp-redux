@@ -44,18 +44,7 @@ fn query_resolution() -> Check {
             return Err("HGNC recording did not contain native complete rows".into());
         }
         let query = biomcp_types::GeneGet::new(Box::new(["ODC1".parse()?]))?;
-        let mapped = biomcp_query::run(
-            &biomcp_query::Ctx {
-                fetch: &fetch,
-                budget: machine_wait(Duration::from_secs(20)),
-                fresh: false,
-                drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
-                label_bytes: biomcp_query::LABEL_BYTES,
-                fit_deadline: biomcp_query::FIT_DEADLINE,
-                ncbi_email: None,
-            },
-            &biomcp_types::Request::GetGene(query),
-        );
+        let mapped = biomcp_query::run(&context(&fetch), &biomcp_types::Request::GetGene(query));
         let expected = if refused {
             biomcp_types::Status::Partial
         } else {
@@ -78,6 +67,18 @@ fn query_resolution() -> Check {
         }
     }
     Ok(())
+}
+
+fn context(fetch: &biomcp_fetch::Fetch) -> biomcp_query::Ctx<'_> {
+    biomcp_query::Ctx {
+        fetch,
+        budget: machine_wait(Duration::from_secs(20)),
+        fresh: false,
+        drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+        label_bytes: biomcp_query::LABEL_BYTES,
+        fit_deadline: biomcp_query::FIT_DEADLINE,
+        ncbi_email: None,
+    }
 }
 
 use biomcp_test_support::replay as replay_support;

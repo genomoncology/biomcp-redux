@@ -1,12 +1,12 @@
 //! Verify stale label rows through the public query and its isolated replay cache.
 use biomcp_fetch::{Fetch, FetchConfig, Mode, ReplayCache};
-use biomcp_query::{Ctx, Outcome, run};
-use biomcp_test_support::{capture::copy_capture, wait::machine_wait};
+use biomcp_query::{Outcome, run};
+use biomcp_test_support::capture::copy_capture;
 use biomcp_types::{
     DrugSearch, DrugSource, Reason, Request, Source, SourceNotice, SourceState, Status,
 };
 use serde_json::Value;
-use std::{path::PathBuf, time::Duration};
+use std::path::PathBuf;
 
 const REPLAY: &str = "drug/label-name-lookup-timeout";
 const TIMEOUT_NOTICE: &str = "Name expansion timed out. Searched only the typed name.";
@@ -69,18 +69,7 @@ fn search(
         replay_cache: Some(cache),
         ..Default::default()
     })?;
-    Ok(run(
-        &Ctx {
-            fetch: &fetch,
-            budget: machine_wait(Duration::from_secs(20)),
-            fresh: false,
-            drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
-            label_bytes: biomcp_query::LABEL_BYTES,
-            fit_deadline: biomcp_query::FIT_DEADLINE,
-            ncbi_email: None,
-        },
-        query,
-    ))
+    Ok(run(&super::context(&fetch), query))
 }
 
 fn name_notice(out: &Outcome) -> Option<&str> {
