@@ -5,7 +5,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct TrialPostedCard {
-    /// Unchanged registry protocol card.
+    /// Canonical ClinicalTrials.gov identity used by this reply's continuations.
+    pub nct_id: biodata::NctId,
+    /// Shared trial protocol with registry identifiers.
     #[serde(flatten)]
     pub protocol: biodata::TrialCard,
     /// First public posting date, distinct from submission and update dates.

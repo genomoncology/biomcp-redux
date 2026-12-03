@@ -1,7 +1,7 @@
 //! Project the protocol modules while retaining field and row problems.
 use super::{Detail, Outcomes, Protocol, RawDate, Sponsor, posted};
 use crate::mapped::Problems;
-use biodata::{TrialCard, TrialIntervention, TrialOutcome, TrialOutcomeKind};
+use biodata::{TrialCard, TrialIntervention, TrialOutcome, TrialOutcomeKind, TrialStatus};
 use biomcp_types::Source;
 use posted::Posted;
 
@@ -45,6 +45,7 @@ impl Protocol {
             contacts,
             officials,
             card,
+            nct_id: self.identification_module.nct_id,
             eligibility: problems
                 .field("eligibilityModule", self.eligibility_module)
                 .map(|v| v.mapped(&mut problems)),
@@ -85,8 +86,16 @@ impl Protocol {
             status.last_update_post_date_struct,
             problems,
         );
+        let native_status =
+            problems.required_checked_native_text("overallStatus", status.overall_status);
+        let lifecycle_status = native_status.as_deref().and_then(|raw| {
+            problems
+                .required("overallStatus", raw.parse::<TrialStatus>().ok())
+                .map(Into::into)
+        });
         TrialCard {
-            nct_id: self.identification_module.nct_id,
+            id: self.identification_module.nct_id.into(),
+            secondary_ids: self.identification_module.secondary_ids(problems),
             url: format!(
                 "https://clinicaltrials.gov/study/{}",
                 self.identification_module.nct_id
@@ -94,7 +103,8 @@ impl Protocol {
             .into(),
             title: problems
                 .required_native_text("briefTitle", self.identification_module.brief_title.take()),
-            status: problems.required_field("overallStatus", status.overall_status),
+            status: native_status,
+            lifecycle_status,
             phases: problems.fields("phases", design.phases),
             study_type: problems.required_field("studyType", design.study_type),
             conditions: problems
