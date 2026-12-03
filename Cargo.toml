@@ -37,7 +37,7 @@ debug = false
 lopdf = { version = "=0.47.0", default-features = false }
 biomcp-test-support = { version = "=1.0.0", path = "crates/biomcp-test-support" }
 # BioData v1.0.0 plus the older FDA recall number forms (BioData 0025), pinned to its commit.
-biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "db4db5ab386e32297f96417dcc3ceeeaa9000e4c", features = ["schema"] }
+biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "960439fdfaa89cc6a0c20efed8eaa4e5f8ea053f", features = ["schema"] }
 biomcp-adapters = { version = "=1.0.0", path = "crates/biomcp-adapters" }
 biomcp-fetch = { version = "=1.0.0", path = "crates/biomcp-fetch" }
 biomcp-query = { version = "=1.0.0", path = "crates/biomcp-query" }

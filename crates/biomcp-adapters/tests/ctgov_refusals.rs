@@ -222,3 +222,32 @@ fn partial_lines_use_their_actual_source_heading() {
         Some([Box::from("continued item")].as_slice())
     );
 }
+
+#[test]
+fn detail_shares_trial_identity_and_keeps_the_registry_status() -> Check {
+    let mapped = detail(json!({
+        "protocolSection": {
+            "identificationModule": {
+                "nctId": "NCT04303780",
+                "briefTitle": "Synthetic trial",
+                "orgStudyIdInfo": {"id": "LAB-123"},
+                "secondaryIdInfos": [{"id": "EUDRACT-123", "type": "EUDRACT_NUMBER"}]
+            },
+            "statusModule": {"overallStatus": "ACTIVE_NOT_RECRUITING"}
+        }
+    }))?;
+    assert_eq!(mapped.card.id.to_string(), "nct:NCT04303780");
+    let aliases: Vec<_> = mapped
+        .card
+        .secondary_ids
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    assert_eq!(aliases, ["unknown:LAB-123", "EUDRACT_NUMBER:EUDRACT-123"]);
+    assert_eq!(mapped.card.status.as_deref(), Some("ACTIVE_NOT_RECRUITING"));
+    assert_eq!(
+        mapped.card.lifecycle_status,
+        Some(biodata::TrialLifecycleStatus::ActiveNotRecruiting)
+    );
+    Ok(())
+}
