@@ -14,7 +14,11 @@
   outline-offset: 2px;
 }
 
-[data-biodata-filter] :is(p, ul):empty {
+[data-biodata-filter] p:empty {
+  margin: 0;
+}
+
+[data-biodata-filter] ul:empty {
   display: none;
 }
 

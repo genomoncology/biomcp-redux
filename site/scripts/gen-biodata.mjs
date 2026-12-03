@@ -170,7 +170,7 @@ function renderEntry(entry, resolve, tree, names, index) {
   ];
   const variants = schema.oneOf ?? schema.anyOf ?? schema.allOf ?? [];
   const rows = fieldRows(schema, entry, resolve, fields);
-  if (!rows.length && !variants.length) lines.push(`Type: ${typeText(schema, resolve)}`);
+  if (!rows.length && !variants.length) lines.push(`**JSON type** ${typeText(schema, resolve)}`);
   const table = (rows) => ['| Field | Type | Presence | Description |', '| --- | --- | --- | --- |', ...rows].join('\n');
   if (rows.length) lines.push(table(rows));
   const join = schema.allOf ? 'All of the following shapes apply.' : 'The schema lists the following shapes.';
@@ -239,8 +239,8 @@ function writeReference(entries, tree, verified) {
   if (families.size !== pages.size) throw new Error('A BioData family has no reference page');
   pages.set('index', frontmatter('BioData', 'Browse the BioData JSON schemas and TypeScript types used by BioMCP.', verified, true)
     + `BioData defines reusable types for biomedical data. BioMCP uses these types for records and values inside its JSON replies. The [BioMCP results guide](/results/) explains the reply envelope that carries those records, along with source information and any problems.\n\n`
-    + `Use the [versioned JSON Schemas](${tree}/schemas) to validate a matching record or value. Each type links to its own schema. In TypeScript, use the [matching declarations](${tree}/bindings/typescript/index.d.ts) to type the data your code reads. For example, copy the declarations directory into your project, then import a type with ${code("import type { Gene } from './biodata-types'")} if you saved it as ${code('biodata-types')}.\n\n`
-    + `${filter}\n\n## Families\n\n${links.join('\n')}\n`);
+    + `Use the [versioned JSON Schemas](${tree}/schemas) with a Draft 2020-12 validator to check a matching record or value. Each type links to its own schema. In TypeScript, use the [matching declarations](${tree}/bindings/typescript/index.d.ts) to type the data your code reads. For example, copy the declarations directory into your project, then import a type with ${code("import type { Gene } from './biodata-types'")} if you saved it as ${code('biodata-types')}.\n\n`
+    + `${filter}\n\n<h2>Families</h2>\n\n${links.join('\n')}\n`);
   fs.mkdirSync(docs, { recursive: true });
   fs.mkdirSync(assets, { recursive: true });
   for (const file of fs.readdirSync(docs)) {
