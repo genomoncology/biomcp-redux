@@ -115,6 +115,10 @@
           "Not applicable"
         ],
         "/result/items/0/attribution/release": "2026-06-23 07:57:58",
+        "/result/items/0/export_attributions/prevalence/release": "2026-06-23 07:57:58",
+        "/result/items/0/export_attributions/prevalence/version": "1.3.42 / 4.1.8 [2025-03-03]",
+        "/result/items/0/export_attributions/onset_and_inheritance/release": "2026-06-23 07:57:51",
+        "/result/items/0/export_attributions/onset_and_inheritance/version": "1.3.42 / 4.1.8 [2025-03-03]",
         "/sources/*/source": [
           "mydisease",
           "orphadata"

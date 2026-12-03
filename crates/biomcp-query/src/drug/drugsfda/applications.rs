@@ -23,7 +23,13 @@ fn newest(total: Option<u64>) -> String {
     )
 }
 /// How BioMCP ordered or windowed a whole read, which openFDA cannot do itself.
-fn whole_notices(query: &DrugSearch, matched: u64, read: Option<u64>, kept: u64) -> Vec<String> {
+fn whole_notices(
+    query: &DrugSearch,
+    matched: u64,
+    read: Option<u64>,
+    kept: u64,
+    gap: Option<&str>,
+) -> Vec<String> {
     if matched > source::WHOLE_MOST {
         return vec![format!(
             "{matched} applications match, more than the {} BioMCP reads to order or window \
@@ -34,6 +40,9 @@ fn whole_notices(query: &DrugSearch, matched: u64, read: Option<u64>, kept: u64)
         )];
     }
     let read = match read {
+        Some(read) if read < matched && gap.is_some() => {
+            format!("only {read} distinct applications out of {matched} reported by openFDA")
+        }
         Some(read) if read < matched => format!(
             "only {read} of the {matched} matching applications, because a later openFDA read \
              came back empty, so this reply is partial,"
@@ -54,6 +63,7 @@ fn whole_notices(query: &DrugSearch, matched: u64, read: Option<u64>, kept: u64)
              original_approval date falls in the window, inclusive; the total counts those."
         ));
     }
+    notices.extend(gap.map(str::to_owned));
     notices
 }
 
@@ -90,7 +100,7 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         Ok(page) => (Some(page), None),
         Err(error) => (None, Some(error)),
     };
-    let (mut total, mut matched, mut read) = (None, None, None);
+    let (mut total, mut matched, mut read, mut gap) = (None, None, None, None);
     out.local = error.and_then(status::local);
     out.sources
         .push(status::source(Source::Drugsfda, leg.finish(), error));
@@ -99,10 +109,13 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         total = Some(page.total);
         matched = page.matched;
         read = page.read;
-        // A whole read that stopped early orders or windows only what it read.
-        out.dropped |= read
+        gap = page.read_gap;
+        if read
             .zip(matched)
-            .is_some_and(|(read, matched)| read < matched);
+            .is_some_and(|(read, matched)| read < matched)
+        {
+            status::unread(&mut out, biodata::text!("/page"), Source::Drugsfda);
+        }
         // Too many matches to order: the source answered, but this search has no rows.
         if page.matched.is_some_and(|n| n > source::WHOLE_MOST)
             && let Some(report) = out
@@ -116,7 +129,7 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         let sent = widen::retain(cx, query, widened.as_ref(), deadline, true, &mut out);
         reply_page(&sent, cx.fresh, page, &mut out);
     }
-    notices(query, total, (matched, read), &mut out);
+    notices(query, total, (matched, read, gap), &mut out);
     if let Some(saved) = widened {
         widen::finish(query, saved, SEARCHED, &mut out);
     }
@@ -160,7 +173,7 @@ fn order(query: &DrugSearch) -> source::Order {
 fn notices(
     query: &DrugSearch,
     total: Option<u64>,
-    (matched, read): (Option<u64>, Option<u64>),
+    (matched, read, gap): (Option<u64>, Option<u64>, Option<&str>),
     out: &mut Outcome,
 ) {
     let Some(report) = out.sources.first_mut() else {
@@ -175,8 +188,8 @@ fn notices(
         }
         format!("--applicant matches sponsor names starting with {prefix:?}, ignoring letter case.")
     });
-    let sort = (query.sort() == Some(DrugFdaSort::Newest)).then(|| newest(total));
-    let whole = matched.map(|n| whole_notices(query, n, read, total.unwrap_or(0)));
+    let sort = (query.sort() == Some(DrugFdaSort::Newest)).then(|| newest(matched.or(total)));
+    let whole = matched.map(|n| whole_notices(query, n, read, total.unwrap_or(0), gap));
     for message in applicant
         .into_iter()
         .chain(sort)

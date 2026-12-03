@@ -27,11 +27,30 @@ pub(super) fn get(cx: &Ctx<'_>, q: &DiagnosticGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&fda_pma::SPEC, deadline).fresh(cx.fresh);
-    let result = fda_pma::get(&leg, q).and_then(|records| selected(&mut out, q, records, cx.fresh));
-    let error = result.err();
+    let result = fda_pma::get(&leg, q).and_then(|records| {
+        let gap = records.revision_gap;
+        selected(&mut out, q, records, cx.fresh)?;
+        Ok(gap)
+    });
+    let (gap, error) = match result {
+        Ok(gap) => (gap, None),
+        Err(error) => (None, Some(error)),
+    };
     out.local = error.and_then(status::local);
-    out.sources
-        .push(status::source(Source::FdaPma, leg.finish(), error));
+    let mut source = status::source(Source::FdaPma, leg.finish(), error);
+    if let Some(gap) = gap {
+        source.guide(format!(
+            "{gap} The requested rows are still returned, but they may not all come from one FDA \
+             PMA release."
+        ));
+        let at = if out.page.is_some() {
+            biodata::text!("/page")
+        } else {
+            biodata::text!("/result")
+        };
+        status::unread(&mut out, at, Source::FdaPma);
+    }
+    out.sources.push(source);
     if error.is_some() {
         crate::status::item(&mut out, false, true, false);
     } else if out.status() == Status::Complete

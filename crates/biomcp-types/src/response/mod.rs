@@ -165,7 +165,7 @@ pub use variant_population::{
 };
 
 mod gene_discovery;
-pub use gene_discovery::{GeneHeader, GeneIdentity, GeneResolution, Match};
+pub use gene_discovery::{GeneHeader, GeneIdentity, GeneResolution, Match, WithdrawnGene};
 
 mod trial_header;
 pub use trial_header::TrialHeader;
@@ -176,7 +176,8 @@ pub use disease::{
     DiseaseAssociationItem, DiseaseCard, DiseaseConcept, DiseaseGenes, DiseaseHeader,
     DiseaseHierarchy, DiseaseIncidence, DiseasePage, DiseasePhenotypes, DiseasePrevalence,
     DiseaseSite, DiseaseSites, DiseaseSurvival, DiseaseSynonymItem, DiseaseSynonyms,
-    DiseaseXrefItem, DiseaseXrefs, OrphanetEpidemiology, OrphanetPrevalence,
+    DiseaseXrefItem, DiseaseXrefs, OrphadataExportAttributions, OrphanetEpidemiology,
+    OrphanetPrevalence,
 };
 
 mod disease_hpo;

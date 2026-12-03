@@ -16,7 +16,8 @@
       "expect": {
         "/result/results/0/source": "mutalyzer",
         "/result/results/0/outcome": "resolved",
-        "/result/results/0/total_mappings": 3
+        "/result/results/0/total_mappings": 3,
+        "/status": "complete"
       }
     }
   ]

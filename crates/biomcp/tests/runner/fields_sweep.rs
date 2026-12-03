@@ -485,7 +485,7 @@ fn additional_sections() -> Result<(), String> {
         if exchange
             .get("url")
             .and_then(Value::as_str)
-            .is_some_and(|url| url.contains("fields=tldr%2C"))
+            .is_some_and(|url| url.contains("%2Ctldr%2C"))
             && let Some(body) = exchange
                 .pointer_mut("/exchanges/0/body/value")
                 .and_then(Value::as_object_mut)

@@ -62,6 +62,14 @@
             "label": "Homo sapiens (Human)",
             "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id=9606&lvl=3"
           }
+        ],
+        "xref-list": [
+          {
+            "accession": "CHEMBL3706573",
+            "category": "Chemistry resources",
+            "database": "ChEMBL-Cells",
+            "url": "https://www.ebi.ac.uk/chembldb/cell/inspect/CHEMBL3706573"
+          }
         ]
       }
     ]

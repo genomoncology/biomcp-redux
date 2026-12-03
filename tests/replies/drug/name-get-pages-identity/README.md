@@ -1,0 +1,1 @@
+This replay derives from tests/replies/drug/name-get-pages. The first page carries an exact generic and the second carries a different exact brand. Both the names and native identifiers are synthetic.

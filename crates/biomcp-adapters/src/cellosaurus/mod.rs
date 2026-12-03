@@ -36,6 +36,8 @@ pub static SPEC: SourceSpec = SourceSpec {
     command_budget: None,
 };
 const SEARCH_FIELDS: &str = "ac,id,sy,ox,di,ca";
+const REVERSE_FIELDS: &str = "ac,id,sy,ox,di,ca,dr";
+const REVERSE_LIMIT: u32 = 5;
 const VARIATION_SEARCH_FIELDS: &str = "ac,id,sy,ox,di,ca,var";
 const CARD_FIELDS: &str = "ac,id,ox,di,ca,sx,ag,problematic,caution,dt";
 const VERIFY_FIELDS: &str = "ac,id,sy,ox,di,ca,sx,ag,dr,var,prob,caution,dt";
@@ -51,6 +53,16 @@ pub struct Page {
     /// Whole bounded headers.
     pub items: Vec<CellLineHeader>,
     /// Retrieval metadata, not release metadata.
+    pub metadata: ReplyMetadata,
+}
+/// Checked candidates and the original reverse search coverage.
+#[derive(Debug)]
+pub struct Reverse {
+    /// Only headers carrying the qualified cross-reference.
+    pub window: crate::NativeWindow<CellLineHeader>,
+    /// Problems from the checked candidate page.
+    pub problems: Vec<biomcp_types::Problem>,
+    /// Original retrieval metadata.
     pub metadata: ReplyMetadata,
 }
 /// Selected card and original retrieval metadata.
@@ -88,6 +100,7 @@ pub fn search(leg: &Leg<'_>, q: &CellLineSearchCommand) -> Result<Page, RequestE
         q.limit(),
         (accession.is_some() || q.offset() > 0).then_some(q.offset()),
         shown,
+        None,
     )
 }
 /// The native query for a search's literal text and fields.
@@ -120,15 +133,33 @@ fn search_query(q: &CellLineSearchCommand) -> String {
     }
     terms.join(" AND ")
 }
-/// One exact cross-reference query; its result never verifies identity.
-pub fn reverse(leg: &Leg<'_>, id: &CellLineSourceId) -> Result<Page, RequestError> {
-    candidates(
+/// Read a bounded candidate page, retaining the publisher's accession-only match total.
+pub fn reverse(leg: &Leg<'_>, id: &CellLineSourceId) -> Result<Reverse, RequestError> {
+    let query = literal("dr", id.accession());
+    let page = candidates(
         leg,
-        &literal("dr", id.accession()),
-        5,
+        &query,
+        REVERSE_LIMIT,
         (native_database(id) == Some("ChEMBL-Cells")).then_some(0),
         None,
-    )
+        Some(id),
+    )?;
+    let total = count::query_count(leg, &query)?;
+    if u64::from(page.received) > total {
+        return Err(biomcp_fetch::bad_reply(Source::Cellosaurus, None));
+    }
+    Ok(Reverse {
+        window: crate::NativeWindow::new(
+            page.items,
+            0,
+            REVERSE_LIMIT,
+            Some(total),
+            page.received,
+            page.refusals,
+        ),
+        problems: page.problems,
+        metadata: page.metadata,
+    })
 }
 fn candidates(
     leg: &Leg<'_>,
@@ -136,9 +167,12 @@ fn candidates(
     limit: u32,
     offset: Option<u32>,
     shown: Option<sections::Wanted<'_>>,
+    source: Option<&CellLineSourceId>,
 ) -> Result<Page, RequestError> {
     let endpoint = SPEC.get("/search/cell-line").fresh(Freshness::Days(1));
-    let fields = if shown.is_some() {
+    let fields = if source.is_some() {
+        REVERSE_FIELDS
+    } else if shown.is_some() {
         VARIATION_SEARCH_FIELDS
     } else {
         SEARCH_FIELDS
@@ -172,11 +206,15 @@ fn candidates(
                 })
             }),
     )?;
-    let raw::Response::Records { data } = reply else {
+    let raw::Response::Records { mut data } = reply else {
         return Err(InputError::Serialization.into());
     };
     let received = data.rows.len() as u32;
-    let (items, problems, refusals) = rows::headers(data.rows, shown)?;
+    let rejected = source.map_or(crate::Refusal::None, |id| {
+        identity::qualified_rows(&mut data.rows, id)
+    });
+    let (items, problems, mut refusals) = rows::headers(data.rows, shown)?;
+    refusals.include(rejected);
     Ok(Page {
         refusals,
         items,

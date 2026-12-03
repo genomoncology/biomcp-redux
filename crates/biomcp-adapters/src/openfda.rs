@@ -21,6 +21,21 @@ pub(crate) struct Meta {
     pub(crate) last_updated: Option<PartialDate>,
     pub(crate) results: Counts,
 }
+/// Check the publisher's dataset date before using independently fetched pages together.
+pub(crate) fn revision_gap(
+    first: Option<PartialDate>,
+    later: Option<PartialDate>,
+) -> Option<&'static str> {
+    match first.zip(later) {
+        Some((first, later)) if first.day().is_some() && later.day().is_some() => {
+            (first != later).then_some("openFDA reported different dataset dates for the pages.")
+        }
+        _ => Some(
+            "openFDA did not report a full dataset date for every page, so their release could not be verified.",
+        ),
+    }
+}
+
 /// Page metadata of a `count=` reply, which reports no window or total.
 #[derive(Debug, Deserialize)]
 pub(crate) struct CountMeta {

@@ -43,6 +43,20 @@ pub struct GeneIdentity {
     /// Source-preserved symbol.
     pub symbol: GeneSymbol,
 }
+/// One withdrawn HGNC record and its source-stated successors.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct WithdrawnGene {
+    /// Original HGNC identifier.
+    pub hgnc_id: HgncId,
+    /// Original symbol.
+    pub symbol: GeneSymbol,
+    /// Stated HGNC withdrawn-file status.
+    pub hgnc_status: HgncStatus,
+    /// All stated merge destinations.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub merged_into: Box<[HgncId]>,
+}
 /// Resolution outcomes preserve ambiguity and withdrawn identity.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "resolution", rename_all = "kebab-case")]
@@ -67,6 +81,11 @@ pub enum GeneResolution {
         /// Ordered candidates supplied by the resolver.
         #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
         candidates: Box<[GeneHeader]>,
+    },
+    /// Several withdrawn records share the requested symbol.
+    AmbiguousWithdrawn {
+        /// Candidate withdrawn records in HGNC identifier order.
+        candidates: Box<[WithdrawnGene]>,
     },
     /// The original withdrawn identity and stated successors.
     Withdrawn {

@@ -242,8 +242,7 @@ fn unanswered(discovery: &Outcome, none: bool) -> bool {
     discovery.dropped || discovery.sources.iter().any(unread)
 }
 
-/// A product-only answer, while later matches may hold the drug itself, or a record chosen
-/// from stale stored rows, is partial.
+/// A provisional ranking or a record chosen from stale rows is partial.
 fn settled(mut out: Outcome, unsettled: bool) -> Outcome {
     let stale = out.sources.iter().any(|s| s.state == SourceState::Stale);
     if (unsettled || stale) && out.status() == Status::Complete {
@@ -310,6 +309,10 @@ pub(in crate::drug) fn carry(discovery: &Outcome, out: &mut Outcome) {
     for source in &discovery.sources {
         if let Some(existing) = out.sources.iter_mut().find(|s| s.source == source.source) {
             status::retain_source_state(existing, source);
+            if existing.state == SourceState::Ok && source.source == Source::Mychem {
+                existing.count = source.count.or(existing.count);
+                existing.retrieved_count = source.retrieved_count.or(existing.retrieved_count);
+            }
         } else {
             out.sources.push(source.clone());
         }

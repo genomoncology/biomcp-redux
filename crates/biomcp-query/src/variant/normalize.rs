@@ -33,9 +33,14 @@ pub(crate) fn normalize(cx: &Ctx<'_>, query: &VariantNormalize) -> Outcome {
     let mut more = false;
     let mut states = Vec::new();
     let mut problems = Vec::new();
+    let mut refusals = Refusal::None;
     for (mapped, _, error) in rows {
+        refusals.include(mapped.refusals);
         problems.extend(mapped.problems);
         let mut result = mapped.value;
+        if mapped.refusals == Refusal::Refused && result.outcome == VariantResolution::Resolved {
+            result.outcome = VariantResolution::Unresolved;
+        }
         states.push(
             if matches!(
                 result.outcome,
@@ -71,7 +76,7 @@ pub(crate) fn normalize(cx: &Ctx<'_>, query: &VariantNormalize) -> Outcome {
             false,
         ));
     }
-    let outcome = crate::status::finish(
+    let mut outcome = crate::status::finish(
         [status::status(states.into_iter())],
         crate::status::Parts {
             dropped: false,
@@ -86,12 +91,14 @@ pub(crate) fn normalize(cx: &Ctx<'_>, query: &VariantNormalize) -> Outcome {
             local,
         },
     );
+    outcome.include_refusals(refusals);
     command.finish(deadline.remaining());
     outcome
 }
 /// Page one service's messages and mappings; true when rows remain past this page.
 fn page(result: &mut NormalizationResult, query: &VariantNormalize) -> bool {
     result.total_messages = result.messages.len() as u32;
+    let admitted_mappings = result.mappings.len() as u32;
     let skip = query.offset() as usize;
     let take = query.limit() as usize;
     result.messages = std::mem::take(&mut result.messages)
@@ -108,7 +115,7 @@ fn page(result: &mut NormalizationResult, query: &VariantNormalize) -> bool {
         .collect();
     // A row resolved on a fitting transcript pages through its own next step.
     result.hgvs.is_none()
-        && result.total_messages.max(result.total_mappings) as u64
+        && result.total_messages.max(admitted_mappings) as u64
             > query.offset() as u64 + query.limit() as u64
 }
 fn selected(source: NormalizationSource) -> Vec<&'static SourceSpec> {
