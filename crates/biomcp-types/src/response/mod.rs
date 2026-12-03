@@ -64,7 +64,10 @@ pub use envelope::{EmptyQuery, Envelope, ResponseBody};
 pub use gene::{GeneCards, GeneItem, GenePage};
 pub use page::{PageInfo, PoolInfo};
 pub use section::{Section, SourceRecord};
-pub use source::{CacheProblem, CopyOrigin, CopyReceipt, SourceNotice, SourceOutcome, SourceState};
+pub use source::{
+    CacheProblem, CopyOrigin, CopyReceipt, RegistryVersion, SourceNotice, SourceOutcome,
+    SourceState,
+};
 pub use status::{Incomplete, ItemStatus, Status};
 pub use step::{Step, StepKind};
 

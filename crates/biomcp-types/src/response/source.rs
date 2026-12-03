@@ -66,6 +66,9 @@ impl CopyReceipt {
         }
     }
 }
+/// Version text a registry reported through a request separate from the returned records.
+pub type RegistryVersion = crate::Text;
+
 /// One source's outcome with source notices and request guidance.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -91,7 +94,7 @@ pub struct SourceOutcome {
     pub copies: Vec<CopyReceipt>,
     /// Version from a registry request made independently of the returned records.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub registry_version: Option<crate::Text>,
+    pub registry_version: Option<RegistryVersion>,
     /// Source notices and request recovery guidance.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notices: Vec<SourceNotice>,

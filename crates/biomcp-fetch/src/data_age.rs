@@ -69,7 +69,11 @@ impl Leg<'_> {
     }
 
     /// Disclose the release from a request independent of the returned records.
-    pub fn registry_release(&self, date: Option<&str>, version: Option<&biomcp_types::Text>) {
+    pub fn registry_release(
+        &self,
+        date: Option<&str>,
+        version: Option<&biomcp_types::RegistryVersion>,
+    ) {
         if let Some(date) = date {
             self.retain_date_notice(self.fetch.registry_date_notice(date));
         } else if let Some(version) = version {
