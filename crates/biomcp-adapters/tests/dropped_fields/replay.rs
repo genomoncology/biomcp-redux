@@ -46,13 +46,15 @@ impl Replay {
             .join(source)
             .join(path.file_name().ok_or("recording name")?);
         if record.pointer(KIND) == Some(&Value::from("sidecar")) {
-            let sidecar = path.with_extension("bin");
-            if record.pointer(BODY).and_then(Value::as_str)
-                != sidecar.file_name().and_then(|name| name.to_str())
-            {
-                return Err("recording does not name its own sidecar".into());
+            let stem = path
+                .file_stem()
+                .and_then(|name| name.to_str())
+                .ok_or("recording stem")?;
+            let sidecar = format!("{stem}-0.bin");
+            if record.pointer(BODY).and_then(Value::as_str) != Some(sidecar.as_str()) {
+                return Err("recording does not name its first sidecar".into());
             }
-            let text = fs::read_to_string(file.with_extension("bin"))?;
+            let text = fs::read_to_string(file.with_file_name(sidecar))?;
             *record.pointer_mut(KIND).ok_or("body kind")? = Value::from("text");
             *record.pointer_mut(BODY).ok_or("body missing")? = Value::from(text);
         }
@@ -89,6 +91,7 @@ impl Replay {
                 dir: self.dir.clone(),
             },
             secrets,
+            source_data_max_age_days: 1_000_000,
             ..Default::default()
         })?;
         let leg = fetch.leg(self.spec, fetch.deadline(Duration::from_secs(30)));

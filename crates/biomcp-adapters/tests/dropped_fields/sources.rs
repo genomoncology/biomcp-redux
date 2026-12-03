@@ -7,11 +7,36 @@ use biomcp_adapters::{
 };
 use biomcp_types::{AdverseEventGet, PgxSearch, PhenotypeGet};
 
-source!(
-    ctgov,
-    "trial/get/NCT04303780/ctgov/2a717e30f4d99aff554b4c5972dbcdfb329fc58a0b620d06354171fb2df9d49b.json",
-    |leg| ctgov::detail::get(leg, "NCT04303780".parse().unwrap()).map(|(detail, _)| detail)
-);
+const CTGOV_CAPTURE: &str = "trial/get/NCT04303780/ctgov/2a717e30f4d99aff554b4c5972dbcdfb329fc58a0b620d06354171fb2df9d49b.json";
+const CTGOV_DROPS: &str = include_str!("ctgov.txt");
+
+fn trial(
+    _: &biomcp_fetch::Fetch,
+    leg: &biomcp_fetch::Leg<'_>,
+) -> Result<ctgov::detail::Detail, biomcp_fetch::RequestError> {
+    ctgov::detail::get(leg, "NCT04303780".parse().unwrap()).map(|(detail, _)| detail)
+}
+
+#[test]
+fn ctgov() -> Check {
+    check(CTGOV_CAPTURE, Format::Json, false, CTGOV_DROPS, trial)
+}
+
+#[test]
+fn an_unknown_protocol_field_breaks_the_inventory() -> Check {
+    let mut replay = super::Replay::open(CTGOV_CAPTURE, false)?;
+    let mut body = replay.body()?;
+    let protocol = body["protocolSection"]
+        .as_object_mut()
+        .ok_or("recorded protocol")?;
+    protocol.insert("publisherNewField".into(), json!("present upstream"));
+    let mut actual = super::inventory(CTGOV_CAPTURE, &mut replay, &body, Format::Json, trial)?;
+    let field = "/protocolSection/publisherNewField";
+    let failure = super::verify(CTGOV_CAPTURE, CTGOV_DROPS, &actual).unwrap_err();
+    assert!(failure.to_string().contains(field));
+    assert!(actual.remove(field));
+    super::verify(CTGOV_CAPTURE, CTGOV_DROPS, &actual)
+}
 
 source!(
     nci,

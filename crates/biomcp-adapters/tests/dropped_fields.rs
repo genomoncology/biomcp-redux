@@ -20,20 +20,34 @@ fn check<T: Debug, E: Debug>(
 ) -> Check {
     let mut replay = Replay::open(recording, companions)?;
     let body = replay.body()?;
+    let actual = inventory(recording, &mut replay, &body, format, project)?;
+    verify(recording, dropped, &actual)
+}
+
+fn inventory<T: Debug, E: Debug>(
+    recording: &str,
+    replay: &mut Replay,
+    body: &serde_json::Value,
+    format: Format,
+    project: impl Fn(&Fetch, &Leg<'_>) -> Result<T, E>,
+) -> Check<BTreeSet<String>> {
     let baseline = replay
-        .project(&body, &project)?
+        .project(body, &project)?
         .map_err(|error| format!("{recording}: baseline replay failed: {error:?}"))?;
-    let actual = body::dropped(&body, format, |candidate| {
+    body::dropped(body, format, |candidate| {
         Ok(replay
             .project(&candidate, &project)?
             .is_ok_and(|projection| projection == baseline))
-    })?;
+    })
+}
+
+fn verify(recording: &str, dropped: &str, actual: &BTreeSet<String>) -> Check {
     let expected: BTreeSet<_> = dropped
         .lines()
         .filter(|line| !line.is_empty() && !line.starts_with('#'))
         .map(str::to_owned)
         .collect();
-    if actual != expected {
+    if *actual != expected {
         return Err(format!(
             "{recording} dropped fields changed\n{}",
             actual
@@ -76,5 +90,9 @@ macro_rules! source {
 
 #[path = "dropped_fields/bundles.rs"]
 mod bundles;
+#[path = "dropped_fields/local.rs"]
+mod local;
+#[path = "dropped_fields/protobuf.rs"]
+mod protobuf;
 #[path = "dropped_fields/sources.rs"]
 mod sources;

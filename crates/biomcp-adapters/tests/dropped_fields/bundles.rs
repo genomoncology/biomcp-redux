@@ -224,7 +224,7 @@ source!(
         gtr::sync(fetch)?;
         gtr::search(
             leg,
-            &serde_json::from_value(json!({"source":"gtr","query":"EGFR"})).unwrap(),
+            &serde_json::from_value(json!({"source":"gtr","gene":"EGFR"})).unwrap(),
         )
         .map(|out| (out.items, out.total))
     }

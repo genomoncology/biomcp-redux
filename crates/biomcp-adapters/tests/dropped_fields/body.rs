@@ -52,7 +52,7 @@ pub(super) fn dropped(
             let table = table::Table::read(text(body)?, delimiter, preamble_lines)?;
             for (index, name) in table.columns().enumerate() {
                 if unchanged(Value::from(table.remove(index)?))? {
-                    lost.insert(name.to_owned());
+                    lost.insert(format!("/{}", name.replace('~', "~0").replace('/', "~1")));
                 }
             }
         }
