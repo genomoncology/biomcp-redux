@@ -1,6 +1,7 @@
 # 1389 — label-excerpt-paging-next-call
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: cde63e50ebf37337d7b94630a0df48059533db9e
 
 Milestone: 10
 
