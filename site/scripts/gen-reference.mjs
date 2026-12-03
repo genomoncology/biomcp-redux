@@ -151,7 +151,7 @@ const entities = [...new Set(help.filter((c) => c.command.length > 1 && ['search
 const commandNotes = YAML.parse(fs.readFileSync(path.resolve('src/data/command-notes.yaml'), 'utf8'))?.plain ?? {};
 const plainOf = (c) => {
   const t = commandNotes[name(c)];
-  if (!t) return firstSentence(c.description ?? c.summary ?? name(c));
+  if (!t) return firstSentence(c.description?.trim() || c.summary?.trim() || '');
   return t;
 };
 const sourcesFor = (c) => c.arguments.find((a) => a.name === '--source')?.choices ?? [];
@@ -431,8 +431,8 @@ for (const c of [...help, ...topics]) {
   const replies = schemaOf.get(n) ?? [];
   const parts = [args.length ? 'arguments' : null, c.sections?.length ? 'sections' : null, c.examples?.length ? 'examples' : null, replies.length ? 'reply' : null].filter(Boolean);
   const lines = [
-    fm({ title: `biomcp ${n}`, description: `The ${site.product} ${site.version} command biomcp ${n}: ${plain}`.slice(0, 300), goal: `Look up the arguments, sections and examples of biomcp ${n}.`, reader: 'A BioMCP user or agent checking one command', sidebar: { label: n } }),
-    `${code('biomcp ' + n)} is a command of ${PRODUCT_LINE}. It ${plain[0].toLowerCase()}${plain.slice(1)} ${c.sections?.length ? 'A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. ' : ''}This page lists its ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0] ?? 'usage'}.`,
+    fm({ title: `biomcp ${n}`, description: `The ${site.product} ${site.version} command biomcp ${n}${plain ? `: ${plain}` : ''}`.slice(0, 300), goal: `Look up the arguments, sections and examples of biomcp ${n}.`, reader: 'A BioMCP user or agent checking one command', sidebar: { label: n } }),
+    `${code('biomcp ' + n)} is a command of ${PRODUCT_LINE}. ${plain ? `It ${plain[0].toLowerCase()}${plain.slice(1)} ` : ''}${c.sections?.length ? 'A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. ' : ''}This page lists its ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0] ?? 'usage'}.`,
     '',
     'The program\'s help describes it:',
     '',
@@ -693,6 +693,8 @@ for (const r of registry) {
   const use = key ? keyUse(r.source) : null;
   const exampleId = `src-${r.source}`;
   const hasExample = fs.existsSync(path.resolve('examples', exampleId, 'run.sh'));
+  const entry = health.sources.find((source) => source.source === r.source);
+  const metadata = Object.fromEntries(['source', 'use', 'state', 'reason'].map((key) => [key, entry[key] ?? null]));
   if (!n.limits || !n.guide) { console.error(`reference: src/data/sources.yaml ${r.source} needs limits and guide`); process.exit(1); }
   sourceRows.push({ source: r.source, name: label, use: r.usage, key: key ? `${use}: ${key.name}` : '', keyUse: use, keyName: key?.name ?? null, terms: r.terms, terms_url: r.terms_url, route: srcRoute(r.source) });
   const lines = [
@@ -712,9 +714,23 @@ for (const r of registry) {
     '',
     '## Example',
     '',
-    `The command pipes the reply through ${code('jq')} to keep its ${code('status')}, the state of each source it asked, and a few fields of the result. Leave out the ${code('jq')} step to see the whole reply.`,
-    '',
-    hasExample ? `<Example id="${exampleId}" />` : ['```sh', `biomcp --offline health | jq '.result.sources[] | select(.source == "${r.source}")'`, '```'].join('\n'),
+    ...(hasExample ? [
+      `The command pipes the reply through ${code('jq')} to show selected fields. Leave out the ${code('jq')} step to see the whole reply.`,
+      '',
+      `<Example id="${exampleId}" />`,
+    ] : [
+      'Inspect the source registry without a network request:',
+      '',
+      '```sh',
+      `biomcp --offline health | jq '.result.sources[] | select(.source == "${r.source}") | {source, use, state, reason}'`,
+      '```',
+      '',
+      'Output:',
+      '',
+      '```json',
+      JSON.stringify(metadata, null, 2),
+      '```',
+    ]),
     '',
     ...(exitOfExample(exampleId) === 4 ? [`The source did not answer this run, so the reply's status is ${code('failed')} and BioMCP exits with code 4. [Limits](#limits) says what the source needs.`, ''] : []),
     '## Commands',
