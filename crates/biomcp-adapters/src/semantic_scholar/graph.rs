@@ -32,6 +32,8 @@ pub fn summary(leg: &Leg<'_>, input: &ArticleInput) -> Result<PaperSummary, Requ
 pub struct Edges {
     /// Actual refused native records, independent of optional fields.
     pub refusals: crate::Refusal,
+    /// Refused edges, independent of refusals nested inside readable edges.
+    pub edge_refusals: crate::Refusal,
     /// Provider continuation offset.
     pub next: Option<u32>,
     /// Native citation order.
@@ -222,11 +224,12 @@ pub fn edges(
         record: None,
         list: Vec::new(),
     };
+    let mut edge_refusals = crate::Refusal::None;
     let mut refusals = crate::Refusal::None;
     let data = data
         .into_iter()
         .filter_map(|v| {
-            let mut row = p.record("paper_id", v, &mut refusals)?;
+            let mut row = p.member("paper_id", v.value().ok_or(()), &mut edge_refusals)?;
             if references && let Some(notice) = &mut row.text_withheld {
                 notice.url = crate::article_rights::text_withheld(input).url;
             }
@@ -234,8 +237,10 @@ pub fn edges(
             Some(row)
         })
         .collect();
+    refusals.include(edge_refusals);
     Ok(Edges {
         refusals,
+        edge_refusals,
         next: raw.next,
         data,
         problems: p.list,

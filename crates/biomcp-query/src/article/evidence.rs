@@ -24,6 +24,7 @@ pub(super) struct Snapshot {
     terminal: bool,
     cursor: Option<u32>,
     matched: bool,
+    unreadable_edge: bool,
     sources: Vec<SourceOutcome>,
 }
 impl Snapshot {
@@ -40,6 +41,7 @@ impl Snapshot {
             terminal: false,
             cursor: None,
             matched: false,
+            unreadable_edge: false,
             sources: Vec::new(),
         }
     }
@@ -169,8 +171,11 @@ fn execute<'a>(
         snapshot
             .sources
             .retain(|s| s.source != Source::SemanticScholar);
-    } else if !snapshot.terminal {
-        graph::read(cx, query, &mut snapshot, &mut stages, out)?;
+    } else {
+        if !snapshot.terminal {
+            graph::read(cx, query, &mut snapshot, &mut stages, out)?;
+        }
+        graph::finish(&mut snapshot);
     }
     if query.fulltext() {
         if text_disabled {
@@ -240,12 +245,13 @@ fn restart(query: &ArticleEvidence, out: &mut Outcome) {
     ));
 }
 
-// The private snapshot keeps its original layout and accepts the former Boolean refusal marker.
+// Older continuations carried only a Boolean or a Boolean with named refusals.
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 enum SavedRefusals<T> {
     Boolean(bool),
     Named(bool, T),
+    Scanned(bool, T, bool),
 }
 type Saved = (
     Section<CitationContexts>,
@@ -256,12 +262,11 @@ type Saved = (
     SavedRefusals<Vec<biomcp_types::Problem>>,
 );
 fn encode(snapshot: &Snapshot) -> Result<String, CacheError> {
-    // Continuations saved before named refusals carried a Boolean in this slot.
-    let refusals = if snapshot.problems.is_empty() {
-        SavedRefusals::Boolean(snapshot.dropped)
-    } else {
-        SavedRefusals::Named(snapshot.dropped, &snapshot.problems)
-    };
+    let refusals = SavedRefusals::Scanned(
+        snapshot.dropped,
+        &snapshot.problems,
+        snapshot.unreadable_edge,
+    );
     serde_json::to_string(&(
         &snapshot.graph,
         &snapshot.fulltext,
@@ -282,9 +287,13 @@ fn decode(payload: &str) -> Result<Option<Snapshot>, CacheError> {
     else {
         return Ok(None);
     };
-    let (dropped, problems) = match refusals {
-        SavedRefusals::Boolean(dropped) => (dropped, Vec::new()),
-        SavedRefusals::Named(dropped, problems) => (dropped, problems),
+    // Older scans cannot distinguish edge refusals from nested refusals.
+    let (dropped, problems, unreadable_edge) = match refusals {
+        SavedRefusals::Boolean(dropped) => (dropped, Vec::new(), dropped && !matched),
+        SavedRefusals::Named(dropped, problems) => (dropped, problems, dropped && !matched),
+        SavedRefusals::Scanned(dropped, problems, unreadable_edge) => {
+            (dropped, problems, unreadable_edge)
+        }
     };
     Ok(Some(Snapshot {
         dropped,
@@ -294,6 +303,7 @@ fn decode(payload: &str) -> Result<Option<Snapshot>, CacheError> {
         terminal,
         cursor,
         matched,
+        unreadable_edge,
         sources,
         target: target.map(|(pmid, doi)| graph::Target { pmid, doi }),
     }))

@@ -103,11 +103,19 @@ pub(super) fn read<'a>(
         match semantic_scholar::edges(&leg, query.citing(), true, snapshot.cursor) {
             Ok(reply) => {
                 out.include_refusals(reply.refusals);
+                snapshot.unreadable_edge |= reply.edge_refusals == biomcp_adapters::Refusal::Refused;
                 out.problems.extend(reply.problems);
                 for edge in reply.data {
                     out.problems.extend(edge.problems.clone());
                     if matches_target(&edge, &target) {
                         retain(snapshot, edge)?;
+                    } else {
+                        snapshot.unreadable_edge |= edge.cited_paper.as_ref().is_none_or(|paper| {
+                            paper.unreadable_citation_identity(
+                                target.pmid.is_some(),
+                                target.doi.is_some(),
+                            )
+                        });
                     }
                 }
                 match reply.next {
@@ -148,8 +156,7 @@ pub(super) fn read<'a>(
             );
         }
     }
-    snapshot.dropped |= out.dropped;
-    finish(snapshot);
+    snapshot.dropped |= out.dropped || snapshot.unreadable_edge;
     Ok(())
 }
 fn retain(snapshot: &mut Snapshot, edge: semantic_scholar::Edge) -> Result<(), RequestError> {
@@ -189,36 +196,8 @@ fn retain(snapshot: &mut Snapshot, edge: semantic_scholar::Edge) -> Result<(), R
     };
     Ok(())
 }
-fn finish(snapshot: &mut Snapshot) {
-    if let Section::Data { data, .. } = &mut snapshot.graph {
-        data.complete = snapshot.terminal;
-        data.source_cursor = snapshot.cursor;
-        data.notice = (snapshot.terminal
-            && !snapshot.dropped
-            && data.contexts.total == 0
-            && data.text_withheld.is_none())
-        .then_some(EvidenceNotice::NoContexts);
-    } else if snapshot.terminal {
-        snapshot.graph = Section::Data {
-            source: Source::SemanticScholar,
-            data: CitationContexts {
-                license: None,
-                text_withheld: None,
-                contexts: Capped {
-                    total: 0,
-                    items: Box::default(),
-                },
-                complete: true,
-                source_cursor: None,
-                intents: None,
-                influential: None,
-                notice: Some(EvidenceNotice::NotInReferences),
-            },
-        };
-    } else if !matches!(
-        snapshot.graph,
-        Section::Unavailable { .. } | Section::Skipped { .. }
-    ) {
+pub(super) fn finish(snapshot: &mut Snapshot) {
+    if matches!(snapshot.graph, Section::Empty { .. }) {
         snapshot.graph = Section::Data {
             source: Source::SemanticScholar,
             data: CitationContexts {
@@ -229,13 +208,29 @@ fn finish(snapshot: &mut Snapshot) {
                     items: Box::default(),
                 },
                 complete: false,
-                source_cursor: snapshot.cursor,
+                source_cursor: None,
                 intents: None,
                 influential: None,
                 notice: None,
             },
         };
     }
+    let Section::Data { data, .. } = &mut snapshot.graph else {
+        return;
+    };
+    data.complete = snapshot.terminal;
+    data.source_cursor = snapshot.cursor;
+    data.notice = if snapshot.matched {
+        (snapshot.terminal
+            && !snapshot.dropped
+            && data.contexts.total == 0
+            && data.text_withheld.is_none())
+        .then_some(EvidenceNotice::NoContexts)
+    } else if snapshot.unreadable_edge {
+        Some(EvidenceNotice::UnresolvedReference)
+    } else {
+        snapshot.terminal.then_some(EvidenceNotice::NotInReferences)
+    };
 }
 
 fn matches_target(edge: &semantic_scholar::Edge, target: &Target) -> bool {
