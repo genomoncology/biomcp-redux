@@ -1,0 +1,22 @@
+feature: drug-label-history
+story: When the search text is missing, label-history offers an example search in the requested section.
+live_check: Local validation only. Replays frozen-core Sol ra-3 call 25.
+config: {mcp_tool_mode: typed}
+steps:
+  - run: [get, drug, Gavreto, label-history, --source, drugsfda, --label-section, "1", --section-limit, "3"]
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --find
+      /error/message: "label-history needs --find TEXT and a supported --label-section. Next adds --find warning as an example and keeps your section if supported, or uses boxed_warning."
+      /next/0/args: [get, drug, Gavreto, label-history, --find, warning, --label-section, indications_and_usage, --limit, "3", --source, drugsfda]
+  - mcp_call:
+      name: drug
+      arguments:
+        action: get
+        get: {id: Gavreto, section: label-history, source: drugsfda, label_section: "1", section_limit: 3}
+    is_error: true
+    expect:
+      /error/option: --find
+      /error/message: "label-history needs --find TEXT and a supported --label-section. Next adds --find warning as an example and keeps your section if supported, or uses boxed_warning."
+      /next/0/arguments/get: {id: Gavreto, section: [label-history], source: drugsfda, find: [warning], label_section: indications_and_usage, section_limit: 3}

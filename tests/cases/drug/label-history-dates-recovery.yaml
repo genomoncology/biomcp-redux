@@ -1,25 +1,31 @@
 feature: drug-label-history
-story: A decision window without label text selectors offers the dated FDA submissions.
-live_check: Local validation only.
+story: A decision window without label text selectors names what is missing and offers the dated FDA submissions.
+live_check: Local validation only. Replays frozen-core Sol pv-2 call 12.
 config: {mcp_tool_mode: typed}
 steps:
   - run: [get, drug, BLA761077, approvals, label-history, --decision-from, "2023-01-01", --decision-to, "2025-12-31", --section-limit, "30"]
     exit: 2
     expect:
-      /error/option: --decision-from
+      /error/option: --find
       /error/message: "label-history needs --find and --label-section. Next keeps your decision dates and lists FDA submissions."
       /next/0/args: {includes_all_of: [approvals, BLA761077, "2023-01-01", "2025-12-31", "30"], excludes: label-history}
+  - run: [get, drug, NDA203214, label-history, --decision-from, "2021-09-01", --decision-to, "2022-06-30", --section-limit, "30"]
+    offline: true
+    exit: 2
+    expect:
+      /error/option: --find
+      /error/message: "label-history needs --find and --label-section. Next keeps your decision dates and lists FDA submissions."
+      /next/0/args: [get, drug, NDA203214, approvals, --decision-from, "2021-09-01", --decision-to, "2022-06-30", --limit, "30", --source, drugsfda]
   - mcp_call:
       name: drug
       arguments:
         action: get
-        get: {id: NDA207924, section: label-history, decision_from: "2021-12", decision_to: "2021-12"}
+        get: {id: NDA203214, section: label-history, decision_from: "2021-09-01", decision_to: "2022-06-30", section_limit: 30}
     is_error: true
     expect:
+      /error/option: --find
       /error/message: "label-history needs --find and --label-section. Next keeps your decision dates and lists FDA submissions."
-      /next/0/arguments/get/section: [approvals]
-      /next/0/arguments/get/decision_from: "2021-12"
-      /next/0/arguments/get/decision_to: "2021-12"
+      /next/0/arguments/get: {id: NDA203214, section: [approvals], source: drugsfda, decision_from: "2021-09-01", decision_to: "2022-06-30", section_limit: 30}
   - mcp_call:
       name: drug
       arguments:
@@ -27,7 +33,7 @@ steps:
         get: {id: BLA761077, section: [approvals, label-history], decision_from: "2023-01-01", decision_to: "2025-12-31", section_limit: 30}
     is_error: true
     expect:
-      /error/option: --decision-from
+      /error/option: --find
       /next/0/arguments/get/section: [approvals]
       /next/0/arguments/get/decision_from: "2023-01-01"
       /next/0/arguments/get/decision_to: "2025-12-31"
