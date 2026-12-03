@@ -59,8 +59,14 @@ impl Mapper {
         self.problems.checked_text(field, Some(&value))
     }
 
+    /// A present container that cannot be read refuses every member it held.
+    fn container<T>(&mut self, field: &str, raw: Option<Field<T>>) -> Option<T> {
+        let raw = raw?.value().ok_or(BadReply);
+        self.problems.member(field, raw, &mut self.refusals)
+    }
+
     fn list(&mut self, raw: Option<Field<Vec<Field<String>>>>, field: &str) -> Box<[Text]> {
-        let Some(values) = self.problems.field(field, raw) else {
+        let Some(values) = self.container(field, raw) else {
             return Box::default();
         };
         values
@@ -82,7 +88,7 @@ impl Mapper {
         raw: Option<Field<BTreeMap<String, Field<String>>>>,
         field: &str,
     ) -> Vec<(Text, RnaAbundance)> {
-        let Some(values) = self.problems.field(field, raw) else {
+        let Some(values) = self.container(field, raw) else {
             return Vec::new();
         };
         values

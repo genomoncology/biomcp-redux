@@ -64,13 +64,17 @@ fn mappings(
             mappings.push(mapping(field, None, description(row), problems, refusals));
         }
     }
-    if let Some(groups) = problems.field(
+    // A present group that cannot be read refuses its members; it holds at least one slot.
+    if let Some(groups) = container(
         "equivalent_descriptions",
         raw.equivalent_descriptions.take(),
+        problems,
+        refusals,
+        &mut mappings,
     ) {
         for (kind, rows) in groups {
             let field = format!("equivalent_descriptions.{kind}");
-            if let Some(rows) = problems.field(&field, Some(rows)) {
+            if let Some(rows) = container(&field, Some(rows), problems, refusals, &mut mappings) {
                 mappings.extend(rows.into_iter().enumerate().map(|(index, row)| {
                     mapping(&field, Some(index), description(row), problems, refusals)
                 }));
@@ -78,7 +82,8 @@ fn mappings(
         }
     }
     let field = "back_translated_descriptions";
-    if let Some(rows) = problems.field(field, raw.back_translated_descriptions.take()) {
+    let rows = raw.back_translated_descriptions.take();
+    if let Some(rows) = container(field, rows, problems, refusals, &mut mappings) {
         mappings.extend(
             rows.into_iter().enumerate().map(|(index, value)| {
                 mapping(field, Some(index), value.value(), problems, refusals)
@@ -86,6 +91,20 @@ fn mappings(
         );
     }
     mappings
+}
+
+fn container<T>(
+    field: &str,
+    raw: Option<Field<T>>,
+    problems: &mut Problems,
+    refusals: &mut Refusal,
+    mappings: &mut Vec<Option<NormalizationField>>,
+) -> Option<T> {
+    let value = problems.member(field, raw?.value().ok_or(()), refusals);
+    if value.is_none() {
+        mappings.push(None);
+    }
+    value
 }
 
 fn description(row: Field<super::Description>) -> Option<SourceText> {
