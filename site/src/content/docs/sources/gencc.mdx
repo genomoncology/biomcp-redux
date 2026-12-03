@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: gencc
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 import Example from '../../../components/Example.astro';
@@ -25,15 +25,30 @@ GenCC is one of the data sources of BioMCP 1.0.0, the command-line tool and MCP 
 
 ## Example
 
-The command pipes the reply through `jq` to keep its `status`, the state of each source it asked, and a few fields of the result. Leave out the `jq` step to see the whole reply.
+Inspect the source registry without a network request:
 
 ```sh
-biomcp --offline health | jq '.result.sources[] | select(.source == "gencc")'
+biomcp --offline health | jq '.result.sources[] | select(.source == "gencc") | {source, use, state, reason}'
+```
+
+Output:
+
+```json
+{
+  "source": "gencc",
+  "use": "open",
+  "state": "skipped",
+  "reason": "offline"
+}
 ```
 
 ## Commands
 
-No command takes `--source gencc`. The example above shows the command that reads it.
+Pick this source with `--source gencc` on these commands:
+
+| Command | Description |
+| --- | --- |
+| [`biomcp get disease`](/reference/commands/get-disease/) | Reads one disease concept or SEER cancer site, and optionally a section such as its genes or incidence. |
 
 ## Limits
 

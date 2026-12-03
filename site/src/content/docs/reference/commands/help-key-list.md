@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: help key list
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp help key list` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It list supported discovery topics. This page lists its reply.
@@ -24,7 +24,7 @@ biomcp help key list
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.key/5`](/reference/schemas/biomcp-key-5/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.key/6`](/reference/schemas/biomcp-key-6/), whose page lists its fields.
 
 ## Next
 

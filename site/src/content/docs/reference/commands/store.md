@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: store
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp store` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It manage local cached replies and snapshots. This page lists its examples and reply.
@@ -32,7 +32,7 @@ biomcp store clean
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.store-clean/4`](/reference/schemas/biomcp-store-clean-4/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.store-clean/5`](/reference/schemas/biomcp-store-clean-5/), whose page lists its fields.
 
 ## Next
 

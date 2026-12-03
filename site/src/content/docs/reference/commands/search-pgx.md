@@ -7,14 +7,16 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search pgx
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp search pgx` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds CPIC gene-drug pairs for a gene. This page lists its arguments, examples and reply.
 
 The program's help describes it:
 
-> Search pharmacogenomic gene and drug pairs. Sources: cpic.
+> Search CPIC pairs or ClinPGx clinical annotations. Sources: clinpgx, cpic.
+> Choices ignore case. Replies use listed spelling.
+> Paging: --limit and --offset.
 
 ## Usage
 
@@ -26,15 +28,17 @@ biomcp search pgx [OPTIONS]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--cpic-level` | string | no |  |  | Exact source level, including compound levels such as B/C. Value form: string. Example: --cpic-level B/C. Command sources: cpic; source restrictions in the field description apply. |
-| `--gene` | string | yes |  |  | Explicit source gene symbol. Value form: string. Example: --gene DPYD. Command sources: cpic; source restrictions in the field description apply. |
-| `--limit` | integer | no | min 1, max 50 |  | Rows per source page. Value form: integer. Example: --limit 1. Command sources: cpic; source restrictions in the field description apply. |
-| `--offset` | integer | no | min 0 |  | Source source offset. Value form: integer. Example: --offset 0. Command sources: cpic; source restrictions in the field description apply. |
-| `--source` | string | yes |  | `cpic` | Required CPIC source; ClinPGx is not supported for search; help search pgx Required CPIC source; ClinPGx is not supported for search. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source cpic. Command sources: cpic; source restrictions in the field description apply. |
+| `--cpic-level` | string | no |  |  | Exact CPIC level, including B/C. Value form: string; example: B/C; only with --source cpic. |
+| `--drug` | string | no |  |  | Drug name for CPIC or ClinPGx. Value form: string; example: warfarin. |
+| `--gene` | string | no |  |  | Gene symbol for CPIC pairs. Value form: string; example: DPYD; only with --source cpic. |
+| `--limit` | integer | no | min 1, max 100 |  | Rows per source page. Value form: integer; example: 1. |
+| `--offset` | integer | no | min 0 |  | Source offset. Value form: integer; example: 0. |
+| `--source` | string | yes |  | `cpic`, `clinpgx` | Source of pairs or clinical annotations. Value form: string; example: cpic. |
+| `--variant` | string | no |  |  | dbSNP rsID for ClinPGx. Value form: string; example: rs12777823; only with --source clinpgx. |
 
 ## Sources
 
-`--source` picks the source to ask: [cpic](/sources/cpic/).
+`--source` picks the source to ask: [cpic](/sources/cpic/), [clinpgx](/sources/pharmgkb/).
 
 ## Examples
 
@@ -48,9 +52,17 @@ biomcp search pgx --gene DPYD --source cpic
 biomcp search pgx --gene DPYD --source cpic --limit 1 --cpic-level B/C
 ```
 
+```sh
+biomcp search pgx --variant rs12777823 --source clinpgx
+```
+
+```sh
+biomcp search pgx --drug warfarin --source clinpgx --limit 1
+```
+
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.pgx-page/6`](/reference/schemas/biomcp-pgx-page-6/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.pgx-discovery/1`](/reference/schemas/biomcp-pgx-discovery-1/), [`biomcp.pgx-page/7`](/reference/schemas/biomcp-pgx-page-7/), whose page lists its fields.
 
 ## Next
 

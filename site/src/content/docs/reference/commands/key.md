@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: key
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp key` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It register and manage source credentials without showing values. This page lists its examples and reply.
@@ -32,7 +32,7 @@ biomcp key list
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.registered-keys/5`](/reference/schemas/biomcp-registered-keys-5/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.registered-keys/6`](/reference/schemas/biomcp-registered-keys-6/), whose page lists its fields.
 
 ## Next
 

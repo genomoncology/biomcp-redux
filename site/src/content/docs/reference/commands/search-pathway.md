@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search pathway
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp search pathway` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds human pathways in Reactome, the default, or WikiPathways. This page lists its arguments, examples and reply.
@@ -15,6 +15,9 @@ verified: 2026-11-09
 The program's help describes it:
 
 > Search human biological pathways. Sources: reactome, wikipathways.
+> Listed choices accept any letter case; replies use their listed spelling.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit and --offset.
 
 ## Usage
 
@@ -26,14 +29,14 @@ biomcp search pathway [OPTIONS] [query]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--fresh` | boolean | no |  |  | Request a new retained observation. Value form: boolean. Example: --fresh. Command sources: reactome, wikipathways; source restrictions in the field description apply. |
-| `--gene` | string | no |  |  | Human gene input for exact resolution and UniProt mapping; Reactome only. Value form: string. Example: --gene HGNC:1097. Command sources: reactome, wikipathways; source restrictions in the field description apply. |
-| `--limit` | integer | no | min 1, max 50 |  | Five rows by default, one to fifty. Reactome rows equals this limit without refill. Value form: integer. Example: --limit 5. Command sources: reactome, wikipathways; source restrictions in the field description apply. |
-| `--offset` | integer | no | min 0 |  | Source Reactome Start row or retained WikiPathways catalog offset. Value form: integer. Example: --offset 0. Command sources: reactome, wikipathways; source restrictions in the field description apply. |
-| `--pool` | string | no |  |  | Retained snapshot identity for deterministic continuation. Value form: string. Example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). Command sources: reactome, wikipathways; source restrictions in the field description apply. |
-| `--source` | array | no | min 1, max 2 | `reactome`, `wikipathways` | Sources in caller order; repeated sources take turns; help search pathway Sources in caller order; repeated sources take turns without title joins. Listed choices accept any letter case; replies use their listed spelling. Value form: repeatable values (repeat the flag). Example: --source reactome. Command sources: reactome, wikipathways; source restrictions in the field description apply. |
-| `--top-level` | boolean | no |  |  | Source human Reactome top-level discovery, exclusive with text and gene. Value form: boolean. Example: --top-level. Command sources: reactome, wikipathways; source restrictions in the field description apply. |
-| `query` (position 1) | string | no |  |  | Exact source query; exclusive with gene and top-level discovery. |
+| `--fresh` | boolean | no |  |  | Request a new retained observation. Value form: boolean; example: --fresh. |
+| `--gene` | string | no |  |  | A human gene symbol, gene identifier or UniProt accession. Reactome only. Value form: string; example: --gene MIR21. |
+| `--limit` | integer | no | min 1, max 50 |  | Five rows by default, one to fifty. Reactome rows equals this limit without refill. Value form: integer; example: --limit 5. |
+| `--offset` | integer | no | min 0 |  | Source Reactome Start row or retained WikiPathways catalog offset. Value form: integer; example: --offset 0. |
+| `--pool` | string | no |  |  | Retained snapshot identity for deterministic continuation. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--source` | array | no | min 1, max 2 | `reactome`, `wikipathways` | Sources in caller order; repeated sources take turns without title joins. Value form: repeatable values (repeat the flag); example: --source reactome. |
+| `--top-level` | boolean | no |  |  | Source human Reactome top-level discovery, exclusive with text and gene. Value form: boolean; example: --top-level. |
+| `query` (position 1) | string | no |  |  | Exact source query; exclusive with gene and top-level discovery. Form: search pathway QUERY; not --query. |
 
 ## Sources
 
@@ -52,12 +55,16 @@ biomcp search pathway Hemostasis
 ```
 
 ```sh
-biomcp search pathway --gene HGNC:1097
+biomcp search pathway --gene MIR21
+```
+
+```sh
+biomcp search pathway MAPK --source reactome --source wikipathways --limit 5
 ```
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.pathway-page/8`](/reference/schemas/biomcp-pathway-page-8/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.pathway-page/9`](/reference/schemas/biomcp-pathway-page-9/), whose page lists its fields.
 
 ## Next
 

@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: ols
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 import Example from '../../../components/Example.astro';
@@ -25,7 +25,7 @@ EMBL-EBI Ontology Lookup Service is one of the data sources of BioMCP 1.0.0, the
 
 ## Example
 
-The command pipes the reply through `jq` to keep its `status`, the state of each source it asked, and a few fields of the result. Leave out the `jq` step to see the whole reply.
+The command pipes the reply through `jq` to show selected fields. Leave out the `jq` step to see the whole reply.
 
 <Example id="src-ols" />
 
@@ -35,6 +35,7 @@ Pick this source with `--source ols` on these commands:
 
 | Command | Description |
 | --- | --- |
+| [`biomcp get phenotype`](/reference/commands/get-phenotype/) | Reads one HP term from HPO or Monarch, and optionally its synonyms, links, related diseases or genes. |
 | [`biomcp search disease`](/reference/commands/search-disease/) | Finds disease concepts by text, or lists SEER cancer sites. |
 | [`biomcp get disease`](/reference/commands/get-disease/) | Reads one disease concept or SEER cancer site, and optionally a section such as its genes or incidence. |
 

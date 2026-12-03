@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get cell-line
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp get cell-line` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads one cell line by its ID, and optionally one named section such as its variants. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
@@ -15,6 +15,9 @@ verified: 2026-11-09
 The program's help describes it:
 
 > Get cell line details and cross-references. Sources: cellosaurus.
+> Listed choices accept any letter case; replies use their listed spelling.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
 
@@ -26,10 +29,10 @@ biomcp get cell-line [OPTIONS] <id> [section]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--section-limit` | integer | no | min 1, max 25 |  | Explicit row limit for each requested collection; source variation defaults to three. Value form: integer. Example: --section-limit 25. Command sources: cellosaurus; source restrictions in the field description apply. |
-| `--section-offset` | integer | no | min 0 |  | Offset within each independently requested collection. Value form: integer. Example: --section-offset 1. Command sources: cellosaurus; source restrictions in the field description apply. |
-| `id` (position 1) | string | yes |  |  | One exact primary accession or qualified source ID. |
-| `section` (position 2) | string | no |  | `names`, `identity`, `xrefs`, `variants`, `chembl`, `all` | Omit for the default card; all returns bounded first pages; help get cell-line Listed choices accept any letter case; replies use their listed spelling. |
+| `--section-limit` | integer | no | min 1, max 25 |  | Explicit row limit for each requested collection; source variation defaults to three. Value form: integer; example: --section-limit 25. |
+| `--section-offset` | integer | no | min 0 |  | Offset within each independently requested collection. Value form: integer; example: --section-offset 1. |
+| `id` (position 1) | string | yes |  |  | One exact primary accession or qualified source ID. Form: get cell-line ID SECTION; not --id. |
+| `section` (position 2) | string | no |  | `names`, `identity`, `xrefs`, `variants`, `chembl`, `all` | Omit for the default card; all returns bounded first pages… (full rule with the sections). Form: get cell-line ID SECTION; not --section. |
 
 ## Sections
 
@@ -66,7 +69,7 @@ biomcp get cell-line CVCL_0004 names --section-limit 2 --section-offset 1
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.cell-line-card/8`](/reference/schemas/biomcp-cell-line-card-8/), [`biomcp.cell-line-chembl/7`](/reference/schemas/biomcp-cell-line-chembl-7/), [`biomcp.cell-line-identity/6`](/reference/schemas/biomcp-cell-line-identity-6/), [`biomcp.cell-line-names/5`](/reference/schemas/biomcp-cell-line-names-5/), [`biomcp.cell-line-variants/7`](/reference/schemas/biomcp-cell-line-variants-7/), [`biomcp.cell-line-xrefs/6`](/reference/schemas/biomcp-cell-line-xrefs-6/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.cell-line-card/9`](/reference/schemas/biomcp-cell-line-card-9/), [`biomcp.cell-line-chembl/8`](/reference/schemas/biomcp-cell-line-chembl-8/), [`biomcp.cell-line-identity/7`](/reference/schemas/biomcp-cell-line-identity-7/), [`biomcp.cell-line-names/6`](/reference/schemas/biomcp-cell-line-names-6/), [`biomcp.cell-line-variants/8`](/reference/schemas/biomcp-cell-line-variants-8/), [`biomcp.cell-line-xrefs/7`](/reference/schemas/biomcp-cell-line-xrefs-7/), whose page lists its fields.
 
 ## Next
 

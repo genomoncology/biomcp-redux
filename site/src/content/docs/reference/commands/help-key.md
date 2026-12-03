@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: help key
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp help key` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It register and manage source credentials without showing values. This page lists its arguments and reply.
@@ -15,6 +15,7 @@ verified: 2026-11-09
 The program's help describes it:
 
 > Register and manage source credentials without showing values.
+> Listed choices accept any letter case; replies use their listed spelling.
 
 ## Usage
 
@@ -26,11 +27,11 @@ biomcp help key [source]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `source` (position 1) | string | no |  | `ncbi`, `semantic-scholar`, `orcid`, `oncokb`, `alphagenome`, `nci`, `openfda` | Credential source to describe. Listed choices accept any letter case; replies use their listed spelling. |
+| `source` (position 1) | string | no |  | `ncbi`, `semantic-scholar`, `orcid`, `oncokb`, `alphagenome`, `nci`, `openfda` | Credential source to describe. Form: help key SOURCE; not --source. |
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.key/5`](/reference/schemas/biomcp-key-5/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.key/6`](/reference/schemas/biomcp-key-6/), whose page lists its fields.
 
 ## Next
 

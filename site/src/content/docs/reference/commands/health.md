@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: health
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp health` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists every source with its terms and checks that each one answers. This page lists its examples and reply.
@@ -32,7 +32,7 @@ biomcp health --offline
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.health/6`](/reference/schemas/biomcp-health-6/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.health/7`](/reference/schemas/biomcp-health-7/), whose page lists its fields.
 
 ## Next
 

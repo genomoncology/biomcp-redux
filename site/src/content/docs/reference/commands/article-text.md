@@ -7,14 +7,16 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article text
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp article text` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads one part of an article's full text, finds matching passages, or saves the text as Markdown. This page lists its arguments, examples and reply.
 
 The program's help describes it:
 
-> Get the abstract card by default, or explicitly read article body text. Sources: europepmc, pmc-oa, pubmed.
+> Read body text. A bare PMID starts at part 1. Sources: europepmc, pmc-oa, pubmed.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --offset.
 
 ## Usage
 
@@ -26,13 +28,13 @@ biomcp article text [OPTIONS] <input>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--find` | string | no |  |  | Case-insensitive exact text to find. Value form: string. Example: --find AXIN2. Command sources: europepmc, pmc-oa, pubmed; source restrictions in the field description apply. |
-| `--offset` | integer | no | min 0 |  | Number of matching rows already returned. Value form: integer. Example: --offset 0. Command sources: europepmc, pmc-oa, pubmed; source restrictions in the field description apply. |
-| `--part` | integer | no | min 1 |  | One-based outline part; omit reader selectors for the abstract card. Value form: integer. Example: --part 1. Command sources: europepmc, pmc-oa, pubmed; source restrictions in the field description apply. |
-| `--replace` | boolean | no |  |  | Replace an existing destination only when explicitly requested with save. Value form: boolean. Example: --replace. Command sources: europepmc, pmc-oa, pubmed; source restrictions in the field description apply. |
-| `--save` | string | no |  |  | Save the whole original document to an explicit file or existing folder. Example: --save article-output. Value form: string. Command sources: europepmc, pmc-oa, pubmed; source restrictions in the field description apply. |
-| `--variant` | string | no |  |  | Explicit checked protein substitution. Example: --variant p.V600E. Value form: string. Command sources: europepmc, pmc-oa, pubmed; source restrictions in the field description apply. |
-| `input` (position 1) | string | yes |  |  | PubMed or PMC identity. DOI selectors are not accepted by the reader. |
+| `--find` | string | no |  |  | Case-insensitive exact text to find. Value form: string; example: --find AXIN2. |
+| `--offset` | integer | no | min 0 |  | Number of matching rows already returned. Value form: integer; example: --offset 0. |
+| `--part` | integer | no | min 1 |  | One-based body part. Bare PMIDs start at 1. Other IDs default to the abstract card. Value form: integer; example: --part 1. |
+| `--replace` | boolean | no |  |  | Replace an existing destination only when explicitly requested with save. Value form: boolean; example: --replace. |
+| `--save` | string | no |  |  | Save the whole original document to an explicit file or existing folder. Value form: string; example: --save article-output. |
+| `--variant` | string | no |  |  | Explicit checked protein substitution. Value form: string; example: --variant p.V600E. |
+| `input` (position 1) | string | yes |  |  | PubMed or PMC identity. DOI selectors are not accepted by the reader. Form: article text INPUT; not --input. |
 
 ## Examples
 
@@ -48,7 +50,7 @@ biomcp article text PMC5606870 --part 1
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.article-cards/9`](/reference/schemas/biomcp-article-cards-9/), [`biomcp.article-text/7`](/reference/schemas/biomcp-article-text-7/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.article-cards/10`](/reference/schemas/biomcp-article-cards-10/), [`biomcp.article-text/8`](/reference/schemas/biomcp-article-text-8/), whose page lists its fields.
 
 ## Next
 

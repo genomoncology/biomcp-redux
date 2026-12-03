@@ -7,14 +7,17 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: variant population
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp variant population` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists gnomAD population frequency details for one variant. This page lists its arguments, examples and reply.
 
 The program's help describes it:
 
-> Get genetic variant population frequencies. Sources: car, gnomad, mutalyzer, myvariant, variantvalidator.
+> gnomad_r4 release 4.1.0 (GRCh38). Sources: car, gnomad, mutalyzer, myvariant, variantvalidator.
+> Listed choices accept any letter case; replies use their listed spelling.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit and --offset.
 
 ## Usage
 
@@ -26,12 +29,12 @@ biomcp variant population [OPTIONS] <input>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--build` | string | no |  | `GRCh37`, `GRCh38` | Explicit source assembly when required by identity; help variant population Explicit source assembly when required by identity input. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --build GRCh38. Command sources: car, gnomad, mutalyzer, myvariant, variantvalidator; source restrictions in the field description apply. |
-| `--detail` | boolean | no |  |  | Read source ancestry groups, preserving overlapping groups individually. Value form: boolean. Example: --detail. Command sources: car, gnomad, mutalyzer, myvariant, variantvalidator; source restrictions in the field description apply. |
-| `--limit` | integer | no | min 1, max 50 |  | Maximum rows per page. Value form: integer. Example: --limit 3. Command sources: car, gnomad, mutalyzer, myvariant, variantvalidator; source restrictions in the field description apply. |
-| `--offset` | integer | no | min 0 |  | Source rows to skip. Value form: integer. Example: --offset 10. Command sources: car, gnomad, mutalyzer, myvariant, variantvalidator; source restrictions in the field description apply. |
-| `--resolver` | string | no |  | `car`, `mutalyzer`, `variantvalidator` | Resolver for reference-qualified input; help variant population Resolver for reference-qualified input. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --resolver variantvalidator. Command sources: car, gnomad, mutalyzer, myvariant, variantvalidator; source restrictions in the field description apply. |
-| `input` (position 1) | string | yes |  |  | Exact published allele identity; ambiguous candidates must first be selected. |
+| `--build` | string | no |  | `GRCh37`, `GRCh38` | Explicit source assembly when required by identity input. Value form: string; example: --build GRCh38. |
+| `--detail` | boolean | no |  |  | Read source ancestry groups, preserving overlapping groups individually. Value form: boolean; example: --detail. |
+| `--limit` | integer | no | min 1, max 200 |  | Maximum rows per page. Value form: integer; example: --limit 3. |
+| `--offset` | integer | no | min 0 |  | Source rows to skip. Value form: integer; example: --offset 10. |
+| `--resolver` | string | no |  | `car`, `mutalyzer`, `variantvalidator` | Resolver for reference-qualified input. Value form: string; example: --resolver variantvalidator. |
+| `input` (position 1) | string | yes |  |  | Exact published allele identity; ambiguous candidates must first be selected. Form: variant population INPUT; not --input. |
 
 ## Examples
 
@@ -50,6 +53,10 @@ biomcp variant population 1-11796321-G-A --detail --limit 3
 ```
 
 ```sh
+biomcp variant population M-3243-A-G --format md
+```
+
+```sh
 biomcp variant population 7-140753336-A-T --resolver variantvalidator
 ```
 
@@ -59,7 +66,7 @@ biomcp variant population CA123643 --resolver variantvalidator --build GRCh38
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.variant-population/13`](/reference/schemas/biomcp-variant-population-13/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.variant-population/14`](/reference/schemas/biomcp-variant-population-14/), whose page lists its fields.
 
 ## Next
 

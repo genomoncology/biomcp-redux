@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article pdf
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp article pdf` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It downloads an article's PDF from its publisher to a file you name. This page lists its arguments, examples and reply.
@@ -15,6 +15,7 @@ verified: 2026-11-09
 The program's help describes it:
 
 > Save a research article PDF. Sources: semantic-scholar.
+> Options apply to every listed source unless their description restricts them.
 
 ## Usage
 
@@ -26,9 +27,9 @@ biomcp article pdf [OPTIONS] <input>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--replace` | boolean | no |  |  | Replace an existing file only when explicitly requested. Value form: boolean. Example: --replace. Command sources: semantic-scholar; source restrictions in the field description apply. |
-| `--save` | string | yes |  |  | Destination file or existing folder. Value form: string. Example: --save owned.pdf. Command sources: semantic-scholar; source restrictions in the field description apply. |
-| `input` (position 1) | string | yes |  |  | Article identity. |
+| `--replace` | boolean | no |  |  | Replace an existing file only when explicitly requested. Value form: boolean; example: --replace. |
+| `--save` | string | yes |  |  | Destination file or existing folder. Value form: string; example: --save owned.pdf. |
+| `input` (position 1) | string | yes |  |  | Article identity. Form: article pdf INPUT; not --input. |
 
 ## Examples
 
@@ -44,7 +45,7 @@ biomcp article pdf 41351423 --save second.pdf --replace
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.article-pdf/6`](/reference/schemas/biomcp-article-pdf-6/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.article-pdf/7`](/reference/schemas/biomcp-article-pdf-7/), whose page lists its fields.
 
 ## Next
 

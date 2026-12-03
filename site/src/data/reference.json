@@ -87,8 +87,8 @@
       }
     ]
   },
-  "commands": 232,
-  "entities": 18,
+  "commands": 252,
+  "entities": 19,
   "entity_names": [
     "biomarker",
     "author",
@@ -107,9 +107,10 @@
     "gene",
     "article",
     "trial",
-    "variant"
+    "variant",
+    "grant"
   ],
-  "sources": 60,
+  "sources": 68,
   "tools": 3,
   "keys": [
     {

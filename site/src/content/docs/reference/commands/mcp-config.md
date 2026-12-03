@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: mcp-config
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp mcp-config` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It prints the configuration an MCP client needs to start BioMCP. This page lists its arguments and examples.
@@ -15,6 +15,8 @@ verified: 2026-11-09
 The program's help describes it:
 
 > Print MCP configuration with this executable’s absolute path. JSON formats name their top-level object and retain released client aliases. The codex client prints its shell registration command. No source requests or key reads.
+> Listed choices accept any letter case; replies use their listed spelling.
+> Options are local to the command and independent of source selection.
 
 ## Usage
 
@@ -26,7 +28,7 @@ biomcp mcp-config [OPTIONS]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--client` | string | no |  | `mcp-servers`, `json`, `claude-desktop`, `claude-code`, `cursor`, `cline`, `servers`, `vscode`, `codex` | Choose a JSON client or the codex shell registration command; default mcp-servers. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --client mcp-servers. Local command option; independent of source selection. |
+| `--client` | string | no |  | `mcp-servers`, `json`, `claude-desktop`, `claude-code`, `cursor`, `cline`, `servers`, `vscode`, `codex` | Choose a JSON client or the codex shell registration command; default mcp-servers. Value form: string; example: --client mcp-servers. |
 
 ## Examples
 

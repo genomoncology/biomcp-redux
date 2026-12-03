@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get author
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp get author` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads author records by their Semantic Scholar or ORCID ID, in the order you give. This page lists its arguments, examples and reply.
@@ -26,7 +26,7 @@ biomcp get author <ids...>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ids` (position 1) | array | yes | min 1, max 20 |  | One or more exact qualified IDs. |
+| `ids` (position 1) | array | yes | min 1, max 20 |  | One or more exact qualified IDs. Form: get author IDS...; not --ids. |
 
 ## Examples
 
@@ -43,7 +43,7 @@ biomcp get author semantic-scholar:123 semantic-scholar:123
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.author-card/6`](/reference/schemas/biomcp-author-card-6/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.author-card/7`](/reference/schemas/biomcp-author-card-7/), whose page lists its fields.
 
 ## Next
 

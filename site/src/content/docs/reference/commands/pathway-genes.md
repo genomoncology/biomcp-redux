@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: pathway genes
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp pathway genes` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists the genes and gene products of one pathway. This page lists its arguments, examples and reply.
@@ -15,6 +15,9 @@ verified: 2026-11-09
 The program's help describes it:
 
 > List genes in a biological pathway. Sources: reactome, wikipathways.
+> Listed choices accept any letter case; replies use their listed spelling.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit and --offset.
 
 ## Usage
 
@@ -26,11 +29,12 @@ biomcp pathway genes [OPTIONS] <id> [details]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--limit` | integer | no | min 1, max 50 |  | Five complete relation rows by default, at most fifty. Value form: integer. Example: --limit 5. Command sources: reactome, wikipathways; source restrictions in the field description apply. |
-| `--offset` | integer | no | min 0 |  | Offset within the retained selected relation. Value form: integer. Example: --offset 0. Command sources: reactome, wikipathways; source restrictions in the field description apply. |
-| `--pool` | string | no |  |  | Immutable relation snapshot. Value form: string. Example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). Command sources: reactome, wikipathways; source restrictions in the field description apply. |
-| `id` (position 1) | string | yes |  |  | Checked source-owned human pathway identity. |
-| `details` (position 2) | string | no |  | `details` | Include every physical entity context for these references;; help pathway genes Include every physical entity context for these references; never clips source text. Listed choices accept any letter case; replies use their listed spelling. |
+| `--gene-products` | boolean | no |  |  | Keep only Reactome gene-product references. The left_out field counts the rest by namespace. WikiPathways already returns distinct HGNC genes. Value form: boolean; example: --gene-products. |
+| `--limit` | integer | no | min 1, max 200 |  | Five complete relation rows by default, at most 200. Value form: integer; example: --limit 50. |
+| `--offset` | integer | no | min 0 |  | Offset within the retained selected relation. Value form: integer; example: --offset 0. |
+| `--pool` | string | no |  |  | Immutable relation snapshot. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `id` (position 1) | string | yes |  |  | Checked source-owned human pathway identity. Form: pathway genes ID DETAILS; not --id. |
+| `details` (position 2) | string | no |  | `details` | Include every physical entity context for these references; never clips source text. Form: pathway genes ID DETAILS; not --details. |
 
 ## Examples
 
@@ -44,9 +48,21 @@ biomcp pathway genes R-HSA-5673001
 biomcp pathway genes R-HSA-5673001 details
 ```
 
+```sh
+biomcp pathway genes R-HSA-5693607 --limit 50
+```
+
+```sh
+biomcp pathway genes R-HSA-5693607 --gene-products --limit 50
+```
+
+```sh
+biomcp pathway genes R-HSA-5693607 --limit 50 --fields name
+```
+
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.pathway-genes/9`](/reference/schemas/biomcp-pathway-genes-9/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.pathway-genes/10`](/reference/schemas/biomcp-pathway-genes-10/), whose page lists its fields.
 
 ## Next
 

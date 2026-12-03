@@ -9,7 +9,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article citation-evidence
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp article citation-evidence` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It shows where and how one article cites another, with the citing passage when the full text is open. This page lists its arguments, examples and reply.
@@ -17,6 +17,8 @@ verified: 2026-11-09
 The program's help describes it:
 
 > Get research article citation evidence. Sources: pmc-oa, pubmed, semantic-scholar.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --offset.
 
 ## Usage
 
@@ -28,12 +30,12 @@ biomcp article citation-evidence [OPTIONS] <citing> <cited>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--fulltext` | boolean | no |  |  | Include the citing paper's own explicit reference paragraphs. Value form: boolean. Example: --fulltext. Command sources: pmc-oa, pubmed, semantic-scholar; source restrictions in the field description apply. |
-| `--offset` | integer | no | min 0 |  | Context fragment position returned by the advancing step. Value form: integer. Example: --offset 0. Command sources: pmc-oa, pubmed, semantic-scholar; source restrictions in the field description apply. |
-| `--paragraph-offset` | integer | no | min 0 |  | Full-text fragment position returned by the advancing step. Value form: integer. Example: --paragraph-offset 0. Command sources: pmc-oa, pubmed, semantic-scholar; source restrictions in the field description apply. |
-| `--pool` | string | no |  |  | Stored checked source scan and original hit positions. Value form: string. Example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). Command sources: pmc-oa, pubmed, semantic-scholar; source restrictions in the field description apply. |
-| `citing` (position 1) | string | yes |  |  | Citing PMID, PMC identity or DOI. |
-| `cited` (position 2) | string | yes |  |  | Cited PMID, PMC identity or DOI. |
+| `--fulltext` | boolean | no |  |  | Include the citing paper's own explicit reference paragraphs. Value form: boolean; example: --fulltext. |
+| `--offset` | integer | no | min 0 |  | Context fragment position returned by the advancing step. Value form: integer; example: --offset 0. |
+| `--paragraph-offset` | integer | no | min 0 |  | Full-text fragment position returned by the advancing step. Value form: integer; example: --paragraph-offset 0. |
+| `--pool` | string | no |  |  | Stored checked source scan and original hit positions. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `citing` (position 1) | string | yes |  |  | Citing PMID, PMC identity or DOI. Form: article citation-evidence CITING CITED; not --citing. |
+| `cited` (position 2) | string | yes |  |  | Cited PMID, PMC identity or DOI. Form: article citation-evidence CITING CITED; not --cited. |
 
 ## Examples
 
@@ -54,7 +56,7 @@ biomcp article citation-evidence 33123537 17611497 --fulltext \
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.article-evidence/6`](/reference/schemas/biomcp-article-evidence-6/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.article-evidence/7`](/reference/schemas/biomcp-article-evidence-7/), whose page lists its fields.
 
 ## Next
 

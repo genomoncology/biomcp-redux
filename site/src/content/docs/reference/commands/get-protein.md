@@ -7,14 +7,17 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get protein
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp get protein` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads UniProt protein records by accession, and optionally sections such as domains or sequence. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
 
 The program's help describes it:
 
-> Get protein details and source annotations. Sources: complex-portal, hgnc, interpro, uniprot.
+> Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.
+> Listed choices accept any letter case; replies use their listed spelling.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit; --section-limit is the same option.
 
 ## Usage
 
@@ -26,9 +29,9 @@ biomcp get protein [OPTIONS] <input...>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--section` | array | no |  | `features`, `domains`, `isoforms`, `complexes`, `structures`, `function`, `sequence`, `all` | Select source sections or all bounded first pages; function; help get protein Listed choices accept any letter case; replies use their listed spelling. Value form: repeatable values (repeat the flag). Example: --section function. Command sources: complex-portal, hgnc, interpro, uniprot; source restrictions in the field description apply. |
-| `--section-limit` | integer | no | min 1, max 25 |  | First-page row limit; function keeps one whole source text record and does not page its paragraphs. Value form: integer. Example: --section-limit 2. Command sources: complex-portal, hgnc, interpro, uniprot; source restrictions in the field description apply. |
-| `input` (position 1) | array | yes | min 1, max 20 |  | Source accessions or gene symbols, preserving caller order. |
+| `--section` | array | no |  | `features`, `domains`, `isoforms`, `complexes`, `interactions`, `chembl`, `structures`, `function`, `sequence`, `all` | Select source sections or all bounded first pages; function… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section function. |
+| `--section-limit` | integer | no | min 1, max 25 |  | First-page row limit; function keeps one whole source text record and does not page its paragraphs. Value form: integer; example: --section-limit 2. |
+| `input` (position 1) | array | yes | min 1, max 20 |  | Accessions or gene symbols in order. Spaces or commas. Form: get protein INPUT...; not --input. |
 
 ## Sections
 
@@ -39,7 +42,9 @@ Select source sections or all bounded first pages; function keeps one whole text
 | `features` | Source UniProt features. |
 | `domains` | Source InterPro entry matches. |
 | `isoforms` | Source alternative products. |
-| `complexes` | Exact participant-admitted complex headers. |
+| `complexes` | Exact human Complex Portal complex headers. |
+| `interactions` | STRING partners with combined scores of 0.4 or higher. |
+| `chembl` | ChEMBL single-protein target with its assay and activity totals. |
 | `structures` | Source structure cross-reference links. |
 | `function` | One whole source function text record with all source paragraphs. |
 | `sequence` | Direct exact-identity sequence and audit metadata. |
@@ -67,7 +72,7 @@ biomcp get protein P00533 --section function --section-limit 2
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.protein-card/10`](/reference/schemas/biomcp-protein-card-10/), [`biomcp.protein-function/4`](/reference/schemas/biomcp-protein-function-4/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.protein-card/13`](/reference/schemas/biomcp-protein-card-13/), [`biomcp.protein-function/5`](/reference/schemas/biomcp-protein-function-5/), whose page lists its fields.
 
 ## Next
 

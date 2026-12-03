@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: help help
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp help help` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It describe commands and their arguments. This page lists its arguments and reply.
@@ -26,11 +26,11 @@ biomcp help help [command]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `command` (position 1) | string | no |  |  | Command help path to describe. |
+| `command` (position 1) | string | no |  |  | Command help path to describe. Form: help help COMMAND; not --command. |
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.help/6`](/reference/schemas/biomcp-help-6/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.help/7`](/reference/schemas/biomcp-help-7/), whose page lists its fields.
 
 ## Next
 

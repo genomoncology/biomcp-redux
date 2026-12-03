@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get variant
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp get variant` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads a variant by rsID, ClinVar ID, ClinGen allele ID or HGVS, and optionally sections such as ClinVar or population. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
@@ -16,6 +16,9 @@ verified: 2026-11-09
 The program's help describes it:
 
 > Get genetic variants. Sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator.
+> Listed choices accept any letter case; replies use their listed spelling.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit and --offset page the named section, else the candidates; --candidate-limit and --candidate-offset page the candidates when a section is named.
 
 ## Usage
 
@@ -27,20 +30,26 @@ biomcp get variant [OPTIONS] <input> [section...]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--build` | string | no |  | `GRCh37`, `GRCh38` | Assembly; help get variant Assembly MyVariant identity assembly defaults to GRCh38; chromosome genomic HGVS requires an explicit build. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --build GRCh37. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply. |
-| `--civic-cursor` | string | no |  |  | Cursor Source CIViC cursor, retained unchanged. Value form: string. Example: --civic-cursor 0:E2. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply. |
-| `--civic-kind` | string | no |  | `evidence`, `assertions` | Claims; help get variant Claims Source CIViC claim collection within the selected profile. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --civic-kind evidence. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply. |
-| `--civic-profile` | integer | no | min 1, max 2147483647 |  | Selected CIViC molecular profile for source claim paging. Value form: integer. Example: --civic-profile 12. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply. |
-| `--evidence-level` | array | no |  | `A`, `B`, `C`, `D`, `E` | A–E; help get variant A–E Source CIViC evidence levels; repeat to include several levels. Listed choices accept any letter case; replies use their listed spelling. Value form: repeatable values (repeat the flag). Example: --evidence-level A. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply. |
-| `--evidence-status` | string | no |  | `accepted`, `submitted`, `rejected` | Status; help get variant Status Source CIViC evidence status; omitted preserves the source's existing default. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --evidence-status submitted. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply. |
-| `--limit` | integer | no | min 1, max 50 |  | Candidate rows per page; more remain reachable through typed next commands. Value form: integer. Example: --limit 10. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply. |
-| `--offset` | integer | no | min 0 |  | Candidate rows to skip in source order. Value form: integer. Example: --offset 0. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply. |
-| `--resolver` | string | no |  | `car`, `mutalyzer`, `variantvalidator` | Resolver; help get variant Resolver. Resolver for reference-qualified notation; never repairs the input locally. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --resolver variantvalidator. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply. |
-| `--section-limit` | integer | no | min 1, max 50 |  | Rows per named source section page; omitted uses the source default. Value form: integer. Example: --section-limit 2. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply. |
-| `--section-offset` | integer | no | min 0 |  | Source rows to skip independently of identity candidate paging. Value form: integer. Example: --section-offset 0. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply. |
-| `--tumor-type` | string | no |  |  | Tumor Explicit tumor context for keyed OncoKB annotation. Value form: string. Example: --tumor-type &lt;tumor-type&gt; (syntax; replace the placeholder with your retained value). Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply. |
-| `input` (position 1) | string | yes |  |  | rs/CA/clinvar:N/VCV/HGVS/VCF rsID, CAid, clinvar:N, VCV accession, reference-qualified HGVS or VCF-style genomic coordinates. |
-| `section` (position 2) | array | no |  | `clinvar`, `erepo`, `population`, `gwas`, `civic`, `alphagenome`, `oncokb`, `hotspots`, `predict`, `conservation`, `cosmic`, `all` | Sections; help get variant Listed choices accept any letter case; replies use their listed spelling. |
+| `--build` | string | no |  | `GRCh37`, `GRCh38` | Assembly MyVariant identity assembly defaults to GRCh38; chromosome genomic HGVS requires an explicit build. Value form: string; example: --build GRCh37. |
+| `--candidate-limit` | string | no |  |  | The candidates' --limit when a section is named. Value form: string; example: --candidate-limit &lt;candidate-limit&gt; (syntax; replace the placeholder with your retained value). |
+| `--candidate-offset` | string | no |  |  | The candidates' --offset when a section is named. Value form: string; example: --candidate-offset &lt;candidate-offset&gt; (syntax; replace the placeholder with your retained value). |
+| `--civic-cursor` | string | no |  |  | Cursor Source CIViC cursor, retained unchanged. Only with section civic or all. Value form: string; example: --civic-cursor 0:E2. |
+| `--civic-kind` | string | no |  | `evidence`, `assertions` | Claims Source CIViC claim collection within the selected profile. Only with section civic or all. Value form: string; example: --civic-kind evidence. |
+| `--civic-profile` | integer | no | min 1, max 2147483647 |  | Selected CIViC molecular profile for source claim paging. Only with section civic or all. Value form: integer; example: --civic-profile 12. |
+| `--clinvar-kind` | string | no |  | `vcv`, `rcv`, `scv` | Kind ClinVar record kind: vcv, rcv or scv (one row per submission per classification area); the section total counts only that kind. Only with section clinvar or all. Value form: string; example: --clinvar-kind scv. |
+| `--disease` | string | no |  |  | Disease CIViC disease name text; CIViC matches it natively against evidence and assertion diseases. Only with section civic or all. Value form: string; example: --disease melanoma. |
+| `--drug` | string | no |  |  | Drug CIViC therapy name text; CIViC matches it natively against evidence and assertion therapies. Only with section civic or all. Value form: string; example: --drug trametinib. |
+| `--evidence-level` | array | no |  | `A`, `B`, `C`, `D`, `E` | A–E Source CIViC evidence levels; repeat to include several levels. Only with --source civic on get drug, and the civic section on get variant. Value form: repeatable values (repeat the flag); example: --evidence-level A. |
+| `--evidence-significance` | string | no |  | `sensitivityresponse`, `resistance`, `better_outcome`, `poor_outcome`, `positive`, `negative`, `na`, `adverse_response`, `pathogenic`, `likely_pathogenic`, `benign`, `likely_benign`, `uncertain_significance`, `reduced_sensitivity`, `gain_of_function`, `loss_of_function`, `unaltered_function`, `neomorphic`, `unknown`, `dominant_negative`, `predisposition`, `protectiveness`, `oncogenicity`, `likely_oncogenic` | Significance Source CIViC evidence significance, such as resistance or sensitivityresponse. Only with --source civic on get drug, and the civic section on get variant. Value form: string; example: --evidence-significance resistance. |
+| `--evidence-status` | string | no |  | `accepted`, `submitted`, `rejected` | Status Defaults to accepted and submitted. Also filters assertions. Only with --source civic on get drug, and the civic section on get variant. Value form: string; example: --evidence-status submitted. |
+| `--limit` | integer | no | min 1, max 50 |  | Candidate rows per page. Value form: integer; example: --limit 1. |
+| `--offset` | integer | no | min 0 |  | Candidate rows to skip in source order. Value form: integer; example: --offset 1. |
+| `--resolver` | string | no |  | `car`, `mutalyzer`, `variantvalidator` | Resolver. Resolver for reference-qualified notation; never repairs the input locally. Value form: string; example: --resolver variantvalidator. |
+| `--section-limit` | integer | no | min 1, max 50 |  | Rows per named source section page; omitted uses the source default. Value form: integer; example: --section-limit 50. |
+| `--section-offset` | integer | no | min 0 |  | Source rows to skip independently of identity candidate paging. Value form: integer; example: --section-offset 0. |
+| `--tumor-type` | string | no |  |  | Tumor Explicit tumor context for keyed OncoKB annotation. Value form: string; example: --tumor-type Melanoma. |
+| `input` (position 1) | string | yes |  |  | Variant ID, RCV/SCV, or gene and protein. With civic alone, use a CIViC profile ID or exact name. Form: get variant INPUT SECTION...; not --input. |
+| `section` (position 2) | array | no |  | `clinvar`, `erepo`, `population`, `gwas`, `civic`, `alphagenome`, `oncokb`, `hotspots`, `predict`, `conservation`, `cosmic`, `all` | Sections. Form: get variant INPUT SECTION...; not --section. |
 
 ## Sections
 
@@ -50,7 +59,7 @@ Named source sections; omitted by default. Each calls its own source. all keeps 
 | --- | --- |
 | `clinvar` | ClinVar source assertions. |
 | `erepo` | ClinGen source assertions. |
-| `population` | gnomAD population observations. |
+| `population` | Queries gnomad_r4 release 4.1.0 (GRCh38) for nuclear short variants. Mitochondrial, structural, copy-number and tandem-repeat variants are out of scope. |
 | `gwas` | GWAS Catalog associations. |
 | `civic` | CIViC molecular-profile evidence. |
 | `alphagenome` | Keyed AlphaGenome source numeric scorer values. |
@@ -78,6 +87,22 @@ biomcp get variant 'chr5:g.118860951A>G' --build GRCh37
 ```
 
 ```sh
+biomcp get variant clinvar:37636 clinvar --clinvar-kind scv --section-limit 50
+```
+
+```sh
+biomcp get variant CA369713035 civic --disable-sources myvariant
+```
+
+```sh
+biomcp get variant CA369713035 civic --disable-sources myvariant --offset 1
+```
+
+```sh
+biomcp get variant 'BRAF V600E' civic --drug trametinib --disease melanoma
+```
+
+```sh
 biomcp get variant CA123643 civic --disable-sources myvariant \
   --section-limit 2 --evidence-level A --evidence-status submitted
 ```
@@ -89,12 +114,29 @@ biomcp get variant CA123643 civic --disable-sources myvariant \
 ```
 
 ```sh
+biomcp get variant CA090928 civic --disable-sources myvariant \
+  --section-limit 2 --evidence-significance resistance
+```
+
+```sh
+biomcp get variant 'TP53 R249S' --limit 1 --build GRCh37
+```
+
+```sh
+biomcp get variant clinvar:13961 oncokb --tumor-type Melanoma
+```
+
+```sh
+biomcp get variant clinvar:68552 population --format md
+```
+
+```sh
 biomcp get variant CA123643 --resolver variantvalidator --build GRCh38
 ```
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.variant-card/15`](/reference/schemas/biomcp-variant-card-15/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.variant-card/16`](/reference/schemas/biomcp-variant-card-16/), whose page lists its fields.
 
 ## Next
 

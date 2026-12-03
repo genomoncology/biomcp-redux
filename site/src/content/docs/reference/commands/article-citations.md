@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article citations
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp article citations` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists the papers that cite one PubMed article, a page at a time. This page lists its arguments, examples and reply.
@@ -15,6 +15,9 @@ verified: 2026-11-09
 The program's help describes it:
 
 > List research papers citing an article. Sources: icite, pubmed, semantic-scholar.
+> Listed choices accept any letter case; replies use their listed spelling.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit and --offset.
 
 ## Usage
 
@@ -26,11 +29,11 @@ biomcp article citations [OPTIONS] <pmid>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--limit` | integer | no | min 1, max 50 |  | Maximum papers on one page. Value form: integer. Example: --limit 1. Command sources: icite, pubmed, semantic-scholar; source restrictions in the field description apply. |
-| `--offset` | integer | no | min 0 |  | Number of pool items to skip. Value form: integer. Example: --offset 0. Command sources: icite, pubmed, semantic-scholar; source restrictions in the field description apply. |
-| `--pool` | string | no |  |  | Fixed snapshot from an earlier page. Value form: string. Example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). Command sources: icite, pubmed, semantic-scholar; source restrictions in the field description apply. |
-| `--source` | string | no |  | `icite`, `semantic-scholar` | Graph source; iCite remains the default; help article citations Graph source; iCite remains the default. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source semantic-scholar. Command sources: icite, pubmed, semantic-scholar; source restrictions in the field description apply. |
-| `pmid` (position 1) | string | yes |  |  | PMID, PMC or DOI; iCite accepts only a PMID. |
+| `--limit` | integer | no | min 1, max 50 |  | Maximum papers on one page. Value form: integer; example: --limit 1. |
+| `--offset` | integer | no | min 0 |  | Number of pool items to skip. Value form: integer; example: --offset 0. |
+| `--pool` | string | no |  |  | Fixed snapshot from an earlier page. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--source` | string | no |  | `icite`, `semantic-scholar` | Graph source; iCite remains the default. iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar. |
+| `pmid` (position 1) | string | yes |  |  | PMID, PMC or DOI; iCite accepts only a PMID. Form: article citations PMID; not --pmid. |
 
 ## Sources
 
@@ -54,7 +57,7 @@ biomcp article citations 1111 --limit 1
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.article-edges/10`](/reference/schemas/biomcp-article-edges-10/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.article-edges/12`](/reference/schemas/biomcp-article-edges-12/), whose page lists its fields.
 
 ## Next
 

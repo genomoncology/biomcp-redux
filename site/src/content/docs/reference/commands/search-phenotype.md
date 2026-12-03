@@ -7,14 +7,17 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search phenotype
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp search phenotype` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds Human Phenotype Ontology (HP) terms by text in HPO or Monarch. This page lists its arguments, examples and reply.
 
 The program's help describes it:
 
-> Search human phenotypes in HPO. Sources: hpo, monarch.
+> Search human phenotypes in HPO. Sources: monarch.
+> Listed choices accept any letter case; replies use their listed spelling.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit and --offset.
 
 ## Usage
 
@@ -26,18 +29,25 @@ biomcp search phenotype [OPTIONS] <text>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--limit` | integer | no | min 1, max 50 |  | Maximum source headers, default five. Value form: integer. Example: --limit 1. Command sources: hpo, monarch; source restrictions in the field description apply. |
-| `--offset` | integer | no | min 0 |  | Source source row offset. Value form: integer. Example: --offset 0. Command sources: hpo, monarch; source restrictions in the field description apply. |
-| `--source` | string | no |  | `hpo`, `monarch` | Monarch only; HPO search is unsupported; help search phenotype Monarch only; HPO search is unsupported. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source monarch. Command sources: hpo, monarch; source restrictions in the field description apply. |
-| `text` (position 1) | string | yes |  |  | Unchanged exact term search text. |
+| `--group` | string | no |  | `genes`, `diseases` | HP IDs only: rank genes, the default, or diseases. Value form: string; example: --group diseases. |
+| `--limit` | integer | no | min 1, max 50 |  | Maximum source headers, default five. Value form: integer; example: --limit 3. |
+| `--metric` | string | no |  | `ancestor-information-content`, `jaccard-similarity`, `phenodigm-score` | HP IDs only: the Monarch similarity metric to rank by. Value form: string; example: --metric phenodigm-score. |
+| `--offset` | integer | no | min 0 |  | Source row offset; a ranked HP ID set has no further pages. Value form: integer; example: --offset 0. |
+| `--search-mode` | string | no |  | `hybrid`, `full` | HP IDs only: hybrid (default) or slower full. Value form: string; example: --search-mode full. |
+| `--source` | string | no |  | `monarch` | Monarch only; HPO search is unsupported. Value form: string; example: --source monarch. |
+| `text` (position 1) | string | yes |  |  | Unchanged exact term search text, or HP IDs separated by commas to rank genes or diseases for the set. Form: search phenotype TEXT; not --text. |
 
 ## Sources
 
-`--source` picks the source to ask: [hpo](/sources/hpo/), [monarch](/sources/monarch-initiative/).
+`--source` picks the source to ask: [monarch](/sources/monarch-initiative/).
 
 ## Examples
 
 The program's help gives these examples.
+
+```sh
+biomcp search phenotype HP:0001263,HP:0001252,HP:0001250 --limit 3
+```
 
 ```sh
 biomcp search phenotype synthetic
@@ -48,12 +58,27 @@ biomcp search phenotype synthetic --limit 1
 ```
 
 ```sh
+biomcp search phenotype HP:0001263,HP:0001252,HP:0001250 --group diseases \
+  --limit 2
+```
+
+```sh
+biomcp search phenotype HP:0001263,HP:0001252,HP:0001250 --search-mode full \
+  --limit 3
+```
+
+```sh
+biomcp search phenotype HP:0001263,HP:0001252,HP:0001250 --search-mode full \
+  --metric phenodigm-score --limit 2
+```
+
+```sh
 biomcp search phenotype headache --source monarch
 ```
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.phenotype-search/5`](/reference/schemas/biomcp-phenotype-search-5/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.phenotype-matches/2`](/reference/schemas/biomcp-phenotype-matches-2/), [`biomcp.phenotype-search/6`](/reference/schemas/biomcp-phenotype-search-6/), whose page lists its fields.
 
 ## Next
 

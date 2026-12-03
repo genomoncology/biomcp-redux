@@ -7,10 +7,10 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: help get article
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
-`biomcp help get article` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It read article text, references, citations and files. This page lists its reply.
+`biomcp help get article` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It read article text, references, citations and files. This page lists its arguments and reply.
 
 The program's help describes it:
 
@@ -19,12 +19,18 @@ The program's help describes it:
 ## Usage
 
 ```text
-biomcp help get article
+biomcp help get article [section]
 ```
+
+## Arguments
+
+| Argument | Type | Required | Limits | Choices | Description |
+| --- | --- | --- | --- | --- | --- |
+| `section` (position 1) | string | no |  |  | One section of the get command to describe. Form: help get article SECTION; not --section. |
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.help/6`](/reference/schemas/biomcp-help-6/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.help/7`](/reference/schemas/biomcp-help-7/), whose page lists its fields.
 
 ## Next
 

@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: variant assertions
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp variant assertions` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists the assertions one source, such as ClinVar, makes about a variant, a page at a time. This page lists its arguments, examples and reply.
@@ -16,6 +16,9 @@ verified: 2026-11-09
 The program's help describes it:
 
 > Get genetic variant assertions from ClinVar or ClinGen. Sources: clinvar, erepo.
+> Listed choices accept any letter case; replies use their listed spelling.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit and --offset.
 
 ## Usage
 
@@ -27,13 +30,14 @@ biomcp variant assertions [OPTIONS] <input>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--assertion` | string | no |  |  | Source assertion accession or document ID. Value form: string. Example: --assertion PCER000001171. Command sources: clinvar, erepo; source restrictions in the field description apply. |
-| `--build` | string | no |  | `GRCh37`, `GRCh38` | Identity lookup assembly; omitted uses the shared; help variant assertions Identity lookup assembly; omitted uses the shared GRCh38 default. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --build GRCh37. Command sources: clinvar, erepo; source restrictions in the field description apply. |
-| `--limit` | integer | no | min 1, max 50 |  | Assertions per page; omitted uses the source default. Value form: integer. Example: --limit 1. Command sources: clinvar, erepo; source restrictions in the field description apply. |
-| `--offset` | integer | no | min 0 |  | Assertions to skip in source order. Value form: integer. Example: --offset 0. Command sources: clinvar, erepo; source restrictions in the field description apply. |
-| `--source` | string | yes |  | `clinvar`, `erepo` | One source assertion source; shared identity; help variant assertions One source assertion source; shared identity conversion precedes source access when needed. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source clinvar. Command sources: clinvar, erepo; source restrictions in the field description apply. |
-| `--version` | string | no |  |  | VCV archive or ERepo document version; RCV/SCV selectors match a returned source version. Value form: string. Example: --version 1.0.0. Command sources: clinvar, erepo; source restrictions in the field description apply. |
-| `input` (position 1) | string | yes |  |  | Supported variant ID; resolves one ClinVar Variation ID or ERepo CAid through the shared resolver. |
+| `--assertion` | string | no |  |  | Source assertion accession or document ID. Value form: string; example: --assertion PCER000001171. |
+| `--build` | string | no |  | `GRCh37`, `GRCh38` | Identity lookup assembly; omitted uses the shared GRCh38 default. Value form: string; example: --build GRCh37. |
+| `--kind` | string | no |  | `vcv`, `rcv`, `scv` | ClinVar record kind to keep: vcv, rcv or scv (one row per submission per classification area); the total counts only that kind. Only with --source clinvar. Value form: string; example: --kind scv. |
+| `--limit` | integer | no | min 1, max 200 |  | Assertions per page; omitted uses the source default. Value form: integer; example: --limit 50. |
+| `--offset` | integer | no | min 0 |  | Assertions to skip in source order. Value form: integer; example: --offset 50. |
+| `--source` | string | yes |  | `clinvar`, `erepo` | One source assertion source; shared identity conversion precedes source access when needed. Value form: string; example: --source clinvar. |
+| `--version` | string | no |  |  | VCV archive or ERepo document version; RCV/SCV selectors match a returned source version. Value form: string; example: --version 1.0.0. |
+| `input` (position 1) | string | yes |  |  | Supported variant ID; resolves one ClinVar Variation ID or ERepo CAid through the shared resolver. Form: variant assertions INPUT; not --input. |
 
 ## Sources
 
@@ -52,6 +56,15 @@ biomcp variant assertions CA000434 --source erepo
 ```
 
 ```sh
+biomcp variant assertions clinvar:37636 --source clinvar --kind scv --limit 50
+```
+
+```sh
+biomcp variant assertions clinvar:37636 --source clinvar --kind scv --limit 50 \
+  --offset 50
+```
+
+```sh
 biomcp variant assertions CA000434 --source erepo --assertion PCER000001171 \
   --version 1.0.0
 ```
@@ -62,7 +75,7 @@ biomcp variant assertions rs113488022 --source clinvar --build GRCh37
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.variant-assertions/8`](/reference/schemas/biomcp-variant-assertions-8/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.variant-assertions/9`](/reference/schemas/biomcp-variant-assertions-9/), whose page lists its fields.
 
 ## Next
 

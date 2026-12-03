@@ -96,6 +96,7 @@ glosses:
   "Bounded local failure without paths or database diagnostics.": "Which kind of local cache problem it was."
   "Native collection exceeds the admitted complete source page.": "The source's list was longer than BioMCP accepts in one page."
   "A source repeats one exact identity with incompatible records.": "The source sent two different records with the same identifier."
+  "Participants enrolled or planned, as registered.": "The registered participant count, actual or target."
 
 # gloss_patterns: the same, for descriptions that follow a pattern. match is a regular
 # expression on the whole description; plain may use $1.

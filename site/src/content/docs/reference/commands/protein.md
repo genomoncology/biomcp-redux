@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: protein
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp protein` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It read protein sequences, features and source relationships. This page lists its examples and reply.
@@ -32,7 +32,7 @@ biomcp protein features P00533
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.protein-complex-members/4`](/reference/schemas/biomcp-protein-complex-members-4/), [`biomcp.protein-complexes/5`](/reference/schemas/biomcp-protein-complexes-5/), [`biomcp.protein-domains/7`](/reference/schemas/biomcp-protein-domains-7/), [`biomcp.protein-features/4`](/reference/schemas/biomcp-protein-features-4/), [`biomcp.protein-isoforms/4`](/reference/schemas/biomcp-protein-isoforms-4/), [`biomcp.protein-sequence/4`](/reference/schemas/biomcp-protein-sequence-4/), [`biomcp.protein-structures/5`](/reference/schemas/biomcp-protein-structures-5/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.protein-complex-members/5`](/reference/schemas/biomcp-protein-complex-members-5/), [`biomcp.protein-complexes/6`](/reference/schemas/biomcp-protein-complexes-6/), [`biomcp.protein-domains/9`](/reference/schemas/biomcp-protein-domains-9/), [`biomcp.protein-features/7`](/reference/schemas/biomcp-protein-features-7/), [`biomcp.protein-isoforms/5`](/reference/schemas/biomcp-protein-isoforms-5/), [`biomcp.protein-sequence/5`](/reference/schemas/biomcp-protein-sequence-5/), [`biomcp.protein-structures/6`](/reference/schemas/biomcp-protein-structures-6/), whose page lists its fields.
 
 ## Next
 

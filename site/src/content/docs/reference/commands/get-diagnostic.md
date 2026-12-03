@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get diagnostic
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp get diagnostic` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads one diagnostic test record, and optionally one section such as its genes or conditions. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
@@ -16,6 +16,9 @@ verified: 2026-11-09
 The program's help describes it:
 
 > Get diagnostic test or device details. Sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd.
+> Listed choices accept any letter case; replies use their listed spelling.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
 
@@ -27,13 +30,14 @@ biomcp get diagnostic [OPTIONS] <id> [section]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--bundle-revision` | string | no |  |  | Immutable stored [bundle](/local-data/) revision retained by a continuation. Value form: string. Example: --bundle-revision &lt;bundle-revision&gt; (syntax; replace the placeholder with your retained value). Command sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply. |
-| `--section-limit` | integer | no | min 1, max 50 |  | Maximum source rows; omitted means five rows, or one regulatory fragment. Value form: integer. Example: --section-limit 2. Command sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply. |
-| `--section-offset` | integer | no | min 0 |  | Zero-based source row or fragment offset. Value form: integer. Example: --section-offset 5. Command sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply. |
-| `--source` | string | yes |  | `gtr`, `who-ivd`, `fda-pma`, `fda-510k`, `fda-device-recall` | Explicit source: GTR accession/version, WHO Product ID,; help get diagnostic Explicit source: GTR accession/version, WHO Product ID, PMA P number, 510(k) K number or device recall Z-NNNN-YYYY. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source fda-device-recall. Command sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply. |
-| `--supplement` | string | no |  |  | Exact source PMA supplement; absent selects the base row. Value form: string. Example: --supplement S020. Command sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply. |
-| `id` (position 1) | string | yes |  |  | Exact source identity, including version for GTR. |
-| `section` (position 2) | string | no |  | `genes`, `conditions`, `methods`, `summary`, `regulatory`, `supplements` | GTR: genes, conditions, methods. PMA: regulatory,; help get diagnostic Listed choices accept any letter case; replies use their listed spelling. |
+| `--bundle-revision` | string | no |  |  | Immutable stored [bundle](/local-data/) revision retained by a continuation. Value form: string; example: --bundle-revision &lt;bundle-revision&gt; (syntax; replace the placeholder with your retained value). |
+| `--find` | string | no |  |  | PMA summary: case-insensitive exact text to find; section offset then counts passages. Value form: string; example: --find 'PBLAC score of ≥ 150 for 3 months prior to study enrollment; OR PBLAC score ≥ 150 for one month'. |
+| `--section-limit` | integer | no | min 1, max 200 |  | Maximum source rows; omitted means five rows, or one regulatory fragment. Value form: integer; example: --section-limit 70. |
+| `--section-offset` | integer | no | min 0 |  | Zero-based source row or fragment offset. Value form: integer; example: --section-offset 9. |
+| `--source` | string | yes |  | `gtr`, `who-ivd`, `fda-pma`, `fda-510k`, `fda-device-recall` | Explicit source: GTR accession with optional version, WHO Product ID, PMA P number, 510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY. Value form: string; example: --source who-ivd. |
+| `--supplement` | string | no |  |  | Exact source PMA supplement; absent selects the base row. Value form: string; example: --supplement S020. |
+| `id` (position 1) | string | yes |  |  | Source identity. Omit the GTR version to look up the current version. Form: get diagnostic ID SECTION; not --id. |
+| `section` (position 2) | string | no |  | `genes`, `conditions`, `methods`, `summary`, `regulatory`, `supplements` | GTR: genes, conditions, methods. PMA: regulatory,… (full rule with the sections). Form: get diagnostic ID SECTION; not --section. |
 
 ## Sections
 
@@ -58,11 +62,7 @@ WHO, 510(k) and device recalls have no sections; omit for the card.
 The program's help gives these examples.
 
 ```sh
-biomcp get diagnostic Z-0001-2024 --source fda-device-recall
-```
-
-```sh
-biomcp get diagnostic 0466-046-00 --source who-ivd
+biomcp get diagnostic 0999-999-99 --source who-ivd
 ```
 
 ```sh
@@ -74,16 +74,21 @@ biomcp get diagnostic P150013 --source fda-pma --supplement S020
 ```
 
 ```sh
-biomcp get diagnostic GTR000006692.3 --source gtr methods --section-limit 2
+biomcp get diagnostic P010013 summary --source fda-pma \
+  --find 'PBLAC score of ≥ 150 for 3 months prior to study enrollment; OR PBLAC score ≥ 150 for one month'
 ```
 
 ```sh
-biomcp get diagnostic P150013 --source fda-pma supplements --section-offset 5
+biomcp get diagnostic GTR000527948.3 --source gtr genes --section-limit 70
+```
+
+```sh
+biomcp get diagnostic P150047 summary --source fda-pma --section-offset 9
 ```
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.diagnostic-card/4`](/reference/schemas/biomcp-diagnostic-card-4/), [`biomcp.diagnostic-conditions/5`](/reference/schemas/biomcp-diagnostic-conditions-5/), [`biomcp.diagnostic-genes/5`](/reference/schemas/biomcp-diagnostic-genes-5/), [`biomcp.diagnostic-methods/4`](/reference/schemas/biomcp-diagnostic-methods-4/), [`biomcp.diagnostic-regulatory/3`](/reference/schemas/biomcp-diagnostic-regulatory-3/), [`biomcp.diagnostic-summary/1`](/reference/schemas/biomcp-diagnostic-summary-1/), [`biomcp.diagnostic-supplements/3`](/reference/schemas/biomcp-diagnostic-supplements-3/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.diagnostic-card/5`](/reference/schemas/biomcp-diagnostic-card-5/), [`biomcp.diagnostic-conditions/7`](/reference/schemas/biomcp-diagnostic-conditions-7/), [`biomcp.diagnostic-genes/7`](/reference/schemas/biomcp-diagnostic-genes-7/), [`biomcp.diagnostic-methods/5`](/reference/schemas/biomcp-diagnostic-methods-5/), [`biomcp.diagnostic-regulatory/4`](/reference/schemas/biomcp-diagnostic-regulatory-4/), [`biomcp.diagnostic-summary/2`](/reference/schemas/biomcp-diagnostic-summary-2/), [`biomcp.diagnostic-supplements/4`](/reference/schemas/biomcp-diagnostic-supplements-4/), whose page lists its fields.
 
 ## Next
 

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: author
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp author` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It read papers attributed to a source author record. This page lists its examples and reply.
@@ -32,7 +32,7 @@ biomcp author papers semantic-scholar:123
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.author-paper-details/6`](/reference/schemas/biomcp-author-paper-details-6/), [`biomcp.author-papers/6`](/reference/schemas/biomcp-author-papers-6/), [`biomcp.orcid-works/8`](/reference/schemas/biomcp-orcid-works-8/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.author-paper-details/7`](/reference/schemas/biomcp-author-paper-details-7/), [`biomcp.author-papers/7`](/reference/schemas/biomcp-author-papers-7/), [`biomcp.orcid-works/9`](/reference/schemas/biomcp-orcid-works-9/), whose page lists its fields.
 
 ## Next
 

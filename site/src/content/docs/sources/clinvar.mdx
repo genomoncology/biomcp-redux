@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: clinvar
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 import Example from '../../../components/Example.astro';
@@ -25,7 +25,7 @@ ClinVar is one of the data sources of BioMCP 1.0.0, the command-line tool and MC
 
 ## Example
 
-The command pipes the reply through `jq` to keep its `status`, the state of each source it asked, and a few fields of the result. Leave out the `jq` step to see the whole reply.
+The command pipes the reply through `jq` to show selected fields. Leave out the `jq` step to see the whole reply.
 
 <Example id="src-clinvar" />
 
@@ -36,6 +36,7 @@ Pick this source with `--source clinvar` on these commands:
 | Command | Description |
 | --- | --- |
 | [`biomcp variant assertions`](/reference/commands/variant-assertions/) | Lists the assertions one source, such as ClinVar, makes about a variant, a page at a time. |
+| [`biomcp search variant`](/reference/commands/search-variant/) | Finds variants by gene, protein change, region or another single selector. |
 
 These commands read ClinVar as part of their reply. They do not take `--source clinvar`:
 

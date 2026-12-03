@@ -5,10 +5,10 @@ description: The values a BioMCP 1.0.0 reply uses for status, source state,
 goal: Look up the exact values of the fields every BioMCP reply carries.
 reader: A developer or agent parsing BioMCP JSON
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
-Every BioMCP 1.0.0 reply is one JSON object. Data replies carry `schema`, `status`, `query`, `result`, `sources` and `next`, and pages add `page`. Errors carry `schema` `biomcp.error/4`, `status` and `error`. The values below come from the reply schemas; `biomcp schema ID` prints a full schema. [Results](/results/) explains how to read them.
+Every BioMCP 1.0.0 reply is one JSON object. Data replies carry `schema`, `status`, `query`, `result`, `sources` and `next`, and pages add `page`. Errors carry `schema` `biomcp.error/5`, `status` and `error`. The values below come from the reply schemas; `biomcp schema ID` prints a full schema. [Results](/results/) explains how to read them.
 
 ## status
 
@@ -57,6 +57,8 @@ Why a source could not supply data.
 | `disabled` | The source was disabled. |
 | `syncing` | The source data was being synchronized. |
 | `no-join-id` | Identity lacks the identifier required to join this source. |
+| `out-of-scope` | The selected dataset does not cover this class of record. |
+| `not-stated` | The source document was read but does not state the value. |
 
 ## sources[].use
 
@@ -64,7 +66,7 @@ Reviewed source-use category, without inferring rights in individual records. Va
 
 ## problems[].code
 
-A stable code for a rejected field value. Values: `value.unknown`, `collection.incomplete`, `identity.conflict`. Each problem also names its `source`, `record` and `field`.
+A stable code for a rejected field value. Values: `value.unknown`, `collection.incomplete`, `identity.conflict`, `record.declined`, `filter.unsupported`. Each problem also names its `source`, `record` and `field`.
 
 ## next[].kind
 

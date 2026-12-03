@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get adverse-event
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp get adverse-event` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads one adverse event report by its ID, and optionally one section such as its drugs or reactions. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
@@ -16,6 +16,9 @@ verified: 2026-11-09
 The program's help describes it:
 
 > Get a drug, device or vaccine adverse event report. Sources: faers, maude.
+> Listed choices accept any letter case; replies use their listed spelling.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
 
@@ -27,17 +30,17 @@ biomcp get adverse-event [OPTIONS] <id> [section]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--drug-index` | integer | no | min 0 |  | Absolute source-array index; required only for identifier sections. Value form: integer. Example: --drug-index 0. Command sources: faers, maude; source restrictions in the field description apply. |
-| `--section-limit` | integer | no | min 1, max 50 |  | Whole source rows per section page. Value form: integer. Example: --section-limit 1. Command sources: faers, maude; source restrictions in the field description apply. |
-| `--section-offset` | integer | no | min 0 |  | Offset within the selected source section. Value form: integer. Example: --section-offset 0. Command sources: faers, maude; source restrictions in the field description apply. |
-| `--snapshot` | string | no |  |  | Checked retained report snapshot for source-free continuation. Value form: string. Example: --snapshot &lt;snapshot&gt; (syntax; replace the placeholder with your retained value). Command sources: faers, maude; source restrictions in the field description apply. |
-| `--source` | string | no |  | `faers`, `maude` | FAERS by default; MAUDE is explicit; help get adverse-event FAERS by default; MAUDE is explicit. Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source maude. Command sources: faers, maude; source restrictions in the field description apply. |
-| `id` (position 1) | string | yes |  |  | Published report ID with no source prefix. |
-| `section` (position 2) | string | no |  | `drugs`, `reactions`, `unii`, `rxcui`, `product-ndc`, `package-ndc`, `spl-id`, `spl-set-id`, `application-number`, `devices`, `narrative` | FAERS owns drugs, reactions and identifiers; MAUDE owns; help get adverse-event Listed choices accept any letter case; replies use their listed spelling. |
+| `--drug-index` | integer | no | min 0 |  | Absolute source-array index; required only for identifier sections. Value form: integer; example: --drug-index 0. |
+| `--section-limit` | integer | no | min 1, max 200 |  | Whole source rows per section page. Value form: integer; example: --section-limit 1. |
+| `--section-offset` | integer | no | min 0 |  | Offset within the selected source section. Value form: integer; example: --section-offset 0. |
+| `--snapshot` | string | no |  |  | Checked retained report snapshot for source-free continuation. Value form: string; example: --snapshot &lt;snapshot&gt; (syntax; replace the placeholder with your retained value). |
+| `--source` | string | no |  | `faers`, `maude` | FAERS by default; MAUDE is explicit. Value form: string; example: --source maude. |
+| `id` (position 1) | string | yes |  |  | Published report ID with no source prefix. Form: get adverse-event ID SECTION; not --id. |
+| `section` (position 2) | string | no |  | `drugs`, `reactions`, `unii`, `rxcui`, `product-ndc`, `package-ndc`, `spl-id`, `spl-set-id`, `application-number`, `devices`, `narrative` | FAERS owns drugs, reactions and identifiers; MAUDE owns… (full rule with the sections). Form: get adverse-event ID SECTION; not --section. |
 
 ## Sections
 
-FAERS owns drugs, reactions and identifiers; MAUDE owns devices and narrative. Omitted means card only.
+FAERS owns drugs, reactions and identifiers; MAUDE owns devices and narrative. openFDA's public FAERS data carries no case narrative; the FAERS card's case_event_date holds the case event date. Omitted means card only.
 
 | Section | Description |
 | --- | --- |
@@ -51,7 +54,7 @@ FAERS owns drugs, reactions and identifiers; MAUDE owns devices and narrative. O
 | `spl-set-id` | Source SPL set IDs. |
 | `application-number` | Source application numbers. |
 | `devices` | Source device rows. |
-| `narrative` | Complete source narrative rows. |
+| `narrative` | Complete source MAUDE narrative rows; openFDA's public FAERS data carries no case narrative. |
 
 ## Sources
 
@@ -83,7 +86,7 @@ biomcp get adverse-event 100 drugs --source faers --section-limit 1
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.adverse-event-devices/4`](/reference/schemas/biomcp-adverse-event-devices-4/), [`biomcp.adverse-event-drugs/4`](/reference/schemas/biomcp-adverse-event-drugs-4/), [`biomcp.adverse-event-faers-card/5`](/reference/schemas/biomcp-adverse-event-faers-card-5/), [`biomcp.adverse-event-identifiers/4`](/reference/schemas/biomcp-adverse-event-identifiers-4/), [`biomcp.adverse-event-maude-card/4`](/reference/schemas/biomcp-adverse-event-maude-card-4/), [`biomcp.adverse-event-narrative/4`](/reference/schemas/biomcp-adverse-event-narrative-4/), [`biomcp.adverse-event-reactions/6`](/reference/schemas/biomcp-adverse-event-reactions-6/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.adverse-event-devices/5`](/reference/schemas/biomcp-adverse-event-devices-5/), [`biomcp.adverse-event-drugs/5`](/reference/schemas/biomcp-adverse-event-drugs-5/), [`biomcp.adverse-event-faers-card/6`](/reference/schemas/biomcp-adverse-event-faers-card-6/), [`biomcp.adverse-event-identifiers/5`](/reference/schemas/biomcp-adverse-event-identifiers-5/), [`biomcp.adverse-event-maude-card/5`](/reference/schemas/biomcp-adverse-event-maude-card-5/), [`biomcp.adverse-event-narrative/5`](/reference/schemas/biomcp-adverse-event-narrative-5/), [`biomcp.adverse-event-reactions/7`](/reference/schemas/biomcp-adverse-event-reactions-7/), whose page lists its fields.
 
 ## Next
 

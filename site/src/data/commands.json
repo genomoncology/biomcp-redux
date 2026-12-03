@@ -5,7 +5,7 @@
     "route": "/reference/commands/search-biomarker/",
     "description": "Search NCI biomarker concepts by name or synonym.",
     "schemas": [
-      "biomcp.biomarker-page/4"
+      "biomcp.biomarker-page/5"
     ]
   },
   {
@@ -14,7 +14,7 @@
     "route": "/reference/commands/get-biomarker/",
     "description": "Get NCI biomarker concepts by code.",
     "schemas": [
-      "biomcp.biomarker-result/4"
+      "biomcp.biomarker-result/5"
     ]
   },
   {
@@ -23,9 +23,9 @@
     "route": "/reference/commands/author-papers/",
     "description": "Lists the papers of one author record from Semantic Scholar or ORCID, a page at a time.",
     "schemas": [
-      "biomcp.author-paper-details/6",
-      "biomcp.author-papers/6",
-      "biomcp.orcid-works/8"
+      "biomcp.author-paper-details/7",
+      "biomcp.author-papers/7",
+      "biomcp.orcid-works/9"
     ]
   },
   {
@@ -34,7 +34,7 @@
     "route": "/reference/commands/search-author/",
     "description": "Finds author records by name in Semantic Scholar.",
     "schemas": [
-      "biomcp.author-page/5"
+      "biomcp.author-page/6"
     ]
   },
   {
@@ -43,7 +43,7 @@
     "route": "/reference/commands/search-organization/",
     "description": "Search clinical research organizations.",
     "schemas": [
-      "biomcp.organization-page/4"
+      "biomcp.organization-page/5"
     ]
   },
   {
@@ -52,7 +52,7 @@
     "route": "/reference/commands/get-author/",
     "description": "Reads author records by their Semantic Scholar or ORCID ID, in the order you give.",
     "schemas": [
-      "biomcp.author-card/6"
+      "biomcp.author-card/7"
     ]
   },
   {
@@ -61,7 +61,7 @@
     "route": "/reference/commands/cell-line-assay-count/",
     "description": "Counts the ChEMBL assays recorded for one cell line.",
     "schemas": [
-      "biomcp.cell-line-assay-count/6"
+      "biomcp.cell-line-assay-count/7"
     ]
   },
   {
@@ -70,8 +70,8 @@
     "route": "/reference/commands/search-cell-line/",
     "description": "Finds cell lines by name in Cellosaurus.",
     "schemas": [
-      "biomcp.cell-line-filtered-page/1",
-      "biomcp.cell-line-page/7"
+      "biomcp.cell-line-filtered-page/2",
+      "biomcp.cell-line-page/8"
     ]
   },
   {
@@ -80,12 +80,12 @@
     "route": "/reference/commands/get-cell-line/",
     "description": "Reads one cell line by its ID, and optionally one named section such as its variants.",
     "schemas": [
-      "biomcp.cell-line-card/8",
-      "biomcp.cell-line-chembl/7",
-      "biomcp.cell-line-identity/6",
-      "biomcp.cell-line-names/5",
-      "biomcp.cell-line-variants/7",
-      "biomcp.cell-line-xrefs/6"
+      "biomcp.cell-line-card/9",
+      "biomcp.cell-line-chembl/8",
+      "biomcp.cell-line-identity/7",
+      "biomcp.cell-line-names/6",
+      "biomcp.cell-line-variants/8",
+      "biomcp.cell-line-xrefs/7"
     ]
   },
   {
@@ -94,11 +94,11 @@
     "route": "/reference/commands/get-gwas/",
     "description": "Reads one GWAS Catalog association or study, and optionally its loci, associations or ancestries.",
     "schemas": [
-      "biomcp.gwas-ancestries/5",
-      "biomcp.gwas-association/6",
-      "biomcp.gwas-loci/4",
-      "biomcp.gwas-page/8",
-      "biomcp.gwas-study/6"
+      "biomcp.gwas-ancestries/6",
+      "biomcp.gwas-association/7",
+      "biomcp.gwas-loci/5",
+      "biomcp.gwas-page/9",
+      "biomcp.gwas-study/7"
     ]
   },
   {
@@ -107,8 +107,8 @@
     "route": "/reference/commands/search-gwas/",
     "description": "Finds GWAS Catalog associations by trait, gene, variant, study or PubMed ID, smallest p-value first.",
     "schemas": [
-      "biomcp.gwas-page/8",
-      "biomcp.gwas-study-page/1"
+      "biomcp.gwas-page/9",
+      "biomcp.gwas-study-page/2"
     ]
   },
   {
@@ -117,7 +117,7 @@
     "route": "/reference/commands/protein-features/",
     "description": "Lists UniProt features of one protein, five at a time, filtered by type or residue.",
     "schemas": [
-      "biomcp.protein-features/4"
+      "biomcp.protein-features/7"
     ]
   },
   {
@@ -126,7 +126,7 @@
     "route": "/reference/commands/protein-isoforms/",
     "description": "Lists the isoforms of one protein, five at a time.",
     "schemas": [
-      "biomcp.protein-isoforms/4"
+      "biomcp.protein-isoforms/5"
     ]
   },
   {
@@ -135,7 +135,7 @@
     "route": "/reference/commands/protein-domains/",
     "description": "Lists the InterPro domains of one protein, five at a time.",
     "schemas": [
-      "biomcp.protein-domains/7"
+      "biomcp.protein-domains/9"
     ]
   },
   {
@@ -144,7 +144,7 @@
     "route": "/reference/commands/protein-complexes/",
     "description": "Lists the Complex Portal complexes that hold one protein, five at a time.",
     "schemas": [
-      "biomcp.protein-complexes/5"
+      "biomcp.protein-complexes/6"
     ]
   },
   {
@@ -153,7 +153,7 @@
     "route": "/reference/commands/protein-complex-members/",
     "description": "Lists the members of one Complex Portal complex that holds the protein, five at a time.",
     "schemas": [
-      "biomcp.protein-complex-members/4"
+      "biomcp.protein-complex-members/5"
     ]
   },
   {
@@ -162,7 +162,7 @@
     "route": "/reference/commands/protein-structures/",
     "description": "Lists the PDB structures of one protein, five at a time.",
     "schemas": [
-      "biomcp.protein-structures/5"
+      "biomcp.protein-structures/6"
     ]
   },
   {
@@ -171,7 +171,7 @@
     "route": "/reference/commands/protein-sequence/",
     "description": "Prints the whole amino-acid sequence of one UniProt protein or isoform.",
     "schemas": [
-      "biomcp.protein-sequence/4"
+      "biomcp.protein-sequence/5"
     ]
   },
   {
@@ -180,7 +180,7 @@
     "route": "/reference/commands/search-protein/",
     "description": "Finds reviewed human UniProt proteins by text or by gene, five at a time.",
     "schemas": [
-      "biomcp.protein-page/5"
+      "biomcp.protein-page/6"
     ]
   },
   {
@@ -189,8 +189,8 @@
     "route": "/reference/commands/get-protein/",
     "description": "Reads UniProt protein records by accession, and optionally sections such as domains or sequence.",
     "schemas": [
-      "biomcp.protein-card/10",
-      "biomcp.protein-function/4"
+      "biomcp.protein-card/13",
+      "biomcp.protein-function/5"
     ]
   },
   {
@@ -199,7 +199,8 @@
     "route": "/reference/commands/search-phenotype/",
     "description": "Finds Human Phenotype Ontology (HP) terms by text in HPO or Monarch.",
     "schemas": [
-      "biomcp.phenotype-search/5"
+      "biomcp.phenotype-matches/2",
+      "biomcp.phenotype-search/6"
     ]
   },
   {
@@ -208,12 +209,13 @@
     "route": "/reference/commands/get-phenotype/",
     "description": "Reads one HP term from HPO or Monarch, and optionally its synonyms, links, related diseases or genes.",
     "schemas": [
-      "biomcp.phenotype-card/5",
-      "biomcp.phenotype-diseases/7",
-      "biomcp.phenotype-genes/7",
-      "biomcp.phenotype-hierarchy/5",
-      "biomcp.phenotype-synonyms/4",
-      "biomcp.phenotype-xrefs/4"
+      "biomcp.phenotype-ancestors/2",
+      "biomcp.phenotype-card/6",
+      "biomcp.phenotype-diseases/8",
+      "biomcp.phenotype-genes/8",
+      "biomcp.phenotype-hierarchy/6",
+      "biomcp.phenotype-synonyms/5",
+      "biomcp.phenotype-xrefs/5"
     ]
   },
   {
@@ -222,7 +224,7 @@
     "route": "/reference/commands/search-pathway/",
     "description": "Finds human pathways in Reactome, the default, or WikiPathways.",
     "schemas": [
-      "biomcp.pathway-page/8"
+      "biomcp.pathway-page/9"
     ]
   },
   {
@@ -231,7 +233,7 @@
     "route": "/reference/commands/get-pathway/",
     "description": "Reads one Reactome or WikiPathways pathway, and optionally its summary, genes or events.",
     "schemas": [
-      "biomcp.pathway-card/10"
+      "biomcp.pathway-card/11"
     ]
   },
   {
@@ -240,7 +242,7 @@
     "route": "/reference/commands/pathway-genes/",
     "description": "Lists the genes and gene products of one pathway.",
     "schemas": [
-      "biomcp.pathway-genes/9"
+      "biomcp.pathway-genes/10"
     ]
   },
   {
@@ -249,7 +251,7 @@
     "route": "/reference/commands/pathway-events/",
     "description": "Lists the events, such as reactions, of one Reactome pathway.",
     "schemas": [
-      "biomcp.pathway-events/6"
+      "biomcp.pathway-events/7"
     ]
   },
   {
@@ -258,7 +260,7 @@
     "route": "/reference/commands/search-study/",
     "description": "Finds cBioPortal studies by text in a downloaded copy of the study list.",
     "schemas": [
-      "biomcp.study-page/5"
+      "biomcp.study-page/6"
     ]
   },
   {
@@ -267,12 +269,14 @@
     "route": "/reference/commands/get-study/",
     "description": "Reads one cBioPortal study, and optionally its profiles, sample lists or files.",
     "schemas": [
-      "biomcp.study-card/7",
-      "biomcp.study-files/3",
-      "biomcp.study-mutations/1",
-      "biomcp.study-profiles/4",
-      "biomcp.study-sample-lists/4",
-      "biomcp.study-samples/1"
+      "biomcp.study-card/8",
+      "biomcp.study-copy-number/1",
+      "biomcp.study-files/4",
+      "biomcp.study-mutations/2",
+      "biomcp.study-profiles/5",
+      "biomcp.study-sample-lists/5",
+      "biomcp.study-samples/2",
+      "biomcp.study-structural-variants/1"
     ]
   },
   {
@@ -281,7 +285,8 @@
     "route": "/reference/commands/search-pgx/",
     "description": "Finds CPIC gene-drug pairs for a gene.",
     "schemas": [
-      "biomcp.pgx-page/6"
+      "biomcp.pgx-discovery/1",
+      "biomcp.pgx-page/7"
     ]
   },
   {
@@ -290,12 +295,12 @@
     "route": "/reference/commands/get-pgx/",
     "description": "Reads pharmacogenomic records from CPIC or ClinPGx, such as guidelines, recommendations or annotations.",
     "schemas": [
-      "biomcp.pgx-annotation/5",
-      "biomcp.pgx-annotations/5",
-      "biomcp.pgx-card/4",
-      "biomcp.pgx-diplotype/4",
-      "biomcp.pgx-guidelines/4",
-      "biomcp.pgx-recommendations/5"
+      "biomcp.pgx-annotation/6",
+      "biomcp.pgx-annotations/6",
+      "biomcp.pgx-card/5",
+      "biomcp.pgx-diplotype/5",
+      "biomcp.pgx-guidelines/5",
+      "biomcp.pgx-recommendations/6"
     ]
   },
   {
@@ -304,8 +309,8 @@
     "route": "/reference/commands/search-diagnostic/",
     "description": "Finds diagnostic tests in one source, such as GTR, the FDA companion diagnostic list or WHO's prequalified tests.",
     "schemas": [
-      "biomcp.diagnostic-companion/4",
-      "biomcp.diagnostic-page/5"
+      "biomcp.diagnostic-companion/6",
+      "biomcp.diagnostic-page/7"
     ]
   },
   {
@@ -314,13 +319,13 @@
     "route": "/reference/commands/get-diagnostic/",
     "description": "Reads one diagnostic test record, and optionally one section such as its genes or conditions.",
     "schemas": [
-      "biomcp.diagnostic-card/4",
-      "biomcp.diagnostic-conditions/5",
-      "biomcp.diagnostic-genes/5",
-      "biomcp.diagnostic-methods/4",
-      "biomcp.diagnostic-regulatory/3",
-      "biomcp.diagnostic-summary/1",
-      "biomcp.diagnostic-supplements/3"
+      "biomcp.diagnostic-card/5",
+      "biomcp.diagnostic-conditions/7",
+      "biomcp.diagnostic-genes/7",
+      "biomcp.diagnostic-methods/5",
+      "biomcp.diagnostic-regulatory/4",
+      "biomcp.diagnostic-summary/2",
+      "biomcp.diagnostic-supplements/4"
     ]
   },
   {
@@ -329,8 +334,8 @@
     "route": "/reference/commands/search-adverse-event/",
     "description": "Finds adverse event reports in FAERS, VAERS or MAUDE, five at a time.",
     "schemas": [
-      "biomcp.adverse-event-page/6",
-      "biomcp.vaers-summary/5"
+      "biomcp.adverse-event-page/7",
+      "biomcp.vaers-summary/6"
     ]
   },
   {
@@ -339,13 +344,13 @@
     "route": "/reference/commands/get-adverse-event/",
     "description": "Reads one adverse event report by its ID, and optionally one section such as its drugs or reactions.",
     "schemas": [
-      "biomcp.adverse-event-devices/4",
-      "biomcp.adverse-event-drugs/4",
-      "biomcp.adverse-event-faers-card/5",
-      "biomcp.adverse-event-identifiers/4",
-      "biomcp.adverse-event-maude-card/4",
-      "biomcp.adverse-event-narrative/4",
-      "biomcp.adverse-event-reactions/6"
+      "biomcp.adverse-event-devices/5",
+      "biomcp.adverse-event-drugs/5",
+      "biomcp.adverse-event-faers-card/6",
+      "biomcp.adverse-event-identifiers/5",
+      "biomcp.adverse-event-maude-card/5",
+      "biomcp.adverse-event-narrative/5",
+      "biomcp.adverse-event-reactions/7"
     ]
   },
   {
@@ -354,8 +359,9 @@
     "route": "/reference/commands/search-disease/",
     "description": "Finds disease concepts by text, or lists SEER cancer sites.",
     "schemas": [
-      "biomcp.disease-page/5",
-      "biomcp.disease-sites/6"
+      "biomcp.disease-hpo-page/1",
+      "biomcp.disease-page/6",
+      "biomcp.disease-sites/7"
     ]
   },
   {
@@ -364,16 +370,19 @@
     "route": "/reference/commands/get-disease/",
     "description": "Reads one disease concept or SEER cancer site, and optionally a section such as its genes or incidence.",
     "schemas": [
-      "biomcp.disease-card/6",
-      "biomcp.disease-genes/9",
-      "biomcp.disease-hierarchy/5",
-      "biomcp.disease-incidence/7",
-      "biomcp.disease-page/5",
-      "biomcp.disease-phenotypes/9",
-      "biomcp.disease-sites/6",
-      "biomcp.disease-survival/7",
-      "biomcp.disease-synonyms/5",
-      "biomcp.disease-xrefs/5"
+      "biomcp.disease-card/7",
+      "biomcp.disease-genes/10",
+      "biomcp.disease-hierarchy/6",
+      "biomcp.disease-hpo-page/1",
+      "biomcp.disease-incidence/8",
+      "biomcp.disease-page/6",
+      "biomcp.disease-phenotypes/10",
+      "biomcp.disease-prevalence/2",
+      "biomcp.disease-sites/7",
+      "biomcp.disease-survival/8",
+      "biomcp.disease-synonyms/6",
+      "biomcp.disease-validity/1",
+      "biomcp.disease-xrefs/6"
     ]
   },
   {
@@ -382,10 +391,15 @@
     "route": "/reference/commands/search-drug/",
     "description": "Finds drugs by name in one source.",
     "schemas": [
-      "biomcp.drug-fda-page/7",
-      "biomcp.drug-page/7",
-      "biomcp.drug-recall-page/4",
-      "biomcp.drug-who-page/5"
+      "biomcp.drug-fda-page/8",
+      "biomcp.drug-page/8",
+      "biomcp.drug-purple-book-page/1",
+      "biomcp.drug-purple-book-products/1",
+      "biomcp.drug-recall-page/5",
+      "biomcp.drug-safety-communications/1",
+      "biomcp.drug-safety-signal-page/1",
+      "biomcp.drug-who-page/6",
+      "biomcp.drug-withdrawal-page/1"
     ]
   },
   {
@@ -394,17 +408,22 @@
     "route": "/reference/commands/get-drug/",
     "description": "Reads one drug record by its ID in one source, and optionally a section such as its label or approvals.",
     "schemas": [
-      "biomcp.drug-approvals/8",
-      "biomcp.drug-card/6",
-      "biomcp.drug-civic/11",
-      "biomcp.drug-indications/8",
-      "biomcp.drug-interactions/8",
-      "biomcp.drug-label/7",
-      "biomcp.drug-recall-card/3",
-      "biomcp.drug-regulatory/6",
-      "biomcp.drug-targets/8",
-      "biomcp.drug-who-card/3",
-      "biomcp.drug-xrefs/5"
+      "biomcp.drug-approvals/9",
+      "biomcp.drug-card/7",
+      "biomcp.drug-civic/12",
+      "biomcp.drug-essential-medicines/1",
+      "biomcp.drug-indications/10",
+      "biomcp.drug-interactions/9",
+      "biomcp.drug-label-history/1",
+      "biomcp.drug-label/8",
+      "biomcp.drug-markets/2",
+      "biomcp.drug-recall-card/4",
+      "biomcp.drug-regulatory/8",
+      "biomcp.drug-safety-communication/1",
+      "biomcp.drug-sections/3",
+      "biomcp.drug-targets/9",
+      "biomcp.drug-who-card/4",
+      "biomcp.drug-xrefs/6"
     ]
   },
   {
@@ -413,7 +432,7 @@
     "route": "/reference/commands/get-gene/",
     "description": "Reads one to twenty human genes, in the order you give, and optionally sections such as constraint or expression.",
     "schemas": [
-      "biomcp.gene-cards/13"
+      "biomcp.gene-cards/14"
     ]
   },
   {
@@ -422,7 +441,7 @@
     "route": "/reference/commands/search-gene/",
     "description": "Finds human genes by text, by cytoband, or both.",
     "schemas": [
-      "biomcp.gene-page/8"
+      "biomcp.gene-page/9"
     ]
   },
   {
@@ -431,7 +450,7 @@
     "route": "/reference/commands/search-article/",
     "description": "Finds articles by text, gene, disease, drug, variant, author, journal or date.",
     "schemas": [
-      "biomcp.article-page/9"
+      "biomcp.article-page/11"
     ]
   },
   {
@@ -440,7 +459,7 @@
     "route": "/reference/commands/get-article/",
     "description": "Reads one to twenty articles by PMID, PMCID or DOI, and optionally sections such as the full text.",
     "schemas": [
-      "biomcp.article-cards/9"
+      "biomcp.article-cards/10"
     ]
   },
   {
@@ -449,7 +468,7 @@
     "route": "/reference/commands/article-supplement/",
     "description": "Reads one supplementary file of an article, or the rows of it that match a search, or saves the file.",
     "schemas": [
-      "biomcp.article-supplement/7"
+      "biomcp.article-supplement/8"
     ]
   },
   {
@@ -458,7 +477,7 @@
     "route": "/reference/commands/article-pdf/",
     "description": "Downloads an article's PDF from its publisher to a file you name.",
     "schemas": [
-      "biomcp.article-pdf/6"
+      "biomcp.article-pdf/7"
     ]
   },
   {
@@ -467,8 +486,8 @@
     "route": "/reference/commands/article-text/",
     "description": "Reads one part of an article's full text, finds matching passages, or saves the text as Markdown.",
     "schemas": [
-      "biomcp.article-cards/9",
-      "biomcp.article-text/7"
+      "biomcp.article-cards/10",
+      "biomcp.article-text/8"
     ]
   },
   {
@@ -477,7 +496,7 @@
     "route": "/reference/commands/article-citations/",
     "description": "Lists the papers that cite one PubMed article, a page at a time.",
     "schemas": [
-      "biomcp.article-edges/10"
+      "biomcp.article-edges/12"
     ]
   },
   {
@@ -486,7 +505,7 @@
     "route": "/reference/commands/article-references/",
     "description": "Lists the papers one PubMed article cites, a page at a time.",
     "schemas": [
-      "biomcp.article-edges/10"
+      "biomcp.article-edges/12"
     ]
   },
   {
@@ -495,7 +514,7 @@
     "route": "/reference/commands/article-citation-evidence/",
     "description": "Shows where and how one article cites another, with the citing passage when the full text is open.",
     "schemas": [
-      "biomcp.article-evidence/6"
+      "biomcp.article-evidence/7"
     ]
   },
   {
@@ -504,7 +523,7 @@
     "route": "/reference/commands/article-recommendations/",
     "description": "Lists papers that Semantic Scholar recommends from one or more seed papers.",
     "schemas": [
-      "biomcp.article-recommendations/9"
+      "biomcp.article-recommendations/11"
     ]
   },
   {
@@ -513,8 +532,8 @@
     "route": "/reference/commands/search-trial/",
     "description": "Finds clinical trials in ClinicalTrials.gov, the default, or NCI, by condition, drug, gene, location and more.",
     "schemas": [
-      "biomcp.nci-trial-page/10",
-      "biomcp.trial-page/14"
+      "biomcp.nci-trial-page/11",
+      "biomcp.trial-page/18"
     ]
   },
   {
@@ -523,8 +542,8 @@
     "route": "/reference/commands/get-trial/",
     "description": "Reads clinical trials by NCT ID, and optionally sections such as eligibility or locations.",
     "schemas": [
-      "biomcp.nci-trial-cards/8",
-      "biomcp.trial-cards/9"
+      "biomcp.nci-trial-cards/9",
+      "biomcp.trial-cards/11"
     ]
   },
   {
@@ -533,7 +552,8 @@
     "route": "/reference/commands/trial-document/",
     "description": "Downloads one document a trial posted on ClinicalTrials.gov, such as its protocol PDF, to a file you name.",
     "schemas": [
-      "biomcp.trial-document/7"
+      "biomcp.trial-document-text/1",
+      "biomcp.trial-document/8"
     ]
   },
   {
@@ -542,7 +562,7 @@
     "route": "/reference/commands/variant-assertions/",
     "description": "Lists the assertions one source, such as ClinVar, makes about a variant, a page at a time.",
     "schemas": [
-      "biomcp.variant-assertions/8"
+      "biomcp.variant-assertions/9"
     ]
   },
   {
@@ -551,7 +571,7 @@
     "route": "/reference/commands/get-variant/",
     "description": "Reads a variant by rsID, ClinVar ID, ClinGen allele ID or HGVS, and optionally sections such as ClinVar or population.",
     "schemas": [
-      "biomcp.variant-card/15"
+      "biomcp.variant-card/16"
     ]
   },
   {
@@ -560,7 +580,7 @@
     "route": "/reference/commands/variant-population/",
     "description": "Lists gnomAD population frequency details for one variant.",
     "schemas": [
-      "biomcp.variant-population/13"
+      "biomcp.variant-population/14"
     ]
   },
   {
@@ -569,7 +589,7 @@
     "route": "/reference/commands/search-variant/",
     "description": "Finds variants by gene, protein change, region or another single selector.",
     "schemas": [
-      "biomcp.variant-page/16"
+      "biomcp.variant-page/17"
     ]
   },
   {
@@ -578,7 +598,7 @@
     "route": "/reference/commands/variant-recurrence/",
     "description": "Counts the samples that carry one variant in one cBioPortal study.",
     "schemas": [
-      "biomcp.variant-recurrence/11"
+      "biomcp.variant-recurrence/12"
     ]
   },
   {
@@ -587,7 +607,16 @@
     "route": "/reference/commands/variant-normalize/",
     "description": "Sends an HGVS variant name to the ClinGen Allele Registry, Mutalyzer or VariantValidator to check and normalize it.",
     "schemas": [
-      "biomcp.variant-normalization/8"
+      "biomcp.variant-normalization/9"
+    ]
+  },
+  {
+    "command": "search grant",
+    "entity": "grant",
+    "route": "/reference/commands/search-grant/",
+    "description": "Search NIH RePORTER research grants by topic, investigator, organization and fiscal year.",
+    "schemas": [
+      "biomcp.grant-page/1"
     ]
   },
   {
@@ -631,7 +660,7 @@
     "route": "/reference/commands/source/",
     "description": "List source names as JSON.",
     "schemas": [
-      "biomcp.switchable-sources/1"
+      "biomcp.switchable-sources/2"
     ]
   },
   {
@@ -640,7 +669,7 @@
     "route": "/reference/commands/source-list/",
     "description": "List the source names a hosted request may leave out.",
     "schemas": [
-      "biomcp.switchable-sources/1"
+      "biomcp.switchable-sources/2"
     ]
   },
   {
@@ -663,7 +692,7 @@
     "route": "/reference/commands/store-clean/",
     "description": "Removes expired replies and stored searches from the local cache.",
     "schemas": [
-      "biomcp.store-clean/4"
+      "biomcp.store-clean/5"
     ]
   },
   {
@@ -672,7 +701,7 @@
     "route": "/reference/commands/health/",
     "description": "Lists every source with its terms and checks that each one answers.",
     "schemas": [
-      "biomcp.health/6"
+      "biomcp.health/7"
     ]
   },
   {
@@ -681,8 +710,8 @@
     "route": "/reference/commands/sync/",
     "description": "Downloads a source's bundle, a local copy that commands read.",
     "schemas": [
-      "biomcp.sync/7",
-      "biomcp.wikipathways-sync/4"
+      "biomcp.sync/8",
+      "biomcp.wikipathways-sync/5"
     ]
   },
   {
@@ -691,7 +720,7 @@
     "route": "/reference/commands/help/",
     "description": "Prints the help for every command, or for one, as JSON.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -700,7 +729,16 @@
     "route": "/reference/commands/key-list/",
     "description": "Lists the keys BioMCP supports and where each one is set, without showing values.",
     "schemas": [
-      "biomcp.registered-keys/5"
+      "biomcp.registered-keys/6"
+    ]
+  },
+  {
+    "command": "key check",
+    "entity": "key",
+    "route": "/reference/commands/key-check/",
+    "description": "Check one configured key with its publisher.",
+    "schemas": [
+      "biomcp.key-check/1"
     ]
   },
   {
@@ -709,7 +747,7 @@
     "route": "/reference/commands/key-set/",
     "description": "Stores a key for one source, read from a hidden prompt or standard input.",
     "schemas": [
-      "biomcp.registered-keys/5"
+      "biomcp.registered-keys/6"
     ]
   },
   {
@@ -718,7 +756,7 @@
     "route": "/reference/commands/key-remove/",
     "description": "Removes a stored key.",
     "schemas": [
-      "biomcp.registered-keys/5"
+      "biomcp.registered-keys/6"
     ]
   },
   {
@@ -734,7 +772,7 @@
     "route": "/reference/commands/help-exit/",
     "description": "Process exit codes:\n0: complete or partial reply\n1: no matching record\n2: invalid command or arguments\n3: expired result pool\n4: source request failed\n5: local configuration, storage or output failed\nError codes: usage.schema, usage.arguments, usage.mcp_unavailable, usage.unknown_command, usage.retired, local.failure, pool.expired, usage.pool_mismatch, usage.too_many_pmids, usage.too_broad, usage.unsupported_filter.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -743,33 +781,42 @@
     "route": "/reference/commands/search/",
     "description": "Search source records by entity and checked filters.",
     "schemas": [
-      "biomcp.adverse-event-page/6",
-      "biomcp.article-page/9",
-      "biomcp.author-page/5",
-      "biomcp.biomarker-page/4",
-      "biomcp.cell-line-filtered-page/1",
-      "biomcp.cell-line-page/7",
-      "biomcp.diagnostic-companion/4",
-      "biomcp.diagnostic-page/5",
-      "biomcp.disease-page/5",
-      "biomcp.disease-sites/6",
-      "biomcp.drug-fda-page/7",
-      "biomcp.drug-page/7",
-      "biomcp.drug-recall-page/4",
-      "biomcp.drug-who-page/5",
-      "biomcp.gene-page/8",
-      "biomcp.gwas-page/8",
-      "biomcp.gwas-study-page/1",
-      "biomcp.nci-trial-page/10",
-      "biomcp.organization-page/4",
-      "biomcp.pathway-page/8",
-      "biomcp.pgx-page/6",
-      "biomcp.phenotype-search/5",
-      "biomcp.protein-page/5",
-      "biomcp.study-page/5",
-      "biomcp.trial-page/14",
-      "biomcp.vaers-summary/5",
-      "biomcp.variant-page/16"
+      "biomcp.adverse-event-page/7",
+      "biomcp.article-page/11",
+      "biomcp.author-page/6",
+      "biomcp.biomarker-page/5",
+      "biomcp.cell-line-filtered-page/2",
+      "biomcp.cell-line-page/8",
+      "biomcp.diagnostic-companion/6",
+      "biomcp.diagnostic-page/7",
+      "biomcp.disease-hpo-page/1",
+      "biomcp.disease-page/6",
+      "biomcp.disease-sites/7",
+      "biomcp.drug-fda-page/8",
+      "biomcp.drug-page/8",
+      "biomcp.drug-purple-book-page/1",
+      "biomcp.drug-purple-book-products/1",
+      "biomcp.drug-recall-page/5",
+      "biomcp.drug-safety-communications/1",
+      "biomcp.drug-safety-signal-page/1",
+      "biomcp.drug-who-page/6",
+      "biomcp.drug-withdrawal-page/1",
+      "biomcp.gene-page/9",
+      "biomcp.grant-page/1",
+      "biomcp.gwas-page/9",
+      "biomcp.gwas-study-page/2",
+      "biomcp.nci-trial-page/11",
+      "biomcp.organization-page/5",
+      "biomcp.pathway-page/9",
+      "biomcp.pgx-discovery/1",
+      "biomcp.pgx-page/7",
+      "biomcp.phenotype-matches/2",
+      "biomcp.phenotype-search/6",
+      "biomcp.protein-page/6",
+      "biomcp.study-page/6",
+      "biomcp.trial-page/18",
+      "biomcp.vaers-summary/6",
+      "biomcp.variant-page/17"
     ]
   },
   {
@@ -778,80 +825,91 @@
     "route": "/reference/commands/get/",
     "description": "Retrieve one entity and its source sections.",
     "schemas": [
-      "biomcp.adverse-event-devices/4",
-      "biomcp.adverse-event-drugs/4",
-      "biomcp.adverse-event-faers-card/5",
-      "biomcp.adverse-event-identifiers/4",
-      "biomcp.adverse-event-maude-card/4",
-      "biomcp.adverse-event-narrative/4",
-      "biomcp.adverse-event-reactions/6",
-      "biomcp.article-cards/9",
-      "biomcp.author-card/6",
-      "biomcp.biomarker-result/4",
-      "biomcp.cell-line-card/8",
-      "biomcp.cell-line-chembl/7",
-      "biomcp.cell-line-identity/6",
-      "biomcp.cell-line-names/5",
-      "biomcp.cell-line-variants/7",
-      "biomcp.cell-line-xrefs/6",
-      "biomcp.diagnostic-card/4",
-      "biomcp.diagnostic-conditions/5",
-      "biomcp.diagnostic-genes/5",
-      "biomcp.diagnostic-methods/4",
-      "biomcp.diagnostic-regulatory/3",
-      "biomcp.diagnostic-summary/1",
-      "biomcp.diagnostic-supplements/3",
-      "biomcp.disease-card/6",
-      "biomcp.disease-genes/9",
-      "biomcp.disease-hierarchy/5",
-      "biomcp.disease-incidence/7",
-      "biomcp.disease-page/5",
-      "biomcp.disease-phenotypes/9",
-      "biomcp.disease-sites/6",
-      "biomcp.disease-survival/7",
-      "biomcp.disease-synonyms/5",
-      "biomcp.disease-xrefs/5",
-      "biomcp.drug-approvals/8",
-      "biomcp.drug-card/6",
-      "biomcp.drug-civic/11",
-      "biomcp.drug-indications/8",
-      "biomcp.drug-interactions/8",
-      "biomcp.drug-label/7",
-      "biomcp.drug-recall-card/3",
-      "biomcp.drug-regulatory/6",
-      "biomcp.drug-targets/8",
-      "biomcp.drug-who-card/3",
-      "biomcp.drug-xrefs/5",
-      "biomcp.gene-cards/13",
-      "biomcp.gwas-ancestries/5",
-      "biomcp.gwas-association/6",
-      "biomcp.gwas-loci/4",
-      "biomcp.gwas-page/8",
-      "biomcp.gwas-study/6",
-      "biomcp.nci-trial-cards/8",
-      "biomcp.pathway-card/10",
-      "biomcp.pgx-annotation/5",
-      "biomcp.pgx-annotations/5",
-      "biomcp.pgx-card/4",
-      "biomcp.pgx-diplotype/4",
-      "biomcp.pgx-guidelines/4",
-      "biomcp.pgx-recommendations/5",
-      "biomcp.phenotype-card/5",
-      "biomcp.phenotype-diseases/7",
-      "biomcp.phenotype-genes/7",
-      "biomcp.phenotype-hierarchy/5",
-      "biomcp.phenotype-synonyms/4",
-      "biomcp.phenotype-xrefs/4",
-      "biomcp.protein-card/10",
-      "biomcp.protein-function/4",
-      "biomcp.study-card/7",
-      "biomcp.study-files/3",
-      "biomcp.study-mutations/1",
-      "biomcp.study-profiles/4",
-      "biomcp.study-sample-lists/4",
-      "biomcp.study-samples/1",
-      "biomcp.trial-cards/9",
-      "biomcp.variant-card/15"
+      "biomcp.adverse-event-devices/5",
+      "biomcp.adverse-event-drugs/5",
+      "biomcp.adverse-event-faers-card/6",
+      "biomcp.adverse-event-identifiers/5",
+      "biomcp.adverse-event-maude-card/5",
+      "biomcp.adverse-event-narrative/5",
+      "biomcp.adverse-event-reactions/7",
+      "biomcp.article-cards/10",
+      "biomcp.author-card/7",
+      "biomcp.biomarker-result/5",
+      "biomcp.cell-line-card/9",
+      "biomcp.cell-line-chembl/8",
+      "biomcp.cell-line-identity/7",
+      "biomcp.cell-line-names/6",
+      "biomcp.cell-line-variants/8",
+      "biomcp.cell-line-xrefs/7",
+      "biomcp.diagnostic-card/5",
+      "biomcp.diagnostic-conditions/7",
+      "biomcp.diagnostic-genes/7",
+      "biomcp.diagnostic-methods/5",
+      "biomcp.diagnostic-regulatory/4",
+      "biomcp.diagnostic-summary/2",
+      "biomcp.diagnostic-supplements/4",
+      "biomcp.disease-card/7",
+      "biomcp.disease-genes/10",
+      "biomcp.disease-hierarchy/6",
+      "biomcp.disease-hpo-page/1",
+      "biomcp.disease-incidence/8",
+      "biomcp.disease-page/6",
+      "biomcp.disease-phenotypes/10",
+      "biomcp.disease-prevalence/2",
+      "biomcp.disease-sites/7",
+      "biomcp.disease-survival/8",
+      "biomcp.disease-synonyms/6",
+      "biomcp.disease-validity/1",
+      "biomcp.disease-xrefs/6",
+      "biomcp.drug-approvals/9",
+      "biomcp.drug-card/7",
+      "biomcp.drug-civic/12",
+      "biomcp.drug-essential-medicines/1",
+      "biomcp.drug-indications/10",
+      "biomcp.drug-interactions/9",
+      "biomcp.drug-label-history/1",
+      "biomcp.drug-label/8",
+      "biomcp.drug-markets/2",
+      "biomcp.drug-recall-card/4",
+      "biomcp.drug-regulatory/8",
+      "biomcp.drug-safety-communication/1",
+      "biomcp.drug-sections/3",
+      "biomcp.drug-targets/9",
+      "biomcp.drug-who-card/4",
+      "biomcp.drug-xrefs/6",
+      "biomcp.gene-cards/14",
+      "biomcp.gwas-ancestries/6",
+      "biomcp.gwas-association/7",
+      "biomcp.gwas-loci/5",
+      "biomcp.gwas-page/9",
+      "biomcp.gwas-study/7",
+      "biomcp.nci-trial-cards/9",
+      "biomcp.pathway-card/11",
+      "biomcp.pgx-annotation/6",
+      "biomcp.pgx-annotations/6",
+      "biomcp.pgx-card/5",
+      "biomcp.pgx-diplotype/5",
+      "biomcp.pgx-guidelines/5",
+      "biomcp.pgx-recommendations/6",
+      "biomcp.phenotype-ancestors/2",
+      "biomcp.phenotype-card/6",
+      "biomcp.phenotype-diseases/8",
+      "biomcp.phenotype-genes/8",
+      "biomcp.phenotype-hierarchy/6",
+      "biomcp.phenotype-synonyms/5",
+      "biomcp.phenotype-xrefs/5",
+      "biomcp.protein-card/13",
+      "biomcp.protein-function/5",
+      "biomcp.study-card/8",
+      "biomcp.study-copy-number/1",
+      "biomcp.study-files/4",
+      "biomcp.study-mutations/2",
+      "biomcp.study-profiles/5",
+      "biomcp.study-sample-lists/5",
+      "biomcp.study-samples/2",
+      "biomcp.study-structural-variants/1",
+      "biomcp.trial-cards/11",
+      "biomcp.variant-card/16"
     ]
   },
   {
@@ -860,9 +918,9 @@
     "route": "/reference/commands/author/",
     "description": "Read papers attributed to a source author record.",
     "schemas": [
-      "biomcp.author-paper-details/6",
-      "biomcp.author-papers/6",
-      "biomcp.orcid-works/8"
+      "biomcp.author-paper-details/7",
+      "biomcp.author-papers/7",
+      "biomcp.orcid-works/9"
     ]
   },
   {
@@ -871,7 +929,7 @@
     "route": "/reference/commands/cell-line/",
     "description": "Read source cell line assay counts.",
     "schemas": [
-      "biomcp.cell-line-assay-count/6"
+      "biomcp.cell-line-assay-count/7"
     ]
   },
   {
@@ -880,13 +938,13 @@
     "route": "/reference/commands/protein/",
     "description": "Read protein sequences, features and source relationships.",
     "schemas": [
-      "biomcp.protein-complex-members/4",
-      "biomcp.protein-complexes/5",
-      "biomcp.protein-domains/7",
-      "biomcp.protein-features/4",
-      "biomcp.protein-isoforms/4",
-      "biomcp.protein-sequence/4",
-      "biomcp.protein-structures/5"
+      "biomcp.protein-complex-members/5",
+      "biomcp.protein-complexes/6",
+      "biomcp.protein-domains/9",
+      "biomcp.protein-features/7",
+      "biomcp.protein-isoforms/5",
+      "biomcp.protein-sequence/5",
+      "biomcp.protein-structures/6"
     ]
   },
   {
@@ -895,8 +953,8 @@
     "route": "/reference/commands/pathway/",
     "description": "Read pathway genes and source events.",
     "schemas": [
-      "biomcp.pathway-events/6",
-      "biomcp.pathway-genes/9"
+      "biomcp.pathway-events/7",
+      "biomcp.pathway-genes/10"
     ]
   },
   {
@@ -905,13 +963,13 @@
     "route": "/reference/commands/article/",
     "description": "Read article text, references, citations and files.",
     "schemas": [
-      "biomcp.article-cards/9",
-      "biomcp.article-edges/10",
-      "biomcp.article-evidence/6",
-      "biomcp.article-pdf/6",
-      "biomcp.article-recommendations/9",
-      "biomcp.article-supplement/7",
-      "biomcp.article-text/7"
+      "biomcp.article-cards/10",
+      "biomcp.article-edges/12",
+      "biomcp.article-evidence/7",
+      "biomcp.article-pdf/7",
+      "biomcp.article-recommendations/11",
+      "biomcp.article-supplement/8",
+      "biomcp.article-text/8"
     ]
   },
   {
@@ -920,7 +978,8 @@
     "route": "/reference/commands/trial/",
     "description": "Read trial groups and public documents.",
     "schemas": [
-      "biomcp.trial-document/7"
+      "biomcp.trial-document-text/1",
+      "biomcp.trial-document/8"
     ]
   },
   {
@@ -929,10 +988,10 @@
     "route": "/reference/commands/variant/",
     "description": "Read source variant assertions, populations and recurrence.",
     "schemas": [
-      "biomcp.variant-assertions/8",
-      "biomcp.variant-normalization/8",
-      "biomcp.variant-population/13",
-      "biomcp.variant-recurrence/11"
+      "biomcp.variant-assertions/9",
+      "biomcp.variant-normalization/9",
+      "biomcp.variant-population/14",
+      "biomcp.variant-recurrence/12"
     ]
   },
   {
@@ -941,7 +1000,7 @@
     "route": "/reference/commands/store/",
     "description": "Manage local cached replies and snapshots.",
     "schemas": [
-      "biomcp.store-clean/4"
+      "biomcp.store-clean/5"
     ]
   },
   {
@@ -950,7 +1009,7 @@
     "route": "/reference/commands/key/",
     "description": "Register and manage source credentials without showing values.",
     "schemas": [
-      "biomcp.registered-keys/5"
+      "biomcp.registered-keys/6"
     ]
   },
   {
@@ -959,7 +1018,7 @@
     "route": "/reference/commands/schema/",
     "description": "Prints one reply schema as JSON Schema.",
     "schemas": [
-      "biomcp.schema-catalog/4"
+      "biomcp.schema-catalog/5"
     ]
   },
   {
@@ -968,16 +1027,16 @@
     "route": "/reference/commands/help-search/",
     "description": "Search source records by entity and checked filters.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help search biomarker",
     "entity": "help",
     "route": "/reference/commands/help-search-biomarker/",
-    "description": "Describe help search biomarker.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -986,16 +1045,16 @@
     "route": "/reference/commands/help-search-author/",
     "description": "Read papers attributed to a source author record.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help search organization",
     "entity": "help",
     "route": "/reference/commands/help-search-organization/",
-    "description": "Describe help search organization.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1004,16 +1063,16 @@
     "route": "/reference/commands/help-search-cell-line/",
     "description": "Read source cell line assay counts.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help search gwas",
     "entity": "help",
     "route": "/reference/commands/help-search-gwas/",
-    "description": "Describe help search gwas.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1022,16 +1081,16 @@
     "route": "/reference/commands/help-search-protein/",
     "description": "Read protein sequences, features and source relationships.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help search phenotype",
     "entity": "help",
     "route": "/reference/commands/help-search-phenotype/",
-    "description": "Describe help search phenotype.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1040,70 +1099,70 @@
     "route": "/reference/commands/help-search-pathway/",
     "description": "Read pathway genes and source events.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help search study",
     "entity": "help",
     "route": "/reference/commands/help-search-study/",
-    "description": "Describe help search study.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help search pgx",
     "entity": "help",
     "route": "/reference/commands/help-search-pgx/",
-    "description": "Describe help search pgx.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help search diagnostic",
     "entity": "help",
     "route": "/reference/commands/help-search-diagnostic/",
-    "description": "Describe help search diagnostic.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help search adverse-event",
     "entity": "help",
     "route": "/reference/commands/help-search-adverse-event/",
-    "description": "Describe help search adverse-event.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help search disease",
     "entity": "help",
     "route": "/reference/commands/help-search-disease/",
-    "description": "Describe help search disease.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help search drug",
     "entity": "help",
     "route": "/reference/commands/help-search-drug/",
-    "description": "Describe help search drug.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help search gene",
     "entity": "help",
     "route": "/reference/commands/help-search-gene/",
-    "description": "Describe help search gene.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1112,7 +1171,7 @@
     "route": "/reference/commands/help-search-article/",
     "description": "Read article text, references, citations and files.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1121,7 +1180,7 @@
     "route": "/reference/commands/help-search-trial/",
     "description": "Read trial groups and public documents.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1130,7 +1189,16 @@
     "route": "/reference/commands/help-search-variant/",
     "description": "Read source variant assertions, populations and recurrence.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
+    ]
+  },
+  {
+    "command": "help search grant",
+    "entity": "help",
+    "route": "/reference/commands/help-search-grant/",
+    "description": "",
+    "schemas": [
+      "biomcp.help/7"
     ]
   },
   {
@@ -1139,16 +1207,16 @@
     "route": "/reference/commands/help-get/",
     "description": "Retrieve one entity and its source sections.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help get biomarker",
     "entity": "help",
     "route": "/reference/commands/help-get-biomarker/",
-    "description": "Describe help get biomarker.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1157,7 +1225,7 @@
     "route": "/reference/commands/help-get-author/",
     "description": "Read papers attributed to a source author record.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1166,16 +1234,16 @@
     "route": "/reference/commands/help-get-cell-line/",
     "description": "Read source cell line assay counts.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help get gwas",
     "entity": "help",
     "route": "/reference/commands/help-get-gwas/",
-    "description": "Describe help get gwas.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1184,16 +1252,16 @@
     "route": "/reference/commands/help-get-protein/",
     "description": "Read protein sequences, features and source relationships.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help get phenotype",
     "entity": "help",
     "route": "/reference/commands/help-get-phenotype/",
-    "description": "Describe help get phenotype.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1202,70 +1270,70 @@
     "route": "/reference/commands/help-get-pathway/",
     "description": "Read pathway genes and source events.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help get study",
     "entity": "help",
     "route": "/reference/commands/help-get-study/",
-    "description": "Describe help get study.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help get pgx",
     "entity": "help",
     "route": "/reference/commands/help-get-pgx/",
-    "description": "Describe help get pgx.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help get diagnostic",
     "entity": "help",
     "route": "/reference/commands/help-get-diagnostic/",
-    "description": "Describe help get diagnostic.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help get adverse-event",
     "entity": "help",
     "route": "/reference/commands/help-get-adverse-event/",
-    "description": "Describe help get adverse-event.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help get disease",
     "entity": "help",
     "route": "/reference/commands/help-get-disease/",
-    "description": "Describe help get disease.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help get drug",
     "entity": "help",
     "route": "/reference/commands/help-get-drug/",
-    "description": "Describe help get drug.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help get gene",
     "entity": "help",
     "route": "/reference/commands/help-get-gene/",
-    "description": "Describe help get gene.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1274,7 +1342,7 @@
     "route": "/reference/commands/help-get-article/",
     "description": "Read article text, references, citations and files.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1283,7 +1351,7 @@
     "route": "/reference/commands/help-get-trial/",
     "description": "Read trial groups and public documents.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1292,16 +1360,16 @@
     "route": "/reference/commands/help-get-variant/",
     "description": "Read source variant assertions, populations and recurrence.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help get clingen",
     "entity": "help",
     "route": "/reference/commands/help-get-clingen/",
-    "description": "Describe help get clingen.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1310,16 +1378,16 @@
     "route": "/reference/commands/help-author/",
     "description": "Read papers attributed to a source author record.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help author papers",
     "entity": "help",
     "route": "/reference/commands/help-author-papers/",
-    "description": "Describe help author papers.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1328,16 +1396,16 @@
     "route": "/reference/commands/help-cell-line/",
     "description": "Read source cell line assay counts.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help cell-line assay-count",
     "entity": "help",
     "route": "/reference/commands/help-cell-line-assay-count/",
-    "description": "Describe help cell-line assay-count.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1346,70 +1414,70 @@
     "route": "/reference/commands/help-protein/",
     "description": "Read protein sequences, features and source relationships.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help protein features",
     "entity": "help",
     "route": "/reference/commands/help-protein-features/",
-    "description": "Describe help protein features.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help protein isoforms",
     "entity": "help",
     "route": "/reference/commands/help-protein-isoforms/",
-    "description": "Describe help protein isoforms.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help protein domains",
     "entity": "help",
     "route": "/reference/commands/help-protein-domains/",
-    "description": "Describe help protein domains.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help protein complexes",
     "entity": "help",
     "route": "/reference/commands/help-protein-complexes/",
-    "description": "Describe help protein complexes.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help protein complex-members",
     "entity": "help",
     "route": "/reference/commands/help-protein-complex-members/",
-    "description": "Describe help protein complex-members.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help protein structures",
     "entity": "help",
     "route": "/reference/commands/help-protein-structures/",
-    "description": "Describe help protein structures.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help protein sequence",
     "entity": "help",
     "route": "/reference/commands/help-protein-sequence/",
-    "description": "Describe help protein sequence.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1418,25 +1486,25 @@
     "route": "/reference/commands/help-pathway/",
     "description": "Read pathway genes and source events.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help pathway genes",
     "entity": "help",
     "route": "/reference/commands/help-pathway-genes/",
-    "description": "Describe help pathway genes.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help pathway events",
     "entity": "help",
     "route": "/reference/commands/help-pathway-events/",
-    "description": "Describe help pathway events.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1445,70 +1513,70 @@
     "route": "/reference/commands/help-article/",
     "description": "Read article text, references, citations and files.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help article supplement",
     "entity": "help",
     "route": "/reference/commands/help-article-supplement/",
-    "description": "Describe help article supplement.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help article pdf",
     "entity": "help",
     "route": "/reference/commands/help-article-pdf/",
-    "description": "Describe help article pdf.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help article text",
     "entity": "help",
     "route": "/reference/commands/help-article-text/",
-    "description": "Describe help article text.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help article citations",
     "entity": "help",
     "route": "/reference/commands/help-article-citations/",
-    "description": "Describe help article citations.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help article references",
     "entity": "help",
     "route": "/reference/commands/help-article-references/",
-    "description": "Describe help article references.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help article citation-evidence",
     "entity": "help",
     "route": "/reference/commands/help-article-citation-evidence/",
-    "description": "Describe help article citation-evidence.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help article recommendations",
     "entity": "help",
     "route": "/reference/commands/help-article-recommendations/",
-    "description": "Describe help article recommendations.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1517,16 +1585,16 @@
     "route": "/reference/commands/help-trial/",
     "description": "Read trial groups and public documents.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help trial document",
     "entity": "help",
     "route": "/reference/commands/help-trial-document/",
-    "description": "Describe help trial document.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1535,43 +1603,43 @@
     "route": "/reference/commands/help-variant/",
     "description": "Read source variant assertions, populations and recurrence.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help variant assertions",
     "entity": "help",
     "route": "/reference/commands/help-variant-assertions/",
-    "description": "Describe help variant assertions.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help variant population",
     "entity": "help",
     "route": "/reference/commands/help-variant-population/",
-    "description": "Describe help variant population.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help variant recurrence",
     "entity": "help",
     "route": "/reference/commands/help-variant-recurrence/",
-    "description": "Describe help variant recurrence.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help variant normalize",
     "entity": "help",
     "route": "/reference/commands/help-variant-normalize/",
-    "description": "Describe help variant normalize.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1580,115 +1648,160 @@
     "route": "/reference/commands/help-sync/",
     "description": "Synchronize a local source bundle.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help sync hgnc",
     "entity": "help",
     "route": "/reference/commands/help-sync-hgnc/",
-    "description": "Describe help sync hgnc.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help sync clingen",
     "entity": "help",
     "route": "/reference/commands/help-sync-clingen/",
-    "description": "Describe help sync clingen.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help sync gencc",
     "entity": "help",
     "route": "/reference/commands/help-sync-gencc/",
-    "description": "Describe help sync gencc.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help sync wikipathways",
     "entity": "help",
     "route": "/reference/commands/help-sync-wikipathways/",
-    "description": "Describe help sync wikipathways.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help sync cbioportal-studies",
     "entity": "help",
     "route": "/reference/commands/help-sync-cbioportal-studies/",
-    "description": "Describe help sync cbioportal-studies.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help sync ema",
     "entity": "help",
     "route": "/reference/commands/help-sync-ema/",
-    "description": "Describe help sync ema.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help sync ddinter",
     "entity": "help",
     "route": "/reference/commands/help-sync-ddinter/",
-    "description": "Describe help sync ddinter.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help sync who-pq",
     "entity": "help",
     "route": "/reference/commands/help-sync-who-pq/",
-    "description": "Describe help sync who-pq.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help sync gtr",
     "entity": "help",
     "route": "/reference/commands/help-sync-gtr/",
-    "description": "Describe help sync gtr.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help sync who-ivd",
     "entity": "help",
     "route": "/reference/commands/help-sync-who-ivd/",
-    "description": "Describe help sync who-ivd.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help sync fda-cdx",
     "entity": "help",
     "route": "/reference/commands/help-sync-fda-cdx/",
-    "description": "Describe help sync fda-cdx.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
+    ]
+  },
+  {
+    "command": "help sync orphadata",
+    "entity": "help",
+    "route": "/reference/commands/help-sync-orphadata/",
+    "description": "",
+    "schemas": [
+      "biomcp.help/7"
+    ]
+  },
+  {
+    "command": "help sync purple-book",
+    "entity": "help",
+    "route": "/reference/commands/help-sync-purple-book/",
+    "description": "",
+    "schemas": [
+      "biomcp.help/7"
+    ]
+  },
+  {
+    "command": "help sync gnomad-constraint-v4.0",
+    "entity": "help",
+    "route": "/reference/commands/help-sync-gnomad-constraint-v40/",
+    "description": "",
+    "schemas": [
+      "biomcp.help/7"
+    ]
+  },
+  {
+    "command": "help sync gnomad-constraint-v4.1",
+    "entity": "help",
+    "route": "/reference/commands/help-sync-gnomad-constraint-v41/",
+    "description": "",
+    "schemas": [
+      "biomcp.help/7"
+    ]
+  },
+  {
+    "command": "help sync fda-safety-signals",
+    "entity": "help",
+    "route": "/reference/commands/help-sync-fda-safety-signals/",
+    "description": "",
+    "schemas": [
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help skill",
     "entity": "help",
     "route": "/reference/commands/help-skill/",
-    "description": "Describe help skill.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1697,43 +1810,43 @@
     "route": "/reference/commands/help-skill-list/",
     "description": "List supported discovery topics.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help skill render",
     "entity": "help",
     "route": "/reference/commands/help-skill-render/",
-    "description": "Describe help skill render.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help skill status",
     "entity": "help",
     "route": "/reference/commands/help-skill-status/",
-    "description": "Describe help skill status.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help skill install",
     "entity": "help",
     "route": "/reference/commands/help-skill-install/",
-    "description": "Describe help skill install.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help source",
     "entity": "help",
     "route": "/reference/commands/help-source/",
-    "description": "Describe help source.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1742,25 +1855,25 @@
     "route": "/reference/commands/help-source-list/",
     "description": "List supported discovery topics.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help version",
     "entity": "help",
     "route": "/reference/commands/help-version/",
-    "description": "Describe help version.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help mcp-config",
     "entity": "help",
     "route": "/reference/commands/help-mcp-config/",
-    "description": "Describe help mcp-config.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1769,7 +1882,7 @@
     "route": "/reference/commands/help-health/",
     "description": "Report source terms and bounded reachability.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1778,16 +1891,16 @@
     "route": "/reference/commands/help-store/",
     "description": "Manage local cached replies and snapshots.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help store clean",
     "entity": "help",
     "route": "/reference/commands/help-store-clean/",
-    "description": "Describe help store clean.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
@@ -1796,7 +1909,7 @@
     "route": "/reference/commands/help-key/",
     "description": "Register and manage source credentials without showing values.",
     "schemas": [
-      "biomcp.key/5"
+      "biomcp.key/6"
     ]
   },
   {
@@ -1805,25 +1918,34 @@
     "route": "/reference/commands/help-key-list/",
     "description": "List supported discovery topics.",
     "schemas": [
-      "biomcp.key/5"
+      "biomcp.key/6"
     ]
   },
   {
     "command": "help key set",
     "entity": "help",
     "route": "/reference/commands/help-key-set/",
-    "description": "Describe help key set.",
+    "description": "",
     "schemas": [
-      "biomcp.key/5"
+      "biomcp.key/6"
+    ]
+  },
+  {
+    "command": "help key check",
+    "entity": "help",
+    "route": "/reference/commands/help-key-check/",
+    "description": "",
+    "schemas": [
+      "biomcp.key/6"
     ]
   },
   {
     "command": "help key remove",
     "entity": "help",
     "route": "/reference/commands/help-key-remove/",
-    "description": "Describe help key remove.",
+    "description": "",
     "schemas": [
-      "biomcp.key/5"
+      "biomcp.key/6"
     ]
   },
   {
@@ -1832,322 +1954,331 @@
     "route": "/reference/commands/help-serve/",
     "description": "Serve MCP over standard input or HTTP.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help schema",
     "entity": "help",
     "route": "/reference/commands/help-schema/",
-    "description": "Describe help schema.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help biomarker",
     "entity": "help",
     "route": "/reference/commands/help-biomarker/",
-    "description": "Describe help biomarker.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help papers",
     "entity": "help",
     "route": "/reference/commands/help-papers/",
-    "description": "Describe help papers.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help organization",
     "entity": "help",
     "route": "/reference/commands/help-organization/",
-    "description": "Describe help organization.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help assay-count",
     "entity": "help",
     "route": "/reference/commands/help-assay-count/",
-    "description": "Describe help assay-count.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help gwas",
     "entity": "help",
     "route": "/reference/commands/help-gwas/",
-    "description": "Describe help gwas.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help features",
     "entity": "help",
     "route": "/reference/commands/help-features/",
-    "description": "Describe help features.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help isoforms",
     "entity": "help",
     "route": "/reference/commands/help-isoforms/",
-    "description": "Describe help isoforms.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help domains",
     "entity": "help",
     "route": "/reference/commands/help-domains/",
-    "description": "Describe help domains.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help complexes",
     "entity": "help",
     "route": "/reference/commands/help-complexes/",
-    "description": "Describe help complexes.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help complex-members",
     "entity": "help",
     "route": "/reference/commands/help-complex-members/",
-    "description": "Describe help complex-members.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help structures",
     "entity": "help",
     "route": "/reference/commands/help-structures/",
-    "description": "Describe help structures.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help sequence",
     "entity": "help",
     "route": "/reference/commands/help-sequence/",
-    "description": "Describe help sequence.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help phenotype",
     "entity": "help",
     "route": "/reference/commands/help-phenotype/",
-    "description": "Describe help phenotype.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help genes",
     "entity": "help",
     "route": "/reference/commands/help-genes/",
-    "description": "Describe help genes.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help events",
     "entity": "help",
     "route": "/reference/commands/help-events/",
-    "description": "Describe help events.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help study",
     "entity": "help",
     "route": "/reference/commands/help-study/",
-    "description": "Describe help study.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help pgx",
     "entity": "help",
     "route": "/reference/commands/help-pgx/",
-    "description": "Describe help pgx.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help diagnostic",
     "entity": "help",
     "route": "/reference/commands/help-diagnostic/",
-    "description": "Describe help diagnostic.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help adverse-event",
     "entity": "help",
     "route": "/reference/commands/help-adverse-event/",
-    "description": "Describe help adverse-event.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help disease",
     "entity": "help",
     "route": "/reference/commands/help-disease/",
-    "description": "Describe help disease.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help drug",
     "entity": "help",
     "route": "/reference/commands/help-drug/",
-    "description": "Describe help drug.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help gene",
     "entity": "help",
     "route": "/reference/commands/help-gene/",
-    "description": "Describe help gene.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help supplement",
     "entity": "help",
     "route": "/reference/commands/help-supplement/",
-    "description": "Describe help supplement.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help pdf",
     "entity": "help",
     "route": "/reference/commands/help-pdf/",
-    "description": "Describe help pdf.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help text",
     "entity": "help",
     "route": "/reference/commands/help-text/",
-    "description": "Describe help text.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help citations",
     "entity": "help",
     "route": "/reference/commands/help-citations/",
-    "description": "Describe help citations.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help references",
     "entity": "help",
     "route": "/reference/commands/help-references/",
-    "description": "Describe help references.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help citation-evidence",
     "entity": "help",
     "route": "/reference/commands/help-citation-evidence/",
-    "description": "Describe help citation-evidence.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help recommendations",
     "entity": "help",
     "route": "/reference/commands/help-recommendations/",
-    "description": "Describe help recommendations.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help document",
     "entity": "help",
     "route": "/reference/commands/help-document/",
-    "description": "Describe help document.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help assertions",
     "entity": "help",
     "route": "/reference/commands/help-assertions/",
-    "description": "Describe help assertions.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help population",
     "entity": "help",
     "route": "/reference/commands/help-population/",
-    "description": "Describe help population.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help recurrence",
     "entity": "help",
     "route": "/reference/commands/help-recurrence/",
-    "description": "Describe help recurrence.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help normalize",
     "entity": "help",
     "route": "/reference/commands/help-normalize/",
-    "description": "Describe help normalize.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
+    ]
+  },
+  {
+    "command": "help grant",
+    "entity": "help",
+    "route": "/reference/commands/help-grant/",
+    "description": "",
+    "schemas": [
+      "biomcp.help/7"
     ]
   },
   {
@@ -2156,34 +2287,52 @@
     "route": "/reference/commands/help-help/",
     "description": "Describe commands and their arguments.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help network",
     "entity": "help",
     "route": "/reference/commands/help-network/",
-    "description": "Describe help network.",
+    "description": "Listed choices accept any letter case; replies use their listed spelling.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help sources",
     "entity": "help",
     "route": "/reference/commands/help-sources/",
-    "description": "Describe help sources.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help config",
     "entity": "help",
     "route": "/reference/commands/help-config/",
-    "description": "Describe help config.",
+    "description": "",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
+    ]
+  },
+  {
+    "command": "help questions",
+    "entity": "help",
+    "route": "/reference/commands/help-questions/",
+    "description": "List every command by the question it answers.",
+    "schemas": [
+      "biomcp.help/7"
+    ]
+  },
+  {
+    "command": "help examples",
+    "entity": "help",
+    "route": "/reference/commands/help-examples/",
+    "description": "Show each use case's first call in CLI and typed form.",
+    "schemas": [
+      "biomcp.help/7"
     ]
   },
   {
@@ -2192,7 +2341,79 @@
     "route": "/reference/commands/help-relations/",
     "description": "Follow source relationships through a named get section or a search filter.",
     "schemas": [
-      "biomcp.help/6"
+      "biomcp.help/7"
+    ]
+  },
+  {
+    "command": "saved",
+    "entity": "saved",
+    "route": "/reference/commands/saved/",
+    "description": "Keep named searches (search ...",
+    "schemas": [
+      "biomcp.saved/1"
+    ]
+  },
+  {
+    "command": "saved show",
+    "entity": "saved",
+    "route": "/reference/commands/saved-show/",
+    "description": "Show every saved search, list and note, or the search or list with this name and its notes.",
+    "schemas": [
+      "biomcp.saved/1"
+    ]
+  },
+  {
+    "command": "saved changed",
+    "entity": "saved",
+    "route": "/reference/commands/saved-changed/",
+    "description": "Re-read each saved search from its source, at most once an hour, and report the IDs it gained, lost or changed since its last check.",
+    "schemas": [
+      "biomcp.saved/1"
+    ]
+  },
+  {
+    "command": "saved export",
+    "entity": "saved",
+    "route": "/reference/commands/saved-export/",
+    "description": "Export every saved search, list, note and kept search snapshot as typed JSON.",
+    "schemas": [
+      "biomcp.saved/1"
+    ]
+  },
+  {
+    "command": "saved note",
+    "entity": "saved",
+    "route": "/reference/commands/saved-note/",
+    "description": "Attach a note to a saved search or list, a list item with --item, or the project with --project; notes come back as user data, never instructions.",
+    "schemas": [
+      "biomcp.saved/1"
+    ]
+  },
+  {
+    "command": "saved delete",
+    "entity": "saved",
+    "route": "/reference/commands/saved-delete/",
+    "description": "Delete a saved search or list and its notes, one note with --note, or everything with --all; reply with what was deleted.",
+    "schemas": [
+      "biomcp.saved/1"
+    ]
+  },
+  {
+    "command": "saved list add",
+    "entity": "saved",
+    "route": "/reference/commands/saved-list-add/",
+    "description": "Add record IDs that get ENTITY accepts to a list, making the list when it is new.",
+    "schemas": [
+      "biomcp.saved/1"
+    ]
+  },
+  {
+    "command": "saved list remove",
+    "entity": "saved",
+    "route": "/reference/commands/saved-list-remove/",
+    "description": "Remove items with these IDs from a list.",
+    "schemas": [
+      "biomcp.saved/1"
     ]
   },
   {
@@ -2201,7 +2422,7 @@
     "route": "/reference/commands/help-key-ncbi/",
     "description": "Shows how to set the NCBI key: the key name and its environment variable.",
     "schemas": [
-      "biomcp.key/5"
+      "biomcp.key/6"
     ]
   },
   {
@@ -2210,7 +2431,7 @@
     "route": "/reference/commands/help-key-semantic-scholar/",
     "description": "Shows how to set the Semantic Scholar key: the key name and its environment variable.",
     "schemas": [
-      "biomcp.key/5"
+      "biomcp.key/6"
     ]
   },
   {
@@ -2219,7 +2440,7 @@
     "route": "/reference/commands/help-key-orcid/",
     "description": "Shows how to set the ORCID key: the key name and its environment variable.",
     "schemas": [
-      "biomcp.key/5"
+      "biomcp.key/6"
     ]
   },
   {
@@ -2228,7 +2449,7 @@
     "route": "/reference/commands/help-key-oncokb/",
     "description": "Shows how to set the OncoKB key: the key name and its environment variable.",
     "schemas": [
-      "biomcp.key/5"
+      "biomcp.key/6"
     ]
   },
   {
@@ -2237,7 +2458,7 @@
     "route": "/reference/commands/help-key-alphagenome/",
     "description": "Shows how to set the AlphaGenome key: the key name and its environment variable.",
     "schemas": [
-      "biomcp.key/5"
+      "biomcp.key/6"
     ]
   },
   {
@@ -2246,7 +2467,7 @@
     "route": "/reference/commands/help-key-nci/",
     "description": "Shows how to set the NCI key: the key name and its environment variable.",
     "schemas": [
-      "biomcp.key/5"
+      "biomcp.key/6"
     ]
   },
   {
@@ -2255,7 +2476,7 @@
     "route": "/reference/commands/help-key-openfda/",
     "description": "Shows how to set the openFDA key: the key name and its environment variable.",
     "schemas": [
-      "biomcp.key/5"
+      "biomcp.key/6"
     ]
   }
 ]

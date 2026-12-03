@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article recommendations
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp article recommendations` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists papers that Semantic Scholar recommends from one or more seed papers. This page lists its arguments, examples and reply.
@@ -15,6 +15,8 @@ verified: 2026-11-09
 The program's help describes it:
 
 > Get related research article recommendations. Sources: semantic-scholar.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit and --offset.
 
 ## Usage
 
@@ -26,11 +28,11 @@ biomcp article recommendations [OPTIONS] <seeds...>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--limit` | integer | no | min 1, max 100 |  | Maximum recommendations requested, in source order. Value form: integer. Example: --limit 5. Command sources: semantic-scholar; source restrictions in the field description apply. |
-| `--negative` | array | no | max 10 |  | Up to ten negative paper identities. Value form: repeatable values (repeat the flag). Example: --negative 33433946. Command sources: semantic-scholar; source restrictions in the field description apply. |
-| `--offset` | integer | no | min 0 |  | Number of stored recommendations to skip. Value form: integer. Example: --offset 1. Command sources: semantic-scholar; source restrictions in the field description apply. |
-| `--pool` | string | no |  |  | Fixed recommendation pool. Value form: string. Example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). Command sources: semantic-scholar; source restrictions in the field description apply. |
-| `seeds` (position 1) | array | yes | min 1, max 10 |  | One to ten positive paper identities. |
+| `--limit` | integer | no | min 1, max 100 |  | Maximum recommendations requested, in source order. Value form: integer; example: --limit 5. |
+| `--negative` | array | no | max 10 |  | Up to ten negative paper identities. Value form: repeatable values (repeat the flag); example: --negative 33433946. |
+| `--offset` | integer | no | min 0 |  | Number of stored recommendations to skip. Value form: integer; example: --offset 1. |
+| `--pool` | string | no |  |  | Fixed recommendation pool. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `seeds` (position 1) | array | yes | min 1, max 10 |  | One to ten positive paper identities. Form: article recommendations SEEDS...; not --seeds. |
 
 ## Examples
 
@@ -50,7 +52,7 @@ biomcp article recommendations 34096690 --limit 5 --offset 1
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.article-recommendations/9`](/reference/schemas/biomcp-article-recommendations-9/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.article-recommendations/11`](/reference/schemas/biomcp-article-recommendations-11/), whose page lists its fields.
 
 ## Next
 

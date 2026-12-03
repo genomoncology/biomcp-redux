@@ -110,7 +110,7 @@ const cell = (s) => esc(s).replace(/\|/g, '\\|').replace(/\n+/g, ' ');
 const code = (s) => '`' + String(s).replace(/`/g, "'") + '`';
 const words = (c) => c.command.filter((w) => !/^[<[]/.test(w));
 const name = (c) => words(c).join(' ');
-const slug = (c) => words(c).join('-');
+const slug = (c) => words(c).join('-').replaceAll('.', '');
 const route = (c) => `/reference/commands/${slug(c)}/`;
 const quote = (a) => (/^[A-Za-z0-9_.:\/@=,+-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`);
 const fm = (o) => `---\n${YAML.stringify({ ...o, kind: 'reference', verified: VERIFIED }).trim()}\n---\n\n`;
@@ -446,7 +446,7 @@ for (const c of [...help, ...topics]) {
     '',
     'The program\'s help describes it:',
     '',
-    ...esc(c.description).split('\n').map((l) => `> ${l}`),
+    ...esc(c.description).split('\n').map((l) => `> ${l}`.trimEnd()),
     '',
     '## Usage',
     '',
@@ -491,7 +491,7 @@ for (const c of [...help, ...topics]) {
     lines.push('## Reply', '', `The reply is one JSON object. ${replies.length > 1 ? 'Its schema is one of' : 'Its schema is'} ${replies.map((id) => `[${code(id)}](${schemaRoute(id)})`).join(', ')}, whose page lists its fields.`, '');
   }
   const e = ENTITY_OF(c);
-  lines.push('## Next', '', entities.includes(e) ? `The [${e} guide](/user-guide/${e}/) shows every ${e} command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.` : TASK_GUIDE(c) ?? `The [commands index](/reference/commands/) lists every command.`);
+  lines.push('## Next', '', fs.existsSync(path.resolve('src/content/docs/user-guide', `${e}.mdx`)) ? `The [${e} guide](/user-guide/${e}/) shows every ${e} command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.` : TASK_GUIDE(c) ?? `The [commands index](/reference/commands/) lists every command.`);
   write(`commands/${slug(c)}.md`, lines.join('\n'));
 }
 

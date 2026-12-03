@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: pathway
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp pathway` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It read pathway genes and source events. This page lists its examples and reply.
@@ -32,7 +32,7 @@ biomcp pathway genes R-HSA-5673001
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.pathway-events/6`](/reference/schemas/biomcp-pathway-events-6/), [`biomcp.pathway-genes/9`](/reference/schemas/biomcp-pathway-genes-9/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.pathway-events/7`](/reference/schemas/biomcp-pathway-events-7/), [`biomcp.pathway-genes/10`](/reference/schemas/biomcp-pathway-genes-10/), whose page lists its fields.
 
 ## Next
 

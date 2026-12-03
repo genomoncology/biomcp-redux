@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: cbioportal
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 import Example from '../../../components/Example.astro';
@@ -26,11 +26,9 @@ cBioPortal is one of the data sources of BioMCP 1.0.0, the command-line tool and
 
 ## Example
 
-The command pipes the reply through `jq` to keep its `status`, the state of each source it asked, and a few fields of the result. Leave out the `jq` step to see the whole reply.
+The command pipes the reply through `jq` to show selected fields. Leave out the `jq` step to see the whole reply.
 
 <Example id="src-cbioportal" />
-
-The source did not answer this run, so the reply's status is `failed` and BioMCP exits with code 4. [Limits](#limits) says what the source needs.
 
 ## Commands
 
@@ -49,7 +47,7 @@ These commands read cBioPortal as part of their reply. They do not take `--sourc
 
 ## Limits
 
-BioMCP reads a local copy, current as of your last `biomcp sync cbioportal-studies`. Until the bundle exists, the source state is `syncing` and the reply names the sync command. BioMCP returns study metadata only and downloads no study data files.
+BioMCP reads a local copy, current as of your last `biomcp sync cbioportal-studies`. A live first read tries to fetch a missing catalog. If that fails, the reply offers the sync command. BioMCP returns study metadata only and downloads no study data files.
 
 ## Turn it off
 

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search cell-line
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp search cell-line` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds cell lines by name in Cellosaurus. This page lists its arguments, examples and reply.
@@ -15,6 +15,8 @@ verified: 2026-11-09
 The program's help describes it:
 
 > Search cell lines by name or identifier. Sources: cellosaurus.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit and --offset.
 
 ## Usage
 
@@ -26,15 +28,15 @@ biomcp search cell-line [OPTIONS] [query]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--disease` | string | no |  |  | Cellosaurus disease: NCIt name or ID (for example Melanoma or C3224). Value form: string. Example: --disease Melanoma. Command sources: cellosaurus; source restrictions in the field description apply. |
-| `--exclude-derived` | boolean | no |  |  | Leave out lines derived from a parent line; needs another search term. Value form: boolean. Example: --exclude-derived. Command sources: cellosaurus; source restrictions in the field description apply. |
-| `--gene` | string | no |  |  | Cellosaurus variation gene, as the source writes it (for example KRAS). Value form: string. Example: --gene KRAS. Command sources: cellosaurus; source restrictions in the field description apply. |
-| `--limit` | integer | no | min 1, max 25 |  | Source page size. Value form: integer. Example: --limit 25. Command sources: cellosaurus; source restrictions in the field description apply. |
-| `--mutation` | string | no |  |  | Cellosaurus variation text, as the source writes it (for example p.Gly12Asp). Value form: string. Example: --mutation p.Gly12Asp. Command sources: cellosaurus; source restrictions in the field description apply. |
-| `--offset` | integer | no | min 0 |  | Source start offset. Value form: integer. Example: --offset 0. Command sources: cellosaurus; source restrictions in the field description apply. |
-| `--protein` | string | no |  |  | Protein change, sent in the source's spelling (G12D is sent as p.Gly12Asp). Value form: string. Example: --protein G12D. Command sources: cellosaurus; source restrictions in the field description apply. |
-| `--species` | string | no |  |  | Cellosaurus species: NCBI Taxonomy name or ID (for example Homo sapiens or 9606). Value form: string. Example: --species 'Homo sapiens'. Command sources: cellosaurus; source restrictions in the field description apply. |
-| `query` (position 1) | string | no |  |  | Exact source query from the positional argument. |
+| `--disease` | string | no |  |  | Cellosaurus disease: NCIt name or ID, such as Melanoma or C3224 (melanoma); a name matches as a phrase, without narrower NCIt diseases. Value form: string; example: --disease Melanoma. |
+| `--exclude-derived` | boolean | no |  |  | Leave out lines derived from a parent line; needs another search term. Value form: boolean; example: --exclude-derived. |
+| `--gene` | string | no |  |  | Cellosaurus variation gene, as the source writes it (for example KRAS). Value form: string; example: --gene KRAS. |
+| `--limit` | integer | no | min 1, max 25 |  | Source page size. Value form: integer; example: --limit 25. |
+| `--mutation` | string | no |  |  | Cellosaurus variation text, as the source writes it (for example p.Gly12Asp). Value form: string; example: --mutation p.Gly12Asp. |
+| `--offset` | integer | no | min 0 |  | Source start offset. Value form: integer; example: --offset 0. |
+| `--protein` | string | no |  |  | Protein change, sent in the source's spelling (G12D is sent as p.Gly12Asp). Value form: string; example: --protein G12D. |
+| `--species` | string | no |  |  | Cellosaurus species: NCBI Taxonomy name or ID (for example Homo sapiens or 9606). Value form: string; example: --species 'Homo sapiens'. |
+| `query` (position 1) | string | no |  |  | Exact source query from the positional argument. Form: search cell-line QUERY; not --query. |
 
 ## Examples
 
@@ -76,7 +78,7 @@ biomcp search cell-line --gene KRAS --mutation p.Gly12Asp
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.cell-line-filtered-page/1`](/reference/schemas/biomcp-cell-line-filtered-page-1/), [`biomcp.cell-line-page/7`](/reference/schemas/biomcp-cell-line-page-7/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.cell-line-filtered-page/2`](/reference/schemas/biomcp-cell-line-filtered-page-2/), [`biomcp.cell-line-page/8`](/reference/schemas/biomcp-cell-line-page-8/), whose page lists its fields.
 
 ## Next
 

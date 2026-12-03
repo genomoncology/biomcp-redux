@@ -7,7 +7,7 @@ description: Run `biomcp get variant RSID`. An rsID can name several alternate
 goal: "Answer: Which gene and alleles does an rsID belong to?"
 reader: Someone who searched for this question
 kind: answer
-verified: 2026-10-27
+verified: 2026-12-03
 sidebar:
   hidden: true
 pagefind: true
@@ -25,9 +25,9 @@ BioMCP 1.0.0 is a command-line tool and MCP server that reads biomedical data so
 
 | Field | In this run | Meaning |
 | --- | --- | --- |
-| `ids` | `["rs113488022"]` | The identifiers of one candidate allele: the rsID, and a ClinVar ID when ClinVar has the allele. |
+| `ids` | `["rs113488022","CA16602736"]` | The identifiers of one candidate allele: the rsID, and a ClinVar ID when ClinVar has the allele. |
 | `genes` | `["BRAF"]` | The gene the allele lies in. |
-| `hgvs` | `["chr7:g.140453136A>G"]` | The allele's genomic HGVS on GRCh37 (chr7). |
+| `hgvs` | `["chr7:g.140753336A>G"]` | The allele's genomic HGVS on GRCh37 (chr7). |
 
 ## Why it works
 
@@ -42,4 +42,4 @@ The HGVS here is on the build MyVariant.info used, GRCh37. `biomcp variant norma
 - [Look up a variant](/how-to/annotate-variants/)
 - [biomcp get variant](/reference/commands/get-variant/)
 
-Verified on 2026-10-27 with BioMCP 1.0.0.
+Verified on 2026-12-03 with BioMCP 1.0.0.

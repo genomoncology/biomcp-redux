@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: mydisease
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 import Example from '../../../components/Example.astro';
@@ -25,7 +25,7 @@ MyDisease.info is one of the data sources of BioMCP 1.0.0, the command-line tool
 
 ## Example
 
-The command pipes the reply through `jq` to keep its `status`, the state of each source it asked, and a few fields of the result. Leave out the `jq` step to see the whole reply.
+The command pipes the reply through `jq` to show selected fields. Leave out the `jq` step to see the whole reply.
 
 <Example id="src-mydisease" />
 
@@ -35,7 +35,6 @@ Pick this source with `--source mydisease` on these commands:
 
 | Command | Description |
 | --- | --- |
-| [`biomcp search disease`](/reference/commands/search-disease/) | Finds disease concepts by text, or lists SEER cancer sites. |
 | [`biomcp get disease`](/reference/commands/get-disease/) | Reads one disease concept or SEER cancer site, and optionally a section such as its genes or incidence. |
 
 These commands read MyDisease.info as part of their reply. They do not take `--source mydisease`:

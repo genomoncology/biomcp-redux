@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: source list
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp source list` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It list the source names a hosted request may leave out. This page lists its examples and reply.
@@ -32,7 +32,7 @@ biomcp source list
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.switchable-sources/1`](/reference/schemas/biomcp-switchable-sources-1/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.switchable-sources/2`](/reference/schemas/biomcp-switchable-sources-2/), whose page lists its fields.
 
 ## Next
 

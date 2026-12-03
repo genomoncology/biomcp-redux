@@ -5,14 +5,14 @@ description: "Every BioMCP 0.9 command and what BioMCP 1.0.0 does with it:
 goal: Find what happened to one 0.9 command or option in BioMCP 1.0.
 reader: A BioMCP 0.9 user moving scripts or agents to 1.0
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 This map lists 110 BioMCP 0.9 commands and their outcome in 1.0.0: 69 ported or renamed, 37 dropped by ruling, 4 deferred by ruling. [Upgrading from 0.9](/upgrade-from-0-9/) explains the main changes.
 
 | 0.9 command | Outcome in 1.0 | Dropped options | Deferred options |
 | --- | --- | --- | --- |
-| `search adverse-event` | Ported or renamed | `--drug`, `--outcome`, `--suspect-only`, `--sex`, `--age-min`, `--age-max`, `--reporter`, `--count`, `--classification` | — |
+| `search adverse-event` | Ported or renamed | `--outcome`, `--suspect-only`, `--sex`, `--age-min`, `--age-max`, `--reporter`, `--count`, `--classification` | — |
 | `get adverse-event` | Ported or renamed | — | — |
 | `drug adverse-events` | Dropped by ruling | `--reaction`, `--outcome`, `--serious`, `--date-from`, `--date-to`, `--suspect-only`, `--sex`, `--age-min`, `--age-max`, `--reporter`, `--count`, `--type`, `--limit`, `--offset` | — |
 | `search article` | Ported or renamed | `--ranking-mode`, `--weight-semantic`, `--weight-lexical`, `--weight-citations`, `--weight-position`, `--max-per-source`, `--session`, `--debug-plan`, `--full` | — |
@@ -68,7 +68,7 @@ This map lists 110 BioMCP 0.9 commands and their outcome in 1.0.0: 69 ported or 
 | `get diagnostic` | Ported or renamed | — | — |
 | `gtr sync` | Ported or renamed | — | — |
 | `who-ivd sync` | Ported or renamed | — | — |
-| `search disease` | Ported or renamed | `--query`, `--inheritance`, `--phenotype`, `--onset`, `--no-fallback` | — |
+| `search disease` | Ported or renamed | `--query`, `--inheritance`, `--onset`, `--no-fallback` | — |
 | `get disease` | Ported or renamed | `--name` | — |
 | `disease drugs` | Dropped by ruling | `--limit`, `--offset` | — |
 | `search drug` | Ported or renamed | `--mechanism`, `--interactions`, `--product-type` | `--target`, `--indication`, `--type`, `--atc`, `--pharm-class` |
@@ -94,9 +94,9 @@ This map lists 110 BioMCP 0.9 commands and their outcome in 1.0.0: 69 ported or 
 | `pathway articles` | Dropped by ruling | `--limit`, `--offset` | — |
 | `pathway trials` | Dropped by ruling | `--limit`, `--offset`, `--source` | — |
 | `enrich` | Dropped by ruling | `--limit` | — |
-| `search pgx` | Ported or renamed | `--drug`, `--evidence` | `--pgx-testing` |
+| `search pgx` | Ported or renamed | `--evidence` | `--pgx-testing` |
 | `get pgx` | Ported or renamed | `--full` | — |
-| `search phenotype` | Ported or renamed | `--limit`, `--offset` | — |
+| `search phenotype` | Ported or renamed | — | — |
 | `search protein` | Ported or renamed | `--all-species` | `--include-unreviewed`, `--disease`, `--existence` |
 | `get protein` | Ported or renamed | — | — |
 | `protein structures` | Ported or renamed | — | — |

@@ -4,10 +4,10 @@ description: Every data source in BioMCP 1.0.0, with its use group, publisher te
 goal: Find a BioMCP source, its terms, its key and the commands that read it.
 reader: A BioMCP user choosing or checking sources
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
-BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources, reads 60 sources. Each belongs to one use group, a label for its terms: 34 `open`, 6 `noncommercial`, 15 `attribution`, 2 `licensed`, 3 `per-record`. The table lists every source with its use group, key and publisher terms, as `biomcp --offline health` reports them without sending a request. The [data sources guide](/sources/) explains use groups and how to turn sources off, and each source links to its own page.
+BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources, reads 68 sources. Each belongs to one use group, a label for its terms: 39 `open`, 6 `noncommercial`, 18 `attribution`, 2 `licensed`, 3 `per-record`. The table lists every source with its use group, key and publisher terms, as `biomcp --offline health` reports them without sending a request. The [data sources guide](/sources/) explains use groups and how to turn sources off, and each source links to its own page.
 
 | Source | Use group | Key | Terms |
 | --- | --- | --- | --- |
@@ -71,6 +71,14 @@ BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data so
 | [faers](/sources/faers/) | attribution | optional, `OPENFDA_API_KEY` | [openFDA terms and license; third-party exceptions](https://open.fda.gov/terms/) |
 | [maude](/sources/maude/) | attribution | optional, `OPENFDA_API_KEY` | [openFDA terms and license; third-party exceptions](https://open.fda.gov/terms/) |
 | [vaers](/sources/vaers/) | attribution |  | [CDC WONDER data use restrictions](https://wonder.cdc.gov/datause.html) |
+| [orphadata](/sources/orphadata/) | attribution |  | [CC BY 4.0; cite Orphadata. BioMCP uses Orphanet/Orphadata data; its results may not truly reflect that data, and Orphanet is not responsible for their quality](https://www.orphadata.com/legal-notice/) |
+| [who-eml](/sources/who-eml/) | attribution |  | [CC BY 3.0 IGO; not for promoting commercial products or implying WHO endorsement](https://list.essentialmeds.org/licencing) |
+| [string-db](/sources/string-db/) | attribution |  | [CC BY 4.0](https://string-db.org/cgi/access) |
+| [nih-reporter](/sources/nih-reporter/) | open |  | [NIH RePORTER public data; at most one request per second, large jobs off-hours](https://api.reporter.nih.gov/) |
+| [fda-dsc](/sources/fda-dsc/) | open |  | [FDA website policies: www.fda.gov content is public domain unless otherwise noted](https://www.fda.gov/about-fda/about-website/website-policies) |
+| [purple-book](/sources/purple-book/) | open |  | [FDA website policies; third-party exceptions retained](https://www.fda.gov/about-fda/about-website/website-policies) |
+| [fda-safety-signals](/sources/fda-safety-signals/) | open |  | [FDA website policies: www.fda.gov content is public domain unless otherwise noted](https://www.fda.gov/about-fda/about-website/website-policies) |
+| [fda-withdrawn-approvals](/sources/fda-withdrawn-approvals/) | open |  | [FDA website policies: www.fda.gov content is public domain unless otherwise noted](https://www.fda.gov/about-fda/about-website/website-policies) |
 
 ## Next
 

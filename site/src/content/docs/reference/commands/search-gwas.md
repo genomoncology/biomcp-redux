@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search gwas
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
 `biomcp search gwas` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds GWAS Catalog associations by trait, gene, variant, study or PubMed ID, smallest p-value first. This page lists its arguments, examples and reply.
@@ -16,6 +16,8 @@ verified: 2026-11-09
 The program's help describes it:
 
 > Search genetic associations in GWAS Catalog. Sources: gwas.
+> Options apply to every listed source unless their description restricts them.
+> Paging: --limit and --offset.
 
 ## Usage
 
@@ -27,20 +29,20 @@ biomcp search gwas [OPTIONS] [query]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--extended-geneset` | boolean | no |  |  | Source extended gene set; requires gene. Value form: boolean. Example: --extended-geneset. Command sources: gwas; source restrictions in the field description apply. |
-| `--gene` | string | no |  |  | Exact source mapped gene; legacy positional query aliases this field. Value form: string. Example: --gene FGFR2. Command sources: gwas; source restrictions in the field description apply. |
-| `--include-child-traits` | boolean | no |  |  | Source child-trait expansion; requires trait_id. Value form: boolean. Example: --include-child-traits. Command sources: gwas; source restrictions in the field description apply. |
-| `--limit` | integer | no | min 1, max 50 |  | Maximum association rows. Value form: integer. Example: --limit 3. Command sources: gwas; source restrictions in the field description apply. |
-| `--offset` | integer | no | min 0 |  | Source association offset. Value form: integer. Example: --offset 3. Command sources: gwas; source restrictions in the field description apply. |
-| `--p-value` | string | no |  |  | Inclusive positive probability in scientific notation. Requires the default p-value-ascending order; no sort option is available. The qualifying total stays unknown until the ordered walk reaches its end. Value form: string. Example: --p-value 4e-254. Command sources: gwas; source restrictions in the field description apply. |
-| `--pool` | string | no |  |  | Retained threshold walk identity; requires a threshold. Value form: string. Example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). Command sources: gwas; source restrictions in the field description apply. |
-| `--pubmed` | string | no |  |  | Exact source publication identity. Value form: string. Example: --pubmed 17529967. Command sources: gwas; source restrictions in the field description apply. |
-| `--studies` | boolean | no |  |  | Return study records for the selected publication instead of associations. Value form: boolean. Example: --studies. Command sources: gwas; source restrictions in the field description apply. |
-| `--study` | string | no |  |  | Exact source study accession. Value form: string. Example: --study GCST000035. Command sources: gwas; source restrictions in the field description apply. |
-| `--trait` | string | no |  |  | Exact source efo_trait label; never searches reported_trait prose. Value form: string. Example: --trait 'breast carcinoma'. Command sources: gwas; source restrictions in the field description apply. |
-| `--trait-id` | string | no |  |  | Exact source ontology identity. Value form: string. Example: --trait-id MONDO_0004989. Command sources: gwas; source restrictions in the field description apply. |
-| `--variant` | string | no |  |  | Exact source rsID. Value form: string. Example: --variant rs2981582. Command sources: gwas; source restrictions in the field description apply. |
-| `query` (position 1) | string | no |  |  | Exact source mapped gene; legacy positional query aliases this field. |
+| `--extended-geneset` | boolean | no |  |  | Source extended gene set; requires gene. Value form: boolean; example: --extended-geneset. |
+| `--gene` | string | no |  |  | Exact source mapped gene; legacy positional query aliases this field. Value form: string; example: --gene FGFR2. |
+| `--include-child-traits` | boolean | no |  |  | Source child-trait expansion; requires trait_id. Value form: boolean; example: --include-child-traits. |
+| `--limit` | integer | no | min 1, max 50 |  | Maximum association rows. Value form: integer; example: --limit 3. |
+| `--offset` | integer | no | min 0 |  | Source association offset. Value form: integer; example: --offset 3. |
+| `--p-value` | string | no |  |  | Inclusive positive probability in scientific notation. Requires the default p-value-ascending order; no sort option is available. The qualifying total stays unknown until the ordered walk reaches its end. Value form: string; example: --p-value 4e-254. |
+| `--pool` | string | no |  |  | Retained threshold walk identity; requires a threshold. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pubmed` | string | no |  |  | Exact source publication identity. Value form: string; example: --pubmed 17529967. |
+| `--studies` | boolean | no |  |  | Return the publication's studies. Value form: boolean; example: --studies. |
+| `--study` | string | no |  |  | Exact source study accession. Value form: string; example: --study GCST000035. |
+| `--trait` | string | no |  |  | Exact source efo_trait label; never searches reported_trait prose. Value form: string; example: --trait 'Alzheimer disease'. |
+| `--trait-id` | string | no |  |  | Exact source ontology identity. Value form: string; example: --trait-id MONDO_0004989. |
+| `--variant` | string | no |  |  | Exact source rsID. Value form: string; example: --variant rs2981582. |
+| `query` (position 1) | string | no |  |  | Exact source mapped gene; legacy positional query aliases this field. Form: search gwas QUERY; not --query. |
 
 ## Examples
 
@@ -55,11 +57,11 @@ biomcp search gwas --variant rs2981582
 ```
 
 ```sh
-biomcp search gwas --pubmed 17529967 --p-value 4e-254
+biomcp search gwas --trait 'Alzheimer disease' --limit 5
 ```
 
 ```sh
-biomcp search gwas --trait 'breast carcinoma'
+biomcp search gwas --pubmed 17529967 --p-value 4e-254
 ```
 
 ```sh
@@ -92,7 +94,7 @@ biomcp search gwas --pubmed 17554300 --studies --limit 50
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.gwas-page/8`](/reference/schemas/biomcp-gwas-page-8/), [`biomcp.gwas-study-page/1`](/reference/schemas/biomcp-gwas-study-page-1/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.gwas-page/9`](/reference/schemas/biomcp-gwas-page-9/), [`biomcp.gwas-study-page/2`](/reference/schemas/biomcp-gwas-study-page-2/), whose page lists its fields.
 
 ## Next
 
