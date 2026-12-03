@@ -5,28 +5,33 @@
   },
   "secondary_ids": [
     {
-      "namespace": "unknown",
+      "namespace": "org_study_id",
       "id": "3475-177"
     },
     {
       "namespace": "JAPIC-CTI",
-      "id": "163238"
+      "id": "163238",
+      "kind": "REGISTRY"
     },
     {
       "namespace": "MSD",
-      "id": "MK-3475-177"
+      "id": "MK-3475-177",
+      "kind": "OTHER"
     },
     {
       "namespace": "MSD",
-      "id": "KEYNOTE-177"
+      "id": "KEYNOTE-177",
+      "kind": "OTHER"
     },
     {
       "namespace": "EUDRACT_NUMBER",
-      "id": "2015-002024-89"
+      "id": "2015-002024-89",
+      "kind": "EUDRACT_NUMBER"
     },
     {
       "namespace": "NIH",
-      "id": "2015"
+      "id": "2015",
+      "kind": "NIH"
     }
   ],
   "title": "Study of Pembrolizumab (MK-3475) vs Standard Therapy in Participants With Microsatellite Instability-High (MSI-H) or Mismatch Repair Deficient (dMMR) Stage IV Colorectal Carcinoma (MK-3475-177/KEYNOTE-177)",
