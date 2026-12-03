@@ -11,8 +11,7 @@ steps:
     expect: &reply
       /status: failed
       /sources/0/reason: bad-reply
-      /result/markets/0/state: failed
-      /result/markets/0: {omits: [record, matches, choice]}
+      "": {omits: [result]}
   - is_error: true
     mcp_call:
       name: drug

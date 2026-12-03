@@ -8,3 +8,4 @@ steps:
     expect:
       /status: failed
       /sources/0/reason: bad-reply
+      "": {omits: [result]}
