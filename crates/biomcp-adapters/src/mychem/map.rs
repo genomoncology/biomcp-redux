@@ -39,6 +39,7 @@ fn header(id: &str, rows: &[(&str, Component)]) -> Result<DrugHeader, BadReply> 
         name_resolution: None,
         matched_name: None,
         matched_sentence: None,
+        currency_notice: None,
         id: id.parse().map_err(|_| BadReply)?,
         source: DrugSource::Mychem,
         version: None,

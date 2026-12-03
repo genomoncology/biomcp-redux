@@ -76,7 +76,8 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
     };
     let (parts, skipped) = match recovered.map_or_else(
         || {
-            let read = |id: &DrugId| selected_as(&within(cx, deadline.remaining()), queries, id);
+            let read =
+                |id: &DrugId| selected_as(&within(cx, deadline.remaining()), queries, id, true);
             let primary = read(&selected.id)?;
             recover_mychem(query, &candidates, primary, read)
         },

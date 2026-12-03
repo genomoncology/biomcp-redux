@@ -46,6 +46,7 @@ pub(super) fn therapies(
                 name_resolution: None,
                 matched_name: None,
                 matched_sentence: None,
+                currency_notice: None,
                 r#type: None,
                 version: None,
                 effective_date: None,

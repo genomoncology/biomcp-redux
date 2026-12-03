@@ -1,6 +1,7 @@
 # 1378 — changed-proof-selector-build-dir
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 4f3840c931f18d9e157279df9f0ef55519544153
 
 Milestone: 10
 

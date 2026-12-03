@@ -32,6 +32,7 @@ impl RawRecord {
             name_resolution: None,
             matched_name: None,
             matched_sentence: None,
+            currency_notice: None,
             id: self.set_id.clone(),
             source: DrugSource::OpenfdaLabel,
             version: self.version.clone(),
