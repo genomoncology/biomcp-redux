@@ -3,13 +3,13 @@
 //! fingerprints, never source content, and each search keeps its two newest.
 use biodata::Text;
 use biomcp_types::{
-    ChangeReport, ChangeSnapshot, ChangeState, SavedRef, SavedSearch, SavedSkipped, SavedSnapshot,
-    SavedSnapshotRow, SavedSnapshotSource, Source,
+    ChangeReport, ChangeSnapshot, ChangeState, Saved, SavedRef, SavedSearch, SavedSkipped,
+    SavedSnapshot, SavedSnapshotRow, SavedSnapshotSource, Source,
 };
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::store::{seconds, text, unsigned};
+use super::store::{seconds, select, text, unsigned};
 use super::{SavedError, SavedStore};
 
 /// A saved search reads its source at most once an hour; inside the floor a check is not due.
@@ -75,16 +75,16 @@ impl SavedStore {
         &self,
         skipped: &mut Vec<SavedSkipped>,
     ) -> Result<Vec<SavedSnapshot>, SavedError> {
-        let mut statement = self.connection.prepare(
-            "SELECT s.id FROM saved_snapshot s JOIN saved_search q ON q.id=s.search \
-             ORDER BY q.project, q.name COLLATE NOCASE, q.id, s.taken, s.rowid",
-        )?;
-        let ids = statement
-            .query_map([], |row| row.get::<_, String>(0))?
-            .collect::<Result<Vec<_>, _>>()?;
-        ids.iter()
-            .map(|id| snapshot(&self.connection, id, skipped))
-            .collect()
+        all_snapshots(&self.connection, skipped)
+    }
+
+    /// Export all saved work from one committed state.
+    pub fn export(&mut self) -> Result<Saved, SavedError> {
+        let tx = self.connection.transaction()?;
+        let mut saved = select(&tx, None)?;
+        saved.snapshots = all_snapshots(&tx, &mut saved.skipped)?;
+        tx.commit()?;
+        Ok(saved)
     }
 
     /// Keep a new snapshot, drop all but the two newest, mark the search checked, and
@@ -165,6 +165,22 @@ impl SavedStore {
             Ok(compare(&search.name, previous.as_ref(), &current))
         })
     }
+}
+
+fn all_snapshots(
+    connection: &Connection,
+    skipped: &mut Vec<SavedSkipped>,
+) -> Result<Vec<SavedSnapshot>, SavedError> {
+    let mut statement = connection.prepare(
+        "SELECT s.id FROM saved_snapshot s JOIN saved_search q ON q.id=s.search \
+         ORDER BY q.project, q.name COLLATE NOCASE, q.id, s.taken, s.rowid",
+    )?;
+    let ids = statement
+        .query_map([], |row| row.get::<_, String>(0))?
+        .collect::<Result<Vec<_>, _>>()?;
+    ids.iter()
+        .map(|id| snapshot(connection, id, skipped))
+        .collect()
 }
 
 /// Unix seconds now, as the saved file records times.

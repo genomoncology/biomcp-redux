@@ -1,6 +1,57 @@
 //! Saved items picked by source, and stored values a newer build wrote that this build skips.
+use super::SavedStore;
 use super::tests::{check, due, melanoma, text};
 use biomcp_types::Source;
+use rusqlite::trace::{TraceEvent, TraceEventCodes};
+
+#[test]
+fn export_reads_one_committed_state_during_a_check() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("saved.sqlite");
+    let mut writer = SavedStore::open(&path).unwrap();
+    writer
+        .connection
+        .pragma_update(None, "journal_mode", "WAL")
+        .unwrap();
+    let search = melanoma(&mut writer);
+    let before = writer.export().unwrap();
+    let mut reader = SavedStore::open(&path).unwrap();
+    let (send, receive) = std::sync::mpsc::channel();
+    let mut writer = Some(writer);
+    reader
+        .connection
+        .trace_v2(
+            TraceEventCodes::SQLITE_TRACE_STMT,
+            Some(move |event: TraceEvent<'_>| {
+                if let TraceEvent::Stmt(_, sql) = event
+                    && sql.starts_with("SELECT s.id FROM saved_snapshot")
+                    && let Some(mut writer) = writer.take()
+                {
+                    let result = writer.record_check(&search, &check(&[("A", "1")], "s/1", true));
+                    send.send(result).unwrap();
+                }
+            }),
+        )
+        .unwrap();
+    let during = reader.export().unwrap();
+    let check = receive
+        .try_recv()
+        .expect("check ran during export")
+        .unwrap();
+    assert_eq!(
+        check.state,
+        biomcp_types::ChangeState::First,
+        "first check committed"
+    );
+    let after = reader.export().unwrap();
+    assert_ne!(before, after, "the committed check changed the export");
+    assert!(
+        during == before || during == after,
+        "mixed export: checked={:?}, snapshots={}",
+        during.searches.as_ref().unwrap()[0].checked,
+        during.snapshots.len()
+    );
+}
 
 /// A list holding BRAF as a gene under CIViC and UniProt.
 fn sourced(path: &std::path::Path) -> super::SavedStore {
