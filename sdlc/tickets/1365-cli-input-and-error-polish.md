@@ -6,7 +6,7 @@ Milestone: 10
 
 ## Outcome
 
-- `get gene BRAF bogussection` is refused before any network call, naming the unknown section, instead of querying sources for a gene named "bogussection" and exiting 0 as partial. Inputs that look like flags, and a bare `-`, are refused the same way.
+- `get gene BRAF bogussection` keeps 1073's batch rule: space-separated IDs still work, and a word near no section is read as an ID. (PM ruling 2026-12-02: requiring commas would break the batch form 1073 kept, and 1073's collision check shows real symbols collide with section names.) The word-as-ID reply must not be `partial` only because that ID is absent, as 1073 requires. Its absent notice says that if the word was meant as a section, these are the entity's sections, and gives the help call. Inputs that look like flags (a leading `-`) and a bare `-` are refused before any network call.
 - Errors name the path, the value and the fix:
   - a missing or broken config file names its path;
   - empty input to `key set` says what's missing;
