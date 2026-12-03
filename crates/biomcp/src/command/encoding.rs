@@ -96,13 +96,13 @@ impl Encoding {
     pub(crate) fn encode_help(
         self,
         reply: impl serde::Serialize,
-        documentation: impl FnOnce() -> String,
+        documentation: &str,
     ) -> io::Result<Outcome> {
         let mut outcome = self.encode(reply, crate::exit::Status::Success)?;
         if matches!(self, Self::Markdown)
             && let Payload::Bytes(bytes) = &mut outcome.payload
         {
-            bytes.extend_from_slice(format!("\n<{}>\n", documentation()).as_bytes());
+            bytes.extend_from_slice(format!("\n<{documentation}>\n").as_bytes());
         }
         Ok(outcome)
     }

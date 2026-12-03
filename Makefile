@@ -177,6 +177,9 @@ catalog-size: plain-cli-build
 
 .PHONY: docs-check
 docs-check:
+ifneq ($(wildcard site/astro.config.mjs),)
+	+$(MAKE) --no-print-directory help-route-check
+endif
 	cargo test --locked -p biomcp --test cases readme/ $(TEST_THREADS)
 	cargo test --locked -p biomcp --bin biomcp grammar::reference::reference_matches_grammar $(TEST_THREADS)
 	$(PYTHON) release/toolchain.py check
@@ -247,6 +250,12 @@ source-capture:
 docs-generate: plain-cli-build
 	cargo test --locked -p biomcp --bin biomcp grammar::reference::write_reference $(if $(strip $(RUST_TEST_THREADS)),-- --test-threads $(RUST_TEST_THREADS) --ignored,-- --ignored)
 	$(PYTHON) scripts/docs_recipes.py "$(BIOMCP_DEBUG)" --write
+
+# Read the site routes from HEAD by default. BIOMCP_DOCS_SITE_REF supports cross-branch checks.
+.PHONY: help-route-check
+help-route-check:
+	cargo test --locked -p biomcp --bin biomcp grammar::reference::published_help_routes_exist -- --exact --ignored --nocapture
+
 .PHONY: schema-generate schema-release-check changed-schema-release-check
 schema-generate:
 	$(PYTHON) scripts/schema_release.py --generate

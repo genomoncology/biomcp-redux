@@ -166,13 +166,12 @@ fn cap() -> Result<(), String> {
                 .and_then(|reply| reply.pointer("/result/structuredContent"))
                 .ok_or("cap reply missing")?;
             let broad = value.pointer("/error/code") == Some(&json!("usage.too_broad"));
-            if broad
-                && mode == "typed"
-                && value
-                    .get("next")
-                    .is_some_and(|next| next.to_string().contains("\"action\":\"search\""))
+            if broad && mode == "typed" && value.get("next").is_some() {
+                return Err("typed cap refusal includes a follow-up added after projection".into());
+            }
+            if broad && mode == "single" && value.pointer("/next/0/args") != Some(&json!(["help"]))
             {
-                return Err("too-broad reply acquired a search suggestion".into());
+                return Err("single-tool cap refusal lost its help command".into());
             }
             if broad != refused {
                 return Err(format!(

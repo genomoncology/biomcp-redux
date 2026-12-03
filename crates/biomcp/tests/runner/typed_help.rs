@@ -105,10 +105,9 @@ fn discovery_contract(single: &[Value], typed: &[Value]) -> Result<(), String> {
             .and_then(Value::as_str)
             .ok_or("instructions")?;
         if guidance
-            .matches("Listed choices accept any letter case")
+            .matches("Choices ignore case. Replies use listed spelling.")
             .count()
             != 1
-            || !guidance.contains("replies use their listed spelling")
         {
             return Err("case guidance must appear once in discovery instructions".into());
         }
