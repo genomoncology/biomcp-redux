@@ -26,8 +26,12 @@ with open(LOG, 'a') as stream:
 if args[0] in ('version', 'health'):
     assert 'ONCOKB_API_KEY' not in os.environ
     config = pathlib.Path(os.environ['APPDATA']) / 'biomcp/config.json'
-    disabled = json.loads(config.read_text())['disable_sources']
-    assert disabled[:3] == ['open', 'noncommercial', 'licensed']
+    if pathlib.Path(sys.argv[0]).parent.name.startswith('.biomcp-install.'):
+        assert args == ['version']
+        assert not config.exists()
+    else:
+        disabled = json.loads(config.read_text())['disable_sources']
+        assert disabled[:3] == ['open', 'noncommercial', 'licensed']
     assert pathlib.Path.cwd() != pathlib.Path(LOG).parent
     if args[0] == FAIL:
         sys.exit(7)
@@ -284,6 +288,9 @@ else:
                 cli = [row for row in rows if 'command' in row]
                 self.assertEqual(len(cli), 15)
                 executed = [json.loads(line) for line in log.read_text().splitlines()]
+                staged = [call for call in executed if Path(call['binary']).parent.name.startswith('.biomcp-install.')]
+                self.assertEqual([call['args'] for call in staged], [['version']])
+                self.assertEqual(Path(staged[0]['binary']).parent.parent, (scratch / 'download-installer-bin').resolve())
                 for artifact in ('wheel', 'desktop-extension', 'mcp-registry', 'install-script', 'download-install-script'):
                     selected = [row for row in cli if row['artifact'] == artifact]
                     self.assertEqual([row['command'] for row in selected], [['version'], ['version', '--verbose'], ['health', '--offline']])
