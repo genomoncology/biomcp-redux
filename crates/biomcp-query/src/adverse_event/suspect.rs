@@ -37,7 +37,7 @@ pub(super) fn capped(
     out.dropped = true;
     status::missing(
         &mut out,
-        "/sources/0".into(),
+        biodata::text!("/sources/0"),
         Source::Faers,
         Some(Reason::OutOfScope),
     );
