@@ -1,0 +1,20 @@
+feature: article-get
+story: A DOI does not resolve to the sole PMID delivered when PubMed reports another unread match.
+live_check: Response-edited PubMed recording.
+replay: article/get/doi-identity
+config: {mcp_tool_mode: typed}
+steps:
+  - run: [get, article, '10.3389/fcell.2020.573599']
+    exit: 4
+    expect: &unresolved
+      /status: failed
+      /sources/0/source: pubmed
+      /sources/0/reason: bad-reply
+      "": {omits: [result]}
+  - mcp_call:
+      name: article
+      arguments:
+        action: get
+        get: {id: '10.3389/fcell.2020.573599'}
+    is_error: true
+    expect: *unresolved
