@@ -11,6 +11,7 @@ Three replies the 2026-12-03 docs review found weaker than a user would expect, 
 1. `get gene 7q34` (a cytogenetic band where a gene ID is expected) returns `absent` with no route. It should say the input is a band and give the runnable `search gene --band 7q34` as `next`.
 2. `variant assertions rs113488022 --source clinvar` exits 4 `failed` because ClinVar is `skipped` as `out-of-scope` for an rsID. Asking the one named source with an ID kind it can't take is a usage problem: exit 2 with a `next` that converts the rsID (or names the ID kinds ClinVar takes), not a source failure.
 3. `variant population CA123643` returns `complete` with three `value.unknown` problems. Decide from the reply-status design records whether values that failed their check make the reply `partial`; if they do, fix it; if the design says `complete` is right, record why in the design and make the docs say so.
+4. `biomcp discover` (an unknown command) exits 2 with `usage.unknown_command` and suggests the unrelated `help store`. An unknown command's suggestion should be a close command name or plain `help`, never an unrelated topic. Added 2026-12-03 from the fifth docs review.
 
 ## Why
 
