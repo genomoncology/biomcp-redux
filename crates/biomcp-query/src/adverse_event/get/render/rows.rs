@@ -47,9 +47,14 @@ pub(super) fn drugs(
             identity_counts: counts(r.identifiers.as_ref()),
             unmapped_codes: {
                 let mut out = Vec::new();
-                super::unmapped_code("patient.drug.role", DRUG_ROLE, r.role.as_deref(), &mut out);
                 super::unmapped_code(
-                    "patient.drug.action_taken",
+                    "patient.drug.drugcharacterization",
+                    DRUG_ROLE,
+                    r.role.as_deref(),
+                    &mut out,
+                );
+                super::unmapped_code(
+                    "patient.drug.actiondrug",
                     ACTION_TAKEN,
                     r.action_taken.as_deref(),
                     &mut out,

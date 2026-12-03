@@ -11,12 +11,12 @@ pub fn expression(query: &AdverseEventSearch) -> String {
         selectors.push(phrase("device.generic_name", text));
     }
     if let Some(text) = query.manufacturer() {
-        selectors.push(phrase("device.manufacturer", text));
+        selectors.push(phrase("device.manufacturer_d_name", text));
     }
     let codes: Vec<_> = query
         .product_code()
         .iter()
-        .map(|text| phrase("device.product_code.exact", text))
+        .map(|text| phrase("device.device_report_product_code.exact", text))
         .collect();
     match codes.len() {
         0 => (),
