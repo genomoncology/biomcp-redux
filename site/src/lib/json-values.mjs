@@ -18,6 +18,13 @@ export function jsonValues(text) {
   return out;
 }
 
+// Top-level BioMCP statuses in JSON replies or at the foot of Markdown replies.
+export function replyStatuses(text) {
+  const statuses = jsonValues(text).map((value) => value?.status).filter((status) => typeof status === 'string');
+  for (const match of text.matchAll(/^\*\*status:\*\* ([\w-]+)$/gim)) statuses.push(match[1]);
+  return new Set(statuses);
+}
+
 // The index of the bracket that closes the one at `start`, or -1.
 function balancedEnd(text, start) {
   let depth = 0;

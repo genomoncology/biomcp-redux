@@ -18,6 +18,7 @@ import site from '../src/data/site.json' with { type: 'json' };
 import words from '../src/data/words.json' with { type: 'json' };
 import redirects from '../src/data/redirects.json' with { type: 'json' };
 import { pages, splitCode } from './pages.mjs';
+import { replyStatuses } from '../src/lib/json-values.mjs';
 import { EXAMPLES, inputFiles, readExample } from '../src/lib/examples.mjs';
 
 const publish = process.argv.includes('--publish');
@@ -97,7 +98,17 @@ const shows = new Map();
 const runsOn = new Map();
 for (const p of all) {
   const files = new Set([...p.body.matchAll(/<ExampleFile\b[^>]*>/g)].map((m) => content(attr(m[0], 'id'), attr(m[0], 'file'))));
-  const ids = [...new Set([...p.body.matchAll(/<Example\b[^>]*>/g)].map((m) => attr(m[0], 'id')))];
+  const tags = [...p.body.matchAll(/<Example\b[^>]*>/g)];
+  const ids = [...new Set(tags.map(([tag]) => attr(tag, 'id')))];
+  for (const [tag] of tags) {
+    const stated = attr(tag, 'status');
+    if (!stated) continue;
+    const id = attr(tag, 'id');
+    const statuses = replyStatuses(readExample(id).output ?? '');
+    for (const status of stated.split(/\s+/)) {
+      if (!statuses.has(status)) errors.push(`${p.route}: example ${id} states status "${status}"; saved output shows ${[...statuses].join(', ') || 'no reply status'}`);
+    }
+  }
   const texts = ids.map((id) => { const ex = readExample(id); return `${ex.show}\n${ex.output ?? ''}`; });
   shows.set(p.route, (c) => files.has(c) || (!c.startsWith('xlsx:') && texts.some((t) => t.includes(c))));
   runsOn.set(p, ids);

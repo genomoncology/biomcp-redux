@@ -15,7 +15,7 @@ BioMCP <Fact k="version" /> is a command line tool and MCP server for biomedical
 
 This exchange starts the server over stdio, initializes it and calls the `biomcp` tool the way a client does:
 
-<Example id="mcp-call" />
+<Example id="mcp-call" status="complete" />
 
 The tool returns the same JSON reply, with the same [envelope](/results/), as the command line: here a gene search reply with status `complete`. Its `schema` field names the current [reply schema](/reference/schemas/). MCP replies are always JSON; `--format md` has no effect there.
 

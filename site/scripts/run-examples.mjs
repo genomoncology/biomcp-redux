@@ -28,7 +28,8 @@ import path from 'node:path';
 import product from '../product.config.mjs';
 import site from '../src/data/site.json' with { type: 'json' };
 import { binaryInfo } from '../src/lib/binary.mjs';
-import { jsonValues } from '../src/lib/json-values.mjs';
+import { pages } from './pages.mjs';
+import { jsonValues, replyStatuses } from '../src/lib/json-values.mjs';
 
 const args = process.argv.slice(2);
 const check = args.includes('--check');
@@ -139,12 +140,10 @@ function outputProblems(id, r) {
   // A page never shows the build machine's paths: the program's folder, the sandbox or the repository.
   for (const dir of [bin, sandbox, path.resolve('..')]) if (r.out.includes(dir)) p.push(`output holds the machine path ${dir}; replace it with an example path`);
   if (product.exampleFailedStatus) {
-    const statuses = jsonValues(r.out).filter((v) => v && typeof v === 'object' && !Array.isArray(v) && typeof v.status === 'string').map((v) => v.status);
-    // A Markdown reply ends with its status line.
-    for (const m of r.out.matchAll(/^\*\*status:\*\* (\w+)$/gm)) statuses.push(m[1]);
+    const statuses = replyStatuses(r.out);
     const expected = list(file(id, 'expect-status'));
-    if (statuses.includes('failed') && !expected.includes('failed')) p.push('a reply has status "failed"; fix the example, or add an expect-status file that names failed when the page shows a failure');
-    for (const s of expected) if (!statuses.includes(s)) p.push(`expect-status names "${s}", but no reply has that status`);
+    if (statuses.has('failed') && !expected.includes('failed')) p.push('a reply has status "failed"; fix the example, or add an expect-status file that names failed when the page shows a failure');
+    for (const s of expected) if (!statuses.has(s)) p.push(`expect-status names "${s}", but no reply has that status`);
   }
   return p;
 }
@@ -205,6 +204,7 @@ if (product.exampleFirst) for (const id of ids) if (new RegExp(product.exampleFi
 // ---- Run -------------------------------------------------------------------------------
 const failures = [];
 const failed = new Set();
+const changed = new Set();
 let ran = 0;
 async function one(id) {
   const unverified = file(id, 'unverified');
@@ -229,6 +229,7 @@ async function one(id) {
     fs.writeFileSync(path.join(runs, id, 'exit'), `${r.exit}\n`);
   } else if (!check && !problems.length) {
     // A failed run never replaces the saved one.
+    if (file(id, 'output.txt') !== r.out || file(id, 'exit') !== `${r.exit}\n`) changed.add(id);
     fs.writeFileSync(path.join(root, id, 'output.txt'), r.out);
     fs.writeFileSync(path.join(root, id, 'exit'), `${r.exit}\n`);
     fs.writeFileSync(path.join(root, id, 'ran'), `${today}\n`);
@@ -248,6 +249,13 @@ async function worker() {
   while (next < rest.length) await one(rest[next++]);
 }
 await Promise.all(Array.from({ length: product.exampleWorkers ?? 4 }, worker));
+if (changed.size) {
+  for (const page of pages()) {
+    const ids = new Set([...page.body.matchAll(/<Example\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1]));
+    const refreshed = [...ids].filter((id) => changed.has(id));
+    if (refreshed.length) console.log(`Review ${page.route}: changed output for ${refreshed.join(', ')}`);
+  }
+}
 if (failures.length) {
   console.error(`\n${failures.length} example(s) failed:\n` + failures.join('\n'));
   process.exit(1);

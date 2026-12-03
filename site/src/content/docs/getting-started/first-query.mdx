@@ -42,7 +42,7 @@ The reply has five parts. **Next** lists commands to run after this one. **Page*
 
 `biomcp get` fetches one record by its name or identifier. JSON is the default output, so this command uses `jq` to show the gene and the source outcomes:
 
-<Example id="qs-get-gene" />
+<Example id="qs-get-gene" status="complete" />
 
 Without `jq`, `biomcp get gene BRAF --format md` prints the same sources as a table under **Sources**.
 
@@ -76,13 +76,13 @@ You succeeded when:
 
 A command without its required input exits with code 2. The CLI prints a short message to standard error and the JSON usage reply to standard output:
 
-<Example id="qs-usage-error" />
+<Example id="qs-usage-error" status="usage" />
 
 Check the command's arguments with `biomcp help get gene` or on its [reference page](/reference/commands/get-gene/).
 
 An identifier no source knows returns status `absent` and exit code 1:
 
-<Example id="qs-absent" />
+<Example id="qs-absent" status="absent" />
 
 Absent means the sources returned no matching record for that input. It does not prove the thing does not exist. [Results](/results/) explains each status.
 

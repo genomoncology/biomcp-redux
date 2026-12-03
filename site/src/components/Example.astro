@@ -2,7 +2,7 @@
 // Shows an example's code and the output saved from its last run in the build.
 import { Code } from '@astrojs/starlight/components';
 import { readExample, trimOutput, unverifiedLabel } from '../lib/examples.mjs';
-interface Props { id: string; title?: string; lines?: number }
+interface Props { id: string; title?: string; lines?: number; status?: string }
 const { id, title, lines } = Astro.props;
 const ex = readExample(id);
 ---
