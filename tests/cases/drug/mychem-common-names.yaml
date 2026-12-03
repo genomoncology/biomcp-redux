@@ -12,7 +12,7 @@ steps:
       /sources/0/retrieved_count: 50
       /result/header/id: BSYNRYMUTXBXSQ-UHFFFAOYSA-N
       /result/header/name_resolution/basis: generic
-      /result/header/name_resolution/reason: {contains: "28.713108"}
+      /result/header/name_resolution/reason: "The verified name match scored 28.713108, above the last examined MyChem hit (20.854216). Lower-scoring matches could not win or tie."
     max_bytes: 9000
   - mcp_call:
       name: drug
@@ -27,7 +27,7 @@ steps:
       /sources/0/retrieved_count: 50
       /result/header/id: XZWYZXLIPXDOLR-UHFFFAOYSA-N
       /result/header/name_resolution/basis: generic
-      /result/header/name_resolution/reason: {contains: "28.709976"}
+      /result/header/name_resolution/reason: "The verified name match scored 28.709976, above the last examined MyChem hit (21.010271). Lower-scoring matches could not win or tie."
     max_bytes: 9000
   - mcp_call:
       name: drug

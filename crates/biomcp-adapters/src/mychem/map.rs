@@ -64,20 +64,20 @@ fn header(id: &str, rows: &[(&str, Component)]) -> Result<DrugHeader, BadReply> 
         url: Some(text(&format!("https://mychem.info/v1/chem/{id}"))?),
     })
 }
-/// One page, with whether each item's record has drug rows of its own, not only product rows.
+/// One page, with the native evidence for each mapped item.
 pub(super) fn page(
     page: Page,
     leg: &Leg<'_>,
     query: &str,
     matching: super::names::NameMatch,
-) -> Result<(crate::Mapped<DrugPage>, Vec<bool>), BadReply> {
+    mut observe: impl FnMut(&DrugHeader, &[(&str, Component)], Option<f64>),
+) -> Result<crate::Mapped<DrugPage>, BadReply> {
     let mut problems = crate::mapped::Problems {
         source: biomcp_types::Source::Mychem,
         record: None,
         list: Vec::new(),
     };
     let mut items = Vec::new();
-    let mut drug = Vec::new();
     let mut refusals = crate::Refusal::None;
     for hit in page.hits {
         problems.record = None;
@@ -90,22 +90,22 @@ pub(super) fn page(
             refusals = crate::Refusal::Refused;
             continue;
         }
+        let score = hit.score();
         let (id, _, rows) = components(hit, leg, &mut problems);
         let rows = super::names::speaking(rows);
         let mut item = header(&id, &rows)?;
         item.matched_name = matching(&rows, query);
+        observe(&item, &rows, score);
         items.push(item);
-        drug.push(super::names::has_drug_rows(&rows));
     }
-    let page = crate::Mapped {
+    Ok(crate::Mapped {
         refusals,
         value: DrugPage {
             items: items.into(),
             total: Some(page.total),
         },
         problems: problems.list,
-    };
-    Ok((page, drug))
+    })
 }
 pub(super) fn card(
     hit: Hit,

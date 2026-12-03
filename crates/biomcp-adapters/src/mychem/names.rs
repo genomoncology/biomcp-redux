@@ -229,16 +229,22 @@ pub(super) fn split(value: &str) -> impl Iterator<Item = &str> {
 /// The structure a row describes: an InChIKey's skeleton, so stereo forms of one molecule agree.
 /// A row with no chemical identity of its own, such as an NDC product row, has none.
 fn structure(id: &str, rows: &[(&str, Component)]) -> Option<String> {
-    let blocks: Vec<_> = id.split('-').collect();
-    if let [skeleton, stereo, charge] = blocks.as_slice()
-        && (skeleton.len(), stereo.len(), charge.len()) == (14, 10, 1)
-        && id.chars().all(|c| c == '-' || c.is_ascii_uppercase())
-    {
-        return Some((*skeleton).to_owned());
+    if let Some(skeleton) = inchikey_skeleton(id) {
+        return Some(skeleton.to_owned());
     }
     rows.iter()
         .any(|(component, _)| !matches!(*component, "ndc" | "openfda"))
         .then(|| id.to_owned())
+}
+
+pub(super) fn inchikey_skeleton(id: &str) -> Option<&str> {
+    let (skeleton, rest) = id.split_once('-')?;
+    let (stereo, charge) = rest.split_once('-')?;
+    ((skeleton.len(), stereo.len(), charge.len()) == (14, 10, 1)
+        && [skeleton, stereo, charge]
+            .into_iter()
+            .all(|part| part.bytes().all(|c| c.is_ascii_uppercase())))
+    .then_some(skeleton)
 }
 
 fn generic_names(c: &Component) -> [Option<&str>; 4] {

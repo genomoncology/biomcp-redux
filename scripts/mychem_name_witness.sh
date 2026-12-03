@@ -3,6 +3,11 @@
 set -eu
 export RUSTUP_TOOLCHAIN=1.95.0
 export CARGO_BUILD_JOBS="${PM_JOB_CORES:-4}"
+if [ "${1:-live}" = focused ]; then
+    make fmt test-wait-check
+    cargo clippy --locked -p biomcp-adapters -p biomcp-query -- -D warnings
+    cargo test --locked -p biomcp --test cases -- /drug/ --test-threads "$CARGO_BUILD_JOBS"
+fi
 cargo build --locked -q -p biomcp --bin biomcp
 binary="${CARGO_TARGET_DIR:-target}/debug/biomcp"
 capture="$(mktemp -d /tmp/biomcp-mychem-names.XXXXXX)"

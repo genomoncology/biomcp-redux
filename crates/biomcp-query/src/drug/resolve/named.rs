@@ -51,7 +51,8 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
             )))];
         }
     };
-    let (mut discovery, mut candidates) = discover(cx, query, &search, product, unsettled);
+    let (mut discovery, mut candidates, mychem) = discover(cx, query, &search, product);
+    *unsettled = mychem.as_ref().is_some_and(|names| names.unfinished);
     if crate::drug::ema::scope_only(&discovery) {
         return vec![crate::drug::ema::scope_get(query, discovery)];
     }
@@ -61,7 +62,9 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
             .map(|query| failed_name(&discovery, query))
             .collect();
     }
-    candidates.sort_by(|a, b| a.0.cmp(&b.0));
+    if mychem.is_none() {
+        candidates.sort_by(|a, b| a.0.cmp(&b.0));
+    }
     let recovered = if query.source() == DrugSource::OpenfdaLabel {
         label_choice::recover(cx, &deadline, queries, &mut candidates, &mut discovery)
     } else {
@@ -69,7 +72,7 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
     };
     let mut seen = std::collections::BTreeSet::new();
     candidates.retain(|(_, header)| seen.insert(header.id.to_string()));
-    let Some((rank, selected)) = candidates.first() else {
+    let Some((_, selected)) = candidates.first() else {
         if let Some(product) = product {
             return vec![cber::unresolved(cx, query, product, discovery)];
         }
@@ -87,14 +90,18 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
         Ok(read) => read,
         Err(_) => return vec![rejected_input(query.source(), "input", discovery)],
     };
-    let candidates = candidates.get(skipped..).unwrap_or(&candidates);
-    let rank = candidates.first().map_or(rank.0, |(rank, _)| rank.0);
+    let choice = mychem.as_ref().and_then(|names| names.choice(skipped));
+    *unsettled |= choice.as_ref().is_some_and(|choice| choice.unsettled);
+    let candidates = choice.as_ref().map_or_else(
+        || candidates.get(skipped..).unwrap_or(&candidates),
+        |choice| choice.distinct.as_slice(),
+    );
     parts
         .into_iter()
         .zip(queries)
         .map(|(out, query)| {
             let mut out = settled(
-                chosen_name(query, rank, candidates, &discovery, out),
+                chosen_name(query, candidates, &discovery, out, choice.as_ref()),
                 *unsettled,
             );
             if skipped > 0 {
@@ -123,20 +130,23 @@ fn discover(
     query: &DrugGet,
     search: &DrugSearch,
     product: Option<CberProduct>,
-    unsettled: &mut bool,
-) -> (Outcome, Vec<(Rank, DrugHeader)>) {
-    match query.source() {
+) -> (
+    Outcome,
+    Vec<(Rank, DrugHeader)>,
+    Option<name_pages::MychemNames>,
+) {
+    let (out, candidates) = match query.source() {
         DrugSource::Drugsfda => name_pages::fda(cx, query.input(), search),
         DrugSource::OpenfdaLabel => name_pages::label(cx, query, search, product),
         DrugSource::Mychem => {
-            let (out, candidates, stopped) = name_pages::mychem(cx, query, search);
-            *unsettled = stopped;
-            (out, candidates)
+            let (out, names) = name_pages::mychem(cx, query, search);
+            return (out, names.candidates(), Some(names));
         }
         DrugSource::Chembl => name_pages::chembl(cx, query, search),
         DrugSource::Ema => name_pages::ema(cx, query, search),
         _ => name_pages::discover(cx, search),
-    }
+    };
+    (out, candidates, None)
 }
 
 /// Whether MyChem answered every attempted native read with a definite miss.
@@ -253,12 +263,14 @@ fn settled(mut out: Outcome, unsettled: bool) -> Outcome {
 
 fn chosen_name(
     query: &DrugGet,
-    rank: u8,
     candidates: &[(Rank, DrugHeader)],
     discovery: &Outcome,
     mut out: Outcome,
+    mychem: Option<&name_pages::Choice>,
 ) -> Outcome {
-    let ranking = (if query.source() == DrugSource::Drugsfda {
+    let ranking = if let Some(choice) = mychem {
+        choice.ranking
+    } else if query.source() == DrugSource::Drugsfda {
         "exact brand before generic; NDA/BLA before ANDA, then earliest approval"
     } else if query.source() == DrugSource::OpenfdaLabel {
         label_choice::RANKING
@@ -266,20 +278,24 @@ fn chosen_name(
         "exact brand before generic, then earliest marketing authorisation; source search order among equals"
     } else {
         "exact brand before generic; source search order among equals"
-    })
-    .into();
+    };
     let resolution = DrugNameResolution {
         input: query.input().clone(),
-        basis: if rank == 0 {
+        basis: if candidates.first().is_some_and(|(rank, _)| rank.0 == 0) {
             DrugNameMatch::Brand
         } else {
             DrugNameMatch::Generic
         },
-        ranking,
+        ranking: ranking.into(),
         total: candidates.len() as u64,
-        reason: (query.source() == DrugSource::OpenfdaLabel)
-            .then(|| label_choice::reason(candidates))
-            .flatten(),
+        reason: mychem.map_or_else(
+            || {
+                (query.source() == DrugSource::OpenfdaLabel)
+                    .then(|| label_choice::reason(candidates))
+                    .flatten()
+            },
+            |choice| choice.reason.clone(),
+        ),
         alternatives: candidates
             .iter()
             .skip(1)
