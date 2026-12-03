@@ -1,5 +1,7 @@
 # Source and entity cautions
 
+Check the limits for the record you are reading. Start with [article text](#article-text-and-supplement-saves), [drug-name lookups](#partial-replies-and-drug-name-lookups), [trial search terms](#trial-search-terms), [variant profiles](#variant-profiles-normalization-and-search), or [local bundles](#local-bundles). For supported arguments, see the [command reference](reference/commands.md).
+
 ## Cache and store storage
 
 Keep cache and store folders on a local disk, or a local Docker named volume. Sharing one cache between several processes through a Docker Desktop host bind mount or a network filesystem is unsupported and can lose cache writes. [SQLite WAL](https://www.sqlite.org/wal.html#overview) requires processes to share memory on the same host and does not support network filesystems. See [cache and store configuration](configuration.md#cache-and-store-folders) for folder selection and Docker storage.

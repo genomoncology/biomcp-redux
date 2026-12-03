@@ -10,7 +10,7 @@ MCP uses `single` mode by default: the `biomcp` tool accepts a CLI argument arra
 
 Command help now includes summaries from shared command metadata, and typed tool descriptions use those summaries. `help` accepts a command path and returns the existing command help. For `get` errors, follow the returned `next` action: an identifier with the accepted shape but no source record keeps its existing help advice.
 
-Run `biomcp serve --tool-mode typed --catalog compact` to discover typed tools with `search_tools` and invoke them with `call_tool`. See the [MCP tools reference](../docs/configuration.md#mcp-tools).
+Run `biomcp serve --tool-mode typed --catalog compact` to discover typed tools with `search_tools` and invoke them with `call_tool`. See the [MCP tools reference](../docs/reference/mcp-tools.md).
 
 Run `biomcp mcp-config` to generate stdio wiring for the installed executable. The client starts `biomcp serve` with the selected tool mode. HTTP uses `biomcp serve --http [ADDR]` with `/mcp`; it refuses browser origins and requires allowed hosts for non-loopback listeners. Hosted deployments need caller credential isolation and source pacing configuration. See the [MCP setup](../README.md#connect-an-mcp-client).
 

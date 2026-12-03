@@ -9,7 +9,7 @@ verified: 2026-10-27
 import Example from '../../../../components/Example.astro';
 import Fact from '../../../../components/Fact.astro';
 
-BioMCP <Fact k="version" /> is a command line tool and MCP server for biomedical data from public sources. It reads one JSON configuration file, `config.json`: `~/.config/biomcp/config.json` on Linux and macOS, `%APPDATA%/biomcp/config.json` on Windows. This page lists every setting in it. [Keys and configuration](/getting-started/api-keys/) covers where the file lives and how to store keys.
+BioMCP <Fact k="version" /> is a command line tool and MCP server for biomedical data from public sources. It reads one JSON configuration file, `config.json`: `~/.config/biomcp/config.json` on Linux and macOS, `%APPDATA%/biomcp/config.json` on Windows. The table covers common settings. Run `biomcp help config` to see the available settings. [Keys and configuration](/getting-started/api-keys/) covers where the file lives and how to store keys.
 
 ## Settings
 
@@ -51,7 +51,7 @@ BioMCP rejects a file with an unknown or misspelled setting. Every command then 
 
 <Example id="config-typo" />
 
-The error does not name the setting. Compare your file with the table above, or move it aside and run again. [Fix local.failure errors](/troubleshooting/local-failure/) lists the other causes of this error.
+Check the setting named in the error against `biomcp help config`, then run the command again. [Fix local.failure errors](/troubleshooting/local-failure/) lists the other causes of this error.
 
 ## Next
 
