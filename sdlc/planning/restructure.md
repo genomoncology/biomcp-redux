@@ -391,6 +391,8 @@ Rules, from architecture 6.11 and ruling 1:
 - A problem in an optional field changes no status.
 - Body hiding: a failed outcome carries no body unless it holds a condition resolution.
 
+The population lookup follows ruling 1. For example, `variant population CA123643` can return `complete` with `value.unknown` problems on optional allele representations and count provenance. The exact GRCh38 allele and the requested native counts were read. The reply omits the unverified fields and retains their problems. If a requested population record is refused, the reply is partial.
+
 ### Target shape: next steps (0458)
 
 Each query type used as a step gains a checked constructor. A constructor that can fail returns `Result`, and its error becomes a problem, so no step drops silently. `next::finish(steps, Navigation)` applies the order and caps from `steps.rs`. Each step carries its target source from the entity's `next.rs`, and `finish` drops steps whose source is disabled, for every entity, with no request-to-source table. `Action::NetworkHelp(Setting)` holds the `help network` steps, so `finish` places them as `steps.rs` does today. The filter removes steps only and adds no entry to `sources`. One `run(request)` helper replaces the seven copies. `crates/biomcp-query/clippy.toml` disallows `serde_json::json` and `serde_json::from_value`. `store/pool.rs` carries one reasoned `#[expect]`.
