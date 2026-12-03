@@ -178,7 +178,8 @@ fn command(positional: &[&str]) -> Option<ErrorMessage> {
         return Some(message);
     }
     match positional {
-        ["cache", "clean" | "clear" | "path" | "stats", ..] => Some(ErrorMessage::CacheMaintenance),
+        ["cache", "clean" | "clear", ..] => Some(ErrorMessage::CacheMaintenance),
+        ["cache", "path" | "stats", ..] => Some(ErrorMessage::CacheReport),
         ["search", "all", ..] => Some(ErrorMessage::SearchAll),
         ["variant", "structure", ..] => Some(ErrorMessage::VariantStructure),
         ["variant", "oncokb", ..] => Some(ErrorMessage::VariantOncokb),

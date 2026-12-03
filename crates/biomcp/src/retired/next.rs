@@ -25,6 +25,7 @@ pub(crate) fn steps(root: &clap::Command, args: &[OsString], message: ErrorMessa
     }
     let replacement: &[&str] = match message {
         ErrorMessage::CacheMaintenance => &["store", "clean"],
+        ErrorMessage::CacheReport => &["help", "store"],
         ErrorMessage::SearchAll => &["help", "search"],
         _ => &[],
     };

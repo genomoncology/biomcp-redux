@@ -271,7 +271,8 @@ pub(super) fn absent_word(
     }
     let sections = biomcp_types::GeneSectionWord::ALL
         .iter()
-        .map(|section| section.as_str())
+        .copied()
+        .map(<&str>::from)
         .collect::<Vec<_>>()
         .join(", ");
     source.notices.push(biomcp_types::SourceNotice::RequestGuidance {

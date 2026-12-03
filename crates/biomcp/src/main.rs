@@ -40,9 +40,7 @@ fn run(arguments: Vec<std::ffi::OsString>) -> ExitCode {
     if arguments.is_empty() {
         return exit::finish(
             output::bytes(
-                b"Usage: biomcp <command> [arguments]
-Run biomcp --help for commands.
-",
+                b"Usage: biomcp <command> [arguments]\nRun biomcp --help for commands.\n",
             ),
             exit::Status::Success,
         );
@@ -122,10 +120,7 @@ fn start_server(
         return output::finish(command::local::startup(error.clone(), encoding), encoding);
     }
     if std::io::stdin().is_terminal() {
-        output::diagnostic(
-            b"biomcp: waiting for MCP requests on stdin.
-",
-        );
+        output::diagnostic(b"biomcp: waiting for MCP requests on stdin.\n");
     }
     exit::finish(
         mcp::serve(globals, fetch, root.clone(), settings.clone()),
