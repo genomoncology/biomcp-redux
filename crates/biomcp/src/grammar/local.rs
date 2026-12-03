@@ -175,7 +175,6 @@ pub(super) fn housekeeping_commands() -> [Command; 4] {
         Command::new("source")
             .about("List source names as JSON. No source requests or key reads.")
             .after_help("Example: biomcp source list")
-            .subcommand_required(true)
             .subcommand(
                 Command::new("list")
                     .about("List the source names a hosted request may leave out.")

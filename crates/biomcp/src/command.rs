@@ -87,7 +87,7 @@ fn dispatch_using(
         return usage(root, args, encoding);
     };
     if let Some(path) = parsed.help {
-        return help_response(root, path, context.is_some(), encoding);
+        return help_response(root, path, encoding);
     }
     if let Action::KeyHelp(source) = action {
         return key_help(source, encoding);
@@ -197,30 +197,10 @@ pub(crate) fn execute(
             encoding,
         ),
         Action::QueryHelp(request) => {
-            let path = crate::spell::command_words(&request);
-            encoding.encode(
-                Envelope::new(
-                    Status::Complete,
-                    biomcp_types::HelpQuery {
-                        command: path.clone(),
-                    },
-                    Some(crate::help::dispatch(root, &path)?),
-                ),
-                crate::exit::Status::Success,
-            )
+            help_response(root, crate::spell::command_words(&request), encoding)
         }
         Action::NetworkHelp(setting) => {
-            let path = vec!["network".into(), setting.to_string()];
-            encoding.encode(
-                Envelope::new(
-                    Status::Complete,
-                    biomcp_types::HelpQuery {
-                        command: path.clone(),
-                    },
-                    Some(crate::help::dispatch(root, &path)?),
-                ),
-                crate::exit::Status::Success,
-            )
+            help_response(root, vec!["network".into(), setting.to_string()], encoding)
         }
         Action::StoreClean => maintenance::clean(fetch, encoding),
         Action::Health => maintenance::health(fetch, crate::config::budget(settings), encoding),
@@ -497,9 +477,9 @@ fn key_help(name: biomcp_fetch::SecretName, encoding: Encoding) -> io::Result<Ou
         config: biodata::Text::new(&format!("keys.{}", name.config())).map_err(io::Error::other)?,
         environment: biodata::Text::new(name.environment()).map_err(io::Error::other)?,
     };
-    encoding.encode(
+    encoding.encode_help(
         Envelope::new(Status::Complete, biomcp_types::EmptyQuery {}, Some(data)),
-        crate::exit::Status::Success,
+        || crate::help::key_documentation(biomcp_query::sources::key_name(name)),
     )
 }
 

@@ -26,11 +26,12 @@ pub(super) fn render(value: &Value, out: &mut String) {
             && command.get("examples").is_none()
             && command.get("reply_schemas").is_none()
         {
-            out.push_str(&format!(
-                "- biomcp {}: {}\n",
-                escape(&path),
-                escape(command["description"].as_str().unwrap_or_default())
-            ));
+            out.push_str(&format!("- biomcp {}", escape(&path)));
+            if let Some(description) = command["description"].as_str().filter(|s| !s.is_empty()) {
+                out.push_str(": ");
+                out.push_str(&escape(description));
+            }
+            out.push('\n');
             continue;
         }
         out.push_str(&format!(

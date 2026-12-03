@@ -1,6 +1,5 @@
 //! Command-line help for saved work, kept out of the shared help MCP reads.
 use crate::command::{Encoding, Outcome};
-use crate::exit::Status as Exit;
 use crate::saved::{SAVE_AS, grammar, help_usage, usage};
 use biomcp_types::{
     Envelope, Help, HelpArgument, HelpCommand, HelpQuery, ResponseBody, Saved, Status, UsageError,
@@ -52,14 +51,14 @@ pub(crate) fn help(
     if commands.is_empty() {
         return usage(encoding, help_usage(UsageError::arguments()));
     }
-    encoding.encode(
-        Envelope::new(
-            Status::Complete,
-            HelpQuery { command: path },
-            Some(Help { commands }),
-        ),
-        Exit::Success,
-    )
+    let reply = Envelope::new(
+        Status::Complete,
+        HelpQuery { command: path },
+        Some(Help { commands }),
+    );
+    encoding.encode_help(&reply, || {
+        crate::help::documentation(root, &reply.query.command)
+    })
 }
 
 fn walk(command: &Command, path: Vec<String>, commands: &mut Vec<HelpCommand>) {

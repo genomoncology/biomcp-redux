@@ -4,6 +4,8 @@ mod argument_details;
 #[path = "../coverage.rs"]
 pub(crate) mod coverage;
 mod discovery;
+mod documentation;
+pub(crate) use documentation::{documentation, key_documentation};
 pub(crate) mod guide;
 pub(crate) use discovery::{plain, relations};
 pub(crate) const FRONT_MAP: &str = include_str!(concat!(env!("OUT_DIR"), "/front-map.txt"));
