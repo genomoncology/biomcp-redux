@@ -25,8 +25,7 @@
           "kind": "request-guidance",
           "message": "Trial NCT01245556: interventions omitted: 1; read all registered interventions with biomcp get trial NCT01245556 arms."
         }
-      ],
-      "terms": null
+      ]
     }
   ],
   "next": [
