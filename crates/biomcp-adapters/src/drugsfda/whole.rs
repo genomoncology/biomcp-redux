@@ -4,6 +4,7 @@ use super::{NEWEST, Order, Page, read};
 use biodata::PartialDate;
 use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::DrugFdaSort;
+use std::collections::HashSet;
 /// Native rows per read. openFDA allows 1,000, but 1,000 originator applications can exceed the
 /// 8 MiB body bound (NDA02* measured 12 MB on 2026-11-13); 500 BLAs measured 5.3 MB.
 const READ: u32 = 500;
@@ -46,9 +47,23 @@ pub(super) fn page(
         if next.records.is_empty() {
             break;
         }
+        all.read_gap = crate::openfda::revision_gap(all.updated, next.updated)
+            .or((next.total != matched)
+                .then_some("openFDA changed its reported application total between pages."));
+        if all.read_gap.is_some() {
+            break;
+        }
         all.refusals.include(next.refusals);
         all.problems.extend(next.problems);
         all.records.extend(next.records);
+    }
+    // Native offsets count the positions consumed, so remove repeated IDs after reading.
+    let positions = all.records.len();
+    let mut seen = HashSet::with_capacity(positions);
+    all.records
+        .retain(|row| seen.insert(row.0.application_number.clone()));
+    if all.records.len() < positions && all.read_gap.is_none() {
+        all.read_gap = Some("openFDA returned repeated application IDs.");
     }
     all.read = Some(all.records.len() as u64);
     let mut kept: Vec<_> = all

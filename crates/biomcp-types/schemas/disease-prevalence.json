@@ -461,12 +461,40 @@
       ],
       "type": "object"
     },
+    "Reply_OrphadataExportAttributions": {
+      "description": "Publisher attribution for each contributing Orphadata export.",
+      "properties": {
+        "onset_and_inheritance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Attribution"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Provenance of ages of onset and types of inheritance."
+        },
+        "prevalence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Attribution"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Provenance of the prevalence and incidence estimates."
+        }
+      },
+      "type": "object"
+    },
     "Reply_OrphanetEpidemiology": {
       "description": "One Orphanet disorder's epidemiology and natural history from the synchronized Orphadata files.",
       "properties": {
         "attribution": {
           "$ref": "#/$defs/Reply_Attribution",
-          "description": "Orphadata record and file release."
+          "description": "Orphadata record. When exports share a known version, the primary export's date is retained."
         },
         "disorder_type": {
           "anyOf": [
@@ -478,6 +506,17 @@
             }
           ],
           "description": "Publisher disorder type, such as disease or malformation syndrome."
+        },
+        "export_attributions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_OrphadataExportAttributions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The version and release date of each export that contributed to this item."
         },
         "id": {
           "$ref": "#/$defs/Reply_Curie",

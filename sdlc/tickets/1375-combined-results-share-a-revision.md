@@ -1,6 +1,7 @@
 # 1375 — combined-results-share-a-revision
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: a9e416cd1ed776d1792dcd45131921fdcda3d794
 
 Milestone: 10
 

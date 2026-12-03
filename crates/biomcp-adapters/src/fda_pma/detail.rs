@@ -1,6 +1,7 @@
 //! Read exact PMA details and native supplement pages.
 use super::{SPEC, raw};
-use biodata::DeviceSubmission;
+use crate::openfda::{Meta, revision_gap};
+use biodata::{DeviceSubmission, PartialDate};
 use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, Read, RequestError};
 use biomcp_types::{DiagnosticGet, DiagnosticSection, Source};
 use std::collections::BTreeSet;
@@ -18,6 +19,8 @@ pub struct Records {
     pub supplement_total: Option<u64>,
     /// Exact native identity field that conflicts with the request.
     pub identity_conflict: Option<&'static str>,
+    /// Why the publisher dates could not establish one release for the detail reads.
+    pub revision_gap: Option<&'static str>,
 }
 
 /// Read the original application or one exact selected supplement.
@@ -28,27 +31,29 @@ pub fn get(leg: &Leg<'_>, query: &DiagnosticGet) -> Result<Records, RequestError
     }
     let reply = page(leg, query, &selector, 0, NATIVE_PAGE, None)?;
     let raw::Response::Page { meta, results } = reply else {
-        return Ok(mapped(vec![], None, None));
+        return Ok(mapped(vec![], None, None, None));
     };
     let conflict = identity(&results, query);
     if conflict.is_some() || meta.results.total <= u64::from(NATIVE_PAGE) {
-        return Ok(mapped(results, None, conflict));
+        return Ok(mapped(results, None, conflict, None));
     }
-    large_application(leg, query, &selector, meta.results.total)
+    large_application(leg, query, &selector, meta)
 }
 
 fn large_application(
     leg: &Leg<'_>,
     query: &DiagnosticGet,
     selector: &str,
-    total: u64,
+    first: Meta,
 ) -> Result<Records, RequestError> {
+    let total = first.results.total;
     // The empty supplement cell sorts before every numbered supplement.
-    let mut rows = sorted_page(leg, query, selector, 0, 2, total)?;
+    let (mut rows, original_date) = sorted_page(leg, query, selector, 0, 2, total)?;
+    let mut gap = revision_gap(first.last_updated, original_date);
     let conflict = identity(&rows, query);
     rows.truncate(1);
     if conflict.is_some() || query.section() != Some(DiagnosticSection::Supplements) {
-        return Ok(mapped(rows, None, conflict));
+        return Ok(mapped(rows, None, conflict, gap));
     }
     let supplement_total = total - 1;
     if u64::from(query.section_offset()) < supplement_total {
@@ -57,12 +62,13 @@ fn large_application(
             .checked_add(1)
             .ok_or_else(|| biomcp_fetch::bad_reply(Source::FdaPma, Some(200)))?;
         let limit = query.section_limit().min(NATIVE_PAGE);
-        let supplements = sorted_page(leg, query, selector, skip, limit, total)?;
+        let (supplements, date) = sorted_page(leg, query, selector, skip, limit, total)?;
+        gap = gap.or_else(|| revision_gap(first.last_updated, date));
         let conflict = identity(&supplements, query);
         rows.extend(supplements);
-        return Ok(mapped(rows, Some(supplement_total), conflict));
+        return Ok(mapped(rows, Some(supplement_total), conflict, gap));
     }
-    Ok(mapped(rows, Some(supplement_total), None))
+    Ok(mapped(rows, Some(supplement_total), None, gap))
 }
 
 fn sorted_page(
@@ -72,9 +78,9 @@ fn sorted_page(
     skip: u32,
     limit: u32,
     total: u64,
-) -> Result<Vec<raw::Record>, RequestError> {
+) -> Result<(Vec<raw::Record>, Option<PartialDate>), RequestError> {
     match page(leg, query, selector, skip, limit, Some(total))? {
-        raw::Response::Page { results, .. } => Ok(results),
+        raw::Response::Page { meta, results } => Ok((results, meta.last_updated)),
         raw::Response::Absent { .. } => Err(biomcp_fetch::bad_reply(Source::FdaPma, Some(404))),
     }
 }
@@ -152,6 +158,7 @@ fn mapped(
     rows: Vec<raw::Record>,
     supplement_total: Option<u64>,
     identity_conflict: Option<&'static str>,
+    revision_gap: Option<&'static str>,
 ) -> Records {
     let mut problems = Vec::new();
     let rows = rows
@@ -167,6 +174,7 @@ fn mapped(
         problems,
         supplement_total,
         identity_conflict,
+        revision_gap,
     }
 }
 
