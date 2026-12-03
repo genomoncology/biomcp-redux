@@ -46,11 +46,11 @@ The assay count is a count of ChEMBL assays that used the cell line. It is not a
 
 ## 4. Search cancer studies
 
-`search study` searches the stored cBioPortal catalog by words in study IDs, names and descriptions. Before the bundle exists, the reply fails and names the sync command:
+`search study` searches the stored cBioPortal catalog by words in study IDs, names and descriptions. A live first read tries to fetch the catalog:
 
 <Example id="study-search" />
 
-The source state is `syncing` and the status is `failed` until the bundle exists, so BioMCP exits with code 4. `biomcp sync cbioportal-studies` downloads the catalog from `www.cbioportal.org`; after it, the same search reads study headers from the stored catalog:
+If the first read cannot fetch the catalog, run `biomcp sync cbioportal-studies` and search again. Explicit sync also fetches a new copy when you need to refresh the catalog:
 
 <Example id="study-search-synced" />
 

@@ -47,11 +47,11 @@ iCite counts more than 8,000 citing papers. The fourth row is the 2011 phase 3 r
 
 ## 4. Search a citing paper's full text
 
-The vemurafenib report has a PMCID, so PMC holds its open full text. `article text --find` returns the parts of the text that hold a word:
+The vemurafenib report has a PMCID. Use `article text --find` to check whether BioMCP can read its text from the PMC Open Access subset and search for passages that mention V600E:
 
 <Example id="blog-paper-follow" />
 
-PMC's open access copy has eight passages that mention V600E. Each hit names the headings above it; a hit with no heading sits before the first section heading. Add `--save FILE` to keep the text, as [save an article's text, supplement or PDF](/how-to/find-articles/save-files/) shows.
+Check `state` and `reason` before reading the hit count. The publisher’s terms and the article’s access status determine whether the text is available. If text is available, add `--save FILE` to keep it, as [save an article's text, supplement or PDF](/how-to/find-articles/save-files/) shows.
 
 ## What you have
 
@@ -60,7 +60,7 @@ PMC's open access copy has eight passages that mention V600E. Each hit names the
 | Card | PubMed | PMID 12068308, DOI and journal |
 | References | iCite and PubMed | 24 cited papers |
 | Citing papers | iCite and PubMed | the citing count and the first page |
-| Full text | PMC | eight V600E passages in PMC3549296 |
+| Full text | PMC | full-text availability and any V600E hits in PMC3549296 |
 
 A citation count measures attention, not correctness. BioMCP returns the links as iCite records them and does not rank papers by quality.
 

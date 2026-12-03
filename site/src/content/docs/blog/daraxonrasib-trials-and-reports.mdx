@@ -35,11 +35,11 @@ The first search mixes the discovery paper with later studies, and its rows chan
 
 <Example id="blog-dara-trials" lines={9} />
 
-ClinicalTrials.gov returns 15 studies that list daraxonrasib, from first-in-human combinations to phase 3 trials and an expanded access program. The status column is the registry's. A combination study run by another sponsor appears here because it lists daraxonrasib as an intervention; read each record before you count it.
+ClinicalTrials.gov returns studies that list daraxonrasib. Use `total` for the number of matches and the rows below it for the first page. The status column is the registry's. A combination study run by another sponsor appears here because it lists daraxonrasib as an intervention; read each record before you count it.
 
 ## 6. Read one trial's eligibility text
 
-NCT06625320 is the phase 3 study in previously treated pancreatic cancer, and its status is `ACTIVE_NOT_RECRUITING`. The `eligibility` section returns the registry's criteria unchanged. This filter keeps the lines that mention RAS:
+NCT06625320 is the phase 3 study in previously treated pancreatic cancer. The `eligibility` section returns the registry's criteria unchanged. This filter keeps criteria that mention RAS, whether the section supplies separate inclusion and exclusion lists or the full text:
 
 <Example id="blog-dara-eligibility" />
 
@@ -51,7 +51,7 @@ FAERS holds spontaneous reports to the FDA. Search it under both names:
 
 <Example id="blog-dara-faers" />
 
-Both searches are `absent`, so the script exits with code 1. FAERS answered (`state` `ok`) and returned no report under either name. A new drug can have reports that FAERS has not yet published, so zero here is not a safety finding. [Search adverse event reports](/drugs-and-safety/adverse-events/) explains what report counts can and cannot show.
+Read each name’s `status`, `state` and `total`. FAERS counts spontaneous reports it has published. Those counts cannot establish whether a drug caused a reported event. [Search adverse event reports](/drugs-and-safety/adverse-events/) explains what report counts can and cannot show.
 
 ## What you have
 
@@ -63,12 +63,12 @@ The seven steps of both parts gave you, each from its source:
 | Application | Drugs@FDA | NDA220910, original approval 2026-08-26 |
 | Label | openFDA | set ID and the indications heading |
 | Papers | PubMed | the randomized trial report, PMID 42223072 |
-| Trials | ClinicalTrials.gov | 15 registered studies |
+| Trials | ClinicalTrials.gov | registered studies and their statuses |
 | Eligibility | ClinicalTrials.gov | the RAS definition of NCT06625320 |
-| Reports | FAERS | no reports under either name |
+| Reports | FAERS | report counts under both names |
 
 ## Try one change
 
-Run step 5 with `--status RECRUITING` to keep the studies that enroll now, then compare the count with the 15 above.
+Run step 5 with `--status RECRUITING` to keep the studies that enroll now, then compare the count with the unfiltered count.
 
 Next, follow a variant instead of a drug in [KRAS G12C source records in six BioMCP commands](/blog/kras-g12c-treatment-landscape/).
