@@ -33,20 +33,25 @@ pub(super) fn checked_steps(
     mut change: impl FnMut(&str, &mut Value),
     steps: Value,
 ) -> Result<Value, Box<dyn std::error::Error>> {
+    checked_transcript(capture, &mut change, json!({
+        "live_check": "Temporary local response-mutation replay; excluded from provider live checks.",
+        "feature": "gene-identity",
+        "story": "A checked command keeps valid source facts and reports malformed siblings",
+        "steps": steps
+    }))
+}
+
+pub(super) fn checked_transcript(
+    capture: &str,
+    change: impl FnMut(&str, &mut Value),
+    mut case: Value,
+) -> Result<Value, Box<dyn std::error::Error>> {
     let directory = Arc::new(tempfile::tempdir()?);
     let recordings = directory.path().canonicalize()?.join("recordings");
-    copy_capture(capture, &recordings, &mut change)?;
+    copy_capture(capture, &recordings, change)?;
+    case["replay"] = json!(recordings);
     let path = directory.path().join("case.yaml");
-    fs::write(
-        &path,
-        serde_json::to_vec(&json!({
-            "live_check": "Temporary local response-mutation replay; excluded from provider live checks.",
-            "feature": "gene-identity",
-            "story": "A checked command keeps valid source facts and reports malformed siblings",
-            "replay": recordings,
-            "steps": steps
-        }))?,
-    )?;
+    fs::write(&path, serde_json::to_vec(&case)?)?;
     Ok(super::run_case_owned(
         &path,
         super::schema::Registry::embedded()?.as_ref(),
