@@ -21,7 +21,8 @@
         },
         "/problems/*/field": [
           "event_type"
-        ]
+        ],
+        "/result/received/date": "2024-02-02"
       }
     },
     {

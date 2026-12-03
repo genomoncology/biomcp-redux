@@ -14,7 +14,8 @@
         "/status": "complete",
         "/result/header/id": "22814945",
         "/result/header/serious": "2",
-        "/result/header/serious_label": "not serious"
+        "/result/header/serious_label": "not serious",
+        "/result/first_received/source_text": "20230810"
       }
     },
     {
@@ -89,7 +90,9 @@
             "congenitalanomali_label",
             "other_label"
           ]
-        }
+        },
+        "/result/first_received/date": "2026-09-22",
+        "/result/first_received_format": "102"
       }
     },
     {
@@ -122,7 +125,9 @@
           "omits": [
             "unmapped_codes"
           ]
-        }
+        },
+        "/result/drugs/records/0/start_date/date": "2022-04",
+        "/result/drugs/records/0/start_date_format": "610"
       }
     },
     {

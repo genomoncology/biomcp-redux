@@ -186,7 +186,7 @@ fn card_facts(card: &Value) -> Check {
         || card.pointer("/result/reaction_count") != Some(&json!(1))
         || card.pointer("/result/patient/age") != Some(&json!({"value":42.5,"unit":"801"}))
         || card.pointer("/result/patient/weight").is_some()
-        || card.pointer("/result/latest_received") != Some(&json!("20240202"))
+        || card.pointer("/result/latest_received/source_text") != Some(&json!("20240202"))
     {
         return Err(format!("card facts: {card}"));
     }
