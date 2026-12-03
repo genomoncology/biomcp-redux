@@ -165,11 +165,11 @@ pub use query::{OrganizationSearch, OrganizationSource};
 
 mod article;
 
-pub use article::{Article, ArticleInput, ArticleMatchKind, Indexing};
+pub use article::{Article, ArticleHeader, ArticleInput, ArticleMatchKind, Indexing};
 pub use biodata::{
-    AbstractPart, ArticleCitation as ArticleHeader, DiseaseConcept, MeshHeading, MeshQualifier,
-    PublicationRelation as Correction, PublicationRelationDirection as CorrectionRelation,
-    PublicationRelationKind as CorrectionKind, PublicationType,
+    AbstractPart, DiseaseConcept, MeshHeading, MeshQualifier, PublicationRelation as Correction,
+    PublicationRelationDirection as CorrectionRelation, PublicationRelationKind as CorrectionKind,
+    PublicationType,
 };
 
 pub use query::GeneInput;
