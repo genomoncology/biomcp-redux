@@ -29,13 +29,16 @@ pub(super) fn render(
         .clone()
         .map_or_else(|| q.clone(), |t| q.with_snapshot(t));
     let header = AdverseEventHeader {
-        id: r.safetyreportid.clone(),
+        id: r.report_id.clone(),
         source: AdverseEventSource::Faers,
-        version: r.safetyreportversion.clone(),
+        version: r.report_version.clone(),
         serious: r.serious.clone(),
         serious_label: label(words::SERIOUS_SHORT, r.serious.as_deref()),
         event_type: None,
-        first_received: r.receivedate.clone(),
+        first_received: r
+            .received_text
+            .clone()
+            .or_else(|| r.received.map(|date| date.to_string().into())),
     };
     let components = if q.section() == Some(S::Reactions) {
         biomcp_adapters::adverse_event_sources::components::labels(
@@ -131,7 +134,7 @@ fn drugs(
                 && *index < q.section_offset().saturating_add(q.section_limit())
         })
     {
-        if let Some(ids) = &drug.openfda {
+        if let Some(ids) = &drug.identifiers {
             for section in identifiers::available(ids) {
                 if out.next.len() < initial + 3 {
                     section_step(&navigation, section, Some(index), out);
@@ -178,11 +181,11 @@ fn card(
     out.body = (biomcp_types::AdverseEventFaersCard {
         header,
         snapshot,
-        latest_received: r.receiptdate,
-        latest_received_format: r.receiptdateformat,
-        transmitted: r.transmissiondate,
-        transmitted_format: r.transmissiondateformat,
-        first_received_format: r.receivedateformat,
+        latest_received: r.receipt_date,
+        latest_received_format: r.receipt_date_format,
+        transmitted: r.transmission_date,
+        transmitted_format: r.transmission_date_format,
+        first_received_format: r.received_format,
         seriousness: r.seriousness.map(|native| AdverseEventSeriousness {
             death_label: label(words::SERIOUSNESS_DEATH, native.death.as_deref()),
             lifethreatening_label: label(

@@ -180,3 +180,37 @@ fn report_member_refusal_preserves_native_indexes_and_optional_values() -> Check
     }
     Ok(())
 }
+
+#[test]
+fn faers_normalizes_received_dates_and_keeps_native_spelling() -> Check {
+    for (native, expected) in [
+        ("20240229", Some("2024-02-29")),
+        ("202402", Some("2024-02")),
+        ("2024", Some("2024")),
+        ("20240230", None),
+        ("", None),
+    ] {
+        let (_root, fetch) = replay("adverse-event/faers-synthetic", |source, record| {
+            if source == "faers"
+                && let Some(report) = record
+                    .pointer_mut("/exchanges/0/body/value/results/0")
+                    .and_then(Value::as_object_mut)
+            {
+                report.insert("receivedate".into(), json!(native));
+            }
+        })?;
+        let leg = fetch.leg(
+            &faers::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
+        let report = faers::detail::get(&leg, &"100".parse()?)?
+            .report
+            .ok_or("report missing")?;
+        assert_eq!(report.received_text.as_deref(), Some(native));
+        assert_eq!(
+            report.received.map(|date| date.to_string()).as_deref(),
+            expected
+        );
+    }
+    Ok(())
+}

@@ -45,15 +45,19 @@ pub(super) fn report(r: raw::Report) -> crate::Mapped<super::positions::Report> 
             super::Extras::default(),
         ),
     };
+    let received_text = problems.field("receivedate", r.receivedate);
+    let received_format = problems.field("receivedateformat", r.receivedateformat);
     let value = FaersReport {
-        safetyreportid: r.safetyreportid,
-        safetyreportversion: problems.field("safetyreportversion", r.safetyreportversion),
-        receivedate: problems.field("receivedate", r.receivedate),
-        receivedateformat: problems.field("receivedateformat", r.receivedateformat),
-        receiptdate: problems.field("receiptdate", r.receiptdate),
-        receiptdateformat: problems.field("receiptdateformat", r.receiptdateformat),
-        transmissiondate: problems.field("transmissiondate", r.transmissiondate),
-        transmissiondateformat: problems.field("transmissiondateformat", r.transmissiondateformat),
+        report_id: r.safetyreportid,
+        report_version: problems.field("safetyreportversion", r.safetyreportversion),
+        received: received_text.as_deref().and_then(super::received_date),
+        received_text,
+        received_format,
+        receipt_date: problems.field("receiptdate", r.receiptdate),
+        receipt_date_format: problems.field("receiptdateformat", r.receiptdateformat),
+        transmission_date: problems.field("transmissiondate", r.transmissiondate),
+        transmission_date_format: problems
+            .field("transmissiondateformat", r.transmissiondateformat),
         serious: problems.field("serious", r.serious),
         seriousness: has_flags.then_some(seriousness),
         patient,
@@ -158,37 +162,35 @@ fn identifiers(r: raw::Identifiers, p: &mut crate::mapped::Problems) -> FaersIde
 }
 fn drug(r: raw::Drug, p: &mut crate::mapped::Problems) -> FaersDrug {
     FaersDrug {
-        medicinalproduct: p.field("medicinalproduct", r.medicinalproduct),
-        drugcharacterization: p.field("drugcharacterization", r.drugcharacterization),
-        drugindication: p.field("drugindication", r.drugindication),
-        drugadministrationroute: p.field("drugadministrationroute", r.drugadministrationroute),
-        drugauthorizationnumb: p.field("drugauthorizationnumb", r.drugauthorizationnumb),
-        drugbatchnumb: p.field("drugbatchnumb", r.drugbatchnumb),
-        drugcumulativedosagenumb: p.field("drugcumulativedosagenumb", r.drugcumulativedosagenumb),
-        drugcumulativedosageunit: p.field("drugcumulativedosageunit", r.drugcumulativedosageunit),
-        drugdosageform: p.field("drugdosageform", r.drugdosageform),
-        drugdosagetext: p.field("drugdosagetext", r.drugdosagetext),
-        drugenddate: p.field("drugenddate", r.drugenddate),
-        drugenddateformat: p.field("drugenddateformat", r.drugenddateformat),
-        drugintervaldosagedefinition: p.field(
+        product_name: p.field("medicinalproduct", r.medicinalproduct),
+        role: p.field("drugcharacterization", r.drugcharacterization),
+        indication: p.field("drugindication", r.drugindication),
+        administration_route: p.field("drugadministrationroute", r.drugadministrationroute),
+        authorization_number: p.field("drugauthorizationnumb", r.drugauthorizationnumb),
+        batch_number: p.field("drugbatchnumb", r.drugbatchnumb),
+        cumulative_dose: p.field("drugcumulativedosagenumb", r.drugcumulativedosagenumb),
+        cumulative_dose_unit: p.field("drugcumulativedosageunit", r.drugcumulativedosageunit),
+        dose_form: p.field("drugdosageform", r.drugdosageform),
+        dosage_text: p.field("drugdosagetext", r.drugdosagetext),
+        end_date: p.field("drugenddate", r.drugenddate),
+        end_date_format: p.field("drugenddateformat", r.drugenddateformat),
+        dose_interval_definition: p.field(
             "drugintervaldosagedefinition",
             r.drugintervaldosagedefinition,
         ),
-        drugintervaldosageunitnumb: p
+        dose_interval_unit_number: p
             .field("drugintervaldosageunitnumb", r.drugintervaldosageunitnumb),
-        drugrecurreadministration: p
-            .field("drugrecurreadministration", r.drugrecurreadministration),
-        drugseparatedosagenumb: p.field("drugseparatedosagenumb", r.drugseparatedosagenumb),
-        drugstartdate: p.field("drugstartdate", r.drugstartdate),
-        drugstartdateformat: p.field("drugstartdateformat", r.drugstartdateformat),
-        drugstructuredosagenumb: p.field("drugstructuredosagenumb", r.drugstructuredosagenumb),
-        drugstructuredosageunit: p.field("drugstructuredosageunit", r.drugstructuredosageunit),
-        drugtreatmentduration: p.field("drugtreatmentduration", r.drugtreatmentduration),
-        drugtreatmentdurationunit: p
-            .field("drugtreatmentdurationunit", r.drugtreatmentdurationunit),
-        actiondrug: p.field("actiondrug", r.actiondrug),
-        drugadditional: p.field("drugadditional", r.drugadditional),
-        openfda: p
+        readministration_result: p.field("drugrecurreadministration", r.drugrecurreadministration),
+        separate_dose_count: p.field("drugseparatedosagenumb", r.drugseparatedosagenumb),
+        start_date: p.field("drugstartdate", r.drugstartdate),
+        start_date_format: p.field("drugstartdateformat", r.drugstartdateformat),
+        structured_dose: p.field("drugstructuredosagenumb", r.drugstructuredosagenumb),
+        structured_dose_unit: p.field("drugstructuredosageunit", r.drugstructuredosageunit),
+        treatment_duration: p.field("drugtreatmentduration", r.drugtreatmentduration),
+        treatment_duration_unit: p.field("drugtreatmentdurationunit", r.drugtreatmentdurationunit),
+        action_taken: p.field("actiondrug", r.actiondrug),
+        additional_information: p.field("drugadditional", r.drugadditional),
+        identifiers: p
             .field("patient.drug.openfda", r.openfda)
             .map(|v| identifiers(v, p)),
     }

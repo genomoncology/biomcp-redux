@@ -35,13 +35,13 @@ fn source_requests_refuse_cross_family_filters_sections_and_invented_ids() {
 #[test]
 fn report_records_preserve_array_order_empty_strings_and_missing_reporter_qualification() {
     let drugs: Vec<_> = (0..19)
-        .map(|n| json!({"medicinalproduct":format!("synthetic-{n}"),"openfda":{"unii":["A","B"]}}))
+        .map(|n| json!({"product_name":format!("synthetic-{n}"),"identifiers":{"unii":["A","B"]}}))
         .collect();
     let reactions: Vec<_> = (0..22)
         .map(|n| json!({"term":{"label":format!("synthetic reaction {n}")},"outcome":"1"}))
         .collect();
     let report = json!(
-        {"safetyreportid":"26940567","safetyreportversion":"1","receivedate":"20240101","receiptdate":"20240201","seriousness":{"death":"1",
+        {"report_id":"26940567","report_version":"1","received":"2024-01-01","received_text":"20240101","receipt_date":"20240201","seriousness":{"death":"1",
         "hospitalization":"1"},"reporter":{"country":""},"patient":{"age":{"value":42.5,"unit":"801"}},"drugs":drugs,"reactions":reactions}
     );
     assert_eq!(roundtrip::<FaersReport>(report.clone()).unwrap(), report);

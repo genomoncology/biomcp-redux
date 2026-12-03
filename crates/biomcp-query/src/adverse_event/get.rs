@@ -29,7 +29,7 @@ pub(super) fn get(cx: &Ctx<'_>, q: &AdverseEventGet) -> Outcome {
     out
 }
 fn key(q: &AdverseEventGet) -> Result<Vec<u8>, RequestError> {
-    source_snapshot::key("faers", q.id())
+    source_snapshot::key("faers/2", q.id())
 }
 fn read(
     cx: &Ctx<'_>,
@@ -62,7 +62,7 @@ fn read(
             ));
             return Ok(());
         };
-        if saved.0.safetyreportid != *q.id() || !saved.4.check(&saved.0) {
+        if saved.0.report_id != *q.id() || !saved.4.check(&saved.0) {
             return Err(CacheError::Internal.into());
         }
         (saved, Some(snapshot.clone()))
