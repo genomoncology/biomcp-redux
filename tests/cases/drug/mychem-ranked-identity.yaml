@@ -7,6 +7,8 @@ steps:
   - run: [get, drug, Late therapy, --source, mychem]
     expect: &brand
       /status: complete
+      /sources/0/count: 60
+      /sources/0/retrieved_count: 60
       /result/header/id: LATEPBZAAAAAAA-UHFFFAOYSA-N
       /result/header/name_resolution/input: Late therapy
       /result/header/name_resolution/basis: brand
