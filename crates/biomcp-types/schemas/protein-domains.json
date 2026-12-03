@@ -192,6 +192,17 @@
         "origin": {
           "$ref": "#/$defs/Reply_CopyOrigin",
           "description": "Where the selected copy came from."
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Immutable content revision when the retained copy has one."
         }
       },
       "required": [
@@ -918,6 +929,31 @@
                 "integer",
                 "null"
               ]
+            }
+          },
+          "required": [
+            "kind",
+            "message"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Release metadata from a registry request made independently of the returned records.",
+          "properties": {
+            "data_date": {
+              "description": "Date or processing timestamp the registry reported, when available.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "const": "registry-release",
+              "type": "string"
+            },
+            "message": {
+              "description": "Description of the independently checked release.",
+              "type": "string"
             }
           },
           "required": [
