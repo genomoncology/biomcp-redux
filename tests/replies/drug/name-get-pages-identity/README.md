@@ -1,1 +1,1 @@
-Synthetic Late therapy search from [name-get-pages](../name-get-pages/README.md), with the exact generic moved to the first page and the exact brand moved to the second.
+This replay derives from tests/replies/drug/name-get-pages. The first page carries an exact generic and the second carries a different exact brand. Both the names and native identifiers are synthetic.
