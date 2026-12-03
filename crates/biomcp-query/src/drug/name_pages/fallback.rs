@@ -95,7 +95,6 @@ pub(in crate::drug::resolve) fn ema(
             })
             .collect();
         Ok(NativePage {
-            read: None,
             candidates,
             next_offset: None,
             problems: rows.problems,

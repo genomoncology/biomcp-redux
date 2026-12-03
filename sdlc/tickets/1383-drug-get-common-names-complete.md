@@ -1,6 +1,7 @@
 # 1383 — drug-get-common-names-complete
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 64b8449b12797957dfefac7224b34fbfc65f2ceb
 
 Milestone: 10
 

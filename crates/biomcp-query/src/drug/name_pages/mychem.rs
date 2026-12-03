@@ -1,0 +1,193 @@
+//! Stop MyChem discovery only after a checked score boundary or the read cap.
+use super::native::{NativePage, native_names, plain};
+use crate::drug::resolve::Rank;
+use crate::{Ctx, Outcome};
+use biomcp_adapters::mychem::{self, NameHit};
+use biomcp_types::{DrugGet, DrugHeader, DrugNameMatch, DrugSearch, SourceState};
+use std::{cmp::Ordering, collections::HashSet};
+
+/// Keep the existing hard cap when a score boundary cannot settle the name.
+const NAME_CAP: u32 = 250;
+
+#[derive(Default)]
+struct Read {
+    rows: u32,
+    total: u64,
+    tail: Option<f64>,
+    best: Option<f64>,
+    cutoff: Option<f64>,
+}
+
+impl Read {
+    fn page(&mut self, offset: u32, page: &mychem::NameHits) {
+        self.tail = page.score_bounds.and_then(|(first, last)| {
+            (offset == 0 || self.tail.is_some_and(|tail| first <= tail)).then_some(last)
+        });
+        self.rows = offset + page.received;
+        self.total = page.total;
+        for hit in page.matches.iter().filter(|hit| hit.drug()) {
+            if let Some(score) = hit.score() {
+                self.best = Some(self.best.map_or(score, |best| best.max(score)));
+            }
+        }
+        self.cutoff = self.tail.filter(|tail| {
+            u64::from(self.rows) < self.total && self.best.is_some_and(|best| *tail < best)
+        });
+    }
+}
+
+pub(in crate::drug::resolve) fn mychem(
+    cx: &Ctx<'_>,
+    get: &DrugGet,
+    query: &DrugSearch,
+) -> (Outcome, MychemNames) {
+    let rows = crate::drug::search_names::NAME_ROWS;
+    let mut read = Read::default();
+    let (mut out, mut hits) = native_names(cx, query, &mychem::SPEC, |leg, offset| {
+        let mapped = mychem::search_names(leg, get.input().as_str(), rows, offset)?;
+        let page = mapped.value;
+        read.page(offset, &page);
+        let short =
+            biomcp_adapters::native_page_short(offset, rows, Some(page.total), page.received);
+        if short {
+            read.cutoff = None;
+        }
+        let more = read.cutoff.is_none()
+            && !short
+            && page.received > 0
+            && read.rows < NAME_CAP
+            && u64::from(read.rows) < read.total;
+        Ok(NativePage {
+            candidates: page.matches,
+            next_offset: more.then_some(read.rows),
+            problems: mapped.problems,
+            refusals: mapped.refusals,
+        })
+    });
+    let drug = hits.iter().any(NameHit::drug);
+    if drug {
+        hits.retain(NameHit::drug);
+    }
+    let unfinished = read.cutoff.is_none() && u64::from(read.rows) < read.total;
+    if let Some(source) = out.sources.first_mut() {
+        if !out.dropped && source.state == SourceState::Ok {
+            source.count = Some(read.total);
+            source.retrieved_count = Some(read.rows);
+        }
+        if unfinished {
+            let detail = if drug {
+                "before settling the exact-name rank"
+            } else {
+                "without a drug record of that exact name"
+            };
+            source.guide(format!(
+                "Read the first {} of {} matches {detail}; later matches were not examined.",
+                read.rows, read.total
+            ));
+        }
+    }
+    out.dropped |= unfinished && hits.is_empty();
+    (out, MychemNames::new(hits, read.cutoff, unfinished))
+}
+
+pub(in crate::drug::resolve) struct MychemNames {
+    hits: Vec<NameHit>,
+    scored: bool,
+    cutoff: Option<f64>,
+    pub(in crate::drug::resolve) unfinished: bool,
+}
+
+pub(in crate::drug::resolve) struct Choice {
+    pub(in crate::drug::resolve) distinct: Vec<(Rank, DrugHeader)>,
+    pub(in crate::drug::resolve) unsettled: bool,
+    pub(in crate::drug::resolve) ranking: &'static str,
+    pub(in crate::drug::resolve) reason: Option<Box<str>>,
+}
+
+impl MychemNames {
+    fn new(mut hits: Vec<NameHit>, cutoff: Option<f64>, unfinished: bool) -> Self {
+        let scored = hits.iter().all(|hit| hit.score().is_some());
+        hits.sort_by(|left, right| compare(left, right, scored));
+        let mut seen = HashSet::new();
+        hits.retain(|hit| seen.insert(hit.header.id.clone()));
+        Self {
+            hits,
+            scored,
+            cutoff,
+            unfinished,
+        }
+    }
+
+    /// Preserve distinct native IDs for fallback when an indexed record cannot be read.
+    pub(in crate::drug::resolve) fn candidates(&self) -> Vec<(Rank, DrugHeader)> {
+        self.hits.iter().map(candidate).collect()
+    }
+
+    pub(in crate::drug::resolve) fn choice(&self, selected: usize) -> Option<Choice> {
+        let hits = self.hits.get(selected..)?;
+        let winner = hits.first()?;
+        let mut groups: Vec<Vec<&NameHit>> = Vec::new();
+        for hit in hits {
+            match groups.iter_mut().find(|group| same_drug(group, hit)) {
+                Some(group) => group.push(hit),
+                None => groups.push(vec![hit]),
+            }
+        }
+        let leaders = groups.iter().filter_map(|group| group.first().copied());
+        let tied = leaders
+            .clone()
+            .take_while(|hit| compare(winner, hit, self.scored) == Ordering::Equal)
+            .count();
+        let score = winner.score();
+        let cutoff_proof = score.zip(self.cutoff).filter(|(score, tail)| score > tail);
+        let missing_proof = self.cutoff.is_some() && cutoff_proof.is_none();
+        let reason = if tied > 1 {
+            Some(format!("MyChem returned {tied} different drugs tied for this name.").into())
+        } else if let Some((score, tail)) = cutoff_proof {
+            Some(format!(
+                "The verified name match scored {score}, above the last examined MyChem hit ({tail}). \
+                 Lower-scoring matches could not win or tie."
+            ).into())
+        } else {
+            self.cutoff.map(|_| {
+                "MyChem could not serve the higher-ranked match. Unread hits could still outrank or tie this record.".into()
+            })
+        };
+        Some(Choice {
+            distinct: leaders.map(candidate).collect(),
+            unsettled: self.unfinished || tied > 1 || missing_proof,
+            ranking: if self.scored {
+                "drug records before product-only records; highest MyChem score among name matches, then exact brand before generic"
+            } else {
+                "drug records before product-only records; exact brand before generic"
+            },
+            reason,
+        })
+    }
+}
+
+fn compare(left: &NameHit, right: &NameHit, scored: bool) -> Ordering {
+    let score = if scored {
+        right
+            .score()
+            .zip(left.score())
+            .map_or(Ordering::Equal, |(right, left)| right.total_cmp(&left))
+    } else {
+        Ordering::Equal
+    };
+    score.then_with(|| name_rank(left).cmp(&name_rank(right)))
+}
+
+fn name_rank(hit: &NameHit) -> u8 {
+    u8::from(hit.header.matched_name == Some(DrugNameMatch::Generic))
+}
+
+fn candidate(hit: &NameHit) -> (Rank, DrugHeader) {
+    (plain(name_rank(hit), 0, String::new()), hit.header.clone())
+}
+
+fn same_drug(group: &[&NameHit], hit: &NameHit) -> bool {
+    group.iter().any(|member| member.shares_id(hit))
+        || (group.iter().any(|member| member.same_name(hit))
+            && group.iter().all(|member| !member.conflicting_id(hit)))
+}

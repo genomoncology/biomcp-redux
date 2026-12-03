@@ -7,6 +7,16 @@ pub(super) struct Page {
     pub hits: Vec<crate::raw::Field<Hit>>,
 }
 impl Page {
+    pub(super) fn score_bounds(&self) -> Option<(f64, f64)> {
+        let mut scores = self.hits.iter();
+        let first = scores.next()?.as_ref()?.score()?;
+        let last = scores.try_fold(first, |previous, hit| {
+            let score = hit.as_ref()?.score()?;
+            (score <= previous).then_some(score)
+        })?;
+        Some((first, last))
+    }
+
     pub(super) fn identities_admitted(&self) -> bool {
         crate::native_window::page_identities_admitted(&self.hits, |hit| {
             hit.as_ref().is_some_and(|hit| hit.identity().is_ok())
@@ -25,6 +35,8 @@ impl Reply for Page {
 pub(super) struct Hit {
     #[serde(rename = "_id")]
     pub id: String,
+    #[serde(rename = "_score")]
+    score: Option<crate::raw::Field<f64>>,
     #[serde(rename = "_version")]
     pub version: Option<crate::raw::Field<u64>>,
     pub drugbank: Option<crate::raw::Field<OneOrMany<crate::raw::Field<ReceivedComponent>>>>,
@@ -36,6 +48,14 @@ pub(super) struct Hit {
     pub openfda: Option<crate::raw::Field<OneOrMany<crate::raw::Field<ReceivedComponent>>>>,
 }
 impl Hit {
+    pub(super) fn score(&self) -> Option<f64> {
+        self.score
+            .as_ref()?
+            .as_ref()
+            .copied()
+            .filter(|score| score.is_finite())
+    }
+
     pub(super) fn identity(&self) -> Result<biodata::DrugId, BadReply> {
         self.id.parse().map_err(|_| BadReply)
     }
