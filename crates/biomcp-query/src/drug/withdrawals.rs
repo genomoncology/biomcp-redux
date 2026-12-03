@@ -21,10 +21,12 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
     let mut report = leg.finish();
     let error = match result {
         Ok(found) => {
+            out.include_refusals(found.table.refusals);
+            out.problems.extend(found.table.problems);
             let needle = q.query().map(|text| text.as_str().to_lowercase());
             let needle = needle.as_deref();
             let mut problems = Vec::new();
-            let matching = found.items.into_iter().filter(|row| {
+            let matching = found.table.value.into_iter().filter(|row| {
                 let by_date = match fda_withdrawals::matches_date(needle, &row.withdrawal_date) {
                     Ok(matches) => matches,
                     Err(code) => {

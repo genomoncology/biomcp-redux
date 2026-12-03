@@ -126,11 +126,7 @@ struct Investigator {
 }
 impl Reply for Page {
     fn check(&self) -> Result<(), BadReply> {
-        let rows = self
-            .results
-            .iter()
-            .all(|row| present(row.project_num.as_ref()).is_some() && row.fiscal_year.is_some());
-        if rows && u64::try_from(self.results.len()).is_ok_and(|n| n <= self.meta.total) {
+        if self.results.len() as u64 <= self.meta.total {
             Ok(())
         } else {
             Err(BadReply)
@@ -150,13 +146,21 @@ pub fn search(
     let mut problems = Vec::new();
     let count = page.results.len() as u32;
     let mut rows = Vec::new();
-    for row in page.results {
+    let mut refusals = crate::Refusal::None;
+    for (index, row) in page.results.into_iter().enumerate() {
         let mut p = Problems {
             source: Source::NihReporter,
-            record: crate::mapped::record(present(row.project_num.as_ref()).unwrap_or_default()),
+            record: present(row.project_num.as_ref())
+                .and_then(crate::mapped::record)
+                .or_else(|| {
+                    crate::mapped::record(format!(
+                        "offset {}",
+                        u64::from(query.offset()) + index as u64
+                    ))
+                }),
             list: Vec::new(),
         };
-        let grant = grant(&mut p, row);
+        let grant = grant(&mut p, row, &mut refusals);
         for problem in p.list {
             if !problems.contains(&problem) {
                 problems.push(problem);
@@ -171,7 +175,7 @@ pub fn search(
             query.limit(),
             Some(page.meta.total),
             count,
-            crate::Refusal::None,
+            refusals,
         ),
         problems,
     ))
@@ -229,7 +233,15 @@ fn present(value: Option<&String>) -> Option<&str> {
 fn date(value: Option<&String>) -> Option<&str> {
     present(value).map(|v| v.split('T').next().unwrap_or(v))
 }
-fn grant(p: &mut Problems, row: Row) -> Option<Grant> {
+fn grant(p: &mut Problems, row: Row, refusals: &mut crate::Refusal) -> Option<Grant> {
+    let project = p.member(
+        "project_num",
+        present(row.project_num.as_ref())
+            .ok_or(())
+            .and_then(|project| biodata::Text::new(project).map_err(|_| ())),
+        refusals,
+    )?;
+    let fiscal_year = p.member("fiscal_year", row.fiscal_year.ok_or(()), refusals)?;
     let organization = row.organization.as_ref().and_then(|org| {
         let organization = GrantOrganization {
             name: p.text("organization.org_name", present(org.org_name.as_ref())),
@@ -267,12 +279,11 @@ fn grant(p: &mut Problems, row: Row) -> Option<Grant> {
             })
         })
         .collect();
-    let project = p.checked_text("project_num", present(row.project_num.as_ref()));
     Some(Grant {
-        project: p.required("project_num", project)?,
+        project,
         subproject: p.checked_text("subproject_id", present(row.subproject_id.as_ref())),
         core_project: p.checked_text("core_project_num", present(row.core_project_num.as_ref())),
-        fiscal_year: p.required("fiscal_year", row.fiscal_year)?,
+        fiscal_year,
         title: p.text("project_title", present(row.project_title.as_ref())),
         activity: p.checked_text("activity_code", present(row.activity_code.as_ref())),
         institute,

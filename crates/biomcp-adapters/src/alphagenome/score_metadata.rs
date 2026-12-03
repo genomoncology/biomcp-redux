@@ -93,7 +93,7 @@ pub(super) fn track(
         strand,
         ontology_term: value
             .ontology_term
-            .and_then(|value| ontology(value, path, problems, refusals)),
+            .and_then(|value| ontology(value, path, problems)),
         biosample: value
             .biosample
             .map(|value| biosample(value, path, problems)),
@@ -118,19 +118,15 @@ fn ontology(
     value: proto::OntologyTerm,
     path: &str,
     problems: &mut Problems,
-    refusals: &mut crate::Refusal,
 ) -> Option<AlphaGenomeOntology> {
-    let Some(ontology_type) = problems.optional(
+    let ontology_type = problems.optional(
         &format!("{path}.ontology_term.ontology_type"),
         Some(
             proto::OntologyType::try_from(value.ontology_type)
                 .map_err(|_| BadReply)
                 .and_then(|value| native(value.as_str_name())),
         ),
-    ) else {
-        *refusals = crate::Refusal::Refused;
-        return None;
-    };
+    )?;
     Some(AlphaGenomeOntology {
         namespace: ontology_type,
         id: value.id,

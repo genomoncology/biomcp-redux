@@ -53,6 +53,46 @@ fn export_reads_one_committed_state_during_a_check() {
     );
 }
 
+#[test]
+fn show_reads_one_committed_state_during_delete_all() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("saved.sqlite");
+    let mut writer = sourced(&path);
+    writer
+        .connection
+        .pragma_update(None, "journal_mode", "WAL")
+        .unwrap();
+    melanoma(&mut writer);
+    let before = writer.show(None).unwrap();
+    let mut reader = SavedStore::open(&path).unwrap();
+    let (send, receive) = std::sync::mpsc::channel();
+    let mut writer = Some(writer);
+    reader
+        .connection
+        .trace_v2(
+            TraceEventCodes::SQLITE_TRACE_STMT,
+            Some(move |event: TraceEvent<'_>| {
+                if let TraceEvent::Stmt(_, sql) = event
+                    && sql.starts_with("SELECT id FROM saved_list ORDER BY")
+                    && let Some(mut writer) = writer.take()
+                {
+                    send.send(writer.delete(None)).unwrap();
+                }
+            }),
+        )
+        .unwrap();
+    let during = reader.show(None).unwrap();
+    receive.try_recv().expect("delete ran during show").unwrap();
+    let after = reader.show(None).unwrap();
+    assert_ne!(before, after, "the committed deletion changed show");
+    assert!(
+        during == before || during == after,
+        "mixed show: searches={}, lists={}",
+        during.searches.as_deref().map_or(0, <[_]>::len),
+        during.lists.as_deref().map_or(0, <[_]>::len)
+    );
+}
+
 /// A list holding BRAF as a gene under CIViC and UniProt.
 fn sourced(path: &std::path::Path) -> super::SavedStore {
     let mut store = super::SavedStore::open(path).unwrap();

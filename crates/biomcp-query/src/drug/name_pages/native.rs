@@ -12,39 +12,21 @@ use std::cmp::Reverse;
 pub(super) fn plain(name: u8, tier: u8, key: String) -> Rank {
     (name, tier, 0, Reverse(0), key)
 }
-/// Most MyChem rows a name get reads while looking for a drug record with an exact name.
-const MYCHEM_NAME_CAP: u32 = 250;
-
-/// Native search positions examined and the source total.
-#[derive(Clone, Copy)]
-pub(super) struct Read {
-    rows: u32,
-    total: u64,
-}
-pub(super) struct NativePage {
-    pub(super) candidates: Vec<(Rank, DrugHeader)>,
-    /// How far a reader that may stop early has read.
-    pub(super) read: Option<Read>,
+pub(super) struct NativePage<C> {
+    pub(super) candidates: Vec<C>,
     pub(super) next_offset: Option<u32>,
     pub(super) problems: Vec<biomcp_types::Problem>,
     pub(super) refusals: biomcp_adapters::Refusal,
 }
-pub(super) fn native_names(
+pub(super) fn native_names<C>(
     cx: &Ctx<'_>,
     query: &DrugSearch,
     spec: &'static biomcp_fetch::SourceSpec,
-    read: impl FnMut(&biomcp_fetch::Leg<'_>, u32) -> Result<NativePage, biomcp_fetch::RequestError>,
-) -> (Outcome, Vec<(Rank, DrugHeader)>) {
-    let (out, candidates, _) = native_pages(cx, query, spec, read);
-    (out, candidates)
-}
-/// Read pages until the reader stops, keeping how far a reader that may stop early got.
-fn native_pages(
-    cx: &Ctx<'_>,
-    query: &DrugSearch,
-    spec: &'static biomcp_fetch::SourceSpec,
-    mut read: impl FnMut(&biomcp_fetch::Leg<'_>, u32) -> Result<NativePage, biomcp_fetch::RequestError>,
-) -> (Outcome, Vec<(Rank, DrugHeader)>, Option<Read>) {
+    mut read: impl FnMut(
+        &biomcp_fetch::Leg<'_>,
+        u32,
+    ) -> Result<NativePage<C>, biomcp_fetch::RequestError>,
+) -> (Outcome, Vec<C>) {
     let mut out = status::empty(biomcp_types::DrugPage::into_reply(query.clone(), None));
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
@@ -52,11 +34,9 @@ fn native_pages(
     let mut candidates = Vec::new();
     let mut offset = 0;
     let mut error = None;
-    let mut examined = None;
     loop {
         match read(&leg, offset) {
             Ok(page) => {
-                examined = page.read;
                 out.include_refusals(page.refusals);
                 out.problems.extend(page.problems);
                 candidates.extend(page.candidates);
@@ -81,7 +61,7 @@ fn native_pages(
         .push(status::source(query.source().source(), leg.finish(), error));
     status::search(&mut out);
     command.finish(remaining);
-    (out, candidates, examined)
+    (out, candidates)
 }
 /// Drugs@FDA and openFDA label name lookups read every page on purpose, unlike MyChem's
 /// 250-row cap: the ranking (NDA/BLA before ANDA, then earliest approval; labels by holder,
@@ -99,7 +79,6 @@ pub(in crate::drug::resolve) fn fda(
             let page = biomcp_adapters::drugsfda::search_names(leg, name, 50, offset)?;
             let next = offset + page.records.len() as u32;
             Ok(NativePage {
-                read: None,
                 candidates: page
                     .records
                     .iter()
@@ -129,7 +108,6 @@ pub(in crate::drug::resolve) fn label(
         &biomcp_adapters::openfda_label::SPEC,
         |leg, _| {
             let mut out = NativePage {
-                read: None,
                 candidates: Vec::new(),
                 next_offset: None,
                 problems: Vec::new(),
@@ -174,72 +152,6 @@ pub(in crate::drug::resolve) fn label(
     (out, candidates)
 }
 
-/// A later exact brand may outrank an exact generic. Read through the native total or
-/// the existing cap and disclose any unread candidates.
-pub(in crate::drug::resolve) fn mychem(
-    cx: &Ctx<'_>,
-    get: &DrugGet,
-    query: &DrugSearch,
-) -> (Outcome, Vec<(Rank, DrugHeader)>, bool) {
-    let rows = crate::drug::search_names::NAME_ROWS;
-    let (mut out, mut candidates, examined) =
-        native_pages(cx, query, &biomcp_adapters::mychem::SPEC, |leg, offset| {
-            let (page, received, drug) =
-                biomcp_adapters::mychem::search_names(leg, get.input().as_str(), rows, offset)?;
-            let next = offset + received;
-            // The middle rank puts a record with drug rows of its own before a product-only one.
-            let candidates: Vec<_> = page
-                .value
-                .items
-                .iter()
-                .zip(drug)
-                .filter_map(|(header, drug)| {
-                    header.matched_name.map(|matched| {
-                        let rank = u8::from(matched == DrugNameMatch::Generic);
-                        (plain(rank, u8::from(!drug), String::new()), header.clone())
-                    })
-                })
-                .collect();
-            let total = page.value.total;
-            let more = !biomcp_adapters::native_page_short(offset, rows, total, received)
-                && received > 0
-                && total.is_some_and(|total| u64::from(next) < total);
-            Ok(NativePage {
-                read: total.map(|total| Read { rows: next, total }),
-                next_offset: (more && next < MYCHEM_NAME_CAP).then_some(next),
-                candidates,
-                problems: page.problems,
-                refusals: page.refusals,
-            })
-        });
-    // A product-only record answers only when no record with drug rows matched.
-    let drug = candidates.iter().any(|((_, product, ..), _)| *product == 0);
-    if drug {
-        candidates.retain(|((_, product, ..), _)| *product == 0);
-    }
-    let Some(Read { rows, total }) = examined else {
-        return (out, candidates, false);
-    };
-    let unfinished = u64::from(rows) < total;
-    if let Some(source) = out.sources.first_mut() {
-        if !out.dropped && source.state == SourceState::Ok {
-            source.count = Some(total);
-            source.retrieved_count = Some(rows);
-        }
-        if unfinished {
-            let detail = if drug {
-                "before settling the exact-name rank"
-            } else {
-                "without a drug record of that exact name"
-            };
-            source.guide(format!(
-                "Read the first {rows} of {total} matches {detail}; later matches were not examined."
-            ));
-        }
-    }
-    out.dropped |= unfinished && candidates.is_empty();
-    (out, candidates, unfinished)
-}
 pub(in crate::drug::resolve) fn chembl(
     cx: &Ctx<'_>,
     get: &DrugGet,
@@ -282,7 +194,6 @@ pub(in crate::drug::resolve) fn chembl(
                     }
                 }
                 Ok(NativePage {
-                    read: None,
                     candidates,
                     next_offset,
                     problems,

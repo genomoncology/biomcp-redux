@@ -17,7 +17,7 @@ pub(super) fn resolve(raw: Response, input: &str) -> Resolution {
     let mut candidates = Vec::new();
     let mut refusals = crate::Refusal::None;
     if !rejected {
-        for (_, row) in raw.records(input, &mut problems, &mut refusals) {
+        for (_, row) in raw.records(input, &mut problems, &mut refusals).0 {
             let Some(key) = problems.text("identity", Some(&row.hgvs_transcript_variant)) else {
                 refusals = crate::Refusal::Refused;
                 continue;

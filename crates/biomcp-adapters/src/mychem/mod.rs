@@ -22,12 +22,14 @@ pub static SPEC: SourceSpec = SourceSpec {
 mod chembl_names;
 mod links;
 mod map;
+mod name_hits;
 mod names;
 mod normalize;
 mod raw;
 use biomcp_fetch::{Arg, Endpoint, Freshness, Leg, PathSegment, RequestError};
 use biomcp_types::{DrugCard, DrugPage};
 pub use chembl_names::{ChemblNames, ChemblRecord, chembl_names};
+pub use name_hits::{NameHit, NameHits, search_names};
 /// Reviewed identity fields, excluding every unapproved source component.
 pub const SEARCH_FIELDS: &str = "drugbank.id,drugbank.name,chembl.molecule_chembl_id,chembl.pref_name,chembl.molecule_type,\
                     gtopdb.ligand_id,gtopdb.name,gtopdb.type,unii.unii,unii.display_name,unii.ingredient_type,ndc.product_id,\
@@ -59,20 +61,6 @@ pub fn search(
     offset: u32,
 ) -> Result<(crate::Mapped<DrugPage>, u32), RequestError> {
     search_fields(leg, query, limit, offset, SEARCH_FIELDS, names::matching)
-}
-/// Search the same source with its complete native brand and generic name fields for exact
-/// resolution. Each item comes with whether its record has drug rows, not only product rows.
-pub fn search_names(
-    leg: &Leg<'_>,
-    query: &str,
-    limit: u32,
-    offset: u32,
-) -> Result<(crate::Mapped<DrugPage>, u32, Vec<bool>), RequestError> {
-    let reply = search_reply(leg, query, limit, offset, NAME_READ_FIELDS)?;
-    let received = reply.hits.len() as u32;
-    map::page(reply, leg, query, names::matching)
-        .map(|(page, drug)| (page, received, drug))
-        .map_err(|_| biomcp_fetch::bad_reply(Source::Mychem, None))
 }
 /// Number of native rows considered for promotion on default discovery.
 pub const RANKED_ROWS: u32 = 250;
@@ -191,8 +179,8 @@ fn search_fields(
 ) -> Result<(crate::Mapped<DrugPage>, u32), RequestError> {
     let reply = search_reply(leg, query, limit, offset, requested)?;
     let received = reply.hits.len() as u32;
-    map::page(reply, leg, query, matching)
-        .map(|(page, _)| (page, received))
+    map::page(reply, leg, query, matching, |_, _, _, _| {})
+        .map(|page| (page, received))
         .map_err(|_| biomcp_fetch::bad_reply(Source::Mychem, None))
 }
 fn search_reply(

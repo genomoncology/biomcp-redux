@@ -1,5 +1,9 @@
 //! Read visible cells from a fixed-column FDA HTML table.
-use crate::fda_dsc::html::{attribute, visible};
+use crate::{
+    Mapped, Refusal,
+    fda_dsc::html::{attribute, visible},
+    mapped::Problems,
+};
 use biomcp_fetch::BadReply;
 
 /// A cell's visible wording and markup for reading its links.
@@ -10,34 +14,60 @@ pub(crate) struct Cell<'a> {
     span: usize,
 }
 
-/// The first table with the expected heading and exact column count.
-pub(crate) fn rows<const N: usize>(
-    body: &str,
+/// Read the first matching table and disclose later tables with the same headings.
+pub(crate) fn rows<'a, const N: usize>(
+    body: &'a str,
+    source: biomcp_types::Source,
+    url: &str,
     accepts: impl Fn([&str; N]) -> bool,
-) -> Result<Vec<[Cell<'_>; N]>, BadReply> {
-    for fragment in body.split("<table").skip(1) {
-        let (table, _) = fragment.split_once("</table>").ok_or(BadReply)?;
-        let mut rows = table.split("<tr").skip(1);
+) -> Result<Mapped<Vec<[Cell<'a>; N]>>, BadReply> {
+    let mut value = None;
+    let mut problems = Problems {
+        source,
+        record: crate::mapped::record(url),
+        list: Vec::new(),
+    };
+    let mut refusals = Refusal::None;
+    for (index, fragment) in body.split("<table").skip(1).enumerate() {
+        let table = fragment.split_once("</table>");
+        let contents = table.map_or(fragment, |(contents, _)| contents);
+        let mut rows = contents.split("<tr").skip(1);
         let found = rows.by_ref().any(|row| {
             cells(row)
                 .and_then(as_row::<N>)
                 .is_ok_and(|head| accepts(head.each_ref().map(|cell| cell.text.as_str())))
         });
-        if found {
-            let mut carried: [Option<(usize, Cell<'_>)>; N] = std::array::from_fn(|_| None);
-            let rows = rows
-                .map(|row| expanded(cells(row)?, &mut carried))
-                .collect::<Result<Vec<_>, BadReply>>()?;
-            if carried.into_iter().all(|slot| slot.is_none()) {
-                return Ok(rows
-                    .into_iter()
-                    .filter(|row| row.iter().any(|cell| !cell.text.is_empty()))
-                    .collect());
-            }
-            return Err(BadReply);
+        if !found {
+            continue;
+        }
+        if value.is_some() {
+            problems.member::<(), _>(&format!("tables.{}", index + 1), Err(()), &mut refusals);
+        } else {
+            table.ok_or(BadReply)?;
+            value = Some(table_rows(rows)?);
         }
     }
-    Err(BadReply)
+    Ok(Mapped {
+        value: value.ok_or(BadReply)?,
+        problems: problems.list,
+        refusals,
+    })
+}
+
+fn table_rows<'a, const N: usize>(
+    rows: impl Iterator<Item = &'a str>,
+) -> Result<Vec<[Cell<'a>; N]>, BadReply> {
+    let mut carried: [Option<(usize, Cell<'_>)>; N] = std::array::from_fn(|_| None);
+    let rows = rows
+        .map(|row| expanded(cells(row)?, &mut carried))
+        .collect::<Result<Vec<_>, BadReply>>()?;
+    if carried.into_iter().any(|slot| slot.is_some()) {
+        return Err(BadReply);
+    }
+    Ok(rows
+        .into_iter()
+        .filter(|row| row.iter().any(|cell| !cell.text.is_empty()))
+        .collect())
 }
 
 fn as_row<const N: usize>(cells: Vec<Cell<'_>>) -> Result<[Cell<'_>; N], BadReply> {

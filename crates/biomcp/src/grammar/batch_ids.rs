@@ -132,3 +132,77 @@ pub(super) fn refusal(
         ..super::ParseInvalid::default()
     }
 }
+
+/// A named label request takes one drug. Offer one checked label call per name in either CLI spelling.
+pub(super) fn drug_label_names(
+    value: &Value,
+    request: Option<&biomcp_types::Request>,
+    fields: &[String],
+) -> Option<super::ParseInvalid> {
+    use biomcp_types::{DrugSection, Request, Rewrite};
+
+    if matches!(request, Some(Request::GetDrug(query)) if !query.label_batch().is_empty()) {
+        return None;
+    }
+    let input = value.get("input")?.as_str()?;
+    let sections = value.get("section")?.as_array()?;
+    let label = <&str>::from(DrugSection::Label);
+    let label_at = sections.iter().position(|section| {
+        section
+            .as_str()
+            .is_some_and(|word| word.eq_ignore_ascii_case(label))
+    })?;
+    let (extra_ids, sections) = sections.split_at(label_at);
+    let extra_ids = extra_ids
+        .iter()
+        .map(Value::as_str)
+        .collect::<Option<Vec<_>>>()?;
+    let mut ids = vec![input];
+    if input.contains(',') {
+        let pieces: Vec<_> = input.split(',').map(str::trim).collect();
+        // Leave literal commas in chemical names, such as numeric locants, alone.
+        if pieces
+            .iter()
+            .all(|word| super::words::plain(word) && word.starts_with(char::is_alphabetic))
+        {
+            ids = pieces;
+        }
+    }
+    if ids.len() + extra_ids.len() < 2 {
+        return None;
+    }
+    if !extra_ids.is_empty() {
+        super::words::unambiguous_ids("drug", &extra_ids)?;
+        ids.extend(extra_ids);
+    }
+    let next = ids
+        .into_iter()
+        .map(|id| {
+            let mut candidate = value.clone();
+            let object = candidate.as_object_mut()?;
+            object.insert("input".to_owned(), Value::from(id));
+            object.insert("section".to_owned(), Value::from(sections));
+            let request =
+                super::rewrite::request(Rewrite::GetDrug, "get", "drug", candidate).ok()?;
+            biomcp_query::Action::Run {
+                request: request.clone(),
+                fresh: false,
+            }
+            .prepare()
+            .ok()?;
+            let mut step = super::recovery::run(&request)?;
+            crate::fields::carry_to_correction(&request, fields, &mut step);
+            Some(step)
+        })
+        .collect::<Option<Vec<_>>>()?;
+    Some(super::ParseInvalid {
+        usage: Some(UsageError::Arguments(UsageArguments {
+            argument: Some("input".into()),
+            message: Some(ErrorMessage::DrugGetOneId),
+            next,
+            ..UsageArguments::default()
+        })),
+        prefer_argument_error: true,
+        ..super::ParseInvalid::default()
+    })
+}

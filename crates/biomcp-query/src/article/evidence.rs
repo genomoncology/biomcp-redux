@@ -17,6 +17,7 @@ use sha2::{Digest, Sha256};
 const SAVE_BUDGET: std::time::Duration = std::time::Duration::from_millis(100);
 pub(super) struct Snapshot {
     dropped: bool,
+    problems: Vec<biomcp_types::Problem>,
     graph: Section<CitationContexts>,
     target: Option<graph::Target>,
     fulltext: Option<Section<CitationParagraphs>>,
@@ -29,6 +30,7 @@ impl Snapshot {
     fn empty() -> Self {
         Self {
             dropped: false,
+            problems: Vec::new(),
             graph: Section::Empty {
                 source: Source::SemanticScholar,
                 record: None,
@@ -40,6 +42,16 @@ impl Snapshot {
             matched: false,
             sources: Vec::new(),
         }
+    }
+    fn retain_refusals(&mut self, out: &Outcome) {
+        self.dropped |= out.dropped;
+        status::append(
+            &mut self.problems,
+            out.problems
+                .iter()
+                .filter(|problem| problem.code == biomcp_types::ProblemCode::RecordDeclined)
+                .cloned(),
+        );
     }
 }
 /// Keep every successful evidence part beside any independent source failure.
@@ -178,10 +190,8 @@ fn execute<'a>(
     for incoming in std::mem::take(&mut out.sources) {
         source(&mut snapshot, incoming);
     }
-    let payload = {
-        snapshot.dropped |= out.dropped;
-        encode(&snapshot)?
-    };
+    snapshot.retain_refusals(out);
+    let payload = encode(&snapshot)?;
     let id = crate::publish::keep(
         store
             .save_evidence(
@@ -230,17 +240,28 @@ fn restart(query: &ArticleEvidence, out: &mut Outcome) {
     ));
 }
 
-// Private versioned store layout uses existing checked domain values. The query
-// crate does not define a second public wire model or depend on serialization derives.
+// The private snapshot keeps its original layout and accepts the former Boolean refusal marker.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+enum SavedRefusals<T> {
+    Boolean(bool),
+    Named(bool, T),
+}
 type Saved = (
     Section<CitationContexts>,
     Option<Section<CitationParagraphs>>,
     (bool, Option<u32>, bool),
     Vec<SourceOutcome>,
     Option<(Option<biodata::Pmid>, Option<biodata::Doi>)>,
-    bool,
+    SavedRefusals<Vec<biomcp_types::Problem>>,
 );
 fn encode(snapshot: &Snapshot) -> Result<String, CacheError> {
+    // Continuations saved before named refusals carried a Boolean in this slot.
+    let refusals = if snapshot.problems.is_empty() {
+        SavedRefusals::Boolean(snapshot.dropped)
+    } else {
+        SavedRefusals::Named(snapshot.dropped, &snapshot.problems)
+    };
     serde_json::to_string(&(
         &snapshot.graph,
         &snapshot.fulltext,
@@ -250,19 +271,24 @@ fn encode(snapshot: &Snapshot) -> Result<String, CacheError> {
             .target
             .as_ref()
             .map(|target| (target.pmid, target.doi.as_ref())),
-        snapshot.dropped,
+        refusals,
     ))
     .map_err(|_| CacheError::Snapshot)
 }
 fn decode(payload: &str) -> Result<Option<Snapshot>, CacheError> {
-    let Some((graph, fulltext, (terminal, cursor, matched), sources, target, dropped)): Option<
+    let Some((graph, fulltext, (terminal, cursor, matched), sources, target, refusals)): Option<
         Saved,
     > = crate::store::labels::decode(payload).map_err(|_| CacheError::Snapshot)?
     else {
         return Ok(None);
     };
+    let (dropped, problems) = match refusals {
+        SavedRefusals::Boolean(dropped) => (dropped, Vec::new()),
+        SavedRefusals::Named(dropped, problems) => (dropped, problems),
+    };
     Ok(Some(Snapshot {
         dropped,
+        problems,
         graph,
         fulltext,
         terminal,

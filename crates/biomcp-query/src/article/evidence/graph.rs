@@ -148,6 +148,7 @@ pub(super) fn read<'a>(
             );
         }
     }
+    snapshot.dropped |= out.dropped;
     finish(snapshot);
     Ok(())
 }
@@ -157,7 +158,10 @@ fn retain(snapshot: &mut Snapshot, edge: semantic_scholar::Edge) -> Result<(), R
     } // A provider graph edge is one citing/cited pair.
     snapshot.matched = true;
     let mut contexts = Vec::new();
-    for (index, text) in edge.contexts.unwrap_or_default().into_iter().enumerate() {
+    let slots = edge.contexts.unwrap_or_default();
+    let refused = slots.iter().filter(|slot| slot.is_none()).count();
+    for (index, text) in slots.into_iter().enumerate() {
+        let Some(text) = text else { continue };
         for (offset, text) in super::page::split(&text) {
             contexts.push(EvidenceContext {
                 position: u32::try_from(index + 1)
@@ -173,7 +177,7 @@ fn retain(snapshot: &mut Snapshot, edge: semantic_scholar::Edge) -> Result<(), R
             license: edge.context_license,
             text_withheld: edge.text_withheld,
             contexts: Capped {
-                total: contexts.len() as u64,
+                total: (contexts.len() + refused) as u64,
                 items: contexts.into(),
             },
             complete: false,
@@ -189,9 +193,11 @@ fn finish(snapshot: &mut Snapshot) {
     if let Section::Data { data, .. } = &mut snapshot.graph {
         data.complete = snapshot.terminal;
         data.source_cursor = snapshot.cursor;
-        data.notice =
-            (snapshot.terminal && data.contexts.items.is_empty() && data.text_withheld.is_none())
-                .then_some(EvidenceNotice::NoContexts);
+        data.notice = (snapshot.terminal
+            && !snapshot.dropped
+            && data.contexts.total == 0
+            && data.text_withheld.is_none())
+        .then_some(EvidenceNotice::NoContexts);
     } else if snapshot.terminal {
         snapshot.graph = Section::Data {
             source: Source::SemanticScholar,

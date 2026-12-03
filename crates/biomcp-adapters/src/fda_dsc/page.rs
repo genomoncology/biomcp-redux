@@ -1,7 +1,9 @@
 //! FDA's index table and one communication page, read only where FDA marks them.
 use super::html::{Date, attribute, date, visible};
+use crate::{Mapped, Refusal, mapped::Problems};
 use biodata::Text;
-use biomcp_types::ProblemCode;
+use biomcp_fetch::BadReply;
+use biomcp_types::{ProblemCode, Source};
 
 /// One row of FDA's index table.
 #[derive(Debug, Clone)]
@@ -33,51 +35,58 @@ const CURRENT: &str = "node-current-date";
 const DRUGS_AT_FDA: &str = "accessdata.fda.gov/scripts/cder/daf/";
 
 /// Every row of the index table, in FDA's order; `None` when the table is not there.
-pub(super) fn index(body: &str) -> Option<Vec<Listed>> {
+pub(super) fn index(body: &str) -> Option<Mapped<Vec<Listed>>> {
     let start = body.find(TABLE)?;
     let table = body.get(start..)?;
     let table = table.get(..table.find("</table>")?)?;
-    let mut rows = Vec::new();
-    for row in table.split("<tr").skip(1) {
-        let cells: Vec<&str> = row.split("<td").skip(1).collect();
-        let [when, what, ..] = cells.as_slice() else {
-            continue;
-        };
-        let Some(open) = what.find("<a ") else {
-            continue;
-        };
-        let anchor = what.get(open..).unwrap_or_default();
-        let Some(tag) = anchor.get(..anchor.find('>').unwrap_or(0) + 1) else {
-            continue;
-        };
-        let (Some(path), Some(id)) = (attribute(tag, "href"), attribute(tag, "data-entity-uuid"))
-        else {
-            continue;
-        };
-        let inner = anchor.get(tag.len()..).unwrap_or_default();
-        let title = visible(
-            inner
-                .get(..inner.find("</a>").unwrap_or(inner.len()))
-                .unwrap_or_default(),
-        );
-        let date_text = visible(&format!("<td{when}"));
-        let (Ok(id), Ok(title), Ok(url)) = (
-            Text::from_source(id),
-            Text::from_source(&title),
-            Text::from_source(&format!("{}{path}", super::SITE)),
-        ) else {
-            continue;
-        };
-        rows.push(Listed {
-            id,
-            date: date(&date_text)
-                .or((!date_text.is_empty()).then_some(Err(ProblemCode::ValueUnknown))),
-            title,
-            path: path.to_owned(),
-            url,
-        });
-    }
-    Some(rows)
+    let mut problems = Problems {
+        source: Source::FdaDsc,
+        record: crate::mapped::record(super::index_url()),
+        list: Vec::new(),
+    };
+    let mut refusals = Refusal::None;
+    let value = table
+        .split("<tr")
+        .skip(1)
+        .enumerate()
+        .filter_map(|(position, row)| {
+            let mut cells = row.split("<td").skip(1);
+            let when = cells.next()?;
+            let row = cells
+                .next()
+                .ok_or(BadReply)
+                .and_then(|what| listed(when, what));
+            problems.member(&format!("index.rows.{}", position + 1), row, &mut refusals)
+        })
+        .collect();
+    Some(Mapped {
+        value,
+        problems: problems.list,
+        refusals,
+    })
+}
+
+fn listed(when: &str, what: &str) -> Result<Listed, BadReply> {
+    let anchor = what
+        .get(what.find("<a ").ok_or(BadReply)?..)
+        .ok_or(BadReply)?;
+    let (tag, inner) = anchor.split_once('>').ok_or(BadReply)?;
+    let path = attribute(tag, "href").ok_or(BadReply)?;
+    let id = attribute(tag, "data-entity-uuid").ok_or(BadReply)?;
+    let title = visible(
+        inner
+            .get(..inner.find("</a>").ok_or(BadReply)?)
+            .ok_or(BadReply)?,
+    );
+    let date_text = visible(&format!("<td{when}"));
+    Ok(Listed {
+        id: Text::from_source(id).map_err(|_| BadReply)?,
+        date: date(&date_text)
+            .or((!date_text.is_empty()).then_some(Err(ProblemCode::ValueUnknown))),
+        title: Text::from_source(&title).map_err(|_| BadReply)?,
+        path: path.to_owned(),
+        url: Text::from_source(&format!("{}{path}", super::SITE)).map_err(|_| BadReply)?,
+    })
 }
 
 /// The page's own facts; `None` when its main content is not where FDA puts it.

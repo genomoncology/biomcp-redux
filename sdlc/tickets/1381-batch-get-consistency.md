@@ -1,6 +1,7 @@
 # 1381 — batch-get-consistency
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 388cbae1346a5bddd59e3e9f9f8ea788f634d914
 
 Milestone: 10
 

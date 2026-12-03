@@ -1,0 +1,156 @@
+//! Reviewed evidence for the rank and identity of native name matches.
+use super::raw::Component;
+use biodata::DrugId;
+use biomcp_fetch::{Leg, RequestError};
+use biomcp_types::{DrugHeader, DrugNameMatch};
+
+/// Search the same source with the native name and identity fields needed for resolution.
+pub fn search_names(
+    leg: &Leg<'_>,
+    query: &str,
+    limit: u32,
+    offset: u32,
+) -> Result<crate::Mapped<NameHits>, RequestError> {
+    let fields = format!(
+        "{},chembl.molecule_chembl_id,unii.unii",
+        super::NAME_READ_FIELDS
+    );
+    let reply = super::search_reply(leg, query, limit, offset, &fields)?;
+    let received = reply.hits.len() as u32;
+    let total = reply.total;
+    let score_bounds = reply.score_bounds();
+    let mut matches = Vec::new();
+    let page = super::map::page(
+        reply,
+        leg,
+        query,
+        super::names::matching,
+        |header, rows, score, problems| {
+            if header.matched_name.is_some() {
+                matches.push(NameHit {
+                    header: header.clone(),
+                    evidence: NameEvidence::new(&header.id, rows, score, problems),
+                });
+            }
+        },
+    )
+    .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Mychem, None))?;
+    Ok(crate::Mapped {
+        value: NameHits {
+            matches,
+            received,
+            total,
+            score_bounds,
+        },
+        problems: page.problems,
+        refusals: page.refusals,
+    })
+}
+
+/// A native name search page with its score order checked before row filtering.
+#[derive(Debug)]
+pub struct NameHits {
+    /// Exact or source-stated name matches.
+    pub matches: Vec<NameHit>,
+    /// Number of hits before row filtering.
+    pub received: u32,
+    /// Total reported by MyChem.
+    pub total: u64,
+    /// First and last scores, present only if all native hits had descending scores.
+    pub score_bounds: Option<(f64, f64)>,
+}
+
+/// A name match with the information needed to compare and verify its identity.
+#[derive(Debug)]
+pub struct NameHit {
+    /// Source-stated name and native record key.
+    pub header: DrugHeader,
+    evidence: NameEvidence,
+}
+
+impl NameHit {
+    /// True when the hit has a drug record of its own.
+    pub fn drug(&self) -> bool {
+        self.evidence.drug
+    }
+
+    /// MyChem's score for this hit.
+    pub fn score(&self) -> Option<f64> {
+        self.evidence.score
+    }
+
+    /// Whether both hits carry the same native ID or a shared drug identifier.
+    pub fn shares_id(&self, other: &Self) -> bool {
+        self.header.id == other.header.id
+            || self
+                .id_pairs(other)
+                .any(|(left, right)| left.iter().any(|id| right.contains(id)))
+    }
+
+    /// Whether the source gives both hits the same displayed drug name.
+    pub fn same_name(&self, other: &Self) -> bool {
+        self.header
+            .name
+            .as_ref()
+            .zip(other.header.name.as_ref())
+            .is_some_and(|(left, right)| {
+                DrugNameMatch::same_identity(left.as_str(), right.as_str())
+            })
+    }
+
+    /// Whether the hits disagree in a namespace they both supply.
+    pub fn conflicting_id(&self, other: &Self) -> bool {
+        self.id_pairs(other).any(|(left, right)| {
+            !left.is_empty() && !right.is_empty() && !left.iter().any(|id| right.contains(id))
+        })
+    }
+
+    fn id_pairs<'a>(
+        &'a self,
+        other: &'a Self,
+    ) -> impl Iterator<Item = (&'a [DrugId], &'a [DrugId])> {
+        let left = &self.evidence;
+        let right = &other.evidence;
+        [
+            (left.inchikey.as_slice(), right.inchikey.as_slice()),
+            (left.chembl.as_slice(), right.chembl.as_slice()),
+            (left.unii.as_slice(), right.unii.as_slice()),
+        ]
+        .into_iter()
+    }
+}
+
+#[derive(Debug)]
+struct NameEvidence {
+    drug: bool,
+    score: Option<f64>,
+    inchikey: Option<DrugId>,
+    chembl: Vec<DrugId>,
+    unii: Vec<DrugId>,
+}
+
+impl NameEvidence {
+    fn new(
+        id: &DrugId,
+        rows: &[(&str, Component)],
+        score: Option<f64>,
+        problems: &mut crate::mapped::Problems,
+    ) -> Self {
+        let mut identifiers = |name, field: fn(&Component) -> Option<&String>| {
+            rows.iter()
+                .filter_map(|(_, component)| {
+                    problems.optional(name, field(component).map(|id| id.parse()))
+                })
+                .collect()
+        };
+        Self {
+            drug: super::names::has_drug_rows(rows),
+            score,
+            inchikey: super::names::inchikey_skeleton(&id.to_string()).map(|_| id.clone()),
+            chembl: identifiers("chembl.molecule_chembl_id", |row| {
+                row.molecule_chembl_id.as_ref()
+            }),
+            unii: identifiers("unii.unii", |row| row.unii.as_ref()),
+        }
+    }
+}

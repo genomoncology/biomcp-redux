@@ -235,25 +235,23 @@ fn corrections(
             let Some(kind) = item.attr("RefType")? else {
                 continue;
             };
-            let relation = if kind.ends_with("In") {
-                CorrectionRelation::Notice
-            } else if kind.ends_with("Of") {
-                CorrectionRelation::Original
-            } else {
-                continue;
-            };
-            let kind = if kind.starts_with("Retraction") {
-                CorrectionKind::Retraction
-            } else if kind.starts_with("Erratum") {
-                CorrectionKind::Erratum
-            } else if kind.starts_with("ExpressionOfConcern") {
-                CorrectionKind::ExpressionOfConcern
-            } else {
-                continue;
+            use CorrectionKind as Kind;
+            use CorrectionRelation as Relation;
+            let (mapped, relation) = match kind.as_str() {
+                "RetractionIn" => (Kind::Retraction, Relation::Notice),
+                "RetractionOf" => (Kind::Retraction, Relation::Original),
+                "ErratumIn" => (Kind::Erratum, Relation::Notice),
+                "ErratumFor" | "ErratumOf" => (Kind::Erratum, Relation::Original),
+                "ExpressionOfConcernIn" => (Kind::ExpressionOfConcern, Relation::Notice),
+                "ExpressionOfConcernFor" | "ExpressionOfConcernOf" => {
+                    (Kind::ExpressionOfConcern, Relation::Original)
+                }
+                _ => (Kind::Unknown, Relation::Unknown),
             };
             out.push(Correction {
-                kind,
+                kind: mapped,
                 relation,
+                raw_relation: problems.text("corrections.raw_relation", Some(&kind)),
                 pmid: problems.optional(
                     "corrections.pmid",
                     item.value(&["PMID"])?.map(|s| s.parse()),

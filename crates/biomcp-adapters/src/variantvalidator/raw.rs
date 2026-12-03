@@ -13,6 +13,8 @@ pub(super) struct Response {
     pub variants: Vec<(String, Field<RawVariant>)>,
 }
 pub(super) type Loci = BTreeMap<String, Field<Locus>>;
+/// Admitted records, then refused records with their native row when it could be read.
+pub(super) type Records = (Vec<(String, RawVariant)>, Vec<(String, Option<RawVariant>)>);
 #[derive(Deserialize)]
 pub(super) struct RawVariant {
     pub validation_warnings: Option<Field<Vec<Field<SourceText>>>>,
@@ -48,14 +50,17 @@ impl Response {
         input: &str,
         problems: &mut Problems,
         refusals: &mut crate::Refusal,
-    ) -> Vec<(String, RawVariant)> {
+    ) -> Records {
         let warning = self.flag.as_str() == "warning";
-        self.variants
+        let mut refused = Vec::new();
+        let admitted = self
+            .variants
             .into_iter()
             .filter_map(|(key, raw)| {
                 problems.record = crate::mapped::record(&key);
                 let Some(row) = problems.field("identity", Some(raw)) else {
                     *refusals = crate::Refusal::Refused;
+                    refused.push((key, None));
                     return None;
                 };
                 if row.admitted(input, warning) {
@@ -63,10 +68,12 @@ impl Response {
                 } else {
                     *refusals = crate::Refusal::Refused;
                     problems.required::<()>("identity", None);
+                    refused.push((key, Some(row)));
                     None
                 }
             })
-            .collect()
+            .collect();
+        (admitted, refused)
     }
 }
 impl Reply for Response {

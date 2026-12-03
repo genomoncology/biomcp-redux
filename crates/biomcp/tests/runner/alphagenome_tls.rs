@@ -3,6 +3,8 @@ use super::{alphagenome::invoke, launch::Environment};
 use crate::runner::transcript::trial as transcript_trial;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
+#[path = "alphagenome_admission.rs"]
+mod admission;
 #[path = "alphagenome_capture.rs"]
 mod capture;
 #[path = "alphagenome_limits.rs"]
@@ -19,7 +21,7 @@ pub(super) fn trials() -> Vec<Trial> {
     ));
     trials.push(transcript_trial(
         "variant-alphagenome/alphagenome-field-admission-local-tls",
-        || field_admission().map_err(Into::into),
+        || admission::check().map_err(Into::into),
     ));
     trials.push(transcript_trial(
         "variant-alphagenome/alphagenome-response-limits",
@@ -322,86 +324,17 @@ fn groups(reply: &Value) -> Result<(), String> {
     }
     Ok(())
 }
-fn field_admission() -> Result<(), String> {
-    for (mode, field, omitted) in [
-        ("variant", "variant", ""),
-        ("track", "tracks.0.name", ""),
-        ("gene", "genes.0.gene_id", ""),
-        ("endedness", "tracks.0.endedness", "track/endedness"),
-        (
-            "ontology",
-            "tracks.0.ontology_term.ontology_type",
-            "track/ontology_term",
-        ),
-        (
-            "biosample",
-            "tracks.0.biosample.type",
-            "track/biosample/type",
-        ),
-        ("gene-strand", "genes.0.strand", "gene/strand"),
-    ] {
-        let fixture = fixture(changed_messages(mode), 200)?;
-        let env = environment(&fixture)?;
-        let args = [
-            "get",
-            "variant",
-            "CA123643",
-            "alphagenome",
-            "--section-limit",
-            "1",
-        ]
-        .map(str::to_owned);
-        let reply = invoke(&env, &args, 0)?;
-        let scorer = format!("{SECTION}/data/scorers/0");
-        let expected = format!("scorers.0.{field}");
-        let problems = reply
-            .get("problems")
-            .and_then(Value::as_array)
-            .ok_or("missing field problem")?;
-        if problems.len() != 1
-            || problems.first().and_then(|problem| problem.get("field")) != Some(&json!(expected))
-        {
-            return Err(format!(
-                "{mode} lost its single scoped field problem: {problems:?}"
-            ));
-        }
-        if omitted.is_empty() {
-            if reply.pointer(&format!("{scorer}/page/returned")) != Some(&json!(0))
-                || reply.pointer(&format!("{scorer}/rows")).is_some()
-            {
-                return Err(format!("{mode} admitted a scalar with invalid identity"));
-            }
-        } else if reply.pointer(&format!("{scorer}/rows/0/tensor_index")) != Some(&json!([0, 0, 0]))
-            || reply
-                .pointer(&format!("{scorer}/rows/0/{omitted}"))
-                .is_some()
-        {
-            return Err(format!(
-                "{mode} lost its scalar or retained the invalid field"
-            ));
-        }
-        let next = invoke(&env, &page_args(&reply)?, 0)?;
-        let expected_returned = usize::from(!matches!(mode, "gene" | "variant"));
-        if next.pointer(&format!("{scorer}/page/offset")) != Some(&json!(1))
-            || next.pointer(&format!("{scorer}/page/returned")) != Some(&json!(expected_returned))
-            || next.pointer(&format!("{SECTION}/data/scorers/1/rows/0/gene/gene_id"))
-                != Some(&json!("ENSG00000100000"))
-        {
-            return Err(format!(
-                "{mode} shifted native positions or refused a valid sibling"
-            ));
-        }
-        fixture.finish().map_err(|e| e.to_string())?;
-    }
-    Ok(())
-}
 fn environment(fixture: &support::Fixture) -> Result<Environment, String> {
+    configured_environment(fixture, false)
+}
+fn configured_environment(fixture: &support::Fixture, typed: bool) -> Result<Environment, String> {
     let env = Environment::new().map_err(|e| e.to_string())?;
     let ca = env.root().join("ca.pem");
     std::fs::write(&ca, &fixture.certificate).map_err(|e| e.to_string())?;
     env.config(
         &json!({"proxy":format!("http://{}",fixture.address), "ca_bundle":ca,
-        "keys":{"alphagenome_api_key":KEY}}),
+        "keys":{"alphagenome_api_key":KEY},
+        "mcp_tool_mode": if typed { "typed" } else { "single" }}),
     )
     .map_err(|e| e.to_string())?;
     Ok(env)

@@ -53,8 +53,8 @@ pub struct Edge {
     pub intents: Option<Box<[biomcp_types::CitationIntent]>>,
     /// Missing is distinct from false.
     pub is_influential: Option<bool>,
-    /// Missing is distinct from a reported empty list.
-    pub contexts: Option<Vec<String>>,
+    /// Source positions, with refused contexts kept as empty slots.
+    pub contexts: Option<Vec<Option<String>>>,
     /// Independently resolved license of the citing paper.
     pub context_license: Option<biodata::License>,
     /// Text was removed while retaining the paper and edge metadata.
@@ -90,13 +90,23 @@ impl From<RawEdge> for Edge {
                 .collect()
         });
         let is_influential = p.field("influential", raw.is_influential);
-        let contexts = p.field("contexts", raw.contexts).map(|values| {
-            values
-                .into_iter()
-                .filter_map(|v| p.field("contexts", Some(v)))
-                .collect()
-        });
         let mut refusals = crate::Refusal::None;
+        let contexts = raw
+            .contexts
+            .and_then(|values| p.member("contexts", values.value().ok_or(()), &mut refusals))
+            .map(|values| {
+                values
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, value)| {
+                        p.member(
+                            &format!("contexts.{}", index + 1),
+                            value.value().filter(|text| !text.is_empty()).ok_or(()),
+                            &mut refusals,
+                        )
+                    })
+                    .collect()
+            });
         for paper in [&raw.citing_paper, &raw.cited_paper].into_iter().flatten() {
             refusals.include(paper.refusals);
         }

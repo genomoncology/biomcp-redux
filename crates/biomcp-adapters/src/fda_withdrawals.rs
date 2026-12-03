@@ -1,5 +1,6 @@
 //! FDA's table of withdrawn cancer accelerated approvals.
 use crate::{
+    Mapped,
     decl::{Guidance, Probe, SourceDecl},
     fda_dsc, fda_html,
 };
@@ -47,7 +48,7 @@ pub(crate) static DECL: SourceDecl = SourceDecl {
 #[derive(Debug)]
 pub struct Withdrawals {
     /// One row per FDA indication, in table order.
-    pub items: Vec<DrugWithdrawal>,
+    pub table: Mapped<Vec<DrugWithdrawal>>,
     /// Why the shipped copy was used.
     pub fallback: Option<RequestError>,
 }
@@ -62,31 +63,38 @@ pub fn read(leg: &Leg<'_>) -> Result<Withdrawals, RequestError> {
     }
     let result = fda_html::read(leg, &LIST, SOURCE, false).and_then(|body| decode(&body));
     match result {
-        Ok(items) => Ok(Withdrawals {
-            items,
+        Ok(table) => Ok(Withdrawals {
+            table,
             fallback: None,
         }),
         Err(error) => Ok(Withdrawals {
-            items: decode(include_str!("fda_withdrawals_seed.html"))?,
+            table: decode(include_str!("fda_withdrawals_seed.html"))?,
             fallback: Some(error),
         }),
     }
 }
 
-fn decode(body: &str) -> Result<Vec<DrugWithdrawal>, RequestError> {
+fn decode(body: &str) -> Result<Mapped<Vec<DrugWithdrawal>>, RequestError> {
     let malformed = || biomcp_fetch::bad_reply(SOURCE, None);
     let url = Text::new(&format!("{}{PATH}", SPEC.base)).map_err(|_| malformed())?;
-    let rows = fda_html::rows(body, |[drug, indication, approval, withdrawal]| {
-        drug == "Drug Name"
-            && indication == "Accelerated Approval (AA) Indication"
-            && approval == "Accelerated Approval Date"
-            && withdrawal.starts_with("Withdrawal Date")
-    })
+    let table = fda_html::rows(
+        body,
+        SOURCE,
+        url.as_str(),
+        |[drug, indication, approval, withdrawal]| {
+            drug == "Drug Name"
+                && indication == "Accelerated Approval (AA) Indication"
+                && approval == "Accelerated Approval Date"
+                && withdrawal.starts_with("Withdrawal Date")
+        },
+    )
     .map_err(|_| malformed())?;
-    if rows.is_empty() {
+    if table.value.is_empty() {
         return Err(malformed());
     }
-    rows.into_iter()
+    let value = table
+        .value
+        .into_iter()
         .map(|[drug, indication, approval, withdrawal]| {
             let indication_url = fda_html::anchors(indication.html)
                 .next()
@@ -101,7 +109,12 @@ fn decode(body: &str) -> Result<Vec<DrugWithdrawal>, RequestError> {
                 indication_url,
             })
         })
-        .collect()
+        .collect::<Result<_, RequestError>>()?;
+    Ok(Mapped {
+        value,
+        problems: table.problems,
+        refusals: table.refusals,
+    })
 }
 
 fn approval_url(href: &str) -> Result<Text, RequestError> {
