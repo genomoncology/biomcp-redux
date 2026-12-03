@@ -112,7 +112,7 @@ pub(super) fn check() -> Result<(), String> {
 /// Single-value actions accept a scalar or a one-item list in tools/list.
 fn cardinalities(tools: &[Value]) -> Result<(), String> {
     for (name, field, singleton) in [
-        ("drug", "id", true),
+        ("drug", "id", false),
         ("disease", "id", true),
         ("gene", "id", false),
         ("diagnostic", "section", true),

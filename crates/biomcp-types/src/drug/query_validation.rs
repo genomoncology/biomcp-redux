@@ -40,6 +40,10 @@ pub(super) fn validate_sections(fields: &GetFields) -> Result<(), QueryInvalid> 
             "section_offset",
         ]));
     }
+    if fields.every_version && fields.section.as_ref() == [DrugSection::Label] {
+        return Err(QueryInvalid::new(&["every_version"])
+            .with_message(crate::ErrorMessage::DrugLabelEveryVersion));
+    }
     validate_label_options(fields)?;
     if fields.product_number.is_some() && !fields.section.contains(&DrugSection::Approvals) {
         return Err(QueryInvalid::new(&["product_number", "section"]));
