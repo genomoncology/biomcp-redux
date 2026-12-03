@@ -88,15 +88,21 @@ class PlatformSelection(unittest.TestCase):
         return status, output.getvalue()
 
     def test_linux_only_case_is_skipped_on_macos_and_runs_on_linux(self):
-        for platform in ('darwin', 'linux'):
+        for platform, selector in (('darwin', 'fda-document-text'), ('linux', 'cases/fda-document-text')):
             with self.subTest(platform=platform):
-                status, output = self.run_cases(platform, 'cases/fda-document-text')
+                status, output = self.run_cases(platform, selector)
                 self.assertEqual(status, 0, output)
                 if platform == 'darwin':
                     self.assertIn('skipping cases/fda-document-text/pdf-read-stopped-at-memory-cap', output)
                     self.assertIn('stress: 1/1 checks passed', output)
                 else:
                     self.assertIn('stress: 2/2 checks passed', output)
+
+    def test_hosted_pdf_cases_are_both_skipped_on_macos(self):
+        status, output = self.run_cases('darwin', 'cases/mcp-hosted/pdf-')
+        self.assertEqual(status, 0, output)
+        self.assertIn('skipping cases/mcp-hosted/pdf-read-cap (Linux only)', output)
+        self.assertIn('skipping cases/mcp-hosted/pdf-waits-for-a-short-read (Linux only)', output)
 
     def test_misspelled_hosted_case_fails_on_both_platforms(self):
         typo = 'mcp-hosted/pdf-read-cpa'
