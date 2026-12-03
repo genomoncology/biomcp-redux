@@ -1,9 +1,10 @@
-"""The load runner ends on the first failure and names the SQLite step."""
+"""Stress selection and reporting through the load runner."""
 import contextlib
 import importlib.util
 import io
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -62,6 +63,48 @@ class FailedRun(unittest.TestCase):
     def test_only_refuses_an_unknown_name(self):
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             load.main(['--only', 'no-such-check'])
+
+
+class PlatformSelection(unittest.TestCase):
+    def run_cases(self, platform, selector, extra=()):
+        def cases(argv, *, stdout, **kwargs):
+            _, name, exact = argv
+            self.assertEqual(exact, '--exact')
+            found = name == 'fda-document-text/pdf-read-stopped-at-time-limit' or (
+                platform == 'linux' and name == 'fda-document-text/pdf-read-stopped-at-memory-cap')
+            text = 'running 1 test' if found else f'cases: filter "{name}" selected no tests'
+            stdout.write(text.encode())
+            return subprocess.CompletedProcess(argv, 0 if found else 1)
+
+        with tempfile.TemporaryDirectory(dir=load.ROOT) as folder, \
+                mock.patch.object(load, 'OUTPUT', Path(folder)), \
+                mock.patch.object(load, 'CASE_TRIALS', load.CASE_TRIALS + extra), \
+                mock.patch.object(load.sys, 'platform', platform), \
+                mock.patch.object(load, 'executables', return_value={'cases': 'cases'}), \
+                mock.patch.object(load, 'start_load', return_value=([], None)), \
+                mock.patch.object(load.subprocess, 'run', side_effect=cases), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            status = load.main(['--only', selector, '--rounds', '1'])
+        return status, output.getvalue()
+
+    def test_linux_only_case_is_skipped_on_macos_and_runs_on_linux(self):
+        for platform in ('darwin', 'linux'):
+            with self.subTest(platform=platform):
+                status, output = self.run_cases(platform, 'cases/fda-document-text')
+                self.assertEqual(status, 0, output)
+                if platform == 'darwin':
+                    self.assertIn('skipping cases/fda-document-text/pdf-read-stopped-at-memory-cap', output)
+                    self.assertIn('stress: 1/1 checks passed', output)
+                else:
+                    self.assertIn('stress: 2/2 checks passed', output)
+
+    def test_misspelled_hosted_case_fails_on_both_platforms(self):
+        typo = 'mcp-hosted/pdf-read-cpa'
+        for platform in ('darwin', 'linux'):
+            with self.subTest(platform=platform):
+                status, output = self.run_cases(platform, f'cases/{typo}', (typo,))
+                self.assertEqual(status, 1, output)
+                self.assertIn(f'filter "{typo}" selected no tests', output)
 
 
 if __name__ == '__main__':
