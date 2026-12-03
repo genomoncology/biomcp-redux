@@ -2,6 +2,7 @@
 use super::Check;
 use biomcp_fetch::{Fetch, FetchConfig, KeyUse, Leg, Mode, Secret, Secrets, SourceSpec};
 use biomcp_test_support::recordings::{cache_acquisition, copy_capture};
+use biomcp_test_support::wait::machine_wait;
 use serde_json::Value;
 use std::{
     fmt::Debug,
@@ -94,7 +95,10 @@ impl Replay {
             source_data_max_age_days: 1_000_000,
             ..Default::default()
         })?;
-        let leg = fetch.leg(self.spec, fetch.deadline(Duration::from_secs(30)));
+        let leg = fetch.leg(
+            self.spec,
+            fetch.deadline(machine_wait(Duration::from_secs(30))),
+        );
         Ok(project(&fetch, &leg).map(|mapped| format!("{mapped:?}")))
     }
 }

@@ -2,6 +2,7 @@
 use super::{Check, verify};
 use biomcp_adapters::key_check;
 use biomcp_fetch::{Fetch, FetchConfig, Mode, Secret, SecretName, Secrets};
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::KeyCheckStatus;
 use prost::encoding::{DecodeContext, decode_key, skip_field};
 use std::{
@@ -48,7 +49,7 @@ fn accepts(dir: &Path, file: &Path, bytes: &[u8]) -> Check<bool> {
         key_check::run(
             &fetch,
             SecretName::AlphaGenomeApiKey,
-            Duration::from_secs(30)
+            machine_wait(Duration::from_secs(30))
         ),
         KeyCheckStatus::Working
     ))

@@ -33,8 +33,14 @@ fn an_unknown_protocol_field_breaks_the_inventory() -> Check {
     let mut actual = super::inventory(CTGOV_CAPTURE, &mut replay, &body, Format::Json, trial)?;
     let field = "/protocolSection/publisherNewField";
     let failure = super::verify(CTGOV_CAPTURE, CTGOV_DROPS, &actual).unwrap_err();
-    assert!(failure.to_string().contains(field));
-    assert!(actual.remove(field));
+    assert!(
+        failure.to_string().contains(field),
+        "report the new source field"
+    );
+    assert!(
+        actual.remove(field),
+        "include the unknown field among dropped paths"
+    );
     super::verify(CTGOV_CAPTURE, CTGOV_DROPS, &actual)
 }
 

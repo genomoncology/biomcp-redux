@@ -2,6 +2,7 @@
 use super::{Check, Format, body, verify};
 use biomcp_adapters::{decl::BundleReply, purple_book};
 use biomcp_fetch::{Fetch, FetchConfig, Mode};
+use biomcp_test_support::wait::machine_wait;
 use serde_json::{Value, json};
 use std::{fs, time::Duration};
 
@@ -22,7 +23,10 @@ fn read(text: &str) -> Check<Option<String>> {
     if receipt.is_err() {
         return Ok(None);
     }
-    let leg = fetch.leg(&purple_book::SPEC, fetch.deadline(Duration::from_secs(30)));
+    let leg = fetch.leg(
+        &purple_book::SPEC,
+        fetch.deadline(machine_wait(Duration::from_secs(30))),
+    );
     let query = serde_json::from_value(json!({"query":"Eticovo","source":"purple-book"}))?;
     Ok(Some(serde_json::to_string(
         &purple_book::search(&leg, &query)?.rows,
