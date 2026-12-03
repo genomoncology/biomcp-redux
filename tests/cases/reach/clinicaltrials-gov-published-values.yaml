@@ -49,6 +49,7 @@
       "expect": {
         "/status": "complete",
         "/result/items/0/card/status": "COMPLETED",
+        "/result/items/0/card": {"omits": ["secondary_ids", "more_ids"]},
         "/result/items/0/card/study_type": "INTERVENTIONAL"
       }
     },

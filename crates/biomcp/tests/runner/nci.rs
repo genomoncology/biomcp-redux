@@ -95,7 +95,7 @@ fn wire() -> Result<(), String> {
         || page.pointer("/result/items/0/status") != Some(&json!("Temporarily Closed to Accrual"))
         || page.pointer("/result/items/0/id")
             != Some(&json!({"namespace": "nci", "id": "NCI-2026-00001"}))
-        || page.pointer("/result/items/0/secondary_ids") != Some(&json!([]))
+        || page.pointer("/result/items/0/secondary_ids").is_some()
         || page.pointer("/result/items/0/phases") != Some(&json!(["II/III"]))
     {
         return Err("native NCI status or count changed".into());

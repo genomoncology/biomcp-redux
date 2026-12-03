@@ -8,6 +8,9 @@ pub struct TrialPostedCard {
     /// Unchanged registry protocol card.
     #[serde(flatten)]
     pub protocol: biodata::TrialProtocol,
+    /// Secondary IDs are available on the full card.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub more_ids: Option<bool>,
     /// First public posting date, distinct from submission and update dates.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub results_first_posted: Option<biodata::PartialDate>,

@@ -74,10 +74,9 @@ pub(super) fn render(
             out.problems.push(problem.clone());
         }
     }
-    // Omit secondary IDs on section pages. An empty list means the source gave none.
-    if !query.sections().is_empty() && !query.sections().contains(&TrialSection::All) {
-        snapshot.detail.card.secondary_ids = None;
-    }
+    let more_ids = !query.sections().is_empty()
+        && !query.sections().contains(&TrialSection::All)
+        && snapshot.detail.card.secondary_ids.take().is_some();
     Ok(TrialCardItem {
         input,
         status: if super::partial(&snapshot) {
@@ -87,6 +86,7 @@ pub(super) fn render(
         },
         card: Some(biomcp_types::TrialPostedCard {
             protocol: snapshot.detail.card,
+            more_ids: more_ids.then_some(true),
             results_first_posted: snapshot.detail.results_first_posted,
             enrollment: snapshot.detail.enrollment,
             why_stopped: snapshot.detail.why_stopped,

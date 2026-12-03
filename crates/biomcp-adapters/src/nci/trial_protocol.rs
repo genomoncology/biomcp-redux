@@ -27,12 +27,9 @@ pub(super) fn protocol(
     }
     TrialProtocol {
         id: Identifier::new(biodata::text!("nci"), row.nci_id.clone()),
-        secondary_ids: Some(
-            row.nct_id
-                .into_iter()
-                .map(|id| TrialIdentifier::new(id.into(), None))
-                .collect(),
-        ),
+        secondary_ids: row
+            .nct_id
+            .map(|id| Box::from([TrialIdentifier::new(id.into(), None)]) as Box<[_]>),
         title: problems
             .source_field("brief_title", row.brief_title.take())
             .map(|text| text.as_str().into()),
