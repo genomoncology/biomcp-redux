@@ -24,6 +24,8 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
     let mut archive_unchecked = None;
     let error = match result {
         Ok(found) => {
+            out.include_refusals(found.refusals);
+            out.problems.extend(found.problems);
             let needle = q
                 .query()
                 .filter(|_| !found.quarter_only)
@@ -40,7 +42,7 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
             });
             let items = fda_list::page(cx, q, matching, &mut out);
             needs_sync = !found.unread.is_empty() || found.index_error.is_some();
-            unpublished = found.unpublished;
+            unpublished = found.unpublished.filter(|_| found.unmapped_quarters == 0);
             archive_unchecked = found.archive_unchecked;
             if unpublished.is_some() {
                 report.stale = false;
@@ -56,7 +58,7 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
             out.body = DrugSafetySignalPage {
                 total: out.page.as_ref().map_or(0, |page| page.total),
                 seed_date: found.seed_date,
-                unread_quarters: found.unread.len() as u32,
+                unread_quarters: found.unread.len() as u32 + found.unmapped_quarters,
                 unread_quarter_ids: found
                     .unread
                     .into_iter()

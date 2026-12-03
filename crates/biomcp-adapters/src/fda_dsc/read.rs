@@ -33,6 +33,8 @@ pub struct Communications {
     pub list_starts: Option<PartialDate>,
     /// Invalid dates on the index or page, and index dates a page contradicts.
     pub problems: Vec<Problem>,
+    /// Whether the current index contained an unreadable row.
+    pub refusals: Refusal,
     /// Why FDA's index could not be read; the rows are then the seed's alone.
     pub index_error: Option<RequestError>,
     /// The day the shipped list was read from FDA.
@@ -72,7 +74,11 @@ pub fn communications(leg: &Leg<'_>) -> Result<Communications, RequestError> {
         date: seed_date,
         items: seeded,
     } = shipped()?;
-    let listed = match read_index(leg) {
+    let Mapped {
+        value: listed,
+        mut problems,
+        refusals,
+    } = match read_index(leg) {
         Ok(listed) => listed,
         Err(error) => {
             let mut items = seeded;
@@ -81,13 +87,13 @@ pub fn communications(leg: &Leg<'_>) -> Result<Communications, RequestError> {
                 items,
                 list_starts: None,
                 problems: Vec::new(),
+                refusals: Refusal::None,
                 index_error: Some(error),
                 seed_date,
                 hint: list_hint(None),
             });
         }
     };
-    let mut problems = Vec::new();
     let mut spaced = false;
     let mut items: Vec<_> = listed
         .iter()
@@ -130,6 +136,7 @@ pub fn communications(leg: &Leg<'_>) -> Result<Communications, RequestError> {
         items,
         list_starts,
         problems,
+        refusals,
         index_error: None,
         seed_date,
         hint: list_hint(list_starts),
@@ -142,7 +149,13 @@ pub fn communication(
     id: &str,
 ) -> Result<Mapped<Option<(DrugSafetyCommunication, Text)>>, RequestError> {
     let seed = shipped()?;
-    let current = read_index(leg).map(|rows| rows.into_iter().find(|row| row.id.as_str() == id));
+    let mut problems = Vec::new();
+    let mut refusals = Refusal::None;
+    let current = read_index(leg).map(|index| {
+        problems = index.problems;
+        refusals = index.refusals;
+        index.value.into_iter().find(|row| row.id.as_str() == id)
+    });
     let listed = match current {
         Ok(Some(row)) => Some(row),
         unresolved => match seed.items.iter().find(|row| row.header.id.as_str() == id) {
@@ -153,19 +166,18 @@ pub fn communication(
     let Some(listed) = listed else {
         return Ok(Mapped {
             value: None,
-            problems: Vec::new(),
-            refusals: Refusal::None,
+            problems,
+            refusals,
         });
     };
     let page = read_page(leg, &listed.path, false)?;
     let text = crate::native_text::admit(&page.text).map_err(|_| malformed())?;
-    let mut problems = Vec::new();
     let header = with_page(&listed, page, &mut problems);
     let value = Some((row(&listed, Some(header), &mut problems), text));
     Ok(Mapped {
         value,
         problems,
-        refusals: Refusal::None,
+        refusals,
     })
 }
 
@@ -184,7 +196,7 @@ fn seed_listing(row: &DrugSafetyCommunication) -> Listed {
     }
 }
 
-fn read_index(leg: &Leg<'_>) -> Result<Vec<Listed>, RequestError> {
+fn read_index(leg: &Leg<'_>) -> Result<Mapped<Vec<Listed>>, RequestError> {
     let body = leg
         .call(
             &INDEX,
@@ -194,7 +206,7 @@ fn read_index(leg: &Leg<'_>) -> Result<Vec<Listed>, RequestError> {
         .value
         .0;
     index(&String::from_utf8_lossy(&body))
-        .filter(|rows| !rows.is_empty())
+        .filter(|rows| !rows.value.is_empty() || rows.refusals == Refusal::Refused)
         .ok_or_else(malformed)
 }
 

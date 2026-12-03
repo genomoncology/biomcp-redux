@@ -1,6 +1,6 @@
 //! Warm checked FDA reports in the same cache that ordinary searches read.
 use super::SPEC;
-use crate::{Mapped, Refusal, decl::BundleReply};
+use crate::{Mapped, decl::BundleReply};
 use biomcp_fetch::{Fetch, Leg, RequestError};
 use biomcp_types::{LocalBundleState, SyncResult};
 
@@ -26,8 +26,8 @@ fn sync_result(leg: &Leg<'_>) -> Result<Mapped<SyncResult>, RequestError> {
             downloaded_bytes: 0,
             duplicate_identities: None,
         },
-        problems: Vec::new(),
-        refusals: Refusal::None,
+        problems: report.problems,
+        refusals: report.refusals,
     })
 }
 

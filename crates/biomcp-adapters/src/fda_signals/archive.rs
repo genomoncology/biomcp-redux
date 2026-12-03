@@ -5,6 +5,7 @@ use super::{
     read::{Quarter, Report, Reports, quarter_key},
     table::decode,
 };
+use crate::{Mapped, Refusal, mapped::Problems};
 use biomcp_fetch::{Endpoint, Freshness, Input, Leg, Read, RequestError, SourceSpec};
 use serde::Deserialize;
 
@@ -18,22 +19,34 @@ struct Entry {
     path: String,
 }
 
-pub(super) fn inventory(leg: &Leg<'_>, cache_only: bool) -> Result<Reports, RequestError> {
+pub(super) fn inventory(leg: &Leg<'_>, cache_only: bool) -> Result<Mapped<Reports>, RequestError> {
     let body = crate::fda_html::read(leg, &ARCHIVE_INDEX, SOURCE, cache_only)?;
     collect(crate::fda_html::anchors(&body).map(|(path, quarter)| (path.into(), quarter)))
 }
 
-pub(super) fn shipped() -> Result<Reports, RequestError> {
+pub(super) fn shipped() -> Result<Mapped<Reports>, RequestError> {
     let entries: Vec<Entry> =
         serde_json::from_str(include_str!("archive.json")).map_err(|_| super::read::malformed())?;
     collect(entries.into_iter().map(|entry| (entry.path, entry.quarter)))
 }
 
-fn collect(links: impl IntoIterator<Item = (String, String)>) -> Result<Reports, RequestError> {
+fn collect(
+    links: impl IntoIterator<Item = (String, String)>,
+) -> Result<Mapped<Reports>, RequestError> {
+    let mut problems = Problems {
+        source: SOURCE,
+        record: None,
+        list: Vec::new(),
+    };
+    let mut refusals = Refusal::None;
     let reports: Reports = links
         .into_iter()
         .filter_map(|(path, quarter)| {
-            let key = quarter_key(&quarter)?;
+            let key = quarter_key(&quarter).or_else(|| {
+                archive_spec(&path)?;
+                problems.record = crate::mapped::record(&path);
+                problems.member("archive.quarter", Err(()), &mut refusals)
+            })?;
             Some((
                 key,
                 Report {
@@ -44,10 +57,14 @@ fn collect(links: impl IntoIterator<Item = (String, String)>) -> Result<Reports,
             ))
         })
         .collect();
-    if reports.is_empty() {
+    if reports.is_empty() && refusals == Refusal::None {
         Err(super::read::malformed())
     } else {
-        Ok(reports)
+        Ok(Mapped {
+            value: reports,
+            problems: problems.list,
+            refusals,
+        })
     }
 }
 
