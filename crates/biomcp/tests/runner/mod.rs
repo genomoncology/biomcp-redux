@@ -117,9 +117,9 @@ mod protein_sections;
 mod protocol;
 mod publication;
 mod reply_comparison;
-mod revision_continuity;
 mod research;
 mod response_cases;
+mod revision_continuity;
 mod schema;
 mod skill;
 tool_only! { mod schema_evolution; }
