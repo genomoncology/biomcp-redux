@@ -21,9 +21,10 @@ from unittest.mock import patch
 from release.test_wait import machine_wait
 
 SCRIPT = Path(__file__).with_name("install.sh").resolve()
+VERSION_STUB = b'#!/bin/sh\n[ "$1" = version ] && echo "biomcp 1.0.0"\n'
 
 
-def candidate(directory, name, content=b"#!/bin/sh\necho candidate\n", member=None):
+def candidate(directory, name, content=VERSION_STUB, member=None):
     path = directory / name
     if name.endswith(".zip"):
         with zipfile.ZipFile(path, "w") as archive:
@@ -113,7 +114,7 @@ class Installer(unittest.TestCase):
                 release = self.root / "releases/download/v1.0.0"
                 release.mkdir(parents=True, exist_ok=True)
                 payload = self.root / "candidate"
-                payload.write_bytes(b"#!/bin/sh\necho candidate\n")
+                payload.write_bytes(VERSION_STUB)
                 payload.chmod(0o755)
                 if platform.startswith("windows"):
                     tag = "win_amd64"
@@ -129,8 +130,9 @@ class Installer(unittest.TestCase):
                     self.environment["BIOMCP_RELEASE_BASE_URL"] = base + "/releases"
                     result = self.install("--version", "1.0.0")
                 self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("biomcp 1.0.0", result.stdout.splitlines())
                 binary = self.destination / ("biomcp.exe" if suffix == ".zip" else "biomcp")
-                self.assertEqual(binary.read_bytes(), b"#!/bin/sh\necho candidate\n")
+                self.assertEqual(binary.read_bytes(), VERSION_STUB)
                 self.assertTrue(os.access(binary, os.X_OK))
                 binary.unlink()
 
@@ -160,7 +162,7 @@ class Installer(unittest.TestCase):
                     self.assertEqual(result.returncode == 0, passes, result.stderr)
                     self.assertEqual((self.destination / "biomcp").exists(), passes)
                     if passes:
-                        self.assertEqual((self.destination / "biomcp").read_bytes(), b"#!/bin/sh\necho candidate\n")
+                        self.assertEqual((self.destination / "biomcp").read_bytes(), VERSION_STUB)
 
     def test_latest_environment_and_local_tar_share_checksum_boundary(self):
         self.platform()
@@ -170,7 +172,9 @@ class Installer(unittest.TestCase):
         with https_server(self.root) as (base, ca):
             self.environment["CURL_CA_BUNDLE"] = str(ca)
             self.environment["BIOMCP_RELEASE_BASE_URL"] = base + "/releases"
-            self.assertEqual(self.install().returncode, 0)
+            result = self.install()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("biomcp 1.0.0", result.stdout.splitlines())
         self.assertEqual(self.install(str(archive), checksum, str(self.root / "offline")).returncode, 0)
         unnamed = self.root / "local-archive"
         unnamed.write_bytes(archive.read_bytes())
@@ -180,6 +184,71 @@ class Installer(unittest.TestCase):
         self.destination.joinpath("biomcp").unlink()
         self.assertNotEqual(self.install(str(archive), "0" * 64, str(self.destination)).returncode, 0)
         self.assertFalse(self.destination.joinpath("biomcp").exists())
+
+    def test_download_with_missing_loader_preserves_working_executable(self):
+        self.platform()
+        self.destination.mkdir()
+        installed = self.destination / "biomcp"
+        previous = b'#!/bin/sh\necho "biomcp 0.9.3"\n'
+        installed.write_bytes(previous)
+        installed.chmod(0o755)
+        release = self.root / "latest/download"
+        release.mkdir(parents=True)
+        archive, digest = candidate(release, "biomcp-linux-x86_64.tar.gz",
+                                    b"#!/nonexistent-platform-loader\n")
+
+        supplied = self.install(str(archive), digest, str(self.destination))
+        self.assertEqual(supplied.returncode, 0, supplied.stderr)
+        with self.assertRaises(FileNotFoundError):
+            subprocess.run([str(installed), "version"], check=True, timeout=machine_wait(20))
+        installed.write_bytes(previous)
+
+        with https_server(self.root) as (base, ca):
+            self.environment.update(BIOMCP_RELEASE_BASE_URL=base, CURL_CA_BUNDLE=str(ca))
+            result = self.install()
+        try:
+            launch = subprocess.run([str(installed), "version"], check=True,
+                                    capture_output=True, text=True, timeout=machine_wait(20)).stdout.strip()
+        except FileNotFoundError:
+            launch = "cannot start: runtime loader is absent"
+        observed = (f"installer exit {result.returncode}; reported installed "
+                    f"{'Installed biomcp' in result.stdout}; old executable preserved "
+                    f"{installed.read_bytes() == previous}; {launch}; {result.stderr.strip()}")
+        print(observed)
+        self.assertNotEqual(result.returncode, 0, observed)
+        self.assertIn("Could not start downloaded biomcp", result.stderr)
+        self.assertEqual(installed.read_bytes(), previous)
+        self.assertEqual(launch, "biomcp 0.9.3")
+
+    def test_download_rejects_wrong_version_or_invalid_banner(self):
+        self.platform()
+        with https_server(self.root) as (base, ca):
+            self.environment.update(BIOMCP_RELEASE_BASE_URL=base, CURL_CA_BUNDLE=str(ca))
+            for route, args, payload, message in [
+                ("download/v1.1.0", ("--version", "v1.1.0"), VERSION_STUB, "requested version 1.1.0"),
+                ("latest/download", (), b"#!/bin/sh\necho biomcp\n", "invalid version banner"),
+            ]:
+                with self.subTest(route=route):
+                    release = self.root / route
+                    release.mkdir(parents=True)
+                    candidate(release, "biomcp-linux-x86_64.tar.gz", payload)
+                    result = self.install(*args)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(message, result.stderr)
+                    self.assertFalse((self.destination / "biomcp").exists())
+
+    def test_requested_legacy_version_accepts_its_build_suffix(self):
+        # 0.9 executables print "biomcp 0.9.3 (git REV, build DATE)".
+        self.platform()
+        release = self.root / "download/v0.9.3"
+        release.mkdir(parents=True)
+        legacy = b'#!/bin/sh\n[ "$1" = version ] && echo "biomcp 0.9.3 (git abc1234, build 2026-05-01)"\n'
+        candidate(release, "biomcp-linux-x86_64.tar.gz", legacy)
+        with https_server(self.root) as (base, ca):
+            self.environment.update(BIOMCP_RELEASE_BASE_URL=base, CURL_CA_BUNDLE=str(ca))
+            result = self.install("--version", "0.9.3")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.destination / "biomcp").read_bytes(), legacy)
 
     def test_unverified_or_unsafe_download_never_installs(self):
         self.platform()
