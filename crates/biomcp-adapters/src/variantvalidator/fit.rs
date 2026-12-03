@@ -109,7 +109,7 @@ pub fn transcript_fits(
         .retain(|(key, _)| !key.starts_with("validation_warning"));
     if raw.flag.as_str() != "warning" {
         let key = build.to_string().to_ascii_lowercase();
-        for (_, row) in raw.records(&fit.query, &mut problems, &mut refusals) {
+        for (_, row) in raw.records(&fit.query, &mut problems, &mut refusals).0 {
             let genomic = problems
                 .field("primary_assembly_loci", row.primary_assembly_loci)
                 .and_then(|mut loci| loci.remove(&key))
