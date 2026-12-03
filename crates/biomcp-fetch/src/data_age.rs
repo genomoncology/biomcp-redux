@@ -3,6 +3,21 @@ use crate::{Fetch, Leg, RecordError, record::Recordings};
 use biomcp_types::{CopyReceipt, SourceNotice, SourceOutcome};
 use std::{fs, io::Read, path::Path};
 
+/// Provenance of one checked response, independent of other replies in its leg.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReplyMetadata {
+    /// Credential-free request identity.
+    pub identity: [u8; 32],
+    /// Whether the copy came from a provider, cache or recording.
+    pub origin: biomcp_types::CopyOrigin,
+    /// Original fetch time in Unix seconds, absent in legacy recordings without a timestamp.
+    pub fetched: Option<i64>,
+    /// Native exact count and selected bounds, when supplied by the provider.
+    pub content_range: Option<crate::ContentRange>,
+    /// Bounded native count and next link, only on UniProt search replies.
+    pub pagination: Option<crate::Pagination>,
+}
+
 impl Leg<'_> {
     /// Return the current UTC year and month, using the recorded date if replay pins it.
     pub fn utc_month(&self) -> (i64, i64) {

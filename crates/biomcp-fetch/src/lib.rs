@@ -492,6 +492,7 @@ pub struct LegReport {
     pub license_unchecked: bool,
 }
 mod data_age;
+pub use data_age::ReplyMetadata;
 impl Leg<'_> {
     /// Keep this leg's replies out of the cache: text filtered on an unfinished
     /// license lookup is not the source's answer and cannot recover once stored.
@@ -572,21 +573,6 @@ impl Leg<'_> {
                 .unwrap_or_else(std::sync::PoisonError::into_inner),
         )
     }
-}
-
-/// Provenance of one checked response, independent of other replies in its leg.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ReplyMetadata {
-    /// Credential-free request identity.
-    pub identity: [u8; 32],
-    /// Whether the copy came from a provider, cache or recording.
-    pub origin: biomcp_types::CopyOrigin,
-    /// Original fetch time in Unix seconds, absent in legacy recordings without a timestamp.
-    pub fetched: Option<i64>,
-    /// Native exact count and selected bounds, when supplied by the provider.
-    pub content_range: Option<ContentRange>,
-    /// Bounded native count and next link, only on UniProt search replies.
-    pub pagination: Option<Pagination>,
 }
 
 mod pagination;

@@ -28,7 +28,9 @@ impl CberProduct {
 /// Resolve an exact published name to one CBER licence, preferring the proprietary name.
 pub fn cber_product(name: &str) -> Option<CberProduct> {
     let mut lines = include_str!("cber.tsv").lines();
-    let captured = lines.next()?.strip_prefix("# captured ")?.parse().ok()?;
+    let Ok(captured) = lines.next()?.strip_prefix("# captured ")?.parse() else {
+        return None;
+    };
     let rows = lines.filter_map(|line| {
         let (number, names) = line.split_once('\t')?;
         let (brand, proper) = names.split_once('\t')?;
