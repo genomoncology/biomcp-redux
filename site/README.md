@@ -51,6 +51,8 @@ Examples that run `biomcp sync`, and every example another one `needs`, run one 
 
 `npm run build` reruns deterministic examples marked `exact`; refresh live examples with `npm run examples`. The refresh prints the routes whose saved output changed. Review their prose before committing the recordings. The build writes its fresh output to `.example-runs/`, which git ignores. It fails when an exit code differs from the saved run, when the shape of the replies changes (the schema and status of each reply, or the keys of each JSON object), or when the output of an `exact` example differs at all. It also stops when `src/data/site.json` `version` differs from the version that `biomcp version --verbose` prints.
 
+A scheduled job can run `make site-live-check` to check recorded live examples without updating them. The job prints which routes show changed output, and fails on exit, shape or keyless source-reason drift. Captures marked unverified still need the conditions in their notes. The site build also checks saved default-policy reasons against an isolated keyless health probe without making source requests.
+
 ## Checks
 
 `npm run build` fails when:

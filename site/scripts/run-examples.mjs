@@ -111,6 +111,42 @@ if (info.version !== site.version) {
   process.exit(1);
 }
 
+// Capture source outcomes retained by example projections, including the health table.
+function sourceReasons(text, id) {
+  const sources = jsonValues(text).flatMap((value) => value?.sources ?? value?.result?.sources ?? (value?.source ? [value] : []));
+  if (id === 'health-sample') {
+    for (const line of text.trimEnd().split('\n')) {
+      const [source, , state, reason] = line.split('\t');
+      if (state) sources.push({ source, state, reason });
+    }
+  }
+  return sources.filter(({ source, reason }) => typeof source === 'string' && reason)
+    .map(({ source, reason }) => `${source}:${reason}`).sort();
+}
+
+function checkKeylessPolicy() {
+  const probe = spawnSync(path.join(bin, product.binary), ['--offline', 'health'], {
+    encoding: 'utf8', env: { ...env, XDG_CONFIG_HOME: exactConfig }, timeout: 60000,
+  });
+  if (probe.error || probe.status !== 0) throw new Error('examples: default keyless health probe failed');
+  const outcomes = JSON.parse(probe.stdout).result?.sources;
+  if (!outcomes?.length) throw new Error('examples: default keyless health probe had no sources');
+  const bySource = new Map(outcomes.map(({ source, reason }) => [source, reason]));
+  const problems = [];
+  for (const id of fs.readdirSync(root).filter((id) => file(id, 'source-defaults') !== null)) {
+    for (const outcome of sourceReasons(file(id, 'output.txt') ?? '', id)) {
+      const [source, reason] = outcome.split(':');
+      const current = bySource.get(source);
+      // Offline health cannot verify transient live reasons. It can verify declared source policy.
+      if (reason !== current && (['disabled', 'no-key'].includes(reason) || current === 'no-key')) {
+        problems.push(`${id}: saved ${source} reason ${reason}, default keyless policy reports ${current ?? 'no reason'}`);
+      }
+    }
+  }
+  if (problems.length) throw new Error(problems.join('\n'));
+}
+if (check && exactOnly) checkKeylessPolicy();
+
 // ---- Running one example ---------------------------------------------------------------
 function run(id) {
   return new Promise((resolve) => {
@@ -174,6 +210,13 @@ function judge(id, r) {
   }
   if (r.exit !== want) problems.push(`exit ${r.exit}, saved ${want}`);
   const [was, now] = [shape(file(id, 'output.txt') ?? ''), shape(r.out)];
+  if (file(id, 'source-defaults') !== null) {
+    const savedReasons = sourceReasons(file(id, 'output.txt') ?? '', id);
+    const currentReasons = sourceReasons(r.out, id);
+    if (savedReasons.join(' ') !== currentReasons.join(' ')) {
+      problems.push(`keyless source reasons changed: saved [${savedReasons.join(', ')}], now [${currentReasons.join(', ')}]`);
+    }
+  }
   if (was.join('\n') !== now.join('\n')) problems.push(`reply shape changed: saved [${was.join('; ')}], now [${now.join('; ')}]`);
   return problems;
 }
@@ -227,6 +270,7 @@ async function one(id) {
   ran++;
   if (check && product.exampleMode !== 'exact') {
     fs.mkdirSync(path.join(runs, id), { recursive: true });
+    if (!exactOnly && (file(id, 'output.txt') !== r.out || file(id, 'exit') !== `${r.exit}\n`)) changed.add(id);
     fs.writeFileSync(path.join(runs, id, 'output.txt'), r.out);
     fs.writeFileSync(path.join(runs, id, 'exit'), `${r.exit}\n`);
   } else if (!check && !problems.length) {
@@ -259,6 +303,13 @@ if (changed.size) {
   }
 }
 if (failures.length) {
+  const routes = new Map();
+  for (const page of pages()) {
+    for (const [, id] of page.body.matchAll(/<Example\b[^>]*\bid="([^"]+)"/g)) {
+      if (failed.has(id)) routes.set(id, [...(routes.get(id) ?? []), page.route]);
+    }
+  }
+  for (const [id, pages] of routes) console.error(`Failed on ${pages.join(', ')}: ${id}`);
   console.error(`\n${failures.length} example(s) failed:\n` + failures.join('\n'));
   process.exit(1);
 }
