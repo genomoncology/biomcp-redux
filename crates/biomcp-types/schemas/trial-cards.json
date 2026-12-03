@@ -3525,6 +3525,13 @@
           },
           "type": "array"
         },
+        "more_ids": {
+          "description": "Secondary IDs are available on the full card.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "phases": {
           "description": "Exact phase spellings reported by the registry.",
           "items": {
