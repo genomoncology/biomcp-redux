@@ -23,17 +23,15 @@ biomcp trial document [OPTIONS] <input> <file>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--find` | string | no |  |  | Find a phrase, ignoring case. Value form: string; example: race. |
-| `--page-start` | integer | no | min 1 |  | First PDF page (default 1). Value form: integer; example: 301. |
-| `--replace` | boolean | no |  |  | Overwrite. Value form: boolean; example: --replace. |
-| `--save` | string | no |  |  | Save to a file or folder. Value form: string; example: protocol.pdf. |
-| `--section-offset` | integer | no | min 0 |  | Part or hit offset from 0. Value form: integer; example: 0. |
+| `--find` | string | no |  |  | Find a phrase, ignoring case. Value form: string; try race. |
+| `--page-start` | integer | no | min 1 |  | First PDF page (default 1). Value form: integer; try 301. |
+| `--replace` | boolean | no |  |  | Overwrite. Value form: boolean. |
+| `--save` | string | no |  |  | Save to a file or folder. Value form: string; try protocol.pdf. |
+| `--section-offset` | integer | no | min 0 |  | Part or hit offset from 0. Value form: integer; try 0. |
 | `input` (position 1) | string | yes |  |  | NCT ID. |
 | `file` (position 2) | string | yes |  |  | Listed PDF name. |
 
 ## Examples
-
-The program's help gives these examples.
 
 ```sh
 biomcp trial document NCT04303780 SAP_001.pdf --save protocol.pdf --replace
@@ -41,18 +39,6 @@ biomcp trial document NCT04303780 SAP_001.pdf --save protocol.pdf --replace
 
 ```sh
 biomcp trial document NCT04303780 SAP_001.pdf --save analysis.pdf --replace
-```
-
-```sh
-biomcp trial document NCT05104866 SAP_001.pdf --find race
-```
-
-```sh
-biomcp trial document NCT05104866 SAP_001.pdf --section-offset 0
-```
-
-```sh
-biomcp trial document NCT05104866 SAP_001.pdf --page-start 301
 ```
 
 ## Reply

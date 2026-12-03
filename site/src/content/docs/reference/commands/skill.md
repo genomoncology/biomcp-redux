@@ -15,12 +15,10 @@ Read embedded guidance and worked examples. No source requests. Overview and cat
 ## Usage
 
 ```text
-biomcp skill
+biomcp skill [OPTIONS] [COMMAND]
 ```
 
 ## Examples
-
-The program's help gives this example.
 
 ```sh
 biomcp skill list

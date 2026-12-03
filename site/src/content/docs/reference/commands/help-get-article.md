@@ -10,7 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-Read article text, references, citations and files.
+Get research article details. Sources: europepmc, icite, pmc-oa, pubmed, pubtator, semantic-scholar.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless noted.
 
 ## Usage
 

@@ -32,8 +32,6 @@ biomcp saved note [OPTIONS]
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp saved note braf-genes --item BRAF 'Check V600E trials'
 ```

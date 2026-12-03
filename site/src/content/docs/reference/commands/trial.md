@@ -15,12 +15,10 @@ Read trial groups and public documents.
 ## Usage
 
 ```text
-biomcp trial
+biomcp trial [OPTIONS] <COMMAND>
 ```
 
 ## Examples
-
-The program's help gives this example.
 
 ```sh
 biomcp trial document NCT04303780 SAP_001.pdf --save protocol.pdf --replace

@@ -26,8 +26,6 @@ biomcp cell-line assay-count <id>
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp cell-line assay-count CHEMBL3706573
 ```

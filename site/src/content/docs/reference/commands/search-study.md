@@ -11,7 +11,7 @@ verified: 2026-12-03
 ---
 
 Search cancer genomics studies in cBioPortal. Sources: cbioportal.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -31,8 +31,6 @@ biomcp search study [OPTIONS] [text]
 | `text` (position 1) | string | no |  |  | Exact study ID, name or description text, without synonyms or typo repair.<br />Form: search study TEXT; not --text. |
 
 ## Examples
-
-The program's help gives these examples.
 
 ```sh
 biomcp search study Atlas

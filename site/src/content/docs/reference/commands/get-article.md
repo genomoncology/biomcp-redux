@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 Get research article details. Sources: europepmc, icite, pmc-oa, pubmed, pubtator, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 
 ## Usage
 
@@ -45,30 +45,12 @@ Requested section words; trailing words and --section share this field.
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp get article 33123537
 ```
 
 ```sh
 biomcp get article PPR1295425 fulltext
-```
-
-```sh
-biomcp get article 28944238 text --format md
-```
-
-```sh
-biomcp get article 40073356 --section fulltext
-```
-
-```sh
-biomcp get article 33123537 --fields answer.card
-```
-
-```sh
-biomcp get article PPR1295425 all --disable-sources semantic-scholar
 ```
 
 ## Reply

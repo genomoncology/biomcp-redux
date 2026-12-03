@@ -9,6 +9,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
+Get gene identities and source annotations. Sources: civic, clingen, clinvar, gencc, gnomad, hgnc, hpa, mygene, oncokb, reactome, uniprot.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless noted.
+
 ## Usage
 
 ```text

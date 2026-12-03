@@ -20,8 +20,6 @@ biomcp skill list
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp skill list
 ```

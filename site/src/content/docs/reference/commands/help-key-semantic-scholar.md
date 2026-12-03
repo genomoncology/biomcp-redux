@@ -26,7 +26,7 @@ biomcp help key semantic-scholar
 
 | Setting | Value |
 | --- | --- |
-| Set it with | `biomcp key set semantic-scholar; a free key raises the request limit` |
+| Set it with | `biomcp key set semantic-scholar` (a free key raises the request limit) |
 | Source it unlocks | [semantic-scholar](/sources/semantic-scholar/) |
 | Field in config.json | `keys.semantic_scholar_api_key` |
 | Environment variable | `S2_API_KEY` |

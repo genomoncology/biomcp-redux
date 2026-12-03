@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 gnomad_r4 release 4.1.0 (GRCh38). Sources: car, gnomad, mutalyzer, myvariant, variantvalidator.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -34,30 +34,12 @@ biomcp variant population [OPTIONS] <input>
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp variant population CA123643 --detail
 ```
 
 ```sh
 biomcp variant population CA123643 --detail --offset 10
-```
-
-```sh
-biomcp variant population 1-11796321-G-A --detail --limit 3
-```
-
-```sh
-biomcp variant population M-3243-A-G --format md
-```
-
-```sh
-biomcp variant population 7-140753336-A-T --resolver variantvalidator
-```
-
-```sh
-biomcp variant population CA123643 --resolver variantvalidator --build GRCh38
 ```
 
 ## Reply

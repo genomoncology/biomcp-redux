@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Get human pathway details. Sources: reactome, wikipathways.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
@@ -46,30 +46,12 @@ Omit for the card; WikiPathways has summary and genes sections.
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp get pathway R-HSA-9652817
 ```
 
 ```sh
 biomcp get pathway R-HSA-177929
-```
-
-```sh
-biomcp get pathway R-HSA-5693607 genes --gene-products
-```
-
-```sh
-biomcp get pathway R-HSA-5693607 genes --fields name
-```
-
-```sh
-biomcp get pathway R-HSA-5673001 --format json
-```
-
-```sh
-biomcp get pathway R-HSA-5693607 genes --section-limit 2 --fresh
 ```
 
 ## Reply

@@ -11,7 +11,7 @@ verified: 2026-12-03
 ---
 
 List human Complex Portal complexes. Sources: complex-portal.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -27,11 +27,9 @@ biomcp protein complexes [OPTIONS] <accession>
 | `--limit` | integer | no | min 1, max 200 |  | Five rows by default, at most 200. Value form: integer; example: --limit 1. |
 | `--offset` | integer | no | min 0 |  | Source or retained page offset. Value form: integer; example: --offset 0. |
 | `--pool` | string | no |  |  | Retained collection identity. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
-| `accession` (position 1) | string | yes |  |  | Exact source protein sequence identity.<br />Form: protein complexes ACCESSION; not --accession. |
+| `accession` (position 1) | string | yes |  |  | Exact source protein sequence identity.<br />Form: ACCESSION; not --accession. |
 
 ## Examples
-
-The program's help gives these examples.
 
 ```sh
 biomcp protein complexes P00533

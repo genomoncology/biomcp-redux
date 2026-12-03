@@ -30,8 +30,6 @@ biomcp saved list add [OPTIONS]
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp saved list add braf-genes --entity gene BRAF
 ```

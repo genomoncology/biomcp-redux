@@ -56,8 +56,6 @@ One named section; omitted means the CPIC gene card.
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp get pgx --gene DPYD --source cpic
 ```
@@ -65,21 +63,6 @@ biomcp get pgx --gene DPYD --source cpic
 ```sh
 biomcp get pgx --gene DPYD --source cpic diplotype \
   --diplotype 'c.1905+1G>A (*2A)/Reference'
-```
-
-```sh
-biomcp get pgx annotations --gene CYP2C9 --source clinpgx --section-limit 1 \
-  --level 1A --drug warfarin
-```
-
-```sh
-biomcp get pgx recommendations --gene UGT1A1 --source cpic \
-  --drug-id RxNorm:343047 --section-limit 1
-```
-
-```sh
-biomcp get pgx recommendations --drug-id RxNorm:32968 --gene CYP2C19 \
-  --source cpic --phenotype 'Poor Metabolizer'
 ```
 
 ## Reply

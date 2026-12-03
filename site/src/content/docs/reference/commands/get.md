@@ -15,12 +15,10 @@ Retrieve one [entity](/concepts/progressive-disclosure/) and its source sections
 ## Usage
 
 ```text
-biomcp get
+biomcp get [OPTIONS] <COMMAND>
 ```
 
 ## Examples
-
-The program's help gives this example.
 
 ```sh
 biomcp get biomarker C96022

@@ -36,7 +36,7 @@ The registry stores each allele once and lists every description of it: transcri
 
 ## Limits
 
-The description needs a versioned reference sequence, such as `NM_004985.5`. A description the registry cannot place returns an outcome other than `resolved`. `--source mutalyzer` and `--source variantvalidator` check the same description with other services.
+The description needs a versioned reference sequence, such as `NM_004985.5`. A reference-base mismatch can return `outcome: rejected`. If the registry cannot look up the accession or position, the call can exit 4 with reason `unavailable` and no outcome. `--source mutalyzer` and `--source variantvalidator` check the same description with other services.
 
 ## Read next
 

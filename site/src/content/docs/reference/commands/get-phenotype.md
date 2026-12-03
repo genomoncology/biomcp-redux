@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 Get human phenotype details and relationships. Sources: hpo, monarch, ols.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
@@ -52,18 +52,12 @@ Absent means the source identity card.
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp get phenotype HP:0000001
 ```
 
 ```sh
 biomcp get phenotype HP:0000001 --source monarch
-```
-
-```sh
-biomcp get phenotype HP:0012469 ancestors --disable-sources monarch
 ```
 
 ## Reply

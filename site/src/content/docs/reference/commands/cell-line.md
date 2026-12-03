@@ -15,12 +15,10 @@ Read source cell line assay counts.
 ## Usage
 
 ```text
-biomcp cell-line
+biomcp cell-line [OPTIONS] <COMMAND>
 ```
 
 ## Examples
-
-The program's help gives this example.
 
 ```sh
 biomcp cell-line assay-count CHEMBL3706573

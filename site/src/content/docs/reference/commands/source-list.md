@@ -20,8 +20,6 @@ biomcp source list
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp source list
 ```

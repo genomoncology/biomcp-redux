@@ -36,12 +36,6 @@ biomcp serve [OPTIONS]
 
 ## Examples
 
-The program's help gives these examples.
-
-```sh
-biomcp serve
-```
-
 ```sh
 biomcp help serve
 ```

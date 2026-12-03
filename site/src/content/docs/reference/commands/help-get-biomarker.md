@@ -9,6 +9,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
+Get NCI biomarker concepts by code. Sources: nci.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless noted.
+
 ## Usage
 
 ```text

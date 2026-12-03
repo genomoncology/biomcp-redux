@@ -27,6 +27,7 @@ Generated command reference from the shipped query schemas and cases.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `commands` | list of [Reply_HelpCommand](#reply_helpcommand) | Commands available at this help path. Optional. |
+| `docs_url` | string or null | Published documentation, relative to the absolute URL returned by root help. Optional. |
 
 ### Reply_HelpQuery
 

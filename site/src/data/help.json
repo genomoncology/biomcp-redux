@@ -86,7 +86,7 @@
         "search",
         "biomarker"
       ],
-      "description": "Search NCI biomarker concepts by name or synonym. Sources: nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search NCI biomarker concepts by name or synonym. Sources: nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.biomarker-page/5"
       ],
@@ -146,7 +146,7 @@
         "get",
         "biomarker"
       ],
-      "description": "Get NCI biomarker concepts by code. Sources: nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.",
+      "description": "Get NCI biomarker concepts by code. Sources: nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.",
       "reply_schemas": [
         "biomcp.biomarker-result/5"
       ],
@@ -174,13 +174,6 @@
           "get",
           "biomarker",
           "C96022"
-        ],
-        [
-          "get",
-          "biomarker",
-          "C96022",
-          "--source",
-          "nci"
         ]
       ]
     },
@@ -189,7 +182,7 @@
         "author",
         "papers"
       ],
-      "description": "List an author's research papers. Sources: orcid, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
+      "description": "List an author's research papers. Sources: orcid, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.author-paper-details/7",
         "biomcp.author-papers/7",
@@ -256,21 +249,9 @@
       "section_rule": "Detailed disclosure when requested.",
       "examples": [
         [
+          "help",
           "author",
-          "papers",
-          "semantic-scholar:123"
-        ],
-        [
-          "author",
-          "papers",
-          "semantic-scholar:123",
-          "details"
-        ],
-        [
-          "author",
-          "papers",
-          "semantic-scholar:123",
-          "--full"
+          "papers"
         ]
       ]
     },
@@ -279,7 +260,7 @@
         "search",
         "author"
       ],
-      "description": "Search research paper authors. Sources: pubmed, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search research paper authors. Sources: pubmed, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.author-page/6"
       ],
@@ -342,22 +323,6 @@
           "Louis Williams",
           "--source",
           "semanticscholar"
-        ],
-        [
-          "search",
-          "author",
-          "Kai Muller",
-          "--disable-sources",
-          "noncommercial,orcid"
-        ],
-        [
-          "search",
-          "author",
-          "Morgan Lee",
-          "--disable-sources",
-          "noncommercial,orcid",
-          "--format",
-          "md"
         ]
       ]
     },
@@ -366,7 +331,7 @@
         "search",
         "organization"
       ],
-      "description": "Search clinical research organizations. Sources: nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search clinical research organizations. Sources: nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.organization-page/5"
       ],
@@ -480,30 +445,6 @@
           "MA",
           "--limit",
           "5"
-        ],
-        [
-          "search",
-          "organization",
-          "--source",
-          "nci",
-          "--name",
-          "Dana-Farber",
-          "--city",
-          "Boston",
-          "--state",
-          "MA",
-          "--country",
-          "United States",
-          "--postal-code",
-          "02215",
-          "--family",
-          "Dana-Farber/Harvard Cancer Center",
-          "--lat",
-          "42.3469",
-          "--lon",
-          "-71.1025",
-          "--distance",
-          "10 mi"
         ]
       ]
     },
@@ -529,17 +470,9 @@
       ],
       "examples": [
         [
+          "help",
           "get",
-          "author",
-          "semantic-scholar:456",
-          "semantic-scholar:123",
-          "semantic-scholar:999"
-        ],
-        [
-          "get",
-          "author",
-          "semantic-scholar:123",
-          "semantic-scholar:123"
+          "author"
         ]
       ]
     },
@@ -580,7 +513,7 @@
         "search",
         "cell-line"
       ],
-      "description": "Search cell lines by name or identifier. Sources: cellosaurus.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search cell lines by name or identifier. Sources: cellosaurus.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.cell-line-filtered-page/2",
         "biomcp.cell-line-page/8"
@@ -661,58 +594,6 @@
           "search",
           "cell-line",
           "MV4;11"
-        ],
-        [
-          "search",
-          "cell-line",
-          "MOLM13",
-          "-l",
-          "5",
-          "--offset",
-          "0"
-        ],
-        [
-          "search",
-          "cell-line",
-          "--species",
-          "Homo sapiens",
-          "--disease",
-          "Melanoma"
-        ],
-        [
-          "search",
-          "cell-line",
-          "--species",
-          "9606",
-          "--disease",
-          "Desmoplastic melanoma",
-          "--limit",
-          "25"
-        ],
-        [
-          "search",
-          "cell-line",
-          "AsPC-1",
-          "--exclude-derived"
-        ],
-        [
-          "search",
-          "cell-line",
-          "--gene",
-          "KRAS",
-          "--protein",
-          "G12D",
-          "--species",
-          "9606",
-          "--exclude-derived"
-        ],
-        [
-          "search",
-          "cell-line",
-          "--gene",
-          "KRAS",
-          "--mutation",
-          "p.Gly12Asp"
         ]
       ]
     },
@@ -721,7 +602,7 @@
         "get",
         "cell-line"
       ],
-      "description": "Get cell line details and cross-references. Sources: cellosaurus.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
+      "description": "Get cell line details and cross-references. Sources: cellosaurus.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.cell-line-card/9",
         "biomcp.cell-line-chembl/8",
@@ -807,24 +688,6 @@
           "get",
           "cell-line",
           "CVCL_0004"
-        ],
-        [
-          "get",
-          "cell-line",
-          "CVCL_0004",
-          "xrefs",
-          "--section-limit",
-          "25"
-        ],
-        [
-          "get",
-          "cell-line",
-          "CVCL_0004",
-          "names",
-          "--section-limit",
-          "2",
-          "--section-offset",
-          "1"
         ]
       ]
     },
@@ -833,7 +696,7 @@
         "get",
         "gwas"
       ],
-      "description": "Get GWAS Catalog associations or studies. Sources: gwas.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
+      "description": "Get GWAS Catalog associations or studies. Sources: gwas.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.gwas-ancestries/6",
         "biomcp.gwas-association/7",
@@ -916,7 +779,7 @@
         "search",
         "gwas"
       ],
-      "description": "Search genetic associations in GWAS Catalog. Sources: gwas.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search genetic associations in GWAS Catalog. Sources: gwas.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.gwas-page/9",
         "biomcp.gwas-study-page/2"
@@ -1036,71 +899,6 @@
           "gwas",
           "--variant",
           "rs2981582"
-        ],
-        [
-          "search",
-          "gwas",
-          "--trait",
-          "Alzheimer disease",
-          "--limit",
-          "5"
-        ],
-        [
-          "search",
-          "gwas",
-          "--pubmed",
-          "17529967",
-          "--p-value",
-          "4e-254"
-        ],
-        [
-          "search",
-          "gwas",
-          "--trait-id",
-          "MONDO_0004989"
-        ],
-        [
-          "search",
-          "gwas",
-          "--trait-id",
-          "MONDO_0004989",
-          "--include-child-traits"
-        ],
-        [
-          "search",
-          "gwas",
-          "--gene",
-          "FGFR2"
-        ],
-        [
-          "search",
-          "gwas",
-          "--gene",
-          "FGFR2",
-          "--extended-geneset"
-        ],
-        [
-          "search",
-          "gwas",
-          "--study",
-          "GCST000035"
-        ],
-        [
-          "search",
-          "gwas",
-          "--pubmed",
-          "17529967",
-          "--offset",
-          "3"
-        ],
-        [
-          "search",
-          "gwas",
-          "--pubmed",
-          "17554300",
-          "--studies",
-          "--limit",
-          "50"
         ]
       ]
     },
@@ -1109,14 +907,14 @@
         "protein",
         "features"
       ],
-      "description": "Get protein features by residue or region. Sources: uniprot.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Get protein features by residue or region. Sources: uniprot.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.protein-features/7"
       ],
       "arguments": [
         {
           "name": "accession",
-          "description": "Exact source protein sequence identity.\nForm: protein features ACCESSION; not --accession.",
+          "description": "Exact source protein sequence identity.\nForm: ACCESSION; not --accession.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -1171,15 +969,6 @@
           "P00533",
           "--limit",
           "1"
-        ],
-        [
-          "protein",
-          "features",
-          "Q13290",
-          "--type",
-          "Transit peptide",
-          "--position",
-          "1"
         ]
       ]
     },
@@ -1188,14 +977,14 @@
         "protein",
         "isoforms"
       ],
-      "description": "Get protein isoforms and alternative products. Sources: uniprot.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Get protein isoforms and alternative products. Sources: uniprot.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.protein-isoforms/5"
       ],
       "arguments": [
         {
           "name": "accession",
-          "description": "Exact source protein sequence identity.\nForm: protein isoforms ACCESSION; not --accession.",
+          "description": "Exact source protein sequence identity.\nForm: ACCESSION; not --accession.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -1244,14 +1033,14 @@
         "protein",
         "domains"
       ],
-      "description": "Get protein domains and families from InterPro. Sources: interpro.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Get protein domains and families from InterPro. Sources: interpro.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.protein-domains/9"
       ],
       "arguments": [
         {
           "name": "accession",
-          "description": "Exact source protein sequence identity.\nForm: protein domains ACCESSION; not --accession.",
+          "description": "Exact source protein sequence identity.\nForm: ACCESSION; not --accession.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -1306,14 +1095,14 @@
         "protein",
         "complexes"
       ],
-      "description": "List human Complex Portal complexes. Sources: complex-portal.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "List human Complex Portal complexes. Sources: complex-portal.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.protein-complexes/6"
       ],
       "arguments": [
         {
           "name": "accession",
-          "description": "Exact source protein sequence identity.\nForm: protein complexes ACCESSION; not --accession.",
+          "description": "Exact source protein sequence identity.\nForm: ACCESSION; not --accession.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -1362,14 +1151,14 @@
         "protein",
         "complex-members"
       ],
-      "description": "Members of human complexes. Sources: complex-portal.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Members of human complexes. Sources: complex-portal.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.protein-complex-members/5"
       ],
       "arguments": [
         {
           "name": "accession",
-          "description": "Exact source protein sequence identity.\nForm: protein complex-members ACCESSION; not --accession.",
+          "description": "Exact source protein sequence identity.\nForm: ACCESSION; not --accession.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -1430,14 +1219,14 @@
         "protein",
         "structures"
       ],
-      "description": "Get protein structure references from PDB. Sources: uniprot.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Get protein structure references from PDB. Sources: uniprot.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.protein-structures/6"
       ],
       "arguments": [
         {
           "name": "accession",
-          "description": "Exact source protein sequence identity.\nForm: protein structures ACCESSION; not --accession.",
+          "description": "Exact source protein sequence identity.\nForm: ACCESSION; not --accession.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -1493,7 +1282,7 @@
       "arguments": [
         {
           "name": "isoform",
-          "description": "Exact isoform or base accession; no canonical suffix is synthesized.\nForm: protein sequence ISOFORM; not --isoform.",
+          "description": "Exact isoform or base accession; no canonical suffix is synthesized.\nForm: ISOFORM; not --isoform.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -1518,7 +1307,7 @@
         "search",
         "protein"
       ],
-      "description": "Search reviewed human proteins in UniProt. Sources: uniprot.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search reviewed human proteins in UniProt. Sources: uniprot.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.protein-page/6"
       ],
@@ -1578,20 +1367,6 @@
           "search",
           "protein",
           "EGFR"
-        ],
-        [
-          "search",
-          "protein",
-          "--gene",
-          "EGFR",
-          "--reviewed"
-        ],
-        [
-          "search",
-          "protein",
-          "EGFR",
-          "--limit",
-          "25"
         ]
       ]
     },
@@ -1600,7 +1375,7 @@
         "get",
         "protein"
       ],
-      "description": "Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit; --section-limit is the same option.",
+      "description": "Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit; --section-limit is the same option.",
       "reply_schemas": [
         "biomcp.protein-card/13",
         "biomcp.protein-function/5"
@@ -1698,23 +1473,6 @@
           "get",
           "protein",
           "EGFR"
-        ],
-        [
-          "get",
-          "protein",
-          "P00533",
-          "isoforms",
-          "--section-limit",
-          "2"
-        ],
-        [
-          "get",
-          "protein",
-          "P00533",
-          "--section",
-          "function",
-          "--section-limit",
-          "2"
         ]
       ]
     },
@@ -1723,7 +1481,7 @@
         "search",
         "phenotype"
       ],
-      "description": "Search human phenotypes in HPO. Sources: monarch.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search human phenotypes in HPO. Sources: monarch.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.phenotype-matches/2",
         "biomcp.phenotype-search/6"
@@ -1805,54 +1563,6 @@
           "HP:0001263,HP:0001252,HP:0001250",
           "--limit",
           "3"
-        ],
-        [
-          "search",
-          "phenotype",
-          "synthetic"
-        ],
-        [
-          "search",
-          "phenotype",
-          "synthetic",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "phenotype",
-          "HP:0001263,HP:0001252,HP:0001250",
-          "--group",
-          "diseases",
-          "--limit",
-          "2"
-        ],
-        [
-          "search",
-          "phenotype",
-          "HP:0001263,HP:0001252,HP:0001250",
-          "--search-mode",
-          "full",
-          "--limit",
-          "3"
-        ],
-        [
-          "search",
-          "phenotype",
-          "HP:0001263,HP:0001252,HP:0001250",
-          "--search-mode",
-          "full",
-          "--metric",
-          "phenodigm-score",
-          "--limit",
-          "2"
-        ],
-        [
-          "search",
-          "phenotype",
-          "headache",
-          "--source",
-          "monarch"
         ]
       ]
     },
@@ -1861,7 +1571,7 @@
         "get",
         "phenotype"
       ],
-      "description": "Get human phenotype details and relationships. Sources: hpo, monarch, ols.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
+      "description": "Get human phenotype details and relationships. Sources: hpo, monarch, ols.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.phenotype-ancestors/2",
         "biomcp.phenotype-card/6",
@@ -1967,14 +1677,6 @@
           "HP:0000001",
           "--source",
           "monarch"
-        ],
-        [
-          "get",
-          "phenotype",
-          "HP:0012469",
-          "ancestors",
-          "--disable-sources",
-          "monarch"
         ]
       ]
     },
@@ -1983,7 +1685,7 @@
         "search",
         "pathway"
       ],
-      "description": "Search human biological pathways. Sources: reactome, wikipathways.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search human biological pathways. Sources: reactome, wikipathways.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.pathway-page/9"
       ],
@@ -2065,23 +1767,6 @@
           "search",
           "pathway",
           "Hemostasis"
-        ],
-        [
-          "search",
-          "pathway",
-          "--gene",
-          "MIR21"
-        ],
-        [
-          "search",
-          "pathway",
-          "MAPK",
-          "--source",
-          "reactome",
-          "--source",
-          "wikipathways",
-          "--limit",
-          "5"
         ]
       ]
     },
@@ -2090,7 +1775,7 @@
         "get",
         "pathway"
       ],
-      "description": "Get human pathway details. Sources: reactome, wikipathways.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
+      "description": "Get human pathway details. Sources: reactome, wikipathways.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.pathway-card/11"
       ],
@@ -2182,37 +1867,6 @@
           "get",
           "pathway",
           "R-HSA-177929"
-        ],
-        [
-          "get",
-          "pathway",
-          "R-HSA-5693607",
-          "genes",
-          "--gene-products"
-        ],
-        [
-          "get",
-          "pathway",
-          "R-HSA-5693607",
-          "genes",
-          "--fields",
-          "name"
-        ],
-        [
-          "get",
-          "pathway",
-          "R-HSA-5673001",
-          "--format",
-          "json"
-        ],
-        [
-          "get",
-          "pathway",
-          "R-HSA-5693607",
-          "genes",
-          "--section-limit",
-          "2",
-          "--fresh"
         ]
       ]
     },
@@ -2221,7 +1875,7 @@
         "pathway",
         "genes"
       ],
-      "description": "List genes in a biological pathway. Sources: reactome, wikipathways.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "List genes in a biological pathway. Sources: reactome, wikipathways.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.pathway-genes/10"
       ],
@@ -2288,30 +1942,6 @@
           "genes",
           "R-HSA-5673001",
           "details"
-        ],
-        [
-          "pathway",
-          "genes",
-          "R-HSA-5693607",
-          "--limit",
-          "50"
-        ],
-        [
-          "pathway",
-          "genes",
-          "R-HSA-5693607",
-          "--gene-products",
-          "--limit",
-          "50"
-        ],
-        [
-          "pathway",
-          "genes",
-          "R-HSA-5693607",
-          "--limit",
-          "50",
-          "--fields",
-          "name"
         ]
       ]
     },
@@ -2320,7 +1950,7 @@
         "pathway",
         "events"
       ],
-      "description": "List events within a biological pathway. Sources: reactome.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "List events within a biological pathway. Sources: reactome.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.pathway-events/7"
       ],
@@ -2379,7 +2009,7 @@
         "search",
         "study"
       ],
-      "description": "Search cancer genomics studies in cBioPortal. Sources: cbioportal.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search cancer genomics studies in cBioPortal. Sources: cbioportal.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.study-page/6"
       ],
@@ -2442,7 +2072,7 @@
         "get",
         "study"
       ],
-      "description": "Get cancer genomics study details. Sources: cbioportal.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
+      "description": "Get cancer genomics study details. Sources: cbioportal.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.study-card/8",
         "biomcp.study-copy-number/1",
@@ -2456,7 +2086,7 @@
       "arguments": [
         {
           "name": "--gene",
-          "description": "HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna. Value form: string; example: --gene BRAF.",
+          "description": "HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna. Value form: string; example: --gene ERBB2.",
           "value_type": "string",
           "required": false
         },
@@ -2547,12 +2177,10 @@
         [
           "get",
           "study",
-          "synthetic_0"
-        ],
-        [
-          "get",
-          "study",
-          "synthetic_1"
+          "brca_tcga",
+          "cna",
+          "--gene",
+          "ERBB2"
         ],
         [
           "get",
@@ -2563,32 +2191,6 @@
           "BRAF",
           "--section-limit",
           "2"
-        ],
-        [
-          "get",
-          "study",
-          "skcm_tcga_pan_can_atlas_2018",
-          "mutations",
-          "--gene",
-          "BRAF",
-          "--section-limit",
-          "1",
-          "--section-offset",
-          "45"
-        ],
-        [
-          "get",
-          "study",
-          "skcm_tcga_pan_can_atlas_2018",
-          "mutations",
-          "--gene",
-          "BRAF",
-          "--section-limit",
-          "1",
-          "--section-offset",
-          "46",
-          "--molecular-profile",
-          "skcm_tcga_pan_can_atlas_2018_mutations"
         ]
       ]
     },
@@ -2675,24 +2277,6 @@
           "1",
           "--cpic-level",
           "B/C"
-        ],
-        [
-          "search",
-          "pgx",
-          "--variant",
-          "rs12777823",
-          "--source",
-          "clinpgx"
-        ],
-        [
-          "search",
-          "pgx",
-          "--drug",
-          "warfarin",
-          "--source",
-          "clinpgx",
-          "--limit",
-          "1"
         ]
       ]
     },
@@ -2856,47 +2440,6 @@
           "diplotype",
           "--diplotype",
           "c.1905+1G>A (*2A)/Reference"
-        ],
-        [
-          "get",
-          "pgx",
-          "annotations",
-          "--gene",
-          "CYP2C9",
-          "--source",
-          "clinpgx",
-          "--section-limit",
-          "1",
-          "--level",
-          "1A",
-          "--drug",
-          "warfarin"
-        ],
-        [
-          "get",
-          "pgx",
-          "recommendations",
-          "--gene",
-          "UGT1A1",
-          "--source",
-          "cpic",
-          "--drug-id",
-          "RxNorm:343047",
-          "--section-limit",
-          "1"
-        ],
-        [
-          "get",
-          "pgx",
-          "recommendations",
-          "--drug-id",
-          "RxNorm:32968",
-          "--gene",
-          "CYP2C19",
-          "--source",
-          "cpic",
-          "--phenotype",
-          "Poor Metabolizer"
         ]
       ]
     },
@@ -2905,7 +2448,7 @@
         "search",
         "diagnostic"
       ],
-      "description": "Search diagnostic laboratory tests and devices. FDA CDx rows of both tables start with row_date, diagnostic, indication, device and drug; individual-table rows add biomarker and biomarker_details. Sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search diagnostic laboratory tests and devices. FDA CDx rows of both tables start with row_date, diagnostic, indication, device and drug; individual-table rows add biomarker and biomarker_details. Sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.diagnostic-companion/6",
         "biomcp.diagnostic-page/7"
@@ -3044,7 +2587,7 @@
         },
         {
           "name": "--manufacturer",
-          "description": "Manufacturer phrase.\nWHO manufacturer words, source FDA applicant (PMA/510(k)) or recalling_firm phrase. Value form: string; example: --manufacturer 'Synthetic maker'; only with --source who-ivd, fda-pma, fda-510k or fda-device-recall.",
+          "description": "Manufacturer phrase.\nWHO manufacturer words, source FDA applicant (PMA/510(k)) or recalling_firm phrase. Value form: string; example: --manufacturer 'Foundation Medicine'; only with --source who-ivd, fda-pma, fda-510k or fda-device-recall.",
           "value_type": "string",
           "required": false
         },
@@ -3082,7 +2625,7 @@
         },
         {
           "name": "--product-code",
-          "description": "FDA product code.\nExact source FDA product code; PMA, 510(k) and device recalls only. Value form: string; example: --product-code ABC; only with --source fda-pma, fda-510k or fda-device-recall.",
+          "description": "FDA product code.\nExact source FDA product code; PMA, 510(k) and device recalls only. Value form: string; example: --product-code 'FRN?'; only with --source fda-pma, fda-510k or fda-device-recall.",
           "value_type": "string",
           "required": false
         },
@@ -3103,7 +2646,7 @@
         },
         {
           "name": "--source",
-          "description": "Source diagnostic source.\nExplicit source GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery. Value form: string; example: --source fda-device-recall.",
+          "description": "Source diagnostic source.\nExplicit source GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery. Value form: string; example: --source gtr.",
           "value_type": "string",
           "required": true,
           "choices": [
@@ -3132,30 +2675,6 @@
           "search",
           "diagnostic",
           "--source",
-          "fda-device-recall",
-          "--manufacturer",
-          "Synthetic maker"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-device-recall",
-          "--product-code",
-          "ABC"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-device-recall",
-          "--manufacturer",
-          "Failing join"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
           "gtr",
           "--gene",
           "BRCA1"
@@ -3167,209 +2686,6 @@
           "gtr",
           "--condition-id",
           "MedGen:C2676676"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-510k",
-          "--aggregate",
-          "product-code"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-cdx",
-          "--drug-application",
-          "NDA208065",
-          "--limit",
-          "50"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-pma",
-          "--name",
-          "FoundationOne CDx"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-pma",
-          "--manufacturer",
-          "Foundation Medicine",
-          "--decision-from",
-          "2017-11-30",
-          "--decision-to",
-          "2017-11-30"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-510k",
-          "--classification-name",
-          "cell-free"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-cdx",
-          "--regimen-partner",
-          "PALBOCICLIB"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-cdx",
-          "--device-id",
-          "P200010/S026"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--biomarker",
-          "KRAS",
-          "--bundle-revision",
-          "sha256:3eb93d3ba1a08b508955b0699d32042584fd8e0c805c72f7eeb470ef04ba959a",
-          "--offset",
-          "5",
-          "--source",
-          "fda-cdx"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-cdx",
-          "--sort",
-          "date",
-          "--limit",
-          "3"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-cdx",
-          "--date-from",
-          "2026-07-01",
-          "--date-to",
-          "2026-07-31"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "gtr",
-          "--gene",
-          "EGFR",
-          "--condition",
-          "non-small cell"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "gtr",
-          "--gene-id",
-          "1956",
-          "--condition-id",
-          "MedGen:C0007131",
-          "--offset",
-          "15"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "gtr",
-          "--gene",
-          "BRCA1",
-          "--type",
-          "Research"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-pma",
-          "--intended-use",
-          "cell-free",
-          "--limit",
-          "10"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-device-recall",
-          "--initiated-from",
-          "2024-01-01",
-          "--initiated-to",
-          "2024-12-31",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-cdx",
-          "--limit",
-          "50",
-          "--fields=diagnostic,drug"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "fda-device-recall",
-          "--manufacturer",
-          "Remel",
-          "--classification",
-          "Class I",
-          "--limit",
-          "3"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--limit",
-          "1",
-          "--source",
-          "fda-device-recall",
-          "--firm",
-          "Abbott"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "who-ivd",
-          "--marker",
-          "HIV",
-          "--prequalified-from",
-          "2023",
-          "--limit",
-          "50"
-        ],
-        [
-          "search",
-          "diagnostic",
-          "--source",
-          "who-ivd",
-          "--prequalified-from",
-          "2023",
-          "--prequalified-to",
-          "2023",
-          "--limit",
-          "3"
         ]
       ]
     },
@@ -3378,7 +2694,7 @@
         "get",
         "diagnostic"
       ],
-      "description": "Get diagnostic test or device details. Sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
+      "description": "Get diagnostic test or device details. Sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.diagnostic-card/5",
         "biomcp.diagnostic-conditions/7",
@@ -3441,7 +2757,7 @@
         },
         {
           "name": "--source",
-          "description": "Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,\n510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY. Value form: string; example: --source who-ivd.",
+          "description": "Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,\n510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY. Value form: string; example: --source gtr.",
           "value_type": "string",
           "required": true,
           "choices": [
@@ -3490,7 +2806,7 @@
         [
           "get",
           "diagnostic",
-          "0999-999-99",
+          "0466-046-00",
           "--source",
           "who-ivd"
         ],
@@ -3500,45 +2816,6 @@
           "GTR000006692.3",
           "--source",
           "gtr"
-        ],
-        [
-          "get",
-          "diagnostic",
-          "P150013",
-          "--source",
-          "fda-pma",
-          "--supplement",
-          "S020"
-        ],
-        [
-          "get",
-          "diagnostic",
-          "P010013",
-          "summary",
-          "--source",
-          "fda-pma",
-          "--find",
-          "PBLAC score of ≥ 150 for 3 months prior to study enrollment; OR PBLAC score ≥ 150 for one month"
-        ],
-        [
-          "get",
-          "diagnostic",
-          "GTR000527948.3",
-          "--source",
-          "gtr",
-          "genes",
-          "--section-limit",
-          "70"
-        ],
-        [
-          "get",
-          "diagnostic",
-          "P150047",
-          "summary",
-          "--source",
-          "fda-pma",
-          "--section-offset",
-          "9"
         ]
       ]
     },
@@ -3547,7 +2824,7 @@
         "search",
         "adverse-event"
       ],
-      "description": "Search drug, device and vaccine adverse events. Sources: faers, maude, vaers.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
+      "description": "Search drug, device and vaccine adverse events. Sources: faers, maude, vaers.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.adverse-event-page/7",
         "biomcp.vaers-summary/6"
@@ -3710,7 +2987,7 @@
         {
           "name": "--source",
           "default": "faers",
-          "description": "Source; default FAERS.\nVAERS requires an exact supported vaccine name. Value form: string; example: --source maude.",
+          "description": "Source; default FAERS.\nVAERS requires an exact supported vaccine name. Value form: string; example: --source faers.",
           "value_type": "string",
           "required": false,
           "choices": [
@@ -3756,108 +3033,6 @@
           "2024-01-01",
           "--received-to",
           "2024-12-31"
-        ],
-        [
-          "search",
-          "adverse-event",
-          "--source",
-          "maude",
-          "--manufacturer",
-          "Synthetic maker",
-          "--product-code",
-          "ABC",
-          "--product-code",
-          "XYZ",
-          "--problem",
-          "Synthetic problem"
-        ],
-        [
-          "search",
-          "adverse-event",
-          "warfarin",
-          "--exact-term",
-          "--received-from",
-          "2025-01-15",
-          "--received-to",
-          "2025-01-15",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "adverse-event",
-          "warfarin",
-          "--drug-role",
-          "suspect",
-          "--exact-term",
-          "--received-from",
-          "2025-01-15",
-          "--received-to",
-          "2025-01-15",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "adverse-event",
-          "synthetic \"A\"",
-          "--drug",
-          "synthetic\\B",
-          "--reaction",
-          "synthetic reaction",
-          "--serious",
-          "death",
-          "--received-from",
-          "2024-01",
-          "--received-to",
-          "2024-12",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "adverse-event",
-          "Synthetic medicine",
-          "--aggregate",
-          "reactions",
-          "--limit",
-          "2"
-        ],
-        [
-          "search",
-          "adverse-event",
-          "valsartan",
-          "--source",
-          "faers",
-          "--limit",
-          "1",
-          "--expand-drug-names"
-        ],
-        [
-          "search",
-          "adverse-event",
-          "pembrolizumab",
-          "--source",
-          "faers",
-          "--limit",
-          "1",
-          "--offset",
-          "0"
-        ],
-        [
-          "search",
-          "adverse-event",
-          "infusion pump",
-          "--source",
-          "maude",
-          "--event-type",
-          "malfunction",
-          "--received-from",
-          "2025-11-01",
-          "--received-to",
-          "2026-11-01",
-          "--limit",
-          "1"
         ]
       ]
     },
@@ -3866,7 +3041,7 @@
         "get",
         "adverse-event"
       ],
-      "description": "Get a drug, device or vaccine adverse event report. Sources: faers, maude.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
+      "description": "Get a drug, device or vaccine adverse event report. Sources: faers, maude.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.adverse-event-devices/5",
         "biomcp.adverse-event-drugs/5",
@@ -3995,40 +3170,9 @@
       "section_rule": "FAERS owns drugs, reactions and identifiers; MAUDE owns devices and narrative. openFDA's public FAERS data carries no case narrative; the FAERS card's case_event_date holds the case event date. Omitted means card only.",
       "examples": [
         [
+          "help",
           "get",
-          "adverse-event",
-          "100"
-        ],
-        [
-          "get",
-          "adverse-event",
-          "100",
-          "reactions"
-        ],
-        [
-          "get",
-          "adverse-event",
-          "160",
-          "--source",
-          "maude"
-        ],
-        [
-          "get",
-          "adverse-event",
-          "100",
-          "unii",
-          "--drug-index",
-          "0"
-        ],
-        [
-          "get",
-          "adverse-event",
-          "100",
-          "drugs",
-          "--source",
-          "faers",
-          "--section-limit",
-          "1"
+          "adverse-event"
         ]
       ]
     },
@@ -4037,7 +3181,7 @@
         "search",
         "disease"
       ],
-      "description": "Search diseases and their identifiers. Sources: hpo, ols, seer.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search diseases and their identifiers. Sources: hpo, ols, seer.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.disease-hpo-page/1",
         "biomcp.disease-page/6",
@@ -4124,29 +3268,6 @@
           "1",
           "--offset",
           "1"
-        ],
-        [
-          "search",
-          "disease",
-          "--hpo-release",
-          "v2099-01-01",
-          "--phenotype",
-          "HP:0001083",
-          "--phenotype",
-          "HP:0000098",
-          "--phenotype",
-          "HP:0001634"
-        ],
-        [
-          "search",
-          "disease",
-          "breast cancer",
-          "--source",
-          "ols",
-          "--ontology",
-          "mondo",
-          "--limit",
-          "1"
         ]
       ]
     },
@@ -4174,19 +3295,19 @@
       "arguments": [
         {
           "name": "--age-range",
-          "description": "Source age-range code. Value form: string; example: 1.",
+          "description": "Source age-range code. Value form: string; try 1.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--classification",
-          "description": "Exact gene validity classification. Value form: string; example: refuted.",
+          "description": "Exact gene validity classification. Value form: string; try refuted.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--dataset",
-          "description": "Requested dataset code. Value form: string; example: 4.",
+          "description": "Requested dataset code. Value form: string; try 4.",
           "value_type": "string",
           "required": false
         },
@@ -4199,13 +3320,13 @@
         },
         {
           "name": "--interval",
-          "description": "Survival interval code. Value form: string; example: 5.",
+          "description": "Survival interval code. Value form: string; try 5.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--ontology",
-          "description": "OLS ontology. Defaults to the ID’s ontology or MONDO. Value form: string; example: mondo.",
+          "description": "OLS ontology. Defaults to the ID’s ontology or MONDO. Value form: string; try mondo.",
           "value_type": "string",
           "required": false,
           "choices": [
@@ -4216,13 +3337,13 @@
         },
         {
           "name": "--period",
-          "description": "Incidence period code. Value form: string; example: --period 5.",
+          "description": "Incidence period code. Value form: string; try --period 5.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--race",
-          "description": "Source race code. Value form: string; example: --race 1.",
+          "description": "Source race code. Value form: string; try --race 1.",
           "value_type": "string",
           "required": false
         },
@@ -4246,7 +3367,7 @@
         },
         {
           "name": "--section-limit",
-          "description": "Rows per page. Default 5, Monarch genes 2, phenotypes 1. Value form: integer; example: --section-limit 1.",
+          "description": "Rows per page. Default 5, Monarch genes 2, phenotypes 1. Value form: integer; try --section-limit 1.",
           "value_type": "integer",
           "required": false,
           "minimum": 1,
@@ -4255,20 +3376,20 @@
         {
           "name": "--section-offset",
           "default": "0",
-          "description": "Row offset. Value form: integer; example: --section-offset 1.",
+          "description": "Row offset. Value form: integer; try --section-offset 1.",
           "value_type": "integer",
           "required": false,
           "minimum": 0
         },
         {
           "name": "--sex",
-          "description": "Source sex code. Value form: string; example: 3.",
+          "description": "Source sex code. Value form: string; try 3.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--source",
-          "description": "Default MyDisease. Gene validity uses both. Value form: string; example: seer.",
+          "description": "Default MyDisease. Gene validity uses both. Value form: string; try seer.",
           "value_type": "string",
           "required": false,
           "choices": [
@@ -4284,13 +3405,13 @@
         {
           "name": "--source-title-prefix",
           "default": "false",
-          "description": "Match publisher titles starting with ID text. Gene validity only. Value form: boolean; example: --source-title-prefix.",
+          "description": "Match publisher titles starting with ID text. Gene validity only. Value form: boolean.",
           "value_type": "boolean",
           "required": false
         },
         {
           "name": "--submitter",
-          "description": "Exact GenCC submitter or ClinGen panel. Value form: string; example: 'Other Expert Panel'.",
+          "description": "Exact GenCC submitter or ClinGen panel. Value form: string; try 'Other Expert Panel'.",
           "value_type": "string",
           "required": false
         }
@@ -4368,86 +3489,6 @@
           "5",
           "--section-limit",
           "5"
-        ],
-        [
-          "get",
-          "disease",
-          "Fanconi anemia",
-          "gene-validity",
-          "--source-title-prefix"
-        ],
-        [
-          "get",
-          "disease",
-          "fAnCoNi ANEMIA",
-          "gene-validity",
-          "--source-title-prefix",
-          "--limit",
-          "2"
-        ],
-        [
-          "get",
-          "disease",
-          "fAnCoNi ANEMIA",
-          "gene-validity",
-          "--source-title-prefix",
-          "--offset",
-          "2",
-          "--fields",
-          "gene_symbol,assertion"
-        ],
-        [
-          "get",
-          "disease",
-          "MONDO:0016248",
-          "gene-validity",
-          "--classification",
-          "refuted"
-        ],
-        [
-          "get",
-          "disease",
-          "Fanconi anemia",
-          "gene-validity",
-          "--source",
-          "clingen",
-          "--disable-sources",
-          "ols"
-        ],
-        [
-          "get",
-          "disease",
-          "Fixture ambiguous disorder",
-          "gene-validity",
-          "--source",
-          "clingen",
-          "--classification",
-          "Definitive",
-          "--section-limit",
-          "2",
-          "--section-offset",
-          "1"
-        ],
-        [
-          "get",
-          "disease",
-          "Fixture disease",
-          "gene-validity",
-          "--source",
-          "clingen",
-          "--classification",
-          "limited",
-          "--submitter",
-          "Other Expert Panel"
-        ],
-        [
-          "get",
-          "disease",
-          "MONDO:0007254",
-          "--source",
-          "ols",
-          "--ontology",
-          "mondo"
         ]
       ]
     },
@@ -4456,7 +3497,7 @@
         "search",
         "drug"
       ],
-      "description": "Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.drug-fda-page/8",
         "biomcp.drug-page/8",
@@ -4698,203 +3739,6 @@
           "--offset",
           "1",
           "--fresh"
-        ],
-        [
-          "search",
-          "drug",
-          "--source",
-          "drugsfda",
-          "--applicant",
-          "ALNYLAM PHARMS INC",
-          "--limit",
-          "2"
-        ],
-        [
-          "search",
-          "drug",
-          "--exact-term",
-          "--limit",
-          "1",
-          "--source",
-          "drugsfda",
-          "Keytruda®"
-        ],
-        [
-          "search",
-          "drug",
-          "tofacitinib",
-          "--source",
-          "fda-dsc",
-          "--exact-term",
-          "--fields",
-          "drugs"
-        ],
-        [
-          "search",
-          "drug",
-          "tofacitinib",
-          "--source",
-          "fda-dsc",
-          "--exact-term",
-          "--format",
-          "md"
-        ],
-        [
-          "search",
-          "drug",
-          "--indication",
-          "melanoma",
-          "--source",
-          "openfda-label",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "drug",
-          "--source",
-          "openfda-label",
-          "kinase",
-          "--mechanism-of-action",
-          "Janus kinase",
-          "--application-type",
-          "nda",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "drug",
-          "--source",
-          "fda-drug-recall",
-          "--firm",
-          "Apotex",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "drug",
-          "--source",
-          "fda-drug-recall",
-          "--status",
-          "Ongoing",
-          "--classification",
-          "Class II",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "drug",
-          "--source",
-          "fda-drug-recall",
-          "--reason",
-          "Lack of Sterility Assurance",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "drug",
-          "--source",
-          "fda-drug-recall",
-          "--initiated-from",
-          "2024-01-01",
-          "--initiated-to",
-          "2024-12-31",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "drug",
-          "Enbrel",
-          "--source",
-          "purple-book",
-          "--presentations"
-        ],
-        [
-          "search",
-          "drug",
-          "Inflectra",
-          "--source",
-          "purple-book",
-          "--offline"
-        ],
-        [
-          "search",
-          "drug",
-          "BLA103795",
-          "--source",
-          "purple-book",
-          "--strength",
-          "50MG/ML",
-          "--device",
-          "Autoinjector",
-          "--offline"
-        ],
-        [
-          "search",
-          "drug",
-          "--source",
-          "drugsfda",
-          "--applicant",
-          "NOVARTIS",
-          "--sort",
-          "newest",
-          "--limit",
-          "5"
-        ],
-        [
-          "search",
-          "drug",
-          "--source",
-          "drugsfda",
-          "--applicant",
-          "NOVARTIS",
-          "--sort",
-          "original-approval",
-          "--approved-from",
-          "2024-01-01"
-        ],
-        [
-          "search",
-          "drug",
-          "--source",
-          "drugsfda",
-          "--applicant",
-          "NOVARTIS",
-          "--sort",
-          "original-approval",
-          "--approved-from",
-          "2023",
-          "--approved-to",
-          "2023"
-        ],
-        [
-          "search",
-          "drug",
-          "--source",
-          "who-pq",
-          "--prequalified-from",
-          "2020",
-          "--prequalified-to",
-          "2020",
-          "--limit",
-          "50",
-          "--offset",
-          "0"
-        ],
-        [
-          "search",
-          "drug",
-          "--source",
-          "who-pq",
-          "--therapeutic-area",
-          "oncology",
-          "--limit",
-          "50"
         ]
       ]
     },
@@ -4903,7 +3747,7 @@
         "get",
         "drug"
       ],
-      "description": "Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
+      "description": "Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.drug-approvals/9",
         "biomcp.drug-card/7",
@@ -4925,7 +3769,7 @@
       "arguments": [
         {
           "name": "--civic-cursor",
-          "description": "CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor 0:A2.",
+          "description": "CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor <cursor from next>.",
           "value_type": "string",
           "required": false
         },
@@ -5196,203 +4040,6 @@
           "warnings_and_cautions",
           "--find",
           "vasculitis"
-        ],
-        [
-          "get",
-          "drug",
-          "NDA021588",
-          "approvals",
-          "--source",
-          "drugsfda",
-          "--limit",
-          "200",
-          "--decision-from",
-          "2020-08-01",
-          "--decision-to",
-          "2020-08-31",
-          "--fields=application_docs.id,application_docs.type"
-        ],
-        [
-          "get",
-          "drug",
-          "NDA021588",
-          "approvals",
-          "--source",
-          "drugsfda",
-          "--document-id",
-          "64255"
-        ],
-        [
-          "get",
-          "drug",
-          "BLA761445",
-          "approvals",
-          "--source",
-          "drugsfda",
-          "--product-number",
-          "001"
-        ],
-        [
-          "get",
-          "drug",
-          "BLA761445",
-          "approvals",
-          "--source",
-          "drugsfda",
-          "--section-limit",
-          "2"
-        ],
-        [
-          "get",
-          "drug",
-          "imatinib",
-          "indications",
-          "--source",
-          "chembl",
-          "--section-limit",
-          "2",
-          "--section-offset",
-          "35"
-        ],
-        [
-          "get",
-          "drug",
-          "138",
-          "civic",
-          "--source",
-          "civic",
-          "--section-limit",
-          "200",
-          "--evidence-status",
-          "submitted",
-          "--civic-kind",
-          "assertions",
-          "--civic-profile",
-          "5117"
-        ],
-        [
-          "get",
-          "drug",
-          "5",
-          "civic",
-          "--source",
-          "civic",
-          "--civic-kind",
-          "evidence",
-          "--section-limit",
-          "200",
-          "--evidence-level",
-          "A",
-          "--evidence-status",
-          "accepted"
-        ],
-        [
-          "get",
-          "drug",
-          "5",
-          "civic",
-          "--source",
-          "civic",
-          "--civic-kind",
-          "evidence",
-          "--section-limit",
-          "2",
-          "--evidence-level",
-          "B",
-          "--evidence-level",
-          "A",
-          "--evidence-level",
-          "A",
-          "--evidence-status",
-          "accepted",
-          "--civic-cursor",
-          "0:A2"
-        ],
-        [
-          "get",
-          "drug",
-          "5",
-          "civic",
-          "--source",
-          "civic",
-          "--civic-kind",
-          "evidence",
-          "--section-limit",
-          "2",
-          "--evidence-significance",
-          "resistance"
-        ],
-        [
-          "get",
-          "drug",
-          "DDInter9001",
-          "interactions",
-          "--source",
-          "ddinter",
-          "--partner",
-          "DDInter9005"
-        ],
-        [
-          "get",
-          "drug",
-          "DDInter9001",
-          "interactions",
-          "--source",
-          "ddinter",
-          "--partner",
-          "Coumadin",
-          "--disable-sources",
-          "openfda-label,chembl"
-        ],
-        [
-          "get",
-          "drug",
-          "DDInter9001",
-          "interactions",
-          "--source",
-          "ddinter",
-          "--section-limit",
-          "1",
-          "--section-offset",
-          "1",
-          "--fresh"
-        ],
-        [
-          "get",
-          "drug",
-          "EMEA/H/C/005248",
-          "regulatory",
-          "--source",
-          "ema",
-          "--format",
-          "md"
-        ],
-        [
-          "get",
-          "drug",
-          "NDA213721",
-          "label-history",
-          "--label-section",
-          "indications_and_usage",
-          "--source",
-          "drugsfda",
-          "--find",
-          "lung cancer",
-          "--every-version"
-        ],
-        [
-          "get",
-          "drug",
-          "NDA214012",
-          "label-history",
-          "--label-section",
-          "1",
-          "--find",
-          "late witness",
-          "--limit",
-          "1",
-          "--offset",
-          "2"
         ]
       ]
     },
@@ -5401,7 +4048,7 @@
         "get",
         "gene"
       ],
-      "description": "Get gene identities and source annotations. Sources: civic, clingen, clinvar, gencc, gnomad, hgnc, hpa, mygene, oncokb, reactome, uniprot.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.",
+      "description": "Get gene identities and source annotations. Sources: civic, clingen, clinvar, gencc, gnomad, hgnc, hpa, mygene, oncokb, reactome, uniprot.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.",
       "reply_schemas": [
         "biomcp.gene-cards/14"
       ],
@@ -5504,63 +4151,6 @@
           "get",
           "gene",
           "BRAF"
-        ],
-        [
-          "get",
-          "gene",
-          "SCN2A",
-          "--section",
-          "clingen"
-        ],
-        [
-          "get",
-          "gene",
-          "FGF23",
-          "clingen",
-          "--disable-sources",
-          "clingen"
-        ],
-        [
-          "get",
-          "gene",
-          "FGF23",
-          "clingen",
-          "--fresh"
-        ],
-        [
-          "get",
-          "gene",
-          "TP53",
-          "constraint",
-          "--fields=loeuf"
-        ],
-        [
-          "get",
-          "gene",
-          "TP53",
-          "constraint",
-          "--constraint-release",
-          "v4.1",
-          "--fields=loeuf"
-        ],
-        [
-          "get",
-          "gene",
-          "TP53",
-          "BCR",
-          "constraint",
-          "--constraint-release",
-          "v4.0",
-          "--fields=loeuf,transcript",
-          "--section-only"
-        ],
-        [
-          "get",
-          "gene",
-          "TTK",
-          "pathways",
-          "--format",
-          "md"
         ]
       ]
     },
@@ -5569,7 +4159,7 @@
         "search",
         "gene"
       ],
-      "description": "Search human genes by name, identifier or cytoband, and ClinGen dosage regions by cytoband or GRCh38 interval. Sources: clingen, hgnc.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search human genes by name, identifier or cytoband, and ClinGen dosage regions by cytoband or GRCh38 interval. Sources: clingen, hgnc.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.gene-page/9"
       ],
@@ -5641,47 +4231,6 @@
           "search",
           "gene",
           "p16"
-        ],
-        [
-          "search",
-          "gene",
-          "--band",
-          "9p21.3"
-        ],
-        [
-          "search",
-          "gene",
-          "--band",
-          "9p21.3",
-          "--limit",
-          "50"
-        ],
-        [
-          "search",
-          "gene",
-          "--band",
-          "16p11.2",
-          "--limit",
-          "12",
-          "--regions-only"
-        ],
-        [
-          "search",
-          "gene",
-          "--region",
-          "chr16:29600000-29700000"
-        ],
-        [
-          "search",
-          "gene",
-          "--band",
-          "9p21.3",
-          "--locus-group",
-          "pseudogene",
-          "--limit",
-          "2",
-          "--offset",
-          "24"
         ]
       ]
     },
@@ -5690,7 +4239,7 @@
         "search",
         "article"
       ],
-      "description": "Search research articles and biomedical papers. Sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search research articles and biomedical papers. Sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.article-page/11"
       ],
@@ -5897,135 +4446,6 @@
           "date",
           "--limit",
           "5"
-        ],
-        [
-          "search",
-          "article",
-          "AKT1 E17K",
-          "--source",
-          "europepmc",
-          "--open-access",
-          "--no-preprints",
-          "--exclude-retracted"
-        ],
-        [
-          "search",
-          "article",
-          "AKT1 E17K",
-          "--include-retracted"
-        ],
-        [
-          "search",
-          "article",
-          "KRAS G12C sotorasib",
-          "--since",
-          "2024",
-          "--sort",
-          "date",
-          "--limit",
-          "5",
-          "--offset",
-          "5"
-        ],
-        [
-          "search",
-          "article",
-          "AKT1",
-          "--author",
-          "Carpten",
-          "--source",
-          "pubmed,europepmc"
-        ],
-        [
-          "search",
-          "article",
-          "--variant",
-          "rs121434592",
-          "--source",
-          "litvar"
-        ],
-        [
-          "search",
-          "article",
-          "tebentafusp",
-          "--source",
-          "pubmed,europepmc",
-          "--exact-term",
-          "--offset",
-          "12",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "article",
-          "KRAS G12C",
-          "--affiliation",
-          "Dana-Farber Cancer Institute",
-          "--since",
-          "2023",
-          "--until",
-          "2025",
-          "--exact-term",
-          "--limit",
-          "3"
-        ],
-        [
-          "search",
-          "article",
-          "tebentafusp",
-          "--exact-term",
-          "--offset",
-          "7",
-          "--limit",
-          "2",
-          "--no-access-lookup"
-        ],
-        [
-          "search",
-          "article",
-          "tebentafusp",
-          "--exact-term",
-          "--offset",
-          "7",
-          "--limit",
-          "2",
-          "--license-lookup"
-        ],
-        [
-          "search",
-          "article",
-          "--gene",
-          "EGFR",
-          "--variant",
-          "c.2235_2249del",
-          "--limit",
-          "6"
-        ],
-        [
-          "search",
-          "article",
-          "words",
-          "--gene",
-          "NF2",
-          "--variant",
-          "K322",
-          "--disease",
-          "meningioma",
-          "--drug",
-          "drug words",
-          "--author",
-          "author words",
-          "--journal",
-          "journal words",
-          "--since",
-          "2000",
-          "--until",
-          "2020",
-          "--type",
-          "review",
-          "--limit",
-          "7"
         ]
       ]
     },
@@ -6034,7 +4454,7 @@
         "get",
         "article"
       ],
-      "description": "Get research article details. Sources: europepmc, icite, pmc-oa, pubmed, pubtator, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.",
+      "description": "Get research article details. Sources: europepmc, icite, pmc-oa, pubmed, pubtator, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.",
       "reply_schemas": [
         "biomcp.article-cards/10"
       ],
@@ -6111,36 +4531,6 @@
           "article",
           "PPR1295425",
           "fulltext"
-        ],
-        [
-          "get",
-          "article",
-          "28944238",
-          "text",
-          "--format",
-          "md"
-        ],
-        [
-          "get",
-          "article",
-          "40073356",
-          "--section",
-          "fulltext"
-        ],
-        [
-          "get",
-          "article",
-          "33123537",
-          "--fields",
-          "answer.card"
-        ],
-        [
-          "get",
-          "article",
-          "PPR1295425",
-          "all",
-          "--disable-sources",
-          "semantic-scholar"
         ]
       ]
     },
@@ -6149,14 +4539,14 @@
         "article",
         "supplement"
       ],
-      "description": "Read a research article supplementary file. Sources: pmc-oa, pubmed.\nOptions apply to every listed source unless their description restricts them.\nPaging: --offset.",
+      "description": "Read a research article supplementary file. Sources: pmc-oa, pubmed.\nOptions apply to every listed source unless noted.\nPaging: --offset.",
       "reply_schemas": [
         "biomcp.article-supplement/8"
       ],
       "arguments": [
         {
           "name": "file",
-          "description": "Exact file name from the supplements section.\nForm: article supplement INPUT FILE; not --file.",
+          "description": "Exact file name from the supplements section.\nForm: INPUT FILE; not --file.",
           "value_type": "string",
           "required": true,
           "position": 1
@@ -6169,7 +4559,7 @@
         },
         {
           "name": "input",
-          "description": "PubMed or PMC identity.\nForm: article supplement INPUT FILE; not --input.",
+          "description": "PubMed or PMC identity.\nForm: INPUT FILE; not --input.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -6228,34 +4618,6 @@
           "MGG3-5-553-s002.xlsx",
           "--variant",
           "P245S"
-        ],
-        [
-          "article",
-          "supplement",
-          "28944238",
-          "MGG3-5-553-s002.xlsx",
-          "--find",
-          "F1761I"
-        ],
-        [
-          "article",
-          "supplement",
-          "28944238",
-          "MGG3-5-553-s002.xlsx",
-          "--find",
-          "F1761I",
-          "--offset",
-          "3"
-        ],
-        [
-          "article",
-          "supplement",
-          "28944238",
-          "MGG3-5-553-s002.xlsx",
-          "--sheet",
-          "ST2",
-          "--rows",
-          "84-86"
         ]
       ]
     },
@@ -6264,14 +4626,14 @@
         "article",
         "pdf"
       ],
-      "description": "Save a research article PDF. Sources: semantic-scholar.\nOptions apply to every listed source unless their description restricts them.",
+      "description": "Save a research article PDF. Sources: semantic-scholar.\nOptions apply to every listed source unless noted.",
       "reply_schemas": [
         "biomcp.article-pdf/7"
       ],
       "arguments": [
         {
           "name": "input",
-          "description": "Article identity.\nForm: article pdf INPUT; not --input.",
+          "description": "Article identity.\nForm: INPUT; not --input.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -6314,7 +4676,7 @@
         "article",
         "text"
       ],
-      "description": "Read body text. A bare PMID starts at part 1. Sources: europepmc, pmc-oa, pubmed.\nOptions apply to every listed source unless their description restricts them.\nPaging: --offset.",
+      "description": "Read body text. A bare PMID starts at part 1. Sources: europepmc, pmc-oa, pubmed.\nOptions apply to every listed source unless noted.\nPaging: --offset.",
       "reply_schemas": [
         "biomcp.article-cards/10",
         "biomcp.article-text/8"
@@ -6328,7 +4690,7 @@
         },
         {
           "name": "input",
-          "description": "PubMed or PMC identity. DOI selectors are not accepted by the reader.\nForm: article text INPUT; not --input.",
+          "description": "PubMed or PMC identity. DOI selectors are not accepted by the reader.\nForm: INPUT; not --input.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -6390,7 +4752,7 @@
         "article",
         "citations"
       ],
-      "description": "List research papers citing an article. Sources: icite, pubmed, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "List research papers citing an article. Sources: icite, pubmed, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.article-edges/12"
       ],
@@ -6414,7 +4776,7 @@
         },
         {
           "name": "pmid",
-          "description": "PMID, PMC or DOI; iCite accepts only a PMID.\nForm: article citations PMID; not --pmid.",
+          "description": "PMID, PMC or DOI; iCite accepts only a PMID.\nForm: PMID; not --pmid.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -6449,13 +4811,6 @@
           "23000897",
           "--source",
           "semantic-scholar"
-        ],
-        [
-          "article",
-          "citations",
-          "1111",
-          "--limit",
-          "1"
         ]
       ]
     },
@@ -6464,7 +4819,7 @@
         "article",
         "references"
       ],
-      "description": "List research papers referenced by an article. Sources: icite, pubmed, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "List research papers referenced by an article. Sources: icite, pubmed, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.article-edges/12"
       ],
@@ -6488,7 +4843,7 @@
         },
         {
           "name": "pmid",
-          "description": "PMID, PMC or DOI; iCite accepts only a PMID.\nForm: article references PMID; not --pmid.",
+          "description": "PMID, PMC or DOI; iCite accepts only a PMID.\nForm: PMID; not --pmid.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -6523,17 +4878,6 @@
           "33123537",
           "--source",
           "semantic-scholar"
-        ],
-        [
-          "article",
-          "references",
-          "33123537",
-          "--source",
-          "semantic-scholar",
-          "--offset",
-          "112",
-          "--limit",
-          "1"
         ]
       ]
     },
@@ -6542,21 +4886,21 @@
         "article",
         "citation-evidence"
       ],
-      "description": "Get research article citation evidence. Sources: pmc-oa, pubmed, semantic-scholar.\nOptions apply to every listed source unless their description restricts them.\nPaging: --offset.",
+      "description": "Get research article citation evidence. Sources: pmc-oa, pubmed, semantic-scholar.\nOptions apply to every listed source unless noted.\nPaging: --offset.",
       "reply_schemas": [
         "biomcp.article-evidence/7"
       ],
       "arguments": [
         {
           "name": "cited",
-          "description": "Cited PMID, PMC identity or DOI.\nForm: article citation-evidence CITING CITED; not --cited.",
+          "description": "Cited PMID, PMC identity or DOI.\nForm: CITING CITED; not --cited.",
           "value_type": "string",
           "required": true,
           "position": 1
         },
         {
           "name": "citing",
-          "description": "Citing PMID, PMC identity or DOI.\nForm: article citation-evidence CITING CITED; not --citing.",
+          "description": "Citing PMID, PMC identity or DOI.\nForm: CITING CITED; not --citing.",
           "value_type": "string",
           "required": true,
           "position": 0
@@ -6604,15 +4948,6 @@
           "33123537",
           "17611497",
           "--fulltext"
-        ],
-        [
-          "article",
-          "citation-evidence",
-          "33123537",
-          "17611497",
-          "--fulltext",
-          "--disable-sources",
-          "semantic-scholar"
         ]
       ]
     },
@@ -6621,7 +4956,7 @@
         "article",
         "recommendations"
       ],
-      "description": "Get related research article recommendations. Sources: semantic-scholar.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Get related research article recommendations. Sources: semantic-scholar.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.article-recommendations/11"
       ],
@@ -6658,7 +4993,7 @@
         },
         {
           "name": "seeds",
-          "description": "One to ten positive paper identities.\nForm: article recommendations SEEDS...; not --seeds.",
+          "description": "One to ten positive paper identities.\nForm: SEEDS...; not --seeds.",
           "value_type": "array",
           "required": true,
           "position": 0,
@@ -6683,15 +5018,6 @@
           "33433946",
           "--limit",
           "5"
-        ],
-        [
-          "article",
-          "recommendations",
-          "34096690",
-          "--limit",
-          "5",
-          "--offset",
-          "1"
         ]
       ]
     },
@@ -6700,7 +5026,7 @@
         "search",
         "trial"
       ],
-      "description": "Search clinical trials. Sources: ctgov, nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search clinical trials. Sources: ctgov, nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.nci-trial-page/11",
         "biomcp.trial-page/18"
@@ -7300,226 +5626,6 @@
           "quality of life",
           "--limit",
           "1"
-        ],
-        [
-          "search",
-          "trial",
-          "--acronym",
-          "SURMOUNT",
-          "--limit",
-          "5",
-          "--fields=acronym,official_title,title"
-        ],
-        [
-          "search",
-          "trial",
-          "--official-title",
-          "Reduction of Morbidity and Mortality",
-          "--limit",
-          "5",
-          "--fields=official_title"
-        ],
-        [
-          "search",
-          "trial",
-          "SURMOUNT",
-          "--exact-term",
-          "--limit",
-          "50",
-          "--fields=nct_id"
-        ],
-        [
-          "search",
-          "trial",
-          "--condition",
-          "melanoma",
-          "--age",
-          "18"
-        ],
-        [
-          "search",
-          "trial",
-          "--condition",
-          "melanoma",
-          "--lat",
-          "42.3601",
-          "--lon",
-          "-71.0589",
-          "--distance",
-          "50mi"
-        ],
-        [
-          "search",
-          "trial",
-          "--condition",
-          "uveal melanoma",
-          "--phase",
-          "3",
-          "--limit",
-          "3",
-          "--fields",
-          "phases"
-        ],
-        [
-          "search",
-          "trial",
-          "--gene",
-          "BRAF",
-          "--limit",
-          "4"
-        ],
-        [
-          "search",
-          "trial",
-          "--gene",
-          "BRAF",
-          "--count-only"
-        ],
-        [
-          "search",
-          "trial",
-          "--condition",
-          "pancreatic cancer",
-          "--gene",
-          "KRAS",
-          "--phase",
-          "3",
-          "--status",
-          "RECRUITING"
-        ],
-        [
-          "search",
-          "trial",
-          "--condition",
-          "melanoma",
-          "--intervention",
-          "pembrolizumab",
-          "--format",
-          "md"
-        ],
-        [
-          "search",
-          "trial",
-          "--sponsor",
-          "M.D. Anderson Cancer Center",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "trial",
-          "--id",
-          "NCT06952504",
-          "--intervention",
-          "pembrolizumab",
-          "--exact-term",
-          "--arms-for",
-          "MK-3475",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "trial",
-          "preserve query",
-          "--id",
-          "NCT05273554",
-          "--sponsor",
-          "MD Anderson",
-          "--facility",
-          "MD Anderson",
-          "--country",
-          "United States",
-          "--phase",
-          "1",
-          "--criteria",
-          "literal criteria",
-          "--status",
-          "COMPLETED",
-          "--sex",
-          "ALL",
-          "--sponsor-type",
-          "other",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "trial",
-          "--condition",
-          "Snyder-Robinson syndrome",
-          "--exact-condition",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "trial",
-          "--source",
-          "nci",
-          "--biomarker-code",
-          "C96022",
-          "--limit",
-          "2",
-          "--biomarker-use",
-          "inclusion"
-        ],
-        [
-          "search",
-          "trial",
-          "--source",
-          "nci",
-          "--condition-id",
-          "NCIT:C3224",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "trial",
-          "--condition",
-          "melanoma",
-          "--site-count",
-          "--limit",
-          "1"
-        ],
-        [
-          "search",
-          "trial",
-          "--sponsor",
-          "Revolution Medicines",
-          "--sponsor-role",
-          "any",
-          "--condition",
-          "pancreatic"
-        ],
-        [
-          "search",
-          "trial",
-          "--condition",
-          "melanoma",
-          "--study-type",
-          "INTERVENTIONAL"
-        ],
-        [
-          "search",
-          "trial",
-          "--gene",
-          "BRAF",
-          "--variant",
-          "V600E",
-          "--limit",
-          "10"
-        ],
-        [
-          "search",
-          "trial",
-          "--condition",
-          "pancreatic cancer",
-          "--why-stopped",
-          "enrollment",
-          "--limit",
-          "3"
         ]
       ]
     },
@@ -7528,7 +5634,7 @@
         "get",
         "trial"
       ],
-      "description": "Get clinical trial details. Sources: ctgov, nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
+      "description": "Get clinical trial details. Sources: ctgov, nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
         "biomcp.nci-trial-cards/9",
         "biomcp.trial-cards/11"
@@ -7705,77 +5811,6 @@
           "trial",
           "NCT04303780",
           "documents"
-        ],
-        [
-          "get",
-          "trial",
-          "NCT05136196",
-          "--source",
-          "nci"
-        ],
-        [
-          "get",
-          "trial",
-          "NCT03734029",
-          "locations",
-          "--limit",
-          "1"
-        ],
-        [
-          "get",
-          "trial",
-          "NCT02563002",
-          "--section",
-          "outcomes"
-        ],
-        [
-          "get",
-          "trial",
-          "NCT04937062",
-          "eligibility",
-          "--format",
-          "md"
-        ],
-        [
-          "get",
-          "trial",
-          "NCT06952504",
-          "--section",
-          "arms",
-          "--fields=record,data.kind,data.label,data.intervention_names",
-          "--limit",
-          "20"
-        ],
-        [
-          "get",
-          "trial",
-          "NCT00627419",
-          "locations",
-          "--lat",
-          "39.96",
-          "--lon",
-          "-83.00",
-          "--limit",
-          "20"
-        ],
-        [
-          "get",
-          "trial",
-          "NCT00627419",
-          "locations",
-          "--state",
-          "ohio",
-          "--status",
-          "RECRUITING",
-          "--lat",
-          "40",
-          "--lon",
-          "-83",
-          "--distance",
-          "50km",
-          "--limit",
-          "1",
-          "--fields=facility,city,state,status,contacts,distance_mi"
         ]
       ]
     },
@@ -7799,7 +5834,7 @@
         },
         {
           "name": "--find",
-          "description": "Find a phrase, ignoring case. Value form: string; example: race.",
+          "description": "Find a phrase, ignoring case. Value form: string; try race.",
           "value_type": "string",
           "required": false
         },
@@ -7812,7 +5847,7 @@
         },
         {
           "name": "--page-start",
-          "description": "First PDF page (default 1). Value form: integer; example: 301.",
+          "description": "First PDF page (default 1). Value form: integer; try 301.",
           "value_type": "integer",
           "required": false,
           "minimum": 1
@@ -7820,19 +5855,19 @@
         {
           "name": "--replace",
           "default": "false",
-          "description": "Overwrite. Value form: boolean; example: --replace.",
+          "description": "Overwrite. Value form: boolean.",
           "value_type": "boolean",
           "required": false
         },
         {
           "name": "--save",
-          "description": "Save to a file or folder. Value form: string; example: protocol.pdf.",
+          "description": "Save to a file or folder. Value form: string; try protocol.pdf.",
           "value_type": "string",
           "required": false
         },
         {
           "name": "--section-offset",
-          "description": "Part or hit offset from 0. Value form: integer; example: 0.",
+          "description": "Part or hit offset from 0. Value form: integer; try 0.",
           "value_type": "integer",
           "required": false,
           "minimum": 0
@@ -7856,30 +5891,6 @@
           "--save",
           "analysis.pdf",
           "--replace"
-        ],
-        [
-          "trial",
-          "document",
-          "NCT05104866",
-          "SAP_001.pdf",
-          "--find",
-          "race"
-        ],
-        [
-          "trial",
-          "document",
-          "NCT05104866",
-          "SAP_001.pdf",
-          "--section-offset",
-          "0"
-        ],
-        [
-          "trial",
-          "document",
-          "NCT05104866",
-          "SAP_001.pdf",
-          "--page-start",
-          "301"
         ]
       ]
     },
@@ -7888,7 +5899,7 @@
         "variant",
         "assertions"
       ],
-      "description": "Get genetic variant assertions from ClinVar or ClinGen. Sources: clinvar, erepo.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Get genetic variant assertions from ClinVar or ClinGen. Sources: clinvar, erepo.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.variant-assertions/9"
       ],
@@ -7974,50 +5985,6 @@
           "CA000434",
           "--source",
           "erepo"
-        ],
-        [
-          "variant",
-          "assertions",
-          "clinvar:37636",
-          "--source",
-          "clinvar",
-          "--kind",
-          "scv",
-          "--limit",
-          "50"
-        ],
-        [
-          "variant",
-          "assertions",
-          "clinvar:37636",
-          "--source",
-          "clinvar",
-          "--kind",
-          "scv",
-          "--limit",
-          "50",
-          "--offset",
-          "50"
-        ],
-        [
-          "variant",
-          "assertions",
-          "CA000434",
-          "--source",
-          "erepo",
-          "--assertion",
-          "PCER000001171",
-          "--version",
-          "1.0.0"
-        ],
-        [
-          "variant",
-          "assertions",
-          "rs113488022",
-          "--source",
-          "clinvar",
-          "--build",
-          "GRCh37"
         ]
       ]
     },
@@ -8026,7 +5993,7 @@
         "get",
         "variant"
       ],
-      "description": "Get genetic variants. Sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset page the named section, else the candidates; --candidate-limit and --candidate-offset page the candidates when a section is named.",
+      "description": "Get genetic variants. Sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset page the named section, else the candidates; --candidate-limit and --candidate-offset page the candidates when a section is named.",
       "reply_schemas": [
         "biomcp.variant-card/16"
       ],
@@ -8043,7 +6010,7 @@
         },
         {
           "name": "--civic-cursor",
-          "description": "Cursor\nSource CIViC cursor, retained unchanged. Only with section civic or all. Value form: string; example: --civic-cursor 0:E2.",
+          "description": "Cursor\nSource CIViC cursor, retained unchanged. Only with section civic or all. Value form: string; example: --civic-cursor <cursor from next>.",
           "value_type": "string",
           "required": false
         },
@@ -8299,131 +6266,6 @@
           "variant",
           "CA000434",
           "erepo"
-        ],
-        [
-          "get",
-          "variant",
-          "chr5:g.118860951A>G",
-          "--build",
-          "GRCh37"
-        ],
-        [
-          "get",
-          "variant",
-          "clinvar:37636",
-          "clinvar",
-          "--clinvar-kind",
-          "scv",
-          "--section-limit",
-          "50"
-        ],
-        [
-          "get",
-          "variant",
-          "CA369713035",
-          "civic",
-          "--disable-sources",
-          "myvariant"
-        ],
-        [
-          "get",
-          "variant",
-          "CA369713035",
-          "civic",
-          "--disable-sources",
-          "myvariant",
-          "--offset",
-          "1"
-        ],
-        [
-          "get",
-          "variant",
-          "BRAF V600E",
-          "civic",
-          "--drug",
-          "trametinib",
-          "--disease",
-          "melanoma"
-        ],
-        [
-          "get",
-          "variant",
-          "CA123643",
-          "civic",
-          "--disable-sources",
-          "myvariant",
-          "--section-limit",
-          "2",
-          "--evidence-level",
-          "A",
-          "--evidence-status",
-          "submitted"
-        ],
-        [
-          "get",
-          "variant",
-          "CA123643",
-          "civic",
-          "--disable-sources",
-          "myvariant",
-          "--section-limit",
-          "2",
-          "--evidence-level",
-          "A",
-          "--evidence-status",
-          "submitted",
-          "--civic-profile",
-          "12",
-          "--civic-kind",
-          "evidence",
-          "--civic-cursor",
-          "0:E2"
-        ],
-        [
-          "get",
-          "variant",
-          "CA090928",
-          "civic",
-          "--disable-sources",
-          "myvariant",
-          "--section-limit",
-          "2",
-          "--evidence-significance",
-          "resistance"
-        ],
-        [
-          "get",
-          "variant",
-          "TP53 R249S",
-          "--limit",
-          "1",
-          "--build",
-          "GRCh37"
-        ],
-        [
-          "get",
-          "variant",
-          "clinvar:13961",
-          "oncokb",
-          "--tumor-type",
-          "Melanoma"
-        ],
-        [
-          "get",
-          "variant",
-          "clinvar:68552",
-          "population",
-          "--format",
-          "md"
-        ],
-        [
-          "get",
-          "variant",
-          "CA123643",
-          "--resolver",
-          "variantvalidator",
-          "--build",
-          "GRCh38"
         ]
       ]
     },
@@ -8432,7 +6274,7 @@
         "variant",
         "population"
       ],
-      "description": "gnomad_r4 release 4.1.0 (GRCh38). Sources: car, gnomad, mutalyzer, myvariant, variantvalidator.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "gnomad_r4 release 4.1.0 (GRCh38). Sources: car, gnomad, mutalyzer, myvariant, variantvalidator.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.variant-population/14"
       ],
@@ -8505,37 +6347,6 @@
           "--detail",
           "--offset",
           "10"
-        ],
-        [
-          "variant",
-          "population",
-          "1-11796321-G-A",
-          "--detail",
-          "--limit",
-          "3"
-        ],
-        [
-          "variant",
-          "population",
-          "M-3243-A-G",
-          "--format",
-          "md"
-        ],
-        [
-          "variant",
-          "population",
-          "7-140753336-A-T",
-          "--resolver",
-          "variantvalidator"
-        ],
-        [
-          "variant",
-          "population",
-          "CA123643",
-          "--resolver",
-          "variantvalidator",
-          "--build",
-          "GRCh38"
         ]
       ]
     },
@@ -8544,7 +6355,7 @@
         "search",
         "variant"
       ],
-      "description": "Search genetic variants by gene, change or region. Sources: clinvar, myvariant.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search genetic variants by gene, change or region. Sources: clinvar, myvariant.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.variant-page/17"
       ],
@@ -8669,56 +6480,6 @@
           "Arg117Gly",
           "--build",
           "GRCh37"
-        ],
-        [
-          "search",
-          "variant",
-          "--query",
-          "_id:\"chr10\\:g.121580919del\"",
-          "--source",
-          "myvariant"
-        ],
-        [
-          "search",
-          "variant",
-          "--region",
-          "chr7:140453136-140453136",
-          "--build",
-          "GRCh37",
-          "--condition",
-          "Carcinoma of colon (CRC)"
-        ],
-        [
-          "search",
-          "variant",
-          "--region",
-          "chr7:140453136-140453136",
-          "--build",
-          "GRCh37",
-          "--review-status",
-          "no assertion criteria provided"
-        ],
-        [
-          "search",
-          "variant",
-          "--gene",
-          "DMD",
-          "--source",
-          "clinvar",
-          "--classification",
-          "pathogenic",
-          "--limit",
-          "3"
-        ],
-        [
-          "search",
-          "variant",
-          "--gene",
-          "PTEN",
-          "--coding",
-          "c.333G>T",
-          "--limit",
-          "50"
         ]
       ]
     },
@@ -8727,7 +6488,7 @@
         "variant",
         "recurrence"
       ],
-      "description": "Get genetic variant observations in a cohort. Sources: cbioportal.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --page.",
+      "description": "Get genetic variant observations in a cohort. Sources: cbioportal.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --page.",
       "reply_schemas": [
         "biomcp.variant-recurrence/12"
       ],
@@ -8836,25 +6597,6 @@
           "3",
           "--page",
           "0"
-        ],
-        [
-          "variant",
-          "recurrence",
-          "rs113488022",
-          "--source",
-          "cbioportal",
-          "--gene",
-          "BRAF",
-          "--study",
-          "msk_impact_2017",
-          "--profile",
-          "msk_impact_2017_mutations",
-          "--sample-set",
-          "msk_impact_2017_all",
-          "--limit",
-          "3",
-          "--build",
-          "GRCh37"
         ]
       ]
     },
@@ -8863,7 +6605,7 @@
         "variant",
         "normalize"
       ],
-      "description": "Normalize reference-qualified genetic variant HGVS. Sources: car, mutalyzer, variantvalidator.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Normalize reference-qualified genetic variant HGVS. Sources: car, mutalyzer, variantvalidator.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.variant-normalization/9"
       ],
@@ -8940,7 +6682,7 @@
         "search",
         "grant"
       ],
-      "description": "Search NIH RePORTER research grants by topic, investigator, organization and fiscal year. Sources: nih-reporter.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.",
+      "description": "Search NIH RePORTER research grants by topic, investigator, organization and fiscal year. Sources: nih-reporter.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
         "biomcp.grant-page/1"
       ],
@@ -9000,40 +6742,9 @@
       ],
       "examples": [
         [
+          "help",
           "search",
-          "grant",
-          "--investigator",
-          "Pasi Janne",
-          "--limit",
-          "3"
-        ],
-        [
-          "search",
-          "grant",
-          "--investigator",
-          "Pasi Janne",
-          "--organization",
-          "DANA-FARBER",
-          "--fiscal-year",
-          "2025"
-        ],
-        [
-          "search",
-          "grant",
-          "--investigator",
-          "Pasi Janne",
-          "--limit",
-          "2",
-          "--offset",
-          "68"
-        ],
-        [
-          "search",
-          "grant",
-          "--investigator-id",
-          "14892358",
-          "--limit",
-          "3"
+          "grant"
         ]
       ]
     },
@@ -9362,9 +7073,9 @@
       ],
       "examples": [
         [
+          "help",
           "key",
-          "check",
-          "ncbi"
+          "check"
         ]
       ]
     },
@@ -9408,9 +7119,9 @@
       ],
       "examples": [
         [
+          "help",
           "key",
-          "set",
-          "oncokb"
+          "set"
         ]
       ]
     },
@@ -9526,9 +7237,6 @@
         }
       ],
       "examples": [
-        [
-          "serve"
-        ],
         [
           "help",
           "serve"
@@ -9711,9 +7419,8 @@
       ],
       "examples": [
         [
-          "author",
-          "papers",
-          "semantic-scholar:123"
+          "help",
+          "author"
         ]
       ]
     },

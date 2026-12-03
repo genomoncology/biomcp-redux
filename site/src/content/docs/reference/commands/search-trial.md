@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Search clinical trials. Sources: ctgov, nci.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -71,8 +71,6 @@ biomcp search trial [OPTIONS] [query]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search trial --condition melanoma
 ```
@@ -90,104 +88,6 @@ biomcp search trial --condition melanoma --intervention pembrolizumab
 biomcp search trial --condition melanoma --condition 'lung cancer' \
   --intervention pembrolizumab --intervention nivolumab --keyword survival \
   --keyword 'quality of life' --limit 1
-```
-
-```sh
-biomcp search trial --acronym SURMOUNT --limit 5 \
-  --fields=acronym,official_title,title
-```
-
-```sh
-biomcp search trial --official-title 'Reduction of Morbidity and Mortality' \
-  --limit 5 --fields=official_title
-```
-
-```sh
-biomcp search trial SURMOUNT --exact-term --limit 50 --fields=nct_id
-```
-
-```sh
-biomcp search trial --condition melanoma --age 18
-```
-
-```sh
-biomcp search trial --condition melanoma --lat 42.3601 --lon -71.0589 \
-  --distance 50mi
-```
-
-```sh
-biomcp search trial --condition 'uveal melanoma' --phase 3 --limit 3 \
-  --fields phases
-```
-
-```sh
-biomcp search trial --gene BRAF --limit 4
-```
-
-```sh
-biomcp search trial --gene BRAF --count-only
-```
-
-```sh
-biomcp search trial --condition 'pancreatic cancer' --gene KRAS --phase 3 \
-  --status RECRUITING
-```
-
-```sh
-biomcp search trial --condition melanoma --intervention pembrolizumab \
-  --format md
-```
-
-```sh
-biomcp search trial --sponsor 'M.D. Anderson Cancer Center' --limit 1
-```
-
-```sh
-biomcp search trial --id NCT06952504 --intervention pembrolizumab --exact-term \
-  --arms-for MK-3475 --limit 1
-```
-
-```sh
-biomcp search trial 'preserve query' --id NCT05273554 --sponsor 'MD Anderson' \
-  --facility 'MD Anderson' --country 'United States' --phase 1 \
-  --criteria 'literal criteria' --status COMPLETED --sex ALL \
-  --sponsor-type other --limit 1
-```
-
-```sh
-biomcp search trial --condition 'Snyder-Robinson syndrome' --exact-condition \
-  --limit 1
-```
-
-```sh
-biomcp search trial --source nci --biomarker-code C96022 --limit 2 \
-  --biomarker-use inclusion
-```
-
-```sh
-biomcp search trial --source nci --condition-id NCIT:C3224 --limit 1
-```
-
-```sh
-biomcp search trial --condition melanoma --site-count --limit 1
-```
-
-```sh
-biomcp search trial --sponsor 'Revolution Medicines' --sponsor-role any \
-  --condition pancreatic
-```
-
-```sh
-biomcp search trial --condition melanoma --study-type INTERVENTIONAL
-```
-
-```sh
-biomcp search trial --gene BRAF --variant V600E --limit 10
-```
-
-```sh
-biomcp search trial --condition 'pancreatic cancer' --why-stopped enrollment \
-  --limit 3
 ```
 
 ## Reply

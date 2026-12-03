@@ -27,6 +27,7 @@ Configuration names for one keyed source; never includes credential values.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `config` | [Reply_Text](/reference/schemas/types/#reply_text) | Configuration file key path. |
+| `docs_url` | string or null | Published documentation, relative to the absolute URL returned by root help. Optional. |
 | `environment` | [Reply_Text](/reference/schemas/types/#reply_text) | Environment variable name. |
 | `guidance` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Optional source-specific key guidance. Optional. |
 | `source` | [Reply_Source](/reference/schemas/types/#reply_source) | Source name. |

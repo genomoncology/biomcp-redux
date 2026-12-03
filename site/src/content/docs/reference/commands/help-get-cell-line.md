@@ -10,7 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-Read source cell line assay counts.
+Get cell line details and cross-references. Sources: cellosaurus.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless noted.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
 

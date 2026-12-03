@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit; --section-limit is the same option.
 
 ## Usage
@@ -48,22 +48,12 @@ Select source sections or all bounded first pages; function keeps one whole text
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp get protein P00533 Q9UIF7 P38398-2
 ```
 
 ```sh
 biomcp get protein EGFR
-```
-
-```sh
-biomcp get protein P00533 isoforms --section-limit 2
-```
-
-```sh
-biomcp get protein P00533 --section function --section-limit 2
 ```
 
 ## Reply

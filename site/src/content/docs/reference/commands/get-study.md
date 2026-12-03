@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Get cancer genomics study details. Sources: cbioportal.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
@@ -25,7 +25,7 @@ biomcp get study [OPTIONS] <id> [section]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--gene` | string | no |  |  | HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna. Value form: string; example: --gene BRAF. |
+| `--gene` | string | no |  |  | HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna. Value form: string; example: --gene ERBB2. |
 | `--molecular-profile` | string | no |  |  | Exact profile ID. Defaults to the first of that section's kind. Value form: string; example: --molecular-profile skcm_tcga_pan_can_atlas_2018_mutations. |
 | `--section-limit` | integer | no | min 1, max 200 |  | Rows per section (default 5). Value form: integer; example: --section-limit 2. |
 | `--section-offset` | integer | no | min 0 |  | Offset in one section. Value form: integer; example: --section-offset 45. |
@@ -49,30 +49,13 @@ Omit for the study card.
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
-biomcp get study synthetic_0
-```
-
-```sh
-biomcp get study synthetic_1
+biomcp get study brca_tcga cna --gene ERBB2
 ```
 
 ```sh
 biomcp get study skcm_tcga_pan_can_atlas_2018 all --gene BRAF \
   --section-limit 2
-```
-
-```sh
-biomcp get study skcm_tcga_pan_can_atlas_2018 mutations --gene BRAF \
-  --section-limit 1 --section-offset 45
-```
-
-```sh
-biomcp get study skcm_tcga_pan_can_atlas_2018 mutations --gene BRAF \
-  --section-limit 1 --section-offset 46 \
-  --molecular-profile skcm_tcga_pan_can_atlas_2018_mutations
 ```
 
 ## Reply

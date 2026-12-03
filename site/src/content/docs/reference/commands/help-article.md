@@ -15,7 +15,7 @@ Read article text, references, citations and files.
 ## Usage
 
 ```text
-biomcp help article
+biomcp help article [OPTIONS] [COMMAND]
 ```
 
 ## Reply

@@ -15,7 +15,7 @@ Read source variant assertions, populations and recurrence.
 ## Usage
 
 ```text
-biomcp help variant
+biomcp help variant [OPTIONS] [COMMAND]
 ```
 
 ## Reply

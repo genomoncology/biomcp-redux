@@ -11,7 +11,7 @@ verified: 2026-12-03
 ---
 
 Get protein domains and families from InterPro. Sources: interpro.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -28,11 +28,9 @@ biomcp protein domains [OPTIONS] <accession>
 | `--offset` | integer | no | min 0 |  | Source or retained page offset. Value form: integer; example: --offset 0. |
 | `--pool` | string | no |  |  | Retained collection identity. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--type` | string | no |  |  | Exact source InterPro type, not a normalized domain label. Value form: string; example: --type &lt;type&gt; (syntax; replace the placeholder with your retained value). |
-| `accession` (position 1) | string | yes |  |  | Exact source protein sequence identity.<br />Form: protein domains ACCESSION; not --accession. |
+| `accession` (position 1) | string | yes |  |  | Exact source protein sequence identity.<br />Form: ACCESSION; not --accession. |
 
 ## Examples
-
-The program's help gives these examples.
 
 ```sh
 biomcp protein domains P00533

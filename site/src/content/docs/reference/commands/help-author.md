@@ -15,7 +15,7 @@ Read papers attributed to a source author record.
 ## Usage
 
 ```text
-biomcp help author
+biomcp help author [OPTIONS] [COMMAND]
 ```
 
 ## Reply

@@ -9,6 +9,11 @@ kind: reference
 verified: 2026-12-03
 ---
 
+Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless noted.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+
 ## Usage
 
 ```text

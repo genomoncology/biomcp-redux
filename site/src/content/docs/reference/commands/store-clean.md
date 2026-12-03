@@ -20,8 +20,6 @@ biomcp store clean
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp store clean
 ```

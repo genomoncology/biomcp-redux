@@ -29,8 +29,6 @@ biomcp saved delete [OPTIONS]
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp saved delete braf-genes
 ```

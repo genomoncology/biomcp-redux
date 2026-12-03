@@ -28,8 +28,6 @@ biomcp skill install [OPTIONS] <directory>
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp skill install biomcp-guidance
 ```

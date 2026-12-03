@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Search diseases and their identifiers. Sources: hpo, ols, seer.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -39,23 +39,12 @@ biomcp search disease [OPTIONS] [text]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search disease --source seer --limit 1
 ```
 
 ```sh
 biomcp search disease --source seer --limit 1 --offset 1
-```
-
-```sh
-biomcp search disease --hpo-release v2099-01-01 --phenotype HP:0001083 \
-  --phenotype HP:0000098 --phenotype HP:0001634
-```
-
-```sh
-biomcp search disease 'breast cancer' --source ols --ontology mondo --limit 1
 ```
 
 ## Reply

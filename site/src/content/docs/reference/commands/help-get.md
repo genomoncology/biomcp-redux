@@ -15,7 +15,7 @@ Retrieve one [entity](/concepts/progressive-disclosure/) and its source sections
 ## Usage
 
 ```text
-biomcp help get
+biomcp help get [OPTIONS] [COMMAND]
 ```
 
 ## Reply

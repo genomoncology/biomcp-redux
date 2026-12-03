@@ -15,7 +15,7 @@ Read trial groups and public documents.
 ## Usage
 
 ```text
-biomcp help trial
+biomcp help trial [OPTIONS] [COMMAND]
 ```
 
 ## Reply

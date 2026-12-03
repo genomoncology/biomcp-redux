@@ -9,6 +9,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
+Get disease details and source statistics. Sources: clingen, gencc, monarch, mydisease, ols, orphadata, seer.
+Choices ignore case. Replies use listed spelling.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+
 ## Usage
 
 ```text

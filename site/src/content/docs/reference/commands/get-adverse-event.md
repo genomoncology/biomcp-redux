@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 Get a drug, device or vaccine adverse event report. Sources: faers, maude.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
@@ -58,26 +58,8 @@ FAERS owns drugs, reactions and identifiers; MAUDE owns devices and narrative. o
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
-biomcp get adverse-event 100
-```
-
-```sh
-biomcp get adverse-event 100 reactions
-```
-
-```sh
-biomcp get adverse-event 160 --source maude
-```
-
-```sh
-biomcp get adverse-event 100 unii --drug-index 0
-```
-
-```sh
-biomcp get adverse-event 100 drugs --source faers --section-limit 1
+biomcp help get adverse-event
 ```
 
 ## Reply

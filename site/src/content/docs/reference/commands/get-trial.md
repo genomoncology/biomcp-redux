@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 Get clinical trial details. Sources: ctgov, nci.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
@@ -64,45 +64,12 @@ Optional intact source sections. Default cards only; diseases and summary requir
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp get trial NCT04303780
 ```
 
 ```sh
 biomcp get trial NCT04303780 documents
-```
-
-```sh
-biomcp get trial NCT05136196 --source nci
-```
-
-```sh
-biomcp get trial NCT03734029 locations --limit 1
-```
-
-```sh
-biomcp get trial NCT02563002 --section outcomes
-```
-
-```sh
-biomcp get trial NCT04937062 eligibility --format md
-```
-
-```sh
-biomcp get trial NCT06952504 --section arms \
-  --fields=record,data.kind,data.label,data.intervention_names --limit 20
-```
-
-```sh
-biomcp get trial NCT00627419 locations --lat 39.96 --lon -83.00 --limit 20
-```
-
-```sh
-biomcp get trial NCT00627419 locations --state ohio --status RECRUITING \
-  --lat 40 --lon -83 --distance 50km --limit 1 \
-  --fields=facility,city,state,status,contacts,distance_mi
 ```
 
 ## Reply

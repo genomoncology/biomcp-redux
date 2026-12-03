@@ -9,6 +9,11 @@ kind: reference
 verified: 2026-12-03
 ---
 
+Get diagnostic test or device details. Sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless noted.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+
 ## Usage
 
 ```text

@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Search human biological pathways. Sources: reactome, wikipathways.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -40,22 +40,12 @@ biomcp search pathway [OPTIONS] [query]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search pathway 'Signaling by EGFR'
 ```
 
 ```sh
 biomcp search pathway Hemostasis
-```
-
-```sh
-biomcp search pathway --gene MIR21
-```
-
-```sh
-biomcp search pathway MAPK --source reactome --source wikipathways --limit 5
 ```
 
 ## Reply

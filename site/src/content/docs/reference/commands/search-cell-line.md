@@ -11,7 +11,7 @@ verified: 2026-12-03
 ---
 
 Search cell lines by name or identifier. Sources: cellosaurus.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -36,40 +36,12 @@ biomcp search cell-line [OPTIONS] [query]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search cell-line MOLM13
 ```
 
 ```sh
 biomcp search cell-line 'MV4;11'
-```
-
-```sh
-biomcp search cell-line MOLM13 -l 5 --offset 0
-```
-
-```sh
-biomcp search cell-line --species 'Homo sapiens' --disease Melanoma
-```
-
-```sh
-biomcp search cell-line --species 9606 --disease 'Desmoplastic melanoma' \
-  --limit 25
-```
-
-```sh
-biomcp search cell-line AsPC-1 --exclude-derived
-```
-
-```sh
-biomcp search cell-line --gene KRAS --protein G12D --species 9606 \
-  --exclude-derived
-```
-
-```sh
-biomcp search cell-line --gene KRAS --mutation p.Gly12Asp
 ```
 
 ## Reply

@@ -16,7 +16,7 @@ Listed choices accept any letter case; replies use their listed spelling.
 ## Usage
 
 ```text
-biomcp help key [source]
+biomcp help key [OPTIONS] [source] [COMMAND]
 ```
 
 ## Arguments

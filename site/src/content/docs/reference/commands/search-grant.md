@@ -11,7 +11,7 @@ verified: 2026-12-03
 ---
 
 Search NIH RePORTER research grants by topic, investigator, organization and fiscal year. Sources: nih-reporter.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -34,23 +34,8 @@ biomcp search grant [OPTIONS] [query]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
-biomcp search grant --investigator 'Pasi Janne' --limit 3
-```
-
-```sh
-biomcp search grant --investigator 'Pasi Janne' --organization DANA-FARBER \
-  --fiscal-year 2025
-```
-
-```sh
-biomcp search grant --investigator 'Pasi Janne' --limit 2 --offset 68
-```
-
-```sh
-biomcp search grant --investigator-id 14892358 --limit 3
+biomcp help search grant
 ```
 
 ## Reply

@@ -15,12 +15,10 @@ Read source variant assertions, populations and recurrence.
 ## Usage
 
 ```text
-biomcp variant
+biomcp variant [OPTIONS] <COMMAND>
 ```
 
 ## Examples
-
-The program's help gives this example.
 
 ```sh
 biomcp variant assertions clinvar:13961 --source clinvar

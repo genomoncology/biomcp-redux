@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 Search diagnostic laboratory tests and devices. FDA CDx rows of both tables start with row_date, diagnostic, indication, device and drug; individual-table rows add biomarker and biomarker_details. Sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -46,16 +46,16 @@ biomcp search diagnostic [OPTIONS]
 | `--initiated-to` | string | no |  |  | Last date, YYYY-MM-DD.<br />Inclusive initiation date, YYYY-MM-DD; FDA device recalls only. Value form: string; example: --initiated-to 2024-12-31; only with --source fda-device-recall. |
 | `--intended-use` | string | no |  |  | Intended-use phrase.<br />Phrase in FDA PMA ao_statement, the approval order's intended use; PMA only, as openFDA 510(k) has no intended-use text. Value form: string; example: --intended-use cell-free; only with --source fda-pma. |
 | `--limit` | integer | no | min 1, max 50 |  | Five results by default; at most fifty source rows or product headers. Value form: integer; example: --limit 50. |
-| `--manufacturer` | string | no |  |  | Manufacturer phrase.<br />WHO manufacturer words, source FDA applicant (PMA/510(k)) or recalling_firm phrase. Value form: string; example: --manufacturer 'Synthetic maker'; only with --source who-ivd, fda-pma, fda-510k or fda-device-recall. |
+| `--manufacturer` | string | no |  |  | Manufacturer phrase.<br />WHO manufacturer words, source FDA applicant (PMA/510(k)) or recalling_firm phrase. Value form: string; example: --manufacturer 'Foundation Medicine'; only with --source who-ivd, fda-pma, fda-510k or fda-device-recall. |
 | `--marker` | string | no |  |  | WHO marker phrase.<br />Exact whole-word phrase in WHO's Pathogen/Disease/Marker cell. WHO rows carry prequalification_year. Value form: string; example: --marker HIV; only with --source who-ivd. |
 | `--name` | string | no |  |  | Source test or device name.<br />Phrase in PMA trade_name, 510(k) device_name or recall product_description; text in GTR lab_test_name, ignoring letter case; hyphens and spaces in your text are optional. FDA CDx: whole name, any case, in a row's diagnostic or drug cell; name_match says which. Value form: string; example: --name 'FoundationOne CDx'; only with --source gtr, fda-pma, fda-510k, fda-device-recall or fda-cdx. |
 | `--offset` | integer | no | min 0 |  | Zero-based source result offset. Value form: integer; example: --offset 5. |
 | `--prequalified-from` | string | no |  |  | WHO IVD year.<br />First prequalification year included, YYYY; WHO publishes only the year. Value form: string; example: --prequalified-from 2023; only with --source who-ivd. |
 | `--prequalified-to` | string | no |  |  | WHO IVD year.<br />Last prequalification year included, YYYY; WHO publishes only the year. Value form: string; example: --prequalified-to 2023; only with --source who-ivd. |
-| `--product-code` | string | no |  |  | FDA product code.<br />Exact source FDA product code; PMA, 510(k) and device recalls only. Value form: string; example: --product-code ABC; only with --source fda-pma, fda-510k or fda-device-recall. |
+| `--product-code` | string | no |  |  | FDA product code.<br />Exact source FDA product code; PMA, 510(k) and device recalls only. Value form: string; example: --product-code 'FRN?'; only with --source fda-pma, fda-510k or fda-device-recall. |
 | `--regimen-partner` | string | no |  |  | FDA CDx regimen partner.<br />Whole trade or generic name after FDA's combination wording. Rows label matches in matched. Value form: string; example: --regimen-partner PALBOCICLIB; only with --source fda-cdx. |
 | `--sort` | string | no |  | `date` | Row order.<br />Newest row date first over all matching rows, not one page; fda-cdx only. Without it rows keep FDA's order. Value form: string; example: --sort date; only with --source fda-cdx. |
-| `--source` | string | yes |  | `gtr`, `fda-cdx`, `fda-pma`, `fda-510k`, `who-ivd`, `fda-device-recall` | Source diagnostic source.<br />Explicit source GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery. Value form: string; example: --source fda-device-recall. |
+| `--source` | string | yes |  | `gtr`, `fda-cdx`, `fda-pma`, `fda-510k`, `who-ivd`, `fda-device-recall` | Source diagnostic source.<br />Explicit source GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery. Value form: string; example: --source gtr. |
 | `--type` | string | no |  | `Clinical`, `Research`, `Clinical microbial` | Source test_type.<br />Exact source test_type value. Value form: string; example: --type Research; only with --source gtr. |
 
 ## Sources
@@ -64,118 +64,12 @@ biomcp search diagnostic [OPTIONS]
 
 ## Examples
 
-The program's help gives these examples.
-
-```sh
-biomcp search diagnostic --source fda-device-recall \
-  --manufacturer 'Synthetic maker'
-```
-
-```sh
-biomcp search diagnostic --source fda-device-recall --product-code ABC
-```
-
-```sh
-biomcp search diagnostic --source fda-device-recall \
-  --manufacturer 'Failing join'
-```
-
 ```sh
 biomcp search diagnostic --source gtr --gene BRCA1
 ```
 
 ```sh
 biomcp search diagnostic --source gtr --condition-id MedGen:C2676676
-```
-
-```sh
-biomcp search diagnostic --source fda-510k --aggregate product-code
-```
-
-```sh
-biomcp search diagnostic --source fda-cdx --drug-application NDA208065 \
-  --limit 50
-```
-
-```sh
-biomcp search diagnostic --source fda-pma --name 'FoundationOne CDx'
-```
-
-```sh
-biomcp search diagnostic --source fda-pma --manufacturer 'Foundation Medicine' \
-  --decision-from 2017-11-30 --decision-to 2017-11-30
-```
-
-```sh
-biomcp search diagnostic --source fda-510k --classification-name cell-free
-```
-
-```sh
-biomcp search diagnostic --source fda-cdx --regimen-partner PALBOCICLIB
-```
-
-```sh
-biomcp search diagnostic --source fda-cdx --device-id P200010/S026
-```
-
-```sh
-biomcp search diagnostic --biomarker KRAS \
-  --bundle-revision sha256:3eb93d3ba1a08b508955b0699d32042584fd8e0c805c72f7eeb470ef04ba959a \
-  --offset 5 --source fda-cdx
-```
-
-```sh
-biomcp search diagnostic --source fda-cdx --sort date --limit 3
-```
-
-```sh
-biomcp search diagnostic --source fda-cdx --date-from 2026-07-01 \
-  --date-to 2026-07-31
-```
-
-```sh
-biomcp search diagnostic --source gtr --gene EGFR --condition 'non-small cell'
-```
-
-```sh
-biomcp search diagnostic --source gtr --gene-id 1956 \
-  --condition-id MedGen:C0007131 --offset 15
-```
-
-```sh
-biomcp search diagnostic --source gtr --gene BRCA1 --type Research
-```
-
-```sh
-biomcp search diagnostic --source fda-pma --intended-use cell-free --limit 10
-```
-
-```sh
-biomcp search diagnostic --source fda-device-recall \
-  --initiated-from 2024-01-01 --initiated-to 2024-12-31 --limit 1
-```
-
-```sh
-biomcp search diagnostic --source fda-cdx --limit 50 --fields=diagnostic,drug
-```
-
-```sh
-biomcp search diagnostic --source fda-device-recall --manufacturer Remel \
-  --classification 'Class I' --limit 3
-```
-
-```sh
-biomcp search diagnostic --limit 1 --source fda-device-recall --firm Abbott
-```
-
-```sh
-biomcp search diagnostic --source who-ivd --marker HIV \
-  --prequalified-from 2023 --limit 50
-```
-
-```sh
-biomcp search diagnostic --source who-ivd --prequalified-from 2023 \
-  --prequalified-to 2023 --limit 3
 ```
 
 ## Reply

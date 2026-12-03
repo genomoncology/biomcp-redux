@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Search human phenotypes in HPO. Sources: monarch.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -39,37 +39,8 @@ biomcp search phenotype [OPTIONS] <text>
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search phenotype HP:0001263,HP:0001252,HP:0001250 --limit 3
-```
-
-```sh
-biomcp search phenotype synthetic
-```
-
-```sh
-biomcp search phenotype synthetic --limit 1
-```
-
-```sh
-biomcp search phenotype HP:0001263,HP:0001252,HP:0001250 --group diseases \
-  --limit 2
-```
-
-```sh
-biomcp search phenotype HP:0001263,HP:0001252,HP:0001250 --search-mode full \
-  --limit 3
-```
-
-```sh
-biomcp search phenotype HP:0001263,HP:0001252,HP:0001250 --search-mode full \
-  --metric phenodigm-score --limit 2
-```
-
-```sh
-biomcp search phenotype headache --source monarch
 ```
 
 ## Reply

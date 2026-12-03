@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 Normalize reference-qualified genetic variant HGVS. Sources: car, mutalyzer, variantvalidator.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -37,8 +37,6 @@ biomcp variant normalize [OPTIONS]
 `--source` picks the source to ask: [car](/sources/clingen-allele-registry/), [mutalyzer](/sources/mutalyzer/), [variantvalidator](/sources/variantvalidator/).
 
 ## Examples
-
-The program's help gives these examples.
 
 ```sh
 biomcp variant normalize --source mutalyzer --hgvs 'NM_004333.4:c.1799T>A'

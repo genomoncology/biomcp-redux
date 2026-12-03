@@ -20,8 +20,6 @@ biomcp saved export
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp saved export
 ```

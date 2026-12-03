@@ -12,7 +12,7 @@ verified: 2026-12-03
 ---
 
 Read a research article supplementary file. Sources: pmc-oa, pubmed.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --offset.
 
 ## Usage
@@ -32,12 +32,10 @@ biomcp article supplement [OPTIONS] <input> <file>
 | `--save` | string | no |  |  | Save the whole original document to an explicit file or existing folder. Value form: string; example: --save article-output. |
 | `--sheet` | string | no |  |  | Sheet name for row selection. Value form: string; example: --sheet ST2. |
 | `--variant` | string | no |  |  | Explicit protein substitution. Value form: string; example: --variant P245S. |
-| `input` (position 1) | string | yes |  |  | PubMed or PMC identity.<br />Form: article supplement INPUT FILE; not --input. |
-| `file` (position 2) | string | yes |  |  | Exact file name from the supplements section.<br />Form: article supplement INPUT FILE; not --file. |
+| `input` (position 1) | string | yes |  |  | PubMed or PMC identity.<br />Form: INPUT FILE; not --input. |
+| `file` (position 2) | string | yes |  |  | Exact file name from the supplements section.<br />Form: INPUT FILE; not --file. |
 
 ## Examples
-
-The program's help gives these examples.
 
 ```sh
 biomcp article supplement 28944238 MGG3-5-553-s002.xlsx
@@ -45,20 +43,6 @@ biomcp article supplement 28944238 MGG3-5-553-s002.xlsx
 
 ```sh
 biomcp article supplement 28944238 MGG3-5-553-s002.xlsx --variant P245S
-```
-
-```sh
-biomcp article supplement 28944238 MGG3-5-553-s002.xlsx --find F1761I
-```
-
-```sh
-biomcp article supplement 28944238 MGG3-5-553-s002.xlsx --find F1761I \
-  --offset 3
-```
-
-```sh
-biomcp article supplement 28944238 MGG3-5-553-s002.xlsx --sheet ST2 \
-  --rows 84-86
 ```
 
 ## Reply

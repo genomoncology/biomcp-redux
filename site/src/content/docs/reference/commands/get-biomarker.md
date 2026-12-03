@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Get NCI biomarker concepts by code. Sources: nci.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 
 ## Usage
 
@@ -33,14 +33,8 @@ biomcp get biomarker [OPTIONS] <id>
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp get biomarker C96022
-```
-
-```sh
-biomcp get biomarker C96022 --source nci
 ```
 
 ## Reply

@@ -15,12 +15,10 @@ Register and manage source credentials without showing values.
 ## Usage
 
 ```text
-biomcp key
+biomcp key [OPTIONS] <COMMAND>
 ```
 
 ## Examples
-
-The program's help gives this example.
 
 ```sh
 biomcp key list

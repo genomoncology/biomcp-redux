@@ -20,8 +20,6 @@ biomcp key list
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp key list
 ```

@@ -11,7 +11,7 @@ verified: 2026-12-03
 ---
 
 List events within a biological pathway. Sources: reactome.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -30,8 +30,6 @@ biomcp pathway events [OPTIONS] <id>
 | `id` (position 1) | string | yes |  |  | Human Reactome pathway ID (R-HSA-…).<br />Form: pathway events ID; not --id. |
 
 ## Examples
-
-The program's help gives these examples.
 
 ```sh
 biomcp pathway events R-HSA-5673001

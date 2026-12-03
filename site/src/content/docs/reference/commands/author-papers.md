@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 List an author's research papers. Sources: orcid, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
@@ -42,18 +42,8 @@ Detailed disclosure when requested.
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
-biomcp author papers semantic-scholar:123
-```
-
-```sh
-biomcp author papers semantic-scholar:123 details
-```
-
-```sh
-biomcp author papers semantic-scholar:123 --full
+biomcp help author papers
 ```
 
 ## Reply
