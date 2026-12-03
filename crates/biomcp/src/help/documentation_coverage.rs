@@ -5,9 +5,11 @@ use super::{
 };
 use std::{collections::BTreeSet, process::Command};
 
-#[test]
-#[ignore = "requires the docs site's generated route source in Git; run make help-route-check"]
-fn published_help_routes_exist() -> Result<(), Box<dyn std::error::Error>> {
+#[expect(
+    clippy::disallowed_methods,
+    reason = "The proof can select a docs revision from Git"
+)]
+pub(crate) fn check() -> Result<(), Box<dyn std::error::Error>> {
     let revision = std::env::var("BIOMCP_DOCS_SITE_REF")
         .unwrap_or_else(|_| "origin/ticket/0401-refresh-docs-site".into());
     let routes = site_routes(&revision)?;

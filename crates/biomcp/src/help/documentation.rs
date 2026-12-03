@@ -80,3 +80,5 @@ fn command_reference(slug: &str) -> String {
 #[cfg(test)]
 #[path = "documentation_coverage.rs"]
 mod coverage;
+#[cfg(test)]
+pub(crate) use coverage::check as check_published_routes;

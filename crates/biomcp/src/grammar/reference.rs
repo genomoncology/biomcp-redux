@@ -479,3 +479,9 @@ fn every_value_option_given_no_value_says_so() -> Result<(), String> {
         Err(failures.join("\n"))
     }
 }
+
+#[test]
+#[ignore = "requires the docs site's generated route source in Git; run make help-route-check"]
+fn published_help_routes_exist() -> Check {
+    crate::help::check_published_routes()
+}

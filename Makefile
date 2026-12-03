@@ -248,7 +248,7 @@ docs-generate:
 # Requires the docs site's Git ref (override with BIOMCP_DOCS_SITE_REF).
 .PHONY: help-route-check
 help-route-check:
-	cargo test --locked -p biomcp --bin biomcp help::documentation::coverage::published_help_routes_exist -- --exact --ignored --nocapture
+	cargo test --locked -p biomcp --bin biomcp grammar::reference::published_help_routes_exist -- --exact --ignored --nocapture
 
 .PHONY: schema-generate schema-release-check changed-schema-release-check
 schema-generate:
