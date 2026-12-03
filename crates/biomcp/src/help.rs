@@ -355,6 +355,14 @@ pub(crate) fn commands(root: &crate::grammar::Root) -> io::Result<Vec<HelpComman
 
     public_grammar::augment(root, &mut commands)?;
     argument_details::complete(&mut commands);
+    let published: BTreeMap<String, Vec<Vec<String>>> =
+        serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/published-examples.json")))?;
+    for command in &mut commands {
+        let key = command.command.join(" ");
+        if examples.contains_key(&key) {
+            command.examples = published.get(&key).cloned().unwrap_or_default();
+        }
+    }
     discovery::complete(&mut commands);
     for command in &mut commands {
         if command.reply_schemas.is_empty() {

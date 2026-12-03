@@ -37,7 +37,7 @@ pub(crate) fn grammar() -> clap::Command {
         )
         .subcommand(
             clap::Command::new("set")
-                .after_help("Example: biomcp key set oncokb")
+                .after_help("Example: biomcp help key set")
                 .arg(source())
                 .arg(crate::grammar::boolean_argument(
                     Arg::new("replace")

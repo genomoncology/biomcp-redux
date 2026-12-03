@@ -273,6 +273,9 @@ fn or_list(words: &[String]) -> String {
     }
 }
 fn example(argument: &HelpArgument, examples: &[Vec<String>]) -> String {
+    if argument.name == "--civic-cursor" {
+        return "--civic-cursor <cursor from next>".into();
+    }
     for example in examples {
         for (index, word) in example.iter().enumerate() {
             if word == &argument.name {

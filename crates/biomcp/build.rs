@@ -89,10 +89,6 @@ const EXAMPLE_CASES: &[(&str, usize)] = &[
     ("store/clean.yaml", 0),
     ("author/search.yaml", 0),
     ("author/source-alias.yaml", 0),
-    ("author/ordered-cards.yaml", 0),
-    ("author/repeated-input.yaml", 0),
-    ("author/papers.yaml", 0),
-    ("author/papers-details.yaml", 0),
     ("cell-line/assay-examples.yaml", 0),
     ("cell-line/assay-examples.yaml", 1),
     ("cell-line/examples.yaml", 0),
@@ -103,8 +99,8 @@ const EXAMPLE_CASES: &[(&str, usize)] = &[
     ("study/examples.yaml", 1),
     ("study/examples.yaml", 2),
     ("study/examples.yaml", 3),
-    ("study/examples.yaml", 4),
-    ("study/examples.yaml", 5),
+    ("study/copy-number.yaml", 1),
+    ("study/card-section-totals.yaml", 1),
     ("gwas/examples.yaml", 0),
     ("gwas/examples.yaml", 1),
     ("gwas/get-examples.yaml", 0),
@@ -128,9 +124,7 @@ const EXAMPLE_CASES: &[(&str, usize)] = &[
     ("protein/examples.yaml", 12),
     ("protein/examples.yaml", 13),
     ("phenotype/set-ranks.yaml", 0),
-    ("phenotype/examples.yaml", 0),
     ("phenotype/examples.yaml", 1),
-    ("phenotype/examples.yaml", 2),
     ("phenotype/examples.yaml", 3),
     ("pathway/examples.yaml", 0),
     ("pathway/examples.yaml", 1),
@@ -146,14 +140,10 @@ const EXAMPLE_CASES: &[(&str, usize)] = &[
     ("pgx/examples.yaml", 1),
     ("pgx/examples.yaml", 2),
     ("pgx/examples.yaml", 3),
-    ("diagnostic/recall.yaml", 0),
-    ("diagnostic/recall.yaml", 1),
-    ("diagnostic/recall.yaml", 2),
     ("diagnostic/fda-cdx.yaml", 0),
     ("diagnostic/fda-cdx.yaml", 3),
     ("diagnostic/who.yaml", 0),
     ("diagnostic/who.yaml", 2),
-    ("diagnostic/who.yaml", 1),
     ("diagnostic/gtr.yaml", 0),
     ("diagnostic/gtr.yaml", 9),
     ("diagnostic/gtr.yaml", 1),
@@ -161,9 +151,6 @@ const EXAMPLE_CASES: &[(&str, usize)] = &[
     ("diagnostic/gtr.yaml", 5),
     ("adverse-event/examples.yaml", 0),
     ("adverse-event/examples.yaml", 1),
-    ("adverse-event/maude-filters.yaml", 0),
-    ("adverse-event/get-examples.yaml", 0),
-    ("adverse-event/get-examples.yaml", 1),
     ("article/pdf/synthetic.yaml", 0),
     ("article/pdf/synthetic.yaml", 1),
     ("drug/ema.yaml", 1),
@@ -274,6 +261,15 @@ fn embed_examples() -> Result<(), Box<dyn Error>> {
             witnesses.push((file, index));
         }
     }
+    let out = PathBuf::from(env::var("OUT_DIR")?);
+    let mut published = examples.clone();
+    published.entry("get diagnostic".into()).or_default().insert(
+        0,
+        ["get", "diagnostic", "0466-046-00", "--source", "who-ivd"]
+            .map(String::from)
+            .to_vec(),
+    );
+    fs::write(out.join("published-examples.json"), serde_json::to_vec(&published)?)?;
     argument_examples::append(&cases, &mut examples)?;
     fs::write(
         PathBuf::from(env::var("OUT_DIR")?).join("examples.json"),
