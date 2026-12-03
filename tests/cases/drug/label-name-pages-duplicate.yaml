@@ -7,5 +7,8 @@ steps:
     exit: 4
     expect:
       /status: failed
-      /sources/0/reason: bad-reply
+      /sources/0/reason: unavailable
+      /sources/0/notices/*/message: {includes: "openFDA returned repeated label record IDs."}
+      /next/0/kind: fresh
+      /next/0/args: [get, drug, metformin, label, --label-section, indications_and_usage, --source, openfda-label, --fresh]
       "": {omits: [result]}

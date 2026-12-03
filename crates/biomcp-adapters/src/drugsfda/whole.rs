@@ -14,19 +14,21 @@ const READS: u64 = 6;
 pub const MOST: u64 = READ as u64 * READS;
 /// Native order of the whole read, so skip pages stay stable between reads.
 const BY_NUMBER: &str = "application_number:asc";
+const REPEATED_IDS: &str = "openFDA returned repeated application IDs.";
 
 /// Check native application IDs and source metadata across one name walk.
 #[derive(Debug, Default)]
 pub struct NamePages(PageAgreement);
 
 impl NamePages {
-    /// Check a page before ranking any of its records.
-    pub fn agree(&mut self, page: &Page) -> bool {
-        self.0.metadata_gap(page.total, page.updated).is_none()
-            && page
-                .records
+    /// Explain why a page cannot be ranked with the others, if they disagree.
+    pub fn agree(&mut self, page: &Page) -> Option<&'static str> {
+        self.0.metadata_gap(page.total, page.updated).or_else(|| {
+            page.records
                 .iter()
-                .all(|row| !self.0.repeated(&row.0.application_number))
+                .any(|row| self.0.repeated(&row.0.application_number))
+                .then_some(REPEATED_IDS)
+        })
     }
 }
 
@@ -76,7 +78,7 @@ pub(super) fn page(
     all.records
         .retain(|row| !agreement.repeated(&row.0.application_number));
     if all.records.len() < positions && all.read_gap.is_none() {
-        all.read_gap = Some("openFDA returned repeated application IDs.");
+        all.read_gap = Some(REPEATED_IDS);
     }
     all.read = Some(all.records.len() as u64);
     let mut kept: Vec<_> = all

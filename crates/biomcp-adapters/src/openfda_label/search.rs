@@ -2,7 +2,7 @@
 //! Native application numbers remain exact, separate from brand or ingredient identity.
 //! Publisher fields: <https://open.fda.gov/apis/drug/label/searchable-fields/>.
 use super::{Page, literal, page};
-use crate::openfda::PageAgreement;
+use crate::openfda::{NamePageError, PageAgreement};
 use biodata::{DrugId, Text};
 use biomcp_fetch::{Leg, RequestError};
 mod expanded;
@@ -73,14 +73,14 @@ const NAME_PAGE: u32 = 50;
 /// matching, in source order. The first page gives openFDA's total; the rest overlap within
 /// openFDA's pacing, since one name can match hundreds of labels and each page takes about a
 /// second to arrive (0871).
-pub fn search_names(leg: &Leg<'_>, name: &Text) -> Result<Vec<Page>, RequestError> {
+pub fn search_names(leg: &Leg<'_>, name: &Text) -> Result<Vec<Page>, NamePageError> {
     let selector = {
         let name = literal(name.as_str());
         format!("openfda.brand_name:{name} OR openfda.generic_name:{name}")
     };
     let first = choice_fields(page(leg, &selector, NAME_PAGE, 0, None)?);
     let mut agreement = PageAgreement::default();
-    check_name_page(&mut agreement, &first)?;
+    check_name_page(&mut agreement, &first).map_err(NamePageError::Gap)?;
     let Some(next) = first.window.next_offset() else {
         return Ok(vec![first]);
     };
@@ -94,26 +94,21 @@ pub fn search_names(leg: &Leg<'_>, name: &Text) -> Result<Vec<Page>, RequestErro
         page(child, &selector, NAME_PAGE, *offset, None).map(choice_fields)
     }) {
         let found = found?;
-        check_name_page(&mut agreement, &found)?;
+        check_name_page(&mut agreement, &found).map_err(NamePageError::Gap)?;
         pages.push(found);
     }
     Ok(pages)
 }
-fn check_name_page(agreement: &mut PageAgreement, page: &Page) -> Result<(), RequestError> {
+fn check_name_page(agreement: &mut PageAgreement, page: &Page) -> Result<(), &'static str> {
     let total = page.window.total().unwrap_or_default();
-    if agreement.metadata_gap(total, page.updated).is_some()
-        || page
-            .window
+    let gap = agreement.metadata_gap(total, page.updated).or_else(|| {
+        page.window
             .rows
             .iter()
             .any(|row| agreement.repeated(&row.0.id))
-    {
-        return Err(biomcp_fetch::bad_reply(
-            biomcp_types::Source::OpenfdaLabel,
-            Some(200),
-        ));
-    }
-    Ok(())
+            .then_some("openFDA returned repeated label record IDs.")
+    });
+    gap.map_or(Ok(()), Err)
 }
 /// Look for a known proprietary and proper name together in an unharmonized label's own
 /// product data field. Require both complete names at the start of that field.

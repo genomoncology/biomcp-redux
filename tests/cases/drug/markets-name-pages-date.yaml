@@ -8,14 +8,24 @@ config:
 steps:
   - run: [get, drug, lamivudine, markets, --source, drugsfda]
     exit: 4
-    expect: &reply
+    expect:
       /status: failed
-      /sources/0/reason: bad-reply
+      /sources/0/reason: unavailable
+      /sources/0/notices/*/message: {includes: "openFDA reported different dataset dates for the pages."}
+      /next/0/kind: fresh
       "": {omits: [result]}
+      /next/0/args: &retry [get, drug, lamivudine, markets, --source, drugsfda, --fresh]
   - is_error: true
     mcp_call:
       name: drug
       arguments:
         action: get
         get: {id: lamivudine, source: drugsfda, section: [markets]}
-    expect: *reply
+    expect:
+      /status: failed
+      /sources/0/reason: unavailable
+      /sources/0/notices/*/message: {includes: "openFDA reported different dataset dates for the pages."}
+      /next/0/kind: fresh
+      "": {omits: [result]}
+      /next/0/name: biomcp
+      /next/0/arguments/args: *retry

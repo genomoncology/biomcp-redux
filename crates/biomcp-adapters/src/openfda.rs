@@ -1,6 +1,6 @@
 //! Checked openFDA page envelopes with source-specific record admission.
 use biodata::{DrugId, PartialDate};
-use biomcp_fetch::{BadReply, Reply};
+use biomcp_fetch::{BadReply, Reply, RequestError};
 use serde::{Deserialize, de::DeserializeOwned};
 use std::collections::HashSet;
 /// openFDA's terms for its device, recall and report services, which grant no rights the
@@ -34,6 +34,20 @@ pub(crate) fn revision_gap(
         _ => Some(
             "openFDA did not report a full dataset date for every page, so their release could not be verified.",
         ),
+    }
+}
+
+/// A whole drug name read stopped before its candidates could be ranked.
+#[derive(Clone, Copy, Debug)]
+pub enum NamePageError {
+    /// A fetch or decoding failure.
+    Request(RequestError),
+    /// The pages cannot describe one result set; this fixed guidance explains why.
+    Gap(&'static str),
+}
+impl From<RequestError> for NamePageError {
+    fn from(error: RequestError) -> Self {
+        Self::Request(error)
     }
 }
 
