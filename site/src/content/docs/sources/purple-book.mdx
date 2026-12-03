@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 import Example from '../../../components/Example.astro';
 
-FDA Purple Book is a BioMCP source. Replies name it `purple-book`, and so do `--source` and `--disable-sources`.
+BioMCP reads FDA biologics records from a local [bundle](/local-data/). A [bundle](/local-data/) is a local copy of the source that `biomcp sync purple-book` downloads. Replies name it `purple-book`, and so do `--source` and `--disable-sources`.
 
 | Field | Value |
 | --- | --- |
@@ -22,6 +22,8 @@ FDA Purple Book is a BioMCP source. Replies name it `purple-book`, and so do `--
 | Terms | FDA website policies; third-party exceptions retained |
 | Terms page | [https://www.fda.gov/about-fda/about-website/website-policies](https://www.fda.gov/about-fda/about-website/website-policies) |
 | Key | None. |
+| Local bundle | [`biomcp sync purple-book`](/reference/commands/sync-purple-book/) |
+| Import a local CSV | `biomcp sync purple-book --file PATH` |
 
 ## Example
 
@@ -52,7 +54,7 @@ Pick this source with `--source purple-book` on these commands:
 
 ## Limits
 
-Check the publisher terms above and the source notices in each reply. Availability and returned content can change.
+Use the monthly FDA CSV when importing a local file.
 
 ## Turn it off
 
@@ -60,4 +62,4 @@ Leave this source out of one command with `--disable-sources purple-book`, or ad
 
 ## Next
 
-The task guide for FDA Purple Book is [Data sources and their terms](/sources/). [Data sources](/sources/) lists every source.
+The task guide for FDA Purple Book is [Local bundles, the cache and offline use](/local-data/). [Data sources](/sources/) lists every source.

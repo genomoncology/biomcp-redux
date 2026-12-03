@@ -184,4 +184,4 @@ The reply is one JSON object. Its schema is one of [`biomcp.diagnostic-companion
 
 ## Next
 
-The [diagnostic guide](/user-guide/diagnostic/) shows every diagnostic command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [diagnostic guide](/user-guide/diagnostic/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

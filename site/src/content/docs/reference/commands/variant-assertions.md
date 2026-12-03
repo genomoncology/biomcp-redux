@@ -75,4 +75,4 @@ The reply is one JSON object. Its schema is [`biomcp.variant-assertions/9`](/ref
 
 ## Next
 
-The [variant guide](/user-guide/variant/) shows every variant command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [variant guide](/user-guide/variant/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

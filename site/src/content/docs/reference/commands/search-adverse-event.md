@@ -121,4 +121,4 @@ The reply is one JSON object. Its schema is one of [`biomcp.adverse-event-page/7
 
 ## Next
 
-The [adverse-event guide](/user-guide/adverse-event/) shows every adverse-event command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [adverse-event guide](/user-guide/adverse-event/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

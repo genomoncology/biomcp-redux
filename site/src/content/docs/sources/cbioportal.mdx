@@ -22,11 +22,9 @@ BioMCP reads cBioPortal study metadata from a local [bundle](/local-data/) and c
 | Terms | ODbL with attribution; individual studies may restrict commercial use |
 | Terms page | [https://docs.cbioportal.org/user-guide/faq/](https://docs.cbioportal.org/user-guide/faq/) |
 | Key | None. |
-| Local bundle | `biomcp sync cbioportal-studies` |
+| Local bundle | [`biomcp sync cbioportal-studies`](/reference/commands/sync-cbioportal-studies/) |
 
 ## Example
-
-The command pipes the reply through `jq` to show selected fields. Leave out the `jq` step to see the whole reply.
 
 <Example id="src-cbioportal" />
 
@@ -47,7 +45,7 @@ These commands read cBioPortal as part of their reply. They do not take `--sourc
 
 ## Limits
 
-BioMCP reads a local copy, current as of your last `biomcp sync cbioportal-studies`. A live first read tries to fetch a missing catalog. If that fails, the reply offers the sync command. BioMCP returns study metadata only and downloads no study data files.
+BioMCP reads a local copy, current as of your last `biomcp sync cbioportal-studies`. A live first read tries to fetch a missing catalog. If that fails, the reply offers the sync command. The study reader also exposes mutation, sample and copy-number rows when available.
 
 ## Turn it off
 

@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 import Example from '../../../components/Example.astro';
 
-STRING is a BioMCP source. Replies name it `string-db`, and so do `--source` and `--disable-sources`.
+The interactions section of a protein reads functional associations from STRING. Replies name it `string-db`, and so do `--source` and `--disable-sources`.
 
 | Field | Value |
 | --- | --- |
@@ -44,11 +44,15 @@ Output:
 
 ## Commands
 
-No command takes `--source string-db`. The example above shows the command that reads it.
+These commands read STRING as part of their reply. They do not take `--source string-db`:
+
+| Command | Description |
+| --- | --- |
+| [`biomcp get protein`](/reference/commands/get-protein/) | Reads UniProt protein records by accession, and optionally sections such as domains or sequence. |
 
 ## Limits
 
-Check the publisher terms above and the source notices in each reply. Availability and returned content can change.
+STRING combines several kinds of evidence. Its score is confidence in a functional association.
 
 ## Turn it off
 
@@ -56,4 +60,4 @@ Leave this source out of one command with `--disable-sources string-db`, or add 
 
 ## Next
 
-The task guide for STRING is [Data sources and their terms](/sources/). [Data sources](/sources/) lists every source.
+The task guide for STRING is [Protein entity](/user-guide/protein/). [Data sources](/sources/) lists every source.

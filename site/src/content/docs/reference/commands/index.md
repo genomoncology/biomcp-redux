@@ -268,22 +268,22 @@ BioMCP has 252 commands. They are grouped below by [entity](/reference/entities/
 | [`biomcp help variant recurrence`](/reference/commands/help-variant-recurrence/) |  |
 | [`biomcp help variant normalize`](/reference/commands/help-variant-normalize/) |  |
 | [`biomcp help sync`](/reference/commands/help-sync/) | Synchronize a local source bundle. |
-| [`biomcp help sync hgnc`](/reference/commands/help-sync-hgnc/) |  |
-| [`biomcp help sync clingen`](/reference/commands/help-sync-clingen/) |  |
-| [`biomcp help sync gencc`](/reference/commands/help-sync-gencc/) |  |
-| [`biomcp help sync wikipathways`](/reference/commands/help-sync-wikipathways/) |  |
-| [`biomcp help sync cbioportal-studies`](/reference/commands/help-sync-cbioportal-studies/) |  |
-| [`biomcp help sync ema`](/reference/commands/help-sync-ema/) |  |
-| [`biomcp help sync ddinter`](/reference/commands/help-sync-ddinter/) |  |
-| [`biomcp help sync who-pq`](/reference/commands/help-sync-who-pq/) |  |
-| [`biomcp help sync gtr`](/reference/commands/help-sync-gtr/) |  |
-| [`biomcp help sync who-ivd`](/reference/commands/help-sync-who-ivd/) |  |
-| [`biomcp help sync fda-cdx`](/reference/commands/help-sync-fda-cdx/) |  |
-| [`biomcp help sync orphadata`](/reference/commands/help-sync-orphadata/) |  |
-| [`biomcp help sync purple-book`](/reference/commands/help-sync-purple-book/) |  |
-| [`biomcp help sync gnomad-constraint-v4.0`](/reference/commands/help-sync-gnomad-constraint-v40/) |  |
-| [`biomcp help sync gnomad-constraint-v4.1`](/reference/commands/help-sync-gnomad-constraint-v41/) |  |
-| [`biomcp help sync fda-safety-signals`](/reference/commands/help-sync-fda-safety-signals/) |  |
+| [`biomcp help sync hgnc`](/reference/commands/help-sync-hgnc/) | Describe how to synchronize the hgnc bundle. |
+| [`biomcp help sync clingen`](/reference/commands/help-sync-clingen/) | Describe how to synchronize the clingen bundle. |
+| [`biomcp help sync gencc`](/reference/commands/help-sync-gencc/) | Describe how to synchronize the gencc bundle. |
+| [`biomcp help sync wikipathways`](/reference/commands/help-sync-wikipathways/) | Describe how to synchronize the wikipathways bundle. |
+| [`biomcp help sync cbioportal-studies`](/reference/commands/help-sync-cbioportal-studies/) | Describe how to synchronize the cbioportal-studies bundle. |
+| [`biomcp help sync ema`](/reference/commands/help-sync-ema/) | Describe how to synchronize the ema bundle. |
+| [`biomcp help sync ddinter`](/reference/commands/help-sync-ddinter/) | Describe how to synchronize the ddinter bundle. |
+| [`biomcp help sync who-pq`](/reference/commands/help-sync-who-pq/) | Describe how to synchronize the who-pq bundle. |
+| [`biomcp help sync gtr`](/reference/commands/help-sync-gtr/) | Describe how to synchronize the gtr bundle. |
+| [`biomcp help sync who-ivd`](/reference/commands/help-sync-who-ivd/) | Describe how to synchronize the who-ivd bundle. |
+| [`biomcp help sync fda-cdx`](/reference/commands/help-sync-fda-cdx/) | Describe how to synchronize the fda-cdx bundle. |
+| [`biomcp help sync orphadata`](/reference/commands/help-sync-orphadata/) | Describe how to synchronize the orphadata bundle. |
+| [`biomcp help sync purple-book`](/reference/commands/help-sync-purple-book/) | Describe how to synchronize the purple-book bundle. |
+| [`biomcp help sync gnomad-constraint-v4.0`](/reference/commands/help-sync-gnomad-constraint-v40/) | Describe how to synchronize the gnomad-constraint-v4.0 bundle. |
+| [`biomcp help sync gnomad-constraint-v4.1`](/reference/commands/help-sync-gnomad-constraint-v41/) | Describe how to synchronize the gnomad-constraint-v4.1 bundle. |
+| [`biomcp help sync fda-safety-signals`](/reference/commands/help-sync-fda-safety-signals/) | Describe how to synchronize the fda-safety-signals bundle. |
 | [`biomcp help skill`](/reference/commands/help-skill/) |  |
 | [`biomcp help skill list`](/reference/commands/help-skill-list/) | List supported discovery topics. |
 | [`biomcp help skill render`](/reference/commands/help-skill-render/) |  |

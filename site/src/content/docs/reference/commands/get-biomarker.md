@@ -49,4 +49,4 @@ The reply is one JSON object. Its schema is [`biomcp.biomarker-result/5`](/refer
 
 ## Next
 
-The [biomarker guide](/user-guide/biomarker/) shows every biomarker command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [biomarker guide](/user-guide/biomarker/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

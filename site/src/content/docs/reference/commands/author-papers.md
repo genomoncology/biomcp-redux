@@ -62,4 +62,4 @@ The reply is one JSON object. Its schema is one of [`biomcp.author-paper-details
 
 ## Next
 
-The [author guide](/user-guide/author/) shows every author command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [author guide](/user-guide/author/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

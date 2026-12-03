@@ -10,11 +10,11 @@ verified: 2026-12-03
 
 Put global options before or after the command.
 
-| Option | Value | Choices | Guide |
-| --- | --- | --- | --- |
-| `--format` | `<format>` | `json`, `md` | [Results](/results/) |
-| `--disable-sources` | `<disable-sources>` |  | [Data sources](/sources/) |
-| `--source-pacing` | `<source_pacing>` |  | [Keys and configuration](/getting-started/api-keys/) |
-| `--config` | `<config>` |  | [Keys and configuration](/getting-started/api-keys/) |
-| `--offline` | `[=<offline>]` | `true`, `false` | [Local data](/local-data/) |
-| `--fresh` | `[=<fresh>]` | `true`, `false` | [Local data](/local-data/) |
+| Option | Value | Choices | Default | Description | Guide |
+| --- | --- | --- | --- | --- | --- |
+| `--format` | `<format>` | `json`, `md` | `json` | Choose JSON or Markdown output; configuration can change the default. | [Results](/results/) |
+| `--disable-sources` | `<disable-sources>` | — | — | Exclude source names or source terms groups. Example: --disable-sources civic. | [Data sources](/sources/) |
+| `--source-pacing` | `<source_pacing>` | — | — | Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'. | [Keys and configuration](/getting-started/api-keys/) |
+| `--config` | `<config>` | — | — | Read configuration from this file. Example: --config config.json. | [Keys and configuration](/getting-started/api-keys/) |
+| `--offline` | `[=<offline>]` | `true`, `false` | `false` | Read local data without source requests. | [Local data](/local-data/) |
+| `--fresh` | `[=<fresh>]` | `true`, `false` | `false` | Request fresh source data instead of cached replies. | [Local data](/local-data/) |

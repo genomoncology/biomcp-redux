@@ -50,4 +50,4 @@ The reply is one JSON object. Its schema is one of [`biomcp.article-cards/10`](/
 
 ## Next
 
-The [article guide](/user-guide/article/) shows every article command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [article guide](/user-guide/article/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

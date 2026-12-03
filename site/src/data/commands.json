@@ -1655,7 +1655,7 @@
     "command": "help sync hgnc",
     "entity": "help",
     "route": "/reference/commands/help-sync-hgnc/",
-    "description": "",
+    "description": "Describe how to synchronize the hgnc bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1664,7 +1664,7 @@
     "command": "help sync clingen",
     "entity": "help",
     "route": "/reference/commands/help-sync-clingen/",
-    "description": "",
+    "description": "Describe how to synchronize the clingen bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1673,7 +1673,7 @@
     "command": "help sync gencc",
     "entity": "help",
     "route": "/reference/commands/help-sync-gencc/",
-    "description": "",
+    "description": "Describe how to synchronize the gencc bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1682,7 +1682,7 @@
     "command": "help sync wikipathways",
     "entity": "help",
     "route": "/reference/commands/help-sync-wikipathways/",
-    "description": "",
+    "description": "Describe how to synchronize the wikipathways bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1691,7 +1691,7 @@
     "command": "help sync cbioportal-studies",
     "entity": "help",
     "route": "/reference/commands/help-sync-cbioportal-studies/",
-    "description": "",
+    "description": "Describe how to synchronize the cbioportal-studies bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1700,7 +1700,7 @@
     "command": "help sync ema",
     "entity": "help",
     "route": "/reference/commands/help-sync-ema/",
-    "description": "",
+    "description": "Describe how to synchronize the ema bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1709,7 +1709,7 @@
     "command": "help sync ddinter",
     "entity": "help",
     "route": "/reference/commands/help-sync-ddinter/",
-    "description": "",
+    "description": "Describe how to synchronize the ddinter bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1718,7 +1718,7 @@
     "command": "help sync who-pq",
     "entity": "help",
     "route": "/reference/commands/help-sync-who-pq/",
-    "description": "",
+    "description": "Describe how to synchronize the who-pq bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1727,7 +1727,7 @@
     "command": "help sync gtr",
     "entity": "help",
     "route": "/reference/commands/help-sync-gtr/",
-    "description": "",
+    "description": "Describe how to synchronize the gtr bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1736,7 +1736,7 @@
     "command": "help sync who-ivd",
     "entity": "help",
     "route": "/reference/commands/help-sync-who-ivd/",
-    "description": "",
+    "description": "Describe how to synchronize the who-ivd bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1745,7 +1745,7 @@
     "command": "help sync fda-cdx",
     "entity": "help",
     "route": "/reference/commands/help-sync-fda-cdx/",
-    "description": "",
+    "description": "Describe how to synchronize the fda-cdx bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1754,7 +1754,7 @@
     "command": "help sync orphadata",
     "entity": "help",
     "route": "/reference/commands/help-sync-orphadata/",
-    "description": "",
+    "description": "Describe how to synchronize the orphadata bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1763,7 +1763,7 @@
     "command": "help sync purple-book",
     "entity": "help",
     "route": "/reference/commands/help-sync-purple-book/",
-    "description": "",
+    "description": "Describe how to synchronize the purple-book bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1772,7 +1772,7 @@
     "command": "help sync gnomad-constraint-v4.0",
     "entity": "help",
     "route": "/reference/commands/help-sync-gnomad-constraint-v40/",
-    "description": "",
+    "description": "Describe how to synchronize the gnomad-constraint-v4.0 bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1781,7 +1781,7 @@
     "command": "help sync gnomad-constraint-v4.1",
     "entity": "help",
     "route": "/reference/commands/help-sync-gnomad-constraint-v41/",
-    "description": "",
+    "description": "Describe how to synchronize the gnomad-constraint-v4.1 bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1790,7 +1790,7 @@
     "command": "help sync fda-safety-signals",
     "entity": "help",
     "route": "/reference/commands/help-sync-fda-safety-signals/",
-    "description": "",
+    "description": "Describe how to synchronize the fda-safety-signals bundle.",
     "schemas": [
       "biomcp.help/7"
     ]

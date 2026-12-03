@@ -32,4 +32,4 @@ The reply is one JSON object. Its schema is one of [`biomcp.trial-document-text/
 
 ## Next
 
-The [trial guide](/user-guide/trial/) shows every trial command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [trial guide](/user-guide/trial/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

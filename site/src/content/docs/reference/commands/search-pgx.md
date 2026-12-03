@@ -62,4 +62,4 @@ The reply is one JSON object. Its schema is one of [`biomcp.pgx-discovery/1`](/r
 
 ## Next
 
-The [pgx guide](/user-guide/pgx/) shows every pgx command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [pgx guide](/user-guide/pgx/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

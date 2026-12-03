@@ -64,4 +64,4 @@ The reply is one JSON object. Its schema is [`biomcp.pathway-page/9`](/reference
 
 ## Next
 
-The [pathway guide](/user-guide/pathway/) shows every pathway command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [pathway guide](/user-guide/pathway/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

@@ -18,7 +18,7 @@ Paging: --limit; --section-limit is the same option.
 ## Usage
 
 ```text
-biomcp get protein [OPTIONS] <input...>
+biomcp get protein [OPTIONS] <input...> [SECTION...]
 ```
 
 ## Arguments
@@ -72,4 +72,4 @@ The reply is one JSON object. Its schema is one of [`biomcp.protein-card/13`](/r
 
 ## Next
 
-The [protein guide](/user-guide/protein/) shows every protein command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [protein guide](/user-guide/protein/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

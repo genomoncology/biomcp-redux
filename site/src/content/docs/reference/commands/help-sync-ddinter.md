@@ -1,6 +1,7 @@
 ---
 title: biomcp help sync ddinter
-description: The BioMCP 1.0.0 command biomcp help sync ddinter
+description: "The BioMCP 1.0.0 command biomcp help sync ddinter: Describe how to
+  synchronize the ddinter bundle."
 goal: Look up the arguments, sections and examples of biomcp help sync ddinter.
 reader: A BioMCP user or agent checking one command
 sidebar:
@@ -8,6 +9,8 @@ sidebar:
 kind: reference
 verified: 2026-12-03
 ---
+
+Describe how to synchronize the ddinter [bundle](/local-data/).
 
 ## Usage
 

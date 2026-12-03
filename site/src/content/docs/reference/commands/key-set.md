@@ -20,6 +20,8 @@ Options are local to the command and independent of source selection.
 biomcp key set [OPTIONS] <source>
 ```
 
+See [CA certificates](/reference/commands/help-network-ca_bundle/) for the separate certificate setting.
+
 ## Arguments
 
 | Argument | Type | Required | Limits | Choices | Description |
@@ -41,4 +43,4 @@ The reply is one JSON object. Its schema is [`biomcp.registered-keys/6`](/refere
 
 ## Next
 
-[Keys and configuration](/getting-started/api-keys/) sets keys, a proxy and a certificate [bundle](/local-data/). The [commands index](/reference/commands/) lists every command.
+[Keys and configuration](/getting-started/api-keys/) shows how to set keys and network options. The [commands index](/reference/commands/) lists every command.

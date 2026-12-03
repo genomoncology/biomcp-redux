@@ -89,7 +89,7 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. Its `schema` f
 | [`biomcp.drug-who-page/6`](/reference/schemas/biomcp-drug-who-page-6/) | [`search drug`](/reference/commands/search-drug/), [`search`](/reference/commands/search/) |
 | [`biomcp.drug-withdrawal-page/1`](/reference/schemas/biomcp-drug-withdrawal-page-1/) | [`search drug`](/reference/commands/search-drug/), [`search`](/reference/commands/search/) |
 | [`biomcp.drug-xrefs/6`](/reference/schemas/biomcp-drug-xrefs-6/) | [`get drug`](/reference/commands/get-drug/), [`get`](/reference/commands/get/) |
-| [`biomcp.error/5`](/reference/schemas/biomcp-error-5/) |  |
+| [`biomcp.error/5`](/reference/schemas/biomcp-error-5/) | Any command on a usage or local error |
 | [`biomcp.gene-cards/14`](/reference/schemas/biomcp-gene-cards-14/) | [`get gene`](/reference/commands/get-gene/), [`get`](/reference/commands/get/) |
 | [`biomcp.gene-page/9`](/reference/schemas/biomcp-gene-page-9/) | [`search gene`](/reference/commands/search-gene/), [`search`](/reference/commands/search/) |
 | [`biomcp.grant-page/1`](/reference/schemas/biomcp-grant-page-1/) | [`search grant`](/reference/commands/search-grant/), [`search`](/reference/commands/search/) |

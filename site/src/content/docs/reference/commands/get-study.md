@@ -81,4 +81,4 @@ The reply is one JSON object. Its schema is one of [`biomcp.study-card/8`](/refe
 
 ## Next
 
-The [study guide](/user-guide/study/) shows every study command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [study guide](/user-guide/study/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

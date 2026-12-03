@@ -68,4 +68,4 @@ The reply is one JSON object. Its schema is [`biomcp.organization-page/5`](/refe
 
 ## Next
 
-The [organization guide](/user-guide/organization/) shows every organization command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [organization guide](/user-guide/organization/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

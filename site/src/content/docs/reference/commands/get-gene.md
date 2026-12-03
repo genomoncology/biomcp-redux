@@ -18,7 +18,7 @@ Options apply to every listed source unless their description restricts them.
 ## Usage
 
 ```text
-biomcp get gene [OPTIONS] <input...>
+biomcp get gene [OPTIONS] <input...> [SECTION...]
 ```
 
 ## Arguments
@@ -96,4 +96,4 @@ The reply is one JSON object. Its schema is [`biomcp.gene-cards/14`](/reference/
 
 ## Next
 
-The [gene guide](/user-guide/gene/) shows every gene command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [gene guide](/user-guide/gene/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

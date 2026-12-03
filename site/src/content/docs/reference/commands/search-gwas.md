@@ -94,4 +94,4 @@ The reply is one JSON object. Its schema is one of [`biomcp.gwas-page/9`](/refer
 
 ## Next
 
-The [gwas guide](/user-guide/gwas/) shows every gwas command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.
+The [gwas guide](/user-guide/gwas/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.

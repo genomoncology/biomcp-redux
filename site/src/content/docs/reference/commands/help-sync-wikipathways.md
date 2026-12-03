@@ -1,6 +1,7 @@
 ---
 title: biomcp help sync wikipathways
-description: The BioMCP 1.0.0 command biomcp help sync wikipathways
+description: "The BioMCP 1.0.0 command biomcp help sync wikipathways: Describe
+  how to synchronize the wikipathways bundle."
 goal: Look up the arguments, sections and examples of biomcp help sync wikipathways.
 reader: A BioMCP user or agent checking one command
 sidebar:
@@ -8,6 +9,8 @@ sidebar:
 kind: reference
 verified: 2026-12-03
 ---
+
+Describe how to synchronize the wikipathways [bundle](/local-data/).
 
 ## Usage
 

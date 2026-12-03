@@ -1,6 +1,7 @@
 ---
 title: biomcp help sync fda-cdx
-description: The BioMCP 1.0.0 command biomcp help sync fda-cdx
+description: "The BioMCP 1.0.0 command biomcp help sync fda-cdx: Describe how to
+  synchronize the fda-cdx bundle."
 goal: Look up the arguments, sections and examples of biomcp help sync fda-cdx.
 reader: A BioMCP user or agent checking one command
 sidebar:
@@ -8,6 +9,8 @@ sidebar:
 kind: reference
 verified: 2026-12-03
 ---
+
+Describe how to synchronize the fda-cdx [bundle](/local-data/).
 
 ## Usage
 
