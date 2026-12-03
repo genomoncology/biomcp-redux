@@ -13,31 +13,41 @@ pub(super) struct Edit {
     replacement: Vec<u8>,
 }
 
+struct OpenElement {
+    path: String,
+    start: usize,
+    columns: usize,
+}
+
 pub(super) fn fields(text: &str) -> Check<Fields> {
     let mut reader = Reader::from_str(text);
     let mut result = Fields::new();
-    let mut stack: Vec<(String, usize)> = Vec::new();
+    let mut stack: Vec<OpenElement> = Vec::new();
     loop {
         let before = reader.buffer_position().try_into()?;
         let event = reader.read_event()?;
         let after = reader.buffer_position().try_into()?;
         match event {
             Event::Start(node) => {
-                let path = element_path(&stack, &node)?;
+                let path = element_path(&mut stack, &node)?;
                 attributes(&mut result, &path, &node, before..after, false)?;
-                stack.push((path, before));
+                stack.push(OpenElement {
+                    path,
+                    start: before,
+                    columns: 0,
+                });
             }
             Event::Empty(node) => {
-                let path = element_path(&stack, &node)?;
+                let path = element_path(&mut stack, &node)?;
                 attributes(&mut result, &path, &node, before..after, true)?;
                 if !stack.is_empty() {
                     delete_element(&mut result, path, before..after);
                 }
             }
             Event::End(_) => {
-                let (path, start) = stack.pop().ok_or("unmatched XML end")?;
+                let node = stack.pop().ok_or("unmatched XML end")?;
                 if !stack.is_empty() {
-                    delete_element(&mut result, path, start..after);
+                    delete_element(&mut result, node.path, node.start..after);
                 }
             }
             Event::Eof if stack.is_empty() => return Ok(result),
@@ -47,12 +57,19 @@ pub(super) fn fields(text: &str) -> Check<Fields> {
     }
 }
 
-fn element_path(stack: &[(String, usize)], node: &BytesStart<'_>) -> Check<String> {
-    let parent = stack.last().map_or("", |(path, _)| path);
-    Ok(format!(
-        "{parent}/{}",
-        std::str::from_utf8(node.name().as_ref())?
-    ))
+fn element_path(stack: &mut [OpenElement], node: &BytesStart<'_>) -> Check<String> {
+    let name = node.name();
+    let name = std::str::from_utf8(name.as_ref())?;
+    let Some(parent) = stack.last_mut() else {
+        return Ok(format!("/{name}"));
+    };
+    if parent.path.ends_with("/tr") && matches!(name, "th" | "td") {
+        // HTML cells are positional fields within each row.
+        let index = parent.columns;
+        parent.columns += 1;
+        return Ok(format!("{}/{name}[{index}]", parent.path));
+    }
+    Ok(format!("{}/{name}", parent.path))
 }
 
 fn delete_element(fields: &mut Fields, path: String, bytes: Range<usize>) {
