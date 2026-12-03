@@ -233,14 +233,16 @@ fn periods(
 }
 
 pub(crate) fn report_date(text: Box<str>, width: usize) -> biodata::ReportDate {
-    if text.len() == width
-        && text.bytes().all(|byte| byte.is_ascii_digit())
-        && let Some(year) = text.get(..4)
-        && let Ok(date) = crate::source_date::named_date(year, text.get(4..6), text.get(6..8))
-    {
-        return biodata::ReportDate::Date(date);
+    let Some(year) = text
+        .get(..4)
+        .filter(|_| text.len() == width && text.bytes().all(|byte| byte.is_ascii_digit()))
+    else {
+        return biodata::ReportDate::SourceText(text);
+    };
+    match crate::source_date::named_date(year, text.get(4..6), text.get(6..8)) {
+        Ok(date) => biodata::ReportDate::Date(date),
+        Err(_) => biodata::ReportDate::SourceText(text),
     }
-    biodata::ReportDate::SourceText(text)
 }
 
 /// Return the original compact spelling for a date in an openFDA search or detail header.
