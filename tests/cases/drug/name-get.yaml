@@ -238,7 +238,8 @@
       "expect": {
         "/status": "complete",
         "/result/identity/id": "NDA001111",
-        "/result/identity/name_resolution/basis": "generic"
+        "/result/identity/name_resolution/basis": "generic",
+        "/result/identity/name_resolution": {"omits": ["reason"]}
       },
       "max_bytes": 9000
     },
