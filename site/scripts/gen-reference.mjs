@@ -712,7 +712,11 @@ const requiredKey = (() => {
 const keyNotes = YAML.parse(fs.readFileSync(path.resolve('src/data/keys.yaml'), 'utf8'));
 const keyOf = (s) => keys.find((k) => k.source === s || k.name === s || k.name === notes[s]?.key);
 const keyUse = (s) => (requiredKey.has(s) ? 'Required' : keyNotes[keyOf(s)?.name]?.optional ?? 'Optional');
-const commandsFor = (s) => help.filter((c) => sourcesFor(c).includes(s));
+// Complete, generated help is checked against the built CLI by the grammar gate.
+const helpSources = (command) => new Set(
+  command.description?.match(/\bSources: ([a-z0-9-]+(?:, [a-z0-9-]+)*)\./)?.[1].split(', ') ?? [],
+);
+const commandsFor = (source) => help.filter((command) => helpSources(command).has(source));
 const mdx = (s) => String(s ?? '').split(/(`[^`]*`)/).map((part, i) => (i % 2 ? part : part.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\{/g, '&#123;').replace(/\}/g, '&#125;'))).join('');
 const mcell = (s) => mdx(s).replace(/\|/g, '\\|').replace(/\n+/g, ' ');
 const pageTitle = (route) => {
@@ -728,8 +732,9 @@ const sourceRows = [];
 for (const r of registry) {
   const n = notes[r.source] ?? { name: services.get(r.source) ?? r.source, guide: '/sources/', limits: 'Check the publisher terms above and the source notices in each reply. Availability and returned content can change.' };
   const label = n.name ?? r.source;
-  const selectable = commandsFor(r.source);
-  const reading = (n.commands ?? []).map((w) => help.find((c) => name(c) === w)).filter((c) => c && !selectable.includes(c));
+  const available = commandsFor(r.source);
+  const selectable = available.filter((command) => sourcesFor(command).includes(r.source));
+  const reading = available.filter((command) => !selectable.includes(command));
   const key = keyOf(r.source);
   const use = key ? keyUse(r.source) : null;
   const exampleId = `src-${r.source}`;
@@ -742,7 +747,7 @@ for (const r of registry) {
     fm({ title: n.name ? `${n.name} (${r.source})` : r.source, description: `How ${site.product} ${site.version} uses ${label}: what it reads, an example, the key, the use group, terms and limits.`, goal: `Find what BioMCP reads from ${label}, which commands reach it, its key, its terms and its limits.`, reader: 'A BioMCP user checking one data source', sidebar: { label: r.source } }),
     "import Example from '../../../components/Example.astro';",
     '',
-    `${n.what ? mdx(n.what) : mdx(label) + ' is a BioMCP source.'} ${r.source !== 'purple-book' && (n.bundle || /bundle/i.test(n.what ?? '')) ? ` A [bundle](/local-data/) is a local copy of the source that ${code('biomcp sync' + (n.bundle ? ' ' + n.bundle : ''))} downloads.` : ''} Replies name it ${code(r.source)}, and so do ${code('--source')} and ${code('--disable-sources')}.`,
+    `${n.what ? mdx(n.what) : mdx(label) + ' is a BioMCP source.'}${r.source !== 'purple-book' && (n.bundle || /bundle/i.test(n.what ?? '')) ? ` A [bundle](/local-data/) is a local copy of the source that ${code('biomcp sync' + (n.bundle ? ' ' + n.bundle : ''))} downloads.` : ''} Replies name it ${code(r.source)}, and so do ${code('--source')} and ${code('--disable-sources')}.`,
     '',
     '| Field | Value |',
     '| --- | --- |',
@@ -784,7 +789,16 @@ for (const r of registry) {
     '## Turn it off', '', `Leave this source out of one command with ${code('--disable-sources ' + r.source)}, or add ${code(JSON.stringify(r.source))} to ${code('disable_sources')} in ${code('config.json')}. ${disableGroups.has(r.usage) ? `The group ${code(r.usage)} also excludes sources and fields with that category.` : 'Use the source name to exclude it; this terms category is not a disable group.'} See [keys and configuration](/getting-started/api-keys/).`, '',
     '## Next', '', `The task guide for ${mdx(label)} is [${mdx(pageTitle(n.guide))}](${n.guide}). [Data sources](/sources/) lists every source.`, '',
     );
-  files.set(path.join(SOURCES_OUT, `${srcSlug(r.source)}.mdx`), linkTerms(lines.join('\n')).replace(/\n{3,}/g, '\n\n').trimEnd() + '\n');
+  const sourcePage = path.join(SOURCES_OUT, `${srcSlug(r.source)}.mdx`);
+  if (check && fs.existsSync(sourcePage)) {
+    const body = fs.readFileSync(sourcePage, 'utf8').split('## Commands\n')[1]?.split('## Limits\n')[0] ?? '';
+    const actual = [...body.matchAll(/\]\((\/reference\/commands\/[^)]+)\)/g)].map((match) => match[1]).sort();
+    const expected = available.map(route).sort();
+    if (actual.join(' ') !== expected.join(' ')) {
+      throw new Error(`reference: ${r.source} command table differs from help Sources lines; regenerate the reference`);
+    }
+  }
+  files.set(sourcePage, linkTerms(lines.join('\n')).replace(/\n{3,}/g, '\n\n').trimEnd() + '\n');
 }
 files.set(path.resolve('src/data/sources.json'), JSON.stringify(sourceRows, null, 2) + '\n');
 {
