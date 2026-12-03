@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 import Example from '../../../components/Example.astro';
 
-FDA Drug Safety Communications is a BioMCP source. Replies and `--disable-sources` use the name `fda-dsc`.
+BioMCP searches FDA Drug Safety Communications by title, linked drug names or available text and reads individual communications. Replies and `--disable-sources` use the name `fda-dsc`.
 
 | Field | Value |
 | --- | --- |
@@ -48,12 +48,12 @@ Pick this source with `--source fda-dsc` on these commands:
 
 | Command | Description |
 | --- | --- |
-| [`biomcp search drug`](/reference/commands/search-drug/) | Finds drugs by name in one source. |
-| [`biomcp get drug`](/reference/commands/get-drug/) | Reads one drug record by its ID in one source, and optionally a section such as its label or approvals. |
+| [`biomcp search drug`](/reference/commands/search-drug/) | Finds drug records using the query and filters the selected source supports. |
+| [`biomcp get drug`](/reference/commands/get-drug/) | Reads a drug from the selected source and can include sections such as its label or approvals. |
 
 ## Limits
 
-Check the publisher terms above and the source notices in each reply. Availability and returned content can change.
+The FDA index begins in January 2020. Read the source notices for missing page text or a stale index.
 
 ## Turn it off
 
@@ -61,4 +61,4 @@ Leave this source out of one command with `--disable-sources fda-dsc`, or add `"
 
 ## Next
 
-The task guide for FDA Drug Safety Communications is [Data sources and their terms](/sources/). [Data sources](/sources/) lists every source.
+The task guide for FDA Drug Safety Communications is [Look up drugs, labels, safety reports and pharmacogenomics](/drugs-and-safety/). [Data sources](/sources/) lists every source.

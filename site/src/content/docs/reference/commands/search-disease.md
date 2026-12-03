@@ -1,7 +1,7 @@
 ---
 title: biomcp search disease
 description: "The BioMCP 1.0.0 command biomcp search disease: Finds disease
-  concepts by text, or lists SEER cancer sites."
+  concepts by text or lists cancer sites."
 goal: Look up the arguments, sections and examples of biomcp search disease.
 reader: A BioMCP user or agent checking one command
 sidebar:

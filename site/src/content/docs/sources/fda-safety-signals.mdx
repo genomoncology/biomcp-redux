@@ -1,8 +1,8 @@
 ---
-title: FDA Potential Safety Signals (fda-safety-signals)
-description: "How BioMCP 1.0.0 uses FDA Potential Safety Signals: what it reads,
+title: FDA quarterly safety signals (fda-safety-signals)
+description: "How BioMCP 1.0.0 uses FDA quarterly safety signals: what it reads,
   an example, the key, the use group, terms and limits."
-goal: Find what BioMCP reads from FDA Potential Safety Signals, which commands
+goal: Find what BioMCP reads from FDA quarterly safety signals, which commands
   reach it, its key, its terms and its limits.
 reader: A BioMCP user checking one data source
 sidebar:
@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 import Example from '../../../components/Example.astro';
 
-FDA Potential Safety Signals is a BioMCP source. Replies and `--disable-sources` use the name `fda-safety-signals`.
+BioMCP searches FDA's quarterly reports of potential drug safety signals, including a shipped snapshot for offline reads. Replies and `--disable-sources` use the name `fda-safety-signals`.
 
 | Field | Value |
 | --- | --- |
@@ -48,11 +48,11 @@ Pick this source with `--source fda-safety-signals` on these commands:
 
 | Command | Description |
 | --- | --- |
-| [`biomcp search drug`](/reference/commands/search-drug/) | Finds drugs by name in one source. |
+| [`biomcp search drug`](/reference/commands/search-drug/) | Finds drug records using the query and filters the selected source supports. |
 
 ## Limits
 
-Check the publisher terms above and the source notices in each reply. Availability and returned content can change.
+A signal names an issue for investigation. Read FDA's causality wording and check whether any quarters were unread.
 
 ## Turn it off
 
@@ -60,4 +60,4 @@ Leave this source out of one command with `--disable-sources fda-safety-signals`
 
 ## Next
 
-The task guide for FDA Potential Safety Signals is [Data sources and their terms](/sources/). [Data sources](/sources/) lists every source.
+The task guide for FDA quarterly safety signals is [Search adverse event reports](/drugs-and-safety/adverse-events/). [Data sources](/sources/) lists every source.

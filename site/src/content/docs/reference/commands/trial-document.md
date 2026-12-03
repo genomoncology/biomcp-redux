@@ -1,8 +1,7 @@
 ---
 title: biomcp trial document
-description: "The BioMCP 1.0.0 command biomcp trial document: Downloads one
-  document a trial posted on ClinicalTrials.gov, such as its protocol PDF, to a
-  file you name."
+description: "The BioMCP 1.0.0 command biomcp trial document: Reads, searches or
+  saves one document posted with a ClinicalTrials.gov trial."
 goal: Look up the arguments, sections and examples of biomcp trial document.
 reader: A BioMCP user or agent checking one command
 sidebar:

@@ -1,7 +1,7 @@
 ---
 title: biomcp protein structures
-description: "The BioMCP 1.0.0 command biomcp protein structures: Lists the PDB
-  structures of one protein, five at a time."
+description: "The BioMCP 1.0.0 command biomcp protein structures: Lists PDB
+  structure references recorded for one protein, five at a time."
 goal: Look up the arguments, sections and examples of biomcp protein structures.
 reader: A BioMCP user or agent checking one command
 sidebar:

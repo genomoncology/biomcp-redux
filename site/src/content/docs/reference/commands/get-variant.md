@@ -1,8 +1,8 @@
 ---
 title: biomcp get variant
 description: "The BioMCP 1.0.0 command biomcp get variant: Reads a variant by
-  rsID, ClinVar ID, ClinGen allele ID or HGVS, and optionally sections such as
-  ClinVar or population."
+  rsID, ClinVar ID, CAid or HGVS, and optionally sections such as ClinVar or
+  population."
 goal: Look up the arguments, sections and examples of biomcp get variant.
 reader: A BioMCP user or agent checking one command
 sidebar:

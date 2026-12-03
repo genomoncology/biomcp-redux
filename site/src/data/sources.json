@@ -727,7 +727,7 @@
   },
   {
     "source": "fda-safety-signals",
-    "name": "FDA Potential Safety Signals",
+    "name": "FDA quarterly safety signals",
     "use": "open",
     "key": "",
     "keyUse": null,
@@ -738,7 +738,7 @@
   },
   {
     "source": "fda-withdrawn-approvals",
-    "name": "FDA Withdrawn Cancer Accelerated Approvals",
+    "name": "FDA withdrawn cancer approvals",
     "use": "open",
     "key": "",
     "keyUse": null,

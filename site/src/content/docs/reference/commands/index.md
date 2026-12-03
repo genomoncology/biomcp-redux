@@ -25,8 +25,8 @@ BioMCP has 252 commands. They are grouped below by [entity](/reference/entities/
 | [`biomcp article supplement`](/reference/commands/article-supplement/) | Reads one supplementary file of an article, or the rows of it that match a search, or saves the file. |
 | [`biomcp article pdf`](/reference/commands/article-pdf/) | Downloads an article's PDF from its publisher to a file you name. |
 | [`biomcp article text`](/reference/commands/article-text/) | Reads one part of an article's full text, finds matching passages, or saves the text as Markdown. |
-| [`biomcp article citations`](/reference/commands/article-citations/) | Lists the papers that cite one PubMed article, a page at a time. |
-| [`biomcp article references`](/reference/commands/article-references/) | Lists the papers one PubMed article cites, a page at a time. |
+| [`biomcp article citations`](/reference/commands/article-citations/) | Lists papers that cite an article, a page at a time. |
+| [`biomcp article references`](/reference/commands/article-references/) | Lists the papers an article cites, a page at a time. |
 | [`biomcp article citation-evidence`](/reference/commands/article-citation-evidence/) | Shows where and how one article cites another, with the citing passage when the full text is open. |
 | [`biomcp article recommendations`](/reference/commands/article-recommendations/) | Lists papers that Semantic Scholar recommends from one or more seed papers. |
 | [`biomcp article`](/reference/commands/article/) | Read article text, references, citations and files. |
@@ -36,7 +36,7 @@ BioMCP has 252 commands. They are grouped below by [entity](/reference/entities/
 | Command | Description |
 | --- | --- |
 | [`biomcp author papers`](/reference/commands/author-papers/) | Lists the papers of one author record from Semantic Scholar or ORCID, a page at a time. |
-| [`biomcp search author`](/reference/commands/search-author/) | Finds author records by name in Semantic Scholar. |
+| [`biomcp search author`](/reference/commands/search-author/) | Searches by author name and returns the selected source’s matches. |
 | [`biomcp get author`](/reference/commands/get-author/) | Reads author records by their Semantic Scholar or ORCID ID, in the order you give. |
 | [`biomcp author`](/reference/commands/author/) | Read papers attributed to a source author record. |
 
@@ -60,22 +60,22 @@ BioMCP has 252 commands. They are grouped below by [entity](/reference/entities/
 
 | Command | Description |
 | --- | --- |
-| [`biomcp search diagnostic`](/reference/commands/search-diagnostic/) | Finds diagnostic tests in one source, such as GTR, the FDA companion diagnostic list or WHO's prequalified tests. |
+| [`biomcp search diagnostic`](/reference/commands/search-diagnostic/) | Finds records in one source, such as tests, device decisions, recalls or companion diagnostics. |
 | [`biomcp get diagnostic`](/reference/commands/get-diagnostic/) | Reads one diagnostic test record, and optionally one section such as its genes or conditions. |
 
 ## disease
 
 | Command | Description |
 | --- | --- |
-| [`biomcp search disease`](/reference/commands/search-disease/) | Finds disease concepts by text, or lists SEER cancer sites. |
-| [`biomcp get disease`](/reference/commands/get-disease/) | Reads one disease concept or SEER cancer site, and optionally a section such as its genes or incidence. |
+| [`biomcp search disease`](/reference/commands/search-disease/) | Finds disease concepts by text or lists cancer sites. |
+| [`biomcp get disease`](/reference/commands/get-disease/) | Reads a disease concept or cancer site, with optional sections supported by the source. |
 
 ## drug
 
 | Command | Description |
 | --- | --- |
-| [`biomcp search drug`](/reference/commands/search-drug/) | Finds drugs by name in one source. |
-| [`biomcp get drug`](/reference/commands/get-drug/) | Reads one drug record by its ID in one source, and optionally a section such as its label or approvals. |
+| [`biomcp search drug`](/reference/commands/search-drug/) | Finds drug records using the query and filters the selected source supports. |
+| [`biomcp get drug`](/reference/commands/get-drug/) | Reads a drug from the selected source and can include sections such as its label or approvals. |
 
 ## gene
 
@@ -117,7 +117,7 @@ BioMCP has 252 commands. They are grouped below by [entity](/reference/entities/
 
 | Command | Description |
 | --- | --- |
-| [`biomcp search pgx`](/reference/commands/search-pgx/) | Finds CPIC gene-drug pairs for a gene. |
+| [`biomcp search pgx`](/reference/commands/search-pgx/) | Finds pharmacogenomic records using the selectors the chosen source supports. |
 | [`biomcp get pgx`](/reference/commands/get-pgx/) | Reads pharmacogenomic records from CPIC or ClinPGx, such as guidelines, recommendations or annotations. |
 
 ## phenotype
@@ -125,7 +125,7 @@ BioMCP has 252 commands. They are grouped below by [entity](/reference/entities/
 | Command | Description |
 | --- | --- |
 | [`biomcp search phenotype`](/reference/commands/search-phenotype/) | Searches Monarch for Human Phenotype Ontology (HP) terms by text. |
-| [`biomcp get phenotype`](/reference/commands/get-phenotype/) | Reads one HP term from HPO or Monarch, and optionally its synonyms, links, related diseases or genes. |
+| [`biomcp get phenotype`](/reference/commands/get-phenotype/) | Reads one phenotype term by identifier, and optionally its synonyms, links, related diseases or genes. |
 
 ## protein
 
@@ -136,7 +136,7 @@ BioMCP has 252 commands. They are grouped below by [entity](/reference/entities/
 | [`biomcp protein domains`](/reference/commands/protein-domains/) | Lists the InterPro domains of one protein, five at a time. |
 | [`biomcp protein complexes`](/reference/commands/protein-complexes/) | Lists the Complex Portal complexes that hold one protein, five at a time. |
 | [`biomcp protein complex-members`](/reference/commands/protein-complex-members/) | Lists the members of one Complex Portal complex that holds the protein, five at a time. |
-| [`biomcp protein structures`](/reference/commands/protein-structures/) | Lists the PDB structures of one protein, five at a time. |
+| [`biomcp protein structures`](/reference/commands/protein-structures/) | Lists PDB structure references recorded for one protein, five at a time. |
 | [`biomcp protein sequence`](/reference/commands/protein-sequence/) | Prints the whole amino-acid sequence of one UniProt protein or isoform. |
 | [`biomcp search protein`](/reference/commands/search-protein/) | Finds reviewed human UniProt proteins by text or by gene, five at a time. |
 | [`biomcp get protein`](/reference/commands/get-protein/) | Reads UniProt protein records by accession, and optionally sections such as domains or sequence. |
@@ -153,17 +153,17 @@ BioMCP has 252 commands. They are grouped below by [entity](/reference/entities/
 
 | Command | Description |
 | --- | --- |
-| [`biomcp search trial`](/reference/commands/search-trial/) | Finds clinical trials in ClinicalTrials.gov, the default, or NCI, by condition, drug, gene, location and more. |
-| [`biomcp get trial`](/reference/commands/get-trial/) | Reads clinical trials by NCT ID, and optionally sections such as eligibility or locations. |
-| [`biomcp trial document`](/reference/commands/trial-document/) | Downloads one document a trial posted on ClinicalTrials.gov, such as its protocol PDF, to a file you name. |
+| [`biomcp search trial`](/reference/commands/search-trial/) | Finds clinical trials with the filters the selected registry supports. |
+| [`biomcp get trial`](/reference/commands/get-trial/) | Reads clinical trials by registry ID and optionally returns sections such as eligibility or locations. |
+| [`biomcp trial document`](/reference/commands/trial-document/) | Reads, searches or saves one document posted with a ClinicalTrials.gov trial. |
 | [`biomcp trial`](/reference/commands/trial/) | Read trial groups and public documents. |
 
 ## variant
 
 | Command | Description |
 | --- | --- |
-| [`biomcp variant assertions`](/reference/commands/variant-assertions/) | Lists the assertions one source, such as ClinVar, makes about a variant, a page at a time. |
-| [`biomcp get variant`](/reference/commands/get-variant/) | Reads a variant by rsID, ClinVar ID, ClinGen allele ID or HGVS, and optionally sections such as ClinVar or population. |
+| [`biomcp variant assertions`](/reference/commands/variant-assertions/) | Lists the assertions one source makes about a variant, a page at a time. |
+| [`biomcp get variant`](/reference/commands/get-variant/) | Reads a variant by rsID, ClinVar ID, CAid or HGVS, and optionally sections such as ClinVar or population. |
 | [`biomcp variant population`](/reference/commands/variant-population/) | Lists gnomAD population frequency details for one variant. |
 | [`biomcp search variant`](/reference/commands/search-variant/) | Finds variants by gene, protein change, region or another single selector. |
 | [`biomcp variant recurrence`](/reference/commands/variant-recurrence/) | Counts the samples that carry one variant in one cBioPortal study. |
@@ -181,12 +181,12 @@ BioMCP has 252 commands. They are grouped below by [entity](/reference/entities/
 | [`biomcp skill install`](/reference/commands/skill-install/) | Installs the agent guide into a folder. |
 | [`biomcp source`](/reference/commands/source/) | List source names as JSON. |
 | [`biomcp source list`](/reference/commands/source-list/) | List the source names a hosted request may leave out. |
-| [`biomcp version`](/reference/commands/version/) | Prints the version; --verbose adds the commit it was built from, the schema IDs and the paths BioMCP uses. |
+| [`biomcp version`](/reference/commands/version/) | Prints the version. The verbose form adds the commit, target, configuration path and cache path. |
 | [`biomcp mcp-config`](/reference/commands/mcp-config/) | Prints the configuration an MCP client needs to start BioMCP. |
 | [`biomcp store clean`](/reference/commands/store-clean/) | Removes expired replies and stored searches from the local cache. |
-| [`biomcp health`](/reference/commands/health/) | Lists every source with its terms and checks that each one answers. |
-| [`biomcp sync`](/reference/commands/sync/) | Downloads a source's [bundle](/local-data/), a local copy that commands read. |
-| [`biomcp help`](/reference/commands/help/) | Prints the help for every command, or for one, as JSON. |
+| [`biomcp health`](/reference/commands/health/) | Reports source terms and availability. Use --offline to check policy without contacting sources. |
+| [`biomcp sync`](/reference/commands/sync/) | Refreshes a local source [bundle](/local-data/) or imports a supported file. |
+| [`biomcp help`](/reference/commands/help/) | Lists command groups or shows help for a command or topic. |
 | [`biomcp key list`](/reference/commands/key-list/) | Lists the keys BioMCP supports and where each one is set, without showing values. |
 | [`biomcp key check`](/reference/commands/key-check/) | Check one configured key with its publisher. |
 | [`biomcp key set`](/reference/commands/key-set/) | Stores a key for one source, read from a hidden prompt or standard input. |
@@ -197,7 +197,7 @@ BioMCP has 252 commands. They are grouped below by [entity](/reference/entities/
 | [`biomcp get`](/reference/commands/get/) | Retrieve one entity and its source sections. |
 | [`biomcp store`](/reference/commands/store/) | Manage local cached replies and snapshots. |
 | [`biomcp key`](/reference/commands/key/) | Register and manage source credentials without showing values. |
-| [`biomcp schema`](/reference/commands/schema/) | Prints one reply schema as JSON Schema. |
+| [`biomcp schema`](/reference/commands/schema/) | Lists the schemas or prints the requested JSON Schema. |
 | [`biomcp help search`](/reference/commands/help-search/) | Search source records by entity and checked filters. |
 | [`biomcp help search biomarker`](/reference/commands/help-search-biomarker/) |  |
 | [`biomcp help search author`](/reference/commands/help-search-author/) | Read papers attributed to a source author record. |

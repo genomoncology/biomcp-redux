@@ -1,8 +1,7 @@
 ---
 title: biomcp variant assertions
 description: "The BioMCP 1.0.0 command biomcp variant assertions: Lists the
-  assertions one source, such as ClinVar, makes about a variant, a page at a
-  time."
+  assertions one source makes about a variant, a page at a time."
 goal: Look up the arguments, sections and examples of biomcp variant assertions.
 reader: A BioMCP user or agent checking one command
 sidebar:

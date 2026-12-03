@@ -1,7 +1,7 @@
 ---
 title: biomcp schema
-description: "The BioMCP 1.0.0 command biomcp schema: Prints one reply schema as
-  JSON Schema."
+description: "The BioMCP 1.0.0 command biomcp schema: Lists the schemas or
+  prints the requested JSON Schema."
 goal: Look up the arguments, sections and examples of biomcp schema.
 reader: A BioMCP user or agent checking one command
 sidebar:
