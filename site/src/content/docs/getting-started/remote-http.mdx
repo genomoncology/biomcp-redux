@@ -60,7 +60,7 @@ Run the server on loopback and let your reverse proxy handle TLS and authenticat
 
 ### ClinicalTrials.gov paging across hosted tasks
 
-For a multi-task `--hosted` deployment, give every core process the same `BIOMCP_TRIAL_CONTINUATION_KEY` through private deployment configuration. The setting takes 32 random bytes encoded as URL-safe Base64 without padding. With it, each task can verify a [continuation](/reference/glossary/#continuation) created by another task and apply the current source and credential policy. Without it, each continuation requires its original store, as it does in the ordinary CLI.
+For a multi-task `--hosted` deployment, give every core process the same `BIOMCP_TRIAL_CONTINUATION_KEY` through private deployment configuration. The setting takes 32 random bytes encoded as URL-safe Base64 without padding. With it, each task can verify a [continuation](/concepts/glossary/#continuation) created by another task and apply the current source and credential policy. Without it, each continuation requires its original store, as it does in the ordinary CLI.
 
 The portable binding lasts up to one day. The registry can reject its cursor sooner. If a continuation fails after key rotation, a change of store, or a registry rejection, submit the original search again from the first page.
 
