@@ -27,6 +27,7 @@ fn native_header(
         name_resolution: None,
         matched_name: None,
         matched_sentence: None,
+        currency_notice: None,
         id: id.parse()?,
         source: DrugSource::Opentargets,
         name: field_text(&mut p.list, p.source, p.record.clone(), "name", name),

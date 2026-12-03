@@ -2231,6 +2231,13 @@
           },
           "type": "array"
         },
+        "currency_notice": {
+          "description": "DailyMed currency warning for this openFDA search row.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "effective_date": {
           "anyOf": [
             {
