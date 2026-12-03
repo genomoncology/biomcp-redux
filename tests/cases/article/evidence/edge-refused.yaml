@@ -1,6 +1,6 @@
 {
   "feature": "article-evidence",
-  "story": "An unreadable reference leaves the citation answer unresolved.",
+  "story": "An unreadable reference leaves the citation unresolved and offers the citing paper’s full text.",
   "live_check": "Synthetic response replay.",
   "replay": "article/evidence/edge-refused",
   "config": {
@@ -21,6 +21,15 @@
         "/result/semantic_scholar/data/contexts/total": 0,
         "/problems/*/field": {
           "includes": "paper_id"
+        },
+        "/next/*/args": {
+          "includes": [
+            "article",
+            "citation-evidence",
+            "33123537",
+            "17611497",
+            "--fulltext"
+          ]
         }
       }
     },
@@ -42,6 +51,9 @@
         "/result/semantic_scholar/data/contexts/total": 0,
         "/problems/*/field": {
           "includes": "paper_id"
+        },
+        "/next/*/arguments/citation_evidence/fulltext": {
+          "includes": true
         }
       }
     }
