@@ -121,13 +121,17 @@ pub(super) fn gather(
         };
         let rows = report_rows(leg, &report, access);
         match (rows, fallback) {
-            (Ok(rows), _) => signals.items.extend(rows),
+            (Ok(table), _) => {
+                signals.items.extend(table.value);
+                signals.problems.extend(table.problems);
+                signals.refusals.include(table.refusals);
+            }
             (Err(_), Some(report)) => {
                 spaced |= !syncing && !report.path.starts_with("https://");
                 signals.seed_date = Some(seed_date);
                 signals
                     .items
-                    .extend(decode(&report.table, &report.path, &report.quarter)?);
+                    .extend(decode(&report.table, &report.path, &report.quarter)?.value);
             }
             (Err(error), None) => {
                 signals.read_error.get_or_insert(error);
@@ -162,7 +166,9 @@ pub(super) fn archive_ready(leg: &Leg<'_>) -> Result<bool, RequestError> {
     let (_, seed) = shipped_reports()?;
     Ok(reports.refusals == Refusal::None
         && reports.value.into_iter().all(|(key, report)| {
-            seed.contains_key(&key) || report_rows(leg, &report, Access::Cached).is_ok()
+            seed.contains_key(&key)
+                || report_rows(leg, &report, Access::Cached)
+                    .is_ok_and(|table| table.refusals == Refusal::None)
         }))
 }
 
@@ -227,7 +233,7 @@ fn report_rows(
     leg: &Leg<'_>,
     report: &Report,
     access: Access,
-) -> Result<Vec<DrugSafetySignal>, RequestError> {
+) -> Result<Mapped<Vec<DrugSafetySignal>>, RequestError> {
     if report.archived && !report.path.starts_with('/') && !report.path.starts_with(SPEC.base) {
         return archive::table(leg, report, matches!(access, Access::Cached));
     }

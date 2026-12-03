@@ -72,7 +72,7 @@ pub(super) fn table(
     parent: &Leg<'_>,
     report: &Report,
     cache_only: bool,
-) -> Result<Vec<biomcp_types::DrugSafetySignal>, RequestError> {
+) -> Result<Mapped<Vec<biomcp_types::DrugSafetySignal>>, RequestError> {
     let spec = archive_spec(&report.path).ok_or_else(super::read::malformed)?;
     let leg = parent.sibling(spec);
     let endpoint = spec
