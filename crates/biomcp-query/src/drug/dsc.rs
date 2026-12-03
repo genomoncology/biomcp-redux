@@ -186,7 +186,7 @@ pub(super) fn get(cx: &Ctx<'_>, q: &DrugGet) -> Outcome {
     };
     out.include_refusals(mapped.refusals);
     out.problems.extend(mapped.problems);
-    let found = mapped.value.is_some();
+    let found = mapped.value.is_some() || mapped.refusals == biomcp_adapters::Refusal::Refused;
     if let Some((header, text)) = mapped.value {
         let card = DrugSafetyCommunicationCard {
             header,

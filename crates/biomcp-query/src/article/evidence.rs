@@ -17,6 +17,7 @@ use sha2::{Digest, Sha256};
 const SAVE_BUDGET: std::time::Duration = std::time::Duration::from_millis(100);
 pub(super) struct Snapshot {
     dropped: bool,
+    problems: Vec<biomcp_types::Problem>,
     graph: Section<CitationContexts>,
     target: Option<graph::Target>,
     fulltext: Option<Section<CitationParagraphs>>,
@@ -29,6 +30,7 @@ impl Snapshot {
     fn empty() -> Self {
         Self {
             dropped: false,
+            problems: Vec::new(),
             graph: Section::Empty {
                 source: Source::SemanticScholar,
                 record: None,
@@ -180,6 +182,13 @@ fn execute<'a>(
     }
     let payload = {
         snapshot.dropped |= out.dropped;
+        status::append(
+            &mut snapshot.problems,
+            out.problems
+                .iter()
+                .filter(|problem| problem.code == biomcp_types::ProblemCode::RecordDeclined)
+                .cloned(),
+        );
         encode(&snapshot)?
     };
     let id = crate::publish::keep(
@@ -238,9 +247,16 @@ type Saved = (
     (bool, Option<u32>, bool),
     Vec<SourceOutcome>,
     Option<(Option<biodata::Pmid>, Option<biodata::Doi>)>,
-    bool,
+    serde_json::Value,
 );
 fn encode(snapshot: &Snapshot) -> Result<String, CacheError> {
+    // Continuations saved before named refusals carried a Boolean in this slot.
+    let refusals = if snapshot.problems.is_empty() {
+        serde_json::Value::Bool(snapshot.dropped)
+    } else {
+        serde_json::to_value((snapshot.dropped, &snapshot.problems))
+            .map_err(|_| CacheError::Snapshot)?
+    };
     serde_json::to_string(&(
         &snapshot.graph,
         &snapshot.fulltext,
@@ -250,19 +266,25 @@ fn encode(snapshot: &Snapshot) -> Result<String, CacheError> {
             .target
             .as_ref()
             .map(|target| (target.pmid, target.doi.as_ref())),
-        snapshot.dropped,
+        refusals,
     ))
     .map_err(|_| CacheError::Snapshot)
 }
 fn decode(payload: &str) -> Result<Option<Snapshot>, CacheError> {
-    let Some((graph, fulltext, (terminal, cursor, matched), sources, target, dropped)): Option<
+    let Some((graph, fulltext, (terminal, cursor, matched), sources, target, refusals)): Option<
         Saved,
     > = crate::store::labels::decode(payload).map_err(|_| CacheError::Snapshot)?
     else {
         return Ok(None);
     };
+    let (dropped, problems) = if let Some(dropped) = refusals.as_bool() {
+        (dropped, Vec::new())
+    } else {
+        serde_json::from_value(refusals).map_err(|_| CacheError::Snapshot)?
+    };
     Ok(Some(Snapshot {
         dropped,
+        problems,
         graph,
         fulltext,
         terminal,

@@ -97,9 +97,10 @@ impl From<RawEdge> for Edge {
             .map(|values| {
                 values
                     .into_iter()
-                    .map(|value| {
+                    .enumerate()
+                    .map(|(index, value)| {
                         p.member(
-                            "contexts",
+                            &format!("contexts.{}", index + 1),
                             value.value().filter(|text| !text.is_empty()).ok_or(()),
                             &mut refusals,
                         )

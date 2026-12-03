@@ -25,7 +25,8 @@
         "/status": "partial",
         "/problems/*/code": {
           "includes": "record.declined"
-        }
+        },
+        "/result/unread_quarters": 1
       }
     },
     {
@@ -43,7 +44,8 @@
         "/status": "partial",
         "/problems/*/code": {
           "includes": "record.declined"
-        }
+        },
+        "/result/unread_quarters": 1
       }
     }
   ],
