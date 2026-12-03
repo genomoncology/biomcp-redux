@@ -171,10 +171,10 @@ fn execute<'a>(
         snapshot
             .sources
             .retain(|s| s.source != Source::SemanticScholar);
-    } else {
-        if !snapshot.terminal {
-            graph::read(cx, query, &mut snapshot, &mut stages, out)?;
-        }
+    } else if !snapshot.terminal {
+        graph::read(cx, query, &mut snapshot, &mut stages, out)?;
+        graph::finish(&mut snapshot);
+    } else if !snapshot.matched {
         graph::finish(&mut snapshot);
     }
     if query.fulltext() {
@@ -250,8 +250,8 @@ fn restart(query: &ArticleEvidence, out: &mut Outcome) {
 #[serde(untagged)]
 enum SavedRefusals<T> {
     Boolean(bool),
-    Named(bool, T),
     Scanned(bool, T, bool),
+    Named(bool, T),
 }
 type Saved = (
     Section<CitationContexts>,
