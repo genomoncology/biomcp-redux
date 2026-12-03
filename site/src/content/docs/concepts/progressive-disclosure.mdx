@@ -62,7 +62,7 @@ Long collections come in pages. A page reply states how many rows it returned an
 
 <Example id="grammar-page" />
 
-A **pool** is the stored result collection that keeps page boundaries stable. Some sources use a **continuation**, a token that tells the source where to resume. Copy the next command to preserve the offset or token and the original filters. When a pool expires, BioMCP returns exit code 3 and a command to restart the search.
+A **pool** is the stored result collection that keeps page boundaries stable. Some sources use a [continuation](/reference/glossary/#continuation). Copy the next command to preserve the offset or token and the original filters. When a pool expires, BioMCP returns exit code 3 and a command to restart the search.
 
 ## Sources are explicit
 
