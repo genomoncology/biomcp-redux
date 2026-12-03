@@ -22,7 +22,8 @@
         "/page/returned": 2,
         "/problems/*/field": {
           "includes": "project_num"
-        }
+        },
+        "/next/0/args/7": "3"
       }
     },
     {
@@ -42,7 +43,8 @@
         "/page/returned": 2,
         "/problems/*/field": {
           "includes": "project_num"
-        }
+        },
+        "/next/0/arguments/grant_search/offset": 3
       }
     }
   ]

@@ -11,7 +11,7 @@
       "run": [
         "search",
         "drug",
-        "Q3 2026",
+        "Q2 2026",
         "--source",
         "fda-safety-signals"
       ],
@@ -19,7 +19,8 @@
         "/status": "partial",
         "/problems/*/code": {
           "includes": "record.declined"
-        }
+        },
+        "/page/total": 1
       }
     },
     {
@@ -28,7 +29,7 @@
         "arguments": {
           "action": "search",
           "search": {
-            "query": "Q3 2026",
+            "query": "Q2 2026",
             "source": "fda-safety-signals"
           }
         }
@@ -37,7 +38,8 @@
         "/status": "partial",
         "/problems/*/code": {
           "includes": "record.declined"
-        }
+        },
+        "/page/total": 1
       }
     }
   ],
