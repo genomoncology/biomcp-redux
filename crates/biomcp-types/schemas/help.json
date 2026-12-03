@@ -97,11 +97,11 @@
         },
         "docs_url": {
           "description": "Published documentation for this help topic.",
+          "format": "uri",
           "type": [
             "string",
             "null"
-          ],
-          "format": "uri"
+          ]
         }
       },
       "type": "object"
