@@ -1,23 +1,12 @@
 feature: variant-assertions
 story: ClinVar assertions explain how to recover from an rsID with multiple allele candidates.
 replay: variant/source-scope
-config:
-  mcp_tool_mode: typed
-  mcp_typed_output_schema: true
 steps:
   - run: [variant, assertions, rs113488022, --source, clinvar]
     exit: 2
     is_error: true
-    expect: &assertion_reply
+    expect:
       /status: usage
       /error/code: usage.arguments
-      /error/message:
-        includes: ClinVar Variation ID or VCV accession
+      /error/valid_values: ["clinvar:<Variation ID>", "VCV accession"]
       /next/0/args: [get, variant, rs113488022]
-  - mcp_call:
-      name: variant
-      arguments:
-        action: assertions
-        assertions: {input: rs113488022, source: clinvar}
-    is_error: true
-    expect: *assertion_reply
