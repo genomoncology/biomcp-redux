@@ -437,7 +437,7 @@ pub(super) fn rejection(
         }
     }
     let mut outcome =
-        crate::command::Encoding::Mcp.usage_at(rejected.error, context.root, &rejected.args)?;
+        crate::command::usage_envelope(rejected.error, crate::command::Encoding::Mcp)?;
     super::hosted::project(
         &mut outcome,
         context,

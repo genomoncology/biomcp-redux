@@ -46,8 +46,7 @@ fn for_replies(ids: BTreeSet<String>, forwarded: BTreeSet<String>) -> io::Result
         .collect::<io::Result<Vec<_>>>()?;
     let failure = json!({"properties":{
         "schema":{"const":"biomcp.error/5"},"status":{"type":"string"},
-        "error":{"type":"object"},"next":{"type":"array"},"local_error":{"type":["string","null"]},
-        "docs_url":{"type":"string","format":"uri"}},
+        "error":{"type":"object"},"next":{"type":"array"},"local_error":{"type":["string","null"]}},
         "required":["schema","status","error"]});
     let mut branches = vec![envelope(variants)?, failure];
     if !forwarded.is_empty() {

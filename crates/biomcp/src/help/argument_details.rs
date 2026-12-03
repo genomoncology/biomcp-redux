@@ -58,7 +58,8 @@ pub(super) fn complete(commands: &mut [HelpCommand]) {
             if !argument.name.starts_with("--") {
                 // Agents guess `--section`; say the word goes bare in its place.
                 if argument.position.is_some() && !trial_document {
-                    let flag = if argument.aliases.is_empty()
+                    let flag = if !flags.is_empty()
+                        && argument.aliases.is_empty()
                         && !flags.contains(&format!("--{}", argument.name))
                     {
                         format!("; not --{}", argument.name)
@@ -82,13 +83,8 @@ pub(super) fn complete(commands: &mut [HelpCommand]) {
             });
             option_sentence(argument, sample, &only);
         }
-        let scope = if sources.is_empty() {
-            LOCAL_OPTIONS
-        } else {
-            SOURCE_OPTIONS
-        };
-        let scope = (!flags.is_empty() && !concise && !trial_document).then_some(scope);
-        append_option_guidance(command, cased, concise, scope);
+        let local_options = sources.is_empty() && !flags.is_empty() && !concise && !trial_document;
+        append_option_guidance(command, cased, concise, local_options);
         if let Some(line) = schema
             .as_ref()
             .and_then(|schema| help_line(schema, trial_document))
@@ -103,7 +99,7 @@ fn append_option_guidance(
     command: &mut HelpCommand,
     cased: bool,
     concise: bool,
-    scope: Option<&str>,
+    local_options: bool,
 ) {
     if cased {
         command.description.push('\n');
@@ -113,9 +109,9 @@ fn append_option_guidance(
             crate::grammar::ENUM_CASE_GUIDANCE
         });
     }
-    if let Some(scope) = scope {
+    if local_options {
         command.description.push('\n');
-        command.description.push_str(scope);
+        command.description.push_str(LOCAL_OPTIONS);
     }
 }
 /// The flag is already beside its example. Keep it when two options share a value and source.
@@ -167,8 +163,6 @@ fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String]) {
     }
 }
 /// Said once per command page instead of after every option.
-pub(super) const SOURCE_OPTIONS: &str =
-    "Options apply to every listed source unless their description restricts them.";
 pub(super) const LOCAL_OPTIONS: &str =
     "Options are local to the command and independent of source selection.";
 const SHORT_ENUM_CASE_GUIDANCE: &str = "Choices ignore case. Replies use listed spelling.";
@@ -183,7 +177,7 @@ pub(super) fn without_option_lines(description: &str) -> String {
         .lines()
         .filter(|line| {
             case_guidance(line).is_none()
-                && ![SOURCE_OPTIONS, LOCAL_OPTIONS].contains(line)
+                && *line != LOCAL_OPTIONS
                 && !line.starts_with(crate::grammar::paging::HELP_PREFIX)
         })
         .collect::<Vec<_>>()

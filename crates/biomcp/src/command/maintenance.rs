@@ -25,7 +25,7 @@ fn clean_result(
             Envelope::new(Status::Complete, biomcp_types::EmptyQuery {}, Some(counts)),
             crate::exit::Status::Success,
         ),
-        Err(_) => encoding.error(ErrorEnvelope::local(), crate::exit::Status::Local),
+        Err(_) => encoding.encode(ErrorEnvelope::local(), crate::exit::Status::Local),
     }
 }
 
@@ -39,6 +39,6 @@ pub(super) fn health(
             Envelope::new(Status::Complete, biomcp_types::EmptyQuery {}, Some(result)),
             crate::exit::Status::Success,
         ),
-        Err(_) => encoding.error(ErrorEnvelope::local(), crate::exit::Status::Local),
+        Err(_) => encoding.encode(ErrorEnvelope::local(), crate::exit::Status::Local),
     }
 }

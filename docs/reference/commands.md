@@ -221,7 +221,6 @@ Options:
 
 Search NCI biomarker concepts by name or synonym. Sources: nci.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--limit`: Maximum headers per local page. Value form: integer; example: --limit 5.
@@ -287,7 +286,6 @@ Options:
 
 Search research paper authors. Sources: pubmed, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--limit`: Bounded source page size. Value form: integer; example: --limit 5.
@@ -377,7 +375,6 @@ Options:
 
 Search clinical research organizations. Sources: nci.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--city`: Source organization city. Value form: string; example: --city Boston.
@@ -463,7 +460,6 @@ Options:
 ```
 
 Search cell lines by name or identifier. Sources: cellosaurus.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--disease`: Cellosaurus disease: NCIt name or ID, such as Melanoma or C3224 (melanoma); a name matches as a phrase, without narrower NCIt diseases. Value form: string; example: --disease Melanoma.
@@ -567,7 +563,6 @@ Options:
 ```
 
 Search genetic associations in GWAS Catalog. Sources: gwas.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--extended-geneset`: Source extended gene set; requires gene. Value form: boolean; example: --extended-geneset.
@@ -647,7 +642,6 @@ Options:
 ```
 
 Search reviewed human proteins in UniProt. Sources: uniprot.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--gene`: Exact source gene field, without identifier inference. Value form: string; example: --gene BRAF.
@@ -723,7 +717,6 @@ Options:
 
 Search human phenotypes in HPO. Sources: monarch.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--group`: HP IDs only: rank genes, the default, or diseases. Value form: string; example: --group diseases.
@@ -800,7 +793,6 @@ Options:
 
 Search human biological pathways. Sources: reactome, wikipathways.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--fresh`: Request a new retained observation. Value form: boolean; example: --fresh.
@@ -867,7 +859,6 @@ Options:
 ```
 
 Search cancer genomics studies in cBioPortal. Sources: cbioportal.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--cancer-type`: Exact cBioPortal cancer-type code; no OncoTree conversion. Value form: string; example: --cancer-type mixed.
@@ -1115,7 +1106,6 @@ Options:
 
 Search diagnostic laboratory tests and devices. FDA CDx rows of both tables start with row_date, diagnostic, indication, device and drug; individual-table rows add biomarker and biomarker_details. Sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--aggregate`: Count by product code.
@@ -1312,7 +1302,6 @@ Options:
 
 Search drug, device and vaccine adverse events. Sources: faers, maude, vaers.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--aggregate`: Report counts.
@@ -1428,7 +1417,6 @@ Options:
 
 Search diseases and their identifiers. Sources: hpo, ols, seer.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--hpo-release`: HPO tag (vYYYY-MM-DD). Omit for latest. Value form: string; example: --hpo-release latest.
@@ -1584,7 +1572,6 @@ Options:
 
 Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--applicant`: Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.
@@ -1688,7 +1675,6 @@ Options:
 
 Search human genes by name, identifier or cytoband, and ClinGen dosage regions by cytoband or GRCh38 interval. Sources: clingen, hgnc.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--band`: A cytoband prefix. Also lists ClinGen dosage regions whose band span contains it, such as 15q12 in 15q11.2-q13.1. Value form: string; example: --band 9p21.3.
@@ -1857,7 +1843,6 @@ Options:
 
 Search research articles and biomedical papers. Sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--affiliation`: PubMed/Europe PMC affiliation words.
@@ -2134,7 +2119,6 @@ Options:
 
 Search clinical trials. Sources: ctgov, nci.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--acronym`: Acronym.
@@ -2298,7 +2282,6 @@ Options:
 
 Search genetic variants by gene, change or region. Sources: clinvar, myvariant.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--build`: MyVariant assembly. Default GRCh38. Required for regions. Value form: string; example: --build GRCh37.
@@ -2375,7 +2358,6 @@ Options:
 ```
 
 Search NIH RePORTER research grants by topic, investigator, organization and fiscal year. Sources: nih-reporter.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--fiscal-year`: One NIH fiscal year, such as 2025; all years by default. Value form: integer; example: --fiscal-year 2025.
@@ -2495,7 +2477,6 @@ Options:
 
 Get NCI biomarker concepts by code. Sources: nci.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 
 - `id`: Exact NCIt code, such as C96022 (CD274 Gene, PD-L1).
 Form: get biomarker ID; not --id.
@@ -2545,7 +2526,7 @@ Options:
 Get research author details. Sources: orcid, semantic-scholar.
 
 - `ids`: One or more exact qualified IDs.
-Form: get author IDS...; not --ids.
+Form: get author IDS....
 
 ## biomcp get cell-line
 
@@ -2599,7 +2580,6 @@ Options:
 
 Get cell line details and cross-references. Sources: cellosaurus.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `id`: One exact primary accession or qualified source ID.
@@ -2673,7 +2653,6 @@ Options:
 
 Get GWAS Catalog associations or studies. Sources: gwas.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `id`: Qualified association ID or exact GCST study accession.
@@ -2741,7 +2720,6 @@ Options:
 
 Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit; --section-limit is the same option.
 
 - `input`: Accessions or gene symbols in order. Spaces or commas.
@@ -2821,7 +2799,6 @@ Options:
 
 Get human phenotype details and relationships. Sources: hpo, monarch, ols.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `id`: Exact HP identifier.
@@ -2903,7 +2880,6 @@ Options:
 
 Get human pathway details. Sources: reactome, wikipathways.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--fresh`: Request a new source observation. Value form: boolean; example: --fresh.
@@ -2981,7 +2957,6 @@ Options:
 
 Get cancer genomics study details. Sources: cbioportal.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--gene`: HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna. Value form: string; example: --gene BRAF.
@@ -3176,7 +3151,6 @@ Options:
 
 Get diagnostic test or device details. Sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--bundle-revision`: Immutable stored bundle revision retained by a continuation. Value form: string; example: --bundle-revision <bundle-revision> (syntax; replace the placeholder with your retained value).
@@ -3263,7 +3237,6 @@ Options:
 
 Get a drug, device or vaccine adverse event report. Sources: faers, maude.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--drug-index`: Absolute source-array index; required only for identifier sections. Value form: integer; example: --drug-index 0.
@@ -3533,7 +3506,6 @@ Options:
 
 Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--civic-cursor`: CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor 0:A2.
@@ -3644,7 +3616,6 @@ Options:
 
 Get gene identities and source annotations. Sources: civic, clingen, clinvar, gencc, gnomad, hgnc, hpa, mygene, oncokb, reactome, uniprot.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 
 - `input`: Gene symbols or IDs in order. Use spaces or commas.
 Form: get gene INPUT...; not --input.
@@ -3713,7 +3684,6 @@ Options:
 
 Get research article details. Sources: europepmc, icite, pmc-oa, pubmed, pubtator, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 
 - `input`: PubMed, PMC or DOI IDs in order. Use spaces or commas.
 Form: get article INPUT...; not --input.
@@ -3805,7 +3775,6 @@ Options:
 
 Get clinical trial details. Sources: ctgov, nci.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--distance`: Positive radius in mi or km. Needs --lat and --lon. Value form: string; example: --distance 50km.
@@ -3958,7 +3927,6 @@ Options:
 
 Get genetic variants. Sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset page the named section, else the candidates; --candidate-limit and --candidate-offset page the candidates when a section is named.
 
 - `--build`: Assembly
@@ -4117,7 +4085,6 @@ Options:
 
 List an author's research papers. Sources: orcid, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--full`: Legacy alias for details; normalized on construction. Value form: boolean; example: --full.
@@ -4220,7 +4187,7 @@ Options:
 Get a cell line's ChEMBL assay count. Sources: chembl.
 
 - `id`: Exact ChEMBL cell identity returned by metadata.
-Form: cell-line assay-count ID; not --id.
+Form: cell-line assay-count ID.
 
 ## biomcp protein
 
@@ -4329,7 +4296,6 @@ Options:
 ```
 
 Get protein features by residue or region. Sources: uniprot.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
@@ -4391,7 +4357,6 @@ Options:
 ```
 
 Get protein isoforms and alternative products. Sources: uniprot.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
@@ -4454,7 +4419,6 @@ Options:
 ```
 
 Get protein domains and families from InterPro. Sources: interpro.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
@@ -4515,7 +4479,6 @@ Options:
 ```
 
 List human Complex Portal complexes. Sources: complex-portal.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
@@ -4578,7 +4541,6 @@ Options:
 ```
 
 Members of human complexes. Sources: complex-portal.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
@@ -4639,7 +4601,6 @@ Options:
 ```
 
 Get protein structure references from PDB. Sources: uniprot.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
@@ -4693,7 +4654,7 @@ Options:
 Get a source protein sequence. Sources: uniprot.
 
 - `isoform`: Exact isoform or base accession; no canonical suffix is synthesized.
-Form: protein sequence ISOFORM; not --isoform.
+Form: protein sequence ISOFORM.
 
 ## biomcp pathway
 
@@ -4801,7 +4762,6 @@ Options:
 
 List genes in a biological pathway. Sources: reactome, wikipathways.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `details`: Include every physical entity context for these references; never clips source text.
@@ -4864,7 +4824,6 @@ Options:
 ```
 
 List events within a biological pathway. Sources: reactome.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `id`: Human Reactome pathway ID (R-HSA-…).
@@ -4991,7 +4950,6 @@ Options:
 ```
 
 Read a research article supplementary file. Sources: pmc-oa, pubmed.
-Options apply to every listed source unless their description restricts them.
 Paging: --offset.
 
 - `file`: Exact file name from the supplements section.
@@ -5057,7 +5015,6 @@ Options:
 ```
 
 Save a research article PDF. Sources: semantic-scholar.
-Options apply to every listed source unless their description restricts them.
 
 - `input`: Article identity.
 Form: article pdf INPUT; not --input.
@@ -5127,7 +5084,6 @@ Options:
 ```
 
 Read body text. A bare PMID starts at part 1. Sources: europepmc, pmc-oa, pubmed.
-Options apply to every listed source unless their description restricts them.
 Paging: --offset.
 
 - `--find`: Case-insensitive exact text to find. Value form: string; example: --find AXIN2.
@@ -5197,7 +5153,6 @@ Options:
 
 List research papers citing an article. Sources: icite, pubmed, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--limit`: Maximum papers on one page. Value form: integer; example: --limit 1.
@@ -5267,7 +5222,6 @@ Options:
 
 List research papers referenced by an article. Sources: icite, pubmed, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--limit`: Maximum papers on one page. Value form: integer; example: --limit 1.
@@ -5339,7 +5293,6 @@ Options:
 ```
 
 Get research article citation evidence. Sources: pmc-oa, pubmed, semantic-scholar.
-Options apply to every listed source unless their description restricts them.
 Paging: --offset.
 
 - `cited`: Cited PMID, PMC identity or DOI.
@@ -5405,7 +5358,6 @@ Options:
 ```
 
 Get related research article recommendations. Sources: semantic-scholar.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--limit`: Maximum recommendations requested, in source order. Value form: integer; example: --limit 5.
@@ -5644,7 +5596,6 @@ Options:
 
 Get genetic variant assertions from ClinVar or ClinGen. Sources: clinvar, erepo.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--assertion`: Source assertion accession or document ID. Value form: string; example: --assertion PCER000001171.
@@ -5720,7 +5671,6 @@ Options:
 
 gnomad_r4 release 4.1.0 (GRCh38). Sources: car, gnomad, mutalyzer, myvariant, variantvalidator.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--build`: Explicit source assembly when required by identity input. Value form: string; example: --build GRCh38.
@@ -5800,7 +5750,6 @@ Options:
 
 Get genetic variant observations in a cohort. Sources: cbioportal.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --page.
 
 - `--build`: Identity lookup assembly; omitted uses the shared GRCh38 default. Value form: string; example: --build GRCh37.
@@ -5872,7 +5821,6 @@ Options:
 
 Normalize reference-qualified genetic variant HGVS. Sources: car, mutalyzer, variantvalidator.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--build`: Caller assembly; required when VariantValidator is selected. Value form: string; example: --build GRCh38.
@@ -6489,7 +6437,7 @@ Example: biomcp store clean
 
 ```
 
-Remove expired replies, pools and snapshots and older incompatible cache files. Return removal counts in one bounded reply. Fresh state and bundles remain.
+Count removed expired replies, pools, snapshots and incompatible cache files. Keep fresh state and bundles.
 
 
 ## biomcp key
@@ -6688,7 +6636,7 @@ Check one configured key with its publisher. Show whether it works and why a che
 Listed choices accept any letter case; replies use their listed spelling.
 
 - `source`: Source to check.
-Form: key check SOURCE; not --source.
+Form: key check SOURCE.
 
 ## biomcp key remove
 
@@ -6737,7 +6685,7 @@ Remove a stored credential while preserving other settings.
 Listed choices accept any letter case; replies use their listed spelling.
 
 - `source`: Source credential name to register or remove.
-Form: key remove SOURCE; not --source.
+Form: key remove SOURCE.
 
 ## biomcp serve
 
@@ -6878,7 +6826,7 @@ Example: biomcp schema biomcp.help/7
 List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.
 
 - `artifact-id`: Artifact ID to print; omit it to list available schemas.
-Form: schema ARTIFACT-ID; not --artifact-id.
+Form: schema ARTIFACT-ID.
 
 ## biomcp help
 
@@ -6984,7 +6932,7 @@ Options:
 Print generated command help.
 
 - `command`: Command path or discovery topic to describe.
-Form: help COMMAND; not --command.
+Form: help COMMAND.
 
 ## biomcp help search
 
@@ -7939,7 +7887,7 @@ Options:
 Read source cell line assay counts.
 
 - `section`: One section of the get command to describe.
-Form: help get cell-line SECTION; not --section.
+Form: help get cell-line SECTION.
 
 ## biomcp help get gwas
 
@@ -7981,7 +7929,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get gwas SECTION; not --section.
+Form: help get gwas SECTION.
 
 ## biomcp help get protein
 
@@ -8027,7 +7975,7 @@ Options:
 Read protein sequences, features and source relationships.
 
 - `section`: One section of the get command to describe.
-Form: help get protein SECTION; not --section.
+Form: help get protein SECTION.
 
 ## biomcp help get phenotype
 
@@ -8069,7 +8017,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get phenotype SECTION; not --section.
+Form: help get phenotype SECTION.
 
 ## biomcp help get pathway
 
@@ -8115,7 +8063,7 @@ Options:
 Read pathway genes and source events.
 
 - `section`: One section of the get command to describe.
-Form: help get pathway SECTION; not --section.
+Form: help get pathway SECTION.
 
 ## biomcp help get study
 
@@ -8157,7 +8105,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get study SECTION; not --section.
+Form: help get study SECTION.
 
 ## biomcp help get pgx
 
@@ -8199,7 +8147,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get pgx SECTION; not --section.
+Form: help get pgx SECTION.
 
 ## biomcp help get diagnostic
 
@@ -8241,7 +8189,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get diagnostic SECTION; not --section.
+Form: help get diagnostic SECTION.
 
 ## biomcp help get adverse-event
 
@@ -8283,7 +8231,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get adverse-event SECTION; not --section.
+Form: help get adverse-event SECTION.
 
 ## biomcp help get disease
 
@@ -8325,7 +8273,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get disease SECTION; not --section.
+Form: help get disease SECTION.
 
 ## biomcp help get drug
 
@@ -8367,7 +8315,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get drug SECTION; not --section.
+Form: help get drug SECTION.
 
 ## biomcp help get gene
 
@@ -8409,7 +8357,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get gene SECTION; not --section.
+Form: help get gene SECTION.
 
 ## biomcp help get article
 
@@ -8455,7 +8403,7 @@ Options:
 Read article text, references, citations and files.
 
 - `section`: One section of the get command to describe.
-Form: help get article SECTION; not --section.
+Form: help get article SECTION.
 
 ## biomcp help get trial
 
@@ -8501,7 +8449,7 @@ Options:
 Read trial groups and public documents.
 
 - `section`: One section of the get command to describe.
-Form: help get trial SECTION; not --section.
+Form: help get trial SECTION.
 
 ## biomcp help get variant
 
@@ -8547,7 +8495,7 @@ Options:
 Read source variant assertions, populations and recurrence.
 
 - `section`: One section of the get command to describe.
-Form: help get variant SECTION; not --section.
+Form: help get variant SECTION.
 
 ## biomcp help get clingen
 
@@ -10877,7 +10825,7 @@ Register and manage source credentials without showing values.
 Listed choices accept any letter case; replies use their listed spelling.
 
 - `source`: Credential source to describe.
-Form: help key SOURCE; not --source.
+Form: help key SOURCE.
 
 ## biomcp help key list
 
@@ -11287,7 +11235,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help gwas SECTION; not --section.
+Form: help gwas SECTION.
 
 ## biomcp help features
 
@@ -11581,7 +11529,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help phenotype SECTION; not --section.
+Form: help phenotype SECTION.
 
 ## biomcp help genes
 
@@ -11695,7 +11643,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help study SECTION; not --section.
+Form: help study SECTION.
 
 ## biomcp help pgx
 
@@ -11737,7 +11685,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help pgx SECTION; not --section.
+Form: help pgx SECTION.
 
 ## biomcp help diagnostic
 
@@ -11779,7 +11727,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help diagnostic SECTION; not --section.
+Form: help diagnostic SECTION.
 
 ## biomcp help adverse-event
 
@@ -11821,7 +11769,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help adverse-event SECTION; not --section.
+Form: help adverse-event SECTION.
 
 ## biomcp help disease
 
@@ -11863,7 +11811,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help disease SECTION; not --section.
+Form: help disease SECTION.
 
 ## biomcp help drug
 
@@ -11905,7 +11853,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help drug SECTION; not --section.
+Form: help drug SECTION.
 
 ## biomcp help gene
 
@@ -11947,7 +11895,7 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help gene SECTION; not --section.
+Form: help gene SECTION.
 
 ## biomcp help supplement
 
@@ -12461,7 +12409,7 @@ Options:
 Describe commands and their arguments.
 
 - `command`: Command help path to describe.
-Form: help help COMMAND; not --command.
+Form: help help COMMAND.
 
 ## biomcp help network
 
@@ -12508,7 +12456,7 @@ Options:
 Listed choices accept any letter case; replies use their listed spelling.
 
 - `setting`: Network setting to describe.
-Form: help network SETTING; not --setting.
+Form: help network SETTING.
 
 ## biomcp help sources
 

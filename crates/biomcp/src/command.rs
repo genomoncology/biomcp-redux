@@ -78,7 +78,7 @@ fn dispatch_using(
     if context.is_some()
         && let Some(error) = mcp_policy::refusal(&parsed, !allow_save)
     {
-        return encoding.usage_at(error, root, args);
+        return usage_envelope(error, encoding);
     }
     if let Some(command) = parsed.key {
         return crate::keys::run(command, &parsed.globals, settings, encoding);
@@ -94,7 +94,7 @@ fn dispatch_using(
     }
     let action = match prepare(action) {
         Ok(action) => action,
-        Err(error) => return encoding.usage_at(error, root, args),
+        Err(error) => return usage_envelope(error, encoding),
     };
     let transport = match transport::fetch(&parsed.globals, settings, context)? {
         Ok(fetch) => fetch,
@@ -140,7 +140,7 @@ fn parse_arguments(
             {
                 let next =
                     crate::retired::steps(root, canonical.as_deref().unwrap_or(args), message);
-                encoding.usage_at(UsageError::Retired(message, next), root, args)
+                usage_envelope(UsageError::Retired(message, next), encoding)
             } else {
                 parse_refusal(root, args, cause, encoding)
             };
@@ -150,15 +150,14 @@ fn parse_arguments(
     match retired {
         Some(message) => {
             let next = crate::retired::steps(root, canonical.as_deref().unwrap_or(args), message);
-            Ok(Err(encoding.usage_at(
+            Ok(Err(usage_envelope(
                 UsageError::Retired(message, next),
-                root,
-                args,
+                encoding,
             )?))
         }
         None => match crate::fields::check(&parsed) {
             Ok(()) => Ok(Ok(parsed)),
-            Err(error) => Ok(Err(encoding.usage_at(error, root, args)?)),
+            Err(error) => Ok(Err(usage_envelope(error, encoding)?)),
         },
     }
 }
@@ -232,7 +231,6 @@ pub(crate) fn execute(
     }
 }
 struct ResponseMeta {
-    path: (&'static str, &'static str),
     encoding: Encoding,
     status: Status,
     body_visible: bool,
@@ -331,7 +329,6 @@ fn finished(
         .map_err(io::Error::other)?;
     let steps = steps::next(request, &result, globals, allow_fresh && !globals.hosted)?;
     let meta = ResponseMeta {
-        path: request.path(),
         encoding,
         exit: response_status(&result),
         body_visible: result.body_visible(),
@@ -359,10 +356,10 @@ fn tool_using(args: &[OsString], context: Context<'_>, allow_save: bool) -> io::
             .find(|flag| arg == *flag || arg.starts_with(&format!("{flag}=")))
     });
     if let Some(flag) = refused {
-        return Encoding::Mcp.usage_at(UsageError::argument(flag.into()), context.root, args);
+        return usage_envelope(UsageError::argument(flag.into()), Encoding::Mcp);
     }
     if let Some(error) = mcp_policy::saved_refusal(context, args, !allow_save) {
-        return Encoding::Mcp.usage_at(error, context.root, args);
+        return usage_envelope(error, Encoding::Mcp);
     }
     dispatch_using(
         context.root,
@@ -391,31 +388,33 @@ fn parse_refusal(
     cause: crate::grammar::ParseInvalid,
     encoding: Encoding,
 ) -> io::Result<Outcome> {
-    let usage = |error| encoding.usage_at(error, root, args);
     if let Some(UsageError::Arguments(arguments)) = &cause.usage
         && arguments.argument.is_some()
         && !arguments.next.is_empty()
     {
-        return usage(UsageError::Arguments(arguments.clone()));
+        return usage_envelope(UsageError::Arguments(arguments.clone()), encoding);
     }
     if let Some((word, path)) = crate::grammar::unknown_command(root, args) {
-        return usage(UsageError::UnknownCommand {
-            word,
-            next: biomcp_types::Step {
-                kind: biomcp_types::StepKind::Configure,
-                args: std::iter::once("help".into())
-                    .chain(path.into_iter().map(String::into_boxed_str))
-                    .collect::<Vec<_>>()
-                    .into(),
-                options: Default::default(),
+        return usage_envelope(
+            UsageError::UnknownCommand {
+                word,
+                next: biomcp_types::Step {
+                    kind: biomcp_types::StepKind::Configure,
+                    args: std::iter::once("help".into())
+                        .chain(path.into_iter().map(String::into_boxed_str))
+                        .collect::<Vec<_>>()
+                        .into(),
+                    options: Default::default(),
+                },
             },
-        });
+            encoding,
+        );
     }
     let mut words = crate::grammar::command_words(root, args);
     let root = words.next();
     let mut arguments = match cause.usage {
         Some(UsageError::Arguments(arguments)) => arguments,
-        Some(error) => return usage(error),
+        Some(error) => return usage_envelope(error, encoding),
         None => {
             if cause.argument.is_none()
                 && !matches!(
@@ -428,7 +427,7 @@ fn parse_refusal(
                         .any(|(verb, _, _)| *verb == root)
                 })
             {
-                return usage(UsageError::Schema);
+                return usage_envelope(UsageError::Schema, encoding);
             }
             UsageArguments::default()
         }
@@ -461,7 +460,7 @@ fn parse_refusal(
     if let Some(option) = cause.argument {
         arguments.argument = Some(option.into());
     }
-    usage(UsageError::Arguments(arguments))
+    usage_envelope(UsageError::Arguments(arguments), encoding)
 }
 
 fn key_help(name: biomcp_fetch::SecretName, encoding: Encoding) -> io::Result<Outcome> {
@@ -542,7 +541,7 @@ fn pool_error(
     if mismatch {
         usage_envelope(UsageError::PoolMismatch { restart }, encoding)
     } else {
-        encoding.error(
+        encoding.encode(
             ErrorEnvelope::expired_pool(restart),
             crate::exit::Status::Expired,
         )

@@ -17,7 +17,7 @@ pub(super) fn outcome(outcome: Outcome, hosted: bool, encoding: Encoding) -> io:
             .and_then(|row| row.get("source"))
             .and_then(|source| serde_json::from_value(source.clone()).ok());
         if let Some(source) = source {
-            return encoding.error(
+            return encoding.encode(
                 biomcp_types::ErrorEnvelope::from(biomcp_types::UsageError::HostedKey(source)),
                 crate::exit::Status::Usage,
             );

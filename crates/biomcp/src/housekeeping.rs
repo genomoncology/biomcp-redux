@@ -43,7 +43,7 @@ impl Command {
             ));
         }
         if let Self::Skill(crate::skill::Skill::Install { directory, .. }) = self {
-            let mut outcome = encoding.error(
+            let mut outcome = encoding.encode(
                 biomcp_types::ErrorEnvelope::local(),
                 crate::exit::Status::Local,
             )?;

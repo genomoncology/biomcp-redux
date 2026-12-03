@@ -6,7 +6,7 @@ Milestone: 10
 
 ## Outcome
 
-JSON help (the default help format) carries the same docs link the Markdown help already shows, and error replies (the JSON error envelope on stdout) carry a docs link for the command or topic they concern, so an agent that only reads JSON can reach the documentation. The links point at the published docs site paths the site build generates. The change is additive to the help and error schemas; the stderr line and exit codes don't change.
+JSON help carries the published docs URL on the CLI and in typed MCP. Error replies reach the docs through the help calls in their next steps where those calls fit the existing reply ceilings. The help schema change is additive, and stderr and exit codes stay the same.
 
 ## Why
 
@@ -14,10 +14,10 @@ The 1.0 docs reviews of 2026-12-03 (both rounds) list it among the top fixes: Ma
 
 ## Proof
 
-- Proof: on main, `biomcp help get gene` (JSON) and a usage error such as `biomcp get gene` with no ID carry no docs link; after the change both do, CLI JSON and typed MCP.
-- Proof: a check that every docs link in help and errors names a page the site build produces.
+- Proof: on main, `biomcp help get gene` (JSON) has no docs link. After the change, follow the missing-ID error’s help call and check the URL on the CLI and through typed MCP.
+- Proof: a check that every docs link in help names a page the site build produces.
 - Proof: `make handoff-check` through `pm job` on the handed-off revision, including the schema compatibility check.
 
 ## Changes
 
-- Changes: the help and error builders, their schemas, and cases.
+- Changes: the help builder and schemas, error follow-ups where the reply budget permits, and cases.

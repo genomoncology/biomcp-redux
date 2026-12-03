@@ -235,7 +235,11 @@ pub(super) fn tool_result(
         biomcp_types::ErrorEnvelope::from(biomcp_types::UsageError::McpResultTooBroad {
             cap: RESULT_CHARACTER_CAP as u64,
         });
-    error.docs_url = Some(crate::help::error_documentation(crate::exit::Status::Usage));
+    error.next.push(biomcp_types::Step {
+        kind: biomcp_types::StepKind::Configure,
+        args: vec!["help".into()].into(),
+        options: Default::default(),
+    });
     let Ok(error) = serde_json::to_value(error) else {
         return self::error(id, -32603, "Internal error");
     };

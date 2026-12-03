@@ -105,10 +105,10 @@ fn start_server(
             }
             Err(mcp::http::StartError::Bind) => {
                 let reply = biomcp_types::ErrorEnvelope::configuration("--http".into());
-                output::finish(encoding.error(reply, exit::Status::Local), encoding)
+                output::finish(encoding.encode(reply, exit::Status::Local), encoding)
             }
             Err(mcp::http::StartError::Local) => output::finish(
-                encoding.error(biomcp_types::ErrorEnvelope::local(), exit::Status::Local),
+                encoding.encode(biomcp_types::ErrorEnvelope::local(), exit::Status::Local),
                 encoding,
             ),
         };

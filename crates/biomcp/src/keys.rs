@@ -96,7 +96,7 @@ pub(crate) fn run(
             ),
             crate::exit::Status::Success,
         ),
-        Err(Failure::Usage) => encoding.error(
+        Err(Failure::Usage) => encoding.encode(
             biomcp_types::ErrorEnvelope::from(biomcp_types::UsageError::arguments()),
             crate::exit::Status::Usage,
         ),
@@ -109,13 +109,13 @@ pub(crate) fn run(
         Err(Failure::Configuration(error)) => {
             crate::command::local::startup(error.into(), encoding)
         }
-        Err(Failure::Replace) => encoding.error(
+        Err(Failure::Replace) => encoding.encode(
             biomcp_types::ErrorEnvelope::from(biomcp_types::UsageError::argument(
                 "--replace".into(),
             )),
             crate::exit::Status::Usage,
         ),
-        Err(Failure::Local) => encoding.error(
+        Err(Failure::Local) => encoding.encode(
             biomcp_types::ErrorEnvelope::local(),
             crate::exit::Status::Local,
         ),

@@ -9,18 +9,15 @@ impl Reply for ResponseMeta {
         self.encode(query, body)
     }
     fn usage(self, error: UsageError) -> Self::Output {
-        let (verb, entity) = self.path;
-        let docs_url = Some(crate::help::command_reference(&format!("{verb}-{entity}")));
         if matches!(
             error,
             UsageError::TrialContinuationRejected | UsageError::TrialContinuationUnavailable
         ) {
             let mut envelope = biomcp_types::ErrorEnvelope::from(error);
             envelope.next = self.next;
-            envelope.docs_url = docs_url;
-            return self.encoding.error(envelope, crate::exit::Status::Usage);
+            return self.encoding.encode(envelope, crate::exit::Status::Usage);
         }
-        self.encoding.usage_with_docs(error, docs_url)
+        super::usage_envelope(error, self.encoding)
     }
     fn pool(self, mismatch: bool) -> Self::Output {
         super::pool_error(mismatch, self.next, self.encoding)

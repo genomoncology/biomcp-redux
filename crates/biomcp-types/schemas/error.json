@@ -383,14 +383,6 @@
         "null"
       ]
     },
-    "docs_url": {
-      "description": "Published documentation for the command or problem.",
-      "format": "uri",
-      "type": [
-        "string",
-        "null"
-      ]
-    },
     "error": {
       "$ref": "#/$defs/Reply_ErrorDetail"
     },

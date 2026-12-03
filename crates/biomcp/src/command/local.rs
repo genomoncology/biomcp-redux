@@ -62,7 +62,7 @@ pub(crate) fn startup(
         crate::config::StartupError::Configuration(error) => ErrorEnvelope::configuration(error.0),
         crate::config::StartupError::Local => ErrorEnvelope::local(),
     };
-    let mut outcome = encoding.error(envelope, crate::exit::Status::Local)?;
+    let mut outcome = encoding.encode(envelope, crate::exit::Status::Local)?;
     outcome.diagnostic = diagnostic;
     Ok(outcome)
 }

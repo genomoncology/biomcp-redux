@@ -5,10 +5,7 @@ mod argument_details;
 pub(crate) mod coverage;
 mod discovery;
 mod documentation;
-pub(crate) use documentation::{
-    argument_documentation, command_reference, documentation, error_documentation,
-    key_documentation,
-};
+pub(crate) use documentation::{documentation, key_documentation};
 pub(crate) mod guide;
 pub(crate) use discovery::{plain, relations};
 pub(crate) const FRONT_MAP: &str = include_str!(concat!(env!("OUT_DIR"), "/front-map.txt"));
@@ -372,8 +369,7 @@ fn extra_commands(commands: &mut Vec<HelpCommand>, examples: &BTreeMap<String, V
     for (command, description) in [
         (
             vec!["store", "clean"],
-            "Remove expired replies, pools and snapshots and older incompatible cache files. Return removal \
-                counts in one bounded reply. Fresh state and bundles remain.",
+            "Count removed expired replies, pools, snapshots and incompatible cache files. Keep fresh state and bundles.",
         ),
         (
             vec!["health"],
