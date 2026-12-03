@@ -314,6 +314,16 @@ fn elsewhere() -> Vec<biodata::Text> {
         .collect()
 }
 
+/// Words before a known section can be IDs if the section rules leave them unclaimed.
+pub(super) fn unambiguous_ids(entity: &str, words: &[&str]) -> Option<()> {
+    let own = sections(&super::validation::schema("get", entity)?)?;
+    let other = elsewhere();
+    words
+        .iter()
+        .all(|word| plain(word) && near(word, &own).is_none() && !known(&other, word))
+        .then_some(())
+}
+
 /// A section's spelling without case, dashes, underscores or a plural s.
 fn form(word: &str) -> String {
     let word: String = word
@@ -366,7 +376,7 @@ fn near<'a>(word: &str, sections: &'a [biodata::Text]) -> Option<&'a str> {
 }
 
 /// A word a refusal may name: short, of letters, digits, dashes and underscores only.
-fn plain(word: &str) -> bool {
+pub(super) fn plain(word: &str) -> bool {
     (1..=NAMED).contains(&word.len())
         && word
             .chars()
