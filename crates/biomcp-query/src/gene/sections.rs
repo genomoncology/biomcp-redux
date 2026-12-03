@@ -29,7 +29,7 @@ pub(super) struct SectionResult {
 pub(super) enum SectionValue {
     Protein(Section<Box<[biomcp_types::Protein]>>),
     Civic(Section<biomcp_types::CivicGene>),
-    ClinGen(Section<biomcp_types::ClinGenGene>),
+    ClinGen(Box<Section<biomcp_types::ClinGenGene>>),
     Gencc(Section<biomcp_types::GenccGene>),
     ClinVar(Section<biomcp_types::ClinVarGeneCounts>),
     Constraint(Section<biomcp_types::Constraint>),

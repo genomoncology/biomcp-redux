@@ -7,16 +7,16 @@ impl SectionValue {
         match self {
             Self::Protein(value) => matches!(value, Section::Unavailable { .. }),
             Self::Civic(value) => matches!(value, Section::Unavailable { .. }),
-            Self::ClinGen(Section::Data { data, .. }) => {
-                super::clingen::parts(data).any(|outcome| {
+            Self::ClinGen(value) => match value.as_ref() {
+                Section::Data { data, .. } => super::clingen::parts(data).any(|outcome| {
                     matches!(
                         outcome.state,
                         SourceState::Failed | SourceState::Stale | SourceState::Syncing
                     ) || (outcome.state == SourceState::Skipped
                         && outcome.reason == Some(Reason::NoJoinId))
-                })
-            }
-            Self::ClinGen(value) => matches!(value, Section::Unavailable { .. }),
+                }),
+                value => matches!(value, Section::Unavailable { .. }),
+            },
             Self::Gencc(value) => matches!(value, Section::Unavailable { .. }),
             Self::ClinVar(value) => matches!(value, Section::Unavailable { .. }),
             Self::Constraint(value) => matches!(value, Section::Unavailable { .. }),
@@ -36,7 +36,7 @@ impl SectionValue {
             match self {
                 Self::Protein(value) => sections.protein = Some(value.clone()),
                 Self::Civic(value) => sections.civic = Some(value.clone()),
-                Self::ClinGen(value) => sections.clingen = Some(value.clone()),
+                Self::ClinGen(value) => sections.clingen = Some(value.as_ref().clone()),
                 Self::Gencc(value) => sections.gencc = Some(value.clone()),
                 Self::ClinVar(value) => sections.clinvar = Some(value.clone()),
                 Self::Constraint(value) => sections.constraint = Some(value.clone()),
