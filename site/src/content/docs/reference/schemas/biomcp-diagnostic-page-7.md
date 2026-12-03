@@ -69,7 +69,7 @@ Matching 510(k) records counted by product code with openFDA's count facet (1019
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `items` | list of [Reply_DiagnosticProductCodeCount](#reply_diagnosticproductcodecount) | Product codes in openFDA's order, most records first. |
-| `limit_reached` | boolean | openFDA returned its most codes for one count, 1,000; more codes may exist. A narrower decision-date range lists every code. |
+| `limit_reached` | boolean | openFDA returned its most codes for one count, 1,000; more codes may exist. A narrower<br />decision-date range lists every code. |
 | `sum` | integer (uint64) | Sum of the listed counts and the records without a product code. |
 | `sum_matches_total` | boolean | The sum equals the page total, so every matching record is counted under a listed code. |
 | `without_product_code` | integer (uint64) | Matching records openFDA counts under an empty product code; omitted when none. Optional. |

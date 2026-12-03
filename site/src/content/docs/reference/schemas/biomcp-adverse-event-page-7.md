@@ -31,7 +31,7 @@ Ordered report headers; totals count reports with no population denominator.
 | `items` | list of [Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader) | Native ordered report candidates. Optional. |
 | `reaction_counts` | [Reply_AdverseEventReactionCounts](#reply_adverseeventreactioncounts) or null | Source reaction buckets when aggregation was requested; never report header rows. Optional. |
 | `reaction_match` | [Reply_AdverseEventReactionMatch](#reply_adverseeventreactionmatch) or null | Explicit analyzed reaction selector semantics when a reaction was supplied. Optional. |
-| `received_counts` | list of [Reply_AdverseEventReceivedCount](#reply_adverseeventreceivedcount) or null | Report counts per receipt year or month, oldest first, every period of the requested range listed up to the source's last update; present only when a receipt-date aggregate was requested. Optional. |
+| `received_counts` | list of [Reply_AdverseEventReceivedCount](#reply_adverseeventreceivedcount) or null | Report counts per receipt year or month, oldest first, every period of the requested<br />range listed up to the source's last update; present only when a receipt-date aggregate<br />was requested. Optional. |
 | `sort` | [Reply_AdverseEventReportSort](#reply_adverseeventreportsort) or null | Fixed report order when the source orders the rows by FDA receipt date. Optional. |
 | `source_query` | string | Exact literal provider expression; reaction selectors use phrase match. |
 | `source_updated` | [Reply_SourceUpdated](/reference/schemas/types/#reply_sourceupdated) or null | The publisher last_updated date, separate from retrieval. Optional. |
@@ -60,7 +60,7 @@ Bounded native count response; buckets may overlap and are never summed.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `items` | list of [Reply_AdverseEventReactionCount](#reply_adverseeventreactioncount) | Native reaction buckets in provider order; a report may contribute to several. |
-| `limit_reached` | boolean | The provider returned as many terms as requested; more terms may exist. This does not establish a total or prove that terms were omitted. |
+| `limit_reached` | boolean | The provider returned as many terms as requested; more terms may exist.<br />This does not establish a total or prove that terms were omitted. |
 
 ### Reply_AdverseEventReactionMatch
 
@@ -74,8 +74,8 @@ Matching reports FDA received in one calendar year or month.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `count` | integer (uint64) | Matching reports with an FDA receipt date in this period, summed from openFDA's daily receipt-date counts; reports, not exposed people. |
-| `partial` | boolean | The requested range, or the source's data as of its last update, covers only part of this period. Optional. |
+| `count` | integer (uint64) | Matching reports with an FDA receipt date in this period, summed from openFDA's daily<br />receipt-date counts; reports, not exposed people. |
+| `partial` | boolean | The requested range, or the source's data as of its last update, covers only part of<br />this period. Optional. |
 | `received` | string | Receipt year as YYYY or month as YYYY-MM. |
 
 ### Reply_AdverseEventReportSort

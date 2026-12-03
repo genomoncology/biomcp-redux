@@ -35,7 +35,7 @@ Send unchanged reference-qualified notation to explicitly named services.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `build` | [Reply_Build](/reference/schemas/types/#reply_build) or null | Caller assembly; required when VariantValidator is selected. Optional. |
-| `hgvs` | string | Reference-qualified HGVS, or chromosome genomic HGVS with an explicit build for CAR. Checked for reference and syntax only; no full HGVS parser. After a reference mismatch, VariantValidator names the gene's transcripts where the base fits. |
+| `hgvs` | string | Reference-qualified HGVS, or chromosome genomic HGVS with an explicit build for CAR.<br />Checked for reference and syntax only; no full HGVS parser. After a reference<br />mismatch, VariantValidator names the gene's transcripts where the base fits. |
 | `limit` | integer (uint32) | Source mapping rows per service, with typed continuation for remaining rows. Optional. |
 | `offset` | integer (uint32) | Source mapping rows to skip per service. Optional. |
 | `source` | [Reply_NormalizationSource](#reply_normalizationsource) | Explicit service; all preserves independent results without consensus. |
@@ -73,8 +73,8 @@ One provider's own descriptions, messages and version metadata.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `corrected` | [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) or null | Source corrected description, without local edits. Optional. |
-| `fits` | list of [Reply_TranscriptFit](#reply_transcriptfit) | After this service reports a reference mismatch, the same change on the gene's other RefSeq transcripts where VariantValidator found the given reference base. Optional. |
-| `hgvs` | [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) or null | The description this row resolves when it is not the query's: a transcript where VariantValidator found the query's reference base. Optional. |
+| `fits` | list of [Reply_TranscriptFit](#reply_transcriptfit) | After this service reports a reference mismatch, the same change on the gene's<br />other RefSeq transcripts where VariantValidator found the given reference base. Optional. |
+| `hgvs` | [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) or null | The description this row resolves when it is not the query's: a transcript<br />where VariantValidator found the query's reference base. Optional. |
 | `mappings` | list of [Reply_NormalizationField](#reply_normalizationfield) | Mapping rows in native service order, labeled by their provider field. Optional. |
 | `messages` | list of [Reply_NormalizationMessage](#reply_normalizationmessage) | Provider messages with original codes, text and category. Optional. |
 | `normalized` | [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) or null | Source normalized description, without local edits. Optional. |
@@ -96,7 +96,7 @@ One transcript where VariantValidator found the given reference base.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `genomic` | [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) or null | VariantValidator's genomic description on the requested assembly; transcripts with the same genomic description are one allele. Optional. |
+| `genomic` | [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) or null | VariantValidator's genomic description on the requested assembly; transcripts<br />with the same genomic description are one allele. Optional. |
 | `hgvs` | [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) | VariantValidator's transcript description of the change. |
 
 </details>

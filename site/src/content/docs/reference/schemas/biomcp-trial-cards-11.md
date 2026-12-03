@@ -266,9 +266,9 @@ Character paging preserves source whitespace and counts Unicode scalar values.
 | `continuation` | [Reply_TrialGet](/reference/schemas/types/#reply_trialget) or null | Checked request for the next intact fragment, absent when complete. Optional. |
 | `criteria` | string | Exact original text fragment, including whitespace; absent when structured criteria replace it. Optional. |
 | `criterion_continues` | boolean | The page ends within a criterion whose lines exceed the page budget. Optional. |
-| `exclusion` | list of string or null | Split text only: this page's registry lines below "Exclusion Criteria" headings, each with its nested lines, word for word in source order. Absent when this page holds no exclusion heading or item; other pages may hold them. Optional. |
+| `exclusion` | list of string or null | Split text only: this page's registry lines below "Exclusion Criteria" headings, each with its<br />nested lines, word for word in source order. Absent when this page holds no exclusion heading<br />or item; other pages may hold them. Optional. |
 | `healthy_volunteers` | boolean or null | Source healthy-volunteer field. Optional. |
-| `inclusion` | list of string or null | Split text only: this page's registry lines below "Inclusion Criteria" headings, each with its nested lines, word for word in source order. Absent when this page holds no inclusion heading or item; other pages may hold them. Optional. |
+| `inclusion` | list of string or null | Split text only: this page's registry lines below "Inclusion Criteria" headings, each with its<br />nested lines, word for word in source order. Absent when this page holds no inclusion heading<br />or item; other pages may hold them. Optional. |
 | `maximum_age` | [Reply_TrialAgeBound](#reply_trialagebound) or null | Study-wide source maximum age. Optional. |
 | `minimum_age` | [Reply_TrialAgeBound](#reply_trialagebound) or null | Study-wide source minimum age. Optional. |
 | `not_split` | string or null | Why the text is not split: it lacks one of the two headings or has another line ending in "criteria:", so `criteria` holds it whole. Optional. |

@@ -36,7 +36,7 @@ Get one to twenty human gene inputs in their original order.
 | --- | --- | --- |
 | `constraint_release` | [Reply_ConstraintRelease](#reply_constraintrelease) | Choose a gnomAD release for MANE Select. Optional. |
 | `input` | list of [Reply_GeneInput](/reference/schemas/types/#reply_geneinput) | Gene symbols or checked identifiers, in input order. |
-| `section` | list of [Reply_GeneSectionWord](#reply_genesectionword) | Requested [section words](/concepts/progressive-disclosure/), preserving caller order and repetitions. Trailing section words select sections. Use --section WORD to keep inputs that equal a section word as inputs. A later word near a section name, or naming another record's section, is refused; give such an ID first or use --section. Optional. |
+| `section` | list of [Reply_GeneSectionWord](#reply_genesectionword) | Requested [section words](/concepts/progressive-disclosure/), preserving caller order and repetitions.<br />Trailing section words select sections. Use --section WORD to keep inputs that equal a section word as inputs.<br />A later word near a section name, or naming another record's section, is refused; give such an ID first or use --section. Optional. |
 | `section_only` | boolean | Keep resolved identity and constraint rows. Use with the constraint section. Optional. |
 
 ### Other types in this reply
@@ -176,13 +176,13 @@ Germline classification counts by the terms in each record's aggregate label. Cl
 | --- | --- | --- |
 | `benign` | integer (uint64) | Records whose label includes Benign and not Likely benign. |
 | `benign_likely_benign` | integer (uint64) | Records whose label includes both Benign and Likely benign. |
-| `conflicting` | integer (uint64) | Records whose label includes Conflicting classifications of pathogenicity, such as "Conflicting classifications of pathogenicity; risk factor". |
+| `conflicting` | integer (uint64) | Records whose label includes Conflicting classifications of pathogenicity, such as<br />"Conflicting classifications of pathogenicity; risk factor". |
 | `likely_benign` | integer (uint64) | Records whose label includes Likely benign and not Benign. |
-| `likely_pathogenic` | integer (uint64) | Records whose label includes Likely pathogenic and not Pathogenic, such as "Likely pathogenic/Pathogenic, low penetrance". |
-| `other` | integer (uint64) | Records whose label includes none of the terms above: no germline classification, not provided, risk factor alone, "Pathogenic, low penetrance" alone, a bare VUS-high or VUS-mid, and other terms. |
-| `pathogenic` | integer (uint64) | Records whose label includes Pathogenic and not Likely pathogenic, such as "Pathogenic; risk factor" and "Pathogenic/Pathogenic, low penetrance". |
-| `pathogenic_likely_pathogenic` | integer (uint64) | Records whose label includes both Pathogenic and Likely pathogenic, such as "Pathogenic/Likely pathogenic/Pathogenic, low penetrance; risk factor". |
-| `uncertain_significance` | integer (uint64) | Records whose label includes Uncertain significance, such as "Uncertain significance/VUS-high". |
+| `likely_pathogenic` | integer (uint64) | Records whose label includes Likely pathogenic and not Pathogenic, such as "Likely<br />pathogenic/Pathogenic, low penetrance". |
+| `other` | integer (uint64) | Records whose label includes none of the terms above: no germline classification, not<br />provided, risk factor alone, "Pathogenic, low penetrance" alone, a bare VUS-high or VUS-mid,<br />and other terms. |
+| `pathogenic` | integer (uint64) | Records whose label includes Pathogenic and not Likely pathogenic, such as "Pathogenic; risk<br />factor" and "Pathogenic/Pathogenic, low penetrance". |
+| `pathogenic_likely_pathogenic` | integer (uint64) | Records whose label includes both Pathogenic and Likely pathogenic, such as<br />"Pathogenic/Likely pathogenic/Pathogenic, low penetrance; risk factor". |
+| `uncertain_significance` | integer (uint64) | Records whose label includes Uncertain significance, such as "Uncertain<br />significance/VUS-high". |
 
 ### Reply_ClinVarReviewCounts
 

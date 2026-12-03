@@ -100,11 +100,11 @@
   },
   {
     "source": "fda-device-recall",
-    "name": "FDA medical device recall",
+    "name": "FDA device recalls",
     "use": "open",
-    "key": "",
-    "keyUse": null,
-    "keyName": null,
+    "key": "Optional; raises the rate limit: openfda",
+    "keyUse": "Optional; raises the rate limit",
+    "keyName": "openfda",
     "terms": "openFDA terms and license; third-party exceptions",
     "terms_url": "https://open.fda.gov/terms/",
     "route": "/sources/fda-device-recall/"
@@ -540,11 +540,11 @@
   },
   {
     "source": "fda-drug-recall",
-    "name": "FDA drug recall",
+    "name": "FDA drug recalls",
     "use": "open",
-    "key": "",
-    "keyUse": null,
-    "keyName": null,
+    "key": "Optional; raises the rate limit: openfda",
+    "keyUse": "Optional; raises the rate limit",
+    "keyName": "openfda",
     "terms": "openFDA terms and license; third-party exceptions",
     "terms_url": "https://open.fda.gov/terms/",
     "route": "/sources/fda-drug-recall/"

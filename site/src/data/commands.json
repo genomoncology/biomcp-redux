@@ -197,7 +197,7 @@
     "command": "search phenotype",
     "entity": "phenotype",
     "route": "/reference/commands/search-phenotype/",
-    "description": "Finds Human Phenotype Ontology (HP) terms by text in HPO or Monarch.",
+    "description": "Searches Monarch for Human Phenotype Ontology (HP) terms by text.",
     "schemas": [
       "biomcp.phenotype-matches/2",
       "biomcp.phenotype-search/6"

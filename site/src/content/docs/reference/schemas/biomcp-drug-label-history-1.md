@@ -31,11 +31,11 @@ The version of one section of an application's label in which searched text firs
 | `first` | [Reply_LabelVersionMatch](#reply_labelversionmatch) or null | The earliest confirmed match read, if the reply can establish one. Optional. |
 | `identity` | [Reply_DrugHeader](/reference/schemas/types/#reply_drugheader) | The Drugs@FDA application. |
 | `method` | [Reply_Text](/reference/schemas/types/#reply_text) | How versions were chosen, and the assumption the answer rests on when it rests on one. |
-| `not_opened` | integer (uint32) | Versions this call never opened. An unopened version leaves the answer open if it precedes the earliest match or if no match was found. Optional. |
-| `on_or_before` | boolean | True when any version older than `first` was unreadable or unopened. The first appearance could be earlier than `first`. Optional. |
+| `not_opened` | integer (uint32) | Versions this call never opened. An unopened version leaves the answer open if it<br />precedes the earliest match or if no match was found. Optional. |
+| `on_or_before` | boolean | True when any version older than `first` was unreadable or unopened.<br />The first appearance could be earlier than `first`. Optional. |
 | `read` | list of [Reply_LabelVersion](#reply_labelversion) | Every version opened, oldest first, with what reading it found. |
 | `section` | [Reply_LabelHistorySection](#reply_labelhistorysection) | The section searched. |
-| `stopped` | boolean | True when the call stopped at its read bound or time limit before the search finished; the reply's next step continues with `--every-version` and `--section-offset`. Optional. |
+| `stopped` | boolean | True when the call stopped at its read bound or time limit before the search finished;<br />the reply's next step continues with `--every-version` and `--section-offset`. Optional. |
 | `versions` | integer (uint32) | Label versions Drugs@FDA lists for the application: one per distinct label PDF. |
 
 ### Other types in this reply
@@ -69,11 +69,11 @@ The first matching version and the sentences that hold the searched text.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `approved` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | The supplement's Drugs@FDA submission status date. Optional. |
-| `heading` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The subsection heading above the first match, as the label's contents name it, such as `6.2 Postmarketing Experience`. Optional. |
+| `heading` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The subsection heading above the first match, as the label's contents name it, such as<br />`6.2 Postmarketing Experience`. Optional. |
 | `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The label PDF: given on `first`, on `before` and on unread versions in `read`. Optional. |
 | `letter` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The supplement's FDA letter, when Drugs@FDA lists one. Optional. |
-| `private_use` | boolean | True when the section's text holds private-use characters, which stand for symbols, digits or letters the PDF's fonts do not name; a searched text with them may be missed. Optional. |
-| `sentences` | list of [Reply_Text](/reference/schemas/types/#reply_text) | At most two distinct sentences holding a searched text, each at most 300 characters, as the PDF's text gives them. |
+| `private_use` | boolean | True when the section's text holds private-use characters, which stand for symbols,<br />digits or letters the PDF's fonts do not name; a searched text with them may be missed. Optional. |
+| `sentences` | list of [Reply_Text](/reference/schemas/types/#reply_text) | At most two distinct sentences holding a searched text, each at most 300 characters,<br />as the PDF's text gives them. |
 | `state` | [Reply_LabelVersionState](#reply_labelversionstate) | What reading this version found. |
 | `submission` | [Reply_Text](/reference/schemas/types/#reply_text) | Submission type and number, such as `SUPPL 4`. |
 

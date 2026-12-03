@@ -70,7 +70,7 @@ ChEMBL's single-protein targets for one UniProt accession, each with ChEMBL's ow
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `accession` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The UniProt accession ChEMBL was asked about: an isoform's canonical accession, since ChEMBL names canonical accessions. Optional. |
+| `accession` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The UniProt accession ChEMBL was asked about: an isoform's canonical accession, since<br />ChEMBL names canonical accessions. Optional. |
 | `items` | list of [Reply_ProteinChemblTarget](#reply_proteinchembltarget) | The targets, each with its assay and activity totals. Optional. |
 | `total` | integer (uint64) | Single-protein targets ChEMBL lists for the accession; the count to report. Optional. |
 
@@ -115,7 +115,7 @@ STRING interaction partners of one protein, strongest combined score first.
 | --- | --- | --- |
 | `items` | list of [Reply_ProteinInteraction](#reply_proteininteraction) | Bounded first rows in STRING's order, highest combined score first. Optional. |
 | `min_score` | number (double) | The lowest combined score kept: STRING's medium confidence, 0.4. |
-| `string_id` | [Reply_Text](/reference/schemas/types/#reply_text) | STRING entry the asked accession maps to. STRING keeps one protein per gene, so distinct products of one gene, such as CDKN2A's P42771 and Q8N726, share one entry and one partner list. |
+| `string_id` | [Reply_Text](/reference/schemas/types/#reply_text) | STRING entry the asked accession maps to. STRING keeps one protein per gene, so distinct<br />products of one gene, such as CDKN2A's P42771 and Q8N726, share one entry and one partner list. |
 | `total` | integer (uint64) | Partners at or above `min_score` in the whole STRING list; the count to report. Optional. |
 | `version` | [Reply_Text](/reference/schemas/types/#reply_text) | STRING release that scored these partners. |
 

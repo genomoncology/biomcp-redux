@@ -35,27 +35,27 @@ Checked search selectors and pool cursor.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `affiliation` | [Reply_Text](/reference/schemas/types/#reply_text) | PubMed/Europe PMC affiliation words. PubMed and Europe PMC only: author affiliation words, such as an institution, sent to the source's affiliation field as one phrase. Optional. |
-| `author` | [Reply_Text](/reference/schemas/types/#reply_text) | PubMed/Europe PMC author words. PubMed and Europe PMC only: author words sent to the source's author field. Optional. |
-| `disease` | [Reply_Text](/reference/schemas/types/#reply_text) | Disease words. Available for command sources except LitVar. Optional. |
-| `drug` | [Reply_Text](/reference/schemas/types/#reply_text) | Drug words. Available for command sources except LitVar. Optional. |
+| `affiliation` | [Reply_Text](/reference/schemas/types/#reply_text) | PubMed/Europe PMC affiliation words.<br />PubMed and Europe PMC only: author affiliation words, such as an institution, sent to the source's affiliation field as one phrase. Optional. |
+| `author` | [Reply_Text](/reference/schemas/types/#reply_text) | PubMed/Europe PMC author words.<br />PubMed and Europe PMC only: author words sent to the source's author field. Optional. |
+| `disease` | [Reply_Text](/reference/schemas/types/#reply_text) | Disease words.<br />Available for command sources except LitVar. Optional. |
+| `drug` | [Reply_Text](/reference/schemas/types/#reply_text) | Drug words.<br />Available for command sources except LitVar. Optional. |
 | `exact_term` | boolean | Search the typed drug term without resolving its other names. Optional. |
-| `gene` | [Reply_GeneInput](/reference/schemas/types/#reply_geneinput) | Gene symbol or ID. Gene input; PubMed resolves it through HGNC. Optional. |
-| `journal` | [Reply_Text](/reference/schemas/types/#reply_text) | PubMed/Europe PMC journal words. PubMed and Europe PMC only: journal words sent to the source's journal field. Optional. |
-| `license_lookup` | boolean | Read licences from Europe PMC. Also ask Europe PMC for each row's licence and open-access flag; slow, often several seconds. Optional. |
+| `gene` | [Reply_GeneInput](/reference/schemas/types/#reply_geneinput) | Gene symbol or ID.<br />Gene input; PubMed resolves it through HGNC. Optional. |
+| `journal` | [Reply_Text](/reference/schemas/types/#reply_text) | PubMed/Europe PMC journal words.<br />PubMed and Europe PMC only: journal words sent to the source's journal field. Optional. |
+| `license_lookup` | boolean | Read licences from Europe PMC.<br />Also ask Europe PMC for each row's licence and open-access flag; slow, often several seconds. Optional. |
 | `limit` | integer (uint32) | Maximum page length. Optional. |
-| `no_access_lookup` | boolean | Skip the open-access lookup. Do not ask NCBI which rows are in PubMed Central's open-access subset. Optional. |
-| `no_preprints` | boolean | Exclude preprints. PubMed and Europe PMC only: exclude preprints using the source's own filter. Optional. |
+| `no_access_lookup` | boolean | Skip the open-access lookup.<br />Do not ask NCBI which rows are in PubMed Central's open-access subset. Optional. |
+| `no_preprints` | boolean | Exclude preprints.<br />PubMed and Europe PMC only: exclude preprints using the source's own filter. Optional. |
 | `offset` | integer (uint32) | Number of pool items to skip. Optional. |
-| `open_access` | boolean | Native open access. PubMed, Europe PMC and Semantic Scholar only: require native open access; Semantic Scholar means a public PDF. Optional. |
-| `pool` | [Reply_Text](/reference/schemas/types/#reply_text) | Stable result snapshot. Stable snapshot from an earlier response. Optional. |
-| `retracted` | [Reply_RetractionFilter](#reply_retractionfilter) | Retraction filter. Include retracted papers by default. Exclusion is supported only by PubMed and Europe PMC. Optional. |
-| `since` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) | First publication date. PubMed, Europe PMC and Semantic Scholar only: inclusive lower publication-date bound; PubMed matches electronic or print date. Optional. |
-| `sort` | [Reply_ArticleSort](#reply_articlesort) | rank, date or citations. rank (default): native provider order; several sources take turns; native search cost. date: native search cost; PubMed means date added and Europe PMC means newest first; other sources refuse it. citations: most cited first across the whole pool; adds iCite calls, about 1 s per 1,000 PMIDs. All sources support citations. Optional. |
-| `source` | list of [Reply_ArticleSource](#reply_articlesource) | Sources; default pubmed. Sources to search in caller order, comma separated. Default: pubmed. Several sources take turns, remove duplicates and show every native rank. pubmed: keywords with PubMed MeSH mapping; dropped words appear as notices. europepmc: words in open full text and preprints; incidental mentions are possible. litvar: exact variant publications; requires --variant and a protein change needs --gene; unresolved inputs return candidates. semantic-scholar: broad discovery; a shared keyless pool may return 429; an optional free key raises the limit. litsense: sentence resemblance, not a match; unrelated hits and timeouts are possible. pubtator: entity and word search including full text; needs the right entity ID; --gene uses HGNC Entrez identity and cannot run without that join. Optional. |
-| `text` | [Reply_Text](/reference/schemas/types/#reply_text) | Source search words. Words sent to each named source in its default fields; unsupported by LitVar, which requires a variant selector. Optional. |
-| `type` | [Reply_ArticleType](#reply_articletype) | Publication type. PubMed and Europe PMC only: native publication-type filter. Optional. |
-| `until` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) | Last publication date. PubMed, Europe PMC and Semantic Scholar only: inclusive upper publication-date bound; PubMed matches electronic or print date. Optional. |
+| `open_access` | boolean | Native open access.<br />PubMed, Europe PMC and Semantic Scholar only: require native open access; Semantic Scholar means a public PDF. Optional. |
+| `pool` | [Reply_Text](/reference/schemas/types/#reply_text) | Stable result snapshot.<br />Stable snapshot from an earlier response. Optional. |
+| `retracted` | [Reply_RetractionFilter](#reply_retractionfilter) | Retraction filter.<br />Include retracted papers by default. Exclusion is supported only by PubMed and Europe PMC. Optional. |
+| `since` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) | First publication date.<br />PubMed, Europe PMC and Semantic Scholar only: inclusive lower publication-date bound; PubMed matches electronic or print date. Optional. |
+| `sort` | [Reply_ArticleSort](#reply_articlesort) | rank, date or citations.<br />rank (default): native provider order; several sources take turns; native search cost.<br />date: native search cost; PubMed means date added and Europe PMC means newest first; other sources refuse it.<br />citations: most cited first across the whole pool; adds iCite calls, about 1 s per 1,000 PMIDs.<br />All sources support citations. Optional. |
+| `source` | list of [Reply_ArticleSource](#reply_articlesource) | Sources; default pubmed.<br />Sources to search in caller order, comma separated. Default: pubmed.<br />Several sources take turns, remove duplicates and show every native rank.<br />pubmed: keywords with PubMed MeSH mapping; dropped words appear as notices.<br />europepmc: words in open full text and preprints; incidental mentions are possible.<br />litvar: exact variant publications; requires --variant and a protein change needs --gene; unresolved inputs return candidates.<br />semantic-scholar: broad discovery; a shared keyless pool may return 429; an optional free key raises the limit.<br />litsense: sentence resemblance, not a match; unrelated hits and timeouts are possible.<br />pubtator: entity and word search including full text; needs the right entity ID; --gene uses HGNC Entrez identity and cannot run without that join. Optional. |
+| `text` | [Reply_Text](/reference/schemas/types/#reply_text) | Source search words.<br />Words sent to each named source in its default fields; unsupported by LitVar, which requires a variant selector. Optional. |
+| `type` | [Reply_ArticleType](#reply_articletype) | Publication type.<br />PubMed and Europe PMC only: native publication-type filter. Optional. |
+| `until` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) | Last publication date.<br />PubMed, Europe PMC and Semantic Scholar only: inclusive upper publication-date bound; PubMed matches electronic or print date. Optional. |
 | `variant` | [Reply_Text](/reference/schemas/types/#reply_text) | Variant words. Optional. |
 
 ### Other types in this reply

@@ -118,27 +118,27 @@ Search five report headers by default. MAUDE accepts device text or a manufactur
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `aggregate` | [Reply_AdverseEventAggregate](#reply_adverseeventaggregate) or null | Report counts. reactions: FAERS reaction-term buckets; needs MedDRA. received-year or received-month: FAERS or MAUDE reports per FDA receipt period between --received-from and --received-to, same names and filters as the search; partly covered periods are marked partial. Counts are reports, not rates or causes. Requires offset zero. Optional. |
-| `drug` | list of [Reply_Text](#reply_text) | FAERS drug names; OR. FAERS: repeat --drug to OR names. Each value takes one name. Other filters AND with the name group. FAERS_QUERY_MAX_BYTES caps the escaped query at 4096 bytes. Optional. |
-| `drug_role` | [Reply_AdverseEventDrugRole](#reply_adverseeventdrugrole) or null | FAERS drug role. Any (default) counts all roles, including concomitant. Suspect checks whole names on suspect entries. Narrow by receipt date. Report searches only for suspect. Optional. |
-| `event_type` | [Reply_MaudeEventType](#reply_maudeeventtype) or null | MAUDE event type. MAUDE report event type on native event_type: malfunction, injury, death or other. Reports with an empty or "No answer provided" event type match no value and fall outside every event-type count. Optional. |
-| `exact_term` | boolean | Search typed drug names only. FAERS searches other names by default. This keeps the typed names, as MAUDE and VAERS always do. Optional. |
-| `expand_drug_names` | boolean | FAERS no-op. FAERS: accepted for one release and changes nothing; FAERS widens drug names by default. Optional. |
+| `aggregate` | [Reply_AdverseEventAggregate](#reply_adverseeventaggregate) or null | Report counts.<br />reactions: FAERS reaction-term buckets; needs MedDRA. received-year or received-month: FAERS or MAUDE reports per FDA receipt period between --received-from and --received-to, same names and filters as the search; partly covered periods are marked partial. Counts are reports, not rates or causes. Requires offset zero. Optional. |
+| `drug` | list of [Reply_Text](#reply_text) | FAERS drug names; OR.<br />FAERS: repeat --drug to OR names. Each value takes one name. Other filters AND with the name group. FAERS_QUERY_MAX_BYTES caps the escaped query at 4096 bytes. Optional. |
+| `drug_role` | [Reply_AdverseEventDrugRole](#reply_adverseeventdrugrole) or null | FAERS drug role.<br />Any (default) counts all roles, including concomitant. Suspect checks whole names on suspect entries. Narrow by receipt date. Report searches only for suspect. Optional. |
+| `event_type` | [Reply_MaudeEventType](#reply_maudeeventtype) or null | MAUDE event type.<br />MAUDE report event type on native event_type: malfunction, injury, death or other. Reports with an empty or "No answer provided" event type match no value and fall outside every event-type count. Optional. |
+| `exact_term` | boolean | Search typed drug names only.<br />FAERS searches other names by default. This keeps the typed names, as MAUDE and VAERS always do. Optional. |
+| `expand_drug_names` | boolean | FAERS no-op.<br />FAERS: accepted for one release and changes nothing; FAERS widens drug names by default. Optional. |
 | `limit` | integer (uint32) | Report headers, reaction terms or VAERS rows; default five. Optional. |
-| `manufacturer` | [Reply_Text](#reply_text) or null | MAUDE manufacturer. MAUDE manufacturer phrase on device.manufacturer_d_name. A report may list several devices; filters may match different devices. Optional. |
-| `name_snapshot` | [Reply_Text](#reply_text) or null | FAERS name snapshot. Keep the returned FAERS name resolution and filters. Optional. |
+| `manufacturer` | [Reply_Text](#reply_text) or null | MAUDE manufacturer.<br />MAUDE manufacturer phrase on device.manufacturer_d_name. A report may list several devices; filters may match different devices. Optional. |
+| `name_snapshot` | [Reply_Text](#reply_text) or null | FAERS name snapshot.<br />Keep the returned FAERS name resolution and filters. Optional. |
 | `offset` | integer (uint32) | Report row offset; counts need zero. VAERS needs its snapshot. Optional. |
-| `problem` | [Reply_Text](#reply_text) or null | MAUDE product problem. MAUDE phrase on native product_problems. Optional. |
-| `product_code` | list of [Reply_Text](#reply_text) | MAUDE product codes; OR. MAUDE exact native device.device_report_product_code; repeated codes join with OR. Optional. |
-| `reaction` | [Reply_Text](#reply_text) or null | FAERS MedDRA phrase. FAERS MedDRA term phrase match, not exact equality. Optional. |
-| `received_from` | [Reply_PartialDate](#reply_partialdate) or null | First date, YYYY-MM[-DD]. Inclusive FAERS or MAUDE FDA receipt lower bound, YYYY-MM-DD, YYYY-MM or YYYY; a month or year starts on its first day. Optional. |
-| `received_to` | [Reply_PartialDate](#reply_partialdate) or null | Last date, YYYY-MM[-DD]. Inclusive FAERS or MAUDE FDA receipt upper bound, YYYY-MM-DD, YYYY-MM or YYYY; a month or year ends on its last day. Optional. |
+| `problem` | [Reply_Text](#reply_text) or null | MAUDE product problem.<br />MAUDE phrase on native product_problems. Optional. |
+| `product_code` | list of [Reply_Text](#reply_text) | MAUDE product codes; OR.<br />MAUDE exact native device.device_report_product_code; repeated codes join with OR. Optional. |
+| `reaction` | [Reply_Text](#reply_text) or null | FAERS MedDRA phrase.<br />FAERS MedDRA term phrase match, not exact equality. Optional. |
+| `received_from` | [Reply_PartialDate](#reply_partialdate) or null | First date, YYYY-MM[-DD].<br />Inclusive FAERS or MAUDE FDA receipt lower bound, YYYY-MM-DD, YYYY-MM or YYYY; a month or year starts on its first day. Optional. |
+| `received_to` | [Reply_PartialDate](#reply_partialdate) or null | Last date, YYYY-MM[-DD].<br />Inclusive FAERS or MAUDE FDA receipt upper bound, YYYY-MM-DD, YYYY-MM or YYYY; a month or year ends on its last day. Optional. |
 | `section` | [Reply_VaersSection](#reply_vaerssection) or null | Independent VAERS table; omitted means reported symptoms. Optional. |
-| `serious` | [Reply_AdverseEventSerious](#reply_adverseeventserious) or null | FAERS seriousness flag. FAERS report flag: any uses the source seriousness flag; the specific flags can overlap. Never a reaction outcome. Optional. |
-| `snapshot` | [Reply_Text](#reply_text) or null | VAERS snapshot. Retained VAERS table for provider-free continuation. Optional. |
-| `sort` | [Reply_VaersSort](#reply_vaerssort) or null | VAERS order. reports sorts the whole table by decreasing event count, preserving source order for ties. Default: source order (alphabetical for symptoms). Optional. |
-| `source` | [Reply_AdverseEventSource](#reply_adverseeventsource) | Source; default FAERS. VAERS requires an exact supported vaccine name. Optional. |
-| `text` | [Reply_Text](#reply_text) | Drug, device or vaccine. FAERS drug name, searched with the drug's other names unless --exact-term; MAUDE device phrase or exact supported VAERS vaccine, both searched as typed. Optional. |
+| `serious` | [Reply_AdverseEventSerious](#reply_adverseeventserious) or null | FAERS seriousness flag.<br />FAERS report flag: any uses the source seriousness flag; the specific flags can overlap. Never a reaction outcome. Optional. |
+| `snapshot` | [Reply_Text](#reply_text) or null | VAERS snapshot.<br />Retained VAERS table for provider-free continuation. Optional. |
+| `sort` | [Reply_VaersSort](#reply_vaerssort) or null | VAERS order.<br />reports sorts the whole table by decreasing event count, preserving source order for ties. Default: source order (alphabetical for symptoms). Optional. |
+| `source` | [Reply_AdverseEventSource](#reply_adverseeventsource) | Source; default FAERS.<br />VAERS requires an exact supported vaccine name. Optional. |
+| `text` | [Reply_Text](#reply_text) | Drug, device or vaccine.<br />FAERS drug name, searched with the drug's other names unless --exact-term; MAUDE device phrase or exact supported VAERS vaccine, both searched as typed. Optional. |
 
 ### Reply_AdverseEventSection
 
@@ -1540,10 +1540,10 @@ Get one source record or supported section. A listing is not authorization; a co
 | `bundle_revision` | [Reply_Text](#reply_text) or null | Immutable stored bundle revision retained by a continuation. Optional. |
 | `find` | [Reply_Text](#reply_text) | PMA summary: case-insensitive literal text to find; section offset then counts passages. Optional. |
 | `id` | [Reply_Text](#reply_text) | Native identity. Omit the GTR version to look up the current version. |
-| `section` | [Reply_DiagnosticSection](#reply_diagnosticsection) or null | GTR: genes, conditions, methods. PMA: regulatory, supplements, summary. WHO, 510(k) and device recalls have no sections; omit for the card. Optional. |
+| `section` | [Reply_DiagnosticSection](#reply_diagnosticsection) or null | GTR: genes, conditions, methods. PMA: regulatory, supplements, summary.<br />WHO, 510(k) and device recalls have no sections; omit for the card. Optional. |
 | `section_limit` | integer (uint32) | Maximum native rows; omitted means five rows, or one regulatory fragment. Optional. |
 | `section_offset` | integer (uint32) | Zero-based native row or fragment offset. Optional. |
-| `source` | [Reply_DiagnosticGetSource](#reply_diagnosticgetsource) | Explicit source: GTR accession with optional version, WHO Product ID, PMA P number, 510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY. |
+| `source` | [Reply_DiagnosticGetSource](#reply_diagnosticgetsource) | Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,<br />510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY. |
 | `supplement` | [Reply_PmaSupplement](#reply_pmasupplement) or null | Exact native PMA supplement; absent selects the base row. Optional. |
 
 ### Reply_DiagnosticGetSource
@@ -1585,37 +1585,37 @@ Search five source records by default. FDA device recalls cover every medical de
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `aggregate` | [Reply_DiagnosticAggregate](#reply_diagnosticaggregate) or null | Count by product code. Also counts every matching record by FDA product code, up to openFDA's 1,000 codes, and says whether the counts sum to the total; fda-510k only, first page. Optional. |
-| `biomarker` | [Reply_Text](#reply_text) or null | Biomarker name in a cell. Whole name in the individual table's biomarker cell, any case, surrounding spaces ignored: PIK3CA matches "PIK3CA, AKT1, and PTEN", not PIK3CA2. A cell naming it only as "Not NAME", such as "Not MSI-High", is returned with biomarker_negated: true, kept whatever --fields names. The group table is not searched; problems name it as filter.unsupported. Optional. |
-| `bundle_revision` | [Reply_Text](#reply_text) or null | Stored bundle revision. Immutable stored bundle revision retained by a continuation. Optional. |
-| `classification` | [Reply_DrugRecallClassification](#reply_drugrecallclassification) or null | FDA recall class. Native enforcement classification; FDA device recalls only. Selects enforcement records, which carry no product code. Optional. |
-| `classification_name` | [Reply_Text](#reply_text) or null | FDA classification name phrase. Phrase in openFDA's 510(k) openfda.device_name, FDA's name for the product code's device type, not the submitted device_name --name matches; 510(k) only. Optional. |
-| `condition` | [Reply_Text](#reply_text) or null | Condition name text. Text in GTR condition_identifiers, the test's condition names, matched like the GTR --name. Optional. |
-| `condition_id` | [Reply_Text](#reply_text) or null | Exact MedGen:CUI. Exact MedGen:CUI identifier only; with a gene, tests that list both. Optional. |
-| `date_from` | [Reply_PartialDate](#reply_partialdate) or null | First row date, YYYY-MM-DD. Inclusive newest date in an FDA companion row's device cell; fda-cdx only. Undated rows are left out and named in problems. Optional. |
-| `date_to` | [Reply_PartialDate](#reply_partialdate) or null | Last row date, YYYY-MM-DD. Inclusive newest date in an FDA companion row's device cell; fda-cdx only. Optional. |
-| `decision_from` | [Reply_PartialDate](#reply_partialdate) or null | First date, YYYY-MM-DD. Inclusive native decision date, YYYY-MM-DD; PMA and 510(k) only. Optional. |
-| `decision_to` | [Reply_PartialDate](#reply_partialdate) or null | Last date, YYYY-MM-DD. Inclusive native decision date, YYYY-MM-DD; PMA and 510(k) only. Optional. |
-| `device_id` | [Reply_DiagnosticDeviceId](#reply_diagnosticdeviceid) or null | PMA or K identifier. Exact PMA application, application/supplement or native K identity. Optional. |
-| `drug_application` | [Reply_FdaDrugApplication](#reply_fdadrugapplication) or null | NDA/BLA application. Cell-owned typed NDA/BLA application. Optional. |
-| `firm` | [Reply_Text](#reply_text) or null | Recall firm phrase. The drug recall search's name for --manufacturer on FDA device recalls: the same recalling_firm phrase; fda-device-recall only. Optional. |
-| `gene` | [Reply_GeneSymbol](#reply_genesymbol) or null | Exact gene symbol. Exact source gene_symbol field, without alias expansion. Optional. |
-| `gene_id` | [Reply_NcbiGeneId](#reply_ncbigeneid) or null | Exact NCBI GeneID. Exact source GeneID, exclusive with gene symbol. Optional. |
-| `initiated_from` | [Reply_PartialDate](#reply_partialdate) or null | First date, YYYY-MM-DD. Inclusive initiation date, YYYY-MM-DD; FDA device recalls only. Optional. |
-| `initiated_to` | [Reply_PartialDate](#reply_partialdate) or null | Last date, YYYY-MM-DD. Inclusive initiation date, YYYY-MM-DD; FDA device recalls only. Optional. |
-| `intended_use` | [Reply_Text](#reply_text) or null | Intended-use phrase. Phrase in FDA PMA ao_statement, the approval order's intended use; PMA only, as openFDA 510(k) has no intended-use text. Optional. |
+| `aggregate` | [Reply_DiagnosticAggregate](#reply_diagnosticaggregate) or null | Count by product code.<br />Also counts every matching record by FDA product code, up to openFDA's 1,000 codes, and says whether the counts sum to the total; fda-510k only, first page. Optional. |
+| `biomarker` | [Reply_Text](#reply_text) or null | Biomarker name in a cell.<br />Whole name in the individual table's biomarker cell, any case, surrounding spaces ignored: PIK3CA matches "PIK3CA, AKT1, and PTEN", not PIK3CA2. A cell naming it only as "Not NAME", such as "Not MSI-High", is returned with biomarker_negated: true, kept whatever --fields names. The group table is not searched; problems name it as filter.unsupported. Optional. |
+| `bundle_revision` | [Reply_Text](#reply_text) or null | Stored bundle revision.<br />Immutable stored bundle revision retained by a continuation. Optional. |
+| `classification` | [Reply_DrugRecallClassification](#reply_drugrecallclassification) or null | FDA recall class.<br />Native enforcement classification; FDA device recalls only. Selects enforcement records, which carry no product code. Optional. |
+| `classification_name` | [Reply_Text](#reply_text) or null | FDA classification name phrase.<br />Phrase in openFDA's 510(k) openfda.device_name, FDA's name for the product code's device type, not the submitted device_name --name matches; 510(k) only. Optional. |
+| `condition` | [Reply_Text](#reply_text) or null | Condition name text.<br />Text in GTR condition_identifiers, the test's condition names, matched like the GTR --name. Optional. |
+| `condition_id` | [Reply_Text](#reply_text) or null | Exact MedGen:CUI.<br />Exact MedGen:CUI identifier only; with a gene, tests that list both. Optional. |
+| `date_from` | [Reply_PartialDate](#reply_partialdate) or null | First row date, YYYY-MM-DD.<br />Inclusive newest date in an FDA companion row's device cell; fda-cdx only. Undated rows are left out and named in problems. Optional. |
+| `date_to` | [Reply_PartialDate](#reply_partialdate) or null | Last row date, YYYY-MM-DD.<br />Inclusive newest date in an FDA companion row's device cell; fda-cdx only. Optional. |
+| `decision_from` | [Reply_PartialDate](#reply_partialdate) or null | First date, YYYY-MM-DD.<br />Inclusive native decision date, YYYY-MM-DD; PMA and 510(k) only. Optional. |
+| `decision_to` | [Reply_PartialDate](#reply_partialdate) or null | Last date, YYYY-MM-DD.<br />Inclusive native decision date, YYYY-MM-DD; PMA and 510(k) only. Optional. |
+| `device_id` | [Reply_DiagnosticDeviceId](#reply_diagnosticdeviceid) or null | PMA or K identifier.<br />Exact PMA application, application/supplement or native K identity. Optional. |
+| `drug_application` | [Reply_FdaDrugApplication](#reply_fdadrugapplication) or null | NDA/BLA application.<br />Cell-owned typed NDA/BLA application. Optional. |
+| `firm` | [Reply_Text](#reply_text) or null | Recall firm phrase.<br />The drug recall search's name for --manufacturer on FDA device recalls: the same recalling_firm phrase; fda-device-recall only. Optional. |
+| `gene` | [Reply_GeneSymbol](#reply_genesymbol) or null | Exact gene symbol.<br />Exact source gene_symbol field, without alias expansion. Optional. |
+| `gene_id` | [Reply_NcbiGeneId](#reply_ncbigeneid) or null | Exact NCBI GeneID.<br />Exact source GeneID, exclusive with gene symbol. Optional. |
+| `initiated_from` | [Reply_PartialDate](#reply_partialdate) or null | First date, YYYY-MM-DD.<br />Inclusive initiation date, YYYY-MM-DD; FDA device recalls only. Optional. |
+| `initiated_to` | [Reply_PartialDate](#reply_partialdate) or null | Last date, YYYY-MM-DD.<br />Inclusive initiation date, YYYY-MM-DD; FDA device recalls only. Optional. |
+| `intended_use` | [Reply_Text](#reply_text) or null | Intended-use phrase.<br />Phrase in FDA PMA ao_statement, the approval order's intended use; PMA only, as openFDA 510(k) has no intended-use text. Optional. |
 | `limit` | integer (uint32) | Five results by default; at most fifty source rows or product headers. Optional. |
-| `manufacturer` | [Reply_Text](#reply_text) or null | Manufacturer phrase. WHO manufacturer words, native FDA applicant (PMA/510(k)) or recalling_firm phrase. Optional. |
-| `marker` | [Reply_Text](#reply_text) or null | WHO marker phrase. Literal whole-word phrase in WHO's Pathogen/Disease/Marker cell. WHO rows carry prequalification_year. Optional. |
-| `name` | [Reply_Text](#reply_text) or null | Native test or device name. Phrase in PMA trade_name, 510(k) device_name or recall product_description; text in GTR lab_test_name, ignoring letter case; hyphens and spaces in your text are optional. FDA CDx: whole name, any case, in a row's diagnostic or drug cell; name_match says which. Optional. |
+| `manufacturer` | [Reply_Text](#reply_text) or null | Manufacturer phrase.<br />WHO manufacturer words, native FDA applicant (PMA/510(k)) or recalling_firm phrase. Optional. |
+| `marker` | [Reply_Text](#reply_text) or null | WHO marker phrase.<br />Literal whole-word phrase in WHO's Pathogen/Disease/Marker cell. WHO rows carry prequalification_year. Optional. |
+| `name` | [Reply_Text](#reply_text) or null | Native test or device name.<br />Phrase in PMA trade_name, 510(k) device_name or recall product_description; text in GTR lab_test_name, ignoring letter case; hyphens and spaces in your text are optional. FDA CDx: whole name, any case, in a row's diagnostic or drug cell; name_match says which. Optional. |
 | `offset` | integer (uint32) | Zero-based source result offset. Optional. |
-| `prequalified_from` | [Reply_PartialDate](#reply_partialdate) or null | WHO IVD year. First prequalification year included, YYYY; WHO publishes only the year. Optional. |
-| `prequalified_to` | [Reply_PartialDate](#reply_partialdate) or null | WHO IVD year. Last prequalification year included, YYYY; WHO publishes only the year. Optional. |
-| `product_code` | [Reply_Text](#reply_text) or null | FDA product code. Exact native FDA product code; PMA, 510(k) and device recalls only. Optional. |
-| `regimen_partner` | [Reply_Text](#reply_text) or null | FDA CDx regimen partner. Whole trade or generic name after FDA's combination wording. Rows label matches in matched. Optional. |
-| `sort` | [Reply_DiagnosticSort](#reply_diagnosticsort) or null | Row order. Newest row date first over all matching rows, not one page; fda-cdx only. Without it rows keep FDA's order. Optional. |
-| `source` | [Reply_DiagnosticSearchSource](#reply_diagnosticsearchsource) | Native diagnostic source. Explicit native GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery. |
-| `type` | [Reply_GtrTestType](#reply_gtrtesttype) or null | Native test_type. Exact native test_type value. Optional. |
+| `prequalified_from` | [Reply_PartialDate](#reply_partialdate) or null | WHO IVD year.<br />First prequalification year included, YYYY; WHO publishes only the year. Optional. |
+| `prequalified_to` | [Reply_PartialDate](#reply_partialdate) or null | WHO IVD year.<br />Last prequalification year included, YYYY; WHO publishes only the year. Optional. |
+| `product_code` | [Reply_Text](#reply_text) or null | FDA product code.<br />Exact native FDA product code; PMA, 510(k) and device recalls only. Optional. |
+| `regimen_partner` | [Reply_Text](#reply_text) or null | FDA CDx regimen partner.<br />Whole trade or generic name after FDA's combination wording. Rows label matches in matched. Optional. |
+| `sort` | [Reply_DiagnosticSort](#reply_diagnosticsort) or null | Row order.<br />Newest row date first over all matching rows, not one page; fda-cdx only. Without it rows keep FDA's order. Optional. |
+| `source` | [Reply_DiagnosticSearchSource](#reply_diagnosticsearchsource) | Native diagnostic source.<br />Explicit native GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery. |
+| `type` | [Reply_GtrTestType](#reply_gtrtesttype) or null | Native test_type.<br />Exact native test_type value. Optional. |
 
 ### Reply_DiagnosticSearchSource
 
@@ -1778,7 +1778,7 @@ Search by text, SEER site name, or HPO annotations.
 | `limit` | integer (uint32) | Rows per page. Optional. |
 | `offset` | integer (uint32) | Row offset. Optional. |
 | `ontology` | [Reply_DiseaseOntology](#reply_diseaseontology) | OLS ontology, default MONDO. Optional. |
-| `phenotype` | list of [Reply_HpId](#reply_hpid) | Each HPO ID or a descendant must have a positive annotation. Example: biomcp search disease --source hpo --phenotype HP:0001083. Optional. |
+| `phenotype` | list of [Reply_HpId](#reply_hpid) | Each HPO ID or a descendant must have a positive annotation.<br />Example: biomcp search disease --source hpo --phenotype HP:0001083. Optional. |
 | `source` | [Reply_DiseaseSearchSource](#reply_diseasesearchsource) | HPO for --phenotype, OLS by default, SEER for sites. Optional. |
 | `text` | string or null | Search text or optional SEER site name. Optional. |
 
@@ -1994,15 +1994,15 @@ A source-selected drug request echoed with a native ID after name resolution, ot
 | `civic_profile` | integer or null | CIViC profile. Selects a molecular profile for this drug. Only with --source civic. Optional. |
 | `decision_from` | [Reply_PartialDate](#reply_partialdate) or null | From YYYY[-MM[-DD]], inclusive. Approvals or label-history. Optional. |
 | `decision_to` | [Reply_PartialDate](#reply_partialdate) or null | To YYYY[-MM[-DD]], inclusive. Approvals or label-history. Optional. |
-| `document_id` | [Reply_Text](#reply_text) or null | Exact approval letter ID. Limits: 25 MiB, 100 pages and 6144 escaped bytes per fragment. Reports scans without text. Only with --source drugsfda. Only with section approvals. Optional. |
+| `document_id` | [Reply_Text](#reply_text) or null | Exact approval letter ID. Limits: 25 MiB, 100 pages and 6144 escaped bytes per fragment. Reports scans without text.<br />Only with --source drugsfda. Only with section approvals. Optional. |
 | `every_version` | boolean | Read every version. In order up to the limit, instead of halving. Only with section label-history. Optional. |
-| `evidence_level` | list of [Reply_CivicEvidenceLevel](#reply_civicevidencelevel) | A–E Native CIViC evidence levels; repeat to include several levels. Only with --source civic on get drug, and the civic section on get variant. Optional. |
-| `evidence_significance` | [Reply_CivicEvidenceSignificance](#reply_civicevidencesignificance) or null | Significance Native CIViC evidence significance, such as resistance or sensitivityresponse. Only with --source civic on get drug, and the civic section on get variant. Optional. |
-| `evidence_status` | [Reply_CivicEvidenceStatus](#reply_civicevidencestatus) or null | Status Defaults to accepted and submitted. Also filters assertions. Only with --source civic on get drug, and the civic section on get variant. Optional. |
-| `find` | list of [Reply_Text](#reply_text) | Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation. Label: search all fields if no section. Two excerpts per section, up to five named sections and five SPL sets. Only with section label or label-history. Optional. |
+| `evidence_level` | list of [Reply_CivicEvidenceLevel](#reply_civicevidencelevel) | A–E<br />Native CIViC evidence levels; repeat to include several levels.<br />Only with --source civic on get drug, and the civic section on get variant. Optional. |
+| `evidence_significance` | [Reply_CivicEvidenceSignificance](#reply_civicevidencesignificance) or null | Significance<br />Native CIViC evidence significance, such as resistance or sensitivityresponse.<br />Only with --source civic on get drug, and the civic section on get variant. Optional. |
+| `evidence_status` | [Reply_CivicEvidenceStatus](#reply_civicevidencestatus) or null | Status<br />Defaults to accepted and submitted. Also filters assertions.<br />Only with --source civic on get drug, and the civic section on get variant. Optional. |
+| `find` | list of [Reply_Text](#reply_text) | Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.<br />Label: search all fields if no section. Two excerpts per section, up to five named sections and five SPL sets.<br />Only with section label or label-history. Optional. |
 | `input` | string | Native source ID after name resolution, otherwise the requested name as given, spaces included. |
-| `label_section` | [Reply_Text](#reply_text) or null | SPL field or section number. Comma-separated. Omit to list fields. Current subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1. warnings_and_precautions reads warnings_and_cautions. For Drugs@FDA history: boxed_warning, indications_and_usage, contraindications, warnings_and_cautions, adverse_reactions, drug_interactions or use_in_specific_populations. Only with section label or label-history. Optional. |
-| `partner` | [Reply_Text](#reply_text) or null | Interaction partner. Keep pairs matching a DDInter ID or full name (any case). Retry missing names with aliases. Only with section interactions. Optional. |
+| `label_section` | [Reply_Text](#reply_text) or null | SPL field or section number.<br />Comma-separated. Omit to list fields.<br />Current subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.<br />warnings_and_precautions reads warnings_and_cautions.<br />For Drugs@FDA history: boxed_warning, indications_and_usage, contraindications,<br />warnings_and_cautions, adverse_reactions, drug_interactions or use_in_specific_populations.<br />Only with section label or label-history. Optional. |
+| `partner` | [Reply_Text](#reply_text) or null | Interaction partner. Keep pairs matching a DDInter ID or full name (any case). Retry missing names with aliases.<br />Only with section interactions. Optional. |
 | `product_number` | [Reply_Text](#reply_text) or null | Application product number. Only with --source drugsfda. Only with section approvals. Optional. |
 | `section` | list of [Reply_DrugSection](#reply_drugsection) | Named disclosures of the selected source, each its own part of one reply; empty means identity only. Optional. |
 | `section_limit` | integer or null | Page size. History: up to 10 PDFs. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines, CIViC claims. Else 50. Optional. |
@@ -2348,7 +2348,7 @@ One FDA Drug Safety Communication, as FDA's index lists it and its page links it
 | `id` | [Reply_Text](#reply_text) | FDA's own identifier for the communication's page, stable when its address moves. |
 | `issued` | [Reply_PartialDate](#reply_partialdate) or null | The date the communication's page states for itself, when the page was read. Optional. |
 | `matched_in` | list of [Reply_DrugSafetyMatch](#reply_drugsafetymatch) | Places that matched the search name. Omitted on an unfiltered list or get. Optional. |
-| `page_read` | boolean | False when the page has not been read yet, so `issued`, `updated`, `applications` and `drugs` are not known; the row then matches by its title only. |
+| `page_read` | boolean | False when the page has not been read yet, so `issued`, `updated`, `applications` and<br />`drugs` are not known; the row then matches by its title only. |
 | `title` | [Reply_Text](#reply_text) | Title as FDA wrote it. |
 | `updated` | [Reply_PartialDate](#reply_partialdate) or null | The page's "Content current as of" date: its last update, not its issue date. Optional. |
 | `url` | [Reply_Text](#reply_text) | The communication's page on www.fda.gov. |
@@ -2385,9 +2385,9 @@ Search one drug source. FDA drug recalls accept a name or native firm, classific
 | `prequalified_from` | [Reply_PartialDate](#reply_partialdate) or null | First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Optional. |
 | `prequalified_to` | [Reply_PartialDate](#reply_partialdate) or null | Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Optional. |
 | `presentations` | boolean | Return presentation rows, as do --strength and --device. Optional. |
-| `query` | [Reply_Text](#reply_text) | Drug name or text. FDA signals match report text. FDA withdrawals match indications or dates (YYYY, YYYY-MM or YYYY-MM-DD). Optional for safety communications or with recall, WHO, label or applicant filters. Labels and Drugs@FDA try exact names, then words. Labels also search label text. Recall aliases keep display names. Safety communications match titles, linked names and text. Zero matches does not establish that FDA issued no communication about this drug. FDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications Optional. |
+| `query` | [Reply_Text](#reply_text) | Drug name or text. FDA signals match report text. FDA withdrawals match indications or dates (YYYY, YYYY-MM or YYYY-MM-DD).<br />Optional for safety communications or with recall, WHO, label or applicant filters.<br />Labels and Drugs@FDA try exact names, then words. Labels also search label text.<br />Recall aliases keep display names.<br />Safety communications match titles, linked names and text.<br />Zero matches does not establish that FDA issued no communication about this drug.<br />FDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications Optional. |
 | `reason` | [Reply_Text](#reply_text) or null | Recall reason phrase. Optional. |
-| `sort` | [Reply_DrugFdaSort](#reply_drugfdasort) or null | Drugs@FDA order. newest uses the latest submission status date, including supplements. original-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order. Optional. |
+| `sort` | [Reply_DrugFdaSort](#reply_drugfdasort) or null | Drugs@FDA order. newest uses the latest submission status date, including supplements.<br />original-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order. Optional. |
 | `source` | [Reply_DrugSource](#reply_drugsource) | Drug source. An empty name search may retry names from other sources. Optional. |
 | `status` | [Reply_Text](#reply_text) or null | Literal recall status. Optional. |
 | `strength` | [Reply_Text](#reply_text) or null | FDA presentation strength. Ignores case and spaces. Optional. |
@@ -3776,7 +3776,7 @@ A field that could not be accepted from a source record.
 | --- | --- | --- |
 | `code` | [Reply_ProblemCode](#reply_problemcode) | Why the field value was not accepted. |
 | `field` | string | The name of the rejected field. |
-| `record` | [Reply_Text](#reply_text) or null | The record's canonical identifier, when known. A `record.declined` problem has none, so it names the record by a source key, such as `event_id:100178`. Optional. |
+| `record` | [Reply_Text](#reply_text) or null | The record's canonical identifier, when known. A `record.declined` problem has none, so<br />it names the record by a source key, such as `event_id:100178`. Optional. |
 | `source` | [Reply_Source](#reply_source) | The source that supplied the record. |
 
 ### Reply_ProblemCode
@@ -4675,7 +4675,7 @@ A command you can run next. `args` is the command without the leading `biomcp`; 
 | --- | --- | --- |
 | `args` | list of string | The command's words without the leading `biomcp`. The same list works as the MCP tool's arguments. Optional. |
 | `kind` | [Reply_StepKind](#reply_stepkind) | What the command does, such as `page` or `section`. |
-| `options` | map of string | Options this call also takes, each with a placeholder to fill in, such as `"--decision-from": "&lt;YYYY-MM-DD&gt;"`; add any of them to `args`. MCP names them as tool arguments. Absent when the step is only runnable as it is. Optional. |
+| `options` | map of string | Options this call also takes, each with a placeholder to fill in, such as<br />`"--decision-from": "&lt;YYYY-MM-DD&gt;"`; add any of them to `args`. MCP names them as tool<br />arguments. Absent when the step is only runnable as it is. Optional. |
 
 ### Reply_StepKind
 
@@ -5094,45 +5094,45 @@ Search ClinicalTrials.gov or keyed NCI with native counts. NCI --facility matche
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `acronym` | [Reply_Text](#reply_text) | Acronym. ClinicalTrials.gov only: search the registry acronym field. Optional. |
-| `age` | integer (uint32) | Age in years. ClinicalTrials.gov only; unstated source bounds count as no limit. Optional. |
-| `arms_for` | [Reply_Text](#reply_text) | Arms. ClinicalTrials.gov only. Exact intervention name or alias, ignoring case. Optional. |
-| `biomarker_code` | [Reply_NcitId](#reply_ncitid) | NCIt code. NCI only: exact biomarker in trial criteria such as C96022 (CD274 Gene, PD-L1). Does not establish positivity or eligibility. Optional. |
-| `biomarker_use` | [Reply_NciBiomarkerUse](#reply_ncibiomarkeruse) | NCI criterion. Filter by NCI's native inclusion or exclusion criterion. Check each result's biomarker entry and reported problems. Optional. |
-| `condition` | list of [Reply_Text](#reply_text) | Disease; NCI needs NCIt. Conditions joined with OR. NCI needs NCIt codes such as C3224 (melanoma); use --condition-id for MONDO or DOID identifiers. Optional. |
-| `condition_id` | [Reply_Curie](#reply_curie) | Condition ID. MyDisease resolves exact MONDO or DOID CURIEs. NCI also takes codes such as NCIT:C3224 (melanoma). Optional. |
-| `count_only` | boolean | Total. Source total only; no returned study rows. Optional. |
-| `country` | list of `"Afghanistan"` or `"Aland Islands"` or `"Albania"` or `"Algeria"` or `"American Samoa"` or `"Andorra"` or `"Angola"` or `"Anguilla"` or `"Antarctica"` or `"Antigua and Barbuda"` or `"Argentina"` or `"Armenia"` or `"Aruba"` or `"Australia"` or `"Austria"` or `"Azerbaijan"` or `"Bahrain"` or `"Bangladesh"` or `"Barbados"` or `"Belarus"` or `"Belgium"` or `"Belize"` or `"Benin"` or `"Bermuda"` or `"Bhutan"` or `"Bolivia"` or `"Bonaire, Saint Eustatius and Saba "` or `"Bosnia and Herzegovina"` or `"Botswana"` or `"Brazil"` or `"Brunei"` or `"Bulgaria"` or `"Burkina Faso"` or `"Burma"` or `"Burundi"` or `"Cabo Verde"` or `"Cambodia"` or `"Cameroon"` or `"Canada"` or `"Cayman Islands"` or `"Central African Republic"` or `"Chad"` or `"Chile"` or `"China"` or `"Christmas Island"` or `"Colombia"` or `"Comoros"` or `"Costa Rica"` or `"Croatia"` or `"Cuba"` or `"Curacao"` or `"Cyprus"` or `"Czechia"` or `"Côte d’Ivoire"` or `"Democratic Republic of the Congo"` or `"Denmark"` or `"Djibouti"` or `"Dominica"` or `"Dominican Republic"` or `"Ecuador"` or `"Egypt"` or `"El Salvador"` or `"Equatorial Guinea"` or `"Eritrea"` or `"Estonia"` or `"Eswatini"` or `"Ethiopia"` or `"Faroe Islands"` or `"Federal Republic of Yugoslavia"` or `"Fiji"` or `"Finland"` or `"France"` or `"French Guiana"` or `"French Polynesia"` or `"French Southern and Antarctic Lands"` or `"Gabon"` or `"Georgia"` or `"Germany"` or `"Ghana"` or `"Gibraltar"` or `"Greece"` or `"Greenland"` or `"Grenada"` or `"Guadeloupe"` or `"Guam"` or `"Guatemala"` or `"Guinea"` or `"Guinea-Bissau"` or `"Guyana"` or `"Haiti"` or `"Holy See"` or `"Honduras"` or `"Hong Kong"` or `"Hungary"` or `"Iceland"` or `"India"` or `"Indonesia"` or `"Iran"` or `"Iraq"` or `"Ireland"` or `"Israel"` or `"Italy"` or `"Jamaica"` or `"Japan"` or `"Jersey"` or `"Jordan"` or `"Kazakhstan"` or `"Kenya"` or `"Kiribati"` or `"Kosovo"` or `"Kuwait"` or `"Kyrgyzstan"` or `"Laos"` or `"Latvia"` or `"Lebanon"` or `"Lesotho"` or `"Liberia"` or `"Libya"` or `"Liechtenstein"` or `"Lithuania"` or `"Luxembourg"` or `"Macau"` or `"Madagascar"` or `"Malawi"` or `"Malaysia"` or `"Maldives"` or `"Mali"` or `"Malta"` or `"Martinique"` or `"Mauritania"` or `"Mauritius"` or `"Mayotte"` or `"Mexico"` or `"Micronesia"` or `"Moldova"` or `"Monaco"` or `"Mongolia"` or `"Montenegro"` or `"Montserrat"` or `"Morocco"` or `"Mozambique"` or `"Namibia"` or `"Nepal"` or `"Netherlands"` or `"Netherlands Antilles"` or `"New Caledonia"` or `"New Zealand"` or `"Nicaragua"` or `"Niger"` or `"Nigeria"` or `"Niue"` or `"North Korea"` or `"North Macedonia"` or `"Northern Mariana Islands"` or `"Norway"` or `"Oman"` or `"Pakistan"` or `"Palestinian Territories"` or `"Panama"` or `"Papua New Guinea"` or `"Paraguay"` or `"Peru"` or `"Philippines"` or `"Poland"` or `"Portugal"` or `"Puerto Rico"` or `"Qatar"` or `"Republic of the Congo"` or `"Reunion"` or `"Romania"` or `"Russia"` or `"Rwanda"` or `"Saint Kitts and Nevis"` or `"Saint Lucia"` or `"Saint Martin"` or `"Saint Vincent and the Grenadines"` or `"Samoa"` or `"San Marino"` or `"Saudi Arabia"` or `"Senegal"` or `"Serbia"` or `"Serbia and Montenegro"` or `"Seychelles"` or `"Sierra Leone"` or `"Singapore"` or `"Slovakia"` or `"Slovenia"` or `"Solomon Islands"` or `"Somalia"` or `"South Africa"` or `"South Korea"` or `"South Sudan"` or `"Spain"` or `"Sri Lanka"` or `"Sudan"` or `"Suriname"` or `"Sweden"` or `"Switzerland"` or `"Syria"` or `"Taiwan"` or `"Tajikistan"` or `"Tanzania"` or `"Thailand"` or `"The Bahamas"` or `"The Gambia"` or `"Timor-Leste"` or `"Togo"` or `"Trinidad and Tobago"` or `"Tunisia"` or `"Turkey (Türkiye)"` or `"Turkmenistan"` or `"Uganda"` or `"Ukraine"` or `"United Arab Emirates"` or `"United Kingdom"` or `"United States"` or `"United States Minor Outlying Islands"` or `"Uruguay"` or `"Uzbekistan"` or `"Vanuatu"` or `"Venezuela"` or `"Vietnam"` or `"Virgin Islands"` or `"Yemen"` or `"Zambia"` or `"Zimbabwe"` | Country label. Exact ClinicalTrials.gov country label; repeat for OR. Trials must list a site in a named country. NCI uses its native country filter. Optional. |
-| `criteria` | [Reply_Text](#reply_text) | Criteria text. ClinicalTrials.gov only: search registry eligibility text with other variant spellings; no eligibility judgment. Optional. |
-| `distance` | [Reply_Text](#reply_text) | Radius. ClinicalTrials.gov only: supply units (mi or km). Optional. |
-| `exact_condition` | boolean | Exact condition. ClinicalTrials.gov matches registered condition phrases case-sensitively. Support is partial. Optional. |
-| `exact_term` | boolean | Exact terms. Search typed drug names and variant text as written, without other names or spellings. Optional. |
-| `facility` | [Reply_Text](#reply_text) | Facility. Facility phrase; ClinicalTrials.gov broadens after zero exact matches. NCI matches exact names. Cannot combine with radius. Optional. |
-| `gene` | [Reply_GeneInput](#reply_geneinput) | Gene symbol/ID. ClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment. Optional. |
-| `has_results` | boolean | Posted results. ClinicalTrials.gov only: require posted source results. Each row carries has_results. Optional. |
-| `id` | [Reply_NctId](#reply_nctid) | NCT ID. ClinicalTrials.gov only: exact ID, combined with other filters. Optional. |
-| `intervention` | list of [Reply_Text](#reply_text) | Intervention. ClinicalTrials.gov only: repeat to join alternatives with OR. Optional. |
-| `keyword` | list of [Reply_Text](#reply_text) | Text; OR. Repeat for ClinicalTrials.gov general text alternatives joined with OR; different filters combine with AND. NCI accepts one keyword. Optional. |
-| `lat` | [Reply_Text](#reply_text) | Latitude. ClinicalTrials.gov only: radius center latitude in degrees. Optional. |
-| `limit` | integer (uint32) | Page size. Headers per page; NCI applies its own lower publisher limit. Optional. |
-| `lon` | [Reply_Text](#reply_text) | Longitude. ClinicalTrials.gov only: radius center longitude in degrees. Optional. |
-| `next_page` | [Reply_Text](#reply_text) | Page token. ClinicalTrials.gov: follow the returned token, selectors and offset unchanged; unbound tokens need a fresh first page. Optional. |
-| `official_title` | [Reply_Text](#reply_text) | Official title text. ClinicalTrials.gov only: search the registry official title field. Optional. |
-| `offset` | integer (uint32) | Rows to skip. Zero-based first row. ClinicalTrials.gov reaches at most 5000 by offset, reading the live registry each time; --next-page goes deeper and keeps pages consistent. Optional. |
-| `phase` | [Reply_TrialPhaseFilter](#reply_trialphasefilter) | Native phase. ClinicalTrials.gov: 1–4, early-1, not-applicable, 1/2, 2/3 or PHASE3-style labels. 1–3 include combined phases. NCI: NA, 0, I, I_II, II, II_III, III, IV. Optional. |
-| `query` | [Reply_Text](#reply_text) | Trial text. ClinicalTrials.gov general text. Total counts its matches. Use --acronym or --official-title to search those fields. Optional. |
-| `sex` | [Reply_TrialSex](#reply_trialsex) | Sex. ClinicalTrials.gov only: registry sex facet. Optional. |
-| `site_count` | boolean | Site count. ClinicalTrials.gov only: instead of rows, the --limit facilities in the most matched trials, read over every page; names counted as registered, never merged. Optional. |
-| `source` | [Reply_TrialSource](#reply_trialsource) | clinicaltrials/nci. Explicit provider; defaults to ClinicalTrials.gov and never falls back. Optional. |
-| `sponsor` | [Reply_Text](#reply_text) | Sponsor. ClinicalTrials.gov only. Lead name by default. Zero hits broaden. Rare lead matches may suggest a spelling. Optional. |
-| `sponsor_role` | [Reply_SponsorRole](#reply_sponsorrole) | Sponsor role. ClinicalTrials.gov only: lead (default) or any, which adds collaborators; needs --sponsor. Optional. |
-| `sponsor_type` | [Reply_SponsorType](#reply_sponsortype) | Funding class. ClinicalTrials.gov only: registry sponsor funding category; use --sponsor for a sponsor name. Optional. |
-| `status` | [Reply_TrialStatusFilter](#reply_trialstatusfilter) | Native status. Exact source status. NCI: Active, Administratively Complete, Approved, Closed to Accrual, Closed to Accrual and Intervention, Complete, INACTIVE, Enrolling by Invitation, Temporarily Closed to Accrual, Temporarily Closed to Accrual and Intervention, Withdrawn. ClinicalTrials.gov uses registry labels. Optional. |
-| `study_type` | [Reply_StudyType](#reply_studytype) | Study type. ClinicalTrials.gov only: exact registry study type. Optional. |
-| `updated_since` | [Reply_PartialDate](#reply_partialdate) | First date. ClinicalTrials.gov only: first included registry update date. Optional. |
-| `updated_until` | [Reply_PartialDate](#reply_partialdate) | Last date. ClinicalTrials.gov only: last included registry update date. Optional. |
-| `variant` | [Reply_Text](#reply_text) | Variant text. ClinicalTrials.gov only: general text or criteria, with other spellings, and the codon with --gene; no eligibility judgment. Optional. |
-| `why_stopped` | [Reply_Text](#reply_text) | Stop words. ClinicalTrials.gov only: keep trials whose registry stop reason contains every word. Each row carries why_stopped. Optional. |
+| `acronym` | [Reply_Text](#reply_text) | Acronym.<br />ClinicalTrials.gov only: search the registry acronym field. Optional. |
+| `age` | integer (uint32) | Age in years.<br />ClinicalTrials.gov only; unstated source bounds count as no limit. Optional. |
+| `arms_for` | [Reply_Text](#reply_text) | Arms.<br />ClinicalTrials.gov only. Exact intervention name or alias, ignoring case. Optional. |
+| `biomarker_code` | [Reply_NcitId](#reply_ncitid) | NCIt code.<br />NCI only: exact biomarker in trial criteria such as C96022 (CD274 Gene, PD-L1). Does not establish positivity or eligibility. Optional. |
+| `biomarker_use` | [Reply_NciBiomarkerUse](#reply_ncibiomarkeruse) | NCI criterion.<br />Filter by NCI's native inclusion or exclusion criterion. Check each result's biomarker entry and reported problems. Optional. |
+| `condition` | list of [Reply_Text](#reply_text) | Disease; NCI needs NCIt.<br />Conditions joined with OR. NCI needs NCIt codes such as C3224 (melanoma); use --condition-id for MONDO or DOID identifiers. Optional. |
+| `condition_id` | [Reply_Curie](#reply_curie) | Condition ID.<br />MyDisease resolves exact MONDO or DOID CURIEs. NCI also takes codes such as NCIT:C3224 (melanoma). Optional. |
+| `count_only` | boolean | Total.<br />Source total only; no returned study rows. Optional. |
+| `country` | list of `"Afghanistan"` or `"Aland Islands"` or `"Albania"` or `"Algeria"` or `"American Samoa"` or `"Andorra"` or `"Angola"` or `"Anguilla"` or `"Antarctica"` or `"Antigua and Barbuda"` or `"Argentina"` or `"Armenia"` or `"Aruba"` or `"Australia"` or `"Austria"` or `"Azerbaijan"` or `"Bahrain"` or `"Bangladesh"` or `"Barbados"` or `"Belarus"` or `"Belgium"` or `"Belize"` or `"Benin"` or `"Bermuda"` or `"Bhutan"` or `"Bolivia"` or `"Bonaire, Saint Eustatius and Saba "` or `"Bosnia and Herzegovina"` or `"Botswana"` or `"Brazil"` or `"Brunei"` or `"Bulgaria"` or `"Burkina Faso"` or `"Burma"` or `"Burundi"` or `"Cabo Verde"` or `"Cambodia"` or `"Cameroon"` or `"Canada"` or `"Cayman Islands"` or `"Central African Republic"` or `"Chad"` or `"Chile"` or `"China"` or `"Christmas Island"` or `"Colombia"` or `"Comoros"` or `"Costa Rica"` or `"Croatia"` or `"Cuba"` or `"Curacao"` or `"Cyprus"` or `"Czechia"` or `"Côte d’Ivoire"` or `"Democratic Republic of the Congo"` or `"Denmark"` or `"Djibouti"` or `"Dominica"` or `"Dominican Republic"` or `"Ecuador"` or `"Egypt"` or `"El Salvador"` or `"Equatorial Guinea"` or `"Eritrea"` or `"Estonia"` or `"Eswatini"` or `"Ethiopia"` or `"Faroe Islands"` or `"Federal Republic of Yugoslavia"` or `"Fiji"` or `"Finland"` or `"France"` or `"French Guiana"` or `"French Polynesia"` or `"French Southern and Antarctic Lands"` or `"Gabon"` or `"Georgia"` or `"Germany"` or `"Ghana"` or `"Gibraltar"` or `"Greece"` or `"Greenland"` or `"Grenada"` or `"Guadeloupe"` or `"Guam"` or `"Guatemala"` or `"Guinea"` or `"Guinea-Bissau"` or `"Guyana"` or `"Haiti"` or `"Holy See"` or `"Honduras"` or `"Hong Kong"` or `"Hungary"` or `"Iceland"` or `"India"` or `"Indonesia"` or `"Iran"` or `"Iraq"` or `"Ireland"` or `"Israel"` or `"Italy"` or `"Jamaica"` or `"Japan"` or `"Jersey"` or `"Jordan"` or `"Kazakhstan"` or `"Kenya"` or `"Kiribati"` or `"Kosovo"` or `"Kuwait"` or `"Kyrgyzstan"` or `"Laos"` or `"Latvia"` or `"Lebanon"` or `"Lesotho"` or `"Liberia"` or `"Libya"` or `"Liechtenstein"` or `"Lithuania"` or `"Luxembourg"` or `"Macau"` or `"Madagascar"` or `"Malawi"` or `"Malaysia"` or `"Maldives"` or `"Mali"` or `"Malta"` or `"Martinique"` or `"Mauritania"` or `"Mauritius"` or `"Mayotte"` or `"Mexico"` or `"Micronesia"` or `"Moldova"` or `"Monaco"` or `"Mongolia"` or `"Montenegro"` or `"Montserrat"` or `"Morocco"` or `"Mozambique"` or `"Namibia"` or `"Nepal"` or `"Netherlands"` or `"Netherlands Antilles"` or `"New Caledonia"` or `"New Zealand"` or `"Nicaragua"` or `"Niger"` or `"Nigeria"` or `"Niue"` or `"North Korea"` or `"North Macedonia"` or `"Northern Mariana Islands"` or `"Norway"` or `"Oman"` or `"Pakistan"` or `"Palestinian Territories"` or `"Panama"` or `"Papua New Guinea"` or `"Paraguay"` or `"Peru"` or `"Philippines"` or `"Poland"` or `"Portugal"` or `"Puerto Rico"` or `"Qatar"` or `"Republic of the Congo"` or `"Reunion"` or `"Romania"` or `"Russia"` or `"Rwanda"` or `"Saint Kitts and Nevis"` or `"Saint Lucia"` or `"Saint Martin"` or `"Saint Vincent and the Grenadines"` or `"Samoa"` or `"San Marino"` or `"Saudi Arabia"` or `"Senegal"` or `"Serbia"` or `"Serbia and Montenegro"` or `"Seychelles"` or `"Sierra Leone"` or `"Singapore"` or `"Slovakia"` or `"Slovenia"` or `"Solomon Islands"` or `"Somalia"` or `"South Africa"` or `"South Korea"` or `"South Sudan"` or `"Spain"` or `"Sri Lanka"` or `"Sudan"` or `"Suriname"` or `"Sweden"` or `"Switzerland"` or `"Syria"` or `"Taiwan"` or `"Tajikistan"` or `"Tanzania"` or `"Thailand"` or `"The Bahamas"` or `"The Gambia"` or `"Timor-Leste"` or `"Togo"` or `"Trinidad and Tobago"` or `"Tunisia"` or `"Turkey (Türkiye)"` or `"Turkmenistan"` or `"Uganda"` or `"Ukraine"` or `"United Arab Emirates"` or `"United Kingdom"` or `"United States"` or `"United States Minor Outlying Islands"` or `"Uruguay"` or `"Uzbekistan"` or `"Vanuatu"` or `"Venezuela"` or `"Vietnam"` or `"Virgin Islands"` or `"Yemen"` or `"Zambia"` or `"Zimbabwe"` | Country label.<br />Exact ClinicalTrials.gov country label; repeat for OR. Trials must list a site in a named country. NCI uses its native country filter. Optional. |
+| `criteria` | [Reply_Text](#reply_text) | Criteria text.<br />ClinicalTrials.gov only: search registry eligibility text with other variant spellings; no eligibility judgment. Optional. |
+| `distance` | [Reply_Text](#reply_text) | Radius.<br />ClinicalTrials.gov only: supply units (mi or km). Optional. |
+| `exact_condition` | boolean | Exact condition.<br />ClinicalTrials.gov matches registered condition phrases case-sensitively. Support is partial. Optional. |
+| `exact_term` | boolean | Exact terms.<br />Search typed drug names and variant text as written, without other names or spellings. Optional. |
+| `facility` | [Reply_Text](#reply_text) | Facility.<br />Facility phrase; ClinicalTrials.gov broadens after zero exact matches. NCI matches exact names. Cannot combine with radius. Optional. |
+| `gene` | [Reply_GeneInput](#reply_geneinput) | Gene symbol/ID.<br />ClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment. Optional. |
+| `has_results` | boolean | Posted results.<br />ClinicalTrials.gov only: require posted source results. Each row carries has_results. Optional. |
+| `id` | [Reply_NctId](#reply_nctid) | NCT ID.<br />ClinicalTrials.gov only: exact ID, combined with other filters. Optional. |
+| `intervention` | list of [Reply_Text](#reply_text) | Intervention.<br />ClinicalTrials.gov only: repeat to join alternatives with OR. Optional. |
+| `keyword` | list of [Reply_Text](#reply_text) | Text; OR.<br />Repeat for ClinicalTrials.gov general text alternatives joined with OR; different filters combine with AND. NCI accepts one keyword. Optional. |
+| `lat` | [Reply_Text](#reply_text) | Latitude.<br />ClinicalTrials.gov only: radius center latitude in degrees. Optional. |
+| `limit` | integer (uint32) | Page size.<br />Headers per page; NCI applies its own lower publisher limit. Optional. |
+| `lon` | [Reply_Text](#reply_text) | Longitude.<br />ClinicalTrials.gov only: radius center longitude in degrees. Optional. |
+| `next_page` | [Reply_Text](#reply_text) | Page token.<br />ClinicalTrials.gov: follow the returned token, selectors and offset unchanged; unbound tokens need a fresh first page. Optional. |
+| `official_title` | [Reply_Text](#reply_text) | Official title text.<br />ClinicalTrials.gov only: search the registry official title field. Optional. |
+| `offset` | integer (uint32) | Rows to skip.<br />Zero-based first row. ClinicalTrials.gov reaches at most 5000 by offset, reading the live registry each time; --next-page goes deeper and keeps pages consistent. Optional. |
+| `phase` | [Reply_TrialPhaseFilter](#reply_trialphasefilter) | Native phase.<br />ClinicalTrials.gov: 1–4, early-1, not-applicable, 1/2, 2/3 or PHASE3-style labels. 1–3 include combined phases. NCI: NA, 0, I, I_II, II, II_III, III, IV. Optional. |
+| `query` | [Reply_Text](#reply_text) | Trial text.<br />ClinicalTrials.gov general text. Total counts its matches. Use --acronym or --official-title to search those fields. Optional. |
+| `sex` | [Reply_TrialSex](#reply_trialsex) | Sex.<br />ClinicalTrials.gov only: registry sex facet. Optional. |
+| `site_count` | boolean | Site count.<br />ClinicalTrials.gov only: instead of rows, the --limit facilities in the most matched trials, read over every page; names counted as registered, never merged. Optional. |
+| `source` | [Reply_TrialSource](#reply_trialsource) | clinicaltrials/nci.<br />Explicit provider; defaults to ClinicalTrials.gov and never falls back. Optional. |
+| `sponsor` | [Reply_Text](#reply_text) | Sponsor.<br />ClinicalTrials.gov only. Lead name by default. Zero hits broaden. Rare lead matches may suggest a spelling. Optional. |
+| `sponsor_role` | [Reply_SponsorRole](#reply_sponsorrole) | Sponsor role.<br />ClinicalTrials.gov only: lead (default) or any, which adds collaborators; needs --sponsor. Optional. |
+| `sponsor_type` | [Reply_SponsorType](#reply_sponsortype) | Funding class.<br />ClinicalTrials.gov only: registry sponsor funding category; use --sponsor for a sponsor name. Optional. |
+| `status` | [Reply_TrialStatusFilter](#reply_trialstatusfilter) | Native status.<br />Exact source status. NCI: Active, Administratively Complete, Approved, Closed to Accrual, Closed to Accrual and Intervention, Complete, INACTIVE, Enrolling by Invitation, Temporarily Closed to Accrual, Temporarily Closed to Accrual and Intervention, Withdrawn. ClinicalTrials.gov uses registry labels. Optional. |
+| `study_type` | [Reply_StudyType](#reply_studytype) | Study type.<br />ClinicalTrials.gov only: exact registry study type. Optional. |
+| `updated_since` | [Reply_PartialDate](#reply_partialdate) | First date.<br />ClinicalTrials.gov only: first included registry update date. Optional. |
+| `updated_until` | [Reply_PartialDate](#reply_partialdate) | Last date.<br />ClinicalTrials.gov only: last included registry update date. Optional. |
+| `variant` | [Reply_Text](#reply_text) | Variant text.<br />ClinicalTrials.gov only: general text or criteria, with other spellings, and the codon with --gene; no eligibility judgment. Optional. |
+| `why_stopped` | [Reply_Text](#reply_text) | Stop words.<br />ClinicalTrials.gov only: keep trials whose registry stop reason contains every word. Each row carries why_stopped. Optional. |
 
 ### Reply_TrialSection
 
@@ -5330,12 +5330,12 @@ CIViC molecular profiles with their original membership and separate source clai
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `allele_profiles` | list of [Reply_CivicProfileName](#reply_civicprofilename) | Every profile holding the joined allele, in the order `profiles` pages, when more than one does; the section offset N opens entry N with its claims. Optional. |
-| `near` | list of [Reply_VariantGet](#reply_variantget) | When no CIViC profile has the input's name, gets for the profiles whose names start with it; offered as next steps, never read in its place (1252). Optional. |
+| `allele_profiles` | list of [Reply_CivicProfileName](#reply_civicprofilename) | Every profile holding the joined allele, in the order `profiles` pages, when more than<br />one does; the section offset N opens entry N with its claims. Optional. |
+| `near` | list of [Reply_VariantGet](#reply_variantget) | When no CIViC profile has the input's name, gets for the profiles whose names start with<br />it; offered as next steps, never read in its place (1252). Optional. |
 | `near_total` | integer (uint64) | CIViC profile names `near` was chosen from; more than its length means the list was cut. Optional. |
 | `next` | [Reply_VariantGet](#reply_variantget) or null | Continue this section without changing the input or source selectors. Optional. |
 | `page` | [Reply_PageInfo](#reply_pageinfo) | Disclosure bounds for this section. |
-| `profiles` | list of [Reply_CivicProfile_VariantGet](#reply_civicprofile_variantget) | Source profiles; on an allele join, single-variant profiles come first and the rest keep native order. Name candidates carry no attached statements. Optional. |
+| `profiles` | list of [Reply_CivicProfile_VariantGet](#reply_civicprofile_variantget) | Source profiles; on an allele join, single-variant profiles come first and the rest<br />keep native order. Name candidates carry no attached statements. Optional. |
 | `total` | integer (uint64) | Rows in the whole section, equal to `page.total`; the count to report (1026). Optional. |
 
 ### Reply_VariantComponent
@@ -5382,24 +5382,24 @@ Read an rsID, CAid, clinvar:N, ClinVar accession, reference-qualified HGVS or VC
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `build` | [Reply_Build](#reply_build) or null | Assembly MyVariant identity assembly defaults to GRCh38; chromosome genomic HGVS requires an explicit build. Optional. |
-| `civic_cursor` | [Reply_Text](#reply_text) or null | Cursor Native CIViC cursor, retained unchanged. Only with section civic or all. Optional. |
-| `civic_kind` | [Reply_CivicClaimKind](#reply_civicclaimkind) or null | Claims Native CIViC claim collection within the selected profile. Only with section civic or all. Optional. |
+| `build` | [Reply_Build](#reply_build) or null | Assembly<br />MyVariant identity assembly defaults to GRCh38; chromosome genomic HGVS requires an explicit build. Optional. |
+| `civic_cursor` | [Reply_Text](#reply_text) or null | Cursor<br />Native CIViC cursor, retained unchanged. Only with section civic or all. Optional. |
+| `civic_kind` | [Reply_CivicClaimKind](#reply_civicclaimkind) or null | Claims<br />Native CIViC claim collection within the selected profile. Only with section civic or all. Optional. |
 | `civic_profile` | integer or null | Selected CIViC molecular profile for native claim paging. Only with section civic or all. Optional. |
-| `clinvar_kind` | [Reply_ClinvarRecordKind](#reply_clinvarrecordkind) or null | Kind ClinVar record kind: vcv, rcv or scv (one row per submission per classification area); the section total counts only that kind. Only with section clinvar or all. Optional. |
-| `disease` | [Reply_Text](#reply_text) or null | Disease CIViC disease name text; CIViC matches it natively against evidence and assertion diseases. Only with section civic or all. Optional. |
-| `drug` | [Reply_Text](#reply_text) or null | Drug CIViC therapy name text; CIViC matches it natively against evidence and assertion therapies. Only with section civic or all. Optional. |
-| `evidence_level` | list of [Reply_CivicEvidenceLevel](#reply_civicevidencelevel) | A–E Native CIViC evidence levels; repeat to include several levels. Only with --source civic on get drug, and the civic section on get variant. Optional. |
-| `evidence_significance` | [Reply_CivicEvidenceSignificance](#reply_civicevidencesignificance) or null | Significance Native CIViC evidence significance, such as resistance or sensitivityresponse. Only with --source civic on get drug, and the civic section on get variant. Optional. |
-| `evidence_status` | [Reply_CivicEvidenceStatus](#reply_civicevidencestatus) or null | Status Defaults to accepted and submitted. Also filters assertions. Only with --source civic on get drug, and the civic section on get variant. Optional. |
+| `clinvar_kind` | [Reply_ClinvarRecordKind](#reply_clinvarrecordkind) or null | Kind<br />ClinVar record kind: vcv, rcv or scv (one row per submission per classification area); the section total counts only that kind. Only with section clinvar or all. Optional. |
+| `disease` | [Reply_Text](#reply_text) or null | Disease<br />CIViC disease name text; CIViC matches it natively against evidence and assertion diseases. Only with section civic or all. Optional. |
+| `drug` | [Reply_Text](#reply_text) or null | Drug<br />CIViC therapy name text; CIViC matches it natively against evidence and assertion therapies. Only with section civic or all. Optional. |
+| `evidence_level` | list of [Reply_CivicEvidenceLevel](#reply_civicevidencelevel) | A–E<br />Native CIViC evidence levels; repeat to include several levels.<br />Only with --source civic on get drug, and the civic section on get variant. Optional. |
+| `evidence_significance` | [Reply_CivicEvidenceSignificance](#reply_civicevidencesignificance) or null | Significance<br />Native CIViC evidence significance, such as resistance or sensitivityresponse.<br />Only with --source civic on get drug, and the civic section on get variant. Optional. |
+| `evidence_status` | [Reply_CivicEvidenceStatus](#reply_civicevidencestatus) or null | Status<br />Defaults to accepted and submitted. Also filters assertions.<br />Only with --source civic on get drug, and the civic section on get variant. Optional. |
 | `input` | [Reply_VariantGetLookupInput](#reply_variantgetlookupinput) | Variant ID, RCV/SCV, or gene and protein. With civic alone, use a CIViC profile ID or exact name. |
 | `limit` | integer (uint32) | Candidate rows per page. Optional. |
 | `offset` | integer (uint32) | Candidate rows to skip in source order. Optional. |
-| `resolver` | [Reply_VariantResolver](#reply_variantresolver) | Resolver. Resolver for reference-qualified notation; never repairs the input locally. Optional. |
+| `resolver` | [Reply_VariantResolver](#reply_variantresolver) | Resolver.<br />Resolver for reference-qualified notation; never repairs the input locally. Optional. |
 | `section` | list of [Reply_VariantSection](#reply_variantsection) | Named source sections; omitted by default. Each calls its own source. all keeps bounded pages and source skips; it never enables a missing key. Optional. |
 | `section_limit` | integer (uint32) | Rows per named source section page; omitted uses the native source default. Optional. |
 | `section_offset` | integer (uint32) | Source rows to skip independently of identity candidate paging. Optional. |
-| `tumor_type` | [Reply_Text](#reply_text) or null | Tumor Explicit tumor context for keyed OncoKB annotation. Optional. |
+| `tumor_type` | [Reply_Text](#reply_text) or null | Tumor<br />Explicit tumor context for keyed OncoKB annotation. Optional. |
 
 ### Reply_VariantGetLookupInput
 
@@ -5615,7 +5615,7 @@ Why article text was withheld, with a public reading destination.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `reason` | [Reply_Reason](#reply_reason) | `disabled` when the use policy refuses the record's text; `unavailable` when its license could not be checked, so body text was left out. |
+| `reason` | [Reply_Reason](#reply_reason) | `disabled` when the use policy refuses the record's text; `unavailable`<br />when its license could not be checked, so body text was left out. |
 | `url` | [Reply_Text](#reply_text) or null | Public record where the caller can read the paper. Optional. |
 
 ### Reply_WithUnit_FiniteNumber_Text

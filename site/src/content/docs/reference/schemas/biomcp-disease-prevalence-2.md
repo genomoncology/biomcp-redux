@@ -76,7 +76,7 @@ One Orphanet epidemiology estimate exactly as Orphadata publishes it.
 | `qualification` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Whether the publisher gives a value and class, a class only, or counted cases or families. Optional. |
 | `source` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Publisher source text, such as `15108197[PMID]` or `[EXPERT]`. Optional. |
 | `validation` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Publisher validation status. Optional. |
-| `value` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Publisher mean value as written: per 100,000 people for a value-and-class estimate, a count for cases or families. Omitted for a class-only estimate, where the file writes 0.0. Optional. |
+| `value` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Publisher mean value as written: per 100,000 people for a value-and-class estimate, a count for<br />cases or families. Omitted for a class-only estimate, where the file writes 0.0. Optional. |
 
 </details>
 

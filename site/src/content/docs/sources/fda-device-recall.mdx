@@ -1,9 +1,9 @@
 ---
-title: FDA medical device recall (fda-device-recall)
-description: "How BioMCP 1.0.0 uses FDA medical device recall: what it reads, an
+title: FDA device recalls (fda-device-recall)
+description: "How BioMCP 1.0.0 uses FDA device recalls: what it reads, an
   example, the key, the use group, terms and limits."
-goal: Find what BioMCP reads from FDA medical device recall, which commands
-  reach it, its key, its terms and its limits.
+goal: Find what BioMCP reads from FDA device recalls, which commands reach it,
+  its key, its terms and its limits.
 reader: A BioMCP user checking one data source
 sidebar:
   label: fda-device-recall
@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 import Example from '../../../components/Example.astro';
 
-FDA medical device recall is a BioMCP source. Replies name it `fda-device-recall`, and so do `--source` and `--disable-sources`.
+BioMCP reads FDA device recall records through openFDA. Replies name it `fda-device-recall`, and so do `--source` and `--disable-sources`.
 
 | Field | Value |
 | --- | --- |
@@ -21,7 +21,7 @@ FDA medical device recall is a BioMCP source. Replies name it `fda-device-recall
 | Use group | `open` |
 | Terms | openFDA terms and license; third-party exceptions |
 | Terms page | [https://open.fda.gov/terms/](https://open.fda.gov/terms/) |
-| Key | None. |
+| Key | Optional; raises the rate limit. Set it with `biomcp key set openfda` or the environment variable `OPENFDA_API_KEY`. See [`help key openfda`](/reference/commands/help-key-openfda/). |
 
 ## Example
 
@@ -53,7 +53,7 @@ Pick this source with `--source fda-device-recall` on these commands:
 
 ## Limits
 
-Check the publisher terms above and the source notices in each reply. Availability and returned content can change.
+The recall record preserves the FDA wording and scope.
 
 ## Turn it off
 
@@ -61,4 +61,4 @@ Leave this source out of one command with `--disable-sources fda-device-recall`,
 
 ## Next
 
-The task guide for FDA medical device recall is [Data sources and their terms](/sources/). [Data sources](/sources/) lists every source.
+The task guide for FDA device recalls is [Look up drugs, labels, safety reports and pharmacogenomics](/drugs-and-safety/). [Data sources](/sources/) lists every source.

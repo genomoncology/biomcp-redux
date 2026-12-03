@@ -28,7 +28,7 @@ One medicine's listings on the WHO Model List of Essential Medicines, read from 
 | --- | --- | --- |
 | `hint` | [Reply_Text](/reference/schemas/types/#reply_text) or null | What the eEML is and is not: WHO says the PDF lists are the binding versions. Optional. |
 | `identity` | [Reply_DrugHeader](/reference/schemas/types/#reply_drugheader) | The eEML medicine: its eEML number, name and page. |
-| `listings` | [Reply_Section_DrugRecords_DrugEssentialMedicineListing](#reply_section_drugrecords_drugessentialmedicinelisting) | One listing per eEML recommendation (one indication each), in eEML number order; empty when the eEML names the medicine but lists it for nothing. |
+| `listings` | [Reply_Section_DrugRecords_DrugEssentialMedicineListing](#reply_section_drugrecords_drugessentialmedicinelisting) | One listing per eEML recommendation (one indication each), in eEML number order; empty<br />when the eEML names the medicine but lists it for nothing. |
 
 ### Other types in this reply
 
@@ -58,13 +58,13 @@ One eEML recommendation: the medicine's listing for one indication.
 | `alternatives` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Therapeutic alternatives the listing names (the Model List's square box). Optional. |
 | `atc` | list of [Reply_Text](/reference/schemas/types/#reply_text) | ATC codes of the listed medicine. Optional. |
 | `children` | boolean or null | Whether the listing is also on the EML for children (EMLc). Optional. |
-| `committee` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The Expert Committee's recommendation text; omitted when it repeats the listing before it. The background and evidence summaries are on the listing's page. Optional. |
+| `committee` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The Expert Committee's recommendation text; omitted when it repeats the listing before<br />it. The background and evidence summaries are on the listing's page. Optional. |
 | `decisions` | list of [Reply_DrugEssentialMedicineDecision](#reply_drugessentialmedicinedecision) | Each distinct Expert Committee decision on this listing, latest first, as the eEML gives them. Optional. |
 | `formulations` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Listed formulations and strengths. Optional. |
 | `icd11` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The indication's ICD-11 code. Optional. |
 | `id` | [Reply_Text](/reference/schemas/types/#reply_text) | eEML recommendation number. |
 | `indication` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Indication, as the eEML names it. Optional. |
-| `list` | [Reply_Text](/reference/schemas/types/#reply_text) or null | `core` or `complementary`: which part of the Model List holds this listing; any other eEML value as published. Optional. |
+| `list` | [Reply_Text](/reference/schemas/types/#reply_text) or null | `core` or `complementary`: which part of the Model List holds this listing; any other<br />eEML value as published. Optional. |
 | `section` | [Reply_Text](/reference/schemas/types/#reply_text) or null | EML section, numbered as the Model List numbers it. Optional. |
 | `status` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The eEML's status for this indication, as published, such as `AddedToEml`. Optional. |
 | `url` | [Reply_Text](/reference/schemas/types/#reply_text) | The recommendation's eEML page. |

@@ -8,7 +8,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-Every BioMCP 1.0.0 reply is one JSON object. Data replies carry `schema`, `status`, `query`, `result`, `sources` and `next`, and pages add `page`. Errors carry `schema` `biomcp.error/5`, `status` and `error`. The values below come from the reply schemas; `biomcp schema ID` prints a full schema. [Results](/results/) explains how to read them.
+Every BioMCP 1.0.0 reply is one JSON object. Data replies carry `schema`, `status`, `query`, `result`, and `sources`. Pages can add `page`. Replies include `next` when a follow-up command is available. Errors carry `schema` `biomcp.error/5`, `status` and `error`. The values below come from the reply schemas; `biomcp schema ID` prints a full schema. [Results](/results/) explains how to read them.
 
 ## status
 
@@ -17,7 +17,7 @@ Overall command outcome. Values: `complete`, `partial`, `absent`, `failed`. Erro
 | Status | Meaning | Exit code |
 | --- | --- | --- |
 | `complete` | Every source the command needed answered. | 0 |
-| `partial` | Some sources answered and others failed, or a value a source sent failed its check (`problems`). Read `sources`. | 0 |
+| `partial` | The reply contains a result but some requested data was unavailable or incomplete. Read `sources` and `problems` independently. A `complete` reply can also contain problems. | 0 |
 | `absent` | The sources answered and found no record for the input. | 1 |
 | `failed` | No source the command needed answered. Each one failed or was skipped. | 4 |
 

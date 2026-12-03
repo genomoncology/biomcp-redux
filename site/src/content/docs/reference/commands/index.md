@@ -124,7 +124,7 @@ BioMCP has 252 commands. They are grouped below by [entity](/reference/entities/
 
 | Command | Description |
 | --- | --- |
-| [`biomcp search phenotype`](/reference/commands/search-phenotype/) | Finds Human Phenotype Ontology (HP) terms by text in HPO or Monarch. |
+| [`biomcp search phenotype`](/reference/commands/search-phenotype/) | Searches Monarch for Human Phenotype Ontology (HP) terms by text. |
 | [`biomcp get phenotype`](/reference/commands/get-phenotype/) | Reads one HP term from HPO or Monarch, and optionally its synonyms, links, related diseases or genes. |
 
 ## protein

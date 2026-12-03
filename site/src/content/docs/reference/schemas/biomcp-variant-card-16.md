@@ -37,27 +37,27 @@ Variant request with any assembly default that changed the source request.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `build` | [Reply_Build](/reference/schemas/types/#reply_build) or null | Assembly MyVariant identity assembly defaults to GRCh38; chromosome genomic HGVS requires an explicit build. Optional. |
+| `build` | [Reply_Build](/reference/schemas/types/#reply_build) or null | Assembly<br />MyVariant identity assembly defaults to GRCh38; chromosome genomic HGVS requires an explicit build. Optional. |
 | `build_defaulted` | boolean or null | True when BioMCP selected the echoed assembly for MyVariant. Optional. |
-| `civic_cursor` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Cursor Native CIViC cursor, retained unchanged. Only with section civic or all. Optional. |
-| `civic_kind` | [Reply_CivicClaimKind](/reference/schemas/types/#reply_civicclaimkind) or null | Claims Native CIViC claim collection within the selected profile. Only with section civic or all. Optional. |
+| `civic_cursor` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Cursor<br />Native CIViC cursor, retained unchanged. Only with section civic or all. Optional. |
+| `civic_kind` | [Reply_CivicClaimKind](/reference/schemas/types/#reply_civicclaimkind) or null | Claims<br />Native CIViC claim collection within the selected profile. Only with section civic or all. Optional. |
 | `civic_profile` | integer or null | Selected CIViC molecular profile for native claim paging. Only with section civic or all. Optional. |
-| `clinvar_kind` | [Reply_ClinvarRecordKind](/reference/schemas/types/#reply_clinvarrecordkind) or null | Kind ClinVar record kind: vcv, rcv or scv (one row per submission per classification area); the section total counts only that kind. Only with section clinvar or all. Optional. |
+| `clinvar_kind` | [Reply_ClinvarRecordKind](/reference/schemas/types/#reply_clinvarrecordkind) or null | Kind<br />ClinVar record kind: vcv, rcv or scv (one row per submission per classification area); the section total counts only that kind. Only with section clinvar or all. Optional. |
 | `dataset` | string or null | Population lookup scope as dataset selector/release. Optional. |
-| `disease` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Disease CIViC disease name text; CIViC matches it natively against evidence and assertion diseases. Only with section civic or all. Optional. |
-| `drug` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Drug CIViC therapy name text; CIViC matches it natively against evidence and assertion therapies. Only with section civic or all. Optional. |
-| `evidence_level` | list of [Reply_CivicEvidenceLevel](/reference/schemas/types/#reply_civicevidencelevel) | A–E Native CIViC evidence levels; repeat to include several levels. Only with --source civic on get drug, and the civic section on get variant. Optional. |
-| `evidence_significance` | [Reply_CivicEvidenceSignificance](/reference/schemas/types/#reply_civicevidencesignificance) or null | Significance Native CIViC evidence significance, such as resistance or sensitivityresponse. Only with --source civic on get drug, and the civic section on get variant. Optional. |
-| `evidence_status` | [Reply_CivicEvidenceStatus](/reference/schemas/types/#reply_civicevidencestatus) or null | Status Defaults to accepted and submitted. Also filters assertions. Only with --source civic on get drug, and the civic section on get variant. Optional. |
+| `disease` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Disease<br />CIViC disease name text; CIViC matches it natively against evidence and assertion diseases. Only with section civic or all. Optional. |
+| `drug` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Drug<br />CIViC therapy name text; CIViC matches it natively against evidence and assertion therapies. Only with section civic or all. Optional. |
+| `evidence_level` | list of [Reply_CivicEvidenceLevel](/reference/schemas/types/#reply_civicevidencelevel) | A–E<br />Native CIViC evidence levels; repeat to include several levels.<br />Only with --source civic on get drug, and the civic section on get variant. Optional. |
+| `evidence_significance` | [Reply_CivicEvidenceSignificance](/reference/schemas/types/#reply_civicevidencesignificance) or null | Significance<br />Native CIViC evidence significance, such as resistance or sensitivityresponse.<br />Only with --source civic on get drug, and the civic section on get variant. Optional. |
+| `evidence_status` | [Reply_CivicEvidenceStatus](/reference/schemas/types/#reply_civicevidencestatus) or null | Status<br />Defaults to accepted and submitted. Also filters assertions.<br />Only with --source civic on get drug, and the civic section on get variant. Optional. |
 | `input` | [Reply_VariantGetLookupInput](/reference/schemas/types/#reply_variantgetlookupinput) | Variant ID, RCV/SCV, or gene and protein. With civic alone, use a CIViC profile ID or exact name. |
 | `limit` | integer (uint32) | Candidate rows per page. Optional. |
 | `myvariant_index` | [Reply_Build](/reference/schemas/types/#reply_build) or null | MyVariant index used when it differs from the explicitly requested build. Optional. |
 | `offset` | integer (uint32) | Candidate rows to skip in source order. Optional. |
-| `resolver` | [Reply_VariantResolver](/reference/schemas/types/#reply_variantresolver) | Resolver. Resolver for reference-qualified notation; never repairs the input locally. Optional. |
+| `resolver` | [Reply_VariantResolver](/reference/schemas/types/#reply_variantresolver) | Resolver.<br />Resolver for reference-qualified notation; never repairs the input locally. Optional. |
 | `section` | list of [Reply_VariantSection](/reference/schemas/types/#reply_variantsection) | Named source sections; omitted by default. Each calls its own source. all keeps bounded pages and source skips; it never enables a missing key. Optional. |
 | `section_limit` | integer (uint32) | Rows per named source section page; omitted uses the native source default. Optional. |
 | `section_offset` | integer (uint32) | Source rows to skip independently of identity candidate paging. Optional. |
-| `tumor_type` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Tumor Explicit tumor context for keyed OncoKB annotation. Optional. |
+| `tumor_type` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Tumor<br />Explicit tumor context for keyed OncoKB annotation. Optional. |
 
 ## Next
 

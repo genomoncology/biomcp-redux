@@ -40,7 +40,7 @@ Literal author name query and native window; positional text maps to query.
 | `offset` | integer (uint32) | Native offset. Optional. |
 | `pool` | [Reply_Text](/reference/schemas/types/#reply_text) | Retained page identity. Optional. |
 | `query` | string | Literal query from the positional argument. |
-| `source` | [Reply_AuthorSearchSource](#reply_authorsearchsource) | Source; auto uses PubMed if Semantic Scholar is off. PubMed accepts names or topics and returns unresolved names on papers. Optional. |
+| `source` | [Reply_AuthorSearchSource](#reply_authorsearchsource) | Source; auto uses PubMed if Semantic Scholar is off.<br />PubMed accepts names or topics and returns unresolved names on papers. Optional. |
 
 ### Other types in this reply
 

@@ -39,7 +39,7 @@ Page the citing or referenced PubMed papers of one checked PMID.
 | `offset` | integer (uint32) | Number of pool items to skip. Optional. |
 | `pmid` | [Reply_ArticleInput](/reference/schemas/types/#reply_articleinput) | PMID, PMC or DOI; iCite accepts only a PMID. |
 | `pool` | [Reply_Text](/reference/schemas/types/#reply_text) | Fixed snapshot from an earlier page. Optional. |
-| `source` | [Reply_EdgeSource](#reply_edgesource) | Graph provider; iCite remains the default. iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Optional. |
+| `source` | [Reply_EdgeSource](#reply_edgesource) | Graph provider; iCite remains the default.<br />iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Optional. |
 
 ### Other types in this reply
 

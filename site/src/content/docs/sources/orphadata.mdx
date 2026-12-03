@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 import Example from '../../../components/Example.astro';
 
-Orphadata is a BioMCP source. Replies name it `orphadata`, and so do `--source` and `--disable-sources`.
+Read Orphanet disorder records and prevalence. A [bundle](/local-data/) is a local copy of the source that `biomcp sync orphadata` downloads. Replies name it `orphadata`, and so do `--source` and `--disable-sources`.
 
 | Field | Value |
 | --- | --- |
@@ -22,6 +22,7 @@ Orphadata is a BioMCP source. Replies name it `orphadata`, and so do `--source` 
 | Terms | CC BY 4.0; cite Orphadata. BioMCP uses Orphanet/Orphadata data; its results may not truly reflect that data, and Orphanet is not responsible for their quality |
 | Terms page | [https://www.orphadata.com/legal-notice/](https://www.orphadata.com/legal-notice/) |
 | Key | None. |
+| Local bundle | [`biomcp sync orphadata`](/reference/commands/sync/#arguments) |
 
 ## Example
 
@@ -52,7 +53,7 @@ Pick this source with `--source orphadata` on these commands:
 
 ## Limits
 
-Check the publisher terms above and the source notices in each reply. Availability and returned content can change.
+Sync an up-to-date copy before reading when the stored copy needs refresh.
 
 ## Turn it off
 
@@ -60,4 +61,4 @@ Leave this source out of one command with `--disable-sources orphadata`, or add 
 
 ## Next
 
-The task guide for Orphadata is [Data sources and their terms](/sources/). [Data sources](/sources/) lists every source.
+The task guide for Orphadata is [Look up diseases, phenotypes and GWAS associations](/diseases-and-phenotypes/). [Data sources](/sources/) lists every source.

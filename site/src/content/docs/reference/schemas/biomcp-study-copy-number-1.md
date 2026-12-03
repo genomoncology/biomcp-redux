@@ -27,8 +27,8 @@ cBioPortal's own sample counts for one gene's amplification and deep-deletion ca
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `acquired` | integer or null | Source acquisition time. Optional. |
-| `amplified` | integer (uint32) | cBioPortal's `numberOfSamplesWithAlterationInGene` for call 2, high-level amplification; 0 when cBioPortal omits it, as it does when no sample has the call. |
-| `deep_deleted` | integer (uint32) | cBioPortal's `numberOfSamplesWithAlterationInGene` for call -2, deep (homozygous) deletion; 0 when cBioPortal omits it, as it does when no sample has the call. |
+| `amplified` | integer (uint32) | cBioPortal's `numberOfSamplesWithAlterationInGene` for call 2, high-level amplification;<br />0 when cBioPortal omits it, as it does when no sample has the call. |
+| `deep_deleted` | integer (uint32) | cBioPortal's `numberOfSamplesWithAlterationInGene` for call -2, deep (homozygous) deletion;<br />0 when cBioPortal omits it, as it does when no sample has the call. |
 | `entrez_gene_id` | [Reply_NcbiGeneId](/reference/schemas/types/#reply_ncbigeneid) | Exact cBioPortal gene identifier. |
 | `molecular_profile_id` | [Reply_StudyProfileId](/reference/schemas/types/#reply_studyprofileid) | Selected discrete copy-number profile, including an automatically chosen default. |
 | `number_of_samples` | integer (uint32) | cBioPortal's `numberOfSamples`: samples in the profile. |

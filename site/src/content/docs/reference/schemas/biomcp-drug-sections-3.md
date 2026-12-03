@@ -71,7 +71,7 @@ Interactions without the identity.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `hint` | [Reply_Text](/reference/schemas/types/#reply_text) or null | What DDInter's files hold: a level per listed pair and no management text; and, for a partner, whether DDInter names that drug at all. Optional. |
+| `hint` | [Reply_Text](/reference/schemas/types/#reply_text) or null | What DDInter's files hold: a level per listed pair and no management text; and, for a<br />partner, whether DDInter names that drug at all. Optional. |
 | `interactions` | [Reply_Section_DrugRecords_DrugInteractionClaim](/reference/schemas/types/#reply_section_drugrecords_druginteractionclaim) | Existing typed section state, preserving empty, unavailable and skipped outcomes. |
 | `levels` | list of [Reply_DrugLevelCount](/reference/schemas/types/#reply_druglevelcount) | Pairs per DDInter level across every listed pair, not only this page; most severe first. Optional. |
 | `partners` | list of [Reply_DrugHeader](/reference/schemas/types/#reply_drugheader) | DDInter identities the requested partner names; empty when DDInter's files name no such drug. Optional. |

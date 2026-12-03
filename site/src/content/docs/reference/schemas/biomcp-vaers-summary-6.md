@@ -34,7 +34,7 @@ Bounded page of one independent native vaccine summary table.
 | `measures` | list of map of string | Source measure definitions, including original names and codes. Optional. |
 | `notices` | list of [Reply_VaersNotice](#reply_vaersnotice) | Applied native messages, evaluated caveats and footnotes. Optional. |
 | `report_total` | string | Native report-total message, separate from the footer aggregation. |
-| `rows` | list of [Reply_VaersRow](#reply_vaersrow) | Native row order, or the whole table ordered by native count with --sort reports, with local paging. Optional. |
+| `rows` | list of [Reply_VaersRow](#reply_vaersrow) | Native row order, or the whole table ordered by native count with --sort reports, with<br />local paging. Optional. |
 | `scope` | [Reply_VaersScope](#reply_vaersscope) | Native fixed State / Territory selection. |
 | `vaccine` | map of string | Native selected vaccine attributes. |
 

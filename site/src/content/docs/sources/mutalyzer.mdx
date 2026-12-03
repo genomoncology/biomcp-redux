@@ -35,6 +35,13 @@ Pick this source with `--source mutalyzer` on these commands:
 | --- | --- |
 | [`biomcp variant normalize`](/reference/commands/variant-normalize/) | Sends an HGVS variant name to the ClinGen Allele Registry, Mutalyzer or VariantValidator to check and normalize it. |
 
+These commands read Mutalyzer as part of their reply. They do not take `--source mutalyzer`:
+
+| Command | Description |
+| --- | --- |
+| [`biomcp get variant`](/reference/commands/get-variant/) | Reads a variant by rsID, ClinVar ID, ClinGen allele ID or HGVS, and optionally sections such as ClinVar or population. |
+| [`biomcp variant population`](/reference/commands/variant-population/) | Lists gnomAD population frequency details for one variant. |
+
 ## Limits
 
 Mutalyzer checks HGVS syntax against a reference sequence. It does not report clinical meaning.

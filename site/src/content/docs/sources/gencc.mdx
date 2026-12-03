@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 import Example from '../../../components/Example.astro';
 
-GenCC is a BioMCP source. Replies name it `gencc`, and so do `--source` and `--disable-sources`.
+Read GenCC gene–disease submissions in the gencc section of a gene. A [bundle](/local-data/) is a local copy of the source that `biomcp sync gencc` downloads. Replies name it `gencc`, and so do `--source` and `--disable-sources`.
 
 | Field | Value |
 | --- | --- |
@@ -22,6 +22,7 @@ GenCC is a BioMCP source. Replies name it `gencc`, and so do `--source` and `--d
 | Terms | CC0 1.0 |
 | Terms page | [https://thegencc.org/download](https://thegencc.org/download) |
 | Key | None. |
+| Local bundle | [`biomcp sync gencc`](/reference/commands/sync/#arguments) |
 
 ## Example
 
@@ -50,9 +51,15 @@ Pick this source with `--source gencc` on these commands:
 | --- | --- |
 | [`biomcp get disease`](/reference/commands/get-disease/) | Reads one disease concept or SEER cancer site, and optionally a section such as its genes or incidence. |
 
+These commands read GenCC as part of their reply. They do not take `--source gencc`:
+
+| Command | Description |
+| --- | --- |
+| [`biomcp get gene`](/reference/commands/get-gene/) | Reads one to twenty human genes, in the order you give, and optionally sections such as constraint or expression. |
+
 ## Limits
 
-Check the publisher terms above and the source notices in each reply. Availability and returned content can change.
+Sync an up-to-date copy before reading when the stored copy needs refresh.
 
 ## Turn it off
 
@@ -60,4 +67,4 @@ Leave this source out of one command with `--disable-sources gencc`, or add `"ge
 
 ## Next
 
-The task guide for GenCC is [Data sources and their terms](/sources/). [Data sources](/sources/) lists every source.
+The task guide for GenCC is [Look up genes, proteins and pathways](/genes-and-proteins/). [Data sources](/sources/) lists every source.

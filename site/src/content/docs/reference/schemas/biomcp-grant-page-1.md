@@ -57,14 +57,14 @@ One NIH award, or one component of a multi-part award, for one fiscal year.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `activity` | [Reply_Text](/reference/schemas/types/#reply_text) or null | NIH activity code, such as R01, R35 or P50. Optional. |
-| `award_amount` | integer or null | This fiscal year's total cost in US dollars, direct plus indirect, as RePORTER states it. A parent row's amount already includes its components' amounts. Optional. |
+| `award_amount` | integer or null | This fiscal year's total cost in US dollars, direct plus indirect, as RePORTER states it.<br />A parent row's amount already includes its components' amounts. Optional. |
 | `core_project` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Core project number shared by every year of the project, such as P50CA265826. Optional. |
 | `end` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Project end date. Optional. |
 | `fiscal_year` | integer (uint32) | NIH fiscal year of this award. |
 | `institute` | [Reply_GrantInstitute](#reply_grantinstitute) or null | Administering NIH institute or center. Optional. |
 | `investigators` | list of [Reply_GrantInvestigator](#reply_grantinvestigator) | Principal investigators as RePORTER names them. Optional. |
 | `organization` | [Reply_GrantOrganization](#reply_grantorganization) or null | Funded organization. Optional. |
-| `project` | [Reply_Text](/reference/schemas/types/#reply_text) | Full NIH project number for this year, such as 5P50CA265826-04; a parent and its components share it. |
+| `project` | [Reply_Text](/reference/schemas/types/#reply_text) | Full NIH project number for this year, such as 5P50CA265826-04; a parent and its<br />components share it. |
 | `start` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Project start date. Optional. |
 | `subproject` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Component ID within a multi-part award; absent on the parent and on single awards. Optional. |
 | `title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Project title. Optional. |

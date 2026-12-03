@@ -20,7 +20,7 @@ BioMCP reads 68 sources. Each belongs to one use group, a label for its terms: 3
 | [fda-cdx](/sources/fda-cdx/) | open |  | [FDA website policies; third-party exceptions retained](https://www.fda.gov/about-fda/about-website/website-policies) |
 | [fda-pma](/sources/fda-pma/) | open | optional, `OPENFDA_API_KEY` | [openFDA terms and license; third-party exceptions](https://open.fda.gov/terms/) |
 | [fda-510k](/sources/fda-510k/) | open | optional, `OPENFDA_API_KEY` | [openFDA terms and license; third-party exceptions](https://open.fda.gov/terms/) |
-| [fda-device-recall](/sources/fda-device-recall/) | open |  | [openFDA terms and license; third-party exceptions](https://open.fda.gov/terms/) |
+| [fda-device-recall](/sources/fda-device-recall/) | open | optional, `OPENFDA_API_KEY` | [openFDA terms and license; third-party exceptions](https://open.fda.gov/terms/) |
 | [gwas](/sources/gwas/) | open |  | [GWAS Catalog terms and dataset rights](https://www.ebi.ac.uk/about/terms-of-use/) |
 | [myvariant](/sources/myvariant/) | open |  | [MyVariant.info terms and component data licenses](https://myvariant.info/terms) |
 | [car](/sources/clingen-allele-registry/) | open |  | [ClinGen curated content: CC0 1.0](https://clinicalgenome.org/docs/terms-of-use/) |
@@ -60,7 +60,7 @@ BioMCP reads 68 sources. Each belongs to one use group, a label for its terms: 3
 | [opentargets](/sources/opentargets/) | open |  | [Open Targets CC0; underlying source provenance retained](https://platform-docs.opentargets.org/licence) |
 | [openfda-label](/sources/openfda/) | open | optional, `OPENFDA_API_KEY` | [openFDA terms; original label rights retained](https://open.fda.gov/terms/) |
 | [drugsfda](/sources/drugsfda/) | open | optional, `OPENFDA_API_KEY` | [openFDA terms; original label rights retained](https://open.fda.gov/terms/) |
-| [fda-drug-recall](/sources/fda-drug-recall/) | open |  | [openFDA terms and license; third-party exceptions](https://open.fda.gov/terms/) |
+| [fda-drug-recall](/sources/fda-drug-recall/) | open | optional, `OPENFDA_API_KEY` | [openFDA terms and license; third-party exceptions](https://open.fda.gov/terms/) |
 | [ema](/sources/ema/) | attribution |  | [EMA reproduction and attribution terms; third-party exceptions](https://www.ema.europa.eu/en/about-us/about-website/legal-notice) |
 | [ddinter](/sources/ddinter/) | noncommercial |  | [DDInter CC BY-NC-SA 4.0](https://ddinter.scbdd.com/terms/) |
 | [ols](/sources/ols/) | attribution |  | [EMBL-EBI Terms of Use; ontology-specific rights](https://www.ebi.ac.uk/about/terms-of-use/) |

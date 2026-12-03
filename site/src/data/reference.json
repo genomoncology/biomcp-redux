@@ -8,7 +8,7 @@
       },
       {
         "value": "partial",
-        "meaning": "Some sources answered and others failed, or a value a source sent failed its check (`problems`). Read `sources`.",
+        "meaning": "The reply contains a result but some requested data was unavailable or incomplete. Read `sources` and `problems` independently. A `complete` reply can also contain problems.",
         "exit": 0
       },
       {

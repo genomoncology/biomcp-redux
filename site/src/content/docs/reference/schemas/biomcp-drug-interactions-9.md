@@ -26,7 +26,7 @@ Native DDInter partner rows and levels without invented management text.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `hint` | [Reply_Text](/reference/schemas/types/#reply_text) or null | What DDInter's files hold: a level per listed pair and no management text; and, for a partner, whether DDInter names that drug at all. Optional. |
+| `hint` | [Reply_Text](/reference/schemas/types/#reply_text) or null | What DDInter's files hold: a level per listed pair and no management text; and, for a<br />partner, whether DDInter names that drug at all. Optional. |
 | `identity` | [Reply_DrugHeader](/reference/schemas/types/#reply_drugheader) | Selected native identity, checked independently of section facts. |
 | `interactions` | [Reply_Section_DrugRecords_DrugInteractionClaim](/reference/schemas/types/#reply_section_drugrecords_druginteractionclaim) | Existing typed section state, preserving empty, unavailable and skipped outcomes. |
 | `levels` | list of [Reply_DrugLevelCount](/reference/schemas/types/#reply_druglevelcount) | Pairs per DDInter level across every listed pair, not only this page; most severe first. Optional. |

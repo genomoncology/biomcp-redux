@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 import Example from '../../../components/Example.astro';
 
-BioMCP reads FDA biologics records from a local [bundle](/local-data/). A [bundle](/local-data/) is a local copy of the source that `biomcp sync purple-book` downloads. Replies name it `purple-book`, and so do `--source` and `--disable-sources`.
+BioMCP reads FDA biologics records from a local [bundle](/local-data/). Replies name it `purple-book`, and so do `--source` and `--disable-sources`.
 
 | Field | Value |
 | --- | --- |
@@ -22,7 +22,6 @@ BioMCP reads FDA biologics records from a local [bundle](/local-data/). A [bundl
 | Terms | FDA website policies; third-party exceptions retained |
 | Terms page | [https://www.fda.gov/about-fda/about-website/website-policies](https://www.fda.gov/about-fda/about-website/website-policies) |
 | Key | None. |
-| Local bundle | [`biomcp sync purple-book`](/reference/commands/sync/#arguments) |
 | Import a local CSV | `biomcp sync purple-book --file PATH` |
 
 ## Example
@@ -54,7 +53,7 @@ Pick this source with `--source purple-book` on these commands:
 
 ## Limits
 
-Use the monthly FDA CSV when importing a local file.
+Download the monthly FDA CSV yourself and import it with `biomcp sync purple-book --file PATH`.
 
 ## Turn it off
 

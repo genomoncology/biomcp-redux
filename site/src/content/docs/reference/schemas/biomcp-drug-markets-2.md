@@ -52,15 +52,15 @@ One market's record for the name, as its own source states it.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `choice` | string or null | How this record was chosen among the matches. Optional. |
-| `first_approval` | [Reply_AuthorizationDate](/reference/schemas/types/#reply_authorizationdate) or null | The record's first approval with the source's own date role: Drugs@FDA status date of the earliest approved original submission, EMA marketing_authorisation_date, or WHO Date of Prequalification. Dates are never compared or merged across markets. Optional. |
+| `first_approval` | [Reply_AuthorizationDate](/reference/schemas/types/#reply_authorizationdate) or null | The record's first approval with the source's own date role: Drugs@FDA status date of the<br />earliest approved original submission, EMA marketing_authorisation_date, or WHO Date of<br />Prequalification. Dates are never compared or merged across markets. Optional. |
 | `holder` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Drugs@FDA sponsor, EMA marketing authorisation holder, or WHO applicant. Optional. |
 | `matches` | integer or null | How many records in this source matched the name; a found row is one of them. Optional. |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The record's own name: Drugs@FDA brand shared by every product, EMA medicine name, or WHO's INN, dosage form and strength cell. Optional. |
+| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The record's own name: Drugs@FDA brand shared by every product, EMA medicine name, or<br />WHO's INN, dosage form and strength cell. Optional. |
 | `reason` | [Reply_Reason](/reference/schemas/types/#reply_reason) or null | Why a failed source gave no answer. Optional. |
 | `record` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Drugs@FDA application number, EMA product number or WHO reference number. Optional. |
-| `source` | [Reply_DrugSource](/reference/schemas/types/#reply_drugsource) | The market's source: drugsfda (US FDA), ema (EU centralised procedure) or who-pq (WHO prequalification). |
+| `source` | [Reply_DrugSource](/reference/schemas/types/#reply_drugsource) | The market's source: drugsfda (US FDA), ema (EU centralised procedure) or who-pq<br />(WHO prequalification). |
 | `state` | [Reply_DrugMarketState](#reply_drugmarketstate) | Whether this source has a record for the name. |
-| `status` | list of [Reply_Text](/reference/schemas/types/#reply_text) | The source's own status words: each distinct Drugs@FDA product marketing status, or the EMA medicine status. WHO's list has no status column; every row on it is a prequalified product. Optional. |
+| `status` | list of [Reply_Text](/reference/schemas/types/#reply_text) | The source's own status words: each distinct Drugs@FDA product marketing status, or the EMA<br />medicine status. WHO's list has no status column; every row on it is a prequalified product. Optional. |
 | `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | The record's public page at the source. Optional. |
 
 ### Reply_DrugMarketState
