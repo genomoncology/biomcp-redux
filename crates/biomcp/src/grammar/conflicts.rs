@@ -67,6 +67,11 @@ fn drug(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<ErrorMe
         fields.insert("document_id".into(), json!(id));
         return cause.message();
     }
+    // The validator also selects label implicitly when only label_section is given.
+    if let Some(message @ ErrorMessage::DrugLabelFindPaging) = cause.message() {
+        remove(fields, &["section_limit", "section_offset"]);
+        return Some(message);
+    }
     match fields.get("section")?.as_array()?.as_slice() {
         [section] if section == "label-history" => history(fields, cause),
         [section] if section == "label" => current_label(fields, cause),
@@ -201,15 +206,8 @@ fn application(fields: &Map<String, Value>) -> bool {
 }
 
 fn current_label(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<ErrorMessage> {
-    let message = cause.message()?;
-    match message {
-        ErrorMessage::DrugLabelEveryVersion => Some(history_search(fields, message)),
-        ErrorMessage::DrugLabelFindPaging => {
-            remove(fields, &["section_limit", "section_offset"]);
-            Some(message)
-        }
-        _ => None,
-    }
+    let message = ErrorMessage::DrugLabelEveryVersion;
+    (cause.message() == Some(message)).then(|| history_search(fields, message))
 }
 
 fn heading(fields: &Map<String, Value>) -> Option<&'static str> {
