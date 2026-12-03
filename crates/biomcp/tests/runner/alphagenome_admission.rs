@@ -45,33 +45,7 @@ pub(super) fn check() -> Result<(), String> {
             continue;
         }
         let scorer = format!("{SECTION}/data/scorers/0");
-        let expected = format!("scorers.0.{field}");
-        let problems = reply
-            .get("problems")
-            .and_then(Value::as_array)
-            .ok_or("missing field problem")?;
-        if problems.len() != 1
-            || problems.first().and_then(|problem| problem.get("field")) != Some(&json!(expected))
-        {
-            return Err(format!(
-                "{mode} lost its single scoped field problem: {problems:?}"
-            ));
-        }
-        if omitted.is_empty() {
-            if reply.pointer(&format!("{scorer}/page/returned")) != Some(&json!(0))
-                || reply.pointer(&format!("{scorer}/rows")).is_some()
-            {
-                return Err(format!("{mode} admitted a scalar with invalid identity"));
-            }
-        } else if reply.pointer(&format!("{scorer}/rows/0/tensor_index")) != Some(&json!([0, 0, 0]))
-            || reply
-                .pointer(&format!("{scorer}/rows/0/{omitted}"))
-                .is_some()
-        {
-            return Err(format!(
-                "{mode} lost its scalar or retained the invalid field"
-            ));
-        }
+        check_row(&reply, &scorer, mode, field, omitted)?;
         let next = invoke(&env, &page_args(&reply)?, 0)?;
         let expected_returned = usize::from(!matches!(mode, "gene" | "variant"));
         if next.pointer(&format!("{scorer}/page/offset")) != Some(&json!(1))
@@ -87,6 +61,43 @@ pub(super) fn check() -> Result<(), String> {
     }
     Ok(())
 }
+fn check_row(
+    reply: &Value,
+    scorer: &str,
+    mode: &str,
+    field: &str,
+    omitted: &str,
+) -> Result<(), String> {
+    let expected = format!("scorers.0.{field}");
+    let problems = reply
+        .get("problems")
+        .and_then(Value::as_array)
+        .ok_or("missing field problem")?;
+    if problems.len() != 1
+        || problems.first().and_then(|problem| problem.get("field")) != Some(&json!(expected))
+    {
+        return Err(format!(
+            "{mode} lost its single scoped field problem: {problems:?}"
+        ));
+    }
+    if omitted.is_empty() {
+        if reply.pointer(&format!("{scorer}/page/returned")) != Some(&json!(0))
+            || reply.pointer(&format!("{scorer}/rows")).is_some()
+        {
+            return Err(format!("{mode} admitted a scalar with invalid identity"));
+        }
+    } else if reply.pointer(&format!("{scorer}/rows/0/tensor_index")) != Some(&json!([0, 0, 0]))
+        || reply
+            .pointer(&format!("{scorer}/rows/0/{omitted}"))
+            .is_some()
+    {
+        return Err(format!(
+            "{mode} lost its scalar or retained the invalid field"
+        ));
+    }
+    Ok(())
+}
+
 fn score_status(
     env: &Environment,
     reply: &Value,
@@ -103,10 +114,15 @@ fn score_status(
         }),
     );
     let frames = mcp::exchange(env, &[request])?;
-    let typed = mcp::one_value(&frames[0]["result"])?;
+    let result = frames
+        .first()
+        .and_then(|frame| frame.get("result"))
+        .ok_or("missing typed AlphaGenome result")?;
+    let typed = mcp::one_value(result)?;
     for response in [reply, &typed] {
-        if response.get("status") != Some(&json!(expected)) {
-            return Err(format!("{mode} reported status {}", response["status"]));
+        let status = response.get("status").and_then(Value::as_str);
+        if status != Some(expected) {
+            return Err(format!("{mode} reported status {status:?}"));
         }
     }
     Ok(())
