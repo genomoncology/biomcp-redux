@@ -74,13 +74,13 @@ struct RawPaper {
     authors: Option<Field<Vec<Field<RawAuthor>>>>,
 }
 #[derive(Debug, Deserialize)]
-struct RawIds {
+pub(super) struct RawIds {
     #[serde(rename = "PubMed")]
-    pubmed: Option<Field<Pmid>>,
+    pub(super) pubmed: Option<Field<Pmid>>,
     #[serde(rename = "PubMedCentral")]
-    pmc: Option<Field<String>>,
+    pub(super) pmc: Option<Field<String>>,
     #[serde(rename = "DOI")]
-    doi: Option<Field<Doi>>,
+    pub(super) doi: Option<Field<Doi>>,
 }
 #[derive(Debug, Deserialize)]
 struct RawAuthor {
