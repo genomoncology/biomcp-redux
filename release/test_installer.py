@@ -181,6 +181,42 @@ class Installer(unittest.TestCase):
         self.assertNotEqual(self.install(str(archive), "0" * 64, str(self.destination)).returncode, 0)
         self.assertFalse(self.destination.joinpath("biomcp").exists())
 
+    def test_download_with_missing_loader_preserves_working_executable(self):
+        self.platform()
+        self.destination.mkdir()
+        installed = self.destination / "biomcp"
+        previous = b'#!/bin/sh\necho "biomcp 0.9.3"\n'
+        installed.write_bytes(previous)
+        installed.chmod(0o755)
+        release = self.root / "latest/download"
+        release.mkdir(parents=True)
+        archive, digest = candidate(release, "biomcp-linux-x86_64.tar.gz",
+                                    b"#!/nonexistent-platform-loader\n")
+
+        offline = self.root / "offline"
+        supplied = self.install(str(archive), digest, str(offline))
+        self.assertEqual(supplied.returncode, 0, supplied.stderr)
+        with self.assertRaises(FileNotFoundError):
+            subprocess.run([str(offline / "biomcp"), "version"], check=True)
+        print("Supplied archive: installer exit 0, staged executable cannot start")
+
+        with https_server(self.root) as (base, ca):
+            self.environment.update(BIOMCP_RELEASE_BASE_URL=base, CURL_CA_BUNDLE=str(ca))
+            result = self.install()
+        try:
+            launch = subprocess.run([str(installed), "version"], check=True,
+                                    capture_output=True, text=True, timeout=machine_wait(20)).stdout.strip()
+        except FileNotFoundError:
+            launch = "cannot start: runtime loader is absent"
+        observed = (f"installer exit {result.returncode}; reported installed "
+                    f"{'Installed biomcp' in result.stdout}; old executable preserved "
+                    f"{installed.read_bytes() == previous}; {launch}; {result.stderr.strip()}")
+        print(observed)
+        self.assertNotEqual(result.returncode, 0, observed)
+        self.assertIn("Could not start downloaded biomcp", result.stderr)
+        self.assertEqual(installed.read_bytes(), previous)
+        self.assertEqual(launch, "biomcp 0.9.3")
+
     def test_unverified_or_unsafe_download_never_installs(self):
         self.platform()
         release = self.root / "releases/download/v1.0.0"
