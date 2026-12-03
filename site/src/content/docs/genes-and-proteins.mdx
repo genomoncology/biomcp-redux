@@ -9,7 +9,7 @@ verified: 2026-10-27
 import Example from '../../components/Example.astro';
 import Fact from '../../components/Fact.astro';
 
-BioMCP <Fact k="version" /> resolves genes against HGNC and reads gene sections from MyGene.info, CIViC, ClinGen, gnomAD, the Human Protein Atlas, Reactome and OncoKB. Proteins come from UniProt, InterPro and Complex Portal. Pathways come from Reactome and WikiPathways. This page follows BRAF from gene to protein to pathway.
+BioMCP <Fact k="version" /> resolves genes against HGNC. This page follows BRAF from gene to protein to pathway.
 
 ## Requirements
 
@@ -34,16 +34,7 @@ Human Protein Atlas expression:
 
 <Example id="gene-expression" lines={12} />
 
-| Section | Source |
-| --- | --- |
-| `protein` | UniProt reviewed human proteins |
-| `civic` | CIViC gene curation |
-| `clingen` | ClinGen validity and dosage |
-| `constraint` | gnomAD constraint |
-| `expression` | Human Protein Atlas |
-| `pathways` | Reactome |
-| `oncokb` | OncoKB, with your key |
-| `all` | every section above |
+The [get gene reference](/reference/commands/get-gene/#sections) describes every section and its source.
 
 ## 3. Read the protein
 
@@ -51,7 +42,7 @@ Human Protein Atlas expression:
 
 <Example id="protein-get" />
 
-Protein sections are `features`, `domains`, `isoforms`, `complexes`, `structures`, `function`, `sequence` and `all`. Each also has a relation command for paging, such as `biomcp protein domains P15056`. [How BioMCP works](/concepts/progressive-disclosure/#relation-commands-read-collections) shows its output.
+The [get protein reference](/reference/commands/get-protein/#sections) lists available sections. Use a [relation command](/concepts/progressive-disclosure/#relation-commands-read-collections) such as `biomcp protein domains P15056` to page through domains. [How BioMCP works](/concepts/progressive-disclosure/#relation-commands-read-collections) shows its output.
 
 ## 4. Find a pathway and its members
 

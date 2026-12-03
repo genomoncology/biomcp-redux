@@ -14,7 +14,7 @@ BioMCP <Fact k="version" /> has four [entities](/reference/entities/) for drugs 
 ## Requirements
 
 - BioMCP installed. No key is needed. An openFDA key raises openFDA's rate limit.
-- EMA and WHO read local [bundles](/local-data/). Run `biomcp sync ema` or `biomcp sync who-pq` before step 1 searches those sources. Before the sync the reply is `failed`, the source's state is `syncing`, the exit code is 4, and `next` names the sync.
+- EMA and WHO read local [bundles](/local-data/). A live first read can fetch a missing bundle. If it fails, read the source reason and follow the sync command in `next` when supplied.
 
 ## 1. Search a drug
 
@@ -22,7 +22,7 @@ MyChem.info is the default drug source:
 
 <Example id="drug-search" />
 
-`--source` picks another: `chembl`, `opentargets`, `civic`, `drugsfda`, `openfda-label`, `ema`, `who-pq` or `ddinter`. A name that works in one source can fail in another. openFDA labels match brand names, for example.
+`--source` picks another source from the [drug search reference](/reference/commands/search-drug/#sources). A name that works in one source can fail in another.
 
 ## 2. Read targets
 
@@ -50,7 +50,7 @@ Drugs@FDA returns the application and its products:
 
 ## Verify
 
-Each step returns status `complete` with its source in state `ok`. Drugs@FDA lists application NDA202429.
+Check the source outcomes, then confirm that Drugs@FDA lists application NDA202429.
 
 ## Limits
 

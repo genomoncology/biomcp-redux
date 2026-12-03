@@ -14,7 +14,7 @@ BioMCP <Fact k="version" /> reads cell lines from Cellosaurus and ChEMBL, and ca
 ## Requirements
 
 - BioMCP installed. No key is needed.
-- cBioPortal study metadata lives in a local [bundle](/local-data/). Run `biomcp sync cbioportal-studies` once before step 4.
+- cBioPortal study metadata lives in a local [bundle](/local-data/). Step 4 shows how to fetch or refresh it.
 
 ## 1. Find a cell line
 
@@ -34,7 +34,7 @@ The `variants` section lists Cellosaurus's variation rows. Here `jq` keeps the B
 
 <Example id="cellline-variants" />
 
-Other sections are `names`, `identity`, `xrefs` and `all`.
+See the [get cell-line sections](/reference/commands/get-cell-line/#sections) for other views.
 
 ## 3. Read the ChEMBL record and its assay count
 
@@ -54,7 +54,7 @@ If the first read cannot fetch the catalog, run `biomcp sync cbioportal-studies`
 
 <Example id="study-search-synced" />
 
-`get study ID` reads one study with its `profiles`, `sample-lists` and `files` sections. `biomcp variant recurrence` counts samples with a variant in one study; see [Look up a variant](/how-to/annotate-variants/#other-sections).
+`get study ID` reads one study. The [get study reference](/reference/commands/get-study/#sections) lists its sections. `biomcp variant recurrence` counts samples with a variant in one study; see [Look up a variant](/how-to/annotate-variants/#other-sections).
 
 ## Verify
 

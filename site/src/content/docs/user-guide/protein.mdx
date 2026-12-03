@@ -20,13 +20,13 @@ BioMCP <Fact k="version" />, the command-line tool and MCP server for biomedical
 
 ## Sections of get protein
 
-`features`, `domains`, `isoforms`, `complexes`, `structures`, `function`, `sequence`, `all`. The [get protein reference](/reference/commands/get-protein/) describes each one.
+See [get protein](/reference/commands/get-protein/#sections) for supported sections, and [entities](/reference/entities/) for related commands.
 
 Exact feature and domain spans use zero-based, half-open coordinates `[start, end)`: the start is included and the end is excluded. For example, source residues 10 through 20 appear as `[9, 20)`. The `source_coordinates` field describes the original one-based inclusive convention. The `--position` selector also takes a one-based residue number. CLI Markdown and MCP text explain the convention when a reply contains spans.
 
 ## Sources
 
-[uniprot](/sources/uniprot/), [interpro](/sources/interpro/), [complex-portal](/sources/complex-portal/).
+The [source reference](/reference/data-sources/) lists source terms and links to the commands each source supports.
 
 ## Example
 

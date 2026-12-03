@@ -24,7 +24,7 @@ Read the reply's `next` list and run what it offers. That is the whole loop.
 
 ## Entities
 
-An entity is a kind of record. BioMCP <Fact k="version" /> has <Fact k="counts.entities" />: gene, variant, article, trial, drug, disease, phenotype, pathway, protein, study, pgx, diagnostic, adverse-event, gwas, cell-line and author. The [entities reference](/reference/entities/) lists each one's commands and sections.
+An entity is a kind of record. BioMCP <Fact k="version" /> has <Fact k="counts.entities" />: <Fact k="entity_names" />. The [entities reference](/reference/entities/) lists each one's commands and sections.
 
 ## Search finds, get reads
 
@@ -76,7 +76,7 @@ Some sections read a fixed source, such as gnomAD for gene constraint. The [sour
 
 ## What BioMCP does not do
 
-BioMCP sends your words to sources as you wrote them. It does not rewrite queries, rank results across sources, merge records into one answer, or judge whether a trial or drug fits a patient. Search text stays literal: `--variant "BRAF V600E"` searches that text in registry fields. These limits keep each result traceable to one source record.
+Some source searches expand drug names or variant spellings. Where supported, `--exact-term` keeps the terms you supply. BioMCP returns source-ranked rows and leaves eligibility judgments to the reader.
 
 ## A worked case
 
