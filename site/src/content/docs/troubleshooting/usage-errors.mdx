@@ -9,7 +9,7 @@ verified: 2026-11-10
 import Example from '../../../components/Example.astro';
 import Fact from '../../../components/Fact.astro';
 
-BioMCP <Fact k="version" /> is a command line tool and MCP server for biomedical data from public sources. A usage error usually identifies a command or argument problem. ClinicalTrials.gov can also reject a continuation request and produce this status after a source request. The reply on standard error identifies its [error schema](/reference/schemas/), has `status` `usage`, an `error.code` and exit code 2. Find the code you see in a heading below; each entry gives the cause, the fix and how to confirm it.
+BioMCP <Fact k="version" /> is a command line tool and MCP server for biomedical data from public sources. A usage error usually identifies a command or argument problem. ClinicalTrials.gov can also reject a continuation request and produce this status after a source request. The CLI writes a short message to standard error. The JSON reply on standard output identifies its [error schema](/reference/schemas/), has `status` `usage`, an `error.code` and exit code 2. Find the code you see in a heading below; each entry gives the cause, the fix and how to confirm it.
 
 <span id="usagearguments-expected-a-supported-command-with-checked-arguments"></span>
 
@@ -43,7 +43,7 @@ If the error identifies `--next-page` and says BioMCP could not verify the conti
 
 <Example id="ts-help" />
 
-`biomcp`, `biomcp --help` and `biomcp -h` return help with status `complete` and exit code 0. `biomcp help` lists the command groups, and `biomcp help get gene` describes one command. The [command reference](/reference/commands/) has the complete generated reference.
+`biomcp` prints a short usage message and exits 0. `biomcp --help` and `biomcp -h` return help with status `complete` and exit code 0. `biomcp help` lists the command groups, and `biomcp help get gene` describes one command. The [command reference](/reference/commands/) has the complete generated reference.
 
 **Confirm.** `biomcp help get gene` returns status `complete`.
 

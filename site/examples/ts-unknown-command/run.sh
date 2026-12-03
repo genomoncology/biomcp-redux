@@ -1,4 +1,4 @@
-biomcp serach gene BRAF 2>&1 | jq
+biomcp serach gene BRAF | jq
 echo "exit code ${PIPESTATUS[0]}"
-biomcp discover BRAF 2>&1 | jq
+biomcp discover BRAF | jq
 echo "exit code ${PIPESTATUS[0]}"

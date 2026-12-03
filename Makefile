@@ -335,18 +335,18 @@ site-build: plain-cli-build
 	python3 release/toolchain.py check
 	cargo test --locked -p biomcp --bin biomcp grammar::reference::reference_matches_grammar $(TEST_THREADS)
 	test "$$(node --version)" = "v$$(python3 release/toolchain.py get node)"
-	@(cd site && npm ci && npm run build && npm run test:installer); status=$$?; \
+	@(cd site && npm ci && BIOMCP_SITE_BIN_DIR="$(abspath $(dir $(BIOMCP_DEBUG)))" npm run build && npm run test:installer); status=$$?; \
 	if [ -n "$(SITE_REFRESH_ARCHIVE)" ]; then COPYFILE_DISABLE=1 tar -czf "$(SITE_REFRESH_ARCHIVE)" site/src/content/docs/answers site/dist; fi; \
 	exit "$$status"
 
 site-reference: docs-generate
 	python3 release/toolchain.py check
 	test "$$(node --version)" = "v$$(python3 release/toolchain.py get node)"
-	cd site && npm ci && npm run reference
-	@if [ -n "$(SITE_REFRESH_ARCHIVE)" ]; then COPYFILE_DISABLE=1 tar -czf "$(SITE_REFRESH_ARCHIVE)" site/src/content/docs/reference site/src/content/docs/sources site/src/data docs/recipes.md; fi
+	cd site && npm ci && BIOMCP_SITE_BIN_DIR="$(abspath $(dir $(BIOMCP_DEBUG)))" npm run reference && npm run answers
+	@if [ -n "$(SITE_REFRESH_ARCHIVE)" ]; then COPYFILE_DISABLE=1 tar -czf "$(SITE_REFRESH_ARCHIVE)" site/src/content/docs/reference site/src/content/docs/sources site/src/content/docs/answers site/src/data site/examples docs/recipes.md; fi
 
 .PHONY: site-examples
 site-examples: plain-cli-build
-	@(cd site && npm ci && npm run examples -- $(SITE_EXAMPLES)); status=$$?; \
+	@(cd site && npm ci && BIOMCP_SITE_BIN_DIR="$(abspath $(dir $(BIOMCP_DEBUG)))" npm run examples -- $(SITE_EXAMPLES)); status=$$?; \
 	if [ -n "$(SITE_REFRESH_ARCHIVE)" ]; then COPYFILE_DISABLE=1 tar -czf "$(SITE_REFRESH_ARCHIVE)" site/examples; fi; \
 	exit "$$status"
