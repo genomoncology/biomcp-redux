@@ -135,6 +135,8 @@ for (const p of all) {
   if (!fs.existsSync(file)) { errors.push(`${p.route}: not built`); continue; }
   const html = fs.readFileSync(file, 'utf8');
   const main = html.slice(html.indexOf('<main'), html.lastIndexOf('</main>'));
+  if (!html.includes(`<link rel="alternate" type="text/markdown" href="${p.twin}"`)) errors.push(`${p.route}: Markdown alternate link missing`);
+  if (!main.includes(`href="${p.twin}"`) || !main.includes('data-copy-markdown')) errors.push(`${p.route}: Markdown controls missing`);
   for (const [, raw] of main.matchAll(/href="([^"]+)"/g)) {
     const href = raw.replaceAll('&amp;', '&');
     if (/^(https?:|mailto:)/.test(href)) continue;

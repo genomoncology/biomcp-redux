@@ -5,6 +5,7 @@ import YAML from 'yaml';
 import { exampleMarkdown, fileMarkdown } from '../src/lib/examples.mjs';
 import productComponents from '../src/lib/markdown-components.mjs';
 import { fact } from '../src/lib/facts.mjs';
+import { markdownRoute } from '../src/lib/markdown-route.mjs';
 
 export const DOCS = path.resolve('src/content/docs');
 
@@ -28,7 +29,8 @@ function page(file) {
   const body = m ? raw.slice(m[0].length) : raw;
   let slug = path.relative(DOCS, file).replace(/\.mdx?$/, '').toLowerCase();
   slug = slug === 'index' ? '' : slug.replace(/\/index$/, '');
-  return { file, slug, route: slug ? `/${slug}/` : '/', twin: slug ? `/${slug}.md` : '/index.md', data, body, frontmatter: m ? m[1] : '' };
+  const route = slug ? `/${slug}/` : '/';
+  return { file, slug, route, twin: markdownRoute(route), data, body, frontmatter: m ? m[1] : '' };
 }
 
 // The page body as plain Markdown: each component becomes its text. Code blocks and inline code
