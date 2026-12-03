@@ -21,17 +21,8 @@ pub(super) fn get(cx: &Ctx<'_>, query: &CellLineGet) -> Outcome {
     let error = reply.as_ref().err().copied();
     let mut out = empty((vacant(query)).with_query(query.clone()));
     out.problems = problems;
-    let mut source = status::source(Source::Cellosaurus, leg.finish(), error);
-    if let Some((total, read)) = coverage {
-        source.count = Some(total);
-        source.retrieved_count = Some(read);
-        if u64::from(read) < total {
-            source.guide(format!(
-                "Checked {read} of {total} Cellosaurus accession matches for the exact database and accession."
-            ));
-        }
-    }
-    out.sources.push(source);
+    out.sources
+        .push(source_outcome(leg.finish(), error, coverage));
     out.local = error.and_then(status::local);
     if reply.is_ok() {
         let state = card.status;
@@ -93,6 +84,23 @@ pub(super) fn get(cx: &Ctx<'_>, query: &CellLineGet) -> Outcome {
     command.finish(deadline.remaining());
     out
 }
+fn source_outcome(
+    report: biomcp_fetch::LegReport,
+    error: Option<biomcp_fetch::RequestError>,
+    coverage: Option<(u64, u32)>,
+) -> biomcp_types::SourceOutcome {
+    let mut source = status::source(Source::Cellosaurus, report, error);
+    if let Some((total, read)) = coverage {
+        source.count = Some(total);
+        source.retrieved_count = Some(read);
+        if u64::from(read) < total {
+            source.guide(format!(
+                "Checked {read} of {total} Cellosaurus accession matches for the exact database and accession."
+            ));
+        }
+    }
+    source
+}
 fn resolve(
     leg: &biomcp_fetch::Leg<'_>,
     query: &CellLineGet,
@@ -123,7 +131,11 @@ fn resolve(
                 card.candidates = window.rows.into();
                 return Ok(());
             }
-            (window.rows[0].accession.clone(), Some(id))
+            let selected = window
+                .rows
+                .first()
+                .ok_or(biomcp_fetch::InputError::Serialization)?;
+            (selected.accession.clone(), Some(id))
         }
     };
     let reply = if query.section().is_some() {
