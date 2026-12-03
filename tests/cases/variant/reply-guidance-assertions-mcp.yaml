@@ -14,7 +14,14 @@ steps:
     expect:
       /status: usage
       /error/code: usage.arguments
-      /error/valid_values: ["clinvar:<Variation ID>", "VCV accession"]
+      /error/message: This input matched several alleles. ClinVar assertions need one ClinVar Variation ID.
+      /error/valid_values: ["clinvar:13961", "clinvar:40389"]
+      /next: {count: 2}
       /next/0/name: variant
-      /next/0/arguments/action: get
-      /next/0/arguments/get/id: rs113488022
+      /next/0/arguments/action: assertions
+      /next/0/arguments/assertions:
+        equals: {input: "clinvar:13961", source: clinvar}
+      /next/1/name: variant
+      /next/1/arguments/action: assertions
+      /next/1/arguments/assertions:
+        equals: {input: "clinvar:40389", source: clinvar}

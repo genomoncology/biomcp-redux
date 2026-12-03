@@ -1,6 +1,6 @@
 //! Source assertions with independent row paging and exact record selection.
 use crate::{Ctx, Outcome, status};
-use biodata::VariantId;
+use biodata::{ClinVarVariationId, VariantId};
 use biomcp_fetch::Deadline;
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
@@ -9,6 +9,7 @@ use biomcp_types::{
     Section, StepKind, VariantAssertion, VariantAssertions, VariantAssertionsGet, VariantGet,
     VariantHeader,
 };
+use std::collections::BTreeSet;
 pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
@@ -16,7 +17,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
     command.finish(deadline.remaining());
     let (section, sources, mut problems, local, dropped) = match result {
         Ok(value) => value,
-        Err(AmbiguousClinvar) => return ambiguous_request(query),
+        Err(AmbiguousClinvar(ids)) => return ambiguous_request(query, ids),
     };
     let conversion = matches!(
         section,
@@ -62,17 +63,42 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
         },
     )
 }
-fn ambiguous_request(query: &VariantAssertionsGet) -> Outcome {
-    let error = biomcp_types::UsageError::argument_values(
-        "input".into(),
-        [
+fn ambiguous_request(query: &VariantAssertionsGet, ids: BTreeSet<ClinVarVariationId>) -> Outcome {
+    let source = query.source().source();
+    let mut problems = Vec::new();
+    let mut next = Vec::new();
+    let mut values = Vec::new();
+    for id in ids {
+        if let Some(input) = crate::next::checked(
+            biomcp_types::VariantInput::from_identity(VariantId::ClinVarVariation(id)),
+            source,
+            &mut problems,
+        ) {
+            values.push(input.text().clone());
+            next.push(crate::next::Step::run(
+                StepKind::Disambiguate,
+                &[source],
+                Request::VariantAssertions(query.with_input(input)),
+                false,
+            ));
+        }
+    }
+    if values.is_empty() {
+        values = vec![
             biodata::text!("clinvar:<Variation ID>"),
             biodata::text!("VCV accession"),
-        ]
-        .into(),
-    );
+        ];
+        next.extend(conversion(query, &mut problems));
+    }
+    let error = biomcp_types::UsageError::Arguments(biomcp_types::UsageArguments {
+        argument: Some("input".into()),
+        message: Some(biomcp_types::ErrorMessage::ClinvarAssertionsAmbiguous),
+        valid_values: Some(values.into()),
+        next: Vec::new(),
+    });
     let mut out = status::ready(biomcp_types::ReplyData::Usage(error));
-    out.next.extend(conversion(query, &mut out.problems));
+    out.next = next;
+    out.problems = problems;
     out
 }
 
@@ -157,7 +183,7 @@ pub(super) fn section(
     };
     read(cx, &q, deadline)
 }
-struct AmbiguousClinvar;
+struct AmbiguousClinvar(BTreeSet<ClinVarVariationId>);
 
 fn resolved(
     cx: &Ctx<'_>,
@@ -183,7 +209,16 @@ fn resolved(
     let id = match select(query.source(), &found.rows) {
         Selection::Found(id) => id,
         Selection::Ambiguous if query.source() == AssertionSource::Clinvar => {
-            return Err(AmbiguousClinvar);
+            let ids = found
+                .rows
+                .iter()
+                .flat_map(|row| row.identity.ids.iter())
+                .filter_map(|id| match id {
+                    VariantId::ClinVarVariation(id) => Some(*id),
+                    _ => None,
+                })
+                .collect();
+            return Err(AmbiguousClinvar(ids));
         }
         Selection::Missing | Selection::Ambiguous => {
             return Ok(missing(
@@ -242,7 +277,7 @@ fn select(source: AssertionSource, candidates: &[VariantHeader]) -> Selection<'_
         .ids
         .iter()
         .filter(|id| native_id(source, id))
-        .collect::<std::collections::BTreeSet<_>>();
+        .collect::<BTreeSet<_>>();
     if ids.len() > 1 {
         return Selection::Ambiguous;
     }
