@@ -158,22 +158,8 @@ fn search<'a>(
         [crate::status::item_status(false, true, false)],
         crate::status::Parts {
             dropped: false,
-            body: (AdverseEventPage {
-                reaction_counts: None,
-                received_counts: None,
-                reaction_match: query
-                    .reaction()
-                    .map(|_| biomcp_types::AdverseEventReactionMatch::PhraseMatch),
-                sort: (source == Source::Faers)
-                    .then_some(biomcp_types::AdverseEventReportSort::ReceiptDesc),
-                source_query: selector.into_boxed_str(),
-                source_updated: None,
-                fetched: None,
-                items: Some(Box::default()),
-                unit: ReportUnit::Reports,
-                components: Box::default(),
-            })
-            .with_query(navigation_query.with_reported_drug_role()),
+            body: report_body(query, selector)
+                .with_query(navigation_query.with_reported_drug_role()),
             page: None,
             sources: vec![report],
             problems: Vec::new(),
@@ -202,6 +188,24 @@ fn search<'a>(
         }
     }
     out
+}
+
+fn report_body(query: &AdverseEventSearch, selector: String) -> AdverseEventPage {
+    AdverseEventPage {
+        reaction_counts: None,
+        received_counts: None,
+        reaction_match: query
+            .reaction()
+            .map(|_| biomcp_types::AdverseEventReactionMatch::PhraseMatch),
+        sort: (query.source().source() == Source::Faers)
+            .then_some(biomcp_types::AdverseEventReportSort::ReceiptDesc),
+        source_query: selector.into_boxed_str(),
+        source_updated: None,
+        fetched: None,
+        items: Some(Box::default()),
+        unit: ReportUnit::Reports,
+        components: Box::default(),
+    }
 }
 
 fn empty_faers_search(
