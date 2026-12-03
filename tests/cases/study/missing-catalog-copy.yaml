@@ -1,0 +1,14 @@
+feature: study-get
+story: A missing study identifies the retained catalog and its original acquisition.
+live_check: Synthetic cBioPortal metadata catalog.
+replay: study/synthetic-examples
+steps:
+  - run: [sync, cbioportal-studies]
+    expect:
+      /status: complete
+  - run: [get, study, synthetic_missing]
+    expect:
+      /status: absent
+      /sources/0/copies/0/origin: cache
+      /sources/0/copies/0/acquired: 42
+      /sources/0/copies/0/revision: sha256:d23d31ab4fdb8a52ca7adcfa9009d59847ac469218737b2de2a06f81e385de0b
