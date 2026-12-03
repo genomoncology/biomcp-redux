@@ -74,7 +74,10 @@ fn an_empty_page_cannot_define_an_inventory() -> Check {
     )
     .err()
     .ok_or("empty source page passed inventory")?;
-    assert!(failure.to_string().contains("no rows"));
+    assert!(
+        failure.to_string().contains("no rows"),
+        "report empty native rows"
+    );
     Ok(())
 }
 
@@ -189,7 +192,9 @@ inventory_trials![
     source!(
         orcid,
         "orcid/visibility/orcid/2b31473964f95f3eb40644f2f369b986916425802f8b7040537a48fd09b69485.json",
-        |leg| orcid::works(leg, &"0000-0000-0000-0925".parse()?)
+        Format::JsonRows("/group"),
+        false,
+        |_fetch, leg| orcid::works(leg, &"0000-0000-0000-0925".parse()?)
     ),
     source!(
         pubtator,
@@ -206,7 +211,9 @@ inventory_trials![
     source!(
         car,
         "variant/id-forms/car/0166319161158cc3ea119c855cc84e61a90691e42236715f623817a2eab0e883.json",
-        |leg| allele_registry::by_id(leg, "CA123643")
+        Format::JsonRows("/genomicAlleles"),
+        false,
+        |_fetch, leg| allele_registry::by_id(leg, "CA123643")
     ),
     source!(
         cellosaurus,
@@ -226,7 +233,9 @@ inventory_trials![
     source!(
         clinpgx,
         "pgx/clinpgx-discovery/clinpgx/27c35ae987bbcda21016d038c1681af3d10edcb1aa71b86ade4df6c7bfc31b58.json",
-        |leg| clinpgx::search(
+        Format::JsonRows("/data"),
+        false,
+        |_fetch, leg| clinpgx::search(
             leg,
             &query!({"variant":"rs12777823","source":"clinpgx"}),
             None
@@ -247,7 +256,9 @@ inventory_trials![
     source!(
         erepo,
         "variant/assertions/erepo-current/erepo/1337f10f476a2da88b508b4b042c1bf8981e4b4d9dc129f582c2b11e651d9960.json",
-        |leg| erepo::assertions(leg, "CA000434", None)
+        Format::JsonRows("/data"),
+        false,
+        |_fetch, leg| erepo::assertions(leg, "CA000434", None)
     ),
     source!(
         europepmc,
@@ -265,13 +276,18 @@ inventory_trials![
     source!(
         fda_device_recall,
         "diagnostic/native-recall-dates/fda-device-recall/a6e71a5b6685a2461e870e9521ab4b8efbac58e657fd171a10217a2ac7342735.json",
-        |leg| fda_device_recall::enforcement_only(leg, &"Z-0991-2025".parse()?)
+        Format::JsonRows("/results"),
+        false,
+        |_fetch, leg| fda_device_recall::enforcement_only(leg, &"Z-0991-2025".parse()?)
             .map_err(|failure| failure.error)
     ),
     source!(
         fda_drug_recall,
         "drug/recall-declined-records/fda-drug-recall/c3fdfa3083261df88227a536f2188ce02cd0c9125e9c7bbed22ac08cf9eafe63.json",
-        |leg| fda_drug_recall::get(leg, &"D-502-2013".parse()?).map_err(|failure| failure.error)
+        Format::JsonRows("/results"),
+        false,
+        |_fetch, leg| fda_drug_recall::get(leg, &"D-502-2013".parse()?)
+            .map_err(|failure| failure.error)
     ),
     source!(
         fda_pma,
@@ -322,12 +338,16 @@ inventory_trials![
     source!(
         nih_reporter,
         "grant/search/nih-reporter/d15c593deb03de6b7664f37f8a412f2362d8851ebc951d7d2517f22afa2d3e06.json",
-        |leg| nih_reporter::search(leg, &query!({"investigator":"Pasi Janne","limit":3}))
+        Format::JsonRows("/results"),
+        false,
+        |_fetch, leg| nih_reporter::search(leg, &query!({"investigator":"Pasi Janne","limit":3}))
     ),
     source!(
         ols,
         "disease/ols-xrefs-invalid-targets/ols/1b77625d281af6e57d378908e1499e4425b24a84ef057d11f0a50a09151ecf80.json",
-        |leg| ols::get(
+        Format::JsonRows("/_embedded/terms"),
+        false,
+        |_fetch, leg| ols::get(
             leg,
             &query!({"id":"MONDO:0016512","source":"ols","ontology":"mondo"})
         )
@@ -340,7 +360,9 @@ inventory_trials![
     source!(
         openfda_label,
         "drug/label-holder-recovery/openfda-label/0c4e9a06e9a39a59d0781ebc2d61a45ba4cc2ecf88d12fe9fd75d1dd08031923.json",
-        |leg| openfda_label::get(leg, &"c24655e5-796e-4127-b716-92f08d649c83".parse()?)
+        Format::JsonRows("/results"),
+        false,
+        |_fetch, leg| openfda_label::get(leg, &"c24655e5-796e-4127-b716-92f08d649c83".parse()?)
     ),
     source!(
         opentargets,

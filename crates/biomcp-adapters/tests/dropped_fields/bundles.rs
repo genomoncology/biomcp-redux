@@ -18,7 +18,7 @@ pub(super) fn ddinter_pairs(
     leg: &biomcp_fetch::Leg<'_>,
     id: &biodata::DrugId,
     partner: Option<&str>,
-) -> super::Check<impl std::fmt::Debug> {
+) -> super::Check<impl std::fmt::Debug + use<>> {
     ddinter::sync(fetch)?;
     Ok(
         ddinter::interactions(leg, id, partner, 50, 0).map(|mapped| {

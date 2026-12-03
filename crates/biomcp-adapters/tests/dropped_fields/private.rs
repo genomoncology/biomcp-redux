@@ -14,12 +14,14 @@ pub(super) fn trials() -> Vec<Trial> {
     let Some(root) = std::env::var_os("BIOMCP_PRIVATE_REPLIES").map(PathBuf::from) else {
         return vec![];
     };
-    let tables = root.clone();
-    let oncokb = root.clone();
+    let ddinter_root = root.clone();
+    let ivd_root = root.clone();
+    let pq_root = root.clone();
+    let oncokb_root = root.clone();
     vec![
         trial("private/oncokb", move || {
             let mut replay = Replay::open_at(
-                &oncokb,
+                &oncokb_root,
                 "oncokb/9d8b227cb867f6f08cd10c25fa4ed6d734504dadc351cbb8ca814c80ac758f5f.json",
                 false,
             )?;
@@ -33,18 +35,12 @@ pub(super) fn trials() -> Vec<Trial> {
             )?;
             verify("oncokb", include_str!("oncokb.txt"), &actual)
         }),
-        trial("private/ddinter", move || ddinter(&root)),
-        trial("private/who-ivd", {
-            let tables = tables.clone();
-            move || who_ivd(&tables)
-        }),
-        trial("private/who-pq", {
-            let tables = tables.clone();
-            move || who_pq(&tables)
-        }),
+        trial("private/ddinter", move || ddinter(&ddinter_root)),
+        trial("private/who-ivd", move || who_ivd(&ivd_root)),
+        trial("private/who-pq", move || who_pq(&pq_root)),
         trial("private/semantic-scholar-recommendations", move || {
             let mut replay = Replay::open_at(
-                &tables, "semantic-scholar/3635cb8d5df7d0b6cdb3c77b389de00056cb1916b2710c938b5c3b58cd8deace.json", false,
+                &root, "semantic-scholar/3635cb8d5df7d0b6cdb3c77b389de00056cb1916b2710c938b5c3b58cd8deace.json", false,
             )?.with_spec(&semantic_scholar::RECOMMEND_SPEC)?;
             let body = replay.body()?;
             let actual = inventory(
