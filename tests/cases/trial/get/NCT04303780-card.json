@@ -35,15 +35,15 @@
   "sponsor": "Amgen",
   "start": {
     "date": "2020-06-04",
-    "id_type": "ACTUAL"
+    "kind": "ACTUAL"
   },
   "primary_completion": {
     "date": "2022-08-02",
-    "id_type": "ACTUAL"
+    "kind": "ACTUAL"
   },
   "completion": {
     "date": "2026-06-24",
-    "id_type": "ACTUAL"
+    "kind": "ACTUAL"
   },
   "updated": "2026-07-22",
   "brief_summary": "A Phase 3 Study to Compare AMG 510 with Docetaxel in Non Small Cell Lung Cancer (NSCLC) subjects with KRAS p. G12c mutation",
@@ -52,6 +52,6 @@
   "results_first_posted": "2023-05-10",
   "enrollment": {
     "count": 345,
-    "id_type": "ACTUAL"
+    "kind": "ACTUAL"
   }
 }
