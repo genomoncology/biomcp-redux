@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 pub struct TrialPostedCard {
     /// Unchanged registry protocol card.
     #[serde(flatten)]
-    pub protocol: biodata::TrialCard,
+    pub protocol: biodata::TrialProtocol,
     /// First public posting date, distinct from submission and update dates.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub results_first_posted: Option<biodata::PartialDate>,

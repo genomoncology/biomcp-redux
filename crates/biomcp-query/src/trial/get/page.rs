@@ -38,7 +38,7 @@ pub(super) fn render(
     let requested = |section| {
         query.sections().contains(&section) || query.sections().contains(&TrialSection::All)
     };
-    let id = snapshot.detail.card.nct_id;
+    let id = snapshot.detail.nct_id;
     let mut sections = TrialSections::default();
     if requested(TrialSection::Eligibility) {
         sections.eligibility = Some(eligibility::render(query, &snapshot, pool.as_ref(), out));
@@ -173,7 +173,7 @@ fn records_sections(
     out: &mut Outcome,
     arm_projection: Option<&TrialArmProjection<'_>>,
 ) -> Result<(), RequestError> {
-    let id = snapshot.detail.card.nct_id;
+    let id = snapshot.detail.nct_id;
     let requested = |section| {
         query.sections().contains(&section) || query.sections().contains(&TrialSection::All)
     };
