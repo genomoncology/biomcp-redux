@@ -47,7 +47,7 @@
           "--source",
           "purple-book"
         ],
-        "/sources/1/notices/0/message": "Drugs@FDA excludes products regulated by FDA\u2019s Center for Biologics Evaluation and Research (CBER). Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=125614&event=productdetails. For the label, search DailyMed: https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=BLA125614"
+        "/sources/1/notices/0/message": "Drugs@FDA excludes CBER-regulated products. Purple Book record: https://purplebooksearch.fda.gov/index.cfm?blaNo=125614&event=productdetails. For the label, search DailyMed: https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=BLA125614"
       },
       "max_bytes": 2000
     }

@@ -87,7 +87,7 @@ pub(super) fn disclose(cx: &Ctx<'_>, product: CberProduct, label_missing: bool, 
         captured,
     });
     let mut message = format!(
-        "Drugs@FDA excludes products regulated by FDA’s Center for Biologics Evaluation and Research (CBER). Purple Book record: {}",
+        "Drugs@FDA excludes CBER-regulated products. Purple Book record: {}",
         product.url()
     );
     if label_missing {
