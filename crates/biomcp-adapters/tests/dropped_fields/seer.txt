@@ -1,1 +1,5 @@
 # Paths whose removal leaves the adapter projection unchanged.
+/VariableFormats/stage
+/VariableFormats/stage/101
+/VariableFormats/stage/104
+/VariableFormats/survival_interval
