@@ -837,14 +837,32 @@ files.set(path.resolve('src/data/sources.json'), JSON.stringify(sourceRows, null
 }
 
 // ---------- configuration file ----------
+const settingDefaults = YAML.parse(fs.readFileSync('src/data/config-defaults.yaml', 'utf8'));
+const settingExample = (key, value) => {
+  const filename = path.join(isolated, 'setting-example.json');
+  fs.writeFileSync(filename, JSON.stringify(value), { mode: 0o600 });
+  const reply = JSON.parse(run(['--config', filename, 'key', 'list']));
+  if (reply.status !== 'complete') throw new Error(`configuration: binary rejected the example for ${key}`);
+};
+const settingShape = (key) => JSON.stringify({ [key]: settingDefaults[key].example }, null, 2);
 write('settings.md', [
-  fm({ title: 'Configuration settings', description: 'Every setting accepted in BioMCP config.json, with its value type and purpose.', goal: 'Look up a configuration setting.', reader: 'A BioMCP operator or user' }),
-  'All top-level settings are optional. Write `allowed_hosts` inside the `http` object. [Write config.json](/getting-started/api-keys/config-file/) shows example files and how to check them.',
+  fm({ title: 'Configuration settings', description: 'Every setting accepted in BioMCP config.json, with its default and an example.', goal: 'Look up a configuration setting.', reader: 'A BioMCP operator or user' }),
+  'All top-level settings are optional. [Write config.json](/getting-started/api-keys/config-file/) shows how to select and check a file.',
   '',
-  '| Setting | Value type | Purpose |',
-  '| --- | --- | --- |',
-  ...configRows(YAML.parse(fs.readFileSync('src/data/config-settings.yaml', 'utf8'))),
+  '| Setting | Value type | Default | Example JSON | Purpose |',
+  '| --- | --- | --- | --- | --- |',
+  ...configRows(YAML.parse(fs.readFileSync('src/data/config-settings.yaml', 'utf8')), settingDefaults, settingExample),
   '',
+  '## Source pacing',
+  '',
+  'Use a source bucket name as the key. Each rate supplies a number of requests and an interval in seconds. Set `in_flight` for concurrency. Omitted fields keep the registered values.',
+  '',
+  '```json', settingShape('source_pacing'), '```', '',
+  '## Source keys',
+  '',
+  'Use the configuration property reported by `biomcp key list`. The value below is a placeholder. Run `biomcp key set ncbi` to store the credential without typing it into a shell command.',
+  '',
+  '```json', settingShape('keys'), '```', '',
 ].join('\n'));
 
 // ---------- global options ----------

@@ -33,16 +33,39 @@ const valueType = (type) => {
   return choices[type];
 };
 
-export function configRows(notes) {
+// Read the checked-in numeric defaults from the Rust declarations that apply
+// them. Limit this reader to integer arithmetic and familiar wrappers.
+function rustDefault(reference) {
+  const [file, symbol] = reference.split('#');
+  const source = fs.readFileSync(`../crates/${file}`, 'utf8');
+  const initializer = source.match(new RegExp(`^\\s*(?:(?:pub(?:\\(crate\\))? )?const )?${symbol}\\s*[:=]\\s*(?:[^=;\\n]+ = )?([^;,\\n]+)`, 'm'))?.[1].trim();
+  if (initializer === 'true' || initializer === 'false') return initializer;
+  const value = initializer?.replace(/^(?:Duration::from_secs|NonZeroU32::new)\((\d+)\)(?:\.unwrap\(\))?$/, '$1');
+  if (!value || !/^\d[\d_]*(?: \* \d[\d_]*)*$/.test(value)) {
+    throw new Error(`configuration: cannot read default ${reference}`);
+  }
+  return String(value.split(' * ').reduce((result, factor) => result * Number(factor.replaceAll('_', '')), 1));
+}
+
+const jsonCode = (value) => '`' + JSON.stringify(value).replaceAll('|', '\\|') + '`';
+
+export function configRows(notes, defaults, validate) {
   const source = fs.readFileSync(configSource, 'utf8');
   const settings = fields(source, 'ConfigFile').flatMap(([key, type]) =>
     type === 'Http' ? fields(source, type).map(([child, kind]) => [`${key}.${child}`, kind]) : [[key, type]]);
   const names = new Set(settings.map(([name]) => name));
-  for (const name of Object.keys(notes)) {
+  for (const name of new Set([...Object.keys(notes), ...Object.keys(defaults)])) {
     if (!names.has(name)) throw new Error(`configuration: notes for unknown setting ${name}`);
   }
   return settings.sort(([a], [b]) => a.localeCompare(b)).map(([name, type]) => {
-    if (!notes[name]) throw new Error(`configuration: missing description for ${name}`);
-    return `| \`${name}\` | ${valueType(type)} | ${notes[name]} |`;
+    const info = defaults[name];
+    if (!notes[name] || !info || info.example === undefined || (info.default === undefined && !info.from)) {
+      throw new Error(`configuration: setting ${name} needs a description, default and example`);
+    }
+    const example = name.split('.').reduceRight((value, key) => ({ [key]: value }), info.example);
+    validate(name, example);
+    const base = info.from ? rustDefault(info.from) : Array.isArray(info.default) ? jsonCode(info.default) : String(info.default);
+    const defaultValue = info.alternate ? `${base} with output schemas enabled, ${rustDefault(info.alternate)} otherwise` : base;
+    return `| \`${name}\` | ${valueType(type)} | ${defaultValue} | ${jsonCode(example)} | ${notes[name]} |`;
   });
 }
