@@ -48,7 +48,7 @@ def main():
     label = lambda quarter: quarter.replace("–", "-")
     seed = json.loads((ROOT / "seed.json").read_text())
     known = {label(report["quarter"]) for report in seed["reports"]}
-    missing = [report for report in json.loads((ROOT / "archive.json").read_text())
+    missing = [report for report in json.loads((ROOT / "archive.json").read_text())["reports"]
                if label(report["quarter"]) not in known]
     captured = []
     for report in missing:

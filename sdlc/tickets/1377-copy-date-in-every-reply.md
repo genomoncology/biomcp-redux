@@ -1,6 +1,7 @@
 # 1377 — copy-date-in-every-reply
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 56c2c3e771e67c4ef645ebba1027fe32d689191d
 
 Milestone: 10
 

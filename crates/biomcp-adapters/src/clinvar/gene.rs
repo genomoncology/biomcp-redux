@@ -107,11 +107,12 @@ fn info(leg: &Leg<'_>) -> Result<(biodata::Text, biodata::Text), RequestError> {
         .into_iter()
         .next()
         .ok_or_else(|| bad_reply(Source::ClinVar, None))?;
-    Ok((
-        crate::mapped::source_text(&info.dbbuild).map_err(|_| bad_reply(Source::ClinVar, None))?,
-        crate::mapped::source_text(&info.lastupdate)
-            .map_err(|_| bad_reply(Source::ClinVar, None))?,
-    ))
+    let release =
+        crate::mapped::source_text(&info.dbbuild).map_err(|_| bad_reply(Source::ClinVar, None))?;
+    let updated = crate::mapped::source_text(&info.lastupdate)
+        .map_err(|_| bad_reply(Source::ClinVar, None))?;
+    leg.registry_release(Some(updated.as_str()), None);
+    Ok((release, updated))
 }
 
 fn count_terms(base: &str, plp: &str) -> [String; 10] {

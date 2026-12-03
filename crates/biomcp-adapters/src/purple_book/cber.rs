@@ -1,5 +1,20 @@
 //! The monthly CSV omits the regulating center. The advanced search table publishes it.
+use biodata::PartialDate;
+use biomcp_fetch::BadReply;
 use biomcp_types::DrugNameMatch;
+
+const TABLE: &str = include_str!("cber.tsv");
+
+/// Date the shipped advanced-search results were captured.
+pub fn cber_capture_date() -> Result<PartialDate, BadReply> {
+    TABLE
+        .lines()
+        .next()
+        .and_then(|line| line.strip_prefix("# captured "))
+        .ok_or(BadReply)?
+        .parse()
+        .map_err(|_| BadReply)
+}
 
 /// A product listed under CBER in FDA's Purple Book.
 #[derive(Clone, Copy, Debug)]
@@ -25,7 +40,7 @@ impl CberProduct {
 
 /// Resolve an exact published name to one CBER licence, preferring the proprietary name.
 pub fn cber_product(name: &str) -> Option<CberProduct> {
-    let rows = include_str!("cber.tsv").lines().filter_map(|line| {
+    let rows = TABLE.lines().filter_map(|line| {
         let (number, names) = line.split_once('\t')?;
         let (brand, proper) = names.split_once('\t')?;
         Some(CberProduct {

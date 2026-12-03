@@ -69,7 +69,10 @@ pub(super) fn run(
                 actionability: single_gene
                     .then(|| Box::new(read_actionability(cx, deadline, gene))),
             };
-            (*id, SectionValue::ClinGen(section(data, &mut details)))
+            (
+                *id,
+                SectionValue::ClinGen(Box::new(section(data, &mut details))),
+            )
         })
         .collect();
     let mut source = status::source(source, report, error);

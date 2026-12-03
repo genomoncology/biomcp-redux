@@ -33,12 +33,6 @@ impl Reply for Info {
             _ => Err(BadReply),
         }
     }
-    fn data_date(&self) -> Option<String> {
-        self.einforesult
-            .dbinfo
-            .first()
-            .map(|info| info.lastupdate.clone())
-    }
 }
 
 #[derive(Deserialize)]

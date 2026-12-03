@@ -16,6 +16,72 @@ SourceState {
     Skipped => "skipped",
 }
 }
+biodata::wire_enum! {
+/// Where BioMCP obtained the copy used in the answer.
+CopyOrigin {
+    /// An HTTP response fetched for this read.
+    Live => "live",
+    /// A previously fetched response served from the local cache.
+    Cache => "cache",
+    /// Data shipped with BioMCP.
+    Bundled => "bundled",
+    /// A response served directly from a saved recording.
+    Archive => "archive",
+}
+}
+/// Acquisition provenance of one copy used by the source.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct CopyReceipt {
+    /// Where the selected copy came from.
+    pub origin: CopyOrigin,
+    /// The copy's original acquisition in Unix seconds, when known to that precision.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acquired: Option<i64>,
+    /// Capture date when the copy is dated only to a calendar day.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub captured: Option<crate::PartialDate>,
+    /// Latest day the copy can have been captured, when its capture date was not recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub captured_by: Option<crate::PartialDate>,
+    /// Immutable content revision when the retained copy has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revision: Option<crate::Text>,
+}
+impl CopyReceipt {
+    /// Describe the consumption of a shipped copy.
+    pub fn bundled(captured: Option<crate::PartialDate>) -> Self {
+        Self {
+            origin: CopyOrigin::Bundled,
+            acquired: None,
+            captured,
+            captured_by: None,
+            revision: None,
+        }
+    }
+
+    /// Describe a shipped copy known only to have been captured no later than `bound`.
+    pub fn bundled_by(bound: crate::PartialDate) -> Self {
+        Self {
+            captured_by: Some(bound),
+            ..Self::bundled(None)
+        }
+    }
+
+    /// Describe the consumption of a retained catalog or dataset.
+    pub fn cached(acquired: Option<i64>, revision: Option<crate::Text>) -> Self {
+        Self {
+            origin: CopyOrigin::Cache,
+            acquired,
+            captured: None,
+            captured_by: None,
+            revision,
+        }
+    }
+}
+/// Version text a registry reported through a request separate from the returned records.
+pub type RegistryVersion = crate::Text;
+
 /// One source's outcome with source notices and request guidance.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -36,6 +102,12 @@ pub struct SourceOutcome {
     /// Number of retrieved identities.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub retrieved_count: Option<u32>,
+    /// Acquisition provenance of contributing copies without their own dated payload.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub copies: Vec<CopyReceipt>,
+    /// Version from a registry request made independently of the returned records.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub registry_version: Option<RegistryVersion>,
     /// Source notices and request recovery guidance.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notices: Vec<SourceNotice>,
@@ -51,6 +123,8 @@ impl SourceOutcome {
             term: None,
             count: None,
             retrieved_count: None,
+            copies: Vec::new(),
+            registry_version: None,
             notices: Vec::new(),
         }
     }
@@ -159,6 +233,14 @@ pub enum SourceNotice {
         /// Seconds left before another source request may be admitted.
         #[serde(skip_serializing_if = "Option::is_none")]
         retry_after_seconds: Option<u64>,
+    },
+    /// Release metadata from a registry request made independently of the returned records.
+    RegistryRelease {
+        /// Date or processing timestamp the registry reported, when available.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        data_date: Option<Box<str>>,
+        /// Description of the independently checked release.
+        message: Box<str>,
     },
     /// Registered conditions lack the literal words requested in a condition search.
     ConditionWordMismatch {

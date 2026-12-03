@@ -3,8 +3,8 @@ use crate::{Ctx, Outcome};
 use biodata::Text;
 use biomcp_adapters::purple_book::{self, CberProduct};
 use biomcp_types::{
-    DrugApprovals, DrugGet, DrugLabel, DrugSearch, DrugSection, DrugSource, ReplyBody, Request,
-    Source, SourceNotice, SourceStatus, StepKind,
+    CopyReceipt, DrugApprovals, DrugGet, DrugLabel, DrugSearch, DrugSection, DrugSource, ReplyBody,
+    Request, Source, SourceNotice, SourceStatus, StepKind,
 };
 
 const SOURCE: Source = Source::PurpleBook;
@@ -69,8 +69,21 @@ fn missing(cx: &Ctx<'_>, product: CberProduct, label: bool, out: &mut Outcome) {
 
 pub(super) fn disclose(cx: &Ctx<'_>, product: CberProduct, label_missing: bool, out: &mut Outcome) {
     let mut source = biomcp_adapters::registry::outcome(SOURCE, SourceStatus::Ok);
+    let captured = match purple_book::cber_capture_date() {
+        Ok(date) => Some(date),
+        Err(_) => {
+            out.problems.push(biomcp_types::Problem {
+                source: SOURCE,
+                record: None,
+                field: "capture_date".into(),
+                code: biomcp_types::ProblemCode::ValueUnknown,
+            });
+            None
+        }
+    };
+    source.copies.push(CopyReceipt::bundled(captured));
     let mut message = format!(
-        "Drugs@FDA excludes products regulated by FDA’s Center for Biologics Evaluation and Research (CBER). Purple Book record: {}",
+        "Drugs@FDA excludes CBER-regulated products. Purple Book record: {}",
         product.url()
     );
     if label_missing {

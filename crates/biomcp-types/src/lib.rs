@@ -84,8 +84,8 @@ pub use response::{
     EvidenceContext, EvidenceNotice, EvidenceParagraph,
 };
 pub use response::{
-    ArticleItem, ArticleKey, ArticlePage, ArticleSentence, CacheProblem, LitVarCandidate, PoolInfo,
-    SourceNotice, WithheldArticleText,
+    ArticleItem, ArticleKey, ArticlePage, ArticleSentence, CacheProblem, CopyOrigin, CopyReceipt,
+    LitVarCandidate, PoolInfo, RegistryVersion, SourceNotice, WithheldArticleText,
 };
 pub use response::{ArticlePdfResult, OpenAccessStatus, PdfLink, PdfSaved, license_terms};
 pub use response::{
