@@ -139,6 +139,12 @@ TOOL_TRIALS = (
     'cache-resilience/hgnc-trials-after-killed-sync',
     'mcp-http/early-close-is-rejected',
 )
+# The cases runner registers these exact names only on Linux (runner/pdf_child.rs).
+LINUX_ONLY_CHECKS = {
+    'cases/fda-document-text/pdf-read-stopped-at-memory-cap',
+    'cases/mcp-hosted/pdf-read-cap',
+    'cases/mcp-hosted/pdf-waits-for-a-short-read',
+}
 
 
 def checks():
@@ -273,7 +279,7 @@ def main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('build', nargs='?', help='Cargo JSON build output naming the executables')
     parser.add_argument('--only', nargs='*', default=[], metavar='NAME',
-                        help='touched checks, by whole name or prefix; --list shows the names')
+                        help='whole name or prefix; the cases/ prefix is optional; --list shows the names')
     parser.add_argument('--rounds', type=int, help=f'repeats of each check; default {ROUNDS}')
     parser.add_argument('--binary', help='run first-open against this installed binary')
     parser.add_argument('--list', action='store_true', help='print check names and stop')
@@ -284,14 +290,28 @@ def main(arguments=None):
     if args.list:
         print('\n'.join(listed))
         return 0
+    prefixes = tuple(item if any(name.startswith(item) for name in listed) else f'cases/{item}'
+                     for item in args.only)
     selected = {name: spec for name, spec in listed.items()
-                if not args.only or any(name == item or name.startswith(item) for item in args.only)}
-    unknown = [item for item in args.only if not any(name.startswith(item) for name in listed)]
+                if not prefixes or name.startswith(prefixes)}
+    unknown = [item for item, prefix in zip(args.only, prefixes)
+               if not any(name.startswith(prefix) for name in selected)]
     if unknown or not selected:
         parser.error('no check named ' + ', '.join(unknown or ['in this selection']))
     built = executables(args.build)
+    if sys.platform != 'linux':
+        for name in sorted(selected.keys() & LINUX_ONLY_CHECKS):
+            # Skip only what this platform's runner lacks, so the list can't hide a check that exists.
+            listing = subprocess.run([*command(name, selected[name], built, args.binary), '--list'],
+                                     cwd=ROOT, capture_output=True)
+            if listing.returncode == 0:
+                print(f'stress: {name} is listed as Linux only but exists on {sys.platform}; '
+                      'remove it from LINUX_ONLY_CHECKS', flush=True)
+                return 1
+            print(f'stress: skipping {name} (Linux only)', flush=True)
+            del selected[name]
     cores = float(os.environ.get('PM_JOB_CORES', os.cpu_count() or 1))
-    burners, pinned = start_load(cores)
+    burners, pinned = start_load(cores) if selected else ([], None)
     print(json.dumps({'checks': len(selected), 'rounds': args.rounds or ROUNDS, 'cores': cores,
                       'burners': len(burners), 'pinned': pinned, 'host_load': os.getloadavg()}), flush=True)
     finished = 0

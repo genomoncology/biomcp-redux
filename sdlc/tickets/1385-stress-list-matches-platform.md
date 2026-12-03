@@ -1,6 +1,7 @@
 # 1385 — stress-list-matches-platform
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 6a4d156b6a18ec210c7d1a8b6a4d9caa9652be79
 
 Milestone: 10
 

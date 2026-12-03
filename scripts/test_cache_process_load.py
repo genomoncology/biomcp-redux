@@ -1,9 +1,10 @@
-"""The load runner ends on the first failure and names the SQLite step."""
+"""Stress selection and reporting through the load runner."""
 import contextlib
 import importlib.util
 import io
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -62,6 +63,66 @@ class FailedRun(unittest.TestCase):
     def test_only_refuses_an_unknown_name(self):
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             load.main(['--only', 'no-such-check'])
+
+
+class PlatformSelection(unittest.TestCase):
+    def run_cases(self, platform, selector, extra=(), everywhere=()):
+        def cases(argv, *, stdout=None, **kwargs):
+            _, name, exact, *listing = argv
+            self.assertEqual(exact, '--exact')
+            found = name in ('fda-document-text/pdf-read-stopped-at-time-limit', *everywhere) or (
+                platform == 'linux' and name == 'fda-document-text/pdf-read-stopped-at-memory-cap')
+            if listing == ['--list']:
+                return subprocess.CompletedProcess(argv, 0 if found else 1)
+            text = 'running 1 test' if found else f'cases: filter "{name}" selected no tests'
+            stdout.write(text.encode())
+            return subprocess.CompletedProcess(argv, 0 if found else 1)
+
+        with tempfile.TemporaryDirectory(dir=load.ROOT) as folder, \
+                mock.patch.object(load, 'OUTPUT', Path(folder)), \
+                mock.patch.object(load, 'CASE_TRIALS', load.CASE_TRIALS + extra), \
+                mock.patch.object(load.sys, 'platform', platform), \
+                mock.patch.object(load, 'executables', return_value={'cases': 'cases'}), \
+                mock.patch.object(load, 'start_load', return_value=([], None)), \
+                mock.patch.object(load.subprocess, 'run', side_effect=cases), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            status = load.main(['--only', selector, '--rounds', '1'])
+        return status, output.getvalue()
+
+    def test_linux_only_case_is_skipped_on_macos_and_runs_on_linux(self):
+        for platform, selector in (('darwin', 'fda-document-text'), ('linux', 'cases/fda-document-text')):
+            with self.subTest(platform=platform):
+                status, output = self.run_cases(platform, selector)
+                self.assertEqual(status, 0, output)
+                if platform == 'darwin':
+                    self.assertIn('skipping cases/fda-document-text/pdf-read-stopped-at-memory-cap', output)
+                    self.assertIn('stress: 1/1 checks passed', output)
+                else:
+                    self.assertIn('stress: 2/2 checks passed', output)
+
+    def test_hosted_pdf_cases_are_both_skipped_on_macos(self):
+        status, output = self.run_cases('darwin', 'cases/mcp-hosted/pdf-')
+        self.assertEqual(status, 0, output)
+        self.assertIn('skipping cases/mcp-hosted/pdf-read-cap (Linux only)', output)
+        self.assertIn('skipping cases/mcp-hosted/pdf-waits-for-a-short-read (Linux only)', output)
+
+    def test_linux_only_names_are_stress_checks(self):
+        self.assertLessEqual(load.LINUX_ONLY_CHECKS, load.checks().keys())
+
+    def test_listed_linux_only_case_that_exists_on_macos_fails(self):
+        status, output = self.run_cases('darwin', 'cases/mcp-hosted/pdf-',
+                                        everywhere=('mcp-hosted/pdf-read-cap',))
+        self.assertEqual(status, 1, output)
+        self.assertIn('cases/mcp-hosted/pdf-read-cap is listed as Linux only but exists on darwin', output)
+        self.assertNotIn('skipping', output)
+
+    def test_misspelled_hosted_case_fails_on_both_platforms(self):
+        typo = 'mcp-hosted/pdf-read-cpa'
+        for platform in ('darwin', 'linux'):
+            with self.subTest(platform=platform):
+                status, output = self.run_cases(platform, f'cases/{typo}', (typo,))
+                self.assertEqual(status, 1, output)
+                self.assertIn(f'filter "{typo}" selected no tests', output)
 
 
 if __name__ == '__main__':
