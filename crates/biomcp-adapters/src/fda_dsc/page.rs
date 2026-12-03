@@ -63,7 +63,7 @@ pub(super) fn index(body: &str) -> Option<Mapped<Vec<Listed>>> {
 }
 
 fn listed(when: &str, what: &str) -> Option<Listed> {
-    let anchor = what.get(what.find("<a ")?)?;
+    let anchor = what.get(what.find("<a ")?..)?;
     let (tag, inner) = anchor.split_once('>')?;
     let path = attribute(tag, "href")?;
     let id = attribute(tag, "data-entity-uuid")?;
