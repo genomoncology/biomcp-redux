@@ -237,6 +237,19 @@ class Installer(unittest.TestCase):
                     self.assertIn(message, result.stderr)
                     self.assertFalse((self.destination / "biomcp").exists())
 
+    def test_requested_legacy_version_accepts_its_build_suffix(self):
+        # 0.9 executables print "biomcp 0.9.3 (git REV, build DATE)".
+        self.platform()
+        release = self.root / "download/v0.9.3"
+        release.mkdir(parents=True)
+        legacy = b'#!/bin/sh\n[ "$1" = version ] && echo "biomcp 0.9.3 (git abc1234, build 2026-05-01)"\n'
+        candidate(release, "biomcp-linux-x86_64.tar.gz", legacy)
+        with https_server(self.root) as (base, ca):
+            self.environment.update(BIOMCP_RELEASE_BASE_URL=base, CURL_CA_BUNDLE=str(ca))
+            result = self.install("--version", "0.9.3")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.destination / "biomcp").read_bytes(), legacy)
+
     def test_unverified_or_unsafe_download_never_installs(self):
         self.platform()
         release = self.root / "releases/download/v1.0.0"

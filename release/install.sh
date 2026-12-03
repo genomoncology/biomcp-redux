@@ -203,10 +203,12 @@ stage="$stage_dir/$binary"
 cp "$scratch/executable" "$stage"
 chmod 755 "$stage"
 if [ -n "$version" ]; then
-  banner=$("$stage" version 2>/dev/null) || fail 'Could not start downloaded biomcp to check its version'
-  banner_pattern='^biomcp [0-9]+\.[0-9]+\.[0-9]+(-[[:alnum:].-]+)?(\+[[:alnum:].-]+)?$'
+  banner=$("$stage" version 2>/dev/null </dev/null) || fail 'Could not start downloaded biomcp to check its version'
+  banner=${banner%%$'\n'*}
+  # 0.9 banners add " (git REV, build DATE)" after the version.
+  banner_pattern='^biomcp ([0-9]+\.[0-9]+\.[0-9]+(-[[:alnum:].-]+)?(\+[[:alnum:].-]+)?)( \(.*\))?$'
   [[ "$banner" =~ $banner_pattern ]] || fail 'Downloaded biomcp returned an invalid version banner'
-  if [ "$version" != latest ] && [ "$banner" != "biomcp ${version#v}" ]; then
+  if [ "$version" != latest ] && [ "${BASH_REMATCH[1]}" != "${version#v}" ]; then
     fail "Downloaded biomcp does not match requested version ${version#v}"
   fi
 fi
