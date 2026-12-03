@@ -15,7 +15,7 @@ mod status;
 mod text_find;
 pub use context::{Ctx, DRUG_NAME_LIMIT, FIT_DEADLINE, LABEL_BYTES, MAX_LABEL_BYTES};
 pub use run::{Action, Bundle, TrialArmProjection, run, run_drug_parts, run_with_arm_projection};
-pub use status::{Outcome, sync_status};
+pub use status::{Outcome, status as batch_status, sync_status};
 
 mod fan_out;
 

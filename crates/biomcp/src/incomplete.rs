@@ -40,7 +40,6 @@ pub(crate) fn settle<B: ResponseBody>(envelope: &mut Envelope<B>, named: Vec<Inc
         .filter_map(|(index, row)| entry(format!("/sources/{index}"), row.source, row.reason))
         .collect();
     let mut marks = Marks::default();
-    let mut named_absence = false;
     if let Some(result) = envelope
         .result
         .as_ref()
@@ -48,19 +47,6 @@ pub(crate) fn settle<B: ResponseBody>(envelope: &mut Envelope<B>, named: Vec<Inc
     {
         let fallback = envelope.sources.first().map(|row| row.source);
         walk(&result, "/result".into(), fallback, &mut marks);
-        named_absence = !envelope.absent.is_empty()
-            && result
-                .get("items")
-                .and_then(Value::as_array)
-                .is_some_and(|items| {
-                    envelope.absent.len() < items.len()
-                        && items.iter().all(|item| {
-                            matches!(
-                                item.get("status").and_then(Value::as_str),
-                                Some("complete" | "absent")
-                            )
-                        })
-                });
     }
     if envelope.status == Status::Complete && (!found.is_empty() || marks.unread) {
         envelope.status = Status::Partial;
@@ -76,8 +62,8 @@ pub(crate) fn settle<B: ResponseBody>(envelope: &mut Envelope<B>, named: Vec<Inc
     if found.is_empty() {
         found = problems(&envelope.problems);
     }
-    // Notices can explain an otherwise unnamed gap. A clean miss already has its own field.
-    if found.is_empty() && !named_absence {
+    // Notices can explain an otherwise unnamed gap.
+    if found.is_empty() {
         found = notices(&envelope.sources);
     }
     envelope.incomplete = found;

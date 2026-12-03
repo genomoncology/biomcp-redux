@@ -15,7 +15,7 @@
       "is_error": false,
       "exit": 0,
       "expect": {
-        "/status": "partial",
+        "/status": "complete",
         "/result/items/*/input": [
           "semantic-scholar:456",
           "semantic-scholar:123",

@@ -13,7 +13,7 @@ steps:
       /sources/*/state: [ok, ok]
   - run: [get, article, 10.3389/fcell.2020.573599, 10.1000/biomcp-unregistered-article]
     expect:
-      /status: partial
+      /status: complete
       /result/items/*/status: [complete, absent]
       /absent: [10.1000/biomcp-unregistered-article]
       /sources/0/notices/0/message: DOI lookup tries PubMed first and checks Europe PMC when PubMed has no match.
