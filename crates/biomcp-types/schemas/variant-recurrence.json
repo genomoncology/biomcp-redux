@@ -1059,6 +1059,17 @@
           ],
           "description": "Failure or stale-fallback reason."
         },
+        "registry_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Version from a registry request made independently of the returned records."
+        },
         "retrieved_count": {
           "description": "Number of retrieved identities.",
           "format": "uint32",
