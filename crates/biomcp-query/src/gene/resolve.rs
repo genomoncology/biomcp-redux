@@ -100,14 +100,15 @@ fn withdrawn(
     let withdrawn = hgnc::withdrawn(leg, input)?;
     refusals.include(withdrawn.refusals);
     append_problems(problems, withdrawn.problems);
-    Ok(match withdrawn.value.into_iter().next() {
-        Some(row) => GeneResolution::Withdrawn {
-            hgnc_id: row.hgnc_id,
-            symbol: row.symbol,
-            hgnc_status: row.hgnc_status,
-            merged_into: row.merged_into,
+    let mut rows = withdrawn.value;
+    rows.sort_by_key(|row| row.hgnc_id);
+    rows.dedup();
+    Ok(match rows[..] {
+        [] => GeneResolution::NotFound {},
+        [_] => GeneResolution::Withdrawn(rows.remove(0)),
+        _ => GeneResolution::AmbiguousWithdrawn {
+            candidates: rows.into(),
         },
-        None => GeneResolution::NotFound {},
     })
 }
 

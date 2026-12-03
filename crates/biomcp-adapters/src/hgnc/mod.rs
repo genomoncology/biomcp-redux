@@ -108,18 +108,7 @@ pub fn mirbase(leg: &Leg<'_>, id: HgncId) -> Result<Option<String>, RequestError
         })
     }))
 }
-/// Withdrawn identity and every stated successor, without following chains.
-#[derive(Debug)]
-pub struct Withdrawn {
-    /// Original HGNC identity.
-    pub hgnc_id: HgncId,
-    /// Original source symbol.
-    pub symbol: GeneSymbol,
-    /// Source-stated withdrawn status.
-    pub hgnc_status: HgncStatus,
-    /// All source-stated merge targets, in source order.
-    pub merged_into: Box<[HgncId]>,
-}
+pub use biomcp_types::WithdrawnGene as Withdrawn;
 /// Find withdrawn records by explicit HGNC identity or source symbol.
 pub fn withdrawn(leg: &Leg<'_>, input: &GeneInput) -> Result<Mapped<Vec<Withdrawn>>, RequestError> {
     let text = input.to_string();

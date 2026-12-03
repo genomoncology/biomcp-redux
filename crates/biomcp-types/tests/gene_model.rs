@@ -88,12 +88,12 @@ fn gene_resolutions_preserve_every_candidate_and_withdrawn_identity() -> Check {
         GeneResolution::Ambiguous {
             candidates: vec![header()?, header()?].into_boxed_slice(),
         },
-        GeneResolution::Withdrawn {
+        GeneResolution::Withdrawn(biomcp_types::WithdrawnGene {
             hgnc_id: HgncId::new(18617)?,
             symbol: GeneSymbol::new("BRCA3")?,
             hgnc_status: HgncStatus::EntryWithdrawn,
             merged_into: vec![HgncId::new(1)?, HgncId::new(2)?].into_boxed_slice(),
-        },
+        }),
         GeneResolution::NotFound {},
     ] {
         round_trip(&resolution)?;
