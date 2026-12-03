@@ -94,26 +94,7 @@ pub fn get(leg: &Leg<'_>, id: NctId) -> Result<(Detail, ReplyMetadata), RequestE
             }),
         )
         .map(|received| (received.value, received.meta))?;
-    let id = raw.protocol_section.identification_module.nct_id;
-    let mut detail = raw.protocol_section.detail();
-    let mut problems = Problems {
-        source: Source::ClinicalTrialsGov,
-        record: crate::mapped::record(id),
-        list: detail.problems,
-    };
-    detail.documents = problems
-        .field("documentSection", raw.document_section)
-        .map_or_else(Box::default, |d| {
-            d.mapped(id, &mut problems, &mut detail.document_refusals)
-        });
-    detail.results = problems
-        .field("resultsSection", raw.results_section)
-        .map_or_else(Box::default, |r| {
-            r.rows(&mut problems, &mut detail.refusals)
-        });
-    detail.refusals.include(detail.document_refusals);
-    detail.problems = problems.list;
-    Ok((detail, metadata))
+    Ok((raw.detail(), metadata))
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -121,6 +102,30 @@ struct Study {
     protocol_section: Protocol,
     document_section: Option<Field<publications::Documents>>,
     results_section: Option<Field<results::Results>>,
+}
+impl Study {
+    fn detail(self) -> Detail {
+        let id = self.protocol_section.identification_module.nct_id;
+        let mut detail = self.protocol_section.detail();
+        let mut problems = Problems {
+            source: Source::ClinicalTrialsGov,
+            record: crate::mapped::record(id),
+            list: detail.problems,
+        };
+        detail.documents = problems
+            .field("documentSection", self.document_section)
+            .map_or_else(Box::default, |d| {
+                d.mapped(id, &mut problems, &mut detail.document_refusals)
+            });
+        detail.results = problems
+            .field("resultsSection", self.results_section)
+            .map_or_else(Box::default, |r| {
+                r.rows(&mut problems, &mut detail.refusals)
+            });
+        detail.refusals.include(detail.document_refusals);
+        detail.problems = problems.list;
+        detail
+    }
 }
 impl Reply for Study {
     fn check(&self) -> Result<(), BadReply> {
@@ -231,4 +236,30 @@ struct Intervention {
     description: Option<Field<Markdown>>,
     arm_group_labels: Option<Field<Vec<Field<Box<str>>>>>,
     other_names: Option<Field<Vec<Field<Box<str>>>>>,
+}
+
+#[cfg(test)]
+mod dropped_fields {
+    use super::Study;
+    use crate::dropped_fields_tests::{check, recorded_body};
+
+    #[test]
+    fn recorded_ctgov_fields() -> Result<(), Box<dyn std::error::Error>> {
+        let body = recorded_body(
+            include_str!(
+                "../../../../tests/replies/trial/get/NCT04303780/ctgov/2a717e30f4d99aff554b4c5972dbcdfb329fc58a0b620d06354171fb2df9d49b.json"
+            ),
+            "",
+        )?;
+        check(
+            "ctgov",
+            body,
+            include_str!("../../tests/dropped-fields/ctgov.txt"),
+            |body| {
+                let study: Study = serde_json::from_value(body)?;
+                serde_json::to_value(study.detail())
+            },
+        )?;
+        Ok(())
+    }
 }

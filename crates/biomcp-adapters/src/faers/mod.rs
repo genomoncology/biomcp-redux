@@ -46,3 +46,36 @@ fn received_date(value: &str) -> Option<biodata::PartialDate> {
         value.parse().ok()
     }
 }
+
+#[cfg(test)]
+mod dropped_fields {
+    use super::{detail_map, detail_raw};
+    use crate::dropped_fields_tests::{check, recorded_body};
+
+    #[test]
+    fn recorded_faers_fields() -> Result<(), Box<dyn std::error::Error>> {
+        let body = recorded_body(
+            include_str!(
+                "../../../../tests/replies/adverse-event/faers-recorded-labels/faers/df82d5e9e15361c3ba9b687580b85962fcbf0e69b971da71d3a91813763d7adf.json"
+            ),
+            "/results/0",
+        )?;
+        check(
+            "faers",
+            body,
+            include_str!("../../tests/dropped-fields/faers.txt"),
+            |body| {
+                let raw: detail_raw::Report = serde_json::from_value(body)?;
+                let report = detail_map::report(raw);
+                serde_json::to_value((
+                    report.value.data,
+                    report.value.positions,
+                    report.value.extras,
+                    report.problems,
+                    format!("{:?}", report.refusals),
+                ))
+            },
+        )?;
+        Ok(())
+    }
+}

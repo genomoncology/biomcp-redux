@@ -1,0 +1,1 @@
+# First report in the recorded exact FAERS reply, excluding the response envelope.

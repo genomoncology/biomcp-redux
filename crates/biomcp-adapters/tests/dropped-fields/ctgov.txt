@@ -1,0 +1,1 @@
+# ClinicalTrials.gov detail recording. A star stands for all elements of that array.

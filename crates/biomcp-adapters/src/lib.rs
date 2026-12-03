@@ -167,6 +167,9 @@ pub mod fda_drug_recall;
 /// Dated local FDA Purple Book snapshot.
 pub mod purple_book;
 
+#[cfg(test)]
+mod dropped_fields_tests;
+
 mod native_text;
 #[cfg(test)]
 mod native_text_tests;
