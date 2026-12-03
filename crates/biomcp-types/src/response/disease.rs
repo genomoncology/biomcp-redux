@@ -171,10 +171,25 @@ pub struct OrphanetEpidemiology {
     /// Types of inheritance in file order.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub inheritance: Box<[Text]>,
-    /// Orphadata record and file release.
+    /// Orphadata record. When exports share a known version, the primary export's date is retained.
     pub attribution: Attribution,
+    /// The version and release date of each export that contributed to this item.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub export_attributions: Option<OrphadataExportAttributions>,
     /// Statement Orphanet's legal notice asks every result from its data to carry.
     pub notice: Box<str>,
+}
+
+/// Publisher attribution for each contributing Orphadata export.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct OrphadataExportAttributions {
+    /// Provenance of the prevalence and incidence estimates.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prevalence: Option<Attribution>,
+    /// Provenance of ages of onset and types of inheritance.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub onset_and_inheritance: Option<Attribution>,
 }
 
 page!(
