@@ -139,7 +139,7 @@ impl NameEvidence {
         Self {
             drug: super::names::has_drug_rows(rows),
             score,
-            inchikey: super::names::inchikey_skeleton(id.as_str()).map(|_| id.clone()),
+            inchikey: super::names::inchikey_skeleton(&id.to_string()).map(|_| id.clone()),
             chembl: identifiers(|row| row.molecule_chembl_id.as_ref()),
             unii: identifiers(|row| row.unii.as_ref()),
         }
