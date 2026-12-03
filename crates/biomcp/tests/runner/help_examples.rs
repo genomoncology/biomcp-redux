@@ -102,30 +102,6 @@ fn direct(args: &[String]) -> Result<Value, String> {
         .map(String::from);
         run(&env, &add)?;
     }
-    if args.starts_with(&["saved".into(), "changed".into()])
-        || args.iter().any(|word| word == "--save-as")
-    {
-        let fixture = launch::fixtures().join("replies/trial/condition");
-        let globals = env.globals(Some(&fixture), false);
-        if args[0] == "saved" {
-            let setup = [
-                "search",
-                "trial",
-                "--condition",
-                "melanoma",
-                "--save-as",
-                "melanoma-trials",
-            ];
-            let call: Vec<_> = globals
-                .iter()
-                .cloned()
-                .chain(setup.map(String::from))
-                .collect();
-            run(&env, &call)?;
-        }
-        let call: Vec<_> = globals.into_iter().chain(args.iter().cloned()).collect();
-        return run(&env, &call);
-    }
     run(&env, args)
 }
 
