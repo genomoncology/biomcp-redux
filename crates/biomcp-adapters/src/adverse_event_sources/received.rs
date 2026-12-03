@@ -157,7 +157,7 @@ pub(crate) fn latest_fitting_faers_day(
             .max_by(|a, b| a.time.cmp(&b.time))
             .map(|day| day_of(&day.time))
             .transpose()
-            .map_err(Into::into),
+            .map_err(|_| biomcp_fetch::bad_reply(Source::Faers, Some(200))),
         Response::Absent { .. } => Ok(None),
     }
 }
