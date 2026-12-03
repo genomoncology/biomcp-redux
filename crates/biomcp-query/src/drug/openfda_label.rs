@@ -10,4 +10,4 @@ mod section;
 use biomcp_types::Source::OpenfdaLabel as SOURCE;
 pub(super) use read::get;
 pub(super) use recovery::recover;
-pub(super) use search::search;
+pub(super) use search::{application, search};

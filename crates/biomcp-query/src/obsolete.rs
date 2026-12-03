@@ -1,6 +1,8 @@
 //! The reply for a record its publisher marks obsolete: `partial`, a notice on the source that says
 //! so, and a step to each replacement a source field states. Disease, phenotype and trial routes share it.
 use crate::{Outcome, next::Step, status};
+use biomcp_adapters::monarch;
+use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::{Source, SourceNotice};
 use std::fmt::Display;
 
@@ -58,6 +60,25 @@ pub(crate) fn notice(out: &mut Outcome, source: Source, message: String) {
             message: message.into(),
             retry_after_seconds: None,
         });
+    }
+}
+
+pub(crate) const MONARCH_UNCHECKED: &str = "Monarch entity retirement wasn't checked.";
+
+/// A positive page can still be returned when its entity card is unavailable.
+pub(crate) fn monarch_retirement(
+    leg: &Leg<'_>,
+    id: &str,
+    page: &Result<monarch::Page, RequestError>,
+) -> Result<Option<bool>, RequestError> {
+    let total = page.as_ref().map_err(|error| *error)?.total;
+    let entity = leg.sibling(&monarch::SPEC);
+    let result = monarch::deprecated(&entity, id);
+    let stale = entity.finish().stale;
+    match result {
+        Ok(retired) => Ok((!stale).then_some(retired)),
+        Err(_) if total > 0 => Ok(None),
+        Err(error) => Err(error),
     }
 }
 
