@@ -14,3 +14,4 @@ for line in textwrap.wrap(encoded, 1000):
     print("SCHEMA_PATCH " + line)
 print("Exported generated schema diff.")
 subprocess.run(["cargo", "check", "--locked", "-p", "biomcp-query"], check=True)
+subprocess.run(["cargo", "test", "--locked", "-p", "biomcp-adapters", "--lib", "dropped_fields"], check=True)

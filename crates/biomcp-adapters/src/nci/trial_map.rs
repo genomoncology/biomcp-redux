@@ -12,7 +12,7 @@ impl From<raw::Trial> for Trial {
         };
         let mut refusals = crate::Refusal::None;
         let eligibility = p
-            .field("eligibility", row.eligibility)
+            .field("eligibility", row.eligibility.take())
             .map(|v| v.map(&mut p, &mut refusals));
         let diseases: Vec<_> = p
             .records("diseases", row.diseases.take(), &mut refusals)
