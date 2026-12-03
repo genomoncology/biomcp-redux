@@ -8,7 +8,11 @@ pub(super) enum Step<'a> {
     Item,
 }
 
-pub(super) fn paths<'a>(value: &'a Value, path: &mut Vec<Step<'a>>, found: &mut BTreeSet<Vec<Step<'a>>>) {
+pub(super) fn paths<'a>(
+    value: &'a Value,
+    path: &mut Vec<Step<'a>>,
+    found: &mut BTreeSet<Vec<Step<'a>>>,
+) {
     match value {
         Value::Object(object) => {
             for (key, member) in object {
@@ -56,4 +60,3 @@ pub(super) fn pointer(path: &[Step<'_>]) -> String {
         })
         .collect()
 }
-
