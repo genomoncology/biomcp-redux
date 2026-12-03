@@ -165,7 +165,7 @@ pub use variant_population::{
 };
 
 mod gene_discovery;
-pub use gene_discovery::{GeneHeader, GeneIdentity, GeneResolution, Match};
+pub use gene_discovery::{GeneHeader, GeneIdentity, GeneResolution, Match, WithdrawnGene};
 
 mod trial_header;
 pub use trial_header::TrialHeader;

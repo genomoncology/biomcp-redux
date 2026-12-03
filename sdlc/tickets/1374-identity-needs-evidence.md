@@ -1,6 +1,7 @@
 # 1374 — identity-needs-evidence
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 9fbb27a4693433702c58d3170826dee6981dde79
 
 Milestone: 10
 

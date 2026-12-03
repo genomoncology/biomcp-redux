@@ -1,8 +1,8 @@
 //! Evidence that a command failed after its source reads succeeded.
 use biomcp_types::{
-    ArticlePdfResult, DrugCard, Problem, ProblemCode, ProteinComplexMembers, ProteinFeatures,
-    Reason, ResponseBody, Section, Source, SourceNotice, SourceOutcome, VariantAssertions,
-    VariantCard, VariantInput, VariantPopulationResult,
+    ArticlePdfResult, CellLineCard, DrugCard, Problem, ProblemCode, ProteinComplexMembers,
+    ProteinFeatures, Reason, ResponseBody, Section, Source, SourceNotice, SourceOutcome,
+    VariantAssertions, VariantCard, VariantInput, VariantPopulationResult,
 };
 use serde::Deserialize;
 use serde_json::Value;
@@ -35,7 +35,11 @@ pub(super) fn explains_failure(reply: &Value) -> bool {
                 })
             )
         }
-        (Some(DrugCard::SCHEMA), None) => uncovered_name(reply),
+        (Some(DrugCard::SCHEMA), None) => {
+            super::source(reply.pointer("/query/source")) == Some(Source::Mychem)
+                && uncovered_window(reply, Source::Mychem)
+        }
+        (Some(CellLineCard::SCHEMA), None) => uncovered_window(reply, Source::Cellosaurus),
         (Some(VariantCard::SCHEMA), None) => unavailable_archive_version(reply),
         (Some(VariantAssertions::SCHEMA), None) => missing_assertion_identity(reply),
         (Some(ProteinFeatures::SCHEMA), None) => {
@@ -55,16 +59,15 @@ pub(super) fn explains_failure(reply: &Value) -> bool {
     }
 }
 
-fn uncovered_name(reply: &Value) -> bool {
-    super::source(reply.pointer("/query/source")) == Some(Source::Mychem)
-        && super::source_rows(reply).iter().any(|row| {
-            super::source(row.get("source")) == Some(Source::Mychem)
-                && row
-                    .get("retrieved_count")
-                    .and_then(Value::as_u64)
-                    .zip(row.get("count").and_then(Value::as_u64))
-                    .is_some_and(|(read, total)| read > 0 && read < total)
-        })
+fn uncovered_window(reply: &Value, source: Source) -> bool {
+    super::source_rows(reply).iter().any(|row| {
+        super::source(row.get("source")) == Some(source)
+            && row
+                .get("retrieved_count")
+                .and_then(Value::as_u64)
+                .zip(row.get("count").and_then(Value::as_u64))
+                .is_some_and(|(read, total)| read < total)
+    })
 }
 
 fn unavailable_archive_version(reply: &Value) -> bool {

@@ -8,6 +8,8 @@ use std::collections::BTreeMap;
 /// One eEML medicine page.
 #[derive(Deserialize)]
 pub(crate) struct Medicine {
+    #[serde(rename = "@id")]
+    pub(super) id: String,
     name: Option<Field<NativeText>>,
     /// The recommendations that list this medicine; every eEML medicine page carries it, so a
     /// page without it is a changed site, not a medicine with no listings.

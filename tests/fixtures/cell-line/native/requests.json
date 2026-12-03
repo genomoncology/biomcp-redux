@@ -25,7 +25,7 @@
     "status": 200
   },
   "portable-cellosaurus-search-reverse": {
-    "target": "/search/cell-line?q=dr%3A%22ACH-000362%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca&rows=5",
+    "target": "/search/cell-line?q=dr%3A%22ACH-000362%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cdr&rows=5",
     "file": "portable-cellosaurus-search-reverse.json",
     "status": 200
   },
@@ -45,7 +45,7 @@
     "status": 200
   },
   "native-chembl-reverse": {
-    "target": "/search/cell-line?q=dr%3A%22CHEMBL3706573%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca&start=0&rows=5",
+    "target": "/search/cell-line?q=dr%3A%22CHEMBL3706573%22&format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Cdr&start=0&rows=5",
     "file": "native-chembl-reverse.json",
     "status": 200
   },
@@ -132,6 +132,16 @@
   "portable-cellosaurus-cell-CVCL_0007": {
     "target": "/cell-line/CVCL_0007?format=json&fields=ac%2Cid%2Csy%2Cox%2Cdi%2Cca%2Csx%2Cag%2Cdr%2Cvar%2Cprob%2Ccaution%2Cdt",
     "file": "portable-cellosaurus-cell-CVCL_0007.json",
+    "status": 200
+  },
+  "portable-cellosaurus-search-reverse-count": {
+    "target": "/search/cell-line?q=dr%3A%22ACH-000362%22&format=txt&fields=ac&rows=0",
+    "file": "portable-cellosaurus-search-reverse-count.txt",
+    "status": 200
+  },
+  "native-chembl-reverse-count": {
+    "target": "/search/cell-line?q=dr%3A%22CHEMBL3706573%22&format=txt&fields=ac&rows=0",
+    "file": "native-chembl-reverse-count.txt",
     "status": 200
   }
 }

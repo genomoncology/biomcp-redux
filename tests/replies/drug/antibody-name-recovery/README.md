@@ -9,3 +9,5 @@ response. Nonessential publisher components were omitted from these projections.
 
 The direct search and molecule replies are from [ChEMBL](https://www.ebi.ac.uk/chembl),
 release ChEMBL_37, under [CC BY-SA 3.0](https://chembl.github.io/chembl-licensing/).
+
+The retained first MyChem discovery page for adalimumab has a synthetic terminal count of 50. This replay exercises name spelling or record fallback with a closed candidate set. Multi-page ranking and unfinished coverage have separate replays.
