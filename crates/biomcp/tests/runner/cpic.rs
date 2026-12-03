@@ -115,14 +115,8 @@ fn scenario(name: &'static str) -> Check {
     let mut recording = vec!["--record".into(), record.to_string_lossy().into()];
     recording.extend(args.clone());
     let cold = invoke(&env, recording, 0)?;
-    if name == "pairs"
-        && (cold.pointer(COPY_ORIGIN) != Some(&json!("live"))
-            || !cold
-                .pointer("/sources/0/copies/0/acquired")
-                .and_then(Value::as_i64)
-                .is_some_and(|time| time > 0))
-    {
-        return Err("live CPIC page has no acquisition receipt".into());
+    if name == "pairs" {
+        verify_live_copy(&cold)?;
     }
     let warm = both(&env, args.clone(), 0)?;
     if with_origin(cold.clone(), "cache") != warm {
@@ -141,6 +135,17 @@ fn scenario(name: &'static str) -> Check {
     let expected = follow_page(&env, &cold, total)? + usize::from(name == "table");
     if stub.finish()?.len() != expected {
         return Err("warm cache or disabled call opened HTTP".into());
+    }
+    Ok(())
+}
+fn verify_live_copy(reply: &Value) -> Check {
+    if reply.pointer(COPY_ORIGIN) != Some(&json!("live"))
+        || reply
+            .pointer("/sources/0/copies/0/acquired")
+            .and_then(Value::as_i64)
+            .is_none_or(|time| time <= 0)
+    {
+        return Err("live CPIC page has no acquisition receipt".into());
     }
     Ok(())
 }
