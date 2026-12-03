@@ -69,11 +69,12 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     let state = batch_status(&items);
     let mut next = next::get(query, &items, &sources, &mut problems);
     if let Some(help) = help {
-        if state == Status::Complete {
-            next.insert(0, help);
+        let position = if state == Status::Complete {
+            0
         } else {
-            next.push(help);
-        }
+            next.len()
+        };
+        next.insert(position, help);
     }
     if query.section_only() {
         retain_identities(&mut items);
