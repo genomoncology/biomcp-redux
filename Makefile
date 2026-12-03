@@ -167,6 +167,7 @@ unreached:
 # example calls must pass their tool schemas, configuration examples must run, and the first read must hold.
 .PHONY: first-read-check
 first-read-check:
+	$(PYTHON) scripts/docs_recipes.py "$(BIOMCP_DEBUG)"
 	$(PYTHON) scripts/check_docs.py --executable "$(BIOMCP_DEBUG)"
 	$(PYTHON) scripts/check_front_map.py "$(BIOMCP_DEBUG)"
 
@@ -243,8 +244,9 @@ source-capture:
 	$(PYTHON) scripts/source_capture.py --plan "$(PLAN)" --out "$(OUT)"
 
 .PHONY: docs-generate
-docs-generate:
+docs-generate: plain-cli-build
 	cargo test --locked -p biomcp --bin biomcp grammar::reference::write_reference $(if $(strip $(RUST_TEST_THREADS)),-- --test-threads $(RUST_TEST_THREADS) --ignored,-- --ignored)
+	$(PYTHON) scripts/docs_recipes.py "$(BIOMCP_DEBUG)" --write
 .PHONY: schema-generate schema-release-check changed-schema-release-check
 schema-generate:
 	$(PYTHON) scripts/schema_release.py --generate
@@ -337,11 +339,11 @@ site-build: plain-cli-build
 	if [ -n "$(SITE_REFRESH_ARCHIVE)" ]; then COPYFILE_DISABLE=1 tar -czf "$(SITE_REFRESH_ARCHIVE)" site/src/content/docs/answers site/dist; fi; \
 	exit "$$status"
 
-site-reference: plain-cli-build docs-generate
+site-reference: docs-generate
 	python3 release/toolchain.py check
 	test "$$(node --version)" = "v$$(python3 release/toolchain.py get node)"
 	cd site && npm ci && npm run reference
-	@if [ -n "$(SITE_REFRESH_ARCHIVE)" ]; then COPYFILE_DISABLE=1 tar -czf "$(SITE_REFRESH_ARCHIVE)" site/src/content/docs/reference site/src/content/docs/sources site/src/data; fi
+	@if [ -n "$(SITE_REFRESH_ARCHIVE)" ]; then COPYFILE_DISABLE=1 tar -czf "$(SITE_REFRESH_ARCHIVE)" site/src/content/docs/reference site/src/content/docs/sources site/src/data docs/recipes.md; fi
 
 .PHONY: site-examples
 site-examples: plain-cli-build

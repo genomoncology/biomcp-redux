@@ -33,26 +33,6 @@ fn documents() -> Result<Vec<(&'static str, String)>, Box<dyn std::error::Error>
             details(&mut reference, entry)?;
         }
     }
-    let mut recipes = String::from(
-        "# Worked commands\n\nGenerated from recorded public cases. Run `make docs-generate` to update. \
-        The documentation check executes these cases through CLI and MCP. Live replies can differ.\n\n",
-    );
-    for name in ["version", "gene", "article", "trial"] {
-        let case: serde_json::Value = serde_saphyr::from_str(&fs::read_to_string(
-            root().join(format!("tests/cases/readme/{name}.yaml")),
-        )?)?;
-        let question = case["story"].as_str().ok_or("recipe question missing")?;
-        writeln!(recipes, "## {question}\n\n```sh")?;
-        for step in case["steps"].as_array().ok_or("recipe steps missing")? {
-            let args: Vec<String> = serde_json::from_value(step["run"].clone())?;
-            writeln!(
-                recipes,
-                "biomcp {}",
-                shlex::try_join(args.iter().map(String::as_str))?
-            )?;
-        }
-        writeln!(recipes, "```\n")?;
-    }
     let skill = fs::read_to_string(root().join("skills/SKILL.md"))?;
     let (before, rest) = skill
         .split_once("<!-- exit-reference:start -->")
@@ -67,7 +47,6 @@ fn documents() -> Result<Vec<(&'static str, String)>, Box<dyn std::error::Error>
     Ok(vec![
         ("skills/SKILL.md", skill),
         ("docs/reference/commands.md", reference),
-        ("docs/recipes.md", recipes),
         ("docs/reference/source-pacing.md", pacing_document()?),
         (
             "site/src/data/help.json",
