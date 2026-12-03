@@ -4,6 +4,8 @@ Status: OPEN.
 
 Milestone: 5
 
+Parked: accepted, and held on purpose until Ian approves publishing 1.0 (Ian, 2026-11-11: 1.0 is not published until agent tooling is right). Land only on his publish decision.
+
 Depends on: 0788
 Depends on: 0797
 Depends on: 0798
