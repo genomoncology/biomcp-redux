@@ -25,7 +25,7 @@ steps:
     expect:
       /error/option: --find
       /error/message: "label-history needs --find and --label-section. Next keeps your decision dates and lists FDA submissions."
-      /next/0/arguments/get: {id: NDA203214, section: [approvals], source: drugsfda, decision_from: "2021-09-01", decision_to: "2022-06-30", section_limit: 30}
+      /next/0/arguments/get: {equals: {id: NDA203214, section: [approvals], source: drugsfda, decision_from: "2021-09-01", decision_to: "2022-06-30", section_limit: 30}}
   - mcp_call:
       name: drug
       arguments:

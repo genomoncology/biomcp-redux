@@ -19,4 +19,4 @@ steps:
     expect:
       /error/option: --find
       /error/message: "label-history needs --find TEXT and a supported --label-section. Next adds --find warning as an example and keeps your section if supported, or uses boxed_warning."
-      /next/0/arguments/get: {id: Gavreto, section: [label-history], source: drugsfda, find: [warning], label_section: indications_and_usage, section_limit: 3}
+      /next/0/arguments/get: {equals: {id: Gavreto, section: [label-history], source: drugsfda, find: [warning], label_section: indications_and_usage, section_limit: 3}}
