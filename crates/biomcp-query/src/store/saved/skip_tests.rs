@@ -64,7 +64,7 @@ fn show_reads_one_committed_state_during_delete_all() {
         .unwrap();
     melanoma(&mut writer);
     let before = writer.show(None).unwrap();
-    let reader = SavedStore::open(&path).unwrap();
+    let mut reader = SavedStore::open(&path).unwrap();
     let (send, receive) = std::sync::mpsc::channel();
     let mut writer = Some(writer);
     reader
