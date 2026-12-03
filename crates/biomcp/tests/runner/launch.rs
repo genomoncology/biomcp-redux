@@ -180,6 +180,19 @@ pub(super) fn checkout() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
 }
 
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Installed runners read source expectations from prepared fixtures"
+)]
+pub(super) fn proof_input(relative: &str) -> std::path::PathBuf {
+    std::env::var_os("BIOMCP_TEST_FIXTURES")
+        .map_or_else(
+            || checkout().join("../.."),
+            |root| std::path::PathBuf::from(root).join("support"),
+        )
+        .join(relative)
+}
+
 pub(super) fn fixture_text(relative: &str) -> Result<String, String> {
     let path = fixtures().join(relative);
     fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))

@@ -112,9 +112,13 @@ def cli_checks(binary, record):
 
 def stage_fixtures(source, fixtures):
     shutil.copytree(source / "tests", fixtures, dirs_exist_ok=True)
-    provenance = Path("sdlc/planning/slices/gene.md")
-    (fixtures / "support" / provenance).parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(source / provenance, fixtures / "support" / provenance)
+    support = fixtures / "support"
+    for path in (Path("sdlc/planning/slices/gene.md"),
+                 Path("crates/biomcp-adapters/src/purple_book/seed.csv")):
+        (support / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / path, support / path)
+    use_cases = Path("skills/use-cases")
+    shutil.copytree(source / use_cases, support / use_cases, dirs_exist_ok=True)
 
 
 def installed(args):
