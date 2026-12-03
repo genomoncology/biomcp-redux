@@ -338,7 +338,7 @@ fn every_rendered_flag_retains_its_schema_or_parser_description() -> Check {
                 command.command == ["get", "disease"] || command.command == ["trial", "document"];
             let example = argument.description.contains("; example:")
                 || (concise
-                    && (argument.description.contains(" ; try ")
+                    && (argument.description.contains("; try ")
                         || (argument.value_type == "boolean"
                             && argument.description.ends_with(" Value form: boolean."))));
             assert!(
