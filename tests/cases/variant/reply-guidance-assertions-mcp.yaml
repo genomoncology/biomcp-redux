@@ -20,8 +20,8 @@ steps:
       /next/0/name: variant
       /next/0/arguments/action: assertions
       /next/0/arguments/assertions:
-        equals: {input: "clinvar:13961", source: clinvar}
+        equals: {id: "clinvar:13961", source: clinvar}
       /next/1/name: variant
       /next/1/arguments/action: assertions
       /next/1/arguments/assertions:
-        equals: {input: "clinvar:40389", source: clinvar}
+        equals: {id: "clinvar:40389", source: clinvar}
