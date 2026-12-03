@@ -37,6 +37,35 @@ def check(binary, home):
     names = re.findall(r"^(\d+-[\w-]+): ", run("skill", "list", plain=True), re.MULTILINE)
     assert names
     assert "```sh" in run("skill", names[0], plain=True)
+    config = run("mcp-config")
+    arguments = config["mcpServers"]["biomcp"]
+    assert Path(arguments["command"]).is_absolute() and arguments["args"] == ["serve"]
+
+    messages = [
+        {"id": 1, "method": "initialize", "params": {
+            "protocolVersion": "2025-06-18", "capabilities": {},
+            "clientInfo": {"name": "release-notes", "version": "1"},
+        }},
+        {"method": "notifications/initialized"},
+        {"id": 2, "method": "tools/list"},
+    ]
+    frames = "".join(json.dumps({"jsonrpc": "2.0", **message}) + "\n" for message in messages)
+    for args, expected in (
+        ([], {"biomcp", "search", "fetch"}),
+        (["--tool-mode", "typed"], {
+            "biomcp", "help", "search", "fetch", "saved", "gene", "variant", "disease",
+            "drug", "trial", "article", "protein", "pathway", "phenotype", "adverse_event",
+            "diagnostic", "cell_line", "study",
+        }),
+        (["--tool-mode", "typed", "--catalog", "compact"], {"search_tools", "call_tool"}),
+    ):
+        call = subprocess.run([binary, "serve", *args], input=frames, env=env, check=True,
+                              capture_output=True, text=True, timeout=30)
+        catalog = next(reply["result"]["tools"] for reply in map(json.loads, call.stdout.splitlines())
+                       if reply.get("id") == 2)
+        assert expected <= {tool["name"] for tool in catalog}
+        print(f"Verified MCP catalog {args or ['default']}", flush=True)
+
     assert run("schema")["result"]["schemas"]
     health = run("--offline", "health")["result"]
     terms = {row["source"]: row["use"] for row in health["sources"]}
