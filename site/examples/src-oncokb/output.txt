@@ -14,8 +14,8 @@
     {
       "source": "oncokb",
       "state": "skipped",
-      "reason": "disabled"
+      "reason": "no-key"
     }
   ]
 }
-"get gene HGNC:1097 protein civic clingen gencc clinvar constraint expression pathways"
+"help key oncokb"
