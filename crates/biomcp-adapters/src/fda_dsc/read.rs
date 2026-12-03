@@ -151,10 +151,14 @@ pub fn communication(
     let seed = shipped()?;
     let mut problems = Vec::new();
     let mut refusals = Refusal::None;
+    // An unreadable index row matters only when the requested id is not among the readable rows.
     let current = read_index(leg).map(|index| {
-        problems = index.problems;
-        refusals = index.refusals;
-        index.value.into_iter().find(|row| row.id.as_str() == id)
+        let found = index.value.into_iter().find(|row| row.id.as_str() == id);
+        if found.is_none() {
+            problems = index.problems;
+            refusals = index.refusals;
+        }
+        found
     });
     let listed = match current {
         Ok(Some(row)) => Some(row),
