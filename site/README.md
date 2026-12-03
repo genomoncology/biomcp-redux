@@ -49,7 +49,7 @@ The examples of one build share a fresh environment: a temporary `HOME`, `XDG_CA
 
 Examples that run `biomcp sync`, and every example another one `needs`, run one at a time before the rest start, so no read races a bundle download. Keyless requests to some sources are rate limited, so a failed example runs up to twice more after a pause. An example that runs longer than its limit is stopped with every process it started.
 
-`npm run build` reruns deterministic examples marked `exact`; refresh live examples with `npm run examples`. The check writes fresh output and writes the fresh output to `.example-runs/`, which git ignores. It fails when an exit code differs from the saved run, when the shape of the replies changes (the schema and status of each reply, or the keys of each JSON object), or when the output of an `exact` example differs at all. It also stops when `src/data/site.json` `version` differs from the version that `biomcp version --verbose` prints.
+`npm run build` reruns deterministic examples marked `exact`; refresh live examples with `npm run examples`. The refresh prints the routes whose saved output changed. Review their prose before committing the recordings. The build writes its fresh output to `.example-runs/`, which git ignores. It fails when an exit code differs from the saved run, when the shape of the replies changes (the schema and status of each reply, or the keys of each JSON object), or when the output of an `exact` example differs at all. It also stops when `src/data/site.json` `version` differs from the version that `biomcp version --verbose` prints.
 
 ## Checks
 
@@ -64,6 +64,7 @@ Examples that run `biomcp sync`, and every example another one `needs`, run one 
 - front matter is incomplete;
 - a rejected word appears in prose (quoted words and blockquotes are exempt), or prose, a title or a description types the version;
 - the agent files miss a page, or a Markdown twin or `llms-full.txt` holds a raw component tag;
+- prose beside an example or its `<Example status="…">` attribute claims a reply status that the displayed output does not show;
 - a page runs an example that reads a file from its folder, and neither the page nor a page it links shows that file;
 - an old address in `src/data/old-addresses.txt`, or the `.md` twin of an old page address, no longer resolves, or a redirect in `src/data/redirects.json` lands on anything but a built page;
 - `robots.txt`, `sitemap.xml`, `version.json`, the social card, or a page's `og:image` is missing.

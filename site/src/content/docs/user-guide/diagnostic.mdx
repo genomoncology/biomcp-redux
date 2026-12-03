@@ -26,7 +26,7 @@ See [get diagnostic](/reference/commands/get-diagnostic/#sections) for supported
 
 The [source reference](/reference/data-sources/) lists source terms and links to the commands each source supports.
 
-`gtr`, `who-ivd` and `fda-cdx` read local bundles. Run `biomcp sync gtr`, `biomcp sync who-ivd` or `biomcp sync fda-cdx` once before the first search; before the sync the source's state is `syncing` and the exit code is 4. The example's first line syncs `fda-cdx`. [Local data](/local-data/) lists the bundle sizes.
+`gtr`, `who-ivd` and `fda-cdx` read local bundles. The FDA companion diagnostics example synchronizes its bundle before searching. If a first read fails, check the source reason and follow the returned sync command when present. [Local data](/local-data/) lists the bundle sizes.
 
 ## Example
 
