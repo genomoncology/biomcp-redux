@@ -61,8 +61,13 @@ function json(args, input, env) {
 // ---------- inputs ----------
 const normalized = (c) => ({ command: [], ...c, arguments: (c.arguments ?? []).map((a) => ({ choices: [], aliases: [], ...a })), sections: c.sections ?? [], examples: c.examples ?? [] });
 const grammar = fs.readFileSync(path.resolve('../docs/reference/commands.md'), 'utf8');
-const commandPaths = [...grammar.matchAll(/^## biomcp (.+)$/gm)].map((m) => m[1].split(' '));
+const commandBlocks = new Map([...grammar.matchAll(/^## (biomcp[^\n]*)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)].map(([, command, body]) => [command, body]));
+const commandPaths = [...commandBlocks.keys()].filter((command) => command !== 'biomcp').map((command) => command.slice('biomcp '.length).split(' '));
+const grammarUsage = (command) => commandBlocks.get(command)?.match(/^Usage: (.+)$/m)?.[1];
+const skillInstallUsage = grammarUsage('biomcp skill install');
+if (!commandPaths.length || !skillInstallUsage?.includes('<directory>')) throw new Error('reference: missing command grammar or skill install directory');
 const help = [...new Map(JSON.parse(fs.readFileSync(path.resolve('src/data/help.json'), 'utf8')).commands.map(normalized).filter((c) => c.command.length).map((c) => [c.command.join(' '), c])).values()];
+if (!help.length) throw new Error('reference: empty command help');
 // Saved commands have their own CLI help and are outside the shared MCP grammar.
 const savedRoot = json(['help']).result.commands.find((c) => c.command?.join(' ') === 'saved');
 if (!savedRoot) throw new Error('reference: CLI help did not list saved work');
@@ -87,7 +92,9 @@ const discoverTools = (args = []) => {
   ];
   const out = run(['serve', ...args], msgs.map((m) => JSON.stringify(m)).join('\n') + '\n');
   const reply = out.split('\n').filter(Boolean).map((l) => JSON.parse(l)).find((m) => m.id === 2);
-  return reply.result.tools;
+  const catalog = reply?.result?.tools;
+  if (!Array.isArray(catalog) || !catalog.length) throw new Error(`reference: empty MCP tool catalog for ${args.join(' ')}`);
+  return catalog;
 };
 const tools = discoverTools(['--tool-mode', 'single']);
 const typedTools = discoverTools(['--tool-mode', 'typed']);
@@ -95,10 +102,13 @@ const services = new Map(json(['source', 'list']).result.entries.map((entry) => 
 const notes = YAML.parse(fs.readFileSync(path.resolve('src/data/sources.yaml'), 'utf8')) ?? {};
 const meanings = YAML.parse(fs.readFileSync(path.resolve('src/data/envelope.yaml'), 'utf8'));
 
-const rootBlock = grammar.split(/\n## biomcp /)[0];
-const globalOptions = [...rootBlock.matchAll(/^ {6}(--[a-z-]+)(?: <([a-z-]+)>)?\n(?: {10}(.*)\n)?/gm)]
-  .map(([, name, value, extra]) => ({ name, value: value ?? null, choices: (extra ?? '').match(/\[possible values: ([^\]]+)\]/)?.[1] ?? null }))
-  .filter((o) => !HARNESS.includes(o.name));
+const rootBlock = commandBlocks.get('biomcp') ?? '';
+const globalOptions = [...rootBlock.matchAll(/^ {6}(--[a-z-]+)(?: (<[\w-]+>)|(\[=<[\w-]+>\]))? *\n((?: {10}[^\n]*\n|\n)*)/gm)]
+  .map(([, name, required, optional, details]) => ({ name, value: required ?? optional ?? null, choices: details.match(/\[possible values: ([^\]]+)\]/)?.[1] ?? null }))
+  .filter((option) => !HARNESS.includes(option.name));
+const expectedOptions = ['--format', '--disable-sources', '--source-pacing', '--config', '--offline', '--fresh'];
+const missingOptions = expectedOptions.filter((name) => !globalOptions.some((option) => option.name === name && option.value));
+if (missingOptions.length) throw new Error(`reference: missing global options or values: ${missingOptions.join(', ')}`);
 
 const exitSrc = fs.readFileSync(path.resolve('../crates/biomcp/src/exit.rs'), 'utf8');
 const exitCodes = [...exitSrc.matchAll(/Self::(\w+) => (\d+),/g)].map(([, status, code]) => ({ code: Number(code), status }))
@@ -451,7 +461,7 @@ for (const c of [...help, ...topics]) {
     '## Usage',
     '',
     '```text',
-    usage(c),
+    n === 'skill install' ? skillInstallUsage : usage(c),
     '```',
     '',
   ];
@@ -776,12 +786,12 @@ files.set(path.resolve('src/data/sources.json'), JSON.stringify(sourceRows, null
 
 // ---------- global options ----------
 write('global-options.md', [
-  fm({ title: 'Global options', description: `Options that every ${site.product} ${site.version} command accepts: output format, disabled sources, configuration file, offline and fresh.`, goal: 'Look up the options shared by every BioMCP command.', reader: 'A BioMCP user or agent' }),
+  fm({ title: 'Global options', description: `Options that every ${site.product} ${site.version} command accepts: output format, disabled sources, source pacing, configuration file, offline and fresh.`, goal: 'Look up the options shared by every BioMCP command.', reader: 'A BioMCP user or agent' }),
   `Every command of ${PRODUCT_LINE} accepts these options, placed before or after the command. Each row links to the guide that shows the option at work.`,
   '',
   '| Option | Value | Choices | Guide |',
   '| --- | --- | --- | --- |',
-  ...globalOptions.map((o) => `| ${code(o.name)} | ${o.value ? code(o.value) : 'none'} | ${o.choices ? o.choices.split(', ').map(code).join(', ') : ''} | ${{ '--format': '[Results](/results/)', '--disable-sources': '[Data sources](/sources/)', '--config': '[Keys and configuration](/getting-started/api-keys/)', '--offline': '[Local data](/local-data/)', '--fresh': '[Local data](/local-data/)' }[o.name] ?? ''} |`),
+  ...globalOptions.map((o) => `| ${code(o.name)} | ${o.value ? code(o.value) : 'none'} | ${o.choices ? o.choices.split(', ').map(code).join(', ') : ''} | ${{ '--format': '[Results](/results/)', '--disable-sources': '[Data sources](/sources/)', '--source-pacing': '[Keys and configuration](/getting-started/api-keys/)', '--config': '[Keys and configuration](/getting-started/api-keys/)', '--offline': '[Local data](/local-data/)', '--fresh': '[Local data](/local-data/)' }[o.name] ?? ''} |`),
   '',
 ].join('\n'));
 
@@ -820,7 +830,14 @@ write('error-codes.md', [
     if (t.annotations) lines.push(`Annotations: ${Object.entries(t.annotations).map(([k, v]) => `${code(k)} ${v}`).join(', ')}.`, '');
     lines.push('Description sent to the client, with its lines wrapped at 80 characters:', '', '```text', wrapText(t.description), '```', '');
   }
-  lines.push('## Typed entity tools', '', `${code('biomcp serve --tool-mode typed')} exposes ${typedTools.length} tools. Each entity tool takes an ${code('action')} and an object named for that action. ${code('single')} remains the default mode.`, '', '| Tool | Actions |', '| --- | --- |', ...typedTools.map((t) => `| ${code(t.name)} | ${(t.inputSchema?.properties?.action?.enum ?? []).map(code).join(', ')} |`), '', 'The configured source restrictions apply in both modes.', '');
+  lines.push('## Typed entity tools', '', `${code('biomcp serve --tool-mode typed')} exposes ${typedTools.length} tools. Each entity tool takes an ${code('action')} and an object named for that action. ${code('single')} remains the default mode.`, '', '| Tool | Actions |', '| --- | --- |', ...typedTools.map((tool) => {
+    const props = Object.keys(tool.inputSchema?.properties ?? {});
+    if (!props.length) throw new Error(`reference: missing input properties for MCP tool ${tool.name}`);
+    if (!props.includes('action')) return `| ${code(tool.name)} | Direct arguments: ${props.map(code).join(', ')} |`;
+    const actions = props.filter((name) => name !== 'action' && name !== 'fields');
+    if (!actions.length) throw new Error(`reference: empty MCP Actions cell for ${tool.name}`);
+    return `| ${code(tool.name)} | ${actions.map(code).join(', ')} |`;
+  }), '', 'The configured source restrictions apply in both modes.', '');
   write('mcp-server.md', lines.join('\n'));
 }
 
