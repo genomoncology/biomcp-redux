@@ -4,10 +4,10 @@
   "url": "https://api.cellosaurus.org/release-info?format=json",
   "exchanges": [
     {
-      "fetched": 1793025820,
+      "fetched": 1796264985,
       "status": 200,
       "content_type": "application/json",
-      "delay_ms": 8,
+      "delay_ms": 123,
       "retry_after_ms": null,
       "body": {
         "kind": "json",

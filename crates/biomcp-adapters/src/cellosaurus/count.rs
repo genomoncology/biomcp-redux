@@ -6,19 +6,22 @@ use biomcp_types::CellLineSearchCommand;
 /// the txt format's header states `response.numFound`, so one `rows=0` request reads it
 /// (0980, pm job j41467: 373 bytes in about 0.35 s, against 0.46 s for a 10-row JSON page).
 pub fn count(leg: &Leg<'_>, q: &CellLineSearchCommand) -> Result<u64, RequestError> {
-    let query = super::search_query(q);
+    query_count(leg, &super::search_query(q))
+}
+
+pub(super) fn query_count(leg: &Leg<'_>, query: &str) -> Result<u64, RequestError> {
     let endpoint = SPEC
         .get("/search/cell-line")
         .bytes(64 * 1024)
         .fresh(Freshness::Days(1));
     let args = [
-        ("q", Arg::Text(&query)),
+        ("q", Arg::Text(query)),
         ("format", Arg::Text("txt")),
         ("fields", Arg::Text("ac")),
         ("rows", Arg::Num(0)),
     ];
     let check = |bytes: &[u8]| {
-        num_found(bytes, &query)
+        num_found(bytes, query)
             .map(|_| ())
             .map_err(|_| biomcp_types::Reason::BadReply)
     };
@@ -30,7 +33,7 @@ pub fn count(leg: &Leg<'_>, q: &CellLineSearchCommand) -> Result<u64, RequestErr
         )?
         .value
         .0;
-    num_found(&bytes, &query).map_err(|_| biomcp_fetch::bad_reply(Source::Cellosaurus, None))
+    num_found(&bytes, query).map_err(|_| biomcp_fetch::bad_reply(Source::Cellosaurus, None))
 }
 /// The header's count, only when the header echoes this request's query.
 fn num_found(bytes: &[u8], query: &str) -> Result<u64, BadReply> {
