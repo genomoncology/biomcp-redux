@@ -1,4 +1,4 @@
-//! Report current-set membership independently of the version openFDA supplies.
+//! Compare the version openFDA supplies with DailyMed's current set listing.
 use super::SOURCE;
 use crate::{Ctx, Outcome};
 use biodata::DrugId;
@@ -14,20 +14,67 @@ pub(super) fn current(
     leg: &Leg<'_>,
     filter: Filter<'_>,
 ) -> Result<Option<Vec<CurrentLabel>>, RequestError> {
-    let listing = dailymed::current(leg, filter)?;
+    let listing = dailymed::current(leg, filter);
     if leg.take_report().stale {
         return Ok(None);
     }
-    Ok(listing)
+    listing
 }
 
-pub(super) fn revision(header: &DrugHeader, daily: u32) -> Option<String> {
-    let open = header.version.as_ref()?.as_str();
-    open.parse::<u32>()
-        .is_ok_and(|version| version < daily)
-        .then(|| {
-            format!("openFDA supplies version {open}; DailyMed lists version {daily} for this set.")
-        })
+#[derive(Clone, Copy)]
+pub(super) enum Listing {
+    Active(u32),
+    Archived,
+    Unchecked,
+}
+
+enum Currency {
+    Current,
+    Archived,
+    Older { open: u32, daily: u32 },
+    Unchecked,
+}
+
+impl Currency {
+    fn compare(header: &DrugHeader, listing: Listing) -> Self {
+        let daily = match listing {
+            Listing::Active(daily) => daily,
+            Listing::Archived => return Self::Archived,
+            Listing::Unchecked => return Self::Unchecked,
+        };
+        let Some(version) = &header.version else {
+            return Self::Unchecked;
+        };
+        match version.as_str().parse::<u32>() {
+            Ok(open) if open == daily => Self::Current,
+            Ok(open) if open < daily => Self::Older { open, daily },
+            _ => Self::Unchecked,
+        }
+    }
+
+    fn notice(&self) -> Option<Box<str>> {
+        match self {
+            Self::Current => None,
+            Self::Archived => Some(ARCHIVED.into()),
+            Self::Older { open, daily } => Some(
+                format!(
+                    "openFDA supplies version {open}; DailyMed lists version {daily} for this set."
+                )
+                .into(),
+            ),
+            Self::Unchecked => Some(UNCHECKED.into()),
+        }
+    }
+}
+
+/// Only an authoritative empty set lookup establishes that a set is archived.
+fn set_version(leg: &Leg<'_>, id: &DrugId) -> Listing {
+    match current(leg, Filter::Set(id)) {
+        Ok(Some(rows)) => rows
+            .first()
+            .map_or(Listing::Archived, |row| Listing::Active(row.spl_version)),
+        Ok(None) | Err(_) => Listing::Unchecked,
+    }
 }
 
 pub(super) fn check(cx: &Ctx<'_>, deadline: Deadline<'_>, id: &DrugId, parts: &mut [Outcome]) {
@@ -38,62 +85,72 @@ pub(super) fn check(cx: &Ctx<'_>, deadline: Deadline<'_>, id: &DrugId, parts: &m
         return;
     }
     let leg = cx.fetch.leg(&dailymed::SPEC, deadline).fresh(cx.fresh);
-    let listed = current(&leg, Filter::Set(id));
+    let listed = set_version(&leg, id);
     for part in parts {
-        let Some(header) = identity(&mut part.body) else {
-            continue;
-        };
-        let notice = match &listed {
-            Ok(Some(rows)) => rows.first().map_or_else(
-                || Some(ARCHIVED.to_owned()),
-                |row| revision(header, row.spl_version),
-            ),
-            Ok(None) | Err(_) => Some(UNCHECKED.to_owned()),
-        };
-        if let Some(notice) = notice {
-            guide(part, notice);
-        }
+        disclose(part, listed);
     }
 }
 
-pub(super) fn search(
-    cx: &Ctx<'_>,
-    deadline: Deadline<'_>,
-    items: &[DrugHeader],
-    out: &mut Outcome,
-) {
+/// Compare the listing to the record actually read, once per returned label.
+pub(super) fn disclose(part: &mut Outcome, listed: Listing) {
+    if let Some(header) = identity(&mut part.body)
+        && let Some(notice) = Currency::compare(header, listed).notice()
+    {
+        guide(part, notice);
+    }
+}
+
+pub(super) fn search(cx: &Ctx<'_>, deadline: Deadline<'_>, out: &mut Outcome) {
+    let ReplyData::DrugPage {
+        body: Some(page), ..
+    } = &mut out.body
+    else {
+        return;
+    };
+    let Some(source) = out
+        .sources
+        .iter_mut()
+        .find(|source| source.source == SOURCE)
+    else {
+        return;
+    };
+    let items = &mut page.items;
     let leg = cx.fetch.leg(&dailymed::SPEC, deadline).fresh(cx.fresh);
     let mut checks = PageChecks::new(items);
-    let mut active = Vec::new();
-    let mut archived = Vec::new();
-    let mut unchecked = false;
+    let (mut active, mut archived, mut unchecked) = (Vec::new(), Vec::new(), false);
+    let single = items.len() == 1;
     for item in items {
-        match checks.listed(&leg, item) {
-            Ok(Some(true)) => active.push(item.id.to_string()),
-            Ok(Some(false)) => archived.push(item.id.to_string()),
-            Ok(None) | Err(_) => unchecked = true,
+        let currency = Currency::compare(item, checks.listed(&leg, item));
+        item.currency_notice = currency.notice();
+        match currency {
+            Currency::Current => active.push(item.id.to_string()),
+            Currency::Archived => archived.push(item.id.to_string()),
+            Currency::Older { .. } => {
+                if let Some(message) = &item.currency_notice {
+                    source.guide(if single {
+                        message.clone()
+                    } else {
+                        format!("Set {}: {message}", item.id).into()
+                    });
+                }
+            }
+            Currency::Unchecked => unchecked = true,
         }
     }
     if !active.is_empty() {
-        guide(
-            out,
-            format!(
-                "DailyMed lists these sets as current: {}.",
-                active.join(", ")
-            ),
-        );
+        source.guide(format!(
+            "DailyMed lists these sets as current: {}.",
+            active.join(", ")
+        ));
     }
     if !archived.is_empty() {
-        guide(
-            out,
-            format!(
-                "DailyMed does not list these sets as current: {}.",
-                archived.join(", ")
-            ),
-        );
+        source.guide(format!(
+            "DailyMed does not list these sets as current: {}.",
+            archived.join(", ")
+        ));
     }
     if unchecked {
-        guide(out, UNCHECKED);
+        source.guide(UNCHECKED);
     }
 }
 
@@ -102,7 +159,7 @@ pub(super) fn search(
 struct PageChecks {
     counts: BTreeMap<String, usize>,
     names: BTreeMap<String, Result<Option<Vec<CurrentLabel>>, RequestError>>,
-    sets: BTreeMap<String, Result<Option<bool>, RequestError>>,
+    sets: BTreeMap<String, Listing>,
 }
 
 impl PageChecks {
@@ -117,9 +174,9 @@ impl PageChecks {
         checks
     }
 
-    fn listed(&mut self, leg: &Leg<'_>, item: &DrugHeader) -> Result<Option<bool>, RequestError> {
-        if self.listed_by_name(&item.id) {
-            return Ok(Some(true));
+    fn listed(&mut self, leg: &Leg<'_>, item: &DrugHeader) -> Listing {
+        if let Some(version) = self.listed_by_name(&item.id) {
+            return Listing::Active(version);
         }
         if let Some(name) = &item.name {
             let key = name.as_str().to_lowercase();
@@ -127,24 +184,28 @@ impl PageChecks {
                 self.names
                     .entry(key)
                     .or_insert_with(|| current(leg, Filter::Name(name)));
-                if self.listed_by_name(&item.id) {
-                    return Ok(Some(true));
+                if let Some(version) = self.listed_by_name(&item.id) {
+                    return Listing::Active(version);
                 }
             }
         }
         // A name listing can omit a set filed under another name. Confirm misses by set ID.
-        *self.sets.entry(item.id.to_string()).or_insert_with(|| {
-            current(leg, Filter::Set(&item.id)).map(|rows| rows.map(|rows| !rows.is_empty()))
-        })
+        *self
+            .sets
+            .entry(item.id.to_string())
+            .or_insert_with(|| set_version(leg, &item.id))
     }
 
-    fn listed_by_name(&self, id: &DrugId) -> bool {
-        self.names.values().any(|listing| {
-            listing.as_ref().is_ok_and(|rows| {
-                rows.as_ref()
-                    .is_some_and(|rows| rows.iter().any(|row| row.setid == *id))
+    fn listed_by_name(&self, id: &DrugId) -> Option<u32> {
+        self.names
+            .values()
+            .filter_map(|listing| match listing {
+                Ok(Some(rows)) => Some(rows),
+                _ => None,
             })
-        })
+            .flatten()
+            .find(|row| row.setid == *id)
+            .map(|row| row.spl_version)
     }
 }
 

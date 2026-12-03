@@ -16,6 +16,7 @@ pub(super) fn header(row: &Molecule) -> Result<crate::Mapped<DrugHeader>, Error>
         name_resolution: None,
         matched_name: None,
         matched_sentence: None,
+        currency_notice: None,
         name: problems.text("pref_name", row.pref_name.as_deref()),
         r#type: problems.checked_text("molecule_type", row.molecule_type.as_deref()),
         version: None,

@@ -20,7 +20,7 @@ An answered reply is `partial` when a requested section is `skipped` or `unavail
 
 Trial and article searches expand a whole drug name to the other names stated by an existing drug source when it identifies one drug. Source notices, the explanations attached to a source's entry in the reply, list the names searched and count any left out. Ambiguous names stay as typed. When a lookup fails to finish, the search runs on the typed term. The reply can still be complete. It explains that records under other names may be missing and why the lookup sources were skipped. Use `--exact-term` to skip expansion. The provider still controls matching and ranking.
 
-When the openFDA name or application index misses a drug label, BioMCP can use DailyMed's current set listing to recover it. Label text still comes from openFDA. If openFDA supplies an older version, the reply names both versions. Label reads by set ID and free-text search results say when DailyMed does not list a set as current or when its currency could not be checked.
+When the openFDA name or application index misses a drug label, BioMCP can use DailyMed's current set listing to recover it. Label text still comes from openFDA. If openFDA supplies an older version, the reply names both versions. Label searches and label text reads say when DailyMed does not list the set as current or when currency could not be checked. Search rows with a currency warning repeat it beside the returned version.
 
 ## Trial search terms
 

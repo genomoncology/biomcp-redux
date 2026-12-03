@@ -31,7 +31,7 @@ pub(in crate::drug) fn recover(
     let [current] = rows.as_slice() else {
         return None;
     };
-    let mut parts = match selected_as(&within(cx, remaining), queries, &current.setid) {
+    let mut parts = match selected_as(&within(cx, remaining), queries, &current.setid, false) {
         Ok(parts) => parts,
         Err(error) => {
             currency::guide(
@@ -62,11 +62,8 @@ pub(in crate::drug) fn recover(
         {
             header.name = crate::next::checked(Text::new(name), SOURCE, &mut part.problems);
         }
-        let revision = currency::revision(header, current.spl_version);
         currency::guide(part, "DailyMed identifies this as the current label set.");
-        if let Some(revision) = revision {
-            currency::guide(part, revision);
-        }
+        currency::disclose(part, currency::Listing::Active(current.spl_version));
     }
     Some(parts)
 }

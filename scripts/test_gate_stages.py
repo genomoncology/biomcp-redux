@@ -228,12 +228,24 @@ class GateStages(unittest.TestCase):
             hgnc, article = 'cache-resilience/hgnc-', 'article-semantic-sections/'
             native = 'schema-discovery/persistent-native-evidence'
             help_proof = 'schema-discovery/catalog-and-help-reply-discovery'
+            future_fields = 'schema-discovery/recorded-reply-accepts-future-fields-and-enum-names'
             for number, (paths, shown, ran) in enumerate((
                     (['docs/charter.md', 'tests/replies/gene/x.json', 'scripts/landing_gate.py'], 'none', []),
+                    (['crates/biomcp/build/schema_metadata.rs'], 'all', [every]),
+                    (['tests/replies/gene/main/hgnc/0887a33cc809657a2a564d65e8cbfcddf45adc3810a8bfb0653e03b418cf2953.json'],
+                     future_fields, [cargo_line(future_fields)]),
                     (['tests/replies/trial/gene/hgnc/reply.json'], hgnc, [cargo_line(hgnc)]),
                     (['tests/replies/article/edges/live/pubmed/a.json', 'tests/fixtures/drug/civic/a.body'],
                      f'{article},{native}', [cargo_line(article), cargo_line(native)]),
-                    (['tests/cases/gene/hgnc.yaml', 'skills/SKILL.md'], help_proof, [cargo_line(help_proof)]),
+                    (['tests/cases/gene/hgnc.yaml'], f'{help_proof},{native}',
+                     [cargo_line(help_proof), cargo_line(native)]),
+                    *[([path], help_proof, [cargo_line(help_proof)]) for path in (
+                        'skills/SKILL.md', 'docs/reference/commands.md',
+                        'docs/reference/source-pacing.md', 'docs/recipes.md')],
+                    *[([path], 'all', [every]) for path in (
+                        '.cargo/config.toml', 'crates/biomcp/Cargo.toml', 'crates/biomcp/build.rs',
+                        'scripts/changed_tool_proofs.py', 'sdlc/features.md', 'Cargo.toml',
+                        'rust-toolchain', 'rust-toolchain.toml')],
                     (['tests/fixtures/drug/civic/caf\u00e9 \u00e9.body'], native, [cargo_line(native)]),
                     (['crates/biomcp-adapters/src/ctgov/search.rs'], 'all', [every]),
                     (['crates/biomcp-adapters/src/gtr/map.rs'], 'all', [every]),

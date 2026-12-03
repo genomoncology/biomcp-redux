@@ -97,7 +97,10 @@ fn phenotype() -> Result<(), String> {
     let stub = Stub::for_source_status(
         "api-v3.monarchinitiative.org",
         "application/json",
-        |_| {
+        |request| {
+            if request.split_whitespace().nth(1) == Some("/v3/api/entity/MONDO%3A0019003") {
+                return Ok(json!({"id":"MONDO:0019003","deprecated":false}).to_string());
+            }
             let mut row = association();
             let map = row.as_object_mut().ok_or("missing synthetic row")?;
             for (key, value) in [
@@ -156,8 +159,14 @@ fn phenotype() -> Result<(), String> {
             "/result/items/0/association/has_percentage":68.57143,"/result/items/0/association/has_quotient":0.6857143},"max_bytes":2588}]
         ),
     )?;
-    if stub.finish()?.len() != 1 {
-        return Err("unexpected phenotype fanout".into());
+    let requests = stub.finish()?;
+    let [(_, page), (_, entity)] = requests.as_slice() else {
+        return Err("expected one phenotype page and one entity read".into());
+    };
+    if !page.starts_with("GET /v3/api/association?")
+        || !entity.starts_with("GET /v3/api/entity/MONDO%3A0019003 ")
+    {
+        return Err("unexpected Monarch request targets".into());
     }
     Ok(())
 }
