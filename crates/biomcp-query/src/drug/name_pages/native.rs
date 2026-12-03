@@ -70,6 +70,7 @@ pub(in crate::drug::resolve) fn fda(
     cx: &Ctx<'_>,
     name: &Text,
     query: &DrugSearch,
+    approvals: bool,
 ) -> (Outcome, Vec<(Rank, DrugHeader)>) {
     native_names(
         cx,
@@ -83,10 +84,13 @@ pub(in crate::drug::resolve) fn fda(
                     .records
                     .iter()
                     .filter_map(|row| {
-                        row.name_rank(name.as_str()).map(|(name, app, date)| {
-                            let date = date.unwrap_or_else(|| "9999".into());
-                            (plain(name, app, date), row.header())
-                        })
+                        let (name, app, date) = if approvals {
+                            row.approval_name_rank(name.as_str())
+                        } else {
+                            row.name_rank(name.as_str())
+                        }?;
+                        let date = date.unwrap_or_else(|| "9999".into());
+                        Some((plain(name, app, date), row.header()))
                     })
                     .collect(),
                 next_offset: (next > offset && u64::from(next) < page.total).then_some(next),

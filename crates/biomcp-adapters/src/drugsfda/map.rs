@@ -4,7 +4,7 @@ use biodata::PartialDate;
 use biomcp_fetch::RequestError;
 use biomcp_types::{
     DrugFdaCandidate, DrugFdaLatestSubmission, DrugFdaOriginalApproval, DrugFdaProduct,
-    DrugFdaSubmission,
+    DrugFdaSubmission, DrugNameMatch,
 };
 impl RawApplication {
     /// Expose an application name only when all native products share exact brand wording.
@@ -76,6 +76,28 @@ impl RawApplication {
         rows
     }
 }
+/// Name rank that marks an approvals lookup matched through an ingredient form.
+pub const SALT_OR_ESTER_RANK: u8 = 2;
+
+fn ingredient_rank(ingredient: &str, name: &str, approvals: bool) -> Option<u8> {
+    if DrugNameMatch::generic_name(ingredient, name) {
+        return Some(
+            if approvals && !DrugNameMatch::same_identity(ingredient, name) {
+                SALT_OR_ESTER_RANK
+            } else {
+                1
+            },
+        );
+    }
+    // FDA lists dihydrochloride as a single trailing form, e.g. on NDA209936.
+    let dihydrochloride = approvals
+        && ingredient.rsplit_once(' ').is_some_and(|(base, suffix)| {
+            DrugNameMatch::same_identity(base, name)
+                && DrugNameMatch::same_identity(suffix, "dihydrochloride")
+        });
+    dihydrochloride.then_some(SALT_OR_ESTER_RANK)
+}
+
 /// Accepted application facts with native wire fields private to the adapter.
 #[derive(Debug, serde::Deserialize)]
 #[serde(transparent)]
@@ -83,29 +105,34 @@ pub struct Application(pub(super) super::raw::Application);
 impl Application {
     /// Exact native brand or ingredient match, original application first, then earliest approved submission.
     pub fn name_rank(&self, name: &str) -> Option<(u8, u8, Option<String>)> {
+        self.rank_name(name, false)
+    }
+    /// Approvals also accept additional salt forms listed by Drugs@FDA and mark form matches.
+    pub fn approval_name_rank(&self, name: &str) -> Option<(u8, u8, Option<String>)> {
+        self.rank_name(name, true)
+    }
+    fn rank_name(&self, name: &str, approvals: bool) -> Option<(u8, u8, Option<String>)> {
         let brand = self.0.products.iter().any(|p| {
             p.brand_name.as_ref().is_some_and(|brand| {
-                biomcp_types::DrugNameMatch::same_identity(brand.as_str(), name)
+                DrugNameMatch::same_identity(brand.as_str(), name)
                     && !p.active_ingredients.iter().any(|i| {
                         i.name.as_ref().is_some_and(|ingredient| {
-                            biomcp_types::DrugNameMatch::same_identity(
-                                brand.as_str(),
-                                ingredient.as_str(),
-                            )
+                            DrugNameMatch::same_identity(brand.as_str(), ingredient.as_str())
                         })
                     })
             })
         });
-        let generic = self.0.products.iter().any(|p| {
-            p.active_ingredients.iter().any(|i| {
-                i.name
-                    .as_ref()
-                    .is_some_and(|n| biomcp_types::DrugNameMatch::generic_name(n.as_str(), name))
-            })
-        });
-        if !brand && !generic {
-            return None;
-        }
+        let rank = if brand {
+            0
+        } else {
+            self.0
+                .products
+                .iter()
+                .flat_map(|p| &p.active_ingredients)
+                .filter_map(|i| i.name.as_ref())
+                .filter_map(|i| ingredient_rank(i.as_str(), name, approvals))
+                .min()?
+        };
         let first = self
             .0
             .submissions
@@ -118,7 +145,7 @@ impl Application {
             .filter_map(|s| s.submission_status_date.map(|d| d.to_string()))
             .min();
         Some((
-            u8::from(!brand),
+            rank,
             u8::from(self.0.application_number.to_string().starts_with("ANDA")),
             first,
         ))
