@@ -116,7 +116,7 @@ fn recorded_ctgov_fields() -> Result<(), Box<dyn std::error::Error>> {
         "ctgov",
         body,
         include_str!("../tests/dropped-fields/ctgov.txt"),
-        |body| crate::ctgov::detail::dropped_field_projection(body),
+        crate::ctgov::detail::dropped_field_projection,
     )?;
     Ok(())
 }
@@ -133,7 +133,7 @@ fn recorded_nci_fields() -> Result<(), Box<dyn std::error::Error>> {
         "nci",
         body,
         include_str!("../tests/dropped-fields/nci.txt"),
-        |body| crate::nci::dropped_field_projection(body),
+        crate::nci::dropped_field_projection,
     )?;
     Ok(())
 }
@@ -150,7 +150,7 @@ fn recorded_faers_fields() -> Result<(), Box<dyn std::error::Error>> {
         "faers",
         body,
         include_str!("../tests/dropped-fields/faers.txt"),
-        |body| crate::faers::dropped_field_projection(body),
+        crate::faers::dropped_field_projection,
     )?;
     Ok(())
 }
