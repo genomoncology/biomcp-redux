@@ -19,8 +19,9 @@ struct OpenElement {
     columns: usize,
 }
 
-pub(super) fn fields(text: &str) -> Check<Fields> {
+pub(super) fn fields(text: &str, html: bool) -> Check<Fields> {
     let mut reader = Reader::from_str(text);
+    reader.config_mut().check_end_names = !html;
     let mut result = Fields::new();
     let mut stack: Vec<OpenElement> = Vec::new();
     loop {
@@ -28,6 +29,11 @@ pub(super) fn fields(text: &str) -> Check<Fields> {
         let event = reader.read_event()?;
         let after = reader.buffer_position().try_into()?;
         match event {
+            Event::Start(node) if html && is_void(&node) => {
+                let path = element_path(&mut stack, &node);
+                attributes(&mut result, &path, &node, before..after, false)?;
+                delete_element(&mut result, path, before..after);
+            }
             Event::Start(node) => {
                 let path = element_path(&mut stack, &node);
                 attributes(&mut result, &path, &node, before..after, false)?;
@@ -55,6 +61,26 @@ pub(super) fn fields(text: &str) -> Check<Fields> {
             _ => {}
         }
     }
+}
+
+fn is_void(node: &BytesStart<'_>) -> bool {
+    matches!(
+        node.name().as_ref(),
+        "area"
+            | "base"
+            | "br"
+            | "col"
+            | "embed"
+            | "hr"
+            | "img"
+            | "input"
+            | "link"
+            | "meta"
+            | "param"
+            | "source"
+            | "track"
+            | "wbr"
+    )
 }
 
 fn element_path(stack: &mut [OpenElement], node: &BytesStart<'_>) -> String {

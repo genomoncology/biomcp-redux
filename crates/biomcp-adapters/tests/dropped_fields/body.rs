@@ -15,6 +15,7 @@ pub(super) enum Format {
         preamble_lines: usize,
     },
     Xml,
+    Html,
 }
 
 pub(super) fn dropped(
@@ -56,9 +57,9 @@ pub(super) fn dropped(
                 }
             }
         }
-        Format::Xml => {
+        Format::Xml | Format::Html => {
             let text = text(body)?;
-            for (path, edits) in xml::fields(text)? {
+            for (path, edits) in xml::fields(text, matches!(format, Format::Html))? {
                 if unchanged(Value::from(xml::remove(text, &edits)?))? {
                     lost.insert(path);
                 }

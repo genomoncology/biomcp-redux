@@ -237,7 +237,10 @@ source!(
 source!(
     fda_pma,
     "diagnostic/adapter-values/fda-pma/fda-pma/9b544c0f1137ab14e2fbfcf3274c01efcd727edbf6e65ee2cf4b3cecf6a9ab1b.json",
-    |leg| fda_pma::get(leg, &query!({"id":"P150013/S020","source":"fda-pma"}))
+    |leg| fda_pma::get(
+        leg,
+        &query!({"id":"P150013","supplement":"S020","source":"fda-pma"})
+    )
 );
 
 source!(
@@ -249,7 +252,7 @@ source!(
 source!(
     gwas,
     "gwas/association-scope/gwas/6ea2c17a92efc171b8af2a9f28ac17e28c9eed08f477b8be4809ba6f18b454d3.json",
-    |leg| gwas::get::association(leg, "62069681".parse().unwrap())
+    |leg| gwas::get::association(leg, "association:62069681".parse().unwrap())
 );
 
 source!(

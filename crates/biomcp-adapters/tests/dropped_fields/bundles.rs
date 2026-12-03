@@ -13,10 +13,15 @@ const CSV: Format = Format::Csv {
 
 source!(
     cbioportal,
-    "study/copy-number-zero/cbioportal/c0341f557a13e8a221f95ac73b86edb7df1bec73d69d79d7ff03758962f76fc7.json",
+    "study/card-section-totals/cbioportal/307b2ec8841d7bba0af32a931d0244073aea45b41c484557cc57444d46641bb7.json",
     Format::Json,
     false,
-    |_fetch, leg| cbioportal::studies::profiles(leg, &"brca_tcga".parse().unwrap(), 0, 50)
+    |_fetch, leg| cbioportal::studies::profiles(
+        leg,
+        &"skcm_tcga_pan_can_atlas_2018".parse().unwrap(),
+        0,
+        50
+    )
 );
 
 source!(
@@ -64,7 +69,7 @@ source!(
 source!(
     fda_cdx,
     "diagnostic/fda-cdx-application-spellings/fda-cdx/167d3ab4bb08b0aeefdca41747ad9bc93e00c58eb628e35ce82898350f42428b.json",
-    Format::Xml,
+    Format::Html,
     false,
     |fetch, leg| {
         fda_cdx::sync(fetch)?;
@@ -137,7 +142,15 @@ source!(
     "disease/orphanet-only/orphadata/c838308fd63b321859536b19354d76c887fbfcb204a56e70ea5b1754c7b27318.json",
     Format::Xml,
     false,
-    |_fetch, leg| orphadata::card(leg, &"Orphanet:90051".parse().unwrap())
+    |fetch, leg| {
+        let biomcp_adapters::decl::BundleReply::Standard(import, _) =
+            biomcp_adapters::decl::Bundle::ORPHADATA_XREFS.sync(fetch)
+        else {
+            unreachable!("Orphadata has a standard bundle")
+        };
+        import?;
+        orphadata::card(leg, &"Orphanet:90051".parse().unwrap())
+    }
 );
 
 source!(
@@ -157,15 +170,15 @@ source!(
     "adverse-event/vaers-symptoms-by-reports/vaers/a6aa0bfce374ffeb0157a8a1a1ac193d48e9ee7dfdb2b9a9669fd99525c3b161.json",
     Format::Xml,
     false,
-    |_fetch, leg| vaers::read(leg, "MMR", biomcp_types::VaersSection::Symptoms)
+    |_fetch, leg| vaers::read(leg, "COVID19", biomcp_types::VaersSection::Symptoms)
 );
 
 source!(
     who_eml,
-    "drug/who-eml-identity/who-eml/23c8e88969e44615c23444aeca0a05be36ae40cf169dc24d74ee9a1bf4ca3057.json",
+    "drug/who-eml/who-eml/8d319e3bfc415a205ee180adf7fe44252a75bc62d61f99e171840725140b6687.json",
     Format::Json,
     true,
-    |_fetch, leg| who_eml::essential_medicines(leg, "480", 50, 0)
+    |_fetch, leg| who_eml::essential_medicines(leg, "479", 50, 0)
 );
 
 source!(
@@ -228,10 +241,10 @@ source!(
 
 source!(
     fda_safety_signals,
-    "drug/fda-signal-archive-link-optional/fda-safety-signals/dfce8114c3019e411df488a4cdbb94fd1cc8096975ba1aaefa35cab34513f270.json",
+    "drug/fda-signal-archive-link-optional/fda-safety-signals/fd8d024bece19a823275ce78a2601ad97759c9c00f0bbcdb8cd95ac8890d9a59.json",
     Format::Xml,
     true,
-    |_fetch, leg| fda_signals::read(leg, Some("Q3 2026"))
+    |_fetch, leg| fda_signals::read(leg, None)
 );
 
 source!(
