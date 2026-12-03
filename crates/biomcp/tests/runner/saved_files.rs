@@ -12,6 +12,9 @@ pub(super) fn trials() -> Vec<Trial> {
         transcript_trial("saved-work/checked-in-files-export", || {
             exports().map_err(Into::into)
         }),
+        transcript_trial("saved-work/export-database-access", || {
+            export_database_access().map_err(Into::into)
+        }),
         transcript_trial("saved-work/data-folder-shared-with-cache", || {
             shared_folder().map_err(Into::into)
         }),
@@ -19,6 +22,73 @@ pub(super) fn trials() -> Vec<Trial> {
             two_days().map_err(Into::into)
         }),
     ]
+}
+
+fn export_database_access() -> Result<(), String> {
+    let env = Environment::new().map_err(|error| error.to_string())?;
+    let database = saved_file(&env);
+    let empty: Value = serde_json::from_slice(&run(&env, &["saved", "export"])?)
+        .map_err(|error| error.to_string())?;
+    if empty.get("status").and_then(Value::as_str) != Some("complete")
+        || empty.get("result") != Some(&serde_json::json!({}))
+        || database.exists()
+    {
+        return Err(format!(
+            "missing database should export empty without creating a file: {empty}"
+        ));
+    }
+    run(
+        &env,
+        &["saved", "list", "add", "genes", "--entity", "gene", "BRAF"],
+    )?;
+    let before = run(&env, &["saved", "export"])?;
+    let readable: Value = serde_json::from_slice(&before).map_err(|error| error.to_string())?;
+    if readable.pointer("/result/lists/0/items/0/ref/id") != Some(&Value::from("BRAF")) {
+        return Err(format!("readable database lost its list: {readable}"));
+    }
+    #[cfg(unix)]
+    check_denied_export(&env, &database, &before).map_err(|error| error.to_string())?;
+    Ok(())
+}
+
+#[cfg(unix)]
+fn check_denied_export(env: &Environment, database: &Path, before: &[u8]) -> std::io::Result<()> {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+
+    let folder = database
+        .parent()
+        .ok_or_else(|| std::io::Error::other("no data folder"))?;
+    let permissions = fs::metadata(folder)?.permissions();
+    let args = ["saved", "export"].map(String::from);
+    let mut command = env.command(env!("CARGO_BIN_EXE_biomcp"), &args);
+    fs::set_permissions(folder, fs::Permissions::from_mode(0o600))?;
+    let denied = if database.try_exists().is_err() {
+        let output = command.output();
+        fs::set_permissions(folder, permissions)?;
+        output?
+    } else {
+        // A privileged runner can traverse this directory. A symlink loop still fails inspection.
+        fs::set_permissions(folder, permissions)?;
+        let loop_path = env.root().join("uninspectable");
+        symlink(&loop_path, &loop_path)?;
+        command.env("XDG_DATA_HOME", loop_path).output()?
+    };
+    let after = run(env, &["saved", "export"]).map_err(std::io::Error::other)?;
+    let reply: Value = serde_json::from_slice(&denied.stdout)?;
+    if after != before {
+        return Err(std::io::Error::other(
+            "restored database changed its export",
+        ));
+    }
+    if denied.status.code() != Some(5)
+        || reply.pointer("/error/code") != Some(&Value::from("local.failure"))
+    {
+        return Err(std::io::Error::other(format!(
+            "readable and restored exports have one list; inaccessible export exited {:?}: {reply}",
+            denied.status.code()
+        )));
+    }
+    Ok(())
 }
 
 /// Where the product resolves saved.sqlite inside an isolated test environment.
