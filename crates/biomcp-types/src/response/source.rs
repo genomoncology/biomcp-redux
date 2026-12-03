@@ -41,6 +41,9 @@ pub struct CopyReceipt {
     /// Capture date when the copy is dated only to a calendar day.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub captured: Option<crate::PartialDate>,
+    /// Latest day the copy can have been captured, when its capture date was not recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub captured_by: Option<crate::PartialDate>,
     /// Immutable content revision when the retained copy has one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub revision: Option<crate::Text>,
@@ -52,7 +55,16 @@ impl CopyReceipt {
             origin: CopyOrigin::Bundled,
             acquired: None,
             captured,
+            captured_by: None,
             revision: None,
+        }
+    }
+
+    /// Describe a shipped copy known only to have been captured no later than `bound`.
+    pub fn bundled_by(bound: crate::PartialDate) -> Self {
+        Self {
+            captured_by: Some(bound),
+            ..Self::bundled(None)
         }
     }
 
@@ -62,6 +74,7 @@ impl CopyReceipt {
             origin: CopyOrigin::Cache,
             acquired,
             captured: None,
+            captured_by: None,
             revision,
         }
     }

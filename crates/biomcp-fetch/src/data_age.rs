@@ -57,6 +57,7 @@ impl Leg<'_> {
                 origin: reply.origin,
                 acquired: reply.fetched,
                 captured: None,
+                captured_by: None,
                 revision: None,
             })
             .collect();

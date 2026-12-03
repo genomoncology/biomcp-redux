@@ -65,6 +65,17 @@
           ],
           "description": "Capture date when the copy is dated only to a calendar day."
         },
+        "captured_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Latest day the copy can have been captured, when its capture date was not recorded."
+        },
         "origin": {
           "$ref": "#/$defs/Reply_CopyOrigin",
           "description": "Where the selected copy came from."

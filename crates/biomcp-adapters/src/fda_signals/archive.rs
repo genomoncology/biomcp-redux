@@ -14,7 +14,8 @@ const ARCHIVE_INDEX: Endpoint = SPEC
     .fresh(Freshness::Days(1));
 #[derive(Deserialize)]
 struct Inventory {
-    date: biodata::PartialDate,
+    /// The capture was not timestamped; the file's first commit bounds it.
+    collected_by: biodata::PartialDate,
     reports: Vec<Entry>,
 }
 
@@ -29,7 +30,7 @@ pub(super) fn inventory(leg: &Leg<'_>, cache_only: bool) -> Result<Reports, Requ
     collect(crate::fda_html::anchors(&body).map(|(path, quarter)| (path.into(), quarter)))
 }
 
-/// Read the shipped inventory and disclose its collection date on the leg that used it.
+/// Read the shipped inventory and disclose the latest day it can have been collected.
 pub(super) fn shipped(leg: &Leg<'_>) -> Result<Reports, RequestError> {
     let inventory: Inventory =
         serde_json::from_str(include_str!("archive.json")).map_err(|_| super::read::malformed())?;
@@ -39,7 +40,7 @@ pub(super) fn shipped(leg: &Leg<'_>) -> Result<Reports, RequestError> {
             .into_iter()
             .map(|entry| (entry.path, entry.quarter)),
     )?;
-    leg.retain_copy(biomcp_types::CopyReceipt::bundled(Some(inventory.date)));
+    leg.retain_copy(biomcp_types::CopyReceipt::bundled_by(inventory.collected_by));
     Ok(reports)
 }
 
