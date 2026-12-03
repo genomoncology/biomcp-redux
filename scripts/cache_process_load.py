@@ -298,11 +298,18 @@ def main(arguments=None):
                if not any(name.startswith(prefix) for name in selected)]
     if unknown or not selected:
         parser.error('no check named ' + ', '.join(unknown or ['in this selection']))
+    built = executables(args.build)
     if sys.platform != 'linux':
         for name in sorted(selected.keys() & LINUX_ONLY_CHECKS):
+            # Skip only what this platform's runner lacks, so the list can't hide a check that exists.
+            listing = subprocess.run([*command(name, selected[name], built, args.binary), '--list'],
+                                     cwd=ROOT, capture_output=True)
+            if listing.returncode == 0:
+                print(f'stress: {name} is listed as Linux only but exists on {sys.platform}; '
+                      'remove it from LINUX_ONLY_CHECKS', flush=True)
+                return 1
             print(f'stress: skipping {name} (Linux only)', flush=True)
             del selected[name]
-    built = executables(args.build)
     cores = float(os.environ.get('PM_JOB_CORES', os.cpu_count() or 1))
     burners, pinned = start_load(cores) if selected else ([], None)
     print(json.dumps({'checks': len(selected), 'rounds': args.rounds or ROUNDS, 'cores': cores,

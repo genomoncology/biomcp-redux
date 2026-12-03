@@ -66,12 +66,14 @@ class FailedRun(unittest.TestCase):
 
 
 class PlatformSelection(unittest.TestCase):
-    def run_cases(self, platform, selector, extra=()):
-        def cases(argv, *, stdout, **kwargs):
-            _, name, exact = argv
+    def run_cases(self, platform, selector, extra=(), everywhere=()):
+        def cases(argv, *, stdout=None, **kwargs):
+            _, name, exact, *listing = argv
             self.assertEqual(exact, '--exact')
-            found = name == 'fda-document-text/pdf-read-stopped-at-time-limit' or (
+            found = name in ('fda-document-text/pdf-read-stopped-at-time-limit', *everywhere) or (
                 platform == 'linux' and name == 'fda-document-text/pdf-read-stopped-at-memory-cap')
+            if listing == ['--list']:
+                return subprocess.CompletedProcess(argv, 0 if found else 1)
             text = 'running 1 test' if found else f'cases: filter "{name}" selected no tests'
             stdout.write(text.encode())
             return subprocess.CompletedProcess(argv, 0 if found else 1)
@@ -103,6 +105,16 @@ class PlatformSelection(unittest.TestCase):
         self.assertEqual(status, 0, output)
         self.assertIn('skipping cases/mcp-hosted/pdf-read-cap (Linux only)', output)
         self.assertIn('skipping cases/mcp-hosted/pdf-waits-for-a-short-read (Linux only)', output)
+
+    def test_linux_only_names_are_stress_checks(self):
+        self.assertLessEqual(load.LINUX_ONLY_CHECKS, load.checks().keys())
+
+    def test_listed_linux_only_case_that_exists_on_macos_fails(self):
+        status, output = self.run_cases('darwin', 'cases/mcp-hosted/pdf-',
+                                        everywhere=('mcp-hosted/pdf-read-cap',))
+        self.assertEqual(status, 1, output)
+        self.assertIn('cases/mcp-hosted/pdf-read-cap is listed as Linux only but exists on darwin', output)
+        self.assertNotIn('skipping', output)
 
     def test_misspelled_hosted_case_fails_on_both_platforms(self):
         typo = 'mcp-hosted/pdf-read-cpa'
