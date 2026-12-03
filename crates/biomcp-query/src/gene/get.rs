@@ -66,7 +66,7 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
         }
     }
     sections::offer_oncokb(query, &mut items, &sources);
-    let state = batch_status(&items);
+    let state = status::status(items.iter().map(|item| item.status));
     let mut next = next::get(query, &items, &sources, &mut problems);
     next::insert_absence_help(&mut next, help, state);
     if query.section_only() {
@@ -89,16 +89,6 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     );
     out.incomplete = incomplete;
     out
-}
-// Clean gene misses are completed reads. Real source or section gaps still lower the status.
-fn batch_status(items: &[GeneItem]) -> Status {
-    let found = items.iter().any(|item| item.status == Status::Complete);
-    status::status(
-        items
-            .iter()
-            .map(|item| item.status)
-            .filter(|state| !found || *state != Status::Absent),
-    )
 }
 fn mark_stale_identity(state: SourceState, items: &mut [GeneItem]) {
     if state == SourceState::Stale {

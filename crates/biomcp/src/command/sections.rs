@@ -61,7 +61,7 @@ pub(super) fn run(
             .ok_or_else(|| io::Error::other("drug section reply"))?,
         );
     }
-    let status = combined(&statuses);
+    let status = biomcp_query::batch_status(statuses.iter().copied());
     let exit = if local {
         crate::exit::Status::Local
     } else {
@@ -78,6 +78,14 @@ pub(super) fn run(
         parts: parts.into(),
     };
     let mut envelope = Envelope::new(status, echoed, Some(body));
+    if batch && status != Status::Absent {
+        // Headings for one set share its identity read, and each set is named once.
+        for (request, part_status) in requested.iter().zip(statuses) {
+            if part_status == Status::Absent && !envelope.absent.contains(request.input()) {
+                envelope.absent.push(request.input().clone());
+            }
+        }
+    }
     crate::incomplete::settle(&mut envelope, Vec::new());
     encoding.encode(envelope, exit)
 }
@@ -93,22 +101,6 @@ fn requested(query: &DrugGet) -> Result<Vec<DrugGet>, biomcp_types::QueryInvalid
         .iter()
         .flat_map(|id| parts.iter().map(|part| part.with_native_id(id.clone())))
         .collect()
-}
-
-/// Absent or failed only when every part is; partial when any part failed or is partial.
-fn combined(statuses: &[Status]) -> Status {
-    if statuses.iter().all(|status| *status == Status::Absent) {
-        Status::Absent
-    } else if statuses.iter().all(|status| *status == Status::Failed) {
-        Status::Failed
-    } else if statuses
-        .iter()
-        .any(|status| matches!(status, Status::Failed | Status::Partial))
-    {
-        Status::Partial
-    } else {
-        Status::Complete
-    }
 }
 
 fn sectioned(body: &ReplyData) -> bool {
