@@ -4,7 +4,7 @@ mod map;
 mod omim;
 mod raw;
 use crate::{Mapped, quotas};
-use biodata::{Gene, GeneSymbol, HgncId, HgncStatus, MatchKind, Text};
+use biodata::{Gene, HgncId, MatchKind, Text};
 pub use omim::{OMIM_SPEC, omim_genes};
 
 /// Gene search reads the approved complete set. Exact gets also read the withdrawn file.
