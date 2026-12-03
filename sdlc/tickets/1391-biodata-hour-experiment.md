@@ -1,6 +1,6 @@
 # 1391 — biodata-hour-experiment
 
-Status: OPEN.
+Status: WITHDRAWN. Experiment done (2026-12-03); its branch feeds 1393-1396 and stays unmerged.
 
 Milestone: 10
 
