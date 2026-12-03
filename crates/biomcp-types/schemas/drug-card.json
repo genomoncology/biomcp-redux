@@ -482,6 +482,13 @@
           },
           "type": "array"
         },
+        "currency_notice": {
+          "description": "DailyMed currency warning for the returned openFDA label revision.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "effective_date": {
           "anyOf": [
             {

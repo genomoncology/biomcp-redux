@@ -125,7 +125,7 @@ pub(super) fn recover(
     holders.sort_by(|a, b| a.0.cmp(&b.0));
     let read = holders.first().and_then(|(_, holder)| {
         crate::next::checked(
-            super::selected_as(&within(cx, deadline.remaining()), queries, &holder.id),
+            super::selected_as(&within(cx, deadline.remaining()), queries, &holder.id, true),
             DrugSource::OpenfdaLabel.source(),
             &mut discovery.problems,
         )

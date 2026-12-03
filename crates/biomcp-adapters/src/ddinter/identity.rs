@@ -46,6 +46,7 @@ pub(super) fn header(identity: DrugIdentity) -> DrugHeader {
         name_resolution: None,
         matched_name: None,
         matched_sentence: None,
+        currency_notice: None,
         id: identity.id,
         source: DrugSource::Ddinter,
         name: identity.name,

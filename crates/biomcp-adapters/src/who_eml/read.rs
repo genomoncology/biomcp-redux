@@ -178,6 +178,7 @@ pub(super) fn header(
         identity_level: biodata::DrugIdentityLevel::Unknown,
         matched_name: None,
         matched_sentence: None,
+        currency_notice: None,
         r#type: None,
         version: None,
         effective_date: None,

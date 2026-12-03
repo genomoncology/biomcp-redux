@@ -228,6 +228,7 @@ impl RawApplication {
             name_resolution: None,
             matched_name: None,
             matched_sentence: None,
+            currency_notice: None,
             id: self.application_number.clone(),
             source: DrugSource::Drugsfda,
             name: None,

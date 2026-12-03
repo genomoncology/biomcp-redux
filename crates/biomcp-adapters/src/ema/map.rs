@@ -81,6 +81,7 @@ pub(super) fn header(row: &raw::Medicine, problems: &mut crate::mapped::Problems
         name_resolution: None,
         matched_name: None,
         matched_sentence: None,
+        currency_notice: None,
         id: row.id.clone(),
         source: DrugSource::Ema,
         name: {

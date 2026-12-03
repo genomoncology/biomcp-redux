@@ -225,12 +225,13 @@ fn selected_as(
     cx: &Ctx<'_>,
     parts: &[DrugGet],
     id: &biodata::DrugId,
+    check: bool,
 ) -> Result<Vec<Outcome>, biomcp_types::QueryInvalid> {
     let resolved = parts
         .iter()
         .map(|query| query.with_native_id(id.clone()))
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(selected_parts(cx, &resolved))
+    Ok(native_parts(cx, &resolved, check))
 }
 /// A new outcome with `body` that carries another's source reads, problems and status.
 fn fork(read: &Outcome, body: biomcp_types::ReplyData) -> Outcome {

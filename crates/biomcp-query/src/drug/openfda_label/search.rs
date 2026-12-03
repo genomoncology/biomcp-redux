@@ -5,6 +5,15 @@ use biomcp_adapters::openfda_label as source;
 use biomcp_types::{DrugPage, DrugSearch, ReplyBody};
 
 pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
+    run(cx, query, false)
+}
+
+/// A get with one match checks the label version from its final record read.
+pub(in crate::drug) fn application(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
+    run(cx, query, true)
+}
+
+fn run(cx: &Ctx<'_>, query: &DrugSearch, read_single: bool) -> Outcome {
     let mut out = super::super::empty(
         (DrugPage {
             items: Box::default(),
@@ -66,13 +75,19 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         &mut out,
     );
     search_page::mechanism(query, &mut out);
-    let free_text = discovery.free_text.is_some();
     disclosure(&mut out, discovery.free_text);
-    if let Some(window) = window {
-        if free_text {
-            currency::search(cx, deadline, &window.rows, &mut out);
-        }
+    if let Some(mut window) = window {
         let total = window.total().unwrap_or(0);
+        let will_read = read_single
+            && total == 1
+            && !out.dropped
+            && out
+                .sources
+                .iter()
+                .all(|source| source.state == biomcp_types::SourceState::Ok);
+        if !will_read {
+            currency::search(cx, deadline, &mut window.rows, &mut out);
+        }
         search_page::apply(cx, &sent, window, total, &mut out);
     }
     status::search(&mut out);

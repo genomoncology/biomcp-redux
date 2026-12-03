@@ -31,11 +31,10 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &biodata::Curie) -> Outc
     let id = &id;
     let leg = cx.fetch.leg(&monarch::SPEC, deadline).fresh(cx.fresh);
     let reply = monarch::associations(&leg, query, id);
-    // An empty page reads the same for an unknown disease; only the entity read tells them apart.
-    let held = match &reply {
-        Ok(page) if page.total == 0 => Some(monarch::deprecated(&leg, id)),
-        _ => None,
-    };
+    let held = reply
+        .as_ref()
+        .ok()
+        .map(|page| crate::obsolete::monarch_retirement(&leg, id.as_str(), page.total));
     let unknown =
         |e: &RequestError| matches!(e, RequestError::Source(s) if s.reason == Reason::NotFound);
     let error = reply
@@ -53,19 +52,23 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &biodata::Curie) -> Outc
     source
         .notices
         .extend(monarch::disease_scope(query.section()));
+    if matches!(held, Some(Ok(None))) {
+        source.guide(crate::obsolete::MONARCH_UNCHECKED);
+    }
     out.sources.push(source);
     out.local = error.and_then(status::local);
-    if matches!(held, Some(Ok(true))) {
+    if matches!(held, Some(Ok(Some(true)))) {
         super::obsolete::monarch(cx, deadline, query, id, &mut out);
         command.finish(deadline.remaining());
         return out;
     }
     match reply {
         Ok(page) => {
+            let unchecked_empty = page.total == 0 && matches!(held, Some(Ok(None)));
             apply_page(&mut out, query, page);
             match held {
                 // Monarch holds the disease: no associations is a complete answer.
-                None | Some(Ok(_)) => status::item(&mut out, true, false, false),
+                None | Some(Ok(_)) => status::item(&mut out, true, false, unchecked_empty),
                 Some(Err(e)) => status::item(&mut out, false, !unknown(&e), false),
             }
         }
