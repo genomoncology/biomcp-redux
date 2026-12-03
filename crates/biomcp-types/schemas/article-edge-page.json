@@ -1,70 +1,7 @@
 {
   "$defs": {
-    "Reply_ArticleEdgePage": {
-      "description": "A page of citing or referenced papers.",
-      "properties": {
-        "items": {
-          "default": [],
-          "description": "Papers in the fixed edge pool.",
-          "items": {
-            "$ref": "#/$defs/Reply_ArticleItem"
-          },
-          "type": "array"
-        },
-        "order": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_EdgeOrder"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "How the pool is ordered: iCite pools list the most-cited papers first by each row's `cited_by`."
-        }
-      },
-      "type": "object"
-    },
-    "Reply_ArticleEdges": {
-      "description": "Page the citing or referenced PubMed papers of one checked PMID.",
-      "properties": {
-        "limit": {
-          "default": 10,
-          "description": "Maximum papers on one page.",
-          "format": "uint32",
-          "maximum": 50,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "offset": {
-          "default": 0,
-          "description": "Number of pool items to skip.",
-          "format": "uint32",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "pmid": {
-          "$ref": "#/$defs/Reply_ArticleInput",
-          "description": "PMID, PMC or DOI; iCite accepts only a PMID.",
-          "x-positional": 0
-        },
-        "pool": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Fixed snapshot from an earlier page."
-        },
-        "source": {
-          "$ref": "#/$defs/Reply_EdgeSource",
-          "default": "icite",
-          "description": "Graph provider; iCite remains the default.\n\niCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order."
-        }
-      },
-      "required": [
-        "pmid"
-      ],
-      "type": "object"
-    },
-    "Reply_ArticleHeader": {
-      "description": "Citation metadata from PubMed or Europe PMC.",
+    "Reply_ArticleCitation": {
+      "description": "Bibliographic metadata for a publication.",
       "properties": {
         "author_count": {
           "description": "Whole source author count.",
@@ -136,7 +73,7 @@
               "type": "null"
             }
           ],
-          "description": "Exact Semantic Scholar ID for the displayed native first author, when supplied."
+          "description": "Semantic Scholar ID for the first author, when supplied."
         },
         "journal": {
           "anyOf": [
@@ -182,6 +119,69 @@
       },
       "required": [
         "author_count"
+      ],
+      "type": "object"
+    },
+    "Reply_ArticleEdgePage": {
+      "description": "A page of citing or referenced papers.",
+      "properties": {
+        "items": {
+          "default": [],
+          "description": "Papers in the fixed edge pool.",
+          "items": {
+            "$ref": "#/$defs/Reply_ArticleItem"
+          },
+          "type": "array"
+        },
+        "order": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_EdgeOrder"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How the pool is ordered: iCite pools list the most-cited papers first by each row's `cited_by`."
+        }
+      },
+      "type": "object"
+    },
+    "Reply_ArticleEdges": {
+      "description": "Page the citing or referenced PubMed papers of one checked PMID.",
+      "properties": {
+        "limit": {
+          "default": 10,
+          "description": "Maximum papers on one page.",
+          "format": "uint32",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "description": "Number of pool items to skip.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pmid": {
+          "$ref": "#/$defs/Reply_ArticleInput",
+          "description": "PMID, PMC or DOI; iCite accepts only a PMID.",
+          "x-positional": 0
+        },
+        "pool": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Fixed snapshot from an earlier page."
+        },
+        "source": {
+          "$ref": "#/$defs/Reply_EdgeSource",
+          "default": "icite",
+          "description": "Graph provider; iCite remains the default.\n\niCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order."
+        }
+      },
+      "required": [
+        "pmid"
       ],
       "type": "object"
     },
@@ -263,7 +263,7 @@
         "header": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_ArticleHeader"
+              "$ref": "#/$defs/Reply_ArticleCitation"
             },
             {
               "type": "null"
@@ -852,7 +852,7 @@
       ]
     },
     "Reply_PublicationType": {
-      "description": "Clinically meaningful PubMed publication types.",
+      "description": "Publication categories.",
       "type": "string",
       "x-enum-descriptions": [
         " Randomized controlled trial.",
