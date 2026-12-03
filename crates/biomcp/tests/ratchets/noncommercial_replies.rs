@@ -364,6 +364,34 @@ fn unmarked_noncommercial_replies_fail() -> Check {
 }
 
 #[test]
+fn licensed_replies_require_synthetic_markers() -> Check {
+    let root = tempfile::tempdir()?;
+    let case = root.path().join("tests/replies/area/case");
+    fs::create_dir_all(&case)?;
+    for (source, body) in [
+        ("oncokb", serde_json::json!({"label": "Invented result"})),
+        ("myvariant", serde_json::json!({"cosmic": {"id": "Invented"}})),
+    ] {
+        let record = serde_json::json!({
+            "source": source,
+            "exchanges": [{"body": {"kind": "json", "value": body}}]
+        });
+        fs::write(case.join(format!("{source}.json")), record.to_string())?;
+    }
+    let error = check(root.path())
+        .err()
+        .ok_or("unmarked licensed replies passed")?
+        .to_string();
+    for source in ["oncokb", "myvariant"] {
+        if !error.contains(&format!("{source}.json ({source})")) {
+            return Err(format!("the unmarked {source} reply was not reported: {error}").into());
+        }
+    }
+    fs::write(case.join("README.md"), "Synthetic: oncokb\nSynthetic: myvariant\n")?;
+    check(root.path())
+}
+
+#[test]
 fn real_orphadata_replies_fail() -> Check {
     let root = tempfile::tempdir()?;
     let case = root.path().join("tests/replies/disease/case");
