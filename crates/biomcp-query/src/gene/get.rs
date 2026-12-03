@@ -36,7 +36,8 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     } else {
         Vec::new()
     };
-    let hgnc = status::source(Source::Hgnc, leg.finish(), hgnc_error);
+    let mut hgnc = status::source(Source::Hgnc, leg.finish(), hgnc_error);
+    let help = next::absent_word(query, &items, &mut hgnc);
     mark_stale_identity(hgnc.state, &mut items);
     let mut sources = vec![hgnc];
     let mut jobs = sections::jobs(cx, deadline, query, &genes, &mappings);
@@ -65,8 +66,9 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
         }
     }
     sections::offer_oncokb(query, &mut items, &sources);
-    let state = status::status(items.iter().map(|item| item.status));
-    let next = next::get(query, &items, &sources, &mut problems);
+    let state = batch_status(&items);
+    let mut next = next::get(query, &items, &sources, &mut problems);
+    next::insert_absence_help(&mut next, help, state);
     if query.section_only() {
         retain_identities(&mut items);
     }
@@ -87,6 +89,16 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     );
     out.incomplete = incomplete;
     out
+}
+// Clean gene misses are completed reads. Real source or section gaps still lower the status.
+fn batch_status(items: &[GeneItem]) -> Status {
+    let found = items.iter().any(|item| item.status == Status::Complete);
+    status::status(
+        items
+            .iter()
+            .map(|item| item.status)
+            .filter(|state| !found || *state != Status::Absent),
+    )
 }
 fn mark_stale_identity(state: SourceState, items: &mut [GeneItem]) {
     if state == SourceState::Stale {

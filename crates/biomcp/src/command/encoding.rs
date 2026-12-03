@@ -17,6 +17,7 @@ pub(crate) struct Outcome {
     payload: Payload,
     pub(crate) status: crate::exit::Status,
     pub(crate) encoding: Encoding,
+    pub(crate) diagnostic: Option<String>,
 }
 impl Outcome {
     pub(crate) fn bytes(&self) -> io::Result<&[u8]> {
@@ -89,6 +90,7 @@ impl Encoding {
             payload,
             status,
             encoding: self,
+            diagnostic: None,
         })
     }
     pub(crate) fn encode_help(
@@ -113,6 +115,7 @@ impl Encoding {
             payload,
             status: crate::exit::Status::Success,
             encoding: self,
+            diagnostic: None,
         })
     }
 }

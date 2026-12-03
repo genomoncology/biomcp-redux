@@ -100,10 +100,15 @@ pub(crate) fn run(
             biomcp_types::ErrorEnvelope::from(biomcp_types::UsageError::arguments()),
             crate::exit::Status::Usage,
         ),
-        Err(Failure::Configuration(field)) => encoding.encode(
-            biomcp_types::ErrorEnvelope::configuration(field),
-            crate::exit::Status::Local,
-        ),
+        Err(Failure::Empty) => encoding.usage(biomcp_types::UsageError::Arguments(
+            biomcp_types::UsageArguments {
+                message: Some(biomcp_types::ErrorMessage::EmptyKey),
+                ..Default::default()
+            },
+        )),
+        Err(Failure::Configuration(error)) => {
+            crate::command::local::startup(error.into(), encoding)
+        }
         Err(Failure::Replace) => encoding.encode(
             biomcp_types::ErrorEnvelope::from(biomcp_types::UsageError::argument(
                 "--replace".into(),
@@ -117,8 +122,9 @@ pub(crate) fn run(
     }
 }
 enum Failure {
-    Configuration(String),
+    Configuration(crate::config::ConfigError),
     Usage,
+    Empty,
     Replace,
     Local,
 }
@@ -133,11 +139,11 @@ fn run_inner(
     settings: &crate::config::Settings,
 ) -> Result<biomcp_types::RegisteredKeys, Failure> {
     let path = crate::config::config_path(globals.config.as_ref())
-        .map_err(|error| Failure::Configuration(error.0))?
+        .map_err(Failure::Configuration)?
         .ok_or(Failure::Local)?;
     // Validate the same config contract used by ordinary commands before preserving it.
     if path.exists() {
-        crate::config::secrets(settings).map_err(|error| Failure::Configuration(error.0))?;
+        crate::config::secrets(settings).map_err(Failure::Configuration)?;
     }
     if matches!(command, Command::List) {
         return Ok(biomcp_types::RegisteredKeys {
@@ -195,13 +201,9 @@ fn state(
     name: SecretName,
 ) -> Result<biomcp_types::KeyState, Failure> {
     Ok(
-        if crate::config::has_stored_key(settings, name)
-            .map_err(|error| Failure::Configuration(error.0))?
-        {
+        if crate::config::has_stored_key(settings, name).map_err(Failure::Configuration)? {
             biomcp_types::KeyState::Stored
-        } else if crate::config::has_environment_key(name)
-            .map_err(|error| Failure::Configuration(error.0))?
-        {
+        } else if crate::config::has_environment_key(name).map_err(Failure::Configuration)? {
             biomcp_types::KeyState::Environment
         } else {
             biomcp_types::KeyState::None
@@ -241,7 +243,10 @@ fn input() -> Result<String, Failure> {
         String::from_utf8(bytes).map_err(|_| Failure::Usage)?
     };
     value.truncate(value.trim_end_matches(['\n', '\r']).len());
-    if value.is_empty() || value.len() > 8192 || value.chars().any(char::is_control) {
+    if value.is_empty() {
+        return Err(Failure::Empty);
+    }
+    if value.len() > 8192 || value.chars().any(char::is_control) {
         return Err(Failure::Usage);
     }
     Ok(value)

@@ -42,6 +42,18 @@ impl Command {
                 },
             ));
         }
+        if let Self::Skill(crate::skill::Skill::Install { directory, .. }) = self {
+            let mut outcome = encoding.encode(
+                biomcp_types::ErrorEnvelope::local(),
+                crate::exit::Status::Local,
+            )?;
+            outcome.diagnostic = Some(format!(
+                "Cannot install BioMCP guidance in {:?}: {}. Check the destination and choose a writable directory.",
+                directory,
+                error.to_string().escape_default(),
+            ));
+            return Ok(outcome);
+        }
         Err(error)
     }
 

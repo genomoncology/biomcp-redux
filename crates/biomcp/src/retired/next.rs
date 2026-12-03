@@ -23,6 +23,19 @@ pub(crate) fn steps(root: &clap::Command, args: &[OsString], message: ErrorMessa
     if message == ErrorMessage::DiseaseName {
         return disease_search(root, args).into_iter().collect();
     }
+    let replacement: &[&str] = match message {
+        ErrorMessage::CacheMaintenance => &["store", "clean"],
+        ErrorMessage::CacheReport => &["help", "store"],
+        ErrorMessage::SearchAll => &["help", "search"],
+        _ => &[],
+    };
+    if !replacement.is_empty() {
+        return vec![Step {
+            kind: biomcp_types::StepKind::Configure,
+            args: replacement.iter().map(|word| (*word).into()).collect(),
+            options: Default::default(),
+        }];
+    }
     let renamed = rename(args);
     let candidates = [Some(renamed.clone()), drop(&renamed), Some(args.to_vec())];
     candidates

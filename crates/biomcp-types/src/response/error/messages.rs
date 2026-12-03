@@ -4,6 +4,11 @@ use super::literals::singleton;
 singleton! {
     /// Fixed input-free error and migration guidance.
     pub ErrorMessage {
+        FlagLikeInput => "A record ID cannot start with a dash. Supply a record ID and use help to check the options.",
+        EmptyKey => "No API key was supplied. Enter it at the prompt or pass one line on stdin.",
+        CacheMaintenance => "Use store clean for supported cache maintenance.",
+        CacheReport => "Cache reports have been retired. See biomcp help store for supported commands.",
+        SearchAll => "Cross-entity search has been retired. Choose an entity from biomcp help search.",
         SnpediaNoRoute => "BioMCP has no route for MyVariant.info SNPedia annotations.",
         CpicAllelesNoRoute => "BioMCP has no route for standalone CPIC allele records. CPIC diplotype lookup accepts a pair of alleles.",
         ClinpgxVariantKindNoRoute => "BioMCP has no route for ClinPGx variant-kind annotations by gene.",
