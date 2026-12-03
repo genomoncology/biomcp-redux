@@ -14,7 +14,7 @@ mod trial_biomarker;
 mod trial_map;
 mod trial_protocol;
 mod trial_raw;
-use biodata::{NctId, Text};
+use biodata::NctId;
 
 use biomcp_fetch::{
     Arg, BadReply, Credential, Endpoint, Freshness, KeyPlace, KeyUse, Leg, Reply, RequestError,
