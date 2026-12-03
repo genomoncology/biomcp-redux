@@ -41,7 +41,7 @@ pub(super) fn invoke(env: &Environment, args: &[String], exit: i32) -> Result<Va
         .command(env!("CARGO_BIN_EXE_biomcp"), args)
         .output()
         .map_err(|e| e.to_string())?;
-    if output.status.code() != Some(exit) || !output.stderr.is_empty() {
+    if output.status.code() != Some(exit) || output.stderr.is_empty() != (exit == 0) {
         return Err(format!(
             "wrong annotation exit {:?}, expected {exit}",
             output.status.code()

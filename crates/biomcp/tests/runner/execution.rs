@@ -140,26 +140,34 @@ fn cli(
                 .collect::<String>()
         ));
     }
-    if !output.stderr.is_empty() {
-        return Err("error output: expected empty stderr".into());
+    let markdown = assertions::markdown(step);
+    if step.exit == 0 && !output.stderr.is_empty() {
+        return Err("successful command wrote to stderr".into());
     }
-    if assertions::markdown(step) {
-        assertions::check_markdown(&output.stdout, step, expectations, paired_json)?;
+    let error_view = markdown && step.exit != 0;
+    if error_view && !output.stdout.is_empty() {
+        return Err("Markdown error wrote to stdout".into());
+    }
+    if markdown {
+        let view = if error_view {
+            &output.stderr
+        } else {
+            &output.stdout
+        };
+        assertions::check_markdown(view, step, expectations, paired_json)?;
+    } else if step.exit != 0 && String::from_utf8_lossy(&output.stderr).lines().count() != 1 {
+        return Err("failed JSON command must write one diagnostic line".into());
     }
     if let Some(expected) = &step.stdout {
-        if serde_json::from_slice::<Value>(&output.stdout).is_ok() {
-            return Err("literal stdout requires plain text, not a JSON reply".into());
-        }
-        if output.stdout != expected.as_bytes() {
-            return Err(format!(
-                "stdout: expected {expected:?}, actual {:?}",
-                String::from_utf8_lossy(&output.stdout)
-            ));
-        }
-        return Ok(Value::String(expected.clone()));
+        return literal_stdout(&output.stdout, expected);
     }
-    if assertions::markdown(step) {
-        return String::from_utf8(output.stdout)
+    if markdown {
+        let view = if error_view {
+            output.stderr
+        } else {
+            output.stdout
+        };
+        return String::from_utf8(view)
             .map(Value::String)
             .map_err(|error| error.to_string());
     }
@@ -192,6 +200,19 @@ fn cli(
     }
     Ok(value)
 }
+fn literal_stdout(actual: &[u8], expected: &str) -> Result<Value, String> {
+    if serde_json::from_slice::<Value>(actual).is_ok() {
+        return Err("literal stdout requires plain text, not a JSON reply".into());
+    }
+    if actual != expected.as_bytes() {
+        return Err(format!(
+            "stdout: expected {expected:?}, actual {:?}",
+            String::from_utf8_lossy(actual)
+        ));
+    }
+    Ok(Value::String(expected.to_owned()))
+}
+
 pub(super) fn output(
     command: &mut super::capture::Capture,
     input: Option<&str>,

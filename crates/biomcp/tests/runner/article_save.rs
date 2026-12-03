@@ -53,7 +53,7 @@ fn command_at(
         String::from_utf8_lossy(&output.stdout)
     );
     assert!(
-        output.stderr.is_empty(),
+        output.stderr.is_empty() == (exit == 0),
         "Save commands must keep diagnostics out of their JSON response"
     );
     Ok(serde_json::from_slice(&output.stdout)?)

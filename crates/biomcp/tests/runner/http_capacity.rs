@@ -7,9 +7,9 @@ pub(super) fn check() -> Result<(), String> {
         (
             json!({"http_max_calls":6,"http_max_connections":1}),
             vec![
-                "--http_max_calls".into(),
+                "--http-max-calls".into(),
                 "2".into(),
-                "--http_max_connections".into(),
+                "--http-max-connections".into(),
                 "4".into(),
             ],
         ),
@@ -39,7 +39,7 @@ pub(super) fn check() -> Result<(), String> {
         ),
         (
             json!({"http_max_connections":8}),
-            vec!["--http_max_calls".into(), "9".into()],
+            vec!["--http-max-calls".into(), "9".into()],
             "http_max_connections",
         ),
     ] {

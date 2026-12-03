@@ -158,7 +158,7 @@ fn cli(env: &Environment, args: &[String]) -> Result<(Option<i32>, Value), Strin
         .command(env!("CARGO_BIN_EXE_biomcp"), &args)
         .output()
         .map_err(|e| e.to_string())?;
-    if !output.stderr.is_empty() {
+    if output.stderr.is_empty() != output.status.success() {
         return Err(String::from_utf8_lossy(&output.stderr).into_owned());
     }
     Ok((

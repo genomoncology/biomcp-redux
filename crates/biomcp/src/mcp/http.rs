@@ -22,8 +22,8 @@ const ACCEPT_POLL: std::time::Duration = std::time::Duration::from_millis(20);
 const HEALTH_BUDGET: std::time::Duration = std::time::Duration::from_secs(2);
 pub(crate) enum StartError {
     Configuration(crate::config::StartupError),
-    Usage,
-    AllowHost,
+    Usage(biomcp_types::UsageError),
+    Bind,
     Local,
 }
 /// What one request's hosted headers allow, before any source work.
@@ -58,12 +58,9 @@ pub(crate) fn serve(
     root: Arc<crate::grammar::Root>,
     settings: Arc<crate::config::Settings>,
 ) -> Result<(), StartError> {
-    let address: SocketAddr = address.parse().map_err(|_| {
-        let cause = "expected an IP address and port";
-        let message = format!("biomcp: invalid HTTP bind address {address:?}; {cause}\n");
-        crate::output::diagnostic(message.as_bytes());
-        StartError::Usage
-    })?;
+    let address: SocketAddr = address
+        .parse()
+        .map_err(|_| option_error("--http", "an IP address and port"))?;
     let names = crate::config::http_hosts(&settings)
         .map_err(|error| StartError::Configuration(error.into()))?;
     let mut allowed = names
@@ -84,7 +81,10 @@ pub(crate) fn serve(
     );
     let hosts = allowed;
     if !address.ip().is_loopback() && hosts.is_empty() {
-        return Err(StartError::AllowHost);
+        return Err(option_error(
+            "--allow-host",
+            "a hostname or IP address for the non-loopback listener",
+        ));
     }
     let (max_calls, max_connections) = crate::config::http_capacity(&globals, &settings)
         .map_err(|error| StartError::Configuration(error.into()))?;
@@ -102,12 +102,7 @@ pub(crate) fn serve(
     {
         return Err(StartError::Configuration(error.clone()));
     }
-    let listener = TcpListener::bind(address).map_err(|error| {
-        crate::output::diagnostic(
-            format!("biomcp: could not bind HTTP listener at {address}: {error}\n").as_bytes(),
-        );
-        StartError::Local
-    })?;
+    let listener = TcpListener::bind(address).map_err(|_| StartError::Bind)?;
     let address = listener.local_addr().map_err(|_| StartError::Local)?;
     let recovery = fetch.is_err().then(|| Arc::new(super::Recovery::new()));
     let service = Arc::new(Service {
@@ -135,10 +130,7 @@ fn run(listener: TcpListener, service: Arc<Service>) -> Result<(), StartError> {
     ctrlc::set_handler(move || {
         let _ = stop.try_send(());
     })
-    .map_err(|_| {
-        crate::output::diagnostic(b"biomcp: could not install HTTP shutdown handler\n");
-        StartError::Local
-    })?;
+    .map_err(|_| StartError::Local)?;
     let mut ready = serde_json::to_vec(&json!({"listening":service.address.to_string()}))
         .map_err(|_| StartError::Local)?;
     ready.push(b'\n');
@@ -173,12 +165,21 @@ fn start_refresh(service: &Service) -> Result<Option<biomcp_fetch::ScheduledRefr
 
 fn cli_host(host: &str) -> Result<Authority, StartError> {
     Authority::parse(host).ok_or_else(|| {
-        let message = format!(
-            "biomcp: invalid --allow-host value {host:?}: expected a hostname or IP address (bracket IPv6), with an optional port\n"
-        );
-        crate::output::diagnostic(message.as_bytes());
-        StartError::Usage
+        option_error(
+            "--allow-host",
+            "a hostname or IP address (bracket IPv6), with an optional port",
+        )
     })
+}
+
+fn option_error(option: &'static str, form: &'static str) -> StartError {
+    let mut error = biomcp_types::UsageArguments {
+        argument: Some(option.into()),
+        message: Some(biomcp_types::ErrorMessage::ArgumentValue),
+        ..Default::default()
+    };
+    error.valid_values = biodata::Text::new(form).ok().map(|value| [value].into());
+    StartError::Usage(biomcp_types::UsageError::Arguments(error))
 }
 
 fn record(result: io::Result<()>) {

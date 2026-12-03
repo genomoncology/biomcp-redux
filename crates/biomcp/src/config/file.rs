@@ -309,7 +309,7 @@ pub(crate) fn read_file(
 }
 
 /// Decode one map entry at a time so errors name a source without exposing values.
-pub(super) fn pacing(
+pub(crate) fn pacing(
     value: Value,
 ) -> Result<BTreeMap<String, biomcp_fetch::PacingOverride>, ConfigError> {
     object(value, "source_pacing")?

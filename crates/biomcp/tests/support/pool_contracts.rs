@@ -167,15 +167,15 @@ pub(crate) const SAVED_FOLDER: (&str, &[&str]) = (
 pub(crate) const HTTP_CAPACITY: (&str, &[&str]) = (
     "mcp-http/configured-capacity-and-refusals",
     &[
-        "option serve --http_max_calls",
-        "option serve --http_max_connections",
+        "option serve --http-max-calls",
+        "option serve --http-max-connections",
     ],
 );
 
 // The process settings case proves the source pacing map flag and its file precedence.
 pub(crate) const SOURCE_PACING: (&str, &[&str]) = (
     "source-pacing/settings-and-ceilings",
-    &["global --source_pacing"],
+    &["global --source-pacing"],
 );
 
 /// Typed discovery and explicit mode override use the installed MCP boundary.

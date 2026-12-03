@@ -17,6 +17,34 @@ pub(crate) enum Client {
     Codex,
 }
 impl Command {
+    pub(crate) fn failure(
+        &self,
+        error: io::Error,
+        encoding: crate::command::Encoding,
+    ) -> io::Result<crate::command::Outcome> {
+        if matches!(self, Self::Skill(crate::skill::Skill::Show(_)))
+            && error.kind() == io::ErrorKind::NotFound
+        {
+            return encoding.usage(biomcp_types::UsageError::Arguments(
+                biomcp_types::UsageArguments {
+                    argument: Some("skill name".into()),
+                    message: Some(biomcp_types::ErrorMessage::ArgumentValue),
+                    valid_values: Some(
+                        [biodata::Text::new("a name from biomcp skill list")
+                            .map_err(io::Error::other)?]
+                        .into(),
+                    ),
+                    next: vec![biomcp_types::Step {
+                        kind: biomcp_types::StepKind::Configure,
+                        args: ["skill".into(), "list".into()].into(),
+                        options: Default::default(),
+                    }],
+                },
+            ));
+        }
+        Err(error)
+    }
+
     pub(crate) fn render(&self, globals: &crate::grammar::Globals) -> io::Result<Vec<u8>> {
         let text = match self {
             Self::Skill(command) => command.render()?,
@@ -116,7 +144,7 @@ pub(crate) fn help(root: &clap::Command) -> Vec<biomcp_types::HelpCommand> {
                 .unwrap_or_default(),
             arguments: command
                 .get_arguments()
-                .filter(|arg| !arg.is_global_set())
+                .filter(|arg| !arg.is_global_set() && !arg.is_hide_set())
                 .map(|arg| biomcp_types::HelpArgument {
                     name: arg
                         .get_long()

@@ -54,9 +54,9 @@ pub(crate) fn command() -> Command {
     );
     root = root.arg(
         Arg::new("source_pacing")
-            .long("source_pacing")
+            .long("source-pacing")
             .help(
-                "Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.",
+                "Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.",
             )
             .global(true),
     );

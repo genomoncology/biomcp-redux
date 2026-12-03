@@ -242,7 +242,10 @@ fn read_result(
         .map_err(|e| e.to_string())?;
     writeln!(std::io::stdout(), "GENCC_READER_PHASE {phase}").map_err(|e| e.to_string())?;
     let expected_exit = output.status.success() || expires && output.status.code() == Some(4);
-    if !expected_exit || value.get("local_error").is_some() || !output.stderr.is_empty() {
+    if !expected_exit
+        || value.get("local_error").is_some()
+        || output.stderr.is_empty() != output.status.success()
+    {
         return Err(format!(
             "reader failed: {phase}; stderr: {}; stdout: {value}",
             String::from_utf8_lossy(&output.stderr)
