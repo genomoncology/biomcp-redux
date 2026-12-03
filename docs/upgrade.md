@@ -37,8 +37,11 @@ The [command reference](reference/commands.md) lists the accepted arguments and 
 | `health` with `--api`, `health --apis-only`, `health --fail-on-error` | `health` | Health checks the current source registry under your source settings. Read the reported outcomes instead of relying on the old selectors or failure flag. |
 | `mcp tools` | MCP `tools/list` or CLI `help` | The server lists the tools enabled for the client. CLI help describes the command grammar. |
 | `mcp-config` with `--absolute-path` | `mcp-config` | The executable path is always absolute. Keep `--client CLIENT` if needed. |
-| `version`, `version --verbose` | Same commands | The verbose reply includes build, schema and path details. |
-| `skill install`, `skill list`, `skill render`, `skill status` | Same commands | The installed skill uses 1.0 commands. Use `skill install DIR --force` to refresh a managed copy. |
+| `version`, `version --verbose` | `version` or `version --verbose` | The verbose reply includes build, schema and path details. |
+| `skill install` | `skill install DIR` | Use `skill install DIR --force` to refresh a managed copy. |
+| `skill list` | `skill list` | List the files the skill provides. |
+| `skill render` | `skill render` | Print the skill as Markdown. |
+| `skill status` | `skill status DIR` | Check the installed skill in DIR. |
 | `update`, `uninstall` | Your package manager or installer | For uv, use `uv tool upgrade biomcp-cli` or `uv tool uninstall biomcp-cli`. For a standalone executable, use the removal steps above. |
 
 ### Articles and authors

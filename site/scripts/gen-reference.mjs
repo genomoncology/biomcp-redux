@@ -900,15 +900,31 @@ const envelopeFacts = {};
   const up = fs.readFileSync(path.resolve('../sdlc/planning/upgrade.md'), 'utf8');
   const block = up.split('<!-- upgrade-commands -->')[1].split('<!-- /upgrade-commands -->')[0];
   const rows = block.split('\n').filter((l) => l.startsWith('| `')).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+  const reader = fs.readFileSync(path.resolve('../docs/upgrade.md'), 'utf8');
+  const replacements = new Map();
+  for (const line of reader.split('\n').filter((line) => line.startsWith('| `'))) {
+    const [, before, after] = line.split('|');
+    for (const [old] of before.matchAll(/`[^`]+`/g)) replacements.set(old, after.trim());
+  }
+  if (!rows.length || !replacements.size) throw new Error('reference: empty 0.9 command map');
   const counts = {};
   for (const r of rows) counts[r[1]] = (counts[r[1]] ?? 0) + 1;
   write('upgrade-map.md', [
     fm({ title: 'Command map from 0.9 to 1.0', description: `Every BioMCP 0.9 command and what ${site.product} ${site.version} does with it: ported or renamed, dropped, or deferred, with the options it drops.`, goal: 'Find what happened to one 0.9 command or option in BioMCP 1.0.', reader: 'A BioMCP 0.9 user moving scripts or agents to 1.0' }),
     `This map lists ${rows.length} ${site.product} 0.9 commands and their outcome in ${site.version}: ${Object.entries(counts).map(([k, v]) => `${v} ${k.toLowerCase()}`).join(', ')}. [Upgrading from 0.9](/upgrade-from-0-9/) explains the main changes.`,
     '',
-    '| 0.9 command | Outcome in 1.0 | Dropped options | Deferred options |',
-    '| --- | --- | --- | --- |',
-    ...rows.map((r) => `| ${r[0]} | ${r[1]} | ${r[2]} | ${r[3]} |`),
+    'Add `biomcp` before the commands in the table. Dropped commands have no equivalent. Deferred commands and options are unavailable in 1.0.',
+    '',
+    '| 0.9 command | 1.0 command | Outcome | Dropped options | Deferred options |',
+    '| --- | --- | --- | --- | --- |',
+    ...rows.map(([old, outcome, dropped, deferred]) => {
+      const replacement = replacements.get(old);
+      const ported = outcome === 'Ported or renamed';
+      if (ported && (!replacement?.includes('`') || replacement.startsWith('Unavailable'))) {
+        throw new Error(`reference: missing 1.0 command for ${old} in docs/upgrade.md`);
+      }
+      return `| ${old} | ${ported ? replacement : 'Unavailable'} | ${outcome.replace(' by ruling', '')} | ${dropped} | ${deferred} |`;
+    }),
     '',
   ].join('\n'));
 }
