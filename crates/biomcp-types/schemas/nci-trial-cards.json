@@ -776,11 +776,14 @@
           "description": "Source primary completion date, when present."
         },
         "secondary_ids": {
-          "description": "Additional identifiers in source order, including registry cross-references.",
+          "description": "Additional identifiers in source order. An empty list records that the source\ngave none. An absent field means the identifiers were omitted or unavailable.",
           "items": {
-            "$ref": "#/$defs/Reply_Identifier_Text"
+            "$ref": "#/$defs/Reply_TrialIdentifier"
           },
-          "type": "array"
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "sponsor": {
           "description": "Lead sponsor as registered.",
@@ -808,15 +811,11 @@
           ]
         },
         "study_type": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_StudyType"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native study type, absent when missing or rejected."
+          "description": "Exact study type spelling reported by the registry.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "summary": {
           "anyOf": [
@@ -2425,15 +2424,6 @@
       ],
       "type": "string"
     },
-    "Reply_StudyType": {
-      "description": "Source-native registry value.",
-      "enum": [
-        "INTERVENTIONAL",
-        "OBSERVATIONAL",
-        "EXPANDED_ACCESS"
-      ],
-      "type": "string"
-    },
     "Reply_Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
@@ -2542,6 +2532,36 @@
         "input"
       ],
       "type": "object"
+    },
+    "Reply_TrialIdentifier": {
+      "description": "A publisher-provided trial cross-reference with its native identifier type.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Native identifier value, with its original scalar type and precision."
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Type reported by the publisher, when provided."
+        },
+        "namespace": {
+          "$ref": "#/$defs/Reply_IdentifierNamespace",
+          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+        }
+      },
+      "required": [
+        "namespace",
+        "id"
+      ],
+      "type": "object",
+      "x-identifier": true
     },
     "Reply_TrialRecords_NciArmRecord": {
       "description": "Whole-record page retaining collection order.",
@@ -2861,7 +2881,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.nci-trial-cards/10",
+  "$id": "biomcp.nci-trial-cards/11",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -2938,7 +2958,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.nci-trial-cards/10",
+      "const": "biomcp.nci-trial-cards/11",
       "type": "string"
     },
     "sources": {

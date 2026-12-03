@@ -229,6 +229,15 @@
       ],
       "type": "object"
     },
+    "Reply_CtgovStudyType": {
+      "description": "ClinicalTrials.gov wire vocabulary.",
+      "enum": [
+        "INTERVENTIONAL",
+        "OBSERVATIONAL",
+        "EXPANDED_ACCESS"
+      ],
+      "type": "string"
+    },
     "Reply_Curie": {
       "description": "Checked prefix:local ontology identifier.",
       "pattern": "^[A-Za-z0-9_.-]+:[^:/\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f][^:\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f]*$",
@@ -602,11 +611,14 @@
           "description": "Source primary completion date, when present."
         },
         "secondary_ids": {
-          "description": "Additional identifiers in source order, including registry cross-references.",
+          "description": "Additional identifiers in source order. An empty list records that the source\ngave none. An absent field means the identifiers were omitted or unavailable.",
           "items": {
-            "$ref": "#/$defs/Reply_Identifier_Text"
+            "$ref": "#/$defs/Reply_TrialIdentifier"
           },
-          "type": "array"
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "sponsor": {
           "description": "Lead sponsor as registered.",
@@ -634,15 +646,11 @@
           ]
         },
         "study_type": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_StudyType"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native study type, absent when missing or rejected."
+          "description": "Exact study type spelling reported by the registry.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "summary": {
           "anyOf": [
@@ -1553,15 +1561,6 @@
       ],
       "type": "string"
     },
-    "Reply_StudyType": {
-      "description": "Source-native registry value.",
-      "enum": [
-        "INTERVENTIONAL",
-        "OBSERVATIONAL",
-        "EXPANDED_ACCESS"
-      ],
-      "type": "string"
-    },
     "Reply_Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
@@ -1752,6 +1751,36 @@
         "input"
       ],
       "type": "object"
+    },
+    "Reply_TrialIdentifier": {
+      "description": "A publisher-provided trial cross-reference with its native identifier type.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Native identifier value, with its original scalar type and precision."
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Type reported by the publisher, when provided."
+        },
+        "namespace": {
+          "$ref": "#/$defs/Reply_IdentifierNamespace",
+          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+        }
+      },
+      "required": [
+        "namespace",
+        "id"
+      ],
+      "type": "object",
+      "x-identifier": true
     },
     "Reply_TrialParameter": {
       "description": "One exact source request parameter, in canonical name order.",
@@ -2257,7 +2286,7 @@
           "description": "Native status.\nExact source status. NCI: Active, Administratively Complete, Approved, Closed to Accrual, Closed to Accrual and Intervention, Complete, INACTIVE, Enrolling by Invitation, Temporarily Closed to Accrual, Temporarily Closed to Accrual and Intervention, Withdrawn. ClinicalTrials.gov uses registry labels."
         },
         "study_type": {
-          "$ref": "#/$defs/Reply_StudyType",
+          "$ref": "#/$defs/Reply_CtgovStudyType",
           "description": "Study type.\nClinicalTrials.gov only: exact registry study type."
         },
         "updated_since": {
@@ -2422,7 +2451,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.nci-trial-page/12",
+  "$id": "biomcp.nci-trial-page/13",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -2499,7 +2528,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.nci-trial-page/12",
+      "const": "biomcp.nci-trial-page/13",
       "type": "string"
     },
     "sources": {
