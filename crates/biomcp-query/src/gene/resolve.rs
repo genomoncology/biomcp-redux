@@ -105,7 +105,12 @@ fn withdrawn(
     rows.dedup();
     Ok(match rows.as_slice() {
         [] => GeneResolution::NotFound {},
-        [_] => GeneResolution::Withdrawn(rows.remove(0)),
+        [row] => GeneResolution::Withdrawn {
+            hgnc_id: row.hgnc_id,
+            symbol: row.symbol.clone(),
+            hgnc_status: row.hgnc_status,
+            merged_into: row.merged_into.clone(),
+        },
         _ => GeneResolution::AmbiguousWithdrawn {
             candidates: rows.into(),
         },

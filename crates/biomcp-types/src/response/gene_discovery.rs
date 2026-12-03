@@ -88,7 +88,17 @@ pub enum GeneResolution {
         candidates: Box<[WithdrawnGene]>,
     },
     /// The original withdrawn identity and stated successors.
-    Withdrawn(WithdrawnGene),
+    Withdrawn {
+        /// Original HGNC identifier.
+        hgnc_id: HgncId,
+        /// Original symbol.
+        symbol: GeneSymbol,
+        /// Stated HGNC withdrawn-file status.
+        hgnc_status: HgncStatus,
+        /// All stated merge destinations.
+        #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+        merged_into: Box<[HgncId]>,
+    },
     /// No source identity matched.
     NotFound {},
 }
