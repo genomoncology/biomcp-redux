@@ -10,7 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-Read protein sequences, features and source relationships.
+Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless noted.
+Paging: --limit; --section-limit is the same option.
 
 ## Usage
 

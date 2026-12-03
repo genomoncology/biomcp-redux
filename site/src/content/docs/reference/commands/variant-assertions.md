@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Get genetic variant assertions from ClinVar or ClinGen. Sources: clinvar, erepo.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -40,32 +40,12 @@ biomcp variant assertions [OPTIONS] <input>
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp variant assertions clinvar:13961 --source clinvar
 ```
 
 ```sh
 biomcp variant assertions CA000434 --source erepo
-```
-
-```sh
-biomcp variant assertions clinvar:37636 --source clinvar --kind scv --limit 50
-```
-
-```sh
-biomcp variant assertions clinvar:37636 --source clinvar --kind scv --limit 50 \
-  --offset 50
-```
-
-```sh
-biomcp variant assertions CA000434 --source erepo --assertion PCER000001171 \
-  --version 1.0.0
-```
-
-```sh
-biomcp variant assertions rs113488022 --source clinvar --build GRCh37
 ```
 
 ## Reply

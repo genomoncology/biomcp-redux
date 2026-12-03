@@ -26,8 +26,6 @@ biomcp saved show [OPTIONS]
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp saved show
 ```

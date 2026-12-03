@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 Get gene identities and source annotations. Sources: civic, clingen, clinvar, gencc, gnomad, hgnc, hpa, mygene, oncokb, reactome, uniprot.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 
 ## Usage
 
@@ -51,43 +51,12 @@ A later word near a section name, or naming another record's section, is refused
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp get gene KRAS
 ```
 
 ```sh
 biomcp get gene BRAF
-```
-
-```sh
-biomcp get gene SCN2A --section clingen
-```
-
-```sh
-biomcp get gene FGF23 clingen --disable-sources clingen
-```
-
-```sh
-biomcp get gene FGF23 clingen --fresh
-```
-
-```sh
-biomcp get gene TP53 constraint --fields=loeuf
-```
-
-```sh
-biomcp get gene TP53 constraint --constraint-release v4.1 --fields=loeuf
-```
-
-```sh
-biomcp get gene TP53 BCR constraint --constraint-release v4.0 \
-  --fields=loeuf,transcript --section-only
-```
-
-```sh
-biomcp get gene TTK pathways --format md
 ```
 
 ## Reply

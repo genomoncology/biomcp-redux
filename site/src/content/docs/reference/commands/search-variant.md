@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Search genetic variants by gene, change or region. Sources: clinvar, myvariant.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -45,8 +45,6 @@ biomcp search variant [OPTIONS]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search variant --gene EGFR --protein L858R --build GRCh37 --limit 1 \
   --offset 1
@@ -54,29 +52,6 @@ biomcp search variant --gene EGFR --protein L858R --build GRCh37 --limit 1 \
 
 ```sh
 biomcp search variant --gene CHEK2 --protein Arg117Gly --build GRCh37
-```
-
-```sh
-biomcp search variant --query '_id:"chr10\:g.121580919del"' --source myvariant
-```
-
-```sh
-biomcp search variant --region chr7:140453136-140453136 --build GRCh37 \
-  --condition 'Carcinoma of colon (CRC)'
-```
-
-```sh
-biomcp search variant --region chr7:140453136-140453136 --build GRCh37 \
-  --review-status 'no assertion criteria provided'
-```
-
-```sh
-biomcp search variant --gene DMD --source clinvar --classification pathogenic \
-  --limit 3
-```
-
-```sh
-biomcp search variant --gene PTEN --coding 'c.333G>T' --limit 50
 ```
 
 ## Reply

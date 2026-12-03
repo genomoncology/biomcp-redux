@@ -26,8 +26,6 @@ biomcp key remove <source>
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp key remove oncokb
 ```

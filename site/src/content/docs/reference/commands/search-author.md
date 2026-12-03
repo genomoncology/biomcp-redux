@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Search research paper authors. Sources: pubmed, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -37,23 +37,12 @@ biomcp search author [OPTIONS] <query>
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search author 'Louis Williams'
 ```
 
 ```sh
 biomcp search author 'Louis Williams' --source semanticscholar
-```
-
-```sh
-biomcp search author 'Kai Muller' --disable-sources noncommercial,orcid
-```
-
-```sh
-biomcp search author 'Morgan Lee' --disable-sources noncommercial,orcid \
-  --format md
 ```
 
 ## Reply

@@ -15,12 +15,10 @@ Read article text, references, citations and files.
 ## Usage
 
 ```text
-biomcp article
+biomcp article [OPTIONS] <COMMAND>
 ```
 
 ## Examples
-
-The program's help gives this example.
 
 ```sh
 biomcp article supplement 28944238 MGG3-5-553-s002.xlsx

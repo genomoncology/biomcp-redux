@@ -15,7 +15,7 @@ Read protein sequences, features and source relationships.
 ## Usage
 
 ```text
-biomcp help protein
+biomcp help protein [OPTIONS] [COMMAND]
 ```
 
 ## Reply

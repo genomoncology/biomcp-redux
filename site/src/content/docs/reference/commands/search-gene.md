@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Search human genes by name, identifier or cytoband, and ClinGen dosage regions by cytoband or GRCh38 interval. Sources: clingen, hgnc.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -35,35 +35,12 @@ biomcp search gene [OPTIONS] [query]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search gene KRAS
 ```
 
 ```sh
 biomcp search gene p16
-```
-
-```sh
-biomcp search gene --band 9p21.3
-```
-
-```sh
-biomcp search gene --band 9p21.3 --limit 50
-```
-
-```sh
-biomcp search gene --band 16p11.2 --limit 12 --regions-only
-```
-
-```sh
-biomcp search gene --region chr16:29600000-29700000
-```
-
-```sh
-biomcp search gene --band 9p21.3 --locus-group pseudogene --limit 2 \
-  --offset 24
 ```
 
 ## Reply

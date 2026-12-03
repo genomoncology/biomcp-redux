@@ -28,8 +28,6 @@ biomcp mcp-config [OPTIONS]
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp mcp-config
 ```

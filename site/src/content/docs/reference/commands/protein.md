@@ -15,12 +15,10 @@ Read protein sequences, features and source relationships.
 ## Usage
 
 ```text
-biomcp protein
+biomcp protein [OPTIONS] <COMMAND>
 ```
 
 ## Examples
-
-The program's help gives this example.
 
 ```sh
 biomcp protein features P00533

@@ -15,7 +15,7 @@ Read pathway genes and source events.
 ## Usage
 
 ```text
-biomcp help pathway
+biomcp help pathway [OPTIONS] [COMMAND]
 ```
 
 ## Reply

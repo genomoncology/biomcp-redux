@@ -12,7 +12,7 @@ verified: 2026-12-03
 ## Usage
 
 ```text
-biomcp help source
+biomcp help source [OPTIONS] [COMMAND]
 ```
 
 ## Reply

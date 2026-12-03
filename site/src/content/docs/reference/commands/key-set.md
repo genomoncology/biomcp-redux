@@ -31,10 +31,8 @@ See [CA certificates](/reference/commands/help-network-ca_bundle/) for the separ
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
-biomcp key set oncokb
+biomcp help key set
 ```
 
 ## Reply

@@ -15,15 +15,13 @@ Read papers attributed to a source author record.
 ## Usage
 
 ```text
-biomcp author
+biomcp author [OPTIONS] <COMMAND>
 ```
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
-biomcp author papers semantic-scholar:123
+biomcp help author
 ```
 
 ## Reply

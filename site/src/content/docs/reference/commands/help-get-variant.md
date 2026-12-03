@@ -10,7 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-Read source variant assertions, populations and recurrence.
+Get genetic variants. Sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless noted.
+Paging: --limit and --offset page the named section, else the candidates; --candidate-limit and --candidate-offset page the candidates when a section is named.
 
 ## Usage
 

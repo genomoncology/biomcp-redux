@@ -27,10 +27,8 @@ biomcp key check <source>
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
-biomcp key check ncbi
+biomcp help key check
 ```
 
 ## Reply

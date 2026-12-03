@@ -29,8 +29,6 @@ biomcp saved list remove [OPTIONS]
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp saved list remove braf-genes BRAF
 ```

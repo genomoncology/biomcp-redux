@@ -15,12 +15,10 @@ Read pathway genes and source events.
 ## Usage
 
 ```text
-biomcp pathway
+biomcp pathway [OPTIONS] <COMMAND>
 ```
 
 ## Examples
-
-The program's help gives this example.
 
 ```sh
 biomcp pathway genes R-HSA-5673001

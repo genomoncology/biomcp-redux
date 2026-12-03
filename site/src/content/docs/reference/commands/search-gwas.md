@@ -12,7 +12,7 @@ verified: 2026-12-03
 ---
 
 Search genetic associations in GWAS Catalog. Sources: gwas.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -42,50 +42,12 @@ biomcp search gwas [OPTIONS] [query]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search gwas --pubmed 17529967 --limit 3
 ```
 
 ```sh
 biomcp search gwas --variant rs2981582
-```
-
-```sh
-biomcp search gwas --trait 'Alzheimer disease' --limit 5
-```
-
-```sh
-biomcp search gwas --pubmed 17529967 --p-value 4e-254
-```
-
-```sh
-biomcp search gwas --trait-id MONDO_0004989
-```
-
-```sh
-biomcp search gwas --trait-id MONDO_0004989 --include-child-traits
-```
-
-```sh
-biomcp search gwas --gene FGFR2
-```
-
-```sh
-biomcp search gwas --gene FGFR2 --extended-geneset
-```
-
-```sh
-biomcp search gwas --study GCST000035
-```
-
-```sh
-biomcp search gwas --pubmed 17529967 --offset 3
-```
-
-```sh
-biomcp search gwas --pubmed 17554300 --studies --limit 50
 ```
 
 ## Reply

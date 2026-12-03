@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Search research articles and biomedical papers. Sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -56,66 +56,12 @@ biomcp search article [OPTIONS] [text]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search article 'AKT1 E17K'
 ```
 
 ```sh
 biomcp search article 'KRAS G12C sotorasib' --since 2024 --sort date --limit 5
-```
-
-```sh
-biomcp search article 'AKT1 E17K' --source europepmc --open-access \
-  --no-preprints --exclude-retracted
-```
-
-```sh
-biomcp search article 'AKT1 E17K' --include-retracted
-```
-
-```sh
-biomcp search article 'KRAS G12C sotorasib' --since 2024 --sort date --limit 5 \
-  --offset 5
-```
-
-```sh
-biomcp search article AKT1 --author Carpten --source pubmed,europepmc
-```
-
-```sh
-biomcp search article --variant rs121434592 --source litvar
-```
-
-```sh
-biomcp search article tebentafusp --source pubmed,europepmc --exact-term \
-  --offset 12 --limit 1
-```
-
-```sh
-biomcp search article 'KRAS G12C' --affiliation 'Dana-Farber Cancer Institute' \
-  --since 2023 --until 2025 --exact-term --limit 3
-```
-
-```sh
-biomcp search article tebentafusp --exact-term --offset 7 --limit 2 \
-  --no-access-lookup
-```
-
-```sh
-biomcp search article tebentafusp --exact-term --offset 7 --limit 2 \
-  --license-lookup
-```
-
-```sh
-biomcp search article --gene EGFR --variant c.2235_2249del --limit 6
-```
-
-```sh
-biomcp search article words --gene NF2 --variant K322 --disease meningioma \
-  --drug 'drug words' --author 'author words' --journal 'journal words' \
-  --since 2000 --until 2020 --type review --limit 7
 ```
 
 ## Reply

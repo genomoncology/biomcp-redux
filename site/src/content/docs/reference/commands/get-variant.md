@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 Get genetic variants. Sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset page the named section, else the candidates; --candidate-limit and --candidate-offset page the candidates when a section is named.
 
 ## Usage
@@ -29,7 +29,7 @@ biomcp get variant [OPTIONS] <input> [section...]
 | `--build` | string | no |  | `GRCh37`, `GRCh38` | Assembly<br />MyVariant identity assembly defaults to GRCh38; chromosome genomic HGVS requires an explicit build. Value form: string; example: --build GRCh37. |
 | `--candidate-limit` | string | no |  |  | The candidates' --limit when a section is named. Value form: string; example: --candidate-limit &lt;candidate-limit&gt; (syntax; replace the placeholder with your retained value). |
 | `--candidate-offset` | string | no |  |  | The candidates' --offset when a section is named. Value form: string; example: --candidate-offset &lt;candidate-offset&gt; (syntax; replace the placeholder with your retained value). |
-| `--civic-cursor` | string | no |  |  | Cursor<br />Source CIViC cursor, retained unchanged. Only with section civic or all. Value form: string; example: --civic-cursor 0:E2. |
+| `--civic-cursor` | string | no |  |  | Cursor<br />Source CIViC cursor, retained unchanged. Only with section civic or all. Value form: string; example: --civic-cursor &lt;cursor from next&gt;. |
 | `--civic-kind` | string | no |  | `evidence`, `assertions` | Claims<br />Source CIViC claim collection within the selected profile. Only with section civic or all. Value form: string; example: --civic-kind evidence. |
 | `--civic-profile` | integer | no | min 1, max 2147483647 |  | Selected CIViC molecular profile for source claim paging. Only with section civic or all. Value form: integer; example: --civic-profile 12. |
 | `--clinvar-kind` | string | no |  | `vcv`, `rcv`, `scv` | Kind<br />ClinVar record kind: vcv, rcv or scv (one row per submission per classification area); the section total counts only that kind. Only with section clinvar or all. Value form: string; example: --clinvar-kind scv. |
@@ -68,66 +68,12 @@ Named source sections; omitted by default. Each calls its own source. all keeps 
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp get variant clinvar:13961 clinvar
 ```
 
 ```sh
 biomcp get variant CA000434 erepo
-```
-
-```sh
-biomcp get variant 'chr5:g.118860951A>G' --build GRCh37
-```
-
-```sh
-biomcp get variant clinvar:37636 clinvar --clinvar-kind scv --section-limit 50
-```
-
-```sh
-biomcp get variant CA369713035 civic --disable-sources myvariant
-```
-
-```sh
-biomcp get variant CA369713035 civic --disable-sources myvariant --offset 1
-```
-
-```sh
-biomcp get variant 'BRAF V600E' civic --drug trametinib --disease melanoma
-```
-
-```sh
-biomcp get variant CA123643 civic --disable-sources myvariant \
-  --section-limit 2 --evidence-level A --evidence-status submitted
-```
-
-```sh
-biomcp get variant CA123643 civic --disable-sources myvariant \
-  --section-limit 2 --evidence-level A --evidence-status submitted \
-  --civic-profile 12 --civic-kind evidence --civic-cursor 0:E2
-```
-
-```sh
-biomcp get variant CA090928 civic --disable-sources myvariant \
-  --section-limit 2 --evidence-significance resistance
-```
-
-```sh
-biomcp get variant 'TP53 R249S' --limit 1 --build GRCh37
-```
-
-```sh
-biomcp get variant clinvar:13961 oncokb --tumor-type Melanoma
-```
-
-```sh
-biomcp get variant clinvar:68552 population --format md
-```
-
-```sh
-biomcp get variant CA123643 --resolver variantvalidator --build GRCh38
 ```
 
 ## Reply

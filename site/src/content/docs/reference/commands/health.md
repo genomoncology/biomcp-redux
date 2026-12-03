@@ -20,8 +20,6 @@ biomcp health
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp health --offline
 ```

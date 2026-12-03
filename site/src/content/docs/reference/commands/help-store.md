@@ -15,7 +15,7 @@ Manage local cached replies and snapshots.
 ## Usage
 
 ```text
-biomcp help store
+biomcp help store [OPTIONS] [COMMAND]
 ```
 
 ## Reply

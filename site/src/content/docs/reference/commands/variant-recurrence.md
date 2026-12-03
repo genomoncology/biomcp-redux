@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Get genetic variant observations in a cohort. Sources: cbioportal.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --page.
 
 ## Usage
@@ -41,8 +41,6 @@ biomcp variant recurrence [OPTIONS] <input>
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp variant recurrence 'NC_000007.13:g.140494253G>A' --source cbioportal \
   --gene BRAF --study msk_impact_2017 --profile msk_impact_2017_mutations \
@@ -53,12 +51,6 @@ biomcp variant recurrence 'NC_000007.13:g.140494253G>A' --source cbioportal \
 biomcp variant recurrence 'NC_000007.13:g.140494253G>A' --source cbioportal \
   --gene BRAF --study msk_impact_2017 --profile msk_impact_2017_mutations \
   --sample-set msk_impact_2017_all --limit 3 --page 0
-```
-
-```sh
-biomcp variant recurrence rs113488022 --source cbioportal --gene BRAF \
-  --study msk_impact_2017 --profile msk_impact_2017_mutations \
-  --sample-set msk_impact_2017_all --limit 3 --build GRCh37
 ```
 
 ## Reply

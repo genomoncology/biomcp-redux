@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
@@ -25,7 +25,7 @@ biomcp get drug [OPTIONS] <input> [section...]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--civic-cursor` | string | no |  |  | CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor 0:A2. |
+| `--civic-cursor` | string | no |  |  | CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor &lt;cursor from next&gt;. |
 | `--civic-kind` | string | no |  | `evidence`, `assertions` | CIViC collection. Evidence or assertions in this profile. Only with --source civic. Value form: string; example: --civic-kind assertions. |
 | `--civic-profile` | integer | no | min 1, max 2147483647 |  | CIViC profile. Selects a molecular profile for this drug. Only with --source civic. Value form: integer; example: --civic-profile 5117. |
 | `--decision-from` | string | no |  |  | From YYYY[-MM[-DD]], inclusive. Approvals or label-history. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda. |
@@ -69,8 +69,6 @@ Named disclosures of the selected source, each its own part of one reply; empty 
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp get drug EMEA/H/C/000406 --source ema
 ```
@@ -86,79 +84,6 @@ biomcp get drug dolutegravir markets
 ```sh
 biomcp get drug NDA208065 label-history --source drugsfda \
   --label-section warnings_and_cautions --find vasculitis
-```
-
-```sh
-biomcp get drug NDA021588 approvals --source drugsfda --limit 200 \
-  --decision-from 2020-08-01 --decision-to 2020-08-31 \
-  --fields=application_docs.id,application_docs.type
-```
-
-```sh
-biomcp get drug NDA021588 approvals --source drugsfda --document-id 64255
-```
-
-```sh
-biomcp get drug BLA761445 approvals --source drugsfda --product-number 001
-```
-
-```sh
-biomcp get drug BLA761445 approvals --source drugsfda --section-limit 2
-```
-
-```sh
-biomcp get drug imatinib indications --source chembl --section-limit 2 \
-  --section-offset 35
-```
-
-```sh
-biomcp get drug 138 civic --source civic --section-limit 200 \
-  --evidence-status submitted --civic-kind assertions --civic-profile 5117
-```
-
-```sh
-biomcp get drug 5 civic --source civic --civic-kind evidence \
-  --section-limit 200 --evidence-level A --evidence-status accepted
-```
-
-```sh
-biomcp get drug 5 civic --source civic --civic-kind evidence --section-limit 2 \
-  --evidence-level B --evidence-level A --evidence-level A \
-  --evidence-status accepted --civic-cursor 0:A2
-```
-
-```sh
-biomcp get drug 5 civic --source civic --civic-kind evidence --section-limit 2 \
-  --evidence-significance resistance
-```
-
-```sh
-biomcp get drug DDInter9001 interactions --source ddinter \
-  --partner DDInter9005
-```
-
-```sh
-biomcp get drug DDInter9001 interactions --source ddinter --partner Coumadin \
-  --disable-sources openfda-label,chembl
-```
-
-```sh
-biomcp get drug DDInter9001 interactions --source ddinter --section-limit 1 \
-  --section-offset 1 --fresh
-```
-
-```sh
-biomcp get drug EMEA/H/C/005248 regulatory --source ema --format md
-```
-
-```sh
-biomcp get drug NDA213721 label-history --label-section indications_and_usage \
-  --source drugsfda --find 'lung cancer' --every-version
-```
-
-```sh
-biomcp get drug NDA214012 label-history --label-section 1 \
-  --find 'late witness' --limit 1 --offset 2
 ```
 
 ## Reply

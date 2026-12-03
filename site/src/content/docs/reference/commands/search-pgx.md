@@ -38,22 +38,12 @@ biomcp search pgx [OPTIONS]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search pgx --gene DPYD --source cpic
 ```
 
 ```sh
 biomcp search pgx --gene DPYD --source cpic --limit 1 --cpic-level B/C
-```
-
-```sh
-biomcp search pgx --variant rs12777823 --source clinpgx
-```
-
-```sh
-biomcp search pgx --drug warfarin --source clinpgx --limit 1
 ```
 
 ## Reply

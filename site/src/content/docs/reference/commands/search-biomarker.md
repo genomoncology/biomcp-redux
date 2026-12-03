@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Search NCI biomarker concepts by name or synonym. Sources: nci.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -36,8 +36,6 @@ biomcp search biomarker [OPTIONS]
 `--source` picks the source to ask: [nci](/sources/nci/).
 
 ## Examples
-
-The program's help gives this example.
 
 ```sh
 biomcp search biomarker --source nci --name PD-L1

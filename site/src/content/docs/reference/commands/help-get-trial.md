@@ -10,7 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-Read trial groups and public documents.
+Get clinical trial details. Sources: ctgov, nci.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless noted.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
 

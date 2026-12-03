@@ -15,7 +15,7 @@ Search source records by [entity](/concepts/progressive-disclosure/) and checked
 ## Usage
 
 ```text
-biomcp help search
+biomcp help search [OPTIONS] [COMMAND]
 ```
 
 ## Reply

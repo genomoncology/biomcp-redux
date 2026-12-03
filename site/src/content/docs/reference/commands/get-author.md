@@ -26,15 +26,8 @@ biomcp get author <ids...>
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
-biomcp get author semantic-scholar:456 semantic-scholar:123 \
-  semantic-scholar:999
-```
-
-```sh
-biomcp get author semantic-scholar:123 semantic-scholar:123
+biomcp help get author
 ```
 
 ## Reply

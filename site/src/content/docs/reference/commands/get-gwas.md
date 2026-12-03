@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Get GWAS Catalog associations or studies. Sources: gwas.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
@@ -42,8 +42,6 @@ Association loci or study associations and ancestries.
 | `ancestries` | Source study ancestry rows. |
 
 ## Examples
-
-The program's help gives these examples.
 
 ```sh
 biomcp get gwas association:6114

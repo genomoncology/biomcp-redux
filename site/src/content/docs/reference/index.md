@@ -18,6 +18,7 @@ Look up a command, a source or a reply field.
 - [Global options](/reference/global-options/): options every command accepts.
 - [Reply envelope](/reference/envelope/): statuses, source states, reasons, use groups and error codes.
 - [Exit codes](/reference/error-codes/): what each exit code means.
+- [Glossary](/concepts/glossary/): terms for sources, records and paging.
 - [Reply schemas](/reference/schemas/): the 154 reply schemas and the commands that return them.
 - [Command map from 0.9](/reference/upgrade-map/): what happened to each 0.9 command.
 - [MCP tools](/reference/mcp-server/): the 3 tools the server offers.

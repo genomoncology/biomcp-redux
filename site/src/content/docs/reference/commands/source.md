@@ -14,12 +14,10 @@ List source names as JSON. No source requests or key reads.
 ## Usage
 
 ```text
-biomcp source
+biomcp source [OPTIONS] [COMMAND]
 ```
 
 ## Examples
-
-The program's help gives this example.
 
 ```sh
 biomcp source list

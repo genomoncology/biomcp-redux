@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Search drug, device and vaccine adverse events. Sources: faers, maude, vaers.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
@@ -43,7 +43,7 @@ biomcp search adverse-event [OPTIONS] [text] [section]
 | `--serious` | string | no |  | `any`, `death`, `hospitalization`, `lifethreatening`, `disabling`, `congenital-anomaly`, `other` | FAERS seriousness flag.<br />FAERS report flag: any uses the source seriousness flag; the specific flags can overlap. Never a reaction outcome. Value form: string; example: --serious death. |
 | `--snapshot` | string | no |  |  | VAERS snapshot.<br />Retained VAERS table for source-free continuation. Value form: string; example: --snapshot &lt;snapshot&gt; (syntax; replace the placeholder with your retained value). |
 | `--sort` | string | no |  | `reports` | VAERS order.<br />reports sorts the whole table by decreasing event count, preserving source order for ties. Default: source order (alphabetical for symptoms). Value form: string; example: --sort reports; only with --source vaers. |
-| `--source` | string | no |  | `faers`, `maude`, `vaers` | Source; default FAERS.<br />VAERS requires an exact supported vaccine name. Value form: string; example: --source maude. |
+| `--source` | string | no |  | `faers`, `maude`, `vaers` | Source; default FAERS.<br />VAERS requires an exact supported vaccine name. Value form: string; example: --source faers. |
 | `text` (position 1) | string | no |  |  | Drug, device or vaccine.<br />FAERS drug name, searched with the drug's other names unless --exact-term; MAUDE device phrase or exact supported VAERS vaccine, both searched as typed.<br />Form: search adverse-event TEXT SECTION; not --text. |
 | `section` (position 2) | string | no |  | `symptoms`, `seriousness`, `age` | VAERS table.<br />Form: search adverse-event TEXT SECTION; not --section. |
 
@@ -63,8 +63,6 @@ Independent VAERS table; omitted means reported symptoms.
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search adverse-event pembrolizumab
 ```
@@ -72,47 +70,6 @@ biomcp search adverse-event pembrolizumab
 ```sh
 biomcp search adverse-event pembrolizumab --received-from 2024-01-01 \
   --received-to 2024-12-31
-```
-
-```sh
-biomcp search adverse-event --source maude --manufacturer 'Synthetic maker' \
-  --product-code ABC --product-code XYZ --problem 'Synthetic problem'
-```
-
-```sh
-biomcp search adverse-event warfarin --exact-term --received-from 2025-01-15 \
-  --received-to 2025-01-15 --limit 1
-```
-
-```sh
-biomcp search adverse-event warfarin --drug-role suspect --exact-term \
-  --received-from 2025-01-15 --received-to 2025-01-15 --limit 1
-```
-
-```sh
-biomcp search adverse-event 'synthetic "A"' --drug 'synthetic\B' \
-  --reaction 'synthetic reaction' --serious death --received-from 2024-01 \
-  --received-to 2024-12 --limit 1
-```
-
-```sh
-biomcp search adverse-event 'Synthetic medicine' --aggregate reactions \
-  --limit 2
-```
-
-```sh
-biomcp search adverse-event valsartan --source faers --limit 1 \
-  --expand-drug-names
-```
-
-```sh
-biomcp search adverse-event pembrolizumab --source faers --limit 1 --offset 0
-```
-
-```sh
-biomcp search adverse-event 'infusion pump' --source maude \
-  --event-type malfunction --received-from 2025-11-01 --received-to 2026-11-01 \
-  --limit 1
 ```
 
 ## Reply

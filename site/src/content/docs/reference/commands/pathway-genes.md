@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 List genes in a biological pathway. Sources: reactome, wikipathways.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -34,26 +34,12 @@ biomcp pathway genes [OPTIONS] <id> [details]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp pathway genes R-HSA-5673001
 ```
 
 ```sh
 biomcp pathway genes R-HSA-5673001 details
-```
-
-```sh
-biomcp pathway genes R-HSA-5693607 --limit 50
-```
-
-```sh
-biomcp pathway genes R-HSA-5693607 --gene-products --limit 50
-```
-
-```sh
-biomcp pathway genes R-HSA-5693607 --limit 50 --fields name
 ```
 
 ## Reply

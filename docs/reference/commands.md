@@ -1158,7 +1158,7 @@ Inclusive initiation date, YYYY-MM-DD; FDA device recalls only. Value form: stri
 Phrase in FDA PMA ao_statement, the approval order's intended use; PMA only, as openFDA 510(k) has no intended-use text. Value form: string; example: --intended-use cell-free; only with --source fda-pma.
 - `--limit`: Five results by default; at most fifty source rows or product headers. Value form: integer; example: --limit 50.
 - `--manufacturer`: Manufacturer phrase.
-WHO manufacturer words, source FDA applicant (PMA/510(k)) or recalling_firm phrase. Value form: string; example: --manufacturer 'Synthetic maker'; only with --source who-ivd, fda-pma, fda-510k or fda-device-recall.
+WHO manufacturer words, source FDA applicant (PMA/510(k)) or recalling_firm phrase. Value form: string; example: --manufacturer 'Foundation Medicine'; only with --source who-ivd, fda-pma, fda-510k or fda-device-recall.
 - `--marker`: WHO marker phrase.
 Exact whole-word phrase in WHO's Pathogen/Disease/Marker cell. WHO rows carry prequalification_year. Value form: string; example: --marker HIV; only with --source who-ivd.
 - `--name`: Source test or device name.
@@ -1169,13 +1169,13 @@ First prequalification year included, YYYY; WHO publishes only the year. Value f
 - `--prequalified-to`: WHO IVD year.
 Last prequalification year included, YYYY; WHO publishes only the year. Value form: string; example: --prequalified-to 2023; only with --source who-ivd.
 - `--product-code`: FDA product code.
-Exact source FDA product code; PMA, 510(k) and device recalls only. Value form: string; example: --product-code ABC; only with --source fda-pma, fda-510k or fda-device-recall.
+Exact source FDA product code; PMA, 510(k) and device recalls only. Value form: string; example: --product-code 'FRN?'; only with --source fda-pma, fda-510k or fda-device-recall.
 - `--regimen-partner`: FDA CDx regimen partner.
 Whole trade or generic name after FDA's combination wording. Rows label matches in matched. Value form: string; example: --regimen-partner PALBOCICLIB; only with --source fda-cdx.
 - `--sort`: Row order.
 Newest row date first over all matching rows, not one page; fda-cdx only. Without it rows keep FDA's order. Value form: string; example: --sort date; only with --source fda-cdx.
 - `--source`: Source diagnostic source.
-Explicit source GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery. Value form: string; example: --source fda-device-recall.
+Explicit source GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery. Value form: string; example: --source gtr.
 - `--type`: Source test_type.
 Exact source test_type value. Value form: string; example: --type Research; only with --source gtr.
 
@@ -1352,7 +1352,7 @@ Retained VAERS table for source-free continuation. Value form: string; example: 
 - `--sort`: VAERS order.
 reports sorts the whole table by decreasing event count, preserving source order for ties. Default: source order (alphabetical for symptoms). Value form: string; example: --sort reports; only with --source vaers.
 - `--source`: Source; default FAERS.
-VAERS requires an exact supported vaccine name. Value form: string; example: --source maude.
+VAERS requires an exact supported vaccine name. Value form: string; example: --source faers.
 - `text`: Drug, device or vaccine.
 FAERS drug name, searched with the drug's other names unless --exact-term; MAUDE device phrase or exact supported VAERS vaccine, both searched as typed.
 Form: search adverse-event TEXT SECTION; not --text.
@@ -2984,7 +2984,7 @@ Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-- `--gene`: HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna. Value form: string; example: --gene BRAF.
+- `--gene`: HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna. Value form: string; example: --gene ERBB2.
 - `id`: Exact study ID.
 Form: get study ID SECTION; not --id.
 - `--molecular-profile`: Exact profile ID. Defaults to the first of that section's kind. Value form: string; example: --molecular-profile skcm_tcga_pan_can_atlas_2018_mutations.
@@ -3188,7 +3188,7 @@ Form: get diagnostic ID SECTION; not --section.
 - `--section-limit`: Maximum source rows; omitted means five rows, or one regulatory fragment. Value form: integer; example: --section-limit 70.
 - `--section-offset`: Zero-based source row or fragment offset. Value form: integer; example: --section-offset 9.
 - `--source`: Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,
-510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY. Value form: string; example: --source who-ivd.
+510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY. Value form: string; example: --source gtr.
 - `--supplement`: Exact source PMA supplement; absent selects the base row. Value form: string; example: --supplement S020.
 
 GTR: genes, conditions, methods. PMA: regulatory, supplements, summary.
@@ -3536,7 +3536,7 @@ Listed choices accept any letter case; replies use their listed spelling.
 Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-- `--civic-cursor`: CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor 0:A2.
+- `--civic-cursor`: CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor <cursor from next>.
 - `--civic-kind`: CIViC collection. Evidence or assertions in this profile. Only with --source civic. Value form: string; example: --civic-kind assertions.
 - `--civic-profile`: CIViC profile. Selects a molecular profile for this drug. Only with --source civic. Value form: integer; example: --civic-profile 5117.
 - `--decision-from`: From YYYY[-MM[-DD]], inclusive. Approvals or label-history. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda.
@@ -3964,7 +3964,7 @@ Paging: --limit and --offset page the named section, else the candidates; --cand
 - `--build`: Assembly
 MyVariant identity assembly defaults to GRCh38; chromosome genomic HGVS requires an explicit build. Value form: string; example: --build GRCh37.
 - `--civic-cursor`: Cursor
-Source CIViC cursor, retained unchanged. Only with section civic or all. Value form: string; example: --civic-cursor 0:E2.
+Source CIViC cursor, retained unchanged. Only with section civic or all. Value form: string; example: --civic-cursor <cursor from next>.
 - `--civic-kind`: Claims
 Source CIViC claim collection within the selected profile. Only with section civic or all. Value form: string; example: --civic-kind evidence.
 - `--civic-profile`: Selected CIViC molecular profile for source claim paging. Only with section civic or all. Value form: integer; example: --civic-profile 12.
@@ -6627,7 +6627,7 @@ Options:
           [default: false]
           [possible values: true, false]
 
-Example: biomcp key set oncokb
+Example: biomcp help key set
 
 ```
 
@@ -6680,7 +6680,7 @@ Options:
           [default: false]
           [possible values: true, false]
 
-Example: biomcp key check ncbi
+Example: biomcp help key check
 
 ```
 
@@ -6810,7 +6810,6 @@ Options:
           [default: false]
           [possible values: true, false]
 
-Example: biomcp serve
 Example: biomcp help serve
 
 ```
@@ -12792,7 +12791,7 @@ Arguments:
   [NAME]
           Saved search name; without it, every saved search.
 
-Example: biomcp saved changed melanoma-trials
+Example: biomcp saved changed uveal-phase3
 
 ```
 

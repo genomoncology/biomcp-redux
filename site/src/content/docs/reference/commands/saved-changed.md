@@ -27,10 +27,8 @@ biomcp saved changed [OPTIONS]
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
-biomcp saved changed melanoma-trials
+biomcp saved changed uveal-phase3
 ```
 
 ## Reply

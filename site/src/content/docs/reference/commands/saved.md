@@ -14,7 +14,7 @@ Keep named searches (search ... --save-as NAME), lists of record IDs and notes o
 ## Usage
 
 ```text
-biomcp saved
+biomcp saved <COMMAND>
 ```
 
 ## Reply

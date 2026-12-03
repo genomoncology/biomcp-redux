@@ -24,19 +24,19 @@ biomcp get disease [OPTIONS] <id> [section]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--age-range` | string | no |  |  | Source age-range code. Value form: string; example: 1. |
-| `--classification` | string | no |  |  | Exact gene validity classification. Value form: string; example: refuted. |
-| `--dataset` | string | no |  |  | Requested dataset code. Value form: string; example: 4. |
-| `--interval` | string | no |  |  | Survival interval code. Value form: string; example: 5. |
-| `--ontology` | string | no |  | `mondo`, `doid`, `ncit` | OLS ontology. Defaults to the ID’s ontology or MONDO. Value form: string; example: mondo. |
-| `--period` | string | no |  |  | Incidence period code. Value form: string; example: --period 5. |
-| `--race` | string | no |  |  | Source race code. Value form: string; example: --race 1. |
-| `--section-limit` | integer | no | min 1, max 50 |  | Rows per page. Default 5, Monarch genes 2, phenotypes 1. Value form: integer; example: --section-limit 1. |
-| `--section-offset` | integer | no | min 0 |  | Row offset. Value form: integer; example: --section-offset 1. |
-| `--sex` | string | no |  |  | Source sex code. Value form: string; example: 3. |
-| `--source` | string | no |  | `ols`, `mydisease`, `monarch`, `seer`, `orphadata`, `clingen`, `gencc` | Default MyDisease. Gene validity uses both. Value form: string; example: seer. |
-| `--source-title-prefix` | boolean | no |  |  | Match publisher titles starting with ID text. Gene validity only. Value form: boolean; example: --source-title-prefix. |
-| `--submitter` | string | no |  |  | Exact GenCC submitter or ClinGen panel. Value form: string; example: 'Other Expert Panel'. |
+| `--age-range` | string | no |  |  | Source age-range code. Value form: string; try 1. |
+| `--classification` | string | no |  |  | Exact gene validity classification. Value form: string; try refuted. |
+| `--dataset` | string | no |  |  | Requested dataset code. Value form: string; try 4. |
+| `--interval` | string | no |  |  | Survival interval code. Value form: string; try 5. |
+| `--ontology` | string | no |  | `mondo`, `doid`, `ncit` | OLS ontology. Defaults to the ID’s ontology or MONDO. Value form: string; try mondo. |
+| `--period` | string | no |  |  | Incidence period code. Value form: string; try --period 5. |
+| `--race` | string | no |  |  | Source race code. Value form: string; try --race 1. |
+| `--section-limit` | integer | no | min 1, max 50 |  | Rows per page. Default 5, Monarch genes 2, phenotypes 1. Value form: integer; try --section-limit 1. |
+| `--section-offset` | integer | no | min 0 |  | Row offset. Value form: integer; try --section-offset 1. |
+| `--sex` | string | no |  |  | Source sex code. Value form: string; try 3. |
+| `--source` | string | no |  | `ols`, `mydisease`, `monarch`, `seer`, `orphadata`, `clingen`, `gencc` | Default MyDisease. Gene validity uses both. Value form: string; try seer. |
+| `--source-title-prefix` | boolean | no |  |  | Match publisher titles starting with ID text. Gene validity only. Value form: boolean. |
+| `--submitter` | string | no |  |  | Exact GenCC submitter or ClinGen panel. Value form: string; try 'Other Expert Panel'. |
 | `id` (position 1) | string | yes |  |  | Disease CURIE, SEER site code or name, or exact curation name.<br />Form: get disease ID SECTION; not --id. |
 | `section` (position 2) | string | no |  | `synonyms`, `xrefs`, `hierarchy`, `genes`, `phenotypes`, `incidence`, `survival`, `prevalence`, `gene-validity` | Omit for the card… (full rule with the sections).<br />Form: get disease ID SECTION; not --section. |
 
@@ -62,8 +62,6 @@ Omit for the card.
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp get disease 47 incidence --source seer --dataset 4 --period 5 \
   --section-limit 1
@@ -72,43 +70,6 @@ biomcp get disease 47 incidence --source seer --dataset 4 --period 5 \
 ```sh
 biomcp get disease 55 survival --source seer --sex 3 --race 1 --age-range 1 \
   --dataset 4 --interval 5 --section-limit 5
-```
-
-```sh
-biomcp get disease 'Fanconi anemia' gene-validity --source-title-prefix
-```
-
-```sh
-biomcp get disease 'fAnCoNi ANEMIA' gene-validity --source-title-prefix \
-  --limit 2
-```
-
-```sh
-biomcp get disease 'fAnCoNi ANEMIA' gene-validity --source-title-prefix \
-  --offset 2 --fields gene_symbol,assertion
-```
-
-```sh
-biomcp get disease MONDO:0016248 gene-validity --classification refuted
-```
-
-```sh
-biomcp get disease 'Fanconi anemia' gene-validity --source clingen \
-  --disable-sources ols
-```
-
-```sh
-biomcp get disease 'Fixture ambiguous disorder' gene-validity --source clingen \
-  --classification Definitive --section-limit 2 --section-offset 1
-```
-
-```sh
-biomcp get disease 'Fixture disease' gene-validity --source clingen \
-  --classification limited --submitter 'Other Expert Panel'
-```
-
-```sh
-biomcp get disease MONDO:0007254 --source ols --ontology mondo
 ```
 
 ## Reply

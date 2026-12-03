@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 Get diagnostic test or device details. Sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
@@ -30,7 +30,7 @@ biomcp get diagnostic [OPTIONS] <id> [section]
 | `--find` | string | no |  |  | PMA summary: case-insensitive exact text to find; section offset then counts passages. Value form: string; example: --find 'PBLAC score of ≥ 150 for 3 months prior to study enrollment; OR PBLAC score ≥ 150 for one month'. |
 | `--section-limit` | integer | no | min 1, max 200 |  | Maximum source rows; omitted means five rows, or one regulatory fragment. Value form: integer; example: --section-limit 70. |
 | `--section-offset` | integer | no | min 0 |  | Zero-based source row or fragment offset. Value form: integer; example: --section-offset 9. |
-| `--source` | string | yes |  | `gtr`, `who-ivd`, `fda-pma`, `fda-510k`, `fda-device-recall` | Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,<br />510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY. Value form: string; example: --source who-ivd. |
+| `--source` | string | yes |  | `gtr`, `who-ivd`, `fda-pma`, `fda-510k`, `fda-device-recall` | Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,<br />510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY. Value form: string; example: --source gtr. |
 | `--supplement` | string | no |  |  | Exact source PMA supplement; absent selects the base row. Value form: string; example: --supplement S020. |
 | `id` (position 1) | string | yes |  |  | Source identity. Omit the GTR version to look up the current version.<br />Form: get diagnostic ID SECTION; not --id. |
 | `section` (position 2) | string | no |  | `genes`, `conditions`, `methods`, `summary`, `regulatory`, `supplements` | GTR: genes, conditions, methods. PMA: regulatory,… (full rule with the sections).<br />Form: get diagnostic ID SECTION; not --section. |
@@ -55,31 +55,12 @@ WHO, 510(k) and device recalls have no sections; omit for the card.
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
-biomcp get diagnostic 0999-999-99 --source who-ivd
+biomcp get diagnostic 0466-046-00 --source who-ivd
 ```
 
 ```sh
 biomcp get diagnostic GTR000006692.3 --source gtr
-```
-
-```sh
-biomcp get diagnostic P150013 --source fda-pma --supplement S020
-```
-
-```sh
-biomcp get diagnostic P010013 summary --source fda-pma \
-  --find 'PBLAC score of ≥ 150 for 3 months prior to study enrollment; OR PBLAC score ≥ 150 for one month'
-```
-
-```sh
-biomcp get diagnostic GTR000527948.3 --source gtr genes --section-limit 70
-```
-
-```sh
-biomcp get diagnostic P150047 summary --source fda-pma --section-offset 9
 ```
 
 ## Reply

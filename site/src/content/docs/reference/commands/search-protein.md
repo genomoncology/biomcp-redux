@@ -11,7 +11,7 @@ verified: 2026-12-03
 ---
 
 Search reviewed human proteins in UniProt. Sources: uniprot.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -33,22 +33,12 @@ biomcp search protein [OPTIONS] [query]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search protein --gene BRAF
 ```
 
 ```sh
 biomcp search protein EGFR
-```
-
-```sh
-biomcp search protein --gene EGFR --reviewed
-```
-
-```sh
-biomcp search protein EGFR --limit 25
 ```
 
 ## Reply

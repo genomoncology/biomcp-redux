@@ -14,7 +14,7 @@ Synchronize a local source [bundle](/local-data/).
 ## Usage
 
 ```text
-biomcp help sync
+biomcp help sync [OPTIONS] [COMMAND]
 ```
 
 ## Reply

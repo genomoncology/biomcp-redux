@@ -26,8 +26,6 @@ biomcp schema [artifact-id]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp schema
 ```

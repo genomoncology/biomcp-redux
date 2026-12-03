@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Get cell line details and cross-references. Sources: cellosaurus.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
@@ -45,22 +45,12 @@ Omit for the default card; all returns bounded first pages without an assay coun
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp get cell-line CVCL_2119
 ```
 
 ```sh
 biomcp get cell-line CVCL_0004
-```
-
-```sh
-biomcp get cell-line CVCL_0004 xrefs --section-limit 25
-```
-
-```sh
-biomcp get cell-line CVCL_0004 names --section-limit 2 --section-offset 1
 ```
 
 ## Reply

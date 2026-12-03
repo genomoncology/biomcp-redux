@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 List research papers citing an article. Sources: icite, pubmed, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -29,7 +29,7 @@ biomcp article citations [OPTIONS] <pmid>
 | `--offset` | integer | no | min 0 |  | Number of pool items to skip. Value form: integer; example: --offset 0. |
 | `--pool` | string | no |  |  | Fixed snapshot from an earlier page. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--source` | string | no |  | `icite`, `semantic-scholar` | Graph source; iCite remains the default.<br />iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar. |
-| `pmid` (position 1) | string | yes |  |  | PMID, PMC or DOI; iCite accepts only a PMID.<br />Form: article citations PMID; not --pmid. |
+| `pmid` (position 1) | string | yes |  |  | PMID, PMC or DOI; iCite accepts only a PMID.<br />Form: PMID; not --pmid. |
 
 ## Sources
 
@@ -37,18 +37,12 @@ biomcp article citations [OPTIONS] <pmid>
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp article citations 17611497
 ```
 
 ```sh
 biomcp article citations 23000897 --source semantic-scholar
-```
-
-```sh
-biomcp article citations 1111 --limit 1
 ```
 
 ## Reply

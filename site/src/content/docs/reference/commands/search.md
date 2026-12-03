@@ -15,12 +15,10 @@ Search source records by [entity](/concepts/progressive-disclosure/) and checked
 ## Usage
 
 ```text
-biomcp search
+biomcp search [OPTIONS] <COMMAND>
 ```
 
 ## Examples
-
-The program's help gives this example.
 
 ```sh
 biomcp search biomarker --source nci --name PD-L1

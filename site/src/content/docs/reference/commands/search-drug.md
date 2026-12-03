@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -59,96 +59,12 @@ biomcp search drug [OPTIONS] [query]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search drug Tibsovo --source ema --limit 1
 ```
 
 ```sh
 biomcp search drug Tibsovo --source ema --limit 1 --offset 1 --fresh
-```
-
-```sh
-biomcp search drug --source drugsfda --applicant 'ALNYLAM PHARMS INC' \
-  --limit 2
-```
-
-```sh
-biomcp search drug --exact-term --limit 1 --source drugsfda 'Keytruda®'
-```
-
-```sh
-biomcp search drug tofacitinib --source fda-dsc --exact-term --fields drugs
-```
-
-```sh
-biomcp search drug tofacitinib --source fda-dsc --exact-term --format md
-```
-
-```sh
-biomcp search drug --indication melanoma --source openfda-label --limit 1
-```
-
-```sh
-biomcp search drug --source openfda-label kinase \
-  --mechanism-of-action 'Janus kinase' --application-type nda --limit 1
-```
-
-```sh
-biomcp search drug --source fda-drug-recall --firm Apotex --limit 1
-```
-
-```sh
-biomcp search drug --source fda-drug-recall --status Ongoing \
-  --classification 'Class II' --limit 1
-```
-
-```sh
-biomcp search drug --source fda-drug-recall \
-  --reason 'Lack of Sterility Assurance' --limit 1
-```
-
-```sh
-biomcp search drug --source fda-drug-recall --initiated-from 2024-01-01 \
-  --initiated-to 2024-12-31 --limit 1
-```
-
-```sh
-biomcp search drug Enbrel --source purple-book --presentations
-```
-
-```sh
-biomcp search drug Inflectra --source purple-book --offline
-```
-
-```sh
-biomcp search drug BLA103795 --source purple-book --strength 50MG/ML \
-  --device Autoinjector --offline
-```
-
-```sh
-biomcp search drug --source drugsfda --applicant NOVARTIS --sort newest \
-  --limit 5
-```
-
-```sh
-biomcp search drug --source drugsfda --applicant NOVARTIS \
-  --sort original-approval --approved-from 2024-01-01
-```
-
-```sh
-biomcp search drug --source drugsfda --applicant NOVARTIS \
-  --sort original-approval --approved-from 2023 --approved-to 2023
-```
-
-```sh
-biomcp search drug --source who-pq --prequalified-from 2020 \
-  --prequalified-to 2020 --limit 50 --offset 0
-```
-
-```sh
-biomcp search drug --source who-pq --therapeutic-area oncology --limit 50
 ```
 
 ## Reply

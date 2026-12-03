@@ -15,12 +15,10 @@ Manage local cached replies and snapshots.
 ## Usage
 
 ```text
-biomcp store
+biomcp store [OPTIONS] <COMMAND>
 ```
 
 ## Examples
-
-The program's help gives this example.
 
 ```sh
 biomcp store clean

@@ -15,7 +15,7 @@ Read source cell line assay counts.
 ## Usage
 
 ```text
-biomcp help cell-line
+biomcp help cell-line [OPTIONS] [COMMAND]
 ```
 
 ## Reply

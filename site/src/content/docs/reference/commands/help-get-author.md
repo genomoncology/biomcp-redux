@@ -10,7 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-Read papers attributed to a source author record.
+Get research author details. Sources: orcid, semantic-scholar.
 
 ## Usage
 

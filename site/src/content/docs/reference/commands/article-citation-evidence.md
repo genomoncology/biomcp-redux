@@ -13,7 +13,7 @@ verified: 2026-12-03
 ---
 
 Get research article citation evidence. Sources: pmc-oa, pubmed, semantic-scholar.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --offset.
 
 ## Usage
@@ -30,12 +30,10 @@ biomcp article citation-evidence [OPTIONS] <citing> <cited>
 | `--offset` | integer | no | min 0 |  | Context fragment position returned by the advancing step. Value form: integer; example: --offset 0. |
 | `--paragraph-offset` | integer | no | min 0 |  | Full-text fragment position returned by the advancing step. Value form: integer; example: --paragraph-offset 0. |
 | `--pool` | string | no |  |  | Stored checked source scan and original hit positions. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
-| `citing` (position 1) | string | yes |  |  | Citing PMID, PMC identity or DOI.<br />Form: article citation-evidence CITING CITED; not --citing. |
-| `cited` (position 2) | string | yes |  |  | Cited PMID, PMC identity or DOI.<br />Form: article citation-evidence CITING CITED; not --cited. |
+| `citing` (position 1) | string | yes |  |  | Citing PMID, PMC identity or DOI.<br />Form: CITING CITED; not --citing. |
+| `cited` (position 2) | string | yes |  |  | Cited PMID, PMC identity or DOI.<br />Form: CITING CITED; not --cited. |
 
 ## Examples
-
-The program's help gives these examples.
 
 ```sh
 biomcp article citation-evidence 33123537 17611497
@@ -43,11 +41,6 @@ biomcp article citation-evidence 33123537 17611497
 
 ```sh
 biomcp article citation-evidence 33123537 17611497 --fulltext
-```
-
-```sh
-biomcp article citation-evidence 33123537 17611497 --fulltext \
-  --disable-sources semantic-scholar
 ```
 
 ## Reply

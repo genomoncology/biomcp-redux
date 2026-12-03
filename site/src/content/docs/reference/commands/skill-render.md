@@ -19,8 +19,6 @@ biomcp skill render
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp skill render
 ```

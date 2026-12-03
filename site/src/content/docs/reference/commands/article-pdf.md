@@ -11,7 +11,7 @@ verified: 2026-12-03
 ---
 
 Save a research article PDF. Sources: semantic-scholar.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 
 ## Usage
 
@@ -25,11 +25,9 @@ biomcp article pdf [OPTIONS] <input>
 | --- | --- | --- | --- | --- | --- |
 | `--replace` | boolean | no |  |  | Replace an existing file only when explicitly requested. Value form: boolean; example: --replace. |
 | `--save` | string | yes |  |  | Destination file or existing folder. Value form: string; example: --save owned.pdf. |
-| `input` (position 1) | string | yes |  |  | Article identity.<br />Form: article pdf INPUT; not --input. |
+| `input` (position 1) | string | yes |  |  | Article identity.<br />Form: INPUT; not --input. |
 
 ## Examples
-
-The program's help gives these examples.
 
 ```sh
 biomcp article pdf 41351423 --save owned.pdf --replace

@@ -26,8 +26,6 @@ biomcp skill status [OPTIONS]
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp skill status biomcp-guidance
 ```

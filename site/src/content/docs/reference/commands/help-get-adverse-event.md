@@ -9,6 +9,11 @@ kind: reference
 verified: 2026-12-03
 ---
 
+Get a drug, device or vaccine adverse event report. Sources: faers, maude.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless noted.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+
 ## Usage
 
 ```text

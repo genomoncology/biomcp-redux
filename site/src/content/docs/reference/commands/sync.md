@@ -30,8 +30,6 @@ biomcp sync [OPTIONS] [bundle]
 
 ## Examples
 
-The program's help gives this example.
-
 ```sh
 biomcp sync hgnc
 ```

@@ -9,6 +9,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
+Get pharmacogenomic evidence and source sections. Sources: clinpgx, cpic.
+Choices ignore case. Replies use listed spelling.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+
 ## Usage
 
 ```text

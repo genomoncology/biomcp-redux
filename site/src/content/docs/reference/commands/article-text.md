@@ -11,7 +11,7 @@ verified: 2026-12-03
 ---
 
 Read body text. A bare PMID starts at part 1. Sources: europepmc, pmc-oa, pubmed.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --offset.
 
 ## Usage
@@ -30,11 +30,9 @@ biomcp article text [OPTIONS] <input>
 | `--replace` | boolean | no |  |  | Replace an existing destination only when explicitly requested with save. Value form: boolean; example: --replace. |
 | `--save` | string | no |  |  | Save the whole original document to an explicit file or existing folder. Value form: string; example: --save article-output. |
 | `--variant` | string | no |  |  | Explicit checked protein substitution. Value form: string; example: --variant p.V600E. |
-| `input` (position 1) | string | yes |  |  | PubMed or PMC identity. DOI selectors are not accepted by the reader.<br />Form: article text INPUT; not --input. |
+| `input` (position 1) | string | yes |  |  | PubMed or PMC identity. DOI selectors are not accepted by the reader.<br />Form: INPUT; not --input. |
 
 ## Examples
-
-The program's help gives these examples.
 
 ```sh
 biomcp article text PMC5606870 --find AXIN2

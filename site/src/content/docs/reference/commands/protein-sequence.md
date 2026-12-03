@@ -22,11 +22,9 @@ biomcp protein sequence <isoform>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `isoform` (position 1) | string | yes |  |  | Exact isoform or base accession; no canonical suffix is synthesized.<br />Form: protein sequence ISOFORM; not --isoform. |
+| `isoform` (position 1) | string | yes |  |  | Exact isoform or base accession; no canonical suffix is synthesized.<br />Form: ISOFORM; not --isoform. |
 
 ## Examples
-
-The program's help gives these examples.
 
 ```sh
 biomcp protein sequence P00533

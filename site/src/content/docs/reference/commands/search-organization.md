@@ -12,7 +12,7 @@ verified: 2026-12-03
 
 Search clinical research organizations. Sources: nci.
 Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless their description restricts them.
+Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 ## Usage
@@ -45,21 +45,12 @@ biomcp search organization [OPTIONS]
 
 ## Examples
 
-The program's help gives these examples.
-
 ```sh
 biomcp search organization --source nci --name Dana-Farber --limit 5
 ```
 
 ```sh
 biomcp search organization --source nci --city Boston --state MA --limit 5
-```
-
-```sh
-biomcp search organization --source nci --name Dana-Farber --city Boston \
-  --state MA --country 'United States' --postal-code 02215 \
-  --family 'Dana-Farber/Harvard Cancer Center' --lat 42.3469 --lon -71.1025 \
-  --distance '10 mi'
 ```
 
 ## Reply
