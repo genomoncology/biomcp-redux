@@ -53,8 +53,8 @@ impl ConfigError {
             format!(" Setting {:?}.", self.0)
         };
         Some(format!(
-            "Configuration file {path:?}.{setting} {}",
-            file.message
+            "Configuration file {:?}.{setting} {}",
+            file.path, file.message
         ))
     }
 
