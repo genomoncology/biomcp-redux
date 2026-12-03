@@ -67,21 +67,12 @@ fn drug(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<ErrorMe
         fields.insert("document_id".into(), json!(id));
         return cause.message();
     }
+    if let Some(message @ ErrorMessage::DrugHistoryDatesNeedText) = cause.message() {
+        return Some(history_approvals(fields, message));
+    }
     match fields.get("section")?.as_array()?.as_slice() {
         [section] if section == "label-history" => history(fields, cause),
         [section] if section == "label" => current_label(fields, cause),
-        [first, second]
-            if [first.as_str(), second.as_str()]
-                .iter()
-                .all(|section| matches!(section, Some("approvals" | "label-history")))
-                && first != second
-                && dates_without_text(fields) =>
-        {
-            Some(history_approvals(
-                fields,
-                ErrorMessage::DrugHistoryDatesNeedText,
-            ))
-        }
         [section]
             if section == "approvals"
                 && present(fields, "document_id")
@@ -96,12 +87,6 @@ fn drug(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<ErrorMe
 }
 
 fn history(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<ErrorMessage> {
-    if dates_without_text(fields) {
-        return Some(history_approvals(
-            fields,
-            ErrorMessage::DrugHistoryDatesNeedText,
-        ));
-    }
     if cause.message() == Some(ErrorMessage::DrugHistoryLimitNeedsText) {
         return Some(history_search(
             fields,
@@ -160,12 +145,6 @@ fn history(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<Erro
             .message()
             .unwrap_or(ErrorMessage::DrugHistoryCurrentLabel),
     )
-}
-
-fn dates_without_text(fields: &Map<String, Value>) -> bool {
-    !present(fields, "find")
-        && !present(fields, "label_section")
-        && (present(fields, "decision_from") || present(fields, "decision_to"))
 }
 
 fn history_approvals(fields: &mut Map<String, Value>, message: ErrorMessage) -> ErrorMessage {
