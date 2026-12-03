@@ -53,7 +53,9 @@ pub(super) fn checked_transcript(
     let directory = Arc::new(tempfile::tempdir()?);
     let recordings = directory.path().canonicalize()?.join("recordings");
     copy_capture(capture, &recordings, change)?;
-    case["replay"] = json!(recordings);
+    case.as_object_mut()
+        .ok_or("a response replay case must be an object")?
+        .insert("replay".into(), json!(recordings));
     let path = directory.path().join("case.yaml");
     fs::write(&path, serde_json::to_vec(&case)?)?;
     Ok(super::run_case_owned(

@@ -83,8 +83,9 @@ fn independent_exports() -> Check {
     checked_transcript(
         "disease/orphadata-synthetic",
         |_, record| {
-            if record["url"]
-                .as_str()
+            if record
+                .get("url")
+                .and_then(Value::as_str)
                 .is_some_and(|url| url.ends_with("en_product9_ages.xml"))
                 && let Some(Value::String(body)) = record.pointer_mut("/exchanges/0/body/value")
             {
@@ -118,8 +119,9 @@ fn supplement_page() -> Check {
         |_, record| {
             if let Some(meta) = record.pointer_mut("/exchanges/0/body/value/meta")
                 && meta.pointer("/results/skip") == Some(&json!(1))
+                && let Some(date) = meta.get_mut("last_updated")
             {
-                meta["last_updated"] = json!("2026-11-17");
+                *date = json!("2026-11-17");
             }
         },
         json!({
