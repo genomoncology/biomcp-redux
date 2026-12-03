@@ -1,12 +1,13 @@
 //! The CLI error reply, diagnostic and exit status are independently observable.
 use super::{launch::Environment, transcript::trial};
+mod polish;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 
 type Check = Result<(), libtest_mimic::Failed>;
 
 pub(super) fn trials() -> Vec<Trial> {
-    let mut trials = Vec::new();
+    let mut trials = polish::trials();
     for format in ["json", "md"] {
         trials.push(trial(format!("cli-errors/usage-{format}"), move || {
             let env = Environment::new()?;

@@ -1,6 +1,7 @@
 # 1368 — drug-label-friction-after-regrade
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 65d4d4c05867117aa921259b059e793b76eb30d7
 
 Milestone: 10
 

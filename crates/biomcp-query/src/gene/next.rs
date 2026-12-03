@@ -107,6 +107,21 @@ pub(crate) fn get(
     steps
 }
 
+/// Offer help first for a clean miss and preserve recovery steps for incomplete reads.
+pub(super) fn insert_absence_help(
+    steps: &mut Vec<crate::next::Step>,
+    help: Option<crate::next::Step>,
+    status: biomcp_types::Status,
+) {
+    if let Some(help) = help {
+        if status == biomcp_types::Status::Complete {
+            steps.insert(0, help);
+        } else {
+            steps.push(help);
+        }
+    }
+}
+
 fn pathway_page(
     item: &GeneItem,
     problems: &mut Vec<biomcp_types::Problem>,
@@ -256,4 +271,35 @@ fn get_sources(query: &GeneGet) -> Vec<biomcp_types::Source> {
         }
     }
     sources
+}
+
+/// A free-text miss after the first ID may have been intended as a section.
+pub(super) fn absent_word(
+    query: &GeneGet,
+    items: &[GeneItem],
+    source: &mut SourceOutcome,
+) -> Option<crate::next::Step> {
+    if !items.iter().skip(1).any(|item| {
+        item.status == biomcp_types::Status::Absent && matches!(item.input, GeneInput::Text(_))
+    }) {
+        return None;
+    }
+    let sections = biomcp_types::GeneSectionWord::ALL
+        .iter()
+        .copied()
+        .map(<&str>::from)
+        .collect::<Vec<_>>()
+        .join(", ");
+    source.notices.push(biomcp_types::SourceNotice::RequestGuidance {
+        data_date: None,
+        message: format!(
+            "Some gene IDs were absent. If you meant a section, use {sections}. Run biomcp help get gene."
+        ).into(),
+        retry_after_seconds: None,
+    });
+    Some(crate::next::Step::new(
+        StepKind::Configure,
+        &[],
+        Action::QueryHelp(Request::GetGene(query.clone())),
+    ))
 }

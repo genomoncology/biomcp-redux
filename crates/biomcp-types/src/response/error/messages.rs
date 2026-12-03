@@ -4,6 +4,11 @@ use super::literals::singleton;
 singleton! {
     /// Fixed input-free error and migration guidance.
     pub ErrorMessage {
+        FlagLikeInput => "A record ID cannot start with a dash. Supply a record ID and use help to check the options.",
+        EmptyKey => "No API key was supplied. Enter it at the prompt or pass one line on stdin.",
+        CacheMaintenance => "Use store clean for supported cache maintenance.",
+        CacheReport => "Cache reports have been retired. See biomcp help store for supported commands.",
+        SearchAll => "Cross-entity search has been retired. Choose an entity from biomcp help search.",
         SnpediaNoRoute => "BioMCP has no route for MyVariant.info SNPedia annotations.",
         CpicAllelesNoRoute => "BioMCP has no route for standalone CPIC allele records. CPIC diplotype lookup accepts a pair of alleles.",
         ClinpgxVariantKindNoRoute => "BioMCP has no route for ClinPGx variant-kind annotations by gene.",
@@ -24,7 +29,7 @@ singleton! {
  SourceSelector => "choose one of the source selector values", UnsupportedFilter => "a selected source does not support the requested filters",
  DrugFdaRegulatorySection => "Drugs@FDA does not have a regulatory section. Use approvals for the application's FDA submission history.",
  DrugBiosimilarsSection => "biosimilars is not a drug get section. Search the FDA Purple Book for the reference drug's biosimilar roster.",
- FieldsLabelText => "--fields selects fragment row fields from valid_values. Find the text at result.label.data.text in each label reply.",
+ FieldsLabelText => "--fields selects label identity or fragment row fields. Find the text at result.label.data.text in each label reply.",
  TooManyPmids => "citation ordering exceeds the PMID limit; narrow the search",
  McpResultTooBroad => "MCP tool result exceeds the character cap in error.count; narrow \
  --limit or --section-limit, select one source or section, or fetch one exact record",
@@ -76,6 +81,12 @@ singleton! {
  DrugApprovalDocumentFind => "next reads the named FDA approval document. Search for the phrase in the document text in the reply.",
  DrugHistoryApprovals => "next reads the application's FDA submissions, with any decision dates kept. To find when text first appeared, \
   use label-history with --label-section and --find.",
+ DrugHistoryDatesNeedText => "label-history needs --find and --label-section. Next keeps your decision dates and lists FDA submissions.",
+ DrugHistoryLimitNeedsText => "--section-limit with label-history needs --find and --label-section. Next uses --label-section boxed_warning \
+  and --find warning as an example. Use your own search text and section.",
+ DrugLabelEveryVersion => "--every-version reads archived labels through label-history. Next uses that route. When omitted, \
+  it uses --label-section boxed_warning or --find warning as examples.",
+ DrugGetOneId => "drug get takes one ID per call. Use the individual calls in next.",
  DrugHistoryHeading => "next uses the equivalent section name for the historical text search.",
  DrugHistoryCurrentLabel => "next reads the current label. To find when text first appeared, use label-history with --label-section and --find.",
  DrugLabelFindHeading => "a label match needs --label-section. Next checks the current warnings and adverse reactions. \

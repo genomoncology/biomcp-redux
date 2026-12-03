@@ -1,12 +1,44 @@
 //! Coordinate missing-bundle reads across commands sharing the store.
 use super::{Bundle, Row};
 use crate::{
-    CacheError, Deadline, Leg, RequestError,
+    CacheError, Deadline, Fetch, Leg, RequestError,
     cache::{Cache, db_error, now, write_transaction},
 };
 use biomcp_types::{Reason, SourceNotice};
 use rusqlite::{OptionalExtension, params};
 use std::time::Duration;
+
+impl Fetch {
+    /// Notify an interactive caller when an automatic first download takes over one second.
+    pub fn with_first_download_notice(mut self, notice: fn(&str)) -> Self {
+        self.first_download_notice = Some(notice);
+        self
+    }
+}
+
+pub(super) fn with_notice<T>(
+    notice: Option<fn(&str)>,
+    name: &'static str,
+    download: impl FnOnce() -> T,
+) -> T {
+    let Some(notice) = notice else {
+        return download();
+    };
+    let (done, pending) = std::sync::mpsc::channel::<()>();
+    let timer = std::thread::Builder::new().spawn(move || {
+        if pending.recv_timeout(Duration::from_secs(1))
+            == Err(std::sync::mpsc::RecvTimeoutError::Timeout)
+        {
+            notice(name);
+        }
+    });
+    let result = download();
+    drop(done);
+    if let Ok(timer) = timer {
+        let _ = timer.join();
+    }
+    result
+}
 
 /// A response can disclose its length before reading its body fails.
 #[derive(Default)]

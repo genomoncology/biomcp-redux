@@ -9,7 +9,7 @@
       "expect": {
         "/error/code": "usage.arguments",
         "/error/option": "--fields",
-        "/error/message": "--fields selects fragment row fields from valid_values. Find the text at result.label.data.text in each label reply.",
+        "/error/message": "--fields selects label identity or fragment row fields. Find the text at result.label.data.text in each label reply.",
         "/error/unplaced": ["text"],
         "/next/0/args": {"includes_all_of": ["get", "drug", "Keytruda", "label", "--source", "openfda-label", "--label-section", "clinical_studies"]}
       }
@@ -22,7 +22,7 @@
       "exit": 2,
       "expect": {
         "/error/code": "usage.arguments",
-        "/error/valid_values": ["characters", "source_offset", "source_part"]
+        "/error/valid_values": ["characters", "identity", "source_offset", "source_part"]
       }
     },
     {
