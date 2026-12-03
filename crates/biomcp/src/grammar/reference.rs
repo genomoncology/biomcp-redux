@@ -487,8 +487,7 @@ fn published_help_routes_exist() -> Check {
         credential_documentation_reference, documentation, documentation_reference,
         key_documentation,
     };
-    let revision =
-        option_env!("BIOMCP_DOCS_SITE_REF").unwrap_or("origin/ticket/0401-refresh-docs-site");
+    let revision = option_env!("BIOMCP_DOCS_SITE_REF").unwrap_or("HEAD");
     let routes = site_routes(revision)?;
     let root = super::root().map_err(|_| "help grammar unavailable")?;
     let base = url::Url::parse(&documentation(&root, &[]))?;

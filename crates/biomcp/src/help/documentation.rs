@@ -1,6 +1,6 @@
 //! Match the site's command reference slugs and guide routes.
 const SITE: &str = "https://biomcp.org";
-const COMMAND_REFERENCE: &str = "https://biomcp.org/reference/commands/";
+pub(crate) const COMMAND_REFERENCE: &str = "https://biomcp.org/reference/commands/";
 
 pub(crate) fn documentation(root: &crate::grammar::Root, path: &[String]) -> String {
     match path {

@@ -6,7 +6,8 @@ pub(crate) mod coverage;
 mod discovery;
 mod documentation;
 pub(crate) use documentation::{
-    credential_documentation_reference, documentation, documentation_reference, key_documentation,
+    COMMAND_REFERENCE, credential_documentation_reference, documentation, documentation_reference,
+    key_documentation,
 };
 pub(crate) mod guide;
 pub(crate) use discovery::{plain, relations};

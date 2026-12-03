@@ -57,7 +57,7 @@ pub(super) fn complete(commands: &mut [HelpCommand]) {
             cased |= !argument.choices.is_empty() && argument.value_type != "boolean";
             if !argument.name.starts_with("--") {
                 // Agents guess `--section`; say the word goes bare in its place.
-                if argument.position.is_some() && !flags.is_empty() && !trial_document {
+                if argument.position.is_some() && !trial_document {
                     let flag = if argument.aliases.is_empty()
                         && !flags.contains(&format!("--{}", argument.name))
                     {
@@ -306,7 +306,7 @@ fn example(argument: &HelpArgument, examples: &[Vec<String>]) -> String {
         });
     let Some(value) = value else {
         return format!(
-            "{} <{}> (use retained value)",
+            "{} <{}> (syntax; replace the placeholder with your retained value)",
             argument.name,
             argument.name.trim_start_matches("--")
         );
