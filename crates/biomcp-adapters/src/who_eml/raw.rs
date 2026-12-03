@@ -8,6 +8,8 @@ use serde::Deserialize;
 /// One eEML recommendation page: a medicine's listing for one indication.
 #[derive(Deserialize)]
 pub(crate) struct Recommendation {
+    #[serde(rename = "@id")]
+    pub(super) id: String,
     #[serde(rename = "guidelineSubject")]
     subject: Option<Field<Subject>>,
     #[serde(rename = "evidenceOrigin")]
