@@ -139,6 +139,32 @@
       }
     },
     {
+      "mcp_call": {
+        "name": "drug",
+        "arguments": {
+          "action": "get",
+          "get": {
+            "id": "NDA214012",
+            "section": "label-history",
+            "label_section": "1",
+            "find": "late witness",
+            "decision_from": "2026-08",
+            "decision_to": "2026",
+            "every_version": true,
+            "section_limit": 1
+          }
+        }
+      },
+      "expect": {
+        "/result/section": "indications_and_usage",
+        "/result/read/0/submission": "SUPPL 21",
+        "/result/answer": "On this page (version 1 of 1 in the decision window), the earliest confirmed match in indications_and_usage is SUPPL 21, approved 2026-08-19.",
+        "/result/read": {
+          "count": 1
+        }
+      }
+    },
+    {
       "run": [
         "get",
         "drug",
