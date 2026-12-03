@@ -467,14 +467,14 @@ fn key_help(name: biomcp_fetch::SecretName, encoding: Encoding) -> io::Result<Ou
     let source = biomcp_query::sources::key_source(name);
     let word = biomcp_query::sources::key_name(name);
     let suffix = biomcp_query::sources::key_suffix(name);
-    let docs_url = crate::help::key_documentation(word, suffix);
-    let markdown = matches!(encoding, Encoding::Markdown);
+    let docs_url = crate::help::key_documentation(word);
     let data = biomcp_types::KeyHelp {
-        docs_url: (!markdown).then(|| docs_url.clone()),
-        guidance: (markdown || !suffix.is_empty())
-            .then(|| biodata::Text::new(&format!("biomcp key set {word}{suffix}")))
-            .transpose()
-            .map_err(io::Error::other)?,
+        docs_url: (!matches!(encoding, Encoding::Markdown))
+            .then(|| crate::help::credential_documentation_reference(&docs_url, suffix)),
+        guidance: Some(
+            biodata::Text::new(&format!("biomcp key set {word}{suffix}"))
+                .map_err(io::Error::other)?,
+        ),
         source,
         config: biodata::Text::new(&format!("keys.{}", name.config())).map_err(io::Error::other)?,
         environment: biodata::Text::new(name.environment()).map_err(io::Error::other)?,

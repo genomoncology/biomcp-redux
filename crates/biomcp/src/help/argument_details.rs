@@ -82,8 +82,13 @@ pub(super) fn complete(commands: &mut [HelpCommand]) {
             });
             option_sentence(argument, sample, &only, disease || trial_document);
         }
-        let local_options = sources.is_empty() && !flags.is_empty() && !concise && !trial_document;
-        append_option_guidance(command, cased, concise, local_options);
+        let scope = if sources.is_empty() {
+            LOCAL_OPTIONS
+        } else {
+            SOURCE_OPTIONS
+        };
+        let scope = (!flags.is_empty() && !concise && !trial_document).then_some(scope);
+        append_option_guidance(command, cased, concise, scope);
         if let Some(line) = schema
             .as_ref()
             .and_then(|schema| help_line(schema, trial_document))
@@ -98,7 +103,7 @@ fn append_option_guidance(
     command: &mut HelpCommand,
     cased: bool,
     concise: bool,
-    local_options: bool,
+    scope: Option<&str>,
 ) {
     if cased {
         command.description.push('\n');
@@ -108,9 +113,9 @@ fn append_option_guidance(
             crate::grammar::ENUM_CASE_GUIDANCE
         });
     }
-    if local_options {
+    if let Some(scope) = scope {
         command.description.push('\n');
-        command.description.push_str(LOCAL_OPTIONS);
+        command.description.push_str(scope);
     }
 }
 /// The flag is already beside its example. Keep it when two options share a value and source.
@@ -127,20 +132,28 @@ fn short_example<'a>(
         .unwrap_or(sample)
 }
 /// One sentence per option that names the option, so no option repeats another's.
-fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String], compact: bool) {
-    let example = match (compact, argument.value_type.as_str()) {
-        (true, "array") => "Repeat the flag. Example: ".into(),
-        (true, _) => "Example: ".into(),
-        (false, "array") => "Value form: repeatable values (repeat the flag); example: ".into(),
-        (false, form) => format!("Value form: {form}; example: "),
+fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String], concise: bool) {
+    let form = if argument.value_type == "array" {
+        "repeatable values (repeat the flag)"
+    } else {
+        &argument.value_type
     };
     // The option's own text ends its sentence before the form sentence starts.
     if !argument.description.trim_end().ends_with('.') {
         argument.description.push('.');
     }
+    if concise && argument.value_type == "boolean" && sample == argument.name && only.is_empty() {
+        argument.description.push_str(" Value form: boolean.");
+        return;
+    }
+    let example = if concise { "e.g." } else { "example:" };
     if argument.description.contains("Example: ") {
         // The field's own example leads; the form joins its sentence.
-        argument.description = argument.description.replacen("Example: ", &example, 1);
+        argument.description = argument.description.replacen(
+            "Example: ",
+            &format!("Value form: {form}; {example} "),
+            1,
+        );
         if !only.is_empty() {
             argument
                 .description
@@ -155,10 +168,12 @@ fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String], c
         };
         argument
             .description
-            .push_str(&format!(" {example}{sample}{scope}."));
+            .push_str(&format!(" Value form: {form}; {example} {sample}{scope}."));
     }
 }
 /// Said once per command page instead of after every option.
+pub(super) const SOURCE_OPTIONS: &str =
+    "Options apply to every listed source unless their description restricts them.";
 pub(super) const LOCAL_OPTIONS: &str =
     "Options are local to the command and independent of source selection.";
 const SHORT_ENUM_CASE_GUIDANCE: &str = "Choices ignore case. Replies use listed spelling.";
@@ -173,7 +188,7 @@ pub(super) fn without_option_lines(description: &str) -> String {
         .lines()
         .filter(|line| {
             case_guidance(line).is_none()
-                && *line != LOCAL_OPTIONS
+                && ![SOURCE_OPTIONS, LOCAL_OPTIONS].contains(line)
                 && !line.starts_with(crate::grammar::paging::HELP_PREFIX)
         })
         .collect::<Vec<_>>()
@@ -292,7 +307,7 @@ fn example(argument: &HelpArgument, examples: &[Vec<String>]) -> String {
         });
     let Some(value) = value else {
         return format!(
-            "{} <{}> (syntax; replace the placeholder with your retained value)",
+            "{} <{}> (use retained value)",
             argument.name,
             argument.name.trim_start_matches("--")
         );

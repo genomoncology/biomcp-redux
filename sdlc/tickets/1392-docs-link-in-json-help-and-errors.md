@@ -6,7 +6,7 @@ Milestone: 10
 
 ## Outcome
 
-JSON help carries the published docs URL on the CLI and in typed MCP. Error replies reach the docs through the help calls in their next steps where those calls fit the existing reply ceilings. The help schema change is additive, and stderr and exit codes stay the same.
+JSON help carries a documentation link on the CLI and in typed MCP. Resolve relative links against the absolute URL from root help. Error replies reach the docs through the help calls in their next steps where those calls fit the existing reply ceilings. The help schema change is additive, and stderr and exit codes stay the same.
 
 ## Why
 
@@ -15,7 +15,7 @@ The 1.0 docs reviews of 2026-12-03 (both rounds) list it among the top fixes: Ma
 ## Proof
 
 - Proof: on main, `biomcp help get gene` (JSON) has no docs link. After the change, follow the missing-ID error’s help call and check the URL on the CLI and through typed MCP.
-- Proof: a check that every docs link in help names a page the site build produces.
+- Proof: `make help-route-check` checks command, topic, section and credential help links against the generated docs pages in Git.
 - Proof: `make handoff-check` through `pm job` on the handed-off revision, including the schema compatibility check.
 
 ## Changes

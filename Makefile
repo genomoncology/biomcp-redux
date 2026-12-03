@@ -245,6 +245,11 @@ source-capture:
 .PHONY: docs-generate
 docs-generate:
 	cargo test --locked -p biomcp --bin biomcp grammar::reference::write_reference $(if $(strip $(RUST_TEST_THREADS)),-- --test-threads $(RUST_TEST_THREADS) --ignored,-- --ignored)
+# Requires the docs site's Git ref (override with BIOMCP_DOCS_SITE_REF).
+.PHONY: help-route-check
+help-route-check:
+	cargo test --locked -p biomcp --bin biomcp help::documentation::coverage::published_help_routes_exist -- --exact --ignored --nocapture
+
 .PHONY: schema-generate schema-release-check changed-schema-release-check
 schema-generate:
 	$(PYTHON) scripts/schema_release.py --generate

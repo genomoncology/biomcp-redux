@@ -13,7 +13,7 @@ steps:
     '': {includes: "<https://biomcp.org/reference/commands/get-gene/>"}
 - run: [help, key, oncokb, --format, md]
   expect:
-    '': {includes: "<https://biomcp.org/reference/commands/key-set/>"}
+    '': {includes: "<https://biomcp.org/reference/commands/help-key-oncokb/>"}
 - run: [--format, md, help, saved]
   expect:
     '': {includes: "<https://biomcp.org/reference/commands/saved/>"}

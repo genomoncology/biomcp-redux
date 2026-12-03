@@ -12,9 +12,9 @@ pub struct HelpQuery {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Help {
-    /// Published documentation for this help topic.
+    /// Published documentation, relative to the absolute URL returned by root help.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
+    #[cfg_attr(feature = "schema", schemars(extend("format" = "uri-reference")))]
     pub docs_url: Option<String>,
     /// Commands available at this help path.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

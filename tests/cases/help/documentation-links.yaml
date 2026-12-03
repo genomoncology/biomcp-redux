@@ -8,6 +8,12 @@
   },
   "steps": [
     {
+      "run": ["help"],
+      "expect": {
+        "/result/docs_url": "https://biomcp.org/reference/commands/"
+      }
+    },
+    {
       "run": [
         "get",
         "gene"
@@ -24,7 +30,7 @@
     },
     {
       "expect": {
-        "/result/docs_url": "https://biomcp.org/reference/commands/get-gene/"
+        "/result/docs_url": "get-gene"
       },
       "follow": "configure"
     },
@@ -48,7 +54,7 @@
     },
     {
       "expect": {
-        "/result/docs_url": "https://biomcp.org/reference/commands/get-gene/"
+        "/result/docs_url": "get-gene"
       },
       "follow": "configure"
     }

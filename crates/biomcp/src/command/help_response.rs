@@ -19,7 +19,7 @@ pub(super) fn help_response(
         help.commands.push(crate::saved_help::root_help());
     }
     let docs_url = crate::help::documentation(root, &path);
-    help.docs_url = Some(docs_url.clone());
+    help.docs_url = Some(crate::help::documentation_reference(&docs_url));
     let reply = Envelope::new(Status::Complete, HelpQuery { command: path }, Some(help));
     encoding.encode_help(&reply, &docs_url)
 }

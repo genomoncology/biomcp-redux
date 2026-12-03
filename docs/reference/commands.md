@@ -221,12 +221,13 @@ Options:
 
 Search NCI biomarker concepts by name or synonym. Sources: nci.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--limit`: Maximum headers per local page. Value form: integer; example: --limit 5.
 - `--name`: Source partial name or synonym search. Value form: string; example: --name PD-L1.
 - `--offset`: Offset within the complete retained observation. Value form: integer; example: --offset 0.
-- `--pool`: Snapshot identity retained by continuation commands. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Snapshot identity retained by continuation commands. Value form: string; example: --pool <pool> (use retained value).
 - `--source`: Explicit keyed NCI source. Value form: string; example: --source nci.
 
 ## biomcp search author
@@ -286,11 +287,12 @@ Options:
 
 Search research paper authors. Sources: pubmed, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--limit`: Bounded source page size. Value form: integer; example: --limit 5.
 - `--offset`: Source offset. Value form: integer; example: --offset 0.
-- `--pool`: Retained page identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Retained page identity. Value form: string; example: --pool <pool> (use retained value).
 - `query`: Exact query from the positional argument.
 Form: search author QUERY; not --query.
 - `--source`: Source; auto uses PubMed if Semantic Scholar is off.
@@ -375,6 +377,7 @@ Options:
 
 Search clinical research organizations. Sources: nci.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--city`: Source organization city. Value form: string; example: --city Boston.
@@ -386,7 +389,7 @@ Paging: --limit and --offset.
 - `--lon`: Radius center longitude in degrees; requires lat and distance. Value form: string; example: --lon -71.1025.
 - `--name`: NCI partial organization name; names are not unique. Value form: string; example: --name Dana-Farber.
 - `--offset`: Offset within the complete retained organization snapshot. Value form: integer; example: --offset 0.
-- `--pool`: Snapshot identity retained by continuation commands. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Snapshot identity retained by continuation commands. Value form: string; example: --pool <pool> (use retained value).
 - `--postal-code`: Source postal code. Value form: string; example: --postal-code 02215.
 - `--source`: Explicit keyed NCI source. Value form: string; example: --source nci.
 - `--state`: Source state or province. Value form: string; example: --state MA.
@@ -460,6 +463,7 @@ Options:
 ```
 
 Search cell lines by name or identifier. Sources: cellosaurus.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--disease`: Cellosaurus disease: NCIt name or ID, such as Melanoma or C3224 (melanoma); a name matches as a phrase, without narrower NCIt diseases. Value form: string; example: --disease Melanoma.
@@ -563,6 +567,7 @@ Options:
 ```
 
 Search genetic associations in GWAS Catalog. Sources: gwas.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--extended-geneset`: Source extended gene set; requires gene. Value form: boolean; example: --extended-geneset.
@@ -571,7 +576,7 @@ Paging: --limit and --offset.
 - `--limit`: Maximum association rows. Value form: integer; example: --limit 3.
 - `--offset`: Source association offset. Value form: integer; example: --offset 3.
 - `--p-value`: Inclusive positive probability in scientific notation. Requires the default p-value-ascending order; no sort option is available. The qualifying total stays unknown until the ordered walk reaches its end. Value form: string; example: --p-value 4e-254.
-- `--pool`: Retained threshold walk identity; requires a threshold. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Retained threshold walk identity; requires a threshold. Value form: string; example: --pool <pool> (use retained value).
 - `--pubmed`: Exact source publication identity. Value form: string; example: --pubmed 17529967.
 - `query`: Exact source mapped gene; legacy positional query aliases this field.
 Form: search gwas QUERY; not --query.
@@ -642,12 +647,13 @@ Options:
 ```
 
 Search reviewed human proteins in UniProt. Sources: uniprot.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--gene`: Exact source gene field, without identifier inference. Value form: string; example: --gene BRAF.
 - `--limit`: Five rows by default; no more than 25. Value form: integer; example: --limit 25.
 - `--offset`: Source/retained result offset. Value form: integer; example: --offset 0.
-- `--pool`: Exact retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Exact retained collection identity. Value form: string; example: --pool <pool> (use retained value).
 - `query`: Exact text, exclusive with gene.
 Form: search protein QUERY; not --query.
 - `--reviewed`: Reviewed human scope stays enabled; unreviewed search is deferred. Value form: boolean; example: --reviewed.
@@ -717,6 +723,7 @@ Options:
 
 Search human phenotypes in HPO. Sources: monarch.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--group`: HP IDs only: rank genes, the default, or diseases. Value form: string; example: --group diseases.
@@ -793,13 +800,14 @@ Options:
 
 Search human biological pathways. Sources: reactome, wikipathways.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--fresh`: Request a new retained observation. Value form: boolean; example: --fresh.
 - `--gene`: A human gene symbol, gene identifier or UniProt accession. Reactome only. Value form: string; example: --gene MIR21.
 - `--limit`: Five rows by default, one to fifty. Reactome rows equals this limit without refill. Value form: integer; example: --limit 5.
 - `--offset`: Source Reactome Start row or retained WikiPathways catalog offset. Value form: integer; example: --offset 0.
-- `--pool`: Retained snapshot identity for deterministic continuation. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Retained snapshot identity for deterministic continuation. Value form: string; example: --pool <pool> (use retained value).
 - `query`: Exact source query; exclusive with gene and top-level discovery.
 Form: search pathway QUERY; not --query.
 - `--source`: Sources in caller order; repeated sources take turns without title joins. Value form: repeatable values (repeat the flag); example: --source reactome.
@@ -859,12 +867,13 @@ Options:
 ```
 
 Search cancer genomics studies in cBioPortal. Sources: cbioportal.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--cancer-type`: Exact cBioPortal cancer-type code; no OncoTree conversion. Value form: string; example: --cancer-type mixed.
 - `--limit`: Maximum headers per page. Value form: integer; example: --limit 1.
 - `--offset`: Zero-based offset in the checked snapshot. Value form: integer; example: --offset 0.
-- `--pool`: Opaque continuation retaining the catalog revision and selectors. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Opaque continuation retaining the catalog revision and selectors. Value form: string; example: --pool <pool> (use retained value).
 - `text`: Exact study ID, name or description text, without synonyms or typo repair.
 Form: search study TEXT; not --text.
 
@@ -1106,6 +1115,7 @@ Options:
 
 Search diagnostic laboratory tests and devices. FDA CDx rows of both tables start with row_date, diagnostic, indication, device and drug; individual-table rows add biomarker and biomarker_details. Sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--aggregate`: Count by product code.
@@ -1302,6 +1312,7 @@ Options:
 
 Search drug, device and vaccine adverse events. Sources: faers, maude, vaers.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--aggregate`: Report counts.
@@ -1320,7 +1331,7 @@ FAERS: accepted for one release and changes nothing; FAERS widens drug names by 
 - `--manufacturer`: MAUDE manufacturer.
 MAUDE manufacturer phrase on device.manufacturer_d_name. A report may list several devices; filters may match different devices. Value form: string; example: --manufacturer 'Synthetic maker'.
 - `--name-snapshot`: FAERS name snapshot.
-Keep the returned FAERS name resolution and filters. Value form: string; example: --name-snapshot <name-snapshot> (syntax; replace the placeholder with your retained value).
+Keep the returned FAERS name resolution and filters. Value form: string; example: --name-snapshot <name-snapshot> (use retained value).
 - `--offset`: Report row offset; counts need zero. VAERS needs its snapshot. Value form: integer; example: --offset 0.
 - `--problem`: MAUDE product problem.
 MAUDE phrase on source product_problems. Value form: string; example: --problem 'Synthetic problem'.
@@ -1337,7 +1348,7 @@ Form: search adverse-event TEXT SECTION; not --section.
 - `--serious`: FAERS seriousness flag.
 FAERS report flag: any uses the source seriousness flag; the specific flags can overlap. Never a reaction outcome. Value form: string; example: --serious death.
 - `--snapshot`: VAERS snapshot.
-Retained VAERS table for source-free continuation. Value form: string; example: --snapshot <snapshot> (syntax; replace the placeholder with your retained value).
+Retained VAERS table for source-free continuation. Value form: string; example: --snapshot <snapshot> (use retained value).
 - `--sort`: VAERS order.
 reports sorts the whole table by decreasing event count, preserving source order for ties. Default: source order (alphabetical for symptoms). Value form: string; example: --sort reports; only with --source vaers.
 - `--source`: Source; default FAERS.
@@ -1417,6 +1428,7 @@ Options:
 
 Search diseases and their identifiers. Sources: hpo, ols, seer.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--hpo-release`: HPO tag (vYYYY-MM-DD). Omit for latest. Value form: string; example: --hpo-release latest.
@@ -1572,6 +1584,7 @@ Options:
 
 Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--applicant`: Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.
@@ -1589,7 +1602,7 @@ Paging: --limit and --offset.
 - `--limit`: Rows per page. Purple Book product summaries always return the full roster. Value form: integer; example: 1.
 - `--mechanism-of-action`: Exact Mechanism of Action wording. No synonyms or drug class inference. Value form: string; example: 'Janus kinase'; only with --source openfda-label.
 - `--name-selector`: ChEMBL name to match. Default: preferred name. Value form: string; example: preferred; only with --source chembl.
-- `--name-snapshot`: Reuse the first page’s name token with unchanged filters. Value form: string; example: <name-snapshot> (syntax; replace the placeholder with your retained value).
+- `--name-snapshot`: Reuse the first page’s name token with unchanged filters. Value form: string; example: <name-snapshot> (use retained value).
 - `--offset`: Rows to skip. Purple Book applies this only to presentation rows. Value form: integer; example: --offset 1.
 - `--prequalified-from`: First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: 2020; only with --source who-pq.
 - `--prequalified-to`: Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: --prequalified-to 2020; only with --source who-pq.
@@ -1675,6 +1688,7 @@ Options:
 
 Search human genes by name, identifier or cytoband, and ClinGen dosage regions by cytoband or GRCh38 interval. Sources: clingen, hgnc.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--band`: A cytoband prefix. Also lists ClinGen dosage regions whose band span contains it, such as 15q12 in 15q11.2-q13.1. Value form: string; example: --band 9p21.3.
@@ -1843,6 +1857,7 @@ Options:
 
 Search research articles and biomedical papers. Sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--affiliation`: PubMed/Europe PMC affiliation words.
@@ -1869,7 +1884,7 @@ PubMed and Europe PMC only: exclude preprints using the source's own filter. Val
 - `--open-access`: Source open access.
 PubMed, Europe PMC and Semantic Scholar only: require source open access; Semantic Scholar means a public PDF. Value form: boolean; example: --open-access; only with --source pubmed, europepmc or semantic-scholar.
 - `--pool`: Stable result snapshot.
-Stable snapshot from an earlier response. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+Stable snapshot from an earlier response. Value form: string; example: --pool <pool> (use retained value).
 - `--exclude-retracted`: Retraction filter.
 Include retracted papers by default. Exclusion is supported only by PubMed and Europe PMC. Value form: boolean; example: --exclude-retracted.
 - `--include-retracted`: Same field as --exclude-retracted; sets it to include. Value form: boolean; example: --include-retracted.
@@ -1897,7 +1912,7 @@ PubMed and Europe PMC only: source publication-type filter. Value form: string; 
 - `--until`: Last publication date.
 PubMed, Europe PMC and Semantic Scholar only: inclusive upper publication-date bound; PubMed matches electronic or print date. Value form: string; example: --until 2025; only with --source pubmed, europepmc or semantic-scholar.
 - `--variant`: Variant words. Value form: string; example: --variant rs121434592.
-- `--query`: Alias for positional article text. Value form: string; example: --query <query> (syntax; replace the placeholder with your retained value).
+- `--query`: Alias for positional article text. Value form: string; example: --query <query> (use retained value).
 
 ## biomcp search trial
 
@@ -2119,6 +2134,7 @@ Options:
 
 Search clinical trials. Sources: ctgov, nci.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--acronym`: Acronym.
@@ -2166,7 +2182,7 @@ Headers per page; NCI applies its own lower publisher limit. Value form: integer
 - `--lon`: Longitude.
 ClinicalTrials.gov only: radius center longitude in degrees. Value form: string; example: --lon -71.0589.
 - `--next-page`: Page token.
-ClinicalTrials.gov: follow the returned token, selectors and offset unchanged; unbound tokens need a fresh first page. Value form: string; example: --next-page <next-page> (syntax; replace the placeholder with your retained value).
+ClinicalTrials.gov: follow the returned token, selectors and offset unchanged; unbound tokens need a fresh first page. Value form: string; example: --next-page <next-page> (use retained value).
 - `--official-title`: Official title text.
 ClinicalTrials.gov only: search the registry official title field. Value form: string; example: --official-title 'Reduction of Morbidity and Mortality'.
 - `--offset`: Rows to skip.
@@ -2193,9 +2209,9 @@ Exact source status. NCI: Active, Administratively Complete, Approved, Closed to
 - `--study-type`: Study type.
 ClinicalTrials.gov only: exact registry study type. Value form: string; example: --study-type INTERVENTIONAL.
 - `--updated-since`: First date.
-ClinicalTrials.gov only: first included registry update date. Value form: string; example: --updated-since <updated-since> (syntax; replace the placeholder with your retained value).
+ClinicalTrials.gov only: first included registry update date. Value form: string; example: --updated-since <updated-since> (use retained value).
 - `--updated-until`: Last date.
-ClinicalTrials.gov only: last included registry update date. Value form: string; example: --updated-until <updated-until> (syntax; replace the placeholder with your retained value).
+ClinicalTrials.gov only: last included registry update date. Value form: string; example: --updated-until <updated-until> (use retained value).
 - `--variant`: Variant text.
 ClinicalTrials.gov only: general text or criteria, with other spellings, and the codon with --gene; no eligibility judgment. Value form: string; example: --variant V600E.
 - `--why-stopped`: Stop words.
@@ -2282,6 +2298,7 @@ Options:
 
 Search genetic variants by gene, change or region. Sources: clinvar, myvariant.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--build`: MyVariant assembly. Default GRCh38. Required for regions. Value form: string; example: --build GRCh37.
@@ -2358,6 +2375,7 @@ Options:
 ```
 
 Search NIH RePORTER research grants by topic, investigator, organization and fiscal year. Sources: nih-reporter.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--fiscal-year`: One NIH fiscal year, such as 2025; all years by default. Value form: integer; example: --fiscal-year 2025.
@@ -2477,6 +2495,7 @@ Options:
 
 Get NCI biomarker concepts by code. Sources: nci.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 
 - `id`: Exact NCIt code, such as C96022 (CD274 Gene, PD-L1).
 Form: get biomarker ID; not --id.
@@ -2579,6 +2598,7 @@ Options:
 
 Get cell line details and cross-references. Sources: cellosaurus.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `id`: One exact primary accession or qualified source ID.
@@ -2652,6 +2672,7 @@ Options:
 
 Get GWAS Catalog associations or studies. Sources: gwas.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `id`: Qualified association ID or exact GCST study accession.
@@ -2660,7 +2681,7 @@ Form: get gwas ID SECTION; not --id.
 Form: get gwas ID SECTION; not --section.
 - `--section-limit`: Maximum source relation rows. Value form: integer; example: --section-limit 1.
 - `--section-offset`: Source relation row offset. Value form: integer; example: --section-offset 0.
-- `--snapshot`: Retained ancestry reply for a local page. Value form: string; example: --snapshot <snapshot> (syntax; replace the placeholder with your retained value).
+- `--snapshot`: Retained ancestry reply for a local page. Value form: string; example: --snapshot <snapshot> (use retained value).
 
 Association loci or study associations and ancestries.
 
@@ -2719,6 +2740,7 @@ Options:
 
 Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit; --section-limit is the same option.
 
 - `input`: Accessions or gene symbols in order. Spaces or commas.
@@ -2798,6 +2820,7 @@ Options:
 
 Get human phenotype details and relationships. Sources: hpo, monarch, ols.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `id`: Exact HP identifier.
@@ -2806,7 +2829,7 @@ Form: get phenotype ID SECTION; not --id.
 Form: get phenotype ID SECTION; not --section.
 - `--section-limit`: Default five text/link rows, one complete association row or 50 ancestors. Value form: integer; example: --section-limit 1.
 - `--section-offset`: Source section row offset. Value form: integer; example: --section-offset 0.
-- `--snapshot`: Retained exact source reply for local text and link pages; unsupported for diseases, genes and ancestors. Value form: string; example: --snapshot <snapshot> (syntax; replace the placeholder with your retained value).
+- `--snapshot`: Retained exact source reply for local text and link pages; unsupported for diseases, genes and ancestors. Value form: string; example: --snapshot <snapshot> (use retained value).
 - `--source`: HPO or Monarch for cards, synonyms and xrefs; Monarch only for hierarchy, diseases and genes; OLS only for ancestors. Defaults to HPO for cards, synonyms and xrefs, OLS for ancestors, otherwise Monarch. Value form: string; example: --source monarch.
 
 Absent means the source identity card.
@@ -2879,13 +2902,14 @@ Options:
 
 Get human pathway details. Sources: reactome, wikipathways.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--fresh`: Request a new source observation. Value form: boolean; example: --fresh.
 - `--gene-products`: With the genes or all section: keep only gene-product references, as `pathway genes --gene-products` does. Value form: boolean; example: --gene-products.
 - `id`: Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.
 Form: get pathway ID SECTION; not --id.
-- `--pool`: Retained snapshot, when continuing a source relation. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Retained snapshot, when continuing a source relation. Value form: string; example: --pool <pool> (use retained value).
 - `section`: Omit for the card; WikiPathways has summary and genes… (full rule with the sections).
 Form: get pathway ID SECTION; not --section.
 - `--section-limit`: Bounded initial section size; each all section has its own first page. Value form: integer; example: --section-limit 2.
@@ -2956,6 +2980,7 @@ Options:
 
 Get cancer genomics study details. Sources: cbioportal.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--gene`: HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna. Value form: string; example: --gene BRAF.
@@ -3062,7 +3087,7 @@ Get pharmacogenomic evidence and source sections. Sources: clinpgx, cpic.
 Choices ignore case. Replies use listed spelling.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-- `--annotation-id`: Checked ClinPGx accession, never a shared PaId. Value form: string; example: <annotation-id> (syntax; replace the placeholder with your retained value); only with --source clinpgx.
+- `--annotation-id`: Checked ClinPGx accession, never a shared PaId. Value form: string; example: <annotation-id> (use retained value); only with --source clinpgx.
 - `--diplotype`: Unchanged declared expression required for the diplotype section only. Value form: string; example: 'c.1905+1G>A (*2A)/Reference'; only with --source cpic.
 - `--drug`: Drug name for ClinPGx clinical annotations. Value form: string; example: warfarin; only with --source clinpgx.
 - `--drug-id`: Exact published CPIC drug key; recommendations only. Value form: string; example: RxNorm:343047; only with --source cpic.
@@ -3074,7 +3099,7 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 Form: get pgx SECTION; not --section.
 - `--section-limit`: Rows per page: three clinical, five elsewhere. Value form: integer; example: 1.
 - `--section-offset`: Offset within the selected section. Value form: integer; example: 0.
-- `--snapshot`: Retained collection for local continuation. Value form: string; example: <snapshot> (syntax; replace the placeholder with your retained value); only with --source clinpgx.
+- `--snapshot`: Retained collection for local continuation. Value form: string; example: <snapshot> (use retained value); only with --source clinpgx.
 - `--source`: Required source, checked against the section. Value form: string; example: cpic.
 
 One named section; omitted means the CPIC gene card.
@@ -3150,9 +3175,10 @@ Options:
 
 Get diagnostic test or device details. Sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-- `--bundle-revision`: Immutable stored bundle revision retained by a continuation. Value form: string; example: --bundle-revision <bundle-revision> (syntax; replace the placeholder with your retained value).
+- `--bundle-revision`: Immutable stored bundle revision retained by a continuation. Value form: string; example: --bundle-revision <bundle-revision> (use retained value).
 - `--find`: PMA summary: case-insensitive exact text to find; section offset then counts passages. Value form: string; example: --find 'PBLAC score of ≥ 150 for 3 months prior to study enrollment; OR PBLAC score ≥ 150 for one month'.
 - `id`: Source identity. Omit the GTR version to look up the current version.
 Form: get diagnostic ID SECTION; not --id.
@@ -3236,6 +3262,7 @@ Options:
 
 Get a drug, device or vaccine adverse event report. Sources: faers, maude.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--drug-index`: Absolute source-array index; required only for identifier sections. Value form: integer; example: --drug-index 0.
@@ -3245,7 +3272,7 @@ Form: get adverse-event ID SECTION; not --id.
 Form: get adverse-event ID SECTION; not --section.
 - `--section-limit`: Whole source rows per section page. Value form: integer; example: --section-limit 1.
 - `--section-offset`: Offset within the selected source section. Value form: integer; example: --section-offset 0.
-- `--snapshot`: Checked retained report snapshot for source-free continuation. Value form: string; example: --snapshot <snapshot> (syntax; replace the placeholder with your retained value).
+- `--snapshot`: Checked retained report snapshot for source-free continuation. Value form: string; example: --snapshot <snapshot> (use retained value).
 - `--source`: FAERS by default; MAUDE is explicit. Value form: string; example: --source maude.
 
 FAERS owns drugs, reactions and identifiers; MAUDE owns devices and narrative. openFDA's public FAERS data carries no case narrative; the FAERS card's case_event_date holds the case event date. Omitted means card only.
@@ -3354,23 +3381,23 @@ Get disease details and source statistics. Sources: clingen, gencc, monarch, myd
 Choices ignore case. Replies use listed spelling.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-- `--age-range`: Source age-range code. Example: 1.
-- `--classification`: Exact gene validity classification. Example: refuted.
-- `--dataset`: Requested dataset code. Example: 4.
+- `--age-range`: Source age-range code. Value form: string; e.g. 1.
+- `--classification`: Exact gene validity classification. Value form: string; e.g. refuted.
+- `--dataset`: Requested dataset code. Value form: string; e.g. 4.
 - `id`: Disease CURIE, SEER site code or name, or exact curation name.
 Form: get disease ID SECTION; not --id.
-- `--interval`: Survival interval code. Example: 5.
-- `--ontology`: OLS ontology. Defaults to the ID’s ontology or MONDO. Example: mondo.
-- `--period`: Incidence period code. Example: --period 5.
-- `--race`: Source race code. Example: --race 1.
+- `--interval`: Survival interval code. Value form: string; e.g. 5.
+- `--ontology`: OLS ontology. Defaults to the ID’s ontology or MONDO. Value form: string; e.g. mondo.
+- `--period`: Incidence period code. Value form: string; e.g. --period 5.
+- `--race`: Source race code. Value form: string; e.g. --race 1.
 - `section`: Omit for the card… (full rule with the sections).
 Form: get disease ID SECTION; not --section.
-- `--section-limit`: Rows per page. Default 5, Monarch genes 2, phenotypes 1. Example: --section-limit 1.
-- `--section-offset`: Row offset. Example: --section-offset 1.
-- `--sex`: Source sex code. Example: 3.
-- `--source`: Default MyDisease. Gene validity uses both. Example: seer.
-- `--source-title-prefix`: Match publisher titles starting with ID text. Gene validity only. Example: --source-title-prefix.
-- `--submitter`: Exact GenCC submitter or ClinGen panel. Example: 'Other Expert Panel'.
+- `--section-limit`: Rows per page. Default 5, Monarch genes 2, phenotypes 1. Value form: integer; e.g. --section-limit 1.
+- `--section-offset`: Row offset. Value form: integer; e.g. --section-offset 1.
+- `--sex`: Source sex code. Value form: string; e.g. 3.
+- `--source`: Default MyDisease. Gene validity uses both. Value form: string; e.g. seer.
+- `--source-title-prefix`: Match publisher titles starting with ID text. Gene validity only. Value form: boolean.
+- `--submitter`: Exact GenCC submitter or ClinGen panel. Value form: string; e.g. 'Other Expert Panel'.
 
 Omit for the card.
 
@@ -3505,6 +3532,7 @@ Options:
 
 Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--civic-cursor`: CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor 0:A2.
@@ -3615,6 +3643,7 @@ Options:
 
 Get gene identities and source annotations. Sources: civic, clingen, clinvar, gencc, gnomad, hgnc, hpa, mygene, oncokb, reactome, uniprot.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 
 - `input`: Gene symbols or IDs in order. Use spaces or commas.
 Form: get gene INPUT...; not --input.
@@ -3683,6 +3712,7 @@ Options:
 
 Get research article details. Sources: europepmc, icite, pmc-oa, pubmed, pubtator, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 
 - `input`: PubMed, PMC or DOI IDs in order. Use spaces or commas.
 Form: get article INPUT...; not --input.
@@ -3774,6 +3804,7 @@ Options:
 
 Get clinical trial details. Sources: ctgov, nci.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--distance`: Positive radius in mi or km. Needs --lat and --lon. Value form: string; example: --distance 50km.
@@ -3783,7 +3814,7 @@ Form: get trial INPUT...; not --input.
 - `--limit`: Up to 200 records per page. Sections other than locations also have byte limits. Value form: integer; example: --limit 1.
 - `--lon`: Longitude in degrees. Value form: string; example: --lon -83.00.
 - `--offset`: Skip characters in eligibility or NCI summary, records elsewhere. Value form: integer; example: --offset 0.
-- `--pool`: Stored record from a continuation. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Stored record from a continuation. Value form: string; example: --pool <pool> (use retained value).
 - `--section`: Optional intact source sections. Default cards only; diseases… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section outcomes.
 - `--source`: Defaults to ClinicalTrials.gov. No fallback. Value form: string; example: --source nci.
 - `--state`: Registry state label, ignoring ASCII case. Value form: string; example: --state ohio.
@@ -3926,6 +3957,7 @@ Options:
 
 Get genetic variants. Sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset page the named section, else the candidates; --candidate-limit and --candidate-offset page the candidates when a section is named.
 
 - `--build`: Assembly
@@ -3962,8 +3994,8 @@ Form: get variant INPUT SECTION...; not --section.
 - `--section-offset`: Source rows to skip independently of identity candidate paging. Value form: integer; example: --section-offset 0.
 - `--tumor-type`: Tumor
 Explicit tumor context for keyed OncoKB annotation. Value form: string; example: --tumor-type Melanoma.
-- `--candidate-limit`: The candidates' --limit when a section is named. Value form: string; example: --candidate-limit <candidate-limit> (syntax; replace the placeholder with your retained value).
-- `--candidate-offset`: The candidates' --offset when a section is named. Value form: string; example: --candidate-offset <candidate-offset> (syntax; replace the placeholder with your retained value).
+- `--candidate-limit`: The candidates' --limit when a section is named. Value form: string; example: --candidate-limit <candidate-limit> (use retained value).
+- `--candidate-offset`: The candidates' --offset when a section is named. Value form: string; example: --candidate-offset <candidate-offset> (use retained value).
 
 Named source sections; omitted by default. Each calls its own source. all keeps bounded pages and source skips; it never enables a missing key.
 
@@ -4084,6 +4116,7 @@ Options:
 
 List an author's research papers. Sources: orcid, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `--full`: Legacy alias for details; normalized on construction. Value form: boolean; example: --full.
@@ -4091,7 +4124,7 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 Form: author papers ID SECTION; not --id.
 - `--limit`: Bounded row count. Value form: integer; example: --limit 5.
 - `--offset`: Source or retained collection offset. Value form: integer; example: --offset 0.
-- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (use retained value).
 - `section`: Detailed disclosure when requested… (full rule with the sections).
 Form: author papers ID SECTION; not --section.
 
@@ -4294,13 +4327,14 @@ Options:
 ```
 
 Get protein features by residue or region. Sources: uniprot.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
 Form: protein features ACCESSION; not --accession.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
-- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (use retained value).
 - `--position`: Source one-based residue; zero fails during deserialization. Value form: integer; example: --position 1.
 - `--type`: Exact UniProt source label, without an alias map. Value form: string; example: --type 'Transit peptide'.
 
@@ -4355,13 +4389,14 @@ Options:
 ```
 
 Get protein isoforms and alternative products. Sources: uniprot.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
 Form: protein isoforms ACCESSION; not --accession.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
-- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (use retained value).
 
 ## biomcp protein domains
 
@@ -4417,14 +4452,15 @@ Options:
 ```
 
 Get protein domains and families from InterPro. Sources: interpro.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
 Form: protein domains ACCESSION; not --accession.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
-- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
-- `--type`: Exact source InterPro type, not a normalized domain label. Value form: string; example: --type <type> (syntax; replace the placeholder with your retained value).
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (use retained value).
+- `--type`: Exact source InterPro type, not a normalized domain label. Value form: string; example: --type <type> (use retained value).
 
 ## biomcp protein complexes
 
@@ -4477,13 +4513,14 @@ Options:
 ```
 
 List human Complex Portal complexes. Sources: complex-portal.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
 Form: protein complexes ACCESSION; not --accession.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
-- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (use retained value).
 
 ## biomcp protein complex-members
 
@@ -4539,6 +4576,7 @@ Options:
 ```
 
 Members of human complexes. Sources: complex-portal.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
@@ -4546,7 +4584,7 @@ Form: protein complex-members ACCESSION; not --accession.
 - `--complex`: Exact complex whose source participants contain the anchor. Value form: string; example: --complex=CPX-715.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset=1.
-- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (use retained value).
 
 ## biomcp protein structures
 
@@ -4599,13 +4637,14 @@ Options:
 ```
 
 Get protein structure references from PDB. Sources: uniprot.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
 Form: protein structures ACCESSION; not --accession.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
-- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (use retained value).
 
 ## biomcp protein sequence
 
@@ -4759,6 +4798,7 @@ Options:
 
 List genes in a biological pathway. Sources: reactome, wikipathways.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `details`: Include every physical entity context for these references; never clips source text.
@@ -4768,7 +4808,7 @@ Form: pathway genes ID DETAILS; not --details.
 Form: pathway genes ID DETAILS; not --id.
 - `--limit`: Five complete relation rows by default, at most 200. Value form: integer; example: --limit 50.
 - `--offset`: Offset within the retained selected relation. Value form: integer; example: --offset 0.
-- `--pool`: Immutable relation snapshot. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Immutable relation snapshot. Value form: string; example: --pool <pool> (use retained value).
 
 ## biomcp pathway events
 
@@ -4821,13 +4861,14 @@ Options:
 ```
 
 List events within a biological pathway. Sources: reactome.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `id`: Human Reactome pathway ID (R-HSA-…).
 Form: pathway events ID; not --id.
 - `--limit`: Five complete relation rows by default, at most 200. Value form: integer; example: --limit 50.
 - `--offset`: Offset within the retained selected relation. Value form: integer; example: --offset 0.
-- `--pool`: Immutable relation snapshot. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Immutable relation snapshot. Value form: string; example: --pool <pool> (use retained value).
 
 ## biomcp article
 
@@ -4947,6 +4988,7 @@ Options:
 ```
 
 Read a research article supplementary file. Sources: pmc-oa, pubmed.
+Options apply to every listed source unless their description restricts them.
 Paging: --offset.
 
 - `file`: Exact file name from the supplements section.
@@ -5012,6 +5054,7 @@ Options:
 ```
 
 Save a research article PDF. Sources: semantic-scholar.
+Options apply to every listed source unless their description restricts them.
 
 - `input`: Article identity.
 Form: article pdf INPUT; not --input.
@@ -5081,6 +5124,7 @@ Options:
 ```
 
 Read body text. A bare PMID starts at part 1. Sources: europepmc, pmc-oa, pubmed.
+Options apply to every listed source unless their description restricts them.
 Paging: --offset.
 
 - `--find`: Case-insensitive exact text to find. Value form: string; example: --find AXIN2.
@@ -5150,13 +5194,14 @@ Options:
 
 List research papers citing an article. Sources: icite, pubmed, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--limit`: Maximum papers on one page. Value form: integer; example: --limit 1.
 - `--offset`: Number of pool items to skip. Value form: integer; example: --offset 0.
 - `pmid`: PMID, PMC or DOI; iCite accepts only a PMID.
 Form: article citations PMID; not --pmid.
-- `--pool`: Fixed snapshot from an earlier page. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Fixed snapshot from an earlier page. Value form: string; example: --pool <pool> (use retained value).
 - `--source`: Graph source; iCite remains the default.
 
 iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar.
@@ -5219,13 +5264,14 @@ Options:
 
 List research papers referenced by an article. Sources: icite, pubmed, semantic-scholar.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--limit`: Maximum papers on one page. Value form: integer; example: --limit 1.
 - `--offset`: Number of pool items to skip. Value form: integer; example: --offset 112.
 - `pmid`: PMID, PMC or DOI; iCite accepts only a PMID.
 Form: article references PMID; not --pmid.
-- `--pool`: Fixed snapshot from an earlier page. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Fixed snapshot from an earlier page. Value form: string; example: --pool <pool> (use retained value).
 - `--source`: Graph source; iCite remains the default.
 
 iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar.
@@ -5290,6 +5336,7 @@ Options:
 ```
 
 Get research article citation evidence. Sources: pmc-oa, pubmed, semantic-scholar.
+Options apply to every listed source unless their description restricts them.
 Paging: --offset.
 
 - `cited`: Cited PMID, PMC identity or DOI.
@@ -5299,7 +5346,7 @@ Form: article citation-evidence CITING CITED; not --citing.
 - `--fulltext`: Include the citing paper's own explicit reference paragraphs. Value form: boolean; example: --fulltext.
 - `--offset`: Context fragment position returned by the advancing step. Value form: integer; example: --offset 0.
 - `--paragraph-offset`: Full-text fragment position returned by the advancing step. Value form: integer; example: --paragraph-offset 0.
-- `--pool`: Stored checked source scan and original hit positions. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Stored checked source scan and original hit positions. Value form: string; example: --pool <pool> (use retained value).
 
 ## biomcp article recommendations
 
@@ -5355,12 +5402,13 @@ Options:
 ```
 
 Get related research article recommendations. Sources: semantic-scholar.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--limit`: Maximum recommendations requested, in source order. Value form: integer; example: --limit 5.
 - `--negative`: Up to ten negative paper identities. Value form: repeatable values (repeat the flag); example: --negative 33433946.
 - `--offset`: Number of stored recommendations to skip. Value form: integer; example: --offset 1.
-- `--pool`: Fixed recommendation pool. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pool`: Fixed recommendation pool. Value form: string; example: --pool <pool> (use retained value).
 - `seeds`: One to ten positive paper identities.
 Form: article recommendations SEEDS...; not --seeds.
 
@@ -5473,12 +5521,12 @@ Read a trial PDF. Sources: ctgov.
 Paging: --offset = --section-offset.
 
 - `file`: Listed PDF name.
-- `--find`: Find a phrase, ignoring case. Example: race.
+- `--find`: Find a phrase, ignoring case. Value form: string; e.g. race.
 - `input`: NCT ID.
-- `--page-start`: First PDF page (default 1). Example: 301.
-- `--replace`: Overwrite. Example: --replace.
-- `--save`: Save to a file or folder. Example: protocol.pdf.
-- `--section-offset`: Part or hit offset from 0. Example: 0.
+- `--page-start`: First PDF page (default 1). Value form: integer; e.g. 301.
+- `--replace`: Overwrite. Value form: boolean.
+- `--save`: Save to a file or folder. Value form: string; e.g. protocol.pdf.
+- `--section-offset`: Part or hit offset from 0. Value form: integer; e.g. 0.
 
 ## biomcp variant
 
@@ -5593,6 +5641,7 @@ Options:
 
 Get genetic variant assertions from ClinVar or ClinGen. Sources: clinvar, erepo.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--assertion`: Source assertion accession or document ID. Value form: string; example: --assertion PCER000001171.
@@ -5668,6 +5717,7 @@ Options:
 
 gnomad_r4 release 4.1.0 (GRCh38). Sources: car, gnomad, mutalyzer, myvariant, variantvalidator.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--build`: Explicit source assembly when required by identity input. Value form: string; example: --build GRCh38.
@@ -5747,6 +5797,7 @@ Options:
 
 Get genetic variant observations in a cohort. Sources: cbioportal.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --page.
 
 - `--build`: Identity lookup assembly; omitted uses the shared GRCh38 default. Value form: string; example: --build GRCh37.
@@ -5818,6 +5869,7 @@ Options:
 
 Normalize reference-qualified genetic variant HGVS. Sources: car, mutalyzer, variantvalidator.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 Paging: --limit and --offset.
 
 - `--build`: Caller assembly; required when VariantValidator is selected. Value form: string; example: --build GRCh38.
@@ -5887,7 +5939,7 @@ Options are local to the command and independent of source selection.
 
 - `bundle`: Local source bundle to synchronize.
 Form: sync BUNDLE; not --bundle.
-- `--file`: Import a manually downloaded FDA Purple Book monthly CSV. Purple Book only. Value form: string; example: --file <file> (syntax; replace the placeholder with your retained value).
+- `--file`: Import a manually downloaded FDA Purple Book monthly CSV. Purple Book only. Value form: string; example: --file <file> (use retained value).
 - `--xrefs`: Synchronize the OMIM mapping file. Orphadata only. Value form: boolean; example: --xrefs.
 
 ## biomcp skill
@@ -6434,7 +6486,7 @@ Example: biomcp store clean
 
 ```
 
-Count removed expired replies, pools, snapshots and incompatible cache files. Keep fresh state and bundles.
+Remove expired replies, pools and snapshots and older incompatible cache files. Return removal counts in one bounded reply. Fresh state and bundles remain.
 
 
 ## biomcp key
@@ -6766,7 +6818,7 @@ Options are local to the command and independent of source selection.
 - `--catalog`: Choose the typed MCP catalog. Full lists every tool. Compact lists discovery and dispatch. Default full. Value form: string; example: --catalog full.
 - `--hosted`: Serve behind a hosting front end; requires --http. Refuses host file saves, health details and store or key changes over MCP. Value form: boolean; example: --hosted.
 - `--rate-share`: Use this share of keyed source rates in hosted mode (greater than 0, at most 1). Value form: string; example: --rate-share 1.
-- `--saved-folder`: Keep each account's saved work in hosted mode under DIR, in the folder its account header names. Value form: string; example: --saved-folder <saved-folder> (syntax; replace the placeholder with your retained value).
+- `--saved-folder`: Keep each account's saved work in hosted mode under DIR, in the folder its account header names. Value form: string; example: --saved-folder <saved-folder> (use retained value).
 - `--http`: Listen on an HTTP address; omit its value for the loopback default. Value form: string; example: --http 127.0.0.1:8080.
 - `--http-max-calls`: Limit tool calls in flight. Value form: string; example: --http-max-calls 8.
 - `--http-max-connections`: Limit open HTTP connections; must cover --http-max-calls. Value form: string; example: --http-max-connections 64.

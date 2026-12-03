@@ -39,7 +39,8 @@
       "expect": {
         "/result/config": "keys.oncokb_api_key",
         "/result/environment": "ONCOKB_TOKEN",
-        "/result/docs_url": "https://biomcp.org/reference/commands/key-set/"
+        "/result/docs_url": "key-set",
+        "/result/guidance": "biomcp key set oncokb"
       },
       "max_bytes": 209
     }

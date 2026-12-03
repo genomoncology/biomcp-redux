@@ -1,5 +1,6 @@
 //! Match the site's command reference slugs and guide routes.
 const SITE: &str = "https://biomcp.org";
+const COMMAND_REFERENCE: &str = "https://biomcp.org/reference/commands/";
 
 pub(crate) fn documentation(root: &crate::grammar::Root, path: &[String]) -> String {
     match path {
@@ -8,8 +9,13 @@ pub(crate) fn documentation(root: &crate::grammar::Root, path: &[String]) -> Str
         [topic] if topic == "examples" => format!("{SITE}/answers/"),
         [topic] if topic == "exit" => format!("{SITE}/reference/error-codes/"),
         [topic] if topic == "sources" => format!("{SITE}/sources/"),
-        [topic, ..] if matches!(topic.as_str(), "config" | "network" | "relations") => {
-            command_reference(&format!("help-{}", path.join("-")))
+        [topic] if matches!(topic.as_str(), "config" | "network" | "relations") => {
+            command_reference(&format!("help-{topic}"))
+        }
+        [topic, setting]
+            if topic == "network" && matches!(setting.as_str(), "proxy" | "ca_bundle") =>
+        {
+            command_reference(&format!("help-network-{setting}"))
         }
         [topic, ..] if topic == "saved" => command_reference("saved"),
         [verb, entity, ..] if verb == "get" && entity == "clingen" => command_reference("get-gene"),
@@ -33,11 +39,27 @@ pub(crate) fn documentation(root: &crate::grammar::Root, path: &[String]) -> Str
     }
 }
 
-pub(crate) fn key_documentation(source: &str, suffix: &str) -> String {
+pub(crate) fn key_documentation(source: &str) -> String {
+    command_reference(&format!("help-key-{source}"))
+}
+
+/// Resolve JSON links against the absolute URL returned by plain `biomcp help`.
+pub(crate) fn documentation_reference(url: &str) -> String {
+    if url == COMMAND_REFERENCE {
+        return url.into();
+    }
+    url.strip_prefix(COMMAND_REFERENCE)
+        .or_else(|| url.strip_prefix(SITE))
+        .unwrap_or(url)
+        .trim_end_matches('/')
+        .into()
+}
+
+pub(crate) fn credential_documentation_reference(url: &str, suffix: &str) -> String {
     if suffix.is_empty() {
-        command_reference("key-set")
+        "key-set".into()
     } else {
-        command_reference(&format!("help-key-{source}"))
+        documentation_reference(url)
     }
 }
 
@@ -49,8 +71,12 @@ fn known(root: &clap::Command, path: &[String]) -> bool {
 
 fn command_reference(slug: &str) -> String {
     if slug.is_empty() {
-        format!("{SITE}/reference/commands/")
+        COMMAND_REFERENCE.into()
     } else {
-        format!("{SITE}/reference/commands/{}/", slug.replace('.', ""))
+        format!("{COMMAND_REFERENCE}{}/", slug.replace('.', ""))
     }
 }
+
+#[cfg(test)]
+#[path = "documentation_coverage.rs"]
+mod coverage;

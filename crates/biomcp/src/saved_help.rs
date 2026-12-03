@@ -56,7 +56,7 @@ pub(crate) fn help(
         Status::Complete,
         HelpQuery { command: path },
         Some(Help {
-            docs_url: Some(docs_url.clone()),
+            docs_url: Some(crate::help::documentation_reference(&docs_url)),
             commands,
         }),
     );

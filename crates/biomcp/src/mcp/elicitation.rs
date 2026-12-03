@@ -46,7 +46,7 @@ impl Call<'_> {
             self.id,
             &outcome,
             self.version,
-            self.context.settings,
+            self.context,
         ))
     }
 
@@ -100,7 +100,7 @@ impl Call<'_> {
             self.id,
             &outcome,
             self.version,
-            self.context.settings,
+            self.context,
         ))
     }
 

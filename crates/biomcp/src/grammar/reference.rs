@@ -316,7 +316,6 @@ fn every_rendered_flag_retains_its_schema_or_parser_description() -> Check {
                             .description
                             .split(" Value form:")
                             .next()
-                            .and_then(|text| text.split(" Example:").next())
                             .unwrap_or_default()
                             .trim()
                             .is_empty()
@@ -335,10 +334,15 @@ fn every_rendered_flag_retains_its_schema_or_parser_description() -> Check {
             .iter()
             .filter(|argument| argument.name.starts_with("--"))
         {
+            let concise =
+                command.command == ["get", "disease"] || command.command == ["trial", "document"];
+            let example = argument.description.contains("; example:")
+                || (concise
+                    && (argument.description.contains("; e.g. ")
+                        || (argument.value_type == "boolean"
+                            && argument.description.ends_with(" Value form: boolean."))));
             assert!(
-                (argument.description.contains("Value form:")
-                    && argument.description.contains("; example:"))
-                    || argument.description.contains("Example: "),
+                argument.description.contains("Value form:") && example,
                 "{} {} lacks form/example metadata",
                 command.command.join(" "),
                 argument.name

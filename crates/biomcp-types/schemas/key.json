@@ -137,8 +137,8 @@
           "description": "Configuration file key path."
         },
         "docs_url": {
-          "description": "Published documentation for this help topic.",
-          "format": "uri",
+          "description": "Published documentation, relative to the absolute URL returned by root help.",
+          "format": "uri-reference",
           "type": [
             "string",
             "null"

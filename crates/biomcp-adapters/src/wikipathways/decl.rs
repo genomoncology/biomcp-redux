@@ -16,8 +16,8 @@ pub(crate) static DECL: SourceDecl = SourceDecl {
     key: None,
 };
 pub(crate) static BUNDLE: crate::decl::BundleDecl = crate::decl::BundleDecl {
-    help: "Atomically replace WikiPathways search/get catalogs. Reads fetch only missing catalogs. \
-        Membership reports source and release, without enrichment or clinical inference.",
+    help: "Atomically replace WikiPathways search/get metadata catalogs. Reads fetch missing catalogs only. \
+        Membership names source and release without implying therapy, response or actionability. No enrichment.",
     name: "wikipathways",
     source: biomcp_types::Source::WikiPathways,
     order: 3,
