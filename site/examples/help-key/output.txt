@@ -1,5 +1,5 @@
 {
-  "schema": "biomcp.key/5",
+  "schema": "biomcp.key/6",
   "status": "complete",
   "query": {},
   "result": {

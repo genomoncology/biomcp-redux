@@ -5,7 +5,10 @@
   "date": "2011-06-30"
 }
 {
+  "status": "complete",
   "source": "pmc-oa",
+  "state": "data",
+  "reason": null,
   "hits": 8,
   "first": [
     "",

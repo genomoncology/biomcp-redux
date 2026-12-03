@@ -1,17 +1,17 @@
+biomcp: usage.retired: Cross-entity search has been retired. Choose an entity from biomcp help search. Try biomcp help search.
 {
-  "schema": "biomcp.error/4",
+  "schema": "biomcp.error/5",
   "status": "usage",
   "error": {
-    "code": "usage.unknown_command",
-    "message": "unknown command; use the suggested help command"
+    "code": "usage.retired",
+    "message": "Cross-entity search has been retired. Choose an entity from biomcp help search."
   },
   "next": [
     {
       "kind": "configure",
       "args": [
         "help",
-        "search",
-        "pgx"
+        "search"
       ]
     }
   ]

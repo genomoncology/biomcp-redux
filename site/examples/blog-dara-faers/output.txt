@@ -1,2 +1,2 @@
-{"name":"daraxonrasib","status":"absent","total":0,"state":"ok"}
-{"name":"RASONQUE","status":"absent","total":0,"state":"ok"}
+{"name":"daraxonrasib","status":"complete","total":0,"state":"ok"}
+{"name":"RASONQUE","status":"complete","total":10,"state":"ok"}

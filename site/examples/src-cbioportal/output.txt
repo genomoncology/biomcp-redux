@@ -1,11 +1,11 @@
 {
-  "status": "failed",
+  "status": "complete",
   "sources": [
     {
       "source": "cbioportal",
-      "state": "syncing",
-      "reason": "syncing"
+      "state": "ok",
+      "reason": null
     }
   ]
 }
-"sync cbioportal-studies"
+"get study desm_broad_2015"

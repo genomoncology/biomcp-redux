@@ -9,10 +9,10 @@
   ]
 }
 {
-  "diagnostic": null,
-  "indication": null
+  "diagnostic": "Guardant360 CDx (Guardant Health, Inc.)",
+  "indication": "Colorectal Cancer (CRC) - Plasma"
 }
 {
-  "diagnostic": null,
-  "indication": null
+  "diagnostic": "Guardant360® Liquid CDx (Guardant Health, Inc.)",
+  "indication": "Colorectal cancer - Plasma"
 }

@@ -6,7 +6,10 @@
     "BRAF"
   ],
   "hgvs": [
-    "null chr7:g.140753335_140753336delinsTT"
+    {
+      "build": null,
+      "hgvs": "chr7:g.140753335_140753336delinsTT"
+    }
   ]
 }
 {
@@ -18,6 +21,9 @@
     "BRAF"
   ],
   "hgvs": [
-    "GRCh38 chr7:g.140753336A>T"
+    {
+      "build": "GRCh38",
+      "hgvs": "chr7:g.140753336A>T"
+    }
   ]
 }

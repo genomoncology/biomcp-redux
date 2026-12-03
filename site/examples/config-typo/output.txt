@@ -1,5 +1,6 @@
+biomcp: local.failure: Configuration file "typo.json". Setting "formatt". Correct the JSON or named setting, then retry.
 {
-  "schema": "biomcp.error/4",
+  "schema": "biomcp.error/5",
   "status": "local",
   "error": {
     "option": "formatt",

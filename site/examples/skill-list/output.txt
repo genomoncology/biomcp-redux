@@ -17,3 +17,4 @@
 15-negative-evidence: Distinguish empty from unavailable source sections
 16-normalize-to-codes: Keep normalization services independent
 17-exact-variant-literature: Search literature with an explicit variant term
+18-trial-sites-nearby: List a trial's nearest sites with only the columns needed

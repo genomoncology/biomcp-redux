@@ -1,9 +1,4 @@
 {
   "status": "complete",
-  "error": null
-}
-exit code 0
-{
-  "status": "complete",
-  "sources": 60
+  "notices": []
 }

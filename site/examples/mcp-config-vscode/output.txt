@@ -1,10 +1,10 @@
 {
   "servers": {
     "biomcp": {
+      "command": "/home/you/.local/bin/biomcp",
       "args": [
         "serve"
-      ],
-      "command": "/home/you/.local/bin/biomcp"
+      ]
     }
   }
 }
