@@ -16,31 +16,28 @@ impl Fetch {
     }
 }
 
-#[expect(
-    clippy::disallowed_methods,
-    reason = "Join the optional progress timer without moving the download to another thread"
-)]
 pub(super) fn with_notice<T>(
     notice: Option<fn(&str)>,
-    name: &str,
+    name: &'static str,
     download: impl FnOnce() -> T,
 ) -> T {
     let Some(notice) = notice else {
         return download();
     };
-    std::thread::scope(|scope| {
-        let (done, pending) = std::sync::mpsc::channel::<()>();
-        let _ = std::thread::Builder::new().spawn_scoped(scope, move || {
-            if pending.recv_timeout(Duration::from_secs(1))
-                == Err(std::sync::mpsc::RecvTimeoutError::Timeout)
-            {
-                notice(name);
-            }
-        });
-        let result = download();
-        drop(done);
-        result
-    })
+    let (done, pending) = std::sync::mpsc::channel::<()>();
+    let timer = std::thread::Builder::new().spawn(move || {
+        if pending.recv_timeout(Duration::from_secs(1))
+            == Err(std::sync::mpsc::RecvTimeoutError::Timeout)
+        {
+            notice(name);
+        }
+    });
+    let result = download();
+    drop(done);
+    if let Ok(timer) = timer {
+        let _ = timer.join();
+    }
+    result
 }
 
 /// A response can disclose its length before reading its body fails.
