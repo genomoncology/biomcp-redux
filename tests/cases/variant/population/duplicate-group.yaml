@@ -83,7 +83,7 @@
         "arguments": {
           "action": "get",
           "get": {
-            "id": "CA123643",
+            "input": "CA123643",
             "section": [
               "population"
             ]
