@@ -1,31 +1,21 @@
 use super::raw;
-use crate::mapped::push_problem;
-use crate::mapped::record as record_text;
-use crate::{Mapped, raw::Field};
+use crate::{Mapped, Refusal, mapped::Problems, raw::Field};
 use biodata::{EnsemblGeneId, Text};
 
-use biomcp_types::{CancerPtpm, GeneExpression, Problem, RnaAbundance, Source, TissueNtpm};
+use biomcp_types::{CancerPtpm, GeneExpression, RnaAbundance, Source, TissueNtpm};
 use std::collections::BTreeMap;
 pub(super) fn expression(raw: raw::Gene, id: &EnsemblGeneId) -> Mapped<GeneExpression> {
     let mut map = Mapper {
-        id,
-        problems: Vec::new(),
+        problems: Problems {
+            source: Source::Hpa,
+            record: crate::mapped::record(id.base()),
+            list: Vec::new(),
+        },
+        refusals: Refusal::None,
     };
     let value = GeneExpression {
-        rna_tissue_specificity: crate::mapped::field_code_text(
-            &mut map.problems,
-            Source::Hpa,
-            record_text(id.base()),
-            "rna_tissue_specificity",
-            raw.tissue_specificity,
-        ),
-        rna_tissue_distribution: crate::mapped::field_code_text(
-            &mut map.problems,
-            Source::Hpa,
-            record_text(id.base()),
-            "rna_tissue_distribution",
-            raw.tissue_distribution,
-        ),
+        rna_tissue_specificity: map.code("rna_tissue_specificity", raw.tissue_specificity),
+        rna_tissue_distribution: map.code("rna_tissue_distribution", raw.tissue_distribution),
         rna_tissue_ntpm: map
             .numbers(raw.ntpm, "rna_tissue_ntpm")
             .into_iter()
@@ -37,13 +27,7 @@ pub(super) fn expression(raw: raw::Gene, id: &EnsemblGeneId) -> Mapped<GeneExpre
                 },
             })
             .collect(),
-        rna_cancer_specificity: crate::mapped::field_code_text(
-            &mut map.problems,
-            Source::Hpa,
-            record_text(id.base()),
-            "rna_cancer_specificity",
-            raw.cancer_specificity,
-        ),
+        rna_cancer_specificity: map.code("rna_cancer_specificity", raw.cancer_specificity),
         rna_cancer_ptpm: map
             .numbers(raw.ptpm, "rna_cancer_ptpm")
             .into_iter()
@@ -59,85 +43,64 @@ pub(super) fn expression(raw: raw::Gene, id: &EnsemblGeneId) -> Mapped<GeneExpre
         subcellular_additional: map.list(raw.additional, "subcellular_additional"),
     };
     Mapped {
-        refusals: crate::Refusal::None,
+        refusals: map.refusals,
         value,
-        problems: map.problems,
+        problems: map.problems.list,
     }
 }
-struct Mapper<'a> {
-    id: &'a EnsemblGeneId,
-    problems: Vec<Problem>,
+struct Mapper {
+    problems: Problems,
+    refusals: Refusal,
 }
-impl Mapper<'_> {
+impl Mapper {
+    fn code(&mut self, field: &str, raw: Option<Field<String>>) -> Option<Text> {
+        let value = self.problems.field(field, raw)?;
+        self.problems.checked_text(field, Some(&value))
+    }
+
     fn list(&mut self, raw: Option<Field<Vec<Field<String>>>>, field: &str) -> Box<[Text]> {
-        match raw {
-            None => Box::default(),
-            Some(Field::Value(values)) => values
-                .into_iter()
-                .filter_map(|value| {
-                    crate::mapped::field_code_text(
-                        &mut self.problems,
-                        Source::Hpa,
-                        record_text(self.id.base()),
-                        field,
-                        Some(value),
-                    )
-                })
-                .collect(),
-            Some(_) => {
-                push_problem(
-                    &mut self.problems,
-                    Source::Hpa,
-                    record_text(self.id.base()),
-                    field,
-                );
-                Box::default()
-            }
-        }
+        let Some(values) = self.problems.field(field, raw) else {
+            return Box::default();
+        };
+        values
+            .into_iter()
+            .enumerate()
+            .filter_map(|(index, value)| {
+                let value = value
+                    .value()
+                    .ok_or(())
+                    .and_then(|value| Text::new(&value).map_err(|_| ()));
+                self.problems
+                    .member(&format!("{field}.{index}"), value, &mut self.refusals)
+            })
+            .collect()
     }
+
     fn numbers(
         &mut self,
         raw: Option<Field<BTreeMap<String, Field<String>>>>,
         field: &str,
     ) -> Vec<(Text, RnaAbundance)> {
-        let Some(raw) = raw else {
-            return Vec::new();
-        };
-        let Field::Value(values) = raw else {
-            push_problem(
-                &mut self.problems,
-                Source::Hpa,
-                record_text(self.id.base()),
-                field,
-            );
+        let Some(values) = self.problems.field(field, raw) else {
             return Vec::new();
         };
         values
             .into_iter()
             .filter_map(|(name, value)| {
-                let tissue = crate::mapped::field_text(
-                    &mut self.problems,
-                    Source::Hpa,
-                    record_text(self.id.base()),
-                    field,
-                    Some(Field::Value(name)),
-                );
-                if let Some(tissue) = tissue
-                    && let Field::Value(value) = value
-                    && let Ok(number) = value.parse::<f64>()
-                    && number >= 0.0
-                    && let Ok(number) = RnaAbundance::try_from(number)
-                {
-                    return Some((tissue, number));
-                }
-                push_problem(
-                    &mut self.problems,
-                    Source::Hpa,
-                    record_text(self.id.base()),
-                    field,
-                );
-                None
+                self.problems.member(
+                    &format!("{field}.{name}"),
+                    abundance(&name, value),
+                    &mut self.refusals,
+                )
             })
             .collect()
     }
+}
+
+fn abundance(name: &str, raw: Field<String>) -> Result<(Text, RnaAbundance), ()> {
+    let tissue = crate::native_text::admit(name).map_err(|_| ())?;
+    let value = raw.value().ok_or(())?;
+    let number = value.parse::<f64>().map_err(|_| ())?;
+    let ntpm = RnaAbundance::try_from(number).map_err(|_| ())?;
+    Ok((tissue, ntpm))
 }
