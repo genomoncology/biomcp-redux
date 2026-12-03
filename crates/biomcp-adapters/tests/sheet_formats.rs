@@ -1,3 +1,5 @@
+//! Format refusal at the public sheet reader.
+
 use biomcp_adapters::sheet;
 use biomcp_fetch::{Fetch, FetchConfig, Mode};
 use biomcp_types::{FileKind, Reason};
