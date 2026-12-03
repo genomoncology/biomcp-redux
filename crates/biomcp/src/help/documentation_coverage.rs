@@ -48,7 +48,16 @@ fn site_routes(revision: &str) -> Result<BTreeSet<String>, Box<dyn std::error::E
     let root = "site/src/content/docs/";
     let files = Command::new("git")
         .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .args(["ls-tree", "-r", "--name-only", "-z", revision, "--", root])
+        .args([
+            "ls-tree",
+            "--full-tree",
+            "-r",
+            "--name-only",
+            "-z",
+            revision,
+            "--",
+            root,
+        ])
         .output()?;
     if !files.status.success() {
         return Err(format!("cannot read docs site revision {revision}").into());

@@ -146,7 +146,7 @@ fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String], c
         argument.description.push_str(" Value form: boolean.");
         return;
     }
-    let example = if concise { "e.g." } else { "example:" };
+    let example = if concise { "try" } else { "example:" };
     if argument.description.contains("Example: ") {
         // The field's own example leads; the form joins its sentence.
         argument.description = argument.description.replacen(
@@ -172,8 +172,7 @@ fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String], c
     }
 }
 /// Said once per command page instead of after every option.
-pub(super) const SOURCE_OPTIONS: &str =
-    "Options apply to every listed source unless their description restricts them.";
+pub(super) const SOURCE_OPTIONS: &str = "Options apply to every listed source unless noted.";
 pub(super) const LOCAL_OPTIONS: &str =
     "Options are local to the command and independent of source selection.";
 const SHORT_ENUM_CASE_GUIDANCE: &str = "Choices ignore case. Replies use listed spelling.";

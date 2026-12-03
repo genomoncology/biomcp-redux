@@ -43,7 +43,7 @@ pub(crate) fn key_documentation(source: &str) -> String {
     command_reference(&format!("help-key-{source}"))
 }
 
-/// Resolve JSON links against the absolute URL returned by plain `biomcp help`.
+/// Spell a link relative to the absolute URL returned by plain `biomcp help`.
 pub(crate) fn documentation_reference(url: &str) -> String {
     if url == COMMAND_REFERENCE {
         return url.into();
