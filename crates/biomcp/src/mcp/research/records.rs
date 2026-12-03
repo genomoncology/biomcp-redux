@@ -139,6 +139,9 @@ pub(super) fn fetch(entity: &str, id: &str, envelope: &Value) -> Option<Research
         }
         "trial" => {
             let row = first?.get("card")?;
+            if row.pointer("/id/namespace").and_then(Value::as_str) == Some("nci") {
+                return native::search(entity, row, envelope);
+            }
             let native_id = text(row, &["/id/id", "/nct_id", "/id"])?;
             if text(row, &["/url"]).is_none() {
                 native::project(
