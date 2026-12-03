@@ -581,6 +581,36 @@
       "description": " A whole UniProt base accession, without an isoform suffix.",
       "pattern": "^([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})$",
       "type": "string"
+    },
+    "Reply_WithdrawnGene": {
+      "description": "One withdrawn HGNC record and its source-stated successors.",
+      "properties": {
+        "hgnc_id": {
+          "$ref": "#/$defs/Reply_HgncId",
+          "description": "Original HGNC identifier."
+        },
+        "hgnc_status": {
+          "$ref": "#/$defs/Reply_HgncStatus",
+          "description": "Stated HGNC withdrawn-file status."
+        },
+        "merged_into": {
+          "description": "All stated merge destinations.",
+          "items": {
+            "$ref": "#/$defs/Reply_HgncId"
+          },
+          "type": "array"
+        },
+        "symbol": {
+          "$ref": "#/$defs/Reply_GeneSymbol",
+          "description": "Original symbol."
+        }
+      },
+      "required": [
+        "hgnc_id",
+        "symbol",
+        "hgnc_status"
+      ],
+      "type": "object"
     }
   },
   "$id": "biomcp.gene-resolution/7",
@@ -650,6 +680,27 @@
       },
       "required": [
         "resolution"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Several withdrawn records share the requested symbol.",
+      "properties": {
+        "candidates": {
+          "description": "Candidate withdrawn records in HGNC identifier order.",
+          "items": {
+            "$ref": "#/$defs/Reply_WithdrawnGene"
+          },
+          "type": "array"
+        },
+        "resolution": {
+          "const": "ambiguous-withdrawn",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resolution",
+        "candidates"
       ],
       "type": "object"
     },
