@@ -287,12 +287,10 @@ pub(super) fn absence(
     source: &mut SourceOutcome,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Option<crate::next::Step> {
-    let band = items.iter().find_map(|item| match &item.input {
-        GeneInput::Text(text) if item.status == biomcp_types::Status::Absent => {
-            biodata::Cytoband::new(text.as_str()).ok()
-        }
-        _ => None,
-    });
+    let band = items
+        .iter()
+        .filter(|item| item.status == biomcp_types::Status::Absent)
+        .find_map(|item| item.input.cytoband());
     if let Some(band) = band {
         source.guide(format!(
             "{band} is a cytogenetic band. Search by band to find its genes."

@@ -14,8 +14,9 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
     let deadline = command.deadline();
     let result = resolved(cx, query, deadline);
     command.finish(deadline.remaining());
-    let Ok((section, sources, mut problems, local, dropped)) = result else {
-        return ambiguous_request(query);
+    let (section, sources, mut problems, local, dropped) = match result {
+        Ok(value) => value,
+        Err(AmbiguousClinvar) => return ambiguous_request(query),
     };
     let conversion = matches!(
         section,
@@ -156,11 +157,13 @@ pub(super) fn section(
     };
     read(cx, &q, deadline)
 }
+struct AmbiguousClinvar;
+
 fn resolved(
     cx: &Ctx<'_>,
     query: &VariantAssertionsGet,
     deadline: Deadline<'_>,
-) -> Result<super::sections::Result<VariantAssertions>, ()> {
+) -> Result<super::sections::Result<VariantAssertions>, AmbiguousClinvar> {
     let native = query
         .input()
         .identity()
@@ -179,7 +182,9 @@ fn resolved(
     let found = super::identity::read(cx, &identity, deadline);
     let id = match select(query.source(), &found.rows) {
         Selection::Found(id) => id,
-        Selection::Ambiguous if query.source() == AssertionSource::Clinvar => return Err(()),
+        Selection::Ambiguous if query.source() == AssertionSource::Clinvar => {
+            return Err(AmbiguousClinvar);
+        }
         Selection::Missing | Selection::Ambiguous => {
             return Ok(missing(
                 query,
