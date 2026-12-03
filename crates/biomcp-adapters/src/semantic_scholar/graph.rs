@@ -57,6 +57,8 @@ pub struct Edge {
     pub is_influential: Option<bool>,
     /// Source positions, with refused contexts kept as empty slots.
     pub contexts: Option<Vec<Option<String>>>,
+    /// At least one context or its collection could not be read.
+    pub contexts_refused: bool,
     /// Independently resolved license of the citing paper.
     pub context_license: Option<biodata::License>,
     /// Text was removed while retaining the paper and edge metadata.
@@ -109,6 +111,7 @@ impl From<RawEdge> for Edge {
                     })
                     .collect()
             });
+        let contexts_refused = refusals == crate::Refusal::Refused;
         for paper in [&raw.citing_paper, &raw.cited_paper].into_iter().flatten() {
             refusals.include(paper.refusals);
         }
@@ -119,6 +122,7 @@ impl From<RawEdge> for Edge {
             intents,
             is_influential,
             contexts,
+            contexts_refused,
             context_license: raw.context_license,
             text_withheld: raw.text_withheld,
             problems: p.list,

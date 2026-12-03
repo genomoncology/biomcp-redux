@@ -165,6 +165,7 @@ fn retain(snapshot: &mut Snapshot, edge: semantic_scholar::Edge) -> Result<(), R
         return Ok(());
     } // A provider graph edge is one citing/cited pair.
     snapshot.matched = true;
+    snapshot.contexts_refused = edge.contexts_refused;
     let mut contexts = Vec::new();
     let slots = edge.contexts.unwrap_or_default();
     let refused = slots.iter().filter(|slot| slot.is_none()).count();
@@ -223,8 +224,7 @@ pub(super) fn finish(snapshot: &mut Snapshot) {
     data.source_cursor = snapshot.cursor;
     data.notice = if snapshot.matched {
         (snapshot.terminal
-            && !snapshot.unreadable_edge
-            && !snapshot.dropped
+            && !snapshot.contexts_refused
             && data.contexts.total == 0
             && data.text_withheld.is_none())
         .then_some(EvidenceNotice::NoContexts)

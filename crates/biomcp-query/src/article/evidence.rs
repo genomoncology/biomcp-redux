@@ -8,8 +8,8 @@ use crate::{Action, Ctx, Outcome, status, store::Store};
 
 use biomcp_fetch::{CacheError, Deadline, RequestError};
 use biomcp_types::{
-    ArticleEvidence, ArticleEvidenceResult, CitationContexts, CitationParagraphs, ReplyData,
-    Request, Section, Source, SourceOutcome, Status, StepKind,
+    ArticleEvidence, ArticleEvidenceResult, CitationContexts, CitationParagraphs, EvidenceNotice,
+    ReplyData, Request, Section, Source, SourceOutcome, Status, StepKind,
 };
 use sha2::{Digest, Sha256};
 // Source stages leave a bounded part of the same command budget for publishing
@@ -25,6 +25,7 @@ pub(super) struct Snapshot {
     cursor: Option<u32>,
     matched: bool,
     unreadable_edge: bool,
+    contexts_refused: bool,
     sources: Vec<SourceOutcome>,
 }
 impl Snapshot {
@@ -42,6 +43,7 @@ impl Snapshot {
             cursor: None,
             matched: false,
             unreadable_edge: false,
+            contexts_refused: false,
             sources: Vec::new(),
         }
     }
@@ -122,7 +124,10 @@ fn no_contexts(body: &ReplyData) -> bool {
     };
     match &result.semantic_scholar {
         Section::Unavailable { .. } => true,
-        Section::Data { data, .. } => data.notice == Some(biomcp_types::EvidenceNotice::NoContexts),
+        Section::Data { data, .. } => matches!(
+            data.notice,
+            Some(EvidenceNotice::NoContexts | EvidenceNotice::UnresolvedReference)
+        ),
         _ => false,
     }
 }
@@ -245,11 +250,12 @@ fn restart(query: &ArticleEvidence, out: &mut Outcome) {
     ));
 }
 
-// Older continuations carried only a Boolean or a Boolean with named refusals.
+// Older continuations combine refusals at different levels of the scan.
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 enum SavedRefusals<T> {
     Boolean(bool),
+    ContextScan(bool, T, bool, bool),
     Scanned(bool, T, bool),
     Named(bool, T),
 }
@@ -262,10 +268,11 @@ type Saved = (
     SavedRefusals<Vec<biomcp_types::Problem>>,
 );
 fn encode(snapshot: &Snapshot) -> Result<String, CacheError> {
-    let refusals = SavedRefusals::Scanned(
+    let refusals = SavedRefusals::ContextScan(
         snapshot.dropped,
         &snapshot.problems,
         snapshot.unreadable_edge,
+        snapshot.contexts_refused,
     );
     serde_json::to_string(&(
         &snapshot.graph,
@@ -287,12 +294,15 @@ fn decode(payload: &str) -> Result<Option<Snapshot>, CacheError> {
     else {
         return Ok(None);
     };
-    // Older scans cannot distinguish edge refusals from nested refusals.
-    let (dropped, problems, unreadable_edge) = match refusals {
-        SavedRefusals::Boolean(dropped) => (dropped, Vec::new(), dropped && !matched),
-        SavedRefusals::Named(dropped, problems) => (dropped, problems, dropped && !matched),
+    // Older scans cannot isolate refusals from the matching edge's contexts.
+    let (dropped, problems, unreadable_edge, contexts_refused) = match refusals {
+        SavedRefusals::Boolean(dropped) => (dropped, Vec::new(), dropped && !matched, dropped),
+        SavedRefusals::Named(dropped, problems) => (dropped, problems, dropped && !matched, dropped),
         SavedRefusals::Scanned(dropped, problems, unreadable_edge) => {
-            (dropped, problems, unreadable_edge)
+            (dropped, problems, unreadable_edge, dropped)
+        }
+        SavedRefusals::ContextScan(dropped, problems, unreadable_edge, contexts_refused) => {
+            (dropped, problems, unreadable_edge, contexts_refused)
         }
     };
     Ok(Some(Snapshot {
@@ -304,6 +314,7 @@ fn decode(payload: &str) -> Result<Option<Snapshot>, CacheError> {
         cursor,
         matched,
         unreadable_edge,
+        contexts_refused,
         sources,
         target: target.map(|(pmid, doi)| graph::Target { pmid, doi }),
     }))

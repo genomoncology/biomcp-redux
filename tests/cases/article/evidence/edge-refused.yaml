@@ -52,9 +52,8 @@
         "/problems/*/field": {
           "includes": "paper_id"
         },
-        "/next/*/arguments/citation_evidence/fulltext": {
-          "includes": true
-        }
+        "/next/0/kind": "section",
+        "/next/0/arguments/citation_evidence/fulltext": true
       }
     }
   ]
