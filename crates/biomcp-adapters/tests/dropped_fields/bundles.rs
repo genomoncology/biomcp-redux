@@ -56,7 +56,8 @@ source!(
         fda_cdx::sync(fetch)?;
         fda_cdx::search(
             leg,
-            &serde_json::from_value(json!({"source":"fda-cdx"})).unwrap(),
+            &serde_json::from_value(json!({"source":"fda-cdx","drug_application":"NDA219001"}))
+                .unwrap(),
         )
         .map(|page| (page.items, page.total, page.problems))
     }
@@ -64,7 +65,7 @@ source!(
 
 source!(
     fda_dsc,
-    "drug/fda-dsc-index-row-optional/fda-dsc/7a5c24b964fe4b242caae91916911847ca1135e771507c322021eb7a17cbd5f8.json",
+    "drug/fda-dsc-index-row-optional/fda-dsc/8925ac0e841b8df31272450464b56636edf75de25eb1d3474a800a2e5bd0c3eb.json",
     Format::Xml,
     true,
     |_fetch, leg| fda_dsc::communications(leg)
@@ -216,7 +217,7 @@ source!(
     "drug/fda-signal-archive-link-optional/fda-safety-signals/dfce8114c3019e411df488a4cdbb94fd1cc8096975ba1aaefa35cab34513f270.json",
     Format::Xml,
     true,
-    |_fetch, leg| fda_signals::read(leg, None)
+    |_fetch, leg| fda_signals::read(leg, Some("2026 Q3"))
 );
 
 source!(
@@ -231,7 +232,7 @@ source!(
         gtr::sync(fetch)?;
         gtr::search(
             leg,
-            &serde_json::from_value(json!({"source":"gtr","gene":"EGFR"})).unwrap(),
+            &serde_json::from_value(json!({"source":"gtr","gene":"PTEN"})).unwrap(),
         )
         .map(|out| (out.items, out.total, out.problems, out.refusals))
     }

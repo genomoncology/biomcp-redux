@@ -1,4 +1,8 @@
 //! Native fields that disappear across the public adapter boundary.
+//!
+//! Each inventory describes one retained reply and adapter operation. A JSON
+//! path containing `*` denotes the same field in every array member. XML paths
+//! name elements or attributes, and table paths name publisher columns.
 use biomcp_fetch::{Fetch, Leg};
 use std::{collections::BTreeSet, fmt::Debug};
 
