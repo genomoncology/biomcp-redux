@@ -10,6 +10,16 @@ use serde_json::json;
 
 macro_rules! request {
     ($name:ident, $spec:path, $recording:literal, $format:expr, $companions:expr, |$leg:ident| $project:expr) => {
+        request!(
+            $name,
+            $spec,
+            $recording,
+            $format,
+            $companions,
+            |_fetch, $leg| $project
+        )
+    };
+    ($name:ident, $spec:path, $recording:literal, $format:expr, $companions:expr, |$fetch:ident, $leg:ident| $project:expr) => {
         (
             &$spec,
             trial(stringify!($name), || {
@@ -19,7 +29,7 @@ macro_rules! request {
                     $format,
                     $companions,
                     include_str!(concat!(stringify!($name), ".txt")),
-                    |_fetch, $leg| Ok($project?),
+                    |$fetch, $leg| Ok($project?),
                 )
             }),
         )
@@ -89,12 +99,21 @@ requests![
         "gene/constraint/release-selection/gnomad/b2175614bfa3d9b6db5d3e81cab31ebd083ff192015fab07e6881a10c707f417.json",
         tsv(0),
         false,
-        |leg| {
+        |fetch, leg| {
+            use biomcp_adapters::decl::{Bundle, BundleReply};
+            use biomcp_types::ConstraintRelease;
+
+            let release = ConstraintRelease::V4_1;
+            let BundleReply::Standard(import, _) = Bundle::gnomad_constraint(release).sync(fetch)
+            else {
+                return Err("gnomAD did not return a standard bundle".into());
+            };
+            import?;
             let gene = serde_json::from_value(json!({
                 "hgnc_id": "HGNC:11998", "symbol": "TP53", "ensembl_id": "ENSG00000141510",
                 "status": "approved"
             }))?;
-            gnomad::release::constraints(leg, biomcp_types::ConstraintRelease::V4_1, &[&gene])
+            gnomad::release::constraints(leg, release, &[&gene])
         }
     ),
     request!(

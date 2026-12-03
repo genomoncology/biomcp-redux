@@ -291,10 +291,10 @@ inventory_trials![
     ),
     source!(
         fda_pma,
-        "diagnostic/pma-large-application/fda-pma/7ff729683affeaccd7b562819bdf998a6155ea5a662f2c018586427a68342ce2.json",
+        "diagnostic/pma-name-applicant/fda-pma/5ad323ba450c4e69807b6f81e725732812391b7fb9aeb072516a8e85a3d9d79e.json",
         Format::JsonRows("/results"),
         false,
-        |_fetch, leg| fda_pma::get(leg, &query!({"id":"P890003","source":"fda-pma"}))
+        |_fetch, leg| fda_pma::search(leg, &query!({"manufacturer":"Tempus","source":"fda-pma"}))
     ),
     source!(
         gnomad,
