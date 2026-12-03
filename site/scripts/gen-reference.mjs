@@ -79,6 +79,12 @@ const TOPICS = [['network', 'proxy'], ['network', 'ca_bundle']];
 const topics = TOPICS.map((t) => normalized(json(['help', ...t]).result.commands[0])).filter((c) => !help.some((h) => h.command.join(' ') === c.command.join(' ')));
 const health = json(['--offline', 'health']).result;
 const disableGroups = new Set(health.disable_groups.map((group) => group.group));
+const configGuide = fs.readFileSync(path.resolve('../docs/configuration.md'), 'utf8');
+const groupLine = configGuide.match(/groups work with `--disable-sources`: ([^.]+)\./)?.[1] ?? '';
+const documentedGroups = [...groupLine.matchAll(/`([a-z-]+)`/g)].map((match) => match[1]);
+if (documentedGroups.sort().join(' ') !== [...disableGroups].sort().join(' ')) {
+  throw new Error('reference: configuration disable groups differ from the built CLI health reply');
+}
 const registry = health.sources.map(({ source, use: usage, terms, terms_url }) => ({ source, usage, terms, terms_url }));
 const registeredKeys = json(['key', 'list']).result.entries;
 const keys = registeredKeys.map((entry) => {
@@ -718,6 +724,34 @@ const helpSources = (command) => new Set(
   command.description?.match(/\bSources: ([a-z0-9-]+(?:, [a-z0-9-]+)*)\./)?.[1].split(', ') ?? [],
 );
 const commandsFor = (source) => help.filter((command) => helpSources(command).has(source));
+// Source names in reusable summaries must be supported by the data route. For
+// commands with several selectors, a source-specific description belongs on the
+// source page, where it cannot be reused for a different selector.
+const sourceAliases = {
+  car: 'ClinGen Allele Registry', ctgov: 'ClinicalTrials.gov', drugsfda: 'Drugs@FDA',
+  gtr: 'Genetic Testing Registry', opentargets: 'Open Targets',
+};
+const sourceNames = registry.map(({ source }) => {
+  const alias = sourceAliases[source] ?? source.replaceAll('-', ' ');
+  const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return [source, new RegExp(`(?:^|[^a-z0-9-])(?:${escape(source)}|${escape(alias)})(?![a-z0-9-])`, 'i')];
+});
+for (const command of help) {
+  const summary = commandNotes[name(command)];
+  const actual = helpSources(command);
+  if (!summary || !actual.size) continue;
+  // A PubMed identifier can identify an input, even on a different service.
+  const text = summary.replace(/\bPubMed IDs?\b/gi, 'identifier');
+  const mentioned = sourceNames.filter(([, pattern]) => pattern.test(text)).map(([source]) => source);
+  const unsupported = mentioned.filter((source) => !actual.has(source));
+  if (unsupported.length) {
+    throw new Error(`reference: ${name(command)} summary names unsupported sources: ${unsupported.join(', ')}`);
+  }
+  const selectable = sourcesFor(command).filter((source) => actual.has(source));
+  if (selectable.length > 1 && mentioned.length && selectable.some((source) => !mentioned.includes(source))) {
+    throw new Error(`reference: ${name(command)} summary must apply to all its source choices`);
+  }
+}
 const mdx = (s) => String(s ?? '').split(/(`[^`]*`)/).map((part, i) => (i % 2 ? part : part.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\{/g, '&#123;').replace(/\}/g, '&#125;'))).join('');
 const mcell = (s) => mdx(s).replace(/\|/g, '\\|').replace(/\n+/g, ' ');
 const pageTitle = (route) => {
