@@ -4,6 +4,7 @@ use biomcp_types::ReplyBody;
 mod counts;
 mod get;
 mod names;
+mod suspect;
 mod vaers;
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::{faers, maude};
@@ -17,7 +18,7 @@ pub(crate) fn search_command(cx: &Ctx<'_>, query: &AdverseEventSearch) -> Outcom
     }
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
-    let mut out = if query.widens_drug_names()
+    let out = if query.widens_drug_names()
         && !cx.fetch.disabled(Source::Faers)
         && !(cx.fetch.disabled(Source::Meddra)
             && (query.reaction().is_some()
@@ -30,12 +31,6 @@ pub(crate) fn search_command(cx: &Ctx<'_>, query: &AdverseEventSearch) -> Outcom
         search(cx, query, query, deadline)
     };
     command.finish(deadline.remaining());
-    if out.sources.iter().any(|source| {
-        source.source == Source::Faers && source.reason == Some(biomcp_types::Reason::OutOfScope)
-    }) {
-        out.body = AdverseEventPage::into_reply(query.with_reported_drug_role(), None);
-        status::item(&mut out, false, false, false);
-    }
     disclose(out, query)
 }
 /// Name each typed openFDA value sent as other words (0841), and whether it was searched in an
@@ -142,11 +137,20 @@ fn search<'a>(
     let (selector, reply) = if source == Source::Faers {
         (faers::expression(query), faers::search(&leg, query))
     } else {
-        (maude::expression(query), maude::search(&leg, query))
+        (
+            maude::expression(query),
+            maude::search(&leg, query).map(faers::SearchResult::Page),
+        )
     };
     let error = reply.as_ref().err().copied();
     let mut report = status::source(source, leg.finish(), error);
-    suspect_limit_notice(&mut report, query, error);
+    let reply = match reply {
+        Ok(faers::SearchResult::Page(page)) => Ok(page),
+        Ok(faers::SearchResult::CandidateCap(cap)) => {
+            return suspect::capped(navigation_query, report, cap);
+        }
+        Err(error) => Err(error),
+    };
     if let (Source::Faers, Ok(page)) = (source, &reply) {
         empty_faers_search(&mut report, query, page);
     }
@@ -154,22 +158,8 @@ fn search<'a>(
         [crate::status::item_status(false, true, false)],
         crate::status::Parts {
             dropped: false,
-            body: (AdverseEventPage {
-                reaction_counts: None,
-                received_counts: None,
-                reaction_match: query
-                    .reaction()
-                    .map(|_| biomcp_types::AdverseEventReactionMatch::PhraseMatch),
-                sort: (source == Source::Faers)
-                    .then_some(biomcp_types::AdverseEventReportSort::ReceiptDesc),
-                source_query: selector.into_boxed_str(),
-                source_updated: None,
-                fetched: None,
-                items: Some(Box::default()),
-                unit: ReportUnit::Reports,
-                components: Box::default(),
-            })
-            .with_query(navigation_query.with_reported_drug_role()),
+            body: report_body(query, selector)
+                .with_query(navigation_query.with_reported_drug_role()),
             page: None,
             sources: vec![report],
             problems: Vec::new(),
@@ -198,6 +188,24 @@ fn search<'a>(
         }
     }
     out
+}
+
+fn report_body(query: &AdverseEventSearch, selector: String) -> AdverseEventPage {
+    AdverseEventPage {
+        reaction_counts: None,
+        received_counts: None,
+        reaction_match: query
+            .reaction()
+            .map(|_| biomcp_types::AdverseEventReactionMatch::PhraseMatch),
+        sort: (query.source().source() == Source::Faers)
+            .then_some(biomcp_types::AdverseEventReportSort::ReceiptDesc),
+        source_query: selector.into_boxed_str(),
+        source_updated: None,
+        fetched: None,
+        items: Some(Box::default()),
+        unit: ReportUnit::Reports,
+        components: Box::default(),
+    }
 }
 
 fn empty_faers_search(
@@ -236,21 +244,6 @@ fn empty_faers_search(
         "Zero matching reports in the available FAERS data. Coverage of the full requested \
          receipt-date range is unknown.",
     );
-}
-
-fn suspect_limit_notice(
-    report: &mut biomcp_types::SourceOutcome,
-    query: &AdverseEventSearch,
-    error: Option<biomcp_fetch::RequestError>,
-) {
-    if query.drug_role() == biomcp_types::AdverseEventDrugRole::Suspect
-        && error.and_then(status::reason) == Some(biomcp_types::Reason::OutOfScope)
-    {
-        report.set_status(biomcp_types::SourceStatus::Skipped(Some(
-            biomcp_types::Reason::OutOfScope,
-        )));
-        report.guide(faers::suspect_limit_guidance());
-    }
 }
 
 /// An unimplemented report get has no source effects until its owning slice lands.

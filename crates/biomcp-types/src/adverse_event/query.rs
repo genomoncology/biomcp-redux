@@ -442,6 +442,14 @@ impl AdverseEventSearch {
     pub fn received_to(&self) -> Option<PartialDate> {
         self.0.received_to
     }
+    /// Restart this search for a single checked receipt day.
+    pub fn on_receipt_day(&self, day: PartialDate) -> Result<Self, QueryInvalid> {
+        let mut fields = crate::Paged::restart(self).0;
+        fields.received_from = Some(day);
+        fields.received_to = Some(day);
+        Self::try_from(fields)
+    }
+
     /// Report page size.
     pub fn limit(&self) -> u32 {
         self.0.limit

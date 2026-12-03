@@ -1,52 +1,80 @@
 //! Confirm the name and role on a single drug entry before counting a report.
 use super::raw;
-use biomcp_fetch::{Leg, Received, RequestError, SourceError};
-use biomcp_types::{AdverseEventSearch, FAERS_SUSPECT_CODE, Reason, Source, openfda_words};
+use crate::adverse_event_sources::received;
+use biodata::PartialDate;
+use biomcp_fetch::{BadReply, Leg, RequestError};
+use biomcp_types::{AdverseEventSearch, FAERS_SUSPECT_CODE, openfda_words};
 
-const CANDIDATE_LIMIT: u32 = biomcp_types::SEARCH_PAGE_MAX;
+pub(super) const CANDIDATE_LIMIT: u32 = biomcp_types::SEARCH_PAGE_MAX;
 
-/// Explain how to bring a suspect-role search within the candidate window.
-pub fn limit_guidance() -> String {
-    format!(
-        "FAERS suspect-role searches can check at most {CANDIDATE_LIMIT} candidate reports. \
-         Narrow the receipt date range with --received-from and --received-to."
-    )
+/// The publisher matched more reports than can be checked for the suspect role.
+#[derive(Debug)]
+pub struct CandidateCap {
+    /// Publisher candidate total before checking the role on each drug entry.
+    pub total: u64,
+    /// A receipt day whose candidate count fits, if one could be verified.
+    pub day: Result<Option<PartialDate>, RequestError>,
 }
 
-pub(super) fn search(
+impl CandidateCap {
+    /// Explain why the candidate count cannot answer the requested search.
+    pub fn guidance(&self) -> String {
+        format!(
+            "FAERS returned {} candidates. This suspect-role search is too broad because \
+             BioMCP can check at most {CANDIDATE_LIMIT} candidate reports.",
+            self.total
+        )
+    }
+}
+
+pub(super) fn filter(
     leg: &Leg<'_>,
     query: &AdverseEventSearch,
     selector: &str,
-) -> Result<Received<raw::Response>, RequestError> {
-    let limit = CANDIDATE_LIMIT;
-    let received = super::search::fetch::<raw::Candidate>(leg, selector, 0, limit)?;
-    let value = match received.value {
-        raw::Response::Page { mut meta, results } => {
-            if meta.results.total > u64::from(limit) {
-                return Err(SourceError {
-                    source: Source::Faers,
-                    reason: Reason::OutOfScope,
-                    status: Some(200),
-                    tls_cause: None,
-                    retry_after: None,
-                }
-                .into());
-            }
-            let matches = matching(query, results);
-            meta.results.total = matches.len() as u64;
-            let results = matches
-                .into_iter()
-                .skip(query.offset() as usize)
-                .take(query.limit() as usize)
-                .collect();
-            raw::Response::Page { meta, results }
-        }
-        raw::Response::Absent { error } => raw::Response::Absent { error },
+    value: raw::Response<raw::Candidate>,
+) -> Result<raw::Response, CandidateCap> {
+    let (mut meta, results) = match value {
+        raw::Response::Page { meta, results } => (meta, results),
+        raw::Response::Absent { error } => return Ok(raw::Response::Absent { error }),
     };
-    Ok(Received {
-        value,
-        meta: received.meta,
-    })
+    let limit = u64::from(CANDIDATE_LIMIT);
+    if meta.results.total > limit {
+        let day = if query.received_from().is_some() && query.received_from() == query.received_to()
+        {
+            Ok(None)
+        } else {
+            match first_complete_day(&results) {
+                Ok(Some(day)) => Ok(Some(day)),
+                _ => received::latest_fitting_faers_day(leg, selector, limit),
+            }
+        };
+        return Err(CandidateCap {
+            total: meta.results.total,
+            day,
+        });
+    }
+    let matches = matching(query, results);
+    meta.results.total = matches.len() as u64;
+    let results = matches
+        .into_iter()
+        .skip(query.offset() as usize)
+        .take(query.limit() as usize)
+        .collect();
+    Ok(raw::Response::Page { meta, results })
+}
+
+// The candidates are sorted newest first. If the last row is from an older day,
+// the first day's whole candidate set is already here.
+fn first_complete_day(results: &[raw::Candidate]) -> Result<Option<PartialDate>, BadReply> {
+    let day = |row: Option<&raw::Candidate>| {
+        row.and_then(|row| row.header.receivedate.as_ref()?.as_ref())
+            .map(|date| received::day_of(date))
+            .transpose()
+    };
+    Ok(day(results.first())?
+        .zip(day(results.last())?)
+        .filter(|(first, last)| first.to_string() > last.to_string())
+        .map(|(first, _)| first))
 }
 
 fn matching(query: &AdverseEventSearch, reports: Vec<raw::Candidate>) -> Vec<raw::Header> {

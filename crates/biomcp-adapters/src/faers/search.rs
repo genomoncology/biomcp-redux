@@ -1,4 +1,4 @@
-use super::{SPEC, raw};
+use super::{SPEC, raw, suspect};
 use biodata::PartialDate;
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, Received, ReplyMetadata, RequestError};
 use biomcp_types::{
@@ -22,12 +22,20 @@ pub struct Page {
     /// Original received record metadata.
     pub metadata: ReplyMetadata,
 }
+/// The checked reports or the publisher count that rules out checking them.
+#[derive(Debug)]
+pub enum SearchResult {
+    /// The suspect check, if requested, stayed within its candidate limit.
+    Page(Page),
+    /// The report search cannot be checked within the candidate limit.
+    CandidateCap(suspect::CandidateCap),
+}
 /// Exact literal source expression with analyzed reaction phrase-match semantics.
 pub fn expression(query: &AdverseEventSearch) -> String {
     query.faers_expression()
 }
 /// Read one checked native page; component policy applies before cache, replay or HTTP.
-pub fn search(leg: &Leg<'_>, query: &AdverseEventSearch) -> Result<Page, RequestError> {
+pub fn search(leg: &Leg<'_>, query: &AdverseEventSearch) -> Result<SearchResult, RequestError> {
     if query.source() != AdverseEventSource::Faers {
         return Err(biomcp_fetch::InputError::Serialization.into());
     }
@@ -47,7 +55,11 @@ pub fn search(leg: &Leg<'_>, query: &AdverseEventSearch) -> Result<Page, Request
         value,
         meta: metadata,
     } = if query.drug_role() == AdverseEventDrugRole::Suspect {
-        super::suspect::search(leg, query, &selector)?
+        let Received { value, meta } = fetch(leg, &selector, 0, suspect::CANDIDATE_LIMIT)?;
+        match suspect::filter(leg, query, &selector, value) {
+            Ok(value) => Received { value, meta },
+            Err(cap) => return Ok(SearchResult::CandidateCap(cap)),
+        }
     } else {
         fetch(leg, &selector, query.offset(), query.limit())?
     };
@@ -56,13 +68,13 @@ pub fn search(leg: &Leg<'_>, query: &AdverseEventSearch) -> Result<Page, Request
         record: None,
         list: Vec::new(),
     };
-    match value {
+    let page = match value {
         raw::Response::Page { meta, results } => {
             let items = results
                 .into_iter()
                 .map(|v| header(v, &mut problems))
                 .collect();
-            Ok(Page {
+            Page {
                 refusals: crate::Refusal::None,
                 components,
                 items,
@@ -70,9 +82,9 @@ pub fn search(leg: &Leg<'_>, query: &AdverseEventSearch) -> Result<Page, Request
                 updated: meta.last_updated,
                 problems: problems.list,
                 metadata,
-            })
+            }
         }
-        raw::Response::Absent { .. } => Ok(Page {
+        raw::Response::Absent { .. } => Page {
             refusals: crate::Refusal::None,
             components,
             items: Vec::new(),
@@ -80,8 +92,9 @@ pub fn search(leg: &Leg<'_>, query: &AdverseEventSearch) -> Result<Page, Request
             updated: None,
             problems: Vec::new(),
             metadata,
-        }),
-    }
+        },
+    };
+    Ok(SearchResult::Page(page))
 }
 pub(super) fn fetch<T: crate::openfda::Item>(
     leg: &Leg<'_>,
