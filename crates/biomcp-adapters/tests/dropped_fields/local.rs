@@ -33,8 +33,7 @@ fn read(text: &str) -> Check<Option<String>> {
     )?))
 }
 
-#[test]
-fn purple_book() -> Check {
+pub(super) fn purple_book() -> Check {
     let baseline = read(CSV)?.ok_or("original FDA file did not import")?;
     let actual = body::dropped(
         &Value::from(CSV),

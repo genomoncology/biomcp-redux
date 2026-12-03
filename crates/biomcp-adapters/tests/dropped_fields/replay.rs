@@ -29,7 +29,12 @@ impl Replay {
             .join("../../tests/replies")
             .join(path);
         let mut record: Value = serde_json::from_slice(&fs::read(&file)?)?;
-        let source_id = serde_json::from_value(record["source"].clone())?;
+        let source_id = serde_json::from_value(
+            record
+                .get("source")
+                .cloned()
+                .ok_or("recorded source missing")?,
+        )?;
         let spec = biomcp_adapters::decl::decl(source_id).spec;
         let temp = tempfile::tempdir()?;
         let dir = temp.path().join("replay");
@@ -76,11 +81,11 @@ impl Replay {
             .ok_or_else(|| "body missing".into())
     }
 
-    pub(super) fn project<T: Debug, E>(
+    pub(super) fn project<T: Debug>(
         &mut self,
         body: &Value,
-        project: impl Fn(&Fetch, &Leg<'_>) -> Result<T, E>,
-    ) -> Check<Result<String, E>> {
+        project: impl Fn(&Fetch, &Leg<'_>) -> Check<T>,
+    ) -> Check<Check<String>> {
         *self.record.pointer_mut(BODY).ok_or("body missing")? = body.clone();
         fs::write(&self.output, serde_json::to_vec(&self.record)?)?;
         let mut secrets = Secrets::default();

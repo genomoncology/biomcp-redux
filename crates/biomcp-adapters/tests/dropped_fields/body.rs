@@ -3,8 +3,11 @@ use super::Check;
 use serde_json::Value;
 use std::collections::BTreeSet;
 
+#[path = "paths.rs"]
 mod paths;
+#[path = "table.rs"]
 mod table;
+#[path = "xml.rs"]
 mod xml;
 
 pub(super) enum Format {

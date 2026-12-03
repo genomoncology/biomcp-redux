@@ -4,23 +4,22 @@
 //! path containing `*` denotes the same field in every array member. XML paths
 //! name elements or attributes, and table paths name publisher columns.
 use biomcp_fetch::{Fetch, Leg};
+use libtest_mimic::Trial;
 use std::{collections::BTreeSet, fmt::Debug};
 
-#[path = "dropped_fields/body.rs"]
 mod body;
-#[path = "dropped_fields/replay.rs"]
 mod replay;
 use body::Format;
 use replay::Replay;
 
 type Check<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
-fn check<T: Debug, E: Debug>(
+fn check<T: Debug>(
     recording: &str,
     format: Format,
     companions: bool,
     dropped: &str,
-    project: impl Fn(&Fetch, &Leg<'_>) -> Result<T, E>,
+    project: impl Fn(&Fetch, &Leg<'_>) -> Check<T>,
 ) -> Check {
     let mut replay = Replay::open(recording, companions)?;
     let body = replay.body()?;
@@ -28,16 +27,16 @@ fn check<T: Debug, E: Debug>(
     verify(recording, dropped, &actual)
 }
 
-fn inventory<T: Debug, E: Debug>(
+fn inventory<T: Debug>(
     recording: &str,
     replay: &mut Replay,
     body: &serde_json::Value,
     format: Format,
-    project: impl Fn(&Fetch, &Leg<'_>) -> Result<T, E>,
+    project: impl Fn(&Fetch, &Leg<'_>) -> Check<T>,
 ) -> Check<BTreeSet<String>> {
     let baseline = replay
         .project(body, &project)?
-        .map_err(|error| format!("{recording}: baseline replay failed: {error:?}"))?;
+        .map_err(|error| format!("{recording}: baseline replay failed: {error}"))?;
     if replay
         .project(&serde_json::Value::from(""), &project)?
         .is_ok_and(|empty| empty == baseline)
@@ -78,38 +77,55 @@ macro_rules! source {
     ($name:ident, $recording:literal, |$leg:ident| $projection:expr) => {
         source!($name, $recording, Format::Json, false, |_fetch, $leg| {
             $projection
-        });
+        })
     };
     ($name:ident, $recording:literal, $format:expr, $companions:expr,
         |$fetch:ident, $leg:ident| $projection:expr) => {
-        #[test]
-        fn $name() -> Check {
+        trial(stringify!($name), || {
             check(
                 $recording,
                 $format,
                 $companions,
-                include_str!(concat!(
-                    env!("CARGO_MANIFEST_DIR"),
-                    "/tests/dropped_fields/",
-                    stringify!($name),
-                    ".txt"
-                )),
-                |$fetch, $leg| $projection,
+                include_str!(concat!(stringify!($name), ".txt")),
+                |$fetch, $leg| Ok($projection?),
             )
+        })
+    };
+}
+
+macro_rules! inventory_trials {
+    ($($case:expr),+ $(,)?) => {
+        pub(super) fn trials() -> Vec<libtest_mimic::Trial> {
+            vec![$($case),+]
         }
     };
 }
 
-#[path = "dropped_fields/bundles.rs"]
+fn trial(name: &str, run: impl FnOnce() -> Check + Send + 'static) -> Trial {
+    super::trial(&format!("dropped-fields/{name}"), move || {
+        run().map_err(Into::into)
+    })
+}
+
+pub(super) fn trials() -> Vec<Trial> {
+    let mut cases = sources::trials();
+    cases.extend(bundles::trials());
+    cases.extend([
+        trial("alphagenome", protobuf::alphagenome),
+        trial("purple_book", local::purple_book),
+        trial(
+            "every_direct_adapter_has_an_inventory",
+            every_direct_adapter_has_an_inventory,
+        ),
+    ]);
+    cases
+}
+
 mod bundles;
-#[path = "dropped_fields/local.rs"]
 mod local;
-#[path = "dropped_fields/protobuf.rs"]
 mod protobuf;
-#[path = "dropped_fields/sources.rs"]
 mod sources;
 
-#[test]
 fn every_direct_adapter_has_an_inventory() -> Check {
     let registered: BTreeSet<_> = biomcp_adapters::registry::sources()
         .map(|spec| spec.source.to_string().replace('-', "_"))

@@ -31,7 +31,10 @@ impl<'a> Table<'a> {
     }
 
     pub(super) fn columns(&self) -> impl Iterator<Item = &str> {
-        self.rows[0].iter()
+        self.rows
+            .first()
+            .into_iter()
+            .flat_map(csv::StringRecord::iter)
     }
 
     pub(super) fn remove(&self, column: usize) -> Check<String> {

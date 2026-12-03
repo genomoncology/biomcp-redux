@@ -55,8 +55,7 @@ fn accepts(dir: &Path, file: &Path, bytes: &[u8]) -> Check<bool> {
     ))
 }
 
-#[test]
-fn alphagenome() -> Check {
+pub(super) fn alphagenome() -> Check {
     let origin = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/dropped_fields")
         .join(CAPTURE);
