@@ -19,17 +19,11 @@
     {
       "source": "oncokb",
       "state": "skipped",
-      "reason": "disabled"
+      "reason": "no-key"
     }
   ]
 }
 {
-  "disease": "Noonan syndrome",
-  "classification": "Moderate",
-  "expert_panel": "RASopathy Gene Curation Expert Panel"
-}
-{
-  "disease": "Noonan syndrome with multiple lentigines",
-  "classification": "Limited",
-  "expert_panel": "RASopathy Gene Curation Expert Panel"
+  "report_url": "https://actionability.clinicalgenome.org/ac/ui/Pediatric/ui/stg2SummaryRpt/AC010",
+  "early_rule_out": "Complete"
 }
