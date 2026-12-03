@@ -93,21 +93,28 @@ pub(super) fn check(cx: &Ctx<'_>, deadline: Deadline<'_>, id: &DrugId, parts: &m
 
 /// Compare the listing to the record actually read, once per returned label.
 pub(super) fn disclose(part: &mut Outcome, listed: Listing) {
-    if let Some(header) = identity(&mut part.body) {
-        let notice = Currency::compare(header, listed).notice();
-        header.currency_notice.clone_from(&notice);
-        if let Some(notice) = notice {
-            guide(part, notice);
-        }
+    if let Some(header) = identity(&mut part.body)
+        && let Some(notice) = Currency::compare(header, listed).notice()
+    {
+        guide(part, notice);
     }
 }
 
-pub(super) fn search(
-    cx: &Ctx<'_>,
-    deadline: Deadline<'_>,
-    items: &mut [DrugHeader],
-    out: &mut Outcome,
-) {
+pub(super) fn search(cx: &Ctx<'_>, deadline: Deadline<'_>, out: &mut Outcome) {
+    let ReplyData::DrugPage {
+        body: Some(page), ..
+    } = &mut out.body
+    else {
+        return;
+    };
+    let Some(source) = out
+        .sources
+        .iter_mut()
+        .find(|source| source.source == SOURCE)
+    else {
+        return;
+    };
+    let items = &mut page.items;
     let leg = cx.fetch.leg(&dailymed::SPEC, deadline).fresh(cx.fresh);
     let mut checks = PageChecks::new(items);
     let (mut active, mut archived, mut unchecked) = (Vec::new(), Vec::new(), false);
@@ -120,39 +127,30 @@ pub(super) fn search(
             Currency::Archived => archived.push(item.id.to_string()),
             Currency::Older { .. } => {
                 if let Some(message) = &item.currency_notice {
-                    guide(
-                        out,
-                        if single {
-                            message.clone()
-                        } else {
-                            format!("Set {}: {message}", item.id).into()
-                        },
-                    );
+                    source.guide(if single {
+                        message.clone()
+                    } else {
+                        format!("Set {}: {message}", item.id).into()
+                    });
                 }
             }
             Currency::Unchecked => unchecked = true,
         }
     }
     if !active.is_empty() {
-        guide(
-            out,
-            format!(
-                "DailyMed lists these sets as current: {}.",
-                active.join(", ")
-            ),
-        );
+        source.guide(format!(
+            "DailyMed lists these sets as current: {}.",
+            active.join(", ")
+        ));
     }
     if !archived.is_empty() {
-        guide(
-            out,
-            format!(
-                "DailyMed does not list these sets as current: {}.",
-                archived.join(", ")
-            ),
-        );
+        source.guide(format!(
+            "DailyMed does not list these sets as current: {}.",
+            archived.join(", ")
+        ));
     }
     if unchecked {
-        guide(out, UNCHECKED);
+        source.guide(UNCHECKED);
     }
 }
 

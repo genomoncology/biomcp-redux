@@ -76,22 +76,22 @@ fn run(cx: &Ctx<'_>, query: &DrugSearch, read_single: bool) -> Outcome {
     );
     search_page::mechanism(query, &mut out);
     disclosure(&mut out, discovery.free_text);
-    if let Some(mut window) = window {
+    if let Some(window) = window {
         let total = window.total().unwrap_or(0);
-        let will_read = read_single
-            && total == 1
-            && !out.dropped
-            && out
-                .sources
-                .iter()
-                .all(|source| source.state == biomcp_types::SourceState::Ok);
-        if !will_read {
-            currency::search(cx, deadline, &mut window.rows, &mut out);
-        }
         search_page::apply(cx, &sent, window, total, &mut out);
     }
     status::search(&mut out);
     names::finish(query, expanded, &mut out);
+    let will_read = read_single
+        && out.page.as_ref().is_some_and(|page| page.total == 1)
+        && !out.dropped
+        && out
+            .sources
+            .iter()
+            .all(|source| source.state == biomcp_types::SourceState::Ok);
+    if !will_read {
+        currency::search(cx, deadline, &mut out);
+    }
     command.finish(deadline.remaining());
     out
 }

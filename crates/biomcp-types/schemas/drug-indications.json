@@ -411,7 +411,7 @@
           "type": "array"
         },
         "currency_notice": {
-          "description": "DailyMed currency warning for the returned openFDA label revision.",
+          "description": "DailyMed currency warning for this openFDA search row.",
           "type": [
             "string",
             "null"

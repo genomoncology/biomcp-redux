@@ -35,7 +35,7 @@ pub struct DrugHeader {
     /// Native source revision, omitted when the source supplies none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<Text>,
-    /// DailyMed currency warning for the returned openFDA label revision.
+    /// DailyMed currency warning for this openFDA search row.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub currency_notice: Option<Box<str>>,
     /// The label's effective date, as openFDA's `effective_time` states it; openFDA labels only.
