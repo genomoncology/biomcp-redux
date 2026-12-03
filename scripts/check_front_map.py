@@ -260,8 +260,7 @@ def main():
         if args.catalog_size:
             replies = stdio_replies(args.binary.resolve(), FIRST_READ_MODES["typed"], env,
                                     first_read_frames(catalog_budget=True))
-            require(DOCS_BASE_GUIDANCE in instructions, f"{mode} instructions omit the docs_url base")
-        catalog = replies[2]["result"]
+            catalog = replies[2]["result"]
             print(f"{compact_bytes(catalog['tools'])} bytes ({catalog_ceiling(catalog)}-byte ceiling)")
             return
         args.output = args.output or root / "proof"

@@ -4333,7 +4333,7 @@ Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
-Form: protein features ACCESSION; not --accession.
+Form: ACCESSION; not --accession.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
 - `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
@@ -4395,7 +4395,7 @@ Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
-Form: protein isoforms ACCESSION; not --accession.
+Form: ACCESSION; not --accession.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
 - `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
@@ -4458,7 +4458,7 @@ Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
-Form: protein domains ACCESSION; not --accession.
+Form: ACCESSION; not --accession.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
 - `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
@@ -4519,7 +4519,7 @@ Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
-Form: protein complexes ACCESSION; not --accession.
+Form: ACCESSION; not --accession.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
 - `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
@@ -4582,7 +4582,7 @@ Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
-Form: protein complex-members ACCESSION; not --accession.
+Form: ACCESSION; not --accession.
 - `--complex`: Exact complex whose source participants contain the anchor. Value form: string; example: --complex=CPX-715.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset=1.
@@ -4643,7 +4643,7 @@ Options apply to every listed source unless noted.
 Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
-Form: protein structures ACCESSION; not --accession.
+Form: ACCESSION; not --accession.
 - `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
 - `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
 - `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
@@ -4693,7 +4693,7 @@ Options:
 Get a source protein sequence. Sources: uniprot.
 
 - `isoform`: Exact isoform or base accession; no canonical suffix is synthesized.
-Form: protein sequence ISOFORM; not --isoform.
+Form: ISOFORM; not --isoform.
 
 ## biomcp pathway
 
@@ -4995,10 +4995,10 @@ Options apply to every listed source unless noted.
 Paging: --offset.
 
 - `file`: Exact file name from the supplements section.
-Form: article supplement INPUT FILE; not --file.
+Form: INPUT FILE; not --file.
 - `--find`: Exact case-insensitive needle. Value form: string; example: --find F1761I.
 - `input`: PubMed or PMC identity.
-Form: article supplement INPUT FILE; not --input.
+Form: INPUT FILE; not --input.
 - `--offset`: Matching-row or text-fragment offset. Value form: integer; example: --offset 3.
 - `--replace`: Replace an existing destination only when explicitly requested with save. Value form: boolean; example: --replace.
 - `--rows`: Inclusive original row range. Value form: string; example: --rows 84-86.
@@ -5060,7 +5060,7 @@ Save a research article PDF. Sources: semantic-scholar.
 Options apply to every listed source unless noted.
 
 - `input`: Article identity.
-Form: article pdf INPUT; not --input.
+Form: INPUT; not --input.
 - `--replace`: Replace an existing file only when explicitly requested. Value form: boolean; example: --replace.
 - `--save`: Destination file or existing folder. Value form: string; example: --save owned.pdf.
 
@@ -5132,7 +5132,7 @@ Paging: --offset.
 
 - `--find`: Case-insensitive exact text to find. Value form: string; example: --find AXIN2.
 - `input`: PubMed or PMC identity. DOI selectors are not accepted by the reader.
-Form: article text INPUT; not --input.
+Form: INPUT; not --input.
 - `--offset`: Number of matching rows already returned. Value form: integer; example: --offset 0.
 - `--part`: One-based body part. Bare PMIDs start at 1. Other IDs default to the abstract card. Value form: integer; example: --part 1.
 - `--replace`: Replace an existing destination only when explicitly requested with save. Value form: boolean; example: --replace.
@@ -5203,7 +5203,7 @@ Paging: --limit and --offset.
 - `--limit`: Maximum papers on one page. Value form: integer; example: --limit 1.
 - `--offset`: Number of pool items to skip. Value form: integer; example: --offset 0.
 - `pmid`: PMID, PMC or DOI; iCite accepts only a PMID.
-Form: article citations PMID; not --pmid.
+Form: PMID; not --pmid.
 - `--pool`: Fixed snapshot from an earlier page. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 - `--source`: Graph source; iCite remains the default.
 
@@ -5273,7 +5273,7 @@ Paging: --limit and --offset.
 - `--limit`: Maximum papers on one page. Value form: integer; example: --limit 1.
 - `--offset`: Number of pool items to skip. Value form: integer; example: --offset 112.
 - `pmid`: PMID, PMC or DOI; iCite accepts only a PMID.
-Form: article references PMID; not --pmid.
+Form: PMID; not --pmid.
 - `--pool`: Fixed snapshot from an earlier page. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 - `--source`: Graph source; iCite remains the default.
 
@@ -5343,9 +5343,9 @@ Options apply to every listed source unless noted.
 Paging: --offset.
 
 - `cited`: Cited PMID, PMC identity or DOI.
-Form: article citation-evidence CITING CITED; not --cited.
+Form: CITING CITED; not --cited.
 - `citing`: Citing PMID, PMC identity or DOI.
-Form: article citation-evidence CITING CITED; not --citing.
+Form: CITING CITED; not --citing.
 - `--fulltext`: Include the citing paper's own explicit reference paragraphs. Value form: boolean; example: --fulltext.
 - `--offset`: Context fragment position returned by the advancing step. Value form: integer; example: --offset 0.
 - `--paragraph-offset`: Full-text fragment position returned by the advancing step. Value form: integer; example: --paragraph-offset 0.
@@ -5413,7 +5413,7 @@ Paging: --limit and --offset.
 - `--offset`: Number of stored recommendations to skip. Value form: integer; example: --offset 1.
 - `--pool`: Fixed recommendation pool. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 - `seeds`: One to ten positive paper identities.
-Form: article recommendations SEEDS...; not --seeds.
+Form: SEEDS...; not --seeds.
 
 ## biomcp trial
 

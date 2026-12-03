@@ -231,8 +231,12 @@ fn usage_form(command: &HelpCommand) -> String {
         .filter_map(|argument| Some((argument.position?, argument)))
         .collect::<Vec<_>>();
     positional.sort_by_key(|(position, _)| *position);
-    command
-        .command
+    // The command field and examples already name the article and protein subcommands.
+    let words = match command.command.first().map(String::as_str) {
+        Some("article" | "protein") => &[],
+        _ => command.command.as_slice(),
+    };
+    words
         .iter()
         .cloned()
         .chain(positional.into_iter().map(|(_, argument)| {
