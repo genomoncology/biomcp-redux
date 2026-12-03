@@ -1,5 +1,5 @@
-ctgov		ok
-hgnc		ok
-oncokb		skipped	disabled
-clinvar		ok
-pubmed		ok
+ctgov	attribution	ok
+hgnc	open	ok
+oncokb	licensed	skipped	disabled
+clinvar	open	ok
+pubmed	open	ok
