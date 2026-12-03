@@ -7,6 +7,7 @@ steps:
     exit: 0
     expect:
       /status: partial
+      /incomplete/*/at: {includes: /result/header/name_resolution/reason}
       /sources/0/count: 100
       /sources/0/retrieved_count: 100
       /result/header/id: LATETHERAPYAAA-UHFFFAOYSA-N

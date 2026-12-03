@@ -310,7 +310,16 @@ fn chosen_name(
             })
             .collect(),
     };
-    annotate(&mut out.body, resolution);
+    if annotate(&mut out.body, resolution)
+        && mychem.is_some_and(|choice| choice.unsettled && choice.reason.is_some())
+    {
+        let at = if matches!(out.body, ReplyData::DrugCard { .. }) {
+            biodata::text!("/result/header/name_resolution/reason")
+        } else {
+            biodata::text!("/result/identity/name_resolution/reason")
+        };
+        status::missing(&mut out, at, Source::Mychem, None);
+    }
     carry(discovery, &mut out);
     out
 }
@@ -331,7 +340,7 @@ pub(in crate::drug) fn carry(discovery: &Outcome, out: &mut Outcome) {
     }
 }
 
-fn annotate(body: &mut ReplyData, resolution: DrugNameResolution) {
+fn annotate(body: &mut ReplyData, resolution: DrugNameResolution) -> bool {
     let header = match body {
         ReplyData::DrugCard {
             body: Some(body), ..
@@ -360,9 +369,10 @@ fn annotate(body: &mut ReplyData, resolution: DrugNameResolution) {
         ReplyData::DrugXrefs {
             body: Some(body), ..
         } => &mut body.identity,
-        _ => return,
+        _ => return false,
     };
     header.name_resolution = Some(resolution);
+    true
 }
 
 pub(in crate::drug) fn within<'a>(cx: &Ctx<'a>, budget: std::time::Duration) -> Ctx<'a> {
