@@ -41,11 +41,11 @@ Drugs@FDA lists application NDA220910 for RASONQUE tablets, with an original app
 
 ## 3. Read the label
 
-The openFDA label source knows the drug by its brand name:
+Search the openFDA label source by the generic and brand names:
 
-<Example id="blog-dara-label" />
+<Example id="blog-dara-label" status="complete" />
 
-The search for `daraxonrasib` is `absent`, and the search for `RASONQUE` finds the label. Each source matches names its own way, so an empty reply describes one source and one spelling. The last lines are the label's own first sentence under its indications heading, wrapped at 80 characters by `fold`, as openFDA serves it. BioMCP returns label text unchanged and does not summarize it.
+The first line reports the search outcome and row count for `daraxonrasib`. The brand-name search gives the label set ID. The final command reads the indications section for that set ID.
 
 ## Continue in part 2
 

@@ -55,7 +55,7 @@
   answer: |
     Use `--intervention` with the drug name: `biomcp search trial --intervention sotorasib --status RECRUITING`. This BioMCP 1.0 run returns recruiting trials whose registered interventions or text match sotorasib.
   why: |
-    `--intervention` sends literal text to the registry's intervention search. BioMCP adds no aliases, so search the brand name and code names too, such as an AMG number, when you need them.
+    `--intervention` searches the registry's intervention field. When BioMCP identifies one drug, it can include a bounded set of other names from drug sources. The reply lists the names searched. Use `--exact-term` to keep the typed text.
   limits: |
     The registry decides what matches. A trial can mention the drug in another role, such as a diagnostic study about the same mutation. Read each record before reporting it.
   explain:

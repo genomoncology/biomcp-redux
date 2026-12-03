@@ -14,7 +14,7 @@ BioMCP <Fact k="version" /> is a command line tool and MCP server for biomedical
 ## Requirements
 
 - BioMCP installed. No key is needed.
-- The DDInter bundle: run `biomcp sync ddinter` once. Before the sync the reply is `failed`, the source's state is `syncing`, the exit code is 4, and `next` names the sync. [Local data](/local-data/#bundle-sizes) shows its size.
+- DDInter reads a local bundle. A live first read can download it. If the download fails, the source reports `failed` with a reason and can offer `biomcp sync ddinter` as the next step.
 
 ## List the partners
 

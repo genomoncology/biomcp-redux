@@ -26,7 +26,7 @@ BioMCP <Fact k="version" />, the command-line tool and MCP server for biomedical
 
 [mychem](/sources/mychem/), [chembl](/sources/chembl/), [opentargets](/sources/opentargets/), [civic](/sources/civic/), [openfda-label](/sources/openfda/), [drugsfda](/sources/drugsfda/), [ema](/sources/ema/), [who-pq](/sources/who-prequalification/), [ddinter](/sources/ddinter/).
 
-`ema`, `who-pq` and `ddinter` read local bundles. Run `biomcp sync ema`, `biomcp sync who-pq` or `biomcp sync ddinter` once before the first read; before the sync the source's state is `syncing` and the exit code is 4. [Local data](/local-data/) lists the bundle sizes.
+`ema`, `who-pq` and `ddinter` read local bundles. A live first read can download a missing bundle. If it fails, read the source reason and follow the sync command in `next` when offered. See [local data](/local-data/).
 
 ## Example
 

@@ -21,7 +21,7 @@ Search openFDA labels by brand name, then read the label card. Its `next` list n
 
 <Example id="drug-label" />
 
-The first line is the label's set ID, its name and the identity level `spl_set`. The default search tries exact brand and generic fields first. To include a bounded set of source-stated aliases, add `--expand-drug-names`, for example `biomcp search drug apixaban --source openfda-label --expand-drug-names`. The reply lists the names searched and any lookup uncertainty. Follow the returned page commands unchanged to keep the same names and matching tier. An `--indication` phrase stays literal.
+The first line gives the label set ID, its name and the identity level `spl_set`. The name search tries the supplied name and can use other source-listed names automatically. `--exact-term` keeps the search to the typed name. The source notice explains what was searched. An `--indication` phrase is matched as written.
 
 ## 2. Read one heading
 

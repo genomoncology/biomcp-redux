@@ -32,7 +32,7 @@ The first row shows the native total for the literal vemurafenib search. Each fi
 | `--reaction TERM` | A MedDRA reaction term, matched as a phrase |
 | `--received-from DATE --received-to DATE` | The date the FDA first received the report, inclusive, `YYYY-MM-DD` |
 
-FAERS searches drug names as written by default. Pass `--drug` once per spelling to search several literal names together. Add `--expand-drug-names` to include a bounded set of source-stated aliases, for example `biomcp search adverse-event --source faers --drug vemurafenib --expand-drug-names --limit 1`. The reply lists the spellings searched and any lookup uncertainty. The count is the native total for their union. Follow the returned page commands unchanged to keep the same alias selection.
+FAERS includes other names for a drug by default when it can identify it. Use `--exact-term` to search only the names you supply. Repeat `--drug` to send several names. Read the source notice for the names searched and any uncertainty, then keep the returned page arguments to preserve that selection.
 
 ## 2. List report IDs
 
@@ -48,7 +48,7 @@ The first count is in the thousands, and each filtered count is smaller than it.
 
 ## If it fails
 
-- The status is `absent` and the total is 0: FAERS has no report under that spelling. Try the brand name or the active ingredient. Zero reports under one name is not a safety finding.
+- A search can finish with zero rows. Check the source outcome and the names searched before reporting a count.
 - A source shows `rate-limited`: openFDA limits keyless requests. Wait, or set an openFDA key.
 - Medical device reports are in MAUDE, not FAERS: add `--source maude`. [Search adverse event reports](/drugs-and-safety/adverse-events/) covers MAUDE and VAERS.
 

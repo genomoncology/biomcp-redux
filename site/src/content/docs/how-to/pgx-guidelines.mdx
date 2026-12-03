@@ -17,7 +17,7 @@ Every row on this page is CPIC's published statement. BioMCP calculates no pheno
 
 - BioMCP installed; see [install](/getting-started/installation/).
 - A network that reaches the CPIC API. No key is needed.
-- CPIC is in the `noncommercial` use group; see [data sources](/sources/#use-groups).
+- CPIC is in the `open` use group; see [data sources](/sources/#use-groups).
 
 ## 1. List the gene-drug pairs
 
@@ -25,7 +25,7 @@ Every row on this page is CPIC's published statement. BioMCP calculates no pheno
 
 <Example id="task-pgx-pairs" />
 
-CPIC sends no total, so the first line counts the rows returned under `--limit 50`, the most one page holds. `more pages: false` means `next` offers no further page, so the count is every pair CPIC lists for CYP2C19. The second column is the CPIC level and the third the ClinPGx level, both as CPIC publishes them. `--cpic-level A` asks CPIC for one level directly, and compound levels such as `B/C` match as written.
+CPIC sends no total, so the first line counts the rows returned under `--limit 50`. The command accepts up to 100 rows per page. `more pages: false` means `next` offers no further page, so the count is every pair CPIC lists for CYP2C19. The second column is the CPIC level and the third the ClinPGx level, both as CPIC publishes them. `--cpic-level A` asks CPIC for one level directly, and compound levels such as `B/C` match as written.
 
 ## 2. List the guidelines
 
@@ -51,7 +51,7 @@ Step 1 lists clopidogrel at level A, and step 3 returns one row for `*2/*2`.
 
 - `usage.arguments`: `search pgx` and `get pgx` both need `--source`, and `--gene` takes the exact symbol, such as `CYP2C19`.
 - An empty diplotype result: the diplotype is not in CPIC's table as written. Check the star-allele spelling and the order CPIC uses.
-- The source is skipped: CPIC is `noncommercial`, and `--disable-sources noncommercial` or your `config.json` turns it off.
+- If CPIC is skipped, check whether `--disable-sources cpic` or your configuration excludes it.
 
 ## Limits
 

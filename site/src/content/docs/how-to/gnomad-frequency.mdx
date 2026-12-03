@@ -26,11 +26,11 @@ rs7903146 names two changes, `C>T` and `C>G`. The registry resolves the `C>T` de
 
 ## 2. Read the counts
 
-<Example id="task-gnomad-counts" />
+<Example id="task-gnomad-counts" status="complete" />
 
 `ac` is the number of times gnomAD observed the allele, and `an` is the number of alleles it examined, both for release 4.1.0. Exome and genome counts stay separate; here only genomes hold the allele, so `exome` is null. BioMCP does not compute a frequency. Divide `ac` by `an` yourself: 41622 / 151914 is about 0.27.
 
-The status is `partial` because the allele registry sent fields BioMCP could not check; the reply's `problems` list names them. The counts come from gnomAD unchanged.
+The counts come from gnomAD. The reply gives the dataset release and separates genome and exome counts.
 
 ## 3. Read the ancestry groups
 

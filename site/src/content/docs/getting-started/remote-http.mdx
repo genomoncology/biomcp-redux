@@ -28,7 +28,7 @@ The server prints the address it listens on as one JSON line. The example below 
 
 <Example id="server-mcp-http" />
 
-The server answers `initialize` with protocol version 2025-11-25. Every later request must carry the `MCP-Protocol-Version` header with a version the server supports: 2026-07-28 or 2025-11-25. Any other version gets JSON-RPC error -32022, and the error names the supported versions. The server refuses requests from browser origins with HTTP 403.
+This session negotiates 2025-06-18. The HTTP server supports 2026-07-28, 2025-11-25, 2025-06-18 and 2025-03-26. Revision 2024-11-05 is available over stdio. Send the negotiated revision in the `MCP-Protocol-Version` header. Without a header, initialization uses the requested legacy revision and later calls default to 2025-03-26. Unsupported headers receive HTTP 400. Browser-origin requests receive HTTP 403.
 
 ## 2. Check health
 
@@ -46,9 +46,9 @@ biomcp serve --http 0.0.0.0:8080 --allow-host biomcp.internal.example
 
 Without one, the server refuses to start with exit code 2:
 
-<Example id="server-refuse" />
+<Example id="server-refuse" status="usage" />
 
-It prints no message; the exit code is the only sign. The allowed-host list checks the `Host` header. It is not authentication.
+The CLI writes a message to standard error and a JSON usage reply to standard output. The allowed-host list checks the `Host` header.
 
 The `Host` header must match a name on the list exactly. A server that allows only `localhost` refuses a request addressed to `127.0.0.1` with HTTP 403:
 

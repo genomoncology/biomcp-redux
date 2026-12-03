@@ -43,13 +43,13 @@
   answer: |
     Run `biomcp get variant RSID`. An rsID can name several alternate alleles, so BioMCP returns one candidate per allele, each with its gene, its other identifiers and its genomic HGVS. This BioMCP 1.0 run shows the three alleles MyVariant.info records for rs113488022 in BRAF.
   why: |
-    dbSNP rsIDs name a position and can cover more than one change. BioMCP keeps every source candidate and does not pick one. The candidate whose ClinVar ID is `clinvar:13961` is the A>T change that encodes BRAF V600E; its `next` command reads it with `--build GRCh37`.
+    dbSNP rsIDs name a position and can cover more than one change. BioMCP keeps every source candidate and does not pick one. The candidate whose ClinVar ID is `clinvar:13961` is the A>T change that encodes BRAF V600E; Its chromosome position in the reply is on GRCh38.
   limits: |
-    The HGVS here is on the build MyVariant.info used, GRCh37. `biomcp variant normalize` converts it. An rsID absent from MyVariant.info returns no candidates, which is not proof it does not exist.
+    This reply reports genomic HGVS on GRCh38. Check each representation’s build before using a coordinate elsewhere. An rsID absent from MyVariant.info returns no candidates, which is not proof it does not exist.
   explain:
-    ids: "The identifiers of one candidate allele: the rsID, and a ClinVar ID when ClinVar has the allele."
+    ids: "The identifiers of one candidate allele: the rsID, a ClinGen allele ID when available, and a separate ClinVar ID when ClinVar has the allele."
     genes: "The gene the allele lies in."
-    hgvs: "The allele's genomic HGVS on GRCh37 (chr7)."
+    hgvs: "The allele's genomic HGVS on GRCh38 (chr7)."
 - id: civic-evidence
   question: How do I find CIViC evidence for a variant?
   source: product

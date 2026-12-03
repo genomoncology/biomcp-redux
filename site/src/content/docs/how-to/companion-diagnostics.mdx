@@ -34,7 +34,7 @@ A live search can fetch a missing copy. Use explicit sync if that first fetch fa
 
 The first line counts the matching FDA rows. The same device appears once for each drug and indication it covers: the therascreen KRAS RGQ PCR Kit appears with cetuximab, panitumumab, sotorasib and adagrasib. The drug column carries the drug's NDA or BLA number, which [`get drug NDA... --source drugsfda`](/drugs-and-safety/#3-read-the-fda-approval-record) reads.
 
-The reply's status is `partial`. The list has a second table, of tests for a group of drugs, and `--biomarker` cannot read that table. The source state is `ok` with reason `unsupported`, and `problems` names the field `table_1.biomarker`.
+The biomarker filter covers the individual-device table. The group table has no biomarker field, so it is outside this search.
 
 ## 3. Count every row that names the biomarker
 
