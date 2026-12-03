@@ -50,13 +50,9 @@ impl PaperSummary {
                 ids.pmc
                     .as_ref()
                     .and_then(Field::as_ref)
-                    .is_some_and(|value| {
-                        if value.starts_with("PMC") {
-                            value == id.as_str()
-                        } else {
-                            id.as_str().strip_prefix("PMC") == Some(value.as_str())
-                        }
-                    })
+                    .and_then(|value| super::search::parse_pmcid(value).ok())
+                    .as_ref()
+                    == Some(id)
             }
             ArticleInput::Doi(id) => ids
                 .doi
