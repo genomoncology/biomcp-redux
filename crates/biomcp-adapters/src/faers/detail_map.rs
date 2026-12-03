@@ -50,9 +50,12 @@ pub(super) fn report(r: raw::Report) -> crate::Mapped<super::positions::Report> 
     let value = FaersReport {
         report_id: r.safetyreportid,
         report_version: problems.field("safetyreportversion", r.safetyreportversion),
-        received: received_text
-            .as_deref()
-            .and_then(|value| super::received_date(value, received_format.as_deref())),
+        received: problems.optional(
+            "receivedate",
+            received_text
+                .as_deref()
+                .map(|value| super::first_received_date(value, received_format.as_deref())),
+        ),
         received_text,
         received_format,
         receipt_date: problems.field("receiptdate", r.receiptdate),

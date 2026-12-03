@@ -84,8 +84,7 @@ pub struct Trial {
     /// Shared protocol indexed by NCI identity.
     pub protocol: biodata::TrialCard,
     nct_id: NctId,
-    phase: Option<biomcp_types::NciTrialPhase>,
-    brief_summary: Option<Box<str>>,
+    native: trial_protocol::NativeCard,
     diseases: Vec<NciDisease>,
     biomarkers: Option<crate::raw::Field<Vec<crate::raw::Field<trial_biomarker::Biomarker>>>>,
     sites: Option<crate::raw::Field<Vec<crate::raw::Field<sites::Site>>>>,
@@ -138,22 +137,15 @@ impl Trial {
         NciTrial {
             nci_id: self.protocol.id.id.clone(),
             nct_id: self.nct_id,
-            brief_title: self
-                .protocol
-                .title
-                .as_deref()
-                .and_then(|text| Text::new(text).ok()),
-            current_trial_status: self
-                .protocol
-                .status
-                .as_deref()
-                .and_then(|text| Text::new(text).ok()),
-            phase: self.phase.clone(),
+            brief_title: self.native.title.clone(),
+            current_trial_status: self.native.status.clone(),
+            phase: self.native.phase.clone(),
             matched_biomarkers: Box::default(),
             matched_site: None,
             matching_sites: None,
             brief_summary: if summary {
-                self.brief_summary
+                self.native
+                    .summary
                     .as_ref()
                     .map(|s| biomcp_types::NciTextPage {
                         continuation: None,
@@ -185,7 +177,7 @@ impl Trial {
             problems: self.problems,
             card,
             protocol: self.protocol,
-            summary: self.brief_summary,
+            summary: self.native.summary,
             diseases: self.diseases.into(),
             eligibility: self.eligibility,
             outcomes: self.outcome_measures,

@@ -31,14 +31,13 @@ impl From<raw::Trial> for Trial {
             .map(|v| outcome(v, &mut p))
             .collect();
         let arms = arms(row.arms.take(), &mut p, &mut refusals);
-        let (protocol, phase, brief_summary) =
-            super::trial_protocol::protocol(&mut row, &mut p, &diseases, &arms);
+        let native = super::trial_protocol::NativeCard::read(&mut row, &mut p);
+        let protocol = super::trial_protocol::protocol(&row, &native, &mut p, &diseases, &arms);
         Self {
             refusals,
             protocol,
             nct_id: row.nct_id,
-            phase,
-            brief_summary,
+            native,
             diseases,
             eligibility,
             arms,

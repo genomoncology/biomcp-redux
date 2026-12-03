@@ -90,7 +90,7 @@ impl Protocol {
             problems.required_checked_native_text("overallStatus", status.overall_status);
         let lifecycle_status = native_status.as_deref().and_then(|raw| {
             problems
-                .required("overallStatus", raw.parse::<TrialStatus>().ok())
+                .optional("overallStatus", Some(raw.parse::<TrialStatus>()))
                 .map(Into::into)
         });
         TrialCard {

@@ -84,7 +84,7 @@ pub(super) fn check(
         .filter(|path| {
             let mut candidate = body.clone();
             remove(&mut candidate, path);
-            project(candidate).ok().as_ref() == Some(&original)
+            matches!(project(candidate), Ok(projected) if projected == original)
         })
         .map(|path| pointer(&path))
         .collect();

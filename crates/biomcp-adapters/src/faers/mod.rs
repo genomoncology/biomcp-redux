@@ -39,17 +39,25 @@ pub(crate) mod decl;
 
 // openFDA publishes year-first dates and 102 for day precision.
 // https://open.fda.gov/fields/drugevent_reference.pdf
-fn received_date(value: &str, format: Option<&str>) -> Option<biodata::PartialDate> {
+fn first_received_date(
+    value: &str,
+    format: Option<&str>,
+) -> Result<biodata::PartialDate, biomcp_fetch::BadReply> {
+    use biomcp_fetch::BadReply;
     let compact = value.bytes().all(|byte| byte.is_ascii_digit());
     match format {
         Some("102") if compact && value.len() == 8 => {}
-        Some(_) => return None,
+        Some(_) => return Err(BadReply),
         None => {}
     }
     if compact && matches!(value.len(), 4 | 6 | 8) {
-        crate::source_date::named_date(value.get(..4)?, value.get(4..6), value.get(6..8)).ok()
+        crate::source_date::named_date(
+            value.get(..4).ok_or(BadReply)?,
+            value.get(4..6),
+            value.get(6..8),
+        )
     } else {
-        value.parse().ok()
+        value.parse().map_err(|_| BadReply)
     }
 }
 

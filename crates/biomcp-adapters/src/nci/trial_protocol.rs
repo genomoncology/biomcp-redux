@@ -3,26 +3,44 @@ use crate::{
     mapped::Problems,
     registry::records::{RecordKind, record_url},
 };
-use biodata::{Identifier, Markdown, TrialCard, TrialLifecycleStatus, TrialPhase};
+use biodata::{Identifier, Markdown, Text, TrialCard, TrialLifecycleStatus, TrialPhase};
 use biomcp_types::{NciArmRecord, NciDisease, NciStatusFilter, NciTrialPhase, Source};
 
+#[derive(Debug)]
+pub(super) struct NativeCard {
+    pub(super) title: Option<Text>,
+    pub(super) status: Option<Text>,
+    pub(super) phase: Option<NciTrialPhase>,
+    pub(super) summary: Option<Box<str>>,
+}
+impl NativeCard {
+    pub(super) fn read(row: &mut super::trial_raw::Trial, problems: &mut Problems) -> Self {
+        Self {
+            title: problems.source_field("brief_title", row.brief_title.take()),
+            status: problems.field("current_trial_status", row.current_trial_status.take()),
+            phase: problems.field("phase", row.phase.take()),
+            summary: problems.field("brief_summary", row.brief_summary.take()),
+        }
+    }
+}
+
 pub(super) fn protocol(
-    row: &mut super::trial_raw::Trial,
-    p: &mut Problems,
+    row: &super::trial_raw::Trial,
+    native: &NativeCard,
+    problems: &mut Problems,
     diseases: &[NciDisease],
     arms: &[NciArmRecord],
-) -> (TrialCard, Option<NciTrialPhase>, Option<Box<str>>) {
-    let title = p.source_field("brief_title", row.brief_title.take());
-    let status = p.field("current_trial_status", row.current_trial_status.take());
-    let phase = p.field("phase", row.phase.take());
-    let summary = p.field("brief_summary", row.brief_summary.take());
-    let card = TrialCard {
+) -> TrialCard {
+    TrialCard {
         id: Identifier::new(biodata::text!("nci"), row.nci_id.clone()),
         secondary_ids: Box::new([row.nct_id.into()]),
-        title: title.map(|text| text.as_str().into()),
-        status: status.as_ref().map(|text| text.as_str().into()),
-        lifecycle_status: status.as_ref().and_then(|text| lifecycle(text.as_str())),
-        phases: phases(phase.as_ref()).into(),
+        title: native.title.as_ref().map(|text| text.as_str().into()),
+        status: native.status.as_ref().map(|text| text.as_str().into()),
+        lifecycle_status: native
+            .status
+            .as_ref()
+            .and_then(|text| lifecycle(text.as_str())),
+        phases: phases(native.phase.as_ref()).into(),
         study_type: None,
         conditions: diseases
             .iter()
@@ -43,29 +61,35 @@ pub(super) fn protocol(
         completion: None,
         updated: None,
         updated_kind: None,
-        brief_summary: summary.as_deref().and_then(|text| Markdown::new(text).ok()),
+        brief_summary: problems.optional(
+            "brief_summary",
+            native.summary.as_deref().map(Markdown::new),
+        ),
         url: record_url(Source::Nci, RecordKind::Trial, row.nci_id.as_str())
             .unwrap_or_default()
             .into(),
-    };
-    (card, phase, summary)
+    }
 }
 
 // NCI publishes the shared lifecycle equivalents for its CTEP labels.
 // https://dctd.cancer.gov/research/ctep-trials/trial-development/trial-status-information.pdf
 fn lifecycle(native: &str) -> Option<TrialLifecycleStatus> {
-    match native.parse::<NciStatusFilter>().ok()? {
-        NciStatusFilter::Active => Some(TrialLifecycleStatus::Recruiting),
-        NciStatusFilter::ClosedToAccrual
-        | NciStatusFilter::ClosedToAccrualAndIntervention
-        | NciStatusFilter::Complete => Some(TrialLifecycleStatus::ActiveNotRecruiting),
-        NciStatusFilter::TemporarilyClosedToAccrual
-        | NciStatusFilter::TemporarilyClosedToAccrualAndIntervention => {
-            Some(TrialLifecycleStatus::Suspended)
+    match native.parse::<NciStatusFilter>() {
+        Ok(NciStatusFilter::Active) => Some(TrialLifecycleStatus::Recruiting),
+        Ok(
+            NciStatusFilter::ClosedToAccrual
+            | NciStatusFilter::ClosedToAccrualAndIntervention
+            | NciStatusFilter::Complete,
+        ) => Some(TrialLifecycleStatus::ActiveNotRecruiting),
+        Ok(
+            NciStatusFilter::TemporarilyClosedToAccrual
+            | NciStatusFilter::TemporarilyClosedToAccrualAndIntervention,
+        ) => Some(TrialLifecycleStatus::Suspended),
+        Ok(NciStatusFilter::AdministrativelyComplete) => Some(TrialLifecycleStatus::Terminated),
+        Ok(NciStatusFilter::EnrollingByInvitation) => {
+            Some(TrialLifecycleStatus::EnrollingByInvitation)
         }
-        NciStatusFilter::AdministrativelyComplete => Some(TrialLifecycleStatus::Terminated),
-        NciStatusFilter::EnrollingByInvitation => Some(TrialLifecycleStatus::EnrollingByInvitation),
-        NciStatusFilter::Withdrawn => Some(TrialLifecycleStatus::Withdrawn),
+        Ok(NciStatusFilter::Withdrawn) => Some(TrialLifecycleStatus::Withdrawn),
         _ => None,
     }
 }
