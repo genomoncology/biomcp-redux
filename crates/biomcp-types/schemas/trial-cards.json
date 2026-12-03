@@ -97,6 +97,25 @@
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
       "type": "string"
     },
+    "Reply_Identifier_Text": {
+      "description": "An authority and its unchanged native identifier; unknown means the authority was not stated.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Native identifier value, with its original scalar type and precision."
+        },
+        "namespace": {
+          "$ref": "#/$defs/Reply_IdentifierNamespace",
+          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+        }
+      },
+      "required": [
+        "namespace",
+        "id"
+      ],
+      "type": "object",
+      "x-identifier": true
+    },
     "Reply_Incomplete": {
       "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
       "properties": {
@@ -3238,6 +3257,26 @@
       ],
       "type": "object"
     },
+    "Reply_TrialLifecycleStatus": {
+      "description": "Registry-independent lifecycle status.",
+      "enum": [
+        "active_not_recruiting",
+        "completed",
+        "enrolling_by_invitation",
+        "not_yet_recruiting",
+        "recruiting",
+        "suspended",
+        "terminated",
+        "withdrawn",
+        "available",
+        "no_longer_available",
+        "temporarily_not_available",
+        "approved_for_marketing",
+        "withheld",
+        "unknown"
+      ],
+      "type": "string"
+    },
     "Reply_TrialLocation": {
       "description": "One source site, kept whole during pagination.",
       "properties": {
@@ -3486,6 +3525,10 @@
           ],
           "description": "Registry enrollment, absent when the record carries no usable count."
         },
+        "id": {
+          "$ref": "#/$defs/Reply_Identifier_Text",
+          "description": "Primary identifier in the publisher's registry."
+        },
         "interventions": {
           "description": "All registered intervention names.",
           "items": {
@@ -3493,9 +3536,20 @@
           },
           "type": "array"
         },
+        "lifecycle_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialLifecycleStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Shared status when the registry's value has a supported equivalent."
+        },
         "nct_id": {
           "$ref": "#/$defs/Reply_NctId",
-          "description": "Exact registry identity."
+          "description": "Canonical ClinicalTrials.gov identity used by this reply's continuations."
         },
         "phases": {
           "description": "Source phases without inferred defaults.",
@@ -3526,6 +3580,13 @@
           ],
           "description": "First public posting date, distinct from submission and update dates."
         },
+        "secondary_ids": {
+          "description": "Additional identifiers in source order, including registry cross-references.",
+          "items": {
+            "$ref": "#/$defs/Reply_Identifier_Text"
+          },
+          "type": "array"
+        },
         "sponsor": {
           "description": "Lead sponsor as registered.",
           "type": [
@@ -3545,15 +3606,11 @@
           "description": "Source start date, when present."
         },
         "status": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_TrialStatus"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source overall status, absent when missing or rejected."
+          "description": "Exact overall status spelling reported by the registry.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "study_type": {
           "anyOf": [
@@ -3610,6 +3667,7 @@
       },
       "required": [
         "nct_id",
+        "id",
         "url"
       ],
       "type": "object"
@@ -4777,26 +4835,6 @@
       "enum": [
         "ctgov",
         "nci"
-      ],
-      "type": "string"
-    },
-    "Reply_TrialStatus": {
-      "description": "Publisher Status enum for OverallStatus from\n<https://clinicaltrials.gov/api/v2/studies/enums>.",
-      "enum": [
-        "ACTIVE_NOT_RECRUITING",
-        "COMPLETED",
-        "ENROLLING_BY_INVITATION",
-        "NOT_YET_RECRUITING",
-        "RECRUITING",
-        "SUSPENDED",
-        "TERMINATED",
-        "WITHDRAWN",
-        "AVAILABLE",
-        "NO_LONGER_AVAILABLE",
-        "TEMPORARILY_NOT_AVAILABLE",
-        "APPROVED_FOR_MARKETING",
-        "WITHHELD",
-        "UNKNOWN"
       ],
       "type": "string"
     },

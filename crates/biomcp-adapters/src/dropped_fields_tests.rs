@@ -142,7 +142,7 @@ fn recorded_nci_fields() -> Result<(), Box<dyn std::error::Error>> {
 fn recorded_faers_fields() -> Result<(), Box<dyn std::error::Error>> {
     let body = recorded_body(
         include_str!(
-            "../../../tests/replies/adverse-event/faers-recorded-labels/faers/df82d5e9e15361c3ba9b687580b85962fcbf0e69b971da71d3a91813763d7adf.json"
+            "../../../tests/replies/adverse-event/faers-recorded-labels/faers/df82d5e9e15361c3af7d4441e80b1c12912d49210b1b005f8820c4d86b353d01.json"
         ),
         "/results/0",
     )?;
