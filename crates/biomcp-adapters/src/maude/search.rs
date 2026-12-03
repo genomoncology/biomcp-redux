@@ -11,12 +11,12 @@ pub fn expression(query: &AdverseEventSearch) -> String {
         selectors.push(phrase("device.generic_name", text));
     }
     if let Some(text) = query.manufacturer() {
-        selectors.push(phrase("device.manufacturer_d_name", text));
+        selectors.push(phrase("device.manufacturer", text));
     }
     let codes: Vec<_> = query
         .product_code()
         .iter()
-        .map(|text| phrase("device.device_report_product_code.exact", text))
+        .map(|text| phrase("device.product_code.exact", text))
         .collect();
     match codes.len() {
         0 => (),
@@ -102,14 +102,18 @@ pub fn search(
         metadata,
     })
 }
-pub(super) fn header(row: &biodata::MaudeReport) -> AdverseEventHeader {
+/// Shared search and detail header with the source receipt-date spelling.
+pub fn header(row: &biodata::MaudeReport) -> AdverseEventHeader {
     AdverseEventHeader {
-        id: row.mdr_report_key.clone(),
+        id: row.report_id.clone(),
         source: AdverseEventSource::Maude,
         version: None,
         serious: None,
         serious_label: None,
         event_type: row.event_type.clone(),
-        first_received: row.date_received.clone(),
+        first_received: row
+            .received
+            .as_ref()
+            .map(crate::adverse_event_sources::report_date_text),
     }
 }

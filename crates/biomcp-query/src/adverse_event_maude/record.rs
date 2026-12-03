@@ -16,7 +16,7 @@ struct Saved(
     #[serde(default)] bool,
 );
 fn key(query: &AdverseEventGet) -> Result<Vec<u8>, RequestError> {
-    source_snapshot::key("adverse_event_maude", query.id())
+    source_snapshot::key("adverse_event_maude/2", query.id())
 }
 pub(super) fn load(
     cx: &Ctx<'_>,
@@ -50,7 +50,7 @@ pub(super) fn load(
             ));
             return Ok(None);
         };
-        if saved.0.mdr_report_key != *query.id() || !saved.3.check(&saved.0) {
+        if saved.0.report_id != *query.id() || !saved.3.check(&saved.0) {
             return Err(CacheError::Internal.into());
         }
         (saved, Some(snapshot.clone()))

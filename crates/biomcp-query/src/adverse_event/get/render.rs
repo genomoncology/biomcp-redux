@@ -11,8 +11,7 @@ use biomcp_fetch::RequestError;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     AdverseEventGet, AdverseEventHeader, AdverseEventPatient, AdverseEventReporter,
-    AdverseEventSection as S, AdverseEventSeriousness, AdverseEventSource,
-    AdverseEventUnmappedCode, Request, StepKind,
+    AdverseEventSection as S, AdverseEventSource, AdverseEventUnmappedCode, Request, StepKind,
 };
 mod identifiers;
 mod rows;
@@ -29,13 +28,16 @@ pub(super) fn render(
         .clone()
         .map_or_else(|| q.clone(), |t| q.with_snapshot(t));
     let header = AdverseEventHeader {
-        id: r.safetyreportid.clone(),
+        id: r.report_id.clone(),
         source: AdverseEventSource::Faers,
-        version: r.safetyreportversion.clone(),
+        version: r.report_version.clone(),
         serious: r.serious.clone(),
         serious_label: label(words::SERIOUS_SHORT, r.serious.as_deref()),
         event_type: None,
-        first_received: r.receivedate.clone(),
+        first_received: r
+            .received
+            .as_ref()
+            .map(biomcp_adapters::adverse_event_sources::report_date_text),
     };
     let components = if q.section() == Some(S::Reactions) {
         biomcp_adapters::adverse_event_sources::components::labels(
@@ -131,7 +133,7 @@ fn drugs(
                 && *index < q.section_offset().saturating_add(q.section_limit())
         })
     {
-        if let Some(ids) = &drug.openfda {
+        if let Some(ids) = &drug.identifiers {
             for section in identifiers::available(ids) {
                 if out.next.len() < initial + 3 {
                     section_step(&navigation, section, Some(index), out);
@@ -178,29 +180,13 @@ fn card(
     out.body = (biomcp_types::AdverseEventFaersCard {
         header,
         snapshot,
-        latest_received: r.receiptdate,
-        latest_received_format: r.receiptdateformat,
-        transmitted: r.transmissiondate,
-        transmitted_format: r.transmissiondateformat,
-        first_received_format: r.receivedateformat,
-        seriousness: r.seriousness.map(|native| AdverseEventSeriousness {
-            death_label: label(words::SERIOUSNESS_DEATH, native.death.as_deref()),
-            lifethreatening_label: label(
-                words::SERIOUSNESS_LIFETHREATENING,
-                native.lifethreatening.as_deref(),
-            ),
-            hospitalization_label: label(
-                words::SERIOUSNESS_HOSPITALIZATION,
-                native.hospitalization.as_deref(),
-            ),
-            disabling_label: label(words::SERIOUSNESS_DISABLING, native.disabling.as_deref()),
-            congenitalanomali_label: label(
-                words::SERIOUSNESS_CONGENITALANOMALI,
-                native.congenitalanomali.as_deref(),
-            ),
-            other_label: label(words::SERIOUSNESS_OTHER, native.other.as_deref()),
-            native,
-        }),
+        latest_received: r.latest_received,
+        latest_received_format: r.latest_received_format,
+        transmitted: r.transmitted,
+        transmitted_format: r.transmitted_format,
+        first_received: r.received,
+        first_received_format: r.received_format,
+        seriousness: r.seriousness,
         case_event_date: extras.case_event_date,
         patient: r.patient.map(|native| AdverseEventPatient {
             sex_label: label(PATIENT_SEX, native.sex.as_deref()),
@@ -246,7 +232,6 @@ fn card_unmapped(
     let mut unmapped = Vec::new();
     let sex = r.patient.as_ref().and_then(|p| p.sex.as_deref());
     let qualification = r.reporter.as_ref().and_then(|p| p.qualification.as_deref());
-    let flags = r.seriousness.as_ref();
     for (field, list, code) in [
         ("patient.patientsex", PATIENT_SEX, sex),
         ("patient.patientonsetageunit", AGE_UNIT, age_unit),
@@ -256,38 +241,33 @@ fn card_unmapped(
             qualification,
         ),
         ("serious", words::SERIOUS, serious),
-        (
-            "seriousnessdeath",
-            words::SERIOUSNESS_DEATH,
-            flags.and_then(|n| n.death.as_deref()),
-        ),
-        (
-            "seriousnesslifethreatening",
-            words::SERIOUSNESS_LIFETHREATENING,
-            flags.and_then(|n| n.lifethreatening.as_deref()),
-        ),
-        (
-            "seriousnesshospitalization",
-            words::SERIOUSNESS_HOSPITALIZATION,
-            flags.and_then(|n| n.hospitalization.as_deref()),
-        ),
-        (
-            "seriousnessdisabling",
-            words::SERIOUSNESS_DISABLING,
-            flags.and_then(|n| n.disabling.as_deref()),
-        ),
-        (
-            "seriousnesscongenitalanomali",
-            words::SERIOUSNESS_CONGENITALANOMALI,
-            flags.and_then(|n| n.congenitalanomali.as_deref()),
-        ),
-        (
-            "seriousnessother",
-            words::SERIOUSNESS_OTHER,
-            flags.and_then(|n| n.other.as_deref()),
-        ),
     ] {
         unmapped_code(field, list, code, &mut unmapped);
+    }
+    if let Some(flags) = &r.seriousness {
+        for (field, flag) in [
+            ("seriousnessdeath", flags.death.as_ref()),
+            (
+                "seriousnesslifethreatening",
+                flags.life_threatening.as_ref(),
+            ),
+            ("seriousnesshospitalization", flags.hospitalization.as_ref()),
+            ("seriousnessdisabling", flags.disability.as_ref()),
+            (
+                "seriousnesscongenitalanomali",
+                flags.congenital_anomaly.as_ref(),
+            ),
+            ("seriousnessother", flags.other.as_ref()),
+        ] {
+            if let Some(flag) =
+                flag.filter(|f| f.status() == biodata::FaersSeriousnessStatus::Unrecognized)
+            {
+                unmapped.push(AdverseEventUnmappedCode {
+                    field: field.into(),
+                    code: flag.code().into(),
+                });
+            }
+        }
     }
     unmapped
 }

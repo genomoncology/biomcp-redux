@@ -23,7 +23,7 @@ mod map;
 mod raw;
 mod search;
 pub use get::get;
-pub use search::{expression, search};
+pub use search::{expression, header, search};
 
 mod positions;
 pub use positions::{Positions, Report};

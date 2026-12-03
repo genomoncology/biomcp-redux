@@ -2,7 +2,7 @@ use super::{
     AdverseEventGet, AdverseEventSearch, AdverseEventSection, AdverseEventSource, ReportUnit,
 };
 use crate::{ComponentLabel, ResponseBody};
-use biodata::{ReportId, Text};
+use biodata::{FaersSeriousness, ReportDate, ReportId, Text};
 use serde::{Deserialize, Serialize};
 mod counts;
 mod rows;
@@ -11,8 +11,7 @@ pub use counts::{
 };
 pub use rows::{
     AdverseEventDevice, AdverseEventDrug, AdverseEventIdentityCounts, AdverseEventNarrativeItem,
-    AdverseEventPatient, AdverseEventReaction, AdverseEventReporter, AdverseEventSeriousness,
-    AdverseEventUnmappedCode,
+    AdverseEventPatient, AdverseEventReaction, AdverseEventReporter, AdverseEventUnmappedCode,
 };
 /// Small source report header without a drug title, flattened lists or count buckets.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -132,24 +131,27 @@ pub struct AdverseEventFaersCard {
     /// Opaque checked retained-report snapshot identity.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub snapshot: Option<Text>,
-    /// Native latest_received string; present empty values remain present.
+    /// Source latest received date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub latest_received: Option<Box<str>>,
+    pub latest_received: Option<ReportDate>,
     /// Native latest_received_format string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub latest_received_format: Option<Box<str>>,
-    /// Native transmitted string; present empty values remain present.
+    /// Source transmitted date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub transmitted: Option<Box<str>>,
+    pub transmitted: Option<ReportDate>,
     /// Native transmitted_format string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transmitted_format: Option<Box<str>>,
+    /// Checked first receipt date, or unchanged source text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_received: Option<ReportDate>,
     /// Native first_received_format string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_received_format: Option<Box<str>>,
-    /// Independent source report flags, each labelled; openFDA documents only `1` for each.
+    /// Independent report flags with their native codes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub seriousness: Option<AdverseEventSeriousness>,
+    pub seriousness: Option<FaersSeriousness>,
     /// Unchanged `patient.summary.narrativeincludeclinical`. openFDA fills it with the case event date only; its public FAERS data carries no case narrative.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub case_event_date: Option<Box<str>>,
@@ -180,7 +182,7 @@ pub struct AdverseEventFaersCard {
     pub components: Box<[ComponentLabel]>,
 }
 impl ResponseBody for AdverseEventFaersCard {
-    const SCHEMA: &'static str = "biomcp.adverse-event-faers-card/6";
+    const SCHEMA: &'static str = "biomcp.adverse-event-faers-card/7";
     type Query = AdverseEventGet;
 }
 /// MAUDE card; native device/patient counts remain separate from array lengths.
@@ -195,27 +197,27 @@ pub struct AdverseEventMaudeCard {
     /// Native report_number string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub report_number: Option<Box<str>>,
-    /// Native event_date string; present empty values remain present.
+    /// Source event date date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub event_date: Option<Box<str>>,
-    /// Native received string; present empty values remain present.
+    pub event_date: Option<ReportDate>,
+    /// Source received date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub received: Option<Box<str>>,
-    /// Native report_date string; present empty values remain present.
+    pub received: Option<ReportDate>,
+    /// Source report date date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub report_date: Option<Box<str>>,
-    /// Native date_report string; present empty values remain present.
+    pub report_date: Option<ReportDate>,
+    /// Source reported date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date_report: Option<Box<str>>,
-    /// Native date_report_to_fda string; present empty values remain present.
+    pub reported: Option<ReportDate>,
+    /// Source reported to fda date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date_report_to_fda: Option<Box<str>>,
-    /// Native number_devices_in_event string; present empty values remain present.
+    pub reported_to_fda: Option<ReportDate>,
+    /// Native reported_device_count string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub number_devices_in_event: Option<Box<str>>,
-    /// Native number_patients_in_event string; present empty values remain present.
+    pub reported_device_count: Option<Box<str>>,
+    /// Native reported_patient_count string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub number_patients_in_event: Option<Box<str>>,
+    pub reported_patient_count: Option<Box<str>>,
     /// Actual device-array length.
     pub device_count: u32,
     /// Actual narrative-array length.
@@ -234,7 +236,7 @@ pub struct AdverseEventMaudeCard {
     pub components: Box<[ComponentLabel]>,
 }
 impl ResponseBody for AdverseEventMaudeCard {
-    const SCHEMA: &'static str = "biomcp.adverse-event-maude-card/5";
+    const SCHEMA: &'static str = "biomcp.adverse-event-maude-card/6";
     type Query = AdverseEventGet;
 }
 /// One complete-row page tied to the retained report snapshot.
@@ -280,7 +282,7 @@ section!(
     AdverseEventDrugs,
     AdverseEventDrug,
     drugs,
-    "biomcp.adverse-event-drugs/5"
+    "biomcp.adverse-event-drugs/6"
 );
 section!(
     AdverseEventReactions,
@@ -292,13 +294,13 @@ section!(
     AdverseEventDevices,
     AdverseEventDevice,
     devices,
-    "biomcp.adverse-event-devices/5"
+    "biomcp.adverse-event-devices/6"
 );
 section!(
     AdverseEventNarrative,
     AdverseEventNarrativeItem,
     narrative,
-    "biomcp.adverse-event-narrative/5"
+    "biomcp.adverse-event-narrative/6"
 );
 /// One selected original identifier array, owned by an absolute drug index.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
