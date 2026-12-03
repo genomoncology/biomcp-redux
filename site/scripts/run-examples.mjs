@@ -112,34 +112,54 @@ if (info.version !== site.version) {
 }
 
 // Capture source outcomes retained by example projections, including the health table.
-function sourceReasons(text, id) {
-  const sources = jsonValues(text).flatMap((value) => value?.sources ?? value?.result?.sources ?? (value?.source ? [value] : []));
+function sourceOutcomes(text, id) {
+  const sources = jsonValues(text).flatMap((value) => {
+    if (Array.isArray(value)) return value;
+    return value?.sources ?? value?.result?.sources ?? (value?.source ? [value] : []);
+  });
   if (id === 'health-sample') {
     for (const line of text.trimEnd().split('\n')) {
       const [source, , state, reason] = line.split('\t');
       if (state) sources.push({ source, state, reason });
     }
   }
-  return sources.filter(({ source, reason }) => typeof source === 'string' && reason)
+  return sources.filter((entry) => typeof entry?.source === 'string' && typeof entry.state === 'string');
+}
+
+function sourceReasons(text, id) {
+  return sourceOutcomes(text, id).filter(({ reason }) => reason)
     .map(({ source, reason }) => `${source}:${reason}`).sort();
 }
 
 function checkKeylessPolicy() {
-  const probe = spawnSync(path.join(bin, product.binary), ['--offline', 'health'], {
-    encoding: 'utf8', env: { ...env, XDG_CONFIG_HOME: exactConfig }, timeout: 60000,
-  });
-  if (probe.error || probe.status !== 0) throw new Error('examples: default keyless health probe failed');
-  const outcomes = JSON.parse(probe.stdout).result?.sources;
-  if (!outcomes?.length) throw new Error('examples: default keyless health probe had no sources');
-  const bySource = new Map(outcomes.map(({ source, reason }) => [source, reason]));
+  const policies = new Map();
+  function reasonsFor(exclusions) {
+    if (policies.has(exclusions)) return policies.get(exclusions);
+    const args = ['--offline', ...(exclusions ? ['--disable-sources', exclusions] : []), 'health'];
+    const probe = spawnSync(path.join(bin, product.binary), args, {
+      encoding: 'utf8', env: { ...env, XDG_CONFIG_HOME: exactConfig }, timeout: 60000,
+    });
+    if (probe.error || probe.status !== 0) throw new Error('examples: keyless health probe failed');
+    const outcomes = JSON.parse(probe.stdout).result?.sources;
+    if (!outcomes?.length) throw new Error('examples: keyless health probe had no sources');
+    const reasons = new Map(outcomes.map(({ source, reason }) => [source, reason]));
+    policies.set(exclusions, reasons);
+    return reasons;
+  }
+
+  const defaults = reasonsFor('');
   const problems = [];
-  for (const id of fs.readdirSync(root).filter((id) => file(id, 'source-defaults') !== null)) {
-    for (const outcome of sourceReasons(file(id, 'output.txt') ?? '', id)) {
-      const [source, reason] = outcome.split(':');
-      const current = bySource.get(source);
-      // Offline health cannot verify transient live reasons. It can verify declared source policy.
-      if (reason !== current && (['disabled', 'no-key'].includes(reason) || current === 'no-key')) {
-        problems.push(`${id}: saved ${source} reason ${reason}, default keyless policy reports ${current ?? 'no reason'}`);
+  for (const id of fs.readdirSync(root)) {
+    const saved = file(id, 'output.txt');
+    if (saved === null) continue;
+    // The exclusions demonstration passes its policy explicitly. Other recordings
+    // must show the default reason when a source requires a key.
+    const exclusions = file(id, 'run.sh')?.match(/^biomcp --disable-sources ([a-z0-9,-]+) /m)?.[1] ?? '';
+    const expected = reasonsFor(exclusions);
+    for (const { source, reason } of sourceOutcomes(saved, id)) {
+      const current = expected.get(source);
+      if ((defaults.get(source) === 'no-key' || reason === 'no-key') && reason !== current) {
+        problems.push(`${id}: saved ${source} reason ${reason ?? 'none'}, keyless policy reports ${current ?? 'none'}`);
       }
     }
   }
