@@ -516,7 +516,12 @@ fn published_help_routes_exist() -> Check {
             );
         }
     }
-    println!("Checked {} help link pairs against {revision}", links.len());
+    use std::io::Write as _;
+    writeln!(
+        std::io::stdout().lock(),
+        "Checked {} help link pairs against {revision}",
+        links.len()
+    )?;
     Ok(())
 }
 
