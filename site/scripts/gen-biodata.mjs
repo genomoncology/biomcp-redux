@@ -101,15 +101,17 @@ function references(node) {
 
 function sameDefinition(left, leftRoot, right, rightRoot, seen = new Set()) {
   if (!left || !right || !isDeepStrictEqual(shape(left), shape(right))) return false;
-  return references(shape(left)).filter((ref) => ref.startsWith(localRef)).every((ref) => {
+  return references(shape(left)).filter((ref) => ref === '#' || ref.startsWith(localRef)).every((ref) => {
     if (seen.has(ref)) return true;
     seen.add(ref);
+    if (ref === '#') return sameDefinition(leftRoot, leftRoot, rightRoot, rightRoot, seen);
     const name = defName(ref);
     return sameDefinition(leftRoot.$defs?.[name], leftRoot, rightRoot.$defs?.[name], rightRoot, seen);
   });
 }
 
 function resolveRef(ref, root, entries, definitions) {
+  if (ref === '#') return root;
   const target = ref.startsWith(localRef) ? definitions.get(root).get(defName(ref)) : entries.get(ref);
   if (!target) throw new Error(`${root.file}: unresolved type reference ${ref}`);
   return target;
