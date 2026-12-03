@@ -10,7 +10,7 @@ import Example from '../../components/Example.astro';
 import Fact from '../../components/Fact.astro';
 import EnvelopeTable from '../../components/EnvelopeTable.astro';
 
-What does a BioMCP <Fact k="version" /> reply tell you, and what does it leave out? Every command returns one JSON object with the same envelope, whatever the [entity](/reference/entities/). Learn the envelope once and you can read every reply.
+What does a BioMCP <Fact k="version" /> reply tell you, and what does it leave out? JSON data commands use a common envelope across [entities](/reference/entities/). Errors use a separate envelope.
 
 ## The short answer
 
@@ -38,7 +38,7 @@ The [reply envelope reference](/reference/envelope/) lists every value of every 
 
 <EnvelopeTable field="status" />
 
-Errors before any request use a separate envelope with `status` `usage` (exit code 2), `expired` (exit code 3) or `local` (exit code 5). [Exit codes](/reference/error-codes/) lists them.
+Error replies use a separate envelope with `status` `usage` (exit code 2), `expired` (exit code 3) or `local` (exit code 5). [Exit codes](/reference/error-codes/) lists them.
 
 ## Source outcomes
 

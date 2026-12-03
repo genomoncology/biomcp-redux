@@ -38,7 +38,7 @@ BioMCP <Fact k="version" /> runs as an MCP server with `biomcp serve`, so an AI 
 
 ## Entity tools
 
-Use `biomcp serve --tool-mode typed` to expose <Fact k="counts.typed_mcp_tools" /> tools. Alongside the entity tools are `biomcp`, `help`, `search`, `fetch` and `saved`. A hosted server exposes `saved` when started with `--saved-folder`. Call `gene` with `{"action":"get","get":{"id":"BRAF"}}` to look up BRAF. Set `"mcp_tool_mode": "typed"` in configuration for the same behavior. The default `single` mode exposes `biomcp`, `search` and `fetch`. The [tool reference](/reference/mcp-server/) lists both modes.
+Over stdio, use `biomcp serve --tool-mode typed` to expose <Fact k="counts.typed_mcp_tools" /> tools. Alongside the entity tools are `biomcp`, `help`, `search`, `fetch` and `saved`. A hosted server exposes `saved` when started with `--saved-folder`. Call `gene` with `{"action":"get","get":{"id":"BRAF"}}` to look up BRAF. Set `"mcp_tool_mode": "typed"` in configuration for the same behavior. The default `single` mode exposes `biomcp`, `search` and `fetch`. The [tool reference](/reference/mcp-server/) lists both modes.
 
 <span id="what-the-tool-can-change"></span>The `biomcp` tool is not read-only over stdio: it can download [bundles](/local-data/), local copies of sources, and clean the store. [What the MCP tool can change](/getting-started/mcp-clients/what-the-tool-can-change/) lists each command and what HTTP refuses.
 

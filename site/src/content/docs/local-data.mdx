@@ -13,7 +13,7 @@ BioMCP <Fact k="version" /> keeps two kinds of local data. Bundles are whole dow
 
 ## When to synchronize
 
-A live command can download a missing bundle within the command's time limit and the size set by `auto_sync_max_bytes` (32 MiB by default). If the download is too large or takes too long, use the `sync` command in the reply's `next` list. Run `biomcp help sync` for the current bundles.
+A live command can download a missing bundle within the command's time limit and the size set by `auto_sync_max_bytes` (32 MiB by default). If the download is too large or takes too long, use the `sync` command in the reply's `next` list. See [sync arguments](/reference/commands/sync/#arguments) for the current bundles.
 
 HGNC and ClinGen refresh stale copies during a one-shot CLI read or a `--fresh` read. A local server can return stale rows while it refreshes those copies. Other bundles refresh through explicit `sync`. Offline mode uses the bundles already stored.
 

@@ -453,7 +453,7 @@ const usage = (c) => {
 const TASK_GUIDE = (c) => {
   const [w0, w1] = c.command;
   const g = w0 === 'sync' || (w0 === 'store') ? ['Local data', '/local-data/', 'downloads bundles and cleans the store']
-    : w0 === 'key' || (w0 === 'help' && (w1 === 'key' || w1 === 'network')) ? ['Keys and configuration', '/getting-started/api-keys/', 'sets keys, a proxy and a certificate bundle']
+    : w0 === 'key' || (w0 === 'help' && (w1 === 'key' || w1 === 'network')) ? ['Keys and configuration', '/getting-started/api-keys/', 'shows how to set keys and network options']
     : w0 === 'health' ? ['Data sources', '/sources/', 'checks that sources answer and turns a use group off']
     : w0 === 'serve' ? ['Run as a server', '/getting-started/remote-http/', 'starts the HTTP server']
     : w0 === 'skill' ? ['Give a shell agent the BioMCP skill', '/getting-started/mcp-clients/agent-skill/', 'installs and checks the skill']
@@ -478,6 +478,7 @@ for (const c of [...help, ...topics]) {
     '```',
     '',
   ];
+  if (n === 'key set') lines.push('See [CA certificates](/reference/commands/network-ca_bundle/) for the separate certificate setting.', '');
   if (n === 'help') {
     lines.push('## Topics', '',
       ...rootHelp.commands.map((command) => {
@@ -499,7 +500,7 @@ for (const c of [...help, ...topics]) {
   // A sync command fills the store that a source's commands read; name that source.
   if (c.command[0] === 'sync' && c.command.length > 1) {
     const fed = Object.entries(notes).filter(([, x]) => x?.bundle === c.command[1]).map(([k, x]) => `[${x.name}](${srcRoute(k)})`);
-    if (fed.length) lines.push('## Source', '', `The bundle it downloads is the local copy that ${fed.join(' and ')} ${fed.length > 1 ? 'read' : 'reads'}. Search and get commands for ${fed.length > 1 ? 'those sources' : 'that source'} can fetch a missing copy on a live first read. Use this command to synchronize explicitly. [Local data](/local-data/#bundle-sizes) lists each bundle's size.`, '');
+    if (fed.length) lines.push('## Source', '', `The bundle it downloads is the local copy that ${fed.join(' and ')} ${fed.length > 1 ? 'read' : 'reads'}. Search and get commands for ${fed.length > 1 ? 'those sources' : 'that source'} read this copy from the store. [Local data](/local-data/#bundle-sizes) shows how to check the download size.`, '');
   }
   if (c.sections?.length) {
     lines.push('## Sections', '', esc(c.section_rule ?? ''), '', '| Section | Description |', '| --- | --- |');
@@ -811,7 +812,7 @@ files.set(path.resolve('src/data/sources.json'), JSON.stringify(sourceRows, null
   const skills = [...run(['skill', 'list']).matchAll(/^(\d+-[a-z0-9-]+): (.+)$/gm)];
   if (!skills.length) throw new Error('reference: empty skill list');
   const rows = skills.map(([, id, title]) => {
-    const command = run(['skill', id]).match( /^```sh\n(biomcp[^]*?)\n```/m)?.[1];
+    const command = run(['skill', id]).match(/^```sh\n(biomcp[^]*?)\n```/m)?.[1];
     if (!command) throw new Error(`reference: missing first command for skill ${id}`);
     return `| ${cell(title)} | ${code('biomcp skill ' + id)} | ${code(command.replace(/\\?\n\s*/g, ' ')).replaceAll('|', '\\|')} |`;
   });

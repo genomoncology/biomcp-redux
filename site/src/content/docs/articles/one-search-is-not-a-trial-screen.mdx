@@ -14,7 +14,7 @@ Ask an agent for recruiting melanoma trials for BRAF V600E and it will run one s
 
 ## Five searches, one question
 
-Every search below keeps `--condition melanoma --status RECRUITING` and changes one filter. `--count-only` returns the registry's total without rows.
+Every search below keeps `--condition melanoma --status RECRUITING` and varies the additional filter. `--count-only` returns the registry's total without rows.
 
 <Example id="art-screen-counts" />
 
@@ -29,7 +29,7 @@ So the registry's text decides. A sponsor may write "BRAF V600E/K", "BRAF-mutate
 - `--variant` searches general text and eligibility criteria, including alternate spellings. With `--gene`, it can also match the variant's codon.
 - `--gene` resolves the gene through HGNC and searches its symbol.
 - `--criteria` searches the eligibility text, where molecular requirements usually live.
-- The condition alone is the ceiling for this question.
+- The condition-only query returned the most candidates in this run.
 
 The broader searches also catch trials that mention BRAF for another reason, such as an exclusion criterion. More rows is not more answers. It is more candidates to read.
 
