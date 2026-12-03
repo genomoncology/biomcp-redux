@@ -61,7 +61,7 @@
               "type": "null"
             }
           ],
-          "description": "Source expiration date date with original text when it cannot be checked."
+          "description": "Source expiration date with original text when it cannot be checked."
         },
         "generic_name": {
           "description": "Native generic_name string; present empty values remain present.",

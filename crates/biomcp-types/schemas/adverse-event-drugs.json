@@ -96,7 +96,7 @@
               "type": "null"
             }
           ],
-          "description": "Source end date date with original text when it cannot be checked."
+          "description": "Source end date with original text when it cannot be checked."
         },
         "end_date_format": {
           "description": "Native end_date_format string; present empty values remain present.",
@@ -166,7 +166,7 @@
               "type": "null"
             }
           ],
-          "description": "Source start date date with original text when it cannot be checked."
+          "description": "Source start date with original text when it cannot be checked."
         },
         "start_date_format": {
           "description": "Native start_date_format string; present empty values remain present.",

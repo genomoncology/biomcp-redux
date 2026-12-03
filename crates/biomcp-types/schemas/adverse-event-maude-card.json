@@ -155,7 +155,7 @@
               "type": "null"
             }
           ],
-          "description": "Source event date date with original text when it cannot be checked."
+          "description": "Source event date with original text when it cannot be checked."
         },
         "header": {
           "$ref": "#/$defs/Reply_AdverseEventHeader",
@@ -187,7 +187,7 @@
               "type": "null"
             }
           ],
-          "description": "Source report date date with original text when it cannot be checked."
+          "description": "Source report date with original text when it cannot be checked."
         },
         "report_number": {
           "description": "Native report_number string; present empty values remain present.",
