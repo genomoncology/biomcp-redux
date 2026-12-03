@@ -30,16 +30,10 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
                 .query()
                 .filter(|_| !found.quarter_only)
                 .map(|text| text.as_str().to_lowercase());
-            let matching = found.items.into_iter().filter(|row| {
-                fda_list::matches(
-                    needle.as_deref(),
-                    &[
-                        row.product.as_str(),
-                        row.signal.as_str(),
-                        &row.additional_information,
-                    ],
-                )
-            });
+            let matching = found
+                .items
+                .into_iter()
+                .filter(|row| matches(needle.as_deref(), row));
             let items = fda_list::page(cx, q, matching, &mut out);
             needs_sync = !found.unread.is_empty() || found.index_error.is_some();
             unpublished = found.unpublished.filter(|_| found.unmapped_quarters == 0);
@@ -94,4 +88,15 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
     }
     command.finish(deadline.remaining());
     out
+}
+
+fn matches(needle: Option<&str>, row: &biomcp_types::DrugSafetySignal) -> bool {
+    fda_list::matches(
+        needle,
+        &[
+            row.product.as_str(),
+            row.signal.as_str(),
+            &row.additional_information,
+        ],
+    )
 }
