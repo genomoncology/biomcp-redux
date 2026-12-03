@@ -20,10 +20,10 @@
     },
     {
       "mcp_call": {
-        "name": "author",
+        "name": "article",
         "arguments": {
-          "action": "papers",
-          "papers": {
+          "action": "author_papers",
+          "author_papers": {
             "id": "orcid:0000-0000-0000-0925"
           }
         }

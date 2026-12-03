@@ -12,9 +12,10 @@ pub(super) fn page(
     mut reply: ScoreReply,
 ) -> Result<biomcp_adapters::Mapped<VariantAlphaGenome>, RequestError> {
     let problems = std::mem::take(&mut reply.problems);
+    let refusals = reply.refusals;
     mapped(query, request, reply)
         .map(|value| biomcp_adapters::Mapped {
-            refusals: biomcp_adapters::Refusal::None,
+            refusals,
             value,
             problems,
         })

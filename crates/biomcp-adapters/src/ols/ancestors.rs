@@ -15,6 +15,8 @@ use std::collections::BTreeMap;
 pub struct Ancestors {
     /// Ancestor rows; an empty list is a root or obsolete term.
     pub items: Vec<PhenotypeAncestor>,
+    /// Native ancestor positions, including refused members.
+    pub total: u64,
     /// Whether an ancestor OLS listed was left out because its identity was missing.
     pub refusals: crate::Refusal,
     /// Whether OLS marks the term obsolete.
@@ -97,9 +99,12 @@ pub fn ancestors(leg: &Leg<'_>, id: &HpId) -> Result<Option<Ancestors>, RequestE
         record: crate::mapped::record(id),
         list: Vec::new(),
     };
-    let iris: Vec<String> = problems
-        .optional_fields("directAncestor", class.ancestors)
+    let mut refusals = crate::Refusal::None;
+    let iris = class
+        .ancestors
+        .and_then(|iris| problems.member("directAncestor", iris.value().ok_or(()), &mut refusals))
         .unwrap_or_default();
+    let total = iris.len() as u64;
     let mut linked = problems
         .field("linkedEntities", class.linked)
         .unwrap_or_default();
@@ -111,9 +116,12 @@ pub fn ancestors(leg: &Leg<'_>, id: &HpId) -> Result<Option<Ancestors>, RequestE
         .into_iter()
         .filter_map(|curie| problems.field("IAO_0100001", Some(curie)))
         .collect();
-    let mut refusals = crate::Refusal::None;
     let mut items = Vec::new();
     for iri in iris {
+        let Some(iri) = problems.member("directAncestor", iri.value().ok_or(()), &mut refusals)
+        else {
+            continue;
+        };
         let entity = linked.remove(&iri);
         match term(&mut problems, entity, None) {
             Some(row) => items.push(row),
@@ -130,6 +138,7 @@ pub fn ancestors(leg: &Leg<'_>, id: &HpId) -> Result<Option<Ancestors>, RequestE
         .collect();
     Ok(Some(Ancestors {
         items,
+        total,
         refusals,
         obsolete,
         replaced_by,

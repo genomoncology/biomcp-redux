@@ -36,6 +36,7 @@ impl Edge {
                     total: contexts.len() as u64,
                     items: contexts
                         .into_iter()
+                        .flatten()
                         .take(1)
                         .filter_map(|text| {
                             let mut p = Problems {

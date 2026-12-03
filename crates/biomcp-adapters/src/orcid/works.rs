@@ -215,19 +215,19 @@ impl Works {
             .into_iter()
             .filter_map(|g| {
                 problems.record = record(&self.path);
-                let Some(g) = problems.field("group", Some(g)) else {
-                    refusals = crate::Refusal::Refused;
-                    return None;
-                };
-                let summaries = problems
-                    .field("work_summary", g.work_summary)
-                    .unwrap_or_default();
+                let g = problems.member("group", g.value().ok_or(()), &mut refusals)?;
+                let summaries = problems.member(
+                    "work_summary",
+                    g.work_summary.and_then(Field::value).ok_or(()),
+                    &mut refusals,
+                )?;
+                let mut group_refusals = crate::Refusal::None;
                 let assertions: Box<[_]> = summaries
                     .into_iter()
                     .filter_map(|s| {
                         problems.record = record(&self.path);
                         let Some(s) = problems.field("work_summary", Some(s)) else {
-                            refusals = crate::Refusal::Refused;
+                            group_refusals = crate::Refusal::Refused;
                             return None;
                         };
                         if s.visibility.as_deref() != Some("public") {
@@ -236,13 +236,17 @@ impl Works {
                         match s.convert(prefix, &mut problems) {
                             Some(row) => Some(row),
                             None => {
-                                refusals = crate::Refusal::Refused;
+                                group_refusals = crate::Refusal::Refused;
                                 None
                             }
                         }
                     })
                     .collect();
+                refusals.include(group_refusals);
                 if assertions.is_empty() {
+                    if group_refusals == crate::Refusal::Refused {
+                        problems.member::<(), _>("group", Err(()), &mut refusals);
+                    }
                     None
                 } else {
                     problems.record = record(&self.path);

@@ -352,7 +352,7 @@ fn field_admission() -> Result<(), String> {
         ]
         .map(str::to_owned);
         let reply = invoke(&env, &args, 0)?;
-        let expected_status = if matches!(mode, "track" | "gene") {
+        let expected_status = if omitted.is_empty() {
             "partial"
         } else {
             "complete"
