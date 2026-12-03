@@ -2,6 +2,7 @@
 
 use biomcp_adapters::sheet;
 use biomcp_fetch::{Fetch, FetchConfig, Mode};
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{FileKind, Reason};
 use std::{io::Write, time::Duration};
 use zip::{ZipWriter, write::SimpleFileOptions};
@@ -25,7 +26,7 @@ fn xlsx_reader_refuses_ods_bytes() -> Result<(), Box<dyn std::error::Error>> {
         },
         ..FetchConfig::default()
     })?;
-    let deadline = fetch.deadline(Duration::from_secs(20)).local();
+    let deadline = fetch.deadline(machine_wait(Duration::from_secs(20))).local();
     let reply = sheet::read(&bytes, FileKind::Xlsx, deadline);
     assert!(matches!(reply, Err(Reason::BadReply)), "{reply:?}");
     Ok(())
