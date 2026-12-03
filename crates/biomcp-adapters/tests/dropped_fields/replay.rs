@@ -78,6 +78,14 @@ impl Replay {
         })
     }
 
+    pub(super) fn with_spec(mut self, spec: &'static SourceSpec) -> Check<Self> {
+        if self.spec.source != spec.source {
+            return Err("recorded source does not match the request specification".into());
+        }
+        self.spec = spec;
+        Ok(self)
+    }
+
     pub(super) fn body(&self) -> Check<Value> {
         self.record
             .pointer(BODY)

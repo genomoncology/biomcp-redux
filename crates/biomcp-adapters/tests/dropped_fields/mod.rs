@@ -3,7 +3,7 @@
 //! Each inventory describes one retained reply and adapter operation. A JSON
 //! path containing `*` denotes the same field in every array member. XML paths
 //! name elements or attributes, and table paths name publisher columns.
-use biomcp_fetch::{Fetch, Leg};
+use biomcp_fetch::{Fetch, Leg, SourceSpec};
 use libtest_mimic::Trial;
 use std::{collections::BTreeSet, fmt::Debug};
 
@@ -22,6 +22,20 @@ fn check<T: Debug>(
     project: impl Fn(&Fetch, &Leg<'_>) -> Check<T>,
 ) -> Check {
     let mut replay = Replay::open(recording, companions)?;
+    let body = replay.body()?;
+    let actual = inventory(recording, &mut replay, &body, format, project)?;
+    verify(recording, dropped, &actual)
+}
+
+fn check_request<T: Debug>(
+    spec: &'static SourceSpec,
+    recording: &str,
+    format: Format,
+    companions: bool,
+    dropped: &str,
+    project: impl Fn(&Fetch, &Leg<'_>) -> Check<T>,
+) -> Check {
+    let mut replay = Replay::open(recording, companions)?.with_spec(spec)?;
     let body = replay.body()?;
     let actual = inventory(recording, &mut replay, &body, format, project)?;
     verify(recording, dropped, &actual)
@@ -110,18 +124,21 @@ fn trial(name: &str, run: impl FnOnce() -> Check + Send + 'static) -> Trial {
 pub(super) fn trials() -> Vec<Trial> {
     let mut cases = sources::trials();
     cases.extend(bundles::trials());
+    cases.extend(auxiliary::requests().into_iter().map(|(_, trial)| trial));
     cases.extend([
         trial("alphagenome", protobuf::alphagenome),
         trial("purple_book", local::purple_book),
         trial(
-            "every_direct_adapter_has_an_inventory",
-            every_direct_adapter_has_an_inventory,
+            "every_structured_request_has_an_inventory",
+            every_structured_request_has_an_inventory,
         ),
     ]);
     cases
 }
 
+mod auxiliary;
 mod bundles;
+mod documents;
 mod local;
 mod protobuf;
 mod sources;
@@ -130,10 +147,45 @@ mod sources;
     clippy::disallowed_methods,
     reason = "Read the inventory filenames to check their coverage of the source registry"
 )]
-fn every_direct_adapter_has_an_inventory() -> Check {
-    let registered: BTreeSet<_> = biomcp_adapters::registry::sources()
-        .map(|spec| spec.source.to_string().replace('-', "_"))
-        .collect();
+fn every_structured_request_has_an_inventory() -> Check {
+    use biomcp_adapters::{registry, semantic_scholar};
+    use biomcp_types::Source;
+
+    let extra = auxiliary::requests();
+    let mut registered = BTreeSet::new();
+    for spec in registry::requests() {
+        if let Some((_, trial)) = extra
+            .iter()
+            .find(|(request, _)| std::ptr::eq(*request, spec))
+        {
+            let name = trial
+                .name()
+                .strip_prefix("dropped-fields/")
+                .ok_or("inventory name")?;
+            assert!(
+                registered.insert(name.to_owned()),
+                "duplicate inventory {name}"
+            );
+        } else if std::ptr::eq(spec, &semantic_scholar::PUBLISHER) {
+            // External publisher PDFs are unstructured article text from arbitrary admitted publishers.
+        } else if spec.source == Source::FdaSafetySignals
+            && matches!(
+                spec.base,
+                "https://web.archive.org" | "https://wayback.archive-it.org"
+            )
+        {
+            // Wayback and Archive-It return archived copies of FDA pages. The FDA list is
+            // inventoried once, against its native FDA reply.
+        } else {
+            assert!(
+                std::ptr::eq(biomcp_adapters::decl::decl(spec.source).spec, spec),
+                "auxiliary request without an inventory: {} ({})",
+                spec.source,
+                spec.base,
+            );
+            registered.insert(spec.source.to_string().replace('-', "_"));
+        }
+    }
     let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/dropped_fields");
     let mut inventories = BTreeSet::new();
     for entry in std::fs::read_dir(directory)? {
@@ -142,6 +194,9 @@ fn every_direct_adapter_has_an_inventory() -> Check {
             inventories.insert(name.to_owned());
         }
     }
-    assert_eq!(inventories, registered, "direct-source inventory coverage");
+    assert_eq!(
+        inventories, registered,
+        "structured request inventory coverage"
+    );
     Ok(())
 }
