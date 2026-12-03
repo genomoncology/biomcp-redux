@@ -109,6 +109,12 @@ const globalOptions = [...rootBlock.matchAll(/^ {6}(--[a-z-]+)(?: (<[\w-]+>)|(\[
 const expectedOptions = ['--format', '--disable-sources', '--source-pacing', '--config', '--offline', '--fresh'];
 const missingOptions = expectedOptions.filter((name) => !globalOptions.some((option) => option.name === name && option.value));
 if (missingOptions.length) throw new Error(`reference: missing global options or values: ${missingOptions.join(', ')}`);
+for (const name of ['--offline', '--fresh']) {
+  const option = globalOptions.find((option) => option.name === name);
+  if (!option.value.startsWith('[=') || option.choices !== 'true, false') {
+    throw new Error(`reference: expected optional boolean choices for ${name}`);
+  }
+}
 
 const exitSrc = fs.readFileSync(path.resolve('../crates/biomcp/src/exit.rs'), 'utf8');
 const exitCodes = [...exitSrc.matchAll(/Self::(\w+) => (\d+),/g)].map(([, status, code]) => ({ code: Number(code), status }))
@@ -840,7 +846,10 @@ write('error-codes.md', [
   lines.push('## Typed entity tools', '', '| Tool | Actions | Example arguments |', '| --- | --- | --- |', ...typedTools.map((tool) => {
     const props = Object.keys(tool.inputSchema?.properties ?? {});
     if (!props.length) throw new Error(`reference: missing input properties for MCP tool ${tool.name}`);
-    if (!props.includes('action')) return `| ${code(tool.name)} | Direct arguments: ${props.map(code).join(', ')} | — |`;
+    if (!props.includes('action')) {
+      if (typedExamples.has(tool.name)) throw new Error(`reference: missing action selector for MCP tool ${tool.name}`);
+      return `| ${code(tool.name)} | Direct arguments: ${props.map(code).join(', ')} | — |`;
+    }
     const actions = props.filter((name) => name !== 'action' && name !== 'fields');
     if (!actions.length) throw new Error(`reference: empty MCP Actions cell for ${tool.name}`);
     return `| ${code(tool.name)} | ${actions.map(code).join(', ')} | ${typedExamples.get(tool.name) ?? '—'} |`;
