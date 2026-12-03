@@ -197,8 +197,7 @@ fn resolve_item(
                 crate::status::item_status(
                     true,
                     false,
-                    mapped.refusals == biomcp_adapters::Refusal::Refused
-                        || matches!(mapped.value, GeneResolution::AmbiguousWithdrawn { .. }),
+                    mapped.refusals == biomcp_adapters::Refusal::Refused,
                 )
             };
             (Some(mapped.value), state)

@@ -67,6 +67,14 @@ pub(super) fn get(cx: &Ctx<'_>, query: &CellLineGet) -> Outcome {
             actions(&mut out, &card);
         }
         out.body = card.with_query(query.clone());
+        if state == Status::Partial && coverage.is_some() {
+            status::missing(
+                &mut out,
+                biodata::text!("/result/input"),
+                Source::Cellosaurus,
+                None,
+            );
+        }
         if state != Status::Failed {
             super::provenance::attach(cx, deadline, &mut out);
         }
@@ -127,6 +135,9 @@ fn resolve(
                 .and_then(|value| u64::try_from(value).ok());
             if window.rows.len() != 1 || incomplete {
                 let found = !window.rows.is_empty();
+                if !found && dropped && !window.has_more() && !window.is_short() {
+                    return Err(biomcp_fetch::bad_reply(Source::Cellosaurus, None));
+                }
                 card.status = status::item_status(found, !found && incomplete, found);
                 card.candidates = window.rows.into();
                 return Ok(());
