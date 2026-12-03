@@ -730,11 +730,23 @@ const pageTitle = (route) => {
 };
 const exitOfExample = (id) => { const f = path.resolve('examples', id, 'exit'); return fs.existsSync(f) ? Number(fs.readFileSync(f, 'utf8').trim()) : 0; };
 const sourceRows = [];
+const liveChoices = new Map();
+function checkSourceChoice(command, source) {
+  const label = name(command);
+  if (!liveChoices.has(label)) {
+    const live = json(['help', ...command.command]).result.commands.find((entry) => name(entry) === label);
+    liveChoices.set(label, sourcesFor(normalized(live ?? {})));
+  }
+  if (!liveChoices.get(label).includes(source)) {
+    throw new Error(`reference: biomcp ${label} does not accept --source ${source} in its live help`);
+  }
+}
 for (const r of registry) {
   const n = notes[r.source] ?? { name: services.get(r.source) ?? r.source, guide: '/sources/', limits: 'Check the publisher terms above and the source notices in each reply. Availability and returned content can change.' };
   const label = n.name ?? r.source;
   const available = commandsFor(r.source);
   const selectable = available.filter((command) => sourcesFor(command).includes(r.source));
+  for (const command of selectable) checkSourceChoice(command, r.source);
   const reading = available.filter((command) => !selectable.includes(command));
   const key = keyOf(r.source);
   const use = key ? keyUse(r.source) : null;
@@ -748,7 +760,7 @@ for (const r of registry) {
     fm({ title: n.name ? `${n.name} (${r.source})` : r.source, description: `How ${site.product} ${site.version} uses ${label}: what it reads, an example, the key, the use group, terms and limits.`, goal: `Find what BioMCP reads from ${label}, which commands reach it, its key, its terms and its limits.`, reader: 'A BioMCP user checking one data source', sidebar: { label: r.source } }),
     "import Example from '../../../components/Example.astro';",
     '',
-    `${n.what ? mdx(n.what) : mdx(label) + ' is a BioMCP source.'}${r.source !== 'purple-book' && (n.bundle || /bundle/i.test(n.what ?? '')) ? ` A [bundle](/local-data/) is a local copy of the source that ${code('biomcp sync' + (n.bundle ? ' ' + n.bundle : ''))} downloads.` : ''} Replies name it ${code(r.source)}, and so do ${code('--source')} and ${code('--disable-sources')}.`,
+    `${n.what ? mdx(n.what) : mdx(label) + ' is a BioMCP source.'}${r.source !== 'purple-book' && (n.bundle || /bundle/i.test(n.what ?? '')) ? ` A [bundle](/local-data/) is a local copy of the source that ${code('biomcp sync' + (n.bundle ? ' ' + n.bundle : ''))} downloads.` : ''} Replies and ${code('--disable-sources')} use the name ${code(r.source)}.`,
     '',
     '| Field | Value |',
     '| --- | --- |',
