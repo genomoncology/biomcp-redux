@@ -434,7 +434,7 @@ pub(super) fn list_id(connection: &Connection, name: &str) -> Result<Option<Stri
 }
 
 /// Every saved search, list and note, or the search or list with this name and its notes.
-fn select(connection: &Connection, name: Option<&str>) -> Result<Saved, SavedError> {
+pub(super) fn select(connection: &Connection, name: Option<&str>) -> Result<Saved, SavedError> {
     use super::notes::{Scope, ids as note_ids, read as note};
     let mut saved = Saved::default();
     if let Some(name) = name {

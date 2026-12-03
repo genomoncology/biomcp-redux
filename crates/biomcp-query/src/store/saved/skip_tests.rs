@@ -1,7 +1,7 @@
 //! Saved items picked by source, and stored values a newer build wrote that this build skips.
 use super::SavedStore;
 use super::tests::{check, due, melanoma, text};
-use biomcp_types::{Saved, Source};
+use biomcp_types::Source;
 use rusqlite::trace::{TraceEvent, TraceEventCodes};
 
 #[test]
@@ -14,7 +14,7 @@ fn export_reads_one_committed_state_during_a_check() {
         .pragma_update(None, "journal_mode", "WAL")
         .unwrap();
     let search = melanoma(&mut writer);
-    let before = export(&writer);
+    let before = writer.export().unwrap();
     let mut reader = SavedStore::open(&path).unwrap();
     let (send, receive) = std::sync::mpsc::channel();
     let mut writer = Some(writer);
@@ -33,7 +33,7 @@ fn export_reads_one_committed_state_during_a_check() {
             }),
         )
         .unwrap();
-    let during = export(&reader);
+    let during = reader.export().unwrap();
     let check = receive
         .try_recv()
         .expect("check ran during export")
@@ -43,20 +43,14 @@ fn export_reads_one_committed_state_during_a_check() {
         biomcp_types::ChangeState::First,
         "first check committed"
     );
-    let after = export(&reader);
+    let after = reader.export().unwrap();
+    assert_ne!(before, after, "the committed check changed the export");
     assert!(
         during == before || during == after,
         "mixed export: checked={:?}, snapshots={}",
         during.searches.as_ref().unwrap()[0].checked,
         during.snapshots.len()
     );
-}
-
-// The CLI's two calls on the old code, with the trace on their shared connection.
-fn export(store: &SavedStore) -> Saved {
-    let mut saved = store.show(None).unwrap();
-    saved.snapshots = store.all_snapshots(&mut saved.skipped).unwrap();
-    saved
 }
 
 /// A list holding BRAF as a gene under CIViC and UniProt.
