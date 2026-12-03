@@ -1,7 +1,9 @@
 //! FDA receipt-date report counts: openFDA's daily `count=` buckets for the whole range in one
 //! request, summed to years or months.
 use biodata::PartialDate;
-use biomcp_fetch::{Arg, BadReply, Freshness, Input, InputError, Leg, Read, RequestError};
+use biomcp_fetch::{
+    Arg, BadReply, Freshness, Input, InputError, Leg, Read, Received, RequestError, SourceSpec,
+};
 use biomcp_types::{
     AdverseEventAggregate, AdverseEventReceivedCount, AdverseEventSearch, AdverseEventSource,
     ComponentLabel, Source,
@@ -35,7 +37,7 @@ impl crate::openfda::Item<crate::openfda::CountMeta> for Day {
 }
 
 /// openFDA's native YYYYMMDD bucket time as a checked calendar day.
-fn day_of(time: &str) -> Result<PartialDate, BadReply> {
+pub(crate) fn day_of(time: &str) -> Result<PartialDate, BadReply> {
     match (time.get(..4), time.get(4..6), time.get(6..)) {
         (Some(year), Some(month), Some(day)) if time.len() == 8 => format!("{year}-{month}-{day}")
             .parse()
@@ -107,29 +109,19 @@ pub fn counts(leg: &Leg<'_>, query: &AdverseEventSearch) -> Result<ReceivedPage,
         _ => query.faers_expression(),
     };
     let (low, high) = (from.to_string(), to.to_string());
-    let endpoint = spec.get("").fresh(Freshness::Days(1)).json_absence();
-    // No `limit`: openFDA returns every daily bucket of a date count without one, and refuses a
-    // `limit` above 100 without an API key (measured 2026-11-13).
-    let received = leg.call(
-        &endpoint,
-        Input::Params(&[
-            ("search", Arg::Text(&selector)),
-            ("count", Arg::Text(field)),
-        ]),
-        Read::<Response>::json().check(&|reply| match reply {
-            Response::Page { results, .. }
-                if results.iter().any(|day| {
-                    day_of(&day.time).is_ok_and(|day| {
-                        let day = day.to_string();
-                        day < low || day > high
-                    })
-                }) =>
-            {
-                Err(BadReply)
-            }
-            _ => Ok(()),
-        }),
-    )?;
+    let received = daily_buckets(leg, spec, field, &selector, &|reply| match reply {
+        Response::Page { results, .. }
+            if results.iter().any(|day| {
+                day_of(&day.time).is_ok_and(|day| {
+                    let day = day.to_string();
+                    day < low || day > high
+                })
+            }) =>
+        {
+            Err(BadReply)
+        }
+        _ => Ok(()),
+    })?;
     let mut months = BTreeMap::<(u16, u8), u64>::new();
     let mut updated = None;
     if let Response::Page { meta, results } = received.value {
@@ -147,6 +139,44 @@ pub fn counts(leg: &Leg<'_>, query: &AdverseEventSearch) -> Result<ReceivedPage,
         fetched: received.meta.fetched,
         components,
     })
+}
+
+/// Find a single day within the same FAERS selector whose full candidate count fits.
+pub(crate) fn latest_fitting_faers_day(
+    leg: &Leg<'_>,
+    selector: &str,
+    limit: u64,
+) -> Result<Option<PartialDate>, RequestError> {
+    let received = daily_buckets(leg, &crate::faers::SPEC, "receivedate", selector, &|_| {
+        Ok(())
+    })?;
+    match received.value {
+        Response::Page { results, .. } => results
+            .into_iter()
+            .filter(|day| (1..=limit).contains(&day.count))
+            .max_by(|a, b| a.time.cmp(&b.time))
+            .map(|day| day_of(&day.time))
+            .transpose()
+            .map_err(Into::into),
+        Response::Absent { .. } => Ok(None),
+    }
+}
+
+fn daily_buckets(
+    leg: &Leg<'_>,
+    spec: &'static SourceSpec,
+    field: &str,
+    selector: &str,
+    check: &dyn Fn(&Response) -> Result<(), BadReply>,
+) -> Result<Received<Response>, RequestError> {
+    let endpoint = spec.get("").fresh(Freshness::Days(1)).json_absence();
+    // No `limit`: openFDA returns every daily bucket of a date count without one, and refuses a
+    // `limit` above 100 without an API key (measured 2026-11-13).
+    leg.call(
+        &endpoint,
+        Input::Params(&[("search", Arg::Text(selector)), ("count", Arg::Text(field))]),
+        Read::<Response>::json().check(check),
+    )
 }
 
 /// Every year or month of the range up to the source's last update, oldest first, with zeros and
