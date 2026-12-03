@@ -30,10 +30,7 @@ pub(super) fn protocol(
         secondary_ids: Some(
             row.nct_id
                 .into_iter()
-                .map(|id| TrialIdentifier {
-                    identifier: id.into(),
-                    kind: None,
-                })
+                .map(|id| TrialIdentifier::new(id.into(), None))
                 .collect(),
         ),
         title: problems
