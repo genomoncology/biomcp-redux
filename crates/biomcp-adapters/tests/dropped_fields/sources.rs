@@ -5,7 +5,7 @@ use biomcp_adapters::{
     cpic, ctgov, faers, hotspots, hpa, hpo, interpro, litsense, maude, monarch, mutalyzer, nci,
     orcid, pubtator, string_db, variantvalidator,
 };
-use biomcp_types::{AdverseEventGet, PgxSearch, PhenotypeGet};
+use biomcp_types::{PgxSearch, PhenotypeGet};
 
 const CTGOV_CAPTURE: &str = "trial/get/NCT04303780/ctgov/2a717e30f4d99aff554b4c5972dbcdfb329fc58a0b620d06354171fb2df9d49b.json";
 const CTGOV_DROPS: &str = include_str!("ctgov.txt");
@@ -116,12 +116,16 @@ inventory_trials![
     ),
     source!(
         maude,
-        "adverse-event/adapter-values/maude/maude/e319837454cf0af469c2eb3fb559e4e98e60ed6a9b2b5736910294030d025ade.json",
-        |leg| {
-            let query: AdverseEventGet =
-                serde_json::from_value(json!({"id":"160","source":"maude"}))?;
-            maude::get(leg, &query)
-        }
+        "adverse-event/received-counts/maude/a66c195ab8f2889370df4713df885098ee3346fe58f671a671ade9b110389f5c.json",
+        Format::JsonRows("/results"),
+        false,
+        |_fetch, leg| maude::search(
+            leg,
+            &query!({
+                "source":"maude", "text":"insulin pump", "received_from":"2024-01-01",
+                "received_to":"2024-12-31", "limit":1
+            })
+        )
     ),
     source!(
         cpic,
@@ -252,8 +256,10 @@ inventory_trials![
     ),
     source!(
         fda_510k,
-        "diagnostic/adapter-values/fda-510k/fda-510k/afaa076dfe08e844e415e0181f086db9b07b53bf51ed2987517d3c2511413d18.json",
-        |leg| fda_510k::get(leg, &query!({"id":"K999994","source":"fda-510k"}))
+        "diagnostic/510k-de-novo/fda-510k/e65a8bac7595bc8c5f3642eb830af11348305e503c60b39fe2be806014ec6843.json",
+        Format::JsonTextRows("/results"),
+        false,
+        |_fetch, leg| fda_510k::get(leg, &query!({"id":"K233537","source":"fda-510k"}))
             .map_err(|failure| failure.error)
     ),
     source!(
@@ -269,11 +275,10 @@ inventory_trials![
     ),
     source!(
         fda_pma,
-        "diagnostic/adapter-values/fda-pma/fda-pma/9b544c0f1137ab14e2fbfcf3274c01efcd727edbf6e65ee2cf4b3cecf6a9ab1b.json",
-        |leg| fda_pma::get(
-            leg,
-            &query!({"id":"P150013","supplement":"S020","source":"fda-pma"})
-        )
+        "diagnostic/pma-large-application/fda-pma/7ff729683affeaccd7b562819bdf998a6155ea5a662f2c018586427a68342ce2.json",
+        Format::JsonRows("/results"),
+        false,
+        |_fetch, leg| fda_pma::get(leg, &query!({"id":"P890003","source":"fda-pma"}))
     ),
     source!(
         gnomad,
@@ -344,8 +349,10 @@ inventory_trials![
     ),
     source!(
         pubmed,
-        "article/search/citation-window/pubmed/1c777e3816b792edfd963c6924c37b77efc25d219338d84c5d3cf4eff99e5ffb.json",
-        |leg| pubmed::search_ids(leg, "tebentafusp", ArticleSort::Rank, None)
+        "article/search/live/pubmed/274b09b17eb4a68f250dbcd189a8acd7239305ea7a5530ea1f6db46c2672fc8c.json",
+        Format::JsonRows("/esearchresult/idlist"),
+        false,
+        |_fetch, leg| pubmed::search_ids(leg, "AKT1 AND E17K", ArticleSort::Rank, None)
     ),
     source!(
         reactome,

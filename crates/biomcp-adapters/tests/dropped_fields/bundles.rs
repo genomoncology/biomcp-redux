@@ -19,8 +19,8 @@ pub(super) fn ddinter_pairs(
     id: &biodata::DrugId,
     partner: Option<&str>,
 ) -> super::Check<impl std::fmt::Debug> {
-    Ok({
-        ddinter::sync(fetch)?;
+    ddinter::sync(fetch)?;
+    Ok(
         ddinter::interactions(leg, id, partner, 50, 0).map(|mapped| {
             let pairs = mapped.value.and_then(|value| {
                 let biomcp_types::Section::Data { data, .. } = value.interactions else {
@@ -41,8 +41,8 @@ pub(super) fn ddinter_pairs(
                 )
             });
             (pairs, mapped.problems, mapped.refusals)
-        })?
-    })
+        })?,
+    )
 }
 
 inventory_trials![
@@ -107,12 +107,12 @@ inventory_trials![
     ),
     source!(
         gencc,
-        "disease/gene-validity/gencc/27cb978c0b827c039619c5a849e69876f34c036ecfcd710b6d5249566b7074f8.json",
+        "gene/gencc/gencc/27cb978c0b827c039619c5a849e69876f34c036ecfcd710b6d5249566b7074f8.json",
         CSV,
         false,
         |fetch, leg| {
             gencc::sync(fetch)?;
-            gencc::gene(leg, "HGNC:7127".parse()?, &"MLH1".parse()?)
+            gencc::gene(leg, "HGNC:8109".parse()?, &"ODC1".parse()?)
         }
     ),
     source!(
@@ -210,7 +210,7 @@ inventory_trials![
     ),
     source!(
         clingen,
-        "disease/gene-validity/clingen/28dc43879841858d45a9b24bc647b549f240403b88ad3ecb0057bb667a5cf96d.json",
+        "gene/clingen/clingen/28dc43879841858d45a9b24bc647b549f240403b88ad3ecb0057bb667a5cf96d.json",
         Format::Csv {
             delimiter: b',',
             preamble_lines: 4

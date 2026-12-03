@@ -36,6 +36,15 @@ impl Replay {
         let path = Path::new(recording);
         let file = root.join(path);
         let mut record: Value = serde_json::from_slice(&fs::read(&file)?)?;
+        let exchanges = record
+            .get_mut("exchanges")
+            .and_then(Value::as_array_mut)
+            .ok_or("recorded exchanges missing")?;
+        let success = exchanges
+            .iter()
+            .position(|exchange| exchange.get("status").and_then(Value::as_u64) == Some(200))
+            .ok_or("recording has no successful publisher reply")?;
+        exchanges.drain(..success);
         let source_id = serde_json::from_value(
             record
                 .get("source")
@@ -63,9 +72,9 @@ impl Replay {
                 .file_stem()
                 .and_then(|name| name.to_str())
                 .ok_or("recording stem")?;
-            let sidecar = format!("{stem}-0.bin");
+            let sidecar = format!("{stem}-{success}.bin");
             if record.pointer(BODY).and_then(Value::as_str) != Some(sidecar.as_str()) {
-                return Err("recording does not name its first sidecar".into());
+                return Err("recording does not name its selected sidecar".into());
             }
             let text = fs::read_to_string(file.with_file_name(sidecar))?;
             *record.pointer_mut(KIND).ok_or("body kind")? = Value::from("text");
