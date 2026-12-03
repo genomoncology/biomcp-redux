@@ -102,7 +102,8 @@ pub(super) fn opentargets(
                 opentargets::map_targets(&drug, row.mechanisms()).map_err(|_| failure(source))?;
             out.problems.append(&mut collection.problems);
             out.include_refusals(collection.refusals);
-            let window = NativeWindow::local(collection.value, offset as u32, limit as u32);
+            let window =
+                NativeWindow::local(collection.value.into_vec(), offset as u32, limit as u32);
             targets(out, query, header, window, meta.fetched, fresh);
         }
         [DrugSection::Indications] => {

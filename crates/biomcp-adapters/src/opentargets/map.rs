@@ -92,7 +92,7 @@ pub fn search_headers(raw: Search, skip: usize) -> Mapped<biomcp_types::DrugPage
 pub fn targets(
     drug: &DrugIdentity,
     rows: Mechanisms,
-) -> Result<Mapped<Vec<Option<DrugTargetRelation>>>, Error> {
+) -> Result<Mapped<Box<[Option<DrugTargetRelation>]>>, Error> {
     let mut p = problems(&drug.id.to_string());
     let mut values = Vec::new();
     let mut refusals = crate::Refusal::None;
@@ -167,7 +167,7 @@ pub fn targets(
     }
     Ok(Mapped {
         refusals,
-        value: values,
+        value: values.into(),
         problems: p.list,
     })
 }

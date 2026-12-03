@@ -2,6 +2,7 @@
 use super::html::{Date, attribute, date, visible};
 use crate::{Mapped, Refusal, mapped::Problems};
 use biodata::Text;
+use biomcp_fetch::BadReply;
 use biomcp_types::{ProblemCode, Source};
 
 /// One row of FDA's index table.
@@ -51,7 +52,10 @@ pub(super) fn index(body: &str) -> Option<Mapped<Vec<Listed>>> {
         .filter_map(|(position, row)| {
             let mut cells = row.split("<td").skip(1);
             let when = cells.next()?;
-            let row = cells.next().and_then(|what| listed(when, what)).ok_or(());
+            let row = cells
+                .next()
+                .ok_or(BadReply)
+                .and_then(|what| listed(when, what));
             problems.member(&format!("index.rows.{}", position + 1), row, &mut refusals)
         })
         .collect();
@@ -62,20 +66,26 @@ pub(super) fn index(body: &str) -> Option<Mapped<Vec<Listed>>> {
     })
 }
 
-fn listed(when: &str, what: &str) -> Option<Listed> {
-    let anchor = what.get(what.find("<a ")?..)?;
-    let (tag, inner) = anchor.split_once('>')?;
-    let path = attribute(tag, "href")?;
-    let id = attribute(tag, "data-entity-uuid")?;
-    let title = visible(inner.get(..inner.find("</a>")?)?);
+fn listed(when: &str, what: &str) -> Result<Listed, BadReply> {
+    let anchor = what
+        .get(what.find("<a ").ok_or(BadReply)?..)
+        .ok_or(BadReply)?;
+    let (tag, inner) = anchor.split_once('>').ok_or(BadReply)?;
+    let path = attribute(tag, "href").ok_or(BadReply)?;
+    let id = attribute(tag, "data-entity-uuid").ok_or(BadReply)?;
+    let title = visible(
+        inner
+            .get(..inner.find("</a>").ok_or(BadReply)?)
+            .ok_or(BadReply)?,
+    );
     let date_text = visible(&format!("<td{when}"));
-    Some(Listed {
-        id: Text::from_source(id).ok()?,
+    Ok(Listed {
+        id: Text::from_source(id).map_err(|_| BadReply)?,
         date: date(&date_text)
             .or((!date_text.is_empty()).then_some(Err(ProblemCode::ValueUnknown))),
-        title: Text::from_source(&title).ok()?,
+        title: Text::from_source(&title).map_err(|_| BadReply)?,
         path: path.to_owned(),
-        url: Text::from_source(&format!("{}{path}", super::SITE)).ok()?,
+        url: Text::from_source(&format!("{}{path}", super::SITE)).map_err(|_| BadReply)?,
     })
 }
 
