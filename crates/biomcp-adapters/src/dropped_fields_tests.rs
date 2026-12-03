@@ -102,3 +102,54 @@ pub(super) fn check(
     );
     Ok(())
 }
+
+#[test]
+fn recorded_ctgov_fields() -> Result<(), Box<dyn std::error::Error>> {
+    let body = recorded_body(
+        include_str!(
+            "../../../tests/replies/trial/get/NCT04303780/ctgov/2a717e30f4d99aff554b4c5972dbcdfb329fc58a0b620d06354171fb2df9d49b.json"
+        ),
+        "",
+    )?;
+    check(
+        "ctgov",
+        body,
+        include_str!("../tests/dropped-fields/ctgov.txt"),
+        |body| crate::ctgov::detail::dropped_field_projection(body),
+    )?;
+    Ok(())
+}
+
+#[test]
+fn recorded_nci_fields() -> Result<(), Box<dyn std::error::Error>> {
+    let body = recorded_body(
+        include_str!(
+            "../../../tests/replies/nci/adapter-values/nci/0ff7f0680eaac3c3449fdeaf1991cb1d45fc79a573dd082b98072969924be141.json"
+        ),
+        "",
+    )?;
+    check(
+        "nci",
+        body,
+        include_str!("../tests/dropped-fields/nci.txt"),
+        |body| crate::nci::dropped_field_projection(body),
+    )?;
+    Ok(())
+}
+
+#[test]
+fn recorded_faers_fields() -> Result<(), Box<dyn std::error::Error>> {
+    let body = recorded_body(
+        include_str!(
+            "../../../tests/replies/adverse-event/faers-recorded-labels/faers/df82d5e9e15361c3ba9b687580b85962fcbf0e69b971da71d3a91813763d7adf.json"
+        ),
+        "/results/0",
+    )?;
+    check(
+        "faers",
+        body,
+        include_str!("../tests/dropped-fields/faers.txt"),
+        |body| crate::faers::dropped_field_projection(body),
+    )?;
+    Ok(())
+}

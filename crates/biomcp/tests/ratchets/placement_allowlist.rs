@@ -221,6 +221,14 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "Exercise literal indexed lookup inputs outside command validation and empty/oversized batches or chunks beyond command limits.",
     ),
     (
+        "crates/biomcp-adapters/src/dropped_fields_tests.rs",
+        "Checks source field loss using the three private adapter projections.",
+    ),
+    (
+        "crates/biomcp-adapters/tests/nci_trial_protocol.rs",
+        "Checks the shared trial record from a recorded NCI reply.",
+    ),
+    (
         "crates/biomcp-adapters/tests/ctgov_refusals.rs",
         "Inspect registry refusal facts, legacy snapshot defaults and native continuation fields omitted from command JSON.",
     ),

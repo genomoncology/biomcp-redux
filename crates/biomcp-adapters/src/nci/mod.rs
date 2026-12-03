@@ -247,29 +247,11 @@ pub fn get(
 pub(crate) mod decl;
 
 #[cfg(test)]
-mod dropped_fields {
-    use super::Trial;
-    use crate::dropped_fields_tests::{check, recorded_body};
-
-    #[test]
-    fn recorded_nci_fields() -> Result<(), Box<dyn std::error::Error>> {
-        let body = recorded_body(
-            include_str!(
-                "../../../../tests/replies/nci/adapter-values/nci/0ff7f0680eaac3c3449fdeaf1991cb1d45fc79a573dd082b98072969924be141.json"
-            ),
-            "",
-        )?;
-        check(
-            "nci",
-            body,
-            include_str!("../../tests/dropped-fields/nci.txt"),
-            |body| {
-                let trial: Trial = serde_json::from_value(body)?;
-                // These typed rows are retained outside the exact-detail projection.
-                let search = format!("{:?}", (&trial.sites, &trial.biomarkers));
-                serde_json::to_value((trial.detail(), search))
-            },
-        )?;
-        Ok(())
-    }
+pub(crate) fn dropped_field_projection(
+    body: serde_json::Value,
+) -> serde_json::Result<serde_json::Value> {
+    let trial: Trial = serde_json::from_value(body)?;
+    // Search uses these typed rows separately from the detail record.
+    let search = format!("{:?}", (&trial.sites, &trial.biomarkers));
+    serde_json::to_value((trial.detail(), search))
 }

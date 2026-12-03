@@ -239,27 +239,9 @@ struct Intervention {
 }
 
 #[cfg(test)]
-mod dropped_fields {
-    use super::Study;
-    use crate::dropped_fields_tests::{check, recorded_body};
-
-    #[test]
-    fn recorded_ctgov_fields() -> Result<(), Box<dyn std::error::Error>> {
-        let body = recorded_body(
-            include_str!(
-                "../../../../tests/replies/trial/get/NCT04303780/ctgov/2a717e30f4d99aff554b4c5972dbcdfb329fc58a0b620d06354171fb2df9d49b.json"
-            ),
-            "",
-        )?;
-        check(
-            "ctgov",
-            body,
-            include_str!("../../tests/dropped-fields/ctgov.txt"),
-            |body| {
-                let study: Study = serde_json::from_value(body)?;
-                serde_json::to_value(study.detail())
-            },
-        )?;
-        Ok(())
-    }
+pub(crate) fn dropped_field_projection(
+    body: serde_json::Value,
+) -> serde_json::Result<serde_json::Value> {
+    let study: Study = serde_json::from_value(body)?;
+    serde_json::to_value(study.detail())
 }
