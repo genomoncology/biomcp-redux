@@ -144,9 +144,14 @@ impl MychemNames {
         let reason = if tied > 1 {
             Some(format!("MyChem returned {tied} different drugs tied for this name.").into())
         } else if let Some((score, tail)) = cutoff_proof {
-            Some(format!("The verified name match scored {score}, above the last examined MyChem hit ({tail}). Lower-scoring matches could not win or tie.").into())
+            Some(format!(
+                "The verified name match scored {score}, above the last examined MyChem hit ({tail}). \
+                 Lower-scoring matches could not win or tie."
+            ).into())
         } else {
-            self.cutoff.map(|_| "MyChem could not serve the higher-ranked match. Unread hits could still outrank or tie this record.".into())
+            self.cutoff.map(|_| {
+                "MyChem could not serve the higher-ranked match. Unread hits could still outrank or tie this record.".into()
+            })
         };
         Some(Choice {
             distinct: leaders.map(candidate).collect(),

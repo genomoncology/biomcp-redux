@@ -43,10 +43,13 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
     };
     let product = cber::for_query(cx, query);
     let deadline = lookup_deadline(cx);
-    let Ok(search) = DrugSearch::named(query.input().clone(), query.source(), 50) else {
-        return vec![status::empty(ReplyData::Usage(UsageError::argument(
-            "input".into(),
-        )))];
+    let search = match DrugSearch::named(query.input().clone(), query.source(), 50) {
+        Ok(search) => search,
+        Err(_) => {
+            return vec![status::empty(ReplyData::Usage(UsageError::argument(
+                "input".into(),
+            )))];
+        }
     };
     let (mut discovery, mut candidates, mychem) = discover(cx, query, &search, product, unsettled);
     if crate::drug::ema::scope_only(&discovery) {
@@ -66,20 +69,19 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
     let mut seen = std::collections::BTreeSet::new();
     candidates.retain(|(_, header)| seen.insert(header.id.to_string()));
     let Some((_, selected)) = candidates.first() else {
-        if let Some(product) = product {
-            return vec![cber::unresolved(cx, query, product, discovery)];
-        }
-        return vec![unresolved(query, discovery)];
+        return vec![match product {
+            Some(product) => cber::unresolved(cx, query, product, discovery),
+            None => unresolved(query, discovery),
+        }];
     };
-    let read = recovered.map_or_else(
+    let (parts, skipped) = match recovered.map_or_else(
         || {
             let read = |id: &DrugId| selected_as(&within(cx, deadline.remaining()), queries, id);
             let primary = read(&selected.id)?;
             recover_mychem(query, &candidates, primary, read)
         },
         |parts| Ok((parts, 0)),
-    );
-    let (parts, skipped) = match read {
+    ) {
         Ok(read) => read,
         Err(_) => return vec![rejected_input(query.source(), "input", discovery)],
     };
@@ -103,19 +105,28 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
             if query.source() == DrugSource::Civic {
                 crate::drug::civic::matched_therapies(query, candidates, cx.fresh, &mut out);
             }
-            if query.source() == DrugSource::OpenfdaLabel
-                && let Some(product) = product
-            {
-                cber::disclose(cx, product, out.status() != Status::Complete, &mut out);
-            }
-            if query.source() == DrugSource::Chembl
-                && out.sources.iter().any(|s| s.state == SourceState::Stale)
-            {
-                recovery(&mut out, Request::GetDrug(query.clone()));
-            }
+            disclose_name_source(cx, query, product, &mut out);
             out
         })
         .collect()
+}
+
+fn disclose_name_source(
+    cx: &Ctx<'_>,
+    query: &DrugGet,
+    product: Option<CberProduct>,
+    out: &mut Outcome,
+) {
+    if query.source() == DrugSource::OpenfdaLabel
+        && let Some(product) = product
+    {
+        cber::disclose(cx, product, out.status() != Status::Complete, out);
+    }
+    if query.source() == DrugSource::Chembl
+        && out.sources.iter().any(|s| s.state == SourceState::Stale)
+    {
+        recovery(out, Request::GetDrug(query.clone()));
+    }
 }
 
 fn discover(

@@ -70,7 +70,12 @@ pub(super) fn page(
     leg: &Leg<'_>,
     query: &str,
     matching: super::names::NameMatch,
-    mut observe: impl FnMut(&DrugHeader, &[(&str, Component)], Option<f64>),
+    mut observe: impl FnMut(
+        &DrugHeader,
+        &[(&str, Component)],
+        Option<f64>,
+        &mut crate::mapped::Problems,
+    ),
 ) -> Result<crate::Mapped<DrugPage>, BadReply> {
     let mut problems = crate::mapped::Problems {
         source: biomcp_types::Source::Mychem,
@@ -95,7 +100,7 @@ pub(super) fn page(
         let rows = super::names::speaking(rows);
         let mut item = header(&id, &rows)?;
         item.matched_name = matching(&rows, query);
-        observe(&item, &rows, score);
+        observe(&item, &rows, score, &mut problems);
         items.push(item);
     }
     Ok(crate::Mapped {

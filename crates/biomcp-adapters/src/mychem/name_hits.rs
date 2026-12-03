@@ -25,11 +25,11 @@ pub fn search_names(
         leg,
         query,
         super::names::matching,
-        |header, rows, score| {
+        |header, rows, score, problems| {
             if header.matched_name.is_some() {
                 matches.push(NameHit {
                     header: header.clone(),
-                    evidence: NameEvidence::new(&header.id, rows, score),
+                    evidence: NameEvidence::new(&header.id, rows, score, problems),
                 });
             }
         },
@@ -130,18 +130,27 @@ struct NameEvidence {
 }
 
 impl NameEvidence {
-    fn new(id: &DrugId, rows: &[(&str, Component)], score: Option<f64>) -> Self {
-        let identifiers = |field: fn(&Component) -> Option<&String>| {
+    fn new(
+        id: &DrugId,
+        rows: &[(&str, Component)],
+        score: Option<f64>,
+        problems: &mut crate::mapped::Problems,
+    ) -> Self {
+        let mut identifiers = |name, field: fn(&Component) -> Option<&String>| {
             rows.iter()
-                .filter_map(|(_, component)| field(component)?.parse().ok())
+                .filter_map(|(_, component)| {
+                    problems.optional(name, field(component).map(|id| id.parse()))
+                })
                 .collect()
         };
         Self {
             drug: super::names::has_drug_rows(rows),
             score,
             inchikey: super::names::inchikey_skeleton(&id.to_string()).map(|_| id.clone()),
-            chembl: identifiers(|row| row.molecule_chembl_id.as_ref()),
-            unii: identifiers(|row| row.unii.as_ref()),
+            chembl: identifiers("chembl.molecule_chembl_id", |row| {
+                row.molecule_chembl_id.as_ref()
+            }),
+            unii: identifiers("unii.unii", |row| row.unii.as_ref()),
         }
     }
 }
