@@ -1,0 +1,12 @@
+feature: disease-monarch
+story: A retired Monarch entity with a nonempty association page offers its replacement.
+verified: The entity and replacement are recorded replies. The positive association page is synthetic.
+replay: disease/monarch-retired-associations
+steps:
+  - run: [get, disease, "MONDO:0020668", phenotypes, --source, monarch]
+    expect:
+      /status: partial
+      /sources/0/notices/*/message:
+        includes: Monarch marks MONDO:0020668 obsolete. OLS names MONDO:0010047 as its replacement.
+      /next/0/kind: disambiguate
+      "": {omits: [page]}
