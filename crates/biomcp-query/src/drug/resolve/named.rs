@@ -48,8 +48,7 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
             "input".into(),
         )))];
     };
-    let (mut discovery, mut candidates, mychem) = discover(cx, query, &search, product);
-    *unsettled = mychem.as_ref().is_some_and(|names| names.unfinished);
+    let (mut discovery, mut candidates, mychem) = discover(cx, query, &search, product, unsettled);
     if crate::drug::ema::scope_only(&discovery) {
         return vec![crate::drug::ema::scope_get(query, discovery)];
     }
@@ -58,9 +57,6 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
             .iter()
             .map(|query| failed_name(&discovery, query))
             .collect();
-    }
-    if mychem.is_none() {
-        candidates.sort_by(|a, b| a.0.cmp(&b.0));
     }
     let recovered = if query.source() == DrugSource::OpenfdaLabel {
         label_choice::recover(cx, &deadline, queries, &mut candidates, &mut discovery)
@@ -137,12 +133,14 @@ fn discover(
         DrugSource::OpenfdaLabel => name_pages::label(cx, query, search, product),
         DrugSource::Mychem => {
             let (out, names) = name_pages::mychem(cx, query, search);
+            *unsettled = names.unfinished;
             return (out, names.candidates(), Some(names));
         }
         DrugSource::Chembl => name_pages::chembl(cx, query, search),
         DrugSource::Ema => name_pages::ema(cx, query, search),
         _ => name_pages::discover(cx, search),
     };
+    candidates.sort_by(|a, b| a.0.cmp(&b.0));
     (out, candidates, None)
 }
 
