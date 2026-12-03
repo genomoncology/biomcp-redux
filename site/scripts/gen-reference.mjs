@@ -443,20 +443,14 @@ const TASK_GUIDE = (c) => {
     : null;
   return g ? `[${g[0]}](${g[1]}) ${g[2]}. The [commands index](/reference/commands/) lists every command.` : null;
 };
-const PRODUCT_LINE = `${site.product} ${site.version}, the command-line tool and MCP server that reads biomedical data sources`;
 for (const c of [...help, ...topics]) {
   const n = name(c);
   const args = [...c.arguments].sort((a, b) => (a.position ?? -1) - (b.position ?? -1) || a.name.localeCompare(b.name));
   const plain = plainOf(c);
   const replies = schemaOf.get(n) ?? [];
-  const parts = [args.length ? 'arguments' : null, c.sections?.length ? 'sections' : null, c.examples?.length ? 'examples' : null, replies.length ? 'reply' : null].filter(Boolean);
   const lines = [
     fm({ title: `biomcp ${n}`, description: `The ${site.product} ${site.version} command biomcp ${n}${plain ? `: ${plain}` : ''}`.slice(0, 300), goal: `Look up the arguments, sections and examples of biomcp ${n}.`, reader: 'A BioMCP user or agent checking one command', sidebar: { label: n } }),
-    `${code('biomcp ' + n)} is a command of ${PRODUCT_LINE}. ${plain ? `It ${plain[0].toLowerCase()}${plain.slice(1)} ` : ''}${c.sections?.length ? 'A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. ' : ''}This page lists its ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0] ?? 'usage'}.`,
-    '',
-    'The program\'s help describes it:',
-    '',
-    ...esc(c.description).split('\n').map((l) => `> ${l}`.trimEnd()),
+    ...esc(c.description || plain).split('\n'),
     '',
     '## Usage',
     '',
@@ -469,7 +463,7 @@ for (const c of [...help, ...topics]) {
     lines.push('## Arguments', '', '| Argument | Type | Required | Limits | Choices | Description |', '| --- | --- | --- | --- | --- | --- |');
     for (const a of args) {
       const limits = [a.minimum !== undefined ? `min ${a.minimum}` : '', a.maximum !== undefined ? `max ${a.maximum}` : ''].filter(Boolean).join(', ');
-      lines.push(`| ${code(a.name)}${a.position !== undefined ? ` (position ${a.position + 1})` : ''} | ${cell(a.value_type || 'value')} | ${a.required ? 'yes' : 'no'} | ${limits} | ${a.choices.map(code).join(', ')} | ${cell(plainDesc(a.description))} |`);
+      lines.push(`| ${code(a.name)}${a.position !== undefined ? ` (position ${a.position + 1})` : ''} | ${cell(a.value_type || 'value')} | ${a.required ? 'yes' : 'no'} | ${limits} | ${a.choices.map(code).join(', ')} | ${plainDesc(a.description).split(/\n+/).map(cell).join('<br />')} |`);
     }
     lines.push('');
   }
@@ -480,7 +474,7 @@ for (const c of [...help, ...topics]) {
   }
   if (c.sections?.length) {
     lines.push('## Sections', '', esc(c.section_rule ?? ''), '', '| Section | Description |', '| --- | --- |');
-    for (const s of c.sections) lines.push(`| ${code(s.word)} | ${cell(plainDesc(s.description))} |`);
+    for (const s of c.sections) lines.push(`| ${code(s.word)} | ${plainDesc(s.description).split(/\n+/).map(cell).join('<br />')} |`);
     lines.push('');
   }
   const src = sourcesFor(c).filter((s) => canonical.has(s));
@@ -515,7 +509,7 @@ for (const c of [...help, ...topics]) {
   }
   const lines = [
     fm({ title: 'Commands', description: `Every ${site.product} ${site.version} command, grouped by entity, with what it does.`, goal: 'Find the reference page for one BioMCP command.', reader: 'A BioMCP user or agent looking up a command' }),
-    `${PRODUCT_LINE[0].toUpperCase()}${PRODUCT_LINE.slice(1)}, has ${help.length} commands. They are grouped below by [entity](/reference/entities/), the kind of record they read, such as gene or trial. Each links to its page with arguments, sections and examples.`,
+    `BioMCP has ${help.length} commands. They are grouped below by [entity](/reference/entities/), the kind of record they read, such as gene or trial. Each links to its page with arguments, sections and examples.`,
     '',
   ];
   for (const [g, cs] of [...groups].sort(([a], [b]) => (a === 'housekeeping') - (b === 'housekeeping') || a.localeCompare(b))) {
@@ -667,7 +661,7 @@ for (const c of [...help, ...topics]) {
 {
   const lines = [
     fm({ title: 'Entities and sections', description: `The ${entities.length} ${site.product} ${site.version} entities, their search and get commands, relation commands and section words.`, goal: 'Find which commands and sections each BioMCP entity has.', reader: 'A BioMCP user or agent choosing a command' }),
-    `${PRODUCT_LINE[0].toUpperCase()}${PRODUCT_LINE.slice(1)}, groups its commands by entity. An **entity** is a kind of record, such as a gene, a trial or an article. BioMCP has ${entities.length}. Each row lists the entity's commands and the [section words](/concepts/progressive-disclosure/) its ${code('get')} command accepts. A section word asks for one more part of the record.`,
+    `BioMCP groups commands by [entity](/concepts/progressive-disclosure/#entities), the kind of record they read. Each row lists the entity's commands and the [section words](/concepts/progressive-disclosure/#sections-disclose-more) its ${code('get')} command accepts.`,
     '',
     '| Entity | Commands | Sections of get |',
     '| --- | --- | --- |',
@@ -721,7 +715,7 @@ for (const r of registry) {
     fm({ title: n.name ? `${n.name} (${r.source})` : r.source, description: `How ${site.product} ${site.version} uses ${label}: what it reads, an example, the key, the use group, terms and limits.`, goal: `Find what BioMCP reads from ${label}, which commands reach it, its key, its terms and its limits.`, reader: 'A BioMCP user checking one data source', sidebar: { label: r.source } }),
     "import Example from '../../../components/Example.astro';",
     '',
-    `${mdx(label)} is one of the data sources of ${PRODUCT_LINE}.${n.what ? ' ' + mdx(n.what) : ''}${n.bundle || /bundle/i.test(n.what ?? '') ? ` A [bundle](/local-data/) is a local copy of the source that ${code('biomcp sync' + (n.bundle ? ' ' + n.bundle : ''))} downloads.` : ''} Replies name it ${code(r.source)}, and so do ${code('--source')} and ${code('--disable-sources')}.`,
+    `${n.what ? mdx(n.what) : mdx(label) + ' is a BioMCP source.'}${n.bundle || /bundle/i.test(n.what ?? '') ? ` A [bundle](/local-data/) is a local copy of the source that ${code('biomcp sync' + (n.bundle ? ' ' + n.bundle : ''))} downloads.` : ''} Replies name it ${code(r.source)}, and so do ${code('--source')} and ${code('--disable-sources')}.`,
     '',
     '| Field | Value |',
     '| --- | --- |',
@@ -771,7 +765,7 @@ files.set(path.resolve('src/data/sources.json'), JSON.stringify(sourceRows, null
   const groups = [...new Set(registry.map((r) => r.usage))];
   const lines = [
     fm({ title: 'Data sources', description: `Every data source in ${site.product} ${site.version}, with its use group, publisher terms and key.`, goal: 'Find a BioMCP source, its terms, its key and the commands that read it.', reader: 'A BioMCP user choosing or checking sources' }),
-    `${PRODUCT_LINE[0].toUpperCase()}${PRODUCT_LINE.slice(1)}, reads ${registry.length} sources. Each belongs to one use group, a label for its terms: ${groups.map((g) => `${registry.filter((r) => r.usage === g).length} ${code(g)}`).join(', ')}. The table lists every source with its use group, key and publisher terms, as ${code('biomcp --offline health')} reports them without sending a request. The [data sources guide](/sources/) explains use groups and how to turn sources off, and each source links to its own page.`,
+    `BioMCP reads ${registry.length} sources. Each belongs to one use group, a label for its terms: ${groups.map((g) => `${registry.filter((r) => r.usage === g).length} ${code(g)}`).join(', ')}. The table lists every source with its use group, key and publisher terms, as ${code('biomcp --offline health')} reports them without sending a request. The [data sources guide](/sources/) explains use groups and how to turn sources off, and each source links to its own page.`,
     '',
     '| Source | Use group | Key | Terms |',
     '| --- | --- | --- | --- |',
@@ -787,7 +781,7 @@ files.set(path.resolve('src/data/sources.json'), JSON.stringify(sourceRows, null
 // ---------- global options ----------
 write('global-options.md', [
   fm({ title: 'Global options', description: `Options that every ${site.product} ${site.version} command accepts: output format, disabled sources, source pacing, configuration file, offline and fresh.`, goal: 'Look up the options shared by every BioMCP command.', reader: 'A BioMCP user or agent' }),
-  `Every command of ${PRODUCT_LINE} accepts these options, placed before or after the command. Each row links to the guide that shows the option at work.`,
+  `Put global options before or after the command.`,
   '',
   '| Option | Value | Choices | Guide |',
   '| --- | --- | --- | --- |',
@@ -806,7 +800,7 @@ const MEANING = {
 };
 write('error-codes.md', [
   fm({ title: 'Error and exit codes', description: `What each ${site.product} ${site.version} process exit code means, from 0 for a result to 5 for a local failure.`, goal: 'Find what a BioMCP exit code means and what to do next.', reader: 'A developer or agent scripting BioMCP' }),
-  `${PRODUCT_LINE[0].toUpperCase()}${PRODUCT_LINE.slice(1)}, sets each command's exit code from the reply's ${code('status')}. A script can branch on the exit code without reading the output.`,
+  `BioMCP sets each command's exit code from the reply's ${code('status')}. A script can branch on the exit code without reading the output.`,
   '',
   '| Exit code | Status | Meaning |',
   '| --- | --- | --- |',
@@ -820,24 +814,37 @@ write('error-codes.md', [
 {
   const lines = [
     fm({ title: 'MCP server tools', description: `The three MCP tools that ${site.product} ${site.version} serves: biomcp, search and fetch, with their input schemas.`, goal: 'Look up the MCP tools, their arguments and descriptions.', reader: 'A developer connecting an MCP client to BioMCP' }),
-    `${code('biomcp serve')} runs ${PRODUCT_LINE}, as an MCP server. An agent that connects asks it for its tools with ${code('tools/list')}, and it answers with ${tools.length}, listed below with their arguments and the description each one sends. [Connect an agent](/getting-started/mcp-clients/) shows how to add the server to a client.`,
+    '[Connect an agent](/getting-started/mcp-clients/) to set up a client, or [run an HTTP server](/getting-started/remote-http/) to configure a network listener.',
+    '',
+    '## Default tools',
+    '',
+    `The default ${code('tools/list')} advertises ${tools.length} tools.`,
     '',
   ];
   for (const t of tools) {
     const props = Object.entries(t.inputSchema?.properties ?? {});
-    lines.push(`## ${t.name}`, '', '| Argument | Type | Required |', '| --- | --- | --- |',
+    lines.push(`### ${t.name}`, '', '| Argument | Type | Required |', '| --- | --- | --- |',
       ...props.map(([k, v]) => `| ${code(k)} | ${v.type}${v.items ? ` of ${v.items.type}` : ''} | ${(t.inputSchema.required ?? []).includes(k) ? 'yes' : 'no'} |`), '');
     if (t.annotations) lines.push(`Annotations: ${Object.entries(t.annotations).map(([k, v]) => `${code(k)} ${v}`).join(', ')}.`, '');
     lines.push('Description sent to the client, with its lines wrapped at 80 characters:', '', '```text', wrapText(t.description), '```', '');
   }
-  lines.push('## Typed entity tools', '', `${code('biomcp serve --tool-mode typed')} exposes ${typedTools.length} tools. Each entity tool takes an ${code('action')} and an object named for that action. ${code('single')} remains the default mode.`, '', '| Tool | Actions |', '| --- | --- |', ...typedTools.map((tool) => {
+  const mcpDocs = fs.readFileSync(path.resolve('../docs/reference/mcp-tools.md'), 'utf8');
+  const [, modeDocs] = mcpDocs.split('## Tool modes\n');
+  if (!modeDocs?.includes('## MCP reply form')) throw new Error('reference: missing MCP mode or reply form documentation');
+  const typedExamples = new Map([...modeDocs.matchAll(/^\| `(\w+)` \| [^|]+\| [^|]+\| (.+?) \|$/gm)].map(([, tool, example]) => [tool, example]));
+  if (!typedExamples.size) throw new Error('reference: empty typed MCP example table');
+  const mcpGuide = modeDocs.trim()
+    .replace(/^\|.*\n/gm, '')
+    .replace('](../../release/notes.md#typed-tool-names-for-0x-and-hosted-users)', '](/upgrade-from-0-9/#steps)')
+    .replace('](../../crates/biomcp/src/config/mcp.rs)', '](/getting-started/mcp-clients/)');
+  lines.push('## Typed entity tools', '', '| Tool | Actions | Example arguments |', '| --- | --- | --- |', ...typedTools.map((tool) => {
     const props = Object.keys(tool.inputSchema?.properties ?? {});
     if (!props.length) throw new Error(`reference: missing input properties for MCP tool ${tool.name}`);
-    if (!props.includes('action')) return `| ${code(tool.name)} | Direct arguments: ${props.map(code).join(', ')} |`;
+    if (!props.includes('action')) return `| ${code(tool.name)} | Direct arguments: ${props.map(code).join(', ')} | — |`;
     const actions = props.filter((name) => name !== 'action' && name !== 'fields');
     if (!actions.length) throw new Error(`reference: empty MCP Actions cell for ${tool.name}`);
-    return `| ${code(tool.name)} | ${actions.map(code).join(', ')} |`;
-  }), '', 'The configured source restrictions apply in both modes.', '');
+    return `| ${code(tool.name)} | ${actions.map(code).join(', ')} | ${typedExamples.get(tool.name) ?? '—'} |`;
+  }), '', '## Tool modes', '', mcpGuide, '');
   write('mcp-server.md', lines.join('\n'));
 }
 
@@ -949,7 +956,7 @@ const envelopeFacts = {};
 // ---------- reference index ----------
 write('index.md', [
   fm({ title: 'Reference', description: `The ${site.product} ${site.version} reference: commands, entities and sections, sources, global options, exit codes, reply schemas and MCP tools.`, goal: 'Find the reference page for a command, entity, source, option, exit code or MCP tool.', reader: 'A BioMCP user or agent looking up an exact fact' }),
-  `The reference of ${PRODUCT_LINE} gives the exact facts behind each guide, taken from the program's own help and source list. It covers:`,
+  `Look up a command, a source or a reply field.`,
   '',
   `- [Commands](/reference/commands/): all ${help.length} commands, one page each.`,
   `- [Entities and sections](/reference/entities/): the ${entities.length} kinds of record and the parts each one can add.`,

@@ -17,7 +17,7 @@ This exchange starts the server over stdio, initializes it and calls the `biomcp
 
 <Example id="mcp-call" status="complete" />
 
-The tool returns the same JSON reply, with the same [envelope](/results/), as the command line: here a gene search reply with status `complete`. Its `schema` field names the current [reply schema](/reference/schemas/). MCP replies are always JSON; `--format md` has no effect there.
+The tool returns the same JSON reply, with the same [envelope](/results/), as the command line: here a gene search reply with status `complete`. Its `schema` field names the current [reply schema](/reference/schemas/). The `biomcp` tool returns JSON even with `--format md`. See [MCP reply form](/reference/mcp-server/#mcp-reply-form) for where clients receive it.
 
 ## If the client shows no tools
 
