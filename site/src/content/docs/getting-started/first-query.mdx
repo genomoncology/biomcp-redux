@@ -46,7 +46,7 @@ The reply has five parts. **Next** lists commands to run after this one. **Page*
 
 Without `jq`, `biomcp get gene BRAF --format md` prints the same sources as a table under **Sources**.
 
-Read the `sources` list before the record. HGNC and MyGene.info answered. OncoKB was skipped in this example. It needs your own key and may be disabled by your source settings. The reply is still `complete` because HGNC and MyGene.info provided the record.
+Read the `sources` list before the record. HGNC and MyGene.info answered. OncoKB was skipped in this example. It reports `no-key` with the default source policy because it needs your own key. The reply is still `complete` because HGNC and MyGene.info provided the record.
 
 ## 4. Ask for a section
 
