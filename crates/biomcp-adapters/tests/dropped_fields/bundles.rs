@@ -217,7 +217,7 @@ source!(
     "drug/fda-signal-archive-link-optional/fda-safety-signals/dfce8114c3019e411df488a4cdbb94fd1cc8096975ba1aaefa35cab34513f270.json",
     Format::Xml,
     true,
-    |_fetch, leg| fda_signals::read(leg, Some("2026 Q3"))
+    |_fetch, leg| fda_signals::read(leg, Some("Q3 2026"))
 );
 
 source!(
