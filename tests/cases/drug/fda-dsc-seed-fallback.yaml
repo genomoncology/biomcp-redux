@@ -8,7 +8,7 @@ steps:
       name: drug
       arguments:
         action: get
-        get: {query: 4ec3359d-b7fe-41ca-9724-9602b68d8ca6, source: fda-dsc}
+        get: {id: 4ec3359d-b7fe-41ca-9724-9602b68d8ca6, source: fda-dsc}
     expect:
       /status: complete
       /result/header/page_read: true
