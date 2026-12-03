@@ -26,7 +26,13 @@ source!(
     true,
     |fetch, leg| {
         ddinter::sync(fetch)?;
-        ddinter::card(leg, &"DDInter9001".parse().unwrap())
+        ddinter::card(leg, &"DDInter9001".parse().unwrap()).map(|mut mapped| {
+            if let Some(card) = &mut mapped.value {
+                // The snapshot revision hashes the complete imported file.
+                card.version = None;
+            }
+            mapped
+        })
     }
 );
 
@@ -52,6 +58,7 @@ source!(
             leg,
             &serde_json::from_value(json!({"source":"fda-cdx"})).unwrap(),
         )
+        .map(|page| (page.items, page.total, page.problems))
     }
 );
 
@@ -226,6 +233,6 @@ source!(
             leg,
             &serde_json::from_value(json!({"source":"gtr","gene":"EGFR"})).unwrap(),
         )
-        .map(|out| (out.items, out.total))
+        .map(|out| (out.items, out.total, out.problems, out.refusals))
     }
 );

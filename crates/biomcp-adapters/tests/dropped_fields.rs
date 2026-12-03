@@ -34,6 +34,14 @@ fn inventory<T: Debug, E: Debug>(
     let baseline = replay
         .project(body, &project)?
         .map_err(|error| format!("{recording}: baseline replay failed: {error:?}"))?;
+    if replay
+        .project(&serde_json::Value::from(""), &project)?
+        .is_ok_and(|empty| empty == baseline)
+    {
+        return Err(
+            format!("{recording}: clearing the recorded body did not affect the adapter").into(),
+        );
+    }
     body::dropped(body, format, |candidate| {
         Ok(replay
             .project(&candidate, &project)?
