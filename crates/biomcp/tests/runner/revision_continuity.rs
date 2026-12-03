@@ -136,7 +136,10 @@ fn supplement_page() -> Check {
                     "/page/returned": 5,
                     "/result/items/*/supplement_number": ["S001", "S002", "S003", "S004", "S005"],
                     "/sources/0/notices/*/message": {
-                        "includes": "openFDA reported different dataset dates for the pages."
+                        "includes": concat!(
+                            "openFDA reported different dataset dates for the pages. The requested rows ",
+                            "are still returned, but they may not all come from one FDA PMA release."
+                        )
                     }
                 }
             }]

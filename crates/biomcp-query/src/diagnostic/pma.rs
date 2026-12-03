@@ -39,7 +39,10 @@ pub(super) fn get(cx: &Ctx<'_>, q: &DiagnosticGet) -> Outcome {
     out.local = error.and_then(status::local);
     let mut source = status::source(Source::FdaPma, leg.finish(), error);
     if let Some(gap) = gap {
-        source.guide(gap);
+        source.guide(format!(
+            "{gap} The requested rows are still returned, but they may not all come from one FDA \
+             PMA release."
+        ));
         let at = if out.page.is_some() {
             biodata::text!("/page")
         } else {
