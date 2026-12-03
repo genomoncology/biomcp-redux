@@ -29,8 +29,8 @@ fn export_database_access() -> Result<(), String> {
     let database = saved_file(&env);
     let empty: Value = serde_json::from_slice(&run(&env, &["saved", "export"])?)
         .map_err(|error| error.to_string())?;
-    if empty["status"] != "complete"
-        || empty["result"] != serde_json::json!({})
+    if empty.get("status").and_then(Value::as_str) != Some("complete")
+        || empty.get("result") != Some(&serde_json::json!({}))
         || database.exists()
     {
         return Err(format!(
