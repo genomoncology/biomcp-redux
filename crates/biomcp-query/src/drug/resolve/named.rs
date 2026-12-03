@@ -123,12 +123,13 @@ fn discover(
     query: &DrugGet,
     search: &DrugSearch,
     product: Option<CberProduct>,
+    unsettled: &mut bool,
 ) -> (
     Outcome,
     Vec<(Rank, DrugHeader)>,
     Option<name_pages::MychemNames>,
 ) {
-    let (out, candidates) = match query.source() {
+    let (out, mut candidates) = match query.source() {
         DrugSource::Drugsfda => name_pages::fda(cx, query.input(), search),
         DrugSource::OpenfdaLabel => name_pages::label(cx, query, search, product),
         DrugSource::Mychem => {
