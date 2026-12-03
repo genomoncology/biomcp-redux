@@ -263,13 +263,19 @@ fn embed_examples() -> Result<(), Box<dyn Error>> {
     }
     let out = PathBuf::from(env::var("OUT_DIR")?);
     let mut published = examples.clone();
-    published.entry("get diagnostic".into()).or_default().insert(
-        0,
-        ["get", "diagnostic", "0466-046-00", "--source", "who-ivd"]
-            .map(String::from)
-            .to_vec(),
-    );
-    fs::write(out.join("published-examples.json"), serde_json::to_vec(&published)?)?;
+    published
+        .entry("get diagnostic".into())
+        .or_default()
+        .insert(
+            0,
+            ["get", "diagnostic", "0466-046-00", "--source", "who-ivd"]
+                .map(String::from)
+                .to_vec(),
+        );
+    fs::write(
+        out.join("published-examples.json"),
+        serde_json::to_vec(&published)?,
+    )?;
     argument_examples::append(&cases, &mut examples)?;
     fs::write(
         PathBuf::from(env::var("OUT_DIR")?).join("examples.json"),

@@ -839,7 +839,7 @@ for (const r of registry) {
   ];
   const table = (cs) => ['| Command | Description |', '| --- | --- |', ...cs.map((c) => `| [${code('biomcp ' + name(c))}](${route(c)}) | ${mcell(plainOf(c))} |`)];
   if (selectable.length) lines.push(`Pick this source with ${code('--source ' + r.source)} on these commands:`, '', ...table(selectable), '');
-  if (reading.length) lines.push(`These commands read ${mdx(label)} as part of their reply. They do not take ${code('--source ' + r.source)}:`, '', ...table(reading), '');
+  if (reading.length) lines.push(`These commands can read ${mdx(label)} through their own options or sections. They do not take ${code('--source ' + r.source)}:`, '', ...table(reading), '');
   if (!selectable.length && !reading.length) lines.push(`No command lists this source in its help. The example shows a source registry entry or a request that uses it.`, '');
   lines.push('## Limits', '', mdx(n.limits), '',
     '## Turn it off', '', `Leave this source out of one command with ${code('--disable-sources ' + r.source)}, or add ${code(JSON.stringify(r.source))} to ${code('disable_sources')} in ${code('config.json')}. ${disableGroups.has(r.usage) ? `The group ${code(r.usage)} also excludes sources and fields in that [category](/reference/glossary/#category).` : 'Use the source name to exclude it; this terms category is not a disable group.'} See [keys and configuration](/getting-started/api-keys/).`, '',

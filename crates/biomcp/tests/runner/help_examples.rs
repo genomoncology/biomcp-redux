@@ -15,17 +15,25 @@ fn check() -> Result<(), String> {
     let catalog = std::fs::read(launch::checkout().join("../../site/src/data/help.json"))
         .map_err(|error| error.to_string())?;
     let catalog: Value = serde_json::from_slice(&catalog).map_err(|error| error.to_string())?;
-    let paths: Vec<(String, usize)> =
-        serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/example-cases.json")))
-            .map_err(|error| error.to_string())?;
+    let paths: Vec<(String, usize)> = serde_json::from_str(include_str!(concat!(
+        env!("OUT_DIR"),
+        "/example-cases.json"
+    )))
+    .map_err(|error| error.to_string())?;
     let mut replays = BTreeMap::new();
     for (file, index) in paths {
         let path = launch::fixtures().join("cases").join(file);
         let case = case_data::read_case(&path)?;
-        let args = case.steps[index].run.clone().ok_or("example has no CLI call")?;
+        let args = case.steps[index]
+            .run
+            .clone()
+            .ok_or("example has no CLI call")?;
         replays.entry(args).or_insert((path, index));
     }
-    let examples = arguments(&catalog)?;
+    let mut examples = arguments(&catalog)?;
+    let env = launch::Environment::new().map_err(|error| error.to_string())?;
+    let saved = run(&env, &["help".into(), "saved".into()])?;
+    examples.extend(arguments(&saved["result"])?);
     if examples.is_empty() {
         return Err("the help catalog contains no runnable examples".into());
     }
@@ -61,7 +69,11 @@ fn arguments(help: &Value) -> Result<BTreeSet<Vec<String>>, String> {
     Ok(examples)
 }
 
-fn replay(path: &std::path::Path, step: usize, registry: &schema::Registry) -> Result<Value, String> {
+fn replay(
+    path: &std::path::Path,
+    step: usize,
+    registry: &schema::Registry,
+) -> Result<Value, String> {
     let mut case = case_data::read_case(path)?;
     if case.steps[step].exit != 0 {
         return Err("its replay expects a nonzero exit".into());
@@ -72,8 +84,47 @@ fn replay(path: &std::path::Path, step: usize, registry: &schema::Registry) -> R
 
 fn direct(args: &[String]) -> Result<Value, String> {
     let env = launch::Environment::new().map_err(|error| error.to_string())?;
-    if args == ["get", "diagnostic", "0466-046-00", "--source", "who-ivd"] {
+    if args.starts_with(&["get".into(), "diagnostic".into()])
+        && args.windows(2).any(|pair| pair == ["--source", "who-ivd"])
+    {
         run(&env, &["sync".into(), "who-ivd".into()])?;
+    }
+    if args.first().is_some_and(|verb| verb == "saved") {
+        let add = [
+            "saved",
+            "list",
+            "add",
+            "braf-genes",
+            "--entity",
+            "gene",
+            "BRAF",
+        ]
+        .map(String::from);
+        run(&env, &add)?;
+    }
+    if args.starts_with(&["saved".into(), "changed".into()])
+        || args.iter().any(|word| word == "--save-as")
+    {
+        let fixture = launch::fixtures().join("replies/trial/condition");
+        let globals = env.globals(Some(&fixture), false);
+        if args[0] == "saved" {
+            let setup = [
+                "search",
+                "trial",
+                "--condition",
+                "melanoma",
+                "--save-as",
+                "melanoma-trials",
+            ];
+            let call: Vec<_> = globals
+                .iter()
+                .cloned()
+                .chain(setup.map(String::from))
+                .collect();
+            run(&env, &call)?;
+        }
+        let call: Vec<_> = globals.into_iter().chain(args.iter().cloned()).collect();
+        return run(&env, &call);
     }
     run(&env, args)
 }
@@ -84,7 +135,11 @@ fn run(env: &launch::Environment, args: &[String]) -> Result<Value, String> {
         .output()
         .map_err(|error| error.to_string())?;
     if !output.status.success() {
-        return Err(format!("{}: {}", output.status, String::from_utf8_lossy(&output.stderr)));
+        return Err(format!(
+            "{}: {}",
+            output.status,
+            String::from_utf8_lossy(&output.stderr)
+        ));
     }
     Ok(serde_json::from_slice(&output.stdout).unwrap_or(Value::Null))
 }

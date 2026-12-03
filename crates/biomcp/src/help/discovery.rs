@@ -117,7 +117,9 @@ fn complete_examples(commands: &mut [HelpCommand]) {
             {
                 example.clone()
             } else {
-                std::iter::once("help".into()).chain(command.command.iter().cloned()).collect()
+                std::iter::once("help".into())
+                    .chain(command.command.iter().cloned())
+                    .collect()
             };
             command.examples.push(example);
         }
