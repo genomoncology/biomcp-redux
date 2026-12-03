@@ -14,29 +14,7 @@ BioMCP reads `$XDG_CONFIG_HOME/biomcp/config.json` or `~/.config/biomcp/config.j
 
 ## Configuration keys
 
-| Key | Purpose |
-| --- | --- |
-| `format` | Default CLI output, `json` or `md`. |
-| `disable_sources` | [Local source exclusions](#local-source-exclusions). |
-| `keys` | Provider API keys by name. Use `biomcp key set NAME` to store a key and `biomcp key list` to see supported names. |
-| `ncbi_email` | Optional email address identifying requests to NCBI E-utilities. |
-| `ca_bundle`, `proxy` | Additional PEM trust certificates and explicit HTTP or HTTPS proxy. See `biomcp help network`. |
-| `http.allowed_hosts` | Host header allowlist for the HTTP listener. |
-| `reply_cache_max_bytes`, `source_data_max_age_days` | [Reply cache size and publisher data age](#cache-and-store-folders). |
-| `auto_sync_max_bytes`, `auto_sync_retry_seconds` | Missing-bundle download size and retry delay. |
-| `command_timeout_seconds`, `sync_timeout_seconds` | [Command and sync budgets](#command-deadlines-and-drug-approvals). |
-| `pdf_memory_limit_mib` | [Memory cap per PDF reader](#cache-and-store-folders). |
-| `pdf_max_reads`, `pdf_slot_wait_seconds` | [Hosted PDF concurrency and queue wait](#http-capacity). |
-| `source_pacing` | [Provider request pacing](#source-pacing). |
-| `article_access_lookup`, `drug_approvals_limit`, `drug_label_bytes`, `drug_search_name_limit`, `transcript_fit_seconds` | [Lookup, page, text and transcript-fit budgets](#command-deadlines-and-drug-approvals). |
-| `mcp_catalog`, `mcp_tool_mode`, `mcp_skills` | [Tool discovery, tool mode and skill availability](#mcp-tools). |
-| `mcp_typed_output_schema`, `mcp_typed_enum_limit`, `mcp_typed_tool_limit`, `mcp_typed_definition_bytes` | [Typed schema and catalog settings](#mcp-tools). |
-| `mcp_reply_form` | [Placement of JSON in MCP replies](#mcp-reply-form). |
-| `http_max_calls`, `http_max_connections`, `mcp_max_calls`, `mcp_queue_max_calls`, `mcp_queue_wait_seconds` | [HTTP and stdio capacity and queues](#http-capacity). |
-| `hosted_bundle_refresh` | Enable scheduled bundle refreshes on a hosted HTTP server. Defaults to `false`. |
-| `hosted_bundle_refresh_interval_seconds` | Positive interval in seconds for all scheduled hosted bundles. By default each bundle uses its declared refresh period. |
-| `hosted_bundle_recheck_seconds` | Positive interval in seconds for checking whether a missing hosted bundle has been acquired. Defaults to 60 seconds. |
-| `hosted_max_use` | [Highest declared use allowed in hosted mode](#hosted-servers). |
+See the [generated configuration settings](../site/src/content/docs/reference/settings.md) for the complete list of accepted properties and value types. The sections below explain how to use those settings.
 
 ## API keys
 

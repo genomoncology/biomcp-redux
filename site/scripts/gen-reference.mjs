@@ -16,6 +16,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import product from '../product.config.mjs';
 import site from '../src/data/site.json' with { type: 'json' };
+import { configRows } from './config-reference.mjs';
 import { VERIFIED, same, stamp } from '../src/lib/verified.mjs';
 
 const check = process.argv.includes('--check');
@@ -783,6 +784,17 @@ files.set(path.resolve('src/data/sources.json'), JSON.stringify(sourceRows, null
   ];
   write('data-sources.md', lines.join('\n'));
 }
+
+// ---------- configuration file ----------
+write('settings.md', [
+  fm({ title: 'Configuration settings', description: 'Every setting accepted in BioMCP config.json, with its value type and purpose.', goal: 'Look up a configuration setting.', reader: 'A BioMCP operator or user' }),
+  'All top-level settings are optional. Write `allowed_hosts` inside the `http` object. [Write config.json](/getting-started/api-keys/config-file/) shows example files and how to check them.',
+  '',
+  '| Setting | Value type | Purpose |',
+  '| --- | --- | --- |',
+  ...configRows(YAML.parse(fs.readFileSync('src/data/config-settings.yaml', 'utf8'))),
+  '',
+].join('\n'));
 
 // ---------- global options ----------
 write('global-options.md', [
