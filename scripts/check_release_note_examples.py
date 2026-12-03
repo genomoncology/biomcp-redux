@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -22,18 +23,20 @@ def check(binary, home):
         if name in os.environ:
             env[name] = os.environ[name]
 
-    def run(*args, code=0):
+    def run(*args, code=0, plain=False):
         call = subprocess.run([binary, *args], env=env, capture_output=True, text=True, timeout=90)
         command = "biomcp " + " ".join(args)
         if call.returncode != code:
             reply = json.loads(call.stdout)
             raise AssertionError(f"{command}: exit {call.returncode}, expected {code}; {reply.get('status')}")
         print(f"Verified {command}", flush=True)
-        return json.loads(call.stdout)
+        return call.stdout if plain else json.loads(call.stdout)
 
-    version = run("version", "--verbose")["result"]
-    assert "commit" in version and "target" in version and "schema" not in version
-    assert len(run("skill", "list")["result"]["examples"]) == 13
+    version = run("version", "--verbose", plain=True).splitlines()
+    assert [line.partition(":")[0] for line in version[1:]] == ["Commit", "Target", "Config", "Cache"]
+    names = re.findall(r"^(\d+-[\w-]+): ", run("skill", "list", plain=True), re.MULTILINE)
+    assert names
+    assert "```sh" in run("skill", names[0], plain=True)
     assert run("schema")["result"]["schemas"]
     health = run("--offline", "health")["result"]
     terms = {row["source"]: row["use"] for row in health["sources"]}
