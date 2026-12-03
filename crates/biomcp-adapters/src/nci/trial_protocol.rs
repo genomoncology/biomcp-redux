@@ -51,9 +51,19 @@ pub(super) fn protocol(
     (card, phase, summary)
 }
 
+// NCI publishes the shared lifecycle equivalents for its CTEP labels.
+// https://dctd.cancer.gov/research/ctep-trials/trial-development/trial-status-information.pdf
 fn lifecycle(native: &str) -> Option<TrialLifecycleStatus> {
     match native.parse::<NciStatusFilter>().ok()? {
-        NciStatusFilter::Complete => Some(TrialLifecycleStatus::Completed),
+        NciStatusFilter::Active => Some(TrialLifecycleStatus::Recruiting),
+        NciStatusFilter::ClosedToAccrual
+        | NciStatusFilter::ClosedToAccrualAndIntervention
+        | NciStatusFilter::Complete => Some(TrialLifecycleStatus::ActiveNotRecruiting),
+        NciStatusFilter::TemporarilyClosedToAccrual
+        | NciStatusFilter::TemporarilyClosedToAccrualAndIntervention => {
+            Some(TrialLifecycleStatus::Suspended)
+        }
+        NciStatusFilter::AdministrativelyComplete => Some(TrialLifecycleStatus::Terminated),
         NciStatusFilter::EnrollingByInvitation => Some(TrialLifecycleStatus::EnrollingByInvitation),
         NciStatusFilter::Withdrawn => Some(TrialLifecycleStatus::Withdrawn),
         _ => None,

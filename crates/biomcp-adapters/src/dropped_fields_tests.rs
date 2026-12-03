@@ -81,11 +81,12 @@ pub(super) fn check(
     paths(&body, &mut Vec::new(), &mut all);
     let dropped: BTreeSet<_> = all
         .into_iter()
-        .filter_map(|path| {
+        .filter(|path| {
             let mut candidate = body.clone();
-            remove(&mut candidate, &path);
-            (project(candidate).ok().as_ref() == Some(&original)).then(|| pointer(&path))
+            remove(&mut candidate, path);
+            project(candidate).ok().as_ref() == Some(&original)
         })
+        .map(|path| pointer(&path))
         .collect();
     let expected: BTreeSet<_> = expected
         .lines()

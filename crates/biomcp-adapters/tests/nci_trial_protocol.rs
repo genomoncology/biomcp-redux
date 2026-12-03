@@ -22,6 +22,10 @@ fn nci_maps_a_recorded_trial_to_the_shared_card() -> Result<(), Box<dyn std::err
         Some("nct:NCT05136196")
     );
     assert_eq!(protocol.status.as_deref(), Some("Active"));
+    assert_eq!(
+        protocol.lifecycle_status,
+        Some(biodata::TrialLifecycleStatus::Recruiting)
+    );
     assert_eq!(&*protocol.phases, &[biodata::TrialPhase::Phase2]);
     assert_eq!(trial.card(false).nct_id.to_string(), "NCT05136196");
     Ok(())
