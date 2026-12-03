@@ -30,7 +30,7 @@ pub(super) fn past_text(query: &TrialGet, snapshot: &Snapshot) -> Option<usize> 
 pub(super) fn render(
     query: &TrialGet,
     input: NctId,
-    snapshot: Snapshot,
+    mut snapshot: Snapshot,
     pool: Option<Text>,
     out: &mut Outcome,
     arm_projection: Option<&TrialArmProjection<'_>>,
@@ -73,6 +73,10 @@ pub(super) fn render(
         if !out.problems.contains(problem) {
             out.problems.push(problem.clone());
         }
+    }
+    // Keep standalone cards complete and avoid repeating secondary IDs on section pages.
+    if !query.sections().is_empty() && !query.sections().contains(&TrialSection::All) {
+        snapshot.detail.card.secondary_ids = Box::default();
     }
     Ok(TrialCardItem {
         input,
