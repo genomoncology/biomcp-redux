@@ -12,7 +12,11 @@ use biomcp_types::{
 pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    let (section, sources, mut problems, local, dropped) = resolved(cx, query, deadline);
+    let result = resolved(cx, query, deadline);
+    command.finish(deadline.remaining());
+    let Ok((section, sources, mut problems, local, dropped)) = result else {
+        return ambiguous_request(query);
+    };
     let conversion = matches!(
         section,
         Section::Unavailable {
@@ -44,7 +48,6 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
         .into_iter()
         .chain(conversion)
         .collect();
-    command.finish(deadline.remaining());
     crate::status::finish(
         [status],
         crate::status::Parts {
@@ -58,6 +61,20 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
         },
     )
 }
+fn ambiguous_request(query: &VariantAssertionsGet) -> Outcome {
+    let error = biomcp_types::UsageError::argument_values(
+        "input".into(),
+        [
+            biodata::text!("clinvar:<Variation ID>"),
+            biodata::text!("VCV accession"),
+        ]
+        .into(),
+    );
+    let mut out = status::ready(biomcp_types::ReplyData::Usage(error));
+    out.next.extend(conversion(query, &mut out.problems));
+    out
+}
+
 /// The caller's unchanged input is the one a variant lookup can turn into a source key.
 fn conversion(
     query: &VariantAssertionsGet,
@@ -143,13 +160,13 @@ fn resolved(
     cx: &Ctx<'_>,
     query: &VariantAssertionsGet,
     deadline: Deadline<'_>,
-) -> super::sections::Result<VariantAssertions> {
+) -> Result<super::sections::Result<VariantAssertions>, ()> {
     let native = query
         .input()
         .identity()
         .is_some_and(|id| native_id(query.source(), id));
     if native {
-        return read(cx, query, deadline);
+        return Ok(read(cx, query, deadline));
     }
     let identity = match VariantGet::new(
         query.input().clone(),
@@ -157,34 +174,25 @@ fn resolved(
         query.build(),
     ) {
         Ok(identity) => identity,
-        Err(_) => return missing(query, Vec::new(), Vec::new(), None, false),
+        Err(_) => return Ok(missing(query, Vec::new(), Vec::new(), None, false)),
     };
     let found = super::identity::read(cx, &identity, deadline);
     let id = match select(query.source(), &found.rows) {
         Selection::Found(id) => id,
-        Selection::Ambiguous if query.source() == AssertionSource::Clinvar => {
-            let (section, sources, _, _, _) = ambiguous_clinvar();
-            return (
-                section,
-                found.sources.into_iter().chain(sources).collect(),
-                found.problems,
-                found.local,
-                found.dropped,
-            );
-        }
+        Selection::Ambiguous if query.source() == AssertionSource::Clinvar => return Err(()),
         Selection::Missing | Selection::Ambiguous => {
-            return missing(
+            return Ok(missing(
                 query,
                 found.sources,
                 found.problems,
                 found.local,
                 found.dropped,
-            );
+            ));
         }
     };
     let input = match biomcp_types::VariantInput::from_identity(id.clone()) {
         Ok(input) => input,
-        Err(_) => return unreadable_selector(query.source(), found),
+        Err(_) => return Ok(unreadable_selector(query.source(), found)),
     };
     let converted = query.with_input(input);
     let (section, sources, problems, local, dropped) =
@@ -193,13 +201,13 @@ fn resolved(
     all_sources.extend(sources);
     let mut all_problems = found.problems;
     all_problems.extend(problems);
-    (
+    Ok((
         section,
         all_sources,
         all_problems,
         found.local.or(local),
         found.dropped || dropped,
-    )
+    ))
 }
 fn native_id(source: AssertionSource, id: &VariantId) -> bool {
     matches!(
