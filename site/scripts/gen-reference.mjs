@@ -842,7 +842,7 @@ const settingDefaults = YAML.parse(fs.readFileSync('src/data/config-defaults.yam
 const settingExample = (key, value) => {
   const filename = path.join(isolated, 'setting-example.json');
   fs.writeFileSync(filename, JSON.stringify(value), { mode: 0o600 });
-  const reply = JSON.parse(run(['--config', filename, 'key', 'list']));
+  const reply = JSON.parse(run(['--config', filename, '--format', 'json', 'key', 'list']));
   if (reply.status !== 'complete') throw new Error(`configuration: binary rejected the example for ${key}`);
 };
 const settingShape = (key) => JSON.stringify({ [key]: settingDefaults[key].example }, null, 2);
