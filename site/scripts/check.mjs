@@ -19,7 +19,7 @@ import words from '../src/data/words.json' with { type: 'json' };
 import redirects from '../src/data/redirects.json' with { type: 'json' };
 import { pages, splitCode } from './pages.mjs';
 import { replyStatuses } from '../src/lib/json-values.mjs';
-import { EXAMPLES, inputFiles, readExample, trimOutput } from '../src/lib/examples.mjs';
+import { EXAMPLES, inputFiles, readExample } from '../src/lib/examples.mjs';
 
 const publish = process.argv.includes('--publish');
 const dist = path.resolve('dist');
@@ -106,12 +106,11 @@ for (const p of all) {
     const after = p.body.slice(match.index + tag.length).trimStart().split(/\n\s*\n/)[0];
     // Check explicit claims in prose introducing or interpreting this example.
     const adjacent = [before?.endsWith(':') ? before : '', after.endsWith(':') ? '' : after].join('\n');
-    const claims = adjacent.matchAll(/\bstatus(?:`)? (?:(?:is|was) )?`(complete|partial|absent|failed|usage|expired|local)`/g);
+    const claims = adjacent.matchAll(/`(complete|partial|absent|failed|usage|expired|local)`/g);
     const stated = new Set([...(attr(tag, 'status') ?? '').split(/\s+/).filter(Boolean), ...Array.from(claims, ([, status]) => status)]);
     if (!stated.size) continue;
     const id = attr(tag, 'id');
-    const lines = tag.match(/\blines=\{(\d+)\}/)?.[1];
-    const statuses = replyStatuses(trimOutput(readExample(id).output, Number(lines)));
+    const statuses = replyStatuses(readExample(id).output);
     for (const status of stated) {
       if (!statuses.has(status)) errors.push(`${p.route}: example ${id} states status "${status}"; saved output shows ${[...statuses].join(', ') || 'no reply status'}`);
     }
