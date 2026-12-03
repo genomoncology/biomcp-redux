@@ -30,7 +30,7 @@ If the error identifies `--next-page` and says BioMCP could not verify the conti
 
 <Example id="ts-unknown-command" />
 
-**Cause.** A word does not identify a supported command, such as a misspelling or a command dropped since 0.9. This can happen at the root or under an existing command. Exit code 2. The reply's `next` list suggests help for the relevant command.
+**Cause.** A word does not identify a supported command, such as a misspelling or a command dropped since 0.9. This can happen at the root or under an existing command. Exit code 2. The reply may suggest a help topic in `next`. A suggestion can be unrelated to the word you entered.
 
 **Fix.** Run `biomcp help` for the command list. [Upgrading from 0.9](/upgrade-from-0-9/) maps old commands to new ones.
 

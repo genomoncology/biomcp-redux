@@ -16,7 +16,7 @@ BioMCP reads FDA drug labels from openFDA with `--source openfda-label`: a searc
 
 ## 1. Find the label and list its headings
 
-Search openFDA labels by brand name, then read the label card. Its `next` list names one command per heading the label has:
+Search openFDA labels by brand name, then read the label card. Its `next` list offers a few heading commands. To see all headings, call `biomcp get drug SET_ID label --source openfda-label` with the ID from the search.
 
 <Example id="drug-label" />
 
@@ -32,7 +32,7 @@ The filter prints the label's revision date, the length of the heading's text an
 
 ## Verify
 
-The label card's `next` list names `indications_and_usage`, and the heading's text starts with `1 INDICATIONS AND USAGE`.
+The heading list includes `indications_and_usage`. The section read above starts with `1 INDICATIONS AND USAGE`.
 
 ## Limits
 
