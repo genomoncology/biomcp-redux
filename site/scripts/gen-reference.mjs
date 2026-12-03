@@ -478,7 +478,7 @@ for (const c of [...help, ...topics]) {
     '```',
     '',
   ];
-  if (n === 'key set') lines.push('See [CA certificates](/reference/commands/network-ca_bundle/) for the separate certificate setting.', '');
+  if (n === 'key set') lines.push('See [CA certificates](/reference/commands/help-network-ca_bundle/) for the separate certificate setting.', '');
   if (n === 'help') {
     lines.push('## Topics', '',
       ...rootHelp.commands.map((command) => {

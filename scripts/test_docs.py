@@ -205,14 +205,16 @@ def commercial_check(root, readme, original_readme):
         result = check(root)
         assert result.returncode != 0 and "local source exclusions" in result.stderr, result
     config.write_text(original)
+    settings = root / "site/src/content/docs/reference/settings.md"
+    original_settings = settings.read_text()
     for changed in (
-        re.sub(r"(?m)^\| `ncbi_email` \|.*\n", "", original, count=1),
-        original.replace("| `format` |", "| `format`, `invented_key` |", 1),
+        re.sub(r"(?m)^\| `ncbi_email` \|.*\n", "", original_settings, count=1),
+        original_settings.replace("| `format` |", "| `format`, `invented_key` |", 1),
     ):
-        config.write_text(changed)
+        settings.write_text(changed)
         result = check(root)
         assert result.returncode != 0 and "configuration keys differ" in result.stderr, result
-    config.write_text(original)
+    settings.write_text(original_settings)
 
 
 def typed_catalog_ceiling(root):
@@ -249,6 +251,7 @@ def main():
             "docs/reference/commands.md",
             MCP_REFERENCE,
             "docs/configuration.md",
+            "site/src/content/docs/reference/settings.md",
             "docs/upgrade.md",
             "release/notes.md",
             "sdlc/features.md",

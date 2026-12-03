@@ -315,12 +315,9 @@ def config_keys(root):
     source = (root / "crates/biomcp/src/config/file.rs").read_text()
     parser = source.split("fn diagnose(", 1)[1].split("\n}\n", 1)[0]
     accepted = set(re.findall(r'(?:take\(&mut map, |map\s*\.remove\()"([a-z_]+)"', parser))
-    text = (root / "docs/configuration.md").read_text()
-    sections = re.findall(r"(?ms)^## Configuration keys\n(.*?)(?=^## |\Z)", text)
-    if len(sections) != 1:
-        raise ValueError("configuration needs one configuration keys section")
+    text = (root / "site/src/content/docs/reference/settings.md").read_text()
     # A nested key such as http.allowed_hosts names the outer and inner parser keys.
-    documented = {part for cell in re.findall(r"(?m)^\| ([^|]+) \|", sections[0])
+    documented = {part for cell in re.findall(r"(?m)^\| ([^|]+) \|", text)
                   for key in re.findall(r"`([a-z_.]+)`", cell) for part in key.split(".")}
     if documented != accepted:
         raise ValueError(f"configuration keys differ from the config file parser: {sorted(documented ^ accepted)}")
