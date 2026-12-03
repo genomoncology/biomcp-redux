@@ -70,7 +70,8 @@ if (!commandPaths.length || !skillInstallUsage?.includes('<directory>')) throw n
 const help = [...new Map(JSON.parse(fs.readFileSync(path.resolve('src/data/help.json'), 'utf8')).commands.map(normalized).filter((c) => c.command.length).map((c) => [c.command.join(' '), c])).values()];
 if (!help.length) throw new Error('reference: empty command help');
 // Saved commands have their own CLI help and are outside the shared MCP grammar.
-const savedRoot = json(['help']).result.commands.find((c) => c.command?.join(' ') === 'saved');
+const rootHelp = json(['help']).result;
+const savedRoot = rootHelp.commands.find((c) => c.command?.join(' ') === 'saved');
 if (!savedRoot) throw new Error('reference: CLI help did not list saved work');
 const savedCommands = json(['help', 'saved']).result.commands.filter((c) => c.command?.[0] === 'saved');
 help.push(...[savedRoot, ...savedCommands].map(normalized));
@@ -105,10 +106,15 @@ const meanings = YAML.parse(fs.readFileSync(path.resolve('src/data/envelope.yaml
 
 const rootBlock = commandBlocks.get('biomcp') ?? '';
 const globalOptions = [...rootBlock.matchAll(/^ {6}(--[a-z-]+)(?: (<[\w-]+>)|(\[=<[\w-]+>\]))? *\n((?: {10}[^\n]*\n|\n)*)/gm)]
-  .map(([, name, required, optional, details]) => ({ name, value: required ?? optional ?? null, choices: details.match(/\[possible values: ([^\]]+)\]/)?.[1] ?? null }))
+  .map(([, name, required, optional, details]) => ({
+    name, value: required ?? optional ?? null,
+    choices: details.match(/\[possible values: ([^\]]+)\]/)?.[1],
+    defaultValue: details.match(/\[default: ([^\]]+)\]/)?.[1],
+    description: details.split('\n').map((line) => line.trim()).filter((line) => line && !line.startsWith('[')).join(' '),
+  }))
   .filter((option) => !HARNESS.includes(option.name));
 const expectedOptions = ['--format', '--disable-sources', '--source-pacing', '--config', '--offline', '--fresh'];
-const missingOptions = expectedOptions.filter((name) => !globalOptions.some((option) => option.name === name && option.value));
+const missingOptions = expectedOptions.filter((name) => !globalOptions.some((option) => option.name === name && option.value && option.description));
 if (missingOptions.length) throw new Error(`reference: missing global options or values: ${missingOptions.join(', ')}`);
 for (const name of ['--offline', '--fresh']) {
   const option = globalOptions.find((option) => option.name === name);
@@ -173,7 +179,12 @@ const entities = [...new Set(help.filter((c) => c.command.length > 1 && ['search
 const commandNotes = YAML.parse(fs.readFileSync(path.resolve('src/data/command-notes.yaml'), 'utf8'))?.plain ?? {};
 const plainOf = (c) => {
   const t = commandNotes[name(c)];
-  if (!t) return firstSentence(c.description?.trim() || c.summary?.trim() || '');
+  if (!t) {
+    const fallback = c.command[0] === 'help' && c.command[1] === 'sync' && c.command.length > 2
+      ? `Describe how to synchronize the ${c.command[2]} bundle.`
+      : '';
+    return firstSentence(c.description?.trim() || c.summary?.trim() || fallback);
+  }
   return t;
 };
 const sourcesFor = (c) => c.arguments.find((a) => a.name === '--source')?.choices ?? [];
@@ -435,7 +446,8 @@ const usage = (c) => {
   const pos = c.arguments.filter((a) => a.position !== undefined).sort((a, b) => a.position - b.position)
     .map((a) => (a.required ? `<${a.name}${a.value_type === 'array' ? '...' : ''}>` : `[${a.name}${a.value_type === 'array' ? '...' : ''}]`));
   const opt = c.arguments.some((a) => a.position === undefined) ? ['[OPTIONS]'] : [];
-  return ['biomcp', ...c.command, ...opt, ...pos].join(' ');
+  const trailingSections = c.command[0] === 'get' && c.sections.length && !pos.some((word) => word.includes('section'));
+  return ['biomcp', ...c.command, ...opt, ...pos, ...(trailingSections ? ['[SECTION...]'] : [])].join(' ');
 };
 // The guide that shows a housekeeping command at work, for the Next line of its page.
 const TASK_GUIDE = (c) => {
@@ -462,10 +474,20 @@ for (const c of [...help, ...topics]) {
     '## Usage',
     '',
     '```text',
-    n === 'skill install' ? skillInstallUsage : usage(c),
+    n === 'skill install' ? skillInstallUsage : n === 'help' ? grammarUsage('biomcp help') : usage(c),
     '```',
     '',
   ];
+  if (n === 'help') {
+    lines.push('## Topics', '',
+      ...rootHelp.commands.map((command) => {
+        const topic = help.find((entry) => name(entry) === name(command));
+        return topic ? `- [${code('help ' + name(topic))}](${route(topic)})` : `- ${code('help ' + name(command))}`;
+      }),
+      ...topics.map((topic) => `- [${code('help ' + name(topic))}](${route(topic)})`), '',
+      '## Examples', '',
+      '```sh', 'biomcp help get gene', 'biomcp help network ca_bundle', 'biomcp help get gene --format md', '```', '');
+  }
   if (args.length) {
     lines.push('## Arguments', '', '| Argument | Type | Required | Limits | Choices | Description |', '| --- | --- | --- | --- | --- | --- |');
     for (const a of args) {
@@ -477,7 +499,7 @@ for (const c of [...help, ...topics]) {
   // A sync command fills the store that a source's commands read; name that source.
   if (c.command[0] === 'sync' && c.command.length > 1) {
     const fed = Object.entries(notes).filter(([, x]) => x?.bundle === c.command[1]).map(([k, x]) => `[${x.name}](${srcRoute(k)})`);
-    if (fed.length) lines.push('## Source', '', `The bundle it downloads is the local copy that ${fed.join(' and ')} ${fed.length > 1 ? 'read' : 'reads'}. Search and get commands for ${fed.length > 1 ? 'those sources' : 'that source'} answer only after this command has run once. [Local data](/local-data/#bundle-sizes) lists each bundle's size.`, '');
+    if (fed.length) lines.push('## Source', '', `The bundle it downloads is the local copy that ${fed.join(' and ')} ${fed.length > 1 ? 'read' : 'reads'}. Search and get commands for ${fed.length > 1 ? 'those sources' : 'that source'} can fetch a missing copy on a live first read. Use this command to synchronize explicitly. [Local data](/local-data/#bundle-sizes) lists each bundle's size.`, '');
   }
   if (c.sections?.length) {
     lines.push('## Sections', '', esc(c.section_rule ?? ''), '', '| Section | Description |', '| --- | --- |');
@@ -502,7 +524,7 @@ for (const c of [...help, ...topics]) {
     lines.push('## Reply', '', `The reply is one JSON object. ${replies.length > 1 ? 'Its schema is one of' : 'Its schema is'} ${replies.map((id) => `[${code(id)}](${schemaRoute(id)})`).join(', ')}, whose page lists its fields.`, '');
   }
   const e = ENTITY_OF(c);
-  lines.push('## Next', '', fs.existsSync(path.resolve('src/content/docs/user-guide', `${e}.mdx`)) ? `The [${e} guide](/user-guide/${e}/) shows every ${e} command at work. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.` : TASK_GUIDE(c) ?? `The [commands index](/reference/commands/) lists every command.`);
+  lines.push('## Next', '', fs.existsSync(path.resolve('src/content/docs/user-guide', `${e}.mdx`)) ? `The [${e} guide](/user-guide/${e}/) shows an example. [Exit codes](/reference/error-codes/) gives what each exit code means, and [global options](/reference/global-options/) the options every command takes.` : TASK_GUIDE(c) ?? `The [commands index](/reference/commands/) lists every command.`);
   write(`commands/${slug(c)}.md`, lines.join('\n'));
 }
 
@@ -655,7 +677,7 @@ for (const c of [...help, ...topics]) {
     '',
     '| Schema | Returned by |',
     '| --- | --- |',
-    ...index.map(({ id, cmds }) => `| [${code(id)}](${schemaRoute(id)}) | ${cmds.map((x) => `[${code(shownCommand(x).replace(/^biomcp /, ''))}](${route(x.c)})`).join(', ')} |`),
+    ...index.map(({ id, cmds }) => `| [${code(id)}](${schemaRoute(id)}) | ${cmds.map((x) => `[${code(shownCommand(x).replace(/^biomcp /, ''))}](${route(x.c)})`).join(', ') || (id === errorSchema?.id ? 'Any command on a usage or local error' : noCommand[id] ?? 'See the schema page')} |`),
     '',
     `## Next`,
     '',
@@ -731,13 +753,12 @@ for (const r of registry) {
     `| Terms | ${mcell(r.terms)} |`,
     `| Terms page | [${r.terms_url}](${r.terms_url}) |`,
     `| Key | ${key ? `${use}. Set it with ${code('biomcp key set ' + key.name)} or the environment variable ${code(key.environment)}. See [${code('help key ' + key.name)}](/reference/commands/help-key-${key.name}/).` : 'None.'} |`,
-    ...(n.bundle ? [`| Local bundle | ${code('biomcp sync ' + n.bundle)} |`] : []),
+    ...(n.bundle ? [`| Local bundle | [${code('biomcp sync ' + n.bundle)}](/reference/commands/sync-${n.bundle.replaceAll('.', '')}/) |`] : []),
+    ...(r.source === 'purple-book' ? [`| Import a local CSV | ${code('biomcp sync purple-book --file PATH')} |`] : []),
     '',
     '## Example',
     '',
     ...(hasExample ? [
-      `The command pipes the reply through ${code('jq')} to show selected fields. Leave out the ${code('jq')} step to see the whole reply.`,
-      '',
       `<Example id="${exampleId}" />`,
     ] : [
       'Inspect the source registry without a network request:',
@@ -785,6 +806,24 @@ files.set(path.resolve('src/data/sources.json'), JSON.stringify(sourceRows, null
   write('data-sources.md', lines.join('\n'));
 }
 
+// ---------- embedded skill examples ----------
+{
+  const skills = [...run(['skill', 'list']).matchAll(/^(\d+-[a-z0-9-]+): (.+)$/gm)];
+  if (!skills.length) throw new Error('reference: empty skill list');
+  const rows = skills.map(([, id, title]) => {
+    const command = run(['skill', id]).match( /^```sh\n(biomcp[^]*?)\n```/m)?.[1];
+    if (!command) throw new Error(`reference: missing first command for skill ${id}`);
+    return `| ${cell(title)} | ${code('biomcp skill ' + id)} | ${code(command.replace(/\\?\n\s*/g, ' ')).replaceAll('|', '\\|')} |`;
+  });
+  write('use-cases.md', [
+    fm({ title: 'Embedded worked examples', description: 'Every BioMCP worked example and its starting command.', goal: 'Find an embedded example for a question.', reader: 'An agent builder or researcher' }),
+    'Run the command in the Read column to see each workflow and its interpretation. See [worked use cases](/how-to/guide-workflows/) for an example.',
+    '',
+    '| Workflow | Read | First command |', '| --- | --- | --- |',
+    ...rows, '',
+  ].join('\n'));
+}
+
 // ---------- configuration file ----------
 write('settings.md', [
   fm({ title: 'Configuration settings', description: 'Every setting accepted in BioMCP config.json, with its value type and purpose.', goal: 'Look up a configuration setting.', reader: 'A BioMCP operator or user' }),
@@ -801,9 +840,9 @@ write('global-options.md', [
   fm({ title: 'Global options', description: `Options that every ${site.product} ${site.version} command accepts: output format, disabled sources, source pacing, configuration file, offline and fresh.`, goal: 'Look up the options shared by every BioMCP command.', reader: 'A BioMCP user or agent' }),
   `Put global options before or after the command.`,
   '',
-  '| Option | Value | Choices | Guide |',
-  '| --- | --- | --- | --- |',
-  ...globalOptions.map((o) => `| ${code(o.name)} | ${o.value ? code(o.value) : 'none'} | ${o.choices ? o.choices.split(', ').map(code).join(', ') : ''} | ${{ '--format': '[Results](/results/)', '--disable-sources': '[Data sources](/sources/)', '--source-pacing': '[Keys and configuration](/getting-started/api-keys/)', '--config': '[Keys and configuration](/getting-started/api-keys/)', '--offline': '[Local data](/local-data/)', '--fresh': '[Local data](/local-data/)' }[o.name] ?? ''} |`),
+  '| Option | Value | Choices | Default | Description | Guide |',
+  '| --- | --- | --- | --- | --- | --- |',
+  ...globalOptions.map((o) => `| ${code(o.name)} | ${o.value ? code(o.value) : 'none'} | ${o.choices ? o.choices.split(', ').map(code).join(', ') : '—'} | ${o.defaultValue ? code(o.defaultValue) : '—'} | ${cell(o.description)} | ${{ '--format': '[Results](/results/)', '--disable-sources': '[Data sources](/sources/)', '--source-pacing': '[Keys and configuration](/getting-started/api-keys/)', '--config': '[Keys and configuration](/getting-started/api-keys/)', '--offline': '[Local data](/local-data/)', '--fresh': '[Local data](/local-data/)' }[o.name] ?? ''} |`),
   '',
 ].join('\n'));
 
@@ -813,7 +852,7 @@ const MEANING = {
   Absent: 'The command finished and the sources returned no matching record. Status `absent`. This is the answer for that source, query and filters, not proof that the thing does not exist.',
   Usage: 'The arguments were wrong, a selector is retired, or a pool cursor does not match its search. A rejected ClinicalTrials.gov continuation request can also return this code. The error names a code such as `usage.arguments` and often the replacement command.',
   Expired: 'A retained pool or snapshot expired. The reply carries the command that restarts the search.',
-  Failed: 'No source the command needed answered: each failed or was skipped. Status `failed`. Each source outcome names its reason, such as `deadline_exceeded` or `rejected`.',
+  Failed: 'No source the command needed answered: each failed or was skipped. Status `failed`. Each source outcome names its reason, such as `deadline-exceeded` or `rejected`.',
   Local: 'A local step failed: the configuration file, the cache, a saved file or writing the output. The error code is `local.failure`.',
 };
 write('error-codes.md', [
@@ -956,7 +995,7 @@ const envelopeFacts = {};
   for (const r of rows) counts[r[1]] = (counts[r[1]] ?? 0) + 1;
   write('upgrade-map.md', [
     fm({ title: 'Command map from 0.9 to 1.0', description: `Every BioMCP 0.9 command and what ${site.product} ${site.version} does with it: ported or renamed, dropped, or deferred, with the options it drops.`, goal: 'Find what happened to one 0.9 command or option in BioMCP 1.0.', reader: 'A BioMCP 0.9 user moving scripts or agents to 1.0' }),
-    `This map lists ${rows.length} ${site.product} 0.9 commands and their outcome in ${site.version}: ${Object.entries(counts).map(([k, v]) => `${v} ${k.toLowerCase()}`).join(', ')}. [Upgrading from 0.9](/upgrade-from-0-9/) explains the main changes.`,
+    `This map lists ${rows.length} ${site.product} 0.9 commands and their outcome in ${site.version}: ${Object.entries(counts).map(([k, v]) => `${v} ${k.toLowerCase().replace(' by ruling', '')}`).join(', ')}. [Upgrading from 0.9](/upgrade-from-0-9/) explains the main changes.`,
     '',
     'Add `biomcp` before the commands in the table. Dropped commands have no equivalent. Deferred commands and options are unavailable in 1.0.',
     '',
@@ -982,6 +1021,7 @@ write('index.md', [
   `- [Commands](/reference/commands/): all ${help.length} commands, one page each.`,
   `- [Entities and sections](/reference/entities/): the ${entities.length} kinds of record and the parts each one can add.`,
   `- [Sources](/reference/data-sources/): the ${registry.length} sources, their terms and keys.`,
+  '- [Configuration settings](/reference/settings/): accepted config.json properties.',
   '- [Global options](/reference/global-options/): options every command accepts.',
   '- [Reply envelope](/reference/envelope/): statuses, source states, reasons, use groups and error codes.',
   '- [Exit codes](/reference/error-codes/): what each exit code means.',
