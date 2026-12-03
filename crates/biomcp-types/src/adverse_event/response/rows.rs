@@ -99,7 +99,7 @@ pub struct AdverseEventDrug {
     /// Native dosage_text string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dosage_text: Option<Box<str>>,
-    /// Source end date date with original text when it cannot be checked.
+    /// Source end date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub end_date: Option<ReportDate>,
     /// Native end_date_format string; present empty values remain present.
@@ -117,7 +117,7 @@ pub struct AdverseEventDrug {
     /// Native separate_dose_count string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub separate_dose_count: Option<Box<str>>,
-    /// Source start date date with original text when it cannot be checked.
+    /// Source start date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_date: Option<ReportDate>,
     /// Native start_date_format string; present empty values remain present.
@@ -226,7 +226,7 @@ pub struct AdverseEventDevice {
     /// Native device_age_text string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub device_age_text: Option<Box<str>>,
-    /// Source expiration date date with original text when it cannot be checked.
+    /// Source expiration date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expiration_date: Option<ReportDate>,
     /// Native availability string; present empty values remain present.

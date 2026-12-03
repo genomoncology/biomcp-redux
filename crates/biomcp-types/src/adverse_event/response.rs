@@ -197,13 +197,13 @@ pub struct AdverseEventMaudeCard {
     /// Native report_number string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub report_number: Option<Box<str>>,
-    /// Source event date date with original text when it cannot be checked.
+    /// Source event date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub event_date: Option<ReportDate>,
     /// Source received date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub received: Option<ReportDate>,
-    /// Source report date date with original text when it cannot be checked.
+    /// Source report date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub report_date: Option<ReportDate>,
     /// Source reported date with original text when it cannot be checked.
