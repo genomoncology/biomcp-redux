@@ -136,11 +136,9 @@ fn works() -> Check {
                         &(json!({"invalid":true})),
                     ),
                     "identity" => replace(groups, "/0/work-summary/0/put-code", &(json!(0))),
-                    "invalid-container" => replace(
-                        groups,
-                        "/0/work-summary",
-                        &(json!("invalid optional container")),
-                    ),
+                    "invalid-container" => {
+                        replace(groups, "/0/work-summary", &(json!("invalid work summary")))
+                    }
                     _ => *groups = json!([]),
                 }
             }
@@ -153,7 +151,7 @@ fn works() -> Check {
             fetch.deadline(machine_wait(Duration::from_secs(20))),
         );
         let mapped = orcid::works(&leg, &"0000-0000-0000-0925".parse()?)?;
-        let expected = if case == "identity" {
+        let expected = if matches!(case, "identity" | "invalid-container") {
             Refusal::Refused
         } else {
             Refusal::None
@@ -164,9 +162,10 @@ fn works() -> Check {
                 group.assertions.len() != if case == "identity" { 1 } else { 2 }
             })
         {
-            return Err(
-                format!("ORCID {case}: actual work refusal or optional container changed").into(),
-            );
+            return Err(format!(
+                "ORCID {case}: actual work refusal or accepted assertions changed"
+            )
+            .into());
         }
     }
     Ok(())
