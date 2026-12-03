@@ -25,7 +25,7 @@ LANDING = (
     ('changed-schema-release-check', False),
 )
 # At landing these targets run inside pre-job's check-cheap.
-HANDOFF_PRECHECKS = ('fmt', 'ratchets', 'lint-tools')
+HANDOFF_PRECHECKS = ('fmt', 'ratchets', 'lint-workspace', 'lint-tools')
 FULL = ('audit', 'secrets-full', 'pre-job', 'workflow-lint', 'docs-check',
         'tensor-proto-check', 'library-tests', 'schema-release-check', 'tool-proofs', 'coverage')
 
