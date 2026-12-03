@@ -20,6 +20,15 @@ pub struct Help {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub commands: Vec<HelpCommand>,
 }
+impl Help {
+    /// Build the command listing before assigning a page to its help path.
+    pub fn new(commands: Vec<HelpCommand>) -> Self {
+        Self {
+            docs_url: None,
+            commands,
+        }
+    }
+}
 impl super::ResponseBody for Help {
     const SCHEMA: &'static str = "biomcp.help/7";
     type Query = HelpQuery;

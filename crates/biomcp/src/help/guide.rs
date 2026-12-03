@@ -7,18 +7,15 @@ const QUESTIONS: &str = include_str!(concat!(env!("OUT_DIR"), "/question-map.txt
 
 /// `help questions`: every command under the tool that serves it, with what it answers.
 pub(super) fn questions() -> Help {
-    Help {
-        docs_url: None,
-        commands: vec![super::topic("questions", QUESTIONS.into())],
-    }
+    Help::new(vec![super::topic("questions", QUESTIONS.into())])
 }
 
 /// `help examples`: each use case's first call as a CLI command and the derived typed call.
 pub(super) fn examples(root: &crate::grammar::Root) -> io::Result<Help> {
-    Ok(Help {
-        docs_url: None,
-        commands: vec![super::topic("examples", lines(root, None)?)],
-    })
+    Ok(Help::new(vec![super::topic(
+        "examples",
+        lines(root, None)?,
+    )]))
 }
 
 /// The page that opens `help ENTITY` for an entity tool: its question line and its examples.
@@ -85,8 +82,5 @@ pub(crate) fn mcp_skill_guide() -> io::Result<Help> {
     let guide = crate::skill::Skill::Overview.render()?;
     let mut command = super::topic("skill", guide.trim_end().into());
     command.command.push("render".into());
-    Ok(Help {
-        docs_url: None,
-        commands: vec![command],
-    })
+    Ok(Help::new(vec![command]))
 }

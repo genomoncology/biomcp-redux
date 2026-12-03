@@ -60,16 +60,13 @@ pub(super) fn help(topic: &str) -> Help {
             description.push_str(note);
         }
     }
-    Help {
-        docs_url: None,
-        commands: vec![HelpCommand {
-            reply_schemas: crate::schema::local_replies(&["help".into()]),
-            command: vec!["help".into(), topic.into()],
-            description,
-            arguments: Vec::new(),
-            sections: Vec::new(),
-            section_rule: None,
-            examples: Vec::new(),
-        }],
-    }
+    Help::new(vec![HelpCommand {
+        reply_schemas: crate::schema::local_replies(&["help".into()]),
+        command: vec!["help".into(), topic.into()],
+        description,
+        arguments: Vec::new(),
+        sections: Vec::new(),
+        section_rule: None,
+        examples: Vec::new(),
+    }])
 }
