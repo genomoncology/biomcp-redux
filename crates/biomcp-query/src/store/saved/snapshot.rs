@@ -78,6 +78,17 @@ impl SavedStore {
         all_snapshots(&self.connection, skipped)
     }
 
+    /// Show a named record or read all searches, lists and notes from one committed state.
+    pub fn show(&self, name: Option<&str>) -> Result<Saved, SavedError> {
+        if name.is_some() {
+            return select(&self.connection, name);
+        }
+        let tx = self.connection.unchecked_transaction()?;
+        let saved = select(&tx, None)?;
+        tx.commit()?;
+        Ok(saved)
+    }
+
     /// Export all saved work from one committed state.
     pub fn export(&mut self) -> Result<Saved, SavedError> {
         let tx = self.connection.transaction()?;

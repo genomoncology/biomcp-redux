@@ -336,11 +336,6 @@ impl SavedStore {
         })
     }
 
-    /// Every saved search and list, or the one with this name.
-    pub fn show(&self, name: Option<&str>) -> Result<Saved, SavedError> {
-        select(&self.connection, name)
-    }
-
     /// Delete the search or list with this name, or everything, with their notes, and return
     /// what was deleted.
     pub fn delete(&mut self, name: Option<&str>) -> Result<Saved, SavedError> {
