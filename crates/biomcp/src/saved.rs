@@ -1,9 +1,4 @@
-//! Saved searches, lists and notes on the command line (sdlc/planning/saved-work.md, steps 1,
-//! 3 and 4).
-//!
-//! Only the command line reaches these commands: they stay out of the shared command
-//! tree, so MCP, hosted mode and their discovery are unchanged until the typed `saved`
-//! tool lands in its own ticket.
+//! Saved searches, lists and notes for CLI and MCP callers.
 use crate::command::{Encoding, Outcome};
 use crate::exit::Status as Exit;
 use biodata::Text;
