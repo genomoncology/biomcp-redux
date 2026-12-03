@@ -11,19 +11,35 @@ pub(super) fn trials() -> Vec<Trial> {
         super::transcript_trial("drug-approvals/source-revisions-overlapping-pages", || {
             overlapping_pages().map_err(|error| error.to_string().into())
         }),
-        super::transcript_trial("disease-orphadata/source-revisions-independent-exports", || {
-            independent_exports().map_err(|error| error.to_string().into())
+        super::transcript_trial(
+            "disease-orphadata/source-revisions-independent-exports",
+            || independent_exports().map_err(|error| error.to_string().into()),
+        ),
+        super::transcript_trial("diagnostic-pma/source-revisions-supplement-page", || {
+            supplement_page().map_err(|error| error.to_string().into())
         }),
     ]
 }
 
 fn overlapping_pages() -> Check {
     let args = [
-        "search", "drug", "--source", "drugsfda", "--applicant", "SANDOZ",
-        "--sort", "original-approval", "--limit", "50",
+        "search",
+        "drug",
+        "--source",
+        "drugsfda",
+        "--applicant",
+        "SANDOZ",
+        "--sort",
+        "original-approval",
+        "--limit",
+        "50",
     ];
     let expect = json!({
-        "/sources/0/notices/*/message": {"includes": "--sort original-approval: openFDA cannot sort on one submission, so BioMCP read only 514 distinct applications out of 515 reported by openFDA and ordered them by original_approval date, newest first, ties by application number; applications without one come last."},
+        "/sources/0/notices/*/message": {"includes": concat!(
+            "--sort original-approval: openFDA cannot sort on one submission, so BioMCP read ",
+            "only 514 distinct applications out of 515 reported by openFDA and ordered them by ",
+            "original_approval date, newest first, ties by application number; applications without one come last."
+        )},
         "/status": "partial",
         "/page/returned": 50,
         "/result/total": 514
@@ -31,7 +47,8 @@ fn overlapping_pages() -> Check {
     checked_transcript(
         "drug/sponsor-original-approval",
         |_, record| {
-            if let Some(id) = record.pointer_mut("/exchanges/0/body/value/results/0/application_number")
+            if let Some(id) =
+                record.pointer_mut("/exchanges/0/body/value/results/0/application_number")
                 && *id == "NDA021877"
             {
                 *id = json!("NDA021817");
@@ -66,10 +83,16 @@ fn independent_exports() -> Check {
     checked_transcript(
         "disease/orphadata-synthetic",
         |_, record| {
-            if record["url"].as_str().is_some_and(|url| url.ends_with("en_product9_ages.xml"))
+            if record["url"]
+                .as_str()
+                .is_some_and(|url| url.ends_with("en_product9_ages.xml"))
                 && let Some(Value::String(body)) = record.pointer_mut("/exchanges/0/body/value")
             {
-                *body = body.replacen("version=\"1.3.42 / 4.1.8 [2025-03-03]\"", "version=\"OTHER-SYNTHETIC-RELEASE\"", 1);
+                *body = body.replacen(
+                    "version=\"1.3.42 / 4.1.8 [2025-03-03]\"",
+                    "version=\"OTHER-SYNTHETIC-RELEASE\"",
+                    1,
+                );
             }
         },
         json!({
@@ -84,6 +107,37 @@ fn independent_exports() -> Check {
                     "id": "Orphanet:900001", "section": "prevalence", "source": "orphadata"
                 }}}, "expect": expect}
             ]
+        }),
+    )?;
+    Ok(())
+}
+
+fn supplement_page() -> Check {
+    checked_transcript(
+        "diagnostic/pma-large-application",
+        |_, record| {
+            if let Some(meta) = record.pointer_mut("/exchanges/0/body/value/meta")
+                && meta.pointer("/results/skip") == Some(&json!(1))
+            {
+                meta["last_updated"] = json!("2026-11-17");
+            }
+        },
+        json!({
+            "feature": "diagnostic-pma",
+            "story": "A bounded supplement page stays readable when openFDA changes its dataset date between reads.",
+            "live_check": "Synthetic dataset date rollover in saved FDA PMA details.",
+            "steps": [{
+                "run": ["get", "diagnostic", "P890003", "supplements", "--source", "fda-pma"],
+                "expect": {
+                    "/status": "partial",
+                    "/page/total": 459,
+                    "/page/returned": 5,
+                    "/result/items/*/supplement_number": ["S001", "S002", "S003", "S004", "S005"],
+                    "/sources/0/notices/*/message": {
+                        "includes": "openFDA reported different dataset dates for the pages."
+                    }
+                }
+            }]
         }),
     )?;
     Ok(())

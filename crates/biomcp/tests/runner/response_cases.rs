@@ -30,15 +30,19 @@ pub(super) fn checked_case(
 
 pub(super) fn checked_steps(
     capture: &str,
-    mut change: impl FnMut(&str, &mut Value),
+    change: impl FnMut(&str, &mut Value),
     steps: Value,
 ) -> Result<Value, Box<dyn std::error::Error>> {
-    checked_transcript(capture, &mut change, json!({
-        "live_check": "Temporary local response-mutation replay; excluded from provider live checks.",
-        "feature": "gene-identity",
-        "story": "A checked command keeps valid source facts and reports malformed siblings",
-        "steps": steps
-    }))
+    checked_transcript(
+        capture,
+        change,
+        json!({
+            "live_check": "Temporary local response-mutation replay; excluded from provider live checks.",
+            "feature": "gene-identity",
+            "story": "A checked command keeps valid source facts and reports malformed siblings",
+            "steps": steps
+        }),
+    )
 }
 
 pub(super) fn checked_transcript(
