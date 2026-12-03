@@ -29,7 +29,7 @@ pub(super) fn fields(text: &str) -> Check<Fields> {
         let after = reader.buffer_position().try_into()?;
         match event {
             Event::Start(node) => {
-                let path = element_path(&mut stack, &node)?;
+                let path = element_path(&mut stack, &node);
                 attributes(&mut result, &path, &node, before..after, false)?;
                 stack.push(OpenElement {
                     path,
@@ -38,7 +38,7 @@ pub(super) fn fields(text: &str) -> Check<Fields> {
                 });
             }
             Event::Empty(node) => {
-                let path = element_path(&mut stack, &node)?;
+                let path = element_path(&mut stack, &node);
                 attributes(&mut result, &path, &node, before..after, true)?;
                 if !stack.is_empty() {
                     delete_element(&mut result, path, before..after);
@@ -57,19 +57,19 @@ pub(super) fn fields(text: &str) -> Check<Fields> {
     }
 }
 
-fn element_path(stack: &mut [OpenElement], node: &BytesStart<'_>) -> Check<String> {
+fn element_path(stack: &mut [OpenElement], node: &BytesStart<'_>) -> String {
     let name = node.name();
-    let name = std::str::from_utf8(name.as_ref())?;
+    let name = name.as_ref();
     let Some(parent) = stack.last_mut() else {
-        return Ok(format!("/{name}"));
+        return format!("/{name}");
     };
     if parent.path.ends_with("/tr") && matches!(name, "th" | "td") {
         // HTML cells are positional fields within each row.
         let index = parent.columns;
         parent.columns += 1;
-        return Ok(format!("{}/{name}[{index}]", parent.path));
+        return format!("{}/{name}[{index}]", parent.path);
     }
-    Ok(format!("{}/{name}", parent.path))
+    format!("{}/{name}", parent.path)
 }
 
 fn delete_element(fields: &mut Fields, path: String, bytes: Range<usize>) {
@@ -88,7 +88,7 @@ fn attributes(
 ) -> Check {
     let attributes = node.attributes().collect::<Result<Vec<_>, _>>()?;
     for removed in &attributes {
-        let name = std::str::from_utf8(removed.key.as_ref())?;
+        let name = removed.key.as_ref();
         let mut changed = node.to_owned();
         changed.clear_attributes();
         changed.extend_attributes(

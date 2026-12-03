@@ -26,12 +26,26 @@ source!(
     true,
     |fetch, leg| {
         ddinter::sync(fetch)?;
-        ddinter::card(leg, &"DDInter9001".parse().unwrap()).map(|mut mapped| {
-            if let Some(card) = &mut mapped.value {
-                // The snapshot revision hashes the complete imported file.
-                card.version = None;
-            }
-            mapped
+        ddinter::interactions(leg, &"DDInter9001".parse().unwrap(), None, 50, 0).map(|mapped| {
+            let pairs = mapped.value.and_then(|value| {
+                let biomcp_types::Section::Data { data, .. } = value.interactions else {
+                    return None;
+                };
+                // Compare the native pair independently of the imported file hash.
+                Some(
+                    data.records
+                        .iter()
+                        .map(|row| {
+                            (
+                                row.anchor().clone(),
+                                row.partner().clone(),
+                                row.level().cloned(),
+                            )
+                        })
+                        .collect::<Vec<_>>(),
+                )
+            });
+            (pairs, mapped.problems, mapped.refusals)
         })
     }
 );
