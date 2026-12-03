@@ -53,6 +53,14 @@ pub struct Signals {
     pub(super) read_error: Option<RequestError>,
 }
 
+impl Signals {
+    fn include_table(&mut self, table: Mapped<Vec<DrugSafetySignal>>) {
+        self.items.extend(table.value);
+        self.problems.extend(table.problems);
+        self.refusals.include(table.refusals);
+    }
+}
+
 pub(super) type Quarter = (u16, u8);
 pub(super) type Reports = BTreeMap<Quarter, Report>;
 
@@ -121,17 +129,11 @@ pub(super) fn gather(
         };
         let rows = report_rows(leg, &report, access);
         match (rows, fallback) {
-            (Ok(table), _) => {
-                signals.items.extend(table.value);
-                signals.problems.extend(table.problems);
-                signals.refusals.include(table.refusals);
-            }
+            (Ok(table), _) => signals.include_table(table),
             (Err(_), Some(report)) => {
                 spaced |= !syncing && !report.path.starts_with("https://");
                 signals.seed_date = Some(seed_date);
-                signals
-                    .items
-                    .extend(decode(&report.table, &report.path, &report.quarter)?.value);
+                signals.include_table(decode(&report.table, &report.path, &report.quarter)?);
             }
             (Err(error), None) => {
                 signals.read_error.get_or_insert(error);
