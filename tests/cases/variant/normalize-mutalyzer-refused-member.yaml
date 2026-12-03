@@ -37,7 +37,8 @@
           "action": "normalize",
           "normalize": {
             "source": "mutalyzer",
-            "hgvs": "NM_004333.4:c.1799T>A"
+            "hgvs": "NM_004333.4:c.1799T>A",
+            "limit": 3
           }
         }
       },
@@ -51,6 +52,11 @@
         "/incomplete/0/source": "mutalyzer",
         "/result/results/0/mappings": {
           "count": 3
+        },
+        "": {
+          "omits": [
+            "next"
+          ]
         }
       }
     }

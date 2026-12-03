@@ -40,7 +40,8 @@
           "normalize": {
             "source": "variantvalidator",
             "hgvs": "NM_004333.4:c.1799T>A",
-            "build": "GRCh38"
+            "build": "GRCh38",
+            "limit": 1
           }
         }
       },
@@ -54,6 +55,11 @@
         "/incomplete/0/source": "variantvalidator",
         "/result/results/0/mappings": {
           "count": 1
+        },
+        "": {
+          "omits": [
+            "next"
+          ]
         }
       }
     }
