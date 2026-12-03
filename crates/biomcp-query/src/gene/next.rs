@@ -40,6 +40,7 @@ pub(crate) fn get(
     items: &[GeneItem],
     sources: &[SourceOutcome],
     problems: &mut Vec<biomcp_types::Problem>,
+    absence: Option<(biomcp_types::Status, crate::next::Step)>,
 ) -> Vec<crate::next::Step> {
     let outcome = |source| sources.iter().find(|outcome| outcome.source == source);
     let mut bundles = Vec::new();
@@ -104,6 +105,13 @@ pub(crate) fn get(
         }
     }
     section_steps(items, &mut steps, problems);
+    if let Some((status, help)) = absence {
+        if status == biomcp_types::Status::Complete {
+            steps.insert(0, help);
+        } else {
+            steps.push(help);
+        }
+    }
     steps
 }
 

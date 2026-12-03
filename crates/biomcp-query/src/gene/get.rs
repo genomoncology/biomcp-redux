@@ -67,15 +67,13 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     }
     sections::offer_oncokb(query, &mut items, &sources);
     let state = batch_status(&items);
-    let mut next = next::get(query, &items, &sources, &mut problems);
-    if let Some(help) = help {
-        let position = if state == Status::Complete {
-            0
-        } else {
-            next.len()
-        };
-        next.insert(position, help);
-    }
+    let next = next::get(
+        query,
+        &items,
+        &sources,
+        &mut problems,
+        help.map(|step| (state, step)),
+    );
     if query.section_only() {
         retain_identities(&mut items);
     }
