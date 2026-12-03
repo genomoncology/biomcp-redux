@@ -33,9 +33,9 @@
   answers_page: true
   example: a-trials-near
   answer: |
-    Add `--lat`, `--lon` and `--distance` with units to `biomcp search trial`. This BioMCP 1.0 run finds recruiting melanoma trials with a site within 50 miles of New York City.
+    Add `--lat`, `--lon` and `--distance` with units to `biomcp search trial`. This example finds recruiting melanoma trials with a site within 50 miles of New York City.
   note: |
-    Write each of the three options with an equals sign, as in `--lon=-74.0060`. Without it, a negative longitude such as `-74.0060` reads as an option, and the command stops with `usage.arguments`.
+    Use signed decimal coordinates. Both `--lon -74.0060` and `--lon=-74.0060` are valid.
   why: |
     ClinicalTrials.gov filters by the distance from the point to each trial site. `--distance` needs explicit units, `mi` or `km`. The search returns whole trials; `biomcp get trial NCT locations` lists each site with its own status.
   limits: |

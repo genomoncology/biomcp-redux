@@ -34,7 +34,7 @@ A commercial user's configuration, for example:
 
 ## Company networks
 
-Without `proxy`, BioMCP reads `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY` from the environment. `NO_PROXY` bypasses exact hosts and IP addresses, `.domain`, `*.domain`, optional ports, or `*`. A network that inspects TLS needs its root certificate in `ca_bundle`:
+Without `proxy`, BioMCP reads proxy settings from the environment and prefers lowercase names when both forms are set. `NO_PROXY` and `no_proxy` accept hostnames, IPv4 and IPv6 addresses, IP ranges in CIDR notation, `.domain`, `*.domain`, optional ports and `*`. BioMCP refuses publisher PDF downloads when a proxy applies. A network that inspects TLS needs its root certificate in `ca_bundle`:
 
 ```json
 {

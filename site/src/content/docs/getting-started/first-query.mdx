@@ -4,7 +4,7 @@ description: Run your first BioMCP 1.0 search, get a record, request one section
 goal: The reader runs a search, gets a gene record, requests a section and can tell a good reply from a failure.
 reader: A researcher or developer with BioMCP installed and no prior use
 kind: tutorial
-verified: 2026-10-27
+verified: 2026-12-03
 ---
 import Example from '../../../components/Example.astro';
 import InstallLine from '../../../components/InstallLine.astro';
@@ -14,7 +14,7 @@ By the end of this page you will have searched for the BRAF gene with BioMCP <Fa
 
 ## Before you start
 
-You need a shell and a network connection. The examples filter JSON with `jq`; install it from your package manager, or add `--format md` to any command for a Markdown reply. On Windows, run the commands in an MSYS, MINGW or Cygwin shell, as [install](/getting-started/installation/#install-with-the-script) explains, or install from PyPI.
+You need a shell and a network connection. The first query prints Markdown and needs no extra tools. Later examples use `jq` to show parts of a JSON reply. On Windows, run the commands in an MSYS, MINGW or Cygwin shell, as [install](/getting-started/installation/#install-with-the-script) explains, or install from PyPI.
 
 The output on this page comes from live public sources, so your rows, counts and dates can differ as the sources update.
 
@@ -46,11 +46,11 @@ The reply has five parts. **Next** lists commands to run after this one. **Page*
 
 Without `jq`, `biomcp get gene BRAF --format md` prints the same sources as a table under **Sources**.
 
-Read the `sources` list before the record. HGNC and MyGene.info answered. OncoKB was `skipped` with reason `no-key`, because OncoKB needs your own key. The reply is still `complete`: a skipped source is reported, never hidden.
+Read the `sources` list before the record. HGNC and MyGene.info answered. OncoKB was skipped in this example. It needs your own key and may be disabled by your source settings. The reply is still `complete` because HGNC and MyGene.info provided the record.
 
 ## 4. Ask for a section
 
-A record comes back small. Add a [section word](/concepts/progressive-disclosure/) after the identifier to get more. The `constraint` section reads gnomAD's population constraint for the gene:
+A record comes back small. Add a [section word](/concepts/progressive-disclosure/) after the identifier to get more. The `constraint` section reads gnomAD's population constraint for the gene from a local bundle. On a fresh installation, run `biomcp sync gnomad-constraint-v4.0` first. Then request the section:
 
 <Example id="qs-section" />
 
@@ -74,7 +74,7 @@ You succeeded when:
 
 ## Two common failures
 
-A command without its required input stops with a usage error and exit code 2:
+A command without its required input exits with code 2 and writes the usage reply to standard error:
 
 <Example id="qs-usage-error" />
 

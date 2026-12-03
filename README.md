@@ -4,9 +4,11 @@ BioMCP retrieves source records about genes, variants, drugs, trials, articles a
 
 ## Install
 
+<!--fact:install.uv-->
 ```sh
 uv tool install biomcp-cli
 ```
+<!--/fact-->
 
 Before commercial use, [configure local source exclusions](docs/configuration.md#local-source-exclusions).
 
@@ -33,7 +35,7 @@ The recorded JSON reply identifies KRAS as HGNC:6407. This excerpt shows where t
 }
 ```
 
-See [biomcp.org](https://biomcp.org/) for documentation.
+See [biomcp.org](https://biomcp.org/) for documentation or [llms.txt](https://biomcp.org/llms.txt) for the Markdown index.
 
 ## Upgrade from 0.9
 
@@ -63,7 +65,7 @@ See the [command reference](docs/reference/commands.md), [worked commands](docs/
 
 ## Connect an MCP client
 
-Run `biomcp mcp-config` and add the generated configuration to your client. The client starts `biomcp serve` and can call the `biomcp` tool with CLI-style arguments. Read-only research clients can use `search` and pass a returned result ID to `fetch`.
+Run `biomcp mcp-config` and add the generated configuration to your client. See the [MCP client setup guide](https://biomcp.org/getting-started/mcp-clients/) for client-specific steps. The client starts `biomcp serve` and can call the `biomcp` tool with CLI-style arguments. Read-only research clients can use `search` and pass a returned result ID to `fetch`.
 
 See [MCP tools](docs/configuration.md#mcp-tools) for entity tools and example calls, and [HTTP setup](docs/configuration.md#http-listener) for network clients. The [release notes](release/notes.md#typed-tool-names-for-0x-and-hosted-users) map older tool names to their replacements.
 

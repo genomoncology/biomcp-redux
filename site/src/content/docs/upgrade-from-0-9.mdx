@@ -55,7 +55,7 @@ A retired option names its replacement:
 
 <Example id="ts-retired" />
 
-A dropped command, such as `discover`, returns `usage.schema` instead. A dropped command under a first word that still exists, such as `search all`, returns `usage.arguments`:
+A dropped command such as `discover` or `search all` returns `usage.unknown_command` and suggests where to find current commands:
 
 <Example id="ts-dropped-search" />
 
@@ -80,7 +80,7 @@ See [fix BioMCP usage errors](/troubleshooting/usage-errors/#usageschema-expecte
 
 ## Known issues
 
-- A dropped command returns the generic `usage.schema` or `usage.arguments` error and does not name its replacement. Use the command map.
+- Use the command map to find replacements for dropped commands.
 - 1.0 has no CVX vaccine lookup, KEGG, MedlinePlus, DGIdb or PharmacoDB data, and no charts.
 
 ## Next

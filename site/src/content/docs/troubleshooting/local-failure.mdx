@@ -1,10 +1,10 @@
 ---
 title: Fix local.failure errors
-description: "Causes and fixes for the BioMCP 1.0 local.failure error, exit code 5: a misspelled config.json setting, a NO_PROXY entry BioMCP cannot read, an unwritable cache or a closed pipe."
+description: "Causes and fixes for the BioMCP 1.0 local.failure error, exit code 5: a misspelled config.json setting, invalid proxy settings, an unwritable cache or a closed pipe."
 goal: The reader finds which local step failed, fixes it and confirms with an offline health check.
 reader: A BioMCP user or agent whose command stopped with an error reply
 kind: how-to
-verified: 2026-10-27
+verified: 2026-12-03
 ---
 import Example from '../../../components/Example.astro';
 import Fact from '../../../components/Fact.astro';
@@ -16,19 +16,21 @@ BioMCP <Fact k="version" /> is a command line tool and MCP server for biomedical
 **Cause.** A local step failed before or after the source calls. Exit code 5. Check, in order:
 
 1. `config.json` has a misspelled or unknown setting. [Write config.json](/getting-started/api-keys/config-file/#check-the-file) shows the error.
-2. `NO_PROXY` holds an entry BioMCP cannot read, such as an IPv6 address (`::1`) or a CIDR range (`10.0.0.0/8`). This happens with or without a proxy in the environment, and it fails every command, including offline ones. [The NO_PROXY entry](#no_proxy-holds-an-ipv6-address-or-a-cidr-range) below shows the fix.
+2. A proxy setting is invalid. BioMCP rejects malformed bypass ports and credentials in bypass entries.
 3. The cache folder is not writable, or the disk is full.
 4. The output could not be written, for example when a pipe closes early. BioMCP prints `biomcp: output failed` on standard error.
 
 **Confirm.** `biomcp --offline health` returns status `complete`. It reads the configuration, sets up the network settings and sends no request.
 
-### NO_PROXY holds an IPv6 address or a CIDR range
+<span id="no_proxy-holds-an-ipv6-address-or-a-cidr-range"></span>
 
-Cloud and company machines often set `NO_PROXY` to entries such as `::1`, `::` or `10.0.0.0/8`. BioMCP reads exact hosts and IP addresses, `.domain`, `*.domain`, optional ports and `*` ([`help network proxy`](/reference/commands/help-network-proxy/)). Both commands below read an empty configuration file, so `proxy` is not set there. The first fails; the second runs with a `NO_PROXY` that holds only a host name:
+### Check proxy bypass rules
+
+BioMCP accepts IPv6 addresses such as `::1` and IP ranges such as `10.0.0.0/8` in `NO_PROXY`. It skips bypass entries it cannot parse and reports their positions under `result.configuration.notices` in health output. This example checks valid entries without a network request:
 
 <Example id="ts-no-proxy" />
 
-**Fix.** Either run BioMCP with `NO_PROXY` reduced to entries it reads, for example `NO_PROXY=localhost biomcp ...`, or set `proxy` in `config.json`. An explicit `proxy` takes the place of the environment's proxy settings, including `NO_PROXY`. See [company networks](/getting-started/api-keys/config-file/#company-networks).
+Use [help network proxy](/reference/commands/help-network-proxy/) for supported forms and [company networks](/getting-started/api-keys/config-file/#company-networks) to configure an explicit proxy.
 
 **Confirm.** `biomcp --offline health` returns status `complete`.
 
