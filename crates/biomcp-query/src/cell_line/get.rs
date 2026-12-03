@@ -4,7 +4,7 @@ use super::{
 };
 use biomcp_types::ReplyBody;
 use biomcp_types::ReplyData;
-use biomcp_types::{CellLineCard, CellLineInput, CellLineSection, CellLineSections};
+use biomcp_types::{CellLineCard, CellLineInput, CellLineSection, CellLineSections, SourceOutcome};
 pub(super) fn get(cx: &Ctx<'_>, query: &CellLineGet) -> Outcome {
     if query.section() == Some(CellLineSection::Chembl)
         && let CellLineInput::Accession(accession) = query.id()
@@ -88,7 +88,7 @@ fn source_outcome(
     report: biomcp_fetch::LegReport,
     error: Option<biomcp_fetch::RequestError>,
     coverage: Option<(u64, u32)>,
-) -> biomcp_types::SourceOutcome {
+) -> SourceOutcome {
     let mut source = status::source(Source::Cellosaurus, report, error);
     if let Some((total, read)) = coverage {
         source.count = Some(total);

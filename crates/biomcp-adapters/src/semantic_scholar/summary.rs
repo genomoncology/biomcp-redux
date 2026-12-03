@@ -50,9 +50,9 @@ impl PaperSummary {
                 ids.pmc
                     .as_ref()
                     .and_then(Field::as_ref)
-                    .and_then(|value| super::search::parse_pmcid(value).ok())
-                    .as_ref()
-                    == Some(id)
+                    .is_some_and(|value| {
+                        super::search::parse_pmcid(value).is_ok_and(|parsed| &parsed == id)
+                    })
             }
             ArticleInput::Doi(id) => ids
                 .doi

@@ -39,11 +39,15 @@ fn qualified(row: &raw::Record, id: &CellLineSourceId) -> bool {
 pub(super) fn qualified_rows(rows: &mut Vec<raw::Record>, id: &CellLineSourceId) -> crate::Refusal {
     let mut seen = std::collections::BTreeSet::new();
     let mut refusals = crate::Refusal::None;
-    rows.retain(|row| {
-        let Ok(accession) = row.accession() else {
-            return true; // The header mapper reports invalid primary accessions.
-        };
-        if !qualified(row, id) {
+    rows.retain(|row| match row.accession() {
+        Ok(accession) if qualified(row, id) => {
+            let distinct = seen.insert(accession.clone());
+            if !distinct {
+                refusals = crate::Refusal::Refused;
+            }
+            distinct
+        }
+        Ok(_) => {
             if row
                 .problems
                 .iter()
@@ -51,13 +55,10 @@ pub(super) fn qualified_rows(rows: &mut Vec<raw::Record>, id: &CellLineSourceId)
             {
                 refusals = crate::Refusal::Refused;
             }
-            return false;
+            false
         }
-        let distinct = seen.insert(accession.clone());
-        if !distinct {
-            refusals = crate::Refusal::Refused;
-        }
-        distinct
+        // The header mapper reports invalid primary accessions.
+        Err(_) => true,
     });
     refusals
 }

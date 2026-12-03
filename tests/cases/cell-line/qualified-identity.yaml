@@ -10,7 +10,7 @@ steps:
       /status: failed
       /sources/0/count: 1667
       /sources/0/retrieved_count: 5
-      /sources/0/notices/*/message: {includes: '5 of 1667'}
+      /sources/0/notices/*/message: {includes: 'Checked 5 of 1667 Cellosaurus accession matches for the exact database and accession.'}
       "": {omits: [result]}
   - mcp_call:
       name: cell_line
