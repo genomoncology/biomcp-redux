@@ -66,6 +66,8 @@ pub enum UsageError {
     Schema,
     /// An unknown command and its grammar-owned recovery.
     UnknownCommand {
+        /// The unrecognized command word, when it is safe to name.
+        word: Option<String>,
         /// Grammar-owned help command.
         next: crate::Step,
     },

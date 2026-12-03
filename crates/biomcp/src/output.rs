@@ -24,6 +24,7 @@ pub(crate) fn finish(
 fn command(outcome: &crate::command::Outcome, cause: Option<&str>) -> io::Result<()> {
     let reply = outcome.bytes()?;
     if outcome.status.code() != 0 {
+        let cause = outcome.diagnostic.as_deref().or(cause);
         if matches!(outcome.encoding, Encoding::Markdown) {
             let mut stderr = io::stderr().lock();
             stderr.write_all(reply)?;
@@ -53,6 +54,12 @@ pub(crate) fn diagnostic(message: &[u8]) {
     let _ = io::stderr().lock().write_all(message);
 }
 
+pub(crate) fn first_download(bundle: &str) {
+    static NOTICE: std::sync::Once = std::sync::Once::new();
+    NOTICE
+        .call_once(|| diagnostic(format!("biomcp: First-time download of {bundle}.\n").as_bytes()));
+}
+
 fn summary(reply: &Value, status: Status) -> String {
     let field = |path| reply.pointer(path).and_then(Value::as_str);
     let (fallback, advice) = match status {
@@ -76,6 +83,13 @@ fn summary(reply: &Value, status: Status) -> String {
         .or_else(|| field("/sources/0/reason"))
         .unwrap_or(fallback);
     let message = field("/error/message").map(one_line);
+    let message = if code == "usage.unknown_command" {
+        field("/error/option")
+            .map(|word| format!("Unknown command {word:?}."))
+            .or(message)
+    } else {
+        message
+    };
     let fix = retry_advice(reply)
         .or_else(|| next_command(reply))
         .unwrap_or_else(|| {

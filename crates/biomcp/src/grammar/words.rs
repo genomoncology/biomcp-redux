@@ -49,6 +49,31 @@ pub(super) fn split_sections(
     Ok(())
 }
 
+/// Once parsed as positionals, flag-shaped record inputs still cannot name an ID.
+pub(super) fn flag_input(verb: &str, entity: &str, value: &Value) -> Option<ParseInvalid> {
+    if verb != "get" {
+        return None;
+    }
+    let input = value.get("input")?;
+    let words = input
+        .as_array()
+        .map_or(std::slice::from_ref(input), Vec::as_slice);
+    let word = words
+        .iter()
+        .filter_map(Value::as_str)
+        .find(|word| word.trim_start().starts_with('-'))?;
+    Some(ParseInvalid {
+        usage: Some(UsageError::Arguments(UsageArguments {
+            argument: Some(if plain(word) { word } else { "input" }.into()),
+            message: Some(ErrorMessage::FlagLikeInput),
+            valid_values: None,
+            next: vec![super::validation::help([verb, entity])],
+        })),
+        prefer_argument_error: true,
+        ..ParseInvalid::default()
+    })
+}
+
 /// The first word not understood after a get command's ID: a section word that names no
 /// section, or a trailing word read as a section because it is near one of this record's
 /// sections or names another record's. Any other trailing word is an ID, in any letter case.

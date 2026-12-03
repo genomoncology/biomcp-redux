@@ -32,13 +32,37 @@ pub(crate) enum McpCatalog {
 }
 
 #[derive(Clone, Debug)]
-pub(crate) struct ConfigError(pub(crate) String, ConfigScope);
+pub(crate) struct ConfigError(pub(crate) String, ConfigScope, Option<FileFailure>);
+
+#[derive(Clone, Debug)]
+struct FileFailure {
+    path: PathBuf,
+    message: &'static str,
+}
 #[derive(Clone, Debug)]
 enum ConfigScope {
     SourcePacing,
     Other,
 }
 impl ConfigError {
+    pub(crate) fn diagnostic(&self) -> Option<String> {
+        let file = self.2.as_ref()?;
+        let setting = if self.0 == "config.json" {
+            String::new()
+        } else {
+            format!(" Setting {:?}.", self.0)
+        };
+        Some(format!(
+            "Configuration file {:?}.{setting} {}",
+            file.path, file.message
+        ))
+    }
+
+    fn in_file(mut self, path: PathBuf, message: &'static str) -> Self {
+        self.2 = Some(FileFailure { path, message });
+        self
+    }
+
     pub(super) fn is_pacing(&self) -> bool {
         matches!(self.1, ConfigScope::SourcePacing)
     }
@@ -61,6 +85,7 @@ impl ConfigError {
                 "config.json".into()
             },
             scope,
+            None,
         )
     }
 }
@@ -295,14 +320,17 @@ pub(crate) fn read_file(
     override_path: Option<&PathBuf>,
 ) -> Result<Option<ConfigFile>, ConfigError> {
     config_path(override_path)?
-        .map(|path| match fs::read(path) {
-            Ok(bytes) => decode(&bytes).map(Some),
+        .map(|path| match fs::read(&path) {
+            Ok(bytes) => decode(&bytes).map(Some).map_err(|error| {
+                error.in_file(path, "Correct the JSON or named setting, then retry.")
+            }),
             Err(error)
                 if error.kind() == std::io::ErrorKind::NotFound && override_path.is_none() =>
             {
                 Ok(None)
             }
-            Err(_) => Err(ConfigError::field("config.json")),
+            Err(_) => Err(ConfigError::field("config.json")
+                .in_file(path, "Check that the file exists and is readable.")),
         })
         .transpose()
         .map(Option::flatten)

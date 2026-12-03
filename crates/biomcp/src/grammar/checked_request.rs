@@ -12,6 +12,9 @@ pub(super) fn request(
     fields: &[String],
 ) -> Result<Request, ParseInvalid> {
     let value = request_arguments(verb, entity, matches)?;
+    if let Some(refusal) = words::flag_input(verb, entity, &value) {
+        return Err(refusal);
+    }
     if let Some(refusal) = route_scope::checked(verb, entity, &value) {
         return Err(refusal);
     }

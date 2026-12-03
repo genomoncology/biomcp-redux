@@ -14,15 +14,10 @@ pub(super) fn requested(sections: &[DrugSection], finds: &[Text]) -> bool {
 pub(super) fn check(
     source: Option<DrugSource>,
     (limit, offset): (Option<u32>, Option<u32>),
-    (finds, every, headings): (&[Text], bool, Option<&Text>),
+    (finds, _, headings): (&[Text], bool, Option<&Text>),
 ) -> Result<(), QueryInvalid> {
-    if source != Some(DrugSource::OpenfdaLabel) || every {
-        return Err(QueryInvalid::new(&[
-            "section",
-            "source",
-            "find",
-            "every_version",
-        ]));
+    if source != Some(DrugSource::OpenfdaLabel) {
+        return Err(QueryInvalid::new(&["section", "source", "find"]));
     }
     if limit.is_some() || offset.is_some() {
         let option = if limit.is_some() {

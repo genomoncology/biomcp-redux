@@ -131,7 +131,7 @@ fn plain(fields: &mut Map<String, Value>) {
 }
 
 /// Rewrite one action's compact schema to its advertised names.
-pub(super) fn advertise(input: &mut Value, forms: &[Form]) {
+pub(super) fn advertise(input: &mut Value, forms: &[Form], split_ids: bool) {
     let required = input
         .get("required")
         .and_then(Value::as_array)
@@ -152,6 +152,9 @@ pub(super) fn advertise(input: &mut Value, forms: &[Form]) {
             }
             if !form.phrase {
                 singleton(fields);
+                if split_ids && form.advertised == "id" {
+                    fields.remove("maxItems");
+                }
             }
             if required.contains(&json!(form.field)) && !form.aliases.is_empty() {
                 let text = fields
