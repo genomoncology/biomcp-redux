@@ -15,4 +15,6 @@ steps:
       /status: usage
       /error/code: usage.arguments
       /error/valid_values: ["clinvar:<Variation ID>", "VCV accession"]
-      /next/0/args: [get, variant, rs113488022]
+      /next/0/name: variant
+      /next/0/arguments/action: get
+      /next/0/arguments/get/id: rs113488022
