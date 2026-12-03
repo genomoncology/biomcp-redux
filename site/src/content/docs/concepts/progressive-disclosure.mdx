@@ -32,7 +32,7 @@ An entity is a kind of record. BioMCP <Fact k="version" /> has <Fact k="counts.e
 
 ## Sections disclose more
 
-A record comes back small on purpose. A section word after the identifier adds one named part, such as `constraint` for a gene or `eligibility` for a trial. Several words fetch several parts, and `all` fetches every section's first page. The order you give is the order you get.
+A record comes back small on purpose. A section word after the identifier adds one named part, such as `constraint` for a gene or `eligibility` for a trial. Several words fetch several parts, and `all` fetches every section's first page. Look up a section by its name in the reply. The displayed order can differ from the requested order.
 
 This keeps replies short for agents. An agent reads the card, then asks for the one part it needs. The [quickstart](/getting-started/first-query/#4-ask-for-a-section) shows a section in use.
 
@@ -46,7 +46,7 @@ Other relation commands include `article citations`, `pathway genes`, `variant p
 
 ## Next commands
 
-Every reply ends with `next`: commands you can run as they are. Each has a `kind` that says why it is there:
+When a reply offers follow-up commands, it includes them in `next`. A reply with no steps can omit the field. Each step has a `kind`:
 
 <EnvelopeTable field="kind" />
 

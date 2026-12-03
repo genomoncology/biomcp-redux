@@ -742,7 +742,7 @@ for (const r of registry) {
     fm({ title: n.name ? `${n.name} (${r.source})` : r.source, description: `How ${site.product} ${site.version} uses ${label}: what it reads, an example, the key, the use group, terms and limits.`, goal: `Find what BioMCP reads from ${label}, which commands reach it, its key, its terms and its limits.`, reader: 'A BioMCP user checking one data source', sidebar: { label: r.source } }),
     "import Example from '../../../components/Example.astro';",
     '',
-    `${n.what ? mdx(n.what) : mdx(label) + ' is a BioMCP source.'}${n.bundle || /bundle/i.test(n.what ?? '') ? ` A [bundle](/local-data/) is a local copy of the source that ${code('biomcp sync' + (n.bundle ? ' ' + n.bundle : ''))} downloads.` : ''} Replies name it ${code(r.source)}, and so do ${code('--source')} and ${code('--disable-sources')}.`,
+    `${n.what ? mdx(n.what) : mdx(label) + ' is a BioMCP source.'} ${r.source !== 'purple-book' && (n.bundle || /bundle/i.test(n.what ?? '')) ? ` A [bundle](/local-data/) is a local copy of the source that ${code('biomcp sync' + (n.bundle ? ' ' + n.bundle : ''))} downloads.` : ''} Replies name it ${code(r.source)}, and so do ${code('--source')} and ${code('--disable-sources')}.`,
     '',
     '| Field | Value |',
     '| --- | --- |',
@@ -751,7 +751,7 @@ for (const r of registry) {
     `| Terms | ${mcell(r.terms)} |`,
     `| Terms page | [${r.terms_url}](${r.terms_url}) |`,
     `| Key | ${key ? `${use}. Set it with ${code('biomcp key set ' + key.name)} or the environment variable ${code(key.environment)}. See [${code('help key ' + key.name)}](/reference/commands/help-key-${key.name}/).` : 'None.'} |`,
-    ...(n.bundle ? [`| Local bundle | [${code('biomcp sync ' + n.bundle)}](/reference/commands/sync/#arguments) |`] : []),
+    ...(n.bundle && r.source !== 'purple-book' ? [`| Local bundle | [${code('biomcp sync ' + n.bundle)}](/reference/commands/sync/#arguments) |`] : []),
     ...(r.source === 'purple-book' ? [`| Import a local CSV | ${code('biomcp sync purple-book --file PATH')} |`] : []),
     '',
     '## Example',
@@ -772,7 +772,7 @@ for (const r of registry) {
       '```',
     ]),
     '',
-    ...(exitOfExample(exampleId) === 4 ? [`The source did not answer this run, so the reply's status is ${code('failed')} and BioMCP exits with code 4. [Limits](#limits) says what the source needs.`, ''] : []),
+    ...(exitOfExample(exampleId) === 4 ? [`${r.source === 'nci' ? 'NCI was skipped because no key was configured' : 'The source did not answer this run'}, so the reply's status is ${code('failed')} and BioMCP exits with code 4. [Limits](#limits) says what the source needs.`, ''] : []),
     '## Commands',
     '',
   ];
@@ -936,7 +936,7 @@ const envelopeFacts = {};
     ...envelopeFacts[field].map((r) => `| ${code(r.value)} | ${cell(r.meaning)} |${field === 'status' ? ` ${r.exit} |` : ''}`)].join('\n');
   write('envelope.md', [
     fm({ title: 'Reply envelope', description: `The values a ${site.product} ${site.version} reply uses for status, source state, failure reason, use group, next-command kind and error code.`, goal: 'Look up the exact values of the fields every BioMCP reply carries.', reader: 'A developer or agent parsing BioMCP JSON' }),
-    `Every ${site.product} ${site.version} reply is one JSON object. Data replies carry ${code('schema')}, ${code('status')}, ${code('query')}, ${code('result')}, ${code('sources')} and ${code('next')}, and pages add ${code('page')}. Errors carry ${code('schema')} ${code(replySchemas.find(({ id }) => id.startsWith('biomcp.error/')).id)}, ${code('status')} and ${code('error')}. The values below come from the reply schemas; ${code('biomcp schema ID')} prints a full schema. [Results](/results/) explains how to read them.`,
+    `Every ${site.product} ${site.version} reply is one JSON object. Data replies carry ${code('schema')}, ${code('status')}, ${code('query')}, ${code('result')}, and ${code('sources')}. Pages can add ${code('page')}. Replies include ${code('next')} when a follow-up command is available. Errors carry ${code('schema')} ${code(replySchemas.find(({ id }) => id.startsWith('biomcp.error/')).id)}, ${code('status')} and ${code('error')}. The values below come from the reply schemas; ${code('biomcp schema ID')} prints a full schema. [Results](/results/) explains how to read them.`,
     '',
     '## status',
     '',

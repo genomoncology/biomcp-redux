@@ -9,7 +9,7 @@ verified: 2026-10-27
 import Example from '../../../../components/Example.astro';
 import Fact from '../../../../components/Fact.astro';
 
-BioMCP <Fact k="version" /> is a command line tool and MCP server for biomedical data from public sources. It reads the full text of open-access articles from PMC (PubMed Central Open Access): `get article ID fulltext` lists an article's parts, `article text` reads them, and `article text --find` returns the passages that contain your words. The example is an open-access review of AKT1 E17K, PMID 33123537 (PMC7573235).
+BioMCP <Fact k="version" /> is a command line tool and MCP server for biomedical data from public sources. BioMCP can read accessible article text from PubMed Central and Europe PMC: `get article ID fulltext` lists an article's parts, `article text` reads them, and `article text --find` returns the passages that contain your words. The example is an open-access review of AKT1 E17K, PMID 33123537 (PMC7573235).
 
 ## Requirements
 
@@ -42,7 +42,7 @@ The fulltext section reports `source: pmc-oa` with a license, and `--find` retur
 
 ## Limits
 
-Only PMC Open Access articles have full text here. Each article keeps its own license, and BioMCP grants no reuse rights.
+Full-text availability depends on what PubMed Central or Europe PMC makes available. Each article keeps its own license, and BioMCP grants no reuse rights.
 
 ## Next
 

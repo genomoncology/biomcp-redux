@@ -1,6 +1,6 @@
 ---
 title: Fix local.failure errors
-description: "Causes and fixes for the BioMCP 1.0 local.failure error, exit code 5: a misspelled config.json setting, invalid proxy settings, an unwritable cache or a closed pipe."
+description: "Causes and fixes for the BioMCP 1.0 local.failure error, exit code 5: a misspelled config.json setting, invalid proxy settings, an unwritable cache or a failed output write."
 goal: The reader finds which local step failed, fixes it and confirms with an offline health check.
 reader: A BioMCP user or agent whose command stopped with an error reply
 kind: how-to
@@ -18,7 +18,7 @@ BioMCP <Fact k="version" /> is a command line tool and MCP server for biomedical
 1. `config.json` has a misspelled or unknown setting. [Write config.json](/getting-started/api-keys/config-file/#check-the-file) shows the error.
 2. A proxy setting is invalid. BioMCP rejects malformed bypass ports and credentials in bypass entries.
 3. The cache folder is not writable, or the disk is full.
-4. The output could not be written, for example when a pipe closes early. BioMCP prints `biomcp: output failed` on standard error.
+4. The output could not be written, for example because the destination is full. BioMCP reports an output error. It exits quietly when a downstream reader closes the pipe early.
 
 **Confirm.** `biomcp --offline health` returns status `complete`. It reads the configuration, sets up the network settings and sends no request.
 

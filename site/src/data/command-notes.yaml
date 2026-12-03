@@ -20,7 +20,7 @@ plain:
   protein sequence: "Prints the whole amino-acid sequence of one UniProt protein or isoform."
   search protein: "Finds reviewed human UniProt proteins by text or by gene, five at a time."
   get protein: "Reads UniProt protein records by accession, and optionally sections such as domains or sequence."
-  search phenotype: "Finds Human Phenotype Ontology (HP) terms by text in HPO or Monarch."
+  search phenotype: "Searches Monarch for Human Phenotype Ontology (HP) terms by text."
   get phenotype: "Reads one HP term from HPO or Monarch, and optionally its synonyms, links, related diseases or genes."
   search pathway: "Finds human pathways in Reactome, the default, or WikiPathways."
   get pathway: "Reads one Reactome or WikiPathways pathway, and optionally its summary, genes or events."
