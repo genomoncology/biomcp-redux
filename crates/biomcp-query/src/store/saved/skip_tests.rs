@@ -84,7 +84,7 @@ fn show_reads_one_committed_state_during_delete_all() {
     let during = reader.show(None).unwrap();
     receive.try_recv().expect("delete ran during show").unwrap();
     let after = reader.show(None).unwrap();
-    assert_ne!(before, after, "the committed deletion changed the saved work");
+    assert_ne!(before, after, "the committed deletion changed show");
     assert!(
         during == before || during == after,
         "mixed show: searches={}, lists={}",
