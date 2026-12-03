@@ -12,6 +12,10 @@ pub struct HelpQuery {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Help {
+    /// Published documentation for this help topic.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
+    pub docs_url: Option<String>,
     /// Commands available at this help path.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub commands: Vec<HelpCommand>,

@@ -288,7 +288,7 @@ pub(crate) fn path(at: At<'_>) -> io::Result<Result<PathBuf, Outcome>> {
         Ok(None) => failure(at.encoding, SavedError::Database, "").map(Err),
         Err(error) => at
             .encoding
-            .encode(ErrorEnvelope::configuration(error.0), Exit::Local)
+            .error(ErrorEnvelope::configuration(error.0), Exit::Local)
             .map(Err),
     }
 }
@@ -539,12 +539,12 @@ pub(crate) fn failure(
 ) -> io::Result<Outcome> {
     let message = match error {
         SavedError::Newer => {
-            return encoding.encode(
+            return encoding.error(
                 ErrorEnvelope::local_message(ErrorMessage::SavedNewer),
                 Exit::Local,
             );
         }
-        SavedError::Database => return encoding.encode(ErrorEnvelope::local(), Exit::Local),
+        SavedError::Database => return encoding.error(ErrorEnvelope::local(), Exit::Local),
         SavedError::Taken => ErrorMessage::SavedNameTaken,
         SavedError::Unknown if argument == "--note" => ErrorMessage::SavedNoteUnknown,
         SavedError::Unknown => ErrorMessage::SavedRecordUnknown,

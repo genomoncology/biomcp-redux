@@ -304,7 +304,10 @@ fn envelope_checks_body_identity_and_accepts_added_reply_fields()
     let mut wire = serde_json::to_value(Envelope::<Help>::new(
         Status::Complete,
         serde_json::from_value(json!({}))?,
-        Some(Help { commands: vec![] }),
+        Some(Help {
+            docs_url: None,
+            commands: vec![],
+        }),
     ))?;
     wire["future"] = json!({"anything": true});
     wire["result"]["future"] = json!(17);

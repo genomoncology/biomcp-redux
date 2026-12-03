@@ -61,6 +61,7 @@ pub(super) fn help(topic: &str) -> Help {
         }
     }
     Help {
+        docs_url: None,
         commands: vec![HelpCommand {
             reply_schemas: crate::schema::local_replies(&["help".into()]),
             command: vec!["help".into(), topic.into()],

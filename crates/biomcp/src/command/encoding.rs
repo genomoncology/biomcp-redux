@@ -1,4 +1,6 @@
 //! Choose one reply representation for its consumer before serialization.
+use crate::exit::Status;
+use biomcp_types::{ErrorEnvelope, UsageError};
 use serde_json::Value;
 use std::{ffi::OsString, io};
 
@@ -55,7 +57,45 @@ impl Encoding {
             Some(crate::grammar::Format::Json) | None => Self::Json,
         }
     }
-    pub(crate) fn usage(self, mut error: biomcp_types::UsageError) -> io::Result<Outcome> {
+    pub(crate) fn usage(self, error: UsageError) -> io::Result<Outcome> {
+        self.usage_with_docs(error, None)
+    }
+
+    pub(crate) fn usage_at(
+        self,
+        error: UsageError,
+        root: &crate::grammar::Root,
+        args: &[OsString],
+    ) -> io::Result<Outcome> {
+        let prefer_next = matches!(
+            error,
+            UsageError::UnknownCommand { .. } | UsageError::Retired(..)
+        );
+        let mut docs_url = crate::help::argument_documentation(root, args);
+        if prefer_next || docs_url.is_none() {
+            let next = match &error {
+                UsageError::UnknownCommand { next, .. } => Some(next),
+                UsageError::Retired(_, next) => next.first(),
+                UsageError::Arguments(arguments) => arguments.next.first(),
+                _ => None,
+            };
+            if let Some(step) = next {
+                let args: Vec<_> = step
+                    .args
+                    .iter()
+                    .map(|word| OsString::from(&**word))
+                    .collect();
+                docs_url = crate::help::argument_documentation(root, &args).or(docs_url);
+            }
+        }
+        self.usage_with_docs(error, docs_url)
+    }
+
+    pub(super) fn usage_with_docs(
+        self,
+        mut error: UsageError,
+        docs_url: Option<String>,
+    ) -> io::Result<Outcome> {
         if matches!(self, Self::Mcp)
             && let biomcp_types::UsageError::Arguments(arguments) = &mut error
         {
@@ -67,11 +107,22 @@ impl Encoding {
                 }
             }
         }
-        self.encode(
-            biomcp_types::ErrorEnvelope::from(error),
-            crate::exit::Status::Usage,
-        )
+        let mut reply = ErrorEnvelope::from(error);
+        reply.docs_url = docs_url;
+        self.error(reply, Status::Usage)
     }
+
+    pub(crate) fn error(self, mut reply: ErrorEnvelope, status: Status) -> io::Result<Outcome> {
+        if matches!(self, Self::Markdown) {
+            reply.docs_url = None;
+        } else {
+            reply
+                .docs_url
+                .get_or_insert_with(|| crate::help::error_documentation(status));
+        }
+        self.encode(reply, status)
+    }
+
     pub(crate) fn encode(
         self,
         reply: impl serde::Serialize,
@@ -96,13 +147,13 @@ impl Encoding {
     pub(crate) fn encode_help(
         self,
         reply: impl serde::Serialize,
-        documentation: impl FnOnce() -> String,
+        documentation: &str,
     ) -> io::Result<Outcome> {
         let mut outcome = self.encode(reply, crate::exit::Status::Success)?;
         if matches!(self, Self::Markdown)
             && let Payload::Bytes(bytes) = &mut outcome.payload
         {
-            bytes.extend_from_slice(format!("\n<{}>\n", documentation()).as_bytes());
+            bytes.extend_from_slice(format!("\n<{documentation}>\n").as_bytes());
         }
         Ok(outcome)
     }

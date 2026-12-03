@@ -136,6 +136,14 @@
           "$ref": "#/$defs/Reply_Text",
           "description": "Configuration file key path."
         },
+        "docs_url": {
+          "description": "Published documentation for this help topic.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
         "environment": {
           "$ref": "#/$defs/Reply_Text",
           "description": "Environment variable name."

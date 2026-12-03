@@ -8,6 +8,7 @@ const QUESTIONS: &str = include_str!(concat!(env!("OUT_DIR"), "/question-map.txt
 /// `help questions`: every command under the tool that serves it, with what it answers.
 pub(super) fn questions() -> Help {
     Help {
+        docs_url: None,
         commands: vec![super::topic("questions", QUESTIONS.into())],
     }
 }
@@ -15,6 +16,7 @@ pub(super) fn questions() -> Help {
 /// `help examples`: each use case's first call as a CLI command and the derived typed call.
 pub(super) fn examples(root: &crate::grammar::Root) -> io::Result<Help> {
     Ok(Help {
+        docs_url: None,
         commands: vec![super::topic("examples", lines(root, None)?)],
     })
 }
@@ -84,6 +86,7 @@ pub(crate) fn mcp_skill_guide() -> io::Result<Help> {
     let mut command = super::topic("skill", guide.trim_end().into());
     command.command.push("render".into());
     Ok(Help {
+        docs_url: None,
         commands: vec![command],
     })
 }

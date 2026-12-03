@@ -48,6 +48,10 @@ pub struct ErrorEnvelope {
     /// Typed restart when a snapshot cannot answer this query.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub next: Vec<Step>,
+    /// Published documentation for the command or problem.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
+    pub docs_url: Option<String>,
 }
 
 impl From<crate::UsageError> for ErrorEnvelope {
@@ -242,6 +246,7 @@ impl ErrorEnvelope {
             local_error: None,
             cache_path: None,
             next: Vec::new(),
+            docs_url: None,
         }
     }
 }

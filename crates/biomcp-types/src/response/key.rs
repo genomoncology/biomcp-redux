@@ -3,6 +3,10 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct KeyHelp {
+    /// Published documentation for this help topic.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
+    pub docs_url: Option<String>,
     /// Optional source-specific key guidance.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guidance: Option<crate::Text>,

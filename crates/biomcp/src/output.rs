@@ -11,7 +11,7 @@ pub(crate) fn finish(
     let (outcome, cause) = match outcome {
         Ok(outcome) => (Ok(outcome), None),
         Err(error) => (
-            encoding.encode(biomcp_types::ErrorEnvelope::local(), Status::Local),
+            encoding.error(biomcp_types::ErrorEnvelope::local(), Status::Local),
             Some(one_line(&error.to_string())),
         ),
     };

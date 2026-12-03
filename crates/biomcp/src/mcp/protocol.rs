@@ -231,11 +231,12 @@ pub(super) fn tool_result(
     if within_cap(value) {
         return result(id, content(value.clone(), failed, form), modern);
     }
-    let Ok(error) = serde_json::to_value(biomcp_types::ErrorEnvelope::from(
-        biomcp_types::UsageError::McpResultTooBroad {
+    let mut error =
+        biomcp_types::ErrorEnvelope::from(biomcp_types::UsageError::McpResultTooBroad {
             cap: RESULT_CHARACTER_CAP as u64,
-        },
-    )) else {
+        });
+    error.docs_url = Some(crate::help::error_documentation(crate::exit::Status::Usage));
+    let Ok(error) = serde_json::to_value(error) else {
         return self::error(id, -32603, "Internal error");
     };
     result(id, content(error, true, form), modern)

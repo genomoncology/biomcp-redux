@@ -94,6 +94,14 @@
             "$ref": "#/$defs/Reply_HelpCommand"
           },
           "type": "array"
+        },
+        "docs_url": {
+          "description": "Published documentation for this help topic.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
         }
       },
       "type": "object"
