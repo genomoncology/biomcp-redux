@@ -1,0 +1,15 @@
+feature: drug-name-get
+story: When two different drugs share an exact MyChem name and rank across pages, the reply keeps the tie visible and lists the other drug. A second row for the first drug does not count as a rival.
+live_check: Synthetic names and scores in MyChem reply shapes.
+replay: drug/mychem-tied-identity
+steps:
+  - run: [get, drug, Tied therapy]
+    exit: 0
+    expect:
+      /status: partial
+      /sources/0/count: 300
+      /sources/0/retrieved_count: 100
+      /result/header/id: LATETHERAPYAAA-UHFFFAOYSA-N
+      /result/header/name_resolution/total: 2
+      /result/header/name_resolution/alternatives/0/args/2: LATEPBZAAAAAAA-UHFFFAOYSA-N
+    max_bytes: 9000
