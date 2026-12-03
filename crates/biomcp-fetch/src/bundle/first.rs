@@ -20,7 +20,11 @@ impl Fetch {
     clippy::disallowed_methods,
     reason = "Join the optional progress timer without moving the download to another thread"
 )]
-fn with_notice<T>(notice: Option<fn(&str)>, name: &str, download: impl FnOnce() -> T) -> T {
+pub(super) fn with_notice<T>(
+    notice: Option<fn(&str)>,
+    name: &str,
+    download: impl FnOnce() -> T,
+) -> T {
     let Some(notice) = notice else {
         return download();
     };
@@ -209,9 +213,7 @@ impl Leg<'_> {
         };
         let size = Size::default();
         // Publishing removes the claim in the same transaction as the new bundle.
-        let Err(error) = with_notice(self.fetch.first_download_notice, bundle.name, || {
-            fetch(&size)
-        }) else {
+        let Err(error) = fetch(&size) else {
             return Ok(());
         };
         if matches!(error, RequestError::Source(source) if source.reason == Reason::Syncing) {
