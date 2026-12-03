@@ -143,7 +143,17 @@ function fieldRows(schema, entry, resolve, fields, parent = '', group = '') {
     const required = schema.required?.includes(name) ? 'Required' : 'Optional';
     fields.push([label, anchor]);
     rows.push(`| <span id="${anchor}">${code(label)}</span> | ${typeText(field, resolve)} | ${required} | ${description(field)} |`);
-    rows.push(...fieldRows(field.items ?? field, entry, resolve, fields, field.items ? `${label}[]` : label, group));
+    rows.push(...nestedRows(field, entry, resolve, fields, label, group));
+  }
+  return rows;
+}
+
+function nestedRows(schema, entry, resolve, fields, label, group) {
+  const rows = fieldRows(schema, entry, resolve, fields, label, group);
+  if (schema.items) rows.push(...nestedRows(schema.items, entry, resolve, fields, `${label}[]`, group));
+  const variants = schema.oneOf ?? schema.anyOf ?? schema.allOf ?? [];
+  for (const [i, variant] of variants.entries()) {
+    rows.push(...nestedRows(variant, entry, resolve, fields, `${label} (shape ${i + 1})`, group));
   }
   return rows;
 }
@@ -224,7 +234,7 @@ function writeReference(entries, tree, verified) {
     index.push([key, types]);
     const names = family.map((entry) => `[${escape(entry.name)}](${url(entry)})`).join(' · ');
     pages.set(key, frontmatter(name, `BioData ${name.toLowerCase()} types and their JSON field definitions.`, verified)
-      + `[BioData overview](/biodata/)\n\n${filter}\n\n${names}\n\n<div data-pagefind-ignore="all">\n\n${sections.join('\n\n')}\n\n</div>\n`);
+      + `<nav aria-label="BioData"><a href="/biodata/">BioData overview</a></nav>\n\n${filter}\n\n${names}\n\n<div data-pagefind-ignore="all">\n\n${sections.join('\n\n')}\n\n</div>\n`);
   }
   if (families.size !== pages.size) throw new Error('A BioData family has no reference page');
   pages.set('index', frontmatter('BioData', 'Browse the BioData JSON schemas and TypeScript types used by BioMCP.', verified, true)

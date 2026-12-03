@@ -29,6 +29,7 @@ async function update() {
     index ??= loadIndex();
     const entries = await index;
     if (query !== input.value.trim().toLowerCase()) return;
+    list.replaceChildren();
     const exact = [];
     const partial = [];
     for (const entry of entries) {
