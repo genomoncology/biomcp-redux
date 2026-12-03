@@ -44,10 +44,10 @@ gnomAD reports 276 rows for this allele: ancestry groups, each split by sex, and
 
 Step 2 shows `variant` `10-112998590-C-T` and a genome `an` above 100,000.
 
-## If it fails
+## If counts are missing
 
-- `variant population rs7903146` fails: an rsID can name several alleles, so the command needs one allele ID. Use step 1.
-- The status is `failed` and every count is null: BioMCP could not resolve the input to one GRCh38 allele, or gnomAD has no record for it. `sources` shows which source answered. A missing record is not a zero count.
+- An rsID can name several alleles. If `variant population rs7903146` asks you to choose one, use step 1 to resolve the exact allele.
+- If every count is null, BioMCP could not resolve the input to one GRCh38 allele, or gnomAD has no record for it. `sources` shows which source answered. A missing record is not a zero count.
 - `variant normalize` returns `usage.arguments` for a `chr10:` description. Write the RefSeq form the registry takes, such as `NC_000010.10:g.114758349C>T` for GRCh37.
 
 ## Limits
