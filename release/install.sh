@@ -87,11 +87,12 @@ read_checksum() {
 }
 
 scratch=$(mktemp -d)
-stage=''
-cleanup() { rm -rf "$scratch"; [ -z "$stage" ] || rm -f "$stage"; }
+stage_dir=''
+cleanup() { rm -rf "$scratch"; [ -z "$stage_dir" ] || rm -rf "$stage_dir"; }
 trap cleanup EXIT
 install_dir=${BIOMCP_INSTALL_DIR:-}
 binary=biomcp
+version=''
 if [ "$#" -eq 3 ] && [[ "$1" != -* ]]; then
   archive=$1
   expected=$2
@@ -196,9 +197,21 @@ done
 [ ! -L "$install_dir/$binary" ] || fail 'Refusing symbolic-link executable'
 [ ! -e "$install_dir/$binary" ] || [ -f "$install_dir/$binary" ] || fail 'Install target is not a regular file'
 mkdir -p "$install_dir"
-stage=$(mktemp "$install_dir/.biomcp-install.XXXXXX")
+# Keep the native filename for Windows and stage on the destination filesystem.
+stage_dir=$(mktemp -d "$install_dir/.biomcp-install.XXXXXX")
+stage="$stage_dir/$binary"
 cp "$scratch/executable" "$stage"
 chmod 755 "$stage"
+if [ -n "$version" ]; then
+  banner=$("$stage" version 2>/dev/null) || fail 'Could not start downloaded biomcp to check its version'
+  banner_pattern='^biomcp [0-9]+\.[0-9]+\.[0-9]+(-[[:alnum:].-]+)?(\+[[:alnum:].-]+)?$'
+  [[ "$banner" =~ $banner_pattern ]] || fail 'Downloaded biomcp returned an invalid version banner'
+  if [ "$version" != latest ] && [ "$banner" != "biomcp ${version#v}" ]; then
+    fail "Downloaded biomcp does not match requested version ${version#v}"
+  fi
+fi
 mv -f "$stage" "$install_dir/$binary"
-stage=''
 echo "Installed biomcp to $install_dir/$binary"
+if [ -n "$version" ]; then
+  printf '%s\n' "$banner"
+fi
