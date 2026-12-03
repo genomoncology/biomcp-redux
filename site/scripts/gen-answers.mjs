@@ -122,7 +122,7 @@ for (const q of answered) {
   ].join('\n');
   fs.writeFileSync(
     path.join(out, `${q.id}.mdx`),
-    fm({ title: q.question, description: q.answer.trim().split('\n')[0].slice(0, 300), goal: `Answer: ${q.question}`, reader: q.reader ?? 'Someone who searched for this question', kind: 'answer', verified: q.verified, sidebar: { hidden: true }, pagefind: true }) + '\n' + body,
+    fm({ title: q.question, description: q.description ?? q.answer.trim().split('\n')[0].slice(0, 300), goal: `Answer: ${q.question}`, reader: q.reader ?? 'Someone who searched for this question', kind: 'answer', verified: q.verified, sidebar: { hidden: true }, pagefind: true }) + '\n' + body,
   );
 }
 const index = [

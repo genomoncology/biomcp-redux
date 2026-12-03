@@ -30,6 +30,7 @@
   page: /
   reference: /reference/entities/
 - id: mcp-server-for-pubmed
+  description: Connect BioMCP to an MCP client and search PubMed from that client.
   question: Is there an MCP server for PubMed?
   source: public
   frequency: common agent search phrase; BioMCP's PubMed source

@@ -6,6 +6,7 @@
   page: /how-to/find-trials/
   reference: /reference/commands/search-trial/
 - id: kras-g12c-lung-trials
+  description: Find recruiting KRAS G12C lung cancer trials and open their registry records with BioMCP.
   question: How do I find recruiting trials for KRAS G12C non-small cell lung cancer?
   source: product
   frequency: a common first agent task for trial search

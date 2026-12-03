@@ -21,6 +21,10 @@ BioMCP <Fact k="version" /> reads one JSON configuration file and the environmen
 
 `--config PATH` reads another file for one command. `biomcp version --verbose` prints the file BioMCP uses.
 
+## Key tiers
+
+The `tier` reported by `biomcp key list` describes hosted credentials. A `fallback` source can use a configured server key when the caller supplies none. A `no-fallback` source needs the caller's own key. [Hosted setup](/getting-started/remote-http/) explains HTTP operation.
+
 ## Set a key
 
 BioMCP accepts <Fact k="counts.keys" /> keys. List them and their state:

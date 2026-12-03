@@ -172,6 +172,7 @@ function linkTerms(text) {
   return head + lines.join('\n');
 }
 const write = (rel, text) => files.set(path.join(OUT, rel), linkTerms(text).replace(/\n{3,}/g, '\n\n').trimEnd() + '\n');
+const helpCell = (description) => plainDesc(description).split(/\n+/).map(cell).join('<br />');
 const firstSentence = (s) => (s.split(/(?<=\.)\s/)[0] ?? s).trim();
 const ENTITY_OF = (c) => (['search', 'get'].includes(c.command[0]) ? c.command[1] ?? 'housekeeping' : c.command[0]);
 const entities = [...new Set(help.filter((c) => c.command.length > 1 && ['search', 'get'].includes(c.command[0])).map((c) => c.command[1]))];
@@ -334,7 +335,7 @@ const wrapCommand = (words, width = 80) => {
 const fieldRows = (def, ctx, id, params) => {
   const props = Object.entries(def?.properties ?? {});
   const req = def?.required ?? [];
-  return props.map(([k, v]) => `| ${code(k)} | ${cell(typeMd(v, ctx, id, params))} | ${cell([plainDesc(v.description), req.includes(k) ? '' : 'Optional.'].filter(Boolean).join(' '))} |`);
+  return props.map(([k, v]) => `| ${code(k)} | ${cell(typeMd(v, ctx, id, params))} | ${[helpCell(v.description), req.includes(k) ? '' : 'Optional.'].filter(Boolean).join(' ')} |`);
 };
 // A field marked Optional may be missing from a reply; every other field is always present.
 const FIELD_HEAD = ['| Field | Type | Meaning |', '| --- | --- | --- |'];
@@ -490,7 +491,7 @@ for (const c of [...help, ...topics]) {
     lines.push('## Arguments', '', '| Argument | Type | Required | Limits | Choices | Description |', '| --- | --- | --- | --- | --- | --- |');
     for (const a of args) {
       const limits = [a.minimum !== undefined ? `min ${a.minimum}` : '', a.maximum !== undefined ? `max ${a.maximum}` : ''].filter(Boolean).join(', ');
-      lines.push(`| ${code(a.name)}${a.position !== undefined ? ` (position ${a.position + 1})` : ''} | ${cell(a.value_type || 'value')} | ${a.required ? 'yes' : 'no'} | ${limits} | ${a.choices.map(code).join(', ')} | ${plainDesc(a.description).split(/\n+/).map(cell).join('<br />')} |`);
+      lines.push(`| ${code(a.name)}${a.position !== undefined ? ` (position ${a.position + 1})` : ''} | ${cell(a.value_type || 'value')} | ${a.required ? 'yes' : 'no'} | ${limits} | ${a.choices.map(code).join(', ')} | ${helpCell(a.description)} |`);
     }
     lines.push('');
   }
@@ -501,7 +502,7 @@ for (const c of [...help, ...topics]) {
   }
   if (c.sections?.length) {
     lines.push('## Sections', '', esc(c.section_rule ?? ''), '', '| Section | Description |', '| --- | --- |');
-    for (const s of c.sections) lines.push(`| ${code(s.word)} | ${plainDesc(s.description).split(/\n+/).map(cell).join('<br />')} |`);
+    for (const s of c.sections) lines.push(`| ${code(s.word)} | ${helpCell(s.description)} |`);
     lines.push('');
   }
   const src = sourcesFor(c).filter((s) => canonical.has(s));
