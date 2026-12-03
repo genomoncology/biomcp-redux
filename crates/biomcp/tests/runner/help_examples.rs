@@ -5,7 +5,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) fn trial() -> Trial {
-    Trial::test("help-examples/published-commands", || {
+    Trial::test("schema-discovery/help-examples", || {
         check().map_err(Into::into)
     })
     .with_ignored_flag(true)
