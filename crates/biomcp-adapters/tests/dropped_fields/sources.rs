@@ -159,7 +159,7 @@ macro_rules! query {
 }
 
 source!(
-    allele_registry,
+    car,
     "variant/id-forms/car/0166319161158cc3ea119c855cc84e61a90691e42236715f623817a2eab0e883.json",
     |leg| allele_registry::by_id(leg, "CA123643")
 );

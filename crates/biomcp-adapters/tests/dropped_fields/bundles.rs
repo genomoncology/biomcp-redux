@@ -86,7 +86,7 @@ source!(
 );
 
 source!(
-    fda_withdrawals,
+    fda_withdrawn_approvals,
     "drug/fda-withdrawn-table-optional/fda-withdrawn-approvals/5e494ccb9e8a9f928c1de46bf8497c5b439d667b2d9d270266236de2c573ed5f.json",
     Format::Xml,
     false,
@@ -227,7 +227,7 @@ source!(
 );
 
 source!(
-    fda_signals,
+    fda_safety_signals,
     "drug/fda-signal-archive-link-optional/fda-safety-signals/dfce8114c3019e411df488a4cdbb94fd1cc8096975ba1aaefa35cab34513f270.json",
     Format::Xml,
     true,

@@ -108,3 +108,20 @@ mod local;
 mod protobuf;
 #[path = "dropped_fields/sources.rs"]
 mod sources;
+
+#[test]
+fn every_direct_adapter_has_an_inventory() -> Check {
+    let registered: BTreeSet<_> = biomcp_adapters::registry::sources()
+        .map(|spec| spec.source.to_string().replace('-', "_"))
+        .collect();
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/dropped_fields");
+    let mut inventories = BTreeSet::new();
+    for entry in std::fs::read_dir(directory)? {
+        let filename = entry?.file_name();
+        if let Some(name) = filename.to_str().and_then(|name| name.strip_suffix(".txt")) {
+            inventories.insert(name.to_owned());
+        }
+    }
+    assert_eq!(inventories, registered, "direct-source inventory coverage");
+    Ok(())
+}
