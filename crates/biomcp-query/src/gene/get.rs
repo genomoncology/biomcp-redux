@@ -67,13 +67,8 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     }
     sections::offer_oncokb(query, &mut items, &sources);
     let state = batch_status(&items);
-    let next = next::get(
-        query,
-        &items,
-        &sources,
-        &mut problems,
-        help.map(|step| (state, step)),
-    );
+    let mut next = next::get(query, &items, &sources, &mut problems);
+    next::insert_absence_help(&mut next, help, state);
     if query.section_only() {
         retain_identities(&mut items);
     }
