@@ -1,4 +1,4 @@
-//! Replies from noncommercial sources are synthetic, and a README beside them says so (0695, 0920).
+//! Replies with licensed or noncommercial content are synthetic and marked in a nearby README.
 //! The marker is a line `Synthetic: <source>` in README.md in the source folder or its case folder.
 //! Outside the replies, real ORCID, DDInter and Semantic Scholar author IDs are invented too (0973).
 //! Orphadata's replies are synthetic too, and each Orphadata file body, inline or in a sidecar,
@@ -13,29 +13,33 @@ use std::{
 };
 
 /// Ian, 2026-11-16 (`sdlc/decisions/2026-11-16-review-follow-ups.md`, item 1): the public
-/// Orphadata captures are replaced by synthetic ones, though its terms are not noncommercial.
+/// Orphadata captures also require synthetic replies, though its terms are attribution.
 const SYNTHETIC_ONLY: &[Source] = &[Source::Orphadata];
 /// Real Orphadata files name Orphanet's database server; authored ones state this instead.
 const ORPHADATA_AUTHORED: &str = "dbserver=\"synthetic\"";
+
+fn requires_synthetic(usage: Use) -> bool {
+    matches!(usage, Use::Licensed | Use::Noncommercial)
+}
 
 pub(super) fn check(root: &Path) -> Check {
     let replies = root.join("tests/replies");
     if !replies.exists() {
         return Ok(());
     }
-    // The registry's terms decide which sources and carried fields are noncommercial.
+    // Use the same registry terms for sources and the fields they carry.
     let sources: BTreeSet<String> = Source::ALL
         .iter()
         .filter(|&&source| {
             SYNTHETIC_ONLY.contains(&source)
                 || biomcp_adapters::registry::terms(source)
-                    .is_some_and(|terms| terms.usage == Use::Noncommercial)
+                    .is_some_and(|terms| requires_synthetic(terms.usage))
         })
         .map(ToString::to_string)
         .collect();
-    let components: Vec<(String, &str)> = biomcp_adapters::registry::components()
-        .filter(|component| component.terms.usage == Use::Noncommercial)
-        .map(|component| (component.source.to_string(), component.name))
+    let components: Vec<_> = biomcp_adapters::registry::components()
+        .filter(|component| requires_synthetic(component.terms.usage))
+        .map(|component| (component.source.to_string(), component))
         .collect();
     let mut unmarked = Vec::new();
     for path in json_files(&replies)? {
@@ -46,11 +50,10 @@ pub(super) fn check(root: &Path) -> Check {
         let Some(source) = record.get("source").and_then(Value::as_str) else {
             continue;
         };
-        let carried = components.iter().any(|(owner, name)| {
-            owner == source
-                && record
-                    .get("exchanges")
-                    .is_some_and(|value| has_key(value, name))
+        let carried = record.get("exchanges").is_some_and(|exchanges| {
+            components.iter().any(|(owner, component)| {
+                owner == source && has_component(exchanges, component.source, component.name)
+            })
         });
         let relative = path.strip_prefix(root)?.to_string_lossy().into_owned();
         if (sources.contains(source) || carried) && !marked(&path, source)? {
@@ -66,8 +69,9 @@ pub(super) fn check(root: &Path) -> Check {
         Ok(())
     } else {
         Err(format!(
-            "replies from noncommercial sources and Orphadata need `Synthetic: <source>` in \
-             README.md in their source or case folder, and Orphadata bodies need \
+            "replies with licensed or noncommercial sources or fields, and Orphadata replies, \
+             need `Synthetic: <source>` in README.md in their source or case folder. \
+             Orphadata bodies also need \
              {ORPHADATA_AUTHORED} and \"Synthetic\" disorder names:\n{}",
             unmarked.join("\n")
         )
@@ -132,6 +136,26 @@ fn disorder_names(text: &str) -> impl Iterator<Item = &str> {
         let (_, rest) = disorder.split_once("<Name lang=\"en\">")?;
         rest.split_once("</Name>").map(|(name, _)| name)
     })
+}
+
+fn has_component(exchanges: &Value, source: Source, name: &str) -> bool {
+    if source != Source::MyDisease {
+        return has_key(exchanges, name);
+    }
+    // MyDisease components are document fields. MONDO's xrefs can name OMIM IDs
+    // under `mondo.xrefs.omim` without carrying the licensed `omim` component.
+    exchanges
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|exchange| exchange.pointer("/body/value"))
+        .any(|body| {
+            body.get(name).is_some()
+                || body
+                    .as_array()
+                    .or_else(|| body.get("hits").and_then(Value::as_array))
+                    .is_some_and(|rows| rows.iter().any(|row| row.get(name).is_some()))
+        })
 }
 
 fn has_key(value: &Value, name: &str) -> bool {
@@ -370,7 +394,14 @@ fn licensed_replies_require_synthetic_markers() -> Check {
     fs::create_dir_all(&case)?;
     for (source, body) in [
         ("oncokb", serde_json::json!({"label": "Invented result"})),
-        ("myvariant", serde_json::json!({"cosmic": {"id": "Invented"}})),
+        (
+            "myvariant",
+            serde_json::json!({"cosmic": {"id": "Invented"}}),
+        ),
+        (
+            "mydisease",
+            serde_json::json!({"omim": {"label": "Invented disease"}}),
+        ),
     ] {
         let record = serde_json::json!({
             "source": source,
@@ -382,12 +413,20 @@ fn licensed_replies_require_synthetic_markers() -> Check {
         .err()
         .ok_or("unmarked licensed replies passed")?
         .to_string();
-    for source in ["oncokb", "myvariant"] {
+    for source in ["oncokb", "myvariant", "mydisease"] {
         if !error.contains(&format!("{source}.json ({source})")) {
             return Err(format!("the unmarked {source} reply was not reported: {error}").into());
         }
     }
-    fs::write(case.join("README.md"), "Synthetic: oncokb\nSynthetic: myvariant\n")?;
+    fs::write(
+        case.join("README.md"),
+        "Synthetic: oncokb\nSynthetic: myvariant\n",
+    )?;
+    let public_xref = serde_json::json!({
+        "source": "mydisease",
+        "exchanges": [{"body": {"kind": "json", "value": {"mondo": {"xrefs": {"omim": ["000001"]}}}}}]
+    });
+    fs::write(case.join("mydisease.json"), public_xref.to_string())?;
     check(root.path())
 }
 
