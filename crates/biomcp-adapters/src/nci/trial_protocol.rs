@@ -58,7 +58,7 @@ pub(super) fn protocol(
         completion: None,
         updated: None,
         updated_kind: None,
-        brief_summary: summary.and_then(|text| Markdown::new(text).ok()),
+        brief_summary: problems.optional("brief_summary", summary.map(Markdown::new)),
         url: record_url(Source::Nci, RecordKind::Trial, row.nci_id.as_str()).map(Into::into),
     }
 }
