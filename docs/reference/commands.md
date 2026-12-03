@@ -2526,7 +2526,6 @@ Options:
 Get research author details. Sources: orcid, semantic-scholar.
 
 - `ids`: One or more exact qualified IDs.
-Form: get author IDS....
 
 ## biomcp get cell-line
 
@@ -3355,23 +3354,23 @@ Get disease details and source statistics. Sources: clingen, gencc, monarch, myd
 Choices ignore case. Replies use listed spelling.
 Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-- `--age-range`: Source age-range code. Value form: string; example: 1.
-- `--classification`: Exact gene validity classification. Value form: string; example: refuted.
-- `--dataset`: Requested dataset code. Value form: string; example: 4.
+- `--age-range`: Source age-range code. Example: 1.
+- `--classification`: Exact gene validity classification. Example: refuted.
+- `--dataset`: Requested dataset code. Example: 4.
 - `id`: Disease CURIE, SEER site code or name, or exact curation name.
 Form: get disease ID SECTION; not --id.
-- `--interval`: Survival interval code. Value form: string; example: 5.
-- `--ontology`: OLS ontology. Defaults to the ID’s ontology or MONDO. Value form: string; example: mondo.
-- `--period`: Incidence period code. Value form: string; example: --period 5.
-- `--race`: Source race code. Value form: string; example: --race 1.
+- `--interval`: Survival interval code. Example: 5.
+- `--ontology`: OLS ontology. Defaults to the ID’s ontology or MONDO. Example: mondo.
+- `--period`: Incidence period code. Example: --period 5.
+- `--race`: Source race code. Example: --race 1.
 - `section`: Omit for the card… (full rule with the sections).
 Form: get disease ID SECTION; not --section.
-- `--section-limit`: Rows per page. Default 5, Monarch genes 2, phenotypes 1. Value form: integer; example: --section-limit 1.
-- `--section-offset`: Row offset. Value form: integer; example: --section-offset 1.
-- `--sex`: Source sex code. Value form: string; example: 3.
-- `--source`: Default MyDisease. Gene validity uses both. Value form: string; example: seer.
-- `--source-title-prefix`: Match publisher titles starting with ID text. Gene validity only. Value form: boolean; example: --source-title-prefix.
-- `--submitter`: Exact GenCC submitter or ClinGen panel. Value form: string; example: 'Other Expert Panel'.
+- `--section-limit`: Rows per page. Default 5, Monarch genes 2, phenotypes 1. Example: --section-limit 1.
+- `--section-offset`: Row offset. Example: --section-offset 1.
+- `--sex`: Source sex code. Example: 3.
+- `--source`: Default MyDisease. Gene validity uses both. Example: seer.
+- `--source-title-prefix`: Match publisher titles starting with ID text. Gene validity only. Example: --source-title-prefix.
+- `--submitter`: Exact GenCC submitter or ClinGen panel. Example: 'Other Expert Panel'.
 
 Omit for the card.
 
@@ -4187,7 +4186,6 @@ Options:
 Get a cell line's ChEMBL assay count. Sources: chembl.
 
 - `id`: Exact ChEMBL cell identity returned by metadata.
-Form: cell-line assay-count ID.
 
 ## biomcp protein
 
@@ -4654,7 +4652,6 @@ Options:
 Get a source protein sequence. Sources: uniprot.
 
 - `isoform`: Exact isoform or base accession; no canonical suffix is synthesized.
-Form: protein sequence ISOFORM.
 
 ## biomcp pathway
 
@@ -5476,12 +5473,12 @@ Read a trial PDF. Sources: ctgov.
 Paging: --offset = --section-offset.
 
 - `file`: Listed PDF name.
-- `--find`: Find a phrase, ignoring case. Value form: string; example: race.
+- `--find`: Find a phrase, ignoring case. Example: race.
 - `input`: NCT ID.
-- `--page-start`: First PDF page (default 1). Value form: integer; example: 301.
-- `--replace`: Overwrite. Value form: boolean; example: --replace.
-- `--save`: Save to a file or folder. Value form: string; example: protocol.pdf.
-- `--section-offset`: Part or hit offset from 0. Value form: integer; example: 0.
+- `--page-start`: First PDF page (default 1). Example: 301.
+- `--replace`: Overwrite. Example: --replace.
+- `--save`: Save to a file or folder. Example: protocol.pdf.
+- `--section-offset`: Part or hit offset from 0. Example: 0.
 
 ## biomcp variant
 
@@ -6636,7 +6633,6 @@ Check one configured key with its publisher. Show whether it works and why a che
 Listed choices accept any letter case; replies use their listed spelling.
 
 - `source`: Source to check.
-Form: key check SOURCE.
 
 ## biomcp key remove
 
@@ -6685,7 +6681,6 @@ Remove a stored credential while preserving other settings.
 Listed choices accept any letter case; replies use their listed spelling.
 
 - `source`: Source credential name to register or remove.
-Form: key remove SOURCE.
 
 ## biomcp serve
 
@@ -6826,7 +6821,6 @@ Example: biomcp schema biomcp.help/7
 List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.
 
 - `artifact-id`: Artifact ID to print; omit it to list available schemas.
-Form: schema ARTIFACT-ID.
 
 ## biomcp help
 
@@ -6932,7 +6926,6 @@ Options:
 Print generated command help.
 
 - `command`: Command path or discovery topic to describe.
-Form: help COMMAND.
 
 ## biomcp help search
 
@@ -7887,7 +7880,6 @@ Options:
 Read source cell line assay counts.
 
 - `section`: One section of the get command to describe.
-Form: help get cell-line SECTION.
 
 ## biomcp help get gwas
 
@@ -7929,7 +7921,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get gwas SECTION.
 
 ## biomcp help get protein
 
@@ -7975,7 +7966,6 @@ Options:
 Read protein sequences, features and source relationships.
 
 - `section`: One section of the get command to describe.
-Form: help get protein SECTION.
 
 ## biomcp help get phenotype
 
@@ -8017,7 +8007,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get phenotype SECTION.
 
 ## biomcp help get pathway
 
@@ -8063,7 +8052,6 @@ Options:
 Read pathway genes and source events.
 
 - `section`: One section of the get command to describe.
-Form: help get pathway SECTION.
 
 ## biomcp help get study
 
@@ -8105,7 +8093,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get study SECTION.
 
 ## biomcp help get pgx
 
@@ -8147,7 +8134,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get pgx SECTION.
 
 ## biomcp help get diagnostic
 
@@ -8189,7 +8175,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get diagnostic SECTION.
 
 ## biomcp help get adverse-event
 
@@ -8231,7 +8216,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get adverse-event SECTION.
 
 ## biomcp help get disease
 
@@ -8273,7 +8257,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get disease SECTION.
 
 ## biomcp help get drug
 
@@ -8315,7 +8298,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get drug SECTION.
 
 ## biomcp help get gene
 
@@ -8357,7 +8339,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help get gene SECTION.
 
 ## biomcp help get article
 
@@ -8403,7 +8384,6 @@ Options:
 Read article text, references, citations and files.
 
 - `section`: One section of the get command to describe.
-Form: help get article SECTION.
 
 ## biomcp help get trial
 
@@ -8449,7 +8429,6 @@ Options:
 Read trial groups and public documents.
 
 - `section`: One section of the get command to describe.
-Form: help get trial SECTION.
 
 ## biomcp help get variant
 
@@ -8495,7 +8474,6 @@ Options:
 Read source variant assertions, populations and recurrence.
 
 - `section`: One section of the get command to describe.
-Form: help get variant SECTION.
 
 ## biomcp help get clingen
 
@@ -10825,7 +10803,6 @@ Register and manage source credentials without showing values.
 Listed choices accept any letter case; replies use their listed spelling.
 
 - `source`: Credential source to describe.
-Form: help key SOURCE.
 
 ## biomcp help key list
 
@@ -11235,7 +11212,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help gwas SECTION.
 
 ## biomcp help features
 
@@ -11529,7 +11505,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help phenotype SECTION.
 
 ## biomcp help genes
 
@@ -11643,7 +11618,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help study SECTION.
 
 ## biomcp help pgx
 
@@ -11685,7 +11659,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help pgx SECTION.
 
 ## biomcp help diagnostic
 
@@ -11727,7 +11700,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help diagnostic SECTION.
 
 ## biomcp help adverse-event
 
@@ -11769,7 +11741,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help adverse-event SECTION.
 
 ## biomcp help disease
 
@@ -11811,7 +11782,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help disease SECTION.
 
 ## biomcp help drug
 
@@ -11853,7 +11823,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help drug SECTION.
 
 ## biomcp help gene
 
@@ -11895,7 +11864,6 @@ Options:
 ```
 
 - `section`: One section of the get command to describe.
-Form: help gene SECTION.
 
 ## biomcp help supplement
 
@@ -12409,7 +12377,6 @@ Options:
 Describe commands and their arguments.
 
 - `command`: Command help path to describe.
-Form: help help COMMAND.
 
 ## biomcp help network
 
@@ -12456,7 +12423,6 @@ Options:
 Listed choices accept any letter case; replies use their listed spelling.
 
 - `setting`: Network setting to describe.
-Form: help network SETTING.
 
 ## biomcp help sources
 

@@ -465,17 +465,16 @@ fn parse_refusal(
 
 fn key_help(name: biomcp_fetch::SecretName, encoding: Encoding) -> io::Result<Outcome> {
     let source = biomcp_query::sources::key_source(name);
-    let docs_url = crate::help::key_documentation(biomcp_query::sources::key_name(name));
+    let word = biomcp_query::sources::key_name(name);
+    let suffix = biomcp_query::sources::key_suffix(name);
+    let docs_url = crate::help::key_documentation(word);
+    let markdown = matches!(encoding, Encoding::Markdown);
     let data = biomcp_types::KeyHelp {
-        docs_url: (!matches!(encoding, Encoding::Markdown)).then(|| docs_url.clone()),
-        guidance: Some(
-            biodata::Text::new(&format!(
-                "biomcp key set {}{}",
-                biomcp_query::sources::key_name(name),
-                biomcp_query::sources::key_suffix(name)
-            ))
+        docs_url: (!markdown).then(|| docs_url.clone()),
+        guidance: (markdown || !suffix.is_empty())
+            .then(|| biodata::Text::new(&format!("biomcp key set {word}{suffix}")))
+            .transpose()
             .map_err(io::Error::other)?,
-        ),
         source,
         config: biodata::Text::new(&format!("keys.{}", name.config())).map_err(io::Error::other)?,
         environment: biodata::Text::new(name.environment()).map_err(io::Error::other)?,

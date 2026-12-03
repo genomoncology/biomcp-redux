@@ -45,8 +45,8 @@ pub(super) fn complete(commands: &mut [HelpCommand]) {
             .collect::<Vec<_>>();
         let own = command.command.join(" ");
         let rule = command.section_rule.clone();
-        let concise = command.command == ["get", "disease"]
-            || command.command.get(1).is_some_and(|entity| entity == "pgx");
+        let disease = command.command == ["get", "disease"];
+        let concise = disease || command.command.get(1).is_some_and(|entity| entity == "pgx");
         let trial_document = command.command == ["trial", "document"];
         let mut example_values =
             (concise || trial_document || command.command == ["search", "drug"])
@@ -57,9 +57,8 @@ pub(super) fn complete(commands: &mut [HelpCommand]) {
             cased |= !argument.choices.is_empty() && argument.value_type != "boolean";
             if !argument.name.starts_with("--") {
                 // Agents guess `--section`; say the word goes bare in its place.
-                if argument.position.is_some() && !trial_document {
-                    let flag = if !flags.is_empty()
-                        && argument.aliases.is_empty()
+                if argument.position.is_some() && !flags.is_empty() && !trial_document {
+                    let flag = if argument.aliases.is_empty()
                         && !flags.contains(&format!("--{}", argument.name))
                     {
                         format!("; not --{}", argument.name)
@@ -81,7 +80,7 @@ pub(super) fn complete(commands: &mut [HelpCommand]) {
             let sample = example_values.as_mut().map_or(sample.as_str(), |seen| {
                 short_example(&sample, &argument.name, &only, seen)
             });
-            option_sentence(argument, sample, &only);
+            option_sentence(argument, sample, &only, disease || trial_document);
         }
         let local_options = sources.is_empty() && !flags.is_empty() && !concise && !trial_document;
         append_option_guidance(command, cased, concise, local_options);
@@ -128,11 +127,12 @@ fn short_example<'a>(
         .unwrap_or(sample)
 }
 /// One sentence per option that names the option, so no option repeats another's.
-fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String]) {
-    let form = if argument.value_type == "array" {
-        "repeatable values (repeat the flag)"
-    } else {
-        &argument.value_type
+fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String], compact: bool) {
+    let example = match (compact, argument.value_type.as_str()) {
+        (true, "array") => "Repeat the flag. Example: ".into(),
+        (true, _) => "Example: ".into(),
+        (false, "array") => "Value form: repeatable values (repeat the flag); example: ".into(),
+        (false, form) => format!("Value form: {form}; example: "),
     };
     // The option's own text ends its sentence before the form sentence starts.
     if !argument.description.trim_end().ends_with('.') {
@@ -140,11 +140,7 @@ fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String]) {
     }
     if argument.description.contains("Example: ") {
         // The field's own example leads; the form joins its sentence.
-        argument.description = argument.description.replacen(
-            "Example: ",
-            &format!("Value form: {form}; example: "),
-            1,
-        );
+        argument.description = argument.description.replacen("Example: ", &example, 1);
         if !only.is_empty() {
             argument
                 .description
@@ -159,7 +155,7 @@ fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String]) {
         };
         argument
             .description
-            .push_str(&format!(" Value form: {form}; example: {sample}{scope}."));
+            .push_str(&format!(" {example}{sample}{scope}."));
     }
 }
 /// Said once per command page instead of after every option.
