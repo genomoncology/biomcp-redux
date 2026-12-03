@@ -3,7 +3,8 @@ use biomcp_fetch::{Fetch, FetchConfig, Mode, ReplayCache};
 use biomcp_query::{Outcome, run};
 use biomcp_test_support::capture::copy_capture;
 use biomcp_types::{
-    DrugSearch, DrugSource, Reason, Request, Source, SourceNotice, SourceState, Status,
+    DrugSearch, DrugSource, Reason, Request, Source, SourceNotice, SourceOutcome, SourceState,
+    Status,
 };
 use serde_json::Value;
 use std::path::PathBuf;
@@ -24,9 +25,22 @@ pub(super) fn check() -> Result<(), Box<dyn std::error::Error>> {
     let current = root.path().join("current");
     copy_capture(REPLAY, &current, |_, _| {})?;
     let fresh = search(current, cache.clone(), &query)?;
-    assert_eq!(fresh.status(), Status::Complete);
-    assert_eq!(fresh.sources[0].state, SourceState::Ok);
-    assert_eq!(name_notice(&fresh), Some(TIMEOUT_NOTICE));
+    let fresh_label = label_source_row(&fresh)?;
+    assert_eq!(
+        fresh.status(),
+        Status::Complete,
+        "fresh labels should answer completely"
+    );
+    assert_eq!(
+        fresh_label.state,
+        SourceState::Ok,
+        "the first read must populate the cache"
+    );
+    assert_eq!(
+        name_notice(fresh_label),
+        Some(TIMEOUT_NOTICE),
+        "report the timed-out expansion"
+    );
     assert_lookup_timeout(&fresh);
 
     // Expire only the positive label reply. Keep the word-only query's cached absence.
@@ -37,23 +51,40 @@ pub(super) fn check() -> Result<(), Box<dyn std::error::Error>> {
             "UPDATE reply SET fresh_until = 0 WHERE source = ?1 AND status = 200",
             [&label_source],
         )?,
-        1
+        1,
+        "expire exactly one positive openFDA reply"
     );
 
     let unavailable = root.path().join("unavailable");
     copy_capture(REPLAY, &unavailable, |source, record| {
-        if source == label_source && record["exchanges"][0]["status"] == 200 {
+        if source == label_source
+            && let Some(status) = record.pointer_mut("/exchanges/0/status")
+            && status.as_u64() == Some(200)
+        {
             // An unavailable, non-retryable refresh exposes the retained label rows.
-            record["exchanges"][0]["status"] = Value::from(501);
+            *status = Value::from(501);
         }
     })?;
     let stale = search(unavailable, cache, &query)?;
-    assert_eq!(stale.sources[0].state, SourceState::Stale);
-    assert_eq!(stale.page.as_ref().map(|page| page.returned), Some(3));
+    let stale_label = label_source_row(&stale)?;
+    assert_eq!(
+        stale_label.state,
+        SourceState::Stale,
+        "the failed refresh must use the stale cache"
+    );
+    assert_eq!(
+        stale.page.as_ref().map(|page| page.returned),
+        Some(3),
+        "retain all cached label rows"
+    );
     assert_lookup_timeout(&stale);
-    assert_eq!(stale.status(), Status::Partial);
+    assert_eq!(
+        stale.status(),
+        Status::Partial,
+        "stale rows must keep the reply partial"
+    );
     assert_ne!(
-        name_notice(&stale),
+        name_notice(stale_label),
         Some(TIMEOUT_NOTICE),
         "stale labels must not take the complete-answer path"
     );
@@ -73,20 +104,27 @@ fn search(
     Ok(run(&super::context(&fetch), query))
 }
 
-fn name_notice(out: &Outcome) -> Option<&str> {
-    out.sources[0]
-        .notices
+fn label_source_row(out: &Outcome) -> Result<&SourceOutcome, &'static str> {
+    out.sources
         .iter()
-        .find_map(|notice| match notice {
-            SourceNotice::DrugNameSearch { message, .. } => Some(message.as_ref()),
-            _ => None,
-        })
+        .find(|row| row.source == Source::OpenfdaLabel)
+        .ok_or("openFDA label source missing")
+}
+
+fn name_notice(label: &SourceOutcome) -> Option<&str> {
+    label.notices.iter().find_map(|notice| match notice {
+        SourceNotice::DrugNameSearch { message, .. } => Some(message.as_ref()),
+        _ => None,
+    })
 }
 
 fn assert_lookup_timeout(out: &Outcome) {
-    assert!(out.sources.iter().any(|row| {
-        row.source == Source::Mychem
-            && row.state == SourceState::Skipped
-            && row.reason == Some(Reason::DeadlineExceeded)
-    }));
+    assert!(
+        out.sources.iter().any(|row| {
+            row.source == Source::Mychem
+                && row.state == SourceState::Skipped
+                && row.reason == Some(Reason::DeadlineExceeded)
+        }),
+        "the name lookup must time out in both reads"
+    );
 }
