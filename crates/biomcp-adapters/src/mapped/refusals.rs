@@ -1,5 +1,6 @@
 //! Shared facts for actually declined native records.
 use super::{Field, Problems};
+use biomcp_types::{Problem, ProblemCode};
 
 /// Whether a mapper refused a record, independent of field diagnostics.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Deserialize)]
@@ -19,6 +20,28 @@ impl Refusal {
 }
 
 impl Problems {
+    /// Name a native member that was present but could not be admitted.
+    pub(crate) fn member<T, E>(
+        &mut self,
+        field: &str,
+        value: Result<T, E>,
+        refusals: &mut Refusal,
+    ) -> Option<T> {
+        match value {
+            Ok(value) => Some(value),
+            Err(_) => {
+                *refusals = Refusal::Refused;
+                self.list.push(Problem {
+                    source: self.source,
+                    record: self.record.clone(),
+                    field: field.into(),
+                    code: ProblemCode::RecordDeclined,
+                });
+                None
+            }
+        }
+    }
+
     /// Decline an examined native record while preserving its field diagnostic.
     pub(crate) fn record<T>(
         &mut self,
