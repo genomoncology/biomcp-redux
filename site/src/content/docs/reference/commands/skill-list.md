@@ -7,14 +7,10 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: skill list
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
-`biomcp skill list` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists the worked examples built into BioMCP. This page lists its examples.
-
-The program's help describes it:
-
-> List embedded worked examples.
+List embedded worked examples.
 
 ## Usage
 

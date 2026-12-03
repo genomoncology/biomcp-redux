@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp health` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists every source with its terms and checks that each one answers. This page lists its examples and reply.
-
-The program's help describes it:
-
-> Report publisher terms and bounded source reachability; at most one page for each implemented source.
+Report publisher terms and bounded source reachability; at most one page for each implemented source.
 
 ## Usage
 

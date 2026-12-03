@@ -10,17 +10,13 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp skill install` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It installs the agent guide into a folder. This page lists its arguments and examples.
-
-The program's help describes it:
-
-> Install into DIR/skills/biomcp; a skills or biomcp directory is accepted directly. Existing files remain unchanged without --force.
-> Options are local to the command and independent of source selection.
+Install into DIR/skills/biomcp; a skills or biomcp directory is accepted directly. Existing files remain unchanged without --force.
+Options are local to the command and independent of source selection.
 
 ## Usage
 
 ```text
-biomcp skill install [OPTIONS]
+biomcp skill install [OPTIONS] <directory>
 ```
 
 ## Arguments

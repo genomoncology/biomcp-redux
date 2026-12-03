@@ -8,7 +8,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources, groups its commands by [entity](/concepts/progressive-disclosure/). An **entity** is a kind of record, such as a gene, a trial or an article. BioMCP has 19. Each row lists the entity's commands and the [section words](/concepts/progressive-disclosure/) its `get` command accepts. A section word asks for one more part of the record.
+BioMCP groups commands by [entity](/concepts/progressive-disclosure/#entities), the kind of record they read. Each row lists the entity's commands and the [section words](/concepts/progressive-disclosure/#sections-disclose-more) its `get` command accepts.
 
 | Entity | Commands | Sections of get |
 | --- | --- | --- |

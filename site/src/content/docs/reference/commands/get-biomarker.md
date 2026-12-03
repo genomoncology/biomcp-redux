@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp get biomarker` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It get NCI biomarker concepts by code. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Get NCI biomarker concepts by code. Sources: nci.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
+Get NCI biomarker concepts by code. Sources: nci.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 
 ## Usage
 
@@ -29,7 +25,7 @@ biomcp get biomarker [OPTIONS] <id>
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
 | `--source` | string | no |  | `nci` | NCI is the biomarker concept source. Value form: string; example: --source nci. |
-| `id` (position 1) | string | yes |  |  | Exact NCIt code, such as C96022 (CD274 Gene, PD-L1). Form: get biomarker ID; not --id. |
+| `id` (position 1) | string | yes |  |  | Exact NCIt code, such as C96022 (CD274 Gene, PD-L1).<br />Form: get biomarker ID; not --id. |
 
 ## Sources
 

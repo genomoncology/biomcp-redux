@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search protein` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds reviewed human UniProt proteins by text or by gene, five at a time. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search reviewed human proteins in UniProt. Sources: uniprot.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Search reviewed human proteins in UniProt. Sources: uniprot.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -33,7 +29,7 @@ biomcp search protein [OPTIONS] [query]
 | `--offset` | integer | no | min 0 |  | Source/retained result offset. Value form: integer; example: --offset 0. |
 | `--pool` | string | no |  |  | Exact retained collection identity. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--reviewed` | boolean | no |  |  | Reviewed human scope stays enabled; unreviewed search is deferred. Value form: boolean; example: --reviewed. |
-| `query` (position 1) | string | no |  |  | Exact text, exclusive with gene. Form: search protein QUERY; not --query. |
+| `query` (position 1) | string | no |  |  | Exact text, exclusive with gene.<br />Form: search protein QUERY; not --query. |
 
 ## Examples
 

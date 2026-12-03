@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp get cell-line` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads one cell line by its ID, and optionally one named section such as its variants. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
-
-The program's help describes it:
-
-> Get cell line details and cross-references. Sources: cellosaurus.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+Get cell line details and cross-references. Sources: cellosaurus.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
 
@@ -31,8 +27,8 @@ biomcp get cell-line [OPTIONS] <id> [section]
 | --- | --- | --- | --- | --- | --- |
 | `--section-limit` | integer | no | min 1, max 25 |  | Explicit row limit for each requested collection; source variation defaults to three. Value form: integer; example: --section-limit 25. |
 | `--section-offset` | integer | no | min 0 |  | Offset within each independently requested collection. Value form: integer; example: --section-offset 1. |
-| `id` (position 1) | string | yes |  |  | One exact primary accession or qualified source ID. Form: get cell-line ID SECTION; not --id. |
-| `section` (position 2) | string | no |  | `names`, `identity`, `xrefs`, `variants`, `chembl`, `all` | Omit for the default card; all returns bounded first pages… (full rule with the sections). Form: get cell-line ID SECTION; not --section. |
+| `id` (position 1) | string | yes |  |  | One exact primary accession or qualified source ID.<br />Form: get cell-line ID SECTION; not --id. |
+| `section` (position 2) | string | no |  | `names`, `identity`, `xrefs`, `variants`, `chembl`, `all` | Omit for the default card; all returns bounded first pages… (full rule with the sections).<br />Form: get cell-line ID SECTION; not --section. |
 
 ## Sections
 

@@ -12,13 +12,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp article citation-evidence` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It shows where and how one article cites another, with the citing passage when the full text is open. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Get research article citation evidence. Sources: pmc-oa, pubmed, semantic-scholar.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --offset.
+Get research article citation evidence. Sources: pmc-oa, pubmed, semantic-scholar.
+Options apply to every listed source unless their description restricts them.
+Paging: --offset.
 
 ## Usage
 
@@ -34,8 +30,8 @@ biomcp article citation-evidence [OPTIONS] <citing> <cited>
 | `--offset` | integer | no | min 0 |  | Context fragment position returned by the advancing step. Value form: integer; example: --offset 0. |
 | `--paragraph-offset` | integer | no | min 0 |  | Full-text fragment position returned by the advancing step. Value form: integer; example: --paragraph-offset 0. |
 | `--pool` | string | no |  |  | Stored checked source scan and original hit positions. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
-| `citing` (position 1) | string | yes |  |  | Citing PMID, PMC identity or DOI. Form: article citation-evidence CITING CITED; not --citing. |
-| `cited` (position 2) | string | yes |  |  | Cited PMID, PMC identity or DOI. Form: article citation-evidence CITING CITED; not --cited. |
+| `citing` (position 1) | string | yes |  |  | Citing PMID, PMC identity or DOI.<br />Form: article citation-evidence CITING CITED; not --citing. |
+| `cited` (position 2) | string | yes |  |  | Cited PMID, PMC identity or DOI.<br />Form: article citation-evidence CITING CITED; not --cited. |
 
 ## Examples
 

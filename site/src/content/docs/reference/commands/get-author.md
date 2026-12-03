@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp get author` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads author records by their Semantic Scholar or ORCID ID, in the order you give. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Get research author details. Sources: orcid, semantic-scholar.
+Get research author details. Sources: orcid, semantic-scholar.
 
 ## Usage
 
@@ -26,7 +22,7 @@ biomcp get author <ids...>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ids` (position 1) | array | yes | min 1, max 20 |  | One or more exact qualified IDs. Form: get author IDS...; not --ids. |
+| `ids` (position 1) | array | yes | min 1, max 20 |  | One or more exact qualified IDs.<br />Form: get author IDS...; not --ids. |
 
 ## Examples
 

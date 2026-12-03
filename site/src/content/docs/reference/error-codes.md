@@ -5,10 +5,10 @@ description: What each BioMCP 1.0.0 process exit code means, from 0 for a result
 goal: Find what a BioMCP exit code means and what to do next.
 reader: A developer or agent scripting BioMCP
 kind: reference
-verified: 2026-10-27
+verified: 2026-12-03
 ---
 
-BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources, sets each command's exit code from the reply's `status`. A script can branch on the exit code without reading the output.
+BioMCP sets each command's exit code from the reply's `status`. A script can branch on the exit code without reading the output.
 
 | Exit code | Status | Meaning |
 | --- | --- | --- |

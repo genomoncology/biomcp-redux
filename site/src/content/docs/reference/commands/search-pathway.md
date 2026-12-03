@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search pathway` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds human pathways in Reactome, the default, or WikiPathways. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search human biological pathways. Sources: reactome, wikipathways.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Search human biological pathways. Sources: reactome, wikipathways.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -36,7 +32,7 @@ biomcp search pathway [OPTIONS] [query]
 | `--pool` | string | no |  |  | Retained snapshot identity for deterministic continuation. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--source` | array | no | min 1, max 2 | `reactome`, `wikipathways` | Sources in caller order; repeated sources take turns without title joins. Value form: repeatable values (repeat the flag); example: --source reactome. |
 | `--top-level` | boolean | no |  |  | Source human Reactome top-level discovery, exclusive with text and gene. Value form: boolean; example: --top-level. |
-| `query` (position 1) | string | no |  |  | Exact source query; exclusive with gene and top-level discovery. Form: search pathway QUERY; not --query. |
+| `query` (position 1) | string | no |  |  | Exact source query; exclusive with gene and top-level discovery.<br />Form: search pathway QUERY; not --query. |
 
 ## Sources
 

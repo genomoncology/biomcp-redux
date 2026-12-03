@@ -11,14 +11,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp get adverse-event` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads one adverse event report by its ID, and optionally one section such as its drugs or reactions. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
-
-The program's help describes it:
-
-> Get a drug, device or vaccine adverse event report. Sources: faers, maude.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+Get a drug, device or vaccine adverse event report. Sources: faers, maude.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
 
@@ -35,8 +31,8 @@ biomcp get adverse-event [OPTIONS] <id> [section]
 | `--section-offset` | integer | no | min 0 |  | Offset within the selected source section. Value form: integer; example: --section-offset 0. |
 | `--snapshot` | string | no |  |  | Checked retained report snapshot for source-free continuation. Value form: string; example: --snapshot &lt;snapshot&gt; (syntax; replace the placeholder with your retained value). |
 | `--source` | string | no |  | `faers`, `maude` | FAERS by default; MAUDE is explicit. Value form: string; example: --source maude. |
-| `id` (position 1) | string | yes |  |  | Published report ID with no source prefix. Form: get adverse-event ID SECTION; not --id. |
-| `section` (position 2) | string | no |  | `drugs`, `reactions`, `unii`, `rxcui`, `product-ndc`, `package-ndc`, `spl-id`, `spl-set-id`, `application-number`, `devices`, `narrative` | FAERS owns drugs, reactions and identifiers; MAUDE owns… (full rule with the sections). Form: get adverse-event ID SECTION; not --section. |
+| `id` (position 1) | string | yes |  |  | Published report ID with no source prefix.<br />Form: get adverse-event ID SECTION; not --id. |
+| `section` (position 2) | string | no |  | `drugs`, `reactions`, `unii`, `rxcui`, `product-ndc`, `package-ndc`, `spl-id`, `spl-set-id`, `application-number`, `devices`, `narrative` | FAERS owns drugs, reactions and identifiers; MAUDE owns… (full rule with the sections).<br />Form: get adverse-event ID SECTION; not --section. |
 
 ## Sections
 

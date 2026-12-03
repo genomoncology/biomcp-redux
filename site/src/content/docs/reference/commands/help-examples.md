@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help examples` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It show each use case's first call in CLI and typed form. This page lists its reply.
-
-The program's help describes it:
-
-> Show each use case's first call in CLI and typed form.
+Show each use case's first call in CLI and typed form.
 
 ## Usage
 

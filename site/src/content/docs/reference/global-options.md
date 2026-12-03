@@ -1,17 +1,20 @@
 ---
 title: Global options
 description: "Options that every BioMCP 1.0.0 command accepts: output format,
-  disabled sources, configuration file, offline and fresh."
+  disabled sources, source pacing, configuration file, offline and fresh."
 goal: Look up the options shared by every BioMCP command.
 reader: A BioMCP user or agent
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
-Every command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources accepts these options, placed before or after the command. Each row links to the guide that shows the option at work.
+Put global options before or after the command.
 
 | Option | Value | Choices | Guide |
 | --- | --- | --- | --- |
-| `--format` | `format` |  | [Results](/results/) |
-| `--disable-sources` | `disable-sources` |  | [Data sources](/sources/) |
-| `--config` | `config` |  | [Keys and configuration](/getting-started/api-keys/) |
+| `--format` | `<format>` | `json`, `md` | [Results](/results/) |
+| `--disable-sources` | `<disable-sources>` |  | [Data sources](/sources/) |
+| `--source-pacing` | `<source_pacing>` |  | [Keys and configuration](/getting-started/api-keys/) |
+| `--config` | `<config>` |  | [Keys and configuration](/getting-started/api-keys/) |
+| `--offline` | `[=<offline>]` | `true`, `false` | [Local data](/local-data/) |
+| `--fresh` | `[=<fresh>]` | `true`, `false` | [Local data](/local-data/) |

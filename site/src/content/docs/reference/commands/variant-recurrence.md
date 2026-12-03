@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp variant recurrence` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It counts the samples that carry one variant in one cBioPortal study. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Get genetic variant observations in a cohort. Sources: cbioportal.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --page.
+Get genetic variant observations in a cohort. Sources: cbioportal.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --page.
 
 ## Usage
 
@@ -37,7 +33,7 @@ biomcp variant recurrence [OPTIONS] <input>
 | `--sample-set` | string | yes |  |  | Explicit sample list; selected size is never an allele denominator. Value form: string; example: --sample-set msk_impact_2017_all. |
 | `--source` | string | yes |  | `cbioportal` | Explicit cohort source. Value form: string; example: --source cbioportal. |
 | `--study` | string | yes |  |  | Explicit study; there is no default cohort. Value form: string; example: --study msk_impact_2017. |
-| `input` (position 1) | string | yes |  |  | Variant identity resolving to one unique source-qualified genomic replacement with nonempty reference and alternate alleles (pure insertions and deletions are unavailable). Form: variant recurrence INPUT; not --input. |
+| `input` (position 1) | string | yes |  |  | Variant identity resolving to one unique source-qualified genomic replacement with nonempty reference and alternate alleles (pure insertions and deletions are unavailable).<br />Form: variant recurrence INPUT; not --input. |
 
 ## Sources
 

@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search disease` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds disease concepts by text, or lists SEER cancer sites. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search diseases and their identifiers. Sources: hpo, ols, seer.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Search diseases and their identifiers. Sources: hpo, ols, seer.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -33,9 +29,9 @@ biomcp search disease [OPTIONS] [text]
 | `--limit` | integer | no | min 1, max 50 |  | Rows per page. Value form: integer; example: --limit 1. |
 | `--offset` | integer | no | min 0 |  | Row offset. Value form: integer; example: --offset 1. |
 | `--ontology` | string | no |  | `mondo`, `doid`, `ncit` | OLS ontology, default MONDO. Value form: string; example: --ontology mondo. |
-| `--phenotype` | array | no | max 20 |  | Each HPO ID or a descendant must have a positive annotation. Value form: repeatable values (repeat the flag); example: biomcp search disease --source hpo --phenotype HP:0001083. |
+| `--phenotype` | array | no | max 20 |  | Each HPO ID or a descendant must have a positive annotation.<br />Value form: repeatable values (repeat the flag); example: biomcp search disease --source hpo --phenotype HP:0001083. |
 | `--source` | string | no |  | `ols`, `seer`, `hpo` | HPO for --phenotype, OLS by default, SEER for sites. Value form: string; example: --source seer. |
-| `text` (position 1) | string | no |  |  | Search text or optional SEER site name. Form: search disease TEXT; not --text. |
+| `text` (position 1) | string | no |  |  | Search text or optional SEER site name.<br />Form: search disease TEXT; not --text. |
 
 ## Sources
 

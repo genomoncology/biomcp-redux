@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search drug` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds drugs by name in one source. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -50,12 +46,12 @@ biomcp search drug [OPTIONS] [query]
 | `--prequalified-to` | string | no |  |  | Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: --prequalified-to 2020; only with --source who-pq. |
 | `--presentations` | boolean | no |  |  | Return presentation rows, as do --strength and --device. Value form: boolean; example: --presentations; only with --source purple-book. |
 | `--reason` | string | no |  |  | Recall reason phrase. Value form: string; example: 'Lack of Sterility Assurance'; only with --source fda-drug-recall. |
-| `--sort` | string | no |  | `newest`, `original-approval` | Drugs@FDA order. newest uses the latest submission status date, including supplements. original-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda. |
+| `--sort` | string | no |  | `newest`, `original-approval` | Drugs@FDA order. newest uses the latest submission status date, including supplements.<br />original-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda. |
 | `--source` | string | no |  | `who-pq`, `fda-drug-recall`, `mychem`, `chembl`, `opentargets`, `civic`, `openfda-label`, `drugsfda`, `ema`, `ddinter`, `who-eml`, `fda-dsc`, `fda-safety-signals`, `fda-withdrawn-approvals`, `purple-book` | Drug source. An empty name search may retry names from other sources. Value form: string; example: ema. |
 | `--status` | string | no |  |  | Exact recall status. Value form: string; example: Ongoing; only with --source fda-drug-recall. |
 | `--strength` | string | no |  |  | FDA presentation strength. Ignores case and spaces. Value form: string; example: 50MG/ML; only with --source purple-book. |
 | `--therapeutic-area` | string | no |  |  | WHO therapeutic area. Match whole words, ignoring case (e.g. Oncology). Value form: string; example: oncology; only with --source who-pq. |
-| `query` (position 1) | string | no |  |  | Drug name or text. FDA signals match report text. FDA withdrawals match indications or dates (YYYY, YYYY-MM or YYYY-MM-DD). Optional for safety communications or with recall, WHO, label or applicant filters. Labels and Drugs@FDA try exact names, then words. Labels also search label text. Recall aliases keep display names. Safety communications match titles, linked names and text. Zero matches does not establish that FDA issued no communication about this drug. FDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications Form: search drug QUERY; not --query. |
+| `query` (position 1) | string | no |  |  | Drug name or text. FDA signals match report text. FDA withdrawals match indications or dates (YYYY, YYYY-MM or YYYY-MM-DD).<br />Optional for safety communications or with recall, WHO, label or applicant filters.<br />Labels and Drugs@FDA try exact names, then words. Labels also search label text.<br />Recall aliases keep display names.<br />Safety communications match titles, linked names and text.<br />Zero matches does not establish that FDA issued no communication about this drug.<br />FDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications<br />Form: search drug QUERY; not --query. |
 
 ## Sources
 

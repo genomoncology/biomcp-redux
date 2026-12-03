@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp key set` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It stores a key for one source, read from a hidden prompt or standard input. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Register one credential from a no-echo prompt or one standard-input line. Use --config PATH to choose the configuration file.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options are local to the command and independent of source selection.
+Register one credential from a no-echo prompt or one standard-input line. Use --config PATH to choose the configuration file.
+Listed choices accept any letter case; replies use their listed spelling.
+Options are local to the command and independent of source selection.
 
 ## Usage
 
@@ -29,7 +25,7 @@ biomcp key set [OPTIONS] <source>
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
 | `--replace` | boolean | no |  | `true`, `false` | Replace an existing stored credential. Value form: boolean; example: --replace. |
-| `source` (position 1) | string | yes |  | `ncbi`, `semantic-scholar`, `orcid`, `oncokb`, `alphagenome`, `nci`, `openfda` | Source credential name to register or remove. Form: key set SOURCE; not --source. |
+| `source` (position 1) | string | yes |  | `ncbi`, `semantic-scholar`, `orcid`, `oncokb`, `alphagenome`, `nci`, `openfda` | Source credential name to register or remove.<br />Form: key set SOURCE; not --source. |
 
 ## Examples
 

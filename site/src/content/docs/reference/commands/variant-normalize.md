@@ -11,14 +11,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp variant normalize` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It sends an HGVS variant name to the ClinGen Allele Registry, Mutalyzer or VariantValidator to check and normalize it. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Normalize reference-qualified genetic variant HGVS. Sources: car, mutalyzer, variantvalidator.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Normalize reference-qualified genetic variant HGVS. Sources: car, mutalyzer, variantvalidator.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -31,7 +27,7 @@ biomcp variant normalize [OPTIONS]
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
 | `--build` | string | no |  | `GRCh37`, `GRCh38` | Caller assembly; required when VariantValidator is selected. Value form: string; example: --build GRCh38. |
-| `--hgvs` | string | yes |  |  | Reference-qualified HGVS, or chromosome genomic HGVS with an explicit build for CAR. Checked for reference and syntax only; no full HGVS parser. After a reference mismatch, VariantValidator names the gene's transcripts where the base fits. Value form: string; example: --hgvs 'NM_004333.4:c.1799T&gt;A'. |
+| `--hgvs` | string | yes |  |  | Reference-qualified HGVS, or chromosome genomic HGVS with an explicit build for CAR.<br />Checked for reference and syntax only; no full HGVS parser. After a reference<br />mismatch, VariantValidator names the gene's transcripts where the base fits. Value form: string; example: --hgvs 'NM_004333.4:c.1799T&gt;A'. |
 | `--limit` | integer | no | min 1, max 50 |  | Source mapping rows per service, with typed continuation for remaining rows. Value form: integer; example: --limit 10. |
 | `--offset` | integer | no | min 0 |  | Source mapping rows to skip per service. Value form: integer; example: --offset 0. |
 | `--source` | string | yes |  | `car`, `mutalyzer`, `variantvalidator`, `all` | Explicit service; all preserves independent results without consensus. Value form: string; example: --source mutalyzer. |

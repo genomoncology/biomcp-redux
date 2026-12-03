@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp protein features` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists UniProt features of one protein, five at a time, filtered by type or residue. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Get protein features by residue or region. Sources: uniprot.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Get protein features by residue or region. Sources: uniprot.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -33,7 +29,7 @@ biomcp protein features [OPTIONS] <accession>
 | `--pool` | string | no |  |  | Retained collection identity. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--position` | integer | no | min 1, max 4294967295 |  | Source one-based residue; zero fails during deserialization. Value form: integer; example: --position 1. |
 | `--type` | string | no |  |  | Exact UniProt source label, without an alias map. Value form: string; example: --type 'Transit peptide'. |
-| `accession` (position 1) | string | yes |  |  | Exact source protein sequence identity. Form: protein features ACCESSION; not --accession. |
+| `accession` (position 1) | string | yes |  |  | Exact source protein sequence identity.<br />Form: protein features ACCESSION; not --accession. |
 
 ## Examples
 

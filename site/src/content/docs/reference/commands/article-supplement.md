@@ -11,13 +11,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp article supplement` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads one supplementary file of an article, or the rows of it that match a search, or saves the file. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Read a research article supplementary file. Sources: pmc-oa, pubmed.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --offset.
+Read a research article supplementary file. Sources: pmc-oa, pubmed.
+Options apply to every listed source unless their description restricts them.
+Paging: --offset.
 
 ## Usage
 
@@ -36,8 +32,8 @@ biomcp article supplement [OPTIONS] <input> <file>
 | `--save` | string | no |  |  | Save the whole original document to an explicit file or existing folder. Value form: string; example: --save article-output. |
 | `--sheet` | string | no |  |  | Sheet name for row selection. Value form: string; example: --sheet ST2. |
 | `--variant` | string | no |  |  | Explicit protein substitution. Value form: string; example: --variant P245S. |
-| `input` (position 1) | string | yes |  |  | PubMed or PMC identity. Form: article supplement INPUT FILE; not --input. |
-| `file` (position 2) | string | yes |  |  | Exact file name from the supplements section. Form: article supplement INPUT FILE; not --file. |
+| `input` (position 1) | string | yes |  |  | PubMed or PMC identity.<br />Form: article supplement INPUT FILE; not --input. |
+| `file` (position 2) | string | yes |  |  | Exact file name from the supplements section.<br />Form: article supplement INPUT FILE; not --file. |
 
 ## Examples
 

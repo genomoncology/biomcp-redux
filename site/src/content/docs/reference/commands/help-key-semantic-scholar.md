@@ -12,11 +12,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help key semantic-scholar` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It shows how to set the Semantic Scholar key: the key name and its environment variable. This page lists its reply.
-
-The program's help describes it:
-
-> Show credential registration and environment fallback names.
+Show credential registration and environment fallback names.
 
 ## Usage
 

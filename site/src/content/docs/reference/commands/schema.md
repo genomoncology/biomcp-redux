@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp schema` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It prints one reply schema as JSON Schema. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema &lt;id&gt;.
+List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema &lt;id&gt;.
 
 ## Usage
 
@@ -26,7 +22,7 @@ biomcp schema [artifact-id]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `artifact-id` (position 1) | string | no |  |  | Artifact ID to print; omit it to list available schemas. Form: schema ARTIFACT-ID; not --artifact-id. |
+| `artifact-id` (position 1) | string | no |  |  | Artifact ID to print; omit it to list available schemas.<br />Form: schema ARTIFACT-ID; not --artifact-id. |
 
 ## Examples
 

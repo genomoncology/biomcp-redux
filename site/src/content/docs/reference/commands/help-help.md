@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help help` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It describe commands and their arguments. This page lists its arguments and reply.
-
-The program's help describes it:
-
-> Describe commands and their arguments.
+Describe commands and their arguments.
 
 ## Usage
 
@@ -26,7 +22,7 @@ biomcp help help [command]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `command` (position 1) | string | no |  |  | Command help path to describe. Form: help help COMMAND; not --command. |
+| `command` (position 1) | string | no |  |  | Command help path to describe.<br />Form: help help COMMAND; not --command. |
 
 ## Reply
 

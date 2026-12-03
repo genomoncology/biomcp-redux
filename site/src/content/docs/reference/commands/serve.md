@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp serve` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It runs BioMCP as an MCP server over standard input and output, or over HTTP. This page lists its arguments and examples.
-
-The program's help describes it:
-
-> Serve MCP over stdio or --http [ADDR]. Non-loopback binds require --allow-host HOST or http.allowed_hosts; neither authenticates callers. HTTP refuses sync, store clean and --fresh. Stdio saves refuse --replace. --hosted requires --http and refuses file saves, health details, sync, store clean, --fresh and key commands with a usage.mcp_unavailable error. MCP revisions: 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05 (stdio only). --rate-share scales only keyed hosted source rates. Hosted HTTP calls have bounded work and one whole-call deadline. Send MCP-Protocol-Version on HTTP requests. Without it, initialize uses its requested legacy revision; other requests default to 2025-03-26. Unsupported headers return HTTP 400.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options are local to the command and independent of source selection.
+Serve MCP over stdio or --http [ADDR]. Non-loopback binds require --allow-host HOST or http.allowed_hosts; neither authenticates callers. HTTP refuses sync, store clean and --fresh. Stdio saves refuse --replace. --hosted requires --http and refuses file saves, health details, sync, store clean, --fresh and key commands with a usage.mcp_unavailable error. MCP revisions: 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05 (stdio only). --rate-share scales only keyed hosted source rates. Hosted HTTP calls have bounded work and one whole-call deadline. Send MCP-Protocol-Version on HTTP requests. Without it, initialize uses its requested legacy revision; other requests default to 2025-03-26. Unsupported headers return HTTP 400.
+Listed choices accept any letter case; replies use their listed spelling.
+Options are local to the command and independent of source selection.
 
 ## Usage
 

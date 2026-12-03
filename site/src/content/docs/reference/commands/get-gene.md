@@ -11,13 +11,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp get gene` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads one to twenty human genes, in the order you give, and optionally sections such as constraint or expression. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
-
-The program's help describes it:
-
-> Get gene identities and source annotations. Sources: civic, clingen, clinvar, gencc, gnomad, hgnc, hpa, mygene, oncokb, reactome, uniprot.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
+Get gene identities and source annotations. Sources: civic, clingen, clinvar, gencc, gnomad, hgnc, hpa, mygene, oncokb, reactome, uniprot.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 
 ## Usage
 
@@ -30,9 +26,9 @@ biomcp get gene [OPTIONS] <input...>
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
 | `--constraint-release` | string | no |  | `v4.0`, `v4.1` | Choose a gnomAD release for MANE Select. Value form: string; example: --constraint-release v4.1. |
-| `--section` | array | no |  | `protein`, `civic`, `clingen`, `gencc`, `clinvar`, `constraint`, `expression`, `pathways`, `oncokb`, `all` | Requested section words, preserving caller order and repetitions… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section clingen. |
+| `--section` | array | no |  | `protein`, `civic`, `clingen`, `gencc`, `clinvar`, `constraint`, `expression`, `pathways`, `oncokb`, `all` | Requested [section words](/concepts/progressive-disclosure/), preserving caller order and repetitions… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section clingen. |
 | `--section-only` | boolean | no |  |  | Keep resolved identity and constraint rows. Use with the constraint section. Value form: boolean; example: --section-only. |
-| `input` (position 1) | array | yes | min 1, max 20 |  | Gene symbols or IDs in order. Use spaces or commas. Form: get gene INPUT...; not --input. |
+| `input` (position 1) | array | yes | min 1, max 20 |  | Gene symbols or IDs in order. Use spaces or commas.<br />Form: get gene INPUT...; not --input. |
 
 ## Sections
 

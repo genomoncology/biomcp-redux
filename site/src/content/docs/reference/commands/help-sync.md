@@ -9,11 +9,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help sync` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It synchronize a local source [bundle](/local-data/). This page lists its reply.
-
-The program's help describes it:
-
-> Synchronize a local source bundle.
+Synchronize a local source [bundle](/local-data/).
 
 ## Usage
 

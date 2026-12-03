@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search author` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds author records by name in Semantic Scholar. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search research paper authors. Sources: pubmed, semantic-scholar.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Search research paper authors. Sources: pubmed, semantic-scholar.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -32,8 +28,8 @@ biomcp search author [OPTIONS] <query>
 | `--limit` | integer | no | min 1, max 25 |  | Bounded source page size. Value form: integer; example: --limit 5. |
 | `--offset` | integer | no | min 0 |  | Source offset. Value form: integer; example: --offset 0. |
 | `--pool` | string | no |  |  | Retained page identity. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
-| `--source` | string | no |  | `semantic-scholar`, `pubmed`, `auto` | Source; auto uses PubMed if Semantic Scholar is off. PubMed accepts names or topics and returns unresolved names on papers. Value form: string; example: --source semanticscholar. |
-| `query` (position 1) | string | yes |  |  | Exact query from the positional argument. Form: search author QUERY; not --query. |
+| `--source` | string | no |  | `semantic-scholar`, `pubmed`, `auto` | Source; auto uses PubMed if Semantic Scholar is off.<br />PubMed accepts names or topics and returns unresolved names on papers. Value form: string; example: --source semanticscholar. |
+| `query` (position 1) | string | yes |  |  | Exact query from the positional argument.<br />Form: search author QUERY; not --query. |
 
 ## Sources
 

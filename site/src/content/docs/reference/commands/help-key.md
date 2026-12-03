@@ -10,12 +10,8 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help key` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It register and manage source credentials without showing values. This page lists its arguments and reply.
-
-The program's help describes it:
-
-> Register and manage source credentials without showing values.
-> Listed choices accept any letter case; replies use their listed spelling.
+Register and manage source credentials without showing values.
+Listed choices accept any letter case; replies use their listed spelling.
 
 ## Usage
 
@@ -27,7 +23,7 @@ biomcp help key [source]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `source` (position 1) | string | no |  | `ncbi`, `semantic-scholar`, `orcid`, `oncokb`, `alphagenome`, `nci`, `openfda` | Credential source to describe. Form: help key SOURCE; not --source. |
+| `source` (position 1) | string | no |  | `ncbi`, `semantic-scholar`, `orcid`, `oncokb`, `alphagenome`, `nci`, `openfda` | Credential source to describe.<br />Form: help key SOURCE; not --source. |
 
 ## Reply
 

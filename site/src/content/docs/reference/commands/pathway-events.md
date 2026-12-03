@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp pathway events` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists the events, such as reactions, of one Reactome pathway. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> List events within a biological pathway. Sources: reactome.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+List events within a biological pathway. Sources: reactome.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -31,7 +27,7 @@ biomcp pathway events [OPTIONS] <id>
 | `--limit` | integer | no | min 1, max 200 |  | Five complete relation rows by default, at most 200. Value form: integer; example: --limit 50. |
 | `--offset` | integer | no | min 0 |  | Offset within the retained selected relation. Value form: integer; example: --offset 0. |
 | `--pool` | string | no |  |  | Immutable relation snapshot. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
-| `id` (position 1) | string | yes |  |  | Human Reactome pathway ID (R-HSA-…). Form: pathway events ID; not --id. |
+| `id` (position 1) | string | yes |  |  | Human Reactome pathway ID (R-HSA-…).<br />Form: pathway events ID; not --id. |
 
 ## Examples
 

@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp get trial` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads clinical trials by NCT ID, and optionally sections such as eligibility or locations. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
-
-The program's help describes it:
-
-> Get clinical trial details. Sources: ctgov, nci.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+Get clinical trial details. Sources: ctgov, nci.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
 
@@ -39,7 +35,7 @@ biomcp get trial [OPTIONS] <input...>
 | `--source` | string | no |  | `ctgov`, `nci` | Defaults to ClinicalTrials.gov. No fallback. Value form: string; example: --source nci. |
 | `--state` | string | no |  |  | Registry state label, ignoring ASCII case. Value form: string; example: --state ohio. |
 | `--status` | string | no |  | `NOT_YET_RECRUITING`, `RECRUITING`, `ENROLLING_BY_INVITATION`, `ACTIVE_NOT_RECRUITING`, `SUSPENDED`, `TERMINATED`, `COMPLETED`, `WITHDRAWN`, `AVAILABLE` | Site status, such as RECRUITING. Value form: string; example: --status RECRUITING. |
-| `input` (position 1) | array | yes | min 1, max 20 |  | 1–20 NCT IDs. Space or comma. Form: get trial INPUT...; not --input. |
+| `input` (position 1) | array | yes | min 1, max 20 |  | 1–20 NCT IDs. Space or comma.<br />Form: get trial INPUT...; not --input. |
 
 ## Sections
 

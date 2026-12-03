@@ -7,7 +7,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources, reads 68 sources. Each belongs to one use group, a label for its terms: 39 `open`, 6 `noncommercial`, 18 `attribution`, 2 `licensed`, 3 `per-record`. The table lists every source with its use group, key and publisher terms, as `biomcp --offline health` reports them without sending a request. The [data sources guide](/sources/) explains use groups and how to turn sources off, and each source links to its own page.
+BioMCP reads 68 sources. Each belongs to one use group, a label for its terms: 39 `open`, 6 `noncommercial`, 18 `attribution`, 2 `licensed`, 3 `per-record`. The table lists every source with its use group, key and publisher terms, as `biomcp --offline health` reports them without sending a request. The [data sources guide](/sources/) explains use groups and how to turn sources off, and each source links to its own page.
 
 | Source | Use group | Key | Terms |
 | --- | --- | --- | --- |

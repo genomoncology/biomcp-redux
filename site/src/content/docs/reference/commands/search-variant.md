@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search variant` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds variants by gene, protein change, region or another single selector. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search genetic variants by gene, change or region. Sources: clinvar, myvariant.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Search genetic variants by gene, change or region. Sources: clinvar, myvariant.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 

@@ -11,12 +11,8 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp trial document` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It downloads one document a trial posted on ClinicalTrials.gov, such as its protocol PDF, to a file you name. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Read a trial PDF. Sources: ctgov.
-> Paging: --offset = --section-offset.
+Read a trial PDF. Sources: ctgov.
+Paging: --offset = --section-offset.
 
 ## Usage
 

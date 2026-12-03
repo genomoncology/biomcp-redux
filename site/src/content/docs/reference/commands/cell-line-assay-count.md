@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp cell-line assay-count` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It counts the ChEMBL assays recorded for one cell line. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Get a cell line's ChEMBL assay count. Sources: chembl.
+Get a cell line's ChEMBL assay count. Sources: chembl.
 
 ## Usage
 
@@ -26,7 +22,7 @@ biomcp cell-line assay-count <id>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `id` (position 1) | string | yes |  |  | Exact ChEMBL cell identity returned by metadata. Form: cell-line assay-count ID; not --id. |
+| `id` (position 1) | string | yes |  |  | Exact ChEMBL cell identity returned by metadata.<br />Form: cell-line assay-count ID; not --id. |
 
 ## Examples
 

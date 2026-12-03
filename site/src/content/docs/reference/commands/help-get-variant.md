@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help get variant` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It read source variant assertions, populations and recurrence. This page lists its arguments and reply.
-
-The program's help describes it:
-
-> Read source variant assertions, populations and recurrence.
+Read source variant assertions, populations and recurrence.
 
 ## Usage
 
@@ -26,7 +22,7 @@ biomcp help get variant [section]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` (position 1) | string | no |  |  | One section of the get command to describe. Form: help get variant SECTION; not --section. |
+| `section` (position 1) | string | no |  |  | One section of the get command to describe.<br />Form: help get variant SECTION; not --section. |
 
 ## Reply
 

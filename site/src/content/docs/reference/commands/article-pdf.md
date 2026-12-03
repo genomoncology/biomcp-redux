@@ -10,12 +10,8 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp article pdf` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It downloads an article's PDF from its publisher to a file you name. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Save a research article PDF. Sources: semantic-scholar.
-> Options apply to every listed source unless their description restricts them.
+Save a research article PDF. Sources: semantic-scholar.
+Options apply to every listed source unless their description restricts them.
 
 ## Usage
 
@@ -29,7 +25,7 @@ biomcp article pdf [OPTIONS] <input>
 | --- | --- | --- | --- | --- | --- |
 | `--replace` | boolean | no |  |  | Replace an existing file only when explicitly requested. Value form: boolean; example: --replace. |
 | `--save` | string | yes |  |  | Destination file or existing folder. Value form: string; example: --save owned.pdf. |
-| `input` (position 1) | string | yes |  |  | Article identity. Form: article pdf INPUT; not --input. |
+| `input` (position 1) | string | yes |  |  | Article identity.<br />Form: article pdf INPUT; not --input. |
 
 ## Examples
 

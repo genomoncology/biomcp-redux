@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp get study` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads one cBioPortal study, and optionally its profiles, sample lists or files. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
-
-The program's help describes it:
-
-> Get cancer genomics study details. Sources: cbioportal.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+Get cancer genomics study details. Sources: cbioportal.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
 
@@ -33,8 +29,8 @@ biomcp get study [OPTIONS] <id> [section]
 | `--molecular-profile` | string | no |  |  | Exact profile ID. Defaults to the first of that section's kind. Value form: string; example: --molecular-profile skcm_tcga_pan_can_atlas_2018_mutations. |
 | `--section-limit` | integer | no | min 1, max 200 |  | Rows per section (default 5). Value form: integer; example: --section-limit 2. |
 | `--section-offset` | integer | no | min 0 |  | Offset in one section. Value form: integer; example: --section-offset 45. |
-| `id` (position 1) | string | yes |  |  | Exact study ID. Form: get study ID SECTION; not --id. |
-| `section` (position 2) | string | no |  | `profiles`, `sample-lists`, `mutations`, `structural-variants`, `samples`, `cna`, `files`, `all` | Omit for the study card… (full rule with the sections). Form: get study ID SECTION; not --section. |
+| `id` (position 1) | string | yes |  |  | Exact study ID.<br />Form: get study ID SECTION; not --id. |
+| `section` (position 2) | string | no |  | `profiles`, `sample-lists`, `mutations`, `structural-variants`, `samples`, `cna`, `files`, `all` | Omit for the study card… (full rule with the sections).<br />Form: get study ID SECTION; not --section. |
 
 ## Sections
 

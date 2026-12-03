@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search organization` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It search clinical research organizations. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search clinical research organizations. Sources: nci.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Search clinical research organizations. Sources: nci.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 

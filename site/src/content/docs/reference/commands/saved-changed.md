@@ -11,11 +11,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp saved changed` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It re-read each saved search from its source, at most once an hour, and report the IDs it gained, lost or changed since its last check. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Re-read each saved search from its source, at most once an hour, and report the IDs it gained, lost or changed since its last check.
+Re-read each saved search from its source, at most once an hour, and report the IDs it gained, lost or changed since its last check.
 
 ## Usage
 

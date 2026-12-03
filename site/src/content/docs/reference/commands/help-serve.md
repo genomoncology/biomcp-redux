@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help serve` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It serve MCP over standard input or HTTP. This page lists its reply.
-
-The program's help describes it:
-
-> Serve MCP over standard input or HTTP.
+Serve MCP over standard input or HTTP.
 
 ## Usage
 

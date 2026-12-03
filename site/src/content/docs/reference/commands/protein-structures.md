@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp protein structures` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists the PDB structures of one protein, five at a time. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Get protein structure references from PDB. Sources: uniprot.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Get protein structure references from PDB. Sources: uniprot.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -31,7 +27,7 @@ biomcp protein structures [OPTIONS] <accession>
 | `--limit` | integer | no | min 1, max 200 |  | Five rows by default, at most 200. Value form: integer; example: --limit 1. |
 | `--offset` | integer | no | min 0 |  | Source or retained page offset. Value form: integer; example: --offset 0. |
 | `--pool` | string | no |  |  | Retained collection identity. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
-| `accession` (position 1) | string | yes |  |  | Exact source protein sequence identity. Form: protein structures ACCESSION; not --accession. |
+| `accession` (position 1) | string | yes |  |  | Exact source protein sequence identity.<br />Form: protein structures ACCESSION; not --accession. |
 
 ## Examples
 

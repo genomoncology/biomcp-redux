@@ -11,13 +11,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp get pgx` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads pharmacogenomic records from CPIC or ClinPGx, such as guidelines, recommendations or annotations. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
-
-The program's help describes it:
-
-> Get pharmacogenomic evidence and source sections. Sources: clinpgx, cpic.
-> Choices ignore case. Replies use listed spelling.
-> Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+Get pharmacogenomic evidence and source sections. Sources: clinpgx, cpic.
+Choices ignore case. Replies use listed spelling.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
 
@@ -41,7 +37,7 @@ biomcp get pgx [OPTIONS] [section]
 | `--section-offset` | integer | no | min 0 |  | Offset within the selected section. Value form: integer; example: 0. |
 | `--snapshot` | string | no |  |  | Retained collection for local continuation. Value form: string; example: &lt;snapshot&gt; (syntax; replace the placeholder with your retained value); only with --source clinpgx. |
 | `--source` | string | yes |  | `cpic`, `clinpgx` | Required source, checked against the section. Value form: string; example: cpic. |
-| `section` (position 1) | string | no |  | `recommendations`, `guidelines`, `diplotype`, `annotations` | One named section; omitted means the CPIC gene card… (full rule with the sections). Form: get pgx SECTION; not --section. |
+| `section` (position 1) | string | no |  | `recommendations`, `guidelines`, `diplotype`, `annotations` | One named section; omitted means the CPIC gene card… (full rule with the sections).<br />Form: get pgx SECTION; not --section. |
 
 ## Sections
 

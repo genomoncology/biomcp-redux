@@ -11,13 +11,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp get disease` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads one disease concept or SEER cancer site, and optionally a section such as its genes or incidence. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
-
-The program's help describes it:
-
-> Get disease details and source statistics. Sources: clingen, gencc, monarch, mydisease, ols, orphadata, seer.
-> Choices ignore case. Replies use listed spelling.
-> Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+Get disease details and source statistics. Sources: clingen, gencc, monarch, mydisease, ols, orphadata, seer.
+Choices ignore case. Replies use listed spelling.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
 
@@ -42,8 +38,8 @@ biomcp get disease [OPTIONS] <id> [section]
 | `--source` | string | no |  | `ols`, `mydisease`, `monarch`, `seer`, `orphadata`, `clingen`, `gencc` | Default MyDisease. Gene validity uses both. Value form: string; example: seer. |
 | `--source-title-prefix` | boolean | no |  |  | Match publisher titles starting with ID text. Gene validity only. Value form: boolean; example: --source-title-prefix. |
 | `--submitter` | string | no |  |  | Exact GenCC submitter or ClinGen panel. Value form: string; example: 'Other Expert Panel'. |
-| `id` (position 1) | string | yes |  |  | Disease CURIE, SEER site code or name, or exact curation name. Form: get disease ID SECTION; not --id. |
-| `section` (position 2) | string | no |  | `synonyms`, `xrefs`, `hierarchy`, `genes`, `phenotypes`, `incidence`, `survival`, `prevalence`, `gene-validity` | Omit for the card… (full rule with the sections). Form: get disease ID SECTION; not --section. |
+| `id` (position 1) | string | yes |  |  | Disease CURIE, SEER site code or name, or exact curation name.<br />Form: get disease ID SECTION; not --id. |
+| `section` (position 2) | string | no |  | `synonyms`, `xrefs`, `hierarchy`, `genes`, `phenotypes`, `incidence`, `survival`, `prevalence`, `gene-validity` | Omit for the card… (full rule with the sections).<br />Form: get disease ID SECTION; not --section. |
 
 ## Sections
 

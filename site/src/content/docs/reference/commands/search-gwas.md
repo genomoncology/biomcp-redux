@@ -11,13 +11,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search gwas` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds GWAS Catalog associations by trait, gene, variant, study or PubMed ID, smallest p-value first. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search genetic associations in GWAS Catalog. Sources: gwas.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Search genetic associations in GWAS Catalog. Sources: gwas.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -42,7 +38,7 @@ biomcp search gwas [OPTIONS] [query]
 | `--trait` | string | no |  |  | Exact source efo_trait label; never searches reported_trait prose. Value form: string; example: --trait 'Alzheimer disease'. |
 | `--trait-id` | string | no |  |  | Exact source ontology identity. Value form: string; example: --trait-id MONDO_0004989. |
 | `--variant` | string | no |  |  | Exact source rsID. Value form: string; example: --variant rs2981582. |
-| `query` (position 1) | string | no |  |  | Exact source mapped gene; legacy positional query aliases this field. Form: search gwas QUERY; not --query. |
+| `query` (position 1) | string | no |  |  | Exact source mapped gene; legacy positional query aliases this field.<br />Form: search gwas QUERY; not --query. |
 
 ## Examples
 

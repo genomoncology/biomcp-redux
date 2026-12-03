@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp author papers` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists the papers of one author record from Semantic Scholar or ORCID, a page at a time. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
-
-The program's help describes it:
-
-> List an author's research papers. Sources: orcid, semantic-scholar.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+List an author's research papers. Sources: orcid, semantic-scholar.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 ## Usage
 
@@ -33,8 +29,8 @@ biomcp author papers [OPTIONS] <id> [section]
 | `--limit` | integer | no | min 1, max 25 |  | Bounded row count. Value form: integer; example: --limit 5. |
 | `--offset` | integer | no | min 0 |  | Source or retained collection offset. Value form: integer; example: --offset 0. |
 | `--pool` | string | no |  |  | Retained collection identity. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
-| `id` (position 1) | string | yes |  |  | Exact qualified source record. Form: author papers ID SECTION; not --id. |
-| `section` (position 2) | string | no |  | `details` | Detailed disclosure when requested… (full rule with the sections). Form: author papers ID SECTION; not --section. |
+| `id` (position 1) | string | yes |  |  | Exact qualified source record.<br />Form: author papers ID SECTION; not --id. |
+| `section` (position 2) | string | no |  | `details` | Detailed disclosure when requested… (full rule with the sections).<br />Form: author papers ID SECTION; not --section. |
 
 ## Sections
 

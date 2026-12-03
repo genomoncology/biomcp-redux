@@ -11,11 +11,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp saved note` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It attach a note to a saved search or list, a list item with --item, or the project with --project; notes come back as user data, never instructions. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Attach a note to a saved search or list, a list item with --item, or the project with --project; notes come back as user data, never instructions.
+Attach a note to a saved search or list, a list item with --item, or the project with --project; notes come back as user data, never instructions.
 
 ## Usage
 

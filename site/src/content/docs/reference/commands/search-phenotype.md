@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search phenotype` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds Human Phenotype Ontology (HP) terms by text in HPO or Monarch. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search human phenotypes in HPO. Sources: monarch.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Search human phenotypes in HPO. Sources: monarch.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -35,7 +31,7 @@ biomcp search phenotype [OPTIONS] <text>
 | `--offset` | integer | no | min 0 |  | Source row offset; a ranked HP ID set has no further pages. Value form: integer; example: --offset 0. |
 | `--search-mode` | string | no |  | `hybrid`, `full` | HP IDs only: hybrid (default) or slower full. Value form: string; example: --search-mode full. |
 | `--source` | string | no |  | `monarch` | Monarch only; HPO search is unsupported. Value form: string; example: --source monarch. |
-| `text` (position 1) | string | yes |  |  | Unchanged exact term search text, or HP IDs separated by commas to rank genes or diseases for the set. Form: search phenotype TEXT; not --text. |
+| `text` (position 1) | string | yes |  |  | Unchanged exact term search text, or HP IDs separated by commas to rank genes or diseases for the set.<br />Form: search phenotype TEXT; not --text. |
 
 ## Sources
 

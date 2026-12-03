@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp source list` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It list the source names a hosted request may leave out. This page lists its examples and reply.
-
-The program's help describes it:
-
-> List the source names a hosted request may leave out.
+List the source names a hosted request may leave out.
 
 ## Usage
 

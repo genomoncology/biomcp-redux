@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp saved list add` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It add record IDs that get [ENTITY](/concepts/progressive-disclosure/) accepts to a list, making the list when it is new. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Add record IDs that get ENTITY accepts to a list, making the list when it is new.
+Add record IDs that get [ENTITY](/concepts/progressive-disclosure/) accepts to a list, making the list when it is new.
 
 ## Usage
 

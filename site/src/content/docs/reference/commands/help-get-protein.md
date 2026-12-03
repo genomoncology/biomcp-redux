@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help get protein` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It read protein sequences, features and source relationships. This page lists its arguments and reply.
-
-The program's help describes it:
-
-> Read protein sequences, features and source relationships.
+Read protein sequences, features and source relationships.
 
 ## Usage
 
@@ -26,7 +22,7 @@ biomcp help get protein [section]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` (position 1) | string | no |  |  | One section of the get command to describe. Form: help get protein SECTION; not --section. |
+| `section` (position 1) | string | no |  |  | One section of the get command to describe.<br />Form: help get protein SECTION; not --section. |
 
 ## Reply
 

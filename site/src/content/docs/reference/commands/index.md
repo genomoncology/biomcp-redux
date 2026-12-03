@@ -7,7 +7,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources, has 252 commands. They are grouped below by [entity](/reference/entities/), the kind of record they read, such as gene or trial. Each links to its page with arguments, sections and examples.
+BioMCP has 252 commands. They are grouped below by [entity](/reference/entities/), the kind of record they read, such as gene or trial. Each links to its page with arguments, sections and examples.
 
 ## adverse-event
 

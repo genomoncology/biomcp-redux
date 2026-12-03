@@ -9,11 +9,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp source` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It list source names as JSON. This page lists its examples and reply.
-
-The program's help describes it:
-
-> List source names as JSON. No source requests or key reads.
+List source names as JSON. No source requests or key reads.
 
 ## Usage
 

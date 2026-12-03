@@ -10,12 +10,8 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp key check` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It check one configured key with its publisher. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Check one configured key with its publisher. Show whether it works and why a check failed.
-> Listed choices accept any letter case; replies use their listed spelling.
+Check one configured key with its publisher. Show whether it works and why a check failed.
+Listed choices accept any letter case; replies use their listed spelling.
 
 ## Usage
 
@@ -27,7 +23,7 @@ biomcp key check <source>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `source` (position 1) | string | yes |  | `ncbi`, `semantic-scholar`, `alphagenome`, `nci`, `openfda`, `ctgov` | Source to check. Form: key check SOURCE; not --source. |
+| `source` (position 1) | string | yes |  | `ncbi`, `semantic-scholar`, `alphagenome`, `nci`, `openfda`, `ctgov` | Source to check.<br />Form: key check SOURCE; not --source. |
 
 ## Examples
 

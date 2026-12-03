@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search pgx` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds CPIC gene-drug pairs for a gene. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search CPIC pairs or ClinPGx clinical annotations. Sources: clinpgx, cpic.
-> Choices ignore case. Replies use listed spelling.
-> Paging: --limit and --offset.
+Search CPIC pairs or ClinPGx clinical annotations. Sources: clinpgx, cpic.
+Choices ignore case. Replies use listed spelling.
+Paging: --limit and --offset.
 
 ## Usage
 

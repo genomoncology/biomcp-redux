@@ -11,14 +11,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp variant assertions` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists the assertions one source, such as ClinVar, makes about a variant, a page at a time. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Get genetic variant assertions from ClinVar or ClinGen. Sources: clinvar, erepo.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Get genetic variant assertions from ClinVar or ClinGen. Sources: clinvar, erepo.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -37,7 +33,7 @@ biomcp variant assertions [OPTIONS] <input>
 | `--offset` | integer | no | min 0 |  | Assertions to skip in source order. Value form: integer; example: --offset 50. |
 | `--source` | string | yes |  | `clinvar`, `erepo` | One source assertion source; shared identity conversion precedes source access when needed. Value form: string; example: --source clinvar. |
 | `--version` | string | no |  |  | VCV archive or ERepo document version; RCV/SCV selectors match a returned source version. Value form: string; example: --version 1.0.0. |
-| `input` (position 1) | string | yes |  |  | Supported variant ID; resolves one ClinVar Variation ID or ERepo CAid through the shared resolver. Form: variant assertions INPUT; not --input. |
+| `input` (position 1) | string | yes |  |  | Supported variant ID; resolves one ClinVar Variation ID or ERepo CAid through the shared resolver.<br />Form: variant assertions INPUT; not --input. |
 
 ## Sources
 

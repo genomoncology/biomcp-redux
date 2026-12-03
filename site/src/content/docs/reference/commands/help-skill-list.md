@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help skill list` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It list supported discovery topics. This page lists its reply.
-
-The program's help describes it:
-
-> List supported discovery topics.
+List supported discovery topics.
 
 ## Usage
 

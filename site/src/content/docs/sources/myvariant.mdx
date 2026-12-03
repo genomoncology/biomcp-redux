@@ -13,7 +13,7 @@ verified: 2026-12-03
 
 import Example from '../../../components/Example.astro';
 
-MyVariant.info is one of the data sources of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. BioMCP searches variants and reads predictor, conservation and historical COSMIC fields through MyVariant.info. Replies name it `myvariant`, and so do `--source` and `--disable-sources`.
+BioMCP searches variants and reads predictor, conservation and historical COSMIC fields through MyVariant.info. Replies name it `myvariant`, and so do `--source` and `--disable-sources`.
 
 | Field | Value |
 | --- | --- |
@@ -45,7 +45,7 @@ These commands read MyVariant.info as part of their reply. They do not take `--s
 
 ## Limits
 
-MyVariant.info aggregates other databases, and its COSMIC fields are historical. Coordinates are GRCh37.
+MyVariant.info aggregates other databases, and its COSMIC fields are historical. BioMCP returns GRCh38 for the default MyVariant coordinate search. Check the build on each returned representation before reusing its coordinates.
 
 ## Turn it off
 

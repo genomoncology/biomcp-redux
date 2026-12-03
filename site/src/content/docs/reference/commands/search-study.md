@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search study` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds cBioPortal studies by text in a downloaded copy of the study list. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search cancer genomics studies in cBioPortal. Sources: cbioportal.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Search cancer genomics studies in cBioPortal. Sources: cbioportal.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -32,7 +28,7 @@ biomcp search study [OPTIONS] [text]
 | `--limit` | integer | no | min 1, max 200 |  | Maximum headers per page. Value form: integer; example: --limit 1. |
 | `--offset` | integer | no | min 0 |  | Zero-based offset in the checked snapshot. Value form: integer; example: --offset 0. |
 | `--pool` | string | no |  |  | Opaque continuation retaining the catalog revision and selectors. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
-| `text` (position 1) | string | no |  |  | Exact study ID, name or description text, without synonyms or typo repair. Form: search study TEXT; not --text. |
+| `text` (position 1) | string | no |  |  | Exact study ID, name or description text, without synonyms or typo repair.<br />Form: search study TEXT; not --text. |
 
 ## Examples
 

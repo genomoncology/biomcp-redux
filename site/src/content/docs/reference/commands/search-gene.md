@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search gene` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds human genes by text, by cytoband, or both. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search human genes by name, identifier or cytoband, and ClinGen dosage regions by cytoband or GRCh38 interval. Sources: clingen, hgnc.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Search human genes by name, identifier or cytoband, and ClinGen dosage regions by cytoband or GRCh38 interval. Sources: clingen, hgnc.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -35,7 +31,7 @@ biomcp search gene [OPTIONS] [query]
 | `--offset` | integer | no | min 0 |  | Number of results to skip. Value form: integer; example: --offset 24. |
 | `--region` | string | no |  |  | A GRCh38 interval, such as chr16:29600000-30200000. Selects overlapping ClinGen dosage regions; it adds no genes. Value form: string; example: --region chr16:29600000-29700000. |
 | `--regions-only` | boolean | no |  |  | Return only the ClinGen dosage regions that the band, interval or ISCA ID matches, without gene rows. Value form: boolean; example: --regions-only. |
-| `query` (position 1) | string | no |  |  | Words matched against symbols, previous symbols, aliases and names; a ClinGen ISCA ID, such as ISCA-37400, returns that region. Form: search gene QUERY; not --query. |
+| `query` (position 1) | string | no |  |  | Words matched against symbols, previous symbols, aliases and names; a ClinGen ISCA ID, such as ISCA-37400, returns that region.<br />Form: search gene QUERY; not --query. |
 
 ## Examples
 

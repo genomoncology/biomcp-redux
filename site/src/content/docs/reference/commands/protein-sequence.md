@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp protein sequence` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It prints the whole amino-acid sequence of one UniProt protein or isoform. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Get a source protein sequence. Sources: uniprot.
+Get a source protein sequence. Sources: uniprot.
 
 ## Usage
 
@@ -26,7 +22,7 @@ biomcp protein sequence <isoform>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `isoform` (position 1) | string | yes |  |  | Exact isoform or base accession; no canonical suffix is synthesized. Form: protein sequence ISOFORM; not --isoform. |
+| `isoform` (position 1) | string | yes |  |  | Exact isoform or base accession; no canonical suffix is synthesized.<br />Form: protein sequence ISOFORM; not --isoform. |
 
 ## Examples
 

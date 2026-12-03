@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp mcp-config` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It prints the configuration an MCP client needs to start BioMCP. This page lists its arguments and examples.
-
-The program's help describes it:
-
-> Print MCP configuration with this executable’s absolute path. JSON formats name their top-level object and retain released client aliases. The codex client prints its shell registration command. No source requests or key reads.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options are local to the command and independent of source selection.
+Print MCP configuration with this executable’s absolute path. JSON formats name their top-level object and retain released client aliases. The codex client prints its shell registration command. No source requests or key reads.
+Listed choices accept any letter case; replies use their listed spelling.
+Options are local to the command and independent of source selection.
 
 ## Usage
 

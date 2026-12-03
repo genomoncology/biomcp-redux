@@ -11,13 +11,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp get article` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads one to twenty articles by PMID, PMCID or DOI, and optionally sections such as the full text. A [section word](/concepts/progressive-disclosure/) after the identifier adds one more part of the record to the reply. This page lists its arguments, sections, examples and reply.
-
-The program's help describes it:
-
-> Get research article details. Sources: europepmc, icite, pmc-oa, pubmed, pubtator, semantic-scholar.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
+Get research article details. Sources: europepmc, icite, pmc-oa, pubmed, pubtator, semantic-scholar.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 
 ## Usage
 
@@ -29,8 +25,8 @@ biomcp get article [OPTIONS] <input...>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--section` | array | no |  | `annotations`, `fulltext`, `supplements`, `tldr`, `citations`, `indexing`, `pdf`, `all` | Requested section words; trailing words and --section share… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section fulltext. |
-| `input` (position 1) | array | yes | min 1, max 20 |  | PubMed, PMC or DOI IDs in order. Use spaces or commas. Form: get article INPUT...; not --input. |
+| `--section` | array | no |  | `annotations`, `fulltext`, `supplements`, `tldr`, `citations`, `indexing`, `pdf`, `all` | Requested [section words](/concepts/progressive-disclosure/); trailing words and --section share… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section fulltext. |
+| `input` (position 1) | array | yes | min 1, max 20 |  | PubMed, PMC or DOI IDs in order. Use spaces or commas.<br />Form: get article INPUT...; not --input. |
 
 ## Sections
 

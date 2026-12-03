@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help network ca_bundle` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It shows how to make BioMCP trust a private certificate authority. This page lists its reply.
-
-The program's help describes it:
-
-> Set ca_bundle in config.json to a PEM certificate file. These roots add to platform trust for every source. Keep certificate verification enabled.
+Set ca_bundle in config.json to a PEM certificate file. These roots add to platform trust for every source. Keep certificate verification enabled.
 
 ## Usage
 

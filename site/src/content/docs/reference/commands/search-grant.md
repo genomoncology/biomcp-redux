@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search grant` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It search NIH RePORTER research grants by topic, investigator, organization and fiscal year. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search NIH RePORTER research grants by topic, investigator, organization and fiscal year. Sources: nih-reporter.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Search NIH RePORTER research grants by topic, investigator, organization and fiscal year. Sources: nih-reporter.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -34,7 +30,7 @@ biomcp search grant [OPTIONS] [query]
 | `--limit` | integer | no | min 1, max 100 |  | Ten award rows by default, one to 100. Value form: integer; example: --limit 3. |
 | `--offset` | integer | no | min 0, max 14999 |  | Award rows to skip in RePORTER's order; RePORTER pages at most 15,000 deep. Value form: integer; example: --offset 68. |
 | `--organization` | string | no |  |  | Funded organization name or part of it, as RePORTER spells it, such as "DANA-FARBER". Value form: string; example: --organization DANA-FARBER. |
-| `query` (position 1) | string | no |  |  | Words that must all appear in the project title, abstract or terms, such as "KRAS G12C". Form: search grant QUERY; not --query. |
+| `query` (position 1) | string | no |  |  | Words that must all appear in the project title, abstract or terms, such as "KRAS G12C".<br />Form: search grant QUERY; not --query. |
 
 ## Examples
 

@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp variant population` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists gnomAD population frequency details for one variant. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> gnomad_r4 release 4.1.0 (GRCh38). Sources: car, gnomad, mutalyzer, myvariant, variantvalidator.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+gnomad_r4 release 4.1.0 (GRCh38). Sources: car, gnomad, mutalyzer, myvariant, variantvalidator.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -34,7 +30,7 @@ biomcp variant population [OPTIONS] <input>
 | `--limit` | integer | no | min 1, max 200 |  | Maximum rows per page. Value form: integer; example: --limit 3. |
 | `--offset` | integer | no | min 0 |  | Source rows to skip. Value form: integer; example: --offset 10. |
 | `--resolver` | string | no |  | `car`, `mutalyzer`, `variantvalidator` | Resolver for reference-qualified input. Value form: string; example: --resolver variantvalidator. |
-| `input` (position 1) | string | yes |  |  | Exact published allele identity; ambiguous candidates must first be selected. Form: variant population INPUT; not --input. |
+| `input` (position 1) | string | yes |  |  | Exact published allele identity; ambiguous candidates must first be selected.<br />Form: variant population INPUT; not --input. |
 
 ## Examples
 

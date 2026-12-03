@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp pathway` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It read pathway genes and source events. This page lists its examples and reply.
-
-The program's help describes it:
-
-> Read pathway genes and source events.
+Read pathway genes and source events.
 
 ## Usage
 

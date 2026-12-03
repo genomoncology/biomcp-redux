@@ -9,12 +9,8 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp key remove` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It removes a stored key. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Remove a stored credential while preserving other settings.
-> Listed choices accept any letter case; replies use their listed spelling.
+Remove a stored credential while preserving other settings.
+Listed choices accept any letter case; replies use their listed spelling.
 
 ## Usage
 
@@ -26,7 +22,7 @@ biomcp key remove <source>
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `source` (position 1) | string | yes |  | `ncbi`, `semantic-scholar`, `orcid`, `oncokb`, `alphagenome`, `nci`, `openfda` | Source credential name to register or remove. Form: key remove SOURCE; not --source. |
+| `source` (position 1) | string | yes |  | `ncbi`, `semantic-scholar`, `orcid`, `oncokb`, `alphagenome`, `nci`, `openfda` | Source credential name to register or remove.<br />Form: key remove SOURCE; not --source. |
 
 ## Examples
 

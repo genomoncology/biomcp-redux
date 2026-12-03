@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp search cell-line` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It finds cell lines by name in Cellosaurus. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Search cell lines by name or identifier. Sources: cellosaurus.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Search cell lines by name or identifier. Sources: cellosaurus.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -36,7 +32,7 @@ biomcp search cell-line [OPTIONS] [query]
 | `--offset` | integer | no | min 0 |  | Source start offset. Value form: integer; example: --offset 0. |
 | `--protein` | string | no |  |  | Protein change, sent in the source's spelling (G12D is sent as p.Gly12Asp). Value form: string; example: --protein G12D. |
 | `--species` | string | no |  |  | Cellosaurus species: NCBI Taxonomy name or ID (for example Homo sapiens or 9606). Value form: string; example: --species 'Homo sapiens'. |
-| `query` (position 1) | string | no |  |  | Exact source query from the positional argument. Form: search cell-line QUERY; not --query. |
+| `query` (position 1) | string | no |  |  | Exact source query from the positional argument.<br />Form: search cell-line QUERY; not --query. |
 
 ## Examples
 

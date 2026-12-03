@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp cell-line` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It read source cell line assay counts. This page lists its examples and reply.
-
-The program's help describes it:
-
-> Read source cell line assay counts.
+Read source cell line assay counts.
 
 ## Usage
 

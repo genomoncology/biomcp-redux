@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp store clean` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It removes expired replies and stored searches from the local cache. This page lists its examples and reply.
-
-The program's help describes it:
-
-> Remove expired replies, pools and snapshots and older incompatible cache files. Return removal counts in one bounded reply. Fresh state and [bundles](/local-data/) remain.
+Remove expired replies, pools and snapshots and older incompatible cache files. Return removal counts in one bounded reply. Fresh state and [bundles](/local-data/) remain.
 
 ## Usage
 

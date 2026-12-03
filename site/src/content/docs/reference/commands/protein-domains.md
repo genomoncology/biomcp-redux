@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp protein domains` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists the InterPro domains of one protein, five at a time. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Get protein domains and families from InterPro. Sources: interpro.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Get protein domains and families from InterPro. Sources: interpro.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -32,7 +28,7 @@ biomcp protein domains [OPTIONS] <accession>
 | `--offset` | integer | no | min 0 |  | Source or retained page offset. Value form: integer; example: --offset 0. |
 | `--pool` | string | no |  |  | Retained collection identity. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--type` | string | no |  |  | Exact source InterPro type, not a normalized domain label. Value form: string; example: --type &lt;type&gt; (syntax; replace the placeholder with your retained value). |
-| `accession` (position 1) | string | yes |  |  | Exact source protein sequence identity. Form: protein domains ACCESSION; not --accession. |
+| `accession` (position 1) | string | yes |  |  | Exact source protein sequence identity.<br />Form: protein domains ACCESSION; not --accession. |
 
 ## Examples
 

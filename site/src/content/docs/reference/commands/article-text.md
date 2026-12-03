@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp article text` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It reads one part of an article's full text, finds matching passages, or saves the text as Markdown. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Read body text. A bare PMID starts at part 1. Sources: europepmc, pmc-oa, pubmed.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --offset.
+Read body text. A bare PMID starts at part 1. Sources: europepmc, pmc-oa, pubmed.
+Options apply to every listed source unless their description restricts them.
+Paging: --offset.
 
 ## Usage
 
@@ -34,7 +30,7 @@ biomcp article text [OPTIONS] <input>
 | `--replace` | boolean | no |  |  | Replace an existing destination only when explicitly requested with save. Value form: boolean; example: --replace. |
 | `--save` | string | no |  |  | Save the whole original document to an explicit file or existing folder. Value form: string; example: --save article-output. |
 | `--variant` | string | no |  |  | Explicit checked protein substitution. Value form: string; example: --variant p.V600E. |
-| `input` (position 1) | string | yes |  |  | PubMed or PMC identity. DOI selectors are not accepted by the reader. Form: article text INPUT; not --input. |
+| `input` (position 1) | string | yes |  |  | PubMed or PMC identity. DOI selectors are not accepted by the reader.<br />Form: article text INPUT; not --input. |
 
 ## Examples
 

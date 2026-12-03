@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp saved export` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It export every saved search, list, note and kept search snapshot as typed JSON. This page lists its examples and reply.
-
-The program's help describes it:
-
-> Export every saved search, list, note and kept search snapshot as typed JSON.
+Export every saved search, list, note and kept search snapshot as typed JSON.
 
 ## Usage
 

@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help search` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It search source records by [entity](/concepts/progressive-disclosure/) and checked filters. This page lists its reply.
-
-The program's help describes it:
-
-> Search source records by entity and checked filters.
+Search source records by [entity](/concepts/progressive-disclosure/) and checked filters.
 
 ## Usage
 

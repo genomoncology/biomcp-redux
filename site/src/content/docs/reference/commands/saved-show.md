@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp saved show` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It show every saved search, list and note, or the search or list with this name and its notes. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Show every saved search, list and note, or the search or list with this name and its notes.
+Show every saved search, list and note, or the search or list with this name and its notes.
 
 ## Usage
 

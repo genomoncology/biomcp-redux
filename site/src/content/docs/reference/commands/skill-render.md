@@ -6,14 +6,10 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: skill render
 kind: reference
-verified: 2026-11-09
+verified: 2026-12-03
 ---
 
-`biomcp skill render` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It prints the whole agent guide. This page lists its examples.
-
-The program's help describes it:
-
-> Print the canonical agent guide.
+Print the canonical agent guide.
 
 ## Usage
 

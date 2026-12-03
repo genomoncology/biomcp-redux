@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help get article` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It read article text, references, citations and files. This page lists its arguments and reply.
-
-The program's help describes it:
-
-> Read article text, references, citations and files.
+Read article text, references, citations and files.
 
 ## Usage
 
@@ -26,7 +22,7 @@ biomcp help get article [section]
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` (position 1) | string | no |  |  | One section of the get command to describe. Form: help get article SECTION; not --section. |
+| `section` (position 1) | string | no |  |  | One section of the get command to describe.<br />Form: help get article SECTION; not --section. |
 
 ## Reply
 

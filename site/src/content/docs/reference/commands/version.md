@@ -11,12 +11,8 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp version` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It prints the version; --verbose adds the commit it was built from, the schema IDs and the paths BioMCP uses. This page lists its arguments and examples.
-
-The program's help describes it:
-
-> Print version; --verbose adds build and path provenance. No source requests or key reads.
-> Options are local to the command and independent of source selection.
+Print version; --verbose adds build and path provenance. No source requests or key reads.
+Options are local to the command and independent of source selection.
 
 ## Usage
 

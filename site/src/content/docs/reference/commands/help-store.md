@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help store` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It manage local cached replies and snapshots. This page lists its reply.
-
-The program's help describes it:
-
-> Manage local cached replies and snapshots.
+Manage local cached replies and snapshots.
 
 ## Usage
 

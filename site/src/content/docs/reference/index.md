@@ -9,7 +9,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-The reference of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources gives the exact facts behind each guide, taken from the program's own help and source list. It covers:
+Look up a command, a source or a reply field.
 
 - [Commands](/reference/commands/): all 252 commands, one page each.
 - [Entities and sections](/reference/entities/): the 19 kinds of record and the parts each one can add.

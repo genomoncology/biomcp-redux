@@ -10,13 +10,9 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp article recommendations` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists papers that Semantic Scholar recommends from one or more seed papers. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> Get related research article recommendations. Sources: semantic-scholar.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+Get related research article recommendations. Sources: semantic-scholar.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -32,7 +28,7 @@ biomcp article recommendations [OPTIONS] <seeds...>
 | `--negative` | array | no | max 10 |  | Up to ten negative paper identities. Value form: repeatable values (repeat the flag); example: --negative 33433946. |
 | `--offset` | integer | no | min 0 |  | Number of stored recommendations to skip. Value form: integer; example: --offset 1. |
 | `--pool` | string | no |  |  | Fixed recommendation pool. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
-| `seeds` (position 1) | array | yes | min 1, max 10 |  | One to ten positive paper identities. Form: article recommendations SEEDS...; not --seeds. |
+| `seeds` (position 1) | array | yes | min 1, max 10 |  | One to ten positive paper identities.<br />Form: article recommendations SEEDS...; not --seeds. |
 
 ## Examples
 

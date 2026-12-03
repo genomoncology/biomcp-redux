@@ -10,11 +10,7 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp help search protein` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It read protein sequences, features and source relationships. This page lists its reply.
-
-The program's help describes it:
-
-> Read protein sequences, features and source relationships.
+Read protein sequences, features and source relationships.
 
 ## Usage
 

@@ -10,14 +10,10 @@ kind: reference
 verified: 2026-12-03
 ---
 
-`biomcp pathway genes` is a command of BioMCP 1.0.0, the command-line tool and MCP server that reads biomedical data sources. It lists the genes and gene products of one pathway. This page lists its arguments, examples and reply.
-
-The program's help describes it:
-
-> List genes in a biological pathway. Sources: reactome, wikipathways.
-> Listed choices accept any letter case; replies use their listed spelling.
-> Options apply to every listed source unless their description restricts them.
-> Paging: --limit and --offset.
+List genes in a biological pathway. Sources: reactome, wikipathways.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 ## Usage
 
@@ -33,8 +29,8 @@ biomcp pathway genes [OPTIONS] <id> [details]
 | `--limit` | integer | no | min 1, max 200 |  | Five complete relation rows by default, at most 200. Value form: integer; example: --limit 50. |
 | `--offset` | integer | no | min 0 |  | Offset within the retained selected relation. Value form: integer; example: --offset 0. |
 | `--pool` | string | no |  |  | Immutable relation snapshot. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
-| `id` (position 1) | string | yes |  |  | Checked source-owned human pathway identity. Form: pathway genes ID DETAILS; not --id. |
-| `details` (position 2) | string | no |  | `details` | Include every physical entity context for these references; never clips source text. Form: pathway genes ID DETAILS; not --details. |
+| `id` (position 1) | string | yes |  |  | Checked source-owned human pathway identity.<br />Form: pathway genes ID DETAILS; not --id. |
+| `details` (position 2) | string | no |  | `details` | Include every physical entity context for these references; never clips source text.<br />Form: pathway genes ID DETAILS; not --details. |
 
 ## Examples
 
