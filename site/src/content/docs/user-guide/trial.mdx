@@ -12,13 +12,13 @@ import Example from '../../../components/Example.astro';
 import Fact from '../../../components/Fact.astro';
 import CommandTable from '../../../components/CommandTable.astro';
 
-A registered clinical trial, read by NCT identifier from ClinicalTrials.gov, or from NCI with your key. BioMCP searches text from the trial [registry](/reference/glossary/#registry). It makes no eligibility judgment.
+A registered clinical trial, read by NCT identifier from ClinicalTrials.gov, or from NCI with your key. BioMCP searches text from the trial [registry](/concepts/glossary/#registry). It makes no eligibility judgment.
 
 ## Commands
 
 <CommandTable entity="trial" />
 
-For ClinicalTrials.gov search pages, follow the returned `next` command unchanged. The [continuation](/reference/glossary/#continuation) keeps the original filters and where the search stopped. For a local search, run the next command with the same BioMCP configuration and cache. Hosted servers can share a private setting that lets another server instance verify the command. See [hosted paging setup](/getting-started/remote-http/#clinicaltrialsgov-paging-across-hosted-tasks).
+For ClinicalTrials.gov search pages, follow the returned `next` command unchanged. The [continuation](/concepts/glossary/#continuation) keeps the original filters and where the search stopped. For a local search, run the next command with the same BioMCP configuration and cache. Hosted servers can share a private setting that lets another server instance verify the command. See [hosted paging setup](/getting-started/remote-http/#clinicaltrialsgov-paging-across-hosted-tasks).
 
 If the next command fails because the page token is invalid, start the search again with the original filters. In a terminal or an MCP client that accepts CLI arguments, use the first-page command the reply suggests. In a hosted client or with the typed trial tool, repeat your original search. See [usage errors](/troubleshooting/usage-errors/#usagearguments-expected-a-supported-command-with-checked-arguments).
 

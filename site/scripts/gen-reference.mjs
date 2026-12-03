@@ -842,7 +842,7 @@ for (const r of registry) {
   if (reading.length) lines.push(`These commands can read ${mdx(label)} through their own options or sections. They do not take ${code('--source ' + r.source)}:`, '', ...table(reading), '');
   if (!selectable.length && !reading.length) lines.push(`No command lists this source in its help. The example shows a source registry entry or a request that uses it.`, '');
   lines.push('## Limits', '', mdx(n.limits), '',
-    '## Turn it off', '', `Leave this source out of one command with ${code('--disable-sources ' + r.source)}, or add ${code(JSON.stringify(r.source))} to ${code('disable_sources')} in ${code('config.json')}. ${disableGroups.has(r.usage) ? `The group ${code(r.usage)} also excludes sources and fields in that [category](/reference/glossary/#category).` : 'Use the source name to exclude it; this terms category is not a disable group.'} See [keys and configuration](/getting-started/api-keys/).`, '',
+    '## Turn it off', '', `Leave this source out of one command with ${code('--disable-sources ' + r.source)}, or add ${code(JSON.stringify(r.source))} to ${code('disable_sources')} in ${code('config.json')}. ${disableGroups.has(r.usage) ? `The group ${code(r.usage)} also excludes sources and fields in that [category](/concepts/glossary/#category).` : 'Use the source name to exclude it; this terms category is not a disable group.'} See [keys and configuration](/getting-started/api-keys/).`, '',
     '## Next', '', n.guide === '/sources/' ? '[Data sources](/sources/) lists every source.'
       : `${n.guide.startsWith('/reference/') ? 'See' : `The task guide for ${mdx(label)} is`} [${mdx(pageTitle(n.guide))}](${n.guide}). [Data sources](/sources/) lists every source.`, '',
     );
@@ -1112,6 +1112,7 @@ write('index.md', [
   '- [Global options](/reference/global-options/): options every command accepts.',
   '- [Reply envelope](/reference/envelope/): statuses, source states, reasons, use groups and error codes.',
   '- [Exit codes](/reference/error-codes/): what each exit code means.',
+  '- [Glossary](/concepts/glossary/): terms for sources, records and paging.',
   `- [Reply schemas](/reference/schemas/): the ${replySchemas.length} reply schemas and the commands that return them.`,
   '- [Command map from 0.9](/reference/upgrade-map/): what happened to each 0.9 command.',
   `- [MCP tools](/reference/mcp-server/): the ${tools.length} tools the server offers.`,
