@@ -741,7 +741,8 @@ for (const command of help) {
   const actual = helpSources(command);
   if (!summary || !actual.size) continue;
   // A PubMed identifier can identify an input, even on a different service.
-  const text = summary.replace(/\bPubMed IDs?\b/gi, 'identifier');
+  const text = summary.replace(/\bPubMed IDs?\b/gi, 'identifier')
+    .replace(/\bClinGen Allele Registry\b/gi, 'car');
   const mentioned = sourceNames.filter(([, pattern]) => pattern.test(text)).map(([source]) => source);
   const unsupported = mentioned.filter((source) => !actual.has(source));
   if (unsupported.length) {
