@@ -18,3 +18,13 @@ steps:
         get: {id: dabigatran, section: essential-medicines}
     is_error: true
     expect: *refused
+  - run: [get, drug, '480', essential-medicines, --source, who-eml]
+    exit: 4
+    expect: *refused
+  - mcp_call:
+      name: drug
+      arguments:
+        action: get
+        get: {id: '480', section: essential-medicines, source: who-eml}
+    is_error: true
+    expect: *refused
