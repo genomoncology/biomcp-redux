@@ -1,6 +1,7 @@
 use super::raw;
 use crate::{Mapped, Refusal, mapped::Problems, raw::Field};
 use biodata::{EnsemblGeneId, Text};
+use biomcp_fetch::BadReply;
 
 use biomcp_types::{CancerPtpm, GeneExpression, RnaAbundance, Source, TissueNtpm};
 use std::collections::BTreeMap;
@@ -68,8 +69,8 @@ impl Mapper {
             .filter_map(|(index, value)| {
                 let value = value
                     .value()
-                    .ok_or(())
-                    .and_then(|value| Text::new(&value).map_err(|_| ()));
+                    .ok_or(BadReply)
+                    .and_then(|value| Text::new(&value).map_err(|_| BadReply));
                 self.problems
                     .member(&format!("{field}.{index}"), value, &mut self.refusals)
             })
@@ -97,10 +98,10 @@ impl Mapper {
     }
 }
 
-fn abundance(name: &str, raw: Field<String>) -> Result<(Text, RnaAbundance), ()> {
-    let tissue = crate::native_text::admit(name).map_err(|_| ())?;
-    let value = raw.value().ok_or(())?;
-    let number = value.parse::<f64>().map_err(|_| ())?;
-    let ntpm = RnaAbundance::try_from(number).map_err(|_| ())?;
+fn abundance(name: &str, raw: Field<String>) -> Result<(Text, RnaAbundance), BadReply> {
+    let tissue = crate::native_text::admit(name).map_err(|_| BadReply)?;
+    let value = raw.value().ok_or(BadReply)?;
+    let number = value.parse::<f64>().map_err(|_| BadReply)?;
+    let ntpm = RnaAbundance::try_from(number).map_err(|_| BadReply)?;
     Ok((tissue, ntpm))
 }
