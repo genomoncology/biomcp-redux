@@ -19,11 +19,7 @@ HGNC and ClinGen refresh stale copies during a one-shot CLI read or a `--fresh` 
 
 ## Bundle sizes
 
-This run synchronized a selection of bundles and printed their imported rows and downloaded sizes:
-
-<Example id="bundle-sizes" />
-
-The store holds indexed records, which take space in addition to the downloaded files. Synchronize only the bundles your commands read, and run `biomcp store clean` to remove expired data.
+A [sync reply](#1-synchronize-a-bundle) reports the imported row count and the size of the download. The store also keeps indexed records. Synchronize the bundles your commands read, and run `biomcp store clean` to remove expired data.
 
 ## 1. Synchronize a bundle
 
