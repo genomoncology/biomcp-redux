@@ -5,17 +5,22 @@ use clap::{Arg, ArgAction, Command, builder::TypedValueParser};
 use serde_json::Value;
 
 pub(super) fn command_for(
+    verb: &str,
     name: &'static str,
     schema: &Value,
 ) -> Result<Command, super::ParseInvalid> {
-    let mut command = Command::new(name)
-        .about(
+    let description = if (verb, name) == ("variant", "population") {
+        biomcp_query::sources::gnomad_variant_scope_help()
+    } else {
+        crate::help::plain(
             schema
                 .get("description")
                 .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned(),
+                .unwrap_or_default(),
         )
+    };
+    let mut command = Command::new(name)
+        .about(description)
         .disable_help_flag(true)
         .disable_help_subcommand(true);
     for (name, property) in properties(schema)? {
@@ -30,13 +35,13 @@ pub(super) fn command_for(
             }
             continue;
         }
-        let mut argument = Arg::new(name.clone()).help(
-            property
-                .get("description")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned(),
-        );
+        // Terminal help speaks the same plain words as the reference details list.
+        let help = (name == "input")
+            .then(|| super::batch_ids::input_help(verb, command.get_name()))
+            .flatten()
+            .or_else(|| property.get("description").and_then(Value::as_str))
+            .unwrap_or_default();
+        let mut argument = Arg::new(name.clone()).help(crate::help::plain(help));
         if let Some(position) = property.get("x-positional").and_then(Value::as_u64) {
             argument = argument.index(position as usize + 1);
         } else {
@@ -87,6 +92,26 @@ fn aliases(
             command = command.mut_arg(alias.argument, |argument| argument.short(alias.short));
         }
     }
+    if super::paging::both(schema) {
+        for (candidate, list) in super::paging::CANDIDATES {
+            let property = schema
+                .pointer(&format!("/properties/{list}"))
+                .unwrap_or(&Value::Null);
+            command = command.arg(value_argument(
+                Arg::new(candidate)
+                    .long(candidate.replace('_', "-"))
+                    .help(format!("The candidates' --{list} when a section is named.")),
+                property,
+            ));
+        }
+    }
+    for (list, section) in super::paging::PAIRS {
+        for (name, field) in [(list, section), (section, list)] {
+            if super::paging::other_name(schema, name) == Some(field) {
+                command = command.mut_arg(field, |argument| argument.alias(name.replace('_', "-")));
+            }
+        }
+    }
     Ok(command)
 }
 
@@ -115,10 +140,13 @@ impl TypedValueParser for QueryValueParser {
         value: &std::ffi::OsStr,
     ) -> Result<String, clap::Error> {
         let value = clap::builder::StringValueParser::new().parse_ref(command, argument, value)?;
-        if self.integer
-            && !value.parse::<u64>().is_ok_and(|n| {
-                self.minimum.is_none_or(|min| n >= min) && self.maximum.is_none_or(|max| n <= max)
-            })
+        // No query option takes an empty value; refusing it here names the missing value.
+        if value.is_empty()
+            || self.integer
+                && !value.parse::<u64>().is_ok_and(|n| {
+                    self.minimum.is_none_or(|min| n >= min)
+                        && self.maximum.is_none_or(|max| n <= max)
+                })
         {
             use clap::error::{ContextKind, ContextValue, ErrorKind};
             let mut error = clap::Error::new(ErrorKind::ValueValidation).with_cmd(command);
@@ -132,6 +160,10 @@ impl TypedValueParser for QueryValueParser {
                 ContextKind::Usage,
                 ContextValue::StyledStr(command.clone().render_usage()),
             );
+            // An empty value echoes nothing, and lets the refusal say the value is missing.
+            if value.is_empty() {
+                error.insert(ContextKind::InvalidValue, ContextValue::String(value));
+            }
             return Err(error);
         }
         Ok(value)

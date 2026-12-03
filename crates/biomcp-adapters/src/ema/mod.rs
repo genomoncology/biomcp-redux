@@ -1,6 +1,8 @@
 //! Canonical EMA source declaration.
 mod map;
 mod raw;
+mod referrals;
+mod scope;
 use biodata::DrugId;
 use biomcp_fetch::{
     Bundle, Fetch, Find, Freshness, KeyKind, KeyUse, Leg, RequestError, RowFormat, SourceSpec,
@@ -8,6 +10,7 @@ use biomcp_fetch::{
 };
 use biomcp_types::Source;
 use biomcp_types::{DrugCard, DrugHeader, DrugRecords, DrugRegulatory, Section};
+pub use scope::{is_veterinary, veterinary_notice};
 use std::marker::PhantomData;
 use std::time::Duration;
 /// Publisher policy shared by health, request admission and response outcomes.
@@ -24,6 +27,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     quota: &crate::quotas::EMA,
     key: KeyUse::None,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 
 const MEDICINES: Bundle<raw::Medicine> = Bundle {
@@ -37,23 +41,45 @@ const MEDICINES: Bundle<raw::Medicine> = Bundle {
     fresh: Freshness::Days(1),
     row: PhantomData,
 };
-/// Explicit complete-file synchronization through the shared atomic bundle store.
+/// Explicit complete-file synchronization of the medicines and referrals files through the
+/// shared atomic bundle store. The reply keeps the medicines file's date and sums both files.
 pub fn sync(fetch: &Fetch) -> Result<crate::Mapped<biomcp_types::SyncResult>, RequestError> {
-    fetch
-        .sync(&MEDICINES)
-        .map(|info| crate::mapped::bundle_sync(SPEC.source, info))
+    let mut sync = crate::mapped::bundle_sync(SPEC.source, fetch.sync(&MEDICINES)?);
+    let referrals = crate::mapped::bundle_sync(SPEC.source, fetch.sync(&referrals::REFERRALS)?);
+    sync.refusals.include(referrals.refusals);
+    sync.problems.extend(referrals.problems);
+    sync.value.rows += referrals.value.rows;
+    sync.value.bytes += referrals.value.bytes;
+    sync.value.downloaded_bytes += referrals.value.downloaded_bytes;
+    Ok(sync)
 }
-/// Literal medicine-name candidates in native bundle order; never synchronize on reads.
-pub fn search(leg: &Leg<'_>, query: &str) -> Result<crate::Mapped<Vec<DrugHeader>>, RequestError> {
+/// Literal medicine-name candidates in native bundle order; reads never refresh the bundle.
+pub fn search(leg: &Leg<'_>, query: &str) -> Result<NameMatches<DrugHeader>, RequestError> {
     let (rows, _) = leg.stored_rows(&MEDICINES, Find::Words(query))?;
-    Ok(name_headers(&rows, query, false))
+    let NameMatches { rows, veterinary } = name_headers(&rows, query, false);
+    Ok(NameMatches {
+        rows: crate::Mapped {
+            refusals: rows.refusals,
+            value: rows.value.into_iter().map(|(header, _)| header).collect(),
+            problems: rows.problems,
+        },
+        veterinary,
+    })
 }
+/// The in-scope results of a name lookup and whether it matched veterinary products.
+#[derive(Debug)]
+pub struct NameMatches<T> {
+    /// Human-health records and their mapping diagnostics.
+    pub rows: crate::Mapped<Vec<T>>,
+    /// At least one veterinary match was excluded.
+    pub veterinary: bool,
+}
+/// A name match with its `marketing_authorisation_date`, absent when blank or unreadable.
+pub type Authorised = (DrugHeader, Option<biodata::PartialDate>);
 /// Resolve names from the existing local rows, including snapshots whose older word index omitted generic fields.
-/// Native ID lookup remains indexed; reads never synchronize or modify the stored snapshot.
-pub fn search_names(
-    leg: &Leg<'_>,
-    query: &str,
-) -> Result<crate::Mapped<Vec<DrugHeader>>, RequestError> {
+/// Native ID lookup remains indexed; reads never refresh or modify a stored snapshot.
+/// Each match comes with its authorisation date.
+pub fn search_names(leg: &Leg<'_>, query: &str) -> Result<NameMatches<Authorised>, RequestError> {
     let (rows, _) = leg.stored_rows(&MEDICINES, Find::Prefix(KeyKind::Id, ""))?;
     Ok(name_headers(&rows, query, true))
 }
@@ -61,15 +87,16 @@ fn name_headers(
     rows: &[raw::Medicine],
     query: &str,
     only_matches: bool,
-) -> crate::Mapped<Vec<DrugHeader>> {
+) -> NameMatches<Authorised> {
     let mut problems = fields(None);
+    let mut veterinary = false;
     let value = rows
         .iter()
         .filter_map(|row| {
             let exact = |field| {
                 row.field(field)
                     .and_then(Result::ok)
-                    .is_some_and(|n| biomcp_types::DrugNameMatch::same_name(n, query))
+                    .is_some_and(|n| biomcp_types::DrugNameMatch::same_identity(n, query))
             };
             let fields = [
                 "active_substance",
@@ -88,16 +115,28 @@ fn name_headers(
             if only_matches && matched.is_none() {
                 return None;
             }
+            if is_veterinary(row.record.as_str()) {
+                veterinary = true;
+                return None;
+            }
             problems.record = Some(row.record.clone());
             let mut header = map::header(row, &mut problems);
             header.matched_name = matched;
-            Some(header)
+            let authorised = problems.optional(
+                "marketing_authorisation_date",
+                row.field("marketing_authorisation_date")
+                    .map(|value| value.and_then(raw::date)),
+            );
+            Some((header, authorised))
         })
         .collect();
-    crate::Mapped {
-        refusals: crate::Refusal::None,
-        value,
-        problems: problems.list,
+    NameMatches {
+        rows: crate::Mapped {
+            refusals: crate::Refusal::None,
+            value,
+            problems: problems.list,
+        },
+        veterinary,
     }
 }
 fn exact(leg: &Leg<'_>, id: &DrugId) -> Result<Option<raw::Medicine>, RequestError> {
@@ -117,36 +156,97 @@ pub fn card(leg: &Leg<'_>, id: &DrugId) -> Result<crate::Mapped<Option<DrugCard>
         problems: problems.list,
     })
 }
-/// Source-native dates and status for only the selected EMA application record.
+/// The medicine's regulatory record and any failure to read the referrals file.
+#[derive(Debug)]
+pub struct RegulatoryRead {
+    /// The selected medicine record, when found.
+    pub body: Option<DrugRegulatory>,
+    /// A referrals read failure leaves the medicine record available.
+    pub referral_error: Option<RequestError>,
+}
+
+/// Source-native dates and status for only the selected EMA application record, with the
+/// Commission decision date from the referrals file when its latest procedure is a referral.
 pub fn regulatory(
     leg: &Leg<'_>,
     id: &DrugId,
-) -> Result<crate::Mapped<Option<DrugRegulatory>>, RequestError> {
+) -> Result<crate::Mapped<RegulatoryRead>, RequestError> {
     let mut problems = fields(Some(id));
-    let value = exact(leg, id)?.map(|row| {
-        let event = map::event(&row, &mut problems);
+    let row = exact(leg, id)?;
+    let procedure = row.as_ref().and_then(|row| {
+        row.field("latest_procedure_affecting_product_information")
+            .and_then(Result::ok)
+    });
+    let (decision, referral_error) = match referrals::decision(leg, procedure, &mut problems) {
+        Ok(decision) => (decision, None),
+        Err(error) => (None, Some(error)),
+    };
+    let body = row.map(|row| {
+        let mut event = map::event(&row, &mut problems);
+        let mut date_roles = map::date_roles(&row, &mut problems, &event).into_vec();
+        if let Some(decision) = decision {
+            let mut dates = std::mem::take(&mut event.dates).into_vec();
+            dates.push(decision.date);
+            event.dates = dates.into();
+            date_roles.push(decision.label);
+        }
         DrugRegulatory {
             identity: map::header(&row, &mut problems),
-            date_roles: map::date_roles(&row, &mut problems, &event),
-            regulatory: Section::Data {
-                source: Source::Ema,
-                data: DrugRecords {
-                    records: vec![event].into(),
-                    offset: 0,
-                    total: Some(1),
-                    truncated: None,
-                    version: problems.field("_bundle_meta.timestamp", row.meta.timestamp),
-                    retrieved: None,
-                },
+            part: biomcp_types::DrugRegulatoryPart {
+                regulatory_context: None,
+                date_roles: date_roles.into(),
+                regulatory: Some(Section::Data {
+                    source: Source::Ema,
+                    data: DrugRecords {
+                        records: vec![event].into(),
+                        offset: 0,
+                        total: Some(1),
+                        truncated: None,
+                        version: problems.field("_bundle_meta.timestamp", row.meta.timestamp),
+                        retrieved: None,
+                    },
+                }),
             },
         }
     });
     Ok(crate::Mapped {
         refusals: crate::Refusal::None,
-        value,
+        value: RegulatoryRead {
+            body,
+            referral_error,
+        },
         problems: problems.list,
     })
 }
+/// Where an EMA regulatory reply's European Commission decision date came from, or, when it has
+/// none, why the date EMA's medicines file names `european_commission_decision_date` is not it.
+pub fn decision_date_notice(body: &DrugRegulatory) -> Option<Box<str>> {
+    let role = |name: &str| {
+        body.part
+            .date_roles
+            .iter()
+            .find(|label| label.role.as_str() == name)
+    };
+    if let Some(label) = role(referrals::DECISION_ROLE) {
+        let record = label
+            .procedure
+            .as_ref()
+            .map_or("", |record| record.as_str());
+        return Some(
+            format!(
+                "{} is from EMA's referrals file, record {record}.",
+                referrals::DECISION_ROLE
+            )
+            .into(),
+        );
+    }
+    role(map::LATEST_PROCEDURE_ROLE).map(|_| DECISION_DATE_NOTICE.into())
+}
+const DECISION_DATE_NOTICE: &str = "No European Commission decision date is reported. \
+latest_procedure_affecting_product_information_date is EMA's european_commission_decision_date \
+field, which EMA's product page shows as the latest procedure's date; it can differ from the \
+Commission decision. Read the decision date on the procedure's own EMA page, such as its referral \
+page.";
 fn fields(id: Option<&DrugId>) -> crate::mapped::Problems {
     crate::mapped::Problems {
         source: Source::Ema,
@@ -157,8 +257,13 @@ fn fields(id: Option<&DrugId>) -> crate::mapped::Problems {
 
 /// Inspect this source's validated local catalog without reading rows or synchronizing.
 pub(crate) fn bundle_state(leg: &Leg<'_>) -> Result<biomcp_types::LocalBundleState, RequestError> {
-    leg.stored_bundle_state(&MEDICINES)
+    Ok(leg
+        .stored_bundle_state(&MEDICINES)?
+        .with(leg.stored_bundle_state(&referrals::REFERRALS)?))
 }
+
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] =
+    &[&MEDICINES, &referrals::REFERRALS];
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;

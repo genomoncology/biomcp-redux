@@ -1,5 +1,5 @@
 //! Derive accepted values and forms from the command's owning schema.
-use biomcp_types::{QueryInvalid, UsageArguments};
+use biomcp_types::{QueryInvalid, UsageArguments, UsageError};
 use serde_json::Value;
 
 pub(super) fn schema(verb: &str, entity: &str) -> Option<Value> {
@@ -10,31 +10,107 @@ pub(super) fn schema(verb: &str, entity: &str) -> Option<Value> {
     serde_json::from_str(crate::schema::find(id)?).ok()
 }
 
-pub(super) fn checked(verb: &str, entity: &str, cause: &QueryInvalid) -> Option<UsageArguments> {
+pub(super) fn checked(
+    verb: &str,
+    entity: &str,
+    value: &Value,
+    cause: &QueryInvalid,
+) -> Option<UsageArguments> {
+    use biomcp_types::ErrorMessage;
     let schema = schema(verb, entity)?;
-    let (name, property) = cause.arguments().iter().find_map(|name| {
-        schema
-            .get("properties")?
-            .get(name.as_ref())
-            .map(|property| (name.as_ref(), property))
-    })?;
-    let argument = if property.get("x-positional").is_some() {
-        name.into()
+    let properties = schema.get("properties")?;
+    let named: Vec<_> = cause
+        .arguments()
+        .iter()
+        .filter_map(|name| Some((name.as_ref(), properties.get(name.as_ref())?)))
+        .collect();
+    let &(name, property) = named.first()?;
+    let given = |name: &str| value.get(name).is_some_and(|value| !value.is_null());
+    let options = || {
+        named
+            .iter()
+            .map(|(name, property)| biodata::Text::new(&identity(name, property)).ok())
+            .collect::<Option<Vec<_>>>()
+            .map(Into::into)
+    };
+    // Several named options mean the refusal is about how they go together.
+    let (message, valid_values) = if let Some(message) = cause.message() {
+        (message, None)
+    } else if !given(name) {
+        (ErrorMessage::ArgumentMissing, None)
+    } else if value.get(name).and_then(Value::as_str) == Some("") {
+        (ErrorMessage::ArgumentNoValue, None)
+    } else if named.len() > 1 {
+        (ErrorMessage::ArgumentCombination, Some(options()?))
     } else {
-        format!("--{}", name.replace('_', "-"))
+        (ErrorMessage::ArgumentValue, None)
     };
     Some(UsageArguments {
-        argument: Some(argument.into()),
-        message: cause.message(),
-        valid_values: choices(name).or_else(|| accepted(&schema, property)),
+        argument: Some(identity(name, property).into()),
+        message: Some(message),
+        // A refusal that says to drop the option lists nothing to choose for it (1057).
+        valid_values: valid_values.or_else(|| {
+            (!drops_option(message))
+                .then(|| choices(name, message).or_else(|| accepted(&schema, property)))
+                .flatten()
+        }),
         next: vec![help([verb, entity])],
     })
 }
 
-/// Name the real choices of a free-text argument whose schema carries only a type description.
-fn choices(name: &str) -> Option<Box<[biodata::Text]>> {
-    let values: &[&str] = match name {
-        "label_section" => &biomcp_types::OPENFDA_LABEL_HEADINGS,
+pub(super) fn unknown_option_message(path: &[&str], spelling: &str) -> biomcp_types::ErrorMessage {
+    use biomcp_types::ErrorMessage;
+    match (path, spelling) {
+        (["search", "variant"], "--hgvs") => ErrorMessage::ArgumentHgvsSearch,
+        _ => ErrorMessage::ArgumentUnknown,
+    }
+}
+
+/// Fixed messages saying the command takes no such option here, or not without another, so
+/// the fix is to drop it or add what it needs, and there is no value to choose.
+fn drops_option(message: biomcp_types::ErrorMessage) -> bool {
+    use biomcp_types::ErrorMessage::{
+        DeviceRecallClassificationProductCode, DrugLabelFindPaging, DrugMarketsSource,
+        LabelHistoryOffset, PhenotypeSetOffset,
+    };
+    matches!(
+        message,
+        DrugMarketsSource
+            | PhenotypeSetOffset
+            | DeviceRecallClassificationProductCode
+            | LabelHistoryOffset
+            | DrugLabelFindPaging
+    )
+}
+
+/// How a caller writes an argument: a positional by its name, an option as its flag.
+fn identity(name: &str, property: &Value) -> String {
+    if property.get("x-positional").is_some() {
+        name.into()
+    } else {
+        format!("--{}", name.replace('_', "-"))
+    }
+}
+
+/// Name the real choices of an argument whose shared schema lists more, or only a type
+/// description: the markets' sources, the sections label-history reads, or label headings.
+fn choices(name: &str, message: biomcp_types::ErrorMessage) -> Option<Box<[biodata::Text]>> {
+    use biomcp_types::ErrorMessage::{
+        DrugMarketsSourceUnknown, LabelHistoryOffsetIncomplete, LabelHistoryOffsetSection,
+        LabelHistorySectionUnknown,
+    };
+    let values: Vec<&str> = match (name, message) {
+        (_, DrugMarketsSourceUnknown) => biomcp_types::DrugMarketsGet::SOURCES
+            .map(biomcp_types::DrugSource::as_str)
+            .into(),
+        (
+            _,
+            LabelHistorySectionUnknown | LabelHistoryOffsetSection | LabelHistoryOffsetIncomplete,
+        ) => biomcp_types::LabelHistorySection::ALL
+            .iter()
+            .map(|&section| section.into())
+            .collect(),
+        ("label_section", _) => biomcp_types::OPENFDA_LABEL_HEADINGS.into(),
         _ => return None,
     };
     values
@@ -44,7 +120,10 @@ fn choices(name: &str) -> Option<Box<[biodata::Text]>> {
         .map(Into::into)
 }
 
+/// The help call for a command path; a path already under help is not prefixed twice.
 pub(super) fn help<'a>(path: impl IntoIterator<Item = &'a str>) -> biomcp_types::Step {
+    let mut path = path.into_iter().peekable();
+    path.next_if_eq(&"help");
     biomcp_types::Step {
         kind: biomcp_types::StepKind::Configure,
         args: std::iter::once("help")
@@ -52,6 +131,7 @@ pub(super) fn help<'a>(path: impl IntoIterator<Item = &'a str>) -> biomcp_types:
             .map(Box::from)
             .collect::<Vec<_>>()
             .into(),
+        options: Default::default(),
     }
 }
 
@@ -90,6 +170,18 @@ pub(super) fn accepted(schema: &Value, property: &Value) -> Option<Box<[biodata:
             }
         }
         vec![form]
+    } else if plain_text(property) {
+        // The shared text type's description says nothing about this option; its own does.
+        let own = property.get("description").and_then(Value::as_str);
+        let mut form = own
+            .and_then(|text| text.lines().next())
+            .unwrap_or("text")
+            .trim()
+            .to_owned();
+        if property.get("x-comma-separated").is_some() {
+            form.push_str(" Separate several with commas.");
+        }
+        vec![form]
     } else {
         let description = value
             .get("description")
@@ -114,4 +206,53 @@ pub(super) fn accepted(schema: &Value, property: &Value) -> Option<Box<[biodata:
         .map(|form| biodata::Text::new(&form).ok())
         .collect::<Option<Vec<_>>>()
         .map(Into::into)
+}
+
+/// Whether a property is the shared bounded text type, directly, nullable or as list items.
+fn plain_text(property: &Value) -> bool {
+    property.get("$ref").and_then(Value::as_str) == Some("#/$defs/Text")
+        || property
+            .get("anyOf")
+            .and_then(Value::as_array)
+            .is_some_and(|choices| choices.iter().any(plain_text))
+        || property.get("items").is_some_and(plain_text)
+}
+
+/// Carry checked constructor guidance without reading caller arguments again.
+pub(super) fn checked_invalid(
+    via: biomcp_types::Rewrite,
+    verb: &str,
+    entity: &str,
+    value: &Value,
+    cause: &QueryInvalid,
+) -> super::ParseInvalid {
+    let usage = checked(verb, entity, value, cause)
+        .map(|mut arguments| {
+            let names: Vec<_> = cause.arguments().iter().map(AsRef::as_ref).collect();
+            let corrected =
+                super::recovery::fixed(via, (verb, entity), value, cause).or_else(|| {
+                    schema(verb, entity).and_then(|schema| {
+                        super::recovery::corrected(
+                            via,
+                            (verb, entity),
+                            &schema,
+                            value,
+                            &names,
+                            false,
+                        )
+                        .map(|(step, _)| step)
+                    })
+                });
+            super::recovery::next(&mut arguments, corrected);
+            arguments
+        })
+        .map(UsageError::Arguments)
+        .or_else(|| cause.message().map(UsageError::message));
+    super::ParseInvalid {
+        argument: None,
+        usage,
+        // A rejected value may still be an explicitly retired spelling.
+        prefer_argument_error: false,
+        dropped: false,
+    }
 }

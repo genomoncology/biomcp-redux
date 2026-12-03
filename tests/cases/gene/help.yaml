@@ -12,6 +12,7 @@
           "civic",
           "clingen",
           "gencc",
+          "clinvar",
           "constraint",
           "expression",
           "pathways",
@@ -26,10 +27,10 @@
           ]
         ],
         "/result/commands/0/section_rule": {
-          "equals": "Requested section words, preserving caller order and repetitions.\nTrailing section words select sections. Use --section WORD to keep inputs that equal a section word as inputs."
+          "equals": "Requested section words, preserving caller order and repetitions.\nTrailing section words select sections. Use --section WORD to keep inputs that equal a section word as inputs.\nA later word near a section name, or naming another record's section, is refused; give such an ID first or use --section."
         }
       },
-      "max_bytes": 1982,
+      "max_bytes": 2665,
       "run": [
         "help",
         "get",
@@ -43,7 +44,9 @@
           "--limit",
           "--locus-group",
           "--offset",
-          "query"
+          "query",
+          "--region",
+          "--regions-only"
         ],
         "/result/commands/0/examples": [
           [
@@ -53,7 +56,7 @@
           ]
         ]
       },
-      "max_bytes": 1788,
+      "max_bytes": 2608,
       "run": [
         "help",
         "search",

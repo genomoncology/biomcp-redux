@@ -14,7 +14,9 @@
         "monarch"
       ],
       "expect": {
+        "/status": "complete",
         "/page/total": 3,
+        "/next/*/kind": {"includes": "page"},
         "/page/returned": 1,
         "/result/direct": true,
         "/result/items/0/association/requested_id": "HP:0001250",

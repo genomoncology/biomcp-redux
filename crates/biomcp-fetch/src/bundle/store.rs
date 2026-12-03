@@ -34,6 +34,10 @@ pub(super) struct Part {
     pub total: Option<u64>,
 }
 impl Part {
+    pub(super) fn complete(&self) -> bool {
+        self.bytes > 0 && self.total == Some(self.bytes)
+    }
+
     fn relocate(&mut self, folder: &std::path::Path) -> Result<(), CacheError> {
         let path = std::path::Path::new(&self.path);
         let parent = path.parent().ok_or(CacheError::Limit)?;
@@ -139,6 +143,7 @@ pub(super) fn kind(k: KeyKind) -> u8 {
         KeyKind::Alias => 3,
         KeyKind::Xref => 4,
         KeyKind::Band => 5,
+        KeyKind::CurationTitle => 6,
     }
 }
 pub(super) fn info<R: Row>(b: &Bundle<R>, m: &Meta) -> BundleInfo {
@@ -267,6 +272,7 @@ impl Cache {
                 }
                 if h.is_some() || u != url {
                     p.bytes = 0;
+                    p.total = None;
                 }
                 Ok(Some(p))
             }).transpose()?.flatten();
@@ -329,8 +335,31 @@ fn prefix_end(s: &str) -> Option<String> {
     None
 }
 
+fn has_key_kind(c: &Connection, name: &str, key: KeyKind) -> Result<bool, CacheError> {
+    c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM bundle_key WHERE bundle=?1 AND kind=?2)",
+        params![name, kind(key)],
+        |row| row.get(0),
+    )
+    .map_err(db_error)
+}
+
+fn indexed(find: Find<'_>) -> Option<(KeyKind, Find<'_>)> {
+    match find {
+        Find::ExactOrUnindexed(k, key) => Some((k, Find::Exact(k, key))),
+        Find::PrefixOrUnindexed(k, prefix) => Some((k, Find::Prefix(k, prefix))),
+        Find::AnyExactOrUnindexed(k, keys) => Some((k, Find::AnyExact(k, keys))),
+        _ => None,
+    }
+}
+
 fn selected_rows(c: &Connection, name: &str, find: Find<'_>) -> Result<Vec<String>, CacheError> {
     let (query, a, b, k) = match find {
+        Find::Then(first, second) => {
+            let mut rows = selected_rows(c, name, *first)?;
+            rows.extend(selected_rows(c, name, *second)?);
+            return Ok(rows);
+        }
         Find::AnyExact(k, values) => (
             "SELECT row FROM bundle_row WHERE bundle=?1 AND n IN(SELECT n FROM bundle_key WHERE bundle=?1 AND \
                 kind=?4 AND key IN(SELECT value FROM json_each(?2))) ORDER BY n",
@@ -350,6 +379,21 @@ fn selected_rows(c: &Connection, name: &str, find: Find<'_>) -> Result<Vec<Strin
             None,
             kind(k),
         ),
+        Find::ExactOrUnindexed(..)
+        | Find::PrefixOrUnindexed(..)
+        | Find::AnyExactOrUnindexed(..) => {
+            if let Some((kind, indexed)) = indexed(find)
+                && has_key_kind(c, name, kind)?
+            {
+                return selected_rows(c, name, indexed);
+            }
+            (
+                "SELECT row FROM bundle_row WHERE bundle=?1 ORDER BY n",
+                String::new(),
+                None,
+                0,
+            )
+        }
         Find::Prefix(k, v) => {
             let v = v.to_ascii_lowercase();
             let end = prefix_end(&v);
@@ -379,13 +423,24 @@ fn selected_rows(c: &Connection, name: &str, find: Find<'_>) -> Result<Vec<Strin
         }
     };
 
+    query_rows(c, name, query, a, b, k)
+}
+
+fn query_rows(
+    c: &Connection,
+    name: &str,
+    query: &str,
+    a: String,
+    b: Option<String>,
+    kind: u8,
+) -> Result<Vec<String>, CacheError> {
     let mut q = c.prepare(query).map_err(|error| db_error(error))?;
     let count = q.parameter_count();
     let mut out = Vec::new();
-    let mut rows = if count == 2 {
-        q.query(params![name, a])
-    } else {
-        q.query(params![name, a, b, k])
+    let mut rows = match count {
+        1 => q.query(params![name]),
+        2 => q.query(params![name, a]),
+        _ => q.query(params![name, a, b, kind]),
     }
     .map_err(|error| db_error(error))?;
     while let Some(row) = rows.next().map_err(|error| db_error(error))? {
@@ -394,7 +449,7 @@ fn selected_rows(c: &Connection, name: &str, find: Find<'_>) -> Result<Vec<Strin
     Ok(out)
 }
 
-fn first_row(c: &Connection, name: &str) -> Result<Option<String>, CacheError> {
+pub(super) fn first_row(c: &Connection, name: &str) -> Result<Option<String>, CacheError> {
     c.query_row(
         "SELECT row FROM bundle_row WHERE bundle=?1 ORDER BY n LIMIT 1",
         [name],

@@ -1,6 +1,6 @@
 //! The process argument and settings boundary.
 mod mcp;
-pub(crate) use mcp::mcp_typed_budget;
+pub(crate) use mcp::{hosted_bundle_refresh, mcp_catalog, mcp_skills, mcp_typed_budget};
 pub(crate) mod credentials;
 pub(crate) mod key_file;
 mod pacing;
@@ -14,7 +14,7 @@ mod credential_reads_tests;
 
 pub(crate) mod file;
 use file::ConfigFile;
-pub(crate) use file::{ConfigError, ReplyForm, ToolMode};
+pub(crate) use file::{ConfigError, McpCatalog, ReplyForm, ToolMode};
 
 pub(crate) const DEFAULT_HTTP_CAPACITY: usize = 8;
 const TRIAL_CURSOR_KEY_ENV: &str = "BIOMCP_TRIAL_CONTINUATION_KEY";
@@ -33,6 +33,36 @@ pub(crate) fn mcp_capacity(settings: &Settings) -> usize {
         .map_or(DEFAULT_MCP_CAPACITY, std::num::NonZeroUsize::get)
 }
 
+/// A call over the limit waits this long for a turn, and never past its own
+/// deadline. Half the default command budget leaves a queued call time to run.
+pub(crate) const DEFAULT_QUEUE_WAIT: Duration = Duration::from_secs(10);
+
+pub(crate) fn queue_wait(settings: &Settings) -> Duration {
+    settings
+        .as_ref()
+        .ok()
+        .and_then(Option::as_ref)
+        .and_then(|file| file.mcp_queue_wait_seconds)
+        .map_or(DEFAULT_QUEUE_WAIT, |seconds| {
+            Duration::from_secs(u64::from(seconds))
+        })
+}
+
+/// A stdio call over the limit waits in memory, so the queue holds at most this
+/// many: four times the default call limit takes a burst of 160 calls at once.
+pub(crate) const DEFAULT_QUEUE_LENGTH: usize = 128;
+
+pub(crate) fn queue_length(settings: &Settings) -> usize {
+    settings
+        .as_ref()
+        .ok()
+        .and_then(Option::as_ref)
+        .and_then(|file| file.mcp_queue_max_calls)
+        .unwrap_or(DEFAULT_QUEUE_LENGTH)
+}
+
+/// A waiting HTTP call keeps its connection, so the default leaves one
+/// connection to wait behind each running call.
 pub(crate) fn http_capacity(
     globals: &Globals,
     settings: &Settings,
@@ -47,7 +77,7 @@ pub(crate) fn http_capacity(
         .http_max_connections
         .or_else(|| file.and_then(|f| f.http_max_connections))
         .map(std::num::NonZeroUsize::get)
-        .unwrap_or(DEFAULT_HTTP_CAPACITY);
+        .unwrap_or(calls.saturating_mul(2));
     if connections < calls || connections > (usize::MAX - 1) / 2 {
         return Err(ConfigError::field("http_max_connections"));
     }
@@ -68,7 +98,7 @@ pub(crate) fn mcp_reply_form(settings: &Settings) -> ReplyForm {
         .ok()
         .and_then(Option::as_ref)
         .and_then(|file| file.mcp_reply_form)
-        .unwrap_or_default()
+        .unwrap_or(ReplyForm::Both)
 }
 
 pub(crate) const DEFAULT_TYPED_ENUM_LIMIT: usize = 30;
@@ -76,8 +106,7 @@ pub(crate) const DEFAULT_TYPED_ENUM_LIMIT: usize = 30;
 pub(crate) fn mcp_typed_schema_options(settings: &Settings) -> (bool, usize) {
     let file = settings.as_ref().ok().and_then(Option::as_ref);
     (
-        file.and_then(|f| f.mcp_typed_output_schema)
-            .unwrap_or(false),
+        file.and_then(|f| f.mcp_typed_output_schema).unwrap_or(true),
         file.and_then(|f| f.mcp_typed_enum_limit)
             .unwrap_or(DEFAULT_TYPED_ENUM_LIMIT),
     )
@@ -156,11 +185,38 @@ pub(crate) fn drug_name_limit(settings: &Settings) -> usize {
         .and_then(|file| file.drug_search_name_limit)
         .map_or(biomcp_query::DRUG_NAME_LIMIT, std::num::NonZeroUsize::get)
 }
+pub(crate) fn drug_label_bytes(settings: &Settings) -> usize {
+    settings
+        .as_ref()
+        .ok()
+        .and_then(Option::as_ref)
+        .and_then(|file| file.drug_label_bytes)
+        .unwrap_or(biomcp_query::LABEL_BYTES)
+}
+pub(crate) fn transcript_fit_deadline(settings: &Settings) -> std::time::Duration {
+    settings
+        .as_ref()
+        .ok()
+        .and_then(Option::as_ref)
+        .and_then(|file| file.transcript_fit_seconds)
+        .map_or(biomcp_query::FIT_DEADLINE, |seconds| {
+            std::time::Duration::from_secs(seconds.get().into())
+        })
+}
 pub(crate) fn request_defaults(
     settings: &Settings,
     request: &biomcp_types::Request,
 ) -> Result<biomcp_types::Request, ConfigError> {
-    let limit = configured(settings)?.and_then(|file| file.drug_approvals_limit);
+    let file = configured(settings)?;
+    // `article_access_lookup: false` makes every article search skip the NCBI open-access lookup.
+    if let biomcp_types::Request::SearchArticle(query) = request
+        && file.and_then(|file| file.article_access_lookup) == Some(false)
+    {
+        return Ok(biomcp_types::Request::SearchArticle(
+            query.without_access_lookup(),
+        ));
+    }
+    let limit = file.and_then(|file| file.drug_approvals_limit);
     if let biomcp_types::Request::GetDrug(query) = request
         && query.source() == biomcp_types::DrugSource::Drugsfda
         && query.sections() == [biomcp_types::DrugSection::Approvals]
@@ -177,6 +233,8 @@ pub(crate) fn request_defaults(
 #[derive(Clone, Debug)]
 pub(crate) enum StartupError {
     Cache(biomcp_fetch::CacheError),
+    DamagedCache(PathBuf),
+    Recording(biomcp_fetch::RecordError),
     Configuration(ConfigError),
     Local,
 }
@@ -246,19 +304,26 @@ fn fetch_using(
         .case_cache
         .as_ref()
         .map(|path| {
-            if globals.replay.is_some() && !path.exists() {
+            let result = if globals.replay.is_some() && !path.exists() {
                 ReplayCache::create_case_with_owners(path, &[biomcp_query::store::OWNER])
             } else {
                 ReplayCache::open_case_with_owners(path, &[biomcp_query::store::OWNER])
-            }
+            };
+            result.map_err(|error| match error {
+                biomcp_fetch::CacheError::Corrupt => {
+                    StartupError::DamagedCache(path.join(ReplayCache::DATABASE_FILE))
+                }
+                _ => error.into(),
+            })
         })
-        .transpose()
-        .map_err(StartupError::from)?;
-    if !matches!(mode, Mode::Replay { .. })
-        && replay_cache.is_none()
-        && let Some(parent) = cache.as_ref().and_then(|path| path.parent())
+        .transpose()?;
+    let local_cache = cache
+        .clone()
+        .filter(|_| !matches!(mode, Mode::Replay { .. }));
+    if replay_cache.is_none()
+        && let Some(parent) = local_cache.as_ref().and_then(|path| path.parent())
     {
-        create_cache_directory(parent).map_err(|_| StartupError::Local)?;
+        create_private_directory(parent).map_err(|_| StartupError::Local)?;
     }
     let secrets = secrets_from(file);
     let network = network(file)?;
@@ -280,24 +345,28 @@ fn fetch_using(
         cache,
         mode,
         replay_cache,
-        auto_sync_max_bytes: file
-            .as_ref()
-            .and_then(|file| file.auto_sync_max_bytes)
-            .unwrap_or_else(|| FetchConfig::default().auto_sync_max_bytes),
+        reply_cache_max_bytes: file
+            .and_then(|file| file.reply_cache_max_bytes)
+            .unwrap_or_else(|| FetchConfig::default().reply_cache_max_bytes),
         source_data_max_age_days: file
             .and_then(|file| file.source_data_max_age_days)
             .unwrap_or_else(|| FetchConfig::default().source_data_max_age_days),
         proxy: file.and_then(|file| file.proxy.clone()).map(Secret::new),
-        ..FetchConfig::default()
+        isolate: Some(file::pdf_reader(file, globals.hosted, executable().ok())),
+        ..file::bundle_settings(file)
     })
     .map_err(|error| match error {
+        biomcp_fetch::FetchError::Cache(biomcp_fetch::CacheError::Corrupt) => local_cache
+            .map(StartupError::DamagedCache)
+            .unwrap_or(StartupError::Cache(biomcp_fetch::CacheError::Corrupt)),
         biomcp_fetch::FetchError::Cache(error) => error.into(),
+        biomcp_fetch::FetchError::Recording(error) => StartupError::Recording(error),
         biomcp_fetch::FetchError::Proxy => ConfigError::field("proxy").into(),
         _ => StartupError::Local,
     })
 }
 
-fn create_cache_directory(path: &std::path::Path) -> std::io::Result<()> {
+pub(crate) fn create_private_directory(path: &std::path::Path) -> std::io::Result<()> {
     let mut directory = fs::DirBuilder::new();
     directory.recursive(true);
     #[cfg(unix)]
@@ -477,6 +546,13 @@ pub(crate) fn restrict(fetch: Fetch, globals: &Globals) -> std::io::Result<Fetch
         )))
 }
 
+pub(crate) fn saved_path() -> Result<Option<PathBuf>, ConfigError> {
+    Ok(crate::paths::saved(
+        variable("XDG_DATA_HOME")?,
+        variable("HOME")?,
+        variable("APPDATA")?,
+    ))
+}
 pub(crate) fn cache_path() -> Result<Option<PathBuf>, ConfigError> {
     cache_path_using(variable("HOME")?)
 }

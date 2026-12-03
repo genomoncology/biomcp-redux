@@ -5,15 +5,20 @@
     reason = "Fixture failures fail the contract"
 )]
 use biomcp_fetch::Input;
+use biomcp_test_support::wait::machine_wait;
 
 use biomcp_test_support::environment as child_environment;
+const OFFLINE_WAIT: Duration = Duration::from_secs(1);
+const BUNDLE_READ_WAIT: Duration = Duration::from_secs(5);
+const CAPTURE_WAIT: Duration = Duration::from_secs(30);
+
 mod support;
 use biomcp_fetch::{
     Bundle, Fetch, FetchConfig, Find, Freshness, KeyKind, KeyUse, Keys, Quota, Rate, Row,
-    RowFormat, SourceKey,
+    RowFormat, ScheduledBundle, ScheduledRefresh, SourceKey,
 };
 use serde::Deserialize;
-use std::{marker::PhantomData, time::Duration};
+use std::{marker::PhantomData, num::NonZeroU32, time::Duration};
 #[derive(Debug, Deserialize)]
 struct Gene {
     symbol: String,
@@ -70,6 +75,99 @@ fn sync_reply(
     })
 }
 #[test]
+fn nonpositive_declarations_do_not_start_refresh_work() {
+    // The scheduler reports skipped bundles on the process's stderr.
+    let environment = child_environment::new().unwrap();
+    let output =
+        child_environment::command(&std::env::current_exe().unwrap(), environment.path(), &[])
+            .args(["--exact", "nonpositive_declarations_child", "--nocapture"])
+            .env("NONPOSITIVE_CHILD", "1")
+            .output()
+            .unwrap();
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(output.status.success(), "{stderr}");
+    let skipped = stderr
+        .lines()
+        .filter(|line| {
+            serde_json::from_str::<serde_json::Value>(line).is_ok_and(|event| {
+                event["outcome"] == "skipped"
+                    && event["bundle"] == "genes"
+                    && event["reason"] == "no-refresh-period"
+            })
+        })
+        .count();
+    assert_eq!(skipped, 2, "{stderr}");
+}
+#[test]
+fn nonpositive_declarations_child() {
+    if std::env::var_os("NONPOSITIVE_CHILD").is_none() {
+        return;
+    }
+    for (fresh, interval) in [
+        (Freshness::Days(0), None),
+        (Freshness::Never, Some(Duration::from_secs(10))),
+    ] {
+        let server = support::Server::new();
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("cache.sqlite");
+        let fetch = cached(&path);
+        let mut excluded = declared(&server);
+        let mut active = declared(&server);
+        active.name = "active";
+        active.path = "/active";
+        for bundle in [&excluded, &active] {
+            sync_reply(&fetch, bundle, &server, 200, "", TSV).unwrap();
+        }
+        rusqlite::Connection::open(&path)
+            .unwrap()
+            .execute("UPDATE bundle SET fresh_until=0", [])
+            .unwrap();
+        excluded.fresh = fresh;
+
+        let bundles: [&'static dyn ScheduledBundle; 2] =
+            [Box::leak(Box::new(excluded)), Box::leak(Box::new(active))];
+        let _scheduler = ScheduledRefresh::start(&fetch, bundles.into_iter(), interval).unwrap();
+        let request = server.next();
+        assert!(
+            request.text.starts_with("GET /active "),
+            "scheduled a nonpositive declaration: {}",
+            request.text
+        );
+        request.respond(200, "", TSV);
+    }
+}
+
+#[test]
+fn missing_bundle_recheck_uses_the_configured_delay() {
+    let server = support::Server::new();
+    let dir = tempfile::tempdir().unwrap();
+    let bundle = declared(&server);
+    let config = || FetchConfig {
+        cache: Some(dir.path().join("cache.sqlite")),
+        ..FetchConfig::default()
+    };
+    let fetch = Fetch::open(config()).unwrap();
+    let (delay, result) = bundle.refresh_if_due(&fetch, None);
+    assert_eq!(delay, Duration::from_secs(60));
+    assert!(
+        result.unwrap().is_none(),
+        "first reads should acquire missing bundles"
+    );
+
+    let fetch = Fetch::open(FetchConfig {
+        hosted_bundle_recheck_seconds: NonZeroU32::MIN,
+        ..config()
+    })
+    .unwrap();
+    let (delay, result) = bundle.refresh_if_due(&fetch, None);
+    assert_eq!(delay, Duration::from_secs(1));
+    assert!(
+        result.unwrap().is_none(),
+        "first reads should acquire missing bundles"
+    );
+}
+
+#[test]
 fn source_failure_retains_stale_rows_but_local_errors_do_not() {
     let server = support::Server::new();
     let b = declared(&server);
@@ -79,7 +177,7 @@ fn source_failure_retains_stale_rows_but_local_errors_do_not() {
     sync_reply(&f, &b, &server, 200, "", TSV).unwrap();
     let db = rusqlite::Connection::open(&path).unwrap();
     db.execute("UPDATE bundle SET fresh_until=0", []).unwrap();
-    let leg = f.leg(b.spec, f.deadline(Duration::from_secs(5)));
+    let leg = f.leg(b.spec, f.deadline(machine_wait(BUNDLE_READ_WAIT)));
     std::thread::scope(|scope| {
         let call = scope.spawn(|| leg.rows(&b, Find::Exact(KeyKind::Symbol, "BRAF")));
         for _ in 0..3 {
@@ -90,13 +188,17 @@ fn source_failure_retains_stale_rows_but_local_errors_do_not() {
     let report = leg.finish();
     assert!(report.stale);
     assert_eq!(report.failures[0].status, Some(500));
-    db.execute_batch("DROP TABLE bundle_key").unwrap();
+    db.execute_batch("UPDATE bundle SET fresh_until=2147483647; DROP TABLE bundle_key")
+        .unwrap();
     assert!(matches!(
-        f.leg(b.spec, f.deadline(Duration::from_secs(1)))
+        f.leg(b.spec, f.deadline(machine_wait(OFFLINE_WAIT)))
             .rows(&b, Find::Exact(KeyKind::Symbol, "BRAF")),
         Err(biomcp_fetch::RequestError::Cache(_))
     ));
 }
+#[path = "bundle/recorded.rs"]
+mod recorded;
+
 #[test]
 fn recording_replay_replaces_warm_case_rows_once_and_ignores_user_cache() {
     let server = support::Server::new();
@@ -114,16 +216,7 @@ fn recording_replay_replaces_warm_case_rows_once_and_ignores_user_cache() {
         ..Default::default()
     })
     .unwrap();
-    std::thread::scope(|scope| {
-        let call = scope.spawn(|| {
-            let leg = record.leg(b.spec, record.deadline(Duration::from_secs(30)));
-            leg.rows(&b, Find::Exact(KeyKind::Symbol, "NEW"))
-        });
-        let request = server.next();
-        assert!(!request.text.to_ascii_lowercase().contains("if-"));
-        request.respond(200, "", "symbol\tband\tname\nNEW\t9p\t\"tab\\line\"\n");
-        assert_eq!(call.join().unwrap().unwrap().len(), 1);
-    });
+    recorded::record_while_cache_refreshes(&server, &b, &initial, &record);
     drop(record);
     let case = biomcp_fetch::ReplayCache::temporary().unwrap();
     let recording = recording_path(&capture);
@@ -140,7 +233,7 @@ fn recording_replay_replaces_warm_case_rows_once_and_ignores_user_cache() {
             ..Default::default()
         })
         .unwrap();
-        let leg = replay.leg(b.spec, replay.deadline(Duration::from_secs(5)));
+        let leg = replay.leg(b.spec, replay.deadline(machine_wait(BUNDLE_READ_WAIT)));
         let (present, absent) = if round == 0 {
             ("NEW", "BRAF")
         } else {
@@ -167,7 +260,7 @@ fn recording_replay_replaces_warm_case_rows_once_and_ignores_user_cache() {
     .unwrap();
     assert_eq!(
         offline
-            .leg(b.spec, offline.deadline(Duration::from_secs(1)))
+            .leg(b.spec, offline.deadline(machine_wait(OFFLINE_WAIT)))
             .rows(&b, Find::Prefix(KeyKind::Symbol, ""))
             .unwrap()
             .len(),
@@ -175,6 +268,7 @@ fn recording_replay_replaces_warm_case_rows_once_and_ignores_user_cache() {
     );
     assert!(server.requests.try_recv().is_err());
 }
+
 struct Child {
     process: std::process::Child,
     _environment: tempfile::TempDir,
@@ -197,7 +291,7 @@ impl Child {
         }
     }
     fn finish(&mut self) {
-        let end = std::time::Instant::now() + Duration::from_secs(15);
+        let end = std::time::Instant::now() + machine_wait(Duration::from_secs(15));
         loop {
             if let Some(status) = self.process.try_wait().unwrap() {
                 let mut output = String::new();
@@ -246,7 +340,8 @@ fn bundle_sync_child() {
         source: biomcp_types::Source::PubMed,
         key: KeyUse::None,
         quota: &QUOTA,
-        deadline: Duration::from_secs(10),
+        deadline: machine_wait(Duration::from_secs(10)),
+        command_budget: None,
     }));
     let b = Bundle::<Gene> {
         spec,
@@ -325,7 +420,7 @@ fn bundle_source_and_storage_boundaries_are_checked_before_requests() {
     let path = dir.path().join("cache.sqlite");
     let f = cached(&path);
     assert!(matches!(f.leg(foreign.spec,
-f.deadline(Duration::from_secs(1))).rows(&b,
+f.deadline(machine_wait(OFFLINE_WAIT))).rows(&b,
 Find::Words("x")),
 Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::Rejected));
     assert!(matches!(f.leg(b.spec,
@@ -346,7 +441,7 @@ Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::De
         matches!(offline.sync(&b),Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::Offline)
     );
     assert!(matches!(offline.leg(b.spec,
-offline.deadline(Duration::from_secs(1))).rows(&b,
+offline.deadline(machine_wait(OFFLINE_WAIT))).rows(&b,
 Find::Words("x")),
 Err(biomcp_fetch::RequestError::Source(e)) if e.reason==biomcp_types::Reason::Offline));
     assert!(server.requests.try_recv().is_err());
@@ -397,7 +492,7 @@ fn release_large_bundle_capture_round_trips() {
     ordinary.sync(&b).unwrap();
     assert!(matches!(
         ordinary
-            .leg(b.spec, ordinary.deadline(Duration::from_secs(5)))
+            .leg(b.spec, ordinary.deadline(machine_wait(BUNDLE_READ_WAIT)))
             .call(
                 &b.spec.get(b.path),
                 Input::Params(&[]),
@@ -445,5 +540,51 @@ mod rejections;
 #[path = "bundle/resume.rs"]
 mod resume;
 
+#[path = "bundle/set_record.rs"]
+mod set_record;
+
 #[path = "bundle/shutdown.rs"]
 mod shutdown;
+
+#[path = "bundle/streamed.rs"]
+mod streamed;
+
+/// A sync and its own follow-up read run on the configured sync limit, not the source's
+/// request deadline (0951). Replay time is frozen, so the remaining budgets are exact.
+#[test]
+fn sync_leg_follows_the_configured_limit() {
+    let spec = Box::leak(Box::new(biomcp_fetch::SourceSpec {
+        destinations: biomcp_fetch::Destinations::Primary,
+        user_agent: None,
+        terms: biomcp_fetch::Terms {
+            name: "Synthetic test data",
+            url: "https://example.test/terms",
+            usage: biomcp_types::Use::Open,
+        },
+        base: "https://example.test",
+        source: biomcp_types::Source::Gtr,
+        key: KeyUse::None,
+        quota: &QUOTA,
+        deadline: Duration::from_secs(15),
+        command_budget: None,
+    }));
+    let dir = tempfile::tempdir().unwrap();
+    for (limit, expected) in [(600, 600), (1, 1)] {
+        let f = Fetch::open(FetchConfig {
+            mode: biomcp_fetch::Mode::Replay {
+                dir: dir.path().into(),
+            },
+            sync_budget: Duration::from_secs(limit),
+            ..Default::default()
+        })
+        .unwrap();
+        assert_eq!(f.sync_budget(), Duration::from_secs(limit));
+        assert_eq!(f.sync_leg(spec).remaining(), Duration::from_secs(expected));
+        // An ordinary leg stays capped by the source's own 15-second deadline.
+        assert_eq!(
+            f.leg(spec, f.deadline(f.sync_budget())).remaining(),
+            Duration::from_secs(expected.min(15))
+        );
+    }
+    assert_eq!(FetchConfig::default().sync_budget, Duration::from_secs(120));
+}

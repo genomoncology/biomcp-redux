@@ -2,26 +2,6 @@
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, io};
 
-/// One reply shape for an entity tool: the union of its actions' command replies.
-pub(super) fn for_commands(paths: &[(&str, &str, &str)]) -> io::Result<Value> {
-    let ids = paths
-        .iter()
-        .flat_map(|&(verb, entity, id)| crate::schema::replies(id, verb, entity))
-        .collect();
-    let mut branches = [envelope(ids)?, shape(&canonical("biomcp.error/4")?)?];
-    for branch in &mut branches {
-        if let Some(fields) = branch.get_mut("properties").and_then(Value::as_object_mut) {
-            fields.insert(
-                "next".into(),
-                json!({"type":"array","items":{
-                "type":"object","properties":{"kind":{"type":"string"},
-                    "name":{"type":"string"},"arguments":{"type":"object"}},
-                "required":["kind","name","arguments"],"additionalProperties":false}}),
-            );
-        }
-    }
-    Ok(json!({"$schema":super::protocol::SCHEMA_DIALECT,"type":"object","anyOf":branches}))
-}
 fn envelope(ids: BTreeSet<String>) -> io::Result<Value> {
     let health = canonical(<biomcp_types::Health as biomcp_types::ResponseBody>::SCHEMA)?;
     let mut envelope = shape(&health)?;
@@ -35,7 +15,7 @@ fn envelope(ids: BTreeSet<String>) -> io::Result<Value> {
     Ok(envelope)
 }
 
-pub(super) fn for_tool(root: &crate::grammar::Root, name: &str) -> io::Result<Value> {
+fn replies(root: &crate::grammar::Root, name: &str) -> io::Result<BTreeSet<String>> {
     let mut ids = crate::help::commands(root)?
         .into_iter()
         .filter(|command| match name {
@@ -48,7 +28,12 @@ pub(super) fn for_tool(root: &crate::grammar::Root, name: &str) -> io::Result<Va
     if name == "fetch" {
         ids.extend(crate::schema::local_replies(&["help".into()]));
     }
-    let mut branches = vec![envelope(ids)?, shape(&canonical("biomcp.error/4")?)?];
+    Ok(ids)
+}
+
+pub(super) fn for_tool(root: &crate::grammar::Root, name: &str) -> io::Result<Value> {
+    let ids = replies(root, name)?;
+    let mut branches = vec![envelope(ids)?, shape(&canonical("biomcp.error/5")?)?];
     if name == "biomcp" {
         branches.push(json!({"properties":{
             "$id":{"type":"string","pattern":"^(biomcp|biodata)\\.[a-z0-9_-]+/[1-9][0-9]*$"},
@@ -68,7 +53,7 @@ pub(super) fn for_tool(root: &crate::grammar::Root, name: &str) -> io::Result<Va
         "anyOf": branches
     }))
 }
-fn canonical(id: &str) -> io::Result<Value> {
+pub(super) fn canonical(id: &str) -> io::Result<Value> {
     serde_json::from_str(
         crate::schema::find(id).ok_or_else(|| io::Error::other("missing reply schema"))?,
     )
@@ -81,7 +66,7 @@ fn resolve<'a>(node: &'a Value, root: &'a Value) -> Option<&'a Value> {
         Some(node)
     }
 }
-fn shape(root: &Value) -> io::Result<Value> {
+pub(super) fn shape(root: &Value) -> io::Result<Value> {
     let properties = root
         .get("properties")
         .and_then(Value::as_object)
@@ -94,8 +79,8 @@ fn shape(root: &Value) -> io::Result<Value> {
             let value = if matches!(key.as_str(), "schema" | "status") {
                 let mut compact = node.clone();
                 if let Some(fields) = compact.as_object_mut() {
-                    fields.remove("description");
-                    fields.remove("title");
+                    fields.shift_remove("description");
+                    fields.shift_remove("title");
                 }
                 compact
             } else if let Some(kind) = node.get("type") {

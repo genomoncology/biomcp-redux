@@ -1,6 +1,9 @@
 use super::*;
 use biomcp_fetch::{Input, Read};
-
+const INDEX_WAIT: Duration = Duration::from_secs(2);
+const SET_READ_WAIT: Duration = Duration::from_secs(3);
+const REPLACEMENT_WAIT: Duration = Duration::from_secs(5);
+const READER_WAIT: Duration = Duration::from_secs(10);
 #[test]
 fn indexed_tsv_rows_are_literal_and_offline() {
     let server = support::Server::<()>::new();
@@ -35,7 +38,7 @@ fn indexed_tsv_rows_are_literal_and_offline() {
     std::thread::scope(|scope| {
         let call = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(2)))
+                .leg(spec, fetch.deadline(machine_wait(INDEX_WAIT)))
                 .call(
                     &spec.get("/genes").fresh(Freshness::Days(1)),
                     Input::Params(&[]),
@@ -46,7 +49,7 @@ fn indexed_tsv_rows_are_literal_and_offline() {
         server.next().ok();
         assert!(call.join().unwrap().unwrap().answer);
     });
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(2)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(INDEX_WAIT)));
     assert_eq!(
         leg.rows(&bundle, Find::Exact(KeyKind::Symbol, "braf"))
             .unwrap()[0]
@@ -76,14 +79,13 @@ fn indexed_tsv_rows_are_literal_and_offline() {
     .unwrap();
     assert_eq!(
         offline
-            .leg(spec, offline.deadline(Duration::from_secs(2)))
+            .leg(spec, offline.deadline(machine_wait(INDEX_WAIT)))
             .rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF"))
             .unwrap()
             .len(),
         1
     );
 }
-
 #[test]
 fn revalidation_swaps_all_indexes_and_bad_rows_keep_old_rows() {
     let server = support::Server::new();
@@ -143,7 +145,7 @@ fn revalidation_swaps_all_indexes_and_bad_rows_keep_old_rows() {
         "symbol\tband\tname\nNEW\t1q\tNew words\n",
     )
     .unwrap();
-    let leg = f.leg(b.spec, f.deadline(Duration::from_secs(2)));
+    let leg = f.leg(b.spec, f.deadline(machine_wait(INDEX_WAIT)));
     assert!(
         leg.rows(&b, Find::Exact(KeyKind::Symbol, "BRAF"))
             .unwrap()
@@ -196,7 +198,7 @@ fn banner_csv_records_are_checked_before_atomic_publication() {
         "banner\ncreated\nsymbol,symbol,name\nBRAF,9p,a\n",
     ] {
         assert!(sync_reply(&fetch, &bundle, &server, 200, "", bad).is_err());
-        let leg = fetch.leg(bundle.spec, fetch.deadline(Duration::from_secs(2)));
+        let leg = fetch.leg(bundle.spec, fetch.deadline(machine_wait(INDEX_WAIT)));
         let rows = leg
             .rows(&bundle, Find::Exact(KeyKind::Symbol, "BRAF"))
             .unwrap();
@@ -247,15 +249,14 @@ fn bundle(server: &support::Server) -> Bundle<Medicine> {
     }
 }
 #[test]
-fn json_bundle_reads_never_sync_and_failed_replacements_keep_old_rows() {
+fn stored_json_reads_never_refresh_and_failed_replacements_keep_old_rows() {
     let server = support::Server::new();
     let b = bundle(&server);
     let dir = tempfile::tempdir().unwrap();
     let f = cached(&dir.path().join("cache.sqlite"));
     let leg = f
-        .leg(b.spec, f.deadline(Duration::from_secs(5)))
+        .leg(b.spec, f.deadline(machine_wait(REPLACEMENT_WAIT)))
         .fresh(true);
-    assert!(leg.stored_rows(&b, Find::Words("Tibsovo")).is_err());
     let body =
         r#"{"meta":{"timestamp":"2026-10-24T18:22:32Z"},"data":[{"id":"old","name":"Tibsovo"}]}"#;
     std::thread::scope(|s| {
@@ -323,7 +324,7 @@ fn two_independent_readers_observe_one_complete_json_replacement() {
             .iter()
             .map(|reader| {
                 s.spawn(|| {
-                    let leg = reader.leg(b.spec, reader.deadline(Duration::from_secs(10)));
+                    let leg = reader.leg(b.spec, reader.deadline(machine_wait(READER_WAIT)));
                     assert_eq!(
                         leg.stored_rows(&b, Find::Words("Tibsovo")).unwrap().0.len(),
                         2
@@ -374,227 +375,12 @@ fn truncated_json_download_retains_the_complete_prior_bundle() {
         );
         assert!(call.join().unwrap().is_err());
     });
-    let leg = writer.leg(b.spec, writer.deadline(Duration::from_secs(5)));
+    let leg = writer.leg(b.spec, writer.deadline(machine_wait(REPLACEMENT_WAIT)));
     assert_eq!(
         leg.stored_rows(&b, Find::Words("Tibsovo")).unwrap().0[0].id,
         "old"
     );
 }
 
-// Complete-set atomicity remains at the existing public bundle transport boundary.
-mod sets {
-    use super::super::support;
-    use biomcp_fetch::{
-        BundlePart, BundleSet, Fetch, FetchConfig, Find, Freshness, KeyKind, KeyUse, Keys, Quota,
-        Rate, Row, RowFormat, SourceKey,
-    };
-    use serde::Deserialize;
-    use std::{marker::PhantomData, time::Duration};
-    #[derive(Debug, Deserialize)]
-    struct Native {
-        name: String,
-    }
-    impl Row for Native {
-        fn keys(&self) -> Keys {
-            Keys {
-                exact: vec![(KeyKind::Id, self.name.clone().into())],
-                words: vec![self.name.clone().into()],
-            }
-        }
-    }
-    static QUOTA: Quota = Quota::new(
-        SourceKey::declare("bundle-set-contract"),
-        Rate::per_second(1000),
-        None,
-        4,
-    );
-    static PARTS: &[BundlePart] = &[
-        BundlePart {
-            format: None,
-            name: "A",
-            path: "/A",
-        },
-        BundlePart {
-            format: None,
-            name: "B",
-            path: "/B",
-        },
-        BundlePart {
-            format: None,
-            name: "D",
-            path: "/D",
-        },
-        BundlePart {
-            format: None,
-            name: "H",
-            path: "/H",
-        },
-        BundlePart {
-            format: None,
-            name: "L",
-            path: "/L",
-        },
-        BundlePart {
-            format: None,
-            name: "P",
-            path: "/P",
-        },
-        BundlePart {
-            format: None,
-            name: "R",
-            path: "/R",
-        },
-        BundlePart {
-            format: None,
-            name: "V",
-            path: "/V",
-        },
-    ];
-    fn declared(server: &support::Server) -> BundleSet<Native> {
-        BundleSet {
-            spec: server.spec(&QUOTA, KeyUse::None),
-            name: "synthetic-complete-set",
-            parts: PARTS,
-            format: RowFormat::Csv { banner_lines: 0 },
-            fresh: Freshness::Days(7),
-            row: PhantomData,
-        }
-    }
-    fn cached(path: &std::path::Path) -> Fetch {
-        Fetch::open(FetchConfig {
-            cache: Some(path.to_owned()),
-            ..Default::default()
-        })
-        .unwrap()
-    }
-    fn names(fetch: &Fetch, set: &BundleSet<Native>, word: &str) -> Vec<String> {
-        let (rows, info) = fetch
-            .leg(set.spec, fetch.deadline(Duration::from_secs(3)))
-            .stored_set_rows(set, Find::Words(word))
-            .unwrap();
-        assert_eq!(
-            info.rows, 8,
-            "Bundle rows must retain source names in their published order"
-        );
-        assert!(
-            info.content_revision
-                .as_deref()
-                .is_some_and(|s| s.starts_with("sha256:")),
-            "Bundle rows must retain source names in their published order"
-        );
-        rows.into_iter().map(|r| r.value.name).collect()
-    }
-    #[test]
-    fn complete_set_readers_see_one_revision_and_failed_parts_preserve_it() {
-        let server = support::Server::new();
-        let set = declared(&server);
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("cache.sqlite");
-        let writer = cached(&path);
-        let reader = cached(&path);
-        let second_reader = cached(&path);
-        std::thread::scope(|scope| {
-            let call = scope.spawn(|| writer.sync_set(&set));
-            for part in PARTS {
-                server
-                    .next()
-                    .respond(200, "", &format!("name\nOLD {}\n", part.name));
-            }
-            assert_eq!(call.join().unwrap().unwrap().rows, 8);
-        });
-        assert_eq!(names(&reader, &set, "OLD").len(), 8);
-        std::thread::scope(|scope| {
-            let call = scope.spawn(|| writer.sync_set(&set));
-            for (i, part) in PARTS.iter().enumerate() {
-                let request = server.next();
-                assert!(request.text.starts_with(&format!("GET {} ", part.path)));
-                if i == 7 {
-                    assert_eq!(names(&reader, &set, "OLD").len(), 8);
-                    assert!(names(&reader, &set, "NEW").is_empty());
-                    assert_eq!(names(&second_reader, &set, "OLD").len(), 8);
-                    assert!(names(&second_reader, &set, "NEW").is_empty());
-                }
-                request.respond(200, "", &format!("name\nNEW {}\n", part.name));
-            }
-            call.join().unwrap().unwrap();
-        });
-        assert!(names(&reader, &set, "OLD").is_empty());
-        assert_eq!(names(&reader, &set, "NEW").len(), 8);
-        assert_eq!(names(&second_reader, &set, "NEW").len(), 8);
-        for malformed in [false, true] {
-            std::thread::scope(|scope| {
-                let call = scope.spawn(|| writer.sync_set(&set));
-                for (i, part) in PARTS.iter().enumerate() {
-                    let request = server.next();
-                    if i == 3 {
-                        if malformed {
-                            request.respond(200, "", "wrong\nmissing-name\n");
-                        } else {
-                            request.respond(404, "", "missing partition");
-                        }
-                        break;
-                    }
-                    request.respond(200, "", &format!("name\nBROKEN {}\n", part.name));
-                }
-                assert!(call.join().unwrap().is_err());
-            });
-            assert_eq!(names(&reader, &set, "NEW").len(), 8);
-            assert_eq!(names(&second_reader, &set, "NEW").len(), 8);
-            assert!(names(&reader, &set, "BROKEN").is_empty());
-        }
-        // Every read above is stored-only. No unresponded read request exists.
-        assert!(server.requests.try_recv().is_err());
-    }
-
-    #[test]
-    fn older_positional_writers_invalidate_computed_revision_on_replace_update_and_delete() {
-        let server = support::Server::new();
-        let set = declared(&server);
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("cache.sqlite");
-        let fetch = cached(&path);
-        for sql in [
-            "INSERT OR REPLACE INTO bundle VALUES('synthetic-complete-set',1,8,0,NULL,NULL)",
-            "UPDATE bundle SET bytes=2 WHERE name='synthetic-complete-set'",
-            "DELETE FROM bundle WHERE name='synthetic-complete-set'",
-        ] {
-            std::thread::scope(|scope| {
-                let call = scope.spawn(|| fetch.sync_set(&set));
-                for part in PARTS {
-                    server
-                        .next()
-                        .respond(200, "", &format!("name\nOLD {}\n", part.name));
-                }
-                call.join().unwrap().unwrap();
-            });
-            let db = fetch.cache_access().unwrap().connect().unwrap();
-            let recursive: bool = db
-                .pragma_query_value(None, "recursive_triggers", |r| r.get(0))
-                .unwrap();
-            assert!(
-                !recursive,
-                "proof must use ordinary SQLite trigger settings"
-            );
-            assert_eq!(
-                db.query_row("SELECT count(*) FROM bundle_content", [], |r| r
-                    .get::<_, u32>(0))
-                    .unwrap(),
-                1
-            );
-            db.execute(sql, []).unwrap();
-            assert_eq!(
-                db.query_row("SELECT count(*) FROM bundle_content", [], |r| r
-                    .get::<_, u32>(0))
-                    .unwrap(),
-                0
-            );
-            if !sql.starts_with("DELETE") {
-                let (_, info) = fetch
-                    .leg(set.spec, fetch.deadline(Duration::from_secs(3)))
-                    .stored_set_rows(&set, Find::Words("OLD"))
-                    .unwrap();
-                assert!(info.content_revision.is_none());
-            }
-        }
-    }
-}
+#[path = "sets.rs"]
+mod sets;

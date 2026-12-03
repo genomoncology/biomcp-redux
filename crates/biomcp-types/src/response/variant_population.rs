@@ -66,6 +66,9 @@ pub struct GnomadCounts {
 pub struct VariantGwas {
     /// Exact source rsID.
     pub rs_id: VariantId,
+    /// Rows in the whole section, equal to `page.total`; the count to report (1026).
+    #[serde(default)]
+    pub total: u64,
     /// Native source associations, without inferred clinical meaning.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub associations: Box<[GwasAssociation]>,
@@ -93,6 +96,15 @@ pub struct GwasAssociation {
     /// Every source effect allele paired with its rsID.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub alleles: Box<[GwasEffectAllele]>,
+    /// Effect alleles identified by a Catalog position or HLA name.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub catalog_alleles: Box<[GwasCatalogAllele]>,
+    /// The Catalog reports statistics for the multi-SNP haplotype as a whole.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub multi_snp_haplotype: bool,
+    /// The Catalog reports statistics for the SNP-by-SNP interaction.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub snp_interaction: bool,
     /// Reported p value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub p_value: Option<FiniteNumber>,
@@ -140,6 +152,26 @@ pub struct GwasEffectAllele {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub allele: Option<Text>,
 }
+/// Effect allele paired with a Catalog identifier outside dbSNP.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct GwasCatalogAllele {
+    /// Identifier as supplied by the Catalog.
+    pub identifier: Text,
+    /// Kind of Catalog identifier.
+    pub kind: GwasCatalogAlleleKind,
+    /// Source allele text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allele: Option<Text>,
+}
+biodata::wire_enum! {
+    described
+    /// Catalog identifier syntax.
+    GwasCatalogAlleleKind {
+        #[doc = "Catalog chromosome and position with no inferred assembly."] Position => "position",
+        #[doc = "Named HLA allele."] HlaAllele => "hla_allele"
+    }
+}
 /// Population summary and one explicitly requested ancestry-detail page.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -154,7 +186,7 @@ pub struct VariantPopulationResult {
     pub candidates: Box<[crate::VariantHeader]>,
 }
 impl super::ResponseBody for VariantPopulationResult {
-    const SCHEMA: &'static str = "biomcp.variant-population/13";
+    const SCHEMA: &'static str = "biomcp.variant-population/14";
     type Query = crate::VariantPopulationQueryEcho;
 }
 

@@ -3,15 +3,16 @@ use biodata::{FaersReport, Text};
 use biomcp_adapters::{
     NativePositions,
     faers::{
-        Positions,
-        words::{PATIENT_SEX, REPORTER_QUALIFICATION, label},
+        Extras, Positions,
+        words::{self, AGE_UNIT, PATIENT_SEX, REPORTER_QUALIFICATION, Words, label, off_list},
     },
 };
 use biomcp_fetch::RequestError;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     AdverseEventGet, AdverseEventHeader, AdverseEventPatient, AdverseEventReporter,
-    AdverseEventSection as S, AdverseEventSource, Request, StepKind,
+    AdverseEventSection as S, AdverseEventSeriousness, AdverseEventSource,
+    AdverseEventUnmappedCode, Request, StepKind,
 };
 mod identifiers;
 mod rows;
@@ -21,6 +22,7 @@ pub(super) fn render(
     url: Text,
     snapshot: Option<Text>,
     positions: Positions,
+    extras: Extras,
     out: &mut Outcome,
 ) -> Result<(), RequestError> {
     let navigation = snapshot
@@ -31,6 +33,7 @@ pub(super) fn render(
         source: AdverseEventSource::Faers,
         version: r.safetyreportversion.clone(),
         serious: r.serious.clone(),
+        serious_label: label(words::SERIOUS_SHORT, r.serious.as_deref()),
         event_type: None,
         first_received: r.receivedate.clone(),
     };
@@ -44,7 +47,7 @@ pub(super) fn render(
     };
     match q.section() {
         None => {
-            card(q, r, url, header, snapshot, &positions, out)?;
+            card(q, r, url, header, snapshot, (&positions, extras), out)?;
             for section in [S::Drugs, S::Reactions] {
                 section_step(&navigation, section, None, out);
             }
@@ -168,9 +171,10 @@ fn card(
     url: Text,
     header: AdverseEventHeader,
     snapshot: Option<Text>,
-    positions: &Positions,
+    (positions, extras): (&Positions, Extras),
     out: &mut Outcome,
 ) -> Result<(), RequestError> {
+    let unmapped = card_unmapped(&r, header.serious.as_deref(), extras.age_unit.as_deref());
     out.body = (biomcp_types::AdverseEventFaersCard {
         header,
         snapshot,
@@ -179,15 +183,42 @@ fn card(
         transmitted: r.transmissiondate,
         transmitted_format: r.transmissiondateformat,
         first_received_format: r.receivedateformat,
-        seriousness: r.seriousness,
+        seriousness: r.seriousness.map(|native| AdverseEventSeriousness {
+            death_label: label(words::SERIOUSNESS_DEATH, native.death.as_deref()),
+            lifethreatening_label: label(
+                words::SERIOUSNESS_LIFETHREATENING,
+                native.lifethreatening.as_deref(),
+            ),
+            hospitalization_label: label(
+                words::SERIOUSNESS_HOSPITALIZATION,
+                native.hospitalization.as_deref(),
+            ),
+            disabling_label: label(words::SERIOUSNESS_DISABLING, native.disabling.as_deref()),
+            congenitalanomali_label: label(
+                words::SERIOUSNESS_CONGENITALANOMALI,
+                native.congenitalanomali.as_deref(),
+            ),
+            other_label: label(words::SERIOUSNESS_OTHER, native.other.as_deref()),
+            native,
+        }),
+        case_event_date: extras.case_event_date,
         patient: r.patient.map(|native| AdverseEventPatient {
             sex_label: label(PATIENT_SEX, native.sex.as_deref()),
+            age_unit_label: label(
+                AGE_UNIT,
+                native
+                    .age
+                    .as_ref()
+                    .and_then(|a| a.unit)
+                    .map(biodata::FaersAgeUnit::as_str),
+            ),
             native,
         }),
         reporter: r.reporter.map(|native| AdverseEventReporter {
             qualification_label: label(REPORTER_QUALIFICATION, native.qualification.as_deref()),
             native,
         }),
+        unmapped_codes: unmapped.into(),
         drug_count: positions
             .drugs
             .as_ref()
@@ -204,4 +235,74 @@ fn card(
     })
     .with_query(q.clone());
     Ok(())
+}
+
+/// Present card codes that are not on openFDA's published list for their field.
+fn card_unmapped(
+    r: &FaersReport,
+    serious: Option<&str>,
+    age_unit: Option<&str>,
+) -> Vec<AdverseEventUnmappedCode> {
+    let mut unmapped = Vec::new();
+    let sex = r.patient.as_ref().and_then(|p| p.sex.as_deref());
+    let qualification = r.reporter.as_ref().and_then(|p| p.qualification.as_deref());
+    let flags = r.seriousness.as_ref();
+    for (field, list, code) in [
+        ("patient.patientsex", PATIENT_SEX, sex),
+        ("patient.patientonsetageunit", AGE_UNIT, age_unit),
+        (
+            "primarysource.qualification",
+            REPORTER_QUALIFICATION,
+            qualification,
+        ),
+        ("serious", words::SERIOUS, serious),
+        (
+            "seriousnessdeath",
+            words::SERIOUSNESS_DEATH,
+            flags.and_then(|n| n.death.as_deref()),
+        ),
+        (
+            "seriousnesslifethreatening",
+            words::SERIOUSNESS_LIFETHREATENING,
+            flags.and_then(|n| n.lifethreatening.as_deref()),
+        ),
+        (
+            "seriousnesshospitalization",
+            words::SERIOUSNESS_HOSPITALIZATION,
+            flags.and_then(|n| n.hospitalization.as_deref()),
+        ),
+        (
+            "seriousnessdisabling",
+            words::SERIOUSNESS_DISABLING,
+            flags.and_then(|n| n.disabling.as_deref()),
+        ),
+        (
+            "seriousnesscongenitalanomali",
+            words::SERIOUSNESS_CONGENITALANOMALI,
+            flags.and_then(|n| n.congenitalanomali.as_deref()),
+        ),
+        (
+            "seriousnessother",
+            words::SERIOUSNESS_OTHER,
+            flags.and_then(|n| n.other.as_deref()),
+        ),
+    ] {
+        unmapped_code(field, list, code, &mut unmapped);
+    }
+    unmapped
+}
+
+/// Name a present code that is not on openFDA's published list for its field.
+pub(super) fn unmapped_code(
+    field: &str,
+    list: Words,
+    code: Option<&str>,
+    out: &mut Vec<AdverseEventUnmappedCode>,
+) {
+    if let Some(code) = code.filter(|_| off_list(list, code)) {
+        out.push(AdverseEventUnmappedCode {
+            field: field.into(),
+            code: code.into(),
+        });
+    }
 }

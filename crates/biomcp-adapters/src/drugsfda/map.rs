@@ -1,9 +1,9 @@
 //! Preserve independent native FDA products and application submission facts.
 use super::raw::{Application as RawApplication, Product, Submission};
-use biodata::{Attribution, AuthorizationDate, AuthorizationEvent};
+use biodata::PartialDate;
 use biomcp_fetch::RequestError;
 use biomcp_types::{
-    DrugFdaCandidate, DrugFdaDocument, DrugFdaIngredient, DrugFdaProduct, DrugFdaProperty,
+    DrugFdaCandidate, DrugFdaLatestSubmission, DrugFdaOriginalApproval, DrugFdaProduct,
     DrugFdaSubmission,
 };
 impl RawApplication {
@@ -24,106 +24,58 @@ impl RawApplication {
             name,
             identity,
             products: self.products.iter().map(Product::mapped).collect(),
-        }
-    }
-}
-impl Product {
-    /// Map a native product without associating it with any submission.
-    pub(super) fn mapped(&self) -> DrugFdaProduct {
-        DrugFdaProduct {
-            product_number: self.product_number.clone(),
-            brand_name: self.brand_name.clone(),
-            active_ingredients: self
-                .active_ingredients
-                .iter()
-                .map(|i| DrugFdaIngredient {
-                    name: i.name.clone(),
-                    strength: i.strength.clone().map(Into::into),
+            latest_submission: self.newest_first().into_iter().next().and_then(|s| {
+                Some(DrugFdaLatestSubmission {
+                    date: s.submission_status_date?,
+                    submission_type: s.submission_type.clone(),
+                    submission_number: s.submission_number.clone(),
+                    status: s.submission_status.clone(),
+                    submission_class_code: s.submission_class_code.clone(),
                 })
-                .collect(),
-            dosage_form: self.dosage_form.clone(),
-            route: self.route.clone(),
-            marketing_status: self.marketing_status.clone(),
-            reference_drug: self.reference_drug.clone(),
-            reference_standard: self.reference_standard.clone(),
-            te_code: self.te_code.clone(),
-        }
-    }
-}
-impl Submission {
-    /// Retain the application owner and native date roles without assigning product applicability.
-    pub(super) fn mapped(
-        &self,
-        application: &RawApplication,
-    ) -> Result<DrugFdaSubmission, RequestError> {
-        let role = "submission_status_date"
-            .parse()
-            .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::Drugsfda, Some(200)))?;
-        Ok(DrugFdaSubmission {
-            event: AuthorizationEvent {
-                record: application.application_number.clone(),
-                product_number: None,
-                jurisdiction: None,
-                status: self.submission_status.clone(),
-                kind: self.submission_type.clone(),
-                dates: self
-                    .submission_status_date
-                    .map(|date| AuthorizationDate { role, date })
-                    .into_iter()
-                    .collect(),
-                indication: None,
-                attribution: Attribution {
-                    approved: None,
-                    published: None,
-                    source: "drugsfda".parse().map_err(|_| {
-                        biomcp_fetch::bad_reply(biomcp_types::Source::Drugsfda, Some(200))
-                    })?,
-                    record: Some(application.application_number.to_string().parse().map_err(
-                        |_| biomcp_fetch::bad_reply(biomcp_types::Source::Drugsfda, Some(200)),
-                    )?),
-                    version: None,
-                    release: None,
-                    submitter: application.sponsor_name.clone(),
-                    evaluated: None,
-                    url: None,
-                },
-            },
-            submission_number: self.submission_number.clone(),
-            supplement_purpose: None,
-            review_priority: self.review_priority.clone(),
-            submission_class_code: self.submission_class_code.clone(),
-            submission_class_code_description: self
-                .submission_class_code_description
-                .clone()
-                .map(Into::into),
-            submission_property_type: self.submission_property_type.as_ref().map(|p| {
-                p.iter()
-                    .map(|p| DrugFdaProperty {
-                        code: p.code.clone(),
-                    })
-                    .collect()
             }),
-            application_docs: self
-                .application_docs
-                .as_ref()
-                .map(|docs| {
-                    docs.iter()
-                        .map(|d| {
-                            Ok(DrugFdaDocument {
-                                id: d.id.clone(),
-                                text: None,
-                                url: d.url.clone(),
-                                date: d.date,
-                                r#type: d.r#type.clone(),
-                            })
-                        })
-                        .collect::<Result<Box<[_]>, RequestError>>()
+            original_approval: self.original_approval(),
+        }
+    }
+    /// The earliest dated ORIG submission with status AP, lowest submission number on a tie.
+    pub(super) fn original_approval(&self) -> Option<DrugFdaOriginalApproval> {
+        self.submissions
+            .iter()
+            .filter(|s| {
+                s.submission_type
+                    .as_ref()
+                    .is_some_and(|t| t.as_str() == "ORIG")
+                    && s.submission_status
+                        .as_ref()
+                        .is_some_and(|t| t.as_str() == "AP")
+            })
+            .filter_map(|s| s.submission_status_date.map(|date| (date, s)))
+            .min_by(|(a, x), (b, y)| {
+                a.to_string().cmp(&b.to_string()).then_with(|| {
+                    submission_number_key(x.submission_number.as_str())
+                        .cmp(&submission_number_key(y.submission_number.as_str()))
                 })
-                .transpose()?,
-        })
+            })
+            .map(|(date, s)| DrugFdaOriginalApproval {
+                date,
+                submission_number: s.submission_number.clone(),
+            })
+    }
+    /// Submissions by newest status date, then descending submission number; undated rows last.
+    fn newest_first(&self) -> Vec<&Submission> {
+        let mut rows: Vec<_> = self.submissions.iter().collect();
+        let date_key = |s: &Submission| {
+            s.submission_status_date
+                .map(|d| (d.year(), d.month(), d.day()))
+        };
+        rows.sort_by(|a, b| {
+            date_key(b).cmp(&date_key(a)).then_with(|| {
+                submission_number_key(b.submission_number.as_str())
+                    .cmp(&submission_number_key(a.submission_number.as_str()))
+            })
+        });
+        rows
     }
 }
-
 /// Accepted application facts with native wire fields private to the adapter.
 #[derive(Debug, serde::Deserialize)]
 #[serde(transparent)]
@@ -133,10 +85,10 @@ impl Application {
     pub fn name_rank(&self, name: &str) -> Option<(u8, u8, Option<String>)> {
         let brand = self.0.products.iter().any(|p| {
             p.brand_name.as_ref().is_some_and(|brand| {
-                biomcp_types::DrugNameMatch::same_name(brand.as_str(), name)
+                biomcp_types::DrugNameMatch::same_identity(brand.as_str(), name)
                     && !p.active_ingredients.iter().any(|i| {
                         i.name.as_ref().is_some_and(|ingredient| {
-                            biomcp_types::DrugNameMatch::same_name(
+                            biomcp_types::DrugNameMatch::same_identity(
                                 brand.as_str(),
                                 ingredient.as_str(),
                             )
@@ -171,6 +123,10 @@ impl Application {
             first,
         ))
     }
+    /// Native sponsor name.
+    pub fn sponsor(&self) -> Option<&biodata::Text> {
+        self.0.sponsor_name.as_ref()
+    }
     /// Actual refused native child records.
     pub fn refusals(&self) -> crate::Refusal {
         self.0.refusals
@@ -201,27 +157,28 @@ impl Application {
         self.0.submissions.len()
     }
     /// Map the newest status dates first, then descending submission numbers; undated rows last.
+    /// A date window keeps only submissions whose status date falls inside it, inclusive.
+    /// Returns the page and the count of submissions in the window.
     pub fn submissions(
         &self,
+        (from, to): (Option<PartialDate>, Option<PartialDate>),
         offset: u32,
         limit: u32,
-    ) -> Result<Box<[DrugFdaSubmission]>, RequestError> {
-        let mut rows: Vec<_> = self.0.submissions.iter().collect();
-        let date_key = |s: &Submission| {
-            s.submission_status_date
-                .map(|d| (d.year(), d.month(), d.day()))
-        };
-        rows.sort_by(|a, b| {
-            date_key(b).cmp(&date_key(a)).then_with(|| {
-                submission_number_key(b.submission_number.as_str())
-                    .cmp(&submission_number_key(a.submission_number.as_str()))
-            })
-        });
-        rows.into_iter()
+    ) -> Result<(Box<[DrugFdaSubmission]>, u64), RequestError> {
+        let rows: Vec<_> = self
+            .0
+            .newest_first()
+            .into_iter()
+            .filter(|s| biomcp_types::in_decision_window(s.submission_status_date, (from, to)))
+            .collect();
+        let total = rows.len() as u64;
+        let page = rows
+            .into_iter()
             .skip(offset as usize)
             .take(limit as usize)
             .map(|s| s.mapped(&self.0))
-            .collect()
+            .collect::<Result<_, _>>()?;
+        Ok((page, total))
     }
 }
 

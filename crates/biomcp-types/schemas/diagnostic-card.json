@@ -1,7 +1,7 @@
 {
   "$defs": {
     "Reply_CacheProblem": {
-      "description": "A local cache failure that leaves the provider outcome intact.",
+      "description": "A local cache or recording failure, independent of what the provider returned.",
       "enum": [
         "busy",
         "database",
@@ -10,7 +10,85 @@
         "internal",
         "limit",
         "snapshot",
-        "version"
+        "version",
+        "recording-conflict",
+        "recording-io",
+        "recording-missing",
+        "recording-exhausted",
+        "recording-malformed",
+        "recording-limit",
+        "recording-non-utf8"
+      ],
+      "type": "string"
+    },
+    "Reply_CopyOrigin": {
+      "description": "Where BioMCP obtained the copy used in the answer.",
+      "enum": [
+        "live",
+        "cache",
+        "bundled",
+        "archive"
+      ],
+      "type": "string"
+    },
+    "Reply_CopyReceipt": {
+      "description": "Acquisition provenance of one copy used by the source.",
+      "properties": {
+        "acquired": {
+          "description": "The copy's original acquisition in Unix seconds, when known to that precision.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "captured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Capture date when the copy is dated only to a calendar day."
+        },
+        "captured_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Latest day the copy can have been captured, when its capture date was not recorded."
+        },
+        "origin": {
+          "$ref": "#/$defs/Reply_CopyOrigin",
+          "description": "Where the selected copy came from."
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Immutable content revision when the retained copy has one."
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "type": "object"
+    },
+    "Reply_DecisionReading": {
+      "description": "Plain reading of a 510(k) decision code.",
+      "enum": [
+        "de-novo-granted"
       ],
       "type": "string"
     },
@@ -83,8 +161,8 @@
       "type": "object"
     },
     "Reply_DeviceRecallNumber": {
-      "description": "Native FDA product recall number, independent of its event number.",
-      "pattern": "^Z-[0-9]{4}-[0-9]{4}$",
+      "description": "Native FDA product recall number, Z-NNNN-YYYY or the older Z-NNNN-YY, independent of its event number.",
+      "pattern": "^Z-[0-9]{4}-([0-9]{4}|[0-9]{2})$",
       "type": "string"
     },
     "Reply_DiagnosticCard": {
@@ -104,6 +182,17 @@
               ],
               "description": "Classification from an exact enforcement recall_number match, absent without that match."
             },
+            "classified": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_PartialDate"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Native enforcement center_classification_date: the day FDA classified the recall."
+            },
             "distribution_pattern": {
               "anyOf": [
                 {
@@ -118,6 +207,17 @@
             "header": {
               "$ref": "#/$defs/Reply_DeviceRecallHeader",
               "description": "Native recall identity and dates."
+            },
+            "initial_firm_notification": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_Text"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Native enforcement initial_firm_notification: how the firm first told its customers."
             },
             "k_numbers": {
               "description": "Top-level native 510(k) submission entries; harmonized openfda fields never enter this list.",
@@ -154,6 +254,17 @@
               ],
               "description": "Native product_description."
             },
+            "product_quantity": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_Text"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Native enforcement product_quantity, as the source spells it."
+            },
             "reason": {
               "anyOf": [
                 {
@@ -165,6 +276,17 @@
               ],
               "description": "Native reason_for_recall."
             },
+            "reported": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_PartialDate"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Native enforcement report_date: the day FDA published the recall in its enforcement report."
+            },
             "root_cause": {
               "anyOf": [
                 {
@@ -175,6 +297,17 @@
                 }
               ],
               "description": "Native root_cause_description."
+            },
+            "voluntary_mandated": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_Text"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Native enforcement voluntary_mandated, such as whether the firm or FDA started the recall."
             }
           },
           "required": [
@@ -202,6 +335,31 @@
               "description": "Native laboratory test identifier, including empty.",
               "type": "string"
             },
+            "laboratory_address": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_GtrLabAddress"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The laboratory's mailing address as GTR's XML release lists it; absent when GTR lists none."
+            },
+            "laboratory_certifications": {
+              "description": "The laboratory's certifications (such as CLIA, CAP and ISO15189) as GTR's XML release lists them; state licenses stay in `state_licenses`.",
+              "items": {
+                "$ref": "#/$defs/Reply_GtrLabCertification"
+              },
+              "type": "array"
+            },
+            "laboratory_directors": {
+              "description": "The laboratory's directors, by GTR's display name, as its XML release lists them.",
+              "items": {
+                "$ref": "#/$defs/Reply_Text"
+              },
+              "type": "array"
+            },
             "last_touch_date": {
               "anyOf": [
                 {
@@ -220,6 +378,17 @@
             "native_status": {
               "$ref": "#/$defs/Reply_GtrNativeStatus",
               "description": "Separate native flags."
+            },
+            "order_url": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_Text"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The laboratory's how-to-order link for this test, as published; absent when GTR lists none."
             },
             "sections": {
               "description": "Source-supported named pages.",
@@ -258,6 +427,29 @@
             "test_order_code": {
               "description": "Native order code, including empty.",
               "type": "string"
+            },
+            "test_url": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_Text"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The laboratory's own page for this test, as published; absent when GTR lists none."
+            },
+            "xml_release_url": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_Text"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The GTR file that `header.specimens` and the laboratory and link fields above came from; absent when none is present.",
+              "format": "uri"
             }
           },
           "required": [
@@ -357,11 +549,22 @@
               ]
             },
             "decision_description": {
-              "description": "Native decision_description; missing and empty remain distinct.",
+              "description": "Native decision_description; missing and empty remain distinct. Left out when openFDA's value is \"Unknown\" and decision_reading is present.",
               "type": [
                 "string",
                 "null"
               ]
+            },
+            "decision_reading": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Reply_DecisionReading"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "BioMCP's reading of a decision_code whose openFDA description does not name it, such as de-novo-granted for DENG; absent otherwise."
             },
             "device_name": {
               "description": "Native device_name; missing and empty remain distinct.",
@@ -372,7 +575,7 @@
             },
             "k_number": {
               "$ref": "#/$defs/Reply_DiagnosticDeviceId",
-              "description": "Exact native K number."
+              "description": "Exact native K or De Novo DEN number."
             },
             "kind": {
               "const": "clearance",
@@ -400,7 +603,7 @@
       "type": "string"
     },
     "Reply_DiagnosticGet": {
-      "description": "Get one exact source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.",
+      "description": "Get one source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.",
       "properties": {
         "bundle_revision": {
           "anyOf": [
@@ -413,9 +616,13 @@
           ],
           "description": "Immutable stored bundle revision retained by a continuation."
         },
+        "find": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "PMA summary: case-insensitive literal text to find; section offset then counts passages."
+        },
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact native identity, including version for GTR.",
+          "description": "Native identity. Omit the GTR version to look up the current version.",
           "x-positional": 0
         },
         "section": {
@@ -433,7 +640,7 @@
         "section_limit": {
           "description": "Maximum native rows; omitted means five rows, or one regulatory fragment.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -446,7 +653,7 @@
         },
         "source": {
           "$ref": "#/$defs/Reply_DiagnosticGetSource",
-          "description": "Explicit source: GTR accession/version, WHO Product ID, PMA P number,\n510(k) K number or device recall Z-NNNN-YYYY."
+          "description": "Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,\n510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY."
         },
         "supplement": {
           "anyOf": [
@@ -516,6 +723,28 @@
             }
           ],
           "description": "Source laboratory name, absent when the native cell is empty."
+        },
+        "postcode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Native facility postcode."
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Native facility state or region."
         }
       },
       "required": [
@@ -604,6 +833,15 @@
     "Reply_GtrHeader": {
       "description": "Small resolved GTR candidate; broad gene and condition arrays stay off the header.",
       "properties": {
+        "gene_count": {
+          "description": "Distinct symbols in the native genes cell: 1 is a single-gene test, hundreds an exome-scale one.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "id": {
           "$ref": "#/$defs/Reply_GtrTestId",
           "description": "Complete source accession and version."
@@ -619,6 +857,13 @@
           ],
           "description": "Native laboratory context."
         },
+        "method_categories": {
+          "description": "Native method categories in source order, such as deletion/duplication analysis.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
         "name": {
           "anyOf": [
             {
@@ -630,6 +875,13 @@
           ],
           "description": "Native test name, absent when the cell is empty."
         },
+        "specimens": {
+          "description": "Specimen types in source order from GTR's XML release `gtr_ftp.xml.gz`, for this exact accession and version; absent when it lists none.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
         "url": {
           "$ref": "#/$defs/Reply_Text",
           "description": "Source record URL.",
@@ -639,6 +891,98 @@
       "required": [
         "id",
         "url"
+      ],
+      "type": "object"
+    },
+    "Reply_GtrLabAddress": {
+      "description": "A laboratory's mailing address as published, without validation.",
+      "properties": {
+        "city": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "City."
+        },
+        "country": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Country."
+        },
+        "lines": {
+          "description": "Street lines in order.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "postcode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Postal code."
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "State or region."
+        }
+      },
+      "type": "object"
+    },
+    "Reply_GtrLabCertification": {
+      "description": "One laboratory certification as published; an expiration date is shown, never judged.",
+      "properties": {
+        "expiration_date": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Published expiration date."
+        },
+        "name": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Certification name, such as CLIA or CAP."
+        },
+        "number": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Certification number."
+        }
+      },
+      "required": [
+        "name"
       ],
       "type": "object"
     },
@@ -680,6 +1024,46 @@
       "pattern": "^GTR[0-9]{9}\\.[1-9][0-9]*$",
       "type": "string"
     },
+    "Reply_Incomplete": {
+      "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "JSON pointer into this reply, such as `/sources/1` or a record's field."
+        },
+        "code": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ProblemCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The refused record's own problem code, when a problem is the cause."
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Reason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why, when a typed source reason is known."
+        },
+        "source": {
+          "$ref": "#/$defs/Reply_Source",
+          "description": "The source whose data is missing."
+        }
+      },
+      "required": [
+        "at",
+        "source"
+      ],
+      "type": "object"
+    },
     "Reply_PageInfo": {
       "description": "Search counts after filtering and deduplication.",
       "properties": {
@@ -707,7 +1091,7 @@
           "type": "integer"
         },
         "total": {
-          "description": "Total matching identities held by this snapshot.",
+          "description": "Total matches: the source's own count when one source states more than the snapshot holds, otherwise the identities held by this snapshot.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -801,7 +1185,7 @@
               "type": "null"
             }
           ],
-          "description": "The record's canonical identifier, when known."
+          "description": "The record's canonical identifier, when known. A `record.declined` problem has none, so\nit names the record by a source key, such as `event_id:100178`."
         },
         "source": {
           "$ref": "#/$defs/Reply_Source",
@@ -821,12 +1205,16 @@
       "x-enum-descriptions": [
         " The field value was not recognized.",
         " Native collection exceeds the admitted complete source page.",
-        " A source repeats one exact identity with incompatible records."
+        " A source repeats one exact identity with incompatible records.",
+        " A source record without a usable identity was left off the page; each problem names one such record.",
+        " The asked filter cannot read the records the field names, so they were not searched and may hold matches the page leaves out."
       ],
       "x-extensible-enum": [
         "value.unknown",
         "collection.incomplete",
-        "identity.conflict"
+        "identity.conflict",
+        "record.declined",
+        "filter.unsupported"
       ]
     },
     "Reply_Reason": {
@@ -851,7 +1239,9 @@
         " The source was disabled.",
         " No recording matched the request.",
         " The source data was being synchronized.",
-        " Identity lacks the identifier required to join this source."
+        " Identity lacks the identifier required to join this source.",
+        " The selected dataset does not cover this class of record.",
+        " The source document was read but does not state the value."
       ],
       "x-extensible-enum": [
         "not-found",
@@ -872,7 +1262,9 @@
         "disabled",
         "replay-miss",
         "syncing",
-        "no-join-id"
+        "no-join-id",
+        "out-of-scope",
+        "not-stated"
       ]
     },
     "Reply_Source": {
@@ -919,6 +1311,7 @@
         " Drugs@FDA application records.",
         " European Medicines Agency.",
         " WHO finished pharmaceutical products.",
+        " WHO Model List of Essential Medicines, from the WHO eEML.",
         " DDInter interaction records.",
         " MyChem DrugBank Open identity subset only.",
         " MyChem DrugCentral component.",
@@ -948,10 +1341,17 @@
         " FDA native 510(k) clearance records.",
         " openFDA medical device product recall records.",
         " FDA drug enforcement recall records.",
+        " FDA Drug Safety Communications web pages.",
+        " FDA potential safety signals from quarterly reports.",
+        " FDA cancer indications with withdrawn accelerated approval.",
+        " FDA Purple Book biologic product roster.",
         " Clinical Pharmacogenetics Implementation Consortium.",
         " ClinPGx pharmacogenomics annotations.",
         " Public cBioPortal with study-specific reuse terms.",
-        " Cellosaurus cell line identity."
+        " Cellosaurus cell line identity.",
+        " Orphadata Science epidemiology and natural-history files.",
+        " STRING.",
+        " NIH RePORTER research project grants."
       ],
       "x-extensible-enum": [
         "hgnc",
@@ -994,6 +1394,7 @@
         "drugsfda",
         "ema",
         "who-pq",
+        "who-eml",
         "ddinter",
         "drugbank-open",
         "drugcentral",
@@ -1023,10 +1424,17 @@
         "fda-510k",
         "fda-device-recall",
         "fda-drug-recall",
+        "fda-dsc",
+        "fda-safety-signals",
+        "fda-withdrawn-approvals",
+        "purple-book",
         "cpic",
         "clinpgx",
         "cbioportal",
-        "cellosaurus"
+        "cellosaurus",
+        "orphadata",
+        "string-db",
+        "nih-reporter"
       ]
     },
     "Reply_SourceNotice": {
@@ -1064,6 +1472,44 @@
           "type": "object"
         },
         {
+          "description": "Variant spellings and registry fields actually searched.",
+          "properties": {
+            "codon": {
+              "description": "Codon forms searched, which match trials written for any change at that position.",
+              "items": {
+                "$ref": "#/$defs/Reply_Text"
+              },
+              "type": "array"
+            },
+            "input": {
+              "$ref": "#/$defs/Reply_Text",
+              "description": "Whole caller-supplied variant or criteria text."
+            },
+            "kind": {
+              "const": "variant-search",
+              "type": "string"
+            },
+            "message": {
+              "description": "What was searched, where, and how to search the typed text only.",
+              "type": "string"
+            },
+            "spellings": {
+              "description": "Spellings of the same change actually searched, including the typed text.",
+              "items": {
+                "$ref": "#/$defs/Reply_Text"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "input",
+            "spellings",
+            "message"
+          ],
+          "type": "object"
+        },
+        {
           "description": "Local request limits, source observations and recovery guidance.",
           "properties": {
             "data_date": {
@@ -1089,6 +1535,31 @@
                 "integer",
                 "null"
               ]
+            }
+          },
+          "required": [
+            "kind",
+            "message"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Release metadata from a registry request made independently of the returned records.",
+          "properties": {
+            "data_date": {
+              "description": "Date or processing timestamp the registry reported, when available.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "const": "registry-release",
+              "type": "string"
+            },
+            "message": {
+              "description": "Description of the independently checked release.",
+              "type": "string"
             }
           },
           "required": [
@@ -1219,6 +1690,13 @@
     "Reply_SourceOutcome": {
       "description": "One source's outcome with source notices and request guidance.",
       "properties": {
+        "copies": {
+          "description": "Acquisition provenance of contributing copies without their own dated payload.",
+          "items": {
+            "$ref": "#/$defs/Reply_CopyReceipt"
+          },
+          "type": "array"
+        },
         "count": {
           "description": "Provider matching count.",
           "format": "uint64",
@@ -1245,6 +1723,17 @@
             }
           ],
           "description": "Failure or stale-fallback reason."
+        },
+        "registry_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Version from a registry request made independently of the returned records."
         },
         "retrieved_count": {
           "description": "Number of retrieved identities.",
@@ -1274,25 +1763,14 @@
           ],
           "description": "Exact provider search term."
         },
-        "terms": {
-          "description": "Publisher terms name from the source registry.",
-          "type": "string"
-        },
-        "terms_url": {
-          "description": "Publisher page documenting the terms.",
-          "format": "uri",
-          "type": "string"
-        },
         "use": {
           "$ref": "#/$defs/Reply_Use",
-          "description": "Reviewed source use category; publisher terms remain authoritative."
+          "description": "Reviewed source use category; publisher terms remain authoritative: see `help sources`."
         }
       },
       "required": [
         "source",
         "use",
-        "terms",
-        "terms_url",
         "state"
       ],
       "type": "object"
@@ -1331,6 +1809,13 @@
         "kind": {
           "$ref": "#/$defs/Reply_StepKind",
           "description": "Purpose of the action."
+        },
+        "options": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Options this call also takes, each with a placeholder to fill in, such as\n`\"--decision-from\": \"<YYYY-MM-DD>\"`; add any of them to `args`. MCP names them as tool\narguments. Absent when the step is only runnable as it is.",
+          "type": "object"
         }
       },
       "required": [
@@ -1421,10 +1906,31 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.diagnostic-card/4",
+  "$id": "biomcp.diagnostic-card/5",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
+    "absent": {
+      "description": "IDs a get of several did not find while it found others; each item says so too.",
+      "items": {
+        "$ref": "#/$defs/Reply_Text"
+      },
+      "type": "array"
+    },
+    "fields": {
+      "description": "The row fields the caller chose with `--fields`, as given; absent without them.\nEach row keeps those, its required keys and identifiers; other keys are left out.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "incomplete": {
+      "description": "What a `partial` reply is missing; present only on `partial` replies.",
+      "items": {
+        "$ref": "#/$defs/Reply_Incomplete"
+      },
+      "type": "array"
+    },
     "local_error": {
       "anyOf": [
         {
@@ -1434,7 +1940,7 @@
           "type": "null"
         }
       ],
-      "description": "Bounded local cache failure, independent of provider outcomes."
+      "description": "Bounded local cache or recording failure, independent of provider outcomes."
     },
     "next": {
       "description": "Available next commands.",
@@ -1452,7 +1958,7 @@
           "type": "null"
         }
       ],
-      "description": "Search page metadata."
+      "description": "Page bounds and total. A row page with no rows includes an empty array for its primary collection."
     },
     "problems": {
       "description": "Rejected source fields.",
@@ -1477,7 +1983,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.diagnostic-card/4",
+      "const": "biomcp.diagnostic-card/5",
       "type": "string"
     },
     "sources": {

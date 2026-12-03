@@ -1,4 +1,5 @@
-//! Explicit FAERS aliases retain native counts and frozen, caller-authorized membership.
+//! FAERS widens drug names by default, keeps native counts and frozen membership, and
+//! searches the typed names alone with --exact-term.
 use super::{configuration::invoke, launch::Environment, network_stub::Stub};
 use serde_json::{Value, json};
 use std::sync::mpsc;
@@ -19,6 +20,10 @@ pub(super) fn trials() -> Vec<libtest_mimic::Trial> {
             "adverse-event-search/alias-caller-controls-and-bounds",
             controls,
         ),
+        (
+            "adverse-event-search/alias-provider-cannot-take",
+            provider_names,
+        ),
     ]
     .into_iter()
     .map(|(name, check)| super::transcript::trial(name, move || check().map_err(Into::into)))
@@ -27,7 +32,7 @@ pub(super) fn trials() -> Vec<libtest_mimic::Trial> {
 
 fn setup(mode: u8, extra: Value) -> Result<(Environment, Stub, mpsc::Sender<()>), String> {
     let (no_lookup, stopped) = mpsc::channel();
-    let stub = Stub::for_sources(
+    let stub = Stub::with_headers(
         &["mychem.info", "api.fda.gov"],
         |_| "application/json",
         move |request| {
@@ -51,6 +56,16 @@ fn setup(mode: u8, extra: Value) -> Result<(Environment, Stub, mpsc::Sender<()>)
             "results":[{"safetyreportid":(100+offset).to_string(),"safetyreportversion":"1","receivedate":"20240102",
                 "serious":"1","patient":{"drug":[],"reaction":[]}}]}).to_string())
         },
+        |_, bytes| bytes,
+        // Mode 8: FAERS refuses any request naming the widened brand.
+        move |request| {
+            if mode == 8 && request.contains("/drug/event.json?") && request.contains("Brand") {
+                400
+            } else {
+                200
+            }
+        },
+        |_| String::new(),
     )?;
     let env = Environment::new().map_err(|e| e.to_string())?;
     stub.retain(env.shared_root());
@@ -75,7 +90,11 @@ fn lookup(mode: u8) -> Value {
         5 => "Brand \"quoted\" \\name".into(),
         _ => "Brand name".into(),
     };
-    let row = |id: &str| json!({"_id":id,"drugcentral":{"synonyms":["Typed drug",alias]}});
+    let mut synonyms = vec![json!("Typed drug"), json!(alias)];
+    if mode == 9 {
+        synonyms.extend(UNFIT.map(|name| json!(name)));
+    }
+    let row = |id: &str| json!({"_id":id,"drugcentral":{"synonyms":synonyms}});
     let hits = if mode == 2 {
         vec![
             row("KTUFNOKKBVMGRW-UHFFFAOYSA-N"),
@@ -87,13 +106,27 @@ fn lookup(mode: u8) -> Value {
     json!({"total":if mode == 1 { 2 } else { hits.len() },"hits":hits})
 }
 
+/// Names openFDA cannot take or that name another product, each with the reason the reply gives.
+const UNFIT: [&str; 4] = [
+    "Brand&reg;",
+    "Typed drüg",
+    "Typed drug component of synthetic combination",
+    "Brand (typed drug)",
+];
+
 fn args(expand: bool) -> Vec<String> {
     let mut words = ["search", "adverse-event", "Typed drug", "--limit", "1"]
         .map(str::to_owned)
         .to_vec();
-    if expand {
-        words.push("--expand-drug-names".into());
-    }
+    // The retired opt-in is still accepted and changes nothing; the opt-out searches as typed.
+    words.push(
+        if expand {
+            "--expand-drug-names"
+        } else {
+            "--exact-term"
+        }
+        .into(),
+    );
     words
 }
 
@@ -108,7 +141,7 @@ fn complete() -> Check {
     let (env, stub, no_lookup) = setup(0, json!({}))?;
     let literal = invoke(&env, args(false), 0)?;
     if query(&literal)?.contains("Brand name") {
-        return Err("literal default expanded names".into());
+        return Err("--exact-term expanded names".into());
     }
     let mut words = args(true);
     words.extend(
@@ -191,19 +224,31 @@ fn uncertainty() -> Check {
         return Err("successful name lookup relabelled failed FAERS as an answer".into());
     }
     stub.finish()?;
-    for mode in [1, 2, 3] {
+    for (mode, expected) in [(1, "partial"), (2, "complete"), (3, "partial")] {
         let (env, stub, _) = setup(mode, json!({}))?;
         let reply = invoke(&env, args(true), 0)?;
+        let incomplete = (expected == "partial").then_some("faers");
         if query(&reply)?.contains("Brand name")
             || !reply.to_string().contains("drug-name-search")
-            || mode != 2 && reply.get("status") != Some(&json!("partial"))
+            || reply.get("status") != Some(&json!(expected))
+            || reply
+                .pointer("/incomplete/0/source")
+                .and_then(Value::as_str)
+                != incomplete
+            || mode != 2 && !reply.to_string().contains("\"skipped\"")
         {
             return Err(format!(
-                "uncertain aliases claimed complete expansion: {reply}"
+                "uncertain alias search lost its typed query or reported the wrong status: {reply}"
             ));
         }
         let second = invoke(&env, super::action(&reply, "page")?, 0)?;
-        if second.get("status") != reply.get("status") || query(&second)? != query(&reply)? {
+        if second.get("status") != reply.get("status")
+            || second
+                .pointer("/incomplete/0/source")
+                .and_then(Value::as_str)
+                != incomplete
+            || query(&second)? != query(&reply)?
+        {
             return Err("continuation lost incomplete or ambiguous resolution".into());
         }
         stub.finish()?;
@@ -218,7 +263,7 @@ fn controls() -> Check {
         json!({"disable_sources":["mychem","chembl","openfda-label"]}),
     )?;
     let reply = invoke(&env, args(true), 0)?;
-    if query(&reply)?.contains("Brand name") || reply.get("status") != Some(&json!("partial")) {
+    if query(&reply)?.contains("Brand name") || reply.get("status") != Some(&json!("complete")) {
         return Err("disabled lookup sources silently satisfied expansion".into());
     }
     if stub
@@ -253,7 +298,7 @@ fn bounds() -> Check {
         let reply = invoke(&env, args(true), 0)?;
         if query(&reply)?.len() > 4096
             || mode == 4 && query(&reply)?.contains("Long alias")
-            || mode == 4 && !reply.to_string().contains("Left out 1 additional names")
+            || mode == 4 && !reply.to_string().contains("1 past query size")
             || mode == 5 && !query(&reply)?.contains(r#"Brand \"quoted\" \\name"#)
         {
             return Err(format!(
@@ -279,11 +324,17 @@ fn snapshots(env: &Environment, first: &Value) -> Check {
         .iter()
         .position(|word| word == "--name-snapshot")
         .ok_or("missing name snapshot")?;
+    // A later page typed without its snapshot looks the names up again.
     let mut missing = next.clone();
     missing.drain(index..=index + 1);
-    invoke(env, missing, 2)?;
+    let fresh = invoke(env, missing, 0)?;
+    if query(&fresh)? != query(first)? {
+        return Err(format!(
+            "a page without its snapshot searched other names: {fresh}"
+        ));
+    }
     let mut tampered = next.clone();
-    *tampered.get_mut(index + 1).ok_or("snapshot value")? = "synthetic-missing".into();
+    *tampered.get_mut(index + 1).ok_or("snapshot value")? = "0".repeat(64);
     let reply = invoke(env, tampered, 3)?;
     super::action(&reply, "restart")?;
     for source in ["mychem", "drugcentral"] {
@@ -328,5 +379,47 @@ fn verify_native(requests: &[(String, String)], expression: &str) -> Check {
     if matching < 3 {
         return Err("reports, next page and counts did not share one native expression".into());
     }
+    Ok(())
+}
+
+fn provider_names() -> Check {
+    let (env, stub, _) = setup(9, json!({}))?;
+    let reply = invoke(&env, args(true), 0)?;
+    let text = reply.to_string();
+    if reply.get("status") != Some(&json!("complete"))
+        || !query(&reply)?.contains("Brand name")
+        || UNFIT
+            .iter()
+            .any(|name| query(&reply).is_ok_and(|q| q.contains(name)))
+        || !text.contains("skipped non-ascii: Typed drüg")
+        || !text.contains("skipped markup: Brand&reg;")
+        || !text.contains("skipped component of another product: Typed drug component")
+        || !text.contains("skipped bracketed: Brand (typed drug)")
+    {
+        return Err(format!(
+            "unfit names reached FAERS or went unlisted: {reply}"
+        ));
+    }
+    stub.finish()?;
+    let (env, stub, _) = setup(8, json!({}))?;
+    let reply = invoke(&env, args(true), 0)?;
+    if reply.get("status") != Some(&json!("complete"))
+        || query(&reply)?.contains("Brand name")
+        || reply.pointer("/page/total") != Some(&json!(2))
+        || !reply
+            .to_string()
+            .contains("provider rejected the other names; typed only")
+    {
+        return Err(format!(
+            "refused widening did not fall back to the typed name: {reply}"
+        ));
+    }
+    let second = invoke(&env, super::action(&reply, "page")?, 0)?;
+    if query(&second)? != query(&reply)? || second.pointer("/page/offset") != Some(&json!(1)) {
+        return Err(format!(
+            "continuation lost the typed-name fallback: {second}"
+        ));
+    }
+    stub.finish()?;
     Ok(())
 }

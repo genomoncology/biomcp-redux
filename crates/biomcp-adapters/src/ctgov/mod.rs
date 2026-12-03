@@ -1,5 +1,9 @@
 //! Native registry discovery; no local clinical interpretation or reordering.
 use biomcp_fetch::Input;
+mod alias;
+mod criteria_headings;
+pub use alias::alias_notice;
+pub mod criteria;
 pub mod detail;
 pub mod document;
 mod filters;
@@ -26,6 +30,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     key: KeyUse::None,
     quota: &crate::quotas::CTGOV,
     deadline: Duration::from_secs(15),
+    command_budget: None,
     terms: biomcp_fetch::Terms {
         name: "ClinicalTrials.gov attribution and source processing date; publisher terms",
         url: "https://clinicaltrials.gov/about-site/terms-conditions",
@@ -50,6 +55,10 @@ pub struct SearchPage {
     pub condition_word_mismatch: bool,
     /// Literal gene context in retained source records, without an eligibility assessment.
     pub gene_contexts: Vec<GeneContext>,
+    /// Rows whose returned text writes no exact spelling of a widened change, only its codon.
+    pub codon_only: Vec<biodata::NctId>,
+    /// Codon check failure; `codon_only` then holds the unconfirmed local candidates.
+    pub codon_error: Option<RequestError>,
     /// Exact native total.
     pub total: Option<u64>,
     /// Native count lookup failure while page rows remain usable.
@@ -59,18 +68,21 @@ pub struct SearchPage {
     /// Opaque next page.
     pub next: Option<Text>,
 }
+impl SearchPage {
+    /// A count or codon check failure while the page rows remain usable.
+    pub fn side_error(&self) -> Option<RequestError> {
+        self.count_error.or(self.codon_error)
+    }
+}
 /// Exact parameters; resolved gene text is explicit and attributed to HGNC by the caller.
 pub fn parameters(query: &TrialSearch, gene: Option<&str>) -> BTreeMap<String, String> {
-    name_parameters(query, gene, query.broader_names())
-}
-/// Provider-native name search, preserving every other registry filter.
-pub fn broader_parameters(query: &TrialSearch, gene: Option<&str>) -> BTreeMap<String, String> {
-    name_parameters(query, gene, true)
+    name_parameters(query, gene, query.broader_names(), query.id().copied())
 }
 fn name_parameters(
     query: &TrialSearch,
     gene: Option<&str>,
     broader_names: bool,
+    id: Option<biodata::NctId>,
 ) -> BTreeMap<String, String> {
     let mut p = filters::base_parameters(query);
     for (name, values) in [
@@ -82,34 +94,13 @@ fn name_parameters(
         }
     }
     filters::name_parameters(query, broader_names, &mut p);
-    let mut text = Vec::new();
-    if let Some(value) = query.query() {
-        text.push(value.as_str().to_owned());
-    }
-    if let Some(value) = query.variant() {
-        text.push(value.as_str().to_owned());
-    }
-    if let Some(value) = gene {
-        text.push(value.to_owned());
-    }
-    if !query.keyword().is_empty() {
-        let keywords = if text.is_empty() {
-            alternatives(query.keyword())
-        } else {
-            for value in &mut text {
-                *value = format!("({value})");
-            }
-            format!("({})", alternatives(query.keyword()))
-        };
-        text.push(keywords);
-    }
-    if !text.is_empty() {
-        p.insert("query.term".into(), text.join(" AND "));
+    if let Some(term) = filters::search_term(query, gene) {
+        p.insert("query.term".into(), term);
     }
     if let Some(status) = query.status() {
         p.insert("filter.overallStatus".into(), status.as_str().to_owned());
     }
-    let advanced = filters::advanced(query, broader_names);
+    let advanced = filters::advanced(query, broader_names, id, query.sponsor().map(Text::as_str));
     if !advanced.is_empty() {
         p.insert("filter.advanced".into(), advanced);
     }
@@ -150,15 +141,17 @@ pub fn search(
     conditions: &[Text],
     countries: &[Box<str>],
 ) -> Result<SearchPage, RequestError> {
-    search_with_gene(leg, params, conditions, countries, None)
+    search_page(leg, params, conditions, countries, None, &[], None)
 }
 
-pub(super) fn search_with_gene(
+pub(super) fn search_page(
     leg: &Leg<'_>,
     params: &BTreeMap<String, String>,
     conditions: &[Text],
     countries: &[Box<str>],
     gene: Option<&str>,
+    exact: &[String],
+    arms_for: Option<&Text>,
 ) -> Result<SearchPage, RequestError> {
     let raw = fetch_page(leg, params)?;
     if !countries.is_empty()
@@ -189,6 +182,16 @@ pub(super) fn search_with_gene(
         count_request = Some(count);
     }
     let (condition_word_mismatch, gene_contexts) = raw.search_contexts(conditions, gene);
+    // Without the gene's protocol text in the reply, no row can be checked.
+    let (codon_only, codon_error) = if gene.is_some() && !exact.is_empty() {
+        let candidates = raw.codon_only(exact);
+        match search_query::confirm_codon_only(leg, exact, candidates.clone()) {
+            Ok(rows) => (rows, None),
+            Err(error) => (candidates, Some(error)),
+        }
+    } else {
+        (Vec::new(), None)
+    };
     let received = raw.studies.as_ref().map_or(0, |rows| rows.len() as u32);
     let mut rejected = Vec::new();
     let mut refusals = crate::Refusal::None;
@@ -197,7 +200,7 @@ pub(super) fn search_with_gene(
         .unwrap_or_default()
         .into_iter()
         .filter_map(|row| match row.value() {
-            Some(row) => Some(row.protocol_section.header()),
+            Some(row) => Some(row.header(arms_for)),
             None => {
                 refusals = crate::Refusal::Refused;
                 rejected.push(crate::mapped::problem(SPEC.source, None, "nctId"));
@@ -220,6 +223,8 @@ pub(super) fn search_with_gene(
         problems: rejected,
         condition_word_mismatch,
         gene_contexts,
+        codon_only,
+        codon_error,
         items,
         total,
         count_error,
@@ -259,7 +264,12 @@ fn alternatives(values: &[Text]) -> String {
 }
 
 mod search_query;
-pub use search_query::{name_fits, search_query};
+pub use search_query::{name_fits, search_query, text_search_notice};
+mod sponsor_names;
+pub use sponsor_names::sponsor_notice;
+mod site_count;
+pub use site_count::site_count;
+mod skip;
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;

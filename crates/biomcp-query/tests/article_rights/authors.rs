@@ -1,5 +1,6 @@
 use super::{hosted, record, replay};
 use biomcp_fetch::Fetch;
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{AuthorPapersQuery, ReplyData, Request, SourceNotice, Use};
 use std::time::Duration;
 
@@ -10,10 +11,12 @@ fn run(fetch: &Fetch, query: AuthorPapersQuery) -> biomcp_query::Outcome {
     biomcp_query::run(
         &biomcp_query::Ctx {
             fetch,
-            budget: Duration::from_secs(20),
+            budget: machine_wait(Duration::from_secs(20)),
             fresh: false,
             ncbi_email: None,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+            label_bytes: biomcp_query::LABEL_BYTES,
+            fit_deadline: biomcp_query::FIT_DEADLINE,
         },
         &Request::AuthorPapers(query),
     )

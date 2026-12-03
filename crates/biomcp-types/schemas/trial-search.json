@@ -33,6 +33,14 @@
       "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
       "type": "string"
     },
+    "SponsorRole": {
+      "description": "Sponsor roles a sponsor name may match.",
+      "enum": [
+        "lead",
+        "any"
+      ],
+      "type": "string"
+    },
     "SponsorType": {
       "description": "Registry funding category facet.",
       "enum": [
@@ -194,22 +202,30 @@
   "additionalProperties": false,
   "description": "Search ClinicalTrials.gov or keyed NCI with native counts. NCI --facility matches exact organization names; a listed site is not necessarily enrolling.",
   "properties": {
+    "acronym": {
+      "$ref": "#/$defs/Text",
+      "description": "Acronym.\nClinicalTrials.gov only: search the registry acronym field."
+    },
     "age": {
       "description": "Age in years.\nClinicalTrials.gov only; unstated source bounds count as no limit.",
       "format": "uint32",
       "minimum": 0,
       "type": "integer"
     },
+    "arms_for": {
+      "$ref": "#/$defs/Text",
+      "description": "Arms.\nClinicalTrials.gov only. Exact intervention name or alias, ignoring case."
+    },
     "biomarker_code": {
       "$ref": "#/$defs/NcitId",
-      "description": "NCI NCIt code.\nExact NCIt biomarker concept listed by NCI in trial criteria; NCI source only. This listing does not establish biomarker positivity or patient eligibility."
+      "description": "NCIt code.\nNCI only: exact biomarker in trial criteria such as C96022 (CD274 Gene, PD-L1). Does not establish positivity or eligibility."
     },
     "biomarker_use": {
       "$ref": "#/$defs/NciBiomarkerUse",
       "description": "NCI criterion; help search trial\nNCI criterion.\nFilter by NCI's native inclusion or exclusion criterion. Check each result's biomarker entry and reported problems."
     },
     "condition": {
-      "description": "Disease; NCI needs NCIt.\nConditions joined with OR. NCI needs NCIt codes such as C3224; use --condition-id for MONDO or DOID identifiers.",
+      "description": "Disease; NCI needs NCIt.\nConditions joined with OR. NCI needs NCIt codes such as C3224 (melanoma); use --condition-id for MONDO or DOID identifiers.",
       "items": {
         "$ref": "#/$defs/Text"
       },
@@ -218,7 +234,7 @@
     },
     "condition_id": {
       "$ref": "#/$defs/Curie",
-      "description": "MONDO/DOID/NCIT:C.\nExact MONDO or DOID CURIE resolved by MyDisease; NCI also accepts explicit NCIT:C codes."
+      "description": "Condition ID.\nMyDisease resolves exact MONDO or DOID CURIEs. NCI also takes codes such as NCIT:C3224 (melanoma)."
     },
     "count_only": {
       "description": "Total.\nSource total only; no returned study rows.",
@@ -462,18 +478,18 @@
     },
     "criteria": {
       "$ref": "#/$defs/Text",
-      "description": "Criteria text.\nClinicalTrials.gov only: search exact registry eligibility text for discovery; no eligibility judgment."
+      "description": "Criteria text.\nClinicalTrials.gov only: search registry eligibility text with other variant spellings; no eligibility judgment."
     },
     "distance": {
       "$ref": "#/$defs/Text",
-      "description": "Radius, mi or km.\nClinicalTrials.gov only: source distance with explicit mi or km units."
+      "description": "Radius.\nClinicalTrials.gov only: supply units (mi or km)."
     },
     "exact_condition": {
-      "description": "Exact condition.\nAsk ClinicalTrials.gov to restrict matching to the registered condition phrase; its support is partial.",
+      "description": "Exact condition.\nClinicalTrials.gov matches registered condition phrases case-sensitively. Support is partial.",
       "type": "boolean"
     },
     "exact_term": {
-      "description": "Search typed treatment terms without resolving their other names.",
+      "description": "Exact terms.\nSearch typed drug names and variant text as written, without other names or spellings.",
       "type": "boolean"
     },
     "facility": {
@@ -485,15 +501,15 @@
       "description": "Gene symbol/ID.\nClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment."
     },
     "has_results": {
-      "description": "Posted results.\nClinicalTrials.gov only: require posted source results.",
+      "description": "Posted results.\nClinicalTrials.gov only: require posted source results. Each row carries has_results.",
       "type": "boolean"
     },
     "id": {
       "$ref": "#/$defs/NctId",
-      "description": "NCT identifier.\nClinicalTrials.gov only: exact NCT identity in a conjunction with other filters."
+      "description": "NCT ID.\nClinicalTrials.gov only: exact ID, combined with other filters."
     },
     "intervention": {
-      "description": "Treatment terms; OR.\nIntervention alternatives joined with OR; supported by ClinicalTrials.gov.",
+      "description": "Intervention.\nClinicalTrials.gov only: repeat to join alternatives with OR.",
       "items": {
         "$ref": "#/$defs/Text"
       },
@@ -510,7 +526,7 @@
     },
     "lat": {
       "$ref": "#/$defs/Text",
-      "description": "Latitude degrees.\nClinicalTrials.gov only: radius center latitude in degrees."
+      "description": "Latitude.\nClinicalTrials.gov only: radius center latitude in degrees."
     },
     "limit": {
       "default": 10,
@@ -522,31 +538,39 @@
     },
     "lon": {
       "$ref": "#/$defs/Text",
-      "description": "Longitude degrees.\nClinicalTrials.gov only: radius center longitude in degrees."
+      "description": "Longitude.\nClinicalTrials.gov only: radius center longitude in degrees."
     },
     "next_page": {
       "$ref": "#/$defs/Text",
       "description": "Page token.\nClinicalTrials.gov: follow the returned token, selectors and offset unchanged; unbound tokens need a fresh first page."
     },
+    "official_title": {
+      "$ref": "#/$defs/Text",
+      "description": "Official title text.\nClinicalTrials.gov only: search the registry official title field."
+    },
     "offset": {
       "default": 0,
-      "description": "Page offset.\nZero-based offset of the first row in this continuation page.",
+      "description": "Rows to skip.\nZero-based first row. ClinicalTrials.gov reaches at most 5000 by offset, reading the live registry each time; --next-page goes deeper and keeps pages consistent.",
       "format": "uint32",
       "minimum": 0,
       "type": "integer"
     },
     "phase": {
       "$ref": "#/$defs/TrialPhaseFilter",
-      "description": "Native phase; help search trial\nNative phase.\nExact source phase. ClinicalTrials.gov: 1, 2, 3, 4, early-1, not-applicable, 1/2, 2/3. NCI: NA, 0, I, I_II, II, II_III, III, IV."
+      "description": "Native phase; help search trial\nNative phase.\nClinicalTrials.gov: 1–4, early-1, not-applicable, 1/2, 2/3 or PHASE3-style labels. 1–3 include combined phases. NCI: NA, 0, I, I_II, II, II_III, III, IV."
     },
     "query": {
       "$ref": "#/$defs/Text",
-      "description": "Trial text.\nGeneral registry discovery text.",
+      "description": "Trial text.\nClinicalTrials.gov general text. Total counts its matches. Use --acronym or --official-title to search those fields.",
       "x-positional": 0
     },
     "sex": {
       "$ref": "#/$defs/TrialSex",
-      "description": "ClinicalTrials.gov only: registry sex facet; help search trial\nClinicalTrials.gov only: registry sex facet."
+      "description": "Sex; help search trial\nSex.\nClinicalTrials.gov only: registry sex facet."
+    },
+    "site_count": {
+      "description": "Site count.\nClinicalTrials.gov only: instead of rows, the --limit facilities in the most matched trials, read over every page; names counted as registered, never merged.",
+      "type": "boolean"
     },
     "source": {
       "$ref": "#/$defs/TrialSource",
@@ -554,7 +578,11 @@
     },
     "sponsor": {
       "$ref": "#/$defs/Text",
-      "description": "Sponsor.\nClinicalTrials.gov only: sponsor name; broadens after zero exact matches. Use --sponsor-type for the funding category."
+      "description": "Sponsor.\nClinicalTrials.gov only. Lead name by default. Zero hits broaden. Rare lead matches may suggest a spelling."
+    },
+    "sponsor_role": {
+      "$ref": "#/$defs/SponsorRole",
+      "description": "Sponsor role; help search trial\nSponsor role.\nClinicalTrials.gov only: lead (default) or any, which adds collaborators; needs --sponsor."
     },
     "sponsor_type": {
       "$ref": "#/$defs/SponsorType",
@@ -578,7 +606,11 @@
     },
     "variant": {
       "$ref": "#/$defs/Text",
-      "description": "Variant text.\nClinicalTrials.gov only: literal variant text for registry discovery; no eligibility judgment."
+      "description": "Variant text.\nClinicalTrials.gov only: general text or criteria, with other spellings, and the codon with --gene; no eligibility judgment."
+    },
+    "why_stopped": {
+      "$ref": "#/$defs/Text",
+      "description": "Stop words.\nClinicalTrials.gov only: keep trials whose registry stop reason contains every word. Each row carries why_stopped."
     }
   },
   "title": "TrialSearch",

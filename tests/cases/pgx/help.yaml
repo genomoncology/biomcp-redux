@@ -1,7 +1,7 @@
 {
   "live_check": "local-only command help, validation or stored-state behavior; no recorded source replies",
   "feature": "cpic-pgx",
-  "story": "PGx help lists source-scoped selectors, sections and two parsed executable examples without calculating phenotype, phase or dose.",
+  "story": "PGx help lists source-specific search selectors and clinical annotation filters.",
   "steps": [
     {
       "run": [
@@ -18,23 +18,26 @@
         "/result/commands/0/examples": {
           "count": 1
         },
-        "/result/commands/0/description": "Search pharmacogenomic gene and drug pairs. Sources: cpic.",
+        "/result/commands/0/description": "Search CPIC pairs or ClinPGx clinical annotations. Sources: clinpgx, cpic.\nChoices ignore case. Replies use listed spelling.\nPaging: --limit and --offset.\n--fields a,b or a.b selects source row fields and keeps IDs (MCP: fields).",
         "/result/commands/0/arguments/*/name": {
           "includes_all_of": [
             "--gene",
             "--source",
             "--cpic-level",
             "--limit",
-            "--offset"
+            "--offset",
+            "--drug",
+            "--variant"
           ]
         },
-        "/result/commands/0/arguments/4/name": "--source",
-        "/result/commands/0/arguments/4/choices": [
-          "cpic"
+        "/result/commands/0/arguments/5/name": "--source",
+        "/result/commands/0/arguments/5/choices": [
+          "cpic",
+          "clinpgx"
         ]
       },
-      "max_bytes": 1850,
-      "max_tokens": 463
+      "max_bytes": 1777,
+      "max_tokens": 446
     },
     {
       "run": [
@@ -51,7 +54,7 @@
         "/result/commands/0/examples": {
           "count": 1
         },
-        "/result/commands/0/description": "Get pharmacogenomic evidence and source sections. Sources: clinpgx, cpic.",
+        "/result/commands/0/description": "Get pharmacogenomic evidence and source sections. Sources: clinpgx, cpic.\nChoices ignore case. Replies use listed spelling.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.\n--fields a,b keeps only those columns of a named section's rows; a.b names a value inside one.",
         "/result/commands/0/arguments/*/name": {
           "includes_all_of": [
             "--gene",
@@ -60,10 +63,13 @@
             "--diplotype",
             "--kind",
             "--drug-id",
+            "--phenotype",
             "--annotation-id",
             "--section-limit",
             "--section-offset",
-            "--snapshot"
+            "--snapshot",
+            "--drug",
+            "--level"
           ]
         },
         "/result/commands/0/sections/*/word": [
@@ -72,14 +78,14 @@
           "diplotype",
           "annotations"
         ],
-        "/result/commands/0/arguments/9/name": "--source",
-        "/result/commands/0/arguments/9/choices": [
+        "/result/commands/0/arguments/12/name": "--source",
+        "/result/commands/0/arguments/12/choices": [
           "cpic",
           "clinpgx"
         ]
       },
-      "max_bytes": 4242
+      "max_bytes": 3835
     }
   ],
-  "verified": "Help limits are refreshed by scripts/refresh_help_cases.py from complete offline CLI stdout."
+  "verified": "scripts/refresh_help_cases.py reports complete offline CLI stdout sizes for review."
 }

@@ -8,15 +8,17 @@ use biomcp_adapters::{europepmc, jats, pmc_oa, pubmed};
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::ArticleInput;
 use biomcp_types::{
-    ArticleText, ArticleTextResult, PageInfo, Reason, ReplyData, Request, Section, Source,
-    StepKind, TextContent, TextHit,
+    ArticleGet, ArticleResolution, ArticleText, ArticleTextResult, Reason, ReplyData, Request,
+    Section, Source, Status, StepKind, TextContent, TextHit,
 };
 /// Read a bounded part or find page through the same transport and command budget.
 pub(crate) fn read(cx: &Ctx<'_>, query: &ArticleText) -> Outcome {
     match query.clone().into_request() {
         Request::GetArticle(card) => super::get::get(cx, &card),
         Request::ArticleText(reader) => download(cx, &reader, false).out,
-        _ => crate::status::ready(ReplyData::Usage(biomcp_types::UsageError::arguments())),
+        _ => crate::status::ready(ReplyData::Usage(biomcp_types::UsageError::argument(
+            "input".into(),
+        ))),
     }
 }
 /// Obtain the whole document for an explicit binary-owned save.
@@ -28,48 +30,84 @@ pub fn download(cx: &Ctx<'_>, query: &ArticleText, allow: bool) -> super::save::
         (ArticleTextResult {
             text_withheld: None,
             pmcid: None,
-            content: Section::NotApplicable,
+            content: if matches!(query.input(), ArticleInput::Pmid(_)) {
+                Section::unavailable(Source::PmcOa, Reason::NotOpen)
+            } else {
+                Section::NotApplicable
+            },
         })
         .with_query(query.clone()),
     );
     let Ok(selection) = super::protein_change::Selection::new(query.find(), query.variant()) else {
-        out.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError);
+        let option = if query.variant().is_some() {
+            "--variant"
+        } else {
+            "--find"
+        };
+        out.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError(option));
         return super::save::Download { out, file: None };
     };
-    let result = execute(cx, query, &selection, &mut deadline, &mut out, &mut save);
-    command.finish(deadline.remaining());
+    let mut card = None;
+    let result = execute(
+        cx,
+        query,
+        &selection,
+        &mut deadline,
+        &mut out,
+        &mut save,
+        &mut card,
+    );
     if let Err(error) = result {
-        out.local = out.local.or(status::local(error));
-        crate::status::item(&mut out, false, true, false);
-        if let ReplyData::ArticleTextResult {
-            body: Some(body), ..
-        } = &mut out.body
-        {
-            let default_source = if matches!(query.input(), ArticleInput::EuropePmc(_)) {
-                Source::EuropePmc
-            } else {
-                Source::PmcOa
-            };
-            let source = match error {
-                RequestError::Source(e) => e.source,
-                _ => default_source,
-            };
-            let reason = crate::status::reason(error).unwrap_or(Reason::Unavailable);
-            body.content = Section::unavailable(source, reason);
-        }
-        out.next.push(crate::next::Step::run(
-            StepKind::Fresh,
-            &super::next::text_sources(query.input()),
-            Request::ArticleText(query.clone()),
-            true,
-        ));
+        download_error(query, error, &mut out);
     }
+    if query.is_default_pmid()
+        && matches!(&out.body, ReplyData::ArticleTextResult { body: Some(body), .. }
+            if matches!(body.content, Section::Unavailable { reason: Reason::NotOpen, .. }))
+    {
+        let (request, card) =
+            card.unwrap_or_else(|| super::get::text_card(cx, query.input(), &mut deadline));
+        out = super::get::closed_card(&request, card, out);
+    } else if let Some((_, card)) = card {
+        let partial = card.status() == Status::Partial;
+        super::get::carry(&mut out, card);
+        if out.status() == Status::Complete {
+            status::item(&mut out, true, false, partial);
+        }
+    }
+    command.finish(deadline.remaining());
     super::next::text(query, &mut out);
     super::save::Download {
         out,
         file: save.file,
     }
 }
+fn download_error(query: &ArticleText, error: RequestError, out: &mut Outcome) {
+    out.local = out.local.or(status::local(error));
+    crate::status::item(out, false, true, false);
+    if let ReplyData::ArticleTextResult {
+        body: Some(body), ..
+    } = &mut out.body
+    {
+        let default_source = if matches!(query.input(), ArticleInput::EuropePmc(_)) {
+            Source::EuropePmc
+        } else {
+            Source::PmcOa
+        };
+        let source = match error {
+            RequestError::Source(e) => e.source,
+            _ => default_source,
+        };
+        let reason = crate::status::reason(error).unwrap_or(Reason::Unavailable);
+        body.content = Section::unavailable(source, reason);
+    }
+    out.next.push(crate::next::Step::run(
+        StepKind::Fresh,
+        &super::next::text_sources(query.input()),
+        Request::ArticleText(query.clone()),
+        true,
+    ));
+}
+
 pub(super) fn resolve<'a>(
     cx: &Ctx<'a>,
     input: &ArticleInput,
@@ -118,13 +156,46 @@ fn execute<'a>(
     deadline: &mut Deadline<'a>,
     out: &mut Outcome,
     save: &mut super::save::State,
+    card: &mut Option<(ArticleGet, Outcome)>,
 ) -> Result<(), RequestError> {
     if let ArticleInput::EuropePmc(id) = query.input() {
         return preprint(cx, query, selection, id, deadline, out, save);
     }
-    let Some(id) = resolve(cx, query.input(), deadline, out)? else {
+    let mut id = resolve(cx, query.input(), deadline, out)?;
+    if id.is_none() && query.is_default_pmid() {
+        let detail = super::get::text_card(cx, query.input(), deadline);
+        if let ReplyData::ArticleCards {
+            body: Some(cards), ..
+        } = &detail.1.body
+        {
+            id = cards.items.iter().find_map(|item| match &item.answer {
+                Some(ArticleResolution::Resolved { card, .. }) => card.pmcid,
+                _ => None,
+            });
+        }
+        *card = Some(detail);
+    }
+    let Some(id) = id else {
+        if matches!(query.input(), ArticleInput::Pmid(_)) {
+            let mut source =
+                biomcp_adapters::registry::outcome(Source::PmcOa, biomcp_types::SourceStatus::Ok);
+            pmc_oa::no_open_copy(&mut source, true);
+            out.sources.push(source);
+        }
         return Ok(());
     };
+    read_pmc(cx, query, selection, id, deadline, out, save)
+}
+
+fn read_pmc<'a>(
+    cx: &Ctx<'a>,
+    query: &ArticleText,
+    selection: &super::protein_change::Selection,
+    id: Pmcid,
+    deadline: &mut Deadline<'a>,
+    out: &mut Outcome,
+    save: &mut super::save::State,
+) -> Result<(), RequestError> {
     let leg = cx.fetch.leg(&pmc_oa::SPEC, *deadline).fresh(cx.fresh);
     let started = leg.remaining();
     let pmid = match query.input() {
@@ -137,11 +208,7 @@ fn execute<'a>(
         mapped.value
     });
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
-    let source = status::source(Source::PmcOa, leg.finish(), result.as_ref().err().copied());
-    if source.state == biomcp_types::SourceState::Stale {
-        crate::status::item(out, true, false, true);
-    }
-    out.sources.push(source);
+    observe_pmc(out, leg.finish(), &result);
     if matches!(result, Err(RequestError::Source(error)) if error.reason == Reason::Disabled) {
         out.body = (ArticleTextResult {
             text_withheld: Some(biomcp_adapters::article_rights::text_withheld(
@@ -197,6 +264,24 @@ fn execute<'a>(
     .with_query(query.clone());
     Ok(())
 }
+fn observe_pmc(
+    out: &mut Outcome,
+    report: biomcp_fetch::LegReport,
+    result: &Result<Option<pmc_oa::Document>, RequestError>,
+) {
+    let mut source = status::source(Source::PmcOa, report, result.as_ref().err().copied());
+    if matches!(result, Ok(None)) {
+        pmc_oa::no_open_copy(&mut source, true);
+        if source.state != biomcp_types::SourceState::Stale {
+            crate::status::item(out, false, false, false);
+        }
+    }
+    if source.state == biomcp_types::SourceState::Stale {
+        crate::status::item(out, true, false, true);
+    }
+    out.sources.push(source);
+}
+
 fn select(
     query: &ArticleText,
     selection: &super::protein_change::Selection,
@@ -276,7 +361,7 @@ fn position_error(query: &ArticleText, document: &pmc_oa::Document) -> biomcp_ty
                 .unwrap_or(0),
         }
     } else {
-        biomcp_types::UsageError::TextPositionError
+        biomcp_types::UsageError::TextPositionError("--offset")
     }
 }
 
@@ -291,35 +376,25 @@ fn find(
         .body
         .rows
         .iter()
-        .map(|r| {
-            needles
-                .iter()
-                .any(|needle| r.plain.to_lowercase().contains(needle))
-        })
+        .map(|r| crate::text_find::contains(&r.plain, &needles))
         .collect();
     let hits = matches(document, &matching);
-    let offset = usize::try_from(query.offset()).ok()?;
-    if offset > hits.len() {
-        return None;
-    }
-    let mut page = Vec::new();
-    let mut size = 0;
-    for (part, path, row) in hits.iter().skip(offset).take(25) {
-        let bytes = jats::escaped_bytes(row) + serde_json::to_vec(path).ok()?.len() + 128;
-        if !page.is_empty() && size + bytes > jats::TEXT_BYTES {
-            break;
-        }
-        size += bytes;
-        page.push(TextHit {
-            part: *part,
-            markdown: biodata::Markdown::new(row).ok()?,
-            heading_path: path.clone(),
-        });
-    }
-    let returned = u32::try_from(page.len()).ok()?;
-    let total = u64::try_from(hits.len()).ok()?;
-    let following = query.offset().checked_add(returned)?;
-    if returned > 0 && u64::from(following) < total {
+    let found =
+        crate::text_find::page(&hits, query.offset(), jats::TEXT_BYTES, |(_, path, row)| {
+            Some(jats::escaped_bytes(row) + serde_json::to_vec(path).ok()?.len() + 128)
+        })?;
+    let page = found
+        .hits
+        .iter()
+        .map(|(part, path, row)| {
+            Some(TextHit {
+                part: *part,
+                markdown: biodata::Markdown::new(row).ok()?,
+                heading_path: path.clone(),
+            })
+        })
+        .collect::<Option<Vec<_>>>()?;
+    if let Some(following) = found.following {
         out.next.push(crate::next::Step::run(
             StepKind::Page,
             &super::next::text_sources(query.input()),
@@ -327,13 +402,7 @@ fn find(
             false,
         ));
     }
-    out.page = Some(PageInfo {
-        offset: query.offset(),
-        returned,
-        total,
-        pool: None,
-        truncated: None,
-    });
+    out.page = Some(found.info);
     Some(page.into())
 }
 

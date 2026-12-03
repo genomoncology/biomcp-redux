@@ -2,7 +2,43 @@
 use biomcp_query::Action;
 use biomcp_types::{ErrorMessage, Request, UsageError};
 
+/// Stdio uses the local saved-work file. HTTP requires a configured account folder.
+pub(crate) fn saved_tool_enabled(globals: &crate::grammar::Globals, http: bool) -> bool {
+    !http || globals.saved_folder.is_some()
+}
+
+pub(crate) fn saved_refusal(
+    context: super::Context<'_>,
+    args: &[std::ffi::OsString],
+    http: bool,
+) -> Option<UsageError> {
+    if crate::grammar::command_words(context.root, args).next() != Some("saved") {
+        return None;
+    }
+    let typed = crate::config::mcp_tool_mode(context.globals, context.settings)
+        == crate::config::ToolMode::Typed;
+    // A hosted caller's command line keeps different saved work, so it is no route there.
+    let message = if typed && saved_tool_enabled(context.globals, http) {
+        ErrorMessage::McpSaved
+    } else if context.globals.hosted {
+        ErrorMessage::McpHosted
+    } else {
+        ErrorMessage::McpSavedCli
+    };
+    Some(UsageError::McpUnavailable(message))
+}
+
 pub(crate) fn refusal(parsed: &crate::grammar::Parsed, http: bool) -> Option<UsageError> {
+    if let Some(command) = &parsed.housekeeping {
+        use crate::housekeeping::Command;
+        let message = match command {
+            Command::Version { .. } => ErrorMessage::McpVersion,
+            Command::Skill(_) => ErrorMessage::McpSkill,
+            Command::McpConfig { .. } => ErrorMessage::McpConfig,
+            Command::SourceList => ErrorMessage::McpSourceList,
+        };
+        return Some(UsageError::McpUnavailable(message));
+    }
     let globals = &parsed.globals;
     let action = parsed.action.as_ref();
     if globals.hosted
@@ -14,6 +50,9 @@ pub(crate) fn refusal(parsed: &crate::grammar::Parsed, http: bool) -> Option<Usa
         return Some(UsageError::McpUnavailable(ErrorMessage::McpKey));
     }
     let action = action?;
+    if matches!(action, Action::SyncPurpleBookFile { .. }) {
+        return Some(UsageError::McpUnavailable(ErrorMessage::McpSync));
+    }
     if http {
         let command = match action {
             Action::Sync { .. } => Some(ErrorMessage::McpSync),
@@ -24,12 +63,23 @@ pub(crate) fn refusal(parsed: &crate::grammar::Parsed, http: bool) -> Option<Usa
             return Some(UsageError::McpUnavailable(command));
         }
         if globals.fresh {
-            return Some(UsageError::arguments());
+            return Some(UsageError::argument("--fresh".into()));
+        }
+        // Refuse original-byte saves before asking a source. Article text and supplement
+        // save refusals still include their resolved source links.
+        if let Action::Run { request, .. } = action
+            && (must_save(request)
+                || matches!(request, Request::TrialDocument(query) if query.save.is_some()))
+        {
+            return Some(UsageError::argument("--save".into()));
         }
     }
     match action {
-        Action::Run { request, .. } if replaces(request) || hidden_save(request) => {
-            Some(UsageError::arguments())
+        Action::Run { request, .. } if replaces(request) => {
+            Some(UsageError::argument("--replace".into()))
+        }
+        Action::Run { request, .. } if hidden_save(request) => {
+            Some(UsageError::argument("--save".into()))
         }
         _ => None,
     }
@@ -51,21 +101,25 @@ fn replaces(request: &Request) -> bool {
 }
 
 fn saves(request: &Request) -> bool {
-    let mandatory = crate::schema::find(request.schema())
-        .and_then(|text| serde_json::from_str::<serde_json::Value>(text).ok())
-        .is_some_and(|schema| always_refused(&schema, true));
-    mandatory
+    must_save(request)
         || match request {
             Request::ArticleText(query) => query.save().is_some(),
             Request::ArticleSupplement(query) => query.save().is_some(),
+            Request::TrialDocument(query) => query.save.is_some(),
             _ => false,
         }
+}
+
+fn must_save(request: &Request) -> bool {
+    crate::schema::find(request.schema())
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(text).ok())
+        .is_some_and(|schema| always_refused(&schema, true))
 }
 
 fn hidden_save(request: &Request) -> bool {
     let destination = match request {
         Request::ArticlePdf(query) => Some(&query.save),
-        Request::TrialDocument(query) => Some(&query.save),
+        Request::TrialDocument(query) => query.save.as_ref(),
         Request::ArticleText(query) => query.save(),
         Request::ArticleSupplement(query) => query.save(),
         _ => None,

@@ -1,29 +1,10 @@
-use super::DrugSource;
+//! Checked drug reads and their selectors.
+use super::query_validation::{validate_civic, validate_sections};
 use super::source::{civic_id, inferred_source};
+use super::{DrugSection, DrugSource, label_find};
 use crate::{CivicClaimKind, QueryInvalid};
 use biodata::{DrugId, Text};
 use serde::{Deserialize, Serialize};
-biodata::canonical_enum! {
-    /// Explicit drug disclosures; identity cards never expand into these sections.
-    DrugSection, SourceUnknown {
-        /// All native identity cross-references and product links, mechanically paged.
-        Xrefs => "xrefs",
-        /// Native target and mechanism relations.
-        Targets => "targets",
-        /// Native indication wording.
-        Indications => "indications",
-        /// Native CIViC therapy evidence and profile context.
-        Civic => "civic",
-        /// One exact native label heading.
-        Label => "label",
-        /// Native application and product history rows.
-        Approvals => "approvals",
-        /// Source-scoped regulator events.
-        Regulatory => "regulatory",
-        /// Native DDInter partner rows and levels; five rows per default page, with explicit section limits preserved.
-        Interactions => "interactions",
-    }
-}
 /// Retrieve a native ID or a complete source name.
 /// Brands rank first; Drugs@FDA then prefers original applications and earliest approval, otherwise source search order.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -33,162 +14,164 @@ pub struct DrugGet {
     fields: GetFields,
     #[serde(skip)]
     native_id: NativeDrugId,
+    #[serde(skip)]
+    implicit_source: bool,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum NativeDrugId {
     Recall(biodata::DrugRecallNumber),
     Civic(std::num::NonZeroU32),
     Other,
+    NameOrKey,
     Name,
+    LabelBatch(Box<[DrugId]>),
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-struct GetFields {
+pub(super) struct GetFields {
     /// Published source-native identifier or complete brand or generic name.
     #[cfg_attr(feature = "schema", schemars(extend("x-positional" = 0)))]
     input: Text,
     /// Source inferred from an unambiguous requested section; otherwise MyChem.
     #[serde(default, deserialize_with = "selected_source")]
     #[cfg_attr(feature = "schema", schemars(with = "DrugSource", extend("default" = "mychem")))]
-    source: Option<DrugSource>,
-    /// One named disclosure per call for every source; empty means identity only.
+    pub(super) source: Option<DrugSource>,
+    /// Named disclosures of the selected source, each its own part of one reply; empty means identity only.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     #[cfg_attr(feature = "schema", schemars(title = "Source sections.", extend("x-positional" = 1)))]
-    section: Box<[DrugSection]>,
-    /// Named section page size, refused on an identity-only card.
+    pub(super) section: Box<[DrugSection]>,
+    /// Page size. History: up to 10 PDFs. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines, CIViC claims. Else 50.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 50)))]
-    section_limit: Option<u32>,
-    /// Named section continuation, refused on an identity-only card.
+    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = crate::HELD_PAGE_MAX)))]
+    pub(super) section_limit: Option<u32>,
+    /// Zero-based section offset. History needs --every-version or --limit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    section_offset: Option<u32>,
-    #[doc = "Exact openFDA SPL field.\nExact published openFDA SPL section field, including table fields. Omit it to list names."]
+    pub(super) section_offset: Option<u32>,
+    /// SPL field or section number.
+    /// Comma-separated. Omit to list fields.
+    /// Current subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.
+    /// warnings_and_precautions reads warnings_and_cautions.
+    /// For Drugs@FDA history: boxed_warning, indications_and_usage, contraindications,
+    /// warnings_and_cautions, adverse_reactions, drug_interactions or use_in_specific_populations.
+    /// Only with section label or label-history.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    label_section: Option<Text>,
-    #[doc = "FDA product number.\nExplicit native application product number, only for approvals."]
+    #[cfg_attr(feature = "schema", schemars(extend("x-comma-separated" = true)))]
+    pub(super) label_section: Option<Text>,
+    /// Application product number. Only with --source drugsfda. Only with section approvals.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    product_number: Option<Text>,
-    #[doc = "FDA letter document ID.\nExact native Drugs@FDA approval letter document ID. Text is bounded to 25 MiB, 100 pages"]
-    /// and 6144 escaped bytes per fragment. No-text scans are explicit.
+    pub(super) product_number: Option<Text>,
+    /// From YYYY[-MM[-DD]], inclusive. Approvals or label-history.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    document_id: Option<Text>,
-    /// Selected native CIViC molecular profile for a drug-scoped claim stream.
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
+    pub(super) decision_from: Option<biodata::PartialDate>,
+    /// To YYYY[-MM[-DD]], inclusive. Approvals or label-history.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Drugsfda)))]
+    pub(super) decision_to: Option<biodata::PartialDate>,
+    /// Exact approval letter ID. Limits: 25 MiB, 100 pages and 6144 escaped bytes per fragment. Reports scans without text.
+    /// Only with --source drugsfda. Only with section approvals.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) document_id: Option<Text>,
+    /// CIViC profile. Selects a molecular profile for this drug. Only with --source civic.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 2147483647)))]
-    civic_profile: Option<u64>,
-    #[doc = "CIViC collection.\nIndependent native evidence or assertion collection within the selected profile."]
+    pub(super) civic_profile: Option<u64>,
+    /// CIViC collection. Evidence or assertions in this profile. Only with --source civic.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    civic_kind: Option<CivicClaimKind>,
-    #[doc = "CIViC continuation.\nNative continuation cursor for that exact drug, profile and claim collection."]
+    pub(super) civic_kind: Option<CivicClaimKind>,
+    /// CIViC cursor. Continue this drug, profile and collection. Only with --source civic.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    civic_cursor: Option<Text>,
+    pub(super) civic_cursor: Option<Text>,
     #[serde(flatten)]
-    evidence_filter: crate::CivicEvidenceFilter,
+    pub(super) evidence_filter: crate::CivicEvidenceFilter,
+    /// Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.
+    /// Label: search all fields if no section. Two excerpts per section, up to five named sections and five SPL sets.
+    /// Only with section label or label-history.
+    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
+    #[cfg_attr(feature = "schema", schemars(length(max = 5)))]
+    pub(super) find: Box<[Text]>,
+    /// Read every version. In order up to the limit, instead of halving. Only with section label-history.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(super) every_version: bool,
+    /// Interaction partner. Keep pairs matching a DDInter ID or full name (any case). Retry missing names with aliases.
+    /// Only with section interactions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Ddinter)))]
+    pub(super) partner: Option<Text>,
 }
 crate::query::validation::checked_query!(DrugGet, GetFields);
 impl TryFrom<GetFields> for DrugGet {
     type Error = QueryInvalid;
     fn try_from(mut fields: GetFields) -> Result<Self, Self::Error> {
+        if fields.section.is_empty()
+            && fields.label_section.is_some()
+            && matches!(fields.source, None | Some(DrugSource::OpenfdaLabel))
+        {
+            fields.section = Box::new([DrugSection::Label]);
+        }
+        let implicit_source = fields.source.is_none();
         let source = fields
             .source
             .unwrap_or_else(|| inferred_source(&fields.section));
-        fields.source = Some(source);
+        (fields.source, fields.input) = (Some(source), source.listed_case(fields.input));
         validate_sections(&fields)?;
-        let native_id = if !fields
-            .input
-            .as_str()
-            .parse::<DrugId>()
-            .is_ok_and(|id| source.native_id(&id))
+        if source == DrugSource::OpenfdaLabel
+            && fields.section.contains(&DrugSection::Label)
+            && let Some(sections) = fields.label_section.as_mut()
         {
-            NativeDrugId::Name
-        } else {
-            match source {
-                DrugSource::FdaDrugRecall => NativeDrugId::Recall(
-                    fields
-                        .input
-                        .to_string()
-                        .parse()
-                        .map_err(|_| QueryInvalid::new(&["source", "input"]))?,
-                ),
-                DrugSource::Civic => NativeDrugId::Civic(
-                    civic_id(&fields.input.to_string())
-                        .ok_or_else(|| QueryInvalid::new(&["source", "input"]))?,
-                ),
-                source => {
-                    if !fields
-                        .input
-                        .as_str()
-                        .parse::<DrugId>()
-                        .is_ok_and(|id| source.accepts(&id))
-                    {
-                        return Err(QueryInvalid::new(&["source", "input"]));
+            super::normalize_label_numbers(sections, fields.find.is_empty())?;
+        }
+        let native_id =
+            if let Some(ids) = label_find::batch(&fields.input, &fields.find, &fields.section)? {
+                NativeDrugId::LabelBatch(ids)
+            } else if !fields
+                .input
+                .as_str()
+                .parse::<DrugId>()
+                .is_ok_and(|id| source.native_id(&id))
+            {
+                NativeDrugId::Name
+            } else {
+                match source {
+                    DrugSource::FdaDrugRecall => NativeDrugId::Recall(
+                        fields
+                            .input
+                            .to_string()
+                            .parse()
+                            .map_err(|_| QueryInvalid::new(&["source", "input"]))?,
+                    ),
+                    DrugSource::Civic => NativeDrugId::Civic(
+                        civic_id(&fields.input.to_string())
+                            .ok_or_else(|| QueryInvalid::new(&["source", "input"]))?,
+                    ),
+                    source => {
+                        if !fields
+                            .input
+                            .as_str()
+                            .parse::<DrugId>()
+                            .is_ok_and(|id| source.accepts(&id))
+                        {
+                            return Err(QueryInvalid::new(&["source", "input"]));
+                        }
+                        if source.name_or_key(fields.input.as_str()) {
+                            NativeDrugId::NameOrKey
+                        } else {
+                            NativeDrugId::Other
+                        }
                     }
-                    NativeDrugId::Other
                 }
-            }
-        };
+            };
+        if source == DrugSource::FdaDsc && native_id == NativeDrugId::Name {
+            return Err(QueryInvalid::new(&["input"]));
+        }
         validate_civic(&fields)?;
-        Ok(Self { fields, native_id })
+        Ok(Self {
+            fields,
+            native_id,
+            implicit_source,
+        })
     }
-}
-fn validate_sections(fields: &GetFields) -> Result<(), QueryInvalid> {
-    if fields.document_id.is_some()
-        && (fields.source != Some(DrugSource::Drugsfda)
-            || fields.section.as_ref() != [DrugSection::Approvals])
-    {
-        return Err(QueryInvalid::new(&["document_id", "source", "section"]));
-    }
-    if fields.section_limit.is_some_and(|n| !(1..=50).contains(&n)) {
-        return Err(QueryInvalid::new(&["section_limit"]));
-    }
-    if fields.section.is_empty()
-        && (fields.section_limit.is_some() || fields.section_offset.is_some())
-    {
-        return Err(QueryInvalid::new(&[
-            "section",
-            "section_limit",
-            "section_offset",
-        ]));
-    }
-    if fields.label_section.is_some() && !fields.section.contains(&DrugSection::Label) {
-        return Err(QueryInvalid::new(&["label_section", "section"]));
-    }
-    if fields.product_number.is_some() && !fields.section.contains(&DrugSection::Approvals) {
-        return Err(QueryInvalid::new(&["product_number", "section"]));
-    }
-    if fields.source == Some(DrugSource::FdaDrugRecall) && !fields.section.is_empty() {
-        return Err(QueryInvalid::new(&["source", "section"]));
-    }
-    Ok(())
-}
-fn validate_civic(fields: &GetFields) -> Result<(), QueryInvalid> {
-    if !fields.evidence_filter.is_empty() && fields.civic_kind != Some(CivicClaimKind::Evidence) {
-        return Err(QueryInvalid::new(&[
-            "evidence_level",
-            "evidence_status",
-            "civic_kind",
-        ]));
-    }
-    if fields
-        .civic_profile
-        .is_some_and(|id| id == 0 || id > i32::MAX as u64)
-    {
-        return Err(QueryInvalid::new(&["civic_profile"]));
-    }
-    if fields.civic_profile.is_some() && fields.civic_kind.is_none() {
-        return Err(QueryInvalid::new(&["civic_profile", "civic_kind"]));
-    }
-    if fields.civic_cursor.is_some() && fields.civic_kind.is_none() {
-        return Err(QueryInvalid::new(&["civic_cursor", "civic_kind"]));
-    }
-    if fields.civic_kind.is_some()
-        && (fields.source != Some(DrugSource::Civic)
-            || !fields.section.contains(&DrugSection::Civic))
-    {
-        return Err(QueryInvalid::new(&["civic_kind", "source", "section"]));
-    }
-    Ok(())
 }
 impl DrugGet {
     fn with_fields(&self, fields: GetFields) -> Result<Self, QueryInvalid> {
@@ -197,17 +180,45 @@ impl DrugGet {
         Ok(Self {
             fields,
             native_id: self.native_id.clone(),
+            implicit_source: self.implicit_source,
         })
     }
-    /// Whether this input requires exact source name resolution.
+    /// Whether this input can require exact source name resolution.
     pub fn is_name(&self) -> bool {
-        self.native_id == NativeDrugId::Name
+        matches!(self.native_id, NativeDrugId::Name | NativeDrugId::NameOrKey)
+    }
+    /// Interpret an unresolved MyChem key candidate as the original, literal name.
+    pub fn name_candidate(&self) -> Option<Self> {
+        (self.native_id == NativeDrugId::NameOrKey).then(|| Self {
+            native_id: NativeDrugId::Name,
+            ..self.clone()
+        })
+    }
+    /// Whether the caller requested a drug identity by name without selecting a source.
+    pub fn uses_default_identity_source(&self) -> bool {
+        self.implicit_source && self.sections().is_empty() && self.is_name()
+    }
+    /// Whether an openFDA label get names an FDA application number, as Drugs@FDA and label
+    /// replies print it, rather than a drug name.
+    pub fn is_label_application(&self) -> bool {
+        self.is_name()
+            && self.source() == DrugSource::OpenfdaLabel
+            && self
+                .fields
+                .input
+                .as_str()
+                .parse::<DrugId>()
+                .is_ok_and(|id| DrugSource::Drugsfda.accepts(&id))
     }
     /// Preserve section selectors while replacing a resolved name with its native ID.
     pub fn with_native_id(&self, input: DrugId) -> Result<Self, QueryInvalid> {
         let mut fields = self.fields.clone();
         fields.input = Text::new(&input.to_string()).map_err(|_| QueryInvalid::new(&["input"]))?;
-        fields.try_into()
+        let mut get = Self::try_from(fields)?;
+        if get.native_id == NativeDrugId::NameOrKey {
+            get.native_id = NativeDrugId::Other;
+        }
+        Ok(get)
     }
     /// FDA recall identity retained by the checked boundary.
     pub fn recall_number(&self) -> Option<&biodata::DrugRecallNumber> {
@@ -240,11 +251,16 @@ impl DrugGet {
             section_offset: None,
             label_section: None,
             product_number: None,
+            decision_from: None,
+            decision_to: None,
             document_id: None,
             civic_profile: None,
             civic_kind: None,
             civic_cursor: None,
             evidence_filter: Default::default(),
+            find: Box::default(),
+            every_version: false,
+            partner: None,
         }
         .try_into()
     }
@@ -328,50 +344,98 @@ impl DrugGet {
     pub fn section_offset(&self) -> Option<u32> {
         self.fields.section_offset
     }
+    /// Literal texts to find in the selected current-label headings.
+    pub fn label_find(&self) -> &[Text] {
+        &self.fields.find
+    }
+    /// Known openFDA SPL sets to read together, in caller order.
+    pub fn label_batch(&self) -> &[DrugId] {
+        match &self.native_id {
+            NativeDrugId::LabelBatch(ids) => ids,
+            _ => &[],
+        }
+    }
+    /// A label history's texts, whether it reads every version, and its section.
+    pub fn label_history(&self) -> (&[Text], bool, Option<super::LabelHistorySection>) {
+        let section = super::history::section(self.fields.label_section.as_ref());
+        (&self.fields.find, self.fields.every_version, section)
+    }
+    /// The DDInter drug whose pairs with this drug the interactions section keeps.
+    pub fn partner(&self) -> Option<&Text> {
+        self.fields.partner.as_ref()
+    }
 }
 
 impl DrugGet {
-    /// Whether the selected source serves every requested disclosure in one call.
+    /// Whether the selected source serves every requested disclosure.
     pub fn supports_sections(&self) -> bool {
-        self.sections().len() <= 1
-            && self
-                .sections()
-                .iter()
-                .all(|section| self.source().sections().contains(section))
+        self.sections()
+            .iter()
+            .all(|section| self.source().sections().contains(section))
+    }
+    /// One request per named section and label heading, in caller order, each keeping this
+    /// request's source, identity and section paging; one part for a single section.
+    pub fn parts(&self) -> Result<Vec<Self>, QueryInvalid> {
+        let mut parts = Vec::new();
+        for section in self.sections() {
+            let headings = match (section, &self.fields.label_section) {
+                (DrugSection::Label, Some(headings)) => headings
+                    .as_str()
+                    .split(',')
+                    .map(|heading| Text::new(heading.trim()).map(Some))
+                    .collect::<Result<Vec<_>, _>>()
+                    .map_err(|_| QueryInvalid::new(&["label_section"]))?,
+                _ => vec![None],
+            };
+            for heading in headings {
+                let mut fields = self.fields.clone();
+                fields.section = vec![*section].into();
+                fields.label_section = heading;
+                parts.push(self.with_fields(fields)?);
+            }
+        }
+        if parts.len() <= 1 {
+            return Ok(vec![self.clone()]);
+        }
+        Ok(parts)
     }
     /// Explicit requested disclosures.
     pub fn sections(&self) -> &[DrugSection] {
         &self.fields.section
     }
-}
 
-impl DrugGet {
     /// Continue the same named section without changing source, identity or section selectors.
     pub fn at_section_offset(&self, offset: u32) -> Result<Self, QueryInvalid> {
         let mut fields = self.fields.clone();
         fields.section_offset = Some(offset);
         self.with_fields(fields)
     }
+    /// Label history read in order from version `offset`, continuing a call that stopped.
+    pub fn every_version_from(&self, offset: u32) -> Result<Self, QueryInvalid> {
+        let mut fields = self.fields.clone();
+        (fields.every_version, fields.section_offset) = (true, Some(offset));
+        self.with_fields(fields)
+    }
     /// Exact selected native label heading.
     pub fn label_section(&self) -> Option<&Text> {
         self.fields.label_section.as_ref()
+    }
+    /// Inclusive Drugs@FDA submission status date window.
+    pub fn decision_window(&self) -> (Option<biodata::PartialDate>, Option<biodata::PartialDate>) {
+        (self.fields.decision_from, self.fields.decision_to)
     }
     /// Exact application product selector.
     pub fn product_number(&self) -> Option<&Text> {
         self.fields.product_number.as_ref()
     }
-}
 
-impl DrugGet {
     /// Select one named disclosure without changing the exact source identity.
     pub fn for_section(&self, section: DrugSection) -> Result<Self, QueryInvalid> {
         let mut fields = self.fields.clone();
         fields.section = vec![section].into();
         self.with_fields(fields)
     }
-}
 
-impl DrugGet {
     /// Select an explicit native label heading for the same source identity.
     pub fn for_label(&self, heading: Text) -> Result<Self, QueryInvalid> {
         let mut fields = self.fields.clone();
@@ -394,12 +458,19 @@ impl schemars::JsonSchema for DrugGet {
         let mut schema = GetFields::json_schema(generator);
         schema.insert(
             "description".into(),
-            "A source-selected drug request echoed with a native ID after name resolution.".into(),
+            "A source-selected drug request echoed with a native ID after name resolution, otherwise with the name as given.".into(),
         );
+        // A name can stay in the echo, so the echo admits every input the parser admits.
+        let text = <Text as schemars::JsonSchema>::json_schema(generator);
         if let Some(properties) = schema.get_mut("properties").and_then(|p| p.as_object_mut()) {
             properties.insert(
                 "input".into(),
-                generator.subschema_for::<DrugId>().to_value(),
+                schemars::json_schema!({
+                    "description": "Native source ID after name resolution, otherwise the requested name as given, spaces included.",
+                    "pattern": text.get("pattern"),
+                    "type": "string",
+                })
+                .to_value(),
             );
             properties.insert(
                 "source".into(),

@@ -7,7 +7,11 @@ mod drug_names;
 mod gene_notice;
 pub(crate) mod get;
 mod nci;
+#[cfg(test)]
+mod page_tests;
 mod portable_continuation;
+mod site_count;
+mod variant_spellings;
 use crate::{Action, Ctx, Outcome, status};
 
 use biomcp_adapters::{ctgov, hgnc};
@@ -15,12 +19,29 @@ use biomcp_types::GeneResolution;
 use biomcp_types::{
     ReplyData, Request, Source, SourceState, Status, StepKind, TrialPage, TrialSearch,
 };
+/// Every trial search source, in help order.
+pub const SOURCES: [biomcp_types::TrialSource; 2] = [
+    biomcp_types::TrialSource::Ctgov,
+    biomcp_types::TrialSource::Nci,
+];
+/// The reply schema whose rows a trial search from this source returns.
+pub fn reply_schema(source: biomcp_types::TrialSource) -> &'static str {
+    use biomcp_types::ResponseBody;
+    match source {
+        biomcp_types::TrialSource::Ctgov => TrialPage::SCHEMA,
+        biomcp_types::TrialSource::Nci => biomcp_types::NciTrialPage::SCHEMA,
+    }
+}
 /// Execute a checked native search without locally screening returned studies.
 pub(crate) fn search_bound(cx: &Ctx<'_>, query: &TrialSearch) -> Outcome {
     if query.source() == biomcp_types::TrialSource::Nci {
         return nci::search(cx, query);
     }
     let mut outcome = empty(query);
+    if query.offset_too_deep() {
+        outcome.body = ReplyData::Usage(biomcp_types::UsageError::offset_too_deep());
+        return outcome;
+    }
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
     match continuation::restore(cx, query, deadline) {
@@ -52,75 +73,145 @@ fn search<'a>(
     let Some(gene) = gene(cx, query, &mut outcome, deadline) else {
         return outcome;
     };
+    // A name lookup that did not finish leaves skipped sources, which cost the reply nothing.
+    let earlier = outcome
+        .sources
+        .iter()
+        .any(|source| source.state != SourceState::Ok);
     let expanded = drug_names::expand(cx, query, &mut outcome, deadline);
+    let widened = variant_spellings::widen(&expanded.query, gene.is_some());
     let leg = cx.fetch.leg(&ctgov::SPEC, *deadline).fresh(cx.fresh);
     let started = leg.remaining();
     let conditions = condition
         .as_ref()
         .map_or(query.condition(), std::slice::from_ref);
-    let (mut result, mut name_notice) =
-        ctgov::search_query(&leg, &expanded.query, gene.as_deref(), conditions);
-    let typed_only =
-        !expanded.inputs.is_empty() && crate::drug::search_names::rejected(result.as_ref().err());
-    if typed_only {
-        (result, name_notice) = ctgov::search_query(&leg, query, gene.as_deref(), conditions);
+    if query.site_count() {
+        let (q, gene) = (&widened.query, gene.as_deref());
+        let mut source =
+            site_count::count(leg, q, gene, conditions, earlier, deadline, &mut outcome);
+        source.notices.extend(widened.notices);
+        outcome.sources.push(source);
+        return outcome;
     }
+    let (mut result, mut search_notices) =
+        ctgov::search_query(&leg, &widened.query, gene.as_deref(), conditions);
+    let changed = !expanded.inputs.is_empty() || !widened.notices.is_empty();
+    let typed_only = changed && crate::drug::search_names::rejected(result.as_ref().err());
+    if typed_only {
+        (result, search_notices) = ctgov::search_query(&leg, query, gene.as_deref(), conditions);
+    }
+    let searched = if typed_only { query } else { &widened.query };
     let rejected = request_rejected(result.as_ref().err());
-    let generic_rejected = name_notice.is_none() && rejected;
-    let version = match &result {
-        Ok(_) => ctgov::version(&leg),
-        Err(error) => Err(*error),
-    };
+    let generic_rejected = search_notices.is_empty() && rejected;
+    let version = version_and_sponsor_notice(
+        &leg,
+        searched,
+        gene.as_deref(),
+        conditions,
+        &result,
+        &mut search_notices,
+    );
     let error = result
         .as_ref()
         .err()
         .or(version.as_ref().err())
         .copied()
-        .or_else(|| result.as_ref().ok().and_then(|page| page.count_error));
+        .or_else(|| result.as_ref().ok().and_then(|page| page.side_error()));
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
     let mut source = status::source(Source::ClinicalTrialsGov, leg.finish(), error);
-    source.notices.extend(name_notice);
+    source.notices.extend(search_notices);
+    source.notices.extend(widened.notices);
     if typed_only {
-        retract_names(&expanded.inputs, &mut source, &mut outcome);
+        retract(&expanded.inputs, &mut source, &mut outcome);
     }
     {
         let missing = version.is_err() || error.is_some() || source.state == SourceState::Stale;
-        let (found, identity_failed, unavailable) = item_state(&outcome, result.is_ok(), missing);
+        let (found, identity_failed, unavailable) = item_state(earlier, result.is_ok(), missing);
         crate::status::item(&mut outcome, found, identity_failed, unavailable);
     };
     if let Ok(page) = result {
         if page.condition_word_mismatch {
-            condition::word_notice(query, cx.fresh, &mut source, &mut outcome);
+            condition::word_notice(query, &page, cx.fresh, &mut source, &mut outcome);
         }
-        page_notices(query, gene.as_deref(), &page, &mut source);
-        let sent = sent_query(query, &expanded, typed_only);
-        apply_page(query, &sent, cx.fresh, gene.as_deref(), &mut outcome, page);
-    }
-    if let Ok(version) = version {
-        outcome.problems.extend(version.problems);
-        if let ReplyData::TrialPage {
-            body: Some(body), ..
-        } = &mut outcome.body
-        {
-            body.source_updated = version.value.map(Into::into);
-        }
+        page_notices(searched, gene.as_deref(), &page, &mut source);
+        // The registry's token belongs to the request that was sent, so the next page repeats it.
+        let sent = (changed && !typed_only).then(|| searched.exact());
+        let sent = sent.as_ref().unwrap_or(query);
+        apply_page(query, sent, cx.fresh, gene.as_deref(), &mut outcome, page);
     }
     if rejected && query.next_page().is_some() {
         continuation::rejected(query, &mut outcome);
     } else if generic_rejected {
-        outcome.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError);
+        outcome.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError("query"));
     }
-    outcome.local = error.and_then(status::local);
+    outcome.local = finish_version(&mut outcome, version, error);
     outcome.sources.push(source);
     outcome
 }
+fn version_and_sponsor_notice(
+    leg: &biomcp_fetch::Leg<'_>,
+    searched: &TrialSearch,
+    gene: Option<&str>,
+    conditions: &[biodata::Text],
+    result: &Result<ctgov::SearchPage, biomcp_fetch::RequestError>,
+    search_notices: &mut Vec<biomcp_types::SourceNotice>,
+) -> Result<
+    biomcp_adapters::Mapped<Option<biomcp_types::SourceTimestamp>>,
+    biomcp_fetch::RequestError,
+> {
+    match result {
+        Ok(page) => ctgov::version(leg).inspect(|_| {
+            if search_notices.is_empty() {
+                let notice = ctgov::sponsor_notice(leg, searched, gene, conditions, page);
+                search_notices.extend(notice);
+            }
+        }),
+        Err(error) => Err(*error),
+    }
+}
+
+fn finish_version(
+    outcome: &mut Outcome,
+    version: Result<
+        biomcp_adapters::Mapped<Option<biomcp_types::SourceTimestamp>>,
+        biomcp_fetch::RequestError,
+    >,
+    error: Option<biomcp_fetch::RequestError>,
+) -> Option<biomcp_fetch::RequestError> {
+    match version {
+        Ok(version) => {
+            apply_version(outcome, version);
+            error.and_then(status::local)
+        }
+        Err(version_error) => status::local(version_error),
+    }
+}
+fn apply_version(
+    outcome: &mut Outcome,
+    version: biomcp_adapters::Mapped<Option<biomcp_types::SourceTimestamp>>,
+) {
+    outcome.problems.extend(version.problems);
+    if let ReplyData::TrialPage {
+        body: Some(body), ..
+    } = &mut outcome.body
+    {
+        body.source_updated = version.value.map(Into::into);
+    }
+}
 /// The found, identity-failed and unavailable states, counting earlier source outcomes.
-fn item_state(outcome: &Outcome, answered: bool, missing: bool) -> (bool, bool, bool) {
-    let earlier = outcome
-        .sources
-        .iter()
-        .any(|source| source.state != SourceState::Ok);
+fn item_state(earlier: bool, answered: bool, missing: bool) -> (bool, bool, bool) {
     (answered, !answered, answered && (missing || earlier))
+}
+/// Say the registry searched only the typed terms after refusing the widened request.
+fn retract(
+    inputs: &[biodata::Text],
+    source: &mut biomcp_types::SourceOutcome,
+    outcome: &mut Outcome,
+) {
+    if !inputs.is_empty() {
+        retract_names(inputs, source, outcome);
+    }
+    variant_spellings::retract(source);
 }
 /// Say the registry searched only the typed terms after refusing the expanded names.
 fn retract_names(
@@ -147,18 +238,10 @@ fn page_notices(
     intervention_notices(query, &page.items, source);
     source.count = page.total;
     source.retrieved_count = Some(page.items.len() as u32);
-}
-/// The registry's token belongs to the request that was sent, so the next page repeats it.
-fn sent_query(
-    query: &TrialSearch,
-    expanded: &drug_names::Expanded,
-    typed_only: bool,
-) -> TrialSearch {
-    if expanded.inputs.is_empty() || typed_only {
-        query.clone()
-    } else {
-        expanded.query.exact()
-    }
+    variant_spellings::codon_notice(query, &page.codon_only, page.codon_error.is_some(), source);
+    source
+        .notices
+        .extend(ctgov::text_search_notice(query, gene));
 }
 fn request_rejected(error: Option<&biomcp_fetch::RequestError>) -> bool {
     matches!(error, Some(biomcp_fetch::RequestError::Source(error)) if error.status == Some(400))
@@ -199,9 +282,21 @@ fn apply_page(
     outcome: &mut Outcome,
     mut page: ctgov::SearchPage,
 ) {
-    outcome.dropped = page.refusals == biomcp_adapters::Refusal::Refused;
-    if outcome.dropped {
+    let refused = page.refusals == biomcp_adapters::Refusal::Refused;
+    // A refusal from an earlier stage must survive a clean page.
+    outcome.dropped |= refused;
+    if refused {
         crate::status::item(outcome, true, false, false);
+    }
+    if !query.count_only() {
+        status::native_page(
+            outcome,
+            Source::ClinicalTrialsGov,
+            query.offset(),
+            query.limit(),
+            page.total,
+            page.received,
+        );
     }
     outcome.problems.append(&mut page.problems);
     let short = page.items.len() < query.limit() as usize
@@ -248,7 +343,7 @@ fn apply_page(
         body: Some(body), ..
     } = &mut outcome.body
     {
-        body.items = page.items.into();
+        body.items = (!query.count_only()).then(|| page.items.into());
     }
 }
 fn empty(query: &TrialSearch) -> Outcome {
@@ -257,12 +352,13 @@ fn empty(query: &TrialSearch) -> Outcome {
         crate::status::Parts {
             dropped: false,
             body: (TrialPage {
-                items: Box::default(),
+                items: (!(query.count_only() || query.site_count())).then(Box::default),
                 source_updated: None,
                 attribution:
                     "ClinicalTrials.gov; source-native discovery, no eligibility assessment".into(),
                 gene_resolution: None,
                 condition_resolution: None,
+                site_counts: None,
             })
             .with_query(query.clone()),
             page: None,

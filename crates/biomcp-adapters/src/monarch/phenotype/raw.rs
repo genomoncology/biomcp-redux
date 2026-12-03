@@ -1,4 +1,4 @@
-use biodata::{FiniteNumber, HpId, PhenotypeAssociationCount};
+use biodata::{Curie, FiniteNumber, HpId, PhenotypeAssociationCount};
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 #[derive(Debug, Deserialize)]
@@ -6,6 +6,7 @@ use serde::Deserialize;
 pub(super) struct Node {
     pub problems: Vec<biomcp_types::Problem>,
     pub id: Option<HpId>,
+    foreign_identity: bool,
     pub name: Option<Box<str>>,
     pub category: Box<str>,
     pub namespace: Option<Box<str>>,
@@ -22,11 +23,12 @@ pub(super) struct Node {
     pub narrow_synonym: Option<Box<[Box<str>]>>,
     pub related_synonym: Option<Box<[Box<str>]>>,
     pub xref: Option<Box<[biodata::Curie]>>,
+    pub xref_null: bool,
     pub node_hierarchy: Option<Hierarchy>,
 }
 #[derive(Debug, Deserialize)]
 pub(super) struct ReceivedNode {
-    pub id: Option<crate::raw::Field<HpId>>,
+    id: Option<crate::raw::Field<NativeId>>,
     pub name: Option<crate::raw::Field<Box<str>>>,
     pub category: Box<str>,
     pub namespace: Option<Box<str>>,
@@ -42,22 +44,45 @@ pub(super) struct ReceivedNode {
     pub broad_synonym: Option<crate::raw::Field<Vec<crate::raw::Field<Box<str>>>>>,
     pub narrow_synonym: Option<crate::raw::Field<Vec<crate::raw::Field<Box<str>>>>>,
     pub related_synonym: Option<crate::raw::Field<Vec<crate::raw::Field<Box<str>>>>>,
-    pub xref: Option<crate::raw::Field<Vec<crate::raw::Field<biodata::Curie>>>>,
+    #[serde(flatten)]
+    xref: Xrefs,
     pub node_hierarchy: Option<crate::raw::Field<Hierarchy>>,
+}
+/// Monarch uses a supplied null xref list to report zero cross-references.
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum Xrefs {
+    Supplied {
+        xref: crate::raw::Field<Option<Vec<crate::raw::Field<biodata::Curie>>>>,
+    },
+    Omitted {},
+}
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum NativeId {
+    Hp(HpId),
+    Other(Curie),
 }
 impl From<ReceivedNode> for Node {
     fn from(row: ReceivedNode) -> Self {
+        let (id, foreign_identity) = match row.id.and_then(crate::raw::Field::value) {
+            Some(NativeId::Hp(id)) => (Some(id), false),
+            Some(NativeId::Other(id)) => (None, !id.as_str().starts_with("HP:")),
+            None => (None, false),
+        };
         let mut problems = crate::mapped::Problems {
             source: biomcp_types::Source::Monarch,
-            record: row
-                .id
-                .as_ref()
-                .and_then(crate::raw::Field::as_ref)
-                .and_then(crate::mapped::record),
+            record: id.as_ref().and_then(crate::mapped::record),
             list: Vec::new(),
         };
+        let xref = match row.xref {
+            Xrefs::Supplied { xref } => problems.field("xref", Some(xref)),
+            Xrefs::Omitted {} => None,
+        };
+        let xref_null = matches!(xref, Some(None));
         Self {
-            id: problems.required_field("id", row.id),
+            id: problems.required("id", id),
+            foreign_identity,
             category: row.category,
             namespace: row.namespace,
             name: problems.required_field("name", row.name),
@@ -90,7 +115,10 @@ impl From<ReceivedNode> for Node {
             related_synonym: row
                 .related_synonym
                 .map(|v| problems.fields("related_synonym", Some(v))),
-            xref: row.xref.map(|v| problems.fields("xref", Some(v))),
+            xref: xref
+                .flatten()
+                .map(|v| problems.fields("xref", Some(crate::raw::Field::Value(v)))),
+            xref_null,
             node_hierarchy: problems.field("node_hierarchy", row.node_hierarchy),
             problems: problems.list,
         }
@@ -123,6 +151,13 @@ pub(super) struct Page {
     pub offset: u32,
     pub total: u64,
     pub items: Vec<Node>,
+}
+impl Page {
+    pub(super) fn identities_admitted(&self) -> bool {
+        // A qualified ID outside HP is a scope mismatch even without a namespace field.
+        self.items.iter().all(|node| !node.foreign_identity)
+            && crate::native_window::page_identities_admitted(&self.items, |node| node.id.is_some())
+    }
 }
 impl Reply for Page {
     fn check(&self) -> Result<(), BadReply> {

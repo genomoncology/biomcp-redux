@@ -7,6 +7,7 @@ use super::{
     network_stub::Stub,
     publication::Peer,
 };
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::{fs, sync::mpsc, time::Duration};
@@ -44,7 +45,7 @@ fn read(missing: bool) -> Result<(), String> {
             }
             admitted.send(()).map_err(|e| e.to_string())?;
             publication
-                .recv_timeout(Duration::from_secs(30))
+                .recv_timeout(machine_wait(Duration::from_secs(30)))
                 .map_err(|e| e.to_string())?;
             Ok(body.replace("ornithine decarboxylase 1", "Synthetic refreshed gene"))
         },
@@ -69,7 +70,7 @@ fn read(missing: bool) -> Result<(), String> {
     server.send(&call("read", false))?;
     let result = if missing {
         admission
-            .recv_timeout(Duration::from_secs(15))
+            .recv_timeout(machine_wait(Duration::from_secs(15)))
             .map_err(|e| e.to_string())?;
         server.send(&request(json!("pending"), "ping", json!({})))?;
         let reply = server.next()?;
@@ -130,7 +131,7 @@ fn stale_then_fresh(
     // The fixture cannot finish until after the first stale reply is checked.
     checked(&server.next()?, "ornithine decarboxylase 1", true)?;
     admission
-        .recv_timeout(Duration::from_secs(15))
+        .recv_timeout(machine_wait(Duration::from_secs(15)))
         .map_err(|e| e.to_string())?;
     server.send(&call("fresh", true))?;
     std::thread::scope(|scope| {
@@ -144,7 +145,7 @@ fn stale_then_fresh(
         waiting?;
         checked(
             &completion
-                .recv_timeout(Duration::from_secs(15))
+                .recv_timeout(machine_wait(Duration::from_secs(15)))
                 .map_err(|e| e.to_string())??,
             "Synthetic refreshed gene",
             false,

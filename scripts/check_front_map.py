@@ -3,10 +3,18 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import shlex
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import urllib.request
+
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
 
 
 def require(condition, reason):
@@ -16,7 +24,7 @@ def require(condition, reason):
 
 
 def run(binary, args, env):
-    result = subprocess.run([str(binary), *args], env=env, capture_output=True, text=True, timeout=30)
+    result = subprocess.run([str(binary), *args], env=env, capture_output=True, text=True, timeout=machine_wait(30))
     require(result.returncode == 0, f"{args} exited {result.returncode}: {result.stderr or result.stdout}")
     return result.stdout
 
@@ -40,9 +48,199 @@ def discover(binary, env):
     return leaves
 
 
+FIRST_READ_MODES = {"single": [], "typed": ["--tool-mode", "typed"],
+                    "hosted": ["--hosted", "--tool-mode", "typed"], "hosted-single": ["--hosted"],
+                    "typed-compact": ["--tool-mode", "typed", "--catalog", "compact"]}
+CATALOG_BUDGET_META = "biomcp/catalogBudget"
+# What every connection reads first, in characters, as measured on main 4f4414616 for ticket 0836. The skill
+# is re-read every turn (sdlc/records/2026-11-11-token-gap-root-cause.md), so first-read text costs tokens.
+# Ticket 0905 gives each ceiling 5% room over that measured base, rounded up, because a new source or
+# option must be able to name itself without trimming someone else's words. Growth inside the room needs
+# no ask; growth past it needs a PM ruling. The server's full command map and worked examples stay out of
+# the first read and are served on request; the skill carries only a short command map (0922).
+FIRST_READ_MEASURED = {"single": 3669, "typed": 2009, "hosted": 1996, "hosted-single": 2518, "skill": 5557}
+FIRST_READ_ROOM_PERCENT = 5
+FIRST_READ_CEILINGS = {mode: -(-size * (100 + FIRST_READ_ROOM_PERCENT) // 100)
+                       for mode, size in FIRST_READ_MEASURED.items()}
+
+
+def hosted_replies(binary, flags, env, frames):
+    """Hosted mode serves only HTTP: start a loopback server, post each request, then stop it.
+    The academic use header lists every source, as the measured hosted base did."""
+    process = subprocess.Popen([str(binary), "serve", "--http", "127.0.0.1:0", *flags], env=env,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.PIPE, text=True)
+    try:
+        line = process.stderr.readline()
+        ready = json.loads(line) if line.startswith("{") else {}
+        require("listening" in ready, f"hosted serve did not start: {line}")
+        # A proxy from the environment must never carry loopback requests.
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        replies = {}
+        for frame in frames:
+            if "id" not in frame:
+                continue
+            request = urllib.request.Request(
+                f"http://{ready['listening']}/mcp", data=json.dumps(frame).encode(), method="POST",
+                headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
+                         "MCP-Protocol-Version": "2025-11-25", "x-biomcp-use": "academic"})
+            with opener.open(request, timeout=machine_wait(60)) as response:
+                body = response.read().decode()
+            data = [row[5:] for row in body.splitlines() if row.startswith("data:")]
+            replies[frame["id"]] = json.loads(data[-1] if data else body)
+        return replies
+    finally:
+        process.terminate()
+        process.wait(timeout=machine_wait(30))
+
+
+def check_configuration_catalog(root, tools, size, ceiling):
+    guide = (root / "docs/configuration.md").read_text()
+    section = re.search(r"^## MCP tools\n(.*?)(?=^## |\Z)", guide, re.M | re.S)
+    require(section, "configuration guide lacks the MCP tools section")
+    documented = {name: set(re.findall(r"`([a-z_]+)`", actions)) for name, actions in
+                  re.findall(r"^\| `([a-z_]+)` \|[^|]*\|([^|]*)\|", section[1], re.M)}
+    problems = []
+    for tool in tools:
+        properties = tool["inputSchema"]["properties"]
+        name = tool["name"]
+        if "action" not in properties or name == "saved":
+            continue
+        served = set(properties) - {"action", "fields"}
+        listed = documented.pop(name, set())
+        if served != listed:
+            problems.append(f"{name} actions in the configuration guide: missing {sorted(served - listed)}, "
+                            f"extra {sorted(listed - served)}")
+    if documented:
+        problems.append(f"unknown entity tools in the configuration guide: {sorted(documented)}")
+    if size > ceiling:
+        problems.append(f"default typed catalog is {size:,} bytes, over the {ceiling:,}-byte ceiling")
+    require(not problems, "\n".join(problems))
+
+
+def first_read_frames(*, catalog_budget=False):
+    params = {"_meta": {CATALOG_BUDGET_META: True}} if catalog_budget else {}
+    return [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+        "protocolVersion": "2025-11-25", "capabilities": {},
+        "clientInfo": {"name": "first-read-size", "version": "1"}}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": params}]
+
+
+def catalog_ceiling(result):
+    ceiling = result.get("_meta", {}).get(CATALOG_BUDGET_META, {}).get("definitionBytes")
+    require(type(ceiling) is int and ceiling > 0, "typed tools/list did not report a positive byte ceiling")
+    return ceiling
+
+
+def stdio_replies(binary, flags, env, frames):
+    process = subprocess.run([str(binary), "serve", "--offline", *flags],
+                             input="".join(json.dumps(frame) + "\n" for frame in frames),
+                             env=env, capture_output=True, text=True, encoding="utf-8", timeout=machine_wait(60))
+    require(process.returncode == 0, f"serve {flags} failed: {process.stderr}")
+    replies = {reply.get("id"): reply for reply in map(json.loads, process.stdout.splitlines())}
+    require("result" in replies.get(2, {}), f"serve {flags} did not list tools: {replies.get(2)}")
+    return replies
+
+
+def first_read_sizes(binary, env, repo):
+    """Measure what every connection loads: initialize instructions and the tools list."""
+    sizes = {}
+    for mode, flags in FIRST_READ_MODES.items():
+        frames = first_read_frames(catalog_budget=mode == "typed")
+        if mode == "typed-compact":
+            frames.extend(
+                {"jsonrpc": "2.0", "id": index, "method": "tools/call",
+                 "params": {"name": "search_tools", "arguments": arguments}}
+                for index, arguments in ((3, {"query": "trials near a city"}), (4, {"name": "trial"}))
+            )
+        if "--hosted" in flags:
+            replies = hosted_replies(binary, ["--offline", *flags], env, frames)
+        else:
+            replies = stdio_replies(binary, flags, env, frames)
+        instructions = replies[1]["result"]["instructions"]
+        catalog = replies[2]["result"]
+        tools = catalog["tools"]
+        row = {"instructions_characters": len(instructions), "instructions_bytes": len(instructions.encode()),
+               "tools_bytes": compact_bytes(tools), "tools": len(tools)}
+        if mode == "typed":
+            check_configuration_catalog(repo, tools, row["tools_bytes"], catalog_ceiling(catalog))
+        row["first_call_bytes"] = row["instructions_bytes"] + row["tools_bytes"]
+        if mode == "typed-compact":
+            for index, field in ((3, "discovery_summary_bytes"), (4, "discovery_definition_bytes")):
+                require("structuredContent" in replies[index].get("result", {}),
+                        f"{mode} discovery failed: {replies[index]}")
+                row[field] = compact_bytes(replies[index]["result"]["structuredContent"])
+                row["first_call_bytes"] += row[field]
+        sizes[mode] = row
+        ceiling = FIRST_READ_CEILINGS["typed" if mode == "typed-compact" else mode]
+        require(len(instructions) <= ceiling,
+                f"{mode} instructions are {len(instructions)} characters, over the ceiling of {ceiling}")
+        require(all(word in instructions for word in ("questions", "examples")),
+                f"{mode} instructions do not name help questions and help examples")
+    return sizes
+
+
+def compact_bytes(value):
+    return len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode())
+
+
+def use_cases():
+    """Yield each use case's name, first command and documented typed call."""
+    for path in sorted((Path(__file__).resolve().parents[1] / "skills/use-cases").glob("[0-9]*.md")):
+        text = path.read_text()
+        command = re.search(r"```sh\nbiomcp (.*)\n", text)
+        typed = re.findall(r"^Typed tool: `([a-z_]+)` `(\{.*\})`\.$", text, re.M)
+        require(command and len(typed) == 1, f"{path.name} lacks a first command or one typed tool line")
+        yield path.stem.split("-", 1)[1], command[1], typed[0][0], json.loads(typed[0][1])
+
+
+def recorded_runs():
+    cases = Path(__file__).resolve().parents[1] / "tests/cases"
+    recorded = set()
+    for path in cases.rglob("*.yaml"):
+        try:  # most cases are JSON; the few written as YAML hold no worked example
+            steps = json.loads(path.read_text()).get("steps", [])
+        except ValueError:
+            continue
+        recorded.update(json.dumps(step.get("run")) for step in steps if isinstance(step, dict))
+    return recorded
+
+
+def topic(binary, env, *path):
+    return json.loads(run(binary, ["help", *path], env))["result"]["commands"][0]["description"]
+
+
+EXAMPLE_LINE = re.compile(r"^- .* \(([a-z-]+)\): biomcp (.*) \| ([a-z_]+) (\{.*\})$")
+
+
+def check_on_request(binary, env, front):
+    """The map and examples are served on request. The server derives each typed call from the
+    command through the grammar and the typed catalog, so a match proves parse and schema fit."""
+    questions = topic(binary, env, "questions")
+    rows = front.split("\nSources/components:", 1)[0].splitlines()
+    for row in rows:
+        for command in row.split(";", 1)[0].split(","):
+            require(f"{command} (" in questions or f"{command})" in questions or f"{command}," in questions,
+                    f"help questions lacks {command}")
+    served = {}
+    for line in topic(binary, env, "examples").splitlines():
+        match = EXAMPLE_LINE.match(line)
+        require(match, f"help examples line has no typed call: {line}")
+        served[match[1]] = (match[2], match[3], json.loads(match[4]))
+    recorded = recorded_runs()
+    for name, command, tool, call in use_cases():
+        require(json.dumps(shlex.split(command)) in recorded, f"{name}: example is no recorded case step: {command}")
+        require(served.get(name) == (command, tool, call),
+                f"{name}: help examples serve {served.get(name)}, the use case documents {(command, tool, call)}")
+        page = topic(binary, env, tool.replace("_", "-"))
+        require(page.startswith(f"{tool} (") and f"({name})" in page, f"help {tool} lacks its question or {name}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
+    parser.add_argument("--catalog-size", action="store_true", help="print the default typed tools/list byte count")
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--mcp-baseline", type=Path)
     parser.add_argument("--output", type=Path)
@@ -52,12 +250,18 @@ def main():
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as scratch:
         root = Path(scratch)
-        args.output = args.output or root / "proof"
-        args.output.mkdir(parents=True, exist_ok=True)
         env = {key: value for key, value in os.environ.items()
                if key in {"PATH", "SystemRoot", "WINDIR", "TMPDIR", "TEMP", "TMP"}}
         env.update(HOME=str(root), XDG_CONFIG_HOME=str(root / "config"),
                    XDG_CACHE_HOME=str(root / "cache"), APPDATA=str(root / "config"))
+        if args.catalog_size:
+            replies = stdio_replies(args.binary.resolve(), FIRST_READ_MODES["typed"], env,
+                                    first_read_frames(catalog_budget=True))
+            catalog = replies[2]["result"]
+            print(f"{compact_bytes(catalog['tools'])} bytes ({catalog_ceiling(catalog)}-byte ceiling)")
+            return
+        args.output = args.output or root / "proof"
+        args.output.mkdir(parents=True, exist_ok=True)
         binary = root / "bin" / "biomcp"
         binary.parent.mkdir()
         shutil.copy2(args.binary, binary)
@@ -69,7 +273,21 @@ def main():
         require(len(front) <= limit, f"front map is {len(front)} characters, over the limit of {limit}")
         require("--" not in front, "front map names a flag, and it must name commands only")
         rendered = run(binary, ["skill", "render"], env)
-        require(rendered.startswith(front + "\n\n"), "rendered skill does not open with the front map")
+        # 0922: the skill carries its own short command map and sends agents to help only when stuck,
+        # because overview help pages read up front cost about 43% of help tokens in persona runs.
+        require(len(rendered) <= FIRST_READ_CEILINGS["skill"], "skill grew past its ceiling")
+        require("Run the command first." in rendered, "skill no longer tells agents to run the command first")
+        for page in ("help questions", "help examples", "`biomcp help`:"):
+            require(page not in rendered, f"skill sends agents to the overview page {page!r}")
+        skill_words = set(re.findall(r"[a-z][a-z-]*", rendered))
+        for group in ("search", "get", "author", "cell-line", "protein", "pathway", "article", "trial", "variant"):
+            listed = json.loads(run(binary, ["help", group], env))["result"].get("commands", [])
+            names = {tuple(row.get("command", []))[1] for row in listed
+                     if len(row.get("command", [])) == 2 and row["command"][0] == group}
+            require(names, f"help {group} lists no commands")
+            missing = sorted(names - skill_words)
+            require(not missing, f"skill command map lacks {group} {', '.join(missing)}")
+        check_on_request(binary, env, front)
         source_help = json.loads(run(binary, ["help", "sources"], env))["result"]["commands"][0]["description"]
         require(source_help.startswith("Services:") and "Components:" in source_help,
                 "help sources lacks its Services and Components lists")
@@ -82,24 +300,30 @@ def main():
         schema_id = country["description"].rsplit("biomcp schema ", 1)[1].rstrip(".")
         query_schema = json.loads(run(binary, ["schema", schema_id], env))
         complete_choices = query_schema["properties"]["country"]["items"]["enum"]
-        require(f"{len(complete_choices)} allowed values." in country["description"],
+        require(f"{len(complete_choices)} allowed values " in country["description"],
                 f"search trial --country help does not state its {len(complete_choices)} allowed values")
         require("United States" in complete_choices, "country schema lacks United States")
         install = root / "installed"
         run(binary, ["skill", "install", str(install)], env)
         skill = (install / "skills/biomcp/SKILL.md").read_text()
-        require(skill.split("\n---\n", 1)[1].lstrip().startswith(front + "\n\n"),
-                "installed skill does not open with the front map")
+        require(skill.split("\n---\n", 1)[1].lstrip() == rendered, "installed skill differs from the rendered one")
         request = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
             "protocolVersion": "2025-11-25", "capabilities": {},
             "clientInfo": {"name": "front-map-proof", "version": "1"}}}
         process = subprocess.run([str(binary), "serve"], input=json.dumps(request) + "\n",
-                                 env=env, capture_output=True, text=True, timeout=30)
+                                 env=env, capture_output=True, text=True, timeout=machine_wait(30))
         require(process.returncode == 0 and not process.stderr, f"serve failed: {process.stderr}")
         reply = json.loads(process.stdout.splitlines()[0])
         guidance = "Listed choices accept any letter case; replies use their listed spelling."
-        require(reply["result"]["instructions"] == front + "\n" + guidance,
-                "server instructions differ from the front map and its guidance line")
+        instructions, skill_pointer = reply["result"]["instructions"].rsplit("\n", 1)
+        require(instructions == front + "\n" + guidance
+                and "skill://biomcp-research/SKILL.md" in skill_pointer,
+                "server instructions differ from the front map, guidance and skill pointer")
+        repo = Path(__file__).resolve().parents[1]
+        sizes = first_read_sizes(binary, env, repo)
+        sizes["skill_characters"] = len(rendered)
+        (args.output / "first-read-sizes.json").write_text(json.dumps(sizes, indent=2) + "\n")
+        print(json.dumps({"first_read": sizes}))
         (args.output / "help.json").write_text(help_reply)
         (args.output / "front-map.txt").write_text(front)
         (args.output / "initialize.json").write_text(process.stdout)
@@ -117,7 +341,7 @@ def main():
                     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
                     "io.modelcontextprotocol/clientCapabilities": {}}}}
                 process = subprocess.run([str(executable), "serve", "--offline"], input=json.dumps(frame) + "\n",
-                                         env=env, capture_output=True, text=True, timeout=30)
+                                         env=env, capture_output=True, text=True, timeout=machine_wait(30))
                 require(process.returncode == 0 and not process.stderr, f"{label} serve failed: {process.stderr}")
                 tools = json.loads(process.stdout)["result"]["tools"]
                 (args.output / f"mcp-{label}.json").write_text(process.stdout)

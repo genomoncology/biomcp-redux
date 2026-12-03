@@ -10,18 +10,65 @@ pub(super) fn name(c: &Component) -> Option<&str> {
         .or(c.nonproprietaryname.as_deref())
 }
 pub(super) fn matching(rows: &[(&str, Component)], query: &str) -> Option<DrugNameMatch> {
-    let exact = |s: &str| DrugNameMatch::same_name(s, query);
+    matching_with(rows, query, DrugNameMatch::generic_name, |c| {
+        c.synonyms.as_ref().is_some_and(|v| {
+            strings(v)
+                .into_iter()
+                .any(|s| DrugNameMatch::same_identity(s, query))
+        }) || c.molecule_synonyms.iter().flatten().any(|s| {
+            s.molecule_synonym
+                .as_deref()
+                .is_some_and(|s| DrugNameMatch::same_identity(s, query))
+        })
+    })
+}
+
+/// Match complete names and aliases from the reviewed projection, without salt expansion.
+pub(super) fn exact_matching(rows: &[(&str, Component)], query: &str) -> Option<DrugNameMatch> {
+    matching_with(rows, query, DrugNameMatch::same_identity, |c| {
+        synonyms(c).any(|s| DrugNameMatch::same_identity(&s, query))
+    })
+}
+
+/// Split the source's synonym fields into complete names.
+pub(super) fn synonyms(c: &Component) -> impl Iterator<Item = String> + '_ {
+    c.synonyms
+        .as_ref()
+        .map(strings)
+        .unwrap_or_default()
+        .into_iter()
+        .flat_map(split)
+        .map(str::to_owned)
+        .chain(
+            c.molecule_synonyms
+                .iter()
+                .flatten()
+                .filter_map(|s| s.molecule_synonym.as_deref())
+                .flat_map(split)
+                .map(str::to_owned),
+        )
+}
+
+pub(super) type NameMatch = fn(&[(&str, Component)], &str) -> Option<DrugNameMatch>;
+
+fn matching_with(
+    rows: &[(&str, Component)],
+    query: &str,
+    generic_match: fn(&str, &str) -> bool,
+    synonym_match: impl Fn(&Component) -> bool,
+) -> Option<DrugNameMatch> {
+    let exact = |s: &str| DrugNameMatch::same_identity(s, query);
     let brand = rows.iter().any(|(_, c)| {
         let real_brand = |brand: &str| {
             exact(brand)
                 && !generic_names(c)
                     .into_iter()
                     .flatten()
-                    .any(|g| DrugNameMatch::same_name(brand, g))
+                    .any(|g| DrugNameMatch::same_identity(brand, g))
                 && !c.generic_name.as_ref().is_some_and(|v| {
                     strings(v)
                         .into_iter()
-                        .any(|g| DrugNameMatch::same_name(brand, g))
+                        .any(|g| DrugNameMatch::same_identity(brand, g))
                 })
         };
         c.proprietaryname.as_deref().is_some_and(real_brand)
@@ -33,19 +80,13 @@ pub(super) fn matching(rows: &[(&str, Component)], query: &str) -> Option<DrugNa
         generic_names(c)
             .into_iter()
             .flatten()
-            .any(|name| DrugNameMatch::generic_name(name, query))
+            .any(|name| generic_match(name, query))
             || c.generic_name.as_ref().is_some_and(|v| {
                 strings(v)
                     .into_iter()
-                    .any(|name| DrugNameMatch::generic_name(name, query))
+                    .any(|name| generic_match(name, query))
             })
-            || c.synonyms
-                .as_ref()
-                .is_some_and(|v| strings(v).into_iter().any(exact))
-            || c.molecule_synonyms
-                .iter()
-                .flatten()
-                .any(|s| s.molecule_synonym.as_deref().is_some_and(exact))
+            || synonym_match(c)
     });
     DrugNameMatch::from_fields(brand, generic)
 }
@@ -188,16 +229,22 @@ pub(super) fn split(value: &str) -> impl Iterator<Item = &str> {
 /// The structure a row describes: an InChIKey's skeleton, so stereo forms of one molecule agree.
 /// A row with no chemical identity of its own, such as an NDC product row, has none.
 fn structure(id: &str, rows: &[(&str, Component)]) -> Option<String> {
-    let blocks: Vec<_> = id.split('-').collect();
-    if let [skeleton, stereo, charge] = blocks.as_slice()
-        && (skeleton.len(), stereo.len(), charge.len()) == (14, 10, 1)
-        && id.chars().all(|c| c == '-' || c.is_ascii_uppercase())
-    {
-        return Some((*skeleton).to_owned());
+    if let Some(skeleton) = inchikey_skeleton(id) {
+        return Some(skeleton.to_owned());
     }
     rows.iter()
         .any(|(component, _)| !matches!(*component, "ndc" | "openfda"))
         .then(|| id.to_owned())
+}
+
+pub(super) fn inchikey_skeleton(id: &str) -> Option<&str> {
+    let (skeleton, rest) = id.split_once('-')?;
+    let (stereo, charge) = rest.split_once('-')?;
+    ((skeleton.len(), stereo.len(), charge.len()) == (14, 10, 1)
+        && [skeleton, stereo, charge]
+            .into_iter()
+            .all(|part| part.bytes().all(|c| c.is_ascii_uppercase())))
+    .then_some(skeleton)
 }
 
 fn generic_names(c: &Component) -> [Option<&str>; 4] {

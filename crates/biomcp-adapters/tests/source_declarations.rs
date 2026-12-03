@@ -18,7 +18,13 @@ fn bundle_names_are_unique_and_keep_the_public_command_contract() {
             "who-pq",
             "gtr",
             "who-ivd",
-            "fda-cdx"
+            "fda-cdx",
+            "orphadata",
+            "purple-book",
+            // Ticket 1101 adds the versioned gnomAD constraint sync bundles.
+            "gnomad-constraint-v4.0",
+            "gnomad-constraint-v4.1",
+            "fda-safety-signals",
         ],
         "source declarations keep every public sync word"
     );
@@ -88,6 +94,11 @@ fn exact_rate_cross_products_refuse_above_ceiling_and_preserve_small_positive_ra
             "ncbi-eutils",
             json!({"rate":{"requests":3,"seconds":1},"keyed_rate":{"requests":10,"seconds":1}}),
             true,
+        ),
+        (
+            "ncbi-eutils",
+            json!({"rate":{"requests":4,"seconds":1}}),
+            false,
         ),
         (
             "ncbi-eutils",

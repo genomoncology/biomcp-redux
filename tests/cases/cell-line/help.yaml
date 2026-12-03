@@ -17,14 +17,14 @@
             "--exclude-derived"
           ]
         },
-        "/result/commands/0/description": "Search cell lines by name or identifier. Sources: cellosaurus.",
+        "/result/commands/0/description": "Search cell lines by name or identifier. Sources: cellosaurus.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.\nFields: accession, category, diseases, name, species, variations. Choose some with --fields a,b or a dotted path a.b (typed: fields list); always kept: accession, diseases, species.",
         "/result/commands/0/examples": {
           "count": 1
         },
         "/status": "complete"
       },
       "full_output_bytes": true,
-      "max_bytes": 2655,
+      "max_bytes": 2703,
       "run": [
         "help",
         "search",
@@ -41,7 +41,7 @@
             "--section-offset"
           ]
         },
-        "/result/commands/0/description": "Get cell line details and cross-references. Sources: cellosaurus.",
+        "/result/commands/0/description": "Get cell line details and cross-references. Sources: cellosaurus.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
         "/result/commands/0/examples": {
           "count": 1
         },
@@ -59,7 +59,7 @@
         "/status": "complete"
       },
       "full_output_bytes": true,
-      "max_bytes": 2096,
+      "max_bytes": 2204,
       "run": [
         "help",
         "get",
@@ -80,7 +80,7 @@
         "/status": "complete"
       },
       "full_output_bytes": true,
-      "max_bytes": 496,
+      "max_bytes": 546,
       "run": [
         "help",
         "cell-line",
@@ -89,5 +89,5 @@
     }
   ],
   "story": "Cell line commands expose sections, paging, exact source identities and two parsed examples without response inference.",
-  "verified": "Help limits are refreshed by scripts/refresh_help_cases.py from complete offline CLI stdout."
+  "verified": "scripts/refresh_help_cases.py reports complete offline CLI stdout sizes for review."
 }

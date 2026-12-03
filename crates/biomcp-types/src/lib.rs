@@ -1,10 +1,10 @@
 #![doc = include_str!("../README.md")]
 // The fixed migration-message schema expands one enum of wire literals.
-#![recursion_limit = "256"]
+#![recursion_limit = "512"]
 use biodata::{
-    AccessionBase, Attribution, Build, Chromosome, Concept, Curie, Cytoband, Doi, EnsemblGeneId,
-    Error, EuropePmcId, Expression, ExpressionSyntax, FiniteNumber, GeneSymbol, HgncId, HgvsText,
-    License, LocusGroup, Markdown, NcbiGeneId, NctId, PartialDate, Pmcid, Pmid, PopulationDataType,
+    AccessionBase, Attribution, Build, Concept, Curie, Cytoband, Doi, EnsemblGeneId, Error,
+    EuropePmcId, Expression, ExpressionSyntax, FiniteNumber, GeneSymbol, HgncId, HgvsText, License,
+    LocusGroup, Markdown, NcbiGeneId, NctId, PartialDate, Pmcid, Pmid, PopulationDataType,
     PopulationFrequency, PopulationSex, PredictorScore, RcvId, RsId, ScvId, SemanticScholarId,
     Statement, StudyType, Term, Text, TrialAgeBound, TrialArm, TrialContact, TrialDocument,
     TrialIntervention, TrialLocation, TrialOfficial, TrialOutcome, TrialPhase, TrialReference,
@@ -13,8 +13,14 @@ use biodata::{
 
 #[macro_use]
 mod response_page;
+mod chromosome;
+pub use chromosome::primary_chromosome;
+mod latin;
 mod paged;
-pub use paged::Paged;
+pub use latin::latin_base;
+mod openfda;
+pub use openfda::{openfda_phrase, openfda_words};
+pub use paged::{HELD_PAGE_MAX, Paged, SEARCH_PAGE_MAX};
 mod research;
 pub use research::{
     ResearchEnvelope, ResearchFetch, ResearchHit, ResearchSearch, ResearchSearchMetadata,
@@ -24,7 +30,8 @@ mod query;
 // Export new public response types inside `response` and again at the crate root.
 // `unreachable_pub` reports a missing crate-root re-export.
 mod response;
-pub use response::{SchemaCatalog, SchemaEntry};
+pub use response::{HpoDiseaseMatch, HpoDiseasePage, HpoGeneLink, HpoTermMatch};
+pub use response::{KeyCheck, KeyCheckStatus, SchemaCatalog, SchemaEntry};
 pub use response::{
     SourceDateTime, SourceDateTimeValue, SourceLocalTimestampValue, SourceTimestamp,
     SourceTimestampTimezone, SourceTimestampValue, SourceUpdated,
@@ -37,7 +44,6 @@ pub use predictor::{
     VariantCosmic, VariantPredictors,
 };
 pub use query::PhaseFilter;
-pub use query::SponsorType;
 pub use query::TrialDocumentGet;
 pub use query::{ArticleEdges, EdgeSource};
 pub use query::{ArticleEvidence, ArticlePdf, ArticleRecommend};
@@ -48,37 +54,40 @@ pub use query::{ArticleGet, ArticleSection, ArticleSectionWord};
 pub use query::{ArticleSupplement, ArticleText, SheetRows};
 pub use query::{COMMANDS, CommandSpec, Rewrite, command_paths};
 pub use query::{
-    CivicClaimKind, CivicEvidenceFilter, CivicEvidenceLevel, CivicEvidenceStatus, VariantSection,
+    CivicClaimKind, CivicEvidenceFilter, CivicEvidenceLevel, CivicEvidenceSignificance,
+    CivicEvidenceStatus, VariantSection,
 };
-pub use query::{GeneGet, GeneSearch, GeneSection, GeneSectionWord, Request};
+pub use query::{ConstraintRelease, GeneGet, GeneSearch, GeneSection, GeneSectionWord, Request};
 pub use query::{
     MyVariantQuery, VariantRegion, VariantSearch, VariantSearchField, VariantSearchSource,
     protein_query_forms,
 };
 pub use query::{
     NciBiomarkerUse, NciStatusFilter, TrialFilter, TrialPhaseFilter, TrialSearch, TrialSource,
-    TrialStatusFilter,
+    TrialStatusFilter, VariantSpellings, codon_split, exact_terms, is_criteria_group,
+    variant_terms,
 };
 pub use query::{
     NormalizationSource, VariantGet, VariantGetEcho, VariantNormalize, VariantResolver,
 };
 pub use query::{RecurrenceSource, VariantRecurrenceQuery};
+pub use query::{SponsorRole, SponsorType};
 pub use query::{TrialGet, TrialSection};
 pub use query::{VariantInput, VariantNamespace};
 pub use query::{VariantPopulationQuery, VariantPopulationQueryEcho};
 pub use response::TrialParameter;
 pub use response::{AnnotatedEntity, AnnotationKind, Annotations, ArticleSections, Tldr};
 pub use response::{ArticleCardItem, ArticleCards, ArticleMatch, ArticleResolution};
-pub use response::{ArticleEdgeItem, ArticleEdgePage, CitationIntent, Citations};
+pub use response::{ArticleEdgeItem, ArticleEdgePage, CitationIntent, Citations, EdgeOrder};
 pub use response::{
     ArticleEvidenceResult, ArticleRecommendations, CitationContexts, CitationParagraphs,
     EvidenceContext, EvidenceNotice, EvidenceParagraph,
 };
 pub use response::{
-    ArticleItem, ArticleKey, ArticlePage, ArticleSentence, CacheProblem, LitVarCandidate, PoolInfo,
-    SourceNotice, WithheldArticleText,
+    ArticleItem, ArticleKey, ArticlePage, ArticleSentence, CacheProblem, CopyOrigin, CopyReceipt,
+    LitVarCandidate, PoolInfo, RegistryVersion, SourceNotice, WithheldArticleText,
 };
-pub use response::{ArticlePdfResult, OpenAccessStatus, PdfLink, PdfSaved};
+pub use response::{ArticlePdfResult, OpenAccessStatus, PdfLink, PdfSaved, license_terms};
 pub use response::{
     ArticleSaved, ArticleTextResult, FigureCaption, FullText, TextContent, TextHit, TextPart,
     TextPartKind,
@@ -89,14 +98,18 @@ pub use response::{
 };
 pub use response::{BundleSize, ComponentHealth, StoreSize};
 pub use response::{
-    CancerPtpm, Capped, CivicGene, ClinGenGene, ClinGenValidity, GenccGene, GenccSubmission,
-    GeneExpression, PathwayRef, ReactomeId, RnaAbundance, RnaUnit, TissueNtpm,
+    CancerPtpm, Capped, CivicGene, ClinGenActionability, ClinGenActionabilityContext,
+    ClinGenActionabilityPair, ClinGenActionabilityRow, ClinGenGene, ClinGenGeneDosage,
+    ClinGenRegion, ClinGenRegionDosage, ClinGenValidity, ClinVarGeneCounts, ClinVarGermlineCounts,
+    ClinVarReviewCounts, GenccGene, GenccSubmission, GeneExpression, PathwayRef, ReactomeId,
+    RnaAbundance, RnaUnit, TissueNtpm,
 };
 pub use response::{
-    CivicClaimPage, CivicCondition, CivicMember, CivicMembership, CivicNativeClaim, CivicProfile,
-    CivicStatement, CivicTherapy, HotspotAlternate, HotspotMembership, HotspotRecord,
-    OncokbCitation, OncokbConcept, OncokbVariantRecord, VariantCivic, VariantHotspots,
-    VariantOncokb, VariantSections,
+    CivicClaimPage, CivicCommonStatement, CivicCondition, CivicFeatureType, CivicMember,
+    CivicMembership, CivicNativeClaim, CivicProfile, CivicProfileName, CivicStatement,
+    CivicTherapy, HotspotAlternate, HotspotMembership, HotspotRecord, OncokbCitation,
+    OncokbConcept, OncokbVariantRecord, VariantCivic, VariantHotspots, VariantOncokb,
+    VariantSections,
 };
 pub use response::{
     ConfigurationHealth, ConfigurationNotice, ConfigurationNoticeCode, ConfigurationVariable,
@@ -104,14 +117,14 @@ pub use response::{
 };
 pub use response::{Constraint, GeneSections, Protein};
 pub use response::{
-    EmptyQuery, Envelope, GeneCards, GeneItem, GenePage, ItemStatus, PageInfo, ResponseBody,
-    Section, SourceOutcome, SourceRecord, SourceState, SourceStatus, SourceStatusView, Status,
-    Step, StepKind,
+    EmptyQuery, Envelope, GeneCards, GeneItem, GenePage, Incomplete, ItemStatus, PageInfo,
+    ResponseBody, Section, SourceOutcome, SourceRecord, SourceState, SourceStatus,
+    SourceStatusView, Status, Step, StepKind,
 };
 pub use response::{ErrorCode, ErrorEnvelope, ErrorMessage, ErrorStatus, Problem, ProblemCode};
 pub use response::{
-    GnomadCounts, GwasAssociation, GwasEffectAllele, GwasTrait, VariantGwas, VariantPopulation,
-    VariantPopulationResult,
+    GnomadCounts, GwasAssociation, GwasCatalogAllele, GwasCatalogAlleleKind, GwasEffectAllele,
+    GwasTrait, VariantGwas, VariantPopulation, VariantPopulationResult,
 };
 pub use response::{
     Help, HelpArgument, HelpCommand, HelpQuery, HelpWord, KeyHelp, KeyState, KeyTier, Oncokb,
@@ -127,21 +140,27 @@ pub use response::{
     NciTrialItem, NciTrialPage,
 };
 pub use response::{
-    NormalizationField, NormalizationMessage, NormalizationResult, VariantNormalization,
+    NormalizationField, NormalizationMessage, NormalizationResult, TranscriptFit,
+    VariantNormalization,
 };
 pub use response::{RecurrenceGranularity, RecurrenceStudy, RecurrenceTerms, VariantRecurrence};
 pub use response::{
-    TrialArmRecord, TrialCardItem, TrialCards, TrialContactRecord, TrialEligibilityPage,
-    TrialRecords, TrialSections,
+    TrialArmRecord, TrialCardItem, TrialCards, TrialContactRecord, TrialEligibilityAgeScope,
+    TrialEligibilityArm, TrialEligibilityPage, TrialItemFailure, TrialLocationsPage, TrialRecords,
+    TrialSections, TrialSite,
 };
-pub use response::{TrialConditionResolution, TrialPage};
-pub use response::{TrialDocumentResult, TrialDocumentSaved};
+pub use response::{TrialConditionResolution, TrialPage, TrialSiteCount, TrialSiteCounts};
+pub use response::{
+    TrialDocumentHit, TrialDocumentReadResult, TrialDocumentResult, TrialDocumentSaveQuery,
+    TrialDocumentSaved, TrialDocumentText,
+};
 pub use response::{
     VariantCard, VariantGetQuery, VariantHeader, VariantResolution, VariantTranscript,
 };
 pub use response::{VariantPage, VariantSearchExclusionReason, VariantSearchExclusions};
 pub use source::{Reason, Source, Use};
 
+pub use query::GrantSearch;
 pub use query::{OrganizationSearch, OrganizationSource};
 
 mod article;
@@ -153,15 +172,15 @@ pub use article::{
 pub use article::{ArticleHeader, Indexing, MeshHeading, MeshQualifier, PublicationType};
 
 pub use query::GeneInput;
-pub use response::{GeneHeader, GeneResolution, Match};
+pub use response::{GeneHeader, GeneIdentity, GeneResolution, Match, WithdrawnGene};
 
 pub use response::TrialHeader;
 
-pub use query::{AssertionId, AssertionSource, VariantAssertionsGet};
+pub use query::{AssertionId, AssertionSource, ClinvarRecordKind, VariantAssertionsGet};
 pub use response::{
     AssertionAssessment, AssertionCondition, AssertionConditionRelationship, AssertionDetail,
-    AssertionDocument, AssertionDomain, AssertionKind, UnmappedAssertion, VariantAssertion,
-    VariantAssertions,
+    AssertionDocument, AssertionDomain, AssertionKind, ClinvarIncluded, UnmappedAssertion,
+    VariantAssertion, VariantAssertions,
 };
 
 pub use query::{
@@ -170,53 +189,81 @@ pub use query::{
 
 pub use response::{
     DiseaseAssociationItem, DiseaseCard, DiseaseConcept, DiseaseGenes, DiseaseHeader,
-    DiseaseHierarchy, DiseaseIncidence, DiseasePage, DiseasePhenotypes, DiseaseSite, DiseaseSites,
-    DiseaseSurvival, DiseaseSynonyms, DiseaseXrefs,
+    DiseaseHierarchy, DiseaseIncidence, DiseasePage, DiseasePhenotypes, DiseasePrevalence,
+    DiseaseSite, DiseaseSites, DiseaseSurvival, DiseaseSynonymItem, DiseaseSynonyms,
+    DiseaseXrefItem, DiseaseXrefs, OrphadataExportAttributions, OrphanetEpidemiology,
+    OrphanetPrevalence,
 };
 mod drug;
 pub use drug::{
-    DEFAULT_DRUG_APPROVALS_LIMIT, DateRoleLabel, DrugApprovals, DrugCard, DrugCivic,
-    DrugCivicClaim, DrugCivicMember, DrugCivicPage, DrugCivicProfile, DrugCivicStreams,
-    DrugFdaCandidate, DrugFdaDocument, DrugFdaIngredient, DrugFdaPage, DrugFdaProduct,
-    DrugFdaProperty, DrugFdaSubmission, DrugFdaSupplementPurpose, DrugGet, DrugHeader,
-    DrugIndications, DrugInteractions, DrugLabel, DrugLabelFragment, DrugLabelText, DrugNameMatch,
-    DrugNameResolution, DrugNameSelector, DrugOncokbLookup, DrugOncokbMissing, DrugPage,
+    DEFAULT_DRUG_APPROVALS_LIMIT, DateRoleLabel, DrugApprovals, DrugApprovalsPart, DrugCard,
+    DrugCivic, DrugCivicClaim, DrugCivicMember, DrugCivicPage, DrugCivicPart, DrugCivicProfile,
+    DrugCivicStreams, DrugEssentialMedicineDecision, DrugEssentialMedicineListing,
+    DrugEssentialMedicines, DrugFdaCandidate, DrugFdaDocument, DrugFdaIngredient,
+    DrugFdaLatestSubmission, DrugFdaOriginalApproval, DrugFdaPage, DrugFdaProduct, DrugFdaProperty,
+    DrugFdaSort, DrugFdaSubmission, DrugFdaSupplementPurpose, DrugGet, DrugHeader,
+    DrugIndicationRow, DrugIndications, DrugIndicationsPart, DrugInteractions,
+    DrugInteractionsPart, DrugLabel, DrugLabelExcerpt, DrugLabelFragment, DrugLabelHistory,
+    DrugLabelMatches, DrugLabelPart, DrugLabelText, DrugLevelCount, DrugMarket, DrugMarketState,
+    DrugMarkets, DrugMarketsGet, DrugNameMatch, DrugNameResolution, DrugNameSelector,
+    DrugOncokbLookup, DrugOncokbMissing, DrugPage, DrugPurpleBookPage, DrugPurpleBookProducts,
     DrugRecallCard, DrugRecallClassification, DrugRecallCountUnit, DrugRecallHeader,
-    DrugRecallPage, DrugRecords, DrugRegulatory, DrugRegulatoryContext, DrugSearch, DrugSection,
-    DrugSource, DrugTargets, DrugWhoCard, DrugWhoGet, DrugWhoPage, DrugWhoRow, DrugXrefs,
-    OPENFDA_LABEL_HEADINGS,
+    DrugRecallPage, DrugRecords, DrugRegulatory, DrugRegulatoryContext, DrugRegulatoryPart,
+    DrugSafetyCommunication, DrugSafetyCommunicationCard, DrugSafetyCommunicationPage,
+    DrugSafetyMatch, DrugSafetySignal, DrugSafetySignalPage, DrugSearch, DrugSection,
+    DrugSectionBody, DrugSectionPart, DrugSectionReply, DrugSections, DrugSource, DrugTargets,
+    DrugTargetsPart, DrugWhoCard, DrugWhoGet, DrugWhoPage, DrugWhoRow, DrugWithdrawal,
+    DrugWithdrawalPage, DrugXrefs, DrugXrefsPart, LabelApplicationType, LabelHistorySection,
+    LabelVersion, LabelVersionMatch, LabelVersionState, OPENFDA_LABEL_HEADINGS,
+    PurpleBookDesignationCount, PurpleBookLicense, PurpleBookPresentation, PurpleBookProduct,
+    PurpleBookReference, WhoDateStatus, in_decision_window, openfda_label_field,
 };
 
 pub use query::{CheckedQuery, QueryInvalid};
 
+mod saved;
+pub use saved::{
+    ChangeReport, ChangeSnapshot, ChangeState, NoteTargetKind, Saved, SavedList, SavedListItem,
+    SavedNote, SavedNoteTarget, SavedRef, SavedSearch, SavedSkipped, SavedSnapshot,
+    SavedSnapshotRow, SavedSnapshotSource,
+};
+
 mod adverse_event;
 pub use adverse_event::{
     AdverseEventAggregate, AdverseEventDevice, AdverseEventDevices, AdverseEventDrug,
-    AdverseEventDrugs, AdverseEventFaersCard, AdverseEventGet, AdverseEventHeader,
-    AdverseEventIdentifierRecords, AdverseEventIdentifierSection, AdverseEventIdentifiers,
-    AdverseEventIdentityCounts, AdverseEventMaudeCard, AdverseEventNarrative,
-    AdverseEventNarrativeItem, AdverseEventPage, AdverseEventPatient, AdverseEventReaction,
-    AdverseEventReactionCount, AdverseEventReactionCounts, AdverseEventReactionMatch,
-    AdverseEventReactions, AdverseEventRecords, AdverseEventReporter, AdverseEventSearch,
-    AdverseEventSection, AdverseEventSerious, AdverseEventSource, ReportUnit, VAERS_INFLUENZA,
-    VaersCell, VaersNotice, VaersRow, VaersScope, VaersSection, VaersSummary, vaers_vaccine_code,
+    AdverseEventDrugRole, AdverseEventDrugs, AdverseEventFaersCard, AdverseEventGet,
+    AdverseEventHeader, AdverseEventIdentifierRecords, AdverseEventIdentifierSection,
+    AdverseEventIdentifiers, AdverseEventIdentityCounts, AdverseEventMaudeCard,
+    AdverseEventNarrative, AdverseEventNarrativeItem, AdverseEventPage, AdverseEventPatient,
+    AdverseEventReaction, AdverseEventReactionCount, AdverseEventReactionCounts,
+    AdverseEventReactionMatch, AdverseEventReactions, AdverseEventReceivedCount,
+    AdverseEventRecords, AdverseEventReportSort, AdverseEventReporter, AdverseEventSearch,
+    AdverseEventSection, AdverseEventSerious, AdverseEventSeriousness, AdverseEventSource,
+    AdverseEventUnmappedCode, FAERS_SUSPECT_CODE, MaudeEventType, ReportUnit, VAERS_INFLUENZA,
+    VaersCell, VaersNotice, VaersRow, VaersScope, VaersSection, VaersSort, VaersSummary,
+    vaers_vaccine_code,
 };
 
 mod pgx;
 pub use pgx::*;
 pub use query::{
-    DiagnosticGet, DiagnosticGetSource, DiagnosticId, DiagnosticSearch, DiagnosticSearchSource,
-    DiagnosticSection,
+    DiagnosticAggregate, DiagnosticGet, DiagnosticGetSource, DiagnosticId, DiagnosticSearch,
+    DiagnosticSearchSource, DiagnosticSection, DiagnosticSort,
 };
 pub use response::{
-    DiagnosticCandidate, DiagnosticCard, DiagnosticCompanion, DiagnosticConditions,
-    DiagnosticGenes, DiagnosticLaboratory, DiagnosticMethods, DiagnosticPage, DiagnosticRegulatory,
+    CompanionColumn, CompanionDiagnosticRow, CompanionLinks, CompanionMatch, CompanionOwned,
+    CompanionShared, DiagnosticCandidate, DiagnosticCard, DiagnosticCompanion,
+    DiagnosticConditionReference, DiagnosticConditionRow, DiagnosticConditions, DiagnosticGeneRow,
+    DiagnosticGenes, DiagnosticLaboratory, DiagnosticMethods, DiagnosticPage,
+    DiagnosticProductCodeCount, DiagnosticProductCodeCounts, DiagnosticRegulatory,
     DiagnosticRegulatoryField, DiagnosticRegulatoryFragment, DiagnosticSummary,
-    DiagnosticSupplements, GtrCard, GtrHeader, GtrNativeStatus,
+    DiagnosticSupplements, GtrCard, GtrHeader, GtrLabAddress, GtrLabCertification, GtrNameMatch,
+    GtrNativeStatus,
 };
 
 pub use response::{
-    DiagnosticClearance, DiagnosticPmaCard, DiagnosticPmaHeader, DiagnosticPmaRegulatory,
+    DecisionReading, DiagnosticClearance, DiagnosticPmaCard, DiagnosticPmaHeader,
+    DiagnosticPmaRegulatory,
 };
 
 /// Source-specific diagnostic page counting vocabulary.
@@ -224,6 +271,8 @@ pub use response::DiagnosticCountUnit;
 
 #[cfg(feature = "schema")]
 pub use drug::DrugGetCommand;
+#[cfg(feature = "schema")]
+pub use query::DiseaseSearchCommand;
 
 mod gwas;
 pub use gwas::*;
@@ -234,7 +283,8 @@ pub use query::{
 };
 
 pub use response::{
-    PathwayCard, PathwayEvents, PathwayGenes, PathwayHeader, PathwayPage, PathwayPageInfo,
+    PathwayCard, PathwayEvents, PathwayGeneCount, PathwayGeneCountScope, PathwayGenes,
+    PathwayHeader, PathwayLeftOut, PathwayNamespaceCount, PathwayPage, PathwayPageInfo,
     PathwayTotalKind, WikiPathwaysCatalogReceipt, WikiPathwaysSync,
 };
 
@@ -265,6 +315,9 @@ pub use response::{NciPhaseFilter, NciTrialPhase};
 
 pub use response::{DeviceRecallCard, DeviceRecallHeader};
 
+pub use response::{
+    GRANT_HINT, Grant, GrantInstitute, GrantInvestigator, GrantOrganization, GrantPage,
+};
 pub use response::{Organization, OrganizationCoordinates, OrganizationPage};
 
 pub use query::{BiomarkerGet, BiomarkerSearch, BiomarkerSource};
@@ -280,10 +333,20 @@ pub use coverage::{command_implicit_sources, command_section_component, command_
 #[cfg(feature = "schema")]
 pub use adverse_event::AdverseEventSearchCommand;
 
-pub use response::{PdfText, PdfTextState};
+pub use response::{PdfMissing, PdfText, PdfTextHit, PdfTextState};
 pub use response::{
-    TrialAdverseEvents, TrialEvent, TrialEventGroup, TrialEventStats, TrialPostedCard,
-    TrialPostedOutcome, TrialResultAnalysis, TrialResultCategory, TrialResultClass,
-    TrialResultCount, TrialResultDenominator, TrialResultGroup, TrialResultMeasurement,
-    TrialResultRecord,
+    TrialAdverseEvents, TrialBaseline, TrialBaselineMeasure, TrialEnrollment, TrialEvent,
+    TrialEventGroup, TrialEventStats, TrialFlowAchievement, TrialFlowDrop, TrialFlowMilestone,
+    TrialFlowPeriod, TrialFlowReason, TrialParticipantFlow, TrialPostedCard, TrialPostedOutcome,
+    TrialResultAnalysis, TrialResultCategory, TrialResultClass, TrialResultCount,
+    TrialResultDenominator, TrialResultGroup, TrialResultMeasurement, TrialResultRecord,
 };
+
+pub use response::{
+    DiseaseCuration, DiseaseCurationCoverage, DiseaseCurationGene, DiseaseValidity,
+};
+
+mod text_match;
+pub use text_match::{alphanumeric_words, same_spelling};
+
+pub use query::{NumericDiseaseId, canonical_disease_id};

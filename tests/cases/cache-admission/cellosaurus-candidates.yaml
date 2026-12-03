@@ -16,15 +16,9 @@
         "/problems/*/field": {
           "includes": "accession-list"
         },
-        "/next/0/kind": "page",
-        "/next/0/args": {
-          "includes": "--offset"
-        },
-        "/result": {
-          "omits": [
-            "items"
-          ]
-        }
+        "/page/total": 1,
+        "/page/returned": 0,
+        "/result/items": []
       }
     },
     {
@@ -39,15 +33,9 @@
         "/problems/*/field": {
           "includes": "accession-list"
         },
-        "/next/0/kind": "page",
-        "/next/0/args": {
-          "includes": "--offset"
-        },
-        "/result": {
-          "omits": [
-            "items"
-          ]
-        }
+        "/page/total": 1,
+        "/page/returned": 0,
+        "/result/items": []
       }
     }
   ]

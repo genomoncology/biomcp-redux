@@ -14,6 +14,8 @@ from unittest.mock import patch
 from release import secrets as history_scan
 from release.smoke import SCHEMA_ID, environment, later_suite_timeout
 
+from release.test_wait import machine_wait
+
 
 class ReviewedPublicHistory(unittest.TestCase):
     """Exercise the real append ancestry when its safe scan receipt is supplied."""
@@ -160,10 +162,12 @@ else:
     cache = pathlib.Path(os.environ['XDG_CACHE_HOME'])
     cache.mkdir(parents=True, exist_ok=True)
     (cache / 'reply.sqlite').touch()
+    help_reply = {'result': {'commands': ['get']}}
     for value in [
         {'jsonrpc': '2.0', 'id': 1, 'result': {'serverInfo': {'version': '1'}}},
         {'jsonrpc': '2.0', 'id': 2, 'result': {'tools': [{'name': 'biomcp'}]}},
-        {'jsonrpc': '2.0', 'id': 3, 'result': {}},
+        {'jsonrpc': '2.0', 'id': 3, 'result': {'isError': False, 'structuredContent': help_reply,
+         'content': [{'type': 'text', 'text': json.dumps(help_reply)}]}},
     ]:
         print(json.dumps(value))
 """
@@ -177,7 +181,7 @@ else:
             tool.chmod(0o755)
             script = "from release.smoke import smoke\nimport json, sys\nprint(json.dumps(smoke(*sys.argv[1:])))"
             result = subprocess.run([sys.executable, "-O", "-c", script, str(binary), str(runner), str(root), "1"],
-                                    capture_output=True, text=True, timeout=30)
+                                    capture_output=True, text=True, timeout=machine_wait(30))
             self.assertEqual(result.returncode, 0, result.stderr)
             completed = json.loads(result.stdout.splitlines()[-1])
             commands = [json.loads(line) for line in log.read_text().splitlines()]
@@ -189,16 +193,18 @@ else:
             self.assertEqual(completed["timeout_seconds"], later_suite_timeout(completed["elapsed_seconds"]))
             tool.unlink()
             missing = subprocess.run([sys.executable, "-O", "-c", script, str(binary), str(runner), str(root), "1"],
-                                     capture_output=True, text=True, timeout=30)
+                                     capture_output=True, text=True, timeout=machine_wait(30))
             self.assertNotEqual(missing.returncode, 0)
             self.assertIn("tool-runner", missing.stderr)
 
 
     def test_broken_installed_commands_fail_under_optimization(self):
+        help_reply = {"result": {"commands": ["get"]}}
         replies = [
             {"jsonrpc": "2.0", "id": 1, "result": {"serverInfo": {"version": "1"}}},
             {"jsonrpc": "2.0", "id": 2, "result": {"tools": [{"name": "biomcp"}]}},
-            {"jsonrpc": "2.0", "id": 3, "result": {}},
+            {"jsonrpc": "2.0", "id": 3, "result": {"isError": False, "structuredContent": help_reply,
+             "content": [{"type": "text", "text": json.dumps(help_reply)}]}},
         ]
         cases = [("schema", {"$id": "wrong"}, "schema identity"),
                  ("help", {"result": {"commands": []}}, "help commands")]
@@ -229,7 +235,7 @@ else:
                         binary.write_text(f"#!{sys.executable}\nimport json, sys\nprint(json.dumps({{'$id': sys.argv[2]}}) if sys.argv[1] == 'schema' else {output!r})\n")
                     script = "from release.smoke import *\nimport sys\nroot = Path(sys.argv[2])\n" + call
                     result = subprocess.run([sys.executable, "-O", "-c", script, str(binary), str(root)],
-                                            capture_output=True, text=True, timeout=30)
+                                            capture_output=True, text=True, timeout=machine_wait(30))
                     self.assertNotEqual(result.returncode, 0, result.stdout)
                     self.assertIn(message, result.stderr)
 

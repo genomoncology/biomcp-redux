@@ -28,8 +28,8 @@ fn native_id_grammars_refuse_wrappers_and_incomplete_identities() {
         assert!(serde_json::from_value::<GtrTestId>(json!(value)).is_err());
     }
     assert_eq!(
-        roundtrip::<WhoProductId>(json!("0466-046-00")),
-        "0466-046-00"
+        roundtrip::<WhoProductId>(json!("0999-999-99")),
+        "0999-999-99"
     );
     for id in ["13641-013-00", "10304-118-00", "10307-04545-00"] {
         assert_eq!(roundtrip::<WhoProductId>(json!(id)), id);
@@ -63,6 +63,8 @@ fn checked_search_rejects_cross_source_selectors_before_io() {
         json!({"source":"gtr","gene_id":"672"}),
         json!({"source":"gtr","gene":"BRCA1","type":"Clinical"}),
         json!({"source":"gtr","condition_id":"MedGen:C2676676"}),
+        json!({"source":"gtr","gene_id":"672","condition_id":"MedGen:C2676676"}),
+        json!({"source":"gtr","gene":"EGFR","condition":"non-small cell"}),
         json!({"source":"fda-cdx","device_id":"P150013/S020"}),
         json!({"source":"fda-cdx","drug_application":"BLA125514"}),
         json!({"source":"fda-cdx","biomarker":"KRAS"}),
@@ -82,11 +84,15 @@ fn checked_search_rejects_cross_source_selectors_before_io() {
         json!({"source":"gtr","gene":"BRCA1","gene_id":"672"}),
         json!({"source":"gtr","condition_id":"MONDO:0007254"}),
         json!({"source":"gtr","condition_id":"MedGen:2676676"}),
-        json!({"source":"gtr","gene_id":"672","condition_id":"MedGen:C2676676"}),
         json!({"source":"gtr","device_id":"P150013"}),
         json!({"source":"fda-cdx","gene_id":"672"}),
         json!({"source":"fda-cdx","condition_id":"MedGen:C2676676"}),
         json!({"source":"fda-cdx","type":"Clinical"}),
+        json!({"source":"fda-cdx","condition":"lung"}),
+        json!({"source":"fda-pma","condition":"lung"}),
+        json!({"source":"fda-device-recall","condition":"lung"}),
+        json!({"source":"who-ivd","condition":"lung"}),
+        json!({"source":"gtr","condition":" - "}),
         json!({"source":"fda-cdx","device_id":"DEN170019"}),
         json!({"source":"gtr","limit":0}),
         json!({"source":"fda-cdx","drug_cell":"Keytruda"}),
@@ -101,10 +107,11 @@ fn checked_search_rejects_cross_source_selectors_before_io() {
 #[test]
 fn checked_get_keeps_base_supplement_and_section_scope() {
     for query in [
+        json!({"source":"gtr","id":"GTR000006692"}),
         json!({"source":"gtr","id":"GTR000006692.3","section":"genes"}),
         json!({"source":"gtr","id":"GTR000006692.3","section":"conditions"}),
         json!({"source":"gtr","id":"GTR000006692.3","section":"methods"}),
-        json!({"source":"who-ivd","id":"0466-046-00"}),
+        json!({"source":"who-ivd","id":"0999-999-99"}),
         json!({"source":"fda-pma","id":"P150013","section":"supplements"}),
         json!({"source":"fda-pma","id":"P150013","supplement":"S020","section":"regulatory"}),
     ] {
@@ -118,10 +125,10 @@ fn checked_get_keeps_base_supplement_and_section_scope() {
     }
     for query in [
         json!({"id":"GTR000006692.3"}),
-        json!({"source":"gtr","id":"GTR000006692"}),
+        json!({"source":"gtr","id":"GTR000006692.0"}),
         json!({"source":"gtr","id":"GTR000006692.3","section":"all"}),
         json!({"source":"gtr","id":"GTR000006692.3","supplement":"S020"}),
-        json!({"source":"who-ivd","id":"0466-046-00","section":"genes"}),
+        json!({"source":"who-ivd","id":"0999-999-99","section":"genes"}),
         json!({"source":"fda-pma","id":"P150013","section":"genes"}),
         json!({"source":"fda-pma","id":"P150013","supplement":"S020","section":"supplements"}),
         json!({"source":"fda-pma","id":"P150013/S020"}),
@@ -151,6 +158,7 @@ fn condition() -> Value {
 fn method() -> Value {
     json!({"test_id":"GTR000006692.3","list":"methods","index":2,"value":"Synthetic unpaired method"})
 }
+#[cfg(feature = "schema")]
 fn pma_header() -> Value {
     json!(
         {"pma_number":"P150013","supplement_number":"","trade_name":"Synthetic device","applicant":"Synthetic applicant",
@@ -167,7 +175,7 @@ fn who() -> Value {
             )
         })
         .collect();
-    json!({"id":"0466-046-00","native_rows":rows})
+    json!({"id":"0999-999-99","native_rows":rows})
 }
 fn companion(group: bool) -> Value {
     let headers = if group {
@@ -397,7 +405,7 @@ fn regulatory_default_counts_one_fragment_and_explicit_limits_remain_explicit() 
     let base = json!({"source":"fda-pma","id":"P150013","section":"regulatory"});
     let get: DiagnosticGet = serde_json::from_value(base.clone()).unwrap();
     assert_eq!(get.section_limit(), 1);
-    for limit in [json!(0), json!(null), json!(51)] {
+    for limit in [json!(0), json!(null), json!(201)] {
         let mut bad = base.clone();
         bad["section_limit"] = limit;
         assert!(serde_json::from_value::<DiagnosticGet>(bad).is_err());
@@ -413,7 +421,7 @@ fn regulatory_default_counts_one_fragment_and_explicit_limits_remain_explicit() 
     clippy::unwrap_used,
     reason = "Contract setup requires valid synthetic bodies, queries and generated schemas"
 )]
-fn envelope<T>(query: Value, body: Value)
+fn envelope<T>(query: Value, body: Value) -> Value
 where
     T: ResponseBody + schemars::JsonSchema + serde::de::DeserializeOwned,
     T::Query: schemars::JsonSchema + serde::de::DeserializeOwned,
@@ -429,6 +437,7 @@ where
         Some(T::SCHEMA),
         "Diagnostic replies must retain their versioned envelope contract"
     );
+    value
 }
 
 #[cfg(feature = "schema")]
@@ -439,9 +448,16 @@ fn all_eight_consumer_schemas_accept_their_source_owned_views() {
     envelope::<DiagnosticPage>(search, json!({"items":[]}));
     let mut card = who();
     card["kind"] = json!("who-ivd-product");
-    envelope::<DiagnosticCard>(json!({"source":"who-ivd","id":"0466-046-00"}), card);
-    envelope::<DiagnosticGenes>(get.clone(), json!({"items":[gene()]}));
-    envelope::<DiagnosticConditions>(get.clone(), json!({"items":[condition()]}));
+    envelope::<DiagnosticCard>(json!({"source":"who-ivd","id":"0999-999-99"}), card);
+    let compact = |mut row: Value| {
+        let test_id = row
+            .as_object_mut()
+            .expect("test relation")
+            .remove("test_id");
+        json!({"test_id":test_id,"items":[row]})
+    };
+    envelope::<DiagnosticGenes>(get.clone(), compact(gene()));
+    envelope::<DiagnosticConditions>(get.clone(), compact(condition()));
     envelope::<DiagnosticMethods>(get, json!({"items":[method()]}));
     envelope::<DiagnosticRegulatory>(
         json!({"source":"fda-pma","id":"P150013","section":"regulatory"}),
@@ -454,11 +470,35 @@ fn all_eight_consumer_schemas_accept_their_source_owned_views() {
         json!({"source":"fda-pma","id":"P150013","section":"supplements"}),
         json!({"items":[pma_header()]}),
     );
-    envelope::<DiagnosticCompanion>(
+    let companion = envelope::<DiagnosticCompanion>(
         json!({"source":"fda-cdx","drug_application":"NDA021335"}),
-        json!({"items":[companion(false),companion(true)]}),
+        json!({"snapshot":"synthetic-revision","items":[companion_row(false),companion_row(true)]}),
     );
-    assert!(serde_json::from_value::<DiagnosticGenes>(json!({"items":[condition()]})).is_err());
+    for index in [0, 1] {
+        let row = &companion["result"]["items"][index];
+        assert_eq!(
+            row["device_ids"],
+            json!(["P150013/S020", "K173492", "DEN170019"])
+        );
+        assert_eq!(row["drug_applications"], json!(["NDA021335", "BLA125514"]));
+    }
+    assert!(serde_json::from_value::<DiagnosticGenes>(compact(condition())).is_err());
+}
+
+/// A reply row states each cell once by name, its links by cell and bare application IDs (1084).
+#[cfg(feature = "schema")]
+fn companion_row(group: bool) -> Value {
+    let link = json!([{"href":"https://example.invalid/cell-owned","label":"NDA 021335"}]);
+    let (kind, biomarker, details) = if group {
+        ("group", None, None)
+    } else {
+        ("individual", Some("KRAS"), Some("KRAS wild-type"))
+    };
+    json!({"kind":kind,"row_date":"2026-07-01","diagnostic":"Synthetic test (Synthetic maker)",
+        "indication":"Synthetic indication - Tissue","device":"P150013/S020\n(07/01/2026)",
+        "drug":"Synthetic (synthetic) NDA 021335","biomarker":biomarker,"biomarker_details":details,"index":7,
+        "links":{"device":link,"drug":link},"name_match":["drug"],"device_ids":["P150013/S020","K173492","DEN170019"],
+        "drug_applications":["NDA021335","BLA125514"]})
 }
 
 #[test]
@@ -471,4 +511,41 @@ fn recall_reply_ignores_new_card_and_header_fields() {
         roundtrip::<DeviceRecallCard>(value),
         json!({"header": {"recall_number": "Z-1234-2025"}})
     );
+}
+
+/// The retired-option guidance names exactly the sources each diagnostic command accepts.
+#[test]
+fn retired_option_guidance_names_the_registry_sources() {
+    let message = serde_json::to_value(ErrorMessage::DiagnosticSources).unwrap();
+    let (search, get) = message.as_str().unwrap().split_once("; ").unwrap();
+    for (text, schema, name) in [
+        (
+            search,
+            include_str!("../schemas/diagnostic-search.json"),
+            "DiagnosticSearchSource",
+        ),
+        (
+            get,
+            include_str!("../schemas/diagnostic-get.json"),
+            "DiagnosticGetSource",
+        ),
+    ] {
+        let schema: Value = serde_json::from_str(schema).unwrap();
+        let registry = schema["$defs"][name]["enum"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|value| value.as_str().unwrap())
+            .collect::<std::collections::BTreeSet<_>>();
+        let list = text
+            .strip_prefix("choose --source ")
+            .and_then(|rest| rest.split_once(" for "))
+            .unwrap()
+            .0;
+        let named = list
+            .split([',', ' '])
+            .filter(|word| !word.is_empty() && *word != "or")
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(named, registry, "{name}");
+    }
 }

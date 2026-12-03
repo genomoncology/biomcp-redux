@@ -10,10 +10,15 @@ mod drug_request;
 mod evidence_filter;
 mod raw;
 mod variant;
+mod variant_claim_page;
 mod variant_claims;
 mod variant_filter;
 mod variant_map;
+mod variant_order;
+mod variant_profile;
+mod variant_protein;
 mod variant_raw;
+mod variant_request;
 mod variant_subject;
 use crate::{Mapped, quotas, raw::Field};
 use biodata::{GeneSymbol, NcbiGeneId, Text};
@@ -23,7 +28,8 @@ use biomcp_types::{CivicGene, Section, Source, SourceRecord};
 pub use drug::drug_search;
 pub use drug_get::drug_civic;
 use std::time::Duration;
-pub use variant::variant;
+pub use variant::{ProfileMatch, allele, other_profile, profile_id, variant};
+pub use variant_profile::Named;
 /// Public CIViC GraphQL source policy.
 pub static SPEC: SourceSpec = SourceSpec {
     destinations: biomcp_fetch::Destinations::Primary,
@@ -38,7 +44,10 @@ pub static SPEC: SourceSpec = SourceSpec {
     key: KeyUse::None,
     quota: &quotas::CIVIC,
     deadline: Duration::from_secs(8),
+    command_budget: None,
 };
+const MEMBER_FEATURE: &str = "feature{id name featureType featureInstance{... on Factor{ncitId}}} \
+    ... on RegionVariant{iscnName}";
 const GENES: Endpoint = SPEC
     .post_json("/api/graphql")
     .idempotent()
@@ -166,7 +175,7 @@ fn map(
             field
                 .as_ref()
                 .ok_or(())
-                .and_then(|text| Text::from_source(text).map_err(|_| ()))
+                .and_then(|text| crate::native_text::admit(text).map_err(|_| ()))
         }),
     );
     let variants = cx.optional(

@@ -73,6 +73,27 @@ pub(super) fn required_surface_has_asserted_calls() -> Check {
     let root = std::env::current_dir()?.join("../..");
     let (help, tools) = metadata()?;
     let mut counts = tally::Inventory::new(&help, &tools)?;
+    runner_contracts(&mut counts);
+
+    let mut paths = Vec::new();
+    case_data::collect(&root.join("tests/cases"), &mut paths)?;
+    paths.sort();
+    for path in paths {
+        let case = case_data::read_case(&path)?;
+        for step in case.steps {
+            counts.step(&step);
+        }
+    }
+    let pending = fs::read_to_string(root.join("crates/biomcp/tests/ratchets/required.pending"))?;
+    let pending = pending::read(&pending, pending::INITIAL_ADMISSIONS)?;
+    let mut output = std::io::stdout().lock();
+    for (item, count) in &counts.calls {
+        writeln!(output, "required {count:5} {item}")?;
+    }
+    counts.check(&pending)
+}
+
+fn runner_contracts(counts: &mut tally::Inventory) {
     counts.runner(housekeeping_contract::OFFLINE_PROVENANCE.1);
     counts.runner(synthetic_contracts::LABEL_NAMES.1);
     counts.runner(synthetic_contracts::GWAS_POOL.1);
@@ -112,7 +133,9 @@ pub(super) fn required_surface_has_asserted_calls() -> Check {
     counts.runner(pool_contracts::HTTP_CAPACITY.1);
     counts.runner(pool_contracts::HOSTED_MODE.1);
     counts.runner(pool_contracts::TYPED_TOOLS.1);
+    counts.runner(pool_contracts::TYPED_CATALOG.1);
     counts.runner(pool_contracts::HOSTED_PACING.1);
+    counts.runner(pool_contracts::SAVED_FOLDER.1);
     counts.runner(pool_contracts::SOURCE_PACING.1);
 
     counts.runner(synthetic_contracts::LABEL_HEADINGS.1);
@@ -136,23 +159,6 @@ pub(super) fn required_surface_has_asserted_calls() -> Check {
     counts.runner(synthetic_contracts::HOTSPOTS.1);
 
     counts.runner(synthetic_contracts::MAUDE_SECTIONS.1);
-
-    let mut paths = Vec::new();
-    case_data::collect(&root.join("tests/cases"), &mut paths)?;
-    paths.sort();
-    for path in paths {
-        let case = case_data::read_case(&path)?;
-        for step in case.steps {
-            counts.step(&step);
-        }
-    }
-    let pending = fs::read_to_string(root.join("crates/biomcp/tests/ratchets/required.pending"))?;
-    let pending = pending::read(&pending, pending::INITIAL_ADMISSIONS)?;
-    let mut output = std::io::stdout().lock();
-    for (item, count) in &counts.calls {
-        writeln!(output, "required {count:5} {item}")?;
-    }
-    counts.check(&pending)
 }
 
 pub(super) fn controls() -> Check {

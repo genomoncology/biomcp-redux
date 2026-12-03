@@ -35,6 +35,10 @@
           "$ref": "#/$defs/Reply_Pmid",
           "description": "Related PMID, when supplied."
         },
+        "raw_relation": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Publisher's literal RefType."
+        },
         "relation": {
           "$ref": "#/$defs/Reply_CorrectionRelation",
           "description": "Whether the related record is a notice or original."
@@ -52,12 +56,14 @@
       "x-enum-descriptions": [
         " Retraction relationship.",
         " Erratum relationship.",
-        " Expression of concern relationship."
+        " Expression of concern relationship.",
+        " Publisher relation without a mapped correction kind."
       ],
       "x-extensible-enum": [
         "retraction",
         "erratum",
-        "expression-of-concern"
+        "expression-of-concern",
+        "unknown"
       ]
     },
     "Reply_CorrectionRelation": {
@@ -65,11 +71,13 @@
       "type": "string",
       "x-enum-descriptions": [
         " The related record is the notice.",
-        " The related record is the original."
+        " The related record is the original.",
+        " Publisher relation without a mapped direction."
       ],
       "x-extensible-enum": [
         "notice",
-        "original"
+        "original",
+        "unknown"
       ]
     },
     "Reply_Doi": {
@@ -177,7 +185,9 @@
         " The source was disabled.",
         " No recording matched the request.",
         " The source data was being synchronized.",
-        " Identity lacks the identifier required to join this source."
+        " Identity lacks the identifier required to join this source.",
+        " The selected dataset does not cover this class of record.",
+        " The source document was read but does not state the value."
       ],
       "x-extensible-enum": [
         "not-found",
@@ -198,7 +208,9 @@
         "disabled",
         "replay-miss",
         "syncing",
-        "no-join-id"
+        "no-join-id",
+        "out-of-scope",
+        "not-stated"
       ]
     },
     "Reply_Text": {
@@ -272,6 +284,15 @@
         "$ref": "#/$defs/Reply_Text"
       },
       "type": "array"
+    },
+    "book_title": {
+      "$ref": "#/$defs/Reply_Text",
+      "description": "Title of the containing book for a PubMed chapter."
+    },
+    "bookshelf_url": {
+      "$ref": "#/$defs/Reply_Text",
+      "description": "The NCBI Bookshelf chapter identified by the PubMed book accession.",
+      "format": "uri"
     },
     "corrections": {
       "description": "Related correction notices or originals.",

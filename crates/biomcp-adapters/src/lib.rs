@@ -20,6 +20,7 @@ pub use mapped::{Mapped, Refusal};
 pub mod complex_portal;
 pub mod gnomad;
 pub mod interpro;
+pub mod string_db;
 pub mod uniprot;
 
 /// Direct HPO publisher policy.
@@ -30,6 +31,8 @@ pub mod wikipathways;
 pub mod civic;
 
 pub mod clingen;
+mod curation;
+pub use curation::{CurationLookup, CurationMatches};
 pub mod gencc;
 
 pub mod hpa;
@@ -52,6 +55,8 @@ pub mod semantic_scholar;
 mod xml_element;
 
 pub mod guidance;
+/// Authenticated checks of the registered source credentials.
+pub mod key_check;
 pub mod registry;
 
 /// Sentence resemblance in native provider order.
@@ -83,9 +88,10 @@ pub mod gwas;
 pub mod drug_sources;
 
 pub mod chembl;
+pub mod dailymed;
 pub mod ddinter;
 pub mod drugsfda;
-/// EMA medicines bundle with explicit synchronization.
+/// EMA medicines bundle, fetched on first read and refreshed by explicit synchronization.
 pub mod ema;
 /// MyChem literal native candidate and document identity adapter.
 pub mod mychem;
@@ -97,6 +103,10 @@ pub mod disease_sources;
 pub mod monarch;
 pub mod mydisease;
 pub mod ols;
+pub mod orphadata;
+
+/// NIH RePORTER research project grants.
+pub mod nih_reporter;
 pub mod seer;
 
 mod text_parts;
@@ -113,8 +123,13 @@ pub mod maude;
 
 /// FDA companion table publisher policy.
 pub mod fda_cdx;
+/// FDA Drug Safety Communications from FDA's index and pages.
+pub mod fda_dsc;
+mod fda_html;
 /// openFDA PMA publisher policy.
 pub mod fda_pma;
+pub mod fda_signals;
+pub mod fda_withdrawals;
 /// Diagnostic publisher declarations; command dispatch is not yet implemented.
 pub mod gtr;
 /// WHO export publisher policy.
@@ -134,6 +149,9 @@ pub mod fda_510k;
 /// WHO finished pharmaceutical product prequalification.
 pub mod who_pq;
 
+/// WHO Model List of Essential Medicines listings from the WHO eEML.
+pub mod who_eml;
+
 /// Explicit CDC WONDER vaccine report summaries.
 pub mod vaers;
 
@@ -146,12 +164,18 @@ mod openfda_key;
 pub mod fda_device_recall;
 /// Native FDA drug enforcement records.
 pub mod fda_drug_recall;
+/// Dated local FDA Purple Book snapshot.
+pub mod purple_book;
 
 mod native_text;
+#[cfg(test)]
+mod native_text_tests;
 mod source_text;
 
 mod native_window;
-pub use native_window::NativeWindow;
+#[cfg(test)]
+mod native_window_tests;
+pub use native_window::{NativeWindow, native_page_short};
 
 mod graphql;
 mod openfda;
@@ -160,3 +184,5 @@ mod openfda;
 pub mod decl;
 
 mod device_search;
+
+mod source_date;

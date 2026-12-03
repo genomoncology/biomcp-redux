@@ -50,6 +50,12 @@ pub(super) struct Association {
     pub efo_traits: Vec<Trait>,
     /// Source effect alleles, never interpreted as a classification.
     pub snp_allele: Vec<EffectAllele>,
+    /// Source effect alleles with a position or an HLA name.
+    pub catalog_alleles: Vec<biomcp_types::GwasCatalogAllele>,
+    /// Catalog reports statistics for a multi-SNP haplotype.
+    pub multi_snp_haplotype: Option<bool>,
+    /// Catalog reports statistics for an SNP-by-SNP interaction.
+    pub snp_interaction: Option<bool>,
     /// Reported association p value.
     pub p_value: Option<FiniteNumber>,
     /// Source exact mantissa, independent of rounded p_value.
@@ -115,20 +121,20 @@ impl From<ReceivedTrait> for Trait {
     }
 }
 
-/// Effect allele qualified by its exact source rsID.
+/// Effect allele with its identifier in the source's `rs_id` field.
 #[derive(Debug, Deserialize)]
 #[serde(from = "ReceivedEffectAllele")]
 pub(super) struct EffectAllele {
     /// Rejected display metadata.
     pub problems: Vec<biomcp_types::Problem>,
-    /// Source rsID.
+    /// Source variant identifier.
     pub rs_id: Text,
     /// Source effect allele text, not normalized.
     pub effect_allele: Option<Text>,
 }
 #[derive(Debug, Deserialize)]
 struct ReceivedEffectAllele {
-    /// Source rsID.
+    /// Source variant identifier.
     pub rs_id: Text,
     /// Source effect allele text, not normalized.
     pub effect_allele: Option<crate::raw::Field<Text>>,
@@ -186,22 +192,8 @@ impl Reply for Response {
 }
 impl Response {
     pub(super) fn identities_admitted(&self) -> bool {
-        self.embedded.as_ref().is_none_or(|embedded| {
-            embedded
-                .associations
-                .iter()
-                .all(|row| row.value.as_ref().is_some())
-        })
-    }
-    pub(super) fn matches(&self, id: &str, page: u32, size: u32, url: &str) -> bool {
-        self.page.number == page
-            && self.page.size == size
-            && self.links.current.href.as_str() == url
-            && self.embedded.as_ref().is_none_or(|e| {
-                e.associations
-                    .iter()
-                    .all(|a| a.selectors.alleles().any(|s| s.rs_id.as_str() == id))
-            })
+        let rows = self.embedded.iter().flat_map(|page| &page.associations);
+        crate::native_window::page_identities_admitted(rows, |row| row.value.as_ref().is_some())
     }
 }
 

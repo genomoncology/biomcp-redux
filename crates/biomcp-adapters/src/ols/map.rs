@@ -1,14 +1,14 @@
-use super::{Record, raw};
+use super::{Record, raw, xrefs};
 use crate::mapped::{Problems, record as record_text};
 use crate::{Mapped, raw::Field};
-use biodata::{Attribution, Curie, DiseaseEndpoint, DiseaseRelation, DiseaseSynonym, Text};
+use biodata::{Attribution, Curie, DiseaseSynonym, Error, Text};
 use biomcp_fetch::{InputError, RequestError};
 use biomcp_types::{
     ComponentLabel, ComponentTerms, DiseaseCard, DiseaseConcept, DiseaseOntology, DiseaseSection,
     Source,
 };
 pub(super) fn attribution(
-    id: &Curie,
+    id: Option<&Curie>,
     iri: Option<Text>,
     ontology: DiseaseOntology,
 ) -> Result<Attribution, RequestError> {
@@ -16,7 +16,7 @@ pub(super) fn attribution(
         approved: None,
         published: None,
         source: crate::mapped::text(ontology.as_str()).map_err(|_| InputError::Serialization)?,
-        record: record_text(id),
+        record: id.and_then(record_text),
         url: iri,
         version: None,
         release: None,
@@ -42,7 +42,10 @@ pub fn components(ontology: DiseaseOntology) -> Result<Box<[ComponentLabel]>, Re
     }]
     .into())
 }
-pub(super) fn record(term: raw::Term, ontology: DiseaseOntology) -> Result<Record, RequestError> {
+pub(super) fn record(
+    mut term: raw::Term,
+    ontology: DiseaseOntology,
+) -> Result<Record, RequestError> {
     let mut problems = Problems {
         source: Source::Ols,
         record: record_text(&term.obo_id),
@@ -62,9 +65,9 @@ pub(super) fn record(term: raw::Term, ontology: DiseaseOntology) -> Result<Recor
             Field::Invalid(_) => Err(()),
         }),
     );
-    let attribution = attribution(&term.obo_id, iri, ontology)?;
+    let attribution = attribution(Some(&term.obo_id), iri, ontology)?;
     let synonyms = synonyms(&term, &attribution);
-    let xrefs = xrefs(&term, &attribution);
+    let xrefs = xrefs::map(&mut term, &attribution)?;
     let mut sections = Vec::new();
     if !synonyms.value.is_empty() {
         sections.push(DiseaseSection::Synonyms);
@@ -81,24 +84,24 @@ pub(super) fn record(term: raw::Term, ontology: DiseaseOntology) -> Result<Recor
             ),
             "annotation.consider",
             &mut problems,
+            iri_id,
         ),
         Field::Invalid(_) => {
             problems.required::<()>("annotation", None);
             None
         }
     });
-    let replaced_by = ids(
-        array(
-            term.term_replaced_by.as_ref(),
-            "term_replaced_by",
-            &mut problems,
-        ),
-        "term_replaced_by",
-        &mut problems,
-    );
+    let replaced_by = problems
+        .field("term_replaced_by", term.term_replaced_by)
+        .and_then(|values| {
+            ids(&values.values(), "term_replaced_by", &mut problems, |id| {
+                iri_id(id).or_else(|_| short_form_id(id))
+            })
+        });
     let definition = definition(term.description.as_ref(), &mut problems);
     Ok(Record {
         card: DiseaseCard {
+            disorder_type: None,
             requested_id: term.obo_id.clone(),
             returned_id: term.obo_id.clone(),
             alias: None,
@@ -149,7 +152,12 @@ fn array<'a, T>(value: Option<&'a Field<Vec<T>>>, field: &str, problems: &mut Pr
         None => &[],
     }
 }
-fn ids(values: &[Field<String>], field: &str, problems: &mut Problems) -> Option<Box<[Curie]>> {
+fn ids(
+    values: &[Field<String>],
+    field: &str,
+    problems: &mut Problems,
+    parse: impl Fn(&str) -> Result<Curie, Error>,
+) -> Option<Box<[Curie]>> {
     if values.is_empty() {
         return None;
     }
@@ -157,24 +165,29 @@ fn ids(values: &[Field<String>], field: &str, problems: &mut Problems) -> Option
         values
             .iter()
             .filter_map(|v| {
-                problems.required(
-                    field,
-                    match v {
-                        Field::Value(v) => iri_id(v.as_str()),
-                        Field::Invalid(_) => None,
-                    },
-                )
+                let id = match v {
+                    Field::Value(v) => parse(v),
+                    Field::Invalid(_) => Err(Error::CurieInvalid),
+                };
+                problems.optional(field, Some(id))
             })
             .collect(),
     )
 }
-fn iri_id(value: &str) -> Option<Curie> {
-    if let Some(native) = value.strip_prefix("http://purl.obolibrary.org/obo/") {
-        let (prefix, local) = native.split_once('_')?;
-        format!("{prefix}:{local}").parse().ok()
+pub(super) fn iri_id(value: &str) -> Result<Curie, Error> {
+    if let Some(native) = value
+        .strip_prefix("http://purl.obolibrary.org/obo/")
+        .or_else(|| value.strip_prefix("https://purl.obolibrary.org/obo/"))
+    {
+        short_form_id(native)
     } else {
-        value.parse().ok()
+        value.parse()
     }
+}
+
+pub(super) fn short_form_id(value: &str) -> Result<Curie, Error> {
+    let (prefix, local) = value.split_once('_').ok_or(Error::CurieInvalid)?;
+    format!("{prefix}:{local}").parse()
 }
 
 fn synonyms(term: &raw::Term, attribution: &Attribution) -> Mapped<Vec<DiseaseSynonym>> {
@@ -235,65 +248,4 @@ fn synonyms(term: &raw::Term, attribution: &Attribution) -> Mapped<Vec<DiseaseSy
         value,
         problems: problems.list,
     }
-}
-fn xrefs(term: &raw::Term, attribution: &Attribution) -> Mapped<Vec<DiseaseRelation>> {
-    let mut mapped = Mapped {
-        refusals: crate::Refusal::None,
-        value: Vec::new(),
-        problems: Vec::new(),
-    };
-    let mut metadata = Problems {
-        source: Source::Ols,
-        record: record_text(&term.obo_id),
-        list: Vec::new(),
-    };
-    for native in array(term.obo_xref.as_ref(), "obo_xref", &mut metadata) {
-        let Field::Value(native) = native else {
-            metadata.required::<()>("obo_xref", None);
-            continue;
-        };
-        let mut problems = Problems {
-            source: Source::Ols,
-            record: record_text(&term.obo_id),
-            list: Vec::new(),
-        };
-        let id = problems.required(
-            "xref.id",
-            match (&native.database, &native.id) {
-                (Field::Value(database), Field::Value(id)) => {
-                    format!("{database}:{id}").parse().ok()
-                }
-                _ => None,
-            },
-        );
-        let description = problems.optional(
-            "xref.description",
-            native.description.as_ref().map(|v| match v {
-                Field::Value(v) => Ok::<_, ()>(v.as_str().into()),
-                Field::Invalid(_) => Err(()),
-            }),
-        );
-        mapped.problems.extend(problems.list);
-        let Some(id) = id else {
-            continue;
-        };
-        let Ok(predicate) = "oboInOwl:hasDbXref".parse() else {
-            continue;
-        };
-        mapped.value.push(DiseaseRelation {
-            subject: DiseaseEndpoint {
-                id: term.obo_id.clone(),
-                label: match &term.label {
-                    Some(Field::Value(v)) => Some(v.clone().into()),
-                    _ => None,
-                },
-            },
-            predicate,
-            object: DiseaseEndpoint { id, label: None },
-            attribution: attribution.clone(),
-            description,
-        });
-    }
-    mapped.problems.extend(metadata.list);
-    mapped
 }

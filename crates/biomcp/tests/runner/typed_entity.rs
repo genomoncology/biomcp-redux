@@ -1,5 +1,7 @@
 //! Every entity tool and action reaches its registry command through stdio and hosted HTTP.
 //! live_check: offline; each call returns its command's own offline reply, with no network.
+#[path = "typed_output_schemas.rs"]
+mod output;
 use super::super::{
     http::Server,
     launch::Environment,
@@ -7,6 +9,20 @@ use super::super::{
 };
 use serde_json::{Value, json};
 use std::io::Write;
+
+/// Hosted mode offers saved work only when started with a saved-work folder.
+fn hosted_tools(served: &[Value]) -> Result<(), String> {
+    let names = served.iter().map(|tool| &tool["name"]).collect::<Vec<_>>();
+    let hosted = super::typed_catalog::TOOLS
+        .iter()
+        .copied()
+        .filter(|name| *name != "saved")
+        .collect::<Vec<_>>();
+    if names != hosted {
+        return Err(format!("hosted HTTP serves other tools: {names:?}"));
+    }
+    super::typed_catalog::coverage_schemas(served)
+}
 
 pub(super) fn check() -> Result<(), String> {
     let env = Environment::new().map_err(|e| e.to_string())?;
@@ -21,15 +37,14 @@ pub(super) fn check() -> Result<(), String> {
         &offline,
     )?)?;
     super::typed_catalog::check(&local)?;
+    cardinalities(&local)?;
+    let definitions = super::typed_discovery::definitions(&env, &local)?;
+    let validators = output::check(&env, &definitions)?;
     let server =
         Server::configured_globals("127.0.0.1:0", Some(config), None, None, None, &hosted)?;
     let (_, served) = server.request("POST", "/mcp", &list.to_string())?;
     let served = tools(std::slice::from_ref(&served))?;
-    let names = served.iter().map(|tool| &tool["name"]).collect::<Vec<_>>();
-    if names != super::typed_catalog::TOOLS {
-        return Err(format!("hosted HTTP serves other tools: {names:?}"));
-    }
-    super::typed_catalog::coverage_schemas(&served)?;
+    hosted_tools(&served)?;
     report(&local, &served)?;
 
     let calls = super::typed_catalog::MAP
@@ -67,6 +82,7 @@ pub(super) fn check() -> Result<(), String> {
             failures.push(format!("{label}: no stdio tool result: {raw:?}"));
             continue;
         };
+        output::validate(&validators, tool, &label, reply)?;
         if super::typed_followups::data(reply) != super::typed_followups::data(&expected) {
             failures.push(format!("{label} stdio differs from CLI {argv:?}: {reply}"));
         }
@@ -91,6 +107,32 @@ pub(super) fn check() -> Result<(), String> {
     } else {
         Err(failures.join("\n"))
     }
+}
+
+/// Single-value actions accept a scalar or a one-item list in tools/list.
+fn cardinalities(tools: &[Value]) -> Result<(), String> {
+    for (name, field, singleton) in [
+        ("drug", "id", false),
+        ("disease", "id", true),
+        ("gene", "id", false),
+        ("diagnostic", "section", true),
+        ("drug", "section", false),
+    ] {
+        let path = format!("/inputSchema/properties/get/properties/{field}");
+        let advertised = tools
+            .iter()
+            .find(|tool| tool["name"] == name)
+            .and_then(|tool| tool.pointer(&path))
+            .ok_or_else(|| format!("missing {name}.get.{field}"))?;
+        if advertised["type"] != json!(["string", "array"])
+            || (advertised["maxItems"] == json!(1)) != singleton
+        {
+            return Err(format!(
+                "{name}.get.{field} has the wrong cardinality: {advertised}"
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// A served action reaches the CLI's command (schema and query); hosting refuses it only for a source whose key the
@@ -128,9 +170,8 @@ fn served_action(tools: &[Value], tool: &str, action: &str) -> bool {
     tools
         .iter()
         .find(|advertised| advertised["name"] == tool)
-        .and_then(|advertised| advertised.pointer("/inputSchema/properties/action/enum"))
-        .and_then(Value::as_array)
-        .is_some_and(|actions| actions.contains(&json!(action)))
+        .and_then(|advertised| advertised.pointer(&format!("/inputSchema/properties/{action}")))
+        .is_some()
 }
 
 fn path(command: &str) -> Result<(&'static str, &'static str, &'static str), String> {

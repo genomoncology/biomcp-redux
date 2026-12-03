@@ -5,15 +5,22 @@ pub mod store;
 
 mod context;
 mod next;
+mod obsolete;
+mod openfda_text;
+mod pdf_find;
+/// Help and reply guidance for source record types.
+pub mod route_scope;
 mod run;
 mod status;
-pub use context::{Ctx, DRUG_NAME_LIMIT};
-pub use run::{Action, Bundle, run};
-pub use status::{Outcome, sync_status};
+mod text_find;
+pub use context::{Ctx, DRUG_NAME_LIMIT, FIT_DEADLINE, LABEL_BYTES, MAX_LABEL_BYTES};
+pub use run::{Action, Bundle, TrialArmProjection, run, run_drug_parts, run_with_arm_projection};
+pub use status::{Outcome, status as batch_status, sync_status};
 
 mod fan_out;
 
 pub mod health;
+pub mod pdf_child;
 
 pub mod trial;
 mod variant;
@@ -34,6 +41,7 @@ mod pgx;
 mod adverse_event_maude;
 
 mod biomarker;
+mod grant;
 mod nci_search;
 mod organization;
 /// Native human pathway discovery and exact cards.

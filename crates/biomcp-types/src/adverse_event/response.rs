@@ -2,14 +2,17 @@ use super::{
     AdverseEventGet, AdverseEventSearch, AdverseEventSection, AdverseEventSource, ReportUnit,
 };
 use crate::{ComponentLabel, ResponseBody};
-use biodata::{FaersSeriousness, ReportId, Text};
+use biodata::{ReportId, Text};
 use serde::{Deserialize, Serialize};
 mod counts;
 mod rows;
-pub use counts::{AdverseEventReactionCount, AdverseEventReactionCounts};
+pub use counts::{
+    AdverseEventReactionCount, AdverseEventReactionCounts, AdverseEventReceivedCount,
+};
 pub use rows::{
     AdverseEventDevice, AdverseEventDrug, AdverseEventIdentityCounts, AdverseEventNarrativeItem,
-    AdverseEventPatient, AdverseEventReaction, AdverseEventReporter,
+    AdverseEventPatient, AdverseEventReaction, AdverseEventReporter, AdverseEventSeriousness,
+    AdverseEventUnmappedCode,
 };
 /// Small source report header without a drug title, flattened lists or count buckets.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -25,6 +28,20 @@ pub struct AdverseEventHeader {
     /// Native serious string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub serious: Option<Box<str>>,
+    /// FAERS only: `serious` for `1` and `not serious` for `2`; absent for any other code.
+    #[cfg_attr(
+        feature = "schema",
+        schemars(extend(
+            "description" = concat!(
+                "FAERS only: `serious` for `1` and `not serious` for `2`; absent for any other code. ",
+                "openFDA defines `1` as \"The adverse event resulted in death, a life threatening condition, ",
+                "hospitalization, disability, congenital anomaly, or other serious condition\" ",
+                "and `2` as \"The adverse event did not result in any of the above\"."
+            )
+        ))
+    )]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub serious_label: Option<Box<str>>,
     /// Native event_type string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub event_type: Option<Box<str>>,
@@ -32,11 +49,38 @@ pub struct AdverseEventHeader {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_received: Option<Box<str>>,
 }
+impl AdverseEventHeader {
+    /// The header fields each source's search rows can fill, for a per-source `--fields` list.
+    pub const ROW_FIELDS: [(AdverseEventSource, &'static [&'static str]); 2] = [
+        (
+            AdverseEventSource::Faers,
+            &[
+                "first_received",
+                "id",
+                "serious",
+                "serious_label",
+                "source",
+                "version",
+            ],
+        ),
+        (
+            AdverseEventSource::Maude,
+            &["event_type", "first_received", "id", "source"],
+        ),
+    ];
+}
 biodata::wire_enum! {
 /// Source reaction selector matching semantics.
 AdverseEventReactionMatch {
     /// Analyzed-field phrase match, without exact-term equality.
     PhraseMatch => "phrase-match",
+}
+}
+biodata::wire_enum! {
+/// Fixed order of reported adverse-event rows.
+AdverseEventReportSort {
+    /// FDA receipt date, newest first.
+    ReceiptDesc => "receipt-desc",
 }
 }
 /// Ordered report headers; totals count reports with no population denominator.
@@ -46,9 +90,17 @@ pub struct AdverseEventPage {
     /// Source reaction buckets when aggregation was requested; never report header rows.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reaction_counts: Option<AdverseEventReactionCounts>,
+    /// Report counts per receipt year or month, oldest first, every period of the requested
+    /// range listed up to the source's last update; present only when a receipt-date aggregate
+    /// was requested.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub received_counts: Option<Box<[AdverseEventReceivedCount]>>,
     /// Explicit analyzed reaction selector semantics when a reaction was supplied.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reaction_match: Option<AdverseEventReactionMatch>,
+    /// Fixed report order when the source orders the rows by FDA receipt date.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sort: Option<AdverseEventReportSort>,
     /// Exact literal provider expression; reaction selectors use phrase match.
     pub source_query: Box<str>,
     /// The publisher last_updated date, separate from retrieval.
@@ -58,8 +110,9 @@ pub struct AdverseEventPage {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fetched: Option<u64>,
     /// Native ordered report candidates.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub items: Box<[AdverseEventHeader]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(with = "Box<[AdverseEventHeader]>", extend("default" = [])))]
+    pub items: Option<Box<[AdverseEventHeader]>>,
     /// Explicit reports unit for envelope page totals.
     pub unit: ReportUnit,
     /// Applicable component terms.
@@ -67,7 +120,7 @@ pub struct AdverseEventPage {
     pub components: Box<[ComponentLabel]>,
 }
 impl ResponseBody for AdverseEventPage {
-    const SCHEMA: &'static str = "biomcp.adverse-event-page/6";
+    const SCHEMA: &'static str = "biomcp.adverse-event-page/7";
     type Query = AdverseEventSearch;
 }
 /// FAERS card with native report-level facts and independent collection lengths.
@@ -94,15 +147,21 @@ pub struct AdverseEventFaersCard {
     /// Native first_received_format string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_received_format: Option<Box<str>>,
-    /// Independent source report flags.
+    /// Independent source report flags, each labelled; openFDA documents only `1` for each.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub seriousness: Option<FaersSeriousness>,
+    pub seriousness: Option<AdverseEventSeriousness>,
+    /// Unchanged `patient.summary.narrativeincludeclinical`. openFDA fills it with the case event date only; its public FAERS data carries no case narrative.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub case_event_date: Option<Box<str>>,
     /// Fixed native patient strings.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub patient: Option<AdverseEventPatient>,
     /// Optional reporter facts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reporter: Option<AdverseEventReporter>,
+    /// Coded fields whose present value is not on openFDA's published list; a field the source omitted is never listed.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub unmapped_codes: Box<[AdverseEventUnmappedCode]>,
     /// Actual drug-array length, never count bucket.
     pub drug_count: u32,
     /// Actual reaction-array length, never causal pairs.
@@ -121,7 +180,7 @@ pub struct AdverseEventFaersCard {
     pub components: Box<[ComponentLabel]>,
 }
 impl ResponseBody for AdverseEventFaersCard {
-    const SCHEMA: &'static str = "biomcp.adverse-event-faers-card/5";
+    const SCHEMA: &'static str = "biomcp.adverse-event-faers-card/6";
     type Query = AdverseEventGet;
 }
 /// MAUDE card; native device/patient counts remain separate from array lengths.
@@ -175,7 +234,7 @@ pub struct AdverseEventMaudeCard {
     pub components: Box<[ComponentLabel]>,
 }
 impl ResponseBody for AdverseEventMaudeCard {
-    const SCHEMA: &'static str = "biomcp.adverse-event-maude-card/4";
+    const SCHEMA: &'static str = "biomcp.adverse-event-maude-card/5";
     type Query = AdverseEventGet;
 }
 /// One complete-row page tied to the retained report snapshot.
@@ -184,13 +243,15 @@ impl ResponseBody for AdverseEventMaudeCard {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "schema", schemars(rename = "AdverseEventRecords_{T}"))]
 pub struct AdverseEventRecords<T> {
-    /// Source ordered whole rows.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub records: Box<[T]>,
+    // Totals come before the rows (0939): an agent that reads only the start of a long reply
+    // sees that the rows are one page of more.
     /// Native section offset.
     pub offset: u32,
     /// Complete selected section length, not report or patient count.
     pub total: u64,
+    /// Source ordered whole rows.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub records: Box<[T]>,
 }
 macro_rules! section {
     ($name:ident, $row:ty, $field:ident, $schema:literal) => {
@@ -219,25 +280,25 @@ section!(
     AdverseEventDrugs,
     AdverseEventDrug,
     drugs,
-    "biomcp.adverse-event-drugs/4"
+    "biomcp.adverse-event-drugs/5"
 );
 section!(
     AdverseEventReactions,
     AdverseEventReaction,
     reactions,
-    "biomcp.adverse-event-reactions/6"
+    "biomcp.adverse-event-reactions/7"
 );
 section!(
     AdverseEventDevices,
     AdverseEventDevice,
     devices,
-    "biomcp.adverse-event-devices/4"
+    "biomcp.adverse-event-devices/5"
 );
 section!(
     AdverseEventNarrative,
     AdverseEventNarrativeItem,
     narrative,
-    "biomcp.adverse-event-narrative/4"
+    "biomcp.adverse-event-narrative/5"
 );
 /// One selected original identifier array, owned by an absolute drug index.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -245,13 +306,13 @@ section!(
 pub struct AdverseEventIdentifierRecords {
     /// Absolute native drug-array index within this report snapshot.
     pub drug_index: u32,
-    /// Published identifier strings without rewriting.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub records: Box<[Box<str>]>,
     /// Original array offset.
     pub offset: u32,
     /// Complete selected array length.
     pub total: u64,
+    /// Published identifier strings without rewriting.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub records: Box<[Box<str>]>,
 }
 macro_rules! identifiers {
     ($($variant:ident, $field:ident, $wire:literal);+ $(;)?) => {
@@ -289,6 +350,6 @@ identifiers! {
     ApplicationNumber, application_number, "application-number";
 }
 impl ResponseBody for AdverseEventIdentifiers {
-    const SCHEMA: &'static str = "biomcp.adverse-event-identifiers/4";
+    const SCHEMA: &'static str = "biomcp.adverse-event-identifiers/5";
     type Query = AdverseEventGet;
 }

@@ -2,9 +2,6 @@
 use crate::gwas::{SPEC, scope::Selectors};
 use biomcp_types::GwasSearch;
 use std::collections::BTreeMap;
-pub(super) fn self_link(url: &str, expected: &BTreeMap<String, String>) -> bool {
-    resource_link(url, "associations", expected)
-}
 pub(in crate::gwas) fn resource_link(
     url: &str,
     resource: &str,
@@ -60,11 +57,21 @@ pub(super) fn row(row: &Selectors, q: &GwasSearch) -> bool {
     }) || q
         .variant()
         .is_some_and(|id| !row.alleles().any(|a| a.rs_id.as_str() == id.to_string()))
-        || q.trait_id().is_some_and(|id| {
-            !q.include_child_traits() && !row.traits().any(|t| t.efo_id.as_str() == id.to_string())
+        || (!q.include_child_traits()
+            && q.trait_id().is_some_and(|id| {
+                // The catalog matches trait IDs regardless of letter case and replies in its own spelling.
+                let id = id.to_string();
+                !row.traits()
+                    .any(|t| t.efo_id.as_str().eq_ignore_ascii_case(&id))
+            }))
+        || q.trait_label().is_some_and(|label| {
+            let folded = label.as_str().to_lowercase();
+            !row.traits().any(|t| {
+                t.efo_trait
+                    .as_ref()
+                    .is_some_and(|name| name.as_str().to_lowercase() == folded)
+            })
         })
-        || q.trait_label()
-            .is_some_and(|label| !row.traits().any(|t| t.efo_trait.as_ref() == Some(label)))
     {
         return false;
     }

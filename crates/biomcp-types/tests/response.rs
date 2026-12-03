@@ -343,3 +343,221 @@ fn registered_reply_ids_are_unique_and_read_their_concrete_envelope()
     assert!((reply.1)(&serde_json::to_vec(&wire)?).is_err());
     Ok(())
 }
+#[test]
+fn interaction_page_states_its_total_before_its_rows() -> Result<(), Box<dyn std::error::Error>> {
+    // 0937: an agent reading only the start of a long reply must see that the rows are one page.
+    let row = json!(
+        {"anchor":{"id":"DDInter9001","namespace":"ddinter","name":"synthetic anchor","identity_level":"unknown"},"partner":{"id":"DDInter9002",
+        "namespace":"ddinter","name":"synthetic partner","identity_level":"unknown"},"level":"native level","attribution":{"source":"ddinter",
+        "record":"B-synthetic"}}
+    );
+    let page: biomcp_types::DrugRecords<biodata::DrugInteractionClaim> =
+        serde_json::from_value(json!({"records":[row],"offset":0,"total":614,"truncated":true}))?;
+    let text = serde_json::to_string(&page)?;
+    let rows = text.find("\"records\"").ok_or("records")?;
+    for field in ["\"offset\"", "\"total\"", "\"truncated\""] {
+        assert!(
+            text.find(field).ok_or(field)? < rows,
+            "{field} follows the rows: {text}"
+        );
+    }
+    Ok(())
+}
+// 0939: every paged drug and adverse-event reply, and the envelope, states its total before its
+// rows, so an agent that reads only the start of a long reply sees that the rows are one page.
+type Outcome = Result<(), Box<dyn std::error::Error>>;
+
+/// Decode synthetic wire JSON, write it again, and require each `first` key before `rows`.
+fn totals_first<T: serde::Serialize + serde::de::DeserializeOwned>(
+    wire: serde_json::Value,
+    first: &[&str],
+    rows: &str,
+) -> Outcome {
+    let text = serde_json::to_string(&serde_json::from_value::<T>(wire)?)?;
+    let at = |key: &str| {
+        text.find(&format!("\"{key}\":"))
+            .ok_or(format!("{key} missing: {text}"))
+    };
+    let rows = at(rows)?;
+    for key in first {
+        assert!(at(key)? < rows, "{key} follows the rows: {text}");
+    }
+    Ok(())
+}
+fn header(id: &str, source: &str) -> serde_json::Value {
+    json!({"id":id,"source":source,"name":"synthetic drug","identity_level":"unknown"})
+}
+
+#[test]
+fn drug_search_pages_state_their_total_before_their_rows() -> Outcome {
+    use biomcp_types::{DrugFdaPage, DrugPage, DrugRecallPage, DrugWhoPage};
+    totals_first::<DrugPage>(
+        json!({"items":[header("CHEMBL1", "chembl")],"total":42}),
+        &["total"],
+        "items",
+    )?;
+    totals_first::<DrugFdaPage>(
+        json!({"items":[{"id":"NDA000001","identity":header("NDA000001", "drugsfda")}],"total":42}),
+        &["total"],
+        "items",
+    )?;
+    let who = json!({"reference":"SY001","inn_dosage_form_strength":"synthetic","product_type":"synthetic",
+        "therapeutic_area":"synthetic","applicant":"synthetic","dosage_form":"synthetic","basis_of_listing":"synthetic",
+        "date_of_prequalification":""});
+    totals_first::<DrugWhoPage>(json!({"items":[who],"total":42}), &["total"], "items")?;
+    totals_first::<DrugRecallPage>(
+        json!({"count_unit":"recall-records","items":[{"recall_number":"D-0001-2024"}],"total":42}),
+        &["total"],
+        "items",
+    )
+}
+#[test]
+fn drug_civic_and_section_pages_state_their_total_before_their_rows() -> Outcome {
+    let claim = json!({"claim":{"record":{"namespace":"unknown","id":"EID1"},"kind":"PREDICTIVE","status":"ACCEPTED"},
+        "therapies":[header("5", "civic")]});
+    totals_first::<biomcp_types::DrugCivicPage>(
+        json!({"records":[claim],"page":{"returned":1,"total":169}}),
+        &["page"],
+        "records",
+    )?;
+    totals_first::<biomcp_types::DrugSectionReply<serde_json::Value>>(
+        json!({"status":"complete","result":{"records":[{"synthetic":1}]},"page":{"offset":0,"returned":1,"total":614}}),
+        &["page"],
+        "result",
+    )
+}
+#[test]
+fn adverse_event_pages_state_their_total_before_their_rows() -> Outcome {
+    use biomcp_types::{AdverseEventIdentifierRecords, AdverseEventPage, AdverseEventRecords};
+    totals_first::<AdverseEventRecords<serde_json::Value>>(
+        json!({"records":[{"index":18}],"offset":18,"total":19}),
+        &["offset", "total"],
+        "records",
+    )?;
+    totals_first::<AdverseEventIdentifierRecords>(
+        json!({"drug_index":0,"records":["synthetic"],"offset":0,"total":3}),
+        &["offset", "total"],
+        "records",
+    )?;
+    // A search's total lives in the envelope's page, which now precedes the result.
+    totals_first::<Envelope<AdverseEventPage>>(
+        json!({"schema":AdverseEventPage::SCHEMA,"status":"complete","query":{"text":"synthetic"},
+        "result":{"source_query":"synthetic","items":[{"id":"1","source":"faers","version":"1"}],"unit":"reports"},
+        "page":{"offset":0,"returned":1,"total":105020}}),
+        &["page"],
+        "result",
+    )
+}
+
+// 0942: the inner pages 0939 left; the key-order check lives beside this file.
+#[path = "response/inner_totals.rs"]
+mod inner_totals;
+use inner_totals::{declared_first, page, pathway_header, pathway_page};
+#[test]
+fn variant_pages_state_their_page_before_their_records() -> Outcome {
+    use biomcp_types::{VariantHotspots, VariantOncokb};
+    declared_first::<VariantHotspots>(json!({"page":page()}), &["total", "page"], "records")?;
+    declared_first::<VariantOncokb>(
+        json!({"hgvsg":"7:g.140453136A>T","build":"GRCh37","tumor_type":"Melanoma","page":page()}),
+        &["total", "page"],
+        "records",
+    )?;
+    declared_first::<biomcp_types::AlphaGenomeScorerPage>(
+        json!({"request_ordinal":0,"requested_scorer":"gene-mask-lfc-rna-seq","data_type":"DATA_TYPE_FLOAT32",
+        "shape":[1,1,1],"page":page()}),
+        &["page"],
+        "rows",
+    )
+}
+#[test]
+fn study_pages_state_their_page_before_their_items() -> Outcome {
+    use biomcp_types::{StudyFiles, StudyPage, StudyProfiles, StudySampleLists, StudySamples};
+    let study = "brca_tcga_pan_can_atlas_2018";
+    let snapshot = json!({"revision":"synthetic","acquired":1793059200});
+    declared_first::<StudyPage>(
+        json!({"page":page(),"snapshot":snapshot}),
+        &["page"],
+        "items",
+    )?;
+    let scope = json!({"study_id":study,"page":page()});
+    declared_first::<StudyProfiles>(scope.clone(), &["page"], "items")?;
+    declared_first::<StudySampleLists>(scope.clone(), &["page"], "items")?;
+    declared_first::<StudyFiles>(scope.clone(), &["page"], "items")?;
+    declared_first::<StudySamples>(scope, &["page"], "items")
+}
+#[test]
+fn gwas_pages_state_their_page_before_their_items() -> Outcome {
+    declared_first::<biomcp_types::GwasPage>(
+        json!({"page":page(),"qualifying_total":3}),
+        &["page", "qualifying_total"],
+        "items",
+    )
+}
+#[test]
+fn shared_and_pathway_pages_state_their_totals_before_their_items() -> Outcome {
+    use biomcp_types::{DiagnosticGenes, PathwayEvents, PathwayGenes, PathwayPage};
+    declared_first::<PathwayEvents>(
+        json!({"header":pathway_header(),"page":pathway_page()}),
+        &["page"],
+        "items",
+    )?;
+    declared_first::<PathwayPage>(json!({"page":pathway_page()}), &["page"], "items")?;
+    declared_first::<PathwayGenes>(
+        json!({"header":pathway_header(),"page":pathway_page(),"reference_occurrences":0,"physical_entities":0}),
+        &["page", "reference_occurrences", "physical_entities"],
+        "items",
+    )?;
+    declared_first::<DiagnosticGenes>(
+        json!({"test_id":"GTR000006692.3","distinct_id_total":2}),
+        &["count_unit", "distinct_id_total"],
+        "items",
+    )
+}
+#[test]
+fn other_bounded_collections_state_their_totals_before_their_rows() -> Outcome {
+    use biomcp_types::{Capped, GenePage, TrialRecords};
+    use biomcp_types::{ProteinComplexes, ProteinDomains};
+    declared_first::<Capped<serde_json::Value>>(json!({"total":0}), &["total"], "items")?;
+    declared_first::<TrialRecords<serde_json::Value>>(
+        json!({"offset":0,"total":0,"page":{"offset":0,"returned":0,"total":0}}),
+        &["offset", "total", "page"],
+        "items",
+    )?;
+    declared_first::<GenePage>(json!({"regions_total":60}), &["regions_total"], "regions")?;
+    declared_first::<ProteinDomains>(
+        json!({"total":0,"native_total":0}),
+        &["total", "native_total"],
+        "items",
+    )?;
+    declared_first::<ProteinComplexes>(
+        json!({"total":0,"native_total":0}),
+        &["total", "native_total"],
+        "items",
+    )
+}
+// 0955: the four 0942 left because moving them reorders their schema `required` lists.
+#[test]
+fn last_four_pages_state_their_totals_before_their_rows() -> Outcome {
+    use biomcp_types::{CellLineChembl, CellLineIdentityPage, CellLineNames, CellLineVariants};
+    use biomcp_types::{CellLineXrefs, GwasStudyPage, ProteinSectionPage, StudyMutations};
+    declared_first::<GwasStudyPage>(json!({"items":[],"page":page()}), &["page"], "items")?;
+    declared_first::<StudyMutations>(
+        json!({"study_id":"brca_tcga_pan_can_atlas_2018","molecular_profile_id":"brca_tcga_pan_can_atlas_2018_mutations",
+        "entrez_gene_id":"1956","items":[],"page":page()}),
+        &["page"],
+        "items",
+    )?;
+    declared_first::<ProteinSectionPage<serde_json::Value>>(
+        json!({"items":[],"total":0}),
+        &["total"],
+        "items",
+    )?;
+    let capped = json!({"total":0});
+    let section = json!({"accession":"CVCL_0004","items":capped,"offset":0});
+    declared_first::<CellLineNames>(section.clone(), &["offset"], "items")?;
+    declared_first::<CellLineXrefs>(section.clone(), &["offset"], "items")?;
+    declared_first::<CellLineVariants>(section.clone(), &["offset"], "items")?;
+    declared_first::<CellLineChembl>(section, &["offset"], "items")?;
+    let identity = json!({"accession":"CVCL_0004","species":capped,"diseases":capped,"warnings":capped,"offset":0});
+    declared_first::<CellLineIdentityPage>(identity, &["offset"], "species")
+}

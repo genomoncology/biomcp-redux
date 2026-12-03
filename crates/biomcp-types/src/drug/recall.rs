@@ -68,18 +68,20 @@ biodata::canonical_enum! {
 pub struct DrugRecallPage {
     /// Native count unit; no event deduplication or patient count.
     pub count_unit: DrugRecallCountUnit,
-    /// Native source order, without event deduplication.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub items: Box<[DrugRecallHeader]>,
+    // Totals come before the rows (0939): an agent that reads only the start of a long reply
+    // sees that the rows are one page of more.
     /// Number of native recall records.
     pub total: u64,
+    /// Native source order, without event deduplication.
+    #[serde(default)]
+    pub items: Box<[DrugRecallHeader]>,
 }
 impl crate::ResponseBody for DrugRecallPage {
-    const SCHEMA: &'static str = "biomcp.drug-recall-page/4";
+    const SCHEMA: &'static str = "biomcp.drug-recall-page/5";
     type Query = super::DrugSearch;
 }
 impl crate::ResponseBody for DrugRecallCard {
-    const SCHEMA: &'static str = "biomcp.drug-recall-card/3";
+    const SCHEMA: &'static str = "biomcp.drug-recall-card/4";
     type Query = super::DrugGet;
 }
 pub(super) fn validate_search(
@@ -89,6 +91,11 @@ pub(super) fn validate_search(
     from: Option<PartialDate>,
     to: Option<PartialDate>,
 ) -> Result<(), crate::QueryInvalid> {
+    if source == super::DrugSource::FdaWithdrawnApprovals && filters {
+        return Err(crate::QueryInvalid::new(&[
+            "source", "query", "limit", "offset",
+        ]));
+    }
     let recall = source == super::DrugSource::FdaDrugRecall;
     if !recall && (filters || !query) {
         return Err(crate::QueryInvalid::new(&[

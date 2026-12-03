@@ -19,6 +19,9 @@ HEADER = (
 )
 
 
+PART_LINES = 282  # Leave room below the adapter file limit after the generated header.
+
+
 def split_generated(text):
     """Split only between top-level generated Rust items to retain the file ceiling."""
     text = re.sub(r"(?m)^(\s*)pub ", r"\1pub(crate) ", text)
@@ -34,9 +37,9 @@ def split_generated(text):
         raise ValueError("unrecognized generated Rust tail")
     parts, group = [], ""
     for item in items:
-        if len(item.splitlines()) > 298:
+        if len(item.splitlines()) > PART_LINES:
             raise ValueError("generated item exceeds file ceiling")
-        if len((group + item).splitlines()) > 298:
+        if len((group + item).splitlines()) > PART_LINES:
             parts.append(group)
             group = ""
         group += item

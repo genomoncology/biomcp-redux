@@ -30,6 +30,7 @@ pub(super) fn allele(raw: RawAllele, expected: Option<&str>) -> Resolution {
     representations.extend(super::annotations::forms(raw.transcripts, &mut fields));
     problems.extend(fields.list);
     let value = VariantHeader {
+        label: None,
         requested: None,
         identity: Variant {
             ids: ids.into(),
@@ -73,6 +74,16 @@ fn rejection(raw: &RawAllele, error: &Text) -> Resolution {
     }
 }
 
+fn expression_problem(record: &Text, problems: &mut Vec<Problem>) {
+    let field = "representations.expression";
+    if !problems
+        .iter()
+        .any(|problem| problem.field.as_ref() == field)
+    {
+        problems.push(problem(Source::AlleleRegistry, Some(record.clone()), field));
+    }
+}
+
 fn genomic(g: Genomic, record: &Text, out: &mut Vec<Representation>, problems: &mut Vec<Problem>) {
     let mut fields = crate::mapped::Problems {
         source: Source::AlleleRegistry,
@@ -90,13 +101,9 @@ fn genomic(g: Genomic, record: &Text, out: &mut Vec<Representation>, problems: &
     problems.extend(fields.list);
     for notation in notations {
         let expression = match Expression::hgvs(notation.clone()) {
-            Ok(v) => v,
+            Ok(value) => value,
             Err(_) => {
-                problems.push(problem(
-                    Source::AlleleRegistry,
-                    Some(record.clone()),
-                    "representations.expression",
-                ));
+                expression_problem(record, problems);
                 continue;
             }
         };
@@ -108,8 +115,9 @@ fn genomic(g: Genomic, record: &Text, out: &mut Vec<Representation>, problems: &
             build
                 .zip(sequence.as_ref().ok())
                 .is_none_or(|(build, accession)| {
-                    biodata::Chromosome::from_accession(*accession, build)
-                        .is_ok_and(|chromosome| chromosome.name() == given.as_str())
+                    biodata::Chromosome::from_accession(*accession, build).is_ok_and(|chromosome| {
+                        biodata::parse_chromosome(given.as_str()) == Ok(chromosome)
+                    })
                 })
         });
         if !agrees {

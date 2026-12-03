@@ -1,5 +1,6 @@
 //! Map each native relation independently from its descriptive metadata.
-use super::raw::{Indication as RawIndication, Mechanism as RawMechanism, Reference};
+use super::raw::Reference;
+pub use super::records::{Indication, Mechanism, Molecule, molecule_card, molecule_header};
 use crate::mapped::Problems;
 use biodata::{
     Attribution, DrugDiseaseReference, DrugIdentity, DrugIndicationClaim, DrugNativeReference,
@@ -14,6 +15,7 @@ pub fn targets(
     let mut refusals = crate::Refusal::None;
     let mut rejected = Vec::new();
     for r in rows {
+        let source_drug = source_drug(drug, &r.1)?;
         let r = r.0;
         refusals.include(r.refusals);
         let target_identity = r.target_identity();
@@ -59,7 +61,7 @@ pub fn targets(
             &mut refusals,
         );
         records.push(DrugTargetRelation::new(
-            drug.clone(),
+            source_drug,
             None,
             target,
             relation,
@@ -84,6 +86,7 @@ pub fn indications(
     let mut refusals = crate::Refusal::None;
     let mut rejected = Vec::new();
     for r in rows {
+        let source_drug = source_drug(drug, &r.1)?;
         let r = r.0;
         refusals.include(r.refusals);
         let mut problems = Problems {
@@ -117,7 +120,7 @@ pub fn indications(
             &mut refusals,
         );
         records.push(DrugIndicationClaim {
-            drug: drug.clone(),
+            drug: source_drug,
             indication,
             disease_references: diseases.into(),
             stage: r.max_phase_for_ind.map(|value| DrugStage {
@@ -137,6 +140,21 @@ pub fn indications(
         problems: rejected,
     })
 }
+fn source_drug(drug: &DrugIdentity, molecule: &str) -> Result<DrugIdentity, Error> {
+    let id = molecule.parse()?;
+    if id == drug.id {
+        return Ok(drug.clone());
+    }
+    Ok(DrugIdentity {
+        id,
+        namespace: drug.namespace.clone(),
+        name: None,
+        identity_level: biodata::DrugIdentityLevel::Unknown,
+        r#type: None,
+        url: None,
+    })
+}
+
 fn references(
     rows: Vec<Reference>,
     field: &str,
@@ -178,72 +196,4 @@ fn attribution(record: String) -> Result<Attribution, Error> {
         evaluated: None,
         url: None,
     })
-}
-
-/// Accepted molecule storage with private provider fields.
-#[derive(Debug, serde::Deserialize)]
-#[serde(transparent)]
-pub struct Molecule(pub(super) super::raw::Molecule);
-/// Accepted mechanism storage with private provider fields.
-#[derive(Debug)]
-pub struct Mechanism(pub(super) RawMechanism);
-/// Accepted indication storage with private provider fields.
-#[derive(Debug)]
-pub struct Indication(pub(super) RawIndication);
-impl Molecule {
-    /// Match complete native preferred or synonym names, retaining native trade-name classification.
-    pub fn name_match(&self, name: &str) -> Option<biomcp_types::DrugNameMatch> {
-        let exact = |value: &str| biomcp_types::DrugNameMatch::same_name(value, name);
-        let brand = self.0.molecule_synonyms.iter().any(|s| {
-            s.molecule_synonym.as_deref().is_some_and(exact)
-                && s.syn_type.as_deref() == Some("TRADE_NAME")
-                && !self.0.pref_name.as_deref().is_some_and(exact)
-        });
-        let generic = self
-            .0
-            .pref_name
-            .as_deref()
-            .is_some_and(|value| biomcp_types::DrugNameMatch::generic_name(value, name))
-            || self.0.molecule_synonyms.iter().any(|s| {
-                s.molecule_synonym
-                    .as_deref()
-                    .is_some_and(|value| biomcp_types::DrugNameMatch::generic_name(value, name))
-                    && s.syn_type.as_deref() != Some("TRADE_NAME")
-            });
-        biomcp_types::DrugNameMatch::from_fields(brand, generic)
-    }
-    /// Actual refused native child identities.
-    pub fn refusals(&self) -> crate::Refusal {
-        self.0.refusals
-    }
-    /// Rejected native optional metadata.
-    pub fn problems(&self) -> &[biomcp_types::Problem] {
-        &self.0.problems
-    }
-}
-impl Mechanism {
-    /// Rejected native optional metadata.
-    pub fn problems(&self) -> &[biomcp_types::Problem] {
-        &self.0.problems
-    }
-    pub(super) fn target_identity(&self) -> Result<Option<biodata::Text>, Error> {
-        self.0.target_identity()
-    }
-}
-impl Indication {
-    /// Rejected native optional metadata.
-    pub fn problems(&self) -> &[biomcp_types::Problem] {
-        &self.0.problems
-    }
-}
-/// Map an admitted molecule identity and optional metadata.
-pub fn molecule_header(row: &Molecule) -> Result<crate::Mapped<biomcp_types::DrugHeader>, Error> {
-    super::molecule::header(&row.0)
-}
-/// Map an admitted molecule card and its original retrieval date.
-pub fn molecule_card(
-    row: Molecule,
-    fetched: Option<i64>,
-) -> Result<crate::Mapped<biomcp_types::DrugCard>, Error> {
-    super::molecule::card(row.0, fetched)
 }

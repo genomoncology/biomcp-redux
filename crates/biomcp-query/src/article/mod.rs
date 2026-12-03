@@ -1,5 +1,6 @@
 //! PubMed snapshots and stable pages through one checked command consumer.
 use biomcp_types::ReplyBody;
+mod access;
 mod drug_names;
 mod edges;
 mod empty_litvar;
@@ -61,6 +62,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &ArticleSearch) -> Outcome {
             ),
         );
     }
+    next::pubmed_alternative(cx, query, &mut out);
     out
 }
 /// Sentences kept out of the store and given back to this reply.
@@ -73,18 +75,7 @@ fn execute<'a>(
 ) -> Result<(), RequestError> {
     let mut store = Store::open(cx.fetch.cache_access()?, *deadline)?;
     let bytes = serde_json::to_vec(&query.identity()).map_err(|_| CacheError::Encoding)?;
-    let mut keys = pool::key(cx, b"biomcp.article_page/1\0", &bytes)?;
-    if !query.exact_term() && query.drug_name_input().is_some() {
-        use sha2::{Digest, Sha256};
-        keys.current = Sha256::digest(
-            [
-                b"biomcp.drug_name_current/2\0".as_slice(),
-                keys.current.as_slice(),
-            ]
-            .concat(),
-        )
-        .into();
-    }
+    let keys = search_keys(cx, &bytes)?;
     let key = keys.identity;
     let explicit = query.pool().map(Text::as_str);
     let stored = if cx.fresh && explicit.is_none() {
@@ -130,6 +121,16 @@ fn execute<'a>(
     }
     *deadline = store.deadline();
     result
+}
+/// Rebuild the default view from cached provider responses under the current coverage checks.
+fn search_keys(cx: &Ctx<'_>, bytes: &[u8]) -> Result<pool::Keys, CacheError> {
+    use sha2::{Digest, Sha256};
+    let mut keys = pool::key(cx, b"biomcp.article_page/1\0", bytes)?;
+    let mut current = Sha256::new();
+    current.update(b"biomcp.article_search_current/3\0");
+    current.update(keys.current);
+    keys.current = current.finalize().into();
+    Ok(keys)
 }
 /// Fetch and store a new pool. `None` means the reply is already complete in `out`.
 fn fetch_pool<'a>(
@@ -236,7 +237,11 @@ pub(crate) fn unsupported(
     if query.sources().contains(&S::Litvar) {
         let variant = query.variant().map_or("", Text::as_str);
         let rsid = biomcp_adapters::litvar::is_rsid(variant);
-        if variant.is_empty() || (!rsid && query.gene().is_none()) {
+        let native_id = biomcp_adapters::litvar::is_native_id(variant);
+        if variant.is_empty()
+            || (!rsid && !native_id && query.gene().is_none())
+            || (native_id && query.sources() != [S::Litvar])
+        {
             return Some((biomcp_types::Source::LitVar, F::Variant));
         }
         if let Some(option) = query.rejects(&[
@@ -245,6 +250,7 @@ pub(crate) fn unsupported(
             F::Drug,
             F::Author,
             F::Journal,
+            F::Affiliation,
             F::Since,
             F::Until,
             F::Type,
@@ -264,6 +270,7 @@ pub(crate) fn unsupported(
             && let Some(option) = query.rejects(&[
                 F::Author,
                 F::Journal,
+                F::Affiliation,
                 F::Since,
                 F::Until,
                 F::Type,
@@ -281,6 +288,7 @@ pub(crate) fn unsupported(
             .rejects(&[
                 F::Author,
                 F::Journal,
+                F::Affiliation,
                 F::Type,
                 F::DateSort,
                 F::NoPreprints,

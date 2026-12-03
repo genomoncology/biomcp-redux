@@ -65,9 +65,10 @@ pub(super) fn search<'a>(
         search_names::retract(out);
     }
     resolve_rows(cx, query, &mut results, deadline, out)?;
-    let answered = results
-        .iter()
-        .any(|r| r.error.is_none() || !r.items.is_empty());
+    let answered = out.status() == biomcp_types::Status::Partial
+        || results
+            .iter()
+            .any(|r| r.error.is_none() || !r.items.is_empty());
     let error = results
         .iter()
         .filter_map(|r| r.error)
@@ -215,6 +216,51 @@ fn append_results(out: &mut Outcome, results: &[ResultLeg]) {
         }
         status::append(&mut out.problems, result.problems.clone());
     }
+    note_overlapping_counts(out, results);
+}
+/// A source searched once per drug name states one count per name. One article can match
+/// several names, so those counts overlap; they are never added, and the page total counts
+/// the distinct articles read (0979).
+fn note_overlapping_counts(out: &mut Outcome, results: &[ResultLeg]) {
+    for source in &mut out.sources {
+        let legs: Vec<_> = results
+            .iter()
+            .filter(|r| r.outcome.source == source.source)
+            .collect();
+        if legs.len() < 2 {
+            continue;
+        }
+        let counts: Vec<_> = legs
+            .iter()
+            .filter_map(|r| {
+                let count = r.outcome.count?;
+                Some(
+                    r.outcome
+                        .term
+                        .as_ref()
+                        .map_or_else(|| count.to_string(), |term| format!("\"{term}\" {count}")),
+                )
+            })
+            .collect();
+        let counts = if counts.is_empty() {
+            String::new()
+        } else {
+            format!(" ({})", counts.join(", "))
+        };
+        let name = biomcp_adapters::registry::display_name(source.source);
+        source
+            .notices
+            .push(biomcp_types::SourceNotice::RequestGuidance {
+                data_date: None,
+                message: format!(
+                    "{name} was searched once per drug name. Its counts per name{counts} \
+                     overlap, so BioMCP does not add them; the page total counts the distinct \
+                     articles read."
+                )
+                .into(),
+                retry_after_seconds: None,
+            });
+    }
 }
 // Boolean providers receive one literal OR group. Sentence/ranked providers run each
 // source-stated name separately, then the existing pool fold removes duplicate identities.
@@ -322,6 +368,11 @@ fn pubmed_search<'a>(
                     pmid: Some(id),
                     header: None,
                     cited_by: None,
+                    open_access: None,
+                    open_access_source: None,
+                    open_access_not_checked: false,
+                    license_not_checked: false,
+                    license: None,
                     intents: None,
                     influential: None,
                     contexts: None,
@@ -404,29 +455,47 @@ fn prepare_litvar<'a>(
         Ok(litvar::Selection::Candidates(candidates)) => {
             out.sources
                 .push(status::source(Source::LitVar, leg.finish(), None));
-            status::search_for(out, &[Source::LitVar]);
+            status::item(out, true, false, true);
             if candidates.is_empty() {
                 super::empty_litvar::recover(query, out);
             }
-            for candidate in &candidates {
-                for variant in candidate.rsid.iter().chain(candidate.name.iter()) {
-                    if query.variant() == Some(variant) {
-                        continue;
-                    }
+            if let Some(source) = out.sources.last_mut() {
+                let message = if candidates.is_empty() {
+                    "LitVar autocomplete found no selectable variant."
+                } else {
+                    "LitVar autocomplete could not identify a single variant. Select a candidate to search its publications."
+                };
+                source.guide(format!(
+                    "LitVar searches publications for one exact variant at a time and shows at most {} candidates for selection.",
+                    litvar::CANDIDATE_LIMIT
+                ));
+                source.guide(message);
+            }
+            let candidates = candidates
+                .into_iter()
+                .map(|candidate| {
+                    let selected = query
+                        .with_source(ArticleSource::Litvar)
+                        .with_variant(candidate.id);
                     out.next.push(crate::next::Step::run(
                         biomcp_types::StepKind::Disambiguate,
-                        &super::next::search_sources(query),
-                        biomcp_types::Request::SearchArticle(query.with_variant(variant.clone())),
+                        &[Source::LitVar],
+                        biomcp_types::Request::SearchArticle(selected),
                         cx.fresh,
                     ));
-                }
-            }
+                    candidate.details
+                })
+                .collect();
             out.body = (biomcp_types::ArticlePage {
                 items: Box::default(),
                 candidates,
             })
             .with_query(query.clone());
-            Preparation::Answer
+            if query.sources() == [ArticleSource::Litvar] {
+                Preparation::Answer
+            } else {
+                Preparation::Ready(None)
+            }
         }
     }
 }
@@ -454,6 +523,10 @@ fn litvar_search((leg, selected): PreparedLitvar<'_>) -> ResultLeg {
             dropped |= refusals == biomcp_adapters::Refusal::Refused;
             problems = rejected;
             outcome.term = Some(term);
+            outcome.guide(format!(
+                "LitVar searches one exact variant. BioMCP keeps at most {} publication IDs in source order.",
+                litvar::PUBLICATION_LIMIT
+            ));
             outcome.count = count;
             outcome.retrieved_count = Some(ids.len() as u32);
             ids.into_iter()
@@ -464,6 +537,11 @@ fn litvar_search((leg, selected): PreparedLitvar<'_>) -> ResultLeg {
                     pmid: Some(id),
                     header: None,
                     cited_by: None,
+                    open_access: None,
+                    open_access_source: None,
+                    open_access_not_checked: false,
+                    license_not_checked: false,
+                    license: None,
                     intents: None,
                     influential: None,
                     contexts: None,

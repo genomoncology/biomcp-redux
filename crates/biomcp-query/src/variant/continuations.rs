@@ -3,8 +3,46 @@ use crate::Action;
 use biomcp_types::Paged;
 
 use biomcp_types::{
-    Request, Section, Source, StepKind, VariantGet, VariantHeader, VariantResolution,
+    Problem, Request, Section, Source, SourceNotice, SourceOutcome, StepKind, VariantGet,
+    VariantHeader, VariantResolution,
 };
+
+pub(super) fn alternate_build(
+    fetch: &biomcp_fetch::Fetch,
+    query: &VariantGet,
+    resolution: VariantResolution,
+    sources: &mut [SourceOutcome],
+    problems: &mut Vec<Problem>,
+) -> Option<crate::next::Step> {
+    if resolution != VariantResolution::Absent
+        || !query.build_defaulted()
+        || !query.input().single_base_coordinate()
+    {
+        return None;
+    }
+    let source = sources.iter_mut().find(|s| s.source == Source::MyVariant)?;
+    source.notices.push(SourceNotice::RequestGuidance {
+        data_date: None,
+        message: format!(
+            "{} was assumed because no genome build was supplied.",
+            query.myvariant_build()
+        )
+        .into(),
+        retry_after_seconds: None,
+    });
+    let retry = crate::next::checked(
+        query.with_build(biodata::Build::GRCh37),
+        source.source,
+        problems,
+    )?;
+    Some(crate::next::Step::run(
+        StepKind::Configure,
+        &super::next_sources(fetch, &retry),
+        Request::GetVariant(retry),
+        false,
+    ))
+}
+
 pub(super) fn collect(
     fetch: &biomcp_fetch::Fetch,
     candidates: &[VariantHeader],
@@ -55,19 +93,7 @@ pub(super) fn collect(
             );
         }
         if let Some(civic) = data(sections.civic.as_ref()) {
-            for profile in &civic.profiles {
-                for query in [&profile.evidence_page.next, &profile.assertion_page.next]
-                    .into_iter()
-                    .flatten()
-                {
-                    push(
-                        next,
-                        StepKind::Page,
-                        &super::next_sources(fetch, query),
-                        Request::GetVariant(query.clone()),
-                    );
-                }
-            }
+            civic_steps(fetch, civic, next);
         }
         if let Some(alphagenome) = data(sections.alphagenome.as_ref()) {
             for query in alphagenome
@@ -83,6 +109,31 @@ pub(super) fn collect(
                 );
             }
         }
+    }
+}
+/// Near-name profiles to choose among, then each profile's claim pages.
+fn civic_steps(
+    fetch: &biomcp_fetch::Fetch,
+    civic: &biomcp_types::VariantCivic,
+    next: &mut Vec<crate::next::Step>,
+) {
+    let near = civic
+        .near
+        .iter()
+        .map(|query| (StepKind::Disambiguate, query));
+    let pages = civic
+        .profiles
+        .iter()
+        .flat_map(|profile| [&profile.evidence_page.next, &profile.assertion_page.next])
+        .flatten()
+        .map(|query| (StepKind::Page, query));
+    for (kind, query) in near.chain(pages) {
+        push(
+            next,
+            kind,
+            &super::next_sources(fetch, query),
+            Request::GetVariant(query.clone()),
+        );
     }
 }
 fn data<T>(section: Option<&Section<T>>) -> Option<&T> {
@@ -107,6 +158,7 @@ pub(super) fn next(
     resolution: VariantResolution,
     candidates: &[VariantHeader],
     page: Option<&biomcp_types::PageInfo>,
+    myvariant_build: Option<biodata::Build>,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Vec<crate::next::Step> {
     let mut next = Vec::new();
@@ -118,7 +170,7 @@ pub(super) fn next(
     {
         for row in candidates {
             if let Some((request, sources)) =
-                candidate_request(fetch, query, resolution, row, problems)
+                candidate_request(fetch, query, resolution, row, myvariant_build, problems)
             {
                 push(&mut next, StepKind::Disambiguate, &sources, request);
             }
@@ -134,7 +186,15 @@ pub(super) fn next(
             false,
         ));
     }
-    if query.sections().is_empty() && !candidates.is_empty() {
+    if query.sections().is_empty()
+        && !query.input().clinvar_archive_lookup()
+        && candidates.iter().any(|candidate| {
+            candidate
+                .sections
+                .as_ref()
+                .is_none_or(|sections| sections.clinvar.is_none())
+        })
+    {
         let section = query
             .clone()
             .with_sections(vec![biomcp_types::VariantSection::Clinvar].into());
@@ -166,12 +226,13 @@ fn candidate_request(
     query: &VariantGet,
     resolution: VariantResolution,
     row: &VariantHeader,
+    myvariant_build: Option<biodata::Build>,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Option<(Request, Vec<Source>)> {
     if super::identity::requested(query)
         || row.source == Source::MyVariant && super::identity::native_build(row).is_none()
     {
-        let (request, source) = super::identity::choice(row, problems)?;
+        let (request, source) = super::identity::choice(row, myvariant_build, problems)?;
         let (request, sources) = match request {
             Request::GetVariant(q) if resolution == VariantResolution::Candidates => {
                 let q = q.with_sections(query.sections().into());

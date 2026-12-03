@@ -1,6 +1,7 @@
 //! Consumed command outcomes and their process exit codes.
 use std::{io, process::ExitCode};
 
+#[derive(Clone, Copy)]
 pub(crate) enum Status {
     Success,
     Usage,
@@ -18,11 +19,6 @@ pub(crate) fn finish(result: io::Result<()>, status: Status) -> ExitCode {
             ExitCode::from(Status::Local.code())
         }
     }
-}
-
-pub(crate) fn failure(error: io::Error) -> ExitCode {
-    crate::output::diagnostic(format!("biomcp: {error}\n").as_bytes());
-    ExitCode::from(Status::Local.code())
 }
 
 impl From<biomcp_types::Status> for Status {
@@ -62,7 +58,7 @@ pub(crate) fn reference() -> String {
     ] {
         text.push_str(&format!("{}: {description}\n", status.code()));
     }
-    if let Some(schema) = crate::schema::find("biomcp.error/4")
+    if let Some(schema) = crate::schema::find("biomcp.error/5")
         .and_then(|s| serde_json::from_str::<serde_json::Value>(s).ok())
     {
         let codes = schema

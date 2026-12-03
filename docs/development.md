@@ -4,9 +4,11 @@ Run `make schema-generate` after changing schema types. The command uses the sch
 
 Run `make schema-release-check` to compare the generated schemas with the recorded release baseline and check for drift. This command leaves the checked-in schemas and release baseline unchanged.
 
-A test that uses real time starts a short deadline only after the setup it is not testing has finished, such as a child starting or a connection opening, or makes the deadline end at a point the test controls. It accepts every valid result of the deadline ending earlier. A real-time limit the test expects to pass is at least 15 seconds or is a lower limit. A limit set from one earlier run has an absolute floor. See [the child-readiness fix (0667)](../release/test_mutations.py) and [the timing analysis](../sdlc/records/2026-11-05-timing-tests-under-load.md).
+Use the shared `machine_wait` helper for wall-clock guards around test setup, readiness, I/O, process exit and cleanup. It multiplies the base duration by `BIOMCP_TEST_WAIT_MULTIPLIER` (default 2, minimum 1). Set a larger multiplier when the host is heavily shared. Poll intervals and simulated-clock advances do not set wall-clock limits. Product deadlines and the bounds used to assert them stay fixed. Start a product deadline after unrelated setup finishes and synchronize on readiness where possible.
 
-`make stress` is the long suite for those tests: it repeats every real-time and multi-process check at 1.5 times the job's booked cores, offline, and the first failure ends the run and names the SQLite step. It runs at final release. A ticket that adds or changes such a test runs only that check, for example `make stress STRESS_ARGS="--only fetch/retries"`; `scripts/cache_process_load.py --list` shows the names. A failure is never retried: fix or delete the test, or fix the product.
+`make stress` repeats real-time and multi-process checks offline under CPU load at 1.5 times the job's booked cores. Run it on the Linux build machine for final release so the Linux-only checks run. On macOS the runner reports each Linux-only check it skips by name. A ticket that adds or changes such a test runs only that check, for example `make stress STRESS_ARGS="--only fetch/retries"`. Use `make stress STRESS_ARGS=--list` to see the names. The first failure ends the run. Fix or delete the test, or fix the product.
+
+`make ratchets` checks duration expressions, timeout arguments and case settings. Use `python3 scripts/check_test_waits.py --audit` to see their current source lines and classifications.
 
 ## Compare replies while restructuring
 
@@ -40,13 +42,23 @@ The separate `tools` target contains opt-in schema and assertion boundary proofs
 
 Each command runs without credentials, in a throwaway home and cache, with a pause between commands so public source limits hold. A failed command gets one second try after a wait, so one slow reply does not raise an alarm. A command that fails twice prints one line with the command and the reason, and the last line counts the failures. The script exits 1 on any failure. The scheduler mails that output to the PM, who opens a ticket.
 
+Set `BIOMCP_HOSTED_STORE` to the hosted cache SQLite file when running `make nightly-live-check` to include the stored-copy age check. The script also accepts `--hosted-store PATH`; without either it prints that the store was not checked. It opens the store read-only and fails with the source, bundle and retrieval date of each copy past its refresh date, that is, not downloaded or confirmed unchanged by the publisher within its declared refresh period. It checks existing copies on the hosted refresh allow-list, read from the built crates, so bundles that have yet to be downloaded and sources excluded from hosted refresh are ignored. A stored copy whose retrieval date is unknown, or a store that cannot be read, fails the check. The live commands still run in their own throwaway cache.
+
 To add a command, add a row to `CHECKS` in `scripts/nightly_live_check.py`. Keep to public sources that need no key. KEGG and the LitSense licensed subset stay out; a test refuses them. Recorded cases remain the check of exact reply content.
+
+Run `make reach-check` to replay the standing source-class cases offline. The LitSense case replays the seven retained CC BY papers from the licensed sentence subset. Native Semantic Scholar, ORCID and WHO IVD captures are held outside Git. The public repository uses synthetic positive controls for those sources.
+
+## Measure CIViC evidence reach
+
+Run `make civic-reach-census` to replay a fixed cohort through the CLI and check the current CIViC nightly release. The replay counts distinct source evidence IDs returned by the allele, drug and profile routes. The retained cases set the expected IDs for each sampled class, including submitted evidence and a continuation page. Accepted and submitted queries on the same profile must return their own IDs. Use `make civic-reach-census CIVIC_REACH_ARGS=--replay-only` for the offline check.
+
+The landing reach check uses the pinned CIViC release and enforces the historical eligible count and share. Run `make civic-reach-census CIVIC_REACH_ARGS=--pinned` to run that census on its own. The live census reports the current counts and totals and fails if an eligible count falls below the same floor. An allele ID, a named therapy or a profile ID qualifies an item for the corresponding route. Compound profiles can appear in more than one feature class, and each accepted item counts once per class.
 
 ## Check a change
 
-`make landing-gate` is the check every landing runs. It stops at the first failed stage and prints each stage's time. It runs `make rights`, `audit` and `secrets`, which take seconds and need no build, then `pre-job` (`check_docs.py`, shell, format, lint and structure ratchets), workflow lint, then `make cases`, the whole outside-in CLI and MCP suite on a plain build without coverage instrumentation.
+`make landing-gate` is the check every landing runs. It stops at the first failed stage and prints each stage's time. It runs `make rights`, `audit` and `secrets`, which take seconds and need no build, then `pre-job` (`check_docs.py`, shell, format, lint and structure ratchets), workflow lint, then `make cases`, the whole outside-in CLI and MCP suite on a plain build without coverage instrumentation. Then `make changed-tool-proofs` runs the `tools --proofs` proofs the branch changed against its merge base with main, so a broken proof fails the gate. A change to product code (`crates/biomcp/src/`, `crates/biomcp-types/`, `crates/biomcp-query/`, `crates/biomcp-fetch/`, `crates/biomcp-adapters/`), the case runner or proof code (`crates/biomcp/tests/`, `crates/biomcp-test-support/`, the biomcp manifest or build script), the Makefile, the selector, or the workspace build selects every proof. Recorded replies and fixtures a proof reads, and the files the binary embeds, select the proofs that read them. Anything else selects none. `make proof` and `make full-suite` run the whole catalog.
 
-`make full-suite` is the one command for a final release. It adds the documentation and release tool checks, the tensor proto check, the complete secret history, the library tests and the coverage report. Run it through a job before starting the release workflow. That workflow covers installed packages and other platforms. The mutation run below is a separate release step and runs nowhere else.
+`make full-suite` is the one command for a final release. It adds the documentation and release tool checks, the tensor proto check, the complete secret history, the library tests, the tooling proofs and the coverage report. Run it through a job before starting the release workflow. That workflow covers installed packages and other platforms. The mutation run below is a separate release step and runs nowhere else.
 
 ## Measure command coverage
 
@@ -75,6 +87,14 @@ The release rehearsal exposes each mutation action through `make release-mutatio
 A calibration that hits the cap before all selected mutants finish is incomplete. Do not call it a measured calibration or replace missing results with estimates from booked cores. The full cases duration may prevent the required calibration or assertion-deletion experiment from fitting the cap. The release owner must resolve that limit before running either experiment. A planted proof must use the same exact `status.rs` mutant with one owning assertion deleted and restored. Other assertions may also catch the mutant; check that premise before claiming a survivor.
 
 ## Publish an approved release
+
+Before pushing the tag, run this from the checkout of the exact commit to be tagged:
+
+```sh
+python3 release/check_installer.py release/install.sh
+```
+
+The check fetches the installer from biomcp.org and compares it byte for byte with the file staging will copy. If they differ, it reports both SHA-256 hashes and exits with an error. Hold the tag until the site serves the matching file. The hosted release rehearsal and the tag workflow repeat the check against the actual staged file in `staged-payload`, before any channel publishes.
 
 Ian must explicitly approve pushing a release tag. After the tag push, the workflow qualifies and stages the candidate, publishes every channel, checks installs and promotes without a manual pause. The `pypi` environment matches the existing PyPI Trusted Publisher. Other publication and promotion jobs retain `release-publication` for channel credentials and release-tag policies; neither environment adds a manual approval pause. PyPI publication follows the container push; Homebrew and installer publication follow the public release assets; MCP Registry publication follows PyPI. The final install jobs require `biomcp version` from every public channel to match the tag. After all installs pass, the workflow promotes GitHub and GHCR latest pointers. Promotion copies the attested container digest and compares every published stable release; an older release or a failed release query leaves both pointers unchanged. A failed publication can leave some channels published. Inspect the failed job before retrying; PyPI versions cannot be replaced.
 

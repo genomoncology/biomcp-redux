@@ -28,12 +28,19 @@ fn check() -> Result<(), String> {
     let env = Environment::new().map_err(|e| e.to_string())?;
     let cases: Vec<Case> =
         serde_json::from_str(include_str!("argument_recovery.json")).map_err(|e| e.to_string())?;
+    let registry = super::schema::Registry::embedded()?;
     let mut expected = Vec::new();
     for case in &cases {
         let (code, value) = cli(&env, &case.args)?;
         if code != Some(2) {
             return Err(format!("usage exit differs: {value}"));
         }
+        super::execution::next_values::check(
+            &Value::from(case.args.clone()),
+            &value,
+            registry.words(),
+            None,
+        )?;
         validate(&env, case, &value)?;
         expected.push(value);
     }
@@ -151,7 +158,7 @@ fn cli(env: &Environment, args: &[String]) -> Result<(Option<i32>, Value), Strin
         .command(env!("CARGO_BIN_EXE_biomcp"), &args)
         .output()
         .map_err(|e| e.to_string())?;
-    if !output.stderr.is_empty() {
+    if output.stderr.is_empty() != output.status.success() {
         return Err(String::from_utf8_lossy(&output.stderr).into_owned());
     }
     Ok((

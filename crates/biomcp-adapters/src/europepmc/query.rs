@@ -24,6 +24,9 @@ fn term(query: &ArticleSearch) -> String {
     if let Some(journal) = query.journal() {
         parts.push(format!("JOURNAL:{}", field(journal.as_str())));
     }
+    if let Some(affiliation) = query.affiliation() {
+        parts.push(format!("AFF:{}", field(affiliation.as_str())));
+    }
     let (since, until) = query.dates();
     if since.is_some() || until.is_some() {
         parts.push(format!(
@@ -58,7 +61,7 @@ fn term(query: &ArticleSearch) -> String {
 }
 
 // Structured selectors are literal field values, not additional query syntax.
-fn field(value: &str) -> String {
+pub(super) fn field(value: &str) -> String {
     if value
         .bytes()
         .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_'))

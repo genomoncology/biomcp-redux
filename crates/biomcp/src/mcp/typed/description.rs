@@ -1,5 +1,4 @@
 //! Source and section provenance comes from the same declarations as the front map.
-use crate::help::coverage;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -7,28 +6,20 @@ pub(super) fn render(
     verb: &str,
     entity: &str,
     schema: &Value,
+    sources: &BTreeSet<String>,
     excluded: &BTreeSet<biomcp_types::Source>,
 ) -> String {
-    let sources = coverage::command_sources(verb, entity, schema)
-        .into_iter()
-        .filter(|word| {
-            word.parse::<biomcp_types::Source>()
-                .is_ok_and(|source| !excluded.contains(&source))
-        })
-        .collect::<BTreeSet<_>>();
-    let provenance = provenance(verb, entity, schema, &sources, excluded);
+    let provenance = provenance(verb, entity, schema, sources, excluded);
     let summary = biomcp_types::COMMANDS
         .iter()
         .find(|row| row.verb == verb && row.entity == entity)
         .map_or("", |row| row.summary.trim());
     let summary = super::catalog::summary(summary, excluded);
-    let input = input_description(schema);
-    [summary.as_str(), input.as_str(), provenance.as_str()]
-        .into_iter()
-        .filter(|part| !part.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ")
-        + "."
+    if provenance.is_empty() {
+        summary
+    } else {
+        format!("{summary} {provenance}.")
+    }
 }
 
 fn provenance(
@@ -86,7 +77,9 @@ fn provenance(
         }
     }
     if groups.is_empty() {
-        sources.iter().cloned().collect::<Vec<_>>().join(",")
+        // Command help lists publishers. Keep section mappings here because section
+        // names are open strings in typed discovery.
+        String::new()
     } else {
         let mut same = Vec::new();
         let mut other = Vec::new();
@@ -102,77 +95,61 @@ fn provenance(
     }
 }
 
-fn input_description(schema: &Value) -> String {
-    let Some((_, name, node)) = schema
-        .get("properties")
-        .and_then(Value::as_object)
-        .into_iter()
-        .flatten()
-        .filter_map(|(name, node)| {
-            node.get("x-positional")
-                .and_then(Value::as_u64)
-                .map(|position| (position, name, node))
-        })
-        .min_by_key(|(position, _, _)| *position)
-    else {
-        return String::new();
-    };
-    let description = node
-        .get("description")
-        .and_then(Value::as_str)
-        .unwrap_or_default()
-        .lines()
-        .next()
-        .unwrap_or_default()
-        .split(". ")
-        .next()
-        .unwrap_or_default()
-        .split(';')
-        .next()
-        .unwrap_or_default();
-    let description = description
-        .replace("identifiers", "IDs")
-        .replace("reference-qualified ", "")
-        .replace("VCF-style genomic coordinates", "VCF")
-        .replace(", in input order", "")
-        .replace(", in caller order", "");
-    format!("{name}:{description}")
-}
-
-/// One line naming the entity, its sources and every action, then how to call it.
+/// What a person would ask the tool for, differences in search and get source coverage,
+/// examples and routing guidance. Action objects and help describe the individual actions.
 pub(super) fn tool(
-    label: &str,
+    (name, asks, _, [search, get], not_for): &super::catalog::front_map::EntityTool,
     sources: &BTreeSet<String>,
+    source_scope: Option<(&BTreeSet<String>, &BTreeSet<String>)>,
     actions: &[&str],
-    facets: &[&str],
     excluded: &BTreeSet<biomcp_types::Source>,
 ) -> String {
-    let label = super::catalog::summary(label, excluded);
-    let lead = if sources.is_empty() {
-        label
-    } else {
-        format!(
-            "{label} ({})",
-            sources.iter().cloned().collect::<Vec<_>>().join(", ")
-        )
-    };
-    let example = if actions.contains(&"get") {
-        "get"
-    } else {
-        actions.first().copied().unwrap_or("get")
-    };
-    let pages = if actions.contains(&"get") && !facets.is_empty() {
-        format!(
-            " get returns the first page of a section; {} return all of it.",
-            facets.join(", ")
-        )
-    } else {
-        String::new()
-    };
-    format!(
-        "{lead}. Actions: {}.{pages} Call {{\"action\":\"{example}\",\"{example}\":{{...}}}}.",
-        actions.join(", ")
-    )
+    let plain = |text: &str| super::catalog::summary(text, excluded);
+    let mut parts = vec![plain(&format!("{asks}."))];
+    if let Some((search, get)) = source_scope {
+        let names = sources
+            .iter()
+            .filter_map(|word| {
+                let source = word.parse().ok()?;
+                let name = biomcp_query::sources::display_name(source);
+                Some(match (search.contains(word), get.contains(word)) {
+                    (true, false) => format!("{name} (search)"),
+                    (false, true) => format!("{name} (get)"),
+                    _ => name.to_owned(),
+                })
+            })
+            .collect::<BTreeSet<_>>();
+        if !names.is_empty() {
+            let names = names.into_iter().collect::<Vec<_>>();
+            parts.push(format!("Sources: {}.", names.join(", ")));
+        }
+    }
+    for (action, example) in [("search", search), ("get", get)] {
+        if actions.contains(&action) {
+            parts.push(format!(
+                "{{\"action\":\"{action}\",\"{action}\":{example}}}."
+            ));
+        }
+    }
+    for route in crate::help::source_routes::ROUTES
+        .iter()
+        .filter(|route| route.entity == *name && sources.contains(route.source))
+    {
+        parts.push(route.typed.into());
+    }
+    parts.push(plain(&format!("{not_for}.")));
+    if *name == "drug" && sources.contains("fda-dsc") {
+        parts.push(concat!(
+            "For fda-dsc get, use the communication UUID from search. ",
+            "Zero matches does not establish that FDA issued no communication about this drug. ",
+            "The reply counts communications searched and those with page text. ",
+            "FDA index https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications."
+        ).into());
+    }
+    if *name == "diagnostic" && sources.contains("fda-cdx") {
+        parts.push(crate::help::CDX_SHARED_FIELDS.trim_start().into());
+    }
+    parts.join(" ")
 }
 
 /// An action's object keeps its command's description; citations says what it lists.
@@ -181,5 +158,19 @@ pub(super) fn action(action: &str, description: &str) -> String {
         format!("{description} Lists citing papers, not counts.")
     } else {
         description.to_owned()
+    }
+}
+
+/// Repeated placements use the same arguments as the primary action. Continuation
+/// tokens come from next calls. Command help retains the full argument descriptions.
+pub(super) fn compact_arguments(input: &mut Value, secondary: bool) {
+    if let Some(properties) = input.get_mut("properties").and_then(Value::as_object_mut) {
+        for (name, property) in properties {
+            if (secondary || matches!(name.as_str(), "pool" | "snapshot"))
+                && let Some(fields) = property.as_object_mut()
+            {
+                fields.shift_remove("description");
+            }
+        }
     }
 }

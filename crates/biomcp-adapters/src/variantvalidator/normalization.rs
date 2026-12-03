@@ -27,7 +27,32 @@ pub fn normalize(
     } else {
         VariantResolution::Resolved
     };
-    result.version = std::mem::take(&mut raw.metadata)
+    let metadata = std::mem::take(&mut raw.metadata);
+    let mut refusals = crate::Refusal::None;
+    let (records, declined) = raw.records(input, &mut problems, &mut refusals);
+    // The total counts mapping fields, so a refused record counts the fields it held.
+    let refused: usize = declined
+        .into_iter()
+        .map(|(key, row)| {
+            let mut fields = Vec::new();
+            let mut scratch = Problems {
+                source: Source::VariantValidator,
+                record: None,
+                list: Vec::new(),
+            };
+            if let Some(row) = row {
+                add_record(&key, row, &mut fields, &mut Vec::new(), &mut scratch);
+            }
+            fields.len().max(1)
+        })
+        .sum();
+    let mut mappings = Vec::new();
+    let mut messages = Vec::new();
+    for (key, row) in records {
+        add_record(&key, row, &mut mappings, &mut messages, &mut problems);
+    }
+    problems.record = None;
+    result.version = metadata
         .into_iter()
         .filter_map(|(field, raw)| {
             let value = problems.field(&format!("metadata.{field}"), Some(raw))?;
@@ -37,13 +62,7 @@ pub fn normalize(
             })
         })
         .collect();
-    let mut mappings = Vec::new();
-    let mut messages = Vec::new();
-    let mut refusals = crate::Refusal::None;
-    for (key, row) in raw.records(input, &mut problems, &mut refusals) {
-        add_record(&key, row, &mut mappings, &mut messages, &mut problems);
-    }
-    result.total_mappings = mappings.len() as u32;
+    result.total_mappings = (mappings.len() + refused) as u32;
     result.mappings = mappings.into();
     result.messages = messages.into();
     Ok(Mapped {

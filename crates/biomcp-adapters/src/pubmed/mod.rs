@@ -1,9 +1,13 @@
 //! PubMed native search order and citation metadata, without abstracts.
 use biomcp_fetch::{Input, Read};
+mod date;
 mod efetch;
+mod efetch_book;
+#[cfg(test)]
+mod efetch_book_tests;
 mod indexing;
 mod map;
-pub use efetch::{FetchedArticle, fetch_articles, resolve_ids};
+pub use efetch::{FetchedArticle, FetchedArticles, fetch_articles};
 pub(crate) use map::publication_type;
 mod raw;
 use crate::{Mapped, quotas};
@@ -34,6 +38,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     }),
     quota: &quotas::NCBI,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 const SEARCH: Endpoint = SPEC.get("/esearch.fcgi").fresh(Freshness::Days(1));
 // https://www.ncbi.nlm.nih.gov/books/NBK25499/ recommends POST for long ESearch terms.
@@ -210,7 +215,7 @@ fn summaries_reply(
 }
 
 mod query;
-pub use query::{search_dois, search_query};
+pub use query::{open_access, resolve_ids, search_dois, search_query};
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;

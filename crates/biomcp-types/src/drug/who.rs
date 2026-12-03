@@ -22,16 +22,33 @@ pub struct DrugWhoRow {
     pub basis_of_listing: Box<str>,
     /// Native Date of Prequalification text, including spacing and empty strings.
     pub date_of_prequalification: Box<str>,
+    /// Date of Prequalification as YYYY-MM-DD; absent when prequalified_on_status says why.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prequalified_on: Option<biodata::PartialDate>,
+    /// Why prequalified_on is absent: a blank cell, or a cell that is not a WHO date; absent with a date.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prequalified_on_status: Option<WhoDateStatus>,
+}
+biodata::wire_enum! {
+    /// Why a WHO row carries no prequalification date.
+    WhoDateStatus {
+        /// WHO publishes no date for this product: its Date of Prequalification cell is blank.
+        NotPublished => "not-published",
+        /// WHO's Date of Prequalification cell holds text that is not a day, month and year; the text stays in date_of_prequalification.
+        Unreadable => "unreadable"
+    }
 }
 /// Source-ordered WHO matches; prequalification does not establish US/EU authorization.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct DrugWhoPage {
-    /// Bounded native rows in export order.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub items: Box<[DrugWhoRow]>,
+    // Totals come before the rows (0939): an agent that reads only the start of a long reply
+    // sees that the rows are one page of more.
     /// Matching rows in the complete local snapshot.
     pub total: u64,
+    /// Bounded native rows in export order.
+    #[serde(default)]
+    pub items: Box<[DrugWhoRow]>,
 }
 /// Source-scoped native rows for one exact WHO reference.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -83,10 +100,10 @@ impl DrugWhoGet {
     }
 }
 impl ResponseBody for DrugWhoPage {
-    const SCHEMA: &'static str = "biomcp.drug-who-page/5";
+    const SCHEMA: &'static str = "biomcp.drug-who-page/6";
     type Query = crate::DrugSearch;
 }
 impl ResponseBody for DrugWhoCard {
-    const SCHEMA: &'static str = "biomcp.drug-who-card/3";
+    const SCHEMA: &'static str = "biomcp.drug-who-card/4";
     type Query = DrugWhoGet;
 }

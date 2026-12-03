@@ -20,13 +20,17 @@ pub static SPEC: SourceSpec = SourceSpec {
     }),
     quota: &crate::quotas::SEMANTIC_SCHOLAR,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 
 mod search;
 
 pub(crate) mod pdf;
 pub use pdf::{PUBLISHER, PdfLink, PdfRecord, pdf};
+mod edge_item;
+mod elision;
 mod graph;
+mod summary;
 pub use graph::{Edge, Edges, PaperSummary, edges, paper_endpoint, summary};
 mod query;
 pub use query::search_query;

@@ -1,5 +1,6 @@
 //! Build navigation from the same commands and sections used for execution.
 use biomcp_types::HelpCommand;
+use serde_json::Value;
 
 pub(crate) fn relations(commands: &[HelpCommand]) -> String {
     let entities: std::collections::BTreeSet<_> = commands
@@ -54,6 +55,29 @@ pub(crate) fn relations(commands: &[HelpCommand]) -> String {
     )
 }
 
+pub(super) fn command_description(verb: &str, entity: &str, schema: &Value) -> String {
+    let sources = super::coverage::command_sources(verb, entity, schema)
+        .into_iter()
+        .collect::<Vec<_>>()
+        .join(", ");
+    if (verb, entity) == ("variant", "population") {
+        return format!(
+            "{}. Sources: {sources}.",
+            biomcp_query::sources::gnomad_variant_scope_label()
+        );
+    }
+    let summary = biomcp_types::COMMANDS
+        .iter()
+        .find(|row| row.verb == verb && row.entity == entity)
+        .map_or("", |row| row.summary.trim());
+    let note = if (verb, entity) == ("search", "diagnostic") {
+        super::CDX_SHARED_FIELDS
+    } else {
+        ""
+    };
+    format!("{summary}{note} Sources: {sources}.")
+}
+
 pub(super) fn complete(commands: &mut Vec<HelpCommand>) {
     commands.push(super::topic("relations", relations(commands)));
     complete_examples(commands);
@@ -102,7 +126,8 @@ fn complete_examples(commands: &mut [HelpCommand]) {
     }
 }
 
-pub(super) fn plain(text: &str) -> String {
+/// The plain words every help surface uses: "source" for native or provider, "exact" for literal.
+pub(crate) fn plain(text: &str) -> String {
     let mut out = String::new();
     for token in text.split_inclusive(|c: char| !c.is_alphanumeric() && c != '_') {
         let word = token.trim_end_matches(|c: char| !c.is_alphanumeric() && c != '_');
@@ -115,6 +140,25 @@ pub(super) fn plain(text: &str) -> String {
         });
         out.push_str(&token[word.len()..]);
     }
-    out.replace("source source", "source")
-        .replace("source-source", "source")
+    undouble(&out)
+}
+
+/// Fold a doubled "source source" or "source-source" into its first word, in any letter case.
+fn undouble(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = doubled(rest) {
+        out.push_str(&rest[..at + "source".len()]);
+        rest = &rest[at + "source source".len()..];
+    }
+    out.push_str(rest);
+    out
+}
+
+fn doubled(text: &str) -> Option<usize> {
+    let lower = text.to_ascii_lowercase();
+    [lower.find("source source"), lower.find("source-source")]
+        .into_iter()
+        .flatten()
+        .min()
 }

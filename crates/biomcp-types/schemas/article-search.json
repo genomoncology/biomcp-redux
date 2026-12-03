@@ -101,6 +101,11 @@
     },
     {
       "required": [
+        "affiliation"
+      ]
+    },
+    {
+      "required": [
         "since"
       ]
     },
@@ -117,6 +122,10 @@
   ],
   "description": "Checked search selectors and pool cursor.",
   "properties": {
+    "affiliation": {
+      "$ref": "#/$defs/Text",
+      "description": "PubMed/Europe PMC affiliation words.\nPubMed and Europe PMC only: author affiliation words, such as an institution, sent to the source's affiliation field as one phrase."
+    },
     "author": {
       "$ref": "#/$defs/Text",
       "description": "PubMed/Europe PMC author words.\nPubMed and Europe PMC only: author words sent to the source's author field."
@@ -141,6 +150,10 @@
       "$ref": "#/$defs/Text",
       "description": "PubMed/Europe PMC journal words.\nPubMed and Europe PMC only: journal words sent to the source's journal field."
     },
+    "license_lookup": {
+      "description": "Read licences from Europe PMC.\nAlso ask Europe PMC for each row's licence and open-access flag; slow, often several seconds.",
+      "type": "boolean"
+    },
     "limit": {
       "default": 10,
       "description": "Maximum page length.",
@@ -149,8 +162,12 @@
       "minimum": 1,
       "type": "integer"
     },
+    "no_access_lookup": {
+      "description": "Skip the open-access lookup.\nDo not ask NCBI which rows are in PubMed Central's open-access subset.",
+      "type": "boolean"
+    },
     "no_preprints": {
-      "description": "Exclude preprints.\nPubMed and Europe PMC only: exclude preprints using the source's native filter.",
+      "description": "Exclude preprints.\nPubMed and Europe PMC only: exclude preprints using the source's own filter.",
       "type": "boolean"
     },
     "offset": {

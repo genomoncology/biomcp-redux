@@ -1,10 +1,17 @@
 //! Shared command interpretation and typed outcomes for CLI and MCP.
 mod context;
 mod encoding;
+mod query;
+mod recheck;
 mod reply;
+mod saved;
+mod sections;
 pub(crate) use context::Context;
 pub(crate) use encoding::{Encoding, Outcome};
+pub(crate) use recheck::recheck;
+mod help_response;
 mod hosted_keys;
+use help_response::help_response;
 pub(crate) mod hosted_use;
 pub(crate) use hosted_use::{DeclaredUse, EXCLUDE_HEADER};
 pub(crate) mod local;
@@ -14,6 +21,7 @@ mod steps;
 mod sync;
 mod transport;
 
+use self::query::run_request;
 use biomcp_query::{Action, Bundle};
 use biomcp_types::{Envelope, ErrorEnvelope, Request, Status, UsageArguments, UsageError};
 use std::{ffi::OsString, io};
@@ -79,27 +87,18 @@ fn dispatch_using(
         return usage(root, args, encoding);
     };
     if let Some(path) = parsed.help {
-        return encoding.encode(
-            Envelope::new(
-                Status::Complete,
-                biomcp_types::HelpQuery {
-                    command: path.clone(),
-                },
-                Some(crate::help::dispatch(root, &path)?),
-            ),
-            crate::exit::Status::Success,
-        );
+        return help_response(root, path, encoding);
     }
     if let Action::KeyHelp(source) = action {
         return key_help(source, encoding);
     }
-    let action = match action.prepare() {
+    let action = match prepare(action) {
         Ok(action) => action,
         Err(error) => return usage_envelope(error, encoding),
     };
     let transport = match transport::fetch(&parsed.globals, settings, context)? {
         Ok(fetch) => fetch,
-        Err(error) => return local::startup(error, encoding),
+        Err(error) => return local::startup_for_action(&action, error, encoding),
     };
     let settings = transport.settings.as_deref().unwrap_or(settings);
     let outcome = execute(
@@ -114,6 +113,18 @@ fn dispatch_using(
     hosted_keys::outcome(outcome, parsed.globals.hosted, encoding)
 }
 
+/// Check an action before any source is read; a refused request names its corrected call.
+fn prepare(action: Action) -> Result<Action, UsageError> {
+    let request = match &action {
+        Action::Run { request, .. } => Some(request.clone()),
+        _ => None,
+    };
+    action.prepare().map_err(|error| match &request {
+        Some(request) => crate::grammar::prepared(request, error),
+        None => error,
+    })
+}
+
 fn parse_arguments(
     root: &crate::grammar::Root,
     args: &[OsString],
@@ -124,10 +135,12 @@ fn parse_arguments(
     let parsed = match crate::grammar::parse(root, args) {
         Ok(parsed) => parsed,
         Err(cause) => {
-            let outcome = if !cause.prefer_argument_error
-                && let Some(message) = retired
+            let outcome = if let Some(message) = retired
+                && (!cause.prefer_argument_error || message == biomcp_types::ErrorMessage::PgxText)
             {
-                usage_envelope(UsageError::Retired(message), encoding)
+                let next =
+                    crate::retired::steps(root, canonical.as_deref().unwrap_or(args), message);
+                usage_envelope(UsageError::Retired(message, next), encoding)
             } else {
                 parse_refusal(root, args, cause, encoding)
             };
@@ -135,8 +148,17 @@ fn parse_arguments(
         }
     };
     match retired {
-        Some(message) => Ok(Err(usage_envelope(UsageError::Retired(message), encoding)?)),
-        None => Ok(Ok(parsed)),
+        Some(message) => {
+            let next = crate::retired::steps(root, canonical.as_deref().unwrap_or(args), message);
+            Ok(Err(usage_envelope(
+                UsageError::Retired(message, next),
+                encoding,
+            )?))
+        }
+        None => match crate::fields::check(&parsed) {
+            Ok(()) => Ok(Ok(parsed)),
+            Err(error) => Ok(Err(usage_envelope(error, encoding)?)),
+        },
     }
 }
 
@@ -175,38 +197,36 @@ pub(crate) fn execute(
             encoding,
         ),
         Action::QueryHelp(request) => {
-            let path = crate::spell::command_words(&request);
-            encoding.encode(
-                Envelope::new(
-                    Status::Complete,
-                    biomcp_types::HelpQuery {
-                        command: path.clone(),
-                    },
-                    Some(crate::help::dispatch(root, &path)?),
-                ),
-                crate::exit::Status::Success,
-            )
+            help_response(root, crate::spell::command_words(&request), encoding)
         }
         Action::NetworkHelp(setting) => {
-            let path = vec!["network".into(), setting.to_string()];
-            encoding.encode(
-                Envelope::new(
-                    Status::Complete,
-                    biomcp_types::HelpQuery {
-                        command: path.clone(),
-                    },
-                    Some(crate::help::dispatch(root, &path)?),
-                ),
-                crate::exit::Status::Success,
-            )
+            help_response(root, vec!["network".into(), setting.to_string()], encoding)
         }
         Action::StoreClean => maintenance::clean(fetch, encoding),
         Action::Health => maintenance::health(fetch, crate::config::budget(settings), encoding),
         Action::KeyHelp(source) => key_help(source, encoding),
         Action::Sync { bundle } => sync::run(fetch, bundle, encoding),
+        Action::SyncPurpleBookFile { path } => sync::run_file(fetch, &path, encoding),
+        Action::Run {
+            request: Request::GetDrug(query),
+            fresh,
+        } if !query.label_batch().is_empty()
+            || query.parts().is_ok_and(|parts| parts.len() > 1) =>
+        {
+            sections::run(
+                fetch, settings, &query, fresh, globals, encoding, allow_save,
+            )
+        }
         Action::Run { request, fresh } => {
-            let result = run_request(fetch, &request, fresh, settings, allow_save)?;
-            response(fetch, request, result, fresh, globals, encoding)
+            let result = run_request(
+                fetch,
+                &request,
+                fresh,
+                settings,
+                allow_save,
+                &globals.fields,
+            )?;
+            response(fetch, request, result, fresh, globals, encoding, allow_save)
         }
     }
 }
@@ -217,16 +237,35 @@ struct ResponseMeta {
     local_error: Option<biomcp_types::CacheProblem>,
     sources: Vec<biomcp_types::SourceOutcome>,
     problems: Vec<biomcp_types::Problem>,
+    incomplete: Vec<biomcp_types::Incomplete>,
     next: Vec<biomcp_types::Step>,
     page: Option<biomcp_types::PageInfo>,
     exit: crate::exit::Status,
+    fields: Option<crate::fields::Chosen>,
 }
 impl ResponseMeta {
     fn encode<B: biomcp_types::ResponseBody>(
-        self,
+        mut self,
         query: B::Query,
         body: Option<B>,
     ) -> io::Result<Outcome> {
+        let (encoding, exit) = (self.encoding, self.exit);
+        let fields = self.fields.take();
+        let mut envelope = self.envelope(query, body);
+        let Some(fields) = fields else {
+            return encoding.encode(envelope, exit);
+        };
+        envelope.fields.clone_from(&fields.names);
+        // Narrowing runs once on the finished reply, before Markdown and the MCP form.
+        let mut value = serde_json::to_value(envelope)?;
+        crate::fields::project(&mut value, &fields)?;
+        encoding.encode(value, exit)
+    }
+    fn envelope<B: biomcp_types::ResponseBody>(
+        self,
+        query: B::Query,
+        body: Option<B>,
+    ) -> Envelope<B> {
         let mut envelope = Envelope::new(self.status, query, body.filter(|_| self.body_visible));
         envelope.sources = self
             .sources
@@ -237,21 +276,58 @@ impl ResponseMeta {
         envelope.next = self.next;
         envelope.page = self.page;
         envelope.local_error = self.local_error;
-        self.encoding.encode(envelope, self.exit)
+        envelope.absent = reply::absent(&envelope);
+        crate::incomplete::settle(&mut envelope, self.incomplete);
+        envelope
     }
 }
 fn response(
     fetch: &biomcp_fetch::Fetch,
     request: Request,
+    result: biomcp_query::Outcome,
+    fresh: bool,
+    globals: &crate::grammar::Globals,
+    encoding: Encoding,
+    allow_fresh: bool,
+) -> io::Result<Outcome> {
+    let (meta, body) = finished(
+        fetch,
+        &request,
+        result,
+        fresh,
+        globals,
+        encoding,
+        allow_fresh,
+    )?;
+    if matches!(body, biomcp_types::ReplyData::PoolError { mismatch: false })
+        && let Some((argument, message)) = saved::fault(&request)
+    {
+        return usage_envelope(
+            UsageError::Arguments(UsageArguments {
+                argument: Some(argument),
+                message: Some(message),
+                valid_values: None,
+                next: meta.next,
+            }),
+            encoding,
+        );
+    }
+    body.visit(meta)
+}
+/// Complete paging and next calls, and split the body from what the envelope carries.
+fn finished(
+    fetch: &biomcp_fetch::Fetch,
+    request: &Request,
     mut result: biomcp_query::Outcome,
     fresh: bool,
     globals: &crate::grammar::Globals,
     encoding: Encoding,
-) -> io::Result<Outcome> {
+    allow_fresh: bool,
+) -> io::Result<(ResponseMeta, biomcp_types::ReplyData)> {
     result
-        .finish(fetch, &request, fresh)
+        .finish(fetch, request, fresh)
         .map_err(io::Error::other)?;
-    let steps = steps::next(&result, globals)?;
+    let steps = steps::next(request, &result, globals, allow_fresh && !globals.hosted)?;
     let meta = ResponseMeta {
         encoding,
         exit: response_status(&result),
@@ -262,8 +338,10 @@ fn response(
         page: result.page,
         sources: result.sources,
         problems: result.problems,
+        incomplete: result.incomplete,
+        fields: crate::fields::Chosen::new(request, &globals.fields),
     };
-    result.body.visit(meta)
+    Ok((meta, result.body))
 }
 pub(crate) fn tool(args: &[OsString], context: Context<'_>) -> io::Result<Outcome> {
     tool_using(args, context, true)
@@ -272,12 +350,16 @@ pub(crate) fn tool_http(args: &[OsString], context: Context<'_>) -> io::Result<O
     tool_using(args, context, false)
 }
 fn tool_using(args: &[OsString], context: Context<'_>, allow_save: bool) -> io::Result<Outcome> {
-    if args.iter().filter_map(|arg| arg.to_str()).any(|arg| {
+    let refused = args.iter().filter_map(|arg| arg.to_str()).find_map(|arg| {
         ["--record", "--replay", "--case-cache"]
-            .iter()
-            .any(|flag| arg == *flag || arg.starts_with(&format!("{flag}=")))
-    }) {
-        return usage_envelope(UsageError::arguments(), Encoding::Mcp);
+            .into_iter()
+            .find(|flag| arg == *flag || arg.starts_with(&format!("{flag}=")))
+    });
+    if let Some(flag) = refused {
+        return usage_envelope(UsageError::argument(flag.into()), Encoding::Mcp);
+    }
+    if let Some(error) = mcp_policy::saved_refusal(context, args, !allow_save) {
+        return usage_envelope(error, Encoding::Mcp);
     }
     dispatch_using(
         context.root,
@@ -312,15 +394,17 @@ fn parse_refusal(
     {
         return usage_envelope(UsageError::Arguments(arguments.clone()), encoding);
     }
-    if let Some(path) = crate::grammar::unknown_command(root, args) {
+    if let Some((word, path)) = crate::grammar::unknown_command(root, args) {
         return usage_envelope(
             UsageError::UnknownCommand {
+                word,
                 next: biomcp_types::Step {
                     kind: biomcp_types::StepKind::Configure,
                     args: std::iter::once("help".into())
                         .chain(path.into_iter().map(String::into_boxed_str))
                         .collect::<Vec<_>>()
                         .into(),
+                    options: Default::default(),
                 },
             },
             encoding,
@@ -355,6 +439,7 @@ fn parse_refusal(
         arguments.next = vec![biomcp_types::Step {
             kind: biomcp_types::StepKind::Configure,
             args: vec!["mcp-config".into(), "--client".into(), "mcp-servers".into()].into(),
+            options: Default::default(),
         }];
     }
     if root == Some("key") {
@@ -368,6 +453,7 @@ fn parse_refusal(
                     biomcp_query::sources::key_name(*name).into(),
                 ]
                 .into(),
+                options: Default::default(),
             })
             .collect();
     }
@@ -392,41 +478,53 @@ fn key_help(name: biomcp_fetch::SecretName, encoding: Encoding) -> io::Result<Ou
         config: biodata::Text::new(&format!("keys.{}", name.config())).map_err(io::Error::other)?,
         environment: biodata::Text::new(name.environment()).map_err(io::Error::other)?,
     };
-    encoding.encode(
+    encoding.encode_help(
         Envelope::new(Status::Complete, biomcp_types::EmptyQuery {}, Some(data)),
-        crate::exit::Status::Success,
+        || crate::help::key_documentation(biomcp_query::sources::key_name(name)),
     )
 }
 
-fn run_request(
-    fetch: &biomcp_fetch::Fetch,
-    request: &Request,
+fn query_context<'a>(
+    fetch: &'a biomcp_fetch::Fetch,
     fresh: bool,
     settings: &crate::config::Settings,
-    allow_save: bool,
-) -> io::Result<biomcp_query::Outcome> {
-    let configured_request = crate::config::request_defaults(settings, request)
-        .map_err(|_| io::Error::other("local configuration failed"))?;
-    let request = &configured_request;
-    let cx = biomcp_query::Ctx {
+) -> io::Result<biomcp_query::Ctx<'a>> {
+    Ok(biomcp_query::Ctx {
         ncbi_email: crate::config::ncbi_email(settings)
             .map_err(|_| io::Error::other("local configuration failed"))?,
         fetch,
         budget: crate::config::budget(settings),
         fresh,
         drug_name_limit: crate::config::drug_name_limit(settings),
-    };
-    Ok(match request {
-        Request::TrialDocument(query) => crate::save::trial::document(&cx, query, allow_save),
-        Request::ArticlePdf(query) => crate::save::run(&cx, query, allow_save),
-        Request::ArticleText(query) if query.save().is_some() => {
-            crate::save::article::text(&cx, query, allow_save)
-        }
-        Request::ArticleSupplement(query) if query.save().is_some() => {
-            crate::save::article::supplement(&cx, query, allow_save)
-        }
-        _ => biomcp_query::run(&cx, request),
+        label_bytes: crate::config::drug_label_bytes(settings),
+        fit_deadline: crate::config::transcript_fit_deadline(settings),
     })
+}
+
+/// Run each part of a several-section drug get with the configured defaults.
+fn run_parts(
+    fetch: &biomcp_fetch::Fetch,
+    parts: &[biomcp_types::DrugGet],
+    fresh: bool,
+    settings: &crate::config::Settings,
+) -> io::Result<Vec<(Request, biomcp_query::Outcome)>> {
+    let requests = parts
+        .iter()
+        .map(|part| crate::config::request_defaults(settings, &Request::GetDrug(part.clone())))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|_| io::Error::other("local configuration failed"))?;
+    let parts = requests
+        .iter()
+        .map(|request| match request {
+            Request::GetDrug(part) => Ok(part.clone()),
+            _ => Err(io::Error::other("drug section part")),
+        })
+        .collect::<io::Result<Vec<_>>>()?;
+    let cx = query_context(fetch, fresh, settings)?;
+    Ok(requests
+        .into_iter()
+        .zip(biomcp_query::run_drug_parts(&cx, &parts))
+        .collect())
 }
 
 fn pool_error(
@@ -449,7 +547,7 @@ fn pool_error(
 }
 
 pub(crate) fn usage_envelope(error: UsageError, encoding: Encoding) -> io::Result<Outcome> {
-    encoding.encode(ErrorEnvelope::from(error), crate::exit::Status::Usage)
+    encoding.usage(error)
 }
 
 fn response_status(result: &biomcp_query::Outcome) -> crate::exit::Status {

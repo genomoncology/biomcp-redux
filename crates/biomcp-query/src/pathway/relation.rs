@@ -1,12 +1,11 @@
 use super::empty;
 use crate::{Ctx, Outcome, source_snapshot, status};
 use biodata::{PathwayId, Text};
-use biomcp_adapters::reactome;
 use biomcp_fetch::{Deadline, RequestError, SourceError};
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    PathwayEventsQuery, PathwayGenesQuery, PathwayHeader, PathwayPageInfo, PathwayTotalKind,
-    Reason, ReplyData, Request, Source, StepKind,
+    PathwayCard, PathwayEventsQuery, PathwayGenesQuery, PathwayPageInfo, Reason, ReplyData,
+    Request, Source, StepKind,
 };
 pub(super) enum Echo {
     Genes(PathwayGenesQuery),
@@ -21,7 +20,7 @@ pub(super) struct Selection<'a> {
     pub offset: u32,
     pub pool: Option<&'a Text>,
     pub fresh: bool,
-    pub header: Option<PathwayHeader>,
+    pub card: Option<&'a PathwayCard>,
 }
 impl Selection<'_> {
     fn source(&self) -> Source {
@@ -45,7 +44,7 @@ pub(crate) fn genes(cx: &Ctx<'_>, q: &PathwayGenesQuery) -> Outcome {
             offset: q.offset(),
             pool: q.pool(),
             fresh: cx.fresh,
-            header: None,
+            card: None,
         },
     )
 }
@@ -62,7 +61,7 @@ pub(crate) fn events(cx: &Ctx<'_>, q: &PathwayEventsQuery) -> Outcome {
             offset: q.offset(),
             pool: q.pool(),
             fresh: cx.fresh,
-            header: None,
+            card: None,
         },
     )
 }
@@ -80,14 +79,16 @@ pub(super) fn read(cx: &Ctx<'_>, q: Selection<'_>, deadline: Deadline<'_>) -> Ou
     });
     if let Err(error) = read_inner(cx, &q, deadline, &mut out) {
         out.local = status::local(error);
-        crate::status::item(&mut out, false, true, false);
+        crate::status::item(&mut out, false, !super::scope::error(error), false);
     }
     out
 }
 fn restart(q: &Selection<'_>, out: &mut Outcome) {
     out.body = ReplyData::PoolError { mismatch: false };
+    let products = matches!(&q.echo, Echo::Genes(query) if query.gene_products());
     let request = if q.genes {
         PathwayGenesQuery::new(q.id.clone(), q.limit)
+            .map(|query| query.with_gene_products(products))
             .map(|query| {
                 if q.details {
                     query.with_details()
@@ -122,20 +123,21 @@ fn read_inner(
         ));
         return Err(error);
     }
-    if q.pool.is_some() && q.fresh || q.offset > 0 && q.pool.is_none() {
+    // An offset without a pool reads the current copy, or starts one, as a first page does (1061).
+    if q.pool.is_some() && q.fresh {
         restart(q, out);
         return Ok(());
     }
+    // Older WikiPathways pools lack publisher cross-references and may have different offsets.
+    let namespace = match q.id {
+        PathwayId::Wikipathways(_) => "pathway-relation-wikipathways",
+        PathwayId::Reactome(_) => "pathway-relation",
+    };
+    let key = source_snapshot::key(namespace, &(q.id, q.genes))?;
     let loaded = if q.fresh {
         None
     } else {
-        source_snapshot::find::<Saved>(
-            cx,
-            &source_snapshot::key("pathway-relation", &(q.id, q.genes))?,
-            q.pool,
-            deadline,
-        )?
-        .0
+        source_snapshot::find::<Saved>(cx, &key, q.pool, deadline)?.0
     };
     let (saved, pool) = match loaded {
         Some((saved, pool)) => (saved, Some(pool)),
@@ -144,11 +146,19 @@ fn read_inner(
             return Ok(());
         }
         None => {
-            let saved = fetch(cx, q, deadline, out)?;
+            let fetch = match q.id {
+                PathwayId::Wikipathways(_) => super::gpml_relation::fetch,
+                PathwayId::Reactome(_) => super::reactome_relation::fetch,
+            };
+            let Some(saved) = fetch(cx, q, deadline, out)? else {
+                // The source answered and doesn't hold this pathway.
+                crate::status::item(out, false, false, false);
+                return Ok(());
+            };
             let pool = crate::publish::keep(
                 source_snapshot::publish(
                     cx,
-                    &source_snapshot::key("pathway-relation", &(q.id, q.genes))?,
+                    &key,
                     &saved,
                     saved
                         .genes
@@ -170,7 +180,7 @@ fn read_inner(
     out.problems = saved.problems;
     match (&q.echo, saved.genes, saved.events) {
         (Echo::Genes(query), Some(body), _) => {
-            present_genes(cx, q, query, deadline, body, pool.map(|p| p.info), out)
+            super::membership::present(cx, q, query, deadline, body, pool.map(|p| p.info), out)
         }
         (Echo::Events(query), _, Some(body)) => {
             present_events(q, query, body, pool.map(|p| p.info), out)
@@ -178,47 +188,6 @@ fn read_inner(
         _ => {}
     }
     Ok(())
-}
-fn present_genes(
-    cx: &Ctx<'_>,
-    q: &Selection<'_>,
-    query: &PathwayGenesQuery,
-    deadline: Deadline<'_>,
-    mut body: biomcp_types::PathwayGenes,
-    pool: Option<biomcp_types::PoolInfo>,
-    out: &mut Outcome,
-) {
-    body.items = body
-        .items
-        .iter()
-        .skip(q.offset as usize)
-        .take(q.limit as usize)
-        .cloned()
-        .collect();
-    body.page = position(body.page, q, body.items.len(), pool);
-    if !q.details {
-        for row in &mut body.items {
-            row.participants = None;
-        }
-    }
-    let resolve = if matches!(q.id, PathwayId::Wikipathways(_)) {
-        super::gpml_membership::resolve
-    } else {
-        super::membership::resolve
-    };
-    resolve(
-        cx,
-        &mut body.items,
-        deadline,
-        &mut out.sources,
-        &mut out.problems,
-    );
-    super::relation_steps::genes(&body, q.limit, q.details, &mut out.next, &mut out.problems);
-    {
-        let absent = body.page.total == 0;
-        crate::status::item(out, !absent, false, false);
-    }
-    out.body = body.with_query(query.clone());
 }
 fn present_events(
     q: &Selection<'_>,
@@ -235,15 +204,15 @@ fn present_events(
         .cloned()
         .collect();
     body.page = position(body.page, q, body.items.len(), pool);
+    // A pool saved before 1022 lacks the top-level total; the page always has it.
+    body.total = body.page.total;
     super::relation_steps::events(&body, q.limit, &mut out.next, &mut out.problems);
-    {
-        let absent = body.page.total == 0;
-        crate::status::item(out, !absent, false, false);
-    }
+    // The pathway card was read first, so an empty relation is a complete answer, not an unknown pathway.
+    crate::status::item(out, true, false, false);
     out.body = body.with_query(query.clone());
 }
 
-fn position(
+pub(super) fn position(
     mut page: PathwayPageInfo,
     q: &Selection<'_>,
     returned: usize,
@@ -256,93 +225,6 @@ fn position(
     page.pool = pool;
     page
 }
-fn fetch(
-    cx: &Ctx<'_>,
-    q: &Selection<'_>,
-    deadline: Deadline<'_>,
-    out: &mut Outcome,
-) -> Result<Saved, RequestError> {
-    if matches!(q.id, PathwayId::Wikipathways(_)) {
-        return super::gpml_relation::fetch(cx, q, deadline, out);
-    }
-    let PathwayId::Reactome(id) = q.id else {
-        return Err(biomcp_fetch::InputError::Serialization.into());
-    };
-    let leg = cx.fetch.leg(&reactome::SPEC, deadline).fresh(q.fresh);
-    let reply = (|| {
-        let header = match &q.header {
-            Some(header) => header.clone(),
-            None => {
-                let mapped = reactome::card(&leg, id, false)?;
-                out.include_refusals(mapped.refusals);
-                out.problems.extend(mapped.problems);
-                let card = mapped.value.ok_or(SourceError {
-                    source: Source::Reactome,
-                    reason: Reason::NotFound,
-                    status: Some(404),
-                    tls_cause: None,
-                    retry_after: None,
-                })?;
-                PathwayHeader {
-                    id: card.pathway.id,
-                    name: card.pathway.name,
-                    species: card.pathway.species,
-                    version: card.pathway.version,
-                    revision: None,
-                }
-            }
-        };
-        let mut saved = Saved {
-            dropped: out.dropped,
-            genes: None,
-            events: None,
-            sources: Vec::new(),
-            problems: Vec::new(),
-        };
-        if q.genes {
-            let rows = reactome::members(&leg, id)?;
-            saved.dropped |= rows.refusals == biomcp_adapters::Refusal::Refused;
-            saved.problems = rows.problems;
-            saved.genes = Some(biomcp_types::PathwayGenes {
-                header,
-                page: full_page(rows.value.items.len(), PathwayTotalKind::DistinctReferences),
-                items: rows.value.items.into(),
-                reference_occurrences: rows.value.reference_occurrences,
-                physical_entities: rows.value.physical_entities,
-            });
-        } else {
-            let rows = reactome::events(&leg, id)?;
-            saved.dropped |= rows.refusals == biomcp_adapters::Refusal::Refused;
-            saved.problems = rows.problems;
-            saved.events = Some(biomcp_types::PathwayEvents {
-                header,
-                page: full_page(rows.value.len(), PathwayTotalKind::Observed),
-                items: rows.value.into(),
-            });
-        }
-        Ok::<_, RequestError>(saved)
-    })();
-    out.sources.push(status::source(
-        Source::Reactome,
-        leg.finish(),
-        reply.as_ref().err().copied(),
-    ));
-    let mut saved = reply?;
-    saved.sources = out.sources.clone();
-    saved.problems.extend(out.problems.clone());
-    Ok(saved)
-}
-fn full_page(size: usize, kind: PathwayTotalKind) -> PathwayPageInfo {
-    PathwayPageInfo {
-        offset: 0,
-        returned: size as u32,
-        total: size as u64,
-        total_kind: kind,
-        next_offset: None,
-        pool: None,
-    }
-}
-
 #[derive(serde::Serialize, serde::Deserialize)]
 pub(super) struct Saved {
     pub dropped: bool,
@@ -354,6 +236,10 @@ pub(super) struct Saved {
 
 impl crate::source_snapshot::Observation for Saved {
     fn whole(&self) -> bool {
-        !self.dropped && crate::source_snapshot::sources_whole(&self.sources)
+        !self.dropped
+            && self.genes.as_ref().is_none_or(|genes| {
+                !matches!(genes.header.id, PathwayId::Reactome(_)) || genes.release.is_some()
+            })
+            && crate::source_snapshot::sources_whole(&self.sources)
     }
 }

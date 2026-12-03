@@ -14,6 +14,13 @@ impl TrialSearch {
         first
     }
 
+    /// Start the same search with the source's replacement condition ID.
+    pub fn with_replacement_condition(&self, id: biodata::Curie) -> Result<Self, QueryInvalid> {
+        let mut first = self.first_page();
+        first.0.condition_id = Some(id);
+        Self::try_from(*first.0)
+    }
+
     /// A broader registry name search produced this continuation.
     pub fn broader_names(&self) -> bool {
         self.next_page()
@@ -38,10 +45,6 @@ impl TrialSearch {
 
 pub(super) fn validate(fields: &Fields) -> Result<(), QueryInvalid> {
     let Some(token) = fields.next_page.as_ref() else {
-        if fields.offset != 0 {
-            return Err(QueryInvalid::new(&["offset", "next_page"])
-                .with_message(crate::ErrorMessage::TrialSearchCursor));
-        }
         return Ok(());
     };
     if !token.as_str().starts_with(OWNED) {

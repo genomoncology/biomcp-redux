@@ -1,42 +1,8 @@
-//! Summarize typed replies and translate checked CLI Steps to tool calls.
+//! Translate checked CLI Steps, and a refused call's correction, to tool calls.
 use serde_json::{Value, json};
 
-pub(super) fn render(
-    root: &crate::grammar::Root,
-    value: &Value,
-    args: &[std::ffi::OsString],
-    tools: &super::grouping::Catalog,
-    projected: &[Value],
-    form: crate::config::ReplyForm,
-) -> String {
-    let status = value
-        .get("status")
-        .and_then(Value::as_str)
-        .unwrap_or("complete");
-    let mut calls = Vec::new();
-    for call in projected {
-        let mut call = call.clone();
-        if let Some(fields) = call.as_object_mut() {
-            fields.remove("kind");
-        }
-        let text = call.to_string();
-        if !calls.contains(&text) {
-            calls.push(text);
-        }
-    }
-    if calls.is_empty()
-        && status == "usage"
-        && let Some(call) = correction(root, value, args, tools)
-    {
-        calls.push(call.to_string());
-    }
-    calls.first().map_or_else(
-        || format!("{status}: {}", super::super::protocol::reply_note(form)),
-        |call| format!("{status}: next {call}"),
-    )
-}
 // The parser names the rejected option; omit it and let the parser check the correction.
-fn correction(
+pub(super) fn correction(
     root: &crate::grammar::Root,
     value: &Value,
     args: &[std::ffi::OsString],
@@ -62,6 +28,11 @@ fn correction(
             Some(Value::from(arg))
         })
         .collect::<Vec<_>>();
+    // A refusal that names no dropped option, such as the input beside a CIViC profile that is
+    // not its own, has no correction: the same call would be refused again (1251).
+    if values.len() == args.len() {
+        return None;
+    }
     translate(root, &values, tools)
 }
 pub(super) fn translate(
@@ -86,11 +57,9 @@ pub(super) fn translate(
     let normalized = crate::grammar::request_arguments(verb, entity, matches).ok()?;
     let mut arguments = serde_json::Map::new();
     for key in input.get("properties")?.as_object()?.keys() {
-        if let Some(value) = normalized.get(key)
-            && (matches.value_source(key) == Some(clap::parser::ValueSource::CommandLine)
-                || schema.pointer(&format!("/properties/{key}/x-trailing-section"))
-                    == Some(&json!(true)))
-        {
+        // The grammar already selected explicit values and resolved aliases.
+        // A normalized field like section_offset need not have a match under its own name.
+        if let Some(value) = normalized.get(key) {
             arguments.insert(key.clone(), value.clone());
         } else if input.pointer(&format!("/properties/{key}/type")) == Some(&json!("boolean"))
             && matches.value_source(key) == Some(clap::parser::ValueSource::CommandLine)

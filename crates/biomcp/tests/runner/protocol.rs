@@ -1,20 +1,42 @@
 #[path = "hosted_surface.rs"]
 mod hosted_surface;
+#[path = "purple_book.rs"]
+mod purple_book;
 #[path = "source_age.rs"]
 mod source_age;
 
+#[path = "mcp_cache_fields.rs"]
+mod cache_fields;
 #[path = "label_priority.rs"]
 mod label_priority;
+#[path = "mcp_local_reply.rs"]
+mod local_reply;
+#[path = "pool_parity.rs"]
+mod pool_parity;
+#[path = "recent_parity.rs"]
+pub(super) mod recent_parity;
 #[path = "mcp_reply_form.rs"]
 mod reply_form;
+#[path = "mcp_reply_size.rs"]
+mod reply_size;
+#[path = "saved_elicitation.rs"]
+mod saved_elicitation;
 #[path = "protocol_schemas.rs"]
 mod schemas;
+#[path = "mcp_skills.rs"]
+mod skills;
+#[path = "mcp_tool_metadata.rs"]
+mod tool_metadata;
 #[path = "typed_tools.rs"]
 mod typed;
 #[path = "typed_bridge.rs"]
 mod typed_bridge;
 #[path = "typed_catalog.rs"]
 pub(super) mod typed_catalog;
+#[path = "typed_discovery.rs"]
+pub(super) mod typed_discovery;
+#[path = "typed_dispatch.rs"]
+mod typed_dispatch;
 #[path = "typed_entity.rs"]
 mod typed_entity;
 #[path = "typed_followups.rs"]
@@ -27,6 +49,8 @@ mod typed_hosted;
 mod typed_reply;
 #[path = "typed_schemas.rs"]
 mod typed_schemas;
+#[path = "typed_strict.rs"]
+mod typed_strict;
 use super::{
     launch::Environment,
     mcp::{exchange, request},
@@ -41,8 +65,36 @@ type Check = Result<(), String>;
 
 pub(super) fn trials() -> Vec<Trial> {
     let mut trials = typed_followups::trials();
+    trials.extend(saved_elicitation::trials());
+    trials.push(transcript_trial("mcp-parity/tool-metadata", || {
+        tool_metadata::check().map_err(Into::into)
+    }));
+    trials.extend(purple_book::trials());
+    trials.extend(recent_parity::trials());
     trials.extend(hosted_surface::trials());
     trials.extend(typed::trials());
+    trials.extend(cache_fields::trials());
+    trials.extend(skills::trials());
+    trials.extend([
+        transcript_trial("mcp-parity/typed-strict-schema", || {
+            typed_strict::check().map_err(Into::into)
+        }),
+        transcript_trial("mcp-typed-discovery/compact", || {
+            typed_discovery::check().map_err(Into::into)
+        }),
+        transcript_trial(super::pool_contract::TYPED_CATALOG.0, || {
+            typed_dispatch::check().map_err(Into::into)
+        }),
+        transcript_trial("mcp-typed-discovery/compact-next-steps", || {
+            typed_dispatch::followups().map_err(Into::into)
+        }),
+        transcript_trial("mcp-typed-discovery/short-source-routes", || {
+            typed_discovery::short_source_routes().map_err(Into::into)
+        }),
+        transcript_trial("mcp-typed-discovery/hosted", || {
+            typed_discovery::hosted().map_err(Into::into)
+        }),
+    ]);
     trials.extend(source_age::trials());
     trials.extend([
         transcript_trial("mcp-parity/cancellation-suppresses-later-output", || {
@@ -75,7 +127,11 @@ pub(super) fn trials() -> Vec<Trial> {
         trials.extend(typed::proof_trials());
     }
     trials.extend(reply_form::trials());
+    trials.extend(local_reply::trials());
+    trials.extend(reply_size::trials());
     trials.extend(super::store_clean::trials());
+    trials.extend(super::saved_files::trials());
+    trials.extend(super::saved_hosted::trials());
     trials.extend(super::store_coexistence::trials());
     trials
 }
@@ -105,6 +161,7 @@ fn validation_frames() -> Result<Vec<Value>, String> {
         request(json!(1), "server/discover", json!({})),
         unsupported,
         json!({"jsonrpc":"2.0","id":3,"method":"ping"}),
+        json!({"jsonrpc":"2.0","id":"early-list","method":"tools/list"}),
         request(json!(4), "unknown", json!({})),
         request(
             json!(5),
@@ -181,7 +238,6 @@ fn validation() -> Check {
     }
     for (id, code) in [
         (2, -32022),
-        (3, -32602),
         (4, -32601),
         (5, -32602),
         (6, -32602),
@@ -202,6 +258,16 @@ fn validation() -> Check {
             return Err(format!("wrong validation code for {id}: {replies:?}"));
         }
     }
+    for id in [json!(3), json!("early-list")] {
+        let error = json!({
+            "code": -32602,
+            "message": "Server is not initialized yet. Send initialize first.",
+            "data": {"requiredMethod": "initialize"}
+        });
+        if reply(&replies, &id)?.get("error") != Some(&error) {
+            return Err(format!("wrong initialization error for {id}: {replies:?}"));
+        }
+    }
     if reply(&replies, &json!(8))?.pointer("/result/protocolVersion") != Some(&json!("2025-11-25"))
         || reply(&replies, &json!(10))?.pointer("/result/resultType") != Some(&json!("complete"))
         || reply(&replies, &json!(11))?.pointer("/result/isError") != Some(&json!(true))
@@ -211,7 +277,13 @@ fn validation() -> Check {
     if reply(&replies, &json!("invalid-method"))?.pointer("/error/code") != Some(&json!(-32600)) {
         return Err("invalid request must preserve its valid correlation ID".into());
     }
-    let versions = json!(["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"]);
+    let versions = json!([
+        "2026-07-28",
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26",
+        "2024-11-05"
+    ]);
     if reply(&replies, &json!(1))?.pointer("/result/supportedVersions") != Some(&versions)
         || reply(&replies, &json!(2))?.pointer("/error/data/supported") != Some(&versions)
     {
@@ -274,18 +346,7 @@ fn concurrent() -> Check {
         if result.pointer("/structuredContent/$id") != Some(&json!("biomcp.problem/2")) {
             return Err(format!("incomplete response {result}"));
         }
-        let text = result
-            .pointer("/content/0/text")
-            .and_then(Value::as_str)
-            .ok_or("text missing")?;
-        if serde_json::from_str::<Value>(text).map_err(|e| e.to_string())?
-            != result
-                .get("structuredContent")
-                .cloned()
-                .ok_or("structured missing")?
-        {
-            return Err("concurrent content differs".into());
-        }
+        super::mcp::one_value(result).map_err(|e| format!("concurrent content: {e}"))?;
     }
     Ok(())
 }

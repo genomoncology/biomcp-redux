@@ -18,7 +18,8 @@
       "expect": {
         "/result/results/0/source": "variantvalidator",
         "/result/results/0/outcome": "resolved",
-        "/result/results/0/total_mappings": 2
+        "/result/results/0/total_mappings": 2,
+        "/status": "complete"
       }
     }
   ]

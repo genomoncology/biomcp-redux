@@ -28,6 +28,11 @@ pub enum Action {
     KeyHelp(biomcp_fetch::SecretName),
     /// Explain the required arguments for an existing query.
     QueryHelp(Request),
+    /// Import a manually downloaded FDA Purple Book release.
+    SyncPurpleBookFile {
+        #[doc = "Local FDA CSV file."]
+        path: std::path::PathBuf,
+    },
     /// Synchronize one declared file.
     Sync {
         #[doc = "Bundle selector."]
@@ -36,6 +41,19 @@ pub enum Action {
 }
 /// Run one checked request through the shared query layer.
 pub fn run(cx: &Ctx<'_>, request: &Request) -> Outcome {
+    run_with_arm_projection(cx, request, None)
+}
+
+/// Serialize a trial arm row as it will appear after field selection.
+pub type TrialArmProjection<'a> =
+    dyn Fn(&biomcp_types::TrialArmRecord) -> Result<Vec<u8>, serde_json::Error> + 'a;
+
+/// Run a checked request, sizing trial arms by the selected projection when provided.
+pub fn run_with_arm_projection(
+    cx: &Ctx<'_>,
+    request: &Request,
+    arm_projection: Option<&TrialArmProjection<'_>>,
+) -> Outcome {
     let mut out = match request {
         Request::AuthorPapers(q) => crate::author::papers(cx, q),
         Request::SearchAuthor(q) => crate::author::search(cx, q),
@@ -60,6 +78,7 @@ pub fn run(cx: &Ctx<'_>, request: &Request) -> Outcome {
         Request::SearchBiomarker(q) => crate::biomarker::search(cx, q),
         Request::GetBiomarker(q) => crate::biomarker::get(cx, q),
         Request::SearchOrganization(q) => crate::organization::search(cx, q),
+        Request::SearchGrant(q) => crate::grant::search(cx, q),
         Request::SearchPathway(q) => crate::pathway::search(cx, q),
         Request::GetPathway(q) => crate::pathway::get(cx, q),
         Request::PathwayGenes(q) => crate::pathway::genes(cx, q),
@@ -78,17 +97,18 @@ pub fn run(cx: &Ctx<'_>, request: &Request) -> Outcome {
         Request::GetAdverseEvent(q) => crate::adverse_event::get(cx, q),
         Request::SearchDisease(query) => crate::disease::search(cx, query),
         Request::GetDisease(query) => crate::disease::get(cx, query),
-        Request::SearchDrug(query) => crate::drug::search_with_aliases(cx, query),
+        Request::SearchDrug(query) => drug_search(cx, query),
         Request::GetDrug(query) => crate::drug::get(cx, query),
         Request::GetWhoMedicine(query) => crate::drug::who::get(cx, query),
+        Request::GetDrugMarkets(query) => crate::drug::markets::get(cx, query),
         Request::VariantAssertions(query) => crate::variant::assertions::get(cx, query),
         Request::VariantPopulation(query) => crate::variant::population_detail::get(cx, query),
         Request::VariantNormalize(query) => crate::variant::normalize::normalize(cx, query),
-        Request::SearchVariant(query) => crate::variant::search::search(cx, query),
+        Request::SearchVariant(query) => crate::variant::search::discover(cx, query),
         Request::VariantRecurrence(query) => crate::variant::recurrence::run(cx, query),
-        Request::GetVariant(query) => crate::variant::get(cx, query),
-        Request::TrialDocument(query) => crate::trial::document::download(cx, query, false).out,
-        Request::GetTrial(query) => crate::trial::get::get(cx, query),
+        Request::GetVariant(query) => crate::variant::lookup(cx, query),
+        Request::TrialDocument(query) => crate::trial::document::run(cx, query),
+        Request::GetTrial(query) => crate::trial::get::get(cx, query, arm_projection),
         Request::SearchTrial(query) => crate::trial::search_bound(cx, query),
         Request::ArticlePdf(query) => crate::article::pdf::download(cx, query, false).out,
         Request::ArticleEvidence(query) => crate::article::evidence::run(cx, query),
@@ -103,5 +123,40 @@ pub fn run(cx: &Ctx<'_>, request: &Request) -> Outcome {
         Request::SearchGene(query) => gene::search::search(cx, query),
     };
     crate::publish::finish(&mut out, request);
+    crate::status::settle_get(&mut out, request);
+    crate::route_scope::explain(request, &mut out);
     out
+}
+/// Run the parts of a several-section drug get, in order; parts that read one record share it.
+pub fn run_drug_parts(cx: &Ctx<'_>, parts: &[biomcp_types::DrugGet]) -> Vec<Outcome> {
+    let mut outcomes = crate::drug::get_parts(cx, parts);
+    for (part, out) in parts.iter().zip(&mut outcomes) {
+        let request = Request::GetDrug(part.clone());
+        crate::publish::finish(out, &request);
+        crate::status::settle_get(out, &request);
+        crate::route_scope::explain(&request, out);
+    }
+    outcomes
+}
+
+fn drug_search(cx: &Ctx<'_>, query: &biomcp_types::DrugSearch) -> Outcome {
+    use biomcp_types::DrugSource;
+
+    match query.source() {
+        DrugSource::PurpleBook => crate::drug::purple_book::search(cx, query),
+        DrugSource::FdaSafetySignals => crate::drug::signals::search(cx, query),
+        DrugSource::FdaWithdrawnApprovals => crate::drug::withdrawals::search(cx, query),
+        DrugSource::WhoPq
+        | DrugSource::FdaDrugRecall
+        | DrugSource::Mychem
+        | DrugSource::Chembl
+        | DrugSource::Opentargets
+        | DrugSource::Civic
+        | DrugSource::OpenfdaLabel
+        | DrugSource::Drugsfda
+        | DrugSource::Ema
+        | DrugSource::Ddinter
+        | DrugSource::WhoEml
+        | DrugSource::FdaDsc => crate::drug::search_with_aliases(cx, query),
+    }
 }

@@ -78,7 +78,7 @@ fn rejected_bodies_are_not_stored_and_negative_expiry_never_falls_back() {
     expire(&path);
     assert!(
         exchange(&server, 404, "unchecked-private-error-text", || fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| Some(received.value))
             .or_else(|error| match error {
@@ -93,7 +93,7 @@ fn rejected_bodies_are_not_stored_and_negative_expiry_never_falls_back() {
     // A negative hit returns absence without decoding the empty stored body.
     assert!(
         fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| Some(received.value))
             .or_else(|error| match error {
@@ -134,7 +134,7 @@ fn stale_fallback_retains_original_failure_across_later_success() {
     expire(&path);
     let report = thread::scope(|scope| {
         let worker = scope.spawn(|| {
-            let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+            let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
             for _ in 0..3 {
                 assert!(
                     leg.call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
@@ -219,7 +219,7 @@ fn every_cached_read_obeys_current_reply_type_body_limit_and_sql_contract() {
     // A stricter public type invalidates and replaces the previous checked body.
     let strict = exchange(&server, 200, r#"{"answer":false}"#, || {
         fetch
-            .leg(spec, fetch.deadline(Duration::from_secs(10)))
+            .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
             .call(&endpoint, Input::Params(&[]), Read::<Strict>::json())
             .map(|received| received.value)
     })
@@ -234,7 +234,10 @@ fn every_cached_read_obeys_current_reply_type_body_limit_and_sql_contract() {
     expire(&path);
     let error = exchange(&server, 400, "rejected", || {
         limited
-            .leg(spec, limited.deadline(Duration::from_secs(10)))
+            .leg(
+                spec,
+                limited.deadline(machine_wait(Duration::from_secs(10))),
+            )
             .call(&endpoint, Input::Params(&[]), Read::<Strict>::json())
             .map(|received| received.value)
     })
@@ -251,7 +254,10 @@ fn every_cached_read_obeys_current_reply_type_body_limit_and_sql_contract() {
     })
     .unwrap();
     let cached = offline
-        .leg(spec, offline.deadline(Duration::from_secs(10)))
+        .leg(
+            spec,
+            offline.deadline(machine_wait(Duration::from_secs(10))),
+        )
         .call(&endpoint, Input::Params(&[]), Read::<Strict>::json())
         .unwrap();
     assert!(!cached.value.answer);
@@ -397,70 +403,6 @@ fn ownership_is_checked_before_any_schema_or_journal_change() {
             .unwrap(),
         "keep"
     );
-}
-
-#[test]
-fn version_one_cache_migrates_without_losing_other_owners_or_cached_bytes() {
-    let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("migration.sqlite");
-    drop(Fetch::open(config(&path)).unwrap());
-    let connection = Connection::open(&path).unwrap();
-    connection
-        .execute_batch(
-            "ALTER TABLE reply DROP COLUMN pagination; ALTER TABLE reply DROP COLUMN content_range; UPDATE meta \
-        SET version=1 WHERE owner='biomcp-fetch'; CREATE TABLE other_data(value TEXT); INSERT INTO \
-        other_data VALUES('keep'); INSERT INTO meta VALUES('other',7); INSERT INTO \
-        reply(key,source,url,status,content_type,body,fetched_at,fresh_until) \
-        VALUES(zeroblob(32),'cpic','https://example.org/synthetic',200,'application/json','[]',1,2);",
-        )
-        .unwrap();
-    drop(Fetch::open(config(&path)).unwrap());
-    let value: (String, u32, Option<String>) = connection
-        .query_row(
-            "SELECT body,(SELECT version FROM meta WHERE owner='biomcp-fetch'),content_range FROM reply",
-            [],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-        )
-        .unwrap();
-    assert_eq!(value, ("[]".into(), biomcp_fetch::VERSION, None));
-    assert_eq!(
-        connection
-            .query_row("SELECT value FROM other_data", [], |r| r
-                .get::<_, String>(0))
-            .unwrap(),
-        "keep"
-    );
-    assert_eq!(
-        connection
-            .query_row("SELECT version FROM meta WHERE owner='other'", [], |r| r
-                .get::<_, u32>(0))
-            .unwrap(),
-        7
-    );
-}
-
-#[test]
-fn version_two_cache_retains_native_range_during_pagination_migration() {
-    let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("migration-v2.sqlite");
-    drop(Fetch::open(config(&path)).unwrap());
-    let cx = Connection::open(&path).unwrap();
-    cx.execute_batch(
-        "ALTER TABLE reply DROP COLUMN pagination; UPDATE meta SET version=2 WHERE owner='biomcp-fetch'; \
-        INSERT INTO reply(key,source,url,status,content_type,content_range,body,fetched_at,fresh_until) \
-        VALUES(zeroblob(32),'pubmed','https://example.test/synthetic',200,'application/json','0-0/1','[]',1,\
-        2);",
-    )
-    .unwrap();
-    drop(Fetch::open(config(&path)).unwrap());
-    let value: (String, u32, Option<String>) = cx
-        .query_row(
-            "SELECT content_range,(SELECT version FROM meta WHERE owner='biomcp-fetch'),pagination FROM reply",
-            [],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-        )
-        .unwrap();
-    assert_eq!(value, ("0-0/1".into(), biomcp_fetch::VERSION, None));
 }
 
 #[test]

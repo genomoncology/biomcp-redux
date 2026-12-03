@@ -1,4 +1,4 @@
-//! Feature mcp-hosted: transport calls cannot use the host's files, keys or maintenance commands.
+//! Feature mcp-hosted: hosted HTTP calls cannot use the host's files, keys or maintenance commands.
 use super::{http::Server, launch::Environment};
 use crate::runner::transcript::trial as transcript_trial;
 use libtest_mimic::Trial;
@@ -11,8 +11,9 @@ pub(super) fn trials() -> Vec<Trial> {
         .into_iter()
         .flat_map(|http| {
             cases().into_iter().map(move |(name, words, schema)| {
-                let transport = if http { "http" } else { "stdio" };
-                let trial_name = if !http && name == "health" {
+                // Hosted mode serves only HTTP; the stdio leg checks ordinary local replies.
+                let transport = if http { "http" } else { "local-stdio" };
+                let trial_name = if http && name == "health" {
                     crate::runner::pool_contract::HOSTED_MODE.0.to_owned()
                 } else {
                     format!("mcp-hosted/{transport}/{name}")
@@ -23,60 +24,56 @@ pub(super) fn trials() -> Vec<Trial> {
             })
         })
         .collect();
-    for http in [false, true] {
-        let transport = if http { "http" } else { "stdio" };
-        trials.push(transcript_trial(
-            format!("mcp-hosted/{transport}/reader"),
-            move || reader(http).map_err(|e| e.to_string().into()),
-        ));
-    }
+    trials.push(transcript_trial("mcp-hosted/http/reader", || {
+        reader().map_err(|e| e.to_string().into())
+    }));
     trials
 }
 
 fn cases() -> Vec<(&'static str, Vec<&'static str>, &'static str)> {
     vec![
-        ("health", vec!["health"], "biomcp.health/6"),
+        ("health", vec!["health"], "biomcp.health/7"),
         (
             "sync",
             vec!["sync", "wikipathways"],
-            "biomcp.wikipathways-sync/4",
+            "biomcp.wikipathways-sync/5",
         ),
         (
             "store-clean",
             vec!["store", "clean"],
-            "biomcp.store-clean/4",
+            "biomcp.store-clean/5",
         ),
         (
             "fresh",
             vec!["get", "gene", "BRAF", "--fresh"],
-            "biomcp.gene-cards/13",
+            "biomcp.gene-cards/14",
         ),
-        ("key-list", vec!["key", "list"], "biomcp.error/4"),
-        ("key-set", vec!["key", "set", "oncokb"], "biomcp.error/4"),
+        ("key-list", vec!["key", "list"], "biomcp.error/5"),
+        ("key-set", vec!["key", "set", "oncokb"], "biomcp.error/5"),
         (
             "key-remove",
             vec!["key", "remove", "oncokb"],
-            "biomcp.error/4",
+            "biomcp.error/5",
         ),
         (
             "article-text",
             vec!["article", "text", "28944238"],
-            "biomcp.article-text/7",
+            "biomcp.article-text/8",
         ),
         (
             "article-supplement",
             vec!["article", "supplement", "28944238", "MGG3-5-553-s002.xlsx"],
-            "biomcp.article-supplement/7",
+            "biomcp.article-supplement/8",
         ),
         (
             "article-pdf",
             vec!["article", "pdf", "28944238"],
-            "biomcp.article-pdf/6",
+            "biomcp.article-pdf/7",
         ),
         (
             "trial-document",
             vec!["trial", "document", "NCT04303780", "SAP_001.pdf"],
-            "biomcp.trial-document/7",
+            "biomcp.trial-document/8",
         ),
     ]
 }
@@ -89,7 +86,9 @@ fn check(http: bool, words: &[&str], schema: &str) -> Check {
         args.extend(["--save".into(), path.to_string_lossy().into()]);
     }
     args.push("--offline".into());
-    for hosted in [true, false] {
+    // Hosted mode serves only HTTP; stdio checks the ordinary local replies.
+    let modes: &[bool] = if http { &[true, false] } else { &[false] };
+    for &hosted in modes {
         let globals = if hosted {
             vec!["--hosted".into()]
         } else {
@@ -107,6 +106,18 @@ fn check(http: bool, words: &[&str], schema: &str) -> Check {
                 "{value}"
             );
             assert!(!path.exists(), "hosted calls must not create a saved file");
+        } else if http && matches!(words, ["article", "pdf", ..] | ["trial", "document", ..]) {
+            // Plain HTTP writes no file, so it refuses a required save before any source request.
+            assert_eq!(
+                value.pointer("/error/code"),
+                Some(&json!("usage.arguments")),
+                "{value}"
+            );
+            assert_eq!(
+                value.pointer("/error/option"),
+                Some(&json!("--save")),
+                "{value}"
+            );
         } else if words.first() == Some(&"key")
             || (http && matches!(words.first(), Some(&"sync" | &"store" | &"get")))
         {
@@ -154,15 +165,17 @@ fn call(http: bool, env: &Environment, args: &[String], globals: &[String]) -> C
     let value = reply
         .pointer("/result/structuredContent")
         .ok_or("missing tool result")?;
-    let text = reply
+    // The default form sends a success's JSON once, as structured content.
+    if let Some(text) = reply
         .pointer("/result/content/0/text")
         .and_then(Value::as_str)
-        .ok_or("missing text")?;
-    assert_eq!(
-        serde_json::from_str::<Value>(text)?,
-        *value,
-        "MCP text must match its structured result"
-    );
+    {
+        assert_eq!(
+            serde_json::from_str::<Value>(text)?,
+            *value,
+            "MCP text must match its structured result"
+        );
+    }
     assert_eq!(
         reply.pointer("/result/isError"),
         Some(&json!(
@@ -174,7 +187,7 @@ fn call(http: bool, env: &Environment, args: &[String], globals: &[String]) -> C
     Ok(value.clone())
 }
 
-fn reader(http: bool) -> Check {
+fn reader() -> Check {
     let env = Environment::new()?;
     for words in [
         vec!["get", "gene", "BRAF", "--offline"],
@@ -190,7 +203,7 @@ fn reader(http: bool) -> Check {
         ],
     ] {
         let args: Vec<String> = words.into_iter().map(str::to_owned).collect();
-        let value = call(http, &env, &args, &["--hosted".into()])?;
+        let value = call(true, &env, &args, &["--hosted".into()])?;
         assert!(
             value.get("error").is_none(),
             "hosted readers must remain available: {value}"

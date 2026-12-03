@@ -10,12 +10,23 @@ fn documents() -> Result<Vec<(&'static str, String)>, Box<dyn std::error::Error>
     let help = crate::help::reference(&parser)?;
     let mut reference = String::from(
         "# Command reference\n\nGenerated from the command grammar and schema help. \
-        Run `make docs-generate` to update.\n\nOptions shown on the root command apply to its subcommands. \
+        Run `make docs-generate` to update.\n\n\
+        The blocks below show the command grammar in text form. The CLI's `--help` \
+        returns structured JSON by default.\n\n\
+        Options shown on the root command apply to its subcommands. \
         Query sections and source rules follow each command.\n\n",
     );
     writeln!(reference, "{}\n", super::ENUM_CASE_GUIDANCE)?;
     let mut printed = BTreeSet::new();
     command(&mut reference, &parser, &[], &help, &mut printed)?;
+    // Saved work is command-line only, outside the shared tree MCP discovery reads.
+    command(
+        &mut reference,
+        &crate::saved::grammar(),
+        &["biomcp"],
+        &help,
+        &mut printed,
+    )?;
     for entry in &help.commands {
         if !printed.contains(&entry.command.join(" ")) {
             writeln!(reference, "## biomcp {}\n", entry.command.join(" "))?;
@@ -100,7 +111,9 @@ fn command(
 }
 
 fn details(output: &mut String, entry: &biomcp_types::HelpCommand) -> std::fmt::Result {
-    writeln!(output, "{}\n", entry.description)?;
+    if !entry.description.is_empty() {
+        writeln!(output, "{}\n", entry.description)?;
+    }
     for arg in &entry.arguments {
         writeln!(output, "- `{}`: {}", arg.name, arg.description)?;
     }
@@ -124,6 +137,14 @@ fn reference_matches_grammar() -> Check {
             fs::read_to_string(root().join(name))? == expected,
             "{name}: run make docs-generate"
         );
+        // Plain wording must never leave a doubled word, as "Source source offset" once did.
+        let lower = expected.to_ascii_lowercase();
+        for doubled in ["source source", "source-source", "source's source"] {
+            assert!(
+                !lower.contains(doubled),
+                "{name}: generated help says {doubled:?}"
+            );
+        }
     }
     Ok(())
 }
@@ -216,8 +237,10 @@ fn unscoped_help_uses_parser_nodes_and_scoped_topics_remain_available() -> Check
 fn pacing_document() -> Result<String, std::fmt::Error> {
     let mut text = String::from(
         "# Source pacing\n\nGenerated from the source quota registry. Run `make docs-generate` to update.\n\n\
-        Defaults equal ceilings. Where no authoritative numeric policy was found, the ceiling remains conservative. \
-        Unpublished concurrency keeps the existing local ceiling. All rates space requests evenly without bursts. \
+        Defaults equal ceilings unless a row shows a default below its ceiling. \
+        Where no authoritative numeric policy was found, the ceiling remains conservative. \
+        Unpublished concurrency keeps the existing local ceiling of one in flight, \
+        except where a row below says otherwise. All rates space requests evenly without bursts. \
         Daily quotas and shared upstream pools remain separate provider constraints.\n\n\
         | Source | Keyless default / ceiling | Keyed default / ceiling | In flight default / ceiling | Policy checked |\n\
         | --- | --- | --- | --- | --- |\n",
@@ -236,7 +259,11 @@ fn pacing_document() -> Result<String, std::fmt::Error> {
             text,
             "| `{}` | {} | {} | {} | {} |",
             quota.key().name(),
-            rate(quota.rate()),
+            if quota.keyless_default() == quota.rate() {
+                rate(quota.rate())
+            } else {
+                format!("{} / {}", rate(quota.keyless_default()), rate(quota.rate()))
+            },
             keyed,
             quota.in_flight(),
             policy.citation
@@ -313,7 +340,7 @@ fn every_rendered_flag_retains_its_schema_or_parser_description() -> Check {
         {
             assert!(
                 argument.description.contains("Value form:")
-                    && argument.description.contains("Example:"),
+                    && argument.description.contains("; example:"),
                 "{} {} lacks form/example metadata",
                 command.command.join(" "),
                 argument.name
@@ -340,4 +367,113 @@ fn filtered_cell_line_search_discovery_keeps_both_reply_forms() -> Check {
         );
     }
     Ok(())
+}
+
+/// Sentences of two or more words, split at line ends and sentence stops.
+fn sentences(text: &str) -> impl Iterator<Item = &str> {
+    text.lines()
+        .flat_map(|line| line.split_inclusive(". "))
+        .map(str::trim)
+        .filter(|sentence| sentence.contains(' '))
+}
+
+#[test]
+fn every_command_help_page_says_each_generated_sentence_once() -> Check {
+    let parser = super::root().map_err(|_| "grammar unavailable")?;
+    let mut repeats = Vec::new();
+    for (verb, entity, id) in super::command_paths() {
+        let path = [verb.to_string(), entity.to_string()];
+        // Help words its source text as plain prose; compare the same words.
+        let schema = crate::help::source_prose(crate::schema::find(id).unwrap_or_default());
+        for command in crate::help::dispatch(&parser, &path)?.commands {
+            let mut counts = std::collections::BTreeMap::<&str, usize>::new();
+            let texts = std::iter::once(&command.description)
+                .chain(command.arguments.iter().map(|a| &a.description))
+                .chain(command.section_rule.iter())
+                .chain(command.sections.iter().map(|s| &s.description));
+            for text in texts {
+                for sentence in sentences(text) {
+                    *counts.entry(sentence).or_default() += 1;
+                }
+            }
+            // Two fields whose schema text says the same thing keep saying it.
+            repeats.extend(
+                counts
+                    .into_iter()
+                    .filter(|(sentence, count)| {
+                        *count > 1 && schema.matches(sentence.trim_end_matches('.')).count() < 2
+                    })
+                    .map(|(sentence, count)| format!("help {verb} {entity}: {count}x {sentence}")),
+            );
+        }
+    }
+    assert!(
+        repeats.is_empty(),
+        "repeated help sentences:\n{}",
+        repeats.join("\n")
+    );
+    Ok(())
+}
+
+/// Every option that takes a value, given none in any spelling (long, one-letter, alias, or an
+/// empty inline value on a query option), says its value is missing and offers a next step (1064).
+#[test]
+fn every_value_option_given_no_value_says_so() -> Result<(), String> {
+    let root = super::root().map_err(|_| "grammar unavailable")?;
+    let mut failures = Vec::new();
+    for (verb, entity, _) in super::command_paths() {
+        let Some(command) = root
+            .find_subcommand(verb)
+            .and_then(|command| command.find_subcommand(entity))
+        else {
+            continue;
+        };
+        for argument in command.get_arguments() {
+            let takes = argument.get_action().takes_values()
+                && argument
+                    .get_num_args()
+                    .is_some_and(|range| range.min_values() > 0);
+            if !takes || argument.is_positional() {
+                continue;
+            }
+            let identity = argument
+                .get_long()
+                .map_or_else(|| argument.get_id().to_string(), |long| format!("--{long}"));
+            let mut flags = Vec::new();
+            super::context::spellings(command, &argument.to_string(), &mut flags);
+            // Global options keep their own parsers; every query option refuses an empty value.
+            let inline: Vec<String> = flags
+                .iter()
+                .filter(|_| !argument.is_global_set())
+                .map(|flag| format!("{flag}="))
+                .collect();
+            for flag in flags.iter().chain(&inline) {
+                let args = [verb, entity, flag.as_str()].map(std::ffi::OsString::from);
+                let outcome = super::parse(&root, &args);
+                let named = match &outcome {
+                    Err(super::ParseInvalid {
+                        usage: Some(biomcp_types::UsageError::Arguments(refusal)),
+                        ..
+                    }) => {
+                        // An empty inline value of an alias, such as --query= for the text
+                        // positional, is refused on the field the alias fills.
+                        (refusal.argument.as_deref() == Some(identity.as_str())
+                            || flag.ends_with('=') && refusal.argument.is_some())
+                            && refusal.message == Some(biomcp_types::ErrorMessage::ArgumentNoValue)
+                            && !refusal.next.is_empty()
+                    }
+                    _ => false,
+                };
+                if !named {
+                    let usage = outcome.err().map(|invalid| format!("{:?}", invalid.usage));
+                    failures.push(format!("{verb} {entity} {flag}: {usage:?}"));
+                }
+            }
+        }
+    }
+    if failures.is_empty() {
+        Ok(())
+    } else {
+        Err(failures.join("\n"))
+    }
 }

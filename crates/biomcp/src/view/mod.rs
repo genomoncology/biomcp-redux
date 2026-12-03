@@ -10,6 +10,7 @@ use serde_json::Value;
 use std::{collections::BTreeSet, io};
 
 pub(crate) fn markdown(value: &Value) -> io::Result<Vec<u8>> {
+    let value = &crate::key_order::sorted(value);
     let identity = value
         .get("schema")
         .and_then(Value::as_str)
@@ -21,10 +22,15 @@ pub(crate) fn markdown(value: &Value) -> io::Result<Vec<u8>> {
     let hint = hints::find(identity);
     let mut out = String::new();
     if let Some(note) = protein::note(value) {
-        out.push_str(&note);
+        out.push_str(note);
         out.push_str("\n\n");
     }
-    if value.get("status").and_then(Value::as_str) == Some("absent") {
+    if value.get("status").and_then(Value::as_str) == Some("absent")
+        && !value
+            .pointer("/result/population")
+            .and_then(|population| population.get("record"))
+            .is_some_and(gnomad_lookup)
+    {
         for source in value
             .get("sources")
             .and_then(Value::as_array)
@@ -32,7 +38,7 @@ pub(crate) fn markdown(value: &Value) -> io::Result<Vec<u8>> {
             .flatten()
         {
             if source.get("state").and_then(Value::as_str) == Some("ok") {
-                no_data(&source["source"], &mut out);
+                no_data(&source["source"], None, &mut out);
             }
         }
     }
@@ -91,8 +97,15 @@ impl View<'_> {
             return;
         };
         state_note(value, out);
+        let arm_section = fields
+            .get("arms")
+            .and_then(Value::as_array)
+            .zip(eligibility_arm_schema(schema, self.root));
         for (name, value) in fields {
+            // The coordinate note already leads the text as prose.
             if name == "schema"
+                || name == "coordinate_note"
+                || (name == "arms" && arm_section.is_some())
                 || (name == "query"
                     && (value.is_null()
                         || value.as_object().is_some_and(serde_json::Map::is_empty)))
@@ -100,6 +113,9 @@ impl View<'_> {
                 continue;
             }
             let node = property(schema, name, self.root).unwrap_or(&Value::Null);
+            if value.as_array().is_some_and(Vec::is_empty) && node.get("default") == Some(value) {
+                continue;
+            }
             if (value.is_object() || value.is_array()) && nonfinite(value).is_none() {
                 heading(name, depth, out);
                 if typed_step(value, node, self.root, out) {
@@ -129,7 +145,32 @@ impl View<'_> {
                 out.push_str(&format!("**{}:** {}\n\n", escape(name), scalar(value)));
             }
         }
+        if let Some((arms, item_schema)) = arm_section {
+            self.eligibility_arms(arms, item_schema, depth, out);
+        }
     }
+
+    fn eligibility_arms(
+        &self,
+        arms: &[Value],
+        item_schema: &Value,
+        depth: usize,
+        out: &mut String,
+    ) {
+        let depth = depth.min(4);
+        heading("arms", depth, out);
+        for arm in arms {
+            let mut criteria = arm.clone();
+            let title = criteria
+                .as_object_mut()
+                .and_then(|fields| fields.remove("heading"));
+            if let Some(title) = title.as_ref().and_then(Value::as_str) {
+                out.push_str(&format!("{} {}\n\n", "#".repeat(depth + 1), escape(title)));
+            }
+            self.object(&criteria, item_schema, depth + 2, out);
+        }
+    }
+
     fn render(&self, value: &Value, schema: &Value, depth: usize, out: &mut String) {
         match value {
             Value::Object(_) => self.object(value, schema, depth, out),
@@ -198,17 +239,54 @@ fn table_notes(value: &Value, out: &mut String) {
         }
     }
 }
-fn no_data(source: &Value, out: &mut String) {
-    out.push_str(&format!("{} returned no data.\n\n", scalar(source)));
+fn gnomad_lookup(record: &Value) -> bool {
+    record.get("namespace").and_then(Value::as_str)
+        == Some(biomcp_query::sources::GNOMAD_VARIANT_DATASET)
+}
+
+// An empty answer names what the source was asked, so it does not read as a failed join.
+fn no_data(source: &Value, record: Option<&Value>, out: &mut String) {
+    if source.as_str() == Some("gnomad")
+        && let Some(record) = record.filter(|record| gnomad_lookup(record))
+    {
+        out.push_str(&format!(
+            "gnomad found no variant record for {} in {}.\n\n",
+            scalar(&record["id"]),
+            scalar(&record["namespace"]),
+        ));
+        return;
+    }
+    let asked = record
+        .and_then(|record| record.get("id"))
+        .map(|id| {
+            match record
+                .and_then(|r| r.get("namespace"))
+                .and_then(Value::as_str)
+            {
+                Some(namespace) if namespace != "unknown" => {
+                    format!(" for {}:{}", escape(namespace), scalar(id))
+                }
+                _ => format!(" for {}", scalar(id)),
+            }
+        })
+        .unwrap_or_default();
+    out.push_str(&format!("{} returned no data{asked}.\n\n", scalar(source)));
 }
 fn state_note(value: &Value, out: &mut String) {
     let Some(source) = value.get("source").filter(|source| source.is_string()) else {
         return;
     };
     match value.get("state").and_then(Value::as_str) {
-        Some("empty") => no_data(source, out),
+        Some("empty") => no_data(source, value.get("record"), out),
         Some("unavailable" | "failed") => {
             if let Some(reason) = value.get("reason") {
+                if reason.as_str() == Some("out-of-scope") {
+                    out.push_str(&format!(
+                        "This variant class is out of scope for the {} lookup.\n\n",
+                        scalar(source)
+                    ));
+                    return;
+                }
                 out.push_str(&format!(
                     "{} failed (reason: {}); resolve this reason and retry the request.\n\n",
                     scalar(source),
@@ -219,6 +297,12 @@ fn state_note(value: &Value, out: &mut String) {
         _ => {}
     }
 }
+fn eligibility_arm_schema<'a>(node: &'a Value, root: &'a Value) -> Option<&'a Value> {
+    let item = member(property(node, "arms", root)?, "items", root)?;
+    (item.get("$ref").and_then(Value::as_str) == Some("#/$defs/Reply_TrialEligibilityArm"))
+        .then_some(item)
+}
+
 fn heading(name: &str, depth: usize, out: &mut String) {
     out.push_str(&format!(
         "{} {}\n\n",
@@ -395,6 +479,21 @@ fn steps(value: &Value, schema: &Value, root: &Value, out: &mut String) {
         let longest = args.split(|c| c != '`').map(str::len).max().unwrap_or(0);
         let fence = "`".repeat(3.max(longest + 1));
         out.push_str(&format!("{fence}sh\nbiomcp {args}\n{fence}\n\n"));
+        if let Some(options) = step
+            .get("options")
+            .and_then(Value::as_object)
+            .filter(|options| !options.is_empty())
+        {
+            let listed = options
+                .iter()
+                .map(|(name, form)| {
+                    let text = format!("{name} {}", form.as_str().unwrap_or_default());
+                    format!("`{}`", controls(&text).replace('`', "'"))
+                })
+                .collect::<Vec<_>>()
+                .join(", ");
+            out.push_str(&format!("Options to add: {listed}\n\n"));
+        }
     }
 }
 fn resolve<'a>(node: &'a Value, root: &'a Value) -> &'a Value {
@@ -443,8 +542,10 @@ fn markdown_in_graph<'a>(node: &'a Value, root: &'a Value, seen: &mut Vec<&'a Va
             .and_then(Value::as_object)
             .is_some_and(|properties| {
                 properties
-                    .values()
-                    .any(|p| markdown_in_graph(p, root, seen))
+                    // Present trial arm rows already select block layout as nested records.
+                    .iter()
+                    .filter(|(key, _)| key.as_str() != "matched_arms")
+                    .any(|(_, p)| markdown_in_graph(p, root, seen))
             })
         || node
             .get("items")

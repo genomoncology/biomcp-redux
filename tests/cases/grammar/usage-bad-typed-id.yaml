@@ -14,7 +14,7 @@
       "expect": {
         "/error/code": "usage.arguments",
         "/error/option": "input",
-        "/error/message": "option is missing or invalid; choose an accepted value or form and use the suggested help command",
+        "/error/message": "value not accepted: give error.option a value valid_values accepts",
         "/error/valid_values": [
           "Canonical ClinicalTrials.gov identifier."
         ],
@@ -51,7 +51,7 @@
       "run": [
         "get",
         "variant",
-        "BRAF V600E"
+        "BRAF V600bogus"
       ],
       "exit": 2,
       "is_error": true,
@@ -78,6 +78,8 @@
       "is_error": true,
       "expect": {
         "/error/code": "usage.arguments",
+        "/error/option": "--help",
+        "/error/message": "A record ID cannot start with a dash. Supply a record ID and use help to check the options.",
         "/next/*/args": {
           "includes": [
             "help",

@@ -13,9 +13,14 @@ pub(super) async fn execute(
     tls: std::sync::Arc<rustls::ClientConfig>,
 ) -> Result<(), Reason> {
     let socket = connect::open(&command.uri, command.proxy.as_ref(), tls, command.limits).await?;
-    let (single, connection) = h2_service::establish(socket, command.limits, command.state.clone())
-        .await
-        .map_err(|_| Reason::Unavailable)?;
+    let (single, connection) = h2_service::establish(
+        socket,
+        command.limits,
+        command.state.clone(),
+        command.invalid_key_message,
+    )
+    .await
+    .map_err(|_| Reason::Unavailable)?;
     let call = stream(command, single);
     tokio::pin!(call);
     tokio::pin!(connection);
@@ -25,6 +30,7 @@ pub(super) async fn execute(
     }
 }
 async fn stream(command: &Command, single: h2_service::Single) -> Result<(), Reason> {
+    let status = |status| status_reason(status, command.state.terminal());
     let mut client = tonic::client::Grpc::with_origin(single, command.uri.clone())
         .max_decoding_message_size(command.limits.message_bytes)
         .max_encoding_message_size(command.limits.request_bytes);
@@ -90,7 +96,12 @@ pub(super) async fn deliver(sender: &SyncSender<Event>, mut event: Event) -> Res
         tokio::time::sleep(std::time::Duration::from_millis(1)).await;
     }
 }
-fn status(status: tonic::Status) -> Reason {
+fn status_reason(status: tonic::Status, terminal: Option<u8>) -> Reason {
+    // Tonic and the HTTP/2 receiver use OutOfRange for local byte ceilings.
+    // The receiver records a provider's terminal status separately.
+    if status.code() == tonic::Code::OutOfRange && terminal != Some(tonic::Code::OutOfRange as u8) {
+        return Reason::TooLarge;
+    }
     code_reason(status.code() as u8)
 }
 pub(super) fn code_reason(code: u8) -> Reason {

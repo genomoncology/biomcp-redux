@@ -13,9 +13,9 @@
         "/result/commands/0/examples": {
           "count": 1
         },
-        "/result/commands/0/description": "Get genetic variants. Sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator."
+        "/result/commands/0/description": "Get genetic variants. Sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset page the named section, else the candidates; --candidate-limit and --candidate-offset page the candidates when a section is named.\n--fields a,b keeps only those columns of a named section's rows; a.b names a value inside one."
       },
-      "max_bytes": 8251
+      "max_bytes": 7835
     },
     {
       "run": [
@@ -28,7 +28,7 @@
           "count": 1
         }
       },
-      "max_bytes": 5046
+      "max_bytes": 4059
     },
     {
       "run": [
@@ -41,7 +41,7 @@
           "count": 1
         }
       },
-      "max_bytes": 2770
+      "max_bytes": 2583
     },
     {
       "run": [
@@ -54,7 +54,7 @@
           "count": 1
         }
       },
-      "max_bytes": 2593
+      "max_bytes": 1967
     },
     {
       "run": [
@@ -67,7 +67,7 @@
           "count": 1
         }
       },
-      "max_bytes": 2527
+      "max_bytes": 2043
     },
     {
       "run": [
@@ -80,8 +80,8 @@
           "count": 1
         }
       },
-      "max_bytes": 3358
+      "max_bytes": 2804
     }
   ],
-  "verified": "Help limits are refreshed by scripts/refresh_help_cases.py from complete offline CLI stdout."
+  "verified": "scripts/refresh_help_cases.py reports complete offline CLI stdout sizes for review."
 }

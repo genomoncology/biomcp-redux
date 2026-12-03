@@ -36,9 +36,25 @@ impl Environment {
     }
 
     pub(super) fn config(&self, value: &serde_json::Value) -> io::Result<()> {
-        let directory = self.root.path().join("config/biomcp");
+        let directory = self.config_directory();
         fs::create_dir_all(&directory)?;
         fs::write(directory.join("config.json"), serde_json::to_vec(value)?)
+    }
+    fn config_directory(&self) -> std::path::PathBuf {
+        self.root.path().join("config/biomcp")
+    }
+    pub(super) fn typed_mcp(&self) -> io::Result<bool> {
+        match fs::read(self.config_directory().join("config.json")) {
+            Ok(bytes) => {
+                let config: serde_json::Value = serde_json::from_slice(&bytes)?;
+                Ok(config
+                    .get("mcp_tool_mode")
+                    .and_then(serde_json::Value::as_str)
+                    == Some("typed"))
+            }
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+            Err(error) => Err(error),
+        }
     }
     /// Write a case's configuration with its publisher dataset age limit pinned.
     pub(super) fn case_config(&self, case: &super::case_data::Case) -> io::Result<()> {
@@ -162,6 +178,19 @@ pub(super) fn arguments(args: &[String], globals: &[String]) -> Vec<String> {
 // Only this module knows the build checkout; fixtures may be copied elsewhere.
 pub(super) fn checkout() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
+}
+
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Installed runners read source expectations from prepared fixtures"
+)]
+pub(super) fn proof_input(relative: &str) -> std::path::PathBuf {
+    std::env::var_os("BIOMCP_TEST_FIXTURES")
+        .map_or_else(
+            || checkout().join("../.."),
+            |root| std::path::PathBuf::from(root).join("support"),
+        )
+        .join(relative)
 }
 
 pub(super) fn fixture_text(relative: &str) -> Result<String, String> {

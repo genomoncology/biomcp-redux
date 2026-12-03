@@ -9,6 +9,13 @@ use biomcp_types::{
 };
 const LIMIT: usize = 20;
 pub(super) fn document(id: Pmid, document: Option<&Document>) -> Mapped<Section<Annotations>> {
+    let Some(document) = document else {
+        return Mapped {
+            refusals: crate::Refusal::None,
+            value: Section::unavailable(Source::PubTator, biomcp_types::Reason::OutOfScope),
+            problems: Vec::new(),
+        };
+    };
     let mut problems = Vec::new();
     let mut entities: Vec<(String, AnnotatedEntity)> = Vec::new();
     let mut refusals = crate::Refusal::None;
@@ -64,6 +71,8 @@ fn order(kind: AnnotationKind) -> u8 {
         AnnotationKind::Variant => 1,
         AnnotationKind::Disease => 2,
         AnnotationKind::Chemical => 3,
+        AnnotationKind::Species => 4,
+        AnnotationKind::CellLine => 5,
     }
 }
 
@@ -74,7 +83,7 @@ fn optional(
     problems: &mut Vec<Problem>,
 ) -> Option<Text> {
     let admit = if matches!(field, "name" | "text") {
-        Text::from_source
+        crate::native_text::admit
     } else {
         Text::new
     };
@@ -105,6 +114,8 @@ fn entity(
         "Variant" => AnnotationKind::Variant,
         "Disease" => AnnotationKind::Disease,
         "Chemical" => AnnotationKind::Chemical,
+        "Species" => AnnotationKind::Species,
+        "CellLine" => AnnotationKind::CellLine,
         _ => return None,
     };
     let identifier = optional(id, "identifier", raw.identifier.as_ref(), problems);
@@ -116,6 +127,7 @@ fn entity(
         count: 1,
         entrez_id: None,
         mesh: None,
+        identifier: None,
         hgvs: None,
         rsid: None,
     };
@@ -143,6 +155,9 @@ fn entity(
             }
         }
         AnnotationKind::Disease | AnnotationKind::Chemical => value.mesh = identifier.clone(),
+        AnnotationKind::Species | AnnotationKind::CellLine => {
+            value.identifier = identifier.clone();
+        }
     }
     let checked_identifier = match kind {
         AnnotationKind::Gene => value.entrez_id.map(|id| id.to_string()),
@@ -173,12 +188,12 @@ fn entity(
 
 fn annotation_rows<'a>(
     id: Pmid,
-    document: Option<&'a Document>,
+    document: &'a Document,
     problems: &mut Vec<Problem>,
     refusals: &mut crate::Refusal,
 ) -> Vec<&'a Annotation> {
     let mut annotations = Vec::new();
-    if let Some(passages) = document.and_then(|d| d.passages.as_ref()) {
+    if let Some(passages) = &document.passages {
         if let Some(passages) = passages.as_ref() {
             for passage in passages {
                 let Some(passage) = passage.as_ref() else {

@@ -1,7 +1,7 @@
 {
   "$defs": {
     "Reply_CacheProblem": {
-      "description": "A local cache failure that leaves the provider outcome intact.",
+      "description": "A local cache or recording failure, independent of what the provider returned.",
       "enum": [
         "busy",
         "database",
@@ -10,9 +10,80 @@
         "internal",
         "limit",
         "snapshot",
-        "version"
+        "version",
+        "recording-conflict",
+        "recording-io",
+        "recording-missing",
+        "recording-exhausted",
+        "recording-malformed",
+        "recording-limit",
+        "recording-non-utf8"
       ],
       "type": "string"
+    },
+    "Reply_CopyOrigin": {
+      "description": "Where BioMCP obtained the copy used in the answer.",
+      "enum": [
+        "live",
+        "cache",
+        "bundled",
+        "archive"
+      ],
+      "type": "string"
+    },
+    "Reply_CopyReceipt": {
+      "description": "Acquisition provenance of one copy used by the source.",
+      "properties": {
+        "acquired": {
+          "description": "The copy's original acquisition in Unix seconds, when known to that precision.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "captured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Capture date when the copy is dated only to a calendar day."
+        },
+        "captured_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Latest day the copy can have been captured, when its capture date was not recorded."
+        },
+        "origin": {
+          "$ref": "#/$defs/Reply_CopyOrigin",
+          "description": "Where the selected copy came from."
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Immutable content revision when the retained copy has one."
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "type": "object"
     },
     "Reply_HgncId": {
       "description": "An HGNC identifier with canonical namespace and positive numeric value.",
@@ -47,6 +118,46 @@
       "type": "object",
       "x-identifier": true
     },
+    "Reply_Incomplete": {
+      "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "JSON pointer into this reply, such as `/sources/1` or a record's field."
+        },
+        "code": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ProblemCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The refused record's own problem code, when a problem is the cause."
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Reason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why, when a typed source reason is known."
+        },
+        "source": {
+          "$ref": "#/$defs/Reply_Source",
+          "description": "The source whose data is missing."
+        }
+      },
+      "required": [
+        "at",
+        "source"
+      ],
+      "type": "object"
+    },
     "Reply_PageInfo": {
       "description": "Search counts after filtering and deduplication.",
       "properties": {
@@ -74,7 +185,7 @@
           "type": "integer"
         },
         "total": {
-          "description": "Total matching identities held by this snapshot.",
+          "description": "Total matches: the source's own count when one source states more than the snapshot holds, otherwise the identities held by this snapshot.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -93,6 +204,11 @@
         "total"
       ],
       "type": "object"
+    },
+    "Reply_PartialDate": {
+      "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
+      "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
+      "type": "string"
     },
     "Reply_Pathway": {
       "description": "Neutral pathway facts, without display sections or source calls.",
@@ -344,6 +460,7 @@
           "description": "Exact source pathway owning this relation."
         },
         "items": {
+          "default": [],
           "description": "Whole native references; unresolved identities remain visible.",
           "items": {
             "$ref": "#/$defs/Reply_PathwayEventRef"
@@ -353,6 +470,13 @@
         "page": {
           "$ref": "#/$defs/Reply_PathwayPageInfo",
           "description": "Relation-specific count provenance and continuation."
+        },
+        "total": {
+          "default": 0,
+          "description": "Rows in the whole collection, equal to `page.total`; the count to report (1022).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "required": [
@@ -361,23 +485,80 @@
       ],
       "type": "object"
     },
-    "Reply_PathwayGenes": {
-      "description": "Independent source-ordered distinct membership references and their observed counts.",
+    "Reply_PathwayGeneCount": {
+      "description": "Distinct mapped human genes and unmapped gene-product references before paging.",
       "properties": {
+        "distinct": {
+          "description": "Unique HGNC IDs from exact, unambiguous source-reference matches.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "scope": {
+          "$ref": "#/$defs/Reply_PathwayGeneCountScope",
+          "description": "Mapping and reference scope for both counts."
+        },
+        "unmapped": {
+          "description": "Gene-product references or WikiPathways nodes without a unique HGNC match.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "scope",
+        "distinct",
+        "unmapped"
+      ],
+      "type": "object"
+    },
+    "Reply_PathwayGeneCountScope": {
+      "description": "Reference collection and mapping used for a pathway's human-gene count.",
+      "enum": [
+        "hgnc-gene-products"
+      ],
+      "type": "string"
+    },
+    "Reply_PathwayGenes": {
+      "description": "Source-ordered pathway membership and its observed counts.",
+      "properties": {
+        "gene_count": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PathwayGeneCount"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Mapped human genes and unmapped gene-product references across the full relation, before paging."
+        },
         "header": {
           "$ref": "#/$defs/Reply_PathwayHeader",
           "description": "Exact source pathway owning this relation."
         },
         "items": {
-          "description": "Distinct namespaced source references in first occurrence order.",
+          "default": [],
+          "description": "Distinct Reactome references or WikiPathways genes in first occurrence order.",
           "items": {
             "$ref": "#/$defs/Reply_PathwayMember"
           },
           "type": "array"
         },
+        "left_out": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PathwayLeftOut"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Only with `gene_products`: rows left out as non-gene references, which `total` excludes (1045)."
+        },
         "page": {
           "$ref": "#/$defs/Reply_PathwayPageInfo",
-          "description": "Distinct-reference total and continuation."
+          "description": "Membership total and continuation."
         },
         "physical_entities": {
           "description": "All native physical entities, never described as gene counts.",
@@ -387,6 +568,24 @@
         },
         "reference_occurrences": {
           "description": "All reference occurrences across physical entities before distinct-reference grouping.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "release": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Native Reactome database release for this observation, separate from pathway version."
+        },
+        "total": {
+          "default": 0,
+          "description": "Reference rows in the whole collection, equal to `page.total`.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -401,14 +600,18 @@
       "type": "object"
     },
     "Reply_PathwayGet": {
-      "description": "Get an exact human Reactome R-HSA or WikiPathways WP card. Read whole summary, genes, Reactome events or bounded all sections. Membership names a source and release; it implies no therapy, response or actionability. No enrichment is calculated.",
+      "description": "Get a human Reactome R-HSA or WikiPathways WP card, summary, genes, Reactome events or bounded all sections. Reactome genes includes database release and pre-page HGNC counts. Membership implies no therapy, response or actionability. No enrichment is calculated.",
       "properties": {
         "fresh": {
           "description": "Request a new source observation.",
           "type": "boolean"
         },
+        "gene_products": {
+          "description": "With the genes or all section: keep only gene-product references, as `pathway genes --gene-products` does.",
+          "type": "boolean"
+        },
         "id": {
-          "description": "Exact human Reactome or WikiPathways identity without version suffixes.",
+          "description": "Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.",
           "pattern": "^(R-HSA-|WP)[1-9][0-9]*$",
           "type": "string",
           "x-positional": 0
@@ -426,7 +629,7 @@
           "default": 5,
           "description": "Bounded initial section size; each all section has its own first page.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -533,6 +736,28 @@
         }
       ],
       "x-identifier": true
+    },
+    "Reply_PathwayLeftOut": {
+      "description": "Distinct references a gene-products read left out, such as ChEBI small molecules.",
+      "properties": {
+        "namespaces": {
+          "description": "Left-out rows per source namespace, in first occurrence order.",
+          "items": {
+            "$ref": "#/$defs/Reply_PathwayNamespaceCount"
+          },
+          "type": "array"
+        },
+        "rows": {
+          "description": "Left-out rows in the whole collection.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rows"
+      ],
+      "type": "object"
     },
     "Reply_PathwayLiteratureRef": {
       "description": "A native pathway-level literature reference; never inferred from prose.",
@@ -667,6 +892,26 @@
       ],
       "type": "object"
     },
+    "Reply_PathwayNamespaceCount": {
+      "description": "Rows of one source namespace.",
+      "properties": {
+        "namespace": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Source namespace, such as `chebi`."
+        },
+        "rows": {
+          "description": "Distinct references in it.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "namespace",
+        "rows"
+      ],
+      "type": "object"
+    },
     "Reply_PathwayPageInfo": {
       "description": "Native page position and explicit count provenance; a short admitted page can continue.",
       "properties": {
@@ -703,14 +948,14 @@
           "type": "integer"
         },
         "total": {
-          "description": "Source-reported or observed relation total, as qualified by total_kind.",
+          "description": "Source-reported, observed or read-so-far total, as qualified by total_kind.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
         },
         "total_kind": {
           "$ref": "#/$defs/Reply_PathwayTotalKind",
-          "description": "Whether the total comes from the source or this retained collection."
+          "description": "Whether the total comes from the source, this retained collection, or the rows read so far (`read`)."
         }
       },
       "required": [
@@ -819,12 +1064,13 @@
       "type": "object"
     },
     "Reply_PathwayTotalKind": {
-      "description": "Meaning of the collection total, independent of admitted rows on a page.",
+      "description": "Meaning of the collection total; only `read` grows with the rows handed out.",
       "enum": [
         "source",
         "observed",
         "distinct-references",
-        "data-nodes"
+        "data-nodes",
+        "read"
       ],
       "type": "string"
     },
@@ -887,7 +1133,7 @@
               "type": "null"
             }
           ],
-          "description": "The record's canonical identifier, when known."
+          "description": "The record's canonical identifier, when known. A `record.declined` problem has none, so\nit names the record by a source key, such as `event_id:100178`."
         },
         "source": {
           "$ref": "#/$defs/Reply_Source",
@@ -907,12 +1153,16 @@
       "x-enum-descriptions": [
         " The field value was not recognized.",
         " Native collection exceeds the admitted complete source page.",
-        " A source repeats one exact identity with incompatible records."
+        " A source repeats one exact identity with incompatible records.",
+        " A source record without a usable identity was left off the page; each problem names one such record.",
+        " The asked filter cannot read the records the field names, so they were not searched and may hold matches the page leaves out."
       ],
       "x-extensible-enum": [
         "value.unknown",
         "collection.incomplete",
-        "identity.conflict"
+        "identity.conflict",
+        "record.declined",
+        "filter.unsupported"
       ]
     },
     "Reply_ReactomeId": {
@@ -942,7 +1192,9 @@
         " The source was disabled.",
         " No recording matched the request.",
         " The source data was being synchronized.",
-        " Identity lacks the identifier required to join this source."
+        " Identity lacks the identifier required to join this source.",
+        " The selected dataset does not cover this class of record.",
+        " The source document was read but does not state the value."
       ],
       "x-extensible-enum": [
         "not-found",
@@ -963,7 +1215,9 @@
         "disabled",
         "replay-miss",
         "syncing",
-        "no-join-id"
+        "no-join-id",
+        "out-of-scope",
+        "not-stated"
       ]
     },
     "Reply_Section_PathwayEvents": {
@@ -1242,6 +1496,7 @@
         " Drugs@FDA application records.",
         " European Medicines Agency.",
         " WHO finished pharmaceutical products.",
+        " WHO Model List of Essential Medicines, from the WHO eEML.",
         " DDInter interaction records.",
         " MyChem DrugBank Open identity subset only.",
         " MyChem DrugCentral component.",
@@ -1271,10 +1526,17 @@
         " FDA native 510(k) clearance records.",
         " openFDA medical device product recall records.",
         " FDA drug enforcement recall records.",
+        " FDA Drug Safety Communications web pages.",
+        " FDA potential safety signals from quarterly reports.",
+        " FDA cancer indications with withdrawn accelerated approval.",
+        " FDA Purple Book biologic product roster.",
         " Clinical Pharmacogenetics Implementation Consortium.",
         " ClinPGx pharmacogenomics annotations.",
         " Public cBioPortal with study-specific reuse terms.",
-        " Cellosaurus cell line identity."
+        " Cellosaurus cell line identity.",
+        " Orphadata Science epidemiology and natural-history files.",
+        " STRING.",
+        " NIH RePORTER research project grants."
       ],
       "x-extensible-enum": [
         "hgnc",
@@ -1317,6 +1579,7 @@
         "drugsfda",
         "ema",
         "who-pq",
+        "who-eml",
         "ddinter",
         "drugbank-open",
         "drugcentral",
@@ -1346,10 +1609,17 @@
         "fda-510k",
         "fda-device-recall",
         "fda-drug-recall",
+        "fda-dsc",
+        "fda-safety-signals",
+        "fda-withdrawn-approvals",
+        "purple-book",
         "cpic",
         "clinpgx",
         "cbioportal",
-        "cellosaurus"
+        "cellosaurus",
+        "orphadata",
+        "string-db",
+        "nih-reporter"
       ]
     },
     "Reply_SourceNotice": {
@@ -1387,6 +1657,44 @@
           "type": "object"
         },
         {
+          "description": "Variant spellings and registry fields actually searched.",
+          "properties": {
+            "codon": {
+              "description": "Codon forms searched, which match trials written for any change at that position.",
+              "items": {
+                "$ref": "#/$defs/Reply_Text"
+              },
+              "type": "array"
+            },
+            "input": {
+              "$ref": "#/$defs/Reply_Text",
+              "description": "Whole caller-supplied variant or criteria text."
+            },
+            "kind": {
+              "const": "variant-search",
+              "type": "string"
+            },
+            "message": {
+              "description": "What was searched, where, and how to search the typed text only.",
+              "type": "string"
+            },
+            "spellings": {
+              "description": "Spellings of the same change actually searched, including the typed text.",
+              "items": {
+                "$ref": "#/$defs/Reply_Text"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "input",
+            "spellings",
+            "message"
+          ],
+          "type": "object"
+        },
+        {
           "description": "Local request limits, source observations and recovery guidance.",
           "properties": {
             "data_date": {
@@ -1412,6 +1720,31 @@
                 "integer",
                 "null"
               ]
+            }
+          },
+          "required": [
+            "kind",
+            "message"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Release metadata from a registry request made independently of the returned records.",
+          "properties": {
+            "data_date": {
+              "description": "Date or processing timestamp the registry reported, when available.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "const": "registry-release",
+              "type": "string"
+            },
+            "message": {
+              "description": "Description of the independently checked release.",
+              "type": "string"
             }
           },
           "required": [
@@ -1542,6 +1875,13 @@
     "Reply_SourceOutcome": {
       "description": "One source's outcome with source notices and request guidance.",
       "properties": {
+        "copies": {
+          "description": "Acquisition provenance of contributing copies without their own dated payload.",
+          "items": {
+            "$ref": "#/$defs/Reply_CopyReceipt"
+          },
+          "type": "array"
+        },
         "count": {
           "description": "Provider matching count.",
           "format": "uint64",
@@ -1568,6 +1908,17 @@
             }
           ],
           "description": "Failure or stale-fallback reason."
+        },
+        "registry_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Version from a registry request made independently of the returned records."
         },
         "retrieved_count": {
           "description": "Number of retrieved identities.",
@@ -1597,25 +1948,14 @@
           ],
           "description": "Exact provider search term."
         },
-        "terms": {
-          "description": "Publisher terms name from the source registry.",
-          "type": "string"
-        },
-        "terms_url": {
-          "description": "Publisher page documenting the terms.",
-          "format": "uri",
-          "type": "string"
-        },
         "use": {
           "$ref": "#/$defs/Reply_Use",
-          "description": "Reviewed source use category; publisher terms remain authoritative."
+          "description": "Reviewed source use category; publisher terms remain authoritative: see `help sources`."
         }
       },
       "required": [
         "source",
         "use",
-        "terms",
-        "terms_url",
         "state"
       ],
       "type": "object"
@@ -1685,6 +2025,13 @@
         "kind": {
           "$ref": "#/$defs/Reply_StepKind",
           "description": "Purpose of the action."
+        },
+        "options": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Options this call also takes, each with a placeholder to fill in, such as\n`\"--decision-from\": \"<YYYY-MM-DD>\"`; add any of them to `args`. MCP names them as tool\narguments. Absent when the step is only runnable as it is.",
+          "type": "object"
         }
       },
       "required": [
@@ -1732,10 +2079,31 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.pathway-card/10",
+  "$id": "biomcp.pathway-card/11",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
+    "absent": {
+      "description": "IDs a get of several did not find while it found others; each item says so too.",
+      "items": {
+        "$ref": "#/$defs/Reply_Text"
+      },
+      "type": "array"
+    },
+    "fields": {
+      "description": "The row fields the caller chose with `--fields`, as given; absent without them.\nEach row keeps those, its required keys and identifiers; other keys are left out.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "incomplete": {
+      "description": "What a `partial` reply is missing; present only on `partial` replies.",
+      "items": {
+        "$ref": "#/$defs/Reply_Incomplete"
+      },
+      "type": "array"
+    },
     "local_error": {
       "anyOf": [
         {
@@ -1745,7 +2113,7 @@
           "type": "null"
         }
       ],
-      "description": "Bounded local cache failure, independent of provider outcomes."
+      "description": "Bounded local cache or recording failure, independent of provider outcomes."
     },
     "next": {
       "description": "Available next commands.",
@@ -1763,7 +2131,7 @@
           "type": "null"
         }
       ],
-      "description": "Search page metadata."
+      "description": "Page bounds and total. A row page with no rows includes an empty array for its primary collection."
     },
     "problems": {
       "description": "Rejected source fields.",
@@ -1788,7 +2156,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.pathway-card/10",
+      "const": "biomcp.pathway-card/11",
       "type": "string"
     },
     "sources": {

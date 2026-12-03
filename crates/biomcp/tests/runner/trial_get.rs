@@ -12,10 +12,44 @@ type Check = Result<(), Box<dyn std::error::Error>>;
 
 pub(super) fn trials() -> Vec<Trial> {
     // The test rejoins runtime Unicode/whitespace fragments and mutates bound snapshot inputs after recording access ends.
-    vec![transcript_trial(
-        crate::runner::pool_contract::TRIAL.0,
-        || continuations().map_err(|e| e.to_string().into()),
-    )]
+    vec![
+        transcript_trial(crate::runner::pool_contract::TRIAL.0, || {
+            continuations().map_err(|e| e.to_string().into())
+        }),
+        transcript_trial("trial-get/local-error-keeps-batch-retry", || {
+            local_error_retry().map_err(|e| e.to_string().into())
+        }),
+    ]
+}
+/// A batch read again over unreadable cache rows: each trial fails with a local error that
+/// carries no source reason. Returns the replay globals and the CLI reply.
+pub(super) fn local_error_batch(
+    env: &Environment,
+) -> Result<(Vec<String>, Value), Box<dyn std::error::Error>> {
+    let replay = super::launch::fixtures().join("replies/trial/get/NCT02296125");
+    let globals = env.globals(Some(&replay), false);
+    let args = ["get", "trial", "NCT02296125", "NCT01811710"].map(str::to_owned);
+    command(env, &args, &globals, 0)?;
+    let db = rusqlite::Connection::open(env.root().join("case-cache/replay.sqlite"))?;
+    db.execute("UPDATE reply SET fresh_until = 'invalid'", [])?;
+    drop(db);
+    let cli = command(env, &args, &globals, 5)?;
+    Ok((globals, cli))
+}
+fn local_error_retry() -> Check {
+    let env = Environment::new()?;
+    let (_, cli) = local_error_batch(&env)?;
+    let retry = cli["next"].as_array().and_then(|steps| {
+        steps
+            .iter()
+            .find(|step| step["kind"] == json!("fresh"))
+            .and_then(|step| step["args"].as_array())
+    });
+    let retries = |word: &str| retry.is_some_and(|args| args.contains(&json!(word)));
+    if cli["local_error"] != json!("database") || !retries("NCT02296125") || !retries("--fresh") {
+        return Err(format!("a local error lost the batch retry: {cli}").into());
+    }
+    Ok(())
 }
 pub(super) fn original(id: &str) -> Result<Value, Box<dyn std::error::Error>> {
     let directory = super::launch::fixtures()
@@ -42,7 +76,7 @@ pub(super) fn command(
         .command(env!("CARGO_BIN_EXE_biomcp"), &all)
         .output()
         .map_err(|e| e.to_string())?;
-    if output.status.code() != Some(exit) || !output.stderr.is_empty() {
+    if output.status.code() != Some(exit) || output.stderr.is_empty() != (exit == 0) {
         return Err(format!(
             "trial command exit {:?}, expected {exit}: {}",
             output.status.code(),
@@ -111,6 +145,70 @@ fn continuations() -> Check {
         return Err("disabled source restored a stored protocol".into());
     }
     altered_pool(&env, &next, &offline)?;
+    split_walk()
+}
+/// A split text's pages rebuild the original from preamble plus lists (1044).
+fn split_walk() -> Check {
+    let env = Environment::new()?;
+    let replay = env.root().join("recordings");
+    let item = |kind: &str, i: usize| format!("* {kind} item {i} {}", "y".repeat(80));
+    let mut inclusion: Vec<String> = (0..70).map(|i| item("inclusion", i)).collect();
+    inclusion[0] = "First item\n  * Nested item".to_owned();
+    let mut exclusion: Vec<String> = (0..70).map(|i| item("exclusion", i)).collect();
+    exclusion[0] = "First exclusion*".to_owned();
+    let rebuild = |preamble: &str, inclusion: &[String], exclusion: &[String]| {
+        format!(
+            "{preamble}\n\nInclusion Criteria:\n\n{}\n\nExclusion Criteria:\n\n{}",
+            inclusion.join("\n"),
+            exclusion.join("\n")
+        )
+    };
+    let original = rebuild("Read the protocol.", &inclusion, &exclusion)
+        .replacen("Inclusion Criteria:\n\n", "Inclusion Criteria: ", 1)
+        .replacen("Exclusion Criteria:\n\n", "Exclusion Criteria: ", 1);
+    copy_capture("trial/get/NCT02296125", &replay, |_, record| {
+        if record["url"]
+            .as_str()
+            .is_some_and(|u| u.ends_with("NCT02296125"))
+        {
+            record["exchanges"][0]["body"]["value"]["protocolSection"]["eligibilityModule"]["eligibilityCriteria"] =
+                json!(original);
+        }
+    })?;
+    let mut next: Vec<String> = ["get", "trial", "NCT02296125", "eligibility"]
+        .map(str::to_owned)
+        .into();
+    let mut globals = env.globals(Some(&replay), false);
+    let (mut preamble, mut walked_in, mut walked_ex) = (String::new(), Vec::new(), Vec::new());
+    for page in 0.. {
+        if page > 10 {
+            return Err("split walk did not end".into());
+        }
+        let out = command(&env, &next, &globals, 0)?;
+        let data = &out["result"]["items"][0]["sections"]["eligibility"]["data"];
+        if data.get("criteria").is_some() || data.get("not_split").is_some() {
+            return Err("split page repeated the text it replaces".into());
+        }
+        if page == 0 && data.get("exclusion").is_some() {
+            return Err("first page sent an exclusion list before the exclusion heading".into());
+        }
+        if let Some(text) = data["preamble"].as_str() {
+            preamble.push_str(text);
+        }
+        for (key, walked) in [("inclusion", &mut walked_in), ("exclusion", &mut walked_ex)] {
+            for value in data[key].as_array().into_iter().flatten() {
+                walked.push(value.as_str().ok_or("non-text item")?.to_owned());
+            }
+        }
+        match super::action(&out, "page") {
+            Ok(args) => next = args,
+            Err(_) => break,
+        }
+        globals = env.globals(None, true);
+    }
+    if preamble != "Read the protocol." || walked_in != inclusion || walked_ex != exclusion {
+        return Err("preamble plus lists did not preserve the registry text and items".into());
+    }
     Ok(())
 }
 fn processing_problem(value: &Value) -> Check {
@@ -146,7 +244,7 @@ fn altered_pool(env: &Environment, args: &[String], globals: &[String]) -> Check
             changed[value] = if selector == "offset" {
                 "4294967295".into()
             } else {
-                "unknown-snapshot".into()
+                "0".repeat(32)
             };
         }
         let exit = if selector == "offset" { 2 } else { 3 };

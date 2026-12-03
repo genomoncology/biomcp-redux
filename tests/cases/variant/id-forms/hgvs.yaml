@@ -92,7 +92,9 @@
         "--query",
         "NM_004333.4:c.1799T>A",
         "--source",
-        "myvariant"
+        "myvariant",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/result/source_query": "NM_004333.4:c.1799T>A",
@@ -117,8 +119,10 @@
         "/result/candidates/0/sections/oncokb/reason": "no-key",
         "/result/candidates/0/sections/alphagenome/reason": "no-key",
         "/result/candidates/0/sections/predict/state": "empty",
-        "/result/candidates/0/sections/conservation/state": "empty",
-        "/result/candidates/0/sections/cosmic/state": "empty"
+        "/result/candidates/0/sections/conservation/state": "unavailable",
+        "/result/candidates/0/sections/conservation/reason": "not-found",
+        "/result/candidates/0/sections/cosmic/state": "unavailable",
+        "/result/candidates/0/sections/cosmic/reason": "no-join-id"
       }
     },
     {
@@ -146,7 +150,7 @@
       ],
       "exit": 2,
       "expect": {
-        "/error/message": "option is missing or invalid; choose an accepted value or form and use the suggested help command"
+        "/error/message": "value not accepted: give error.option a value valid_values accepts"
       }
     }
   ]

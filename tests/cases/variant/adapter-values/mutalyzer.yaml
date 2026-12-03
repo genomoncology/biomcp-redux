@@ -23,7 +23,8 @@
           "omits": [
             "corrected"
           ]
-        }
+        },
+        "/status": "complete"
       }
     }
   ]

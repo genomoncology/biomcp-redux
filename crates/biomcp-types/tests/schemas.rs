@@ -8,6 +8,8 @@ mod compatibility;
 mod compatibility_cases;
 #[path = "schemas/compatibility_recursive_cases.rs"]
 mod compatibility_recursive_cases;
+#[path = "schemas/compatibility_saved_cases.rs"]
+mod compatibility_saved_cases;
 #[path = "schemas/drug.rs"]
 mod drug;
 #[path = "schemas/generation.rs"]
@@ -18,6 +20,8 @@ mod ownership;
 mod policy;
 #[path = "schemas/release.rs"]
 mod release;
+#[path = "schemas/section_totals.rs"]
+mod section_totals;
 #[path = "schemas/temporal.rs"]
 mod temporal;
 #[test]
@@ -111,7 +115,7 @@ fn registry() -> Vec<Contract> {
     let mut contracts = contracts! {
         HttpHealth => ("http-health", "biomcp.http-health/2"),
         Markdown => ("markdown", "biodata.markdown/2"),
-        ErrorEnvelope => ("error", "biomcp.error/4"),
+        ErrorEnvelope => ("error", "biomcp.error/5"),
         CellLineSearch => ("cell-line-search-query", "biomcp.cell-line-search-query/2", query),
         Request => ("request", "biomcp.request/32", query),
         HgncId => ("hgnc-id", "biodata.hgnc-id/2"),
@@ -148,6 +152,12 @@ fn registry() -> Vec<Contract> {
         HgncStatus => ("hgnc-status", "biodata.hgnc-status/2"),
         Build => ("build", "biodata.build/2"),
         Strand => ("strand", "biodata.strand/1"),
+        SavedRef => ("saved-ref", "biomcp.saved-ref/1"),
+        SavedSearch => ("saved-search", "biomcp.saved-search/1"),
+        SavedList => ("saved-list", "biomcp.saved-list/1"),
+        SavedSnapshot => ("saved-snapshot", "biomcp.saved-snapshot/1"),
+        ChangeReport => ("change-report", "biomcp.change-report/1"),
+        SavedNote => ("saved-note", "biomcp.saved-note/1"),
     };
     contracts.extend(common_registry());
     contracts.extend(article_registry());
@@ -199,7 +209,26 @@ fn trial_contracts() -> Vec<Contract> {
     contracts! {
         TrialConditionResolution => ("trial-condition-resolution", "biomcp.trial-condition-resolution/4"),
         NctId => ("nct-id", "biodata.nct-id/1"),
-        TrialHeader => ("trial-header", "biomcp.trial-header/4"),
+        TrialHeader => ("trial-header", "biomcp.trial-header/6"),
+    }
+}
+
+/// Checked-in contracts list names alphabetically at every depth, as they did before
+/// serde_json kept insertion order (0972), so the files and the binary that reads them stay as they were.
+fn sorted(value: &Value) -> Value {
+    match value {
+        Value::Object(fields) => {
+            let mut names: Vec<_> = fields.iter().collect();
+            names.sort_unstable_by(|left, right| left.0.cmp(right.0));
+            Value::Object(
+                names
+                    .into_iter()
+                    .map(|(name, field)| (name.clone(), sorted(field)))
+                    .collect(),
+            )
+        }
+        Value::Array(items) => Value::Array(items.iter().map(sorted).collect()),
+        _ => value.clone(),
     }
 }
 
@@ -238,7 +267,7 @@ fn checked_in_schemas_match_types() {
             }
             let bytes = format!(
                 "{}\n",
-                serde_json::to_string_pretty(&new).expect("serialize schema")
+                serde_json::to_string_pretty(&sorted(&new)).expect("serialize schema")
             );
             (path, bytes)
         })
@@ -520,4 +549,14 @@ fn section_rules_keep_the_complete_source_owned_prose() -> Result<(), String> {
 #[test]
 fn required_component_annotations_are_metadata_with_checked_sources() -> Result<(), String> {
     annotations::required_component_annotations_are_metadata_with_checked_sources()
+}
+
+#[test]
+fn every_object_with_a_native_total_also_states_its_total() -> Result<(), String> {
+    section_totals::every_object_with_a_native_total_also_states_its_total()
+}
+
+#[test]
+fn every_section_with_rows_states_its_total_at_the_top() -> Result<(), String> {
+    section_totals::every_section_with_rows_states_its_total_at_the_top()
 }

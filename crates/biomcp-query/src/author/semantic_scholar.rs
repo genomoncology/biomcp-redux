@@ -157,6 +157,18 @@ fn present(
             )),
         ));
     }
+    if page.total.is_none() {
+        saved
+            .source
+            .notices
+            .push(biomcp_types::SourceNotice::RequestGuidance {
+                data_date: None,
+                message: "Semantic Scholar gives no total for an author's papers; a page step \
+                    follows while it has more."
+                    .into(),
+                retry_after_seconds: None,
+            });
+    }
     out.page = page.total.map(|total| PageInfo {
         offset: q.offset(),
         returned: items.len() as u32,
@@ -194,11 +206,13 @@ fn body(q: &AuthorPapersQuery, items: Box<[biodata::AuthorPaperDetail]>) -> Repl
         .with_query(q.clone())
     }
 }
+/// A paper gets a step only from a source-supplied PMID or PMCID. A DOI-only paper stays
+/// listed without one: article reads by DOI often end absent or time out.
 fn pivot(row: &AuthorPaperHeader, out: &mut Outcome) {
     let input = row
         .pmid
         .map(ArticleInput::Pmid)
-        .or_else(|| row.doi.clone().map(ArticleInput::Doi));
+        .or_else(|| row.pmcid.map(ArticleInput::Pmcid));
     if let Some(input) = input
         && let Some(q) = crate::next::checked(
             ArticleGet::with_sections(vec![input].into(), Box::default()),

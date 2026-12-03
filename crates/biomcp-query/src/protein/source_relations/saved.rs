@@ -122,14 +122,18 @@ impl Saved {
         limit: u32,
         out: &mut Outcome,
     ) -> Result<(), RequestError> {
+        let total = self.total();
         let offset = offset as usize;
         let limit = limit as usize;
         match (self, q) {
             (Self::Domains(items, native_total, problems, dropped), Selection::Domains(query)) => {
                 out.dropped |= dropped;
                 out.problems.extend(problems);
+                let items: Box<[_]> = items.into_iter().skip(offset).take(limit).collect();
                 out.body = (ProteinDomains {
-                    items: items.into_iter().skip(offset).take(limit).collect(),
+                    coordinate_note: biomcp_types::coordinate_note(super::spans(&items)),
+                    items,
+                    total,
                     native_total,
                 })
                 .with_query(query.clone())
@@ -150,6 +154,7 @@ impl Saved {
                     .collect();
                 out.body = (ProteinComplexes {
                     items: items.into(),
+                    total,
                     native_total: c.native_total,
                 })
                 .with_query(query.clone());

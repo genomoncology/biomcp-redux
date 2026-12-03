@@ -67,7 +67,11 @@ fn tls() -> Result<(), String> {
             }
             check_failure(&env, &value, mode)?;
         }
-        if !output.stderr.is_empty() || value.to_string().contains("synthetic-private") {
+        if output.stderr.is_empty() != output.status.success()
+            || [output.stdout.as_slice(), output.stderr.as_slice()]
+                .into_iter()
+                .any(|bytes| String::from_utf8_lossy(bytes).contains("synthetic-private"))
+        {
             return Err("network diagnostics leaked".into());
         }
     }

@@ -3,21 +3,57 @@
     clippy::unwrap_used,
     reason = "Fixture setup must fail on invalid checked inputs"
 )]
-use biomcp_fetch::{Fetch, FetchConfig, Mode};
+use biomcp_fetch::{Fetch, FetchConfig, Mode, PacingOverride, PacingRate, SourcePacing};
 use biomcp_test_support::recordings as recording_support;
+use biomcp_test_support::wait::machine_wait;
 use std::{path::PathBuf, time::Duration};
 fn replay(dir: PathBuf) -> Fetch {
+    replay_paced(dir, SourcePacing::default())
+}
+fn replay_paced(dir: PathBuf, source_pacing: SourcePacing) -> Fetch {
     Fetch::open(FetchConfig {
         mode: Mode::Replay { dir },
+        source_pacing,
         ..Default::default()
     })
     .unwrap()
+}
+/// ClinGen paced at one request per `seconds`. Local SQLite work is bounded in wall time by what
+/// remains of a replay budget, so budget tests scale replay time up to leave seconds, not
+/// milliseconds, for it under gate load (1250).
+fn clingen_paced(seconds: u16) -> SourcePacing {
+    let mut pacing = SourcePacing::default();
+    pacing
+        .insert(
+            biomcp_adapters::clingen::SPEC.quota,
+            PacingOverride {
+                rate: Some(PacingRate {
+                    requests: 1,
+                    seconds,
+                }),
+                ..PacingOverride::default()
+            },
+        )
+        .unwrap();
+    pacing
+}
+/// The default context with a 20-second command budget.
+fn context(fetch: &Fetch) -> biomcp_query::Ctx<'_> {
+    biomcp_query::Ctx {
+        ncbi_email: None,
+        fetch,
+        budget: machine_wait(Duration::from_secs(20)),
+        fresh: false,
+        drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+        label_bytes: biomcp_query::LABEL_BYTES,
+        fit_deadline: biomcp_query::FIT_DEADLINE,
+    }
 }
 #[test]
 // Expire only the case-owned documented cache metadata.
 fn stale_identity_and_annotation_sources_make_only_their_answers_partial() {
     use biomcp_fetch::ReplayCache;
-    use biomcp_query::{Ctx, run};
+    use biomcp_query::run;
     use biomcp_types::{GeneGet, GeneSearch, ReplyData, Request, Source, SourceState, Status};
     let directory = tempfile::tempdir().unwrap();
     let case_path = directory.path().join("case");
@@ -35,20 +71,7 @@ fn stale_identity_and_annotation_sources_make_only_their_answers_partial() {
         ..Default::default()
     })
     .unwrap();
-    assert_eq!(
-        run(
-            &Ctx {
-                ncbi_email: None,
-                fetch: &fetch,
-                budget: Duration::from_secs(20),
-                fresh: false,
-                drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
-            },
-            &query
-        )
-        .status(),
-        Status::Complete
-    );
+    assert_eq!(run(&context(&fetch), &query).status(), Status::Complete);
     drop(fetch);
     let database = rusqlite::Connection::open(case_path.join("replay.sqlite")).unwrap();
     database
@@ -60,13 +83,7 @@ fn stale_identity_and_annotation_sources_make_only_their_answers_partial() {
         ..Default::default()
     })
     .unwrap();
-    let cx = Ctx {
-        ncbi_email: None,
-        fetch: &fetch,
-        budget: Duration::from_secs(20),
-        fresh: false,
-        drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
-    };
+    let cx = context(&fetch);
     let outcome = run(&cx, &query);
     assert_eq!(outcome.status(), Status::Partial);
     assert_eq!(outcome.sources[0].source, Source::Hgnc);
@@ -142,7 +159,11 @@ fn clingen_local_failure_survives_later_source_deadline() {
             .unwrap();
         }
     }
-    let fetch = replay(directory.path().to_owned());
+    // ClinGen paced at one request per 3 s: validity at 0 s, TP53 dosage (unrecorded) at 3 s,
+    // and MLH1 dosage at 6 s, past the 5.5 s budget and under ClinGen's 8 s request limit.
+    // Local SQLite work is bounded in wall time by what remains of the budget, so 5.5 s remain
+    // for storing the HGNC and validity bundles and 2.5 s after the TP53 dosage read (1250).
+    let fetch = replay_paced(directory.path().to_owned(), clingen_paced(3));
     let query = Request::GetGene(
         GeneGet::with_sections(
             vec!["TP53".parse().unwrap(), "MLH1".parse().unwrap()].into(),
@@ -154,9 +175,11 @@ fn clingen_local_failure_survives_later_source_deadline() {
         &Ctx {
             ncbi_email: None,
             fetch: &fetch,
-            budget: Duration::from_millis(1500),
+            budget: Duration::from_millis(5500),
             fresh: false,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+            label_bytes: biomcp_query::LABEL_BYTES,
+            fit_deadline: biomcp_query::FIT_DEADLINE,
         },
         &query,
     );
@@ -167,7 +190,7 @@ fn clingen_local_failure_survives_later_source_deadline() {
             .find(|source| source.source == biomcp_types::Source::ClinGen)
             .unwrap()
             .reason,
-        Some(biomcp_types::Reason::Syncing)
+        Some(biomcp_types::Reason::DeadlineExceeded)
     );
     assert!(
         matches!(outcome.local, Some(RequestError::Recording(_))),
@@ -178,7 +201,7 @@ fn clingen_local_failure_survives_later_source_deadline() {
 
 #[test]
 fn concurrent_replay_annotations_and_bundle_publication_keep_checked_sections() {
-    use biomcp_query::{Ctx, run};
+    use biomcp_query::run;
     use biomcp_types::{GeneGet, GeneSectionWord, Request, Status};
     let query = Request::GetGene(
         GeneGet::with_sections(
@@ -196,16 +219,7 @@ fn concurrent_replay_annotations_and_bundle_publication_keep_checked_sections() 
         let fetch = replay(
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/replies/gene/clingen"),
         );
-        let outcome = run(
-            &Ctx {
-                ncbi_email: None,
-                fetch: &fetch,
-                budget: Duration::from_secs(20),
-                fresh: false,
-                drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
-            },
-            &query,
-        );
+        let outcome = run(&context(&fetch), &query);
         assert_eq!(
             outcome.status(),
             Status::Complete,

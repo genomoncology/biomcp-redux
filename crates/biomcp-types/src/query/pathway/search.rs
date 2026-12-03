@@ -21,7 +21,7 @@ struct SearchFields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text", extend("x-positional" = 0)))]
     query: Option<Text>,
-    /// Human gene input for exact resolution and UniProt mapping; Reactome only.
+    /// A human gene symbol, gene identifier or UniProt accession. Reactome only.
     #[serde(
         default,
         deserialize_with = "super::super::gene::present",
@@ -85,6 +85,19 @@ impl TryFrom<SearchFields> for PathwaySearch {
     }
 }
 impl PathwaySearch {
+    /// Search Reactome's human pathways for a gene.
+    pub fn for_gene(gene: GeneInput, limit: u32) -> Result<Self, QueryInvalid> {
+        Self::try_from(SearchFields {
+            query: None,
+            gene: Some(gene),
+            top_level: false,
+            source: default_sources(),
+            limit,
+            offset: 0,
+            pool: None,
+            fresh: false,
+        })
+    }
     /// Literal positional text.
     pub fn query(&self) -> Option<&Text> {
         self.0.query.as_ref()
@@ -116,6 +129,12 @@ impl PathwaySearch {
     /// Whether to refresh the observation.
     pub fn fresh(&self) -> bool {
         self.0.fresh
+    }
+    /// The same search with another page size, checked as the caller's own.
+    pub fn with_limit(&self, limit: u32) -> Self {
+        let mut value = self.clone();
+        value.0.limit = limit.clamp(1, self.0.limit);
+        value
     }
     /// Bind continuation to an immutable retained observation.
     pub fn with_pool(&self, pool: Text) -> Self {

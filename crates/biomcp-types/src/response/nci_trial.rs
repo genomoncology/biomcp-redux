@@ -66,8 +66,9 @@ pub struct NciDisease {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct NciTrialPage {
     /// Source rows, never merged with another provider.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub items: Box<[NciTrial]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(with = "Box<[NciTrial]>", extend("default" = [])))]
+    pub items: Option<Box<[NciTrial]>>,
     /// Exact source parameters, excluding credentials.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub request: Box<[crate::TrialParameter]>,
@@ -78,7 +79,7 @@ pub struct NciTrialPage {
     pub attribution: Box<str>,
 }
 impl super::ResponseBody for NciTrialPage {
-    const SCHEMA: &'static str = "biomcp.nci-trial-page/10";
+    const SCHEMA: &'static str = "biomcp.nci-trial-page/11";
     type Query = TrialSearch;
 }
 /// Independent exact NCI answers in caller order.
@@ -92,7 +93,7 @@ pub struct NciTrialCards {
     pub attribution: Box<str>,
 }
 impl super::ResponseBody for NciTrialCards {
-    const SCHEMA: &'static str = "biomcp.nci-trial-cards/8";
+    const SCHEMA: &'static str = "biomcp.nci-trial-cards/9";
     type Query = TrialGet;
 }
 /// An exact NCI card and its source state.

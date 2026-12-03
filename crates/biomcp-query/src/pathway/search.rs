@@ -67,7 +67,7 @@ fn execute(
     if cx.fetch.disabled(source) {
         return Err(SourceError::disabled(source).into());
     }
-    let key = source_snapshot::key("pathway-search", &q.restart())?;
+    let key = source_snapshot::key(snapshot_kind(q, source), &q.restart())?;
     let saved: Option<Saved> = if let Some(id) = q.pool().filter(|_| !(cx.fresh || q.fresh())) {
         let saved: Option<Saved> = source_snapshot::read(cx, &key, id.as_str(), deadline)?;
         match saved {
@@ -118,10 +118,26 @@ fn execute(
             run(Request::SearchPathway(q.at_offset(offset).with_pool(pool))),
         ));
     }
-    crate::status::search(out);
+    if out
+        .sources
+        .iter()
+        .any(|s| s.source == Source::Reactome && s.reason == Some(Reason::NoJoinId))
+    {
+        status::search_for(out, &[Source::Reactome]);
+    } else {
+        status::search(out);
+    }
     out.body = body.with_query(q.clone());
     Ok(())
 }
+fn snapshot_kind(q: &PathwaySearch, source: Source) -> &'static str {
+    if source == Source::Reactome && q.gene().is_some() {
+        "pathway-gene-search/2"
+    } else {
+        "pathway-search"
+    }
+}
+
 fn fetch(
     cx: &Ctx<'_>,
     q: &PathwaySearch,
@@ -157,7 +173,27 @@ fn fetch(
             leg.finish(),
             reply.as_ref().err().copied(),
         ));
-        let reply = reply?;
+        let mut reply = reply?;
+        // Reactome answers a start row past the end with no entries and no count, so the
+        // count comes from the first row and a page past the end keeps its total (1061).
+        if reply.total == 0 && q.offset() > 0 && !q.top_level() {
+            let leg = cx
+                .fetch
+                .leg(&reactome::SPEC, deadline)
+                .fresh(cx.fresh || q.fresh());
+            let count = reactome::search(&leg, &q.at_offset(0).with_limit(1));
+            let report = status::source(
+                Source::Reactome,
+                leg.finish(),
+                count.as_ref().err().copied(),
+            );
+            if count.is_err()
+                && let Some(source) = out.sources.last_mut()
+            {
+                *source = report;
+            }
+            reply.total = count?.total;
+        }
         out.include_refusals(reply.rows.refusals);
         out.problems.extend(reply.rows.problems);
         body.items = reply.rows.value.into();

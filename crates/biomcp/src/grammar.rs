@@ -1,23 +1,42 @@
 //! Schema-fed command parsing shared by CLI and MCP.
 mod arguments;
+mod batch_ids;
+pub(crate) use batch_ids::input_help as batch_id_help;
+mod checked_request;
 mod choices;
+mod conflicts;
+mod context;
 pub(crate) use choices::ENUM_CASE_GUIDANCE;
 mod command_words;
 pub(crate) use command_words::canonical as canonical_command;
 pub(crate) use command_words::cli as command_arguments;
 mod decode;
+mod disease;
 mod entry;
 mod process_arguments;
 pub(crate) mod rewrite;
 pub(crate) use entry::entry_aliases;
 mod errors;
 mod metadata;
+mod positional;
+pub(crate) use positional::candidate;
+mod options;
+pub(crate) mod paging;
+pub(crate) use options::{first_page, options, section_page};
 mod recovery;
+mod renamed_process_options;
+mod repeated;
+mod route_scope;
+pub(crate) use recovery::{cell_line_name, prepared};
+mod sections;
+pub(crate) mod source_refusal;
 mod tree;
 pub(crate) use tree::Root;
 mod validation;
+mod words;
 pub(crate) use arguments::boolean_argument;
 use arguments::command_for;
+use checked_request::request;
 mod local;
 mod queries;
 mod query_aliases;
@@ -33,7 +52,7 @@ pub(crate) fn bundle_names() -> Vec<&'static str> {
 }
 
 use biomcp_query::{Action, Bundle};
-use biomcp_types::{Help, Request, ResponseBody};
+use biomcp_types::{Help, ResponseBody};
 use clap::{Arg, Command};
 use serde_json::{Map, Value};
 use std::{ffi::OsString, path::PathBuf};
@@ -48,13 +67,20 @@ pub(crate) struct Globals {
     pub(crate) offline: bool,
     pub(crate) fresh: bool,
     pub(crate) hosted: bool,
+    /// Hosted mode's saved-work folder; each account's file sits under the account header.
+    pub(crate) saved_folder: Option<PathBuf>,
+    /// Set when a server call inherits the process globals; its caller cannot name their paths.
+    pub(crate) served: bool,
     pub(crate) mcp_tool_mode: Option<crate::config::ToolMode>,
+    pub(crate) mcp_catalog: Option<crate::config::McpCatalog>,
     pub(crate) http_max_calls: Option<std::num::NonZeroUsize>,
     pub(crate) http_max_connections: Option<std::num::NonZeroUsize>,
     pub(crate) source_pacing: Option<String>,
     pub(crate) rate_share: biomcp_fetch::RateShare,
     pub(crate) format: Option<Format>,
     pub(crate) disable_sources: Vec<String>,
+    /// Top-level search row fields to keep; empty keeps whole rows.
+    pub(crate) fields: Vec<String>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -82,6 +108,39 @@ fn global_arguments() -> Command {
             .collect::<Vec<_>>()
             .join("\n"),
     )
+}
+/// Saved-work commands share the process options but stay out of the shared command tree,
+/// so MCP and hosted discovery never offer them.
+pub(crate) fn saved_parser() -> Command {
+    process_arguments::case_choices(global_arguments().subcommand(crate::saved::grammar()))
+}
+pub(crate) fn saved(args: &[OsString]) -> Result<(Globals, clap::ArgMatches), ParseInvalid> {
+    let parser = saved_parser();
+    let matches = parser
+        .clone()
+        .try_get_matches_from(std::iter::once(OsString::from("biomcp")).chain(args.iter().cloned()))
+        .map_err(|error| {
+            let argument = match error.get(clap::error::ContextKind::InvalidArg) {
+                Some(clap::error::ContextValue::String(argument)) => Some(argument.clone()),
+                _ => None,
+            };
+            let usage = argument
+                .as_deref()
+                .filter(|_| error.kind() == clap::error::ErrorKind::UnknownArgument)
+                .and_then(|spelling| {
+                    let (command, path) = context::command(&parser, &error, args);
+                    renamed_process_options::usage(&parser, command, &path, spelling, args)
+                })
+                .map(biomcp_types::UsageError::Arguments);
+            ParseInvalid {
+                argument,
+                usage,
+                ..ParseInvalid::default()
+            }
+        })?;
+    let globals = globals(&matches)?;
+    let (_, matches) = matches.subcommand().ok_or_else(ParseInvalid::default)?;
+    Ok((globals, matches.clone()))
 }
 pub(crate) fn is_housekeeping(root: &Command, args: &[OsString]) -> bool {
     scan_command_words(root, args, true)
@@ -188,17 +247,20 @@ pub(crate) fn root() -> Result<Root, ParseInvalid> {
             let schema: Value =
                 serde_json::from_str(crate::schema::find(id).ok_or_else(ParseInvalid::default)?)
                     .map_err(|_| ParseInvalid::default())?;
-            command = command.subcommand(command_for(entity, &schema)?);
+            command = command.subcommand(command_for(verb, entity, &schema)?);
         }
         root = root.subcommand(command);
     }
     root = root.subcommand(
-        Command::new("sync").arg(
-            Arg::new("bundle")
-                .help("Local source bundle to synchronize.")
-                .default_value(Bundle::HGNC.name())
-                .value_parser(clap::builder::PossibleValuesParser::new(bundle_names())),
-        ),
+        Command::new("sync")
+            .arg(
+                Arg::new("bundle")
+                    .help("Local source bundle to synchronize.")
+                    .default_value(Bundle::HGNC.name())
+                    .value_parser(clap::builder::PossibleValuesParser::new(bundle_names())),
+            )
+            .arg(local::sync_file_arg())
+            .arg(local::sync_xrefs_arg()),
     );
     root = root.subcommands(local::housekeeping_commands());
     root = root.subcommand(Command::new("health").after_help("Example: biomcp health --offline"));
@@ -237,10 +299,14 @@ pub(crate) struct ParseInvalid {
     pub(crate) argument: Option<String>,
     pub(crate) usage: Option<biomcp_types::UsageError>,
     pub(crate) prefer_argument_error: bool,
+    /// The correction drops an option or replaces an explicitly requested source.
+    /// Callers that must keep the original request skip it.
+    pub(crate) dropped: bool,
 }
 pub(crate) fn parse(root: &Command, args: &[OsString]) -> Result<Parsed, ParseInvalid> {
     let args = entry::arguments(args, root);
     let args = arguments::boolean_literals(&args, root);
+    let args = positional::variant_shorthand(root, &args).unwrap_or(args);
     let matches = root
         .clone()
         .try_get_matches_from(std::iter::once(OsString::from("biomcp")).chain(args.iter().cloned()))
@@ -248,7 +314,7 @@ pub(crate) fn parse(root: &Command, args: &[OsString]) -> Result<Parsed, ParseIn
     let globals = globals(&matches)?;
     let (verb, matches) = matches.subcommand().ok_or_else(ParseInvalid::default)?;
     if verb == "serve" {
-        return Ok(local::serve(matches, globals));
+        return local::serve(matches, globals);
     }
     if verb == "key" {
         return Ok(Parsed {
@@ -278,15 +344,11 @@ pub(crate) fn parse(root: &Command, args: &[OsString]) -> Result<Parsed, ParseIn
     } else if verb == "help" {
         Action::KeyHelp(local::help_source(matches)?)
     } else if verb == "sync" {
-        Action::Sync {
-            bundle: match matches.get_one::<String>("bundle") {
-                Some(name) => Bundle::named(name).ok_or_else(ParseInvalid::default)?,
-                None => Bundle::HGNC,
-            },
-        }
+        local::sync(matches)?
     } else {
         let (entity, matches) = matches.subcommand().ok_or_else(ParseInvalid::default)?;
-        let request = request(verb, entity, matches)?;
+        let request = request(verb, entity, matches, &globals.fields)
+            .map_err(|error| paging::supplied_spelling((verb, entity), error, &args))?;
         Action::Run {
             request,
             fresh: globals.fresh,
@@ -303,7 +365,7 @@ pub(crate) fn parse(root: &Command, args: &[OsString]) -> Result<Parsed, ParseIn
 }
 
 // Presentation uses the same grammar without requiring valid command operands.
-// Unknown tokens still stop the parser; aliases and positional data keep their grammar meaning.
+// On a refusal, recover process options that come after the parser stopped.
 pub(crate) fn presentation(
     root: &Command,
     args: &[OsString],
@@ -312,11 +374,18 @@ pub(crate) fn presentation(
     let args = entry::arguments(args, &parser);
     let args = arguments::boolean_literals(&args, &parser);
     let matches = parser
-        .try_get_matches_from(std::iter::once(OsString::from("biomcp")).chain(args))
+        .try_get_matches_from(std::iter::once(OsString::from("biomcp")).chain(args.iter().cloned()))
         .ok()?;
     Some((
-        explicit_format(&matches),
-        matches.get_one::<PathBuf>("config").cloned(),
+        explicit_format(&matches).or_else(|| match entry::process_value(root, &args, "format")? {
+            value if value.eq_ignore_ascii_case("md") => Some(Format::Md),
+            value if value.eq_ignore_ascii_case("json") => Some(Format::Json),
+            _ => None,
+        }),
+        matches
+            .get_one::<PathBuf>("config")
+            .cloned()
+            .or_else(|| entry::process_value(root, &args, "config").map(PathBuf::from)),
     ))
 }
 
@@ -342,14 +411,23 @@ fn globals(matches: &clap::ArgMatches) -> Result<Globals, ParseInvalid> {
             .flatten()
             .cloned()
             .collect(),
+        fields: matches
+            .get_many::<String>("fields")
+            .into_iter()
+            .flatten()
+            .cloned()
+            .collect(),
         replay: matches.get_one::<PathBuf>("replay").cloned(),
         mcp_tool_mode: None,
+        mcp_catalog: None,
         observe: matches.get_one::<PathBuf>("observe").cloned(),
         record: matches.get_one::<PathBuf>("record").cloned(),
         case_cache: matches.get_one::<PathBuf>("case-cache").cloned(),
         offline: matches.get_flag("offline"),
         fresh: matches.get_flag("fresh"),
         hosted: false,
+        saved_folder: None,
+        served: false,
         http_max_calls: None,
         http_max_connections: None,
         source_pacing: matches.get_one::<String>("source_pacing").cloned(),
@@ -415,7 +493,8 @@ fn arguments(matches: &clap::ArgMatches, schema: &Value) -> Result<Value, ParseI
             result.insert(alias.field.into(), Value::String(text.clone()));
         }
     }
-    split_sections(&mut result, schema)?;
+    words::split_sections(&mut result, schema)?;
+    paging::read(matches, schema, &mut result).ok_or_else(ParseInvalid::default)?;
     choices::canonicalize(&mut result, schema);
     Ok(Value::Object(result))
 }
@@ -436,6 +515,8 @@ impl Globals {
         self.case_cache = process.case_cache.clone();
         self.fresh |= process.fresh;
         self.hosted = process.hosted;
+        self.saved_folder.clone_from(&process.saved_folder);
+        self.served = true;
         self.http_max_calls = process.http_max_calls;
         self.http_max_connections = process.http_max_connections;
         self.rate_share = process.rate_share;
@@ -444,8 +525,7 @@ impl Globals {
         self.check()
     }
     fn check(&self) -> Result<(), ParseInvalid> {
-        biomcp_query::sources::disabled(&self.disable_sources)
-            .map_err(|_| ParseInvalid::default())?;
+        source_refusal::check_exclusions(&self.disable_sources)?;
         if usize::from(self.replay.is_some())
             + usize::from(self.record.is_some())
             + usize::from(self.offline)
@@ -457,54 +537,6 @@ impl Globals {
             Ok(())
         }
     }
-}
-
-fn split_sections(result: &mut Map<String, Value>, schema: &Value) -> Result<(), ParseInvalid> {
-    for (name, property) in properties(schema)? {
-        if property.get("x-trailing-section") != Some(&Value::Bool(true))
-            || result.contains_key(name)
-        {
-            continue;
-        }
-        let item = property.get("items").ok_or_else(ParseInvalid::default)?;
-        let item = item
-            .get("$ref")
-            .and_then(Value::as_str)
-            .and_then(|s| schema.pointer(s.trim_start_matches('#')))
-            .unwrap_or(item);
-        let words = item
-            .get("enum")
-            .and_then(Value::as_array)
-            .ok_or_else(ParseInvalid::default)?;
-        let Some(input) = result.get_mut("input").and_then(Value::as_array_mut) else {
-            return Err(ParseInvalid::default());
-        };
-        let mut split = input.len();
-        while split > 1
-            && input
-                .get(split - 1)
-                .is_some_and(|value| choices::matching(value, words).is_some())
-        {
-            split -= 1;
-        }
-        let section = input.split_off(split);
-        if !section.is_empty() {
-            result.insert(name.clone(), Value::Array(section));
-        }
-    }
-    Ok(())
-}
-
-fn request(verb: &str, entity: &str, matches: &clap::ArgMatches) -> Result<Request, ParseInvalid> {
-    let value = request_arguments(verb, entity, matches)?;
-    let command = biomcp_types::COMMANDS
-        .iter()
-        .find(|command| (command.verb, command.entity) == (verb, entity))
-        .ok_or_else(ParseInvalid::default)?;
-    rewrite::request(command.via, verb, entity, value.clone()).map_err(|cause| {
-        errors::source_filter(command.via, verb, entity, &value, &cause)
-            .unwrap_or_else(|| errors::checked_invalid(command.via, verb, entity, &value, &cause))
-    })
 }
 
 pub(crate) fn request_arguments(
@@ -540,6 +572,9 @@ fn property_type(property: &Value) -> Option<&str> {
         .then_some(kind)
 }
 
-pub(crate) fn unknown_command(root: &Command, args: &[OsString]) -> Option<Vec<String>> {
+pub(crate) fn unknown_command(
+    root: &Command,
+    args: &[OsString],
+) -> Option<(Option<String>, Vec<String>)> {
     entry::unknown_command(args, root)
 }

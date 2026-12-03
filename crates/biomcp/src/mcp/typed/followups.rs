@@ -1,5 +1,6 @@
 //! Project only protocol-owned Steps; upstream text and query values remain data.
-use serde_json::Value;
+use serde::Deserialize;
+use serde_json::{Value, json};
 
 pub(super) fn project(
     root: &crate::grammar::Root,
@@ -12,16 +13,43 @@ pub(super) fn project(
     let text =
         crate::schema::find(id).ok_or_else(|| std::io::Error::other("missing reply schema"))?;
     let schema: Value = serde_json::from_str(text).map_err(std::io::Error::other)?;
+    let retryable = value
+        .get("sources")
+        .and_then(Value::as_array)
+        .is_some_and(|sources| {
+            sources.iter().any(|source| {
+                biomcp_types::SourceOutcome::deserialize(source)
+                    .is_ok_and(|outcome| outcome.retryable())
+            })
+        });
+    let failed = value.get("status").and_then(Value::as_str) == Some("failed");
     let mut calls = Vec::new();
     for path in crate::schema::steps::paths(&schema, &schema, value)
         .into_iter()
         .rev()
     {
         let call = value.pointer(&path).and_then(|step| {
-            let args = without_globals(root, step.get("args")?.as_array()?)?;
-            let mut call = super::summary::translate(root, &args, tools)?;
+            let words = step.get("args")?.as_array()?;
+            let Some(args) = without_globals(root, words) else {
+                if step.get("kind").and_then(Value::as_str) == Some("fresh") {
+                    return refresh(root, words, tools, (retryable, failed));
+                }
+                return None;
+            };
+            let Some(mut call) = super::summary::translate(root, &args, tools) else {
+                return sync(root, words, tools);
+            };
+            if let Some(chosen) = chosen_fields(words) {
+                let arguments = call.get_mut("arguments")?.as_object_mut()?;
+                arguments.insert("fields".into(), chosen);
+            }
             if let Some(kind) = step.get("kind") {
                 call.as_object_mut()?.insert("kind".into(), kind.clone());
+            }
+            if let Some(options) = step.get("options").and_then(Value::as_object)
+                && let Some(options) = options_for(&call, &args, options, tools)
+            {
+                call.as_object_mut()?.insert("options".into(), options);
             }
             Some(call)
         });
@@ -36,6 +64,144 @@ pub(super) fn project(
     }
     calls.reverse();
     Ok(calls)
+}
+
+/// Keep a checked refresh on transports that permit the fresh flag.
+fn refresh(
+    root: &crate::grammar::Root,
+    words: &[Value],
+    tools: &super::grouping::Catalog,
+    (retryable, failed): (bool, bool),
+) -> Option<Value> {
+    use biomcp_types::Request;
+    let args = words
+        .iter()
+        .map(|word| word.as_str().map(std::ffi::OsString::from))
+        .collect::<Option<Vec<_>>>()?;
+    let mut parsed = crate::grammar::parse(root, &args).ok()?;
+    let Some(biomcp_query::Action::Run {
+        request,
+        fresh: true,
+    }) = &parsed.action
+    else {
+        return None;
+    };
+    let supported = retryable
+        || match request {
+            Request::GetDrug(_) | Request::GetDrugMarkets(_) | Request::SearchDrug(_) => true,
+            Request::SearchArticle(_)
+            | Request::ArticleCitations(_)
+            | Request::ArticleReferences(_) => failed,
+            _ => false,
+        };
+    if !supported || !tools.permits(&mut parsed) {
+        return None;
+    }
+    Some(json!({"kind":"fresh","name":"biomcp","arguments":{"args":words}}))
+}
+
+/// No typed tool syncs a bundle, so a sync step becomes the general `biomcp` tool's call where
+/// this transport permits sync; elsewhere the step is left out (1258).
+fn sync(
+    root: &crate::grammar::Root,
+    words: &[Value],
+    tools: &super::grouping::Catalog,
+) -> Option<Value> {
+    let args = words
+        .iter()
+        .map(|word| word.as_str().map(std::ffi::OsString::from))
+        .collect::<Option<Vec<_>>>()?;
+    let mut parsed = crate::grammar::parse(root, &args).ok()?;
+    if !matches!(parsed.action, Some(biomcp_query::Action::Sync { .. }))
+        || !tools.permits(&mut parsed)
+    {
+        return None;
+    }
+    Some(json!({"kind":"sync","name":"biomcp","arguments":{"args":words}}))
+}
+
+/// The typed call for command words, with any carried `--fields=a,b` as its `fields` list.
+pub(super) fn call(
+    root: &crate::grammar::Root,
+    words: &[Value],
+    tools: &super::grouping::Catalog,
+) -> Option<Value> {
+    let args = without_globals(root, words)?;
+    let mut call = super::summary::translate(root, &args, tools)?;
+    if let Some(chosen) = chosen_fields(words) {
+        let arguments = call.get_mut("arguments")?.as_object_mut()?;
+        arguments.insert("fields".into(), chosen);
+    }
+    Some(call)
+}
+
+/// A step's command-line options under the argument names the called tool advertises; an
+/// option the tool does not advertise is left out.
+fn options_for(
+    call: &Value,
+    args: &[Value],
+    options: &serde_json::Map<String, Value>,
+    tools: &super::grouping::Catalog,
+) -> Option<Value> {
+    let tool = tools
+        .tools
+        .iter()
+        .find(|tool| tool.get("name") == call.get("name"))?;
+    let mut schema = tool.get("inputSchema")?;
+    if let Some(action) = call.pointer("/arguments/action").and_then(Value::as_str) {
+        schema = schema.get("properties")?.get(action)?;
+    }
+    let properties = schema.get("properties")?;
+    let command = super::name(args.first()?.as_str()?, args.get(1)?.as_str()?);
+    let mut typed = serde_json::Map::new();
+    let action = call.pointer("/arguments/action").and_then(Value::as_str);
+    let sectioned = action
+        .and_then(|action| call.pointer(&format!("/arguments/{action}/section")))
+        .is_some_and(|section| !section.is_null() && section != &serde_json::json!([]));
+    for (option, placeholder) in options {
+        let field = paging_field(properties, sectioned, option.trim_start_matches('-'));
+        let named = super::grouping::advertised(&command, &serde_json::json!({ field: null }));
+        let Some(name) = named.as_object().and_then(|fields| fields.keys().next()) else {
+            continue;
+        };
+        if property(schema, name).is_some() {
+            typed.insert(name.clone(), placeholder.clone());
+        }
+    }
+    (!typed.is_empty()).then_some(Value::Object(typed))
+}
+
+/// The typed field a taught paging option stands for (1061): `--limit` and `--offset` page a
+/// section where only the section fields exist or a section is named, and the candidate names
+/// are the list fields.
+fn paging_field(properties: &Value, sectioned: bool, option: &str) -> String {
+    let field = option.replace('-', "_");
+    let section = format!("section_{field}");
+    let both = properties.get(&field).is_some() && properties.get(&section).is_some();
+    match field.strip_prefix("candidate_") {
+        Some(list) => list.into(),
+        None if matches!(field.as_str(), "limit" | "offset")
+            && properties.get(&section).is_some()
+            && (sectioned || !both) =>
+        {
+            section
+        }
+        None => field,
+    }
+}
+
+/// A carried `--fields=a,b` global becomes the typed call's `fields` list.
+fn chosen_fields(words: &[Value]) -> Option<Value> {
+    let chosen = words
+        .iter()
+        .filter_map(Value::as_str)
+        .find_map(|word| word.strip_prefix("--fields="))?;
+    Some(Value::Array(
+        chosen
+            .split(',')
+            .map(|name| Value::String(name.into()))
+            .collect(),
+    ))
 }
 
 fn without_globals(root: &crate::grammar::Root, args: &[Value]) -> Option<Vec<Value>> {
@@ -79,6 +245,23 @@ pub(super) fn allowed(call: &Value, tools: &[Value]) -> bool {
         .is_some_and(|tool| choices(&tool["inputSchema"], &call["arguments"]))
 }
 
+/// Candidate aliases use the corresponding list field's schema. A typed action
+/// accepts these grammar aliases without repeating the paging fields in its schema.
+fn property<'a>(schema: &'a Value, key: &str) -> Option<&'a Value> {
+    let fields = schema.get("properties")?;
+    fields.get(key).or_else(|| {
+        if schema.get("additionalProperties") == Some(&Value::Bool(false))
+            || !crate::grammar::paging::both(schema)
+        {
+            return None;
+        }
+        let (_, field) = crate::grammar::paging::CANDIDATES
+            .into_iter()
+            .find(|(candidate, _)| *candidate == key)?;
+        fields.get(field)
+    })
+}
+
 // The canonical parser already checks types, ranges and required fields. The
 // advertised schema can additionally remove fields and narrow enum choices.
 fn choices(schema: &Value, value: &Value) -> bool {
@@ -101,13 +284,14 @@ fn choices(schema: &Value, value: &Value) -> bool {
     }
     match value {
         Value::Object(fields) => fields.iter().all(|(key, value)| {
-            schema
-                .get("properties")
-                .and_then(|fields| fields.get(key))
-                .map_or_else(
-                    || schema.get("additionalProperties") != Some(&Value::Bool(false)),
-                    |node| choices(node, value),
-                )
+            property(schema, key).map_or_else(
+                // Keep suggestions on known fields even where the action admits extra names.
+                || {
+                    schema.get("properties").is_none()
+                        && schema.get("additionalProperties") != Some(&Value::Bool(false))
+                },
+                |node| choices(node, value),
+            )
         }),
         Value::Array(values) => schema
             .get("items")

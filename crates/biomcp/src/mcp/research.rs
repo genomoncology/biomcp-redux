@@ -1,5 +1,5 @@
 //! Read-only research projections over the same parsed CLI commands.
-mod records;
+pub(crate) mod records;
 mod text;
 use biomcp_types::ResearchHit;
 use serde_json::{Value, json};
@@ -21,21 +21,29 @@ pub(super) fn tools(root: &crate::grammar::Root) -> io::Result<Vec<Value>> {
     .into_iter()
     .map(|(name, key, description)| {
         let output = super::output_schema::for_tool(root, name)?;
-        Ok(json!({"name":name,
+        let title = format!("{} BioMCP", super::protocol::display_name(name));
+        let input_description = if key == "query" {
+            "Article text or a CLI entity query."
+        } else {
+            "Exact ID from search results."
+        };
+        Ok(super::protocol::named_tool(&title, json!({"name":name,
 "description":description,
 "inputSchema":{"$schema":super::protocol::SCHEMA_DIALECT,"type":"object",
-"properties":{key:{"type":"string","description":description}},
+"properties":{key:{"type":"string","description":input_description}},
 "required":[key],
 "additionalProperties":false},
 "outputSchema":output,
 
-                "annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":true}}))
+                "annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":true}})))
     })
     .collect()
 }
 #[derive(Clone)]
 pub(super) enum Projection {
     Cli,
+    /// The typed `saved` tool: saved command words, or a search with `--save-as`.
+    Saved,
     Search,
     Fetch(String),
 }
@@ -46,7 +54,6 @@ pub(super) struct Call {
 }
 pub(super) struct Completed {
     pub(super) outcome: crate::command::Outcome,
-    pub(super) summary: Option<String>,
 }
 enum View {
     Search(Value),
@@ -108,12 +115,37 @@ pub(super) fn execute(
     context: crate::command::Context<'_>,
     http: bool,
 ) -> io::Result<Completed> {
-    let mut outcome = if http {
+    // Research views have their own shape; chosen fields belong to entity searches.
+    let mut outcome = if matches!(call.projection, Projection::Search | Projection::Fetch(_))
+        && call
+            .args
+            .iter()
+            .filter_map(|arg| arg.to_str())
+            .any(|arg| arg == "--fields" || arg.starts_with("--fields="))
+    {
+        crate::command::usage_envelope(
+            biomcp_types::UsageError::argument("--fields".into()),
+            crate::command::Encoding::Mcp,
+        )?
+    } else if matches!(&call.projection, Projection::Fetch(id)
+        if id.starts_with("https://") || id.starts_with("http://"))
+    {
+        crate::command::usage_envelope(
+            biomcp_types::UsageError::Arguments(biomcp_types::UsageArguments {
+                argument: Some("id".into()),
+                message: Some(biomcp_types::ErrorMessage::FetchUrl),
+                ..Default::default()
+            }),
+            crate::command::Encoding::Mcp,
+        )?
+    } else if matches!(call.projection, Projection::Saved) {
+        crate::saved_mcp::tool(&call.args, context)?
+    } else if http {
         crate::command::tool_http(&call.args, context)?
     } else {
         crate::command::tool(&call.args, context)?
     };
-    super::hosted::project(&mut outcome, context, &call.args)?;
+    super::hosted::project(&mut outcome, context, &call.args, call.catalog.as_ref())?;
     super::hosted::transport_next(&mut outcome, context, http)?;
     let view = if matches!(
         outcome.status,
@@ -127,16 +159,16 @@ pub(super) fn execute(
     } else {
         None
     };
-    let summary = if let Some(catalog) = call.catalog.as_ref() {
-        super::typed::prepare_with_catalog(&mut outcome, context, &call.args, catalog)?
+    if let Some(catalog) = call.catalog.as_ref() {
+        super::typed::prepare_with_catalog(&mut outcome, context, &call.args, catalog)?;
     } else {
-        super::typed::prepare(&mut outcome, context, &call.args, http)?
-    };
+        super::typed::prepare(&mut outcome, context, &call.args, http)?;
+    }
     if let Some(view) = view {
         let original = std::mem::take(outcome.value_mut()?);
         *outcome.value_mut()? = render_view(view, original)?;
     }
-    Ok(Completed { outcome, summary })
+    Ok(Completed { outcome })
 }
 // Exact record IDs are derived before the typed transport changes command spelling.
 fn prepare_view(
@@ -145,7 +177,7 @@ fn prepare_view(
     original: &Value,
 ) -> io::Result<Option<View>> {
     match &call.projection {
-        Projection::Cli => Ok(None),
+        Projection::Cli | Projection::Saved => Ok(None),
         Projection::Search => {
             search(root, call, original.clone()).map(|value| Some(View::Search(value)))
         }
@@ -167,7 +199,7 @@ fn render_view(view: View, original: Value) -> io::Result<Value> {
             let text = text::render(&original)?;
             let mut metadata = original;
             if let Some(fields) = metadata.as_object_mut() {
-                fields.remove("result");
+                fields.shift_remove("result");
             }
             serde_json::to_value(biomcp_types::ResearchFetch {
                 id: id.into(),
@@ -193,12 +225,17 @@ fn search(root: &crate::grammar::Root, call: &Call, envelope: Value) -> io::Resu
         .map(|hit| restrictions(hit, &call.args))
         .collect::<io::Result<Vec<_>>>()?;
     let native_rows = rows.or_else(|| envelope.pointer("/result/rows").and_then(Value::as_array));
-    let omitted_rows = native_rows
-        .map_or(
-            usize::from(!envelope.get("result").is_none_or(Value::is_null)),
-            Vec::len,
-        )
-        .saturating_sub(results.len());
+    let returned = envelope
+        .pointer("/page/returned")
+        .and_then(Value::as_u64)
+        .and_then(|count| usize::try_from(count).ok())
+        .unwrap_or_else(|| {
+            native_rows.map_or(
+                usize::from(!envelope.get("result").is_none_or(Value::is_null)),
+                Vec::len,
+            )
+        });
+    let omitted_rows = returned.saturating_sub(results.len());
     serde_json::to_value(biomcp_types::ResearchSearch {
         results,
         metadata: biomcp_types::ResearchSearchMetadata {

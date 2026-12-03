@@ -2,7 +2,9 @@
 use crate::{Ctx, Outcome, status};
 use biomcp_adapters::{drugsfda, pdf};
 use biomcp_fetch::{Deadline, RequestError};
-use biomcp_types::{DrugFdaDocument, DrugFdaSubmission, DrugFdaSupplementPurpose, Source};
+use biomcp_types::{
+    DrugFdaDocument, DrugFdaSubmission, DrugFdaSupplementPurpose, Source, SourceNotice,
+};
 
 pub(super) fn enrich(
     cx: &Ctx<'_>,
@@ -12,6 +14,7 @@ pub(super) fn enrich(
 ) -> Result<(), RequestError> {
     let leg = cx.fetch.leg(&drugsfda::DOCUMENTS, deadline).fresh(cx.fresh);
     let mut incomplete = false;
+    let mut notices = Vec::new();
     for row in records.iter_mut().filter(|row| {
         row.event
             .kind
@@ -22,7 +25,7 @@ pub(super) fn enrich(
                 .as_ref()
                 .is_some_and(|v| v.as_str() == "EFFICACY")
     }) {
-        let purpose = read(&leg, row)?;
+        let purpose = read(&leg, row, &mut notices)?;
         incomplete |= matches!(purpose, DrugFdaSupplementPurpose::Unavailable { .. });
         row.supplement_purpose = Some(purpose);
     }
@@ -35,6 +38,11 @@ pub(super) fn enrich(
         .find(|s| s.source == Source::Drugsfda)
     {
         source.notices.extend(report.notices);
+        for notice in notices {
+            if !source.notices.contains(&notice) {
+                source.notices.push(notice);
+            }
+        }
         if document_failed {
             source.notices.push(biomcp_types::SourceNotice::RequestGuidance {
             data_date: None,
@@ -49,9 +57,26 @@ pub(super) fn enrich(
     Ok(())
 }
 
+/// Why a letter in `state` gave no text to search, when it gave none.
+fn unread(state: biomcp_types::PdfTextState) -> Option<&'static str> {
+    Some(match state {
+        biomcp_types::PdfTextState::Garbled => {
+            "The linked FDA letter's text could not be decoded (it reads as gibberish); its supplement purpose is unavailable."
+        }
+        biomcp_types::PdfTextState::Refused => {
+            "The linked FDA letter could not be read safely within BioMCP's memory or time limit; its supplement purpose is unavailable."
+        }
+        biomcp_types::PdfTextState::Damaged => {
+            "The linked FDA letter's PDF is damaged and was not read; its supplement purpose is unavailable."
+        }
+        _ => return None,
+    })
+}
+
 fn read(
     leg: &biomcp_fetch::Leg<'_>,
     row: &DrugFdaSubmission,
+    notices: &mut Vec<SourceNotice>,
 ) -> Result<DrugFdaSupplementPurpose, RequestError> {
     let document = row
         .application_docs
@@ -70,15 +95,15 @@ fn read(
         return Ok(unavailable(
             "No FDA approval letter is linked to this supplement.",
             None,
-            None,
+            Some(biomcp_types::Reason::NotFound),
         ));
     };
     let extracted = match document.text.as_ref() {
         Some(text) => Ok(text.clone()),
         None => pdf::read(leg, &drugsfda::DOCUMENTS, url, 0),
     };
-    let evidence = match extracted {
-        Ok(pdf) => pdf.text.as_deref().and_then(|text| purpose(text, row)),
+    let pdf = match extracted {
+        Ok(pdf) => pdf,
         Err(error @ RequestError::Source(_)) => {
             return Ok(unavailable(
                 "The linked FDA letter could not be read; its supplement purpose is unavailable.",
@@ -97,13 +122,25 @@ fn read(
         }
         Err(error) => return Err(error),
     };
+    if let Some(message) = unread(pdf.state) {
+        return Ok(unavailable(message, Some(document), None));
+    }
+    let evidence = pdf.text.as_deref().and_then(|text| purpose(text, row));
     Ok(if let Some(text) = evidence {
         match biodata::Text::from_source(&text) {
-            Ok(text) => DrugFdaSupplementPurpose::Stated {
-                text,
-                document_id: document.id.clone(),
-                url: url.clone(),
-            },
+            Ok(text) => {
+                if pdf.private_symbol
+                    && text.as_str().chars().any(pdf::is_private_use)
+                    && let Some(notice) = pdf::missing_notice(&pdf)
+                {
+                    notices.push(notice);
+                }
+                DrugFdaSupplementPurpose::Stated {
+                    text,
+                    document_id: document.id.clone(),
+                    url: url.clone(),
+                }
+            }
             Err(_) => unavailable(
                 "The linked FDA letter purpose could not be represented as source text.",
                 Some(document),
@@ -114,7 +151,7 @@ fn read(
         unavailable(
             "No complete supplement-purpose statement could be read from the linked FDA letter; no indication was inferred.",
             Some(document),
-            None,
+            Some(biomcp_types::Reason::NotStated),
         )
     })
 }
@@ -140,27 +177,72 @@ fn purpose(text: &str, row: &DrugFdaSubmission) -> Option<String> {
         row.submission_number.as_str()
     );
     let compact: String = text.chars().filter(|c| !c.is_whitespace()).collect();
-    let tail = compact.split_once(&header)?.1;
+    let (before, tail) = compact.split_once(&header)?;
+    if before.contains("/S-") {
+        return None;
+    }
     if tail.starts_with(|c: char| c.is_ascii_digit()) {
         return None;
     }
-    let provides = text.find(" provides for ")?;
-    let start = text.get(..provides)?.rfind("This ")?;
-    if !text.get(start..provides)?.contains("supplement") {
+    provided_purpose(&text).or_else(|| proposed_purpose(&text))
+}
+
+fn provided_purpose(text: &str) -> Option<String> {
+    let phrase = " provides for ";
+    let (intro, _) = text.split_once(phrase)?;
+    let start = supplement_start(intro)?;
+    let remainder = text.get(start..)?;
+    let end = closing_marker(remainder)?;
+    if end <= intro.len() - start + phrase.len() {
         return None;
     }
-    let remainder = text.get(start..)?;
-    let end = [
+    remainder.get(..end).map(str::to_owned)
+}
+
+fn proposed_purpose(text: &str) -> Option<String> {
+    let (intro, after) = text.split_once(" proposes the following change")?;
+    let start = supplement_start(intro)?;
+    if intro.get(start..)?.contains(". ") {
+        return None;
+    }
+    let changes = ["(s): ", "s: ", ": "]
+        .iter()
+        .find_map(|suffix| after.strip_prefix(suffix))?;
+    let existing_indications =
+        match changes.split_once(" is licensed for the following indications:") {
+            Some((before, _)) => Some(before.rfind(". ")? + 1),
+            None => None,
+        };
+    let end = existing_indications
+        .into_iter()
+        .chain(closing_marker(changes))
+        .min()?;
+    let statement = changes.get(..end)?;
+    if !statement.ends_with('.') {
+        return None;
+    }
+    text.get(start..text.len() - changes.len() + end)
+        .map(str::to_owned)
+}
+
+fn supplement_start(intro: &str) -> Option<usize> {
+    let start = intro.rfind("This ")?;
+    let subject = intro.get(start..)?;
+    (subject.contains("supplement")
+        || matches!(
+            subject.split_whitespace().next_back(),
+            Some("sNDA" | "sBLA" | "sANDA")
+        ))
+    .then_some(start)
+}
+
+fn closing_marker(text: &str) -> Option<usize> {
+    [
         " APPROVAL & LABELING",
         " APPROVAL AND LABELING",
         " We have completed",
     ]
     .iter()
-    .filter_map(|marker| remainder.find(marker))
-    .min()?;
-    let stated = remainder.get(..end)?;
-    if stated.len() <= provides - start + " provides for ".len() {
-        return None;
-    }
-    Some(stated.to_owned())
+    .filter_map(|marker| text.find(marker))
+    .min()
 }

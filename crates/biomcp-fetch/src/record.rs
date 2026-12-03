@@ -14,6 +14,8 @@ use std::{
     time::Duration,
 };
 
+#[path = "record_bundle.rs"]
+mod bundle;
 #[path = "record_rpc.rs"]
 pub(crate) mod rpc;
 #[path = "record_sidecar.rs"]
@@ -66,6 +68,9 @@ impl std::fmt::Debug for ReplayCache {
     }
 }
 impl ReplayCache {
+    /// The SQLite file inside an explicitly owned case-cache directory.
+    pub const DATABASE_FILE: &str = "replay.sqlite";
+
     /// Allocate an isolated cache whose files live until its last owner drops.
     pub fn temporary() -> Result<Self, CacheError> {
         Self::temporary_with_owners(&[])
@@ -74,7 +79,7 @@ impl ReplayCache {
     pub fn temporary_with_owners(owners: &[crate::SchemaOwner]) -> Result<Self, CacheError> {
         let directory = tempfile::tempdir().map_err(|_| CacheError::Filesystem)?;
         let cache = Arc::new(Cache::open_with_owners(
-            &directory.path().join("replay.sqlite"),
+            &directory.path().join(Self::DATABASE_FILE),
             owners,
         )?);
         Ok(Self(Arc::new(CaseCache {
@@ -102,7 +107,7 @@ impl ReplayCache {
             return Err(CacheError::Filesystem);
         }
         let cache = Arc::new(Cache::open_with_owners(
-            &path.join("replay.sqlite"),
+            &path.join(Self::DATABASE_FILE),
             owners,
         )?);
         Ok(Self(Arc::new(CaseCache {
@@ -124,7 +129,7 @@ impl ReplayCache {
             let name = entry.file_name();
             if ![
                 ".biomcp-case",
-                "replay.sqlite",
+                Self::DATABASE_FILE,
                 "replay.sqlite-wal",
                 "replay.sqlite-shm",
                 "replay.open-lock",
@@ -141,12 +146,12 @@ impl ReplayCache {
         }
         if fs::read(path.join(".biomcp-case")).map_err(|_| CacheError::Version)?
             != b"biomcp.replay-case/1\n"
-            || !path.join("replay.sqlite").is_file()
+            || !path.join(Self::DATABASE_FILE).is_file()
         {
             return Err(CacheError::Version);
         }
         let cache = Arc::new(Cache::open_with_owners(
-            &path.join("replay.sqlite"),
+            &path.join(Self::DATABASE_FILE),
             owners,
         )?);
         Ok(Self(Arc::new(CaseCache {
@@ -282,6 +287,7 @@ pub(crate) enum Recordings {
     Capture(Capture),
     Replay {
         dir: PathBuf,
+        today: Option<i64>,
         cursors: Mutex<BTreeMap<(biomcp_types::Source, [u8; 32]), Cursor>>,
     },
 }
@@ -318,6 +324,10 @@ impl Recordings {
                 {
                     return Err(error.into());
                 }
+                // Recordings refuse any symlink inside the record folder, so hold the folder
+                // the caller named in resolved form: macOS reaches /var/folders through the
+                // /var symlink, and every binary capture there once failed (0954, 0963).
+                let dir = &fs::canonicalize(dir).map_err(RecordError::from)?;
                 fs::OpenOptions::new()
                     .write(true)
                     .create_new(true)
@@ -341,7 +351,8 @@ impl Recordings {
                 Ok(Self::Capture(capture))
             }
             Mode::Replay { dir } => Ok(Self::Replay {
-                dir: dir.clone(),
+                dir: fs::canonicalize(dir).unwrap_or_else(|_| dir.clone()),
+                today: crate::data_age::replay_day(dir)?,
                 cursors: Mutex::new(BTreeMap::new()),
             }),
             _ => Ok(Self::None),
@@ -354,8 +365,16 @@ impl Recordings {
         url: &str,
         request: Request<'_>,
         max_body: u64,
+        part: bool,
     ) -> Result<Option<Exchange>, RecordError> {
-        self.replay_bounded(source, key, url, request, max_body, MAX_FILE_BYTES)
+        self.replay_bounded(
+            source,
+            key,
+            url,
+            request,
+            max_body,
+            (MAX_FILE_BYTES, sidecar::limit(part)),
+        )
     }
     pub(crate) fn replay_bundle(
         &self,
@@ -369,7 +388,7 @@ impl Recordings {
             url,
             Request::Get,
             crate::MAX_BUNDLE_BYTES,
-            MAX_BUNDLE_FILE_BYTES,
+            (MAX_BUNDLE_FILE_BYTES, sidecar::limit(false)),
         )
     }
     fn replay_bounded(
@@ -379,9 +398,9 @@ impl Recordings {
         url: &str,
         request: Request<'_>,
         max_body: u64,
-        file_limit: u64,
+        (file_limit, binary): (u64, u64),
     ) -> Result<Option<Exchange>, RecordError> {
-        let Self::Replay { dir, cursors } = self else {
+        let Self::Replay { dir, cursors, .. } = self else {
             return Ok(None);
         };
         let mut cursors = cursors
@@ -390,8 +409,14 @@ impl Recordings {
         let cursor = match cursors.entry((source, *key)) {
             std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
             std::collections::btree_map::Entry::Vacant(entry) => {
-                let (recording, file_bytes) =
-                    read(&path(dir, source, key), source, url, request, file_limit)?;
+                let (recording, file_bytes) = read(
+                    dir,
+                    &path(dir, source, key),
+                    source,
+                    url,
+                    request,
+                    file_limit,
+                )?;
                 entry.insert(Cursor {
                     recording,
                     file_bytes,
@@ -409,7 +434,12 @@ impl Recordings {
             .ok_or(RecordError::Exhausted)?;
         let mut value = value.clone();
         if let Body::Sidecar(name) = &value.body {
-            value.body = Body::Bytes(sidecar::read(&path(dir, source, key), name, max_body)?);
+            value.body = Body::Bytes(sidecar::read(
+                dir,
+                &path(dir, source, key),
+                name,
+                max_body.min(binary),
+            )?);
         }
         if matches!(request, Request::Head) && !value.body.bytes().is_empty() {
             return Err(RecordError::Malformed);
@@ -427,23 +457,15 @@ impl Recordings {
         url: &str,
         request: Request<'_>,
         exchange: Exchange,
-    ) -> Result<(), RecordError> {
-        self.append_bounded(source, key, url, request, exchange, MAX_FILE_BYTES)
-    }
-    pub(crate) fn append_bundle(
-        &self,
-        source: biomcp_types::Source,
-        key: &[u8; 32],
-        url: &str,
-        exchange: Exchange,
+        part: bool,
     ) -> Result<(), RecordError> {
         self.append_bounded(
             source,
             key,
             url,
-            Request::Get,
+            request,
             exchange,
-            MAX_BUNDLE_FILE_BYTES,
+            (MAX_FILE_BYTES, sidecar::limit(part)),
         )
     }
     fn append_bounded(
@@ -453,7 +475,7 @@ impl Recordings {
         url: &str,
         request: Request<'_>,
         exchange: Exchange,
-        limit: u64,
+        (limit, binary): (u64, u64),
     ) -> Result<(), RecordError> {
         let Self::Capture(capture) = self else {
             return Ok(());
@@ -480,14 +502,21 @@ impl Recordings {
         let mut exchange = exchange;
         if let Body::Bytes(bytes) = &exchange.body {
             let name = sidecar::publish(
+                &capture.dir,
                 &path(&capture.dir, source, key),
                 recording.exchanges.len(),
                 bytes,
+                binary,
             )?;
             exchange.body = Body::Sidecar(name);
         }
         recording.exchanges.push(exchange);
-        let result = publish(&path(&capture.dir, source, key), recording, limit);
+        let result = publish(
+            &capture.dir,
+            &path(&capture.dir, source, key),
+            recording,
+            limit,
+        );
         if result.is_err() {
             recording.exchanges.pop();
         }
@@ -499,12 +528,14 @@ fn path(dir: &Path, source: biomcp_types::Source, key: &[u8; 32]) -> PathBuf {
     dir.join(source.to_string()).join(format!("{key}.json"))
 }
 fn read(
+    root: &Path,
     path: &Path,
     source: biomcp_types::Source,
     url: &str,
     request: Request<'_>,
     limit: u64,
 ) -> Result<(Recording, u64), RecordError> {
+    sidecar::confined(root, path)?;
     let file = fs::File::open(path).map_err(|error| {
         if error.kind() == std::io::ErrorKind::NotFound {
             RecordError::Missing
@@ -533,7 +564,7 @@ fn read(
     }
     Ok((value, bytes.len() as u64))
 }
-fn publish(path: &Path, value: &Recording, limit: u64) -> Result<(), RecordError> {
+fn publish(root: &Path, path: &Path, value: &Recording, limit: u64) -> Result<(), RecordError> {
     let bytes = serde_json::to_vec_pretty(value).map_err(|_| RecordError::Malformed)?;
     if bytes.len() as u64 > limit {
         return Err(RecordError::Limit);
@@ -541,6 +572,7 @@ fn publish(path: &Path, value: &Recording, limit: u64) -> Result<(), RecordError
     let parent = path
         .parent()
         .ok_or(RecordError::Io(std::io::ErrorKind::InvalidInput))?;
+    sidecar::confined(root, path)?;
     fs::create_dir_all(parent).map_err(RecordError::from)?;
     let mut file = tempfile::NamedTempFile::new_in(parent).map_err(RecordError::from)?;
     file.write_all(&bytes).map_err(RecordError::from)?;

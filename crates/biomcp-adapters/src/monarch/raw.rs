@@ -11,17 +11,7 @@ pub(super) struct Page {
 }
 impl Page {
     pub(super) fn identities_admitted(&self) -> bool {
-        let accepted = self
-            .items
-            .iter()
-            .filter(|row| row.identity_admitted())
-            .count();
-        let refusals = if accepted < self.items.len() {
-            crate::Refusal::Refused
-        } else {
-            crate::Refusal::None
-        };
-        refusals.identities_admitted(accepted, self.items.len())
+        crate::native_window::page_identities_admitted(&self.items, Row::identity_admitted)
     }
 }
 impl Reply for Page {
@@ -88,6 +78,17 @@ impl Row {
             && self.subject.is_some()
             && self.object.is_some()
             && self.predicate.is_some()
+    }
+}
+/// Identity of a Monarch entity and its publisher deprecation flag.
+#[derive(Debug, Deserialize)]
+pub(super) struct Entity {
+    pub id: Option<Curie>,
+    pub deprecated: Option<bool>,
+}
+impl Reply for Entity {
+    fn check(&self) -> Result<(), BadReply> {
+        Ok(())
     }
 }
 #[derive(Debug, Deserialize)]

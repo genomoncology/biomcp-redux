@@ -5,11 +5,14 @@ pub(super) fn serve_command() -> Command {
         .arg(Arg::new("tool-mode").long("tool-mode")
             .help("Advertise one CLI tool or generated typed command tools; default single.")
             .value_parser(clap::value_parser!(crate::config::ToolMode)))
+        .arg(Arg::new("catalog").long("catalog")
+            .help("Choose the typed MCP catalog. Full lists every tool. Compact lists discovery and dispatch. Default full.")
+            .value_parser(clap::value_parser!(crate::config::McpCatalog)))
         .after_help("Example: biomcp serve\nExample: biomcp help serve")
         .arg(
             super::boolean_argument(Arg::new("hosted")
                 .long("hosted")
-                .help("Refuse host file saves, health details and store or key changes over MCP.")
+                .help("Serve behind a hosting front end; requires --http. Refuses host file saves, health details and store or key changes over MCP.")
                 ),
         )
         .arg(
@@ -21,6 +24,14 @@ pub(super) fn serve_command() -> Command {
                 .requires("hosted"),
         )
         .arg(
+            Arg::new("saved-folder")
+                .long("saved-folder")
+                .value_name("DIR")
+                .help("Keep each account's saved work in hosted mode under DIR, in the folder its account header names.")
+                .value_parser(clap::value_parser!(std::path::PathBuf))
+                .requires("hosted"),
+        )
+        .arg(
             Arg::new("http")
                 .long("http")
                 .help("Listen on an HTTP address; omit its value for the loopback default.")
@@ -29,15 +40,15 @@ pub(super) fn serve_command() -> Command {
         )
         .arg(
             Arg::new("http_max_calls")
-                .long("http_max_calls")
-                .help("Limit tool calls in flight. Example: --http_max_calls 8.")
+                .long("http-max-calls")
+                .help("Limit tool calls in flight. Example: --http-max-calls 8.")
                 .value_parser(clap::value_parser!(std::num::NonZeroUsize))
                 .requires("http"),
         )
         .arg(
             Arg::new("http_max_connections")
-                .long("http_max_connections")
-                .help("Limit open HTTP connections; must cover http_max_calls. Example: --http_max_connections 64.")
+                .long("http-max-connections")
+                .help("Limit open HTTP connections; must cover --http-max-calls. Example: --http-max-connections 64.")
                 .value_parser(clap::value_parser!(std::num::NonZeroUsize))
                 .requires("http"),
         )
@@ -53,9 +64,17 @@ pub(super) fn serve_command() -> Command {
 pub(super) fn help_command(root: &Command) -> Command {
     let mut help = Command::new("help");
     for command in root.get_subcommands() {
-        let mut child = help_tree(command);
+        let mut child = tool_alias(help_tree(command));
         if command.get_name() == "get" {
-            child = child.subcommand(Command::new("clingen"));
+            child = child
+                .mut_subcommands(|entity| {
+                    if sections(entity.get_name()) {
+                        entity.arg(section_word())
+                    } else {
+                        entity
+                    }
+                })
+                .subcommand(Command::new("clingen"));
         }
         if command.get_name() == "key" {
             child = child.arg(
@@ -71,7 +90,11 @@ pub(super) fn help_command(root: &Command) -> Command {
     }
     for (_, entity, _) in super::command_paths() {
         if help.find_subcommand(entity).is_none() {
-            help = help.subcommand(Command::new(entity));
+            let mut alias = tool_alias(Command::new(entity));
+            if sections(entity) {
+                alias = alias.arg(section_word());
+            }
+            help = help.subcommand(alias);
         }
     }
     help.subcommand(
@@ -91,9 +114,38 @@ pub(super) fn help_command(root: &Command) -> Command {
     .subcommand(Command::new("sources"))
     .subcommand(Command::new("config"))
     .subcommand(Command::new("exit").about("Explain process exit and error codes."))
+    .subcommand(Command::new("questions").about("List every command by the question it answers."))
+    .subcommand(
+        Command::new("examples").about("Show each use case's first call in CLI and typed form."),
+    )
     .subcommand(
         Command::new("relations").about("Map entities through sections and search filters."),
     )
+}
+
+/// `help questions` lists entities by tool name, so `help adverse_event` answers as
+/// `help adverse-event` does.
+fn tool_alias(page: Command) -> Command {
+    let name = page.get_name();
+    if name.contains('-')
+        && super::command_paths()
+            .iter()
+            .any(|(_, entity, _)| *entity == name)
+    {
+        let tool = name.replace('-', "_");
+        page.alias(tool)
+    } else {
+        page
+    }
+}
+
+/// A get command whose schema names sections takes one section word in its help.
+fn sections(entity: &str) -> bool {
+    super::validation::schema("get", entity)
+        .is_some_and(|schema| schema.pointer("/properties/section").is_some())
+}
+fn section_word() -> Arg {
+    Arg::new("section").help("One section of the get command to describe.")
 }
 
 fn help_tree(command: &Command) -> Command {
@@ -123,18 +175,17 @@ pub(super) fn housekeeping_commands() -> [Command; 4] {
         Command::new("source")
             .about("List source names as JSON. No source requests or key reads.")
             .after_help("Example: biomcp source list")
-            .subcommand_required(true)
             .subcommand(
                 Command::new("list")
                     .about("List the source names a hosted request may leave out.")
                     .after_help("Example: biomcp source list"),
             ),
         Command::new("version").after_help("Example: biomcp version")
-            .about("Print version; --verbose adds build, schema and path provenance. No source requests or key reads.")
+            .about("Print version; --verbose adds build and path provenance. No source requests or key reads.")
             .arg(
                 super::boolean_argument(Arg::new("verbose")
                     .long("verbose")
-                    .help("Include commit, target, schema versions, config and cache paths.")
+                    .help("Include commit, target, config and cache paths.")
                     ),
             ),
         Command::new("mcp-config").after_help("Example: biomcp mcp-config")
@@ -170,11 +221,34 @@ pub(super) fn housekeeping(
     }
 }
 
-pub(super) fn serve(matches: &clap::ArgMatches, mut globals: super::Globals) -> super::Parsed {
+pub(super) fn serve(
+    matches: &clap::ArgMatches,
+    mut globals: super::Globals,
+) -> Result<super::Parsed, super::ParseInvalid> {
     globals.mcp_tool_mode = matches
         .get_one::<crate::config::ToolMode>("tool-mode")
         .copied();
+    globals.mcp_catalog = matches
+        .get_one::<crate::config::McpCatalog>("catalog")
+        .copied();
     globals.hosted = matches.get_flag("hosted");
+    // Every per-caller control is an HTTP header, so hosted mode never serves stdio.
+    if globals.hosted && matches.get_one::<String>("http").is_none() {
+        return Err(super::ParseInvalid {
+            usage: Some(biomcp_types::UsageError::Arguments(
+                biomcp_types::UsageArguments {
+                    argument: Some("--http".into()),
+                    message: Some(biomcp_types::ErrorMessage::HostedHttp),
+                    valid_values: None,
+                    next: vec![super::validation::help(["serve"])],
+                },
+            )),
+            ..Default::default()
+        });
+    }
+    globals.saved_folder = matches
+        .get_one::<std::path::PathBuf>("saved-folder")
+        .cloned();
     globals.http_max_calls = matches
         .get_one::<std::num::NonZeroUsize>("http_max_calls")
         .copied();
@@ -185,7 +259,7 @@ pub(super) fn serve(matches: &clap::ArgMatches, mut globals: super::Globals) -> 
         .get_one::<biomcp_fetch::RateShare>("rate-share")
         .copied()
         .unwrap_or_default();
-    super::Parsed {
+    Ok(super::Parsed {
         key: None,
         housekeeping: None,
         http: matches.get_one::<String>("http").map(|address| {
@@ -202,5 +276,50 @@ pub(super) fn serve(matches: &clap::ArgMatches, mut globals: super::Globals) -> 
         action: None,
         globals,
         help: None,
+    })
+}
+
+pub(super) fn sync_file_arg() -> Arg {
+    Arg::new("file")
+        .long("file")
+        .value_name("PATH")
+        .help("Import a manually downloaded FDA Purple Book monthly CSV. Purple Book only.")
+        .value_parser(clap::value_parser!(std::path::PathBuf))
+}
+
+pub(super) fn sync_xrefs_arg() -> Arg {
+    super::boolean_argument(
+        Arg::new("xrefs")
+            .long("xrefs")
+            .help("Synchronize the OMIM mapping file. Orphadata only.")
+            .conflicts_with("file"),
+    )
+}
+
+pub(super) fn sync(matches: &clap::ArgMatches) -> Result<super::Action, super::ParseInvalid> {
+    let bundle = match matches.get_one::<String>("bundle") {
+        Some(name) => super::Bundle::named(name).ok_or_else(super::ParseInvalid::default)?,
+        None => super::Bundle::HGNC,
+    };
+    if matches.get_flag("xrefs") {
+        if bundle != super::Bundle::ORPHADATA {
+            return Err(super::ParseInvalid {
+                usage: Some(biomcp_types::UsageError::argument("--xrefs".into())),
+                ..Default::default()
+            });
+        }
+        return Ok(super::Action::Sync {
+            bundle: super::Bundle::ORPHADATA_XREFS,
+        });
     }
+    let Some(path) = matches.get_one::<std::path::PathBuf>("file") else {
+        return Ok(super::Action::Sync { bundle });
+    };
+    if bundle.source() != biomcp_types::Source::PurpleBook {
+        return Err(super::ParseInvalid {
+            usage: Some(biomcp_types::UsageError::argument("--file".into())),
+            ..Default::default()
+        });
+    }
+    Ok(super::Action::SyncPurpleBookFile { path: path.clone() })
 }

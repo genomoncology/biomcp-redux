@@ -1,8 +1,10 @@
-//! Own bounded hosted tool workers through completion and return whole-call timeouts.
+//! Own bounded HTTP tool workers through completion and return hosted whole-call timeouts.
+//! A call over the limit waits its turn in arrival order, within its own deadline.
+use super::ReplyVersion;
 use super::Service;
 use crate::{
     command::Context,
-    mcp::{protocol, research, worker},
+    mcp::{current, elicitation, protocol, research, worker},
 };
 use biomcp_fetch::{Cancellation, Secrets};
 use serde_json::Value;
@@ -11,8 +13,11 @@ use serde_json::Value;
     reason = "The HTTP service owns its bounded active tool workers"
 )]
 use std::{
-    sync::{Mutex, mpsc},
+    collections::VecDeque,
+    net::TcpStream,
+    sync::{Mutex, MutexGuard, mpsc},
     thread::JoinHandle,
+    time::{Duration, Instant},
 };
 
 #[derive(Default)]
@@ -20,19 +25,33 @@ use std::{
     clippy::disallowed_types,
     reason = "The HTTP service owns its bounded active tool workers"
 )]
-pub(super) struct Calls(Mutex<Vec<Active>>);
+pub(super) struct Calls(Mutex<State>);
+#[derive(Default)]
+struct State {
+    active: Vec<Active>,
+    /// Tickets of waiting calls in arrival order; only the first may take a free slot.
+    waiting: VecDeque<u64>,
+    issued: u64,
+    closed: bool,
+}
 struct Active {
     worker: JoinHandle<()>,
+    /// When the call must have ended, which dates the retry advice.
     scope: Cancellation,
 }
-pub(super) struct HostedCall {
+pub(super) struct ToolCall {
     pub(super) id: Value,
-    pub(super) modern: bool,
+    pub(super) version: ReplyVersion,
     pub(super) call: research::Call,
     pub(super) secrets: Option<Secrets>,
     pub(super) excluded: std::collections::BTreeSet<biomcp_types::Source>,
-    pub(super) declared_use: crate::command::DeclaredUse,
-    pub(super) scope: Cancellation,
+    pub(super) declared_use: Option<crate::command::DeclaredUse>,
+    /// The hosted whole-call deadline, which a slow source's declared budget may lengthen;
+    /// plain HTTP has none, and its wait ends at the command budget.
+    pub(super) scope: Option<Cancellation>,
+    /// Hosted mode's checked account header.
+    pub(super) account: Option<String>,
+    pub(super) confirmation: Option<current::Confirmation>,
 }
 
 impl Calls {
@@ -40,29 +59,29 @@ impl Calls {
         clippy::disallowed_methods,
         reason = "Retain every hosted tool worker until it completes"
     )]
-    pub(super) fn run(&self, service: &Service, work: HostedCall) -> Value {
-        let HostedCall {
+    pub(super) fn run(&self, service: &Service, work: ToolCall, peer: Option<&TcpStream>) -> Value {
+        let ToolCall {
             id,
-            modern,
+            version,
             call,
             secrets,
             excluded,
             declared_use,
             scope,
+            account,
+            confirmation,
         } = work;
-        let mut active = self.0.lock().unwrap_or_else(|e| e.into_inner());
-        for index in (0..active.len()).rev() {
-            if active
-                .get(index)
-                .is_some_and(|call| call.worker.is_finished())
-            {
-                let _ = active.swap_remove(index).worker.join();
+        let budget = crate::config::budget(&service.settings);
+        let patience = service
+            .queue_wait
+            .min(scope.as_ref().map_or(budget, Cancellation::remaining));
+        let mut state = match self.turn(service.max_calls, patience, peer) {
+            Ok(state) => state,
+            Err((waited, retry)) => {
+                return protocol::capacity(id, service.max_calls, waited, retry);
             }
-        }
-        if active.len() >= service.max_calls {
-            return protocol::capacity(id, service.max_calls);
-        }
-        if scope.remaining().is_zero() {
+        };
+        if scope.as_ref().map(Cancellation::remaining) == Some(Duration::ZERO) {
             return protocol::timeout(id);
         }
         let globals = service.globals.clone();
@@ -71,7 +90,11 @@ impl Calls {
         let fetch = service.fetch.clone();
         let recovery = service.recovery.clone();
         let worker_scope = scope.clone();
+        let held = scope
+            .clone()
+            .unwrap_or_else(|| Cancellation::with_budget(budget));
         let worker_id = id.clone();
+        let local_key = service.local_key.clone();
         let (sender, receiver) = mpsc::sync_channel(1);
         let worker = std::thread::Builder::new()
             .name("mcp-http-tool".into())
@@ -84,18 +107,21 @@ impl Calls {
                     recovery: recovery.as_deref(),
                     secrets: secrets.as_ref(),
                     excluded: Some(&excluded),
-                    declared_use: Some(declared_use),
-                    scope: Some(&worker_scope),
+                    declared_use,
+                    scope: worker_scope.as_ref(),
+                    account: account.as_deref(),
                 };
-                let outcome = worker::execute(|| {
-                    research::execute(&call, context, true).map(|outcome| {
-                        super::super::typed::tool_result(
-                            worker_id,
-                            &outcome,
-                            modern,
-                            context.settings,
-                        )
-                    })
+                let request = elicitation::Call {
+                    id: worker_id,
+                    version,
+                    context,
+                    local_key: local_key.as_deref(),
+                };
+                let outcome = worker::execute(|| match confirmation {
+                    Some(confirmation) => {
+                        request.confirm(|request, preview| confirmation.answer(request, preview))
+                    }
+                    None => request.run(&call, true),
                 });
                 let _ = sender.send(outcome);
             });
@@ -106,16 +132,89 @@ impl Calls {
                 return protocol::error(id, -32603, "Internal error");
             }
         };
-        active.push(Active {
+        state.active.push(Active {
             worker,
-            scope: scope.clone(),
+            scope: held,
         });
-        drop(active);
-        wait(&scope, receiver, id)
+        drop(state);
+        wait(scope.as_ref(), receiver, id, peer)
     }
+    /// Hold the lock with a free slot, or say how long this call waited and when to retry.
+    fn turn(
+        &self,
+        max_calls: usize,
+        wait: Duration,
+        peer: Option<&TcpStream>,
+    ) -> Result<MutexGuard<'_, State>, (Duration, Duration)> {
+        let arrived = Instant::now();
+        let mut ticket = None;
+        loop {
+            let mut state = self.0.lock().unwrap_or_else(|e| e.into_inner());
+            state.reap();
+            let first = match ticket {
+                Some(ticket) => state.waiting.front() == Some(&ticket),
+                None => state.waiting.is_empty(),
+            };
+            if first && state.active.len() < max_calls {
+                if ticket.is_some() {
+                    state.waiting.pop_front();
+                }
+                return Ok(state);
+            }
+            let waited = arrived.elapsed();
+            // Only a waiting call checks its client, so a free slot never costs a socket probe.
+            let left = ticket.is_some() && peer.is_some_and(gone);
+            if state.closed || waited >= wait || left {
+                state.waiting.retain(|waiting| Some(*waiting) != ticket);
+                let retry = state.active.iter().map(|call| call.scope.remaining()).min();
+                return Err((waited, retry.unwrap_or_default()));
+            }
+            if ticket.is_none() {
+                state.issued = state.issued.wrapping_add(1);
+                let issued = state.issued;
+                state.waiting.push_back(issued);
+                ticket = Some(issued);
+            }
+            drop(state);
+            std::thread::sleep(super::ACCEPT_POLL.min(wait.saturating_sub(waited)));
+        }
+    }
+    /// Stop running calls and send every waiting call away; the server is shutting down.
     pub(super) fn cancel(&self) {
-        for call in self.0.lock().unwrap_or_else(|e| e.into_inner()).iter() {
+        let mut state = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        state.closed = true;
+        for call in &state.active {
             call.scope.cancel();
+        }
+    }
+}
+/// A client that closed its connection can get no answer, so its waiting call gives up its place
+/// and its running hosted call stops. A client that half-closes after its request is treated as
+/// gone; HTTP clients wait open.
+fn gone(peer: &TcpStream) -> bool {
+    if peer.set_nonblocking(true).is_err() {
+        return false;
+    }
+    let closed = match peer.peek(&mut [0]) {
+        Ok(read) => read == 0,
+        Err(error) => !matches!(
+            error.kind(),
+            std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted
+        ),
+    };
+    // A socket that cannot return to blocking writes cannot carry the answer either.
+    peer.set_nonblocking(false).is_err() || closed
+}
+impl State {
+    fn reap(&mut self) {
+        for index in (0..self.active.len()).rev() {
+            if self
+                .active
+                .get(index)
+                .is_some_and(|call| call.worker.is_finished())
+            {
+                let _ = self.active.swap_remove(index).worker.join();
+            }
         }
     }
 }
@@ -126,6 +225,7 @@ impl Drop for Calls {
             .0
             .get_mut()
             .unwrap_or_else(|e| e.into_inner())
+            .active
             .drain(..)
         {
             let _ = call.worker.join();
@@ -133,11 +233,21 @@ impl Drop for Calls {
     }
 }
 
+/// A hosted call whose client closes its connection can get no answer, so it is cancelled at once:
+/// its source requests close and its slot frees when the worker stops, as a stdio cancel does.
 fn wait(
-    scope: &Cancellation,
+    scope: Option<&Cancellation>,
     receiver: mpsc::Receiver<std::io::Result<Value>>,
     id: Value,
+    peer: Option<&TcpStream>,
 ) -> Value {
+    let Some(scope) = scope else {
+        // Plain HTTP has no whole-call deadline; the command's own budget ends its work.
+        let reply = receiver
+            .recv()
+            .unwrap_or_else(|_| Err(std::io::ErrorKind::Other.into()));
+        return reply.unwrap_or_else(|_| protocol::error(id, -32603, "Internal error"));
+    };
     loop {
         let remaining = scope.remaining();
         if remaining.is_zero() {
@@ -155,14 +265,19 @@ fn wait(
             Err(mpsc::RecvTimeoutError::Disconnected) => {
                 return protocol::error(id, -32603, "Internal error");
             }
-            Err(mpsc::RecvTimeoutError::Timeout) => (),
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                if peer.is_some_and(gone) {
+                    scope.cancel();
+                    return protocol::error(id, -32800, "Request cancelled");
+                }
+            }
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Active, Calls, HostedCall, Service};
+    use super::{Active, Calls, ReplyVersion, Service, ToolCall};
     use crate::config::DEFAULT_HTTP_CAPACITY as MAX_CONNECTIONS;
     use crate::{
         config::StartupError,
@@ -170,6 +285,7 @@ mod tests {
         mcp::research::{Call, Projection},
     };
     use biomcp_fetch::Cancellation;
+    use biomcp_test_support::wait::machine_wait;
     use serde_json::json;
     use std::{sync::mpsc, time::Duration};
 
@@ -181,12 +297,14 @@ mod tests {
             calls: Calls::default(),
             connections: super::super::admission::Slots::new(MAX_CONNECTIONS),
             max_calls: MAX_CONNECTIONS,
+            queue_wait: Duration::ZERO,
             max_connections: MAX_CONNECTIONS,
             address: "127.0.0.1:1".parse().unwrap(),
             hosts: Vec::new(),
             globals: Globals::default(),
             fetch: Err(StartupError::Local),
             recovery: None,
+            local_key: None,
         }
     }
     #[test]
@@ -229,10 +347,12 @@ mod tests {
             )
         });
         let rejected = TcpStream::connect(address).unwrap();
-        observed.recv_timeout(DEADLOCK_GUARD).unwrap();
+        observed.recv_timeout(machine_wait(DEADLOCK_GUARD)).unwrap();
         drop(rejected);
         let mut client = TcpStream::connect(address).unwrap();
-        client.set_read_timeout(Some(DEADLOCK_GUARD)).unwrap();
+        client
+            .set_read_timeout(Some(machine_wait(DEADLOCK_GUARD)))
+            .unwrap();
         write!(client, "GET /health HTTP/1.1\r\nHost: {address}\r\n\r\n").unwrap();
         let mut reply = String::new();
         client.read_to_string(&mut reply).unwrap();
@@ -284,7 +404,8 @@ mod tests {
             &service.settings,
         );
         let tools = crate::mcp::typed::tools(context, false).unwrap();
-        assert_eq!(tools.len(), 17);
+        // The 13 entity tools, saved, help, biomcp, search and fetch.
+        assert_eq!(tools.len(), 18);
         let log = |name: &serde_json::Value| {
             super::super::logging::line(&json!({"name":name}), Duration::ZERO, 200, None)
         };
@@ -327,16 +448,16 @@ mod tests {
                 leaving.send(()).unwrap();
                 let _ = exiting.recv();
             });
-            service.calls.0.lock().unwrap().push(Active {
+            service.calls.0.lock().unwrap().active.push(Active {
                 worker,
                 scope: Cancellation::with_budget(Duration::ZERO),
             });
         }
         let reply = service.calls.run(
             &service,
-            HostedCall {
+            ToolCall {
                 id: json!(1),
-                modern: false,
+                version: ReplyVersion::Legacy,
                 call: Call {
                     args: Vec::new(),
                     projection: Projection::Cli,
@@ -344,9 +465,12 @@ mod tests {
                 },
                 secrets: None,
                 excluded: Default::default(),
-                declared_use: crate::command::DeclaredUse::Academic,
-                scope: Cancellation::with_budget(DEADLOCK_GUARD),
+                declared_use: Some(crate::command::DeclaredUse::Academic),
+                scope: Some(Cancellation::with_budget(machine_wait(DEADLOCK_GUARD))),
+                account: None,
+                confirmation: None,
             },
+            None,
         );
         assert_eq!(
             reply.pointer("/error/code"),
@@ -360,14 +484,14 @@ mod tests {
         });
         drop(releases);
         for _ in 0..MAX_CONNECTIONS {
-            observed.recv_timeout(DEADLOCK_GUARD).unwrap();
+            observed.recv_timeout(machine_wait(DEADLOCK_GUARD)).unwrap();
         }
         assert!(
             finish.try_recv().is_err(),
             "shutdown must own workers still held before actual exit"
         );
         drop(exits);
-        finish.recv_timeout(DEADLOCK_GUARD).unwrap();
+        finish.recv_timeout(machine_wait(DEADLOCK_GUARD)).unwrap();
         cleanup.join().unwrap();
     }
 }

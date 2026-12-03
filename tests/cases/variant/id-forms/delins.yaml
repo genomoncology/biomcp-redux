@@ -26,9 +26,10 @@
       "exit": 4,
       "expect": {
         "/status": "failed",
+        "/result/population/state": "unavailable",
+        "/result/population/reason": "no-join-id",
         "": {
           "omits": [
-            "result",
             "next"
           ]
         }
@@ -97,7 +98,9 @@
         "--query",
         "7-55174774-AATTAAGAGAAGCAACATC-T",
         "--source",
-        "myvariant"
+        "myvariant",
+        "--build",
+        "GRCh37"
       ],
       "expect": {
         "/result/source_query": "7-55174774-AATTAAGAGAAGCAACATC-T",

@@ -1,14 +1,40 @@
 use crate::{Ctx, Outcome, status};
-use biodata::Pmcid;
+use biodata::{Pmcid, Text};
 use biomcp_adapters::pmc_oa;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::ArticleInput;
 use biomcp_types::{
-    ArticleResolution, ArticleSupplement, ArticleText, FullText, Reason, Request, Section, Source,
-    StepKind, Supplements,
+    Article, ArticleResolution, ArticleSupplement, ArticleText, Capped, FullText, Reason, Request,
+    Section, Source, StepKind, Supplements,
 };
 type Identity = (Pmcid, Option<biodata::Pmid>);
 type Content = Result<Option<(FullText, Supplements)>, Reason>;
+
+/// A PubMed article without a PMC link has no open copy through this reader.
+pub(super) fn without_copy(card: &Article<Capped<Text>>) -> Section<FullText> {
+    if card.pmid.is_some() && card.book_title.is_none() && card.bookshelf_url.is_none() {
+        Section::unavailable(Source::PmcOa, Reason::NotOpen)
+    } else {
+        Section::NotApplicable
+    }
+}
+
+/// Carry a reader's known result over to the abstract without another PMC read.
+pub(in crate::article) fn mark_not_open(out: &mut Outcome) {
+    if let biomcp_types::ReplyData::ArticleCards {
+        body: Some(cards), ..
+    } = &mut out.body
+    {
+        for sections in cards
+            .items
+            .iter_mut()
+            .filter_map(|item| item.sections.as_mut())
+        {
+            sections.fulltext = Some(Section::unavailable(Source::PmcOa, Reason::NotOpen));
+        }
+    }
+}
+
 /// Load one document for both sections, preserving a single source request sequence.
 pub(super) fn run<'a>(
     cx: &Ctx<'a>,
@@ -43,8 +69,8 @@ pub(super) fn run<'a>(
         let identity = (id, card.pmid);
         if !loaded.iter().any(|(found, _)| *found == identity) {
             let result = pmc_oa::read(&leg, id, card.pmid).map(|mapped| {
-                out.dropped |= mapped.refusals == biomcp_adapters::Refusal::Refused;
                 out.problems.extend(mapped.problems);
+                out.dropped |= mapped.refusals == biomcp_adapters::Refusal::Refused;
                 mapped.value
             });
             if let Err(e) = result {
@@ -60,7 +86,7 @@ pub(super) fn run<'a>(
         let Some((_, data)) = loaded.iter().find(|(found, _)| *found == identity) else {
             continue;
         };
-        if data.is_err() || matches!(data, Ok(None)) {
+        if data.is_err() {
             item.status = crate::status::item_status(true, false, true);
         }
         if fulltext && sections.fulltext.is_none() {
@@ -78,22 +104,48 @@ pub(super) fn run<'a>(
     }
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
     let source = status::source(Source::PmcOa, leg.finish(), error);
-    if !loaded.is_empty() {
-        if source.state == biomcp_types::SourceState::Stale {
-            for item in &mut cards.items {
-                if item.sections.as_ref().is_some_and(|s| {
-                    matches!(s.fulltext, Some(Section::Data { .. }))
-                        || matches!(s.supplements, Some(Section::Data { .. }))
-                }) {
-                    item.status = crate::status::item_status(true, false, true);
-                }
-            }
-        }
+    if let Some(source) = observe(source, &loaded, &mut cards.items, fulltext) {
         out.sources.push(source);
     }
     let state = status::status(cards.items.iter().map(|i| i.status));
     status::get(out, [state].into_iter());
 }
+fn observe(
+    mut source: biomcp_types::SourceOutcome,
+    loaded: &[(Identity, Content)],
+    items: &mut [biomcp_types::ArticleCardItem],
+    fulltext: bool,
+) -> Option<biomcp_types::SourceOutcome> {
+    let found_no_copy = loaded.iter().any(|(_, data)| matches!(data, Ok(None)))
+        || (fulltext
+            && items.iter().any(|item| {
+                matches!(
+                    item.sections.as_ref().and_then(|s| s.fulltext.as_ref()),
+                    Some(Section::Unavailable {
+                        reason: Reason::NotOpen,
+                        ..
+                    })
+                )
+            }));
+    if found_no_copy {
+        pmc_oa::no_open_copy(
+            &mut source,
+            loaded.iter().all(|(_, data)| matches!(data, Ok(None))),
+        );
+    }
+    if source.state == biomcp_types::SourceState::Stale {
+        for item in items {
+            if item.sections.as_ref().is_some_and(|s| {
+                matches!(s.fulltext, Some(Section::Data { .. }))
+                    || matches!(s.supplements, Some(Section::Data { .. }))
+            }) {
+                item.status = crate::status::item_status(true, false, true);
+            }
+        }
+    }
+    (!loaded.is_empty() || found_no_copy).then_some(source)
+}
+
 fn content(result: Result<Option<pmc_oa::Document>, RequestError>) -> Content {
     result
         .map(|doc| {
@@ -101,6 +153,7 @@ fn content(result: Result<Option<pmc_oa::Document>, RequestError>) -> Content {
                 let text = outline(&doc);
                 let files = Supplements {
                     license: doc.license,
+                    license_terms: terms(&doc),
                     files: doc.supplements.into_iter().map(|v| v.file).collect(),
                 };
                 (text, files)
@@ -143,9 +196,17 @@ fn supplement_next(
         ));
     }
 }
+/// Plain terms only for a code that names its license; see `Document::license_stated`.
+fn terms(document: &pmc_oa::Document) -> Option<biodata::Text> {
+    document
+        .license_stated
+        .then(|| biomcp_types::license_terms(document.license))
+        .flatten()
+}
 pub(crate) fn outline(document: &pmc_oa::Document) -> FullText {
     FullText {
         license: document.license,
+        license_terms: terms(document),
         processing_version: document.version,
         manuscript: document.manuscript,
         parts: document.body.parts.iter().map(|p| p.meta.clone()).collect(),

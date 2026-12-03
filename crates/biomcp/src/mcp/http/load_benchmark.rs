@@ -1,5 +1,6 @@
 use super::{Calls, Service};
 use crate::{command, grammar::Globals};
+use biomcp_test_support::wait::machine_wait;
 use serde_json::{Value, json};
 use std::{
     io::{self, Read, Write},
@@ -113,6 +114,7 @@ fn load_service(directory: &Path) -> Result<LoadService, Box<dyn std::error::Err
         calls: Calls::default(),
         connections: super::super::admission::Slots::new(ADMITTED),
         max_calls: ADMITTED,
+        queue_wait: std::time::Duration::ZERO,
         max_connections: ADMITTED,
         address,
         hosts: Vec::new(),
@@ -121,6 +123,7 @@ fn load_service(directory: &Path) -> Result<LoadService, Box<dyn std::error::Err
         settings: Arc::new(Ok(None)),
         fetch: Ok(Arc::new(fetch)),
         recovery: None,
+        local_key: None,
     });
     Ok((listener, service, writers))
 }
@@ -349,7 +352,7 @@ fn publish(service: &Service, fetch: &biomcp_fetch::Fetch) -> io::Result<u64> {
 }
 fn request(address: SocketAddr, body: Option<&str>) -> io::Result<(u16, Value)> {
     let mut socket = TcpStream::connect(address)?;
-    socket.set_read_timeout(Some(Duration::from_secs(30)))?;
+    socket.set_read_timeout(Some(machine_wait(Duration::from_secs(30))))?;
     let (method, path) = if body.is_some() {
         ("POST", "/mcp")
     } else {

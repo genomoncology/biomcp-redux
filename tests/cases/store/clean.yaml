@@ -9,7 +9,7 @@
         "clean"
       ],
       "expect": {
-        "/schema": "biomcp.store-clean/4",
+        "/schema": "biomcp.store-clean/5",
         "/status": "complete",
         "/result/replies": 0,
         "/result/pools": 0,
@@ -37,5 +37,5 @@
       "max_bytes": 394
     }
   ],
-  "verified": "Help limits are refreshed by scripts/refresh_help_cases.py from complete offline CLI stdout."
+  "verified": "scripts/refresh_help_cases.py reports complete offline CLI stdout sizes for review."
 }

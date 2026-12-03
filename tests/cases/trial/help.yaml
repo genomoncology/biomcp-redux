@@ -4,8 +4,16 @@
   "steps": [
     {
       "expect": {
+        "/result/commands/0/arguments/*/description": {
+          "includes_all_of": [
+            "Source phase.\nClinicalTrials.gov: 1–4, early-1, not-applicable, 1/2, 2/3 or PHASE3-style labels. 1–3 include combined phases. NCI: NA, 0, I, I_II, II, II_III, III, IV. Value form: string; example: --phase 3.",
+            "Exact condition.\nClinicalTrials.gov matches registered condition phrases case-sensitively. Support is partial. Value form: boolean; example: --exact-condition."
+          ]
+        },
         "/result/commands/0/arguments/*/name": [
+          "--acronym",
           "--age",
+          "--arms-for",
           "--biomarker-code",
           "--biomarker-use",
           "--condition",
@@ -26,24 +34,28 @@
           "--limit",
           "--lon",
           "--next-page",
+          "--official-title",
           "--offset",
           "--phase",
           "query",
           "--sex",
+          "--site-count",
           "--source",
           "--sponsor",
+          "--sponsor-role",
           "--sponsor-type",
           "--status",
           "--study-type",
           "--updated-since",
           "--updated-until",
-          "--variant"
+          "--variant",
+          "--why-stopped"
         ],
         "/result/commands/0/examples": {
           "count": 1
         }
       },
-      "max_bytes": 13163,
+      "max_bytes": 11486,
       "run": [
         "help",
         "search",
@@ -53,12 +65,17 @@
     {
       "expect": {
         "/result/commands/0/arguments/*/name": [
+          "--distance",
           "input",
+          "--lat",
           "--limit",
+          "--lon",
           "--offset",
           "--pool",
           "--section",
-          "--source"
+          "--source",
+          "--state",
+          "--status"
         ],
         "/result/commands/0/examples": {
           "count": 1
@@ -68,6 +85,8 @@
           "eligibility",
           "outcomes",
           "results",
+          "flow",
+          "baseline",
           "arms",
           "locations",
           "contacts",
@@ -76,9 +95,12 @@
           "all",
           "diseases",
           "summary"
-        ]
+        ],
+        "/result/commands/0/arguments/*/description": {
+          "includes": "Optional intact source sections. Default cards only; diseases… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section outcomes."
+        }
       },
-      "max_bytes": 3927,
+      "max_bytes": 4346,
       "run": [
         "help",
         "get",
@@ -89,15 +111,18 @@
       "expect": {
         "/result/commands/0/arguments/*/name": [
           "file",
+          "--find",
           "input",
+          "--page-start",
           "--replace",
-          "--save"
+          "--save",
+          "--section-offset"
         ],
         "/result/commands/0/examples": {
           "count": 1
         }
       },
-      "max_bytes": 1255,
+      "max_bytes": 1278,
       "run": [
         "help",
         "trial",
@@ -106,5 +131,5 @@
     }
   ],
   "story": "Trial help describes source discovery, intact sections and explicit document saves with executable examples.",
-  "verified": "Help limits are refreshed by scripts/refresh_help_cases.py from complete offline CLI stdout."
+  "verified": "scripts/refresh_help_cases.py reports complete offline CLI stdout sizes for review."
 }

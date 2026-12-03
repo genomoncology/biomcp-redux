@@ -1,3 +1,4 @@
+use super::ArticleFilter;
 use super::gene::{QueryInvalid, present};
 use crate::{GeneInput, PartialDate, Text};
 use serde::{Deserialize, Serialize};
@@ -91,6 +92,7 @@ pub enum ArticleType {
 {"required":["drug"]},
 {"required":["author"]},
 {"required":["journal"]},
+{"required":["affiliation"]},
 {"required":["since"]},
 {"required":["until"]},
 {"required":["type"]}])))]
@@ -106,9 +108,15 @@ struct Fields {
     /// Search the typed drug term without resolving its other names.
     #[serde(default, skip_serializing_if = "is_false")]
     exact_term: bool,
-    #[doc = "Exclude preprints.\nPubMed and Europe PMC only: exclude preprints using the source's native filter."]
+    #[doc = "Exclude preprints.\nPubMed and Europe PMC only: exclude preprints using the source's own filter."]
     #[serde(default, skip_serializing_if = "is_false")]
     no_preprints: bool,
+    #[doc = "Skip the open-access lookup.\nDo not ask NCBI which rows are in PubMed Central's open-access subset."]
+    #[serde(default, skip_serializing_if = "is_false")]
+    no_access_lookup: bool,
+    #[doc = "Read licences from Europe PMC.\nAlso ask Europe PMC for each row's licence and open-access flag; slow, often several seconds."]
+    #[serde(default, skip_serializing_if = "is_false")]
+    license_lookup: bool,
     #[doc = "Retraction filter.\nInclude retracted papers by default. Exclusion is supported only by PubMed and Europe PMC."]
     #[serde(default, skip_serializing_if = "is_include")]
     #[cfg_attr(feature = "schema",
@@ -188,6 +196,15 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     journal: Option<Text>,
+    #[doc = "PubMed/Europe PMC affiliation words.\nPubMed and Europe PMC only: author affiliation words, such as an institution, sent to the \
+        source's affiliation field as one phrase."]
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
+    affiliation: Option<Text>,
     #[doc = "First publication date.\nPubMed, Europe PMC and Semantic Scholar only: inclusive lower publication-date \
         bound; PubMed matches electronic or print date."]
     #[serde(
@@ -277,7 +294,13 @@ impl TryFrom<Fields> for ArticleSearch {
             return Err(QueryInvalid::new(&["source"]));
         }
         if [
-            &v.text, &v.variant, &v.disease, &v.drug, &v.author, &v.journal,
+            &v.text,
+            &v.variant,
+            &v.disease,
+            &v.drug,
+            &v.author,
+            &v.journal,
+            &v.affiliation,
         ]
         .iter()
         .all(|v| v.is_none())
@@ -287,8 +310,17 @@ impl TryFrom<Fields> for ArticleSearch {
             && v.kind.is_none()
         {
             return Err(QueryInvalid::new(&[
-                "text", "variant", "disease", "drug", "author", "journal", "gene", "since",
-                "until", "type",
+                "text",
+                "variant",
+                "disease",
+                "drug",
+                "author",
+                "journal",
+                "affiliation",
+                "gene",
+                "since",
+                "until",
+                "type",
             ]));
         }
         if v.since.zip(v.until).is_some_and(|(since, until)| {
@@ -336,6 +368,10 @@ impl ArticleSearch {
     pub fn journal(&self) -> Option<&Text> {
         self.0.journal.as_ref()
     }
+    /// Author affiliation filter.
+    pub fn affiliation(&self) -> Option<&Text> {
+        self.0.affiliation.as_ref()
+    }
     /// Inclusive date bounds, preserving precision.
     pub fn dates(&self) -> (Option<PartialDate>, Option<PartialDate>) {
         (self.0.since, self.0.until)
@@ -357,6 +393,20 @@ impl ArticleSearch {
     /// Whether drug-name expansion is disabled.
     pub fn exact_term(&self) -> bool {
         self.0.exact_term
+    }
+    /// Whether pages skip the NCBI open-access lookup.
+    pub fn no_access_lookup(&self) -> bool {
+        self.0.no_access_lookup
+    }
+    /// Whether pages also ask Europe PMC for licences.
+    pub fn license_lookup(&self) -> bool {
+        self.0.license_lookup
+    }
+    /// The same search without the NCBI open-access lookup.
+    pub fn without_access_lookup(&self) -> Self {
+        let mut value = self.clone();
+        value.0.no_access_lookup = true;
+        value
     }
     /// Resolve a whole drug selector, or the whole positional term.
     pub fn drug_name_input(&self) -> Option<&Text> {
@@ -413,19 +463,24 @@ impl ArticleSearch {
         v.0.limit = limit();
         v
     }
-}
-
-impl ArticleSearch {
     /// Start a PubMed search for one source-stated gene.
     pub fn for_gene(gene: GeneInput) -> Self {
+        Self::for_term(Some(gene), None)
+    }
+    /// Start a LitSense search with the caller's original text.
+    pub fn for_sentence(text: Text) -> Self {
+        Self::for_term(None, Some(text)).with_source(ArticleSource::Litsense)
+    }
+    fn for_term(gene: Option<GeneInput>, text: Option<Text>) -> Self {
         Self(Fields {
-            gene: Some(gene),
-            text: None,
+            gene,
+            text,
             variant: None,
             disease: None,
             drug: None,
             author: None,
             journal: None,
+            affiliation: None,
             since: None,
             until: None,
             kind: None,
@@ -437,6 +492,8 @@ impl ArticleSearch {
             open_access: false,
             exact_term: false,
             no_preprints: false,
+            no_access_lookup: false,
+            license_lookup: false,
             retracted: RetractionFilter::default(),
         })
     }
@@ -520,42 +577,6 @@ impl ArticleSearch {
         value.0.source = Box::new([ArticleSource::Pubmed, ArticleSource::Litvar]);
         value
     }
-}
-
-biodata::wire_enum! {
-    /// Source capability selectors checked before any lookup or transport request.
-    ArticleFilter {
-        /// Free text.
-        Text => "TEXT",
-        /// Gene selector.
-        Gene => "--gene",
-        /// Variant selector.
-        Variant => "--variant",
-        /// Disease selector.
-        Disease => "--disease",
-        /// Drug selector.
-        Drug => "--drug",
-        /// Author selector.
-        Author => "--author",
-        /// Journal selector.
-        Journal => "--journal",
-        /// Lower publication date bound.
-        Since => "--since",
-        /// Upper publication date bound.
-        Until => "--until",
-        /// Publication type selector.
-        Type => "--type",
-        /// Native date ordering.
-        DateSort => "--sort date",
-        /// Native open-access selector.
-        OpenAccess => "--open-access",
-        /// Native preprint exclusion.
-        NoPreprints => "--no-preprints",
-        /// Native retraction exclusion.
-        ExcludeRetracted => "--exclude-retracted",
-    }
-}
-impl ArticleSearch {
     /// Whether any named unsupported capability is requested.
     pub fn rejects(&self, filters: &[ArticleFilter]) -> Option<ArticleFilter> {
         filters.iter().copied().find(|filter| match filter {
@@ -569,6 +590,7 @@ impl ArticleSearch {
             ArticleFilter::Drug => self.0.drug.is_some(),
             ArticleFilter::Author => self.0.author.is_some(),
             ArticleFilter::Journal => self.0.journal.is_some(),
+            ArticleFilter::Affiliation => self.0.affiliation.is_some(),
             ArticleFilter::Since => self.0.since.is_some(),
             ArticleFilter::Until => self.0.until.is_some(),
             ArticleFilter::Type => self.0.kind.is_some(),

@@ -1,4 +1,4 @@
-//! Render the real synthetic span replies through both public text surfaces.
+//! The real synthetic span replies carry their coordinate note on the CLI and in default MCP data.
 use super::launch::Environment;
 use serde_json::{Value, json};
 
@@ -35,38 +35,35 @@ pub(super) fn check(env: &Environment, args: &[&str], first: &Value) -> Result<(
         )],
     )?;
     let reply = messages.first().ok_or("missing protein MCP reply")?;
-    let structured = reply
-        .pointer("/result/structuredContent")
+    let result = reply.get("result").ok_or("missing protein MCP result")?;
+    if result.pointer("/content/0/type") != Some(&json!("text"))
+        || result
+            .pointer("/content/0/text")
+            .and_then(Value::as_str)
+            .is_none()
+    {
+        return Err("default protein MCP reply lacks a text block".into());
+    }
+    super::mcp::one_value(result)?;
+    let structured = result
+        .get("structuredContent")
         .ok_or("protein structured reply")?;
     if structured.pointer(&format!("{pointer}/start/min")) != Some(&json!(start))
         || structured.pointer(&format!("{pointer}/end/min")) != Some(&json!(end))
     {
         return Err(format!("MCP numeric span changed: {reply}"));
     }
-    let blocks = reply
-        .pointer("/result/content")
-        .and_then(Value::as_array)
-        .ok_or("protein MCP text")?;
-    let first_text = blocks
-        .first()
-        .and_then(|v| v.get("text"))
-        .and_then(Value::as_str)
-        .ok_or("MCP JSON text")?;
-    let parsed: Value = serde_json::from_str(first_text).map_err(|e| e.to_string())?;
-    if &parsed != structured {
-        return Err("coordinate guidance changed the MCP JSON text contract".into());
-    }
-    let text = blocks
-        .iter()
-        .filter_map(|v| v.get("text").and_then(Value::as_str))
-        .collect::<Vec<_>>()
-        .join("\n");
-    guidance(&text)
+    guidance(
+        structured
+            .pointer("/result/coordinate_note")
+            .and_then(Value::as_str)
+            .ok_or_else(|| format!("protein MCP reply lacks its coordinate note: {reply}"))?,
+    )
 }
 
 fn guidance(text: &str) -> Result<(), String> {
     for expected in [
-        "Zero-based interbase",
+        "zero-based interbase",
         "half-open [start, end)",
         "one-based inclusive",
         "--position selector remains one-based",

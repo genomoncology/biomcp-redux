@@ -25,6 +25,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     key: KeyUse::None,
     quota: &quotas::PMC_OA,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 const LIST: Endpoint = SPEC.get("/").fresh(Freshness::Days(1));
 const FILE: Endpoint = SPEC.get("/").octet_stream().fresh(Freshness::Days(7));
@@ -35,6 +36,9 @@ pub struct Document {
     pub url: biodata::Text,
     /// License owned by the JSON metadata record.
     pub license: License,
+    /// Whether the record's code names `license` exactly, or names no known open
+    /// license; a code read from its words alone does not, so it gets no plain terms.
+    pub license_stated: bool,
     /// Highest numeric processing version, not publication chronology.
     pub version: Option<u32>,
     /// Author manuscript flag from metadata.
@@ -68,15 +72,10 @@ pub fn read(
         record: crate::mapped::record(id),
         list: Vec::new(),
     };
-    let license_code = problems.required_field("license", record.license_code);
-    let Some(license_code) = license_code else {
-        return Ok(crate::Mapped {
-            refusals: crate::Refusal::Refused,
-            value: None,
-            problems: problems.list,
-        });
-    };
-    permitted(leg, Source::PmcOa, license(&license_code))?;
+    let code = license_code(&record)?;
+    let license = license(code);
+    let license_stated = stated(code);
+    permitted(leg, Source::PmcOa, license)?;
     let loc =
         location::Location::checked(&record.xml_url, &directory).map_err(|_| invalid_reply)?;
     if !loc.path.ends_with(".xml") {
@@ -95,7 +94,8 @@ pub fn read(
         value: Some(Document {
             url,
             supplements,
-            license: license(&license_code),
+            license,
+            license_stated,
             version: Some(version),
             manuscript,
             problems: problems.list.clone(),
@@ -104,6 +104,16 @@ pub fn read(
         problems: Vec::new(),
     })
 }
+/// State the full-text collection's scope when an article has no open copy.
+pub fn no_open_copy(source: &mut biomcp_types::SourceOutcome, only: bool) {
+    if only && source.state == biomcp_types::SourceState::Ok {
+        source.set_status(biomcp_types::SourceStatus::Skipped(Some(
+            biomcp_types::Reason::NotOpen,
+        )));
+    }
+    source.guide("PMC Open Access serves full text for articles in its open-access collection. No open copy was found for the requested article.");
+}
+
 /// Read only the record-owned license; never fetch the article body.
 pub fn record_license(
     leg: &Leg<'_>,
@@ -113,10 +123,23 @@ pub fn record_license(
     let Some((_, record)) = metadata(leg, id, pmid)? else {
         return Ok(None);
     };
-    Ok(record
+    Ok(Some(license(license_code(&record)?)))
+}
+fn license_code(record: &raw::Record) -> Result<&str, RequestError> {
+    record
         .license_code
-        .and_then(crate::raw::Field::value)
-        .map(|code| license(&code)))
+        .as_deref()
+        .filter(|code| !code.trim().is_empty())
+        .ok_or_else(|| {
+            biomcp_fetch::SourceError {
+                source: Source::PmcOa,
+                reason: biomcp_types::Reason::NotStated,
+                status: None,
+                tls_cause: None,
+                retry_after: None,
+            }
+            .into()
+        })
 }
 fn metadata(
     leg: &Leg<'_>,
@@ -158,8 +181,16 @@ fn metadata(
     Ok(Some((version, record)))
 }
 pub(crate) fn license(value: &str) -> License {
+    exact(value)
+        .unwrap_or_else(|| stated_restriction(&value.to_ascii_uppercase().replace('-', " ")))
+}
+/// A code that names its license exactly, or that names no known open license.
+pub(crate) fn stated(value: &str) -> bool {
+    exact(value).is_some() || license(value) == License::Other
+}
+fn exact(value: &str) -> Option<License> {
     let text = value.to_ascii_uppercase().replace('-', " ");
-    match text.as_str() {
+    Some(match text.as_str() {
         "CC BY" => License::CcBy,
         "CC BY NC" => License::CcByNc,
         "CC BY SA" => License::CcBySa,
@@ -169,8 +200,8 @@ pub(crate) fn license(value: &str) -> License {
         "CC0" => License::Cc0,
         "PUBLIC DOMAIN" => License::PublicDomain,
         "TDM" => License::Tdm,
-        _ => stated_restriction(&text),
-    }
+        _ => return None,
+    })
 }
 /// A version, URL or compact spelling must not hide a stated restriction, because
 /// abstracts are withheld only for the restrictions named here. Permissive spellings

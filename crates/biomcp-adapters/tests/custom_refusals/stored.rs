@@ -1,5 +1,6 @@
 use super::{Check, Refusal, replay::replay};
 use biomcp_adapters::{gtr, maude, pubmed};
+use biomcp_test_support::wait::machine_wait;
 use serde_json::{Value, json};
 use std::time::Duration;
 
@@ -28,7 +29,10 @@ fn stored_gtr_relations_distinguish_declined_identity_and_optional_values() -> C
         })?;
         assert!(changed, "GTR native relation report fixture missing");
         gtr::sync(&fetch)?;
-        let leg = fetch.leg(&gtr::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &gtr::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let query: biomcp_types::DiagnosticGet =
             serde_json::from_value(json!({"id":"GTR000006692.3","source":"gtr"}))?;
         let biomcp_types::DiagnosticId::Gtr(id) = query.id() else {
@@ -77,8 +81,11 @@ fn citation_indexing_refusals_preserve_the_article() -> Check {
             }
         })?;
         assert!(changed, "PubMed native citation fixture missing");
-        let leg = fetch.leg(&pubmed::SPEC, fetch.deadline(Duration::from_secs(20)));
-        let (rows, _) = pubmed::fetch_articles(&leg, &["28944238".parse()?], None)?;
+        let leg = fetch.leg(
+            &pubmed::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
+        let rows = pubmed::fetch_articles(&leg, &["28944238".parse()?], None)?.articles;
         let row = rows.first().ok_or("citation absent")?;
         assert_eq!(
             row.refusals, expected,
@@ -110,7 +117,10 @@ fn device_report_refusals_preserve_native_positions_and_optional_values() -> Che
             }
         })?;
         assert!(changed, "MAUDE native report fixture missing");
-        let leg = fetch.leg(&maude::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &maude::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let query = serde_json::from_value(json!({"id":"160","source":"maude"}))?;
         let row = maude::get(&leg, &query)?.ok_or("device report absent")?;
         assert_eq!(row.refusals, expected, "MAUDE lost examined device refusal");

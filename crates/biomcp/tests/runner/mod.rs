@@ -2,6 +2,7 @@ mod argument_recovery;
 mod corporate;
 mod credential_containment;
 mod drug_identity;
+mod drug_name_load;
 mod enum_case;
 mod key_reload;
 mod local_files;
@@ -15,6 +16,7 @@ mod article_save_reply;
 mod assertions;
 mod author_pools;
 pub(super) mod case_main;
+mod status_words;
 tool_only! { pub(super) mod cell_line; }
 tool_only! { mod disease_mydisease; }
 tool_only! { mod disease_ols; }
@@ -22,6 +24,7 @@ tool_only! { mod disease_seer; }
 mod execution;
 mod faers_names;
 mod faers_search;
+mod fields_sweep;
 mod native_fields;
 #[path = "../support/pool_contracts.rs"]
 mod pool_contract;
@@ -31,7 +34,6 @@ tool_only! { pub(super) mod tools_api; }
 tool_only! { pub(super) mod proof_requirements; }
 mod features;
 use crate::runner::transcript::trial as transcript_trial;
-use execution::run_step;
 mod alphagenome;
 mod alphagenome_tls;
 mod bundle_pinned;
@@ -40,8 +42,10 @@ mod bundle_sync;
 mod bundle_wait;
 mod cache_admission;
 mod cache_contention;
+mod call_queue;
 mod capture;
 mod citation_values;
+mod cli_errors;
 mod clinpgx;
 mod configuration;
 mod cpic;
@@ -50,6 +54,7 @@ mod diagnostic_cdx;
 mod diagnostic_retirements;
 mod diagnostic_who;
 mod disease_monarch;
+mod disease_next;
 mod drug_approvals;
 mod drug_civic;
 mod drug_civic_fixtures;
@@ -61,6 +66,7 @@ mod gene_names;
 mod held_proxy;
 mod help_contract;
 mod hgnc_sync;
+mod hosted_cancel;
 mod hosted_deadline;
 mod hosted_pacing;
 mod housekeeping;
@@ -78,6 +84,7 @@ mod mcp;
 mod mcp_boundaries;
 mod mcp_hosted;
 mod nci;
+mod offset_walks;
 mod recurrence;
 mod remote_tools;
 mod replay;
@@ -87,15 +94,18 @@ mod source_pacing;
 mod source_status;
 tool_only! { mod negative_cases; }
 use biomcp_test_support::network_stub;
+mod first_read;
 mod normalization;
 mod oncokb;
 mod oncokb_context;
+mod orphadata_sync;
 mod output_stream;
 mod pathway_budgets;
 mod pathway_commands;
 mod pathway_get_pages;
 mod pathway_sections;
 mod pdf;
+mod pdf_child;
 mod pgx_retirements;
 mod phenotype;
 mod process;
@@ -109,15 +119,19 @@ mod publication;
 mod reply_comparison;
 mod research;
 mod response_cases;
+mod revision_continuity;
 mod schema;
 mod skill;
 tool_only! { mod schema_evolution; }
 mod schema_proof;
 tool_only! { mod semantic_tables; }
 mod cache_errors;
+mod saved_files;
+mod saved_hosted;
 mod snapshot_errors;
 mod source_queries;
 mod source_terms;
+mod source_text;
 mod store_clean;
 mod store_coexistence;
 mod study_catalog;
@@ -134,6 +148,7 @@ mod variant_civic;
 mod variant_hotspots;
 mod variant_population;
 mod wikipathways;
+mod word_next;
 mod word_order;
 
 pub(super) fn output_limit(name: &str) -> Result<usize, String> {
@@ -152,6 +167,8 @@ use std::{fs, path::Path, sync::Arc};
 
 mod case_data;
 use case_data::{Case, Step, collect, read_case};
+mod sequence;
+use sequence::run_sequence;
 
 fn case_name(path: &Path, root: &Path) -> Result<String, String> {
     Ok(path
@@ -221,6 +238,12 @@ fn run_case_owned(
             {
                 return Err("named MCP call requires its own step".into());
             }
+            if (step.hosted || step.http) && step.mcp.is_none() {
+                return Err("a hosted or HTTP step requires mcp".into());
+            }
+            if step.hosted && step.http {
+                return Err("a step is hosted or plain HTTP, not both".into());
+            }
             if step.run.is_none()
                 && step.mcp.is_none()
                 && step.mcp_call.is_none()
@@ -260,17 +283,17 @@ fn run_case_owned(
 }
 
 pub(super) fn protocol_trials() -> Vec<Trial> {
-    let mut trials = Vec::new();
-    trials.extend(argument_recovery::trials());
+    let mut trials = argument_recovery::trials();
     trials.extend(enum_case::trials());
     trials.extend(protocol::trials());
     trials.extend(article_lean::trials());
     trials.extend(article_pools::trials());
     trials.extend(configuration::trials());
+    trials.extend(cli_errors::trials());
     trials.extend(bundle_wait::trials());
     trials.extend(bundle_refresh::trials());
     trials.extend(bundle_sync::trials());
-    trials.push(hgnc_sync::live_trial());
+    trials.extend(hgnc_sync::live_trials());
     trials.extend(source_pacing::trials());
     trials.extend(recurrence::trials());
     trials.extend(replay::trials());
@@ -286,16 +309,7 @@ pub(super) fn protocol_trials() -> Vec<Trial> {
     trials.extend(key_registration::trials());
     trials.extend(pdf::trials());
     trials.push(skill::trial());
-    trials.extend(credential_containment::trials());
-    trials.extend(http::trials());
-    trials.extend(remote_tools::trials());
-    trials.extend(mcp_boundaries::trials());
-    trials.extend(mcp_hosted::trials());
-    trials.extend(request_keys::trials());
-    trials.extend(declared_use::trials());
-    trials.extend(hosted_pacing::trials());
-    trials.extend(hosted_deadline::trials());
-    trials.extend(licensed_cache::trials());
+    transport_trials(&mut trials);
     trials.extend(alphagenome_tls::trials());
     trials.extend(housekeeping::trials());
     trials.extend(clinpgx::trials());
@@ -304,7 +318,7 @@ pub(super) fn protocol_trials() -> Vec<Trial> {
     trials.extend(vaers::trials());
     trials.extend(trial_get::trials());
     trials.extend(trial_results::trials());
-    trials.push(trial_sites::trial());
+    trials.extend(trial_sites::trials());
     trials.extend(retained_source_trials());
     trials.extend(cache_errors::trials());
     trials.extend(variant_assertion_wire::trials());
@@ -321,8 +335,9 @@ pub(super) fn protocol_trials() -> Vec<Trial> {
     trials.extend(pathway_commands::trials());
     trials.extend(gwas_search::trials());
     trials.extend(diagnostic_who::trials());
-    trials.extend([help_contract::trial(), word_order::trial()]);
-    trials.push(wikipathways::trial());
+    trials.extend(help_contract::trials());
+    trials.extend(wikipathways::trials());
+    trials.extend(word_next::trials());
     trials.extend(variant_civic::trials());
     trials.extend(protein_domains::trials());
     trials.extend(faers_get::trials());
@@ -337,9 +352,22 @@ pub(super) fn protocol_trials() -> Vec<Trial> {
     trials.extend(drug_approvals::trials());
     trials.extend(nci::trials());
     trials.extend(drug_civic::trials());
-    trials.push(citation_values::trial());
+    trials.extend(std::iter::once(citation_values::trial()).chain(fields_sweep::trials()));
     trials.extend(transcript_trials());
     trials
+}
+
+fn transport_trials(trials: &mut Vec<Trial>) {
+    trials.extend(credential_containment::trials());
+    trials.extend(http::trials());
+    trials.extend(remote_tools::trials());
+    trials.extend(mcp_boundaries::trials());
+    trials.extend(mcp_hosted::trials());
+    trials.extend(request_keys::trials());
+    trials.extend(declared_use::trials());
+    trials.extend(hosted_pacing::trials());
+    trials.extend(hosted_deadline::trials());
+    trials.extend(licensed_cache::trials());
 }
 
 fn retained_source_trials() -> Vec<Trial> {
@@ -347,20 +375,31 @@ fn retained_source_trials() -> Vec<Trial> {
     trials.extend(trial_binding::trials());
     trials.extend(author_pools::trials());
     trials.extend(faers_names::trials());
+    trials.extend(drug_name_load::trials());
     trials.extend(protein_sections::trials());
     trials.push(protein_commands::refused_pool_trial());
+    trials.extend(orphadata_sync::trials());
+    trials.extend(revision_continuity::trials());
+    trials.extend(disease_next::trials());
+    trials.extend(first_read::trials());
+    trials.extend(source_text::trials());
+    trials.extend(offset_walks::trials());
     trials
 }
 
-fn transcript_trials() -> [Trial; 2] {
-    [
+fn transcript_trials() -> Vec<Trial> {
+    let mut trials = call_queue::trials();
+    trials.extend(hosted_cancel::trials());
+    trials.extend(pdf_child::trials());
+    trials.extend([
         transcript_trial(pool_contract::ARTICLE_SAVES.0, || {
             article_save::check().map_err(Into::into)
         }),
         transcript_trial("mcp-parity/ping-passes-held-provider-call", || {
             held_proxy::check().map_err(Into::into)
         }),
-    ]
+    ]);
+    trials
 }
 
 fn load_floors(case: &mut Case, path: &Path) -> Result<(), String> {
@@ -410,118 +449,6 @@ fn action(previous: &Value, kind: &str) -> Result<Vec<String>, String> {
         })
         .collect()
 }
-fn run_sequence(
-    step: &Step,
-    environment: &launch::Environment,
-    expectations: &assertions::Expectations<'_>,
-    registry: &schema::Registry,
-    replay: Option<&Path>,
-    previous: Option<&Value>,
-    previous_step: Option<&Step>,
-) -> Result<Value, String> {
-    let paired = assertions::markdown_pair(step, previous_step, previous)?;
-    run_sequence_with(step, expectations, previous, |current, expectations| {
-        run_step(current, environment, expectations, registry, replay, paired)
-    })
-}
-
-fn follow_step(current: &mut Step, previous: &Value, kind: &str) -> Result<(), String> {
-    let next = continuation(previous, kind)?;
-    if let Some(name) = next.get("name").and_then(Value::as_str) {
-        current.run = None;
-        current.mcp_call = Some(case_data::McpCall {
-            name: name.to_owned(),
-            arguments: next
-                .get("arguments")
-                .ok_or("typed follow arguments")?
-                .clone(),
-        });
-    } else {
-        current.run = Some(action(previous, kind)?);
-        current.mcp_call = None;
-    }
-    current.mcp = None;
-    Ok(())
-}
-
-fn run_sequence_with(
-    step: &Step,
-    expectations: &assertions::Expectations<'_>,
-    previous: Option<&Value>,
-    mut execute: impl FnMut(&Step, &assertions::Expectations<'_>) -> Result<Value, String>,
-) -> Result<Value, String> {
-    let mut current = step.clone();
-    if let Some(kind) = &step.follow {
-        follow_step(
-            &mut current,
-            previous.ok_or("follow requires previous output")?,
-            kind,
-        )?;
-    }
-    let Some(walk) = &step.walk else {
-        return execute(&current, expectations);
-    };
-    if walk.max_pages == 0 || walk.max_pages > 1000 {
-        return Err("walk requires a bounded page count".into());
-    }
-    let mut actions = std::collections::BTreeSet::new();
-    let mut offsets = std::collections::BTreeSet::new();
-    let mut items = Vec::new();
-    let mut aggregate = None;
-    for _ in 0..walk.max_pages {
-        if !actions.insert(current.run.clone().ok_or("walk requires run")?) {
-            return Err("walk repeated action".into());
-        }
-        let value = execute(&current, &Vec::new())?;
-        let offset = value
-            .pointer("/page/offset")
-            .and_then(Value::as_u64)
-            .ok_or("walk requires page offset")?;
-        if !offsets.insert(offset) {
-            return Err("walk repeated offset".into());
-        }
-        items.extend(
-            value
-                .pointer(&walk.items)
-                .and_then(Value::as_array)
-                .ok_or("walk items must select an array")?
-                .iter()
-                .cloned(),
-        );
-        if aggregate.is_none() {
-            aggregate = Some(value.clone());
-        }
-        let next = action(&value, "page");
-        if let Ok(args) = next {
-            current.run = Some(args);
-            current.mcp = None;
-        } else {
-            let mut result = aggregate.ok_or("walk empty")?;
-            *result
-                .pointer_mut(&walk.items)
-                .ok_or("walk missing aggregate pointer")? = Value::Array(items);
-            let next = value
-                .get("next")
-                .cloned()
-                .unwrap_or_else(|| Value::Array(Vec::new()));
-            result
-                .as_object_mut()
-                .ok_or("walk result must be object")?
-                .insert("next".into(), next);
-            let mut checked = step.clone();
-            checked.max_bytes = None;
-            checked.max_tokens = None;
-            assertions::check(
-                &serde_json::to_vec(&result).map_err(|e| e.to_string())?,
-                &checked,
-                expectations,
-            )?;
-            return Ok(result);
-        }
-    }
-    Err("walk exceeded max_pages".into())
-}
-
 mod variant_assertion_wire;
 mod variant_assertions;
 
@@ -550,14 +477,21 @@ use biomcp_test_support::hash as stable_hash;
 
 use biomcp_test_support::recordings as recording_support;
 
-/// A full server keeps the hosted code and leading text, then names its limit.
+/// A full server keeps the hosted code and leading text, names its limit and the
+/// wait this call had, and says in whole seconds when to retry.
 fn capacity_refusal(reply: &serde_json::Value, limit: usize) -> bool {
+    let retry = reply
+        .pointer("/error/data/retry_after_seconds")
+        .and_then(serde_json::Value::as_u64)
+        .filter(|seconds| *seconds > 0);
     reply
         .pointer("/error/message")
         .and_then(serde_json::Value::as_str)
-        .is_some_and(|message| {
+        .zip(retry)
+        .is_some_and(|(message, retry)| {
             message.starts_with("Tool capacity exceeded")
                 && message.contains(&format!("at most {limit} tool calls at once"))
-                && message.contains("Retry this call after")
+                && message.contains(" seconds for a turn")
+                && message.contains(&format!("Retry this call after {retry} seconds"))
         })
 }

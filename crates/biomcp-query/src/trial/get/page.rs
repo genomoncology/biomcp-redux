@@ -3,39 +3,37 @@ mod publications;
 mod results;
 mod sites;
 use super::Snapshot;
-use crate::Outcome;
+use crate::{Outcome, TrialArmProjection};
 use biodata::{NctId, Text};
-
 use biomcp_fetch::{CacheError, RequestError};
 use biomcp_types::{
-    Request, Section, Source, SourceRecord, StepKind, TrialArmRecord, TrialCardItem,
-    TrialEligibilityPage, TrialGet, TrialRecords, TrialSection, TrialSections,
+    Request, Section, Source, SourceRecord, StepKind, TrialCardItem, TrialGet, TrialRecords,
+    TrialSection, TrialSections,
 };
 
-pub(super) fn valid(query: &TrialGet, snapshot: &Snapshot) -> bool {
+/// A character offset must fall inside the text; a record offset past the end is an empty page.
+/// The text length an offset is past, when it is past the end of the eligibility text.
+pub(super) fn past_text(query: &TrialGet, snapshot: &Snapshot) -> Option<usize> {
     let d = &snapshot.detail;
-    let total = match query.sections().first() {
-        Some(TrialSection::Eligibility) => d
-            .eligibility
-            .as_ref()
-            .and_then(|e| e.criteria.as_ref())
-            .map_or(0, |s| s.as_str().chars().count()),
-        Some(TrialSection::Outcomes) => d.outcomes.len(),
-        Some(TrialSection::Results) => d.results.len(),
-        Some(TrialSection::Arms) => d.arms.len() + d.interventions.len(),
-        Some(TrialSection::References) => d.references.len(),
-        Some(TrialSection::Documents) => d.documents.len(),
-        Some(TrialSection::Locations) => d.locations.len(),
-        Some(TrialSection::Contacts) => d.contacts.len() + d.officials.len(),
-        _ => 0,
-    };
-    query.offset() as usize <= total
+    match query.sections().first() {
+        Some(TrialSection::Eligibility) => {
+            let total = d
+                .eligibility
+                .as_ref()
+                .and_then(|e| e.criteria.as_ref())
+                .map_or(0, |s| s.as_str().chars().count());
+            (query.offset() as usize > total).then_some(total)
+        }
+        _ => None,
+    }
 }
 pub(super) fn render(
     query: &TrialGet,
+    input: NctId,
     snapshot: Snapshot,
     pool: Option<Text>,
     out: &mut Outcome,
+    arm_projection: Option<&TrialArmProjection<'_>>,
 ) -> Result<TrialCardItem, RequestError> {
     let requested = |section| {
         query.sections().contains(&section) || query.sections().contains(&TrialSection::All)
@@ -43,10 +41,17 @@ pub(super) fn render(
     let id = snapshot.detail.card.nct_id;
     let mut sections = TrialSections::default();
     if requested(TrialSection::Eligibility) {
-        sections.eligibility = Some(eligibility(query, &snapshot, pool.as_ref(), out));
+        sections.eligibility = Some(eligibility::render(query, &snapshot, pool.as_ref(), out));
     }
     results::render(query, &snapshot, pool.as_ref(), &mut sections, out)?;
-    records_sections(query, &snapshot, pool.as_ref(), &mut sections, out)?;
+    records_sections(
+        query,
+        &snapshot,
+        pool.as_ref(),
+        &mut sections,
+        out,
+        arm_projection,
+    )?;
     sites::render(query, &snapshot, pool.as_ref(), &mut sections, out)?;
     publications::render(query, &snapshot, pool.as_ref(), &mut sections, out)?;
     for section in biomcp_types::TrialSource::Ctgov
@@ -70,7 +75,7 @@ pub(super) fn render(
         }
     }
     Ok(TrialCardItem {
-        input: id,
+        input,
         status: if super::partial(&snapshot) {
             crate::status::item_status(true, false, true)
         } else {
@@ -79,6 +84,8 @@ pub(super) fn render(
         card: Some(biomcp_types::TrialPostedCard {
             protocol: snapshot.detail.card,
             results_first_posted: snapshot.detail.results_first_posted,
+            enrollment: snapshot.detail.enrollment,
+            why_stopped: snapshot.detail.why_stopped,
         }),
         fetched: snapshot.fetched,
         sections: (!query.sections().is_empty()).then_some(sections),
@@ -88,40 +95,8 @@ pub(super) fn render(
             .copied()
             .filter(|s| !requested(*s))
             .collect(),
+        failure: None,
     })
-}
-fn eligibility(
-    query: &TrialGet,
-    snapshot: &Snapshot,
-    pool: Option<&Text>,
-    out: &mut Outcome,
-) -> Section<TrialEligibilityPage> {
-    let id = snapshot.detail.card.nct_id;
-    let Some(e) = snapshot.detail.eligibility.as_ref() else {
-        return Section::Empty {
-            source: Source::ClinicalTrialsGov,
-            record: record(id),
-        };
-    };
-    let text = e.criteria.as_ref().map_or("", |s| s.as_str());
-    let total = text.chars().count() as u32;
-    let (fragment, criterion_continues) = eligibility::fragment(text, query.offset() as usize);
-    let end = query.offset() + fragment.chars().count() as u32;
-    advance(query, id, TrialSection::Eligibility, pool, end, total, out);
-    Section::Data {
-        source: Source::ClinicalTrialsGov,
-        data: TrialEligibilityPage {
-            continuation: continuation(query, id, TrialSection::Eligibility, pool, end, total),
-            minimum_age: e.minimum_age.clone(),
-            maximum_age: e.maximum_age.clone(),
-            sex: e.sex,
-            healthy_volunteers: e.healthy_volunteers,
-            criteria: fragment.into(),
-            criterion_continues,
-            offset: query.offset(),
-            total_characters: total,
-        },
-    }
 }
 pub(in crate::trial) fn records<T: Clone>(
     query: &TrialGet,
@@ -143,14 +118,13 @@ pub(in crate::trial) fn records<T: Clone>(
         bytes += size;
         items.push(item.clone());
     }
-    Ok(TrialRecords {
-        continuation: None,
-        items: items.into(),
-        offset: query.offset(),
-        total: rows.len() as u32,
-    })
+    Ok(TrialRecords::new(
+        query.offset(),
+        rows.len() as u32,
+        items.into(),
+    ))
 }
-fn section<T>(page: TrialRecords<T>, id: NctId) -> Section<TrialRecords<T>> {
+pub(super) fn section<T>(page: TrialRecords<T>, id: NctId) -> Section<TrialRecords<T>> {
     if page.total == 0 {
         Section::Empty {
             source: Source::ClinicalTrialsGov,
@@ -197,6 +171,7 @@ fn records_sections(
     pool: Option<&Text>,
     sections: &mut TrialSections,
     out: &mut Outcome,
+    arm_projection: Option<&TrialArmProjection<'_>>,
 ) -> Result<(), RequestError> {
     let id = snapshot.detail.card.nct_id;
     let requested = |section| {
@@ -218,33 +193,13 @@ fn records_sections(
         sections.outcomes = Some(section(page, id));
     }
     if requested(TrialSection::Arms) {
-        let rows: Vec<_> = snapshot
-            .detail
-            .arms
-            .iter()
-            .cloned()
-            .map(TrialArmRecord::Arm)
-            .chain(
-                snapshot
-                    .detail
-                    .interventions
-                    .iter()
-                    .cloned()
-                    .map(TrialArmRecord::Intervention),
-            )
-            .collect();
-        let mut page = records(query, &rows, 4500, serde_json::to_vec)?;
-        continue_records(&mut page, query, id, TrialSection::Arms, pool);
-        advance(
+        sections.arms = Some(super::arms::render(
             query,
-            id,
-            TrialSection::Arms,
+            snapshot,
             pool,
-            page.offset + page.items.len() as u32,
-            page.total,
             out,
-        );
-        sections.arms = Some(section(page, id));
+            arm_projection,
+        )?);
     }
     Ok(())
 }

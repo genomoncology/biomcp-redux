@@ -1,4 +1,4 @@
-//! Complete checked catalog replacement; reads never synchronize.
+//! Complete checked catalog replacement; reads never refresh a stored catalog.
 mod context;
 mod raw;
 mod resource;
@@ -18,6 +18,8 @@ const CATALOG: Bundle<raw::CatalogRow> = Bundle {
     fresh: Freshness::Days(7),
     row: PhantomData,
 };
+
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&CATALOG];
 
 /// Acquire a native catalog while preserving the last good catalog on refusal.
 /// The second value reports stale serving from the retained active catalog.
@@ -164,6 +166,12 @@ pub fn snapshot(info: &BundleInfo) -> Result<StudySnapshot, RequestError> {
 
 mod rows;
 pub use rows::{mutations, samples};
+mod profiles;
+pub use profiles::{copy_number_profiles, mutation_profiles, structural_variant_profiles};
+mod structural_variants;
+pub use structural_variants::structural_variants;
+mod copy_number;
+pub use copy_number::copy_number;
 mod sections;
 pub use sections::{Records, profiles, sample_lists};
 mod files;

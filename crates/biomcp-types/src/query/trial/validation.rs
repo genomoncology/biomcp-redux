@@ -1,5 +1,5 @@
 use super::{Fields, TrialSearch, TrialSource};
-use crate::{NctId, QueryInvalid};
+use crate::{NctId, QueryInvalid, Text};
 
 impl TryFrom<Fields> for TrialSearch {
     type Error = QueryInvalid;
@@ -15,7 +15,10 @@ impl TryFrom<Fields> for TrialSearch {
             f.id = Some(id);
             f.query = None;
         }
-        if let Some(id) = &f.condition_id {
+        if let Some(id) = &mut f.condition_id {
+            *id = crate::canonical_disease_id(id.as_str())
+                .parse()
+                .map_err(|_| QueryInvalid::new(&["condition_id", "source"]))?;
             if !f.condition.is_empty() {
                 return Err(QueryInvalid::new(&["condition_id", "condition"]));
             }
@@ -26,6 +29,7 @@ impl TryFrom<Fields> for TrialSearch {
                 return Err(QueryInvalid::new(&["condition_id", "source"]));
             }
         }
+        f.phase = f.phase.map(|phase| phase.for_source(f.source));
         validate_source_filters(&f)?;
         validate_biomarker(&f)?;
         validate_alternatives(&f)?;
@@ -44,9 +48,39 @@ impl TryFrom<Fields> for TrialSearch {
         {
             return Err(QueryInvalid::new(&["updated_since", "updated_until"]));
         }
-        validate_location(&f)?;
+        validate_location(&mut f)?;
+        if f.sponsor_role.is_some() && f.sponsor.is_none() {
+            // Name the missing --sponsor, not the role, as the argument to fix.
+            return Err(QueryInvalid::new(&["sponsor", "sponsor_role"]));
+        }
+        validate_counts(&f)?;
         Ok(Self(Box::new(f)))
     }
+}
+
+/// A site count reads every page itself, so it takes no page token and returns no total alone.
+fn validate_counts(f: &Fields) -> Result<(), QueryInvalid> {
+    if f.site_count && f.count_only {
+        return Err(QueryInvalid::new(&["site_count", "count_only"]));
+    }
+    if f.site_count && f.next_page.is_some() {
+        return Err(QueryInvalid::new(&["site_count", "next_page"]));
+    }
+    if f.arms_for.is_some() && (f.site_count || f.count_only) {
+        let count = if f.site_count {
+            "site_count"
+        } else {
+            "count_only"
+        };
+        return Err(QueryInvalid::new(&["arms_for", count]));
+    }
+    if f.why_stopped
+        .as_ref()
+        .is_some_and(|text| super::words(text.as_str()).is_empty())
+    {
+        return Err(QueryInvalid::new(&["why_stopped"]));
+    }
+    Ok(())
 }
 
 fn validate_exact_condition(f: &Fields) -> Result<(), QueryInvalid> {
@@ -65,7 +99,7 @@ fn valid_condition_id(id: &biodata::Curie, source: TrialSource) -> bool {
         return false;
     };
     match namespace {
-        "MONDO" | "DOID" => !local.is_empty() && local.bytes().all(|v| v.is_ascii_digit()),
+        "MONDO" | "DOID" => crate::NumericDiseaseId::parse(&value).is_some(),
         "NCIT" => {
             source == TrialSource::Nci
                 && local
@@ -113,7 +147,7 @@ fn validate_source_filters(f: &Fields) -> Result<(), QueryInvalid> {
     Ok(())
 }
 
-fn validate_location(f: &Fields) -> Result<(), QueryInvalid> {
+fn validate_location(f: &mut Fields) -> Result<(), QueryInvalid> {
     if f.facility.is_some() && (f.lat.is_some() || f.lon.is_some() || f.distance.is_some()) {
         return Err(QueryInvalid::new(&["facility", "lat", "lon", "distance"])
             .with_message(crate::ErrorMessage::TrialFacilityRadius));
@@ -127,34 +161,46 @@ fn validate_location(f: &Fields) -> Result<(), QueryInvalid> {
     {
         return Err(QueryInvalid::new(&["lat", "lon", "distance"]));
     }
-    if let (Some(lat), Some(lon), Some(distance)) = (&f.lat, &f.lon, &f.distance) {
-        let lat = lat
-            .as_str()
-            .parse::<f64>()
-            .map_err(|_| QueryInvalid::new(&["lat"]))?;
-        let lon = lon
-            .as_str()
-            .parse::<f64>()
-            .map_err(|_| QueryInvalid::new(&["lon"]))?;
-        let distance = distance
-            .as_str()
-            .strip_suffix("mi")
-            .or_else(|| distance.as_str().strip_suffix("km"))
-            .ok_or_else(|| QueryInvalid::new(&["distance"]))?
-            .parse::<f64>()
-            .map_err(|_| QueryInvalid::new(&["distance"]))?;
-        if !(-90.0..=90.0).contains(&lat) {
-            return Err(QueryInvalid::new(&["lat"]));
-        }
-        if !(-180.0..=180.0).contains(&lon) {
-            return Err(QueryInvalid::new(&["lon"]));
-        }
-        if !distance.is_finite() {
-            return Err(QueryInvalid::new(&["distance"]));
-        }
-        if distance <= 0.0 {
-            return Err(QueryInvalid::new(&["distance"]));
-        }
+    if let (Some(lat), Some(lon), Some(distance)) = (&f.lat, &f.lon, &mut f.distance) {
+        super::point(lat, lon)?;
+        normalize_radius(distance)?;
     }
     Ok(())
+}
+
+/// Check a positive radius with explicit units and return miles.
+pub(in crate::query) fn radius_miles(distance: &Text) -> Result<f64, QueryInvalid> {
+    let (_, unit, value) = parse_radius(distance)?;
+    Ok(if unit == "mi" {
+        value
+    } else {
+        value / 1.609_344
+    })
+}
+
+/// Preserve the supplied number and unit without whitespace between them.
+pub(in crate::query) fn normalize_radius(distance: &mut Text) -> Result<(), QueryInvalid> {
+    let (number, unit, _) = parse_radius(distance)?;
+    if distance.as_str().len() != number.len() + unit.len() {
+        *distance =
+            Text::new(&format!("{number}{unit}")).map_err(|_| QueryInvalid::new(&["distance"]))?;
+    }
+    Ok(())
+}
+
+fn parse_radius(distance: &Text) -> Result<(&str, &str, f64), QueryInvalid> {
+    let text = distance.as_str();
+    let (number, unit) = ["mi", "km"]
+        .into_iter()
+        .find_map(|unit| {
+            text.strip_suffix(unit)
+                .map(|number| (number.trim_end(), unit))
+        })
+        .ok_or_else(|| QueryInvalid::new(&["distance"]))?;
+    let value = number
+        .parse::<f64>()
+        .ok()
+        .filter(|value| value.is_finite() && *value > 0.0)
+        .ok_or_else(|| QueryInvalid::new(&["distance"]))?;
+    Ok((number, unit, value))
 }

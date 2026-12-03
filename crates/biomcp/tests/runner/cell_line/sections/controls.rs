@@ -193,7 +193,7 @@ pub(super) fn ordinary(phase: &str, value: &Value, measure: bool) -> Result<(), 
 }
 
 fn ambiguous(measure: bool) -> Result<(), String> {
-    let candidates = fixture("native-ambiguous-reverse.json")?;
+    let candidates = fixture("synthetic-ambiguous-depmap.json")?;
     let release = fixture("portable-cellosaurus-cellosaurus-release.json")?;
     let stub = Stub::for_source_status(
         "api.cellosaurus.org",
@@ -201,6 +201,9 @@ fn ambiguous(measure: bool) -> Result<(), String> {
         move |request| {
             if request.contains("/release-info?") {
                 Ok(release.clone())
+            } else if request.contains("format=txt") {
+                fixture("portable-cellosaurus-search-reverse-count.txt")
+                    .map(|text| text.replace("numFound: 1", "numFound: 5"))
             } else if request.contains("/search/cell-line?") {
                 Ok(candidates.clone())
             } else {

@@ -16,12 +16,14 @@ pub static SPEC: SourceSpec = SourceSpec {
     quota: &crate::quotas::CLINPGX,
     key: KeyUse::None,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 
 mod annotation_raw;
+mod collection_reply;
 mod detail_raw;
 mod read;
-pub use read::{annotation, clinical, references};
+pub use read::{annotation, clinical, references, search};
 
 /// Native clinical annotation collection shared by reads and the bounded health probe.
 pub(crate) const CLINICAL_PATH: &str = "/data/clinicalAnnotation";

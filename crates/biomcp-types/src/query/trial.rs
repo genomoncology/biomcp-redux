@@ -1,4 +1,5 @@
 mod biomarker;
+mod capability;
 mod condition;
 mod continuation;
 mod country;
@@ -6,22 +7,12 @@ mod drug_terms;
 mod filters;
 use crate::{GeneInput, NctId, PartialDate, StudyType, Text, TrialSex, TrialStatus};
 pub use biomarker::NciBiomarkerUse;
-pub use filters::{NciStatusFilter, TrialPhaseFilter, TrialStatusFilter};
+pub use capability::TrialFilter;
+pub use filters::{
+    NciStatusFilter, PhaseFilter, SponsorRole, SponsorType, TrialPhaseFilter, TrialStatusFilter,
+};
 use serde::{Deserialize, Serialize};
 const MAX_ALTERNATIVES: usize = 5;
-biodata::wire_enum! {
-    /// Registry funding category facet.
-    SponsorType {
-        /// National Institutes of Health.
-        Nih => "nih",
-        /// Other United States federal agency.
-        Fed => "fed",
-        /// Industry.
-        Industry => "industry",
-        /// Other sponsor category.
-        Other => "other",
-    }
-}
 /// Search ClinicalTrials.gov or keyed NCI with native counts. NCI --facility matches exact organization names; a listed site is not necessarily enrolling.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "Fields")]
@@ -40,7 +31,7 @@ struct Fields {
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     #[cfg_attr(feature = "schema", schemars(length(max = MAX_ALTERNATIVES)))]
     keyword: Box<[Text]>,
-    #[doc = "Trial text.\nGeneral registry discovery text."]
+    #[doc = "Trial text.\nClinicalTrials.gov general text. Total counts its matches. Use --acronym or --official-title to search those fields."]
     #[serde(
         default,
         deserialize_with = "super::gene::present",
@@ -48,17 +39,34 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text", extend("x-positional" = 0)))]
     query: Option<Text>,
-    #[doc = "Disease; NCI needs NCIt.\nConditions joined with OR. NCI needs NCIt codes such as C3224; use --condition-id for MONDO or DOID identifiers."]
+    #[doc = "Acronym.\nClinicalTrials.gov only: search the registry acronym field."]
+    #[serde(
+        default,
+        deserialize_with = "super::gene::present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
+    acronym: Option<Text>,
+    #[doc = "Official title text.\nClinicalTrials.gov only: search the registry official title field."]
+    #[serde(
+        default,
+        deserialize_with = "super::gene::present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
+    official_title: Option<Text>,
+    #[doc = "Disease; NCI needs NCIt.\nConditions joined with OR. NCI needs NCIt codes such as C3224 (melanoma); \
+        use --condition-id for MONDO or DOID identifiers."]
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     #[cfg_attr(feature = "schema", schemars(length(max = MAX_ALTERNATIVES)))]
     condition: Box<[Text]>,
-    #[doc = "Exact condition.\nAsk ClinicalTrials.gov to restrict matching to the registered condition phrase; its support is partial."]
+    #[doc = "Exact condition.\nClinicalTrials.gov matches registered condition phrases case-sensitively. Support is partial."]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     exact_condition: bool,
-    /// Search typed treatment terms without resolving their other names.
+    #[doc = "Exact terms.\nSearch typed drug names and variant text as written, without other names or spellings."]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     exact_term: bool,
-    #[doc = "MONDO/DOID/NCIT:C.\nExact MONDO or DOID CURIE resolved by MyDisease; NCI also accepts explicit NCIT:C codes."]
+    #[doc = "Condition ID.\nMyDisease resolves exact MONDO or DOID CURIEs. NCI also takes codes such as NCIT:C3224 (melanoma)."]
     #[serde(
         default,
         deserialize_with = "super::gene::present",
@@ -66,10 +74,18 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "biodata::Curie"))]
     condition_id: Option<biodata::Curie>,
-    #[doc = "Treatment terms; OR.\nIntervention alternatives joined with OR; supported by ClinicalTrials.gov."]
+    #[doc = "Intervention.\nClinicalTrials.gov only: repeat to join alternatives with OR."]
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     #[cfg_attr(feature = "schema", schemars(length(max = MAX_ALTERNATIVES)))]
     intervention: Box<[Text]>,
+    #[doc = "Arms.\nClinicalTrials.gov only. Exact intervention name or alias, ignoring case."]
+    #[serde(
+        default,
+        deserialize_with = "super::gene::present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
+    arms_for: Option<Text>,
     #[doc = "Gene symbol/ID.\nClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment."]
     #[serde(
         default,
@@ -78,7 +94,7 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "GeneInput"))]
     gene: Option<GeneInput>,
-    #[doc = "Variant text.\nClinicalTrials.gov only: literal variant text for registry discovery; no eligibility judgment."]
+    #[doc = "Variant text.\nClinicalTrials.gov only: general text or criteria, with other spellings, and the codon with --gene; no eligibility judgment."]
     #[serde(
         default,
         deserialize_with = "super::gene::present",
@@ -86,8 +102,8 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     variant: Option<Text>,
-    #[doc = "NCI NCIt code.\nExact NCIt biomarker concept listed by NCI in trial criteria; NCI source only. \
-        This listing does not establish biomarker positivity or patient eligibility."]
+    #[doc = "NCIt code.\nNCI only: exact biomarker in trial criteria such as C96022 (CD274 Gene, PD-L1). \
+        Does not establish positivity or eligibility."]
     #[serde(
         default,
         deserialize_with = "super::gene::present",
@@ -103,7 +119,7 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "NciBiomarkerUse"))]
     biomarker_use: Option<NciBiomarkerUse>,
-    #[doc = "Criteria text.\nClinicalTrials.gov only: search exact registry eligibility text for discovery; no eligibility judgment."]
+    #[doc = "Criteria text.\nClinicalTrials.gov only: search registry eligibility text with other variant spellings; no eligibility judgment."]
     #[serde(
         default,
         deserialize_with = "super::gene::present",
@@ -123,7 +139,8 @@ struct Fields {
     #[cfg_attr(feature = "schema", schemars(with = "TrialStatusFilter"))]
     status: Option<TrialStatusFilter>,
     #[doc = "Native phase.\n\
-        Exact source phase. ClinicalTrials.gov: 1, 2, 3, 4, early-1, not-applicable, 1/2, 2/3. NCI: NA, 0, I, I_II, II, II_III, III, IV."]
+        ClinicalTrials.gov: 1–4, early-1, not-applicable, 1/2, 2/3 or PHASE3-style labels. \
+        1–3 include combined phases. NCI: NA, 0, I, I_II, II, II_III, III, IV."]
     #[serde(
         default,
         deserialize_with = "super::gene::present",
@@ -139,7 +156,7 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "StudyType"))]
     study_type: Option<StudyType>,
-    /// ClinicalTrials.gov only: registry sex facet.
+    #[doc = "Sex.\nClinicalTrials.gov only: registry sex facet."]
     #[serde(
         default,
         deserialize_with = "super::gene::present",
@@ -168,7 +185,7 @@ struct Fields {
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     #[cfg_attr(feature = "schema", schemars(schema_with = "country::schema"))]
     country: Box<[Box<str>]>,
-    #[doc = "Latitude degrees.\nClinicalTrials.gov only: radius center latitude in degrees."]
+    #[doc = "Latitude.\nClinicalTrials.gov only: radius center latitude in degrees."]
     #[serde(
         default,
         deserialize_with = "super::gene::present",
@@ -176,7 +193,7 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     lat: Option<Text>,
-    #[doc = "Longitude degrees.\nClinicalTrials.gov only: radius center longitude in degrees."]
+    #[doc = "Longitude.\nClinicalTrials.gov only: radius center longitude in degrees."]
     #[serde(
         default,
         deserialize_with = "super::gene::present",
@@ -184,7 +201,7 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     lon: Option<Text>,
-    #[doc = "Radius, mi or km.\nClinicalTrials.gov only: source distance with explicit mi or km units."]
+    #[doc = "Radius.\nClinicalTrials.gov only: supply units (mi or km)."]
     #[serde(
         default,
         deserialize_with = "super::gene::present",
@@ -192,7 +209,7 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     distance: Option<Text>,
-    #[doc = "Sponsor.\nClinicalTrials.gov only: sponsor name; broadens after zero exact matches. Use --sponsor-type for the funding category."]
+    #[doc = "Sponsor.\nClinicalTrials.gov only. Lead name by default. Zero hits broaden. Rare lead matches may suggest a spelling."]
     #[serde(
         default,
         deserialize_with = "super::gene::present",
@@ -200,6 +217,14 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     sponsor: Option<Text>,
+    #[doc = "Sponsor role.\nClinicalTrials.gov only: lead (default) or any, which adds collaborators; needs --sponsor."]
+    #[serde(
+        default,
+        deserialize_with = "super::gene::present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "SponsorRole"))]
+    sponsor_role: Option<SponsorRole>,
     #[doc = "Funding class.\nClinicalTrials.gov only: registry sponsor funding category; use --sponsor for a sponsor name."]
     #[serde(
         default,
@@ -224,7 +249,7 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "PartialDate"))]
     updated_until: Option<PartialDate>,
-    #[doc = "NCT identifier.\nClinicalTrials.gov only: exact NCT identity in a conjunction with other filters."]
+    #[doc = "NCT ID.\nClinicalTrials.gov only: exact ID, combined with other filters."]
     #[serde(
         default,
         deserialize_with = "super::gene::present",
@@ -240,15 +265,28 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     next_page: Option<Text>,
-    #[doc = "Page offset.\nZero-based offset of the first row in this continuation page."]
+    #[doc = "Rows to skip.\nZero-based first row. ClinicalTrials.gov reaches at most 5000 by offset, reading the live \
+registry each time; --next-page goes deeper and keeps pages consistent."]
     #[serde(default)]
     offset: u32,
     #[doc = "Total.\nSource total only; no returned study rows."]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     count_only: bool,
-    #[doc = "Posted results.\nClinicalTrials.gov only: require posted source results."]
+    #[doc = "Site count.\nClinicalTrials.gov only: instead of rows, the --limit facilities in the most \
+        matched trials, read over every page; names counted as registered, never merged."]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    site_count: bool,
+    #[doc = "Posted results.\nClinicalTrials.gov only: require posted source results. Each row carries has_results."]
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     has_results: bool,
+    #[doc = "Stop words.\nClinicalTrials.gov only: keep trials whose registry stop reason contains every word. Each row carries why_stopped."]
+    #[serde(
+        default,
+        deserialize_with = "super::gene::present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
+    why_stopped: Option<Text>,
     #[doc = "Page size.\nHeaders per page; NCI applies its own lower publisher limit."]
     #[serde(default = "default_limit")]
     #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 100)))]
@@ -297,6 +335,14 @@ impl TrialSearch {
     pub fn query(&self) -> Option<&Text> {
         self.0.query.as_ref()
     }
+    /// Phrase to search in the registry acronym field.
+    pub fn acronym(&self) -> Option<&Text> {
+        self.0.acronym.as_ref()
+    }
+    /// Phrase to search in the registry official title field.
+    pub fn official_title(&self) -> Option<&Text> {
+        self.0.official_title.as_ref()
+    }
     /// Condition alternatives joined with OR; NCI requires NCIt codes.
     pub fn condition(&self) -> &[Text] {
         &self.0.condition
@@ -313,7 +359,7 @@ impl TrialSearch {
     pub fn gene(&self) -> Option<&GeneInput> {
         self.0.gene.as_ref()
     }
-    /// ClinicalTrials.gov only: literal variant text for registry discovery; no eligibility judgment.
+    /// ClinicalTrials.gov only: variant text or the registry expression it was widened to.
     pub fn variant(&self) -> Option<&Text> {
         self.0.variant.as_ref()
     }
@@ -385,6 +431,10 @@ impl TrialSearch {
     pub fn sponsor(&self) -> Option<&Text> {
         self.0.sponsor.as_ref()
     }
+    /// Sponsor roles the sponsor name may match; lead when absent.
+    pub fn sponsor_role(&self) -> Option<&SponsorRole> {
+        self.0.sponsor_role.as_ref()
+    }
     /// Requested sponsor funding category.
     pub fn sponsor_type(&self) -> Option<&SponsorType> {
         self.0.sponsor_type.as_ref()
@@ -409,6 +459,15 @@ impl TrialSearch {
     pub fn offset(&self) -> u32 {
         self.0.offset
     }
+    /// The deepest ClinicalTrials.gov row an offset reaches without a page token (1061).
+    ///
+    /// The registry pages only by token, so an offset walks its pages of IDs first, about 1.1
+    /// seconds per 1,000 rows (measured 2026-11-19); the 15-second deadline ran out near 14,000.
+    pub const OFFSET_WALK_MAX: u32 = 5_000;
+    /// Whether this ClinicalTrials.gov search asks for an offset the ID walk cannot reach in time.
+    pub fn offset_too_deep(&self) -> bool {
+        self.offset() > Self::OFFSET_WALK_MAX && self.next_page().is_none() && !self.count_only()
+    }
     /// Source count without study rows.
     pub fn count_only(&self) -> bool {
         self.0.count_only
@@ -416,6 +475,25 @@ impl TrialSearch {
     /// Posted results restriction.
     pub fn has_results(&self) -> bool {
         self.0.has_results
+    }
+    /// Text the registry stop reason must contain.
+    pub fn why_stopped(&self) -> Option<&Text> {
+        self.0.why_stopped.as_ref()
+    }
+    /// Each letter or digit run of the stop reason text, searched as its own word.
+    pub fn why_stopped_words(&self) -> Vec<&str> {
+        self.0
+            .why_stopped
+            .as_ref()
+            .map_or_else(Vec::new, |text| words(text.as_str()))
+    }
+    /// Facility counts across every page instead of rows.
+    pub fn site_count(&self) -> bool {
+        self.0.site_count
+    }
+    /// Project arms for this registered intervention name or alias.
+    pub fn arms_for(&self) -> Option<&Text> {
+        self.0.arms_for.as_ref()
     }
     /// Bounded page size.
     pub fn limit(&self) -> u32 {
@@ -453,43 +531,6 @@ impl TrialSearch {
     }
 }
 biodata::wire_enum! {
-    /// Explicit source phase selection, including the registry's combined phases.
-    PhaseFilter {
-        /// Early phase 1.
-        Early1 => "early-1",
-        /// Phase 1.
-        One => "1",
-        /// Phase 2.
-        Two => "2",
-        /// Phase 3.
-        Three => "3",
-        /// Phase 4.
-        Four => "4",
-        /// Not applicable.
-        NotApplicable => "not-applicable",
-        /// Combined phase 1 and phase 2.
-        OneTwo => "1/2",
-        /// Combined phase 2 and phase 3.
-        TwoThree => "2/3",
-    }
-}
-impl PhaseFilter {
-    /// Exact registry phases required together.
-    pub fn phases(self) -> &'static [crate::TrialPhase] {
-        use crate::TrialPhase as P;
-        match self {
-            Self::Early1 => &[P::Early1],
-            Self::One => &[P::Phase1],
-            Self::Two => &[P::Phase2],
-            Self::Three => &[P::Phase3],
-            Self::Four => &[P::Phase4],
-            Self::NotApplicable => &[P::NotApplicable],
-            Self::OneTwo => &[P::Phase1, P::Phase2],
-            Self::TwoThree => &[P::Phase2, P::Phase3],
-        }
-    }
-}
-biodata::wire_enum! {
     /// Independent trial providers; results are never folded or used as fallbacks.
     #[derive(Default)]
     TrialSource {
@@ -515,86 +556,23 @@ impl TrialSource {
     }
 }
 
-biodata::wire_enum! {
-    /// Checked trial capability names, never caller-supplied values.
-    TrialFilter {
-        /// Registry general text.
-        Text => "TEXT",
-        /// Registry gene discovery.
-        Gene => "--gene",
-        /// Registry variant discovery.
-        Variant => "--variant",
-        /// Registry criteria text.
-        Criteria => "--criteria",
-        /// Registry intervention text.
-        Intervention => "--intervention",
-        /// Registry status vocabulary.
-        Status => "--status",
-        /// Registry phase vocabulary.
-        Phase => "--phase",
-        /// Registry study type.
-        StudyType => "--study-type",
-        /// Registry sex vocabulary.
-        Sex => "--sex",
-        /// Registry age range.
-        Age => "--age",
-        /// Registry facility text.
-        Facility => "--facility",
-        /// Registry radius.
-        Latitude => "--lat",
-        /// Registry sponsor text.
-        Sponsor => "--sponsor",
-        /// Registry funding vocabulary.
-        SponsorType => "--sponsor-type",
-        /// Registry lower update bound.
-        UpdatedSince => "--updated-since",
-        /// Registry upper update bound.
-        UpdatedUntil => "--updated-until",
-        /// Registry ID conjunction.
-        Id => "--id",
-        /// Registry results restriction.
-        HasResults => "--has-results",
-        /// Explicit NCI keyword mode.
-        Keyword => "--keyword",
-    }
+pub(super) mod validation;
+fn words(text: &str) -> Vec<&str> {
+    crate::alphanumeric_words(text).collect()
 }
-impl TrialSearch {
-    /// Reject a source disease name instead of silently degrading to free text.
-    pub fn nci_disease_invalid(&self) -> bool {
-        self.source() == TrialSource::Nci
-            && self.condition().iter().any(|v| {
-                !v.as_str()
-                    .strip_prefix('C')
-                    .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
-            })
-    }
-    /// Name the first unsupported capability before any source, key, or cache access.
-    pub fn unsupported(&self) -> Option<TrialFilter> {
-        if self.source() == TrialSource::Ctgov {
-            return None;
-        }
-        use TrialFilter as F;
-        [
-            (self.query().is_some(), F::Text),
-            (self.keyword().len() > 1, F::Keyword),
-            (self.gene().is_some(), F::Gene),
-            (self.variant().is_some(), F::Variant),
-            (self.criteria().is_some(), F::Criteria),
-            (!self.intervention().is_empty(), F::Intervention),
-            (self.study_type().is_some(), F::StudyType),
-            (self.sex().is_some(), F::Sex),
-            (self.age().is_some(), F::Age),
-            (self.lat().is_some(), F::Latitude),
-            (self.sponsor().is_some(), F::Sponsor),
-            (self.sponsor_type().is_some(), F::SponsorType),
-            (self.updated_since().is_some(), F::UpdatedSince),
-            (self.updated_until().is_some(), F::UpdatedUntil),
-            (self.id().is_some(), F::Id),
-            (self.has_results(), F::HasResults),
-        ]
-        .into_iter()
-        .find_map(|(present, option)| present.then_some(option))
-    }
+/// Check a --lat/--lon point in degrees, as trial search and trial get both read it.
+pub(super) fn point(lat: &Text, lon: &Text) -> Result<(f64, f64), crate::QueryInvalid> {
+    let lat = lat
+        .as_str()
+        .parse::<f64>()
+        .ok()
+        .filter(|v| (-90.0..=90.0).contains(v))
+        .ok_or_else(|| crate::QueryInvalid::new(&["lat"]))?;
+    let lon = lon
+        .as_str()
+        .parse::<f64>()
+        .ok()
+        .filter(|v| (-180.0..=180.0).contains(v))
+        .ok_or_else(|| crate::QueryInvalid::new(&["lon"]))?;
+    Ok((lat, lon))
 }
-
-mod validation;

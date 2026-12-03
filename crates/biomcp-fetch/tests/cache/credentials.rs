@@ -66,7 +66,7 @@ fn query_identity_distinguishes_arguments_and_excludes_configured_credentials() 
     assert_eq!(
         source(
             fetch
-                .leg(other, fetch.deadline(Duration::from_secs(10)))
+                .leg(other, fetch.deadline(machine_wait(Duration::from_secs(10))))
                 .call(&foreign, Input::Params(&[]), Read::<Answer>::json())
                 .unwrap_err()
         )

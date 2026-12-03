@@ -1,8 +1,9 @@
 use super::*;
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
 fn bytes(fetch: &Fetch, spec: &'static SourceSpec) -> Result<Vec<u8>, RequestError> {
     fetch
-        .leg(spec, fetch.deadline(Duration::from_secs(10)))
+        .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
         .call(
             &spec.get("/bytes").bytes(20),
             Input::Params(&[]),
@@ -81,7 +82,7 @@ pub(super) fn ordered_binary_sidecars_round_trip_and_refuse_hostile_paths() {
     );
     assert!(
         matches!(disabled.leg(spec,
- disabled.deadline(Duration::from_secs(10)))
+ disabled.deadline(machine_wait(Duration::from_secs(10))))
 .call(&spec.get("/bytes").bytes(20),
 Input::Params(&[]), Read::bytes().validate_body(&|_| Err(biomcp_types::Reason::BadReply))).map(|received| received.value.0),
  Err(RequestError::Source(e)) if e.reason == biomcp_types::Reason::Disabled),
@@ -166,7 +167,7 @@ pub(super) fn body_overflow_preserves_explicit_reader_reason() {
         let fetch = fetch(Mode::default());
         thread::scope(|scope| {
             let worker = scope.spawn(|| {
-                let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+                let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
                 match kind {
                     "bounded" => leg
                         .call(
@@ -219,4 +220,155 @@ pub(super) fn body_overflow_preserves_explicit_reader_reason() {
             "overflow never retries the unsized observation"
         );
     }
+}
+
+/// A --record folder reached through a symlinked parent, as macOS reaches /var/folders through
+/// /var, still captures and replays binary replies (0954).
+#[cfg(unix)]
+pub(super) fn capture_through_symlinked_parent_round_trips() {
+    let root = tempfile::tempdir().unwrap();
+    std::fs::create_dir(root.path().join("real")).unwrap();
+    let link = root.path().join("link");
+    std::os::unix::fs::symlink(root.path().join("real"), &link).unwrap();
+    let server = Server::new();
+    let spec = spec(&server);
+    let capture = Fetch::open(FetchConfig {
+        mode: Mode::Record {
+            dir: link.join("capture"),
+        },
+        max_body: 2,
+        ..FetchConfig::default()
+    })
+    .unwrap();
+    record_binary_replies(&capture, &server, spec);
+    drop(capture);
+    let replay = fetch(Mode::Replay {
+        dir: link.join("capture"),
+    });
+    assert_eq!(
+        [bytes(&replay, spec).unwrap(), bytes(&replay, spec).unwrap()],
+        [b"first\x00\xff".to_vec(), b"second\x00\xfe".to_vec()],
+        "A capture under a symlinked parent folder must record and replay its binary replies"
+    );
+    assert!(
+        server.requests.try_recv().is_err(),
+        "Replay through a symlinked parent folder must not reach the network"
+    );
+}
+
+#[cfg(unix)]
+fn refused(result: Result<(), RequestError>) -> bool {
+    matches!(result, Err(RequestError::Recording(RecordError::Malformed)))
+}
+
+/// A symlink inside a --record folder that points outside it is refused for recording and replay,
+/// for JSON and binary replies alike, though 0954 resolves the folder's own symlinked parents
+/// (0963).
+pub(super) fn symlink_inside_record_folder_is_refused() {
+    #[cfg(unix)]
+    refuse_symlinks_inside();
+}
+#[cfg(unix)]
+fn refuse_symlinks_inside() {
+    use std::os::unix::fs::symlink;
+    let root = tempfile::tempdir().unwrap();
+    let outside = root.path().join("outside");
+    std::fs::create_dir(&outside).unwrap();
+    let server = Server::new();
+    let spec = spec(&server);
+    let dir = root.path().join("capture");
+    let capture = fetch(Mode::Record { dir: dir.clone() });
+    symlink(&outside, dir.join("pubmed")).unwrap();
+    thread::scope(|scope| {
+        let worker = scope.spawn(|| {
+            [
+                get(&capture, spec).map(|_| ()),
+                bytes(&capture, spec).map(|_| ()),
+            ]
+        });
+        server.next().respond(200, "", r#"{"answer":true}"#);
+        server.next().bytes(
+            b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: 2\r\n\
+            Connection: close\r\n\r\nok"
+                .to_vec(),
+        );
+        let [json, binary] = worker.join().unwrap();
+        assert!(
+            refused(json) && refused(binary),
+            "Recording must refuse a symlinked folder inside the record folder: {json:?} {binary:?}"
+        );
+    });
+    drop(capture);
+    assert_eq!(
+        std::fs::read_dir(&outside).unwrap().count(),
+        0,
+        "Recording must write nothing through a symlink inside the record folder"
+    );
+
+    let real = root.path().join("real");
+    let recording = fetch(Mode::Record { dir: real.clone() });
+    thread::scope(|scope| {
+        let worker = scope.spawn(|| get(&recording, spec).unwrap());
+        server.next().respond(200, "", r#"{"answer":true}"#);
+        worker.join().unwrap();
+    });
+    record_binary_replies(&recording, &server, spec);
+    drop(recording);
+    // One replay folder links its source folder outside; the other links each file outside.
+    let linked_folder = root.path().join("linked-folder");
+    std::fs::create_dir(&linked_folder).unwrap();
+    symlink(real.join("pubmed"), linked_folder.join("pubmed")).unwrap();
+    let linked_files = root.path().join("linked-files");
+    std::fs::create_dir_all(linked_files.join("pubmed")).unwrap();
+    for entry in std::fs::read_dir(real.join("pubmed")).unwrap() {
+        let path = entry.unwrap().path();
+        symlink(
+            &path,
+            linked_files.join("pubmed").join(path.file_name().unwrap()),
+        )
+        .unwrap();
+    }
+    for dir in [linked_folder, linked_files] {
+        let replay = fetch(Mode::Replay { dir: dir.clone() });
+        let json = get(&replay, spec).map(|_| ());
+        let binary = bytes(&replay, spec).map(|_| ());
+        assert!(
+            refused(json) && refused(binary),
+            "Replay must refuse symlinks inside {dir:?}: {json:?} {binary:?}"
+        );
+    }
+    let replay = fetch(Mode::Replay { dir: real });
+    assert!(
+        get(&replay, spec).is_ok() && bytes(&replay, spec).is_ok(),
+        "The same recording replays from its real folder"
+    );
+    assert!(
+        server.requests.try_recv().is_err(),
+        "Refused recordings never reach the network"
+    );
+}
+
+#[test]
+fn binary_sidecars_are_ordered_and_confined() {
+    ordered_binary_sidecars_round_trip_and_refuse_hostile_paths();
+}
+
+#[cfg(unix)]
+#[test]
+fn binary_capture_follows_a_symlinked_parent_folder() {
+    capture_through_symlinked_parent_round_trips();
+}
+#[test]
+fn symlink_inside_record_folder_is_refused_for_recording_and_replay() {
+    symlink_inside_record_folder_is_refused();
+}
+
+#[test]
+fn cut_binary_body_never_returns_partial_bytes() {
+    cut_binary_body_is_refused_before_returning_bytes();
+}
+
+#[test]
+fn response_overflow_is_typed_and_preserves_explicit_reader_errors() {
+    body_overflow_preserves_explicit_reader_reason();
 }

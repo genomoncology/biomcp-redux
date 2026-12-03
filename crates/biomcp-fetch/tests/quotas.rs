@@ -4,6 +4,7 @@
     reason = "Scoped callers exercise shared public transport state against controlled local HTTP peers"
 )]
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
 
 use biomcp_fetch::{Quota, Rate, SourceKey};
 
@@ -92,7 +93,7 @@ fn canceled_waiter_leaves_shared_in_flight_queue_and_releases_successor() {
     thread::scope(|scope| {
         let holder = scope.spawn(|| {
             fetch
-                .leg(first, fetch.deadline(Duration::from_secs(5)))
+                .leg(first, fetch.deadline(machine_wait(Duration::from_secs(5))))
                 .call(
                     &first.get("/holder"),
                     Input::Params(&[]),
@@ -119,7 +120,10 @@ fn canceled_waiter_leaves_shared_in_flight_queue_and_releases_successor() {
         assert!(server.requests.try_recv().is_err());
         let successor = scope.spawn(|| {
             restricted
-                .leg(second, restricted.deadline(Duration::from_secs(5)))
+                .leg(
+                    second,
+                    restricted.deadline(machine_wait(Duration::from_secs(5))),
+                )
                 .call(
                     &second.get("/successor"),
                     Input::Params(&[]),
@@ -129,7 +133,10 @@ fn canceled_waiter_leaves_shared_in_flight_queue_and_releases_successor() {
         });
         let other = scope.spawn(|| {
             fetch
-                .leg(independent, fetch.deadline(Duration::from_secs(5)))
+                .leg(
+                    independent,
+                    fetch.deadline(machine_wait(Duration::from_secs(5))),
+                )
                 .call(
                     &independent.get("/other"),
                     Input::Params(&[]),
@@ -183,7 +190,7 @@ fn configured_optional_key_selects_keyed_rate_without_bypassing_shared_queue() {
             scope.spawn(|| {
                 for _ in 0..2 {
                     let result = fetch
-                        .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                        .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                         .call(
                             &spec.get("/answer"),
                             Input::Params(&[]),
@@ -222,7 +229,7 @@ fn declared_burst_admits_only_its_capacity_and_expired_rate_waiters_leave() {
     thread::scope(|scope| {
         let first = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                 .call(
                     &spec.get("/first"),
                     Input::Params(&[]),
@@ -233,7 +240,7 @@ fn declared_burst_admits_only_its_capacity_and_expired_rate_waiters_leave() {
         let held = server.next();
         let second = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                 .call(
                     &spec.get("/second"),
                     Input::Params(&[]),
@@ -263,7 +270,7 @@ fn declared_burst_admits_only_its_capacity_and_expired_rate_waiters_leave() {
         assert!(second.join().unwrap().unwrap().answer);
         let successor = scope.spawn(|| {
             fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(5)))
+                .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(5))))
                 .call(
                     &spec.get("/successor"),
                     Input::Params(&[]),
@@ -297,7 +304,7 @@ fn shared_queue_applies_each_arriving_sources_credential_rate() {
     thread::scope(|scope| {
         let first = scope.spawn(|| {
             fetch
-                .leg(keyed, fetch.deadline(Duration::from_secs(5)))
+                .leg(keyed, fetch.deadline(machine_wait(Duration::from_secs(5))))
                 .call(
                     &keyed.get("/keyed"),
                     Input::Params(&[]),
@@ -311,7 +318,10 @@ fn shared_queue_applies_each_arriving_sources_credential_rate() {
         assert!(first.join().unwrap().unwrap().answer);
         let second = scope.spawn(|| {
             fetch
-                .leg(unkeyed, fetch.deadline(Duration::from_secs(5)))
+                .leg(
+                    unkeyed,
+                    fetch.deadline(machine_wait(Duration::from_secs(5))),
+                )
                 .call(
                     &unkeyed.get("/unkeyed"),
                     Input::Params(&[]),
@@ -391,6 +401,7 @@ fn fixture_pacing(
             1,
         ))),
         deadline: Duration::from_secs(10),
+        command_budget: None,
         terms: biomcp_fetch::Terms {
             name: "Synthetic test data",
             url: "https://example.test/terms",
@@ -468,6 +479,34 @@ fn rate_share_scales_only_keyed_hosted_source_rates() -> Check {
             "only a keyed hosted bucket must scale its source rate"
         );
     }
+    Ok(())
+}
+
+#[test]
+fn paced_time_follows_admission_rate_and_share_up_to_the_ceiling() -> Check {
+    let (_dir, process, spec) = fixture("0.25".parse()?)?;
+    // Three requests wait two intervals; one request waits none.
+    assert_eq!(process.paced_time(spec, 1), Duration::ZERO);
+    assert_eq!(
+        process.paced_time(spec, 3),
+        Duration::from_secs(1),
+        "a local process ignores the hosted rate share"
+    );
+    assert_eq!(
+        caller(&process, None).paced_time(spec, 3),
+        Duration::from_secs(1),
+        "a keyless hosted caller paces at the unscaled keyless rate"
+    );
+    assert_eq!(
+        caller(&process, Some("placeholder-paced-key")).paced_time(spec, 3),
+        Duration::from_secs(2),
+        "a keyed hosted caller paces at its share of the keyed rate"
+    );
+    assert_eq!(
+        process.paced_time(spec, 1_000),
+        biomcp_fetch::PACED_CEILING,
+        "pacing never adds more than the ceiling"
+    );
     Ok(())
 }
 

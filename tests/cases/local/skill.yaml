@@ -8,7 +8,7 @@
         "skill",
         "list"
       ],
-      "stdout": "# BioMCP Worked Examples\n\n01-treatment-lookup: Find published evidence for a treatment question\n02-symptom-phenotype: Look up a stated symptom term\n03-gene-disease-orientation: Read gene\u2013disease source assessments\n04-article-follow-up: Follow an article through its sources\n05-variant-pathogenicity: Inspect native variant assertions\n06-drug-regulatory: Read an exact regulatory medicine record\n07-gene-function-localization: Inspect protein features after gene resolution\n08-mechanism-pathway: Read an identified pathway record\n09-trial-recruitment: Screen registry records in explicit stages\n10-pharmacogene-cumulative: Read separate pharmacogenomics tables\n11-disease-locus-mapping: Find genes in a stated cytoband\n12-cellular-process-regulation: Inspect pathway membership and events\n13-mutation-catalog: Inspect candidates at an explicit genomic position\n14-syndrome-disambiguation: Resolve an ambiguous gene name before disease review\n15-negative-evidence: Distinguish empty from unavailable source sections\n16-normalize-to-codes: Keep normalization services independent\n17-exact-variant-literature: Search literature with an explicit variant term\n"
+      "stdout": "# BioMCP Worked Examples\n\n01-treatment-lookup: Find published evidence for a treatment question\n02-symptom-phenotype: Look up a stated symptom term\n03-gene-disease-orientation: Read gene\u2013disease source assessments\n04-article-follow-up: Follow an article through its sources\n05-variant-pathogenicity: Inspect native variant assertions\n06-drug-regulatory: Read an exact regulatory medicine record\n07-gene-function-localization: Inspect protein features after gene resolution\n08-mechanism-pathway: Read an identified pathway record\n09-trial-recruitment: Screen registry records in explicit stages\n10-pharmacogene-cumulative: Read separate pharmacogenomics tables\n11-disease-locus-mapping: Find genes in a stated cytoband\n12-cellular-process-regulation: Inspect pathway membership and events\n13-mutation-catalog: Inspect candidates at an explicit genomic position\n14-syndrome-disambiguation: Resolve an ambiguous gene name before disease review\n15-negative-evidence: Distinguish empty from unavailable source sections\n16-normalize-to-codes: Keep normalization services independent\n17-exact-variant-literature: Search literature with an explicit variant term\n18-trial-sites-nearby: List a trial's nearest sites with only the columns needed\n"
     },
     {
       "run": [
@@ -20,7 +20,37 @@
       "expect": {
         "": {
           "includes_all_of": [
-            "Use `biomcp help COMMAND ENTITY`",
+            "`biomcp get ENTITY ID [SECTION...]`",
+            "Variant accepts `--query 'BRAF V600E'` (typed `query`).",
+            "PGx, biomarker, organization and diagnostic search by flags.",
+            "Run the command first. Follow refusal guidance and next steps.",
+            "Read help if stuck. Use listed fields.",
+            "[Worked use cases](https://github.com/genomoncology/biomcp/tree/main/skills/use-cases)",
+            "Run `biomcp sync gnomad-constraint-v4.0` on a fresh store.",
+            "Sections are words after the ID",
+            "Stop paging at a page's total.",
+            "Where a get takes several sections, ask for all you need in one get.",
+            "Read its `total` before you report a count or call a list complete.",
+            "--source ddinter --partner",
+            "search diagnostic --source fda-510k|fda-pma|fda-device-recall",
+            "search disease --source seer",
+            "get disease SITE survival|incidence --source seer",
+            "search article --author \"Surname AB\" --sort date|citations",
+            "article citation-evidence CITING CITED --fulltext",
+            "search pgx --gene G --source cpic",
+            "--source openfda-label --label-section",
+            "Read `total` and follow `next`.",
+            "biomcp search drug --indication \"pancreatic cancer\" --source openfda-label --limit 50",
+            "biomcp search drug 2026-09 --source fda-withdrawn-approvals",
+            "biomcp search drug pneumonitis --source fda-safety-signals",
+            "biomcp search drug --source fda-dsc",
+            "biomcp search drug Enbrel --source purple-book --presentations",
+            "get drug NAME markets",
+            "WHO PQ rows",
+            "`variant normalize --hgvs --source`",
+            "Get pgx and diagnostic take `--source`.",
+            "--source cpic recommendations --drug-id RxNorm:195085 --phenotype \"Intermediate Metabolizer\"",
+            "A `no-key` reply will not change on retry",
             "Process exit codes:"
           ]
         }

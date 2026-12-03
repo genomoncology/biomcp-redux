@@ -11,7 +11,7 @@
       ],
       "expect": {
         "/status": "complete",
-        "/result/rows": 6,
+        "/result/rows": 7,
         "/result/data_date": "2026-10-24T18:22:32Z"
       }
     },
@@ -26,7 +26,7 @@
         "1"
       ],
       "expect": {
-        "/schema": "biomcp.drug-page/7",
+        "/schema": "biomcp.drug-page/8",
         "/status": "complete",
         "/result/total": 2,
         "/result/items/0/id": "EMEA/H/C/005936",

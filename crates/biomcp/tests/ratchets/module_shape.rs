@@ -4,7 +4,7 @@ use std::{fs, path::Path};
 
 // Lower these ceilings when existing debt is removed. Never raise them.
 const PARENTS_WITH_LOGIC: usize = 170;
-const MISSING_MODULE_DOCS: usize = 410;
+const MISSING_MODULE_DOCS: usize = 347;
 
 pub(super) fn check(root: &Path) -> Check {
     limits(root, PARENTS_WITH_LOGIC, MISSING_MODULE_DOCS)
@@ -48,8 +48,15 @@ fn module_doc(text: &str) -> bool {
 }
 
 fn ceiling(root: &Path, rule: &str, paths: &[std::path::PathBuf], maximum: usize) -> Check {
-    if paths.len() <= maximum {
+    if paths.len() == maximum {
         return Ok(());
+    }
+    if paths.len() < maximum {
+        return Err(format!(
+            "{rule}: measured {}, lower the allowance from {maximum}",
+            paths.len()
+        )
+        .into());
     }
     let examples = paths
         .iter()

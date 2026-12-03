@@ -16,6 +16,8 @@ enum Payload {
 pub(crate) struct Outcome {
     payload: Payload,
     pub(crate) status: crate::exit::Status,
+    pub(crate) encoding: Encoding,
+    pub(crate) diagnostic: Option<String>,
 }
 impl Outcome {
     pub(crate) fn bytes(&self) -> io::Result<&[u8]> {
@@ -43,14 +45,32 @@ impl Encoding {
         settings: &crate::config::Settings,
         args: &[OsString],
     ) -> Self {
-        if crate::grammar::plain_housekeeping(root, args) {
-            return Self::Json;
-        }
         let (format, _) = crate::grammar::presentation(root, args).unwrap_or_default();
-        match format.or_else(|| crate::config::format(settings)) {
+        Self::from_format(format.or_else(|| crate::config::format(settings)))
+    }
+
+    pub(crate) fn from_format(format: Option<crate::grammar::Format>) -> Self {
+        match format {
             Some(crate::grammar::Format::Md) => Self::Markdown,
             Some(crate::grammar::Format::Json) | None => Self::Json,
         }
+    }
+    pub(crate) fn usage(self, mut error: biomcp_types::UsageError) -> io::Result<Outcome> {
+        if matches!(self, Self::Mcp)
+            && let biomcp_types::UsageError::Arguments(arguments) = &mut error
+        {
+            for step in &mut arguments.next {
+                // The local source list is a CLI command. MCP exposes the source list as help.
+                if matches!(step.args.as_ref(), [verb, leaf] if &**verb == "source" && &**leaf == "list")
+                {
+                    step.args = ["help".into(), "sources".into()].into();
+                }
+            }
+        }
+        self.encode(
+            biomcp_types::ErrorEnvelope::from(error),
+            crate::exit::Status::Usage,
+        )
     }
     pub(crate) fn encode(
         self,
@@ -66,7 +86,25 @@ impl Encoding {
             Self::Markdown => Payload::Bytes(crate::view::markdown(&serde_json::to_value(reply)?)?),
             Self::Mcp => Payload::Value(serde_json::to_value(reply)?),
         };
-        Ok(Outcome { payload, status })
+        Ok(Outcome {
+            payload,
+            status,
+            encoding: self,
+            diagnostic: None,
+        })
+    }
+    pub(crate) fn encode_help(
+        self,
+        reply: impl serde::Serialize,
+        documentation: impl FnOnce() -> String,
+    ) -> io::Result<Outcome> {
+        let mut outcome = self.encode(reply, crate::exit::Status::Success)?;
+        if matches!(self, Self::Markdown)
+            && let Payload::Bytes(bytes) = &mut outcome.payload
+        {
+            bytes.extend_from_slice(format!("\n<{}>\n", documentation()).as_bytes());
+        }
+        Ok(outcome)
     }
     pub(crate) fn schema(self, text: &str) -> io::Result<Outcome> {
         let payload = match self {
@@ -76,6 +114,8 @@ impl Encoding {
         Ok(Outcome {
             payload,
             status: crate::exit::Status::Success,
+            encoding: self,
+            diagnostic: None,
         })
     }
 }

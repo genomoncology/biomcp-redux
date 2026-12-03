@@ -1,5 +1,5 @@
 //! Checked Europe PMC core records and their JATS document boundary.
-use super::SPEC;
+use super::{SPEC, fragment::fragment};
 use crate::native_text::NativeText;
 use crate::{
     Mapped,
@@ -7,7 +7,7 @@ use crate::{
     raw::Field,
 };
 use crate::{jats, pmc_oa};
-use biodata::{Doi, EuropePmcId, PartialDate, Pmid, Text};
+use biodata::{Doi, EuropePmcId, PartialDate, Pmcid, Pmid, Text};
 use biomcp_fetch::Input;
 
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, Reply, ReplyMetadata, RequestError};
@@ -22,8 +22,10 @@ struct Raw {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Record {
-    id: EuropePmcId,
+    id: String,
     source: String,
+    pmcid: Option<Field<Pmcid>>,
+    journal_info: Option<Field<JournalInfo>>,
     pmid: Option<Field<Pmid>>,
     doi: Option<Field<Doi>>,
     title: Option<Field<NativeText>>,
@@ -52,19 +54,26 @@ struct Types {
 struct Publisher {
     publisher: Option<Field<NativeText>>,
 }
+#[derive(Deserialize)]
+struct JournalInfo {
+    journal: Option<Field<Journal>>,
+}
+#[derive(Deserialize)]
+struct Journal {
+    title: Option<Field<NativeText>>,
+}
 impl Reply for Raw {
     fn check(&self) -> Result<(), BadReply> {
-        if self.result.source != "PPR" || !self.result.id.to_string().starts_with("PPR") {
-            return Err(BadReply);
-        }
-        Ok(())
+        (!self.result.id.is_empty() && !self.result.source.is_empty())
+            .then_some(())
+            .ok_or(BadReply)
     }
 }
 
-fn record(leg: &Leg<'_>, id: &EuropePmcId) -> Result<(Record, ReplyMetadata), RequestError> {
+fn record(leg: &Leg<'_>, source: &str, id: &str) -> Result<(Record, ReplyMetadata), RequestError> {
     let endpoint = CORE
         .clone()
-        .with_path(format!("/article/PPR/{id}"))
+        .with_path(format!("/article/{source}/{id}"))
         .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::EuropePmc, None))?;
     let (raw, meta) = leg
         .call(
@@ -77,7 +86,7 @@ fn record(leg: &Leg<'_>, id: &EuropePmcId) -> Result<(Record, ReplyMetadata), Re
                 .filter_body(&|body| crate::article_rights::europepmc(leg, body)),
         )
         .map(|received| (received.value, received.meta))?;
-    if raw.result.id != *id {
+    if raw.result.id != id || raw.result.source != source {
         return Err(biomcp_fetch::bad_reply(
             biomcp_types::Source::EuropePmc,
             None,
@@ -90,7 +99,16 @@ pub fn core(
     leg: &Leg<'_>,
     id: &EuropePmcId,
 ) -> Result<(Mapped<Article>, ReplyMetadata), RequestError> {
-    let (raw, meta) = record(leg, id)?;
+    article(leg, "PPR", &id.to_string(), Some(id.clone()))
+}
+
+pub(super) fn article(
+    leg: &Leg<'_>,
+    source: &str,
+    id: &str,
+    preprint: Option<EuropePmcId>,
+) -> Result<(Mapped<Article>, ReplyMetadata), RequestError> {
+    let (raw, meta) = record(leg, source, id)?;
     let mut p = Problems {
         source: biomcp_types::Source::EuropePmc,
         record: provenance(id),
@@ -129,27 +147,22 @@ pub fn core(
     let publisher = p
         .field("journal", raw.book_or_report_details)
         .and_then(|r| p.source_field("journal", r.publisher));
+    let journal = p
+        .field("journal", raw.journal_info)
+        .and_then(|info| p.field("journal", info.journal))
+        .and_then(|journal| p.source_field("journal", journal.title))
+        .or(publisher);
+    let doi = p.field("doi", raw.doi);
     let value = Article {
-        text_withheld: if leg.disabled_use(biomcp_types::Use::PerRecord)
-            && !crate::article_rights::permitted(
-                raw.license
-                    .as_ref()
-                    .and_then(Field::as_ref)
-                    .map(|code| pmc_oa::license(code)),
-                true,
-            ) {
-            Some(crate::article_rights::text_withheld(
-                &biomcp_types::ArticleInput::EuropePmc(raw.id.clone()),
-            ))
-        } else {
-            None
-        },
-        europepmc_id: Some(raw.id),
+        book_title: None,
+        bookshelf_url: None,
+        text_withheld: withheld(leg, raw.license.as_ref(), preprint.as_ref(), doi.as_ref()),
+        europepmc_id: preprint,
         pmid: p.field("pmid", raw.pmid),
-        doi: p.field("doi", raw.doi),
-        pmcid: None,
+        doi,
+        pmcid: p.field("pmcid", raw.pmcid),
         title: p.source_field("title", raw.title),
-        journal: publisher,
+        journal,
         date: p.field("date", raw.first_publication_date),
         electronic_date: None,
         types,
@@ -166,12 +179,35 @@ pub fn core(
         meta,
     ))
 }
+fn withheld(
+    leg: &Leg<'_>,
+    license: Option<&Field<String>>,
+    preprint: Option<&EuropePmcId>,
+    doi: Option<&Doi>,
+) -> Option<biomcp_types::WithheldArticleText> {
+    use biomcp_types::ArticleInput;
+    let license = license
+        .and_then(Field::as_ref)
+        .map(|code| pmc_oa::license(code));
+    if !leg.disabled_use(biomcp_types::Use::PerRecord)
+        || crate::article_rights::permitted(license, true)
+    {
+        return None;
+    }
+    preprint
+        .cloned()
+        .map(ArticleInput::EuropePmc)
+        .or_else(|| doi.cloned().map(ArticleInput::Doi))
+        .as_ref()
+        .map(crate::article_rights::text_withheld)
+}
+
 /// Read JATS with the license owned by its core record, rather than inferring license XML.
 pub fn read(
     leg: &Leg<'_>,
     id: &EuropePmcId,
 ) -> Result<Mapped<Option<pmc_oa::Document>>, RequestError> {
-    let (raw, _) = record(leg, id)?;
+    let (raw, _) = record(leg, "PPR", &id.to_string())?;
     let mut p = Problems {
         source: biomcp_types::Source::EuropePmc,
         record: provenance(id),
@@ -209,6 +245,7 @@ pub fn read(
         url: Text::new(&format!("{}/{id}/fullTextXML", SPEC.base))
             .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::EuropePmc, None))?,
         license: pmc_oa::license(license.as_deref().unwrap_or("")),
+        license_stated: pmc_oa::stated(license.as_deref().unwrap_or("")),
         version: None,
         manuscript: None,
         supplements: Default::default(),
@@ -230,45 +267,4 @@ pub fn read(
         value: Some(value),
         problems: p.list,
     })
-}
-
-// Europe PMC abstractText is an HTML fragment. A comparison such as p<0.001 is
-// text, not a tag; escape that literal before the checked XML boundary. Broken
-// tags still fail that boundary, and no markup or decoded text is discarded.
-fn fragment(mut html: &str) -> Result<String, BadReply> {
-    let mut xml = String::from("<abstract>");
-    while let Some(start) = html.find('<') {
-        xml.push_str(&html[..start]);
-        html = &html[start..];
-        if !html
-            .as_bytes()
-            .get(1)
-            .is_some_and(|c| c.is_ascii_alphabetic() || matches!(c, b'/' | b'!' | b'?'))
-        {
-            xml.push_str("&lt;");
-            html = &html[1..];
-            continue;
-        }
-        // Consume a whole markup event, so comparisons in CDATA stay literal
-        // and malformed attributes cannot be repaired into accepted markup.
-        let mut reader = quick_xml::Reader::from_str(html);
-        reader.config_mut().check_end_names = false;
-        reader.config_mut().allow_unmatched_ends = true;
-        match reader.read_event().map_err(|_| BadReply)? {
-            quick_xml::events::Event::Start(tag) | quick_xml::events::Event::Empty(tag) => {
-                for attribute in tag.attributes() {
-                    if attribute.map_err(|_| BadReply)?.value.contains('<') {
-                        return Err(BadReply);
-                    }
-                }
-            }
-            _ => {}
-        }
-        let end = reader.buffer_position() as usize;
-        xml.push_str(&html[..end]);
-        html = &html[end..];
-    }
-    xml.push_str(html);
-    xml.push_str("</abstract>");
-    Ok(xml)
 }

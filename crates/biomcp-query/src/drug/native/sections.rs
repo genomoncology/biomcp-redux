@@ -4,7 +4,8 @@ use biomcp_adapters::{NativeWindow, chembl, opentargets};
 use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    DrugGet, DrugHeader, DrugIndications, DrugRecords, DrugSection, DrugTargets, PageInfo, Request,
+    DrugGet, DrugHeader, DrugIndicationRow, DrugIndications, DrugIndicationsPart, DrugRecords,
+    DrugRegulatory, DrugRegulatoryPart, DrugSection, DrugSource, DrugTargets, PageInfo, Request,
     Section, Source, StepKind,
 };
 #[path = "collection_page.rs"]
@@ -35,14 +36,7 @@ pub(super) fn chembl(
     let offset = query.section_offset().unwrap_or(0);
     match query.sections() {
         [DrugSection::Targets] => {
-            let (mut page, meta) = chembl::mechanisms(
-                leg,
-                &query
-                    .native_input()
-                    .map_err(|_| biomcp_fetch::InputError::Serialization)?,
-                limit,
-                offset,
-            )?;
+            let (mut page, meta) = chembl::mechanisms(leg, &row, limit, offset)?;
             let records = chembl::map_targets(&drug, std::mem::take(&mut page.window.rows))
                 .map_err(|_| failure(source))?;
             out.problems.extend(page.problems);
@@ -58,14 +52,7 @@ pub(super) fn chembl(
             );
         }
         [DrugSection::Indications] => {
-            let (mut page, meta) = chembl::indications(
-                leg,
-                &query
-                    .native_input()
-                    .map_err(|_| biomcp_fetch::InputError::Serialization)?,
-                limit,
-                offset,
-            )?;
+            let (mut page, meta) = chembl::indications(leg, &row, limit, offset)?;
             let records = chembl::map_indications(&drug, std::mem::take(&mut page.window.rows))
                 .map_err(|_| failure(source))?;
             out.problems.extend(page.problems);
@@ -115,7 +102,8 @@ pub(super) fn opentargets(
                 opentargets::map_targets(&drug, row.mechanisms()).map_err(|_| failure(source))?;
             out.problems.append(&mut collection.problems);
             out.include_refusals(collection.refusals);
-            let window = collection::page(&mut collection, offset, limit);
+            let window =
+                NativeWindow::local(collection.value.into_vec(), offset as u32, limit as u32);
             targets(out, query, header, window, meta.fetched, fresh);
         }
         [DrugSection::Indications] => {
@@ -125,6 +113,18 @@ pub(super) fn opentargets(
             out.include_refusals(collection.refusals);
             let window = collection::page(&mut collection, offset, limit);
             indications(out, query, header, window, meta.fetched, fresh);
+        }
+        [DrugSection::Regulatory] => {
+            crate::status::item(out, true, false, false);
+            out.body = DrugRegulatory {
+                identity: header,
+                part: DrugRegulatoryPart {
+                    regulatory: None,
+                    date_roles: Box::default(),
+                    regulatory_context: Some(Section::NotApplicable),
+                },
+            }
+            .with_query(query.clone());
         }
         _ => {
             crate::status::item(out, true, false, false);
@@ -139,10 +139,14 @@ fn card_next(out: &mut Outcome, query: &DrugGet, fresh: bool, xrefs: bool) {
     for section in [
         DrugSection::Targets,
         DrugSection::Indications,
-        DrugSection::Xrefs,
+        if xrefs {
+            DrugSection::Xrefs
+        } else {
+            DrugSection::Regulatory
+        },
     ]
     .into_iter()
-    .filter(|s| *s != DrugSection::Xrefs || xrefs)
+    .filter(|s| query.source().sections().contains(s))
     {
         if let Some(get) = crate::next::checked(
             query.for_section(section),
@@ -166,12 +170,15 @@ fn page<T>(
     fresh: bool,
 ) -> Section<DrugRecords<T>> {
     out.include_refusals(window.refusals());
+    let source = query.source().source();
+    if window.is_short() {
+        crate::status::unread(out, biodata::text!("/page"), source);
+    }
     let offset = window.offset();
     let total = window.total().unwrap_or(0);
     let next_offset = window.next_offset();
     let records = window.rows.into_boxed_slice();
     let returned = records.len() as u32;
-    let source = query.source().source();
     {
         let found = total != 0;
         crate::status::item(out, found, false, false);
@@ -244,12 +251,29 @@ fn indications(
     fetched: Option<i64>,
     fresh: bool,
 ) {
-    let indications = page(out, query, window, fetched, fresh);
-    out.body = (DrugIndications {
-        regulatory_context: None,
+    let shared = query.source() == DrugSource::Opentargets;
+    // Open Targets constructs every claim's attribution from the same drug record.
+    let indication_attribution = if shared {
+        window.rows.first().map(|row| row.attribution.clone())
+    } else {
+        None
+    };
+    let regulatory_context = (shared && identity.name.is_some())
+        .then(|| "FDA application events by drug name: request the regulatory section.".into());
+    let mut window = window;
+    let rows = std::mem::take(&mut window.rows)
+        .into_iter()
+        .map(|row| DrugIndicationRow::from_claim(row, !shared))
+        .collect();
+    let indications = page(out, query, window.with_rows(rows), fetched, fresh);
+    out.body = DrugIndications {
         identity,
-        indications,
-    })
+        part: DrugIndicationsPart {
+            indication_attribution,
+            regulatory_context,
+            indications,
+        },
+    }
     .with_query(query.clone());
 }
 

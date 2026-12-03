@@ -1,13 +1,29 @@
 {
   "$defs": {
     "AdverseEventAggregate": {
-      "description": "Source-native aggregation of matching FAERS reports.",
+      "description": "Source-native aggregation of matching FAERS or MAUDE reports.",
       "enum": [
-        "reactions"
+        "reactions",
+        "received-year",
+        "received-month"
       ],
       "type": "string",
       "x-enum-descriptions": [
-        " Exact reaction-term buckets from openFDA; reports may contribute to several terms."
+        " Exact reaction-term buckets from openFDA; reports may contribute to several terms.",
+        " FDA receipt-date report counts summed to calendar years.",
+        " FDA receipt-date report counts summed to calendar months."
+      ]
+    },
+    "AdverseEventDrugRole": {
+      "description": "Role of the named drug on a FAERS report.",
+      "enum": [
+        "any",
+        "suspect"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Count reports listing the drug in any role.",
+        " Count reports listing the drug as suspect."
       ]
     },
     "AdverseEventSection": {
@@ -37,7 +53,7 @@
         " Native SPL set IDs.",
         " Native application numbers.",
         " Native device rows.",
-        " Complete native narrative rows."
+        " Complete native MAUDE narrative rows; openFDA's public FAERS data carries no case narrative."
       ]
     },
     "AdverseEventSerious": {
@@ -96,12 +112,12 @@
       "type": "string",
       "x-enum-descriptions": [
         " Normalized text-mined entities from PubTator3.",
-        " Licensed PMC body outline.",
+        " Licensed PMC body outline; license_terms says what the license allows.",
         " Supplementary files confirmed by PMC metadata.",
         " Machine-written Semantic Scholar summary and counts.",
         " Citation counts from NIH iCite.",
         " MeSH, keywords and author indexing from the citation.",
-        " Publisher PDF link without downloading.",
+        " Publisher PDF link and license terms, without downloading.",
         " Every landed article section."
       ]
     },
@@ -244,6 +260,36 @@
       ],
       "type": "string"
     },
+    "CivicEvidenceSignificance": {
+      "description": "Native CIViC evidence significance, from the live EvidenceSignificance enum.",
+      "enum": [
+        "sensitivityresponse",
+        "resistance",
+        "better_outcome",
+        "poor_outcome",
+        "positive",
+        "negative",
+        "na",
+        "adverse_response",
+        "pathogenic",
+        "likely_pathogenic",
+        "benign",
+        "likely_benign",
+        "uncertain_significance",
+        "reduced_sensitivity",
+        "gain_of_function",
+        "loss_of_function",
+        "unaltered_function",
+        "neomorphic",
+        "unknown",
+        "dominant_negative",
+        "predisposition",
+        "protectiveness",
+        "oncogenicity",
+        "likely_oncogenic"
+      ],
+      "type": "string"
+    },
     "CivicEvidenceStatus": {
       "description": "Native CIViC evidence review status.",
       "enum": [
@@ -258,6 +304,15 @@
       "pattern": "^PA[1-9][0-9]*$",
       "type": "string"
     },
+    "ClinvarRecordKind": {
+      "description": "ClinVar record kind.",
+      "enum": [
+        "vcv",
+        "rcv",
+        "scv"
+      ],
+      "type": "string"
+    },
     "CodingChange": {
       "description": "HGVS 21.1 coding edit syntax without a reference. The parser additionally requires increasing range endpoints, different substitution bases and insertion adjacency where literal positions establish it. It does not check transcript sequence or exon boundaries.",
       "pattern": "^c\\.(?:[-*]?[1-9][0-9]*(?:[+-][1-9][0-9]*)?[ACGTNRYSWKMBDHV]>[ACGTNRYSWKMBDHV]|[-*]?[1-9][0-9]*(?:[+-][1-9][0-9]*)?(?:_[-*]?[1-9][0-9]*(?:[+-][1-9][0-9]*)?)?(?:del|dup|delins(?=[ACGTNRYSWKMBDHV])[ACGTNRYSWKMBDHV]*)|[-*]?[1-9][0-9]*(?:[+-][1-9][0-9]*)?_[-*]?[1-9][0-9]*(?:[+-][1-9][0-9]*)?ins(?=[ACGTNRYSWKMBDHV])[ACGTNRYSWKMBDHV]*)$",
@@ -267,6 +322,18 @@
       "description": "An exact Complex Portal accession.",
       "pattern": "^CPX-[1-9][0-9]*$",
       "type": "string"
+    },
+    "ConstraintRelease": {
+      "description": "gnomAD releases with supported constraint tables.",
+      "enum": [
+        "v4.0",
+        "v4.1"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Version 4.0 table.",
+        " Version 4.1 table."
+      ]
     },
     "Curie": {
       "description": "Checked prefix:local ontology identifier.",
@@ -284,6 +351,16 @@
         "details"
       ],
       "type": "string"
+    },
+    "DiagnosticAggregate": {
+      "description": "Source-native count of matching 510(k) records.",
+      "enum": [
+        "product-code"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        "Matching 510(k) records by FDA product code, from openFDA's count facet."
+      ]
     },
     "DiagnosticDeviceId": {
       "description": "Source device identifier; DEN and H identifiers imply no executable get.",
@@ -333,12 +410,30 @@
         "PMA base application supplement headers; five per page."
       ]
     },
+    "DiagnosticSort": {
+      "description": "FDA companion-table row order over every matching row of the stored snapshot.",
+      "enum": [
+        "date"
+      ],
+      "type": "string"
+    },
     "DiseaseOntology": {
       "description": "One explicit OLS ontology.",
       "enum": [
         "mondo",
         "doid",
         "ncit"
+      ],
+      "type": "string"
+    },
+    "DiseaseSearchSource": {
+      "description": "An explicit disease search source without fallback.",
+      "enum": [
+        "ols",
+        "mydisease",
+        "monarch",
+        "seer",
+        "hpo"
       ],
       "type": "string"
     },
@@ -351,32 +446,29 @@
         "genes",
         "phenotypes",
         "incidence",
-        "survival"
+        "survival",
+        "prevalence",
+        "gene-validity"
       ],
       "type": "string",
       "x-enum-descriptions": [
-        " Publisher scoped synonyms.",
-        " Native cross references.",
-        " Native parent relations.",
-        " Native gene association rows.",
-        " Native phenotype association rows.",
-        " Native stage incidence rows.",
-        " Annual survival rows."
+        " Publisher synonyms.",
+        " Native cross-references. Use --source ols for publisher-supplied target URLs.",
+        " Parent terms.",
+        " Includes descendant diseases.",
+        " Includes descendants and negated rows.",
+        " Incidence by stage.",
+        " Annual survival.",
+        " Orphanet prevalence, onset and inheritance.",
+        " ClinGen and GenCC curations. Filters ignore case."
       ]
     },
-    "DiseaseSource": {
-      "description": "An explicit disease source without fallback.",
+    "DrugFdaSort": {
+      "description": "Drugs@FDA application order; omitted keeps the source's own order.",
       "enum": [
-        "ols",
-        "mydisease",
-        "monarch",
-        "seer"
+        "newest",
+        "original-approval"
       ],
-      "type": "string"
-    },
-    "DrugId": {
-      "description": "A published native drug record identifier, without a consumer source prefix.",
-      "pattern": "^(?:[A-Z][A-Z0-9_.-]*:)?[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]+)*$",
       "type": "string"
     },
     "DrugNameSelector": {
@@ -414,19 +506,25 @@
         "civic",
         "label",
         "approvals",
+        "label-history",
         "regulatory",
-        "interactions"
+        "interactions",
+        "markets",
+        "essential-medicines"
       ],
       "type": "string",
       "x-enum-descriptions": [
-        " All native identity cross-references and product links, mechanically paged.",
+        " Paged identity cross-references and product links. MyChem includes ChEMBL ATC codes.",
         " Native target and mechanism relations.",
         " Native indication wording.",
         " Native CIViC therapy evidence and profile context.",
-        " One exact native label heading.",
+        " Exact label heading, application numbers and recent major changes.",
         " Native application and product history rows.",
+        " First Drugs@FDA label PDF version with a --find match in --label-section.",
         " Source-scoped regulator events.",
-        " Native DDInter partner rows and levels; five rows per default page, with explicit section limits preserved."
+        " DDInter partners and levels (default five per page). `levels` counts pairs across all pages. For management and mechanism text, follow `next` to the openFDA drug_interactions label field.",
+        " One row per market (Drugs@FDA, EMA, WHO prequalification). Use --source for one market.",
+        " eEML listings: core or complementary, section, indication, date added, therapeutic alternatives and Expert Committee text (default five per page)."
       ]
     },
     "DrugSource": {
@@ -441,7 +539,12 @@
         "openfda-label",
         "drugsfda",
         "ema",
-        "ddinter"
+        "ddinter",
+        "who-eml",
+        "fda-dsc",
+        "fda-safety-signals",
+        "fda-withdrawn-approvals",
+        "purple-book"
       ],
       "type": "string"
     },
@@ -470,6 +573,7 @@
         "civic",
         "clingen",
         "gencc",
+        "clinvar",
         "constraint",
         "expression",
         "pathways",
@@ -482,6 +586,7 @@
         " CIViC gene curation.",
         " ClinGen validity and dosage.",
         " GenCC submitter assessments.",
+        " ClinVar germline classification counts.",
         " Population constraint metrics.",
         " Human Protein Atlas expression.",
         " Human Reactome pathways.",
@@ -555,6 +660,15 @@
       "pattern": "^HP:[0-9]{7}$",
       "type": "string"
     },
+    "LabelApplicationType": {
+      "description": "An openFDA label's FDA application type, read from the prefix of openFDA's application_number.",
+      "enum": [
+        "nda",
+        "anda",
+        "bla"
+      ],
+      "type": "string"
+    },
     "LocusGroup": {
       "description": "HGNC locus group, separate from a missing source value.",
       "enum": [
@@ -571,6 +685,22 @@
         " Pseudogene.",
         " Phenotype.",
         " HGNC's stated other group."
+      ]
+    },
+    "MaudeEventType": {
+      "description": "MAUDE report event type, matched on native event_type.",
+      "enum": [
+        "malfunction",
+        "injury",
+        "death",
+        "other"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Native Malfunction reports.",
+        " Native Injury reports.",
+        " Native Death reports.",
+        " Native Other reports."
       ]
     },
     "MyVariantQuery": {
@@ -666,6 +796,18 @@
       "pattern": "[^\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]",
       "type": "string"
     },
+    "PgxEvidenceLevel": {
+      "description": "ClinPGx clinical annotation evidence level.",
+      "enum": [
+        "1A",
+        "1B",
+        "2A",
+        "2B",
+        "3",
+        "4"
+      ],
+      "type": "string"
+    },
     "PgxSection": {
       "description": "One independent named section.",
       "enum": [
@@ -694,6 +836,44 @@
         " ClinPGx annotation records."
       ]
     },
+    "PhenotypeGroup": {
+      "description": "The Monarch entity group ranked against a set of HP terms.",
+      "enum": [
+        "genes",
+        "diseases"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Monarch's Human Genes group.",
+        " Monarch's Human Diseases group."
+      ]
+    },
+    "PhenotypeMetric": {
+      "description": "A Monarch similarity metric for ranking against a set of HP terms.",
+      "enum": [
+        "ancestor-information-content",
+        "jaccard-similarity",
+        "phenodigm-score"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Information content of the most informative shared ancestor, Monarch's default.",
+        " Jaccard similarity of the ancestor sets.",
+        " Phenodigm score, the geometric mean of the other two."
+      ]
+    },
+    "PhenotypeSearchMode": {
+      "description": "Which Monarch entities are scored against a set of HP terms.",
+      "enum": [
+        "hybrid",
+        "full"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Monarch's default: score only a shortlist prefiltered by Jaccard overlap.",
+        " Score every entity in the group; slower."
+      ]
+    },
     "PhenotypeSection": {
       "description": "A named source term section.",
       "enum": [
@@ -701,27 +881,17 @@
         "xrefs",
         "hierarchy",
         "diseases",
-        "genes"
+        "genes",
+        "ancestors"
       ],
       "type": "string",
       "x-enum-descriptions": [
         " Native synonyms.",
         " Native cross references.",
         " Native direct parent and child links.",
-        " Native disease association rows.",
-        " Native human gene association rows."
-      ]
-    },
-    "PhenotypeSource": {
-      "description": "One independent term publisher.",
-      "enum": [
-        "hpo",
-        "monarch"
-      ],
-      "type": "string",
-      "x-enum-descriptions": [
-        " Direct HPO term metadata.",
-        " Monarch term search and associations."
+        " Direct disease links.",
+        " Direct human gene links.",
+        " Every ancestor term up to the ontology root, from OLS."
       ]
     },
     "PmaSupplement": {
@@ -753,6 +923,8 @@
         "domains",
         "isoforms",
         "complexes",
+        "interactions",
+        "chembl",
         "structures",
         "function",
         "sequence",
@@ -763,7 +935,9 @@
         " Native UniProt features.",
         " Native InterPro entry matches.",
         " Native alternative products.",
-        " Exact participant-admitted complex headers.",
+        " Exact human Complex Portal complex headers.",
+        " STRING partners with combined scores of 0.4 or higher.",
+        " ChEMBL single-protein target with its assay and activity totals.",
         " Native structure cross-reference links.",
         " One whole native function text record with all source paragraphs.",
         " Direct exact-identity sequence and audit metadata.",
@@ -800,9 +974,44 @@
       "pattern": "^rs(?:18446744073709551615|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0})$",
       "type": "string"
     },
+    "SharedDiseaseSource": {
+      "description": "An explicit disease source without fallback.",
+      "enum": [
+        "ols",
+        "mydisease",
+        "monarch",
+        "seer",
+        "orphadata",
+        "clingen",
+        "gencc"
+      ],
+      "type": "string"
+    },
+    "SharedPhenotypeSource": {
+      "description": "One independent term publisher.",
+      "enum": [
+        "hpo",
+        "monarch",
+        "ols"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Direct HPO term metadata.",
+        " Monarch term search and associations.",
+        " OLS ancestor lists for HP terms."
+      ]
+    },
     "SheetRows": {
       "description": "Inclusive original one-based row range. The parser additionally requires the end to be at least the start and fewer than 200 rows after it.",
       "pattern": "^(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})-(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$",
+      "type": "string"
+    },
+    "SponsorRole": {
+      "description": "Sponsor roles a sponsor name may match.",
+      "enum": [
+        "lead",
+        "any"
+      ],
       "type": "string"
     },
     "SponsorType": {
@@ -826,23 +1035,27 @@
       "type": "string"
     },
     "StudySection": {
-      "description": "Supported bounded study metadata sections; gene counts are deferred.",
+      "description": "Supported bounded study metadata sections.",
       "enum": [
         "profiles",
         "sample-lists",
         "mutations",
+        "structural-variants",
         "samples",
+        "cna",
         "files",
         "all"
       ],
       "type": "string",
       "x-enum-descriptions": [
-        " Five exact native molecular profile references.",
-        " Five sample-list metadata records, without member sample IDs.",
-        " Source mutation rows for the required gene and selected mutation profile.",
-        " Source sample identities and types only.",
-        " Five repository file references; no automatic download.",
-        " Bounded first pages; mutations are included only when gene is supplied."
+        " Molecular profiles.",
+        " Sample-list metadata.",
+        " Mutation rows for one gene, using the all-cases sample list.",
+        " Fusions and rearrangements for one gene.",
+        " Sample IDs and types.",
+        " Discrete copy-number counts for one gene.",
+        " Repository file links.",
+        " First pages; mutations require a gene."
       ]
     },
     "StudyType": {
@@ -914,6 +1127,8 @@
         "eligibility",
         "outcomes",
         "results",
+        "flow",
+        "baseline",
         "arms",
         "locations",
         "contacts",
@@ -925,17 +1140,19 @@
       ],
       "type": "string",
       "x-enum-descriptions": [
-        " Intact criteria and structured age/sex fields.",
-        " Primary, secondary and other outcome records.",
-        " Posted outcome values, analyses and adverse-event tables (ClinicalTrials.gov).",
-        " Arms and interventions with original relationships.",
-        " Whole source sites with their attached contacts.",
-        " Central contacts and overall officials in their original roles.",
-        " Registry publication identities and native reference types.",
-        " Posted document metadata and source URLs.",
-        " Every implemented trial section, each with independent continuations.",
-        " Native NCI disease concepts, including source enrichment metadata.",
-        " Complete NCI summary, paged by original character offsets."
+        " Criteria and age/sex fields.",
+        " Primary, secondary and other outcomes.",
+        " Posted outcomes and analyses, then flow, baseline and adverse events (ClinicalTrials.gov).",
+        " Started, completed, and not completed by arm and period, with reasons (ClinicalTrials.gov).",
+        " Baseline populations, groups and measures (ClinicalTrials.gov).",
+        " Arms and linked interventions.",
+        " ClinicalTrials.gov sites with contacts. Count missing coordinates before radius filtering.",
+        " Central contacts and officials with roles.",
+        " Publication IDs and reference types.",
+        " Document metadata and URLs.",
+        " All sections page separately. Flow and baseline stay in results.",
+        " NCI disease concepts and enrichment.",
+        " NCI summary, paged by character."
       ]
     },
     "TrialSex": {
@@ -944,6 +1161,21 @@
         "ALL",
         "FEMALE",
         "MALE"
+      ],
+      "type": "string"
+    },
+    "TrialSiteStatus": {
+      "description": "Native site recruitment status, distinct from overall trial status.",
+      "enum": [
+        "NOT_YET_RECRUITING",
+        "RECRUITING",
+        "ENROLLING_BY_INVITATION",
+        "ACTIVE_NOT_RECRUITING",
+        "SUSPENDED",
+        "TERMINATED",
+        "COMPLETED",
+        "WITHDRAWN",
+        "AVAILABLE"
       ],
       "type": "string"
     },
@@ -1039,6 +1271,20 @@
         " Native age groups."
       ]
     },
+    "VaersSort": {
+      "description": "Local VAERS row order; omitted keeps CDC WONDER's own order.",
+      "enum": [
+        "reports"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Most Events Reported first across the whole source table; equal counts and rows without a count keep the source's order."
+      ]
+    },
+    "VariantGetLookupInput": {
+      "pattern": "^[^\\r\\n]{1,2048}$",
+      "type": "string"
+    },
     "VariantLookupInput": {
       "description": "Accepted forms: rsID, CAid, clinvar:N, VCV accession, reference-qualified HGVS, chromosome genomic HGVS, or VCF-style chromosome-position-reference-alternate coordinates (SNVs, deletions, insertions and delins), defaulting to GRCh38. Reference bases are validated by the source.",
       "pattern": "^(?=[\\x21-\\x7e]{1,2048}$)((^rs(?:18446744073709551615|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0})$|^CA(?=[0-9]{6,}(?:[^0-9]|$))(?:(?=[0-9]{6}(?:[^0-9]|$))0*(?:18446744073709551615|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0})|(?:18446744073709551615|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0}))$|^[cC][lL][iI][nN][vV][aA][rR]:(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$|^VCV(?!000000000)[0-9]{9}(\\.(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0}))?$)|^(?!(?:[NX]P_[0-9]{6}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|[NX]P_(?!000)[0-9]{9}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|ENSP[0-9]{11}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|LRG_0*(?:0|(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0}))p0*(?:0|(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})))(?:\\([^)]*\\))?:[gcnrmo]\\.)(?![^:()]+\\((?:[NX]P_[0-9]{6}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|[NX]P_(?!000)[0-9]{9}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|ENSP[0-9]{11}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|LRG_0*(?:0|(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0}))p0*(?:0|(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})))\\):[gcnrmo]\\.)(?:(?:N[CGMPRTW]|X[MPR])_(?:[0-9]{6}|(?!000)[0-9]{9})\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|ENS[GTP][0-9]{11}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|LRG_0*(?:0|(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0}))(?:[tp]0*(?:0|(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})))?)(?:\\((?:(?:(?:N[CGMPRTW]|X[MPR])_(?:[0-9]{6}|(?!000)[0-9]{9})\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|ENS[GTP][0-9]{11}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|LRG_0*(?:0|(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0}))(?:[tp]0*(?:0|(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})))?)|[A-Za-z][A-Za-z0-9._/@-]{0,254})\\))?:(?:[gcnrpmo]\\.[\\x21-\\x7e]*[0-9][\\x21-\\x7e]*|[pr]\\.(?:\\?|\\(\\?\\)|=|\\(=\\))|r\\.(?:spl\\??|\\(spl\\?\\)))$|^(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$|^chr([1-9]|1[0-9]|2[0-2]|X|Y|M|MT):g\\.[\\x21-\\x7e]*[0-9][\\x21-\\x7e]*$|^(chr)?([1-9]|1[0-9]|2[0-2]|X|Y|M|MT)-[1-9][0-9]*-[ACGT]+-[ACGT]+$)",
@@ -1046,7 +1292,7 @@
     },
     "VariantRegion": {
       "description": "Primary-chromosome region. The parser additionally requires the end to be at least the start.",
-      "pattern": "^chr([1-9]|1[0-9]|2[0-2]|X|Y|MT):(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})-(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$",
+      "pattern": "^(chr)?([1-9]|1[0-9]|2[0-2]|X|Y|M|MT):(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})-(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})$",
       "type": "string"
     },
     "VariantResolver": {
@@ -1068,7 +1314,8 @@
     "VariantSearchSource": {
       "description": "The source-native query language exposed by variant search.",
       "enum": [
-        "myvariant"
+        "myvariant",
+        "clinvar"
       ],
       "type": "string"
     },
@@ -1168,7 +1415,7 @@
         },
         "id": {
           "$ref": "#/$defs/NcitId",
-          "description": "Exact NCIt code, such as C96022.",
+          "description": "Exact NCIt code, such as C96022 (CD274 Gene, PD-L1).",
           "x-positional": 0
         },
         "source": {
@@ -1261,6 +1508,62 @@
       "required": [
         "command",
         "source"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "description": "Search NIH RePORTER research grants by topic, investigator, organization and fiscal year.",
+      "properties": {
+        "command": {
+          "const": "search-grant",
+          "type": "string"
+        },
+        "fiscal_year": {
+          "description": "One NIH fiscal year, such as 2025; all years by default.",
+          "format": "uint32",
+          "maximum": 2100,
+          "minimum": 1985,
+          "type": "integer"
+        },
+        "investigator": {
+          "$ref": "#/$defs/Text",
+          "description": "Principal investigator name, such as \"Pasi Janne\". Each word matches any part of any investigator's name, so common names find other people; check the profile IDs."
+        },
+        "investigator_id": {
+          "description": "RePORTER investigator profile ID from `investigators[].profile_id`, such as 1861387.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "limit": {
+          "default": 10,
+          "description": "Ten award rows by default, one to 100.",
+          "format": "uint32",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "description": "Award rows to skip in RePORTER's order; RePORTER pages at most 15,000 deep.",
+          "format": "uint32",
+          "maximum": 14999,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "organization": {
+          "$ref": "#/$defs/Text",
+          "description": "Funded organization name or part of it, as RePORTER spells it, such as \"DANA-FARBER\"."
+        },
+        "query": {
+          "$ref": "#/$defs/Text",
+          "description": "Words that must all appear in the project title, abstract or terms, such as \"KRAS G12C\".",
+          "x-positional": 0
+        }
+      },
+      "required": [
+        "command"
       ],
       "type": "object"
     },
@@ -1444,7 +1747,7 @@
         },
         "disease": {
           "$ref": "#/$defs/Text",
-          "description": "Cellosaurus disease: NCIt name or ID (for example Melanoma or C3224)."
+          "description": "Cellosaurus disease: NCIt name or ID, such as Melanoma or C3224 (melanoma); a name matches as a phrase, without narrower NCIt diseases."
         },
         "exclude_derived": {
           "description": "Leave out lines derived from a parent line; needs another search term.",
@@ -1586,7 +1889,7 @@
           "description": "Exact source publication identity."
         },
         "studies": {
-          "description": "Return study records for the selected publication instead of associations.",
+          "description": "Return the publication's studies.",
           "type": "boolean"
         },
         "study": {
@@ -1724,9 +2027,9 @@
         },
         "limit": {
           "default": 5,
-          "description": "Five rows by default, at most 25.",
+          "description": "Five rows by default, at most 200.",
           "format": "uint32",
-          "maximum": 25,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -1754,7 +2057,7 @@
     },
     {
       "additionalProperties": false,
-      "description": "List protein complexes containing a protein.",
+      "description": "List human Complex Portal complexes.",
       "properties": {
         "accession": {
           "$ref": "#/$defs/UniProtIsoform",
@@ -1767,9 +2070,9 @@
         },
         "limit": {
           "default": 5,
-          "description": "Five rows by default, at most 25.",
+          "description": "Five rows by default, at most 200.",
           "format": "uint32",
-          "maximum": 25,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -1793,7 +2096,7 @@
     },
     {
       "additionalProperties": false,
-      "description": "List the members of a protein complex.",
+      "description": "Members of human complexes.",
       "properties": {
         "accession": {
           "$ref": "#/$defs/UniProtIsoform",
@@ -1810,9 +2113,9 @@
         },
         "limit": {
           "default": 5,
-          "description": "Five rows by default, at most 25.",
+          "description": "Five rows by default, at most 200.",
           "format": "uint32",
-          "maximum": 25,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -1850,9 +2153,9 @@
         },
         "limit": {
           "default": 5,
-          "description": "Five rows by default, at most 25.",
+          "description": "Five rows by default, at most 200.",
           "format": "uint32",
-          "maximum": 25,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -1900,9 +2203,9 @@
         },
         "limit": {
           "default": 5,
-          "description": "Five rows by default, at most 25.",
+          "description": "Five rows by default, at most 200.",
           "format": "uint32",
-          "maximum": 25,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -1939,9 +2242,9 @@
         },
         "limit": {
           "default": 5,
-          "description": "Five rows by default, at most 25.",
+          "description": "Five rows by default, at most 200.",
           "format": "uint32",
-          "maximum": 25,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -2091,6 +2394,10 @@
           "const": "search-phenotype",
           "type": "string"
         },
+        "group": {
+          "$ref": "#/$defs/PhenotypeGroup",
+          "description": "HP IDs only: rank genes, the default, or diseases."
+        },
         "limit": {
           "default": 5,
           "description": "Maximum native headers, default five.",
@@ -2099,20 +2406,28 @@
           "minimum": 1,
           "type": "integer"
         },
+        "metric": {
+          "$ref": "#/$defs/PhenotypeMetric",
+          "description": "HP IDs only: the Monarch similarity metric to rank by."
+        },
         "offset": {
           "default": 0,
-          "description": "Native source row offset.",
+          "description": "Source row offset; a ranked HP ID set has no further pages.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
         },
+        "search_mode": {
+          "$ref": "#/$defs/PhenotypeSearchMode",
+          "description": "HP IDs only: hybrid (default) or slower full."
+        },
         "source": {
-          "$ref": "#/$defs/PhenotypeSource",
+          "$ref": "#/$defs/SharedPhenotypeSource",
           "default": "monarch",
           "description": "Monarch only; HPO search is unsupported."
         },
         "text": {
-          "description": "Unchanged literal term search text.",
+          "description": "Unchanged literal term search text, or HP IDs separated by commas to rank genes or diseases for the set.",
           "minLength": 1,
           "type": "string",
           "x-positional": 0
@@ -2143,7 +2458,7 @@
           "x-positional": 1
         },
         "section_limit": {
-          "description": "Default five text/link rows or one complete association row.",
+          "description": "Default five text/link rows, one complete association row or 50 ancestors.",
           "format": "uint32",
           "maximum": 50,
           "minimum": 1,
@@ -2158,11 +2473,11 @@
         },
         "snapshot": {
           "$ref": "#/$defs/Text",
-          "description": "Retained exact source reply for local text and link pages; unsupported for diseases and genes."
+          "description": "Retained exact source reply for local text and link pages; unsupported for diseases, genes and ancestors."
         },
         "source": {
-          "$ref": "#/$defs/PhenotypeSource",
-          "description": "HPO or Monarch for cards, synonyms and xrefs; Monarch only for hierarchy, diseases and genes. Defaults to HPO for cards, synonyms and xrefs, otherwise Monarch."
+          "$ref": "#/$defs/SharedPhenotypeSource",
+          "description": "HPO or Monarch for cards, synonyms and xrefs; Monarch only for hierarchy, diseases and genes; OLS only for ancestors. Defaults to HPO for cards, synonyms and xrefs, OLS for ancestors, otherwise Monarch."
         }
       },
       "required": [
@@ -2185,7 +2500,7 @@
         },
         "gene": {
           "$ref": "#/$defs/GeneInput",
-          "description": "Human gene input for exact resolution and UniProt mapping; Reactome only."
+          "description": "A human gene symbol, gene identifier or UniProt accession. Reactome only."
         },
         "limit": {
           "default": 5,
@@ -2246,8 +2561,12 @@
           "description": "Request a new source observation.",
           "type": "boolean"
         },
+        "gene_products": {
+          "description": "With the genes or all section: keep only gene-product references, as `pathway genes --gene-products` does.",
+          "type": "boolean"
+        },
         "id": {
-          "description": "Exact human Reactome or WikiPathways identity without version suffixes.",
+          "description": "Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.",
           "pattern": "^(R-HSA-|WP)[1-9][0-9]*$",
           "type": "string",
           "x-positional": 0
@@ -2265,7 +2584,7 @@
           "default": 5,
           "description": "Bounded initial section size; each all section has its own first page.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -2296,6 +2615,10 @@
           "description": "Include every physical entity context for these references; never clips source text.",
           "x-positional": 1
         },
+        "gene_products": {
+          "description": "Keep only Reactome gene-product references. The left_out field counts the rest by namespace. WikiPathways already returns distinct HGNC genes.",
+          "type": "boolean"
+        },
         "id": {
           "description": "Checked source-owned human pathway identity.",
           "pattern": "^(R-HSA-|WP)[1-9][0-9]*$",
@@ -2304,9 +2627,9 @@
         },
         "limit": {
           "default": 5,
-          "description": "Five complete relation rows by default, at most fifty.",
+          "description": "Five complete relation rows by default, at most 200.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -2337,16 +2660,16 @@
           "type": "string"
         },
         "id": {
-          "description": "Checked source-owned human pathway identity.",
+          "description": "Human Reactome pathway ID (R-HSA-…).",
           "pattern": "^R-HSA-[1-9][0-9]*$",
           "type": "string",
           "x-positional": 0
         },
         "limit": {
           "default": 5,
-          "description": "Five complete relation rows by default, at most fifty.",
+          "description": "Five complete relation rows by default, at most 200.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -2396,7 +2719,7 @@
           "default": 5,
           "description": "Maximum headers per page.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -2446,11 +2769,11 @@
               "type": "null"
             }
           ],
-          "description": "Exact cBioPortal HUGO gene symbol or Entrez ID; required for mutations."
+          "description": "HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna."
         },
         "id": {
           "$ref": "#/$defs/StudyId",
-          "description": "Exact source study ID; no default or repair.",
+          "description": "Exact study ID.",
           "x-positional": 0
         },
         "molecular_profile": {
@@ -2462,7 +2785,7 @@
               "type": "null"
             }
           ],
-          "description": "Exact mutation profile ID; omitted selects the study's first mutation profile."
+          "description": "Exact profile ID. Defaults to the first of that section's kind."
         },
         "section": {
           "anyOf": [
@@ -2473,20 +2796,20 @@
               "type": "null"
             }
           ],
-          "description": "Omit for the card; all returns bounded first pages only.",
+          "description": "Omit for the study card.",
           "x-positional": 1
         },
         "section_limit": {
           "default": 5,
-          "description": "Maximum records in each selected section.",
+          "description": "Rows per section (default 5).",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
         "section_offset": {
           "default": 0,
-          "description": "Offset within one named section; all requires zero.",
+          "description": "Offset in one section.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
@@ -2500,7 +2823,7 @@
     },
     {
       "additionalProperties": false,
-      "description": "Search pharmacogenomic gene and drug pairs.",
+      "description": "Search CPIC pairs or ClinPGx clinical annotations.",
       "properties": {
         "command": {
           "const": "search-pgx",
@@ -2515,41 +2838,65 @@
               "type": "null"
             }
           ],
-          "description": "Literal native level, including compound levels such as B/C."
+          "description": "Literal CPIC level, including B/C.",
+          "x-required-component": "cpic"
+        },
+        "drug": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Drug name for CPIC or ClinPGx."
         },
         "gene": {
           "$ref": "#/$defs/GeneSymbol",
-          "description": "Explicit source gene symbol."
+          "description": "Gene symbol for CPIC pairs.",
+          "x-required-component": "cpic"
         },
         "limit": {
           "default": 5,
           "description": "Rows per native page.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "offset": {
           "default": 0,
-          "description": "Native source offset.",
+          "description": "Source offset.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
         },
         "source": {
-          "description": "Required CPIC source; ClinPGx is not supported for search.",
-          "enum": [
-            "cpic"
+          "$ref": "#/$defs/PgxSource",
+          "description": "Source of pairs or clinical annotations."
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RsId"
+            },
+            {
+              "type": "null"
+            }
           ],
-          "type": "string"
+          "description": "dbSNP rsID for ClinPGx.",
+          "x-required-component": "clinpgx"
         }
       },
       "required": [
         "command",
-        "gene",
         "source"
       ],
-      "type": "object"
+      "type": "object",
+      "x-reply-query-titles": [
+        "PgxGeneSearch"
+      ]
     },
     {
       "additionalProperties": false,
@@ -2570,6 +2917,18 @@
           ],
           "description": "Unchanged declared expression required for the diplotype section only.",
           "x-required-component": "cpic"
+        },
+        "drug": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Drug name for ClinPGx clinical annotations.",
+          "x-required-component": "clinpgx"
         },
         "drug_id": {
           "anyOf": [
@@ -2598,6 +2957,30 @@
           ],
           "description": "One ClinPGx collection; clinical is the default only on annotations.",
           "x-required-component": "clinpgx"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PgxEvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Evidence level for ClinPGx clinical annotations.",
+          "x-required-component": "clinpgx"
+        },
+        "phenotype": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Exact CPIC phenotype for the gene, such as Poor Metabolizer; recommendations with --drug-id only.",
+          "x-required-component": "cpic"
         },
         "section": {
           "anyOf": [
@@ -2677,6 +3060,18 @@
       "additionalProperties": false,
       "description": "Search diagnostic laboratory tests and devices.",
       "properties": {
+        "aggregate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiagnosticAggregate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Count by product code.\nAlso counts every matching record by FDA product code, up to openFDA's 1,000 codes, and says whether the counts sum to the total; fda-510k only, first page.",
+          "x-required-component": "fda-510k"
+        },
         "biomarker": {
           "anyOf": [
             {
@@ -2686,7 +3081,7 @@
               "type": "null"
             }
           ],
-          "description": "Exact table-0 cell.\nExact table-0 biomarker cell; unsupported in the group table.",
+          "description": "Biomarker name in a cell.\nWhole name in the individual table's biomarker cell, any case, surrounding spaces ignored: PIK3CA matches \"PIK3CA, AKT1, and PTEN\", not PIK3CA2. A cell naming it only as \"Not NAME\", such as \"Not MSI-High\", is returned with biomarker_negated: true, kept whatever --fields names. The group table is not searched; problems name it as filter.unsupported.",
           "x-required-component": "fda-cdx"
         },
         "bundle_revision": {
@@ -2700,9 +3095,45 @@
           ],
           "description": "Stored bundle revision.\nImmutable stored bundle revision retained by a continuation."
         },
+        "classification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DrugRecallClassification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "FDA recall class.\nNative enforcement classification; FDA device recalls only. Selects enforcement records, which carry no product code.",
+          "x-required-component": "fda-device-recall"
+        },
+        "classification_name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "FDA classification name phrase.\nPhrase in openFDA's 510(k) openfda.device_name, FDA's name for the product code's device type, not the submitted device_name --name matches; 510(k) only.",
+          "x-required-component": "fda-510k"
+        },
         "command": {
           "const": "search-diagnostic",
           "type": "string"
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Condition name text.\nText in GTR condition_identifiers, the test's condition names, matched like the GTR --name.",
+          "x-required-component": "gtr"
         },
         "condition_id": {
           "anyOf": [
@@ -2713,8 +3144,32 @@
               "type": "null"
             }
           ],
-          "description": "Exact MedGen:CUI.\nExact MedGen:CUI identifier only.",
+          "description": "Exact MedGen:CUI.\nExact MedGen:CUI identifier only; with a gene, tests that list both.",
           "x-required-component": "gtr"
+        },
+        "date_from": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "First row date, YYYY-MM-DD.\nInclusive newest date in an FDA companion row's device cell; fda-cdx only. Undated rows are left out and named in problems.",
+          "x-required-component": "fda-cdx"
+        },
+        "date_to": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Last row date, YYYY-MM-DD.\nInclusive newest date in an FDA companion row's device cell; fda-cdx only.",
+          "x-required-component": "fda-cdx"
         },
         "decision_from": {
           "anyOf": [
@@ -2770,6 +3225,19 @@
           "description": "NDA/BLA application.\nCell-owned typed NDA/BLA application.",
           "x-required-component": "fda-cdx"
         },
+        "firm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Recall firm phrase.\nThe drug recall search's name for --manufacturer on FDA device recalls: the same recalling_firm phrase; fda-device-recall only.",
+          "x-alias-of": "manufacturer",
+          "x-required-component": "fda-device-recall"
+        },
         "gene": {
           "anyOf": [
             {
@@ -2818,6 +3286,18 @@
           "description": "Last date, YYYY-MM-DD.\nInclusive initiation date, YYYY-MM-DD; FDA device recalls only.",
           "x-required-component": "fda-device-recall"
         },
+        "intended_use": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Intended-use phrase.\nPhrase in FDA PMA ao_statement, the approval order's intended use; PMA only, as openFDA 510(k) has no intended-use text.",
+          "x-required-component": "fda-pma"
+        },
         "limit": {
           "default": 5,
           "description": "Five results by default; at most fifty source rows or product headers.",
@@ -2852,7 +3332,7 @@
               "type": "null"
             }
           ],
-          "description": "WHO marker phrase.\nLiteral whole-word phrase in WHO's Pathogen/Disease/Marker cell.",
+          "description": "WHO marker phrase.\nLiteral whole-word phrase in WHO's Pathogen/Disease/Marker cell. WHO rows carry prequalification_year.",
           "x-required-component": "who-ivd"
         },
         "name": {
@@ -2864,10 +3344,13 @@
               "type": "null"
             }
           ],
-          "description": "Native device name.\nNative trade_name (PMA) or device_name (510(k)) phrase.",
+          "description": "Native test or device name.\nPhrase in PMA trade_name, 510(k) device_name or recall product_description; text in GTR lab_test_name, ignoring letter case; hyphens and spaces in your text are optional. FDA CDx: whole name, any case, in a row's diagnostic or drug cell; name_match says which.",
           "x-required-component": [
+            "gtr",
             "fda-pma",
-            "fda-510k"
+            "fda-510k",
+            "fda-device-recall",
+            "fda-cdx"
           ]
         },
         "offset": {
@@ -2876,6 +3359,30 @@
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
+        },
+        "prequalified_from": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "WHO IVD year.\nFirst prequalification year included, YYYY; WHO publishes only the year.",
+          "x-required-component": "who-ivd"
+        },
+        "prequalified_to": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "WHO IVD year.\nLast prequalification year included, YYYY; WHO publishes only the year.",
+          "x-required-component": "who-ivd"
         },
         "product_code": {
           "anyOf": [
@@ -2892,6 +3399,30 @@
             "fda-510k",
             "fda-device-recall"
           ]
+        },
+        "regimen_partner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "FDA CDx regimen partner.\nWhole trade or generic name after FDA's combination wording. Rows label matches in matched.",
+          "x-required-component": "fda-cdx"
+        },
+        "sort": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiagnosticSort"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Row order.\nNewest row date first over all matching rows, not one page; fda-cdx only. Without it rows keep FDA's order.",
+          "x-required-component": "fda-cdx"
         },
         "source": {
           "$ref": "#/$defs/DiagnosticSearchSource",
@@ -2935,9 +3466,13 @@
           "const": "get-diagnostic",
           "type": "string"
         },
+        "find": {
+          "$ref": "#/$defs/Text",
+          "description": "PMA summary: case-insensitive literal text to find; section offset then counts passages."
+        },
         "id": {
           "$ref": "#/$defs/Text",
-          "description": "Exact native identity, including version for GTR.",
+          "description": "Native identity. Omit the GTR version to look up the current version.",
           "x-positional": 0
         },
         "section": {
@@ -2955,7 +3490,7 @@
         "section_limit": {
           "description": "Maximum native rows; omitted means five rows, or one regulatory fragment.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -2968,7 +3503,7 @@
         },
         "source": {
           "$ref": "#/$defs/DiagnosticGetSource",
-          "description": "Explicit source: GTR accession/version, WHO Product ID, PMA P number,\n510(k) K number or device recall Z-NNNN-YYYY."
+          "description": "Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,\n510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY."
         },
         "supplement": {
           "anyOf": [
@@ -3002,29 +3537,55 @@
               "type": "null"
             }
           ],
-          "description": "FAERS reaction counts.\nUse reactions for source-native count buckets across matching reports. Counts are not rates or causal associations; a report may contribute to several terms. Requires MedDRA and offset zero.",
-          "x-required-component": "meddra"
+          "description": "Report counts.\nreactions: FAERS reaction-term buckets; needs MedDRA. received-year or received-month: FAERS or MAUDE reports per FDA receipt period between --received-from and --received-to, same names and filters as the search; partly covered periods are marked partial. Counts are reports, not rates or causes. Requires offset zero."
         },
         "command": {
           "const": "search-adverse-event",
           "type": "string"
         },
         "drug": {
-          "description": "FAERS drug names; OR.\nFAERS literal drug name; repeat --drug for OR. A standalone OR joining names inside one --drug value is refused. Other filters AND with the names. BioMCP caps the escaped native query, including filters, at FAERS_QUERY_MAX_BYTES (4096 bytes).",
+          "description": "FAERS drug names; OR.\nFAERS: repeat --drug to OR names. Each value takes one name. Other filters AND with the name group. FAERS_QUERY_MAX_BYTES caps the escaped query at 4096 bytes.",
           "items": {
             "$ref": "#/$defs/Text"
           },
           "type": "array"
         },
+        "drug_role": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AdverseEventDrugRole"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "FAERS drug role.\nAny (default) counts all roles, including concomitant. Suspect checks whole names on suspect entries. Narrow by receipt date. Report searches only for suspect."
+        },
+        "event_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MaudeEventType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "MAUDE event type.\nMAUDE report event type on native event_type: malfunction, injury, death or other. Reports with an empty or \"No answer provided\" event type match no value and fall outside every event-type count.",
+          "x-required-component": "gmdn"
+        },
+        "exact_term": {
+          "description": "Search typed drug names only.\nFAERS searches other names by default. This keeps the typed names, as MAUDE and VAERS always do.",
+          "type": "boolean"
+        },
         "expand_drug_names": {
-          "description": "FAERS only: explicitly search bounded source-stated aliases; literal search remains the default.",
+          "description": "FAERS no-op.\nFAERS: accepted for one release and changes nothing; FAERS widens drug names by default.",
           "type": "boolean"
         },
         "limit": {
           "default": 5,
-          "description": "Native report headers, counted FAERS reaction terms or VAERS rows; default five.",
+          "description": "Report headers, reaction terms or VAERS rows; default five.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
@@ -3049,11 +3610,11 @@
               "type": "null"
             }
           ],
-          "description": "Retained FAERS name resolution; follow the returned command without changing filters."
+          "description": "FAERS name snapshot.\nKeep the returned FAERS name resolution and filters."
         },
         "offset": {
           "default": 0,
-          "description": "Native report row offset; reaction counts require zero. VAERS needs its snapshot.",
+          "description": "Report row offset; counts need zero. VAERS needs its snapshot.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
@@ -3099,7 +3660,7 @@
               "type": "null"
             }
           ],
-          "description": "First date, YYYY-MM[-DD].\nInclusive FAERS or MAUDE FDA receipt lower bound, YYYY-MM-DD or YYYY-MM; a month starts on its first day.",
+          "description": "First date, YYYY-MM[-DD].\nInclusive FAERS or MAUDE FDA receipt lower bound, YYYY-MM-DD, YYYY-MM or YYYY; a month or year starts on its first day.",
           "format": "date"
         },
         "received_to": {
@@ -3111,7 +3672,7 @@
               "type": "null"
             }
           ],
-          "description": "Last date, YYYY-MM[-DD].\nInclusive FAERS or MAUDE FDA receipt upper bound, YYYY-MM-DD or YYYY-MM; a month ends on its last day.",
+          "description": "Last date, YYYY-MM[-DD].\nInclusive FAERS or MAUDE FDA receipt upper bound, YYYY-MM-DD, YYYY-MM or YYYY; a month or year ends on its last day.",
           "format": "date"
         },
         "section": {
@@ -3149,17 +3710,29 @@
           ],
           "description": "VAERS snapshot.\nRetained VAERS table for provider-free continuation."
         },
+        "sort": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VaersSort"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "VAERS order.\nreports sorts the whole table by decreasing event count, preserving source order for ties. Default: source order (alphabetical for symptoms).",
+          "x-required-component": "vaers"
+        },
         "source": {
           "$ref": "#/$defs/AdverseEventSource",
           "default": "faers",
-          "description": "Source; default FAERS.\nFAERS by default; VAERS accepts only exact supported vaccine names.",
+          "description": "Source; default FAERS.\nVAERS requires an exact supported vaccine name.",
           "x-required-components": {
             "maude": "gmdn"
           }
         },
         "text": {
           "$ref": "#/$defs/Text",
-          "description": "Drug, device or vaccine.\nLiteral drug text, MAUDE device phrase or exact supported VAERS vaccine.",
+          "description": "Drug, device or vaccine.\nFAERS drug name, searched with the drug's other names unless --exact-term; MAUDE device phrase or exact supported VAERS vaccine, both searched as typed.",
           "x-positional": 0
         }
       },
@@ -3199,14 +3772,14 @@
               "type": "null"
             }
           ],
-          "description": "FAERS owns drugs, reactions and identifiers; MAUDE owns devices and narrative. Omitted means card only.",
+          "description": "FAERS owns drugs, reactions and identifiers; MAUDE owns devices and narrative. openFDA's public FAERS data carries no case narrative; the FAERS card's case_event_date holds the case event date. Omitted means card only.",
           "x-positional": 1
         },
         "section_limit": {
           "default": 5,
           "description": "Whole source rows per section page.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -3252,9 +3825,17 @@
           "const": "search-disease",
           "type": "string"
         },
+        "hpo_release": {
+          "description": "HPO tag (vYYYY-MM-DD). Omit for latest. Example: --hpo-release latest.",
+          "pattern": "^(latest|v[0-9]{4}-[0-9]{2}-[0-9]{2})$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "limit": {
           "default": 5,
-          "description": "Maximum source rows on one page.",
+          "description": "Rows per page.",
           "format": "uint32",
           "maximum": 50,
           "minimum": 1,
@@ -3262,7 +3843,7 @@
         },
         "offset": {
           "default": 0,
-          "description": "Native row offset.",
+          "description": "Row offset.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
@@ -3270,15 +3851,24 @@
         "ontology": {
           "$ref": "#/$defs/DiseaseOntology",
           "default": "mondo",
-          "description": "Exactly one ontology, default MONDO."
+          "description": "OLS ontology, default MONDO."
+        },
+        "phenotype": {
+          "description": "Each HPO ID or a descendant must have a positive annotation.\n\nExample: biomcp search disease --source hpo --phenotype HP:0001083.",
+          "items": {
+            "$ref": "#/$defs/HpId"
+          },
+          "maxItems": 20,
+          "type": "array",
+          "x-comma-separated": true
         },
         "source": {
-          "$ref": "#/$defs/DiseaseSource",
+          "$ref": "#/$defs/DiseaseSearchSource",
           "default": "ols",
-          "description": "One explicit source, default OLS."
+          "description": "HPO for --phenotype, OLS by default, SEER for sites."
         },
         "text": {
-          "description": "Literal source search text; optional site-name filter for SEER.",
+          "description": "Search text or optional SEER site name.",
           "minLength": 1,
           "type": [
             "string",
@@ -3307,6 +3897,10 @@
           ],
           "description": "Native age-range code."
         },
+        "classification": {
+          "$ref": "#/$defs/Text",
+          "description": "Exact gene validity classification."
+        },
         "command": {
           "const": "get-disease",
           "type": "string"
@@ -3320,11 +3914,11 @@
               "type": "null"
             }
           ],
-          "description": "Requested native dataset selector, not proof of returned membership."
+          "description": "Requested dataset code."
         },
         "id": {
           "$ref": "#/$defs/Text",
-          "description": "Exact ontology CURIE or a SEER site code or name.",
+          "description": "Disease CURIE, SEER site code or name, or exact curation name.",
           "x-positional": 0
         },
         "interval": {
@@ -3336,12 +3930,11 @@
               "type": "null"
             }
           ],
-          "description": "Survival-only interval code."
+          "description": "Survival interval code."
         },
         "ontology": {
           "$ref": "#/$defs/DiseaseOntology",
-          "default": "mondo",
-          "description": "One OLS ontology."
+          "description": "OLS ontology. Defaults to the ID’s ontology or MONDO."
         },
         "period": {
           "anyOf": [
@@ -3352,7 +3945,7 @@
               "type": "null"
             }
           ],
-          "description": "Incidence-only native period code."
+          "description": "Incidence period code."
         },
         "race": {
           "anyOf": [
@@ -3374,11 +3967,11 @@
               "type": "null"
             }
           ],
-          "description": "One named section; absent means identity card only.",
+          "description": "Omit for the card.",
           "x-positional": 1
         },
         "section_limit": {
-          "description": "Native rows per page: default 2 for Monarch genes, 1 for Monarch phenotypes, otherwise 5.",
+          "description": "Rows per page. Default 5, Monarch genes 2, phenotypes 1.",
           "format": "uint32",
           "maximum": 50,
           "minimum": 1,
@@ -3386,7 +3979,7 @@
         },
         "section_offset": {
           "default": 0,
-          "description": "Native row offset within the selected section.",
+          "description": "Row offset.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
@@ -3403,9 +3996,16 @@
           "description": "Native sex code."
         },
         "source": {
-          "$ref": "#/$defs/DiseaseSource",
-          "default": "mydisease",
-          "description": "Default MyDisease; no automatic fallback."
+          "$ref": "#/$defs/SharedDiseaseSource",
+          "description": "Default MyDisease. Gene validity uses both."
+        },
+        "source_title_prefix": {
+          "description": "Match publisher titles starting with ID text. Gene validity only.",
+          "type": "boolean"
+        },
+        "submitter": {
+          "$ref": "#/$defs/Text",
+          "description": "Exact GenCC submitter or ClinGen panel."
         }
       },
       "required": [
@@ -3419,8 +4019,53 @@
     },
     {
       "additionalProperties": false,
-      "description": "Search drugs and medicines by name or native label indication.",
+      "description": "Search drugs and medicines by name, native label indication or mechanism of action.",
       "properties": {
+        "applicant": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results.",
+          "x-required-component": "drugsfda"
+        },
+        "application_type": {
+          "description": "Filter by application type. For example, nda,bla excludes generics (ANDA).",
+          "items": {
+            "$ref": "#/$defs/LabelApplicationType"
+          },
+          "type": "array",
+          "x-comma-separated": true,
+          "x-required-component": "openfda-label"
+        },
+        "approved_from": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.",
+          "x-required-component": "drugsfda"
+        },
+        "approved_to": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).",
+          "x-required-component": "drugsfda"
+        },
         "classification": {
           "anyOf": [
             {
@@ -3430,15 +4075,31 @@
               "type": "null"
             }
           ],
-          "description": "Native FDA classification; drug recalls only.",
+          "description": "FDA recall classification.",
           "x-required-component": "fda-drug-recall"
         },
         "command": {
           "const": "search-drug",
           "type": "string"
         },
+        "device": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "FDA presentation device. Ignores case.",
+          "x-required-component": "purple-book"
+        },
+        "exact_term": {
+          "description": "Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA.",
+          "type": "boolean"
+        },
         "expand_drug_names": {
-          "description": "Expand openFDA label aliases.\nUses bounded source-stated names. Literal search is the default.",
+          "description": "Accepted for one release. Name widening is already automatic where supported.",
           "type": "boolean"
         },
         "firm": {
@@ -3450,12 +4111,12 @@
               "type": "null"
             }
           ],
-          "description": "Recall firm phrase.\nMatches the published firm literally.",
+          "description": "Exact phrase in the published recall firm name.",
           "x-required-component": "fda-drug-recall"
         },
         "indication": {
           "$ref": "#/$defs/Text",
-          "description": "Literal label indication; openFDA labels only.\nSearch the native Indications and Usage field without disease synonym expansion.\nAn optional name query further narrows the same source search.",
+          "description": "Exact Indications and Usage wording. No disease synonyms. Drug names narrow results.",
           "x-required-component": "openfda-label"
         },
         "initiated_from": {
@@ -3467,7 +4128,7 @@
               "type": "null"
             }
           ],
-          "description": "Inclusive initiation day, YYYY-MM-DD; drug recalls only.",
+          "description": "Earliest recall initiation day, inclusive (YYYY-MM-DD).",
           "x-required-component": "fda-drug-recall"
         },
         "initiated_to": {
@@ -3479,20 +4140,25 @@
               "type": "null"
             }
           ],
-          "description": "Inclusive initiation day, YYYY-MM-DD; drug recalls only.",
+          "description": "Latest recall initiation day, inclusive (YYYY-MM-DD).",
           "x-required-component": "fda-drug-recall"
         },
         "limit": {
           "default": 10,
-          "description": "Native candidate rows per page.",
+          "description": "Rows per page. Purple Book product summaries always return the full roster.",
           "format": "uint32",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
         },
+        "mechanism_of_action": {
+          "$ref": "#/$defs/Text",
+          "description": "Exact Mechanism of Action wording. No synonyms or drug class inference.",
+          "x-required-component": "openfda-label"
+        },
         "name_selector": {
           "$ref": "#/$defs/DrugNameSelector",
-          "description": "ChEMBL name selector.\nOmit to search the preferred name.",
+          "description": "ChEMBL name to match. Default: preferred name.",
           "x-required-component": "chembl"
         },
         "name_snapshot": {
@@ -3504,11 +4170,11 @@
               "type": "null"
             }
           ],
-          "description": "Label alias page token.\nFollow the returned command with unchanged filters to retain aliases and matching tier."
+          "description": "Reuse the first page’s name token with unchanged filters."
         },
         "offset": {
           "default": 0,
-          "description": "Native rows to skip.",
+          "description": "Rows to skip. Purple Book applies this only to presentation rows.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
@@ -3522,7 +4188,7 @@
               "type": "null"
             }
           ],
-          "description": "WHO PQ start date, inclusive.\nAccepts YYYY, YYYY-MM or YYYY-MM-DD.",
+          "description": "First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).",
           "x-required-component": "who-pq"
         },
         "prequalified_to": {
@@ -3534,12 +4200,17 @@
               "type": "null"
             }
           ],
-          "description": "WHO PQ end date, inclusive.\nAccepts YYYY, YYYY-MM or YYYY-MM-DD.",
+          "description": "Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).",
           "x-required-component": "who-pq"
+        },
+        "presentations": {
+          "description": "Return presentation rows, as do --strength and --device.",
+          "type": "boolean",
+          "x-required-component": "purple-book"
         },
         "query": {
           "$ref": "#/$defs/Text",
-          "description": "Drug name phrase.\nFDA drug recalls, WHO date ranges and label indication searches allow no name.\nDrugs@FDA searches brands and ingredients,\nexact names before word matches. openFDA labels search exact then word brand/generic names,\nthen label text (including indications) when no names match; source matches need not be exact names.\nHarmonized recall names match but never become display names.",
+          "description": "Drug name or text. FDA signals match report text. FDA withdrawals match indications or dates (YYYY, YYYY-MM or YYYY-MM-DD).\nOptional for safety communications or with recall, WHO, label or applicant filters.\nLabels and Drugs@FDA try exact names, then words. Labels also search label text.\nRecall aliases keep display names.\nSafety communications match titles, linked names and text.\nZero matches does not establish that FDA issued no communication about this drug.\nFDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications",
           "x-positional": 0
         },
         "reason": {
@@ -3554,10 +4225,22 @@
           "description": "Recall reason phrase.",
           "x-required-component": "fda-drug-recall"
         },
+        "sort": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DrugFdaSort"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Drugs@FDA order. newest uses the latest submission status date, including supplements.\noriginal-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order.",
+          "x-required-component": "drugsfda"
+        },
         "source": {
           "$ref": "#/$defs/DrugSource",
           "default": "mychem",
-          "description": "Selected source.\n\nAfter an empty name lookup, existing sources may supply aliases."
+          "description": "Drug source. An empty name search may retry names from other sources."
         },
         "status": {
           "anyOf": [
@@ -3570,6 +4253,23 @@
           ],
           "description": "Literal recall status.",
           "x-required-component": "fda-drug-recall"
+        },
+        "strength": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "FDA presentation strength. Ignores case and spaces.",
+          "x-required-component": "purple-book"
+        },
+        "therapeutic_area": {
+          "$ref": "#/$defs/Text",
+          "description": "WHO therapeutic area. Match whole words, ignoring case (e.g. Oncology).",
+          "x-required-component": "who-pq"
         }
       },
       "required": [
@@ -3579,7 +4279,7 @@
     },
     {
       "additionalProperties": false,
-      "description": "Get drug and medicine details.",
+      "description": "Get drug or medicine.",
       "properties": {
         "civic_cursor": {
           "anyOf": [
@@ -3590,7 +4290,7 @@
               "type": "null"
             }
           ],
-          "description": "CIViC continuation.\nNative continuation cursor for that exact drug, profile and claim collection."
+          "description": "CIViC cursor. Continue this drug, profile and collection. Only with --source civic."
         },
         "civic_kind": {
           "anyOf": [
@@ -3601,10 +4301,10 @@
               "type": "null"
             }
           ],
-          "description": "CIViC collection.\nIndependent native evidence or assertion collection within the selected profile."
+          "description": "CIViC collection. Evidence or assertions in this profile. Only with --source civic."
         },
         "civic_profile": {
-          "description": "Selected native CIViC molecular profile for a drug-scoped claim stream.",
+          "description": "CIViC profile. Selects a molecular profile for this drug. Only with --source civic.",
           "format": "uint64",
           "maximum": 2147483647,
           "minimum": 1,
@@ -3617,6 +4317,30 @@
           "const": "get-drug",
           "type": "string"
         },
+        "decision_from": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "From YYYY[-MM[-DD]], inclusive. Approvals or label-history.",
+          "x-required-component": "drugsfda"
+        },
+        "decision_to": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "To YYYY[-MM[-DD]], inclusive. Approvals or label-history.",
+          "x-required-component": "drugsfda"
+        },
         "document_id": {
           "anyOf": [
             {
@@ -3626,14 +4350,29 @@
               "type": "null"
             }
           ],
-          "description": "FDA letter document ID.\nExact native Drugs@FDA approval letter document ID. Text is bounded to 25 MiB, 100 pages\nand 6144 escaped bytes per fragment. No-text scans are explicit."
+          "description": "Exact approval letter ID. Limits: 25 MiB, 100 pages and 6144 escaped bytes per fragment. Reports scans without text.\nOnly with --source drugsfda. Only with section approvals."
+        },
+        "every_version": {
+          "description": "Read every version. In order up to the limit, instead of halving. Only with section label-history.",
+          "type": "boolean"
         },
         "evidence_level": {
-          "description": "A–E\nNative CIViC evidence levels; repeat to include several levels.",
+          "description": "A–E\nNative CIViC evidence levels; repeat to include several levels.\nOnly with --source civic on get drug, and the civic section on get variant.",
           "items": {
             "$ref": "#/$defs/CivicEvidenceLevel"
           },
           "type": "array"
+        },
+        "evidence_significance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CivicEvidenceSignificance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Significance\nNative CIViC evidence significance, such as resistance or sensitivityresponse.\nOnly with --source civic on get drug, and the civic section on get variant."
         },
         "evidence_status": {
           "anyOf": [
@@ -3644,10 +4383,20 @@
               "type": "null"
             }
           ],
-          "description": "Status\nNative CIViC evidence status; omitted preserves the source's existing default."
+          "description": "Status\nDefaults to accepted and submitted. Also filters assertions.\nOnly with --source civic on get drug, and the civic section on get variant."
+        },
+        "find": {
+          "description": "Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.\nLabel: search all fields if no section. Two excerpts per section, up to five named sections and five SPL sets.\nOnly with section label or label-history.",
+          "items": {
+            "$ref": "#/$defs/Text"
+          },
+          "maxItems": 5,
+          "type": "array"
         },
         "input": {
-          "$ref": "#/$defs/DrugId"
+          "description": "Native source ID after name resolution, otherwise the requested name as given, spaces included.",
+          "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
+          "type": "string"
         },
         "label_section": {
           "anyOf": [
@@ -3658,7 +4407,20 @@
               "type": "null"
             }
           ],
-          "description": "Exact openFDA SPL field.\nExact published openFDA SPL section field, including table fields. Omit it to list names."
+          "description": "SPL field or section number.\nComma-separated. Omit to list fields.\nCurrent subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.\nwarnings_and_precautions reads warnings_and_cautions.\nFor Drugs@FDA history: boxed_warning, indications_and_usage, contraindications,\nwarnings_and_cautions, adverse_reactions, drug_interactions or use_in_specific_populations.\nOnly with section label or label-history.",
+          "x-comma-separated": true
+        },
+        "partner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Interaction partner. Keep pairs matching a DDInter ID or full name (any case). Retry missing names with aliases.\nOnly with section interactions.",
+          "x-required-component": "ddinter"
         },
         "product_number": {
           "anyOf": [
@@ -3669,10 +4431,10 @@
               "type": "null"
             }
           ],
-          "description": "FDA product number.\nExplicit native application product number, only for approvals."
+          "description": "Application product number. Only with --source drugsfda. Only with section approvals."
         },
         "section": {
-          "description": "One named disclosure per call for every source; empty means identity only.",
+          "description": "Named disclosures of the selected source, each its own part of one reply; empty means identity only.",
           "items": {
             "$ref": "#/$defs/DrugSection"
           },
@@ -3681,9 +4443,9 @@
           "x-positional": 1
         },
         "section_limit": {
-          "description": "Named section page size, refused on an identity-only card.",
+          "description": "Page size. History: up to 10 PDFs. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines, CIViC claims. Else 50.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": [
             "integer",
@@ -3691,7 +4453,7 @@
           ]
         },
         "section_offset": {
-          "description": "Named section continuation, refused on an identity-only card.",
+          "description": "Zero-based section offset. History needs --every-version or --limit.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -3712,7 +4474,7 @@
     },
     {
       "additionalProperties": false,
-      "description": "Get drug and medicine details.",
+      "description": "Get drug or medicine.",
       "properties": {
         "command": {
           "const": "get-who-medicine",
@@ -3732,6 +4494,46 @@
         "command",
         "input",
         "source"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "description": "Get drug or medicine.",
+      "properties": {
+        "command": {
+          "const": "get-drug-markets",
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/Text",
+          "description": "Complete brand or generic name, looked up in each market's source on its own.",
+          "x-positional": 0
+        },
+        "section": {
+          "description": "The markets section, alone.",
+          "items": {
+            "$ref": "#/$defs/DrugSection"
+          },
+          "type": "array",
+          "x-positional": 1
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DrugSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "One market's source, to read only that market: drugsfda, ema or who-pq."
+        }
+      },
+      "required": [
+        "command",
+        "input",
+        "section"
       ],
       "type": "object"
     },
@@ -3770,10 +4572,21 @@
           "description": "Supported variant ID; resolves one ClinVar Variation ID or ERepo CAid through the shared resolver.",
           "x-positional": 0
         },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClinvarRecordKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ClinVar record kind to keep: vcv, rcv or scv (one row per submission per classification area); the total counts only that kind. Only with --source clinvar."
+        },
         "limit": {
           "description": "Assertions per page; omitted uses the native source default.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -3839,7 +4652,7 @@
           "default": 10,
           "description": "Maximum rows per page.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -3956,7 +4769,7 @@
           "type": "string"
         },
         "hgvs": {
-          "description": "Reference-qualified HGVS, or chromosome genomic HGVS with an explicit build for CAR.\nChecked for reference and syntax only; no full HGVS parser.",
+          "description": "Reference-qualified HGVS, or chromosome genomic HGVS with an explicit build for CAR.\nChecked for reference and syntax only; no full HGVS parser. After a reference\nmismatch, VariantValidator names the gene's transcripts where the base fits.",
           "pattern": "(^(?!(?:[NX]P_[0-9]{6}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|[NX]P_(?!000)[0-9]{9}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|ENSP[0-9]{11}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|LRG_0*(?:0|(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0}))p0*(?:0|(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})))(?:\\([^)]*\\))?:[gcnrmo]\\.)(?![^:()]+\\((?:[NX]P_[0-9]{6}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|[NX]P_(?!000)[0-9]{9}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|ENSP[0-9]{11}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|LRG_0*(?:0|(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0}))p0*(?:0|(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})))\\):[gcnrmo]\\.)(?:(?:N[CGMPRTW]|X[MPR])_(?:[0-9]{6}|(?!000)[0-9]{9})\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|ENS[GTP][0-9]{11}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|LRG_0*(?:0|(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0}))(?:[tp]0*(?:0|(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})))?)(?:\\((?:(?:(?:N[CGMPRTW]|X[MPR])_(?:[0-9]{6}|(?!000)[0-9]{9})\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|ENS[GTP][0-9]{11}\\.(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})|LRG_0*(?:0|(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0}))(?:[tp]0*(?:0|(?:65535|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-4][0-9]{0})))?)|[A-Za-z][A-Za-z0-9._/@-]{0,254})\\))?:(?:[gcnrpmo]\\.[\\x21-\\x7e]*[0-9][\\x21-\\x7e]*|[pr]\\.(?:\\?|\\(\\?\\)|=|\\(=\\))|r\\.(?:spl\\??|\\(spl\\?\\)))$|^chr([1-9]|1[0-9]|2[0-2]|X|Y|M|MT):g\\.[\\x21-\\x7e]*[0-9][\\x21-\\x7e]*$)",
           "type": "string"
         },
@@ -4011,7 +4824,7 @@
               "type": "null"
             }
           ],
-          "description": "Cursor\nNative CIViC cursor, retained unchanged."
+          "description": "Cursor\nNative CIViC cursor, retained unchanged. Only with section civic or all."
         },
         "civic_kind": {
           "anyOf": [
@@ -4022,10 +4835,10 @@
               "type": "null"
             }
           ],
-          "description": "Claims\nNative CIViC claim collection within the selected profile."
+          "description": "Claims\nNative CIViC claim collection within the selected profile. Only with section civic or all."
         },
         "civic_profile": {
-          "description": "Selected CIViC molecular profile for native claim paging.",
+          "description": "Selected CIViC molecular profile for native claim paging. Only with section civic or all.",
           "format": "uint64",
           "maximum": 2147483647,
           "minimum": 1,
@@ -4034,16 +4847,60 @@
             "null"
           ]
         },
+        "clinvar_kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClinvarRecordKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kind\nClinVar record kind: vcv, rcv or scv (one row per submission per classification area); the section total counts only that kind. Only with section clinvar or all."
+        },
         "command": {
           "const": "get-variant",
           "type": "string"
         },
+        "disease": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Disease\nCIViC disease name text; CIViC matches it natively against evidence and assertion diseases. Only with section civic or all."
+        },
+        "drug": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Drug\nCIViC therapy name text; CIViC matches it natively against evidence and assertion therapies. Only with section civic or all."
+        },
         "evidence_level": {
-          "description": "A–E\nNative CIViC evidence levels; repeat to include several levels.",
+          "description": "A–E\nNative CIViC evidence levels; repeat to include several levels.\nOnly with --source civic on get drug, and the civic section on get variant.",
           "items": {
             "$ref": "#/$defs/CivicEvidenceLevel"
           },
           "type": "array"
+        },
+        "evidence_significance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CivicEvidenceSignificance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Significance\nNative CIViC evidence significance, such as resistance or sensitivityresponse.\nOnly with --source civic on get drug, and the civic section on get variant."
         },
         "evidence_status": {
           "anyOf": [
@@ -4054,16 +4911,16 @@
               "type": "null"
             }
           ],
-          "description": "Status\nNative CIViC evidence status; omitted preserves the source's existing default."
+          "description": "Status\nDefaults to accepted and submitted. Also filters assertions.\nOnly with --source civic on get drug, and the civic section on get variant."
         },
         "input": {
-          "$ref": "#/$defs/VariantLookupInput",
-          "description": "rs/CA/clinvar:N/VCV/HGVS/VCF\nrsID, CAid, clinvar:N, VCV accession, reference-qualified HGVS or VCF-style genomic coordinates.",
+          "$ref": "#/$defs/VariantGetLookupInput",
+          "description": "Variant ID, RCV/SCV, or gene and protein. With civic alone, use a CIViC profile ID or exact name.",
           "x-positional": 0
         },
         "limit": {
           "default": 10,
-          "description": "Candidate rows per page; more remain reachable through typed next commands.",
+          "description": "Candidate rows per page.",
           "format": "uint32",
           "maximum": 50,
           "minimum": 1,
@@ -4132,6 +4989,12 @@
         {
           "required": [
             "gene",
+            "source"
+          ]
+        },
+        {
+          "required": [
+            "gene",
             "protein"
           ]
         },
@@ -4149,8 +5012,7 @@
         },
         {
           "required": [
-            "query",
-            "source"
+            "query"
           ]
         }
       ],
@@ -4158,7 +5020,11 @@
       "properties": {
         "build": {
           "$ref": "#/$defs/Build",
-          "description": "Optional caller assembly sent to MyVariant; regions require it explicitly."
+          "description": "MyVariant assembly. Default GRCh38. Required for regions."
+        },
+        "classification": {
+          "$ref": "#/$defs/Text",
+          "description": "ClinVar germline classification property, such as pathogenic or uncertain significance. Requires --source clinvar."
         },
         "coding": {
           "$ref": "#/$defs/CodingChange",
@@ -4174,7 +5040,7 @@
         },
         "gene": {
           "$ref": "#/$defs/GeneSymbol",
-          "description": "Checked gene symbol for the dbNSFP substitution or ClinVar coding/synonymous selector."
+          "description": "Gene symbol for a change selector or a ClinVar gene listing."
         },
         "has": {
           "$ref": "#/$defs/VariantSearchField",
@@ -4182,9 +5048,9 @@
         },
         "limit": {
           "default": 10,
-          "description": "Native candidates per page, default 10, maximum 50; all candidates remain candidates.",
+          "description": "Native candidates per page, default 10, maximum 100; all candidates remain candidates.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
@@ -4202,7 +5068,7 @@
         },
         "query": {
           "$ref": "#/$defs/MyVariantQuery",
-          "description": "Raw MyVariant query, passed and echoed unchanged when component policy allows; requires --source myvariant. With disabled components use declared selectors instead."
+          "description": "Gene and protein shorthand such as BRAF V600E. With --source myvariant this is raw MyVariant text, passed and echoed unchanged when component policy allows."
         },
         "region": {
           "$ref": "#/$defs/VariantRegion",
@@ -4210,11 +5076,11 @@
         },
         "review_status": {
           "$ref": "#/$defs/Text",
-          "description": "Literal MyVariant clinvar.rcv.review_status phrase; no star conversion. Requires a declared protein or region selector."
+          "description": "Published review status phrase. ClinVar uses its native index; MyVariant requires a protein or region selector."
         },
         "source": {
           "$ref": "#/$defs/VariantSearchSource",
-          "description": "Explicit source language; required for a raw query."
+          "description": "Use clinvar with --gene to list VCVs. Use myvariant for raw queries."
         }
       },
       "required": [
@@ -4224,7 +5090,7 @@
     },
     {
       "additionalProperties": false,
-      "description": "Save a clinical trial document.",
+      "description": "Read a trial PDF.",
       "properties": {
         "command": {
           "const": "trial-document",
@@ -4232,30 +5098,48 @@
         },
         "file": {
           "$ref": "#/$defs/Text",
-          "description": "Exact filename from the registry manifest; never a URL or inferred path.",
+          "description": "Listed PDF name.",
           "x-positional": 1
+        },
+        "find": {
+          "$ref": "#/$defs/Text",
+          "description": "Find a phrase, ignoring case."
         },
         "input": {
           "$ref": "#/$defs/NctId",
-          "description": "Exact registry identity.",
+          "description": "NCT ID.",
           "x-positional": 0
         },
+        "page_start": {
+          "description": "First PDF page (default 1).",
+          "format": "uint32",
+          "minimum": 1,
+          "type": "integer"
+        },
         "replace": {
-          "description": "Replace an existing file only when explicitly requested.",
+          "description": "Overwrite.",
           "type": "boolean"
         },
         "save": {
           "$ref": "#/$defs/Text",
-          "description": "Caller-owned file or existing folder."
+          "description": "Save to a file or folder."
+        },
+        "section_offset": {
+          "description": "Part or hit offset from 0.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "required": [
         "command",
         "input",
-        "file",
-        "save"
+        "file"
       ],
-      "type": "object"
+      "type": "object",
+      "x-reply-query-titles": [
+        "TrialDocumentSaveQuery"
+      ]
     },
     {
       "additionalProperties": false,
@@ -4265,8 +5149,12 @@
           "const": "get-trial",
           "type": "string"
         },
+        "distance": {
+          "$ref": "#/$defs/Text",
+          "description": "Positive radius in mi or km. Needs --lat and --lon."
+        },
         "input": {
-          "description": "One to twenty exact NCT identifiers, in caller order.",
+          "description": "1–20 NCT IDs in caller order.",
           "items": {
             "$ref": "#/$defs/NctId"
           },
@@ -4275,24 +5163,32 @@
           "type": "array",
           "x-positional": 0
         },
+        "lat": {
+          "$ref": "#/$defs/Text",
+          "description": "Latitude in degrees. With --lon, sort locations by straight-line miles and default to that section."
+        },
         "limit": {
           "default": 10,
-          "description": "Whole-record count per source collection page; text fragments follow the text budget.",
+          "description": "Up to 200 records per page. Sections other than locations also have byte limits.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
+        "lon": {
+          "$ref": "#/$defs/Text",
+          "description": "Longitude in degrees."
+        },
         "offset": {
           "default": 0,
-          "description": "Character offset for ClinicalTrials.gov eligibility or NCI summary; whole-record offset for other collections.",
+          "description": "Skip characters in eligibility or NCI summary, records elsewhere.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
         },
         "pool": {
           "$ref": "#/$defs/Text",
-          "description": "Checked stored source record, supplied by a continuation."
+          "description": "Stored record from a continuation."
         },
         "section": {
           "description": "Optional intact source sections. Default cards only; diseases and summary require NCI. NCI locations, contacts, references and documents are unsupported.",
@@ -4304,7 +5200,15 @@
         },
         "source": {
           "$ref": "#/$defs/TrialSource",
-          "description": "Explicit provider; defaults to ClinicalTrials.gov and never falls back."
+          "description": "Defaults to ClinicalTrials.gov. No fallback."
+        },
+        "state": {
+          "$ref": "#/$defs/Text",
+          "description": "Registry state label, ignoring ASCII case."
+        },
+        "status": {
+          "$ref": "#/$defs/TrialSiteStatus",
+          "description": "Site status, such as RECRUITING."
         }
       },
       "required": [
@@ -4317,15 +5221,23 @@
       "additionalProperties": false,
       "description": "Search clinical trials.",
       "properties": {
+        "acronym": {
+          "$ref": "#/$defs/Text",
+          "description": "Acronym.\nClinicalTrials.gov only: search the registry acronym field."
+        },
         "age": {
           "description": "Age in years.\nClinicalTrials.gov only; unstated source bounds count as no limit.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
         },
+        "arms_for": {
+          "$ref": "#/$defs/Text",
+          "description": "Arms.\nClinicalTrials.gov only. Exact intervention name or alias, ignoring case."
+        },
         "biomarker_code": {
           "$ref": "#/$defs/NcitId",
-          "description": "NCI NCIt code.\nExact NCIt biomarker concept listed by NCI in trial criteria; NCI source only. This listing does not establish biomarker positivity or patient eligibility."
+          "description": "NCIt code.\nNCI only: exact biomarker in trial criteria such as C96022 (CD274 Gene, PD-L1). Does not establish positivity or eligibility."
         },
         "biomarker_use": {
           "$ref": "#/$defs/NciBiomarkerUse",
@@ -4336,7 +5248,7 @@
           "type": "string"
         },
         "condition": {
-          "description": "Disease; NCI needs NCIt.\nConditions joined with OR. NCI needs NCIt codes such as C3224; use --condition-id for MONDO or DOID identifiers.",
+          "description": "Disease; NCI needs NCIt.\nConditions joined with OR. NCI needs NCIt codes such as C3224 (melanoma); use --condition-id for MONDO or DOID identifiers.",
           "items": {
             "$ref": "#/$defs/Text"
           },
@@ -4345,7 +5257,7 @@
         },
         "condition_id": {
           "$ref": "#/$defs/Curie",
-          "description": "MONDO/DOID/NCIT:C.\nExact MONDO or DOID CURIE resolved by MyDisease; NCI also accepts explicit NCIT:C codes."
+          "description": "Condition ID.\nMyDisease resolves exact MONDO or DOID CURIEs. NCI also takes codes such as NCIT:C3224 (melanoma)."
         },
         "count_only": {
           "description": "Total.\nSource total only; no returned study rows.",
@@ -4589,18 +5501,18 @@
         },
         "criteria": {
           "$ref": "#/$defs/Text",
-          "description": "Criteria text.\nClinicalTrials.gov only: search exact registry eligibility text for discovery; no eligibility judgment."
+          "description": "Criteria text.\nClinicalTrials.gov only: search registry eligibility text with other variant spellings; no eligibility judgment."
         },
         "distance": {
           "$ref": "#/$defs/Text",
-          "description": "Radius, mi or km.\nClinicalTrials.gov only: source distance with explicit mi or km units."
+          "description": "Radius.\nClinicalTrials.gov only: supply units (mi or km)."
         },
         "exact_condition": {
-          "description": "Exact condition.\nAsk ClinicalTrials.gov to restrict matching to the registered condition phrase; its support is partial.",
+          "description": "Exact condition.\nClinicalTrials.gov matches registered condition phrases case-sensitively. Support is partial.",
           "type": "boolean"
         },
         "exact_term": {
-          "description": "Search typed treatment terms without resolving their other names.",
+          "description": "Exact terms.\nSearch typed drug names and variant text as written, without other names or spellings.",
           "type": "boolean"
         },
         "facility": {
@@ -4612,15 +5524,15 @@
           "description": "Gene symbol/ID.\nClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment."
         },
         "has_results": {
-          "description": "Posted results.\nClinicalTrials.gov only: require posted source results.",
+          "description": "Posted results.\nClinicalTrials.gov only: require posted source results. Each row carries has_results.",
           "type": "boolean"
         },
         "id": {
           "$ref": "#/$defs/NctId",
-          "description": "NCT identifier.\nClinicalTrials.gov only: exact NCT identity in a conjunction with other filters."
+          "description": "NCT ID.\nClinicalTrials.gov only: exact ID, combined with other filters."
         },
         "intervention": {
-          "description": "Treatment terms; OR.\nIntervention alternatives joined with OR; supported by ClinicalTrials.gov.",
+          "description": "Intervention.\nClinicalTrials.gov only: repeat to join alternatives with OR.",
           "items": {
             "$ref": "#/$defs/Text"
           },
@@ -4637,7 +5549,7 @@
         },
         "lat": {
           "$ref": "#/$defs/Text",
-          "description": "Latitude degrees.\nClinicalTrials.gov only: radius center latitude in degrees."
+          "description": "Latitude.\nClinicalTrials.gov only: radius center latitude in degrees."
         },
         "limit": {
           "default": 10,
@@ -4649,31 +5561,39 @@
         },
         "lon": {
           "$ref": "#/$defs/Text",
-          "description": "Longitude degrees.\nClinicalTrials.gov only: radius center longitude in degrees."
+          "description": "Longitude.\nClinicalTrials.gov only: radius center longitude in degrees."
         },
         "next_page": {
           "$ref": "#/$defs/Text",
           "description": "Page token.\nClinicalTrials.gov: follow the returned token, selectors and offset unchanged; unbound tokens need a fresh first page."
         },
+        "official_title": {
+          "$ref": "#/$defs/Text",
+          "description": "Official title text.\nClinicalTrials.gov only: search the registry official title field."
+        },
         "offset": {
           "default": 0,
-          "description": "Page offset.\nZero-based offset of the first row in this continuation page.",
+          "description": "Rows to skip.\nZero-based first row. ClinicalTrials.gov reaches at most 5000 by offset, reading the live registry each time; --next-page goes deeper and keeps pages consistent.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
         },
         "phase": {
           "$ref": "#/$defs/TrialPhaseFilter",
-          "description": "Native phase.\nExact source phase. ClinicalTrials.gov: 1, 2, 3, 4, early-1, not-applicable, 1/2, 2/3. NCI: NA, 0, I, I_II, II, II_III, III, IV."
+          "description": "Native phase.\nClinicalTrials.gov: 1–4, early-1, not-applicable, 1/2, 2/3 or PHASE3-style labels. 1–3 include combined phases. NCI: NA, 0, I, I_II, II, II_III, III, IV."
         },
         "query": {
           "$ref": "#/$defs/Text",
-          "description": "Trial text.\nGeneral registry discovery text.",
+          "description": "Trial text.\nClinicalTrials.gov general text. Total counts its matches. Use --acronym or --official-title to search those fields.",
           "x-positional": 0
         },
         "sex": {
           "$ref": "#/$defs/TrialSex",
-          "description": "ClinicalTrials.gov only: registry sex facet."
+          "description": "Sex.\nClinicalTrials.gov only: registry sex facet."
+        },
+        "site_count": {
+          "description": "Site count.\nClinicalTrials.gov only: instead of rows, the --limit facilities in the most matched trials, read over every page; names counted as registered, never merged.",
+          "type": "boolean"
         },
         "source": {
           "$ref": "#/$defs/TrialSource",
@@ -4681,7 +5601,11 @@
         },
         "sponsor": {
           "$ref": "#/$defs/Text",
-          "description": "Sponsor.\nClinicalTrials.gov only: sponsor name; broadens after zero exact matches. Use --sponsor-type for the funding category."
+          "description": "Sponsor.\nClinicalTrials.gov only. Lead name by default. Zero hits broaden. Rare lead matches may suggest a spelling."
+        },
+        "sponsor_role": {
+          "$ref": "#/$defs/SponsorRole",
+          "description": "Sponsor role.\nClinicalTrials.gov only: lead (default) or any, which adds collaborators; needs --sponsor."
         },
         "sponsor_type": {
           "$ref": "#/$defs/SponsorType",
@@ -4705,7 +5629,11 @@
         },
         "variant": {
           "$ref": "#/$defs/Text",
-          "description": "Variant text.\nClinicalTrials.gov only: literal variant text for registry discovery; no eligibility judgment."
+          "description": "Variant text.\nClinicalTrials.gov only: general text or criteria, with other spellings, and the codon with --gene; no eligibility judgment."
+        },
+        "why_stopped": {
+          "$ref": "#/$defs/Text",
+          "description": "Stop words.\nClinicalTrials.gov only: keep trials whose registry stop reason contains every word. Each row carries why_stopped."
         }
       },
       "required": [
@@ -4901,7 +5829,7 @@
     },
     {
       "additionalProperties": false,
-      "description": "Get the abstract card by default, or explicitly read article body text.",
+      "description": "Read body text. A bare PMID starts at part 1.",
       "properties": {
         "command": {
           "const": "article-text",
@@ -4924,7 +5852,7 @@
           "type": "integer"
         },
         "part": {
-          "description": "One-based outline part; omit reader selectors for the abstract card.",
+          "description": "One-based body part. Bare PMIDs start at 1. Other IDs default to the abstract card.",
           "format": "uint32",
           "minimum": 1,
           "type": "integer"
@@ -4986,7 +5914,7 @@
         "source": {
           "$ref": "#/$defs/EdgeSource",
           "default": "icite",
-          "description": "Graph provider; iCite remains the default."
+          "description": "Graph provider; iCite remains the default.\n\niCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order."
         }
       },
       "required": [
@@ -5030,7 +5958,7 @@
         "source": {
           "$ref": "#/$defs/EdgeSource",
           "default": "icite",
-          "description": "Graph provider; iCite remains the default."
+          "description": "Graph provider; iCite remains the default.\n\niCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order."
         }
       },
       "required": [
@@ -5112,6 +6040,11 @@
         },
         {
           "required": [
+            "affiliation"
+          ]
+        },
+        {
+          "required": [
             "since"
           ]
         },
@@ -5128,6 +6061,10 @@
       ],
       "description": "Search research articles and biomedical papers.",
       "properties": {
+        "affiliation": {
+          "$ref": "#/$defs/Text",
+          "description": "PubMed/Europe PMC affiliation words.\nPubMed and Europe PMC only: author affiliation words, such as an institution, sent to the source's affiliation field as one phrase."
+        },
         "author": {
           "$ref": "#/$defs/Text",
           "description": "PubMed/Europe PMC author words.\nPubMed and Europe PMC only: author words sent to the source's author field."
@@ -5156,6 +6093,10 @@
           "$ref": "#/$defs/Text",
           "description": "PubMed/Europe PMC journal words.\nPubMed and Europe PMC only: journal words sent to the source's journal field."
         },
+        "license_lookup": {
+          "description": "Read licences from Europe PMC.\nAlso ask Europe PMC for each row's licence and open-access flag; slow, often several seconds.",
+          "type": "boolean"
+        },
         "limit": {
           "default": 10,
           "description": "Maximum page length.",
@@ -5164,8 +6105,12 @@
           "minimum": 1,
           "type": "integer"
         },
+        "no_access_lookup": {
+          "description": "Skip the open-access lookup.\nDo not ask NCBI which rows are in PubMed Central's open-access subset.",
+          "type": "boolean"
+        },
         "no_preprints": {
-          "description": "Exclude preprints.\nPubMed and Europe PMC only: exclude preprints using the source's native filter.",
+          "description": "Exclude preprints.\nPubMed and Europe PMC only: exclude preprints using the source's own filter.",
           "type": "boolean"
         },
         "offset": {
@@ -5258,6 +6203,10 @@
           "const": "get-gene",
           "type": "string"
         },
+        "constraint_release": {
+          "$ref": "#/$defs/ConstraintRelease",
+          "description": "Choose a gnomAD release for MANE Select."
+        },
         "input": {
           "description": "Gene symbols or checked identifiers, in input order.",
           "items": {
@@ -5269,12 +6218,16 @@
           "x-positional": 0
         },
         "section": {
-          "description": "Requested section words, preserving caller order and repetitions.\nTrailing section words select sections. Use --section WORD to keep inputs that equal a section word as inputs.",
+          "description": "Requested section words, preserving caller order and repetitions.\nTrailing section words select sections. Use --section WORD to keep inputs that equal a section word as inputs.\nA later word near a section name, or naming another record's section, is refused; give such an ID first or use --section.",
           "items": {
             "$ref": "#/$defs/GeneSectionWord"
           },
           "type": "array",
           "x-trailing-section": true
+        },
+        "section_only": {
+          "description": "Keep resolved identity and constraint rows. Use with the constraint section.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -5295,13 +6248,18 @@
           "required": [
             "band"
           ]
+        },
+        {
+          "required": [
+            "region"
+          ]
         }
       ],
-      "description": "Search human genes by name or identifier.",
+      "description": "Search human genes by name, identifier or cytoband, and ClinGen dosage regions by cytoband or GRCh38 interval.",
       "properties": {
         "band": {
           "$ref": "#/$defs/Cytoband",
-          "description": "A cytoband prefix."
+          "description": "A cytoband prefix. Also lists ClinGen dosage regions whose band span contains it, such as 15q12 in 15q11.2-q13.1."
         },
         "command": {
           "const": "search-gene",
@@ -5311,7 +6269,7 @@
           "default": 10,
           "description": "Number of results per page.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -5328,8 +6286,16 @@
         },
         "query": {
           "$ref": "#/$defs/Text",
-          "description": "Words matched against symbols, previous symbols, aliases and names.",
+          "description": "Words matched against symbols, previous symbols, aliases and names; a ClinGen ISCA ID, such as ISCA-37400, returns that region.",
           "x-positional": 0
+        },
+        "region": {
+          "$ref": "#/$defs/VariantRegion",
+          "description": "A GRCh38 interval, such as chr16:29600000-30200000. Selects overlapping ClinGen dosage regions; it adds no genes."
+        },
+        "regions_only": {
+          "description": "Return only the ClinGen dosage regions that the band, interval or ISCA ID matches, without gene rows.",
+          "type": "boolean"
         }
       },
       "required": [

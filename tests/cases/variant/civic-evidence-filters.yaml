@@ -2,7 +2,7 @@
   "feature": "variant-civic",
   "live_check": "synthetic",
   "story": "Variant evidence selectors use root native filters and retain source totals and profile-scoped continuation.",
-  "verified": "Synthetic evidence IDs, levels, status and counts; profile metadata reused from the retained public native-civic fixture. No clinical meaning inferred.",
+  "verified": "Synthetic evidence IDs, levels, status and counts; profile metadata reused from the retained public native-civic fixture. No clinical meaning inferred. The list of every profile holding the allele, which orders the section's profiles, was recorded 2026-11-29 by biomcp --record in pm job j49961.",
   "replay": "variant/civic-evidence-filters",
   "steps": [
     {

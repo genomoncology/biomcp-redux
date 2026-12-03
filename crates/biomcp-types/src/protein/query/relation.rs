@@ -16,9 +16,9 @@ macro_rules! relation {
             #[cfg_attr(feature = "schema", schemars(extend("x-positional" = 0)))]
             accession: UniProtIsoform,
             $($(#[$meta])* $field: $ty,)*
-            /// Five rows by default, at most 25.
+            /// Five rows by default, at most 200.
             #[serde(default = "limit")]
-            #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 25)))]
+            #[cfg_attr(feature = "schema", schemars(range(min = 1, max = crate::HELD_PAGE_MAX)))]
             limit: u32,
             /// Native or retained page offset.
             #[serde(default)]
@@ -32,7 +32,7 @@ macro_rules! relation {
         impl TryFrom<$fields> for $name {
             type Error = QueryInvalid;
             fn try_from(v: $fields) -> Result<Self, QueryInvalid> {
-                if !(1..=25).contains(&v.limit) { return Err(QueryInvalid::new(&["limit"])); }
+                if !(1..=crate::HELD_PAGE_MAX).contains(&v.limit) { return Err(QueryInvalid::new(&["limit"])); }
                 $(if !($check)(&v) { return Err(QueryInvalid::new(&["position", "accession"])); })?
                 Ok(Self(v))
             }
@@ -83,13 +83,13 @@ relation!(
     RelationFields,
     "RelationFields",
     {},
-    "Page five source isoforms, exact-participant complexes or PDB links. Source identities stay \
+    "Page five isoforms, human Complex Portal matches or PDB links. Source identities stay \
         separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs."
 );
 relation!(ProteinComplexMembersQuery, MemberFields, "MemberFields", {
     /// Exact complex whose native participants contain the anchor.
     complex: ComplexPortalId
-}, "Page five native participants of an exact Complex Portal complex containing the anchor. No \
+}, "Page five participants of a human Complex Portal complex containing the anchor. No \
     interaction or clinical meaning is inferred; no bioinformatics tool runs.");
 impl ProteinFeaturesQuery {
     /// Build one unfiltered native feature page for an exact accession.

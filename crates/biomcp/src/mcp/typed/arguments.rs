@@ -125,6 +125,14 @@ pub(super) fn input_with_limit(schema: &Value, enum_limit: usize) -> Value {
                     .and_then(Value::as_array)
                     .is_some_and(|v| v.contains(&json!(key)));
                 let mut property = compact(node, schema, optional, enum_limit);
+                // Comma-separated text also takes a list, which the call joins with commas.
+                if node.get("x-comma-separated") == Some(&json!(true))
+                    && property.get("type") == Some(&json!("string"))
+                    && let Some(fields) = property.as_object_mut()
+                {
+                    fields.insert("type".into(), json!(["string", "array"]));
+                    fields.insert("items".into(), json!({"type": "string"}));
+                }
                 if let Some(text) = description
                     && let Some(fields) = property.as_object_mut()
                 {
@@ -143,4 +151,82 @@ pub(super) fn input_with_limit(schema: &Value, enum_limit: usize) -> Value {
     }
     result
 }
+
 pub(super) use crate::grammar::command_arguments as cli;
+
+/// MCP clients may fill an unused argument with either placeholder.
+pub(super) fn unset(value: &Value) -> bool {
+    value.is_null() || value.as_str() == Some("")
+}
+
+pub(super) fn advertise_action(
+    schema: &mut Value,
+    (verb, entity, _): (&str, &str, &str),
+    enum_limit: usize,
+) {
+    let required = schema.get("required").cloned().unwrap_or_default();
+    if let Some(properties) = schema.get_mut("properties").and_then(Value::as_object_mut) {
+        for (name, node) in properties {
+            // These long vocabularies stay in command help and validation. Repeating them
+            // here would exceed the trial search and variant get action budgets.
+            if matches!(
+                (verb, entity, name.as_str()),
+                ("search", "trial", "status") | ("get", "variant", "evidence_significance")
+            ) && let Some(fields) = node.as_object_mut()
+            {
+                fields.remove("enum");
+            }
+            if !required
+                .as_array()
+                .is_some_and(|keys| keys.contains(&json!(name)))
+            {
+                advertise_unset(node, enum_limit);
+            }
+        }
+    }
+    advertise_unset(schema, enum_limit);
+}
+
+/// Calls that page two lists carry explicit candidate paging fields in their next steps.
+pub(super) fn advertise_candidate_paging(schema: &mut Value) {
+    use crate::grammar::paging;
+    if paging::both(schema)
+        && let Some(properties) = schema.get_mut("properties").and_then(Value::as_object_mut)
+    {
+        for (candidate, list) in paging::CANDIDATES {
+            if let Some(mut property) = properties.get(list).and_then(Value::as_object).cloned() {
+                property.insert("description".into(), json!(format!("Page {list}.")));
+                properties.insert(candidate.into(), Value::Object(property));
+            }
+        }
+    }
+}
+
+/// Give an optional property an unset value. Free text already admits the empty
+/// string, which saves repeating a null type on every text property.
+pub(super) fn advertise_unset(node: &mut Value, enum_limit: usize) {
+    let Some(fields) = node.as_object_mut() else {
+        return;
+    };
+    if let Some(Value::Array(choices)) = fields.get_mut("enum") {
+        if choices.len() < enum_limit {
+            choices.push(Value::Null);
+        } else {
+            fields.remove("enum");
+        }
+    }
+    let constrained = fields.contains_key("enum");
+    if let Some(kind) = fields.get_mut("type") {
+        match kind {
+            Value::String(text) if text == "string" && !constrained => {}
+            Value::Array(kinds) => {
+                if !kinds.contains(&json!("string")) && !kinds.contains(&json!("null")) {
+                    kinds.push(json!("null"));
+                }
+            }
+            _ => *kind = json!([kind, "null"]),
+        }
+    } else if let Some(Value::Array(branches)) = fields.get_mut("anyOf") {
+        branches.push(json!({"type":"null"}));
+    }
+}

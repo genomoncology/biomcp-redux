@@ -1,6 +1,11 @@
 //! Execute canonical case steps and assert their actual emitted bytes.
-use super::{Step, Value, assertions, launch, mcp, pathway_budgets, schema};
+use super::{
+    Step, Value, assertions, launch, mcp, pathway_budgets, protocol::typed_followups, research,
+    schema,
+};
 use std::{io::Write, process::Stdio};
+#[path = "next_values.rs"]
+pub(super) mod next_values;
 pub(super) fn run_step(
     step: &Step,
     environment: &launch::Environment,
@@ -25,32 +30,89 @@ pub(super) fn run_step(
             )
         })
         .transpose()?;
-    let mut answer = cli.clone();
-    if let Some(args) = &step.mcp {
-        let (result, text) =
-            mcp::call_text_with_globals(environment, args, step.is_error, &globals)?;
+    if let (Some(cli), Some(args)) = (&cli, &step.run) {
+        names_argument(cli, args)?;
+        line_breaks_read_as_text(cli)?;
+        next_values::check(&Value::from(args.clone()), cli, registry.words(), replay)?;
+    }
+    let mut answer = if let Some(args) = &step.mcp {
+        Some(run_mcp(
+            args,
+            step,
+            environment,
+            expectations,
+            registry,
+            &globals,
+            cli.as_ref(),
+        )?)
+    } else {
+        cli
+    };
+    if let (Some(args), Some(result)) = (&step.mcp, &answer) {
+        next_values::check(&Value::from(args.clone()), result, registry.words(), replay)?;
+    }
+    if let Some(call) = &step.mcp_call {
+        let value = named(call, step, environment, expectations, &globals)?;
+        names_argument(&value, &call.name)?;
+        line_breaks_read_as_text(&value)?;
+        next_values::check(&call.arguments, &value, registry.words(), replay)?;
+        answer = Some(value);
+    }
+    answer.ok_or_else(|| "step requires run, mcp or mcp_call".into())
+}
+
+fn run_mcp(
+    args: &[String],
+    step: &Step,
+    environment: &launch::Environment,
+    expectations: &assertions::Expectations<'_>,
+    registry: &schema::Registry,
+    globals: &[String],
+    cli: Option<&Value>,
+) -> Result<Value, String> {
+    let (result, text) = if step.hosted {
+        mcp::call_text_hosted(environment, args, step.is_error, globals)?
+    } else if step.http {
+        mcp::call_text_http(environment, args, step.is_error, globals)?
+    } else {
+        mcp::call_text_with_globals(environment, args, step.is_error, globals)?
+    };
+    let typed = cli.is_some() && environment.typed_mcp().map_err(|error| error.to_string())?;
+    if typed {
+        let tools = research::catalog(environment, globals)?;
+        research::validate_reply_schema(&tools, "biomcp", &result)?;
+        typed_followups::check_next(&result, &tools, &mut 0)?;
+    } else {
         registry.validate(&result, args, !step.is_error)?;
-        super::reply_readback::check(text.as_bytes(), &result, true)?;
-        pathway_budgets::help(&result, args, "mcp")?;
-        assertions::check(text.as_bytes(), step, expectations)?;
-        if step.full_output_bytes {
-            writeln!(
-                std::io::stderr(),
-                "RAW_OUTPUT mcp-text {:?} {}",
-                args,
-                text.len()
-            )
-            .map_err(|e| e.to_string())?;
+        if step.is_error || !narrowed(args) {
+            super::reply_readback::check(text.as_bytes(), &result, true)?;
         }
-        answer = Some(result.clone());
-        if let Some(cli) = cli.as_ref() {
+    }
+    pathway_budgets::help(&result, args, "mcp")?;
+    assertions::check(text.as_bytes(), step, expectations)?;
+    if step.full_output_bytes {
+        writeln!(
+            std::io::stderr(),
+            "RAW_OUTPUT mcp-text {:?} {}",
+            args,
+            text.len()
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    names_argument(&result, args)?;
+    line_breaks_read_as_text(&result)?;
+    if let Some(cli) = cli {
+        if typed {
+            parity(
+                &typed_followups::data(cli),
+                &typed_followups::data(&result),
+                args,
+            )?;
+        } else {
             parity(cli, &result, args)?;
         }
     }
-    if let Some(call) = &step.mcp_call {
-        answer = Some(named(call, step, environment, expectations, &globals)?);
-    }
-    answer.ok_or_else(|| "step requires run, mcp or mcp_call".into())
+    Ok(result)
 }
 
 fn cli(
@@ -78,26 +140,34 @@ fn cli(
                 .collect::<String>()
         ));
     }
-    if !output.stderr.is_empty() {
-        return Err("error output: expected empty stderr".into());
+    let markdown = assertions::markdown(step);
+    if step.exit == 0 && !output.stderr.is_empty() {
+        return Err("successful command wrote to stderr".into());
     }
-    if assertions::markdown(step) {
-        assertions::check_markdown(&output.stdout, step, expectations, paired_json)?;
+    let error_view = markdown && step.exit != 0;
+    if error_view && !output.stdout.is_empty() {
+        return Err("Markdown error wrote to stdout".into());
+    }
+    if markdown {
+        let view = if error_view {
+            &output.stderr
+        } else {
+            &output.stdout
+        };
+        assertions::check_markdown(view, step, expectations, paired_json)?;
+    } else if step.exit != 0 && String::from_utf8_lossy(&output.stderr).lines().count() != 1 {
+        return Err("failed JSON command must write one diagnostic line".into());
     }
     if let Some(expected) = &step.stdout {
-        if serde_json::from_slice::<Value>(&output.stdout).is_ok() {
-            return Err("literal stdout requires plain text, not a JSON reply".into());
-        }
-        if output.stdout != expected.as_bytes() {
-            return Err(format!(
-                "stdout: expected {expected:?}, actual {:?}",
-                String::from_utf8_lossy(&output.stdout)
-            ));
-        }
-        return Ok(Value::String(expected.clone()));
+        return literal_stdout(&output.stdout, expected);
     }
-    if assertions::markdown(step) {
-        return String::from_utf8(output.stdout)
+    if markdown {
+        let view = if error_view {
+            output.stderr
+        } else {
+            output.stdout
+        };
+        return String::from_utf8(view)
             .map(Value::String)
             .map_err(|error| error.to_string());
     }
@@ -114,7 +184,9 @@ fn cli(
         return Ok(value);
     }
     registry.validate(&value, args, output.status.success())?;
-    super::reply_readback::check(&output.stdout, &value, false)?;
+    if !output.status.success() || !narrowed(args) {
+        super::reply_readback::check(&output.stdout, &value, false)?;
+    }
     pathway_budgets::help(&value, args, "cli")?;
     assertions::check(&output.stdout, step, expectations)?;
     if step.full_output_bytes {
@@ -128,6 +200,19 @@ fn cli(
     }
     Ok(value)
 }
+fn literal_stdout(actual: &[u8], expected: &str) -> Result<Value, String> {
+    if serde_json::from_slice::<Value>(actual).is_ok() {
+        return Err("literal stdout requires plain text, not a JSON reply".into());
+    }
+    if actual != expected.as_bytes() {
+        return Err(format!(
+            "stdout: expected {expected:?}, actual {:?}",
+            String::from_utf8_lossy(actual)
+        ));
+    }
+    Ok(Value::String(expected.to_owned()))
+}
+
 pub(super) fn output(
     command: &mut super::capture::Capture,
     input: Option<&str>,
@@ -167,6 +252,13 @@ fn parity(cli: &Value, result: &Value, args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// A successful reply with chosen row fields validates against its schema but need not
+/// read back into the Rust row type, whose fields it may leave out; its errors still do.
+fn narrowed(args: &[String]) -> bool {
+    args.iter()
+        .any(|arg| arg == "--fields" || arg.starts_with("--fields="))
+}
+
 fn named(
     call: &super::case_data::McpCall,
     step: &Step,
@@ -187,4 +279,32 @@ fn named(
         expectations,
     )?;
     Ok(value)
+}
+
+/// Every argument refusal names the option or argument at fault, so the caller knows what
+/// to change.
+fn names_argument(reply: &Value, call: &(impl std::fmt::Debug + ?Sized)) -> Result<(), String> {
+    if reply.pointer("/error/code") == Some(&Value::from("usage.arguments"))
+        && reply.pointer("/error/option").is_none()
+    {
+        return Err(format!(
+            "usage.arguments names no option or argument: {call:?}"
+        ));
+    }
+    Ok(())
+}
+
+/// Source line breaks read as text: no reply prints one as a literal `\u{000a}` or
+/// `\u{000d}` escape (0961).
+fn line_breaks_read_as_text(reply: &Value) -> Result<(), String> {
+    let text = reply.to_string();
+    match ["u{000a}", "u{000d}"]
+        .into_iter()
+        .find(|escape| text.contains(escape))
+    {
+        Some(escape) => Err(format!(
+            "reply prints a line break as the literal \\{escape}"
+        )),
+        None => Ok(()),
+    }
 }

@@ -1,12 +1,40 @@
 # Plan: finish BioMCP 1.0 through the remaining product issues
 
-This plan covers milestone 5: a useful and accurate CLI/MCP interface, bounded and maintainable source handling, validated hosted operation, and an honestly qualified 1.0 release. Ticket state and lane ownership live in pm. The execution order and collision groups are in [build-plan.md](planning/build-plan.md); the [findings register](records/2026-11-10-product-review.md) records the reviewed snapshot and evidence, and the [test playbook](planning/remaining-issues-playbook.md) gives reproducible checks.
+This plan covers the remaining work for 1.0, including milestone 10: a useful and accurate CLI/MCP interface, bounded and maintainable source handling, validated hosted operation, and an honestly qualified 1.0 release. Ticket state and lane ownership live in pm. The execution order and collision groups are in [build-plan.md](planning/build-plan.md); the [findings register](records/2026-11-10-product-review.md) records the reviewed snapshot and evidence, and the [test playbook](planning/remaining-issues-playbook.md) gives reproducible checks.
 
-## Immediate priority
+## Current state
 
-Ian's [November 10 direction](decisions/2026-11-10-prioritize-remaining-product-issues.md) puts finding and fixing remaining maintainability, usability and accuracy issues ahead of release timing and AWS publication. Review external claims as leads, inspect the code, independently weigh findings, then file small executable tickets. Do not call an unrun suspicion a reproduced bug or a later successful provider request an explanation of an earlier failure.
+Ian made agent tooling the content of 1.0, parked publication and the AWS rollout, and put one PM in charge. See [milestones 7 and 8](planning/milestones.md) for the release outcomes. On November 12 Ian set the bar for 1.0 at efficient tools and all eleven personas at A- or better, judged by a top-model review of each persona's run. Beating curl is outside that bar. [1.0 release decision](decisions/2026-11-12-1-0-is-done-when-tools-are-efficient-and-personas-reach-a-minus.md)
 
-The review deliverable is the findings register, test playbook and ready fix tickets. Implementations follow in their owning lanes; no new product implementation is required merely to deliver this review.
+## Now: fix every finding of the quality and test review (milestone 10)
+
+Ian approved fixing every finding of the November quality and test review for 1.0. The tickets hold the witnesses and acceptance criteria. Use `pm next --milestone 10` from a checkout of current main to see what can start. [Review](records/2026-11-29-quality-and-test-review.md) · [Decision](decisions/2026-11-30-fix-every-review-finding.md)
+
+Order the remaining work by what users see and which fixes share files.
+
+1. Diagnose a first gene lookup against the full HGNC download (1344). In parallel, align CIViC evidence status on drug and variant routes (1292), make the MyVariant assembly explicit and consistent (1294), and align article scope and licence responses on CLI and MCP (1343). Resume the hosted-help review (1339) and the test time-limit audit (1335). The audit must cover limits passed through command, fetch and source settings as well as direct waits.
+2. Correct the status of batch gets with missing inputs (1320) and of gene-validity lookups for obsolete diseases (1342) as lanes open. Finish empty and out-of-scope replies on the variant routes (1283) after the overlapping CIViC and MyVariant work. Consolidate cache admission against the documented policy (1307).
+3. Check that the cases and census detect the failures the fixes address. Raise census floors from observed reach and check inconsistent statuses (1278), measure retrieval across uncovered source families (1315), and tie help and empty-result expectations to their decisions (1311). Sequence changes to shared case-runner checks with the timing audit.
+4. Split files and functions at their size limits (1309) after the behavior changes that touch them. Keep the published interfaces and existing size ceilings.
+
+Check the review’s fourteen questions against the source APIs and the corresponding BioMCP replies. Fix demonstrated mismatches and rewrite questions that ask for information the source does not return. [Source fidelity decision](decisions/2026-12-01-review-answers-against-source-apis.md). No limit is raised to fit a fix.
+
+How this queue checks and lands work (coordinator, 2026-11-30):
+
+- When a ticket changes the shared Rust case runner, run `cargo clippy --locked -p biomcp --test cases --test tools -- -D warnings` at the start of its focused check on the final revision. Both binaries compile that runner. Reuse the result while those inputs are unchanged. This catches the test-code failures that reached the batch in pm jobs `j52215` and `j52280`.
+- Run cheap format and structure checks first. Developers and reviewers exercise the changed behavior, including a regression witness on the old code. Keep the focused checks for affected crates, size limits, changed schemas and documentation. Each batch runs `make landing-gate` once on its merged candidate. Its stages include first-read docs, cases and changed-library checks. Full documentation checks also cover release material and run through `make docs-check`. The release suite has its own stages. [Gate implementation](../scripts/landing_gate.py)
+- Before handing off, a developer or a reviewer who changed code runs `make handoff-check` in one pm job on the exact revision being handed off, after the last edit. The report names the job ID, the commit, and the case counts run and filtered out. The target runs the full local case suite, including Rust cases named by group and name that a path filter such as `/drug/` skips. A lander builds every merge before it queues the gate. This rule comes from the [analysis of failures missed before landing](records/2026-12-02-rca-focused-checks-miss-gate.md).
+- Batches are as large as the accepted work: every ticket accepted while a gate runs goes into the next batch. A failed batch is split in half, and the ticket that broke it goes back to its developer. A ticket whose change spans many routes lands alone or after the others.
+- Nothing is pushed to main while a batch gate runs; planning edits go in right after a batch lands.
+- Once a batch gate is queued it is frozen: work accepted later goes in the next batch, because restarting a queued gate sends it to the back of the queue.
+- Book 10 cores for the batch on the landing machine. The scheduler reserves capacity as soon as a landing queues and accounts for memory already in use (pm notice m42983). The installed scheduler selects only preferred machines when one is eligible. If the landing machine is busy and the secondary build machine is free, assign the next small focused check to it explicitly. Leave queued batches in place.
+- Final qualification records one `make stress` job tied to the selected build. The development guide and ticket 0641 say the long stress suite runs at final release, but the landing gate, the tag workflow and the release preflight don't run it. One planned run is enough; it doesn't repeat at every landing ([adversarial review, finding 16](records/2026-12-02-adversarial-review-1-0.md)).
+
+## Persona qualification
+
+Once the relevant fixes land, evaluate the pinned candidate against the eleven-persona release criterion. Use matched inputs and independently graded results with the current evaluation team. The replacement code-mode benchmark and BioMCP Eval keep the comparison cases and build pins. The November 28 paired CLI run covered six personas on an earlier build. The archived benchmark's old persona keys are retired.
+
+Use the answer, command and reply to find the cause before filing a fix. Put a confirmed gap in the owning tool, reply or guidance. Record what the change should improve, replay the saved reply where possible, and retest the persona case that showed the problem. [Name the gnomAD no-record result](tickets/1047-name-gnomad-no-record.md) is one example. Bring affected cases back into the matched comparison after the changes land. This continues [Ian's November 10 direction](decisions/2026-11-10-prioritize-remaining-product-issues.md) to put product issues ahead of release timing and AWS publication. Sections 4 and 5 retain the rollout and publication steps.
 
 ## 1. Correct results and retained state
 

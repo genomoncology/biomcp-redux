@@ -51,6 +51,8 @@ const LAYERS: &[(&str, &[&str])] = &[
             "quick-xml",
             "thiserror",
             "calamine",
+            // PM ruling (1127): MIT-licensed, only for case-insensitive label phrase matching.
+            "caseless",
             "lopdf",
             "csv",
             "zip",
@@ -89,6 +91,7 @@ const LAYERS: &[(&str, &[&str])] = &[
             "serde",
             "serde_json",
             "quick-xml",
+            "rustix",
         ],
     ),
 ];

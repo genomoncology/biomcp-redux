@@ -26,9 +26,12 @@ pub static SPEC: SourceSpec = SourceSpec {
     }),
     quota: &crate::quotas::ORCID,
     deadline: Duration::from_secs(25),
+    command_budget: None,
 };
 // The accepted whole-record capture recipe bound, also applied to cached decoding.
-const MAX_BODY_BYTES: u64 = 8 * 1024 * 1024;
+const MAX_BODY_BYTES: u64 = MAX_BODY_MIB * 1024 * 1024;
+/// Maximum size of the ORCID person or works response read by BioMCP.
+pub const MAX_BODY_MIB: u64 = 8;
 fn endpoint(id: &OrcidId, section: &str) -> Result<biomcp_fetch::Endpoint, RequestError> {
     Ok(SPEC
         .get("")

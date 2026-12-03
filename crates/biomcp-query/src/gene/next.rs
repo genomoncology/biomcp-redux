@@ -2,19 +2,21 @@ use crate::{Action, Bundle};
 use biomcp_types::Paged;
 
 use biomcp_types::{
-    GeneGet, GeneItem, GeneSearch, PageInfo, Request, SourceOutcome, SourceState, StepKind,
+    GeneGet, GeneHeader, GeneInput, GeneItem, GeneResolution, GeneSearch, PageInfo, PathwaySearch,
+    Request, Section, Source, SourceOutcome, SourceState, StepKind,
 };
-use biomcp_types::{GeneHeader, GeneResolution};
 fn retry(sources: &[biomcp_types::Source], request: Request) -> crate::next::Step {
     crate::next::Step::run(StepKind::Fresh, sources, request, true)
 }
-fn sync() -> crate::next::Step {
-    crate::next::Step::new(
-        StepKind::Sync,
-        &[biomcp_types::Source::Hgnc],
-        Action::Sync {
-            bundle: Bundle::HGNC,
-        },
+fn sync((source, bundle): (Source, Bundle)) -> crate::next::Step {
+    crate::next::Step::new(StepKind::Sync, &[source], Action::Sync { bundle })
+}
+const HGNC: (Source, Bundle) = (Source::Hgnc, Bundle::HGNC);
+
+fn hgnc_needs_recovery(source: &SourceOutcome) -> bool {
+    matches!(
+        source.state,
+        SourceState::Stale | SourceState::Failed | SourceState::Syncing
     )
 }
 fn get_id(
@@ -39,39 +41,37 @@ pub(crate) fn get(
     sources: &[SourceOutcome],
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Vec<crate::next::Step> {
-    let mut steps = Vec::new();
+    let outcome = |source| sources.iter().find(|outcome| outcome.source == source);
+    let mut bundles = Vec::new();
+    if outcome(Source::Hgnc).is_some_and(hgnc_needs_recovery) {
+        bundles.push(HGNC);
+    }
+    bundles.extend([
+        (biomcp_types::Source::ClinGen, Bundle::CLIN_GEN),
+        (biomcp_types::Source::Gencc, Bundle::GENCC),
+    ]);
+    if let Some(release) = query.constraint_release() {
+        bundles.push((
+            biomcp_types::Source::Gnomad,
+            Bundle::gnomad_constraint(release),
+        ));
+    }
+    // A bundle whose first read hit the local size or time limit fills only by an explicit
+    // sync, so that sync comes first and the same read is not offered again (1247).
+    let (limited, unsynced): (Vec<_>, Vec<_>) = bundles
+        .into_iter()
+        .filter(|(source, _)| outcome(*source).is_some_and(|o| o.state != SourceState::Ok))
+        .partition(|(source, _)| outcome(*source).is_some_and(crate::next::over_limit));
+    let mut steps: Vec<_> = limited.iter().copied().map(sync).collect();
     if sources.iter().any(|source| {
         matches!(
             source.state,
             SourceState::Stale | SourceState::Failed | SourceState::Syncing
-        )
+        ) && !limited.iter().any(|(limit, _)| *limit == source.source)
     }) {
         steps.push(retry(&get_sources(query), Request::GetGene(query.clone())));
     }
-    if sources.iter().any(|source| {
-        source.source == biomcp_types::Source::Hgnc
-            && matches!(
-                source.state,
-                SourceState::Stale | SourceState::Failed | SourceState::Syncing
-            )
-    }) {
-        steps.push(sync());
-    }
-    for (source, bundle) in [
-        (biomcp_types::Source::ClinGen, Bundle::CLIN_GEN),
-        (biomcp_types::Source::Gencc, Bundle::GENCC),
-    ] {
-        if sources
-            .iter()
-            .any(|outcome| outcome.source == source && outcome.state != SourceState::Ok)
-        {
-            steps.push(crate::next::Step::new(
-                StepKind::Sync,
-                &[source],
-                Action::Sync { bundle },
-            ));
-        }
-    }
+    steps.extend(unsynced.into_iter().map(sync));
     if sources.iter().any(|source| {
         source.source == biomcp_types::Source::Oncokb
             && source.state == SourceState::Skipped
@@ -84,20 +84,78 @@ pub(crate) fn get(
         ));
     }
     for item in items {
-        if let Some(GeneResolution::Ambiguous { candidates }) = &item.answer {
-            for candidate in candidates {
-                if let Some(step) = get_id(candidate.hgnc_id, problems)
-                    && !steps.contains(&step)
-                    && steps.len() < 5
-                {
-                    steps.push(step);
-                }
+        if steps.len() < 5
+            && let Some(step) = pathway_page(item, problems)
+            && !steps.contains(&step)
+        {
+            steps.push(step);
+        }
+    }
+    for item in items {
+        let candidates: Vec<_> = match &item.answer {
+            Some(GeneResolution::Ambiguous { candidates }) => {
+                candidates.iter().map(|row| row.hgnc_id).collect()
+            }
+            Some(GeneResolution::AmbiguousWithdrawn { candidates }) => {
+                candidates.iter().map(|row| row.hgnc_id).collect()
+            }
+            _ => continue,
+        };
+        for id in candidates {
+            if let Some(step) = get_id(id, problems)
+                && !steps.contains(&step)
+                && steps.len() < 5
+            {
+                steps.push(step);
             }
         }
     }
     section_steps(items, &mut steps, problems);
     steps
 }
+
+/// Offer help first for a clean miss and preserve recovery steps for incomplete reads.
+pub(super) fn insert_absence_help(
+    steps: &mut Vec<crate::next::Step>,
+    help: Option<crate::next::Step>,
+    status: biomcp_types::Status,
+) {
+    if let Some(help) = help {
+        if status == biomcp_types::Status::Complete {
+            steps.insert(0, help);
+        } else {
+            steps.push(help);
+        }
+    }
+}
+
+fn pathway_page(
+    item: &GeneItem,
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> Option<crate::next::Step> {
+    let Some(GeneResolution::Resolved { gene, .. }) = &item.answer else {
+        return None;
+    };
+    let Section::Data { data, .. } = item.sections.as_ref()?.pathways.as_ref()? else {
+        return None;
+    };
+    let returned = data.items.len() as u32;
+    if u64::from(returned) >= data.total {
+        return None;
+    }
+    let search = crate::next::checked(
+        PathwaySearch::for_gene(GeneInput::HgncId(gene.hgnc_id), returned),
+        Source::Reactome,
+        problems,
+    )?;
+    Some(crate::next::Step::run(
+        StepKind::Page,
+        &[Source::Hgnc, Source::Reactome],
+        Request::SearchPathway(search.at_offset(returned)),
+        false,
+    ))
+}
+
 fn section_steps(
     items: &[GeneItem],
     steps: &mut Vec<crate::next::Step>,
@@ -144,18 +202,35 @@ pub(crate) fn search(
     items: &[GeneHeader],
     page: &PageInfo,
     source: &SourceOutcome,
+    regions: bool,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Vec<crate::next::Step> {
     let mut steps = Vec::new();
-    if matches!(
-        source.state,
-        SourceState::Stale | SourceState::Failed | SourceState::Syncing
-    ) {
+    let limited = crate::next::over_limit(source);
+    if limited {
+        steps.push(sync(HGNC));
+    }
+    // Regions follow every gene row, so offer a separate view.
+    if regions
+        && let Some(regions) = crate::next::checked(
+            query.regions_only(),
+            biomcp_types::Source::ClinGen,
+            problems,
+        )
+    {
+        steps.push(crate::next::Step::run(
+            StepKind::Section,
+            &[biomcp_types::Source::ClinGen],
+            Request::SearchGene(regions),
+            false,
+        ));
+    }
+    if !limited && hgnc_needs_recovery(source) {
         steps.push(retry(
             &[biomcp_types::Source::Hgnc],
             Request::SearchGene(query.clone()),
         ));
-        steps.push(sync());
+        steps.push(sync(HGNC));
     }
     if let Some(offset) = page.offset.checked_add(page.returned)
         && u64::from(offset) < page.total
@@ -184,6 +259,7 @@ fn get_sources(query: &GeneGet) -> Vec<biomcp_types::Source> {
             Section::Civic => sources.push(Source::Civic),
             Section::ClinGen => sources.push(Source::ClinGen),
             Section::Gencc => sources.push(Source::Gencc),
+            Section::ClinVar => sources.push(Source::ClinVar),
             Section::Constraint => sources.push(Source::Gnomad),
             Section::Expression => sources.push(Source::Hpa),
             Section::Pathways => sources.push(Source::Reactome),
@@ -193,6 +269,7 @@ fn get_sources(query: &GeneGet) -> Vec<biomcp_types::Source> {
                 Source::Civic,
                 Source::ClinGen,
                 Source::Gencc,
+                Source::ClinVar,
                 Source::Gnomad,
                 Source::Hpa,
                 Source::Reactome,
@@ -201,4 +278,35 @@ fn get_sources(query: &GeneGet) -> Vec<biomcp_types::Source> {
         }
     }
     sources
+}
+
+/// A free-text miss after the first ID may have been intended as a section.
+pub(super) fn absent_word(
+    query: &GeneGet,
+    items: &[GeneItem],
+    source: &mut SourceOutcome,
+) -> Option<crate::next::Step> {
+    if !items.iter().skip(1).any(|item| {
+        item.status == biomcp_types::Status::Absent && matches!(item.input, GeneInput::Text(_))
+    }) {
+        return None;
+    }
+    let sections = biomcp_types::GeneSectionWord::ALL
+        .iter()
+        .copied()
+        .map(<&str>::from)
+        .collect::<Vec<_>>()
+        .join(", ");
+    source.notices.push(biomcp_types::SourceNotice::RequestGuidance {
+        data_date: None,
+        message: format!(
+            "Some gene IDs were absent. If you meant a section, use {sections}. Run biomcp help get gene."
+        ).into(),
+        retry_after_seconds: None,
+    });
+    Some(crate::next::Step::new(
+        StepKind::Configure,
+        &[],
+        Action::QueryHelp(Request::GetGene(query.clone())),
+    ))
 }

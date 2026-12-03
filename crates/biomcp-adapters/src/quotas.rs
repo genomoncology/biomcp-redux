@@ -13,7 +13,7 @@ macro_rules! quotas {
     };
 }
 
-// Unspecified provider concurrency retains the existing conservative local in-flight ceiling.
+// Unspecified provider concurrency retains the conservative local in-flight ceiling of one, unless the entry's own comment sets another.
 // Bounded absence means docs/terms and provider-domain policy searches found no numeric limit.
 // EBI services also follow https://www.ebi.ac.uk/about/terms-of-use/ (revised 2026-10-14).
 quotas! {
@@ -60,7 +60,13 @@ quotas! {
     ORCID = Quota::new(SourceKey::declare("orcid"), Rate::per_second(12), None, 1);
 
     /// Checked 2026-11-01: https://www.ncbi.nlm.nih.gov/books/NBK25497/ . Published limits: three per second per IP without a key, ten per second per key.
-    NCBI = Quota::new(SourceKey::declare("ncbi-eutils"), Rate::per_second(3), Some(Rate::per_second(10)), 3);
+    /// Measured keyless 2026-11-14 (j40861): one process evenly spaced at three per second drew 429s on 2 to 5 of 17 ClinVar requests in every
+    /// read, as NCBI counts a fourth request inside a second; at five per two seconds no read drew one, so that is the keyless default.
+    NCBI = Quota::new(SourceKey::declare("ncbi-eutils"), Rate::per_second(3), Some(Rate::per_second(10)), 3).default_rate(Rate::per_period(5, 2));
+
+    /// Checked 2026-12-02: https://dailymed.nlm.nih.gov/dailymed/app-support-web-services.cfm . No numeric rate is published.
+    /// Keep page checks at three requests per second with one in flight.
+    DAILYMED = Quota::new(SourceKey::declare("dailymed"), Rate::per_second(3), None, 1);
 
     /// Checked 2026-11-01: https://groups.google.com/a/ebi.ac.uk/g/epmc-webservices/c/xcwqYEGosp4 . Published staff policy 2022-07-11: 10 per second AND
     /// 500 per minute; evenly space 500/minute. Per-IP scope confirmed at https://groups.google.com/a/ebi.ac.uk/g/epmc-webservices/c/cZLnV1JhCj8 .
@@ -134,8 +140,9 @@ quotas! {
     OPENTARGETS = Quota::new(SourceKey::declare("opentargets"), Rate::per_second(1), None, 1);
 
     /// Checked 2026-11-01: https://open.fda.gov/apis/authentication/ . Published limits: 240/minute per IP keyless or per key keyed. Separate daily quotas:
-    /// 1000 keyless, 120000 keyed; provider enforces these and transport honors Retry-After.
-    OPENFDA = Quota::new(SourceKey::declare("openfda"), Rate::per_second(4), Some(Rate::per_second(4)), 1);
+    /// 1000 keyless, 120000 keyed; provider enforces these and transport honors Retry-After. No concurrency limit is published; allow four reads to
+    /// overlap, still paced at 240/minute, so a label name lookup's many slow 50-label pages do not wait on each other.
+    OPENFDA = Quota::new(SourceKey::declare("openfda"), Rate::per_second(4), Some(Rate::per_second(4)), 4);
 
     /// Checked 2026-11-01: https://www.ema.europa.eu/en/about-us/about-website/legal-notice . No published numeric limit found in service
     /// documentation/terms and provider-domain policy search; retain conservative local ceiling.
@@ -157,6 +164,14 @@ quotas! {
     /// provider-domain policy search; retain conservative local ceiling.
     SEER = Quota::new(SourceKey::declare("seer"), Rate::per_second(1), None, 1);
 
+    /// Checked 2026-11-13: https://www.orphadata.com/legal-notice/ . No published numeric limit found in the legal notice, the Orphadata FAQ and
+    /// provider-domain policy search; retain conservative local ceiling.
+    ORPHADATA = Quota::new(SourceKey::declare("orphadata"), Rate::per_second(1), None, 1);
+
+    /// Checked 2026-11-17: https://api.reporter.nih.gov/ . Published limit: no more than one request per second, and
+    /// large jobs on weekends or 9 PM to 5 AM Eastern, or the address may be blocked.
+    NIH_REPORTER = Quota::new(SourceKey::declare("nih-reporter"), Rate::per_second(1), None, 1);
+
     /// Checked 2026-11-01: https://www.ncbi.nlm.nih.gov/gtr/docs/ . No published numeric limit found in service documentation/terms and provider-domain
     /// policy search; retain conservative local ceiling.
     GTR = Quota::new(SourceKey::declare("gtr-files"), Rate::per_second(1), None, 1);
@@ -165,9 +180,21 @@ quotas! {
     /// provider-domain policy search; retain conservative local ceiling.
     WHO = Quota::new(SourceKey::declare("who-ivd"), Rate::per_second(1), None, 1);
 
+    /// Checked 2026-11-16: https://list.essentialmeds.org/licencing . No published numeric limit found on the eEML's licensing, about and caveats
+    /// pages, and robots.txt disallows nothing; retain conservative local ceiling.
+    WHO_EML = Quota::new(SourceKey::declare("who-eml"), Rate::per_second(1), None, 1);
+
     /// Checked 2026-11-01: https://www.fda.gov/about-fda/about-website/website-policies . No published numeric limit found in service documentation/terms
     /// and provider-domain policy search; retain conservative local ceiling.
     FDA_WEBSITE = Quota::new(SourceKey::declare("fda-website"), Rate::per_second(1), None, 1);
+
+    /// Checked 2026-11-20: https://www.fda.gov/robots.txt . Published for every client ("User-agent: *"): "Crawl-Delay: 30 # wait 30 seconds
+    /// before starting a new URL request"; Drug Safety Communication pages follow it.
+    FDA_DSC = Quota::new(SourceKey::declare("fda-dsc"), Rate::every_seconds(30), None, 1);
+
+    /// Checked 2026-12-02: https://support.archive-it.org/hc/en-us/articles/46146481143828-Archive-It-product-updates-January-2026 .
+    /// No numeric replay limit in the release notes or replay help. Use a conservative local rate and one in-flight read.
+    FDA_ARCHIVE = Quota::new(SourceKey::declare("fda-safety-signal-archive"), Rate::per_second(1), None, 1);
 
     /// Checked 2026-11-01: https://api.cpicpgx.org/ . No published numeric limit found in service documentation/terms and provider-domain policy search;
     /// retain conservative local ceiling.
@@ -195,6 +222,9 @@ quotas! {
     /// Checked 2026-11-01: https://www.ebi.ac.uk/complexportal/documentation . No published numeric limit found in service documentation/terms and
     /// provider-domain policy search; retain conservative local ceiling.
     COMPLEX_PORTAL = Quota::new(SourceKey::declare("complex-portal"), Rate::per_second(1), None, 1);
+
+    /// Checked 2026-11-17: https://string-db.org/help/api/ . Published: wait one second between calls and do not call in parallel.
+    STRING = Quota::new(SourceKey::declare("string-db"), Rate::per_second(1), None, 1);
 
     /// Checked 2026-11-01: https://api.cellosaurus.org/ . No published numeric limit found in service documentation/terms and provider-domain policy
     /// search; retain conservative local ceiling.

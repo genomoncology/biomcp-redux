@@ -1,15 +1,26 @@
 use super::{next, resolve, sections};
 use crate::{Ctx, Outcome, status};
-use biodata::Text;
-use biomcp_adapters::{hgnc, mygene};
-use biomcp_types::GeneResolution;
+use biodata::{Gene, HgncId, Text};
+use biomcp_adapters::{clinvar::GENE_COUNTS, hgnc, mygene};
+use biomcp_fetch::Deadline;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    GeneCards, GeneGet, GeneItem, Problem, ProblemCode, Source, SourceState, Status,
+    GeneCards, GeneGet, GeneItem, Incomplete, Problem, ProblemCode, Source, SourceNotice,
+    SourceState, Status,
 };
+use biomcp_types::{GeneIdentity, GeneResolution};
 
 pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
-    let deadline = cx.fetch.deadline(cx.budget);
+    // ClinVar gene counts declare a longer budget than the default; other legs keep their caps.
+    let requested = sections::requested(query);
+    let budget = if requested.contains(&biomcp_types::GeneSection::ClinVar) {
+        cx.fetch.source_budget(&GENE_COUNTS, cx.budget)
+    } else {
+        cx.budget
+    };
+    // HGNC, then the sections side by side, all on one command clock (1038).
+    let command = cx.fetch.command_deadline(budget);
+    let deadline = command.deadline();
     let leg = cx.fetch.leg(&hgnc::SPEC, deadline).fresh(cx.fresh);
     let mut problems = Vec::new();
     let mut hgnc_error = None;
@@ -19,41 +30,33 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
         .iter()
         .map(|input| resolve_item(&leg, input, &mut problems, &mut hgnc_error, &mut local))
         .collect();
-    let hgnc = status::source(Source::Hgnc, leg.finish(), hgnc_error);
-    if hgnc.state == SourceState::Stale {
-        for item in &mut items {
-            if item.status == Status::Complete {
-                item.status = crate::status::item_status(true, false, true);
-            }
-        }
-    }
-    let mut sources = vec![hgnc];
     let genes = sections::prepare(query, &mut items);
-    let ids: Vec<_> = genes
-        .iter()
-        .filter_map(|(_, gene)| gene.entrez_id)
-        .collect();
-    let mut jobs = sections::jobs(cx, deadline, query, &genes);
-    if !ids.is_empty() {
-        jobs.insert(
-            0,
-            Box::new(|| {
-                let leg = cx.fetch.leg(&mygene::SPEC, deadline).fresh(cx.fresh);
-                let batches = mygene::genes(&leg, &ids);
-                Job::MyGene(batches, leg.finish())
-            }),
-        );
+    let mappings = if requested.contains(&biomcp_types::GeneSection::Pathways) {
+        sections::pathway_mappings(&leg, &genes, &mut hgnc_error, &mut local)
+    } else {
+        Vec::new()
+    };
+    let mut hgnc = status::source(Source::Hgnc, leg.finish(), hgnc_error);
+    let help = next::absent_word(query, &items, &mut hgnc);
+    mark_stale_identity(hgnc.state, &mut items);
+    let mut sources = vec![hgnc];
+    let mut jobs = sections::jobs(cx, deadline, query, &genes, &mappings);
+    if !query.section_only()
+        && let Some(job) = mygene_job(cx, deadline, &genes)
+    {
+        jobs.insert(0, job);
     }
+    let mut incomplete = Vec::new();
     for job in crate::fan_out::run(jobs) {
         match job {
-            Job::MyGene(batches, report) => mygene_join(
+            Job::MyGene(batches, report) => incomplete.extend(mygene_join(
                 &mut items,
                 batches,
                 report,
                 &mut sources,
                 &mut problems,
                 &mut local,
-            ),
+            )),
             Job::Section(result) => {
                 sections::join(&mut items, &result);
                 sources.push(result.source);
@@ -64,11 +67,16 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
     }
     sections::offer_oncokb(query, &mut items, &sources);
     let state = status::status(items.iter().map(|item| item.status));
-    let next = next::get(query, &items, &sources, &mut problems);
-    crate::status::finish(
+    let mut next = next::get(query, &items, &sources, &mut problems);
+    next::insert_absence_help(&mut next, help, state);
+    if query.section_only() {
+        retain_identities(&mut items);
+    }
+    let mut out = crate::status::finish(
         [state],
         crate::status::Parts {
             dropped: false,
+            next,
             body: (GeneCards {
                 items: items.into(),
             })
@@ -76,10 +84,54 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &GeneGet) -> Outcome {
             page: None,
             sources,
             problems,
-            next,
             local,
         },
-    )
+    );
+    out.incomplete = incomplete;
+    out
+}
+fn mark_stale_identity(state: SourceState, items: &mut [GeneItem]) {
+    if state == SourceState::Stale {
+        for item in items
+            .iter_mut()
+            .filter(|item| item.status == Status::Complete)
+        {
+            item.status = status::item_status(true, false, true);
+        }
+    }
+}
+
+fn mygene_job<'a>(
+    cx: &'a Ctx<'a>,
+    deadline: Deadline<'a>,
+    genes: &[(HgncId, Gene)],
+) -> Option<SourceJob<'a>> {
+    let ids: Vec<_> = genes
+        .iter()
+        .filter_map(|(_, gene)| gene.entrez_id)
+        .collect();
+    if ids.is_empty() {
+        return None;
+    }
+    Some(Box::new(move || {
+        let leg = cx.fetch.leg(&mygene::SPEC, deadline).fresh(cx.fresh);
+        let batches = mygene::genes(&leg, &ids);
+        Job::MyGene(batches, leg.finish())
+    }))
+}
+
+fn retain_identities(items: &mut [GeneItem]) {
+    for item in items {
+        if let Some(GeneResolution::Resolved { gene, r#match }) = &item.answer {
+            item.answer = Some(GeneResolution::ResolvedIdentity {
+                gene: GeneIdentity {
+                    hgnc_id: gene.hgnc_id,
+                    symbol: gene.symbol.clone(),
+                },
+                r#match: r#match.clone(),
+            });
+        }
+    }
 }
 fn join(
     item: &mut GeneItem,
@@ -156,6 +208,8 @@ fn resolve_item(
     }
 }
 
+pub(super) type SourceJob<'a> = Box<dyn FnOnce() -> Job + Send + 'a>;
+
 pub(super) enum Job {
     MyGene(Vec<mygene::GeneBatch>, biomcp_fetch::LegReport),
     Section(sections::SectionResult),
@@ -167,8 +221,9 @@ fn mygene_join(
     sources: &mut Vec<biomcp_types::SourceOutcome>,
     problems: &mut Vec<Problem>,
     local: &mut Option<biomcp_fetch::RequestError>,
-) {
+) -> Vec<Incomplete> {
     let mut error = None;
+    let mut missing = Vec::new();
     for batch in batches {
         status::append(problems, batch.problems);
         match batch.result {
@@ -186,10 +241,11 @@ fn mygene_join(
                         item.status = crate::status::item_status(true, false, true);
                     }
                 }
+                missing.push((batch.ids, status::reason(failure)));
             }
         }
     }
-    let source = status::source(Source::MyGene, report, error);
+    let mut source = status::source(Source::MyGene, report, error);
     if source.state == SourceState::Stale {
         for item in items {
             if matches!(&item.answer, Some(GeneResolution::Resolved { gene, .. }) if gene.entrez_id.is_some())
@@ -198,5 +254,34 @@ fn mygene_join(
             }
         }
     }
+    let mut incomplete = Vec::new();
+    for (ids, reason) in missing {
+        let at = Text::new(&format!(
+            "/sources/{}/notices/{}",
+            sources.len(),
+            source.notices.len()
+        ))
+        .unwrap_or_else(|_| biodata::text!("/sources"));
+        let ids = ids
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(", ");
+        source.notices.push(SourceNotice::RequestGuidance {
+            data_date: None,
+            message: format!(
+                "MyGene did not supply gene summaries or genomic spans for NCBI Gene IDs {ids}."
+            )
+            .into(),
+            retry_after_seconds: None,
+        });
+        incomplete.push(Incomplete {
+            at,
+            source: Source::MyGene,
+            reason,
+            code: None,
+        });
+    }
     sources.push(source);
+    incomplete
 }

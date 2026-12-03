@@ -16,12 +16,15 @@ pub static SPEC: SourceSpec = SourceSpec {
     quota: &crate::quotas::OPENFDA,
     key: crate::openfda_key::OPTIONAL,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 mod counts;
 mod raw;
 mod search;
+mod suspect;
 pub use counts::{CountPage, reactions};
 pub use search::{Page, expression, search};
+pub use suspect::limit_guidance as suspect_limit_guidance;
 
 pub mod detail;
 mod detail_map;
@@ -29,7 +32,7 @@ mod detail_raw;
 
 mod positions;
 pub mod words;
-pub use positions::Positions;
+pub use positions::{Extras, Positions};
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;

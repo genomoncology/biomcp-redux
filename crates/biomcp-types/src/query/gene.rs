@@ -1,73 +1,21 @@
-use crate::{Cytoband, GeneInput, LocusGroup, Text};
+use crate::{Cytoband, LocusGroup, Text};
 use serde::{Deserialize, Serialize};
-const MIN_INPUTS: usize = 1;
-const MAX_INPUTS: usize = 20;
 const MIN_LIMIT: u32 = 1;
-const MAX_LIMIT: u32 = 50;
+const MAX_LIMIT: u32 = crate::HELD_PAGE_MAX;
 
 pub use super::validation::QueryInvalid;
 
-/// Get one to twenty human gene inputs in their original order.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(try_from = "GetFields")]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[cfg_attr(feature = "schema", schemars(with = "GetFields"))]
-pub struct GeneGet(GetFields);
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-struct GetFields {
-    /// Gene symbols or checked identifiers, in input order.
-    #[cfg_attr(feature = "schema", schemars(length(min = MIN_INPUTS, max = MAX_INPUTS), extend("x-positional" = 0)))]
-    input: Box<[GeneInput]>,
-    /// Requested section words, preserving caller order and repetitions.
-    /// Trailing section words select sections. Use --section WORD to keep inputs that equal a section word as inputs.
-    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-trailing-section" = true)))]
-    section: Box<[GeneSectionWord]>,
-}
-crate::query::validation::checked_query!(GeneGet, GetFields);
-impl TryFrom<GetFields> for GeneGet {
-    type Error = QueryInvalid;
-    fn try_from(fields: GetFields) -> Result<Self, Self::Error> {
-        Self::with_sections(fields.input, fields.section)
-    }
-}
-impl GeneGet {
-    /// Refuse an empty or oversized input batch.
-    pub fn new(input: Box<[GeneInput]>) -> Result<Self, QueryInvalid> {
-        Self::with_sections(input, Box::default())
-    }
-    /// Check inputs and retain the requested section words.
-    pub fn with_sections(
-        input: Box<[GeneInput]>,
-        section: Box<[GeneSectionWord]>,
-    ) -> Result<Self, QueryInvalid> {
-        if !(MIN_INPUTS..=MAX_INPUTS).contains(&input.len()) {
-            return Err(QueryInvalid::new(&["input"]));
-        }
-        Ok(Self(GetFields { input, section }))
-    }
-    /// Section words in caller order.
-    pub fn sections(&self) -> &[GeneSectionWord] {
-        &self.0.section
-    }
-    /// Inputs in caller order.
-    pub fn input(&self) -> &[GeneInput] {
-        &self.0.input
-    }
-}
-/// Search genes by text, cytoband, or their intersection.
+/// Search genes by text, cytoband, or their intersection, with ClinGen dosage regions that match.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "SearchFields")]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[cfg_attr(feature = "schema", schemars(with = "SearchFields", extend("anyOf" = [{"required":["query"]},{"required":["band"]}])))]
+#[cfg_attr(feature = "schema", schemars(with = "SearchFields", extend("anyOf" = [{"required":["query"]},{"required":["band"]},{"required":["region"]}])))]
 pub struct GeneSearch(SearchFields);
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct SearchFields {
-    /// Words matched against symbols, previous symbols, aliases and names.
+    /// Words matched against symbols, previous symbols, aliases and names; a ClinGen ISCA ID, such as ISCA-37400, returns that region.
     #[serde(
         default,
         deserialize_with = "present",
@@ -75,7 +23,7 @@ struct SearchFields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text", extend("x-positional" = 0)))]
     query: Option<Text>,
-    /// A cytoband prefix.
+    /// A cytoband prefix. Also lists ClinGen dosage regions whose band span contains it, such as 15q12 in 15q11.2-q13.1.
     #[serde(
         default,
         deserialize_with = "present",
@@ -83,6 +31,17 @@ struct SearchFields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Cytoband"))]
     band: Option<Cytoband>,
+    /// A GRCh38 interval, such as chr16:29600000-30200000. Selects overlapping ClinGen dosage regions; it adds no genes.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "crate::VariantRegion"))]
+    region: Option<crate::VariantRegion>,
+    /// Return only the ClinGen dosage regions that the band, interval or ISCA ID matches, without gene rows.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    regions_only: bool,
     /// Optional HGNC locus group intersected with the selector.
     #[serde(
         default,
@@ -106,13 +65,7 @@ crate::query::validation::checked_query!(GeneSearch, SearchFields);
 impl TryFrom<SearchFields> for GeneSearch {
     type Error = QueryInvalid;
     fn try_from(fields: SearchFields) -> Result<Self, Self::Error> {
-        Self::filtered(
-            fields.query,
-            fields.band,
-            fields.locus_group,
-            fields.limit,
-            fields.offset,
-        )
+        Self::checked(fields)
     }
 }
 impl GeneSearch {
@@ -133,19 +86,48 @@ impl GeneSearch {
         limit: u32,
         offset: u32,
     ) -> Result<Self, QueryInvalid> {
-        if query.is_none() && band.is_none() {
-            return Err(QueryInvalid::new(&["query", "band"]));
-        }
-        if !(MIN_LIMIT..=MAX_LIMIT).contains(&limit) {
-            return Err(QueryInvalid::new(&["limit"]));
-        }
-        Ok(Self(SearchFields {
+        Self::checked(SearchFields {
             query,
             band,
+            region: None,
+            regions_only: false,
             locus_group,
             limit,
             offset,
-        }))
+        })
+    }
+    fn checked(fields: SearchFields) -> Result<Self, QueryInvalid> {
+        if fields.query.is_none() && fields.band.is_none() && fields.region.is_none() {
+            return Err(QueryInvalid::new(&["query", "band", "region"]));
+        }
+        if !(MIN_LIMIT..=MAX_LIMIT).contains(&fields.limit) {
+            return Err(QueryInvalid::new(&["limit"]));
+        }
+        // Regions answer only a band, an interval or an ISCA ID.
+        if fields.regions_only
+            && fields.band.is_none()
+            && fields.region.is_none()
+            && fields.query.as_ref().and_then(isca_id).is_none()
+        {
+            return Err(QueryInvalid::new(&["regions_only"]));
+        }
+        Ok(Self(fields))
+    }
+    /// The same selectors returning only ClinGen regions, from the first page.
+    pub fn regions_only(&self) -> Result<Self, QueryInvalid> {
+        Self::checked(SearchFields {
+            regions_only: true,
+            offset: 0,
+            ..self.0.clone()
+        })
+    }
+    /// Whether gene rows are left out and only ClinGen regions return.
+    pub fn is_regions_only(&self) -> bool {
+        self.0.regions_only
+    }
+    /// The query text when it names a ClinGen ISCA region, such as ISCA-37400.
+    pub fn region_id(&self) -> Option<&str> {
+        self.0.query.as_ref().and_then(isca_id)
     }
     /// Optional search text.
     pub fn query(&self) -> Option<&Text> {
@@ -154,6 +136,10 @@ impl GeneSearch {
     /// Optional band prefix.
     pub fn band(&self) -> Option<&Cytoband> {
         self.0.band.as_ref()
+    }
+    /// Optional GRCh38 interval.
+    pub fn region(&self) -> Option<&crate::VariantRegion> {
+        self.0.region.as_ref()
     }
     /// Optional HGNC locus group.
     pub fn locus_group(&self) -> Option<LocusGroup> {
@@ -175,6 +161,15 @@ impl crate::Paged for GeneSearch {
     }
 }
 
+fn isca_id(text: &Text) -> Option<&str> {
+    let text = text.as_str();
+    (text.len() > 5
+        && text
+            .get(..5)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("ISCA-")))
+    .then_some(text)
+}
+
 pub(crate) fn present<'de, T: Deserialize<'de>, D: serde::Deserializer<'de>>(
     deserializer: D,
 ) -> Result<Option<T>, D::Error> {
@@ -192,6 +187,8 @@ biodata::canonical_enum! {
         ClinGen => "clingen",
         /// GenCC submitter assessments.
         Gencc => "gencc",
+        /// ClinVar germline classification counts.
+        ClinVar => "clinvar",
         /// Population constraint metrics.
         Constraint => "constraint",
         /// Human Protein Atlas expression.
@@ -215,6 +212,8 @@ biodata::canonical_enum! {
         ClinGen => "clingen",
         /// GenCC submitter assessments.
         Gencc => "gencc",
+        /// ClinVar germline classification counts.
+        ClinVar => "clinvar",
         /// Population constraint metrics.
         Constraint => "constraint",
         /// Human Protein Atlas expression.
@@ -235,6 +234,7 @@ impl GeneSection {
             Self::Civic => Source::Civic,
             Self::ClinGen => Source::ClinGen,
             Self::Gencc => Source::Gencc,
+            Self::ClinVar => Source::ClinVar,
             Self::Constraint => Source::Gnomad,
             Self::Expression => Source::Hpa,
             Self::Pathways => Source::Reactome,

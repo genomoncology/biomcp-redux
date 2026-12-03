@@ -1,14 +1,22 @@
 //! Source refusals survive the shared query request boundary.
+#[path = "query_refusals/label_search_freshness.rs"]
+mod label_search_freshness;
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use replay_support::replay;
 use serde_json::Value;
 use std::time::Duration;
 type Check = Result<(), Box<dyn std::error::Error>>;
 fn trials() -> Vec<Trial> {
-    vec![Trial::test(
-        "gene-identity/query-resolution-keeps-actual-refusals",
-        || query_resolution().map_err(|e| e.to_string().into()),
-    )]
+    vec![
+        Trial::test(
+            "gene-identity/query-resolution-keeps-actual-refusals",
+            || query_resolution().map_err(|e| e.to_string().into()),
+        ),
+        Trial::test("drug-label/stale-rows-survive-name-lookup-timeout", || {
+            label_search_freshness::check().map_err(|e| e.to_string().into())
+        }),
+    ]
 }
 fn query_resolution() -> Check {
     for refused in [false, true] {
@@ -36,16 +44,7 @@ fn query_resolution() -> Check {
             return Err("HGNC recording did not contain native complete rows".into());
         }
         let query = biomcp_types::GeneGet::new(Box::new(["ODC1".parse()?]))?;
-        let mapped = biomcp_query::run(
-            &biomcp_query::Ctx {
-                fetch: &fetch,
-                budget: Duration::from_secs(20),
-                fresh: false,
-                drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
-                ncbi_email: None,
-            },
-            &biomcp_types::Request::GetGene(query),
-        );
+        let mapped = biomcp_query::run(&context(&fetch), &biomcp_types::Request::GetGene(query));
         let expected = if refused {
             biomcp_types::Status::Partial
         } else {
@@ -68,6 +67,18 @@ fn query_resolution() -> Check {
         }
     }
     Ok(())
+}
+
+fn context(fetch: &biomcp_fetch::Fetch) -> biomcp_query::Ctx<'_> {
+    biomcp_query::Ctx {
+        fetch,
+        budget: machine_wait(Duration::from_secs(20)),
+        fresh: false,
+        drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+        label_bytes: biomcp_query::LABEL_BYTES,
+        fit_deadline: biomcp_query::FIT_DEADLINE,
+        ncbi_email: None,
+    }
 }
 
 use biomcp_test_support::replay as replay_support;

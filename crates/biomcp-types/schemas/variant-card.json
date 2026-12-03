@@ -745,6 +745,10 @@
           },
           "type": "array"
         },
+        "conditions_missing": {
+          "description": "ClinVar supplied no conditions for this RCV.",
+          "type": "boolean"
+        },
         "document": {
           "anyOf": [
             {
@@ -917,7 +921,8 @@
       "enum": [
         "germline",
         "somatic_clinical_impact",
-        "oncogenicity"
+        "oncogenicity",
+        "unclassified"
       ],
       "type": "string"
     },
@@ -1054,7 +1059,7 @@
       ]
     },
     "Reply_CacheProblem": {
-      "description": "A local cache failure that leaves the provider outcome intact.",
+      "description": "A local cache or recording failure, independent of what the provider returned.",
       "enum": [
         "busy",
         "database",
@@ -1063,7 +1068,14 @@
         "internal",
         "limit",
         "snapshot",
-        "version"
+        "version",
+        "recording-conflict",
+        "recording-io",
+        "recording-missing",
+        "recording-exhausted",
+        "recording-malformed",
+        "recording-limit",
+        "recording-non-utf8"
       ],
       "type": "string"
     },
@@ -1133,6 +1145,172 @@
       ],
       "type": "object"
     },
+    "Reply_CivicCommonStatement": {
+      "description": "A common statement with CIViC's relationship between the listed therapies.",
+      "properties": {
+        "allele_origin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Term"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source-stated origin."
+        },
+        "attribution": {
+          "$ref": "#/$defs/Reply_Attribution",
+          "description": "One source record and its provenance."
+        },
+        "citations": {
+          "description": "Source publications.",
+          "items": {
+            "$ref": "#/$defs/Reply_Pmid"
+          },
+          "type": "array"
+        },
+        "classification": {
+          "$ref": "#/$defs/Reply_Term",
+          "description": "Whole source classification label."
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Concept"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source disease or tumor context."
+        },
+        "criteria": {
+          "description": "Source criterion labels in source order.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "criteria_not_met": {
+          "description": "Criteria assessed and not met.",
+          "items": {
+            "$ref": "#/$defs/Reply_Text"
+          },
+          "type": "array"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Direction"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source-stated assessment direction."
+        },
+        "gene_context": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_GeneRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source gene context."
+        },
+        "method": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Method"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source method."
+        },
+        "mode_of_inheritance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Term"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source inheritance mode."
+        },
+        "predicate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Predicate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source-stated relationship."
+        },
+        "proposition": {
+          "$ref": "#/$defs/Reply_Proposition",
+          "description": "Claim domain."
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Term"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source record status."
+        },
+        "strength": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Term"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source evidence level or review status."
+        },
+        "subject": {
+          "$ref": "#/$defs/Reply_Subject",
+          "description": "Source-owned subject reference."
+        },
+        "therapies": {
+          "description": "Source therapies in their native order.",
+          "items": {
+            "$ref": "#/$defs/Reply_Concept"
+          },
+          "type": "array"
+        },
+        "therapy_interaction_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Original CIViC therapy relationship. COMBINATION means given together, SUBSTITUTES means each taken alone, and SEQUENTIAL means given in order."
+        }
+      },
+      "required": [
+        "subject",
+        "proposition",
+        "classification",
+        "attribution"
+      ],
+      "type": "object"
+    },
     "Reply_CivicCondition": {
       "description": "Native disease fields remain independent when one value is malformed.",
       "properties": {
@@ -1183,12 +1361,52 @@
       ],
       "type": "string"
     },
+    "Reply_CivicEvidenceSignificance": {
+      "description": "Native CIViC evidence significance, from the live EvidenceSignificance enum.",
+      "enum": [
+        "sensitivityresponse",
+        "resistance",
+        "better_outcome",
+        "poor_outcome",
+        "positive",
+        "negative",
+        "na",
+        "adverse_response",
+        "pathogenic",
+        "likely_pathogenic",
+        "benign",
+        "likely_benign",
+        "uncertain_significance",
+        "reduced_sensitivity",
+        "gain_of_function",
+        "loss_of_function",
+        "unaltered_function",
+        "neomorphic",
+        "unknown",
+        "dominant_negative",
+        "predisposition",
+        "protectiveness",
+        "oncogenicity",
+        "likely_oncogenic"
+      ],
+      "type": "string"
+    },
     "Reply_CivicEvidenceStatus": {
       "description": "Native CIViC evidence review status.",
       "enum": [
         "accepted",
         "submitted",
         "rejected"
+      ],
+      "type": "string"
+    },
+    "Reply_CivicFeatureType": {
+      "description": "Native CIViC feature type.",
+      "enum": [
+        "gene",
+        "fusion",
+        "factor",
+        "region"
       ],
       "type": "string"
     },
@@ -1221,12 +1439,34 @@
           ],
           "description": "Native feature identifier, distinct from the variant identifier."
         },
+        "feature_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_CivicFeatureType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Native CIViC feature type."
+        },
         "hgvs_descriptions": {
           "description": "Every native notation, without selecting a transcript or repairing a spelling.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
           "type": "array"
+        },
+        "iscn_name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Native ISCN name for a Region variant, when stated."
         },
         "label": {
           "anyOf": [
@@ -1238,6 +1478,17 @@
             }
           ],
           "description": "Whole source variant label."
+        },
+        "ncit_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "NCI Thesaurus identifier for a Factor, when stated."
         },
         "record": {
           "$ref": "#/$defs/Reply_SourceRecord",
@@ -1264,12 +1515,14 @@
       "description": "Identity strength of a CIViC profile lookup.",
       "enum": [
         "exact",
-        "candidate"
+        "protein",
+        "candidate",
+        "profile"
       ],
       "type": "string"
     },
     "Reply_CivicNativeClaim": {
-      "description": "Source facts retained without inventing a common-model subject or proposition.",
+      "description": "Facts as supplied by CIViC.",
       "properties": {
         "allele_origin": {
           "anyOf": [
@@ -1336,6 +1589,37 @@
       },
       "required": [
         "attribution"
+      ],
+      "type": "object"
+    },
+    "Reply_CivicProfileName": {
+      "description": "One CIViC profile named without its claims.",
+      "properties": {
+        "compound": {
+          "description": "Native complex-profile flag; `false` marks a single-variant profile.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Native profile ID, usable as `civic_profile`."
+        },
+        "label": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whole source profile label, including its logical expression."
+        }
+      },
+      "required": [
+        "id"
       ],
       "type": "object"
     },
@@ -1440,7 +1724,7 @@
       "type": "string"
     },
     "Reply_CivicStatement": {
-      "description": "One CIViC claim with native labels that exceed the common statement model.",
+      "description": "One CIViC claim with its native facts and common statement when available.",
       "properties": {
         "amp_level": {
           "anyOf": [
@@ -1484,7 +1768,7 @@
               "type": "null"
             }
           ],
-          "description": "Complete native claim facts when the common subject or proposition is unavailable."
+          "description": "Native claim facts when the common statement cannot represent the claim."
         },
         "record": {
           "$ref": "#/$defs/Reply_SourceRecord",
@@ -1504,7 +1788,7 @@
         "statement": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Statement"
+              "$ref": "#/$defs/Reply_CivicCommonStatement"
             },
             {
               "type": "null"
@@ -1536,7 +1820,7 @@
               "type": "null"
             }
           ],
-          "description": "Native relationship between therapies; the common statement cannot express it."
+          "description": "Original CIViC relationship between therapies."
         }
       },
       "required": [
@@ -1678,6 +1962,47 @@
         "allele_id"
       ],
       "type": "object"
+    },
+    "Reply_ClinvarIncluded": {
+      "description": "ClinVar record with no direct submissions and the VCV records that include it.",
+      "properties": {
+        "included_in": {
+          "description": "Including ClinVar accessions, with versions when supplied.",
+          "items": {
+            "$ref": "#/$defs/Reply_VcvId"
+          },
+          "type": "array"
+        },
+        "record": {
+          "$ref": "#/$defs/Reply_VcvId",
+          "description": "Accession of the included-only record."
+        },
+        "version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Version of the included-only record."
+        }
+      },
+      "required": [
+        "record",
+        "included_in"
+      ],
+      "type": "object"
+    },
+    "Reply_ClinvarRecordKind": {
+      "description": "ClinVar record kind.",
+      "enum": [
+        "vcv",
+        "rcv",
+        "scv"
+      ],
+      "type": "string"
     },
     "Reply_ClinvarReviewStatusCode": {
       "description": "Checked ClinVar review status codes.",
@@ -2042,6 +2367,70 @@
       "description": "A source chromosome or scaffold name without spelling normalization.",
       "pattern": "^[\\x21-\\x7e]{1,255}$",
       "type": "string"
+    },
+    "Reply_CopyOrigin": {
+      "description": "Where BioMCP obtained the copy used in the answer.",
+      "enum": [
+        "live",
+        "cache",
+        "bundled",
+        "archive"
+      ],
+      "type": "string"
+    },
+    "Reply_CopyReceipt": {
+      "description": "Acquisition provenance of one copy used by the source.",
+      "properties": {
+        "acquired": {
+          "description": "The copy's original acquisition in Unix seconds, when known to that precision.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "captured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Capture date when the copy is dated only to a calendar day."
+        },
+        "captured_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Latest day the copy can have been captured, when its capture date was not recorded."
+        },
+        "origin": {
+          "$ref": "#/$defs/Reply_CopyOrigin",
+          "description": "Where the selected copy came from."
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Immutable content revision when the retained copy has one."
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "type": "object"
     },
     "Reply_CosmicCoordinates": {
       "description": "Historical coordinates exactly as carried by the component.",
@@ -2530,6 +2919,13 @@
           ],
           "description": "Source beta text, including units and direction."
         },
+        "catalog_alleles": {
+          "description": "Effect alleles identified by a Catalog position or HLA name.",
+          "items": {
+            "$ref": "#/$defs/Reply_GwasCatalogAllele"
+          },
+          "type": "array"
+        },
         "ci_lower": {
           "anyOf": [
             {
@@ -2592,6 +2988,10 @@
           },
           "type": "array"
         },
+        "multi_snp_haplotype": {
+          "description": "The Catalog reports statistics for the multi-SNP haplotype as a whole.",
+          "type": "boolean"
+        },
         "odds_ratio": {
           "anyOf": [
             {
@@ -2643,6 +3043,10 @@
           ],
           "description": "Source allele frequency text, without interpreting NR."
         },
+        "snp_interaction": {
+          "description": "The Catalog reports statistics for the SNP-by-SNP interaction.",
+          "type": "boolean"
+        },
         "study": {
           "anyOf": [
             {
@@ -2671,6 +3075,47 @@
       "description": "A positive Catalog association ID qualified by resource kind.",
       "pattern": "^association:(?:18446744073709551615|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0})$",
       "type": "string"
+    },
+    "Reply_GwasCatalogAllele": {
+      "description": "Effect allele paired with a Catalog identifier outside dbSNP.",
+      "properties": {
+        "allele": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source allele text."
+        },
+        "identifier": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Identifier as supplied by the Catalog."
+        },
+        "kind": {
+          "$ref": "#/$defs/Reply_GwasCatalogAlleleKind",
+          "description": "Kind of Catalog identifier."
+        }
+      },
+      "required": [
+        "identifier",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "Reply_GwasCatalogAlleleKind": {
+      "description": "Catalog identifier syntax.",
+      "enum": [
+        "position",
+        "hla_allele"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        "Catalog chromosome and position with no inferred assembly.",
+        "Named HLA allele."
+      ]
     },
     "Reply_GwasEffectAllele": {
       "description": "Catalog effect allele paired with its exact rsID.",
@@ -2853,6 +3298,46 @@
       ],
       "type": "object",
       "x-identifier": true
+    },
+    "Reply_Incomplete": {
+      "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "JSON pointer into this reply, such as `/sources/1` or a record's field."
+        },
+        "code": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ProblemCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The refused record's own problem code, when a problem is the cause."
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Reason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why, when a typed source reason is known."
+        },
+        "source": {
+          "$ref": "#/$defs/Reply_Source",
+          "description": "The source whose data is missing."
+        }
+      },
+      "required": [
+        "at",
+        "source"
+      ],
+      "type": "object"
     },
     "Reply_Method": {
       "description": "Source-stated method or guideline.",
@@ -3249,7 +3734,7 @@
           "type": "integer"
         },
         "total": {
-          "description": "Total matching identities held by this snapshot.",
+          "description": "Total matches: the source's own count when one source states more than the snapshot holds, otherwise the identities held by this snapshot.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -3644,7 +4129,7 @@
               "type": "null"
             }
           ],
-          "description": "The record's canonical identifier, when known."
+          "description": "The record's canonical identifier, when known. A `record.declined` problem has none, so\nit names the record by a source key, such as `event_id:100178`."
         },
         "source": {
           "$ref": "#/$defs/Reply_Source",
@@ -3664,12 +4149,16 @@
       "x-enum-descriptions": [
         " The field value was not recognized.",
         " Native collection exceeds the admitted complete source page.",
-        " A source repeats one exact identity with incompatible records."
+        " A source repeats one exact identity with incompatible records.",
+        " A source record without a usable identity was left off the page; each problem names one such record.",
+        " The asked filter cannot read the records the field names, so they were not searched and may hold matches the page leaves out."
       ],
       "x-extensible-enum": [
         "value.unknown",
         "collection.incomplete",
-        "identity.conflict"
+        "identity.conflict",
+        "record.declined",
+        "filter.unsupported"
       ]
     },
     "Reply_ProfileExpression": {
@@ -3872,7 +4361,9 @@
         " The source was disabled.",
         " No recording matched the request.",
         " The source data was being synchronized.",
-        " Identity lacks the identifier required to join this source."
+        " Identity lacks the identifier required to join this source.",
+        " The selected dataset does not cover this class of record.",
+        " The source document was read but does not state the value."
       ],
       "x-extensible-enum": [
         "not-found",
@@ -3893,7 +4384,9 @@
         "disabled",
         "replay-miss",
         "syncing",
-        "no-join-id"
+        "no-join-id",
+        "out-of-scope",
+        "not-stated"
       ]
     },
     "Reply_Region": {
@@ -5393,6 +5886,7 @@
         " Drugs@FDA application records.",
         " European Medicines Agency.",
         " WHO finished pharmaceutical products.",
+        " WHO Model List of Essential Medicines, from the WHO eEML.",
         " DDInter interaction records.",
         " MyChem DrugBank Open identity subset only.",
         " MyChem DrugCentral component.",
@@ -5422,10 +5916,17 @@
         " FDA native 510(k) clearance records.",
         " openFDA medical device product recall records.",
         " FDA drug enforcement recall records.",
+        " FDA Drug Safety Communications web pages.",
+        " FDA potential safety signals from quarterly reports.",
+        " FDA cancer indications with withdrawn accelerated approval.",
+        " FDA Purple Book biologic product roster.",
         " Clinical Pharmacogenetics Implementation Consortium.",
         " ClinPGx pharmacogenomics annotations.",
         " Public cBioPortal with study-specific reuse terms.",
-        " Cellosaurus cell line identity."
+        " Cellosaurus cell line identity.",
+        " Orphadata Science epidemiology and natural-history files.",
+        " STRING.",
+        " NIH RePORTER research project grants."
       ],
       "x-extensible-enum": [
         "hgnc",
@@ -5468,6 +5969,7 @@
         "drugsfda",
         "ema",
         "who-pq",
+        "who-eml",
         "ddinter",
         "drugbank-open",
         "drugcentral",
@@ -5497,10 +5999,17 @@
         "fda-510k",
         "fda-device-recall",
         "fda-drug-recall",
+        "fda-dsc",
+        "fda-safety-signals",
+        "fda-withdrawn-approvals",
+        "purple-book",
         "cpic",
         "clinpgx",
         "cbioportal",
-        "cellosaurus"
+        "cellosaurus",
+        "orphadata",
+        "string-db",
+        "nih-reporter"
       ]
     },
     "Reply_SourceDateTime": {
@@ -5561,6 +6070,44 @@
           "type": "object"
         },
         {
+          "description": "Variant spellings and registry fields actually searched.",
+          "properties": {
+            "codon": {
+              "description": "Codon forms searched, which match trials written for any change at that position.",
+              "items": {
+                "$ref": "#/$defs/Reply_Text"
+              },
+              "type": "array"
+            },
+            "input": {
+              "$ref": "#/$defs/Reply_Text",
+              "description": "Whole caller-supplied variant or criteria text."
+            },
+            "kind": {
+              "const": "variant-search",
+              "type": "string"
+            },
+            "message": {
+              "description": "What was searched, where, and how to search the typed text only.",
+              "type": "string"
+            },
+            "spellings": {
+              "description": "Spellings of the same change actually searched, including the typed text.",
+              "items": {
+                "$ref": "#/$defs/Reply_Text"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "input",
+            "spellings",
+            "message"
+          ],
+          "type": "object"
+        },
+        {
           "description": "Local request limits, source observations and recovery guidance.",
           "properties": {
             "data_date": {
@@ -5586,6 +6133,31 @@
                 "integer",
                 "null"
               ]
+            }
+          },
+          "required": [
+            "kind",
+            "message"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Release metadata from a registry request made independently of the returned records.",
+          "properties": {
+            "data_date": {
+              "description": "Date or processing timestamp the registry reported, when available.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "const": "registry-release",
+              "type": "string"
+            },
+            "message": {
+              "description": "Description of the independently checked release.",
+              "type": "string"
             }
           },
           "required": [
@@ -5716,6 +6288,13 @@
     "Reply_SourceOutcome": {
       "description": "One source's outcome with source notices and request guidance.",
       "properties": {
+        "copies": {
+          "description": "Acquisition provenance of contributing copies without their own dated payload.",
+          "items": {
+            "$ref": "#/$defs/Reply_CopyReceipt"
+          },
+          "type": "array"
+        },
         "count": {
           "description": "Provider matching count.",
           "format": "uint64",
@@ -5742,6 +6321,17 @@
             }
           ],
           "description": "Failure or stale-fallback reason."
+        },
+        "registry_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Version from a registry request made independently of the returned records."
         },
         "retrieved_count": {
           "description": "Number of retrieved identities.",
@@ -5771,25 +6361,14 @@
           ],
           "description": "Exact provider search term."
         },
-        "terms": {
-          "description": "Publisher terms name from the source registry.",
-          "type": "string"
-        },
-        "terms_url": {
-          "description": "Publisher page documenting the terms.",
-          "format": "uri",
-          "type": "string"
-        },
         "use": {
           "$ref": "#/$defs/Reply_Use",
-          "description": "Reviewed source use category; publisher terms remain authoritative."
+          "description": "Reviewed source use category; publisher terms remain authoritative: see `help sources`."
         }
       },
       "required": [
         "source",
         "use",
-        "terms",
-        "terms_url",
         "state"
       ],
       "type": "object"
@@ -6044,6 +6623,13 @@
         "kind": {
           "$ref": "#/$defs/Reply_StepKind",
           "description": "Purpose of the action."
+        },
+        "options": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Options this call also takes, each with a placeholder to fill in, such as\n`\"--decision-from\": \"<YYYY-MM-DD>\"`; add any of them to `args`. MCP names them as tool\narguments. Absent when the step is only runnable as it is.",
+          "type": "object"
         }
       },
       "required": [
@@ -6894,7 +7480,7 @@
               "type": "null"
             }
           ],
-          "description": "Original source detail, returned only for an explicitly selected record."
+          "description": "Original source detail. Compact RCV rows retain conditions the statement cannot express."
         },
         "domain": {
           "$ref": "#/$defs/Reply_AssertionDomain",
@@ -6903,6 +7489,21 @@
         "kind": {
           "$ref": "#/$defs/Reply_AssertionKind",
           "description": "Aggregate/submission/document context."
+        },
+        "matched": {
+          "description": "This row matches the RCV or SCV accession requested by variant get.",
+          "type": "boolean"
+        },
+        "record": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source record ID, at this path on mapped and unmapped rows alike."
         },
         "statement": {
           "anyOf": [
@@ -6918,6 +7519,17 @@
         "statement_unmapped": {
           "description": "The native conclusion has no common-model statement.",
           "type": "boolean"
+        },
+        "submitter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source submitter or panel, at this path on mapped and unmapped rows alike."
         },
         "unmapped": {
           "anyOf": [
@@ -6941,11 +7553,23 @@
       "description": "One source-ordered page, with native record and classification boundaries intact.",
       "properties": {
         "assertions": {
+          "default": [],
           "description": "Source assertion rows in native order.",
           "items": {
             "$ref": "#/$defs/Reply_VariantAssertion"
           },
           "type": "array"
+        },
+        "included_only": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ClinvarIncluded"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ClinVar record that appears only as a member of other variations."
         },
         "next": {
           "anyOf": [
@@ -6961,6 +7585,13 @@
         "page": {
           "$ref": "#/$defs/Reply_PageInfo",
           "description": "Page bounds over native rows."
+        },
+        "total": {
+          "default": 0,
+          "description": "Rows in the whole section, equal to `page.total`; the count to report (1026).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "required": [
@@ -6998,10 +7629,21 @@
           "description": "Supported variant ID; resolves one ClinVar Variation ID or ERepo CAid through the shared resolver.",
           "x-positional": 0
         },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ClinvarRecordKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ClinVar record kind to keep: vcv, rcv or scv (one row per submission per classification area); the total counts only that kind. Only with --source clinvar."
+        },
         "limit": {
           "description": "Assertions per page; omitted uses the native source default.",
           "format": "uint32",
-          "maximum": 50,
+          "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
@@ -7073,6 +7715,26 @@
     "Reply_VariantCivic": {
       "description": "CIViC molecular profiles with their original membership and separate source claims.",
       "properties": {
+        "allele_profiles": {
+          "description": "Every profile holding the joined allele, in the order `profiles` pages, when more than\none does; the section offset N opens entry N with its claims.",
+          "items": {
+            "$ref": "#/$defs/Reply_CivicProfileName"
+          },
+          "type": "array"
+        },
+        "near": {
+          "description": "When no CIViC profile has the input's name, gets for the profiles whose names start with\nit; offered as next steps, never read in its place (1252).",
+          "items": {
+            "$ref": "#/$defs/Reply_VariantGet"
+          },
+          "type": "array"
+        },
+        "near_total": {
+          "description": "CIViC profile names `near` was chosen from; more than its length means the list was cut.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
         "next": {
           "anyOf": [
             {
@@ -7089,11 +7751,18 @@
           "description": "Disclosure bounds for this section."
         },
         "profiles": {
-          "description": "Source profiles in native order; name candidates carry no attached statements.",
+          "description": "Source profiles; on an allele join, single-variant profiles come first and the rest\nkeep native order. Name candidates carry no attached statements.",
           "items": {
             "$ref": "#/$defs/Reply_CivicProfile_VariantGet"
           },
           "type": "array"
+        },
+        "total": {
+          "default": 0,
+          "description": "Rows in the whole section, equal to `page.total`; the count to report (1026).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "required": [
@@ -7268,7 +7937,7 @@
       "type": "object"
     },
     "Reply_VariantGet": {
-      "description": "Read an rsID, CAid, clinvar:N, VCV accession, reference-qualified HGVS or VCF-style genomic coordinates such as 7-140753336-A-T through the shared resolver. MyVariant identity lookups default to GRCh38; --build overrides it. Chromosome genomic HGVS requires --build. Use search variant --gene BRAF --protein V600E or search variant --gene PTEN --coding c.333G>T for gene shorthand. Every candidate remains available; source assertions do not classify the variant for the caller.",
+      "description": "Read an rsID, CAid, clinvar:N, ClinVar accession, reference-qualified HGVS or VCF-style coordinates such as 7-140753336-A-T. RCV and SCV select matching rows in the current ClinVar archive. A versioned VCV requires that exact archive. MyVariant identity lookups default to GRCh38; --build overrides it. Chromosome genomic HGVS requires --build. Use search variant --gene BRAF --protein V600E or search variant --gene PTEN --coding c.333G>T for coding changes. A gene and protein phrase such as BRAF V600E searches for checked allele candidates. With civic alone, use a CIViC profile ID or exact name. Every candidate remains available; source assertions do not classify the variant for the caller.",
       "properties": {
         "build": {
           "anyOf": [
@@ -7290,7 +7959,7 @@
               "type": "null"
             }
           ],
-          "description": "Cursor\nNative CIViC cursor, retained unchanged."
+          "description": "Cursor\nNative CIViC cursor, retained unchanged. Only with section civic or all."
         },
         "civic_kind": {
           "anyOf": [
@@ -7301,10 +7970,10 @@
               "type": "null"
             }
           ],
-          "description": "Claims\nNative CIViC claim collection within the selected profile."
+          "description": "Claims\nNative CIViC claim collection within the selected profile. Only with section civic or all."
         },
         "civic_profile": {
-          "description": "Selected CIViC molecular profile for native claim paging.",
+          "description": "Selected CIViC molecular profile for native claim paging. Only with section civic or all.",
           "format": "uint64",
           "maximum": 2147483647,
           "minimum": 1,
@@ -7313,12 +7982,56 @@
             "null"
           ]
         },
+        "clinvar_kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ClinvarRecordKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kind\nClinVar record kind: vcv, rcv or scv (one row per submission per classification area); the section total counts only that kind. Only with section clinvar or all."
+        },
+        "disease": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Disease\nCIViC disease name text; CIViC matches it natively against evidence and assertion diseases. Only with section civic or all."
+        },
+        "drug": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Drug\nCIViC therapy name text; CIViC matches it natively against evidence and assertion therapies. Only with section civic or all."
+        },
         "evidence_level": {
-          "description": "A–E\nNative CIViC evidence levels; repeat to include several levels.",
+          "description": "A–E\nNative CIViC evidence levels; repeat to include several levels.\nOnly with --source civic on get drug, and the civic section on get variant.",
           "items": {
             "$ref": "#/$defs/Reply_CivicEvidenceLevel"
           },
           "type": "array"
+        },
+        "evidence_significance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_CivicEvidenceSignificance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Significance\nNative CIViC evidence significance, such as resistance or sensitivityresponse.\nOnly with --source civic on get drug, and the civic section on get variant."
         },
         "evidence_status": {
           "anyOf": [
@@ -7329,16 +8042,16 @@
               "type": "null"
             }
           ],
-          "description": "Status\nNative CIViC evidence status; omitted preserves the source's existing default."
+          "description": "Status\nDefaults to accepted and submitted. Also filters assertions.\nOnly with --source civic on get drug, and the civic section on get variant."
         },
         "input": {
-          "$ref": "#/$defs/Reply_VariantLookupInput",
-          "description": "rs/CA/clinvar:N/VCV/HGVS/VCF\nrsID, CAid, clinvar:N, VCV accession, reference-qualified HGVS or VCF-style genomic coordinates.",
+          "$ref": "#/$defs/Reply_VariantGetLookupInput",
+          "description": "Variant ID, RCV/SCV, or gene and protein. With civic alone, use a CIViC profile ID or exact name.",
           "x-positional": 0
         },
         "limit": {
           "default": 10,
-          "description": "Candidate rows per page; more remain reachable through typed next commands.",
+          "description": "Candidate rows per page.",
           "format": "uint32",
           "maximum": 50,
           "minimum": 1,
@@ -7400,6 +8113,10 @@
         "VariantGetQuery"
       ]
     },
+    "Reply_VariantGetLookupInput": {
+      "pattern": "^[^\\r\\n]{1,2048}$",
+      "type": "string"
+    },
     "Reply_VariantGetQuery": {
       "description": "Variant request with any assembly default that changed the source request.",
       "properties": {
@@ -7430,7 +8147,7 @@
               "type": "null"
             }
           ],
-          "description": "Cursor\nNative CIViC cursor, retained unchanged."
+          "description": "Cursor\nNative CIViC cursor, retained unchanged. Only with section civic or all."
         },
         "civic_kind": {
           "anyOf": [
@@ -7441,10 +8158,10 @@
               "type": "null"
             }
           ],
-          "description": "Claims\nNative CIViC claim collection within the selected profile."
+          "description": "Claims\nNative CIViC claim collection within the selected profile. Only with section civic or all."
         },
         "civic_profile": {
-          "description": "Selected CIViC molecular profile for native claim paging.",
+          "description": "Selected CIViC molecular profile for native claim paging. Only with section civic or all.",
           "format": "uint64",
           "maximum": 2147483647,
           "minimum": 1,
@@ -7453,12 +8170,63 @@
             "null"
           ]
         },
+        "clinvar_kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ClinvarRecordKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kind\nClinVar record kind: vcv, rcv or scv (one row per submission per classification area); the section total counts only that kind. Only with section clinvar or all."
+        },
+        "dataset": {
+          "description": "Population lookup scope as dataset selector/release.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "disease": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Disease\nCIViC disease name text; CIViC matches it natively against evidence and assertion diseases. Only with section civic or all."
+        },
+        "drug": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Drug\nCIViC therapy name text; CIViC matches it natively against evidence and assertion therapies. Only with section civic or all."
+        },
         "evidence_level": {
-          "description": "A–E\nNative CIViC evidence levels; repeat to include several levels.",
+          "description": "A–E\nNative CIViC evidence levels; repeat to include several levels.\nOnly with --source civic on get drug, and the civic section on get variant.",
           "items": {
             "$ref": "#/$defs/Reply_CivicEvidenceLevel"
           },
           "type": "array"
+        },
+        "evidence_significance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_CivicEvidenceSignificance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Significance\nNative CIViC evidence significance, such as resistance or sensitivityresponse.\nOnly with --source civic on get drug, and the civic section on get variant."
         },
         "evidence_status": {
           "anyOf": [
@@ -7469,20 +8237,31 @@
               "type": "null"
             }
           ],
-          "description": "Status\nNative CIViC evidence status; omitted preserves the source's existing default."
+          "description": "Status\nDefaults to accepted and submitted. Also filters assertions.\nOnly with --source civic on get drug, and the civic section on get variant."
         },
         "input": {
-          "$ref": "#/$defs/Reply_VariantLookupInput",
-          "description": "rs/CA/clinvar:N/VCV/HGVS/VCF\nrsID, CAid, clinvar:N, VCV accession, reference-qualified HGVS or VCF-style genomic coordinates.",
+          "$ref": "#/$defs/Reply_VariantGetLookupInput",
+          "description": "Variant ID, RCV/SCV, or gene and protein. With civic alone, use a CIViC profile ID or exact name.",
           "x-positional": 0
         },
         "limit": {
           "default": 10,
-          "description": "Candidate rows per page; more remain reachable through typed next commands.",
+          "description": "Candidate rows per page.",
           "format": "uint32",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
+        },
+        "myvariant_index": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Build"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "MyVariant index used when it differs from the explicitly requested build."
         },
         "offset": {
           "default": 0,
@@ -7568,6 +8347,13 @@
         "rs_id": {
           "$ref": "#/$defs/Reply_VariantId",
           "description": "Exact source rsID."
+        },
+        "total": {
+          "default": 0,
+          "description": "Rows in the whole section, equal to `page.total`; the count to report (1026).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "required": [
@@ -7589,6 +8375,17 @@
         "identity": {
           "$ref": "#/$defs/Reply_Variant",
           "description": "Source-qualified variant entity."
+        },
+        "label": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Native ClinVar variation title, including range records without a small-variant HGVS."
         },
         "myvariant": {
           "anyOf": [
@@ -7681,6 +8478,13 @@
             "$ref": "#/$defs/Reply_HotspotRecord"
           },
           "type": "array"
+        },
+        "total": {
+          "default": 0,
+          "description": "Rows in the whole section, equal to `page.total`; the count to report (1026).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "required": [
@@ -7795,6 +8599,13 @@
             "$ref": "#/$defs/Reply_OncokbVariantRecord"
           },
           "type": "array"
+        },
+        "total": {
+          "default": 0,
+          "description": "Rows in the whole section, equal to `page.total`; the count to report (1026).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
         },
         "tumor_type": {
           "$ref": "#/$defs/Reply_Text",
@@ -8693,10 +9504,31 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.variant-card/15",
+  "$id": "biomcp.variant-card/16",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
+    "absent": {
+      "description": "IDs a get of several did not find while it found others; each item says so too.",
+      "items": {
+        "$ref": "#/$defs/Reply_Text"
+      },
+      "type": "array"
+    },
+    "fields": {
+      "description": "The row fields the caller chose with `--fields`, as given; absent without them.\nEach row keeps those, its required keys and identifiers; other keys are left out.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "incomplete": {
+      "description": "What a `partial` reply is missing; present only on `partial` replies.",
+      "items": {
+        "$ref": "#/$defs/Reply_Incomplete"
+      },
+      "type": "array"
+    },
     "local_error": {
       "anyOf": [
         {
@@ -8706,7 +9538,7 @@
           "type": "null"
         }
       ],
-      "description": "Bounded local cache failure, independent of provider outcomes."
+      "description": "Bounded local cache or recording failure, independent of provider outcomes."
     },
     "next": {
       "description": "Available next commands.",
@@ -8724,7 +9556,7 @@
           "type": "null"
         }
       ],
-      "description": "Search page metadata."
+      "description": "Page bounds and total. A row page with no rows includes an empty array for its primary collection."
     },
     "problems": {
       "description": "Rejected source fields.",
@@ -8749,7 +9581,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.variant-card/15",
+      "const": "biomcp.variant-card/16",
       "type": "string"
     },
     "sources": {

@@ -1,7 +1,10 @@
 //! One clinical catalog policy shared by discovery and executable follow-ups.
-use super::catalog::front_map::{ENTITY_TOOLS, Kind};
+use super::catalog::front_map::ENTITY_TOOLS;
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, io};
+
+/// The typed `fields` list, for search, subcommand and section rows alike (1071).
+const FIELDS: &str = "Row columns or a.b.";
 
 pub(in crate::mcp) struct Catalog {
     pub(super) tools: Vec<Value>,
@@ -14,6 +17,10 @@ pub(in crate::mcp) struct Catalog {
 }
 
 impl Catalog {
+    pub(in crate::mcp) fn excluded(&self) -> &BTreeSet<biomcp_types::Source> {
+        &self.excluded
+    }
+
     pub(super) fn permits(&self, parsed: &mut crate::grammar::Parsed) -> bool {
         parsed.globals.inherit(&self.globals).is_ok()
             && crate::command::mcp_policy::refusal(parsed, self.read_only).is_none()
@@ -26,17 +33,20 @@ impl Catalog {
             })
     }
 
-    /// The advertised actions of an entity tool.
+    /// The advertised actions of an entity tool, in the tool map's order.
     pub(super) fn actions(&self, tool: &str) -> Vec<String> {
-        self.tools
+        let offered = self
+            .tools
             .iter()
             .find(|advertised| advertised["name"] == tool)
-            .and_then(|advertised| advertised.pointer("/inputSchema/properties/action/enum"))
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .map(Into::into)
+            .and_then(|advertised| advertised.pointer("/inputSchema/properties"))
+            .and_then(Value::as_object);
+        ENTITY_TOOLS
+            .iter()
+            .filter(|(name, ..)| *name == tool)
+            .flat_map(|(_, _, placed, ..)| placed.iter())
+            .filter(|(action, ..)| offered.is_some_and(|fields| fields.contains_key(*action)))
+            .map(|(action, ..)| (*action).into())
             .collect()
     }
 }
@@ -55,29 +65,41 @@ pub(super) struct Command {
 pub(super) fn catalog(
     context: crate::command::Context<'_>,
     read_only: bool,
+    definition: Option<&str>,
     commands: Vec<Command>,
     excluded: BTreeSet<biomcp_types::Source>,
 ) -> io::Result<Catalog> {
-    let output_schema = crate::config::mcp_typed_schema_options(context.settings).0;
+    let (output_schema, enum_limit) = crate::config::mcp_typed_schema_options(context.settings);
+    let include_output = |name| output_schema && definition == Some(name);
     let mut tools = ENTITY_TOOLS
         .iter()
-        .filter_map(|tool| entity(tool, &commands, output_schema, &excluded).transpose())
+        .filter_map(|tool| {
+            entity(
+                tool,
+                &commands,
+                include_output(tool.0),
+                &excluded,
+                enum_limit,
+            )
+            .transpose()
+        })
         .collect::<io::Result<Vec<_>>>()?;
-    tools.push(super::help::tool());
-    tools.extend(super::super::protocol::tools(context.root, read_only)?);
-    let (tool_limit, byte_limit) = crate::config::mcp_typed_budget(context.settings);
-    let bytes = serde_json::to_vec(&tools)?.len();
-    if tools.len() > tool_limit || bytes > byte_limit {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            format!(
-                "Typed catalog requires {} tools and {bytes} definition bytes; \
-                mcp_typed_tool_limit={tool_limit}, mcp_typed_definition_bytes={byte_limit}. \
-                Clinical tools and complete descriptions are retained; configure sufficient budgets.",
-                tools.len(),
-            ),
-        ));
+    if crate::command::mcp_policy::saved_tool_enabled(context.globals, read_only) {
+        tools.push(super::saved::tool(include_output(super::saved::NAME))?);
     }
+    tools.push(super::help::tool(include_output("help"))?);
+    // MCP tool schemas default to 2020-12. Omit the repeated default in typed discovery.
+    for tool in &mut tools {
+        for key in ["inputSchema", "outputSchema"] {
+            if let Some(schema) = tool.get_mut(key).and_then(Value::as_object_mut)
+                && schema.get("$schema").and_then(Value::as_str)
+                    == Some(super::super::protocol::SCHEMA_DIALECT)
+            {
+                schema.shift_remove("$schema");
+            }
+        }
+    }
+    tools.extend(super::super::protocol::tools(context.root, read_only)?);
     Ok(Catalog {
         tools,
         commands: commands
@@ -91,76 +113,129 @@ pub(super) fn catalog(
     })
 }
 
+pub(super) fn check_budget(settings: &crate::config::Settings, tools: &[Value]) -> io::Result<()> {
+    let (tool_limit, byte_limit) = crate::config::mcp_typed_budget(settings);
+    let bytes = serde_json::to_vec(tools)?.len();
+    if tools.len() > tool_limit || bytes > byte_limit {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!(
+                "Typed catalog requires {} tools and {bytes} definition bytes; \
+                mcp_typed_tool_limit={tool_limit}, mcp_typed_definition_bytes={byte_limit}. \
+                Clinical tools and complete descriptions are retained; configure sufficient budgets.",
+                tools.len(),
+            ),
+        ));
+    }
+    Ok(())
+}
+
 /// An entity tool: `action` picks one command, whose own schema is the object named after it.
 fn entity(
-    &(name, label, placed): &super::catalog::front_map::EntityTool,
+    tool: &super::catalog::front_map::EntityTool,
     commands: &[Command],
     output_schema: bool,
     excluded: &BTreeSet<biomcp_types::Source>,
+    enum_limit: usize,
 ) -> io::Result<Option<Value>> {
+    let &(name, _, placed, _, _) = tool;
     let actions = placed
         .iter()
-        .filter_map(|&(action, command, kind)| {
+        .filter_map(|&(action, command, _)| {
             commands
                 .iter()
                 .find(|found| super::name(found.path.0, found.path.1) == command)
-                .map(|found| (action, kind, found))
+                .map(|found| (action, found))
         })
         .collect::<Vec<_>>();
     if actions.is_empty() {
         return Ok(None);
     }
     let mut properties = serde_json::Map::new();
+    // Keep action names in the description so the server can explain an unknown action.
+    let names = actions
+        .iter()
+        .map(|(action, _)| *action)
+        .collect::<Vec<_>>();
     properties.insert(
         "action".into(),
-        json!({"type":"string","enum":actions.iter().map(|(action, _, _)| *action).collect::<Vec<_>>(),
-            "description":"Which operation; its arguments go in the object of the same name."}),
+        json!({"type":"string","description":format!(
+            "One of: {}. Fill its object.",
+            names.join(", ")
+        )}),
     );
-    for (action, _, command) in &actions {
+    for (action, command) in &actions {
         let mut input = command.input.clone();
+        super::arguments::advertise_action(&mut input, command.path, enum_limit);
+        super::arguments::advertise_candidate_paging(&mut input);
+        let (verb, entity, _) = command.path;
+        let primary = super::catalog::front_map::placement(&super::name(verb, entity));
+        let secondary = primary != Some((name, *action));
+        super::description::compact_arguments(&mut input, secondary);
         if let Some(fields) = input.as_object_mut() {
-            fields.remove("$schema");
-            fields.insert(
-                "description".into(),
-                json!(super::description::action(action, &command.description)),
-            );
+            fields.shift_remove("$schema");
+            let description = if secondary {
+                format!("{} Help: {verb} {entity}.", command.description)
+            } else {
+                super::description::action(action, &command.description)
+            };
+            fields.insert("description".into(), json!(description));
         }
         properties.insert((*action).into(), input);
     }
-    let sources = actions
+    // Any list action keeps only the named row fields; help lists a search's names.
+    if actions
         .iter()
-        .flat_map(|(_, _, command)| command.sources.iter().cloned())
-        .collect::<BTreeSet<_>>();
-    let names = actions
-        .iter()
-        .map(|(action, _, _)| *action)
-        .collect::<Vec<_>>();
-    let facets = actions
-        .iter()
-        .filter(|(_, kind, _)| *kind == Kind::Facet)
-        .map(|(action, _, _)| *action)
-        .collect::<Vec<_>>();
-    let mut description = super::description::tool(label, &sources, &names, &facets, excluded);
-    if name == "drug" {
-        description.push_str(" A label read takes label_section, such as boxed_warning.");
+        .any(|(_, command)| command.path.0 == "search")
+    {
+        properties.insert(
+            "fields".into(),
+            json!({"type":["array","null"],"items":{"type":"string"},"description":FIELDS}),
+        );
     }
+    let description = entity_description(tool, &actions, &names, excluded);
     let mut tool = json!({"name":name,
         "description":description,
         "inputSchema":{"$schema":super::super::protocol::SCHEMA_DIALECT,"type":"object",
             "properties":properties,"required":["action"],"additionalProperties":false},
-        "annotations":{"readOnlyHint":actions.iter().all(|(_, _, command)| command.read_only),
+        "annotations":{"readOnlyHint":actions.iter().all(|(_, command)| command.read_only),
             "destructiveHint":false,"openWorldHint":true}});
     if output_schema && let Some(fields) = tool.as_object_mut() {
         let paths = actions
             .iter()
-            .map(|(_, _, command)| command.path)
+            .map(|(_, command)| command.path)
             .collect::<Vec<_>>();
         fields.insert(
             "outputSchema".into(),
-            super::super::output_schema::for_commands(&paths)?,
+            super::super::output_shape::for_commands(&paths)?,
         );
     }
-    Ok(Some(tool))
+    let title = super::super::protocol::display_name(name);
+    Ok(Some(super::super::protocol::named_tool(&title, tool)))
+}
+
+fn entity_description(
+    tool: &super::catalog::front_map::EntityTool,
+    actions: &[(&str, &Command)],
+    names: &[&str],
+    excluded: &BTreeSet<biomcp_types::Source>,
+) -> String {
+    let sources = actions
+        .iter()
+        .flat_map(|(_, command)| command.sources.iter().cloned())
+        .collect::<BTreeSet<_>>();
+    let action_sources = |word| {
+        actions
+            .iter()
+            .find(|(action, _)| *action == word)
+            .map(|(_, command)| &command.sources)
+    };
+    let source_scope = if matches!(tool.0, "drug" | "disease" | "phenotype") {
+        action_sources("search").zip(action_sources("get"))
+    } else {
+        None
+    };
+    super::description::tool(tool, &sources, source_scope, names, excluded)
 }
 
 /// Write a canonical `{name: command, arguments}` call in its advertised entity form.
@@ -178,9 +253,10 @@ pub(super) fn call(canonical: Value, catalog: &Catalog) -> Option<Value> {
     }
     command?;
     let arguments = canonical.get("arguments")?;
+    let arguments = &advertised(name, arguments);
     let mut placements = ENTITY_TOOLS
         .iter()
-        .flat_map(|(tool, _, actions)| {
+        .flat_map(|(tool, _, actions, _, _)| {
             actions
                 .iter()
                 .filter(|(_, placed, _)| *placed == name)
@@ -193,4 +269,27 @@ pub(super) fn call(canonical: Value, catalog: &Catalog) -> Option<Value> {
         let call = json!({"name":tool,"arguments":{"action":action,action:arguments}});
         super::followups::allowed(&call, tools).then_some(call)
     })
+}
+
+/// A registry command's arguments under their advertised names.
+pub(super) fn advertised(command: &str, arguments: &Value) -> Value {
+    let Some((verb, schema)) = crate::grammar::command_paths()
+        .into_iter()
+        .find(|(verb, entity, _)| super::name(verb, entity) == command)
+        .and_then(|(verb, _, id)| Some((verb, super::schema(id).ok()?)))
+    else {
+        return arguments.clone();
+    };
+    let mut arguments =
+        super::forms::advertised_arguments(arguments, &super::forms::forms(verb, &schema));
+    if crate::grammar::paging::both(&schema)
+        && let Some(fields) = arguments.as_object_mut()
+    {
+        for (candidate, list) in crate::grammar::paging::CANDIDATES {
+            if let Some(value) = fields.remove(list) {
+                fields.insert(candidate.into(), value);
+            }
+        }
+    }
+    arguments
 }

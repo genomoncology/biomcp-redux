@@ -115,6 +115,31 @@ impl ProteinQuery {
             format!("p.{three}"),
         ]
     }
+
+    /// Literal spellings for SnpEff, which also writes stop-gains with a three-letter residue and `*`.
+    pub(crate) fn snpeff_forms(&self) -> impl Iterator<Item = String> {
+        let star = self.to.and_then(|to| {
+            let (alternate, _) = AMINO.get(to)?;
+            let (_, residue) = AMINO.get(self.from)?;
+            (*alternate == "*").then(|| format!("{residue}{}*", self.position))
+        });
+        let prefixed = star.as_ref().map(|form| format!("p.{form}"));
+        self.forms().into_iter().chain(star).chain(prefixed)
+    }
+}
+
+impl ProteinQuery {
+    /// Whether this is a change to another amino acid, not a stop or an unchanged residue.
+    pub(crate) fn is_missense(&self) -> bool {
+        self.to
+            .is_some_and(|to| to != self.from && AMINO.get(to).is_some_and(|(one, _)| *one != "*"))
+    }
+    /// The codon written without its change, and the same codon with any change (`X`).
+    pub(crate) fn codon_forms(&self) -> [String; 2] {
+        let from = AMINO.get(self.from).map_or("", |(one, _)| *one);
+        let codon = format!("{from}{}", self.position);
+        [codon.clone(), format!("{codon}X")]
+    }
 }
 
 impl std::fmt::Display for ProteinQuery {
@@ -122,23 +147,20 @@ impl std::fmt::Display for ProteinQuery {
         f.write_str(&self.original)
     }
 }
-impl ProteinQuery {
-    /// Caller spelling, with synonymous changes written in canonical HGVS form.
-    pub(crate) fn as_str(&self) -> &str {
-        &self.original
-    }
-}
-text_value!(ProteinQuery, "ProteinQuery", {
+text_value!(ProteinQuery, "ProteinQuery", protein_pattern(true));
+
+pub(super) fn protein_pattern(synonymous: bool) -> String {
     let residues = AMINO
         .iter()
         .flat_map(|(one, three)| [regex_escape(one), (*three).to_owned()])
         .collect::<Vec<_>>()
         .join("|");
+    let no_change = if synonymous { "|=" } else { "" };
     format!(
-        "^(p\\.)?({residues}){}({residues}|=)$",
+        "^(p\\.)?({residues}){}({residues}{no_change})$",
         biodata::schema_pattern::decimal(u32::MAX.into())
     )
-});
+}
 fn regex_escape(value: &str) -> String {
     if value == "*" {
         "\\*".into()

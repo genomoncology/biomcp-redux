@@ -94,6 +94,24 @@
         "search",
         "drug",
         "--indication",
+        "pancreatic cancer",
+        "--source",
+        "openfda-label",
+        "--limit",
+        "50"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 1,
+        "/page/returned": 1,
+        "/result/items/0/id": "33333333-3333-4333-8333-333333333333"
+      }
+    },
+    {
+      "run": [
+        "search",
+        "drug",
+        "--indication",
         "unlisted indication",
         "--source",
         "openfda-label"
@@ -102,7 +120,10 @@
         "/status": "complete",
         "/page/total": 0,
         "/page/returned": 0,
-        "/result/total": 0
+        "/result/total": 0,
+        "/sources/0/source": "openfda-label",
+        "/sources/0/state": "ok",
+        "/sources/0/count": 0
       }
     },
     {

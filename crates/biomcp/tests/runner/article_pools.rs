@@ -202,13 +202,13 @@ fn failed_names() -> Result<(), String> {
         .pointer("/page/total")
         .and_then(Value::as_u64)
         .unwrap_or(0);
-    if first.get("status").and_then(Value::as_str) != Some("partial")
+    if first.get("status").and_then(Value::as_str) != Some("complete")
         || first.pointer("/page/returned") != Some(&json!(1))
         || total < 2
         || first.pointer("/result/items/0/header/title").is_none()
     {
         return Err(format!(
-            "failed lookup did not page a partial pool: {first}"
+            "failed lookup did not page a complete pool: {first}"
         ));
     }
     let step = first
@@ -226,7 +226,7 @@ fn failed_names() -> Result<(), String> {
     let mut named = cached(&command, &cache, Some(&replay));
     named.extend(["--pool".into(), id.into(), "--offset".into(), "1".into()]);
     let second = invoke(&env, named, 0)?;
-    if second.get("status").and_then(Value::as_str) != Some("partial")
+    if second.get("status").and_then(Value::as_str) != Some("complete")
         || second.pointer("/page/pool/id") != first.pointer("/page/pool/id")
         || second.pointer("/page/offset") != Some(&json!(1))
         || second.pointer("/page/returned") != Some(&json!(1))
@@ -355,13 +355,18 @@ fn accept_exchanges(record: &mut Value) -> Result<(), String> {
     Ok(())
 }
 
-/// Unseen or refused candidates cannot establish one structure, but a complete fallback can.
+/// Unseen or refused candidates cannot establish one structure, but a complete fallback can:
+/// ChEMBL's record, read from MyChem's copy of ChEMBL.
 fn incomplete_names(entity: &str, mode: &str) -> Result<(), String> {
     let env = Environment::new().map_err(|e| e.to_string())?;
     let cache = env.root().join("name-cache");
     let replay = env.root().join("replay");
     copy_capture("search/drug-names", &replay, |source, record| {
-        if source == "mychem" {
+        let chembl_copy = record
+            .get("url")
+            .and_then(Value::as_str)
+            .is_some_and(|url| url.contains("q=chembl.pref_name%3A"));
+        if source == "mychem" && (mode != "fallback" || !chembl_copy) {
             for exchange in record
                 .get_mut("exchanges")
                 .and_then(Value::as_array_mut)
@@ -378,7 +383,7 @@ fn incomplete_names(entity: &str, mode: &str) -> Result<(), String> {
                     *body.get_mut("total").ok_or("total")? = json!(total);
                 }
             }
-        } else if source == "openfda-label" || source == "chembl" && mode != "fallback" {
+        } else if source == "openfda-label" {
             fail_exchanges(record)?;
         }
         Ok(())

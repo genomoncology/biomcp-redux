@@ -54,7 +54,7 @@
       ]
     },
     "Reply_DrugNameResolution": {
-      "description": "Exact source name choice; brand before generic, original FDA application then earliest approval, otherwise source order.",
+      "description": "Exact source name choice; brand before generic, FDA application then earliest approval, labels by holder then indications, else source order.",
       "properties": {
         "alternatives": {
           "description": "Up to five other exact records as ready get commands.",
@@ -75,8 +75,19 @@
           "$ref": "#/$defs/Reply_Text",
           "description": "Applied ambiguity ordering, emitted only from fixed nonempty rule text."
         },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Which record was chosen and why: label names, and CIViC names listed under several therapies."
+        },
         "total": {
-          "description": "Total exact source records, including the selected record.",
+          "description": "Distinct exact-name source records found among the rows read, including the selected record; MyChem reads at most 250 rows.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -103,8 +114,18 @@
         "openfda-label",
         "drugsfda",
         "ema",
-        "ddinter"
+        "ddinter",
+        "who-eml",
+        "fda-dsc",
+        "fda-safety-signals",
+        "fda-withdrawn-approvals",
+        "purple-book"
       ]
+    },
+    "Reply_PartialDate": {
+      "description": "A Gregorian date preserving year, month or day precision. The parser additionally validates the calendar day, including leap years.",
+      "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$",
+      "type": "string"
     },
     "Reply_Step": {
       "description": "A command argument list spelled from a typed action.",
@@ -119,6 +140,13 @@
         "kind": {
           "$ref": "#/$defs/Reply_StepKind",
           "description": "Purpose of the action."
+        },
+        "options": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Options this call also takes, each with a placeholder to fill in, such as\n`\"--decision-from\": \"<YYYY-MM-DD>\"`; add any of them to `args`. MCP names them as tool\narguments. Absent when the step is only runnable as it is.",
+          "type": "object"
         }
       },
       "required": [
@@ -154,6 +182,31 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One source candidate, without authorization, targets, label text or interactions.",
   "properties": {
+    "application_numbers": {
+      "description": "The label's FDA application numbers, such as NDA216340, as openFDA states them; openFDA labels only.",
+      "items": {
+        "$ref": "#/$defs/Reply_Text"
+      },
+      "type": "array"
+    },
+    "currency_notice": {
+      "description": "DailyMed currency warning for this openFDA search row.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "effective_date": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Reply_PartialDate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The label's effective date, as openFDA's `effective_time` states it; openFDA labels only."
+    },
     "id": {
       "$ref": "#/$defs/Reply_DrugId",
       "description": "Published native identifier."
@@ -172,6 +225,10 @@
         }
       ],
       "description": "Complete native name fields matching the search input; omitted outside label searches."
+    },
+    "matched_sentence": {
+      "$ref": "#/$defs/Reply_Text",
+      "description": "The label sentence holding the searched mechanism wording; openFDA label mechanism searches only."
     },
     "name": {
       "$ref": "#/$defs/Reply_Text",

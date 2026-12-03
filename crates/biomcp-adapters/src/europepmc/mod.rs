@@ -1,12 +1,15 @@
 //! Europe PMC's bounded metadata-only search window.
 use crate::native_text::NativeText;
 use biomcp_fetch::{Input, Read};
+mod access;
 mod core;
+mod fragment;
 use crate::{
     mapped::{Problems, record},
     quotas,
     raw::Field,
 };
+pub use access::{Access, access};
 use biodata::{Doi, EuropePmcId, PartialDate, Pmcid, Pmid};
 
 use biomcp_fetch::{
@@ -15,6 +18,8 @@ use biomcp_fetch::{
 use biomcp_types::ArticleHeader;
 use biomcp_types::{ArticleItem, ArticleKey, ArticleSort, Source};
 pub use core::{core, read};
+mod doi;
+pub use doi::by_doi;
 use serde::Deserialize;
 use std::time::Duration;
 /// Public search policy with a conservative local quota.
@@ -31,6 +36,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     key: KeyUse::None,
     quota: &quotas::EUROPEPMC,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 const SEARCH: Endpoint = SPEC.get("/search").fresh(Freshness::Days(1));
 /// Original row positions and metadata, before any duplicate suppression.
@@ -47,18 +53,7 @@ pub struct Search {
 }
 /// Fetch one metadata page in the requested provider order.
 pub fn search(leg: &Leg<'_>, term: &str, sort: ArticleSort) -> Result<Search, RequestError> {
-    let mut args = vec![
-        ("query", Arg::Text(term)),
-        ("format", Arg::Text("json")),
-        ("resultType", Arg::Text("lite")),
-        ("pageSize", Arg::Num(100)),
-    ];
-    if sort == ArticleSort::Date {
-        args.push(("sort", Arg::Text("FIRST_PDATE_D desc")));
-    }
-    let raw = leg
-        .call(&SEARCH, Input::Params(&args), Read::<Raw>::json())?
-        .value;
+    let raw = search_rows(leg, term, sort)?;
     let mut problems = Vec::new();
     let mut refusals = crate::Refusal::None;
     let items = raw
@@ -82,6 +77,20 @@ pub fn search(leg: &Leg<'_>, term: &str, sort: ArticleSort) -> Result<Search, Re
         problems,
     })
 }
+fn search_rows(leg: &Leg<'_>, term: &str, sort: ArticleSort) -> Result<Raw, RequestError> {
+    let mut args = vec![
+        ("query", Arg::Text(term)),
+        ("format", Arg::Text("json")),
+        ("resultType", Arg::Text("lite")),
+        ("pageSize", Arg::Num(100)),
+    ];
+    if sort == ArticleSort::Date {
+        args.push(("sort", Arg::Text("FIRST_PDATE_D desc")));
+    }
+    Ok(leg
+        .call(&SEARCH, Input::Params(&args), Read::<Raw>::json())?
+        .value)
+}
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Raw {
@@ -104,6 +113,7 @@ struct Row {
     journal_title: Option<Field<NativeText>>,
     first_publication_date: Option<Field<PartialDate>>,
     author_string: Option<Field<NativeText>>,
+    is_open_access: Option<Field<String>>,
 }
 impl Reply for Raw {
     fn check(&self) -> Result<(), BadReply> {
@@ -160,6 +170,11 @@ impl Row {
         let journal = p.source_field("journal", self.journal_title);
         let date = p.field("date", self.first_publication_date);
         let authors = p.source_field("authors", self.author_string);
+        let open_access = p.field("open_access", self.is_open_access);
+        let open_access = match open_access {
+            Some(flag) => p.required("open_access", yes_no(&flag)),
+            None => None,
+        };
         let header = if pmid.is_none() {
             title.map(|title| ArticleHeader {
                 pmid: None,
@@ -192,12 +207,26 @@ impl Row {
             pmid,
             header,
             cited_by: None,
+            open_access_source: open_access.map(|_| Source::EuropePmc),
+            open_access,
+            open_access_not_checked: false,
+            license_not_checked: false,
+            license: None,
             intents: None,
             influential: None,
             contexts: None,
             found_by: Default::default(),
             sentence: None,
         })
+    }
+}
+
+// Europe PMC states its open-access flag as Y or N; anything else is a field problem.
+fn yes_no(flag: &str) -> Option<bool> {
+    match flag {
+        "Y" => Some(true),
+        "N" => Some(false),
+        _ => None,
     }
 }
 

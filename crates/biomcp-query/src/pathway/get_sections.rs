@@ -3,7 +3,7 @@ use crate::{Ctx, Outcome, status};
 use biomcp_fetch::Deadline;
 use biomcp_types::Paged;
 use biomcp_types::{
-    PathwayCard, PathwayGet, PathwayHeader, PathwaySection, Reason, ReplyData, Section, Source,
+    PathwayCard, PathwayGenes, PathwayGet, PathwaySection, Reason, ReplyData, Section, Source,
 };
 pub(super) fn attach(
     cx: &Ctx<'_>,
@@ -40,13 +40,7 @@ pub(super) fn attach(
                 q.pool()
             },
             fresh: cx.fresh || q.fresh(),
-            header: Some(PathwayHeader {
-                id: card.pathway.id.clone(),
-                name: card.pathway.name.clone(),
-                species: card.pathway.species,
-                version: card.pathway.version.clone(),
-                revision: card.pathway.revision.clone(),
-            }),
+            card: Some(card),
         };
         let result = relation::read(cx, selected, deadline);
         let reason = result
@@ -56,10 +50,7 @@ pub(super) fn attach(
             .unwrap_or(Reason::BadReply);
         match result.body {
             ReplyData::PathwayGenes { body, .. } => {
-                card.genes = Some(body.map_or_else(
-                    || Section::unavailable(source, reason),
-                    |data| Section::Data { source, data },
-                ))
+                card.genes = Some(genes_section(body, source, reason));
             }
             ReplyData::PathwayEvents { body, .. } => {
                 card.events = Some(body.map_or_else(
@@ -87,6 +78,30 @@ pub(super) fn attach(
     }
 }
 
+fn genes_section(
+    body: Option<PathwayGenes>,
+    source: Source,
+    reason: Reason,
+) -> Section<PathwayGenes> {
+    match body {
+        Some(data)
+            if source == Source::WikiPathways
+                && data.total == 0
+                && data
+                    .gene_count
+                    .as_ref()
+                    .is_some_and(|count| count.unmapped == 0) =>
+        {
+            Section::Empty {
+                source,
+                record: None,
+            }
+        }
+        Some(data) => Section::Data { source, data },
+        None => Section::unavailable(source, reason),
+    }
+}
+
 fn relation_echo(
     q: &PathwayGet,
     section: PathwaySection,
@@ -100,7 +115,8 @@ fn relation_echo(
     };
     if section == PathwaySection::Genes {
         crate::next::checked(
-            biomcp_types::PathwayGenesQuery::new(q.id().clone(), q.section_limit()),
+            biomcp_types::PathwayGenesQuery::new(q.id().clone(), q.section_limit())
+                .map(|query| query.with_gene_products(q.gene_products())),
             source,
             &mut out.problems,
         )

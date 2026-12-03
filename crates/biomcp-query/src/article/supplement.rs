@@ -28,7 +28,12 @@ pub fn download(cx: &Ctx<'_>, query: &ArticleSupplement, allow: bool) -> super::
         .with_query(query.clone()),
     );
     let Ok(selection) = super::protein_change::Selection::new(query.find(), query.variant()) else {
-        out.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError);
+        let option = if query.variant().is_some() {
+            "--variant"
+        } else {
+            "--find"
+        };
+        out.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError(option));
         return super::save::Download { out, file: None };
     };
     let result = execute(cx, query, &selection, &mut deadline, &mut out, &mut save);
@@ -45,12 +50,16 @@ pub fn download(cx: &Ctx<'_>, query: &ArticleSupplement, allow: bool) -> super::
                 crate::status::reason(error).unwrap_or(biomcp_types::Reason::Unavailable),
             );
         }
-        out.next.push(crate::next::Step::run(
-            StepKind::Fresh,
-            &super::next::text_sources(query.input()),
-            Request::ArticleSupplement(query.clone()),
-            true,
-        ));
+        if status::reason(error) == Some(Reason::NotStated) {
+            super::next::abstract_step(query.input().clone(), &mut out.next);
+        } else {
+            out.next.push(crate::next::Step::run(
+                StepKind::Fresh,
+                &super::next::text_sources(query.input()),
+                Request::ArticleSupplement(query.clone()),
+                true,
+            ));
+        }
     }
     super::save::Download {
         out,
@@ -99,15 +108,26 @@ fn execute<'a>(
         content(query, selection, &leg, &document, out, save)
     })();
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
-    let source = status::source(Source::PmcOa, leg.finish(), result.as_ref().err().copied());
+    let mut source = status::source(Source::PmcOa, leg.finish(), result.as_ref().err().copied());
     if source.state == biomcp_types::SourceState::Stale {
         crate::status::item(out, true, false, true);
+    } else if !out.dropped
+        && matches!(
+            result,
+            Ok(Section::Unavailable {
+                reason: Reason::NotOpen,
+                ..
+            })
+        )
+    {
+        pmc_oa::no_open_copy(&mut source, true);
+        crate::status::item(out, false, false, false);
     }
     out.sources.push(source);
     let content = result?;
     if !matches!(
         out.body,
-        ReplyData::Usage(biomcp_types::UsageError::TextPositionError)
+        ReplyData::Usage(biomcp_types::UsageError::TextPositionError(_))
     ) {
         out.body = (ArticleSupplementResult {
             pmcid: Some(id),
@@ -145,7 +165,7 @@ fn content(
         .iter()
         .find(|v| v.file.name == *query.file())
     else {
-        out.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError);
+        out.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError("file"));
         return Ok(Section::NotApplicable);
     };
     let mut content = empty(document.license, selection.forms.clone());
@@ -182,7 +202,7 @@ fn content(
         )
         .map_err(failure)?
         {
-            out.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError);
+            out.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError("--offset"));
             return Ok(Section::NotApplicable);
         }
     }

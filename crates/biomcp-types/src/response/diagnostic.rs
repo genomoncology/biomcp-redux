@@ -1,8 +1,6 @@
+use super::{CompanionDiagnosticRow, DiagnosticProductCodeCounts};
 use crate::{DiagnosticGet, DiagnosticSearch, DiagnosticSection, Problem, ResponseBody};
-use biodata::{
-    CompanionDiagnosticRelation, GtrConditionRelation, GtrGeneRelation, GtrMethod, GtrTestId,
-    PmaNumber, PmaSupplementCell, Text, WhoIvdProduct,
-};
+use biodata::{GtrMethod, GtrTestId, PmaNumber, PmaSupplementCell, Text, WhoIvdProduct};
 use serde::{Deserialize, Serialize};
 
 /// Compact native laboratory context without authorization interpretation.
@@ -17,6 +15,12 @@ pub struct DiagnosticLaboratory {
     /// Native institution name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub institution: Option<Text>,
+    /// Native facility state or region.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub state: Option<Text>,
+    /// Native facility postcode.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub postcode: Option<Text>,
     /// Native country.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub country: Option<Text>,
@@ -33,9 +37,27 @@ pub struct GtrHeader {
     /// Native laboratory context.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub laboratory: Option<DiagnosticLaboratory>,
+    /// Distinct symbols in the native genes cell: 1 is a single-gene test, hundreds an exome-scale one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gene_count: Option<u64>,
+    /// Native method categories in source order, such as deletion/duplication analysis.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub method_categories: Box<[Text]>,
+    /// Specimen types in source order from GTR's XML release `gtr_ftp.xml.gz`, for this exact accession and version; absent when it lists none.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub specimens: Box<[Text]>,
     /// Source record URL.
     #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
     pub url: Text,
+}
+biodata::wire_enum! {
+    /// How `--name` text sits in a GTR test name, ignoring letter case; hyphens and spaces in your text are optional; whole-word rows come first.
+    GtrNameMatch {
+        /// The text appears with no letter or digit touching either end.
+        WholeWord => "whole-word",
+        /// The text appears only inside a longer word.
+        PartialWord => "partial-word"
+    }
 }
 /// A conflict is visible once without a selected name or card.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -56,6 +78,15 @@ pub enum DiagnosticCandidate {
     DeviceRecall {
         /// Source-owned compact recall fields.
         header: super::DeviceRecallHeader,
+        /// Classification from an exact enforcement recall_number match, absent without that match.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        classification: Option<Text>,
+        /// Native product_description of the recall record; a device name search matches this text.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        product_description: Option<Text>,
+        /// Native reason_for_recall of the recall record.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reason: Option<Text>,
     },
     /// One matched WHO product with cells from its first matching native row.
     WhoIvd {
@@ -67,6 +98,8 @@ pub enum DiagnosticCandidate {
         manufacturer: Box<str>,
         /// Unmodified marker cell.
         marker: Box<str>,
+        /// Unmodified prequalification year cell from the same row.
+        prequalification_year: Box<str>,
     },
     /// One resolved native identity.
     Resolved {
@@ -75,6 +108,9 @@ pub enum DiagnosticCandidate {
         /// Complete native relation that matched the source selector.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         matched: Option<biodata::GtrTestRelation>,
+        /// How `--name` matched the test name; absent without `--name`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name_match: Option<GtrNameMatch>,
     },
     /// A native relation remains visible without a current card.
     MissingCard {
@@ -89,6 +125,9 @@ pub enum DiagnosticCandidate {
         id: GtrTestId,
         /// Explicit source identity problem; no chosen winner.
         problem: Problem,
+        /// How `--name` matched any conflicting row's test name; absent without `--name`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name_match: Option<GtrNameMatch>,
     },
 }
 /// Native flags retain distinct source meanings and exact source codes.
@@ -141,9 +180,61 @@ pub struct GtrCard {
     pub state_licenses: Box<str>,
     /// Whole original license number list, independently retained.
     pub state_license_numbers: Box<str>,
+    /// The laboratory's certifications (such as CLIA, CAP and ISO15189) as GTR's XML release lists them; state licenses stay in `state_licenses`.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub laboratory_certifications: Box<[GtrLabCertification]>,
+    /// The laboratory's mailing address as GTR's XML release lists it; absent when GTR lists none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub laboratory_address: Option<GtrLabAddress>,
+    /// The laboratory's directors, by GTR's display name, as its XML release lists them.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub laboratory_directors: Box<[Text]>,
+    /// The laboratory's how-to-order link for this test, as published; absent when GTR lists none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub order_url: Option<Text>,
+    /// The laboratory's own page for this test, as published; absent when GTR lists none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test_url: Option<Text>,
+    /// The GTR file that `header.specimens` and the laboratory and link fields above came from; absent when none is present.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
+    pub xml_release_url: Option<Text>,
     /// Source-supported named pages.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub sections: Box<[DiagnosticSection]>,
+}
+/// A laboratory's mailing address as published, without validation.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct GtrLabAddress {
+    /// Street lines in order.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub lines: Box<[Text]>,
+    /// City.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub city: Option<Text>,
+    /// State or region.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub state: Option<Text>,
+    /// Postal code.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub postcode: Option<Text>,
+    /// Country.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub country: Option<Text>,
+}
+/// One laboratory certification as published; an expiration date is shown, never judged.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct GtrLabCertification {
+    /// Certification name, such as CLIA or CAP.
+    pub name: Text,
+    /// Certification number.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub number: Option<Text>,
+    /// Published expiration date.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expiration_date: Option<Text>,
 }
 /// Exactly one source-owned diagnostic card; conflicts have no card variant.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -162,7 +253,7 @@ pub enum DiagnosticCard {
     Clearance(DiagnosticClearance),
 }
 impl ResponseBody for DiagnosticCard {
-    const SCHEMA: &'static str = "biomcp.diagnostic-card/4";
+    const SCHEMA: &'static str = "biomcp.diagnostic-card/5";
     type Query = DiagnosticGet;
 }
 /// One bounded regulatory fragment from the exact selected native submission.
@@ -211,31 +302,23 @@ page!(
     DiagnosticPage,
     DiagnosticCandidate,
     DiagnosticSearch,
-    "biomcp.diagnostic-page/5",
-    "Source-ordered native diagnostic and medical-device submission candidates."
-);
-page!(
-    diagnostic,
-    DiagnosticGenes,
-    GtrGeneRelation,
-    DiagnosticGet,
-    "biomcp.diagnostic-genes/5",
-    "Native GTR gene relation rows without variant-coverage inference."
-);
-page!(
-    diagnostic,
-    DiagnosticConditions,
-    GtrConditionRelation,
-    DiagnosticGet,
-    "biomcp.diagnostic-conditions/5",
-    "Native GTR condition rows without ontology or clinical conversion."
+    "biomcp.diagnostic-page/7",
+    "Source-ordered native diagnostic and medical-device submission candidates.",
+    [
+        /// Exact openFDA search expression sent for a PMA, 510(k) or device recall page; it names the field each filter matched.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub source_query: Option<Box<str>>,
+        /// 510(k) records by product code; present only when `--aggregate product-code` was asked.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub product_code_counts: Option<DiagnosticProductCodeCounts>,
+    ]
 );
 page!(
     diagnostic,
     DiagnosticMethods,
     GtrMethod,
     DiagnosticGet,
-    "biomcp.diagnostic-methods/4",
+    "biomcp.diagnostic-methods/5",
     "Independent native method entries without positional pairing."
 );
 page!(
@@ -243,7 +326,7 @@ page!(
     DiagnosticRegulatory,
     DiagnosticRegulatoryFragment,
     DiagnosticGet,
-    "biomcp.diagnostic-regulatory/3",
+    "biomcp.diagnostic-regulatory/4",
     "Exact selected submission regulatory text fragments."
 );
 page!(
@@ -251,16 +334,21 @@ page!(
     DiagnosticSupplements,
     DiagnosticPmaHeader,
     DiagnosticGet,
-    "biomcp.diagnostic-supplements/3",
+    "biomcp.diagnostic-supplements/4",
     "Native supplement records retaining exact identity and independent dated decisions."
 );
 page!(
     diagnostic,
     DiagnosticCompanion,
-    CompanionDiagnosticRelation,
+    CompanionDiagnosticRow,
     DiagnosticSearch,
-    "biomcp.diagnostic-companion/4",
-    "Whole distinct physical companion-table rows with cell-owned identifiers."
+    "biomcp.diagnostic-companion/6",
+    "Whole distinct physical companion-table rows, each cell's text stated once, with cell-owned identifiers.",
+    [
+    /// Immutable local snapshot revision every row of this page was read from, not a publisher row ID.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub snapshot: Option<Box<str>>,
+    ]
 );
 /// Compact exact PMA row identity; its native empty base cell is explicit.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -277,6 +365,10 @@ pub struct DiagnosticPmaHeader {
     /// Native applicant when supplied, including explicit empty.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub applicant: Option<Box<str>>,
+    // PMA and 510(k) dates stay openFDA's raw text on purpose: these rows copy openFDA's cells,
+    // and an explicit empty cell must stay distinct from a missing one, which a parsed date
+    // cannot hold. Recall dates are parsed (`PartialDate`) because recall cards carry no such
+    // empty-cell promise. Whether to unify them is a schema decision for the next schema cut.
     /// Native decision_date when supplied, including explicit empty.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decision_date: Option<Box<str>>,
@@ -330,8 +422,11 @@ pub struct DiagnosticPmaRegulatory {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "schema", schemars(inline))]
 pub struct DiagnosticClearance {
-    /// Exact native K number.
+    /// Exact native K or De Novo DEN number.
     pub k_number: biodata::DiagnosticDeviceId,
+    /// BioMCP's reading of a decision_code whose openFDA description does not name it, such as de-novo-granted for DENG; absent otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decision_reading: Option<DecisionReading>,
     /// Native device_name; missing and empty remain distinct.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub device_name: Option<Box<str>>,
@@ -341,9 +436,10 @@ pub struct DiagnosticClearance {
     /// Native decision_code; missing and empty remain distinct.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decision_code: Option<Box<str>>,
-    /// Native decision_description; missing and empty remain distinct.
+    /// Native decision_description; missing and empty remain distinct. Left out when openFDA's value is "Unknown" and decision_reading is present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decision_description: Option<Box<str>>,
+    // Raw text on purpose, as the PMA header's dates above say.
     /// Native decision_date; missing and empty remain distinct.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decision_date: Option<Box<str>>,
@@ -355,14 +451,24 @@ pub struct DiagnosticClearance {
     pub product_code: Option<Box<str>>,
 }
 
+biodata::wire_enum! {
+    /// Plain reading of a 510(k) decision code.
+    DecisionReading {
+        /// Decision code DENG: FDA granted a De Novo request; openFDA describes it as Unknown.
+        DeNovoGranted => "de-novo-granted"
+    }
+}
 /// FDA-published SSED text for one PMA base application.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct DiagnosticSummary {
     /// Mechanical document text with explicit extraction state.
     pub document: super::PdfText,
+    /// Passages matching a find, in document order; the page counts passages.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hits: Option<Box<[super::PdfTextHit]>>,
 }
 impl ResponseBody for DiagnosticSummary {
-    const SCHEMA: &'static str = "biomcp.diagnostic-summary/1";
+    const SCHEMA: &'static str = "biomcp.diagnostic-summary/2";
     type Query = DiagnosticGet;
 }

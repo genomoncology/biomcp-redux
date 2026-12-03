@@ -201,7 +201,7 @@ fn usage_error_round_trips_and_rejects_changed_contract_values() {
     assert_eq!(
         value,
         json!({
-            "schema": "biomcp.error/4",
+            "schema": "biomcp.error/5",
             "status": "usage",
             "error": {
                 "code": "usage.schema",
@@ -481,7 +481,6 @@ const LINKS: &[(&str, &[(&str, &str)])] = &[
     ("ClinGenValidity", &[("report_url", "uri")]),
     ("ComponentTerms", &[("url", "uri")]),
     ("DiagnosticCellLink", &[("href", "uri-reference")]),
-    ("DiagnosticDrugApplication", &[("url", "uri")]),
     ("DiagnosticPmaHeader", &[("url", "uri")]),
     ("DiseaseAssociationReference", &[("url", "uri")]),
     ("DrugFdaDocument", &[("url", "uri")]),
@@ -516,7 +515,6 @@ const LINKS: &[(&str, &[(&str, &str)])] = &[
     ("ResearchFetch", &[("url", "uri")]),
     ("ResearchHit", &[("url", "uri")]),
     ("SourceHealth", &[("terms_url", "uri")]),
-    ("SourceOutcome", &[("terms_url", "uri")]),
     ("SourceRecord", &[("url", "uri")]),
     ("StudyCard", &[("source_url", "uri")]),
     ("SupplementContent", &[("url", "uri")]),

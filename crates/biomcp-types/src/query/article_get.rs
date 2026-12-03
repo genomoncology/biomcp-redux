@@ -34,6 +34,12 @@ impl ArticleGet {
             section: Box::default(),
         })
     }
+    /// Build a card request for one checked identity and section.
+    pub fn single_with_section(input: ArticleInput, section: ArticleSectionWord) -> Self {
+        let mut query = Self::single(input);
+        query.0.section = vec![section].into();
+        query
+    }
     /// Check batch bounds.
     pub fn new(input: Box<[ArticleInput]>) -> Result<Self, QueryInvalid> {
         Self::with_sections(input, Box::default())
@@ -44,7 +50,9 @@ impl ArticleGet {
         section: Box<[ArticleSectionWord]>,
     ) -> Result<Self, QueryInvalid> {
         if !(1..=20).contains(&input.len()) {
-            return Err(QueryInvalid::new(&["input"]));
+            return Err(
+                QueryInvalid::new(&["input"]).with_message(crate::ErrorMessage::ArticleGetLimit)
+            );
         }
         Ok(Self(Fields { input, section }))
     }
@@ -63,7 +71,7 @@ biodata::canonical_enum! {
     ArticleSectionWord, SourceUnknown {
         /// Normalized text-mined entities from PubTator3.
         Annotations => "annotations",
-        /// Licensed PMC body outline.
+        /// Licensed PMC body outline; license_terms says what the license allows.
         Fulltext => "fulltext",
         /// Supplementary files confirmed by PMC metadata.
         Supplements => "supplements",
@@ -73,7 +81,7 @@ biodata::canonical_enum! {
         Citations => "citations",
         /// MeSH, keywords and author indexing from the citation.
         Indexing => "indexing",
-        /// Publisher PDF link without downloading.
+        /// Publisher PDF link and license terms, without downloading.
         Pdf => "pdf",
         /// Every landed article section.
         All => "all",
@@ -82,7 +90,7 @@ biodata::canonical_enum! {
 biodata::canonical_enum! {
     /// A landed article section.
     ArticleSection, SourceUnknown {
-        /// Licensed PMC body outline.
+        /// Licensed PMC body outline; license_terms says what the license allows.
         Fulltext => "fulltext",
         /// Supplementary files confirmed by PMC metadata.
         Supplements => "supplements",
@@ -94,7 +102,7 @@ biodata::canonical_enum! {
         Citations => "citations",
         /// MeSH, keywords and author indexing from the citation.
         Indexing => "indexing",
-        /// Publisher PDF link without downloading.
+        /// Publisher PDF link and license terms, without downloading.
         Pdf => "pdf",
     }
 }

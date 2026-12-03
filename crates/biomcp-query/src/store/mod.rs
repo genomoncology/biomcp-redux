@@ -4,7 +4,7 @@
     reason = "Keep wall time and SQLite state inside the reviewed store boundary"
 )]
 mod cleanup;
-pub use cleanup::clean;
+pub use cleanup::{clean, clean_without_active};
 mod evidence;
 mod trial;
 pub(crate) use evidence::EvidenceState;
@@ -12,6 +12,7 @@ mod ownership;
 pub(crate) use ownership::snapshot_scope;
 pub(crate) use trial::SNAPSHOT_VALIDITY_SECONDS;
 mod pool;
+pub mod saved;
 use biomcp_fetch::{CacheAccess, CacheError, Deadline, SchemaOwner};
 pub(crate) use pool::{Pool, StoredItem};
 use rusqlite::{Connection, OptionalExtension, params};
@@ -20,7 +21,7 @@ use rusqlite::{Connection, OptionalExtension, params};
     reason = "Bound command-owned SQLite work with its wall clock and stable snapshot timestamp"
 )]
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
-/// Query schema version migrated independently of the cache filename.
+/// Query schema version, independent of the cache filename.
 pub(crate) const VERSION: u32 = 6;
 /// Stable shared-file generation, independent of the query schema version.
 pub const CACHE_NAMESPACE_VERSION: u32 = 5;
@@ -30,7 +31,6 @@ pub const CACHE_NAMESPACES: &[u32] = &[CACHE_NAMESPACE_VERSION, 4];
 pub const OWNER: SchemaOwner = SchemaOwner {
     name: "biomcp-query",
     version: VERSION,
-    migratable_versions: &[4, 5],
     tables: &[
         "pool",
         "pool_current",
@@ -68,7 +68,6 @@ impl<'a> Store<'a> {
                     SchemaOwner {
                         name: "biomcp-fetch",
                         version: biomcp_fetch::VERSION,
-                        migratable_versions: &[],
                         tables: &["reply", "bundle"],
                     },
                     OWNER,
@@ -89,20 +88,6 @@ impl<'a> Store<'a> {
                 .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
                 .map_err(|error| db(error))?;
             biomcp_fetch::check_owners(&tx, &[OWNER])?;
-            let version: Option<u32> = tx
-                .query_row(
-                    "SELECT version FROM meta WHERE owner=?1",
-                    [OWNER.name],
-                    |r| r.get(0),
-                )
-                .optional()
-                .map_err(|error| db(error))?;
-            if version.is_some_and(|version| version != VERSION) {
-                for table in OWNER.tables.iter().rev() {
-                    tx.execute_batch(&format!("DROP TABLE IF EXISTS {table}"))
-                        .map_err(|error| db(error))?;
-                }
-            }
             tx.execute_batch(include_str!("schema.sql"))
                 .map_err(|error| db(error))?;
             tx.execute(
@@ -206,13 +191,7 @@ pub fn health(fetch: &biomcp_fetch::Fetch, budget: std::time::Duration) -> Resul
     access.admit(deadline, || {
         let connection = access.connect_read_only()?;
         biomcp_fetch::configure_sqlite_deadline(&connection, deadline)?;
-        biomcp_fetch::check_owners(
-            &connection,
-            &[SchemaOwner {
-                migratable_versions: &[],
-                ..OWNER
-            }],
-        )
+        biomcp_fetch::check_owners(&connection, &[OWNER])
     })
 }
 

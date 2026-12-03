@@ -15,7 +15,8 @@
       ],
       "exit": 0,
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
+        "/sources/*/notices/*/message": {"includes": "LitVar searches publications for one exact variant at a time and shows at most 5 candidates for selection."},
         "/sources/0/source": "litvar",
         "/sources/0/state": "ok",
         "/next": {

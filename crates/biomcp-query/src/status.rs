@@ -1,12 +1,15 @@
 use biomcp_fetch::{LegReport, RequestError};
-use biomcp_types::{PageInfo, Problem, ReplyData, Source, SourceOutcome, SourceState, Status};
+use biomcp_types::{
+    PageInfo, Problem, Reason, ReplyData, Request, Source, SourceOutcome, SourceState,
+    SourceStatus, Status,
+};
 /// Query result before the interface adds its typed envelope and next spelling.
 #[derive(Debug)]
 pub struct Outcome {
     /// Overall outcome.
     status: Status,
     pub(crate) publish_error: Option<biomcp_fetch::CacheError>,
-    /// At least one native record was refused by its adapter.
+    /// At least one requested native member was refused or left unread.
     pub(crate) dropped: bool,
     /// Typed response body.
     pub body: ReplyData,
@@ -20,6 +23,8 @@ pub struct Outcome {
     pub next: Vec<crate::next::Step>,
     /// Local errors remain distinct even alongside useful answers.
     pub local: Option<RequestError>,
+    /// Missing data the reply marks nowhere else; the interface adds source rows and markers.
+    pub incomplete: Vec<biomcp_types::Incomplete>,
 }
 
 /// Entity-owned response parts without authority to assign an outcome status.
@@ -45,6 +50,7 @@ pub(crate) fn finish(items: impl IntoIterator<Item = Status>, parts: Parts) -> O
         next: parts.next,
         local: parts.local,
         dropped: parts.dropped,
+        incomplete: Vec::new(),
     };
     if out.status == Status::Complete {
         item(&mut out, true, false, false);
@@ -89,6 +95,37 @@ impl Outcome {
                 ReplyData::NciTrialPage {
                     body: Some(body), ..
                 } => body.condition_resolution.is_some(),
+                // The file section's reason is the only cause when the source answered.
+                ReplyData::ArticlePdfResult {
+                    body: Some(body), ..
+                } => matches!(
+                    body.file,
+                    biomcp_types::Section::Unavailable { .. }
+                        | biomcp_types::Section::Skipped { .. }
+                ),
+                // A provider's own rejection messages say why normalization failed.
+                ReplyData::VariantNormalization {
+                    body: Some(body), ..
+                } => body
+                    .results
+                    .iter()
+                    .any(|result| !result.messages.is_empty()),
+                ReplyData::VariantPopulationResult {
+                    body: Some(body), ..
+                } => {
+                    matches!(body.population, biomcp_types::Section::Unavailable { .. })
+                        && !self
+                            .sources
+                            .iter()
+                            .any(|s| s.source == Source::Gnomad && s.state == SourceState::Failed)
+                }
+                ReplyData::VariantCard {
+                    body: Some(body), ..
+                } => body.candidates.iter().any(|row| {
+                    row.sections
+                        .as_ref()
+                        .is_some_and(|s| s.population.is_some())
+                }),
                 _ => false,
             }
     }
@@ -110,11 +147,56 @@ pub(crate) fn item(out: &mut Outcome, found: bool, identity_failed: bool, unavai
     );
 }
 
+/// Decide an item read from one PDF: partial when its text is unavailable or may miss some,
+/// with the reader's notice on the source that served it.
+pub(crate) fn pdf_item(out: &mut Outcome, source: Source, text: &biomcp_types::PdfText) {
+    let partial = text.state == biomcp_types::PdfTextState::Partial;
+    item(out, true, false, !text.state.readable() || partial);
+    if let Some(notice) = biomcp_adapters::pdf::missing_notice(text)
+        && let Some(outcome) = out.sources.iter_mut().find(|s| s.source == source)
+    {
+        outcome.notices.push(notice);
+    }
+}
+
 /// Combine the independently classified items in one get.
 pub(crate) fn get(out: &mut Outcome, items: impl Iterator<Item = Status>) {
     out.status = status(items);
     if out.status == Status::Complete {
         item(out, true, false, false);
+    }
+}
+
+/// A lookup in one of these states cannot establish a current miss.
+pub(crate) fn lookup_unread(source: &SourceOutcome) -> bool {
+    match source.status() {
+        SourceStatus::Stale(_) | SourceStatus::Syncing => true,
+        SourceStatus::Failed(reason) => !matches!(
+            reason,
+            Some(Reason::NotFound | Reason::Disabled | Reason::NoKey | Reason::OutOfScope)
+        ),
+        SourceStatus::Ok | SourceStatus::Skipped(_) => false,
+    }
+}
+
+/// Settle a record read after its fallback reads have had a chance to recover the record.
+/// A search keeps its own rule, where providers that return nothing still answered.
+pub(crate) fn settle_get(out: &mut Outcome, request: &Request) {
+    if request.path().0 == "search" {
+        return;
+    }
+    if out.status == Status::Absent && out.sources.iter().any(lookup_unread) {
+        out.status = Status::Failed;
+    } else if out.status == Status::Failed
+        && out.local.is_none()
+        && !out.dropped
+        && !out.sources.is_empty()
+        && out
+            .sources
+            .iter()
+            .all(|source| source.status() == SourceStatus::Failed(Some(Reason::NotFound)))
+    {
+        out.status = Status::Absent;
     }
 }
 
@@ -151,6 +233,45 @@ pub(crate) fn empty(body: ReplyData) -> Outcome {
         problems: Vec::new(),
         next: Vec::new(),
         local: None,
+        incomplete: Vec::new(),
+    }
+}
+
+/// Preserve an unread part of the requested scope through status and storage.
+pub(crate) fn unread(out: &mut Outcome, at: biodata::Text, source: Source) {
+    out.dropped = true;
+    missing(out, at, source, None);
+    if out.status == Status::Complete {
+        item(out, true, false, true);
+    }
+}
+
+/// Name missing data that no source row or `unavailable` marker states, and make the item partial.
+pub(crate) fn missing(
+    out: &mut Outcome,
+    at: biodata::Text,
+    source: Source,
+    reason: Option<biomcp_types::Reason>,
+) {
+    out.incomplete.push(biomcp_types::Incomplete {
+        at,
+        source,
+        reason,
+        code: None,
+    });
+}
+
+/// Apply a short native window before deciding whether a page is complete.
+pub(crate) fn native_page(
+    out: &mut Outcome,
+    source: Source,
+    offset: u32,
+    limit: u32,
+    total: Option<u64>,
+    received: u32,
+) {
+    if biomcp_adapters::native_page_short(offset, limit, total, received) {
+        unread(out, biodata::text!("/page"), source);
     }
 }
 
@@ -214,8 +335,9 @@ pub fn sync_status(sources: &[SourceOutcome], refusals: biomcp_adapters::Refusal
     search_status(sources, refusals == biomcp_adapters::Refusal::Refused)
 }
 
-/// Combine input outcomes without hiding a failed input behind a found one.
-pub(crate) fn status(items: impl Iterator<Item = Status>) -> Status {
+/// Combine input outcomes. A confirmed absence answers its input; a failed or
+/// unfinished read still leaves a gap in a mixed batch.
+pub fn status(items: impl Iterator<Item = Status>) -> Status {
     let values: Vec<_> = items.collect();
     if values.iter().all(|v| *v == Status::Absent) {
         Status::Absent
@@ -283,6 +405,8 @@ pub(crate) fn source(
             }
         }));
     outcome.notices.extend(report.data_notices);
+    outcome.copies = report.copies;
+    outcome.registry_version = report.registry_version;
     outcome
 }
 pub(crate) fn local(error: RequestError) -> Option<RequestError> {
@@ -301,6 +425,9 @@ pub(crate) fn append(
 
 /// Preserve a failed or stale source leg when later metadata from it succeeds.
 pub(crate) fn retain_source_state(target: &mut SourceOutcome, incoming: &SourceOutcome) {
+    if let Some(version) = &incoming.registry_version {
+        target.registry_version = Some(version.clone());
+    }
     for notice in &incoming.notices {
         if !target.notices.contains(notice) {
             target.notices.push(notice.clone());

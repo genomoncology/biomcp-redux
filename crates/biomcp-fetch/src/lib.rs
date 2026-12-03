@@ -16,6 +16,8 @@ mod cache_access;
 mod trial_cursor;
 pub use trial_cursor::TrialCursorKey;
 mod cleanup;
+pub use cleanup::clean_incompatible_files;
+mod config_default;
 mod sqlite_diagnostic;
 mod store_size;
 pub use cache_access::CacheAccess;
@@ -26,6 +28,9 @@ pub use sqlite_diagnostic::SQLITE_DIAGNOSTICS;
 mod cache_request;
 mod containment;
 mod deadline;
+mod isolate;
+mod key_check;
+pub use isolate::{Contained, Isolate, IsolatedRead, Isolator};
 mod declaration;
 mod destination;
 pub use destination::check_annotation_url;
@@ -57,8 +62,8 @@ pub use serde_json::value::RawValue;
 pub use batch::MAX_BATCH_WORKERS;
 pub use bundle::{
     Bundle, BundleInfo, BundlePart, BundleRejection, BundleSet, BundleSync, DocumentMedia, Find,
-    KeyKind, Keys, MAX_BUNDLE_BYTES, Row, RowFormat, SetRow, bundle_sha256, decode_bundle_document,
-    encode_bundle_row,
+    KeyKind, Keys, MAX_BUNDLE_BYTES, Row, RowFormat, ScheduledBundle, ScheduledRefresh, SetRow,
+    bundle_sha256, decode_bundle_document, encode_bundle_row,
 };
 pub use cache::sql_deadline as configure_sqlite_deadline;
 pub use cache::{CACHE_NAMESPACE_VERSION, STALE_GRACE_SECONDS, SchemaOwner, VERSION, check_owners};
@@ -71,7 +76,8 @@ pub use error::{
     BadReply, CacheError, FetchError, InputError, RecordError, RequestError, SourceError, bad_reply,
 };
 pub use quota::{
-    InvalidRateShare, PacingOverride, PacingRate, Quota, Rate, RateShare, SourceKey, SourcePacing,
+    InvalidRateShare, PACED_CEILING, PacingOverride, PacingRate, Quota, Rate, RateShare, SourceKey,
+    SourcePacing,
 };
 pub use record::ReplayCache;
 pub use secret::{KeyFingerprint, Secret, Secrets};
@@ -144,36 +150,20 @@ pub struct FetchConfig {
     pub sync_budget: Duration,
     /// Maximum automatically downloaded bundle bytes.
     pub auto_sync_max_bytes: u64,
+    /// Seconds to wait after an unsuccessful automatic first fetch.
+    pub auto_sync_retry_seconds: u32,
+    /// State the dates of the snapshots selected by scheduled hosted readers.
+    pub hosted_bundle_refresh: bool,
+    /// Seconds between hosted schedule checks for a bundle without a stored copy.
+    pub hosted_bundle_recheck_seconds: std::num::NonZeroU32,
+    /// Maximum stored reply body bytes, enforced when a reply is written.
+    pub reply_cache_max_bytes: u64,
     /// Days after a publisher dataset date before replies flag old data.
     pub source_data_max_age_days: u32,
     /// Per-source budget overrides.
     pub source_deadlines: BTreeMap<biomcp_types::Source, Duration>,
-}
-
-impl Default for FetchConfig {
-    fn default() -> Self {
-        Self {
-            rate_share: RateShare::default(),
-            source_pacing: SourcePacing::default(),
-            grpc_limits: grpc::Limits::default(),
-            observations: None,
-            cache_owners: Vec::new(),
-            disabled_sources: Default::default(),
-            disabled_uses: Default::default(),
-            secrets: Secrets::default(),
-            cache: None,
-            cache_predecessors: Vec::new(),
-            mode: Mode::default(),
-            replay_cache: None,
-            proxy: None,
-            network: Network::default(),
-            max_body: 8 * 1024 * 1024,
-            source_deadlines: BTreeMap::new(),
-            sync_budget: Duration::from_secs(120),
-            auto_sync_max_bytes: 32 * 1024 * 1024,
-            source_data_max_age_days: 365,
-        }
-    }
+    /// Where hostile input is read outside this process; none reads it in this process.
+    pub isolate: Option<std::sync::Arc<Isolator>>,
 }
 
 /// One blocking client shared across source legs.
@@ -190,7 +180,7 @@ pub struct Fetch {
     tls: std::sync::Arc<rustls::ClientConfig>,
     grpc_worker: std::sync::Arc<grpc::Worker>,
     cancelled: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
-    call_end: Option<std::time::Instant>,
+    call_end: Option<cancellation::CallEnd>,
     mode: Mode,
     limiters: std::sync::Arc<quota::Limiters>,
     cache: Option<std::sync::Arc<cache::Cache>>,
@@ -198,6 +188,7 @@ pub struct Fetch {
     clock: Option<std::sync::Arc<deadline::VirtualClock>>,
     config: std::sync::Arc<FetchConfig>,
     background_refresh: Option<std::sync::Arc<BundleRefresh>>,
+    first_download_notice: Option<fn(&str)>,
     bundle_imports: std::sync::Arc<std::sync::Mutex<std::collections::BTreeSet<&'static str>>>,
     disabled_sources: std::collections::BTreeSet<biomcp_types::Source>,
     disabled_uses: std::collections::BTreeSet<biomcp_types::Use>,
@@ -222,21 +213,6 @@ impl fmt::Debug for Fetch {
 }
 
 impl Fetch {
-    /// Retain automatic stale refreshes until the last server transport is dropped.
-    /// One-shot commands keep their synchronous read behavior.
-    #[expect(
-        clippy::disallowed_types,
-        reason = "The server owns and joins at most one refresh worker per declared bundle"
-    )]
-    pub fn with_background_refresh(mut self) -> Self {
-        if self.background_refresh.is_none() {
-            self.background_refresh = Some(std::sync::Arc::new(BundleRefresh {
-                cancellation: Cancellation::new(None),
-                running: std::sync::Mutex::new(std::collections::BTreeMap::new()),
-            }));
-        }
-        self
-    }
     /// Bounded nonfatal settings notices for local health diagnostics.
     pub fn configuration_health(&self) -> Option<&biomcp_types::ConfigurationHealth> {
         self.config.network.configuration()
@@ -269,6 +245,7 @@ impl Fetch {
                 .map(|path| cache::Cache::open_with_owners(path, &config.cache_owners))
                 .transpose()
                 .map_err(FetchError::Cache)?
+                .map(|cache| cache.with_ceiling(config.reply_cache_max_bytes))
                 .map(std::sync::Arc::new)
         };
         let clock =
@@ -292,6 +269,7 @@ impl Fetch {
             config: std::sync::Arc::new(config),
             limiters: std::sync::Arc::default(),
             background_refresh: None,
+            first_download_notice: None,
             bundle_imports: std::sync::Arc::default(),
         })
     }
@@ -370,26 +348,49 @@ impl Fetch {
         CommandDeadline::start(self.bounded_budget(budget), self.clock.as_deref())
             .with_cancellation(self.cancelled.as_ref())
     }
+    /// Start a command that calls `spec`, with the larger of the caller's budget and the source's
+    /// declared one. A hosted call's end lengthens to match; a fixed caller limit or a cancel still wins.
+    pub fn source_command_deadline(
+        &self,
+        spec: &SourceSpec,
+        caller: Duration,
+    ) -> CommandDeadline<'_> {
+        self.command_deadline(self.source_budget(spec, caller))
+    }
+    /// The budget for work that may call `spec`, as [`Self::source_command_deadline`] takes it;
+    /// pass it to [`Self::deadline`] for independent legs.
+    pub fn source_budget(&self, spec: &SourceSpec, caller: Duration) -> Duration {
+        let budget = spec.budget_for(caller);
+        if spec.command_budget.is_some()
+            && let Some(end) = &self.call_end
+        {
+            end.lengthen(budget);
+        }
+        budget
+    }
     fn bounded_budget(&self, budget: Duration) -> Duration {
-        self.call_end.map_or(budget, |end| {
-            budget.min(end.saturating_duration_since(std::time::Instant::now()))
-        })
+        self.call_end
+            .as_ref()
+            .map_or(budget, |end| budget.min(end.remaining()))
     }
 
     /// Start a leg capped by this source's budget.
     /// Replay legs spend independent virtual budgets and share provider quota schedules.
     /// Requests reject deadlines from a different clock domain or replay client.
+    pub fn leg<'a>(&'a self, spec: &'static SourceSpec, deadline: Deadline<'a>) -> Leg<'a> {
+        self.leg_within(spec, deadline, Duration::ZERO)
+    }
     #[expect(
         clippy::disallowed_types,
         reason = "Create the shared leg report lock without holding it during request work"
     )]
-    pub fn leg<'a>(&'a self, spec: &'static SourceSpec, deadline: Deadline<'a>) -> Leg<'a> {
-        let cap = self
-            .config
-            .source_deadlines
-            .get(&spec.source)
-            .copied()
-            .unwrap_or(spec.deadline);
+    pub(crate) fn leg_within<'a>(
+        &'a self,
+        spec: &'static SourceSpec,
+        deadline: Deadline<'a>,
+        extra: Duration,
+    ) -> Leg<'a> {
+        let cap = self.source_limit(spec).saturating_add(extra);
         let no_key = !self.disabled(spec.source)
             && match spec.key {
                 KeyUse::Required(credential) => self.secrets.get(credential.secret).is_none(),
@@ -399,14 +400,21 @@ impl Fetch {
             fetch: self,
             spec,
             deadline: deadline.child(cap),
+            opened_end: deadline.end(),
             clock: deadline.fork(),
             wrong_clock: !deadline.matches(self.clock.as_deref()),
             no_key,
             report: std::sync::Arc::new(std::sync::Mutex::new(LegReport::default())),
             nested_batch: false,
             refreshed_bundles: Default::default(),
+            recorded_bundles: Default::default(),
             fresh: matches!(self.mode, Mode::Live { fresh: true }),
         }
+    }
+    /// The source's own time limit: the user's setting, else its declared one.
+    fn source_limit(&self, spec: &SourceSpec) -> Duration {
+        let limits = &self.config.source_deadlines;
+        limits.get(&spec.source).copied().unwrap_or(spec.deadline)
     }
 }
 
@@ -420,6 +428,8 @@ pub struct Leg<'a> {
     fetch: &'a Fetch,
     spec: &'static SourceSpec,
     deadline: Deadline<'a>,
+    /// The end of the deadline the leg was opened under, before the source's own cap.
+    opened_end: std::time::Instant,
     clock: Option<deadline::VirtualClock>,
     wrong_clock: bool,
     no_key: bool,
@@ -427,6 +437,11 @@ pub struct Leg<'a> {
     nested_batch: bool,
     fresh: bool,
     refreshed_bundles: std::sync::Arc<std::sync::Mutex<std::collections::BTreeSet<&'static str>>>,
+    recorded_bundles: std::sync::Arc<
+        std::sync::Mutex<
+            std::collections::BTreeMap<&'static str, bundle::recorded::RecordedBundle>,
+        >,
+    >,
 }
 
 /// Request policy for live provider access.
@@ -465,6 +480,10 @@ pub struct LegReport {
     pub(crate) downloaded_bytes: u64,
     /// Successful replies with their canonical identity and original fetch time.
     pub replies: Vec<ReplyMetadata>,
+    /// Acquisition receipts selected for the caller's source outcome.
+    pub copies: Vec<biomcp_types::CopyReceipt>,
+    /// Registry version from a separate version-only request.
+    pub registry_version: Option<biomcp_types::RegistryVersion>,
     /// Whether any request served a checked stale reply.
     pub stale: bool,
     /// Typed failures behind stale replies, and the reason a bundle read stopped on a busy store.
@@ -475,6 +494,7 @@ pub struct LegReport {
     pub license_unchecked: bool,
 }
 mod data_age;
+pub use data_age::ReplyMetadata;
 impl Leg<'_> {
     /// Keep this leg's replies out of the cache: text filtered on an unfinished
     /// license lookup is not the source's answer and cannot recover once stored.
@@ -490,16 +510,19 @@ impl Leg<'_> {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .license_unchecked
     }
-    /// Run a metadata dependency within the remaining request budget.
-    /// Charge its independent replay clock back to the calling source leg.
+    /// Run a metadata dependency within `cap` and its source's own limit (1038), from this leg's
+    /// replay time, charged back here. Its `command_remaining` measures against this leg's capped end.
     pub fn dependency<T>(
         &self,
         spec: &'static SourceSpec,
         cap: Duration,
         operation: impl FnOnce(&Leg<'_>) -> T,
     ) -> T {
+        let budget = self.budget();
         let mut leg = self.fetch.leg(spec, self.deadline);
-        leg.deadline = leg.deadline.child(self.remaining().min(cap));
+        leg.clock = self.clock.as_ref().map(deadline::VirtualClock::detached);
+        let cap = cap.min(self.fetch.source_limit(spec));
+        leg.deadline = self.deadline.until(budget.child(cap).end());
         let started = leg.remaining();
         let result = operation(&leg);
         self.budget()
@@ -521,15 +544,22 @@ impl Leg<'_> {
         self
     }
     pub(crate) fn budget(&self) -> Deadline<'_> {
+        self.clock.iter().for_each(deadline::VirtualClock::follow);
         self.deadline.bind(self.clock.as_ref())
     }
-    /// Bind the source leg's remaining budget for cooperative local parsing.
-    pub fn local_deadline(&self) -> LocalDeadline {
-        self.budget().local()
+    /// Return the budget left on the deadline this leg was opened under, on this leg's clock.
+    /// A command joins its replay time through this: the source's cap is not time spent (1034).
+    pub fn command_remaining(&self) -> Duration {
+        self.budget().until(self.opened_end).remaining()
     }
-    /// Return this source leg's remaining real or virtual budget.
-    pub fn remaining(&self) -> Duration {
-        self.budget().remaining()
+    /// Open a leg for another declaration of the same source within this leg's deadline.
+    /// It joins the command clock; `command_remaining` measures against this leg's capped end.
+    pub fn sibling(&self, spec: &'static SourceSpec) -> Self {
+        debug_assert_eq!(
+            spec.source, self.spec.source,
+            "sibling legs share one source"
+        );
+        self.fetch.leg(spec, self.deadline).fresh(self.fresh)
     }
     /// Finish the leg without clearing failures after later successful requests.
     pub fn finish(self) -> LegReport {
@@ -545,19 +575,6 @@ impl Leg<'_> {
                 .unwrap_or_else(std::sync::PoisonError::into_inner),
         )
     }
-}
-
-/// Provenance of one checked response, independent of other replies in its leg.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ReplyMetadata {
-    /// Credential-free request identity.
-    pub identity: [u8; 32],
-    /// Original fetch time in Unix seconds, absent in legacy recordings without a timestamp.
-    pub fetched: Option<i64>,
-    /// Native exact count and selected bounds, when supplied by the provider.
-    pub content_range: Option<ContentRange>,
-    /// Bounded native count and next link, only on UniProt search replies.
-    pub pagination: Option<Pagination>,
 }
 
 mod pagination;

@@ -1,0 +1,21 @@
+feature: pathway-reactome
+story: A confirmed unknown gene leaves Reactome unqueried and the pathway search complete with zero results.
+replay: pathway/native
+steps:
+- run: [search, pathway, --gene, NOTAGENEXYZ]
+  expect:
+    /status: complete
+    /result/page/total: 0
+    /result/items: {equals: []}
+    /problems/*/record: {includes: NOTAGENEXYZ}
+    /sources/1/state: skipped
+    /sources/1/reason: not-found
+    "": {omits: [next]}
+- run: [search, pathway, --gene, "HGNC:99999999"]
+  expect:
+    /status: complete
+    /result/page/total: 0
+    /result/items: {equals: []}
+    /sources/1/source: reactome
+    /sources/1/state: skipped
+    /sources/1/reason: not-found

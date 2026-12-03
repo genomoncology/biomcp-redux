@@ -67,16 +67,17 @@ class GateStages(unittest.TestCase):
                                      'make', '--no-print-directory', 'pre-job'],
                                     cwd=ROOT, env=env, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn('cargo fmt --all -- --check', result.stdout)
+            self.assertIn('cargo fmt --all -- --check', result.stdout, result.stderr)
             self.assertIn('cargo clippy --keep-going --workspace', result.stdout)
-            self.assertIn('cargo clippy --keep-going --locked -p biomcp --test tools', result.stdout)
+            self.assertIn('cargo clippy --keep-going --locked -p biomcp --test cases --test tools', result.stdout)
             self.assertIn('plain-cli-build', result.stderr)
             self.assertIn('gate stage=pre-job', result.stdout)
 
     def test_gate_runs_its_stages_in_order_and_stops_on_a_failing_stage(self):
-        landing = ['rights', 'audit', 'secrets', 'pre-job', 'workflow-lint', 'cases', 'site-build']
+        landing = ['rights', 'audit', 'secrets', 'pre-job', 'first-read-check', 'workflow-lint', 'cases',
+                   'changed-tool-proofs', 'changed-library-tests', 'changed-schema-release-check', 'site-build']
         full = ['audit', 'secrets-full', 'pre-job', 'workflow-lint', 'docs-check',
-                'tensor-proto-check', 'library-tests', 'coverage']
+                'tensor-proto-check', 'library-tests', 'schema-release-check', 'tool-proofs', 'coverage']
         with tempfile.TemporaryDirectory() as temporary:
             tools = Path(temporary)
             make = tools / 'make'
@@ -85,7 +86,9 @@ class GateStages(unittest.TestCase):
             make.chmod(0o755)
             env = {**os.environ, 'PATH': str(tools) + os.pathsep + os.environ['PATH']}
             for arguments, stages, failing in (([], landing, 'none'), ([], landing, 'cases'),
-                                               ([], landing, 'secrets'), ([], landing, 'pre-job'), ([], landing, 'site-build'),
+                                               ([], landing, 'changed-tool-proofs'),
+                                               ([], landing, 'secrets'), ([], landing, 'pre-job'),
+                                                ([], landing, 'site-build'),
                                                (['--full'], full, 'none')):
                 with self.subTest(arguments=arguments, failing=failing):
                     result = subprocess.run([sys.executable, 'scripts/landing_gate.py', *arguments],
@@ -94,6 +97,191 @@ class GateStages(unittest.TestCase):
                     expected = stages[:stages.index(failing) + 1] if failing in stages else stages
                     self.assertEqual(re.findall(r'gate stage=(\S+)', result.stdout), expected)
                     self.assertEqual(result.returncode, 7 if failing in stages else 0)
+
+    def test_handoff_names_the_commit_and_stops_at_failed_workspace_lint_or_cases(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            tools = Path(temporary)
+            make = tools / 'make'
+            make.write_text('#!/bin/sh\nfor goal; do :; done\n[ "$goal" != "$FAIL_GOAL" ] || exit 7\n')
+            make.chmod(0o755)
+            env = {**environment(tools), 'PATH': str(tools) + os.pathsep + os.environ['PATH']}
+            commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+            for failing in ('lint-workspace', 'cases'):
+                with self.subTest(failing=failing):
+                    result = subprocess.run([shutil.which('make'), '--no-print-directory', 'handoff-check'],
+                                            cwd=ROOT, env={**env, 'FAIL_GOAL': failing},
+                                            capture_output=True, text=True)
+                    output = result.stdout + result.stderr
+                    self.assertNotEqual(result.returncode, 0, output)
+                    self.assertIn(f'handoff commit={commit}', output)
+                    self.assertRegex(output, rf'gate stage={failing} elapsed_seconds=\d+\.\d+ exit=7')
+                    if failing == 'lint-workspace':
+                        self.assertNotIn('gate stage=cases', output)
+
+    def test_changed_library_tests_run_and_name_the_branch_crates(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root, tools = Path(temporary) / 'repo', Path(temporary) / 'bin'
+            root.mkdir(); tools.mkdir()
+            cargo = tools / 'cargo'
+            cargo.write_text('#!/bin/sh\nif [ "$1" = metadata ]; then exec cat "$CARGO_METADATA"; fi\n'
+                             'printf "cargo %s\\n" "$*"\n[ -z "$CARGO_FAIL" ] || exit 9\n')
+            cargo.chmod(0o755)
+            # The workspace's real crate graph: every crate builds on biomcp-types and tests with biomcp-test-support.
+            graph = {'biomcp-types': ([], ['biomcp-test-support']),
+                     'biomcp-fetch': (['biomcp-types'], ['biomcp-test-support']),
+                     'biomcp-test-support': (['biomcp-fetch', 'biomcp-types'], []),
+                     'biomcp-adapters': (['biomcp-types', 'biomcp-fetch'], ['biomcp-test-support']),
+                     'biomcp-query': (['biomcp-types', 'biomcp-fetch', 'biomcp-adapters'], ['biomcp-test-support']),
+                     'biomcp': (['biomcp-types', 'biomcp-fetch', 'biomcp-query'],
+                                ['biomcp-test-support', 'biomcp-adapters', 'serde'])}
+            metadata = Path(temporary) / 'metadata.json'
+            metadata.write_text(json.dumps({'packages': [
+                {'name': name, 'manifest_path': f'/repo/crates/{name}/Cargo.toml',
+                 'dependencies': [{'name': dep, 'kind': None} for dep in normal] +
+                                 [{'name': dep, 'kind': 'dev'} for dep in dev]}
+                for name, (normal, dev) in graph.items()]}))
+            env = {**environment(Path(temporary)), 'PATH': str(tools) + os.pathsep + os.defpath,
+                   'GIT_CONFIG_NOSYSTEM': '1', 'RUST_TEST_THREADS': '3', 'CARGO_METADATA': str(metadata)}
+            def git(*args):
+                subprocess.run(['git', '-C', str(root), *args], env=env, check=True, capture_output=True)
+            def commit(path, content='x'):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_text(content)
+                git('add', '.'); git('commit', '-qm', 'Change ' + path)
+            git('init', '-q', '-b', 'main')
+            git('config', 'user.name', 'Fixture'); git('config', 'user.email', 'fixture@example.invalid')
+            for name in graph:
+                commit(f'crates/{name}/Cargo.toml')
+            commit('Cargo.lock')
+            commit('tests/replies/gene/main/hgnc/reply.json')
+            every = 'crates=biomcp,biomcp-adapters,biomcp-fetch,biomcp-query,biomcp-test-support,biomcp-types\n'
+            def run(base='main', **extra):
+                return subprocess.run([sys.executable, str(ROOT / 'scripts/changed_library_tests.py')],
+                                      cwd=root, env={**env, 'LIBRARY_TESTS_BASE': base, **extra},
+                                      capture_output=True, text=True)
+            def branch(name, *paths):
+                git('checkout', '-q', 'main'); git('checkout', '-qb', name)
+                for path in paths:
+                    commit(path, name)
+                return run()
+            result = branch('ticket')
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn('crates=none', result.stdout)
+            self.assertNotIn('cargo test', result.stdout)
+            commit('docs/notes.md')
+            self.assertIn('crates=none', run().stdout)
+            # A crate near the top selects only itself and the crates built on it.
+            result = branch('query', 'crates/biomcp-query/tests/gene_resolution.rs')
+            self.assertIn('crates=biomcp,biomcp-query\n', result.stdout)
+            self.assertIn('cargo test --locked --no-fail-fast --features biomcp-types/schema -p biomcp-query -- --test-threads 3',
+                          result.stdout)
+            self.assertIn('cargo test --locked --no-fail-fast -p biomcp --bin biomcp -- --test-threads 3', result.stdout)
+            self.assertEqual(run(CARGO_FAIL='1').returncode, 9)
+            self.assertIn('crates=biomcp,biomcp-adapters,biomcp-query\n',
+                          branch('adapters', 'crates/biomcp-adapters/src/lib.rs').stdout)
+            # A shared crate alone selects every crate that depends on it, and the log names them.
+            self.assertIn(every, branch('types', 'crates/biomcp-types/src/lib.rs').stdout)
+            self.assertIn(every, branch('fetch', 'crates/biomcp-fetch/tests/record/command_budget.rs').stdout)
+            self.assertIn(every, branch('support', 'crates/biomcp-test-support/src/fixtures.rs').stdout)
+            # Shared test data selects the crates whose tests read it through the test-support helper.
+            for data in ('tests/replies/gene/main/hgnc/reply.json', 'tests/fixtures/a.json', 'tests/native/b.json'):
+                self.assertIn(every, branch('data-' + data.split('/')[1], data).stdout)
+            self.assertIn('crates=biomcp\n', branch('top', 'crates/biomcp/src/main.rs').stdout)
+            # Files outside crates/ that a crate's build script or library tests read select that crate.
+            for path in ('skills/SKILL.md', 'tests/cases/gene/case.yaml', 'docs/reference/commands.md',
+                         'docs/recipes.md', 'docs/reference/source-pacing.md'):
+                self.assertIn('crates=biomcp\n', branch('reads-' + path.replace('/', '-'), path).stdout)
+            self.assertIn(every, branch('reviews', 'release/schema-reviews.json').stdout)
+            result = run(CARGO_METADATA=str(Path(temporary) / 'missing.json'))
+            self.assertIn('no crate graph from cargo metadata', result.stdout)
+            self.assertIn(every, result.stdout)
+            self.assertIn(every, branch('makefile', 'Makefile').stdout)
+            commit('Cargo.lock', 'y')
+            self.assertIn(every, run().stdout)
+            git('checkout', '-q', 'main')
+            self.assertIn('crates=none', run(base='ticket').stdout)
+            result = run(base='missing')
+            self.assertIn('running every crate', result.stdout)
+            self.assertIn(every, result.stdout)
+
+    def test_changed_tool_proofs_run_the_proofs_the_branch_changed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root, tools = Path(temporary) / 'repo', Path(temporary) / 'bin'
+            root.mkdir(); tools.mkdir()
+            cargo = tools / 'cargo'
+            cargo.write_text('#!/bin/sh\nprintf "cargo %s python=%s\\n" "$*" "$BIOMCP_TEST_PYTHON"\n'
+                             '[ -z "$CARGO_FAIL" ] || exit 9\n')
+            cargo.chmod(0o755)
+            env = {**environment(Path(temporary)), 'PATH': str(tools) + os.pathsep + os.defpath,
+                   'GIT_CONFIG_NOSYSTEM': '1', 'RUST_TEST_THREADS': '3'}
+            def git(*args):
+                subprocess.run(['git', '-C', str(root), *args], env=env, check=True, capture_output=True)
+            def commit(path):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_text(path)
+                git('add', '.'); git('commit', '-qm', 'Change ' + path)
+            git('init', '-q', '-b', 'main')
+            git('config', 'user.name', 'Fixture'); git('config', 'user.email', 'fixture@example.invalid')
+            commit('README.md')
+            def run(base='main', **extra):
+                return subprocess.run([sys.executable, str(ROOT / 'scripts/changed_tool_proofs.py')],
+                                      cwd=root, env={**env, 'TOOL_PROOFS_BASE': base, **extra},
+                                      capture_output=True, text=True)
+            def cargo_line(name=''):
+                return ('cargo test --locked -p biomcp --test tools -- --proofs ' + (name + ' ' if name else '')
+                        + f'--test-threads 3 python={sys.executable}')
+            every = cargo_line()
+            hgnc, article = 'cache-resilience/hgnc-', 'article-semantic-sections/'
+            native = 'schema-discovery/persistent-native-evidence'
+            help_proof = 'schema-discovery/catalog-and-help-reply-discovery'
+            future_fields = 'schema-discovery/recorded-reply-accepts-future-fields-and-enum-names'
+            for number, (paths, shown, ran) in enumerate((
+                    (['docs/charter.md', 'tests/replies/gene/x.json', 'scripts/landing_gate.py'], 'none', []),
+                    (['crates/biomcp/build/schema_metadata.rs'], 'all', [every]),
+                    (['tests/replies/gene/main/hgnc/0887a33cc809657a2a564d65e8cbfcddf45adc3810a8bfb0653e03b418cf2953.json'],
+                     future_fields, [cargo_line(future_fields)]),
+                    (['tests/replies/trial/gene/hgnc/reply.json'], hgnc, [cargo_line(hgnc)]),
+                    (['tests/replies/article/edges/live/pubmed/a.json', 'tests/fixtures/drug/civic/a.body'],
+                     f'{article},{native}', [cargo_line(article), cargo_line(native)]),
+                    (['tests/cases/gene/hgnc.yaml'], f'{help_proof},{native}',
+                     [cargo_line(help_proof), cargo_line(native)]),
+                    *[([path], help_proof, [cargo_line(help_proof)]) for path in (
+                        'skills/SKILL.md', 'docs/reference/commands.md',
+                        'docs/reference/source-pacing.md', 'docs/recipes.md')],
+                    *[([path], 'all', [every]) for path in (
+                        '.cargo/config.toml', 'crates/biomcp/Cargo.toml', 'crates/biomcp/build.rs',
+                        'scripts/changed_tool_proofs.py', 'sdlc/features.md', 'Cargo.toml',
+                        'rust-toolchain', 'rust-toolchain.toml')],
+                    (['tests/fixtures/drug/civic/caf\u00e9 \u00e9.body'], native, [cargo_line(native)]),
+                    (['crates/biomcp-adapters/src/ctgov/search.rs'], 'all', [every]),
+                    (['crates/biomcp-adapters/src/gtr/map.rs'], 'all', [every]),
+                    (['crates/biomcp-adapters/src/raw.rs'], 'all', [every]),
+                    (['crates/biomcp/src/main.rs'], 'all', [every]),
+                    (['crates/biomcp-types/src/lib.rs'], 'all', [every]),
+                    (['crates/biomcp-types/schemas/gene-card.json'], 'all', [every]),
+                    (['crates/biomcp-query/src/sources/terms.rs'], 'all', [every]),
+                    (['crates/biomcp-fetch/src/lib.rs'], 'all', [every]),
+                    (['crates/biomcp/src/main.rs', 'tests/replies/trial/gene/hgnc/reply.json'],
+                     'all', [every]),
+                    (['crates/biomcp/src/main.rs', 'crates/biomcp/tests/runner/proof.rs'], 'all', [every]),
+                    (['crates/biomcp/tests/runner/assertions/offsets.rs'], 'all', [every]),
+                    (['crates/biomcp-test-support/src/lib.rs'], 'all', [every]),
+                    (['Makefile'], 'all', [every]),
+                    (['Cargo.lock'], 'all', [every]))):
+                with self.subTest(paths=paths):
+                    git('checkout', '-q', '-b', f'ticket-{number}', 'main')
+                    for path in paths:
+                        commit(path)
+                    result = run()
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertRegex(result.stdout, rf'tool-proofs base=[0-9a-f]{{40}} proofs={re.escape(shown)}\n')
+                    self.assertEqual([line for line in result.stdout.splitlines() if line.startswith('cargo ')], ran)
+            result = run(CARGO_FAIL='1')
+            self.assertEqual(result.returncode, 9)
+            result = run(base='missing')
+            self.assertIn('tool-proofs: no base from missing', result.stdout)
+            self.assertIn('proofs=all', result.stdout)
+            self.assertIn(every, result.stdout)
 
     def test_cheap_check_parses_tracked_shell_scripts_by_shebang(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -114,7 +302,7 @@ class GateStages(unittest.TestCase):
             focused.write_text('#!/bin/sh\nmake check-cheap\n')
             subprocess.run(['git', '-C', str(root), 'add', 'scripts/check_focused.sh'], check=True)
             goals = ('fmt', 'unused-dependencies', 'check-no-default-features',
-                     'lint-workspace', 'lint-tools', 'lint-rustdoc', 'ratchets')
+                     'lint-workspace', 'lint-tools', 'lint-rustdoc', 'ratchets', 'value-proof')
             # check-cheap invokes a recursive make; pass omissions to that child.
             command = ['make', '--no-print-directory', 'check-cheap',
                        'MAKE=make ' + ' '.join('-o ' + goal for goal in goals)]

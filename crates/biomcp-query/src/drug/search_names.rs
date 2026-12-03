@@ -1,4 +1,7 @@
 //! Resolve one typed drug name to the names its sources state, for trial and article search.
+use super::name_fit::capped;
+pub(crate) use super::name_fit::{Fit, any};
+pub(crate) use super::name_gather::{gather, unfinished};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
@@ -10,12 +13,11 @@ use biomcp_types::{
 /// MyChem rows read per page for one name. The trial-name lookup reads one page of its scoped
 /// phrase query; a name get pages free text until a page holds an exact name.
 pub(crate) const NAME_ROWS: u32 = 50;
+pub(crate) const UNFINISHED: &str = "name lookup unfinished";
 /// Lookups may spend one part in this many of what is left, so the search always keeps the rest.
 const LOOKUP_SHARE: u32 = 3;
 /// Most names sent to a provider that takes one request per name, under its request pacing.
 const NAME_REQUESTS: usize = 4;
-/// Most official names one search keeps past the name limit, so one OR group stays bounded.
-const OFFICIAL_NAME_CEILING: usize = 10;
 
 /// What one lookup settled about a typed name.
 #[derive(Debug, Default)]
@@ -24,6 +26,10 @@ pub(crate) struct Resolved {
     pub names: Vec<Text>,
     /// A lookup failed and none gave names, so the search may be missing names.
     pub failed: bool,
+    /// Why the term stayed as typed, as a short phrase, when a lookup did not settle it.
+    pub unsettled: Option<&'static str>,
+    /// Each stated name left out, as `name (reason)`, and counts past a limit.
+    pub left_out: Vec<String>,
 }
 
 enum Found {
@@ -38,6 +44,8 @@ enum Found {
     Ambiguous(Vec<SourceOutcome>),
     Failed(Vec<SourceOutcome>),
     Nothing,
+    /// MyChem holds no row for the name at all.
+    Unknown,
 }
 
 /// Run lookups under a bounded share of the command, charging only what they spent.
@@ -55,22 +63,35 @@ pub(crate) fn bounded<'a, T>(
 /// Walk the sources until one states the drug's names. A source with several structures, or
 /// nothing more to give, passes to the next; a failed source is never read as an empty one.
 /// ChEMBL comes before the label because a molecule record carries more names than one product.
-/// `fits` says which names the searching provider can take.
+/// ChEMBL's records are read from MyChem's copy of ChEMBL, in one request of a fraction of a
+/// second, where ChEMBL's own API takes two searches and a molecule read of seconds each, and
+/// stalls for whole lookups when it is unwell. They are not read for a name MyChem has no row for.
+/// `fit` says which names the searching provider can take, and why it cannot take the others.
+/// Failed name reads are listed as skipped. The caller decides whether an unfinished lookup
+/// leaves its search incomplete.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Times nested commands, which charge their own command clocks; it opens no leg (1038)"
+)]
 pub(crate) fn resolve<'a>(
     cx: &Ctx<'a>,
     input: &Text,
     out: &mut Outcome,
     deadline: &mut Deadline<'a>,
-    fits: fn(&str) -> bool,
+    fit: Fit,
 ) -> Resolved {
     let mut ambiguous = None;
     let mut failed = Vec::new();
+    let mut unknown = false;
     for source in [
         DrugSource::Mychem,
         DrugSource::Chembl,
         DrugSource::OpenfdaLabel,
     ] {
-        if cx.fetch.disabled(source.source()) {
+        if cx.fetch.disabled(source.source())
+            || (source == DrugSource::Chembl
+                && (unknown || cx.fetch.disabled(DrugSource::Mychem.source())))
+        {
             continue;
         }
         if deadline.remaining().is_zero() {
@@ -85,6 +106,8 @@ pub(crate) fn resolve<'a>(
         let lookup = super::resolve::within(cx, deadline.remaining());
         let found = if source == DrugSource::Mychem {
             mychem(&lookup, input)
+        } else if source == DrugSource::Chembl {
+            chembl(&lookup, input)
         } else {
             card(&lookup, source, input, out)
         };
@@ -99,31 +122,48 @@ pub(crate) fn resolve<'a>(
                 problems,
             } => {
                 let ranked = (preferred.as_slice(), official.as_slice());
-                let kept = capped(names, ranked, input, cx.drug_name_limit, fits);
+                let kept = capped(names, ranked, input, cx.drug_name_limit, fit);
                 let message = kept.message(source.source(), &record);
                 let mut listed = kept.names.clone();
                 listed.sort_by_key(lowered);
                 record_evidence(out, evidence, input, &listed, message);
+                retain_unfinished(out, failed);
                 out.problems.extend(problems);
                 return Resolved {
+                    left_out: kept.left_out(),
                     names: kept.names,
                     failed: false,
+                    unsettled: None,
                 };
             }
             Found::Ambiguous(evidence) => ambiguous = ambiguous.or(Some(evidence)),
             Found::Failed(evidence) => failed.extend(evidence),
             Found::Nothing => {}
+            Found::Unknown => unknown = true,
         }
     }
+    unexpanded(out, input, (failed, ambiguous))
+}
+
+/// Say why the term stayed as typed, when a source failed or stated several structures.
+fn unexpanded(
+    out: &mut Outcome,
+    input: &Text,
+    (mut failed, ambiguous): (Vec<SourceOutcome>, Option<Vec<SourceOutcome>>),
+) -> Resolved {
     let typed = vec![input.clone()];
     if !failed.is_empty() {
+        skip_failed(&mut failed);
         let message = "Drug-name lookups did not finish, so names were not expanded; \
-                       searched the typed term."
+                       searched only the typed term. Records under the drug's other names \
+                       may be missing; repeat the search to retry the lookup."
             .to_owned();
         record_evidence(out, failed, input, &typed, message);
         return Resolved {
             names: Vec::new(),
             failed: true,
+            unsettled: Some(UNFINISHED),
+            left_out: Vec::new(),
         };
     }
     if let Some(evidence) = ambiguous {
@@ -134,6 +174,8 @@ pub(crate) fn resolve<'a>(
         return Resolved {
             names: typed,
             failed: false,
+            unsettled: Some("name fits several drugs"),
+            left_out: Vec::new(),
         };
     }
     Resolved::default()
@@ -149,14 +191,14 @@ fn mychem(cx: &Ctx<'_>, input: &Text) -> Found {
         .fresh(cx.fresh);
     let result = biomcp_adapters::mychem::name_records(&leg, input.as_str(), NAME_ROWS);
     let error = result.as_ref().err().copied();
-    let remaining = leg.remaining();
+    let remaining = leg.command_remaining();
     let parent = status::source(DrugSource::Mychem.source(), leg.finish(), error);
     command.finish(remaining);
     let mapped = match result {
         Ok(mapped) => mapped,
         Err(_) => return failure(error, vec![parent]),
     };
-    let carried = super::components(cx, &parent, false);
+    let carried = super::components(cx, &parent, false, false);
     let evidence: Vec<_> = std::iter::once(parent).chain(carried).collect();
     if mapped.refusals == biomcp_adapters::Refusal::Refused
         || u64::from(mapped.value.received) != mapped.value.total
@@ -171,6 +213,9 @@ fn mychem(cx: &Ctx<'_>, input: &Text) -> Found {
         .collect();
     if structures.len() > 1 {
         return Found::Ambiguous(evidence);
+    }
+    if mapped.value.total == 0 {
+        return Found::Unknown;
     }
     let Some(record) = mapped
         .value
@@ -207,7 +252,75 @@ fn mychem(cx: &Ctx<'_>, input: &Text) -> Found {
     )
 }
 
-/// Read one exact source record through the get drug path.
+/// The ChEMBL molecules stating one name, read from MyChem's copy of ChEMBL.
+pub(super) struct ChemblCopy {
+    /// The molecules, or `None` when the read failed, was refused or was cut short.
+    pub(super) molecules: Option<Vec<biomcp_adapters::mychem::ChemblRecord>>,
+    pub(super) error: Option<RequestError>,
+    /// MyChem as the source asked, then ChEMBL as the records' source.
+    pub(super) evidence: Vec<SourceOutcome>,
+    pub(super) problems: Vec<biomcp_types::Problem>,
+}
+
+/// Read the ChEMBL molecules stating the name from MyChem's copy of ChEMBL, in one request,
+/// never from ChEMBL's own API.
+pub(super) fn chembl_copy(cx: &Ctx<'_>, input: &Text) -> ChemblCopy {
+    let command = cx.fetch.command_deadline(cx.budget);
+    let leg = cx
+        .fetch
+        .leg(&biomcp_adapters::mychem::SPEC, command.deadline())
+        .fresh(cx.fresh);
+    let result = biomcp_adapters::mychem::chembl_names(&leg, input.as_str(), NAME_ROWS);
+    let error = result.as_ref().err().copied();
+    let remaining = leg.command_remaining();
+    let parent = status::source(DrugSource::Mychem.source(), leg.finish(), error);
+    command.finish(remaining);
+    let copied = biomcp_adapters::registry::outcome(DrugSource::Chembl.source(), parent.status());
+    let evidence = vec![parent, copied];
+    let mapped = match result {
+        Ok(mapped) => mapped,
+        Err(_) => {
+            return ChemblCopy {
+                molecules: None,
+                error,
+                evidence,
+                problems: Vec::new(),
+            };
+        }
+    };
+    let complete = mapped.refusals != biomcp_adapters::Refusal::Refused
+        && u64::from(mapped.value.received) == mapped.value.total;
+    ChemblCopy {
+        molecules: complete.then_some(mapped.value.molecules),
+        error,
+        evidence,
+        problems: mapped.problems,
+    }
+}
+
+/// Read the ChEMBL molecule stating the name from MyChem's copy of ChEMBL. Like ChEMBL's own
+/// exact-name filters, a name two molecules state gives no names.
+fn chembl(cx: &Ctx<'_>, input: &Text) -> Found {
+    let copy = chembl_copy(cx, input);
+    let Some(mut molecules) = copy.molecules else {
+        return failure(copy.error, copy.evidence);
+    };
+    if molecules.len() > 1 {
+        return Found::Ambiguous(copy.evidence);
+    }
+    let Some(molecule) = molecules.pop() else {
+        return Found::Nothing;
+    };
+    with_other_names(
+        (molecule.names, molecule.preferred, molecule.official),
+        input,
+        molecule.id,
+        copy.evidence,
+        copy.problems,
+    )
+}
+
+/// Read one exact label record through the get drug path; label rows are products of one drug.
 fn card(cx: &Ctx<'_>, source: DrugSource, input: &Text, out: &mut Outcome) -> Found {
     let Some(query) = crate::next::checked(
         DrugGet::named(input.clone(), source),
@@ -241,10 +354,6 @@ fn card(cx: &Ctx<'_>, source: DrugSource, input: &Text, out: &mut Outcome) -> Fo
     {
         return Found::Nothing;
     }
-    // A ChEMBL record is one molecule; label rows are products of one drug and do not count.
-    if source == DrugSource::Chembl && super::aliases::ambiguous(card) {
-        return Found::Ambiguous(found.sources);
-    }
     let preferred = names
         .first()
         .map(|name| name.to_string())
@@ -271,7 +380,7 @@ fn with_other_names(
 ) -> Found {
     if names
         .iter()
-        .all(|name| DrugNameMatch::same_name(name.as_str(), input.as_str()))
+        .all(|name| biomcp_types::same_spelling(name.as_str(), input.as_str()))
     {
         return Found::Nothing;
     }
@@ -301,130 +410,81 @@ fn lowered(name: &Text) -> String {
     name.as_str().to_lowercase()
 }
 
-/// The names one provider will search, and how many the record stated beyond them.
-struct Capped {
-    names: Vec<Text>,
-    left_out: usize,
-    too_long: usize,
-    /// Official names past [`OFFICIAL_NAME_CEILING`], named in the notice.
-    official_left_out: Vec<Text>,
-}
-
-impl Capped {
-    fn message(&self, source: biomcp_types::Source, record: &str) -> String {
-        let total = self.names.len() + self.left_out + self.too_long;
-        let mut message = format!("Searched the names stated by {source} record {record}.");
-        if self.too_long > 0 {
-            message.push_str(&format!(
-                " Left out {} of {total} names too long for the provider to search.",
-                self.too_long
-            ));
-        }
-        if self.left_out > 0 {
-            message.push_str(&format!(
-                " Left out {} of {total} names, past the drug_search_name_limit setting.",
-                self.left_out
-            ));
-        }
-        if !self.official_left_out.is_empty() {
-            let names: Vec<_> = self.official_left_out.iter().map(Text::as_str).collect();
-            message.push_str(&format!(
-                " Left out official names past the ceiling of {OFFICIAL_NAME_CEILING}: {}.",
-                names.join(", ")
-            ));
-        }
-        message
-    }
-}
-
-/// One spelling per name, the typed one kept when the provider can take it. Official names
-/// pass the limit up to [`OFFICIAL_NAME_CEILING`]; the record's preferred names rank next and then the shortest, so the same
-/// drug keeps the same names whichever of them was typed.
-fn capped(
-    names: Vec<Text>,
-    (preferred, official): (&[String], &[String]),
-    input: &Text,
-    limit: usize,
-    fits: fn(&str) -> bool,
-) -> Capped {
-    let mut seen = std::collections::BTreeSet::new();
-    let stated: Vec<_> = std::iter::once(input.clone())
-        .chain(names)
-        .filter(|name| seen.insert(lowered(name)))
-        .collect();
-    let stated_count = stated.len();
-    let mut names: Vec<_> = stated
-        .into_iter()
-        .filter(|name| fits(name.as_str()))
-        .collect();
-    let too_long = stated_count - names.len();
-    let lowered_set = |names: &[String]| -> std::collections::BTreeSet<_> {
-        names.iter().map(|name| name.to_lowercase()).collect()
-    };
-    let preferred = lowered_set(preferred);
-    let official = lowered_set(official);
-    names.sort_by_key(|name| {
-        (
-            !official.contains(&lowered(name)),
-            !preferred.contains(&lowered(name)),
-            name.as_str().chars().count(),
-            lowered(name),
-        )
-    });
-    let kept_official = names
-        .iter()
-        .filter(|name| official.contains(&lowered(name)))
-        .count();
-    let limit = limit.max(kept_official.min(OFFICIAL_NAME_CEILING));
-    let left_out = names.len().saturating_sub(limit);
-    let mut cut = names.split_off(limit.min(names.len()));
-    // The typed name stays, in place of the last name that is not official, else the last one.
-    if let Some(at) = cut.iter().position(|name| name == input) {
-        let typed = cut.remove(at);
-        let slot = names
-            .iter()
-            .rposition(|name| !official.contains(&lowered(name)))
-            .or(names.len().checked_sub(1));
-        if let Some(kept) = slot.and_then(|slot| names.get_mut(slot)) {
-            cut.push(std::mem::replace(kept, typed));
-        }
-    }
-    let official_left_out = cut
-        .into_iter()
-        .filter(|name| official.contains(&lowered(name)))
-        .collect();
-    Capped {
-        names,
-        left_out,
-        too_long,
-        official_left_out,
-    }
-}
-
 fn record_evidence(
     out: &mut Outcome,
-    evidence: Vec<SourceOutcome>,
+    mut evidence: Vec<SourceOutcome>,
     input: &Text,
     names: &[Text],
     message: String,
 ) {
-    let mut noted = false;
-    for mut source in evidence {
-        if !noted {
-            noted = true;
-            source.notices.push(SourceNotice::DrugNameSearch {
-                input: input.clone(),
-                names: names.to_vec().into(),
-                message: message.clone().into(),
-            });
+    if let Some(source) = evidence.first_mut() {
+        source.notices.push(SourceNotice::DrugNameSearch {
+            input: input.clone(),
+            names: names.to_vec().into(),
+            message: message.into(),
+        });
+    }
+    retain_evidence(out, evidence);
+}
+
+fn skip_failed(evidence: &mut [SourceOutcome]) {
+    for source in evidence {
+        if source.state == SourceState::Failed {
+            source.set_status(SourceStatus::Skipped(source.reason));
         }
-        if let Some(existing) = out.sources.iter_mut().find(|s| s.source == source.source) {
+    }
+}
+
+fn retain_unfinished(out: &mut Outcome, mut evidence: Vec<SourceOutcome>) {
+    evidence.retain_mut(|row| {
+        match row.state {
+            SourceState::Stale => row.guide("Stale data did not settle the drug-name lookup."),
+            SourceState::Failed | SourceState::Syncing => {}
+            _ => return false,
+        }
+        // The fallback supplied names. Keep this read as evidence of a skipped lookup.
+        row.set_status(SourceStatus::Skipped(row.reason));
+        true
+    });
+    retain_evidence(out, evidence);
+}
+
+fn retain_evidence(out: &mut Outcome, evidence: Vec<SourceOutcome>) {
+    for source in evidence {
+        // MyChem can leave one lookup unfinished and still supply names through ChEMBL.
+        if let Some(existing) = out
+            .sources
+            .iter_mut()
+            .find(|s| s.source == source.source && s.status() == source.status())
+        {
             status::retain_source_state(existing, &source);
-            existing.notices.extend(source.notices);
         } else {
             out.sources.push(source);
         }
     }
+}
+
+/// One compact disclosure for a search that widened its names: how the names were searched, why
+/// the term stayed as typed, then each stated name left out with its short reason.
+pub(crate) fn compact(
+    searched: &str,
+    (widened, rejected): (bool, bool),
+    unsettled: &[String],
+    left_out: &[String],
+) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    if rejected {
+        parts.push("provider rejected the other names; typed only".into());
+    } else if widened {
+        parts.push(searched.into());
+    } else if unsettled.is_empty() {
+        parts.push("no other names".into());
+    }
+    if !rejected {
+        parts.extend(unsettled.iter().map(|note| format!("{note}; typed only")));
+        parts.extend(left_out.iter().cloned());
+    }
+    parts.join("; ")
 }
 
 /// Keep disabled article providers and exact terms outside drug-name resolution.
@@ -444,7 +504,7 @@ pub(crate) fn article<'a>(
     query
         .drug_name_input()
         .map_or_else(Resolved::default, |input| {
-            bounded(deadline, |lookup| resolve(cx, input, out, lookup, |_| true))
+            bounded(deadline, |lookup| resolve(cx, input, out, lookup, any))
         })
 }
 
@@ -454,6 +514,13 @@ pub(crate) fn rejected(error: Option<&RequestError>) -> bool {
         error,
         Some(RequestError::Source(error)) if matches!(error.status, Some(400 | 413 | 414))
     )
+}
+
+/// Whether the searched provider refused the request itself, read from its reply.
+pub(crate) fn refused(out: &Outcome, source: biomcp_types::Source) -> bool {
+    out.sources.iter().any(|s| {
+        s.source == source && s.state == SourceState::Failed && s.reason == Some(Reason::Rejected)
+    })
 }
 
 /// The notice for a provider that searched only the typed term after refusing the names.
@@ -467,7 +534,12 @@ pub(crate) fn typed_only(input: &Text, source: biomcp_types::Source) -> SourceNo
 
 /// Stop claiming names no provider searched.
 pub(crate) fn retract(out: &mut Outcome) {
-    for notice in out.sources.iter_mut().flat_map(|s| &mut s.notices) {
+    retract_sources(&mut out.sources);
+}
+
+/// Stop claiming names no provider searched, in name-lookup evidence kept apart from a reply.
+pub(crate) fn retract_sources(sources: &mut [SourceOutcome]) {
+    for notice in sources.iter_mut().flat_map(|s| &mut s.notices) {
         if let SourceNotice::DrugNameSearch {
             input,
             names,

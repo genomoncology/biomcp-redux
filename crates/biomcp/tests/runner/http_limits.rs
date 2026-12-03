@@ -1,5 +1,6 @@
 //! Hostile HTTP framing, request budgets, connection capacity and process ownership.
 use super::http::Server;
+use biomcp_test_support::wait::machine_wait;
 use std::{
     io::{Read, Write},
     net::{SocketAddr, TcpStream},
@@ -9,7 +10,7 @@ type Check = Result<(), String>;
 fn closed(address: SocketAddr, data: &[u8]) -> Check {
     let mut socket = TcpStream::connect(address).map_err(|e| e.to_string())?;
     socket
-        .set_read_timeout(Some(Duration::from_secs(4)))
+        .set_read_timeout(Some(machine_wait(Duration::from_secs(4))))
         .map_err(|e| e.to_string())?;
     socket.write_all(data).map_err(|e| e.to_string())?;
     let mut byte = [0];
@@ -62,7 +63,7 @@ pub(super) fn check() -> Check {
     }
     slow_header(server.address)?;
     let mut held = TcpStream::connect(server.address).map_err(|e| e.to_string())?;
-    held.set_read_timeout(Some(Duration::from_secs(4)))
+    held.set_read_timeout(Some(machine_wait(Duration::from_secs(4))))
         .map_err(|e| e.to_string())?;
     server.stop()?;
     let mut byte = [0];
@@ -84,7 +85,7 @@ fn slow_header(address: SocketAddr) -> Check {
     let mut slow = TcpStream::connect(address).map_err(|e| e.to_string())?;
     // Keep the socket timeout beyond the asserted bound so EOF proves closure.
     // The server budget is two seconds; allow scheduler delay under coverage.
-    slow.set_read_timeout(Some(Duration::from_secs(10)))
+    slow.set_read_timeout(Some(machine_wait(Duration::from_secs(10))))
         .map_err(|e| e.to_string())?;
     slow.write_all(b"GET /health HTTP/1.1\r\nX-Slow: ")
         .map_err(|e| e.to_string())?;
@@ -136,7 +137,7 @@ pub(super) fn early_close_proof() -> Check {
     let address = listener.local_addr().map_err(|e| e.to_string())?;
     let peer = std::thread::spawn(move || -> std::io::Result<()> {
         let (mut socket, _) = listener.accept()?;
-        socket.set_read_timeout(Some(Duration::from_secs(4)))?;
+        socket.set_read_timeout(Some(machine_wait(Duration::from_secs(4))))?;
         super::socket_read::read(&mut socket, &mut [0; 1024])?;
         socket.shutdown(std::net::Shutdown::Both)
     });
@@ -156,7 +157,7 @@ fn chunked() -> Check {
                     \"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}";
     let mut socket = TcpStream::connect(server.address).map_err(|e| e.to_string())?;
     socket
-        .set_read_timeout(Some(Duration::from_secs(4)))
+        .set_read_timeout(Some(machine_wait(Duration::from_secs(4))))
         .map_err(|e| e.to_string())?;
     let head = format!(
         "POST /mcp HTTP/1.1\r\nHost: {}\r\nTransfer-Encoding: chunked\r\nContent-Type: \
@@ -212,8 +213,9 @@ fn overload() -> Check {
     let mut held = Vec::new();
     // Held peers keep every reader busy only for the server's two-second read budget.
     let readers_free = std::time::Instant::now() + Duration::from_secs(2);
-    // Framing can use the full existing worker bound (twice the connection cap plus one).
-    for _ in 0..17 {
+    // Framing can use the full existing worker bound (twice the connection cap plus one). The
+    // default connection cap is twice the default call cap, so one call can wait behind each.
+    for _ in 0..33 {
         let mut socket = TcpStream::connect(server.address).map_err(|e| e.to_string())?;
         socket
             .write_all(b"GET /health HTTP/1.1\r\n")
@@ -326,7 +328,7 @@ fn dropped_peer() -> Check {
         .diagnostics
         .lock()
         .map_err(|_| "HTTP diagnostics receiver poisoned")?
-        .recv_timeout(Duration::from_secs(5))
+        .recv_timeout(machine_wait(Duration::from_secs(5)))
         .map_err(|_| "dropped HTTP peer was not recorded")?;
     if event != "biomcp: HTTP connection failed (InvalidData)" {
         return Err(format!("unsafe or missing connection diagnostic: {event}"));
@@ -351,18 +353,21 @@ fn configured_capacity() -> Check {
 #[cfg(unix)]
 fn busy_capacity(configured: bool, flags: bool) -> Check {
     let config = if flags {
-        serde_json::json!({"http_max_calls":6,"http_max_connections":1})
+        serde_json::json!({"http_max_calls":6, "http_max_connections":1,
+            "mcp_queue_wait_seconds":1})
     } else if configured {
-        serde_json::json!({"http_max_calls":2,"http_max_connections":4})
+        serde_json::json!({"http_max_calls":2, "http_max_connections":4,
+            "mcp_queue_wait_seconds":1})
     } else {
-        serde_json::json!({})
+        // The hosted default leaves room for waiting calls; this case fills every connection.
+        serde_json::json!({"http_max_connections":8})
     };
     let mut globals = vec!["--hosted".into()];
     if flags {
         globals.extend([
-            "--http_max_calls".into(),
+            "--http-max-calls".into(),
             "2".into(),
-            "--http_max_connections".into(),
+            "--http-max-connections".into(),
             "4".into(),
         ]);
     }
@@ -384,6 +389,8 @@ fn busy_capacity(configured: bool, flags: bool) -> Check {
         writers.push(writer);
     }
     if configured {
+        // Finish the queue wait before opening headers with a two-second lifetime.
+        refuse_queued_call(&server)?;
         held.push(hold_header(&server)?);
     }
     // Every FIFO open witnesses a real admitted tool call before this probe competes.
@@ -426,7 +433,7 @@ fn refused_call_diagnostic(server: &Server) -> Check {
         .lock()
         .map_err(|_| "diagnostic receiver poisoned")?;
     let event = diagnostics
-        .recv_timeout(Duration::from_secs(60))
+        .recv_timeout(machine_wait(Duration::from_secs(60)))
         .map_err(|e| e.to_string())?;
     let event: serde_json::Value = serde_json::from_str(&event).map_err(|e| e.to_string())?;
     if event.get("event") != Some(&serde_json::json!("mcp_call"))
@@ -453,7 +460,7 @@ fn hold_header(server: &Server) -> Result<TcpStream, String> {
 }
 
 #[cfg(unix)]
-fn refuse_over_capacity(server: &Server, probe: &str, held: &mut Vec<TcpStream>) -> Check {
+fn refuse_queued_call(server: &Server) -> Check {
     let call = super::mcp::request(
         serde_json::json!(10),
         "tools/call",
@@ -465,8 +472,13 @@ fn refuse_over_capacity(server: &Server, probe: &str, held: &mut Vec<TcpStream>)
         || body.pointer("/error/code") != Some(&serde_json::json!(-31000))
         || !super::capacity_refusal(&body, 2)
     {
-        return Err(format!("third tool escaped call cap: {status} {body}"));
+        return Err(format!("third tool got no timed refusal: {status} {body}"));
     }
+    Ok(())
+}
+
+#[cfg(unix)]
+fn refuse_over_capacity(server: &Server, probe: &str, held: &mut Vec<TcpStream>) -> Check {
     // Two tool connections plus two unfinished headers fill the normal budget.
     held.push(hold_header(server)?);
     let (status, body) = server.request("POST", "/mcp", probe)?;
@@ -479,7 +491,10 @@ fn refuse_over_capacity(server: &Server, probe: &str, held: &mut Vec<TcpStream>)
 }
 
 #[cfg(unix)]
-fn hold_settings_reader(server: &Server, body: &str) -> Result<(TcpStream, std::fs::File), String> {
+pub(super) fn hold_settings_reader(
+    server: &Server,
+    body: &str,
+) -> Result<(TcpStream, std::fs::File), String> {
     use std::os::unix::fs::OpenOptionsExt;
     let config = server
         .environment()
@@ -506,7 +521,7 @@ fn hold_settings_reader(server: &Server, body: &str) -> Result<(TcpStream, std::
         )
         .map_err(|e| e.to_string())?;
     // A writer cannot open until this call has opened the fresh FIFO for reading.
-    let end = Instant::now() + Duration::from_secs(60);
+    let end = Instant::now() + machine_wait(Duration::from_secs(60));
     loop {
         match std::fs::OpenOptions::new()
             .write(true)

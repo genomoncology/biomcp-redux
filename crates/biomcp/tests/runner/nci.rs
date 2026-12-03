@@ -34,7 +34,7 @@ pub(super) fn invoke(env: &Environment, args: &[String], exit: i32) -> Result<Va
     {
         return Err("credential leaked into command output".into());
     }
-    if output.status.code() != Some(exit) || !output.stderr.is_empty() {
+    if output.status.code() != Some(exit) || output.stderr.is_empty() != (exit == 0) {
         return Err(format!(
             "wrong NCI command exit {:?}, expected {exit}",
             output.status.code()

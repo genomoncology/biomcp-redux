@@ -1,8 +1,8 @@
 use super::DiagnosticId;
 use super::{DiagnosticGetSource, DiagnosticSection, QueryInvalid, limit};
-use biodata::{PmaSupplement, Text};
+use biodata::{GtrTestId, PmaSupplement, Text};
 use serde::{Deserialize, Serialize};
-/// Get one exact source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.
+/// Get one source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "GetFields")]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -18,11 +18,11 @@ pub struct DiagnosticGet {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "schema", schemars(rename = "GetFields"))]
 struct GetFields<I = Text> {
-    /// Exact native identity, including version for GTR.
+    /// Native identity. Omit the GTR version to look up the current version.
     #[cfg_attr(feature = "schema", schemars(extend("x-positional" = 0)))]
     id: I,
-    /// Explicit source: GTR accession/version, WHO Product ID, PMA P number,
-    /// 510(k) K number or device recall Z-NNNN-YYYY.
+    /// Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,
+    /// 510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY.
     source: DiagnosticGetSource,
     /// GTR: genes, conditions, methods. PMA: regulatory, supplements, summary.
     /// WHO, 510(k) and device recalls have no sections; omit for the card.
@@ -38,11 +38,19 @@ struct GetFields<I = Text> {
         deserialize_with = "super::super::gene::present",
         skip_serializing_if = "Option::is_none"
     )]
-    #[cfg_attr(feature = "schema", schemars(with = "u32", range(min = 1, max = 50)))]
+    #[cfg_attr(feature = "schema", schemars(with = "u32", range(min = 1, max = crate::HELD_PAGE_MAX)))]
     section_limit: Option<u32>,
     /// Zero-based native row or fragment offset.
     #[serde(default)]
     section_offset: u32,
+    /// PMA summary: case-insensitive literal text to find; section offset then counts passages.
+    #[serde(
+        default,
+        deserialize_with = "super::super::gene::present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
+    find: Option<Text>,
     /// Immutable stored bundle revision retained by a continuation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     bundle_revision: Option<Text>,
@@ -53,27 +61,32 @@ impl TryFrom<GetFields> for DiagnosticGet {
     fn try_from(v: GetFields) -> Result<Self, Self::Error> {
         let invalid = || QueryInvalid::new(&["id", "source"]);
         let id = match v.source {
-            DiagnosticGetSource::Gtr => {
-                DiagnosticId::Gtr(v.id.as_str().parse().map_err(|_| invalid())?)
-            }
+            DiagnosticGetSource::Gtr => DiagnosticId::gtr(&v.id).ok_or_else(invalid)?,
             DiagnosticGetSource::WhoIvd => {
                 DiagnosticId::Who(v.id.as_str().parse().map_err(|_| invalid())?)
             }
             DiagnosticGetSource::FdaPma => {
-                DiagnosticId::Pma(v.id.as_str().parse().map_err(|_| invalid())?)
+                let input = v.id.as_str();
+                match DiagnosticId::humanitarian_device(input) {
+                    Some(id) => DiagnosticId::HumanitarianDevice(id),
+                    None => DiagnosticId::Pma(input.parse().map_err(|_| invalid())?),
+                }
             }
             DiagnosticGetSource::FdaDeviceRecall => {
                 DiagnosticId::Recall(v.id.as_str().parse().map_err(|_| invalid())?)
             }
             DiagnosticGetSource::Fda510k => {
-                if !v.id.as_str().starts_with('K') {
+                // openFDA's 510(k) endpoint holds K numbers and De Novo DEN numbers.
+                if !["K", "DEN"].iter().any(|p| v.id.as_str().starts_with(p)) {
                     return Err(invalid());
                 }
                 DiagnosticId::Clearance(v.id.as_str().parse().map_err(|_| invalid())?)
             }
         };
         validate_source(&v)?;
-        if v.section_limit.is_some_and(|v| !(1..=50).contains(&v)) {
+        if v.section_limit
+            .is_some_and(|v| !(1..=crate::HELD_PAGE_MAX).contains(&v))
+        {
             return Err(QueryInvalid::new(&["section_limit"]));
         }
         Ok(Self {
@@ -85,6 +98,7 @@ impl TryFrom<GetFields> for DiagnosticGet {
                 supplement: v.supplement,
                 section_limit: v.section_limit,
                 section_offset: v.section_offset,
+                find: v.find,
                 bundle_revision: v.bundle_revision,
             },
         })
@@ -104,11 +118,12 @@ impl DiagnosticGet {
             supplement,
             section_limit: None,
             section_offset: 0,
+            find: None,
             bundle_revision: None,
         })
     }
 
-    /// Exact checked source identity.
+    /// Checked source identity or GTR accession.
     pub fn id(&self) -> &DiagnosticId {
         &self.fields.id
     }
@@ -149,6 +164,10 @@ impl DiagnosticGet {
     pub fn section_offset(&self) -> u32 {
         self.fields.section_offset
     }
+    /// Literal PMA summary text to find, absent for fragment reading.
+    pub fn find(&self) -> Option<&Text> {
+        self.fields.find.as_ref()
+    }
     /// Stored source snapshot.
     pub fn bundle_revision(&self) -> Option<&Text> {
         self.fields.bundle_revision.as_ref()
@@ -164,6 +183,7 @@ impl DiagnosticGet {
         let mut q = self.fields.clone();
         q.section = Some(section);
         q.section_offset = 0;
+        q.find = None;
         validate_source(&q)?;
         Ok(Self {
             fields: q,
@@ -179,6 +199,7 @@ impl DiagnosticGet {
             supplement,
             section_limit: None,
             section_offset: 0,
+            find: None,
             bundle_revision: None,
         };
         validate_source(&fields)?;
@@ -187,6 +208,17 @@ impl DiagnosticGet {
             record: self.record.clone(),
         })
     }
+    /// Use an exact version of the requested GTR accession in a follow-up.
+    pub fn with_gtr_version(&self, id: &GtrTestId) -> Self {
+        let mut q = self.clone();
+        if matches!(&q.fields.id, DiagnosticId::GtrAccession(accession)
+            if id.as_str().split_once('.').is_some_and(|(base, _)| base == accession.as_str()))
+        {
+            q.fields.id = DiagnosticId::Gtr(id.clone());
+        }
+        q
+    }
+
     /// Bind the selected record to one immutable stored revision.
     pub fn with_bundle_revision(&self, revision: Text) -> Self {
         let mut q = self.clone();
@@ -202,6 +234,9 @@ fn validate_source<I>(v: &GetFields<I>) -> Result<(), QueryInvalid> {
 
     if !valid_section {
         return Err(QueryInvalid::new(&["section", "source"]));
+    }
+    if v.find.is_some() && v.section != Some(DiagnosticSection::Summary) {
+        return Err(QueryInvalid::new(&["find", "section"]));
     }
     if v.source != DiagnosticGetSource::FdaPma && v.supplement.is_some() {
         return Err(QueryInvalid::new(&["supplement", "source"]));

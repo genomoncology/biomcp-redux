@@ -6,6 +6,11 @@ use biomcp_types::Problem;
 use biomcp_types::{GeneHeader, GeneInput, GeneResolution, Match};
 use std::collections::BTreeMap;
 
+/// HGNC-approved protein-coding genes can lack UniProt cross-references.
+pub(crate) fn needs_uniprot_lookup(gene: &Gene) -> bool {
+    gene.uniprot.is_empty() && gene.locus_group == Some(LocusGroup::ProteinCoding)
+}
+
 /// Resolve an input against approved HGNC identity before withdrawn identity.
 /// Rejected source fields remain visible even when no accepted record remains.
 pub(crate) fn resolve(
@@ -95,14 +100,23 @@ fn withdrawn(
     let withdrawn = hgnc::withdrawn(leg, input)?;
     refusals.include(withdrawn.refusals);
     append_problems(problems, withdrawn.problems);
-    Ok(match withdrawn.value.into_iter().next() {
-        Some(row) => GeneResolution::Withdrawn {
+    let mut rows = withdrawn.value;
+    rows.sort_by_key(|row| row.hgnc_id);
+    rows.dedup();
+    Ok(match rows.pop() {
+        None => GeneResolution::NotFound {},
+        Some(row) if rows.is_empty() => GeneResolution::Withdrawn {
             hgnc_id: row.hgnc_id,
             symbol: row.symbol,
             hgnc_status: row.hgnc_status,
             merged_into: row.merged_into,
         },
-        None => GeneResolution::NotFound {},
+        Some(last) => {
+            rows.push(last);
+            GeneResolution::AmbiguousWithdrawn {
+                candidates: rows.into(),
+            }
+        }
     })
 }
 

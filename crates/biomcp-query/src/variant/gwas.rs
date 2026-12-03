@@ -4,7 +4,8 @@ use biodata::VariantId;
 use biomcp_adapters::gwas;
 use biomcp_fetch::Deadline;
 use biomcp_types::{
-    PageInfo, Problem, ProblemCode, Reason, Section, Source, VariantGet, VariantGwas, VariantHeader,
+    PageInfo, Problem, ProblemCode, Reason, Section, Source, SourceNotice, VariantGet, VariantGwas,
+    VariantHeader,
 };
 /// Ask only the current catalog and preserve source selection and paging.
 pub(super) fn section(
@@ -15,10 +16,7 @@ pub(super) fn section(
 ) -> super::sections::Result<VariantGwas> {
     let Some(id) = rs_id(query, candidates) else {
         return (
-            Section::Unavailable {
-                source: Source::Gwas,
-                reason: Reason::NoJoinId,
-            },
+            Section::unavailable(Source::Gwas, Reason::NoJoinId),
             Vec::new(),
             vec![Problem {
                 source: Source::Gwas,
@@ -49,35 +47,13 @@ pub(super) fn section(
             record: source_record(&id),
         },
         Ok(page) => {
+            source.notices.push(SourceNotice::RequestGuidance {
+                data_date: None,
+                message: "Associations are ordered by ascending p-value.".into(),
+                retry_after_seconds: None,
+            });
             dropped |= page.refusals == biomcp_adapters::Refusal::Refused;
-            problems.extend(page.problems);
-            let rows = page.rows.into_iter().collect::<Vec<_>>();
-            let returned = rows.len() as u32;
-            let continuation = continuation(
-                query,
-                &id,
-                offset - offset % size,
-                page.received,
-                page.total,
-            );
-            Section::Data {
-                source: Source::Gwas,
-                data: VariantGwas {
-                    rs_id: id,
-                    associations: rows
-                        .into_iter()
-                        .map(|row| crate::gwas::map::association(row, &mut problems))
-                        .collect(),
-                    page: PageInfo {
-                        offset,
-                        returned,
-                        total: page.total,
-                        pool: None,
-                        truncated: None,
-                    },
-                    continuation,
-                },
-            }
+            association_page(query, id, page, &mut problems)
         }
         Err(e) => Section::unavailable(
             Source::Gwas,
@@ -92,6 +68,45 @@ pub(super) fn section(
         dropped,
     )
 }
+fn association_page(
+    query: &VariantGet,
+    id: VariantId,
+    page: gwas::Page,
+    problems: &mut Vec<Problem>,
+) -> Section<VariantGwas> {
+    problems.extend(page.problems);
+    let offset = query.section_offset();
+    let size = query.section_limit();
+    let returned = page.rows.len() as u32;
+    let continuation = continuation(
+        query,
+        &id,
+        offset - offset % size,
+        page.received,
+        page.total,
+    );
+    Section::Data {
+        source: Source::Gwas,
+        data: VariantGwas {
+            rs_id: id,
+            total: page.total,
+            associations: page
+                .rows
+                .into_iter()
+                .map(|row| crate::gwas::map::association(row, problems))
+                .collect(),
+            page: PageInfo {
+                offset,
+                returned,
+                total: page.total,
+                pool: None,
+                truncated: None,
+            },
+            continuation,
+        },
+    }
+}
+
 fn rs_id(query: &VariantGet, candidates: &[VariantHeader]) -> Option<VariantId> {
     if let Some(id @ VariantId::Rs(_)) = query.input().identity() {
         return Some(id.clone());

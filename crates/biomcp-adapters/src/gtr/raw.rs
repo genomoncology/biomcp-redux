@@ -7,7 +7,56 @@ use serde::Deserialize;
 pub(super) enum Native {
     Version(Box<GtrTestVersion>),
     Relation(Relation),
+    /// Specimen types and order and test links of one exact test version from the XML release.
+    Test(XmlTest),
+    /// One laboratory's certifications, mailing address and directors from the XML release.
+    Lab(XmlLab),
     Refused(Refused),
+}
+/// Written by `xml::rows` with an already checked accession/version.
+#[derive(Debug, Deserialize)]
+pub(super) struct XmlTest {
+    #[serde(rename = "xml_test")]
+    pub id: GtrTestId,
+    /// Absent when the test lists none.
+    pub specimens: Option<Vec<Box<str>>>,
+    /// `Order/URL`: how to order the test.
+    pub order_url: Option<Box<str>>,
+    /// `TestURL`: the lab's page for the test.
+    pub test_url: Option<Box<str>>,
+}
+#[derive(Debug, Deserialize)]
+pub(super) struct XmlLab {
+    #[serde(rename = "xml_lab")]
+    pub id: Box<str>,
+    /// Absent when the lab lists none.
+    pub certifications: Option<Vec<XmlCertification>>,
+    pub address: Option<XmlAddress>,
+    /// Display names of the lab's `Personnel` marked `IsDirector`.
+    pub directors: Option<Vec<Box<str>>>,
+}
+/// The lab's public `MailingAddress`.
+#[derive(Debug, Deserialize)]
+pub(super) struct XmlAddress {
+    pub lines: Option<Vec<Box<str>>>,
+    pub city: Option<Box<str>>,
+    pub state: Option<Box<str>>,
+    pub postcode: Option<Box<str>>,
+    pub country: Option<Box<str>>,
+}
+#[derive(Debug, Deserialize)]
+pub(super) struct XmlCertification {
+    pub name: Box<str>,
+    pub number: Option<Box<str>>,
+    pub expiration_date: Option<Box<str>>,
+}
+/// Exact key of a test's XML row alone, without its relation rows.
+pub(super) fn specimens_key(id: &GtrTestId) -> String {
+    format!("gtr-specimens:{id}")
+}
+/// Exact key of a laboratory's XML row, joined from the version row's `lab_id`.
+pub(super) fn lab_key(lab_id: &str) -> String {
+    format!("gtr-lab:{lab_id}")
 }
 /// Keep only actual native keys for a scoped identity refusal.
 #[derive(Debug, Deserialize)]
@@ -22,6 +71,8 @@ pub(super) struct Refused {
     #[serde(rename = "GTR_identifier")]
     medgen: Option<crate::raw::Field<Box<str>>>,
     test_type: Option<crate::raw::Field<GtrTestType>>,
+    lab_test_name: Option<crate::raw::Field<Box<str>>>,
+    condition_identifiers: Option<crate::raw::Field<Box<str>>>,
 }
 impl Refused {
     pub(super) fn matches(&self, q: &biomcp_types::DiagnosticSearch) -> bool {
@@ -32,16 +83,35 @@ impl Refused {
             .and_then(crate::raw::Field::as_ref);
         let gene_id = self.object_id.as_ref().and_then(crate::raw::Field::as_ref);
         let medgen = self.medgen.as_ref().and_then(crate::raw::Field::as_ref);
-        q.test_type().is_none_or(|kind| {
-            self.test_type.as_ref().and_then(crate::raw::Field::as_ref) == Some(&kind)
-        }) && q.gene().is_none_or(|gene| {
+        let gene = q.gene().is_none_or(|gene| {
             object == Some(&Object::Gene) && symbol.map(|s| &**s) == Some(gene.as_str())
         }) && q.gene_id().is_none_or(|gene| {
             object == Some(&Object::Gene) && gene_id.is_some_and(|id| **id == gene.to_string())
-        }) && q.condition_id().is_none_or(|condition| {
+        });
+        let condition = q.condition_id().is_none_or(|condition| {
             object == Some(&Object::Condition)
                 && medgen.is_some_and(|id| format!("MedGen:{id}") == condition.as_str())
-        })
+        });
+        // A gene with a condition reads both sides; a refused row on either side may hide a joined test.
+        let selected = if super::search::gene_selected(q) && q.condition_id().is_some() {
+            gene || condition
+        } else {
+            gene && condition
+        };
+        selected
+            && q.test_type().is_none_or(|kind| {
+                self.test_type.as_ref().and_then(crate::raw::Field::as_ref) == Some(&kind)
+            })
+            && self.named(q)
+    }
+    /// A refused row without a readable name or condition cell cannot be ruled out, so it is disclosed.
+    fn named(&self, q: &biomcp_types::DiagnosticSearch) -> bool {
+        let fits = |text: Option<&biodata::Text>, cell: Option<&crate::raw::Field<Box<str>>>| {
+            text.zip(cell.and_then(crate::raw::Field::as_ref))
+                .is_none_or(|(q, cell)| super::name::contains(cell, q.as_str()))
+        };
+        fits(q.name(), self.lab_test_name.as_ref())
+            && fits(q.condition(), self.condition_identifiers.as_ref())
     }
     pub(super) fn disclose(&self, cx: &mut crate::mapped::Problems) {
         let before = cx.list.len();
@@ -86,10 +156,18 @@ pub(super) enum Object {
     Condition,
 }
 impl Row for Native {
+    fn stream_xml(
+        xml: &mut dyn std::io::BufRead,
+        emit: &mut dyn FnMut(Option<String>),
+    ) -> Result<(), biomcp_fetch::BadReply> {
+        super::xml::rows(xml, emit)
+    }
     fn check_part(&self, part: &str) -> Result<(), biomcp_fetch::BadReply> {
         if matches!(
             (self, part),
-            (Self::Version(_), "versions") | (Self::Relation(_), "relations")
+            (Self::Version(_), "versions")
+                | (Self::Relation(_), "relations")
+                | (Self::Test(_) | Self::Lab(_), "xml")
         ) || matches!((self, part),
             (Self::Refused(r), "versions") if r.test_accession_ver.is_some() && r.accession.is_none()
         ) || matches!((self, part),
@@ -112,6 +190,8 @@ impl Row for Native {
             .collect::<Vec<_>>();
         match self {
             Self::Version(_) => exact.push((KeyKind::Band, "versions".into())),
+            Self::Lab(lab) => exact.push((KeyKind::Xref, lab_key(&lab.id).into())),
+            Self::Test(x) => exact.push((KeyKind::Xref, specimens_key(&x.id).into())),
             Self::Refused(r) if r.test_accession_ver.is_some() => {
                 exact.push((KeyKind::Band, "versions".into()));
             }
@@ -166,6 +246,8 @@ impl Native {
         match self {
             Self::Version(v) => Some(&v.test_accession_ver),
             Self::Relation(v) => Some(&v.id),
+            Self::Test(v) => Some(&v.id),
+            Self::Lab(_) => None,
             Self::Refused(v) => v
                 .accession
                 .as_ref()

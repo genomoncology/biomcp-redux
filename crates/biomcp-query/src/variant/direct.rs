@@ -23,19 +23,41 @@ pub(super) fn source(fetch: &biomcp_fetch::Fetch, query: &VariantGet) -> Option<
     {
         return Some(source);
     }
-    if *section == S::AlphaGenome && !fetch.has_key(biomcp_fetch::SecretName::AlphaGenomeApiKey) {
+    if *section == S::AlphaGenome
+        && (!fetch.has_key(biomcp_fetch::SecretName::AlphaGenomeApiKey)
+            || super::alphagenome::input_outside(query))
+    {
+        return Some(source);
+    }
+    if *section == S::Hotspots && super::scope::input_mitochondrial(query.input()) {
         return Some(source);
     }
     match (query.input().namespace(), section) {
+        (_, S::Population)
+            if super::population_scope::input_outside(query.input())
+                || super::population_identity::use_native_coordinate(fetch, query) =>
+        {
+            Some(source)
+        }
         (VariantNamespace::Ca, S::Civic | S::Erepo) | (VariantNamespace::ClinVar, S::Clinvar) => {
             Some(source)
         }
+        (VariantNamespace::CivicProfile, S::Civic) => Some(source),
         (VariantNamespace::Rs, S::Gwas) => Some(source),
         _ => None,
     }
 }
 /// Use the execution router before adding any identity-provider requirement.
 pub(crate) fn requirements(fetch: &biomcp_fetch::Fetch, query: &VariantGet) -> Vec<Source> {
+    if query.input().clinvar_archive_lookup() {
+        return std::iter::once(Source::ClinVar)
+            .chain(
+                super::sections::selected(query)
+                    .filter(|section| *section != VariantSection::Clinvar)
+                    .map(|section| super::sections::source(section).unwrap_or(Source::MyVariant)),
+            )
+            .collect();
+    }
     if let Some(source) = source(fetch, query) {
         return vec![source];
     }
@@ -54,33 +76,34 @@ pub(super) fn get(
     source: Source,
     mut deadline: Deadline<'_>,
 ) -> Outcome {
-    let requested = query.input().identity().cloned();
-    let mut candidates = vec![VariantHeader {
-        identity: Variant {
-            ids: Box::default(),
-            representations: Box::default(),
-            genes: Box::default(),
-        },
-        requested,
-        source,
-        record: biomcp_types::SourceRecord {
-            namespace: biodata::IdentifierNamespace::Unknown,
-            id: query.input().text().clone(),
-            url: None,
-        },
-        transcripts: Box::default(),
-        myvariant: None,
-        sections: None,
-        component_terms: Box::default(),
-    }];
-    let (sources, mut problems, local, incomplete) =
-        super::sections::apply(cx, query, &mut candidates, &mut deadline, None);
-    let status = status(&sources, incomplete);
+    let mut candidates = vec![candidate(query, source)];
+    let checked = (source == Source::Civic && !cx.fetch.disabled(source))
+        .then(|| super::civic::profile_check(cx, query, deadline))
+        .flatten();
+    let (sources, mut problems, local, incomplete) = match checked {
+        Some(super::civic::ProfileCheck::Refused(refused)) => return *refused,
+        Some(super::civic::ProfileCheck::Failed(found)) => {
+            super::sections::failed_civic(&mut candidates, *found)
+        }
+        None => super::sections::apply(cx, query, &mut candidates, &mut deadline, None),
+    };
+    if let Some(refused) = super::civic::mismatch(query, &candidates, &sources, None) {
+        return refused;
+    }
+    let (resolution, status) = if !incomplete && super::civic::absent_profile(query, &candidates) {
+        (
+            VariantResolution::Absent,
+            crate::status::item_status(false, false, false),
+        )
+    } else {
+        (VariantResolution::Unresolved, status(&sources, incomplete))
+    };
     let next = super::next(
         cx.fetch,
         query,
-        VariantResolution::Unresolved,
+        resolution,
         &candidates,
+        None,
         None,
         &mut problems,
     );
@@ -91,12 +114,13 @@ pub(super) fn get(
             body: super::reply(
                 query,
                 VariantCard {
-                    resolution: VariantResolution::Unresolved,
+                    resolution,
                     source,
                     candidates: candidates.into(),
                     rejection: None,
                 },
                 &sources,
+                None,
             ),
             page: None,
             sources: sources.clone(),
@@ -112,11 +136,37 @@ pub(super) fn get(
     )
 }
 
+pub(super) fn candidate(query: &VariantGet, source: Source) -> VariantHeader {
+    VariantHeader {
+        identity: Variant {
+            ids: Box::default(),
+            representations: Box::default(),
+            genes: Box::default(),
+        },
+        label: None,
+        requested: query.input().identity().cloned(),
+        source,
+        record: biomcp_types::SourceRecord {
+            namespace: biodata::IdentifierNamespace::Unknown,
+            id: query.input().text().clone(),
+            url: None,
+        },
+        transcripts: Box::default(),
+        myvariant: None,
+        sections: None,
+        component_terms: Box::default(),
+    }
+}
+
 fn status(sources: &[biomcp_types::SourceOutcome], incomplete: bool) -> biomcp_types::Status {
-    if sources.is_empty()
-        || sources
-            .iter()
-            .all(|s| s.state == biomcp_types::SourceState::Failed)
+    let civic_join_missing = sources.iter().any(|source| {
+        source.source == Source::Civic && source.reason == Some(biomcp_types::Reason::NoJoinId)
+    });
+    if !civic_join_missing
+        && (sources.is_empty()
+            || sources
+                .iter()
+                .all(|s| s.state == biomcp_types::SourceState::Failed))
     {
         crate::status::item_status(false, true, false)
     } else if sources.iter().any(|s| {

@@ -49,6 +49,12 @@ name = "zlib-rs"
 version = "=0.6.8"
 allow = ["Zlib"]
 
+# serde_json's preserve_order feature hashes its ordered maps with foldhash (0972).
+[[licenses.exceptions]]
+name = "foldhash"
+version = "=0.2.0"
+allow = ["Zlib"]
+
 # Approved bounded tensor decompression retains the upstream BSD terms.
 [[licenses.exceptions]]
 name = "zstd"
@@ -88,6 +94,17 @@ name = "unicode-properties"
 version = "=0.1.5"
 allow = ["MIT", "Apache-2.0", "Unicode-3.0"]
 
+# Test-only GFM reference renderer that proves source text renders inert (0925).
+[[licenses.exceptions]]
+name = "comrak"
+version = "=0.57.0"
+allow = ["BSD-2-Clause"]
+
+[[licenses.exceptions]]
+name = "finl_unicode"
+version = "=1.5.1"
+allow = ["MIT", "Apache-2.0", "Unicode-DFS-2016"]
+
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
@@ -98,4 +115,4 @@ unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 required-git-spec = "rev"
 # The dependency ratchet also checks these revisions; cargo-deny compares repository paths.
-allow-git = ["https://github.com/genomoncology/biodata?rev=8bcd2456cab32d04daaac5ea0a17ea4151d4224e"]
+allow-git = ["https://github.com/genomoncology/biodata?rev=d979c98e6fe1e0376033dea72ade249b7e1b5496"]

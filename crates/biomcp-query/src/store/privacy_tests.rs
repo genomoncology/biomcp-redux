@@ -1,6 +1,7 @@
 //! Security contract: licensed routes cannot yet reach query continuation stores from the CLI.
 use super::{EvidenceState, Store};
 use biomcp_fetch::{Fetch, FetchConfig, Mode, Secret, SecretName, Secrets};
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{ArticleItem, SourceOutcome};
 use std::{path::Path, time::Duration};
 
@@ -27,7 +28,7 @@ fn caller(path: &Path, key: Option<&str>, hosted: bool) -> Result<Fetch, biomcp_
 fn store(fetch: &Fetch) -> Result<Store<'_>, biomcp_fetch::CacheError> {
     Store::open(
         fetch.cache_access()?,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     )
 }
 fn source(private: bool) -> SourceOutcome {
@@ -46,6 +47,11 @@ fn item() -> ArticleItem {
         pmid: None,
         found_by: Default::default(),
         cited_by: None,
+        open_access: None,
+        open_access_source: None,
+        open_access_not_checked: false,
+        license_not_checked: false,
+        license: None,
         sentence: None,
         intents: None,
         influential: None,

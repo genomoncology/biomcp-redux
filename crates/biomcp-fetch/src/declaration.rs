@@ -20,9 +20,18 @@ pub struct SourceSpec {
     pub quota: &'static crate::Quota,
     /// Maximum duration of this source's leg.
     pub deadline: Duration,
+    /// Least whole-command budget a command calling this source gets; absent keeps the caller's.
+    /// A slow source sets this so its own deadline is not cut short by the shorter default budget.
+    pub command_budget: Option<Duration>,
 }
 
 impl SourceSpec {
+    /// The budget for a command that calls this source: the caller's, or this source's declared
+    /// minimum when that is larger. A caller's whole-call limit still caps the command's deadline.
+    pub fn budget_for(&self, caller: Duration) -> Duration {
+        self.command_budget
+            .map_or(caller, |least| caller.max(least))
+    }
     /// Declare a JSON GET endpoint belonging to this source.
     pub const fn get(&'static self, path: &'static str) -> Endpoint {
         Endpoint {
@@ -34,11 +43,14 @@ impl SourceSpec {
             identity_encoding: false,
             double_gzip: false,
             stall_limit: None,
+            wait_throttle: false,
+            throttle_retry: None,
             octet_stream: None,
             publisher: false,
             byte_limit: None,
             json_rejections: false,
             json_absence: false,
+            json_see_other: false,
             exact_count: false,
         }
     }
@@ -94,11 +106,14 @@ pub struct Endpoint {
     pub(crate) identity_encoding: bool,
     pub(crate) double_gzip: bool,
     pub(crate) stall_limit: Option<Duration>,
+    pub(crate) wait_throttle: bool,
+    pub(crate) throttle_retry: Option<Duration>,
     pub(crate) octet_stream: Option<&'static str>,
     pub(crate) publisher: bool,
     pub(crate) byte_limit: Option<u64>,
     pub(crate) json_rejections: bool,
     pub(crate) json_absence: bool,
+    pub(crate) json_see_other: bool,
     pub(crate) exact_count: bool,
 }
 
@@ -224,6 +239,11 @@ impl Endpoint {
         self.json_rejections = true;
         self
     }
+    /// Decode a typed JSON HTTP 303 body without following the Location header.
+    pub const fn json_see_other(mut self) -> Self {
+        self.json_see_other = true;
+        self
+    }
     /// Declare a bounded opaque binary reply independently of JSON/XML limits.
     pub const fn bytes(mut self, max_bytes: u64) -> Self {
         self.byte_limit = Some(max_bytes);
@@ -252,6 +272,19 @@ impl Endpoint {
     /// Send one more request when a first try is unfinished after `limit`, keeping the first open; the first finished reply wins.
     pub const fn stall_retry(mut self, limit: Duration) -> Self {
         self.stall_limit = Some(limit);
+        self
+    }
+    /// Retry a 429 reply that names its retry time for as long as the budget allows, rather than
+    /// a fixed number of attempts: a source shares its keyless limit with every client on the IP.
+    pub const fn wait_throttle(mut self) -> Self {
+        self.wait_throttle = true;
+        self
+    }
+    /// Send a 429-refused request once more, even a POST, after the reply's retry time or `wait`
+    /// when it names none, and report that time if the second is refused too. A 429 is refused
+    /// unread, so the second request repeats nothing. The source's own spacing sets `wait`.
+    pub const fn throttle_retry(mut self, wait: Duration) -> Self {
+        self.throttle_retry = Some(wait);
         self
     }
     /// Attempt this endpoint once, without retries for status or transport failures.

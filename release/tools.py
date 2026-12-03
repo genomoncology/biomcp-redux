@@ -7,6 +7,11 @@ import shutil
 import subprocess
 import tempfile
 
+if __package__:
+    from .test_wait import machine_wait
+else:
+    from test_wait import machine_wait
+
 
 def declared(root):
     protocol = (root / "crates/biomcp/src/mcp/protocol.rs").read_text()
@@ -34,6 +39,22 @@ def check(root):
         raise ValueError("desktop manifest tools differ from server source declarations")
 
 
+def check_read_only(root, tools):
+    def claims_read_only(description):
+        return re.search(r"\bread[-\s]?only\b", description, re.IGNORECASE)
+
+    writes = {name for name, tool in tools.items()
+              if tool["annotations"]["readOnlyHint"] is False}
+    manifest = json.loads((root / "manifest.json").read_text())
+    server = json.loads((root / "server.json").read_text())
+    for filename, package in (("manifest.json", manifest), ("server.json", server)):
+        if writes and claims_read_only(package["description"]):
+            raise ValueError(f"{filename}: read-only description conflicts with tools {sorted(writes)}")
+    for tool in manifest["tools"]:
+        if tool["name"] in writes and claims_read_only(tool["description"]):
+            raise ValueError(f"manifest.json: read-only description conflicts with tool {tool['name']}")
+
+
 def candidate(binary):
     # Reuse the installed gate's isolated environment; tools/list makes no source calls.
     if __package__:
@@ -47,7 +68,7 @@ def candidate(binary):
     ]
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory).resolve()
-        result = subprocess.run([str(binary.resolve()), "serve"], input="".join(json.dumps(frame) + "\n" for frame in frames), cwd=root, env=environment(root), capture_output=True, text=True, timeout=60, check=True)
+        result = subprocess.run([str(binary.resolve()), "serve"], input="".join(json.dumps(frame) + "\n" for frame in frames), cwd=root, env=environment(root), capture_output=True, text=True, timeout=machine_wait(60), check=True)
     replies = [json.loads(line) for line in result.stdout.splitlines()]
     if result.stderr or len(replies) != 2 or [reply.get("id") for reply in replies] != [1, 2]:
         raise ValueError("candidate tool discovery failed")
@@ -62,7 +83,7 @@ def skill_guide(binary, output):
         from smoke import environment
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory).resolve()
-        subprocess.run([str(binary.resolve()), "skill", "install", "guide"], cwd=root, env=environment(root), stdin=subprocess.DEVNULL, capture_output=True, timeout=60, check=True)
+        subprocess.run([str(binary.resolve()), "skill", "install", "guide"], cwd=root, env=environment(root), stdin=subprocess.DEVNULL, capture_output=True, timeout=machine_wait(60), check=True)
         shutil.copy2(root / "guide/skills/biomcp/SKILL.md", output / "SKILL.md")
 
 

@@ -15,6 +15,10 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "Count TLS configuration builds on one isolated test thread",
     ),
     (
+        "crates/biomcp/src/mcp/hosted_tests.rs",
+        "Count excluded-source computations per hosted help page on one isolated test thread",
+    ),
+    (
         "crates/biomcp/src/mcp/http/admission.rs",
         "Bound HTTP framing readers separately from active requests with owned atomic permits",
     ),
@@ -87,6 +91,26 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "Join scoped source jobs before returning the command result",
     ),
     (
+        "crates/biomcp-query/src/drug/aliases.rs",
+        "Time nested drug commands on the shared clock they charge (1038)",
+    ),
+    (
+        "crates/biomcp-query/src/drug/markets.rs",
+        "Time nested drug commands on the shared clock they charge (1038)",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolve/named.rs",
+        "Time nested drug commands on the shared clock they charge (1038)",
+    ),
+    (
+        "crates/biomcp-query/src/drug/label_application.rs",
+        "Time nested drug commands on the shared clock they charge (1038)",
+    ),
+    (
+        "crates/biomcp-query/src/drug/search_names.rs",
+        "Time nested drug commands on the shared clock they charge (1038)",
+    ),
+    (
         "crates/biomcp-fetch/src/batch.rs",
         "Own bounded scoped callback threads and join their clocks before returning",
     ),
@@ -152,7 +176,7 @@ fn fail(path: &str, rule: &str) -> Check {
     Err(format!("{path}: {rule}").into())
 }
 
-fn attributes(root: &Path, path: &str, tokens: &[String]) -> Check {
+fn attributes(path: &str, tokens: &[String]) -> Check {
     for (i, token) in tokens.iter().enumerate() {
         if token != "#" {
             continue;
@@ -186,9 +210,7 @@ fn attributes(root: &Path, path: &str, tokens: &[String]) -> Check {
         {
             return fail(path, "dead_code and unused_imports suppressions forbidden");
         }
-        if suppression
-            && (!EXCEPTIONS.iter().any(|(file, _)| *file == path) || !attribute.contains(&"reason"))
-        {
+        if suppression && !reasoned_suppression(path, &attribute, tail) {
             return fail(path, "lint exception requires listed location and reason");
         }
         if path == GENERATED_PROTO && suppression {
@@ -224,15 +246,34 @@ fn attributes(root: &Path, path: &str, tokens: &[String]) -> Check {
                 );
             }
         }
-        if path.starts_with("crates/biomcp-adapters/src/")
-            && let Some(site) = adapter_values::attribute_site(tokens, i)
-            && !adapter_values::private_refusal::allowed(root, path, tokens, i)
-            && !adapter_values::pending(path, &site, 1)?
-        {
-            return fail(path, "raw serde default or deny_unknown_fields forbidden");
-        }
     }
     Ok(())
+}
+
+fn reasoned_suppression(path: &str, attribute: &[&str], tail: &[String]) -> bool {
+    if path != "crates/biomcp-fetch/src/bundle/first.rs" {
+        return EXCEPTIONS.iter().any(|(file, _)| *file == path) && attribute.contains(&"reason");
+    }
+    // Only Size may use Cell to keep the response length when the synchronous fetch fails.
+    matches!(
+        attribute,
+        [
+            "[",
+            "expect",
+            "(",
+            "clippy",
+            ":",
+            ":",
+            "disallowed_types",
+            ",",
+            "reason",
+            "=",
+            _,
+            ")"
+        ]
+    ) && tail
+        .get(attribute.len() + 1..attribute.len() + 8)
+        .is_some_and(|item| item == ["pub", "(", "super", ")", "struct", "Size", "("])
 }
 
 fn references(

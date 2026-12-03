@@ -55,8 +55,8 @@ fn explicit_sources_and_section_ownership_are_checked_before_io()
     ] {
         assert!(serde_json::from_value::<PgxGet>(value).is_err());
     }
-    let a: ClinPgxAccession = "PA166134421".parse()?;
-    assert_eq!(a.to_string(), "PA166134421");
+    let a: ClinPgxAccession = "PA900000001".parse()?;
+    assert_eq!(a.to_string(), "PA900000001");
     assert_ne!(
         std::any::TypeId::of::<ClinPgxAccession>(),
         std::any::TypeId::of::<biodata::PaId>()
@@ -65,9 +65,9 @@ fn explicit_sources_and_section_ownership_are_checked_before_io()
         "PA",
         "PA0",
         "PA-1",
-        "pa166134421",
-        " PA166134421",
-        "clinpgx:PA166134421",
+        "pa900000001",
+        " PA900000001",
+        "clinpgx:PA900000001",
     ] {
         assert!(invalid.parse::<ClinPgxAccession>().is_err());
     }
@@ -393,7 +393,7 @@ fn card_section_actions_recheck_source_context_and_keep_the_declared_gene()
     );
     assert!(card.at_section_offset(1).is_err());
     for v in [
-        json!({"gene":"DPYD","source":"cpic","limit":51}),
+        json!({"gene":"DPYD","source":"cpic","limit":101}),
         json!({"gene":"DPYD","source":"cpic","limit":null}),
         json!({"gene":"DPYD","source":"cpic","offset":-1}),
     ] {
@@ -405,5 +405,28 @@ fn card_section_actions_recheck_source_context_and_keep_the_declared_gene()
         )
         .is_err()
     );
+    Ok(())
+}
+#[test]
+fn pgx_pages_state_their_total_before_their_rows() -> Result<(), Box<dyn std::error::Error>> {
+    // 0937: an agent reading only the start of a long reply must see that the rows are one page.
+    let page: biomcp_types::PgxRecommendations = serde_json::from_value(json!(
+        {"representation":"view","header":{"gene":"TPMT","source":"cpic"},"items":[recommendation()],
+        "page":{"offset":0,"returned":1,"total":2,"total_kind":"source"}}
+    ))?;
+    let search: biomcp_types::PgxPage = serde_json::from_value(json!(
+        {"header":{"gene":"TPMT","source":"cpic"},"items":[{"pairid":{"namespace":"CPIC","id":3},"drugid":"RxNorm:10324",
+        "drugname":"synthetic","genesymbol":"TPMT","cpiclevel":"B/C","clinpgxlevel":"synthetic","usedforrecommendation":"No","provisional":false}],
+        "page":{"offset":0,"returned":1,"total":2,"total_kind":"source"}}
+    ))?;
+    for text in [
+        serde_json::to_string(&page)?,
+        serde_json::to_string(&search)?,
+    ] {
+        assert!(
+            text.find("\"page\"").ok_or("page")? < text.find("\"items\"").ok_or("items")?,
+            "page follows the rows: {text}"
+        );
+    }
     Ok(())
 }

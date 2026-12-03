@@ -1,4 +1,4 @@
-//! Source-scoped openFDA label identities, name discovery and literal indication search.
+//! Source-scoped openFDA label identities, name discovery and literal label-field search.
 use biomcp_fetch::{SourceSpec, Terms};
 use biomcp_types::Source;
 use std::time::Duration;
@@ -16,19 +16,36 @@ pub static SPEC: SourceSpec = SourceSpec {
     quota: &crate::quotas::OPENFDA,
     key: crate::openfda_key::OPTIONAL,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 mod admit;
+mod excerpt_text;
+mod excerpts;
 mod map;
 mod page;
 mod raw;
+mod sentence;
+mod subsection;
+mod text_name;
 mod wire;
 use biodata::{DrugId, Text};
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, ReplyMetadata, RequestError};
 /// Exact native headings supported by the label surface.
 pub use biomcp_types::OPENFDA_LABEL_HEADINGS as HEADINGS;
-pub use map::Record;
+pub use map::{LabelChoice, LabelHolder, Record};
+pub use page::SubsectionPage;
 use raw::Record as RawRecord;
-const LABEL: Endpoint = SPEC.get("").fresh(Freshness::Days(1)).json_absence();
+/// Name lookups read 50 whole labels per page, and openFDA cannot return fewer fields.
+/// Live pages of 2026-11-12 reach 8.7 MiB for metformin, 10.4 MiB for rosuvastatin and
+/// 15.0 MiB for quetiapine, and one label reaches 574 KiB (aripiprazole), so 50 such labels
+/// fit in 28 MiB. Halving the page still left quetiapine at 7.5 MiB under the former 8 MiB
+/// body bound and doubled the requests. A larger page still fails as too-large, never trimmed.
+const PAGE_BYTES: u64 = 32 * 1024 * 1024;
+const LABEL: Endpoint = SPEC
+    .get("")
+    .fresh(Freshness::Days(1))
+    .bytes(PAGE_BYTES)
+    .json_absence();
 /// A source candidate page, preserving native order and source total.
 #[derive(Debug)]
 pub struct Page {
@@ -39,38 +56,26 @@ pub struct Page {
     /// This reply's actual original retrieval metadata.
     pub metadata: ReplyMetadata,
 }
-fn literal(value: &str) -> String {
-    format!("\"{}\"", value.replace('\\', "\\\\").replace('"', "\\\""))
-}
+use biomcp_types::openfda_phrase as literal;
 mod search;
-pub use search::{NameTier, Search, search, search_expanded, search_indication, search_names};
-fn normalize_name(value: &str) -> String {
-    value
-        .chars()
-        .filter(|c| !c.is_whitespace())
-        .flat_map(char::to_lowercase)
-        .collect()
-}
+pub use search::{
+    NameGroup, NameStep, Search, scope, search, search_expanded, search_names, search_product,
+    search_scoped,
+};
 impl RawRecord {
-    /// Compare complete publisher values after the established case and spacing normalization.
+    /// Compare complete publisher names under the one drug name identity rule.
     pub(super) fn name_match(&self, input: &Text) -> Option<biomcp_types::DrugNameMatch> {
-        let input = normalize_name(input.as_str());
         let matches = |names: &Option<Vec<crate::native_text::NativeText>>| {
             names
                 .iter()
                 .flatten()
-                .any(|name| normalize_name(name.as_str()) == input)
+                .any(|name| DrugNameMatch::same_identity(name.as_str(), input.as_str()))
         };
         use biomcp_types::DrugNameMatch;
-        match (
+        DrugNameMatch::from_fields(
             matches(&self.openfda.brand_name),
             matches(&self.openfda.generic_name),
-        ) {
-            (true, true) => Some(DrugNameMatch::Both),
-            (true, false) => Some(DrugNameMatch::Brand),
-            (false, true) => Some(DrugNameMatch::Generic),
-            (false, false) => None,
-        }
+        )
     }
 }
 /// Read only the explicitly selected SPL set, refusing a mismatched returned set before caching.

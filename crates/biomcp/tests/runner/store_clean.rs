@@ -1,5 +1,5 @@
 //! Cleanup is exercised through the isolated real command and shared SQLite file.
-use super::launch::Environment;
+use super::{key_registration::invoke, launch::Environment};
 use crate::runner::transcript::trial as transcript_trial;
 use libtest_mimic::Trial;
 use rusqlite::{Connection, params};
@@ -9,8 +9,15 @@ type Check<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
 pub(super) fn trials() -> Vec<Trial> {
     vec![
+        transcript_trial(
+            "store-clean/rebuilds-outdated-owners-before-answering",
+            || rebuild().map_err(|e| e.to_string().into()),
+        ),
         transcript_trial("store-clean/expired-owned-state", || {
             clean().map_err(|e| e.to_string().into())
+        }),
+        transcript_trial("store-clean/damaged-active-cache", || {
+            damaged().map_err(|e| e.to_string().into())
         }),
         transcript_trial("store-clean/publish-preserves-live-reader", || {
             publish().map_err(|e| e.to_string().into())
@@ -37,6 +44,126 @@ fn active(env: &Environment) -> PathBuf {
         biomcp_fetch::CACHE_NAMESPACE_VERSION,
         biomcp_query::store::CACHE_NAMESPACE_VERSION
     ))
+}
+fn rebuild() -> Check {
+    let env = Environment::new()?;
+    let replay = super::launch::fixtures().join("replies/article/search/synthetic-small");
+    let case = env.root().join("upgrade-cache");
+    let replay = replay.to_str().ok_or("non-text fixture path")?;
+    let case_path = case.to_str().ok_or("non-text cache path")?;
+    let args = [
+        "search",
+        "article",
+        "AKT1 E17K",
+        "--limit",
+        "2",
+        "--replay",
+        replay,
+        "--case-cache",
+        case_path,
+    ];
+    let first = run(&env, &args)?;
+    let pool = first
+        .pointer("/page/pool/id")
+        .ok_or("missing original pool")?;
+    let cx = Connection::open(case.join(biomcp_fetch::ReplayCache::DATABASE_FILE))?;
+    cx.execute_batch(
+        "ALTER TABLE reply DROP COLUMN pagination;
+         ALTER TABLE reply DROP COLUMN content_range;
+         UPDATE meta SET version=1 WHERE owner='biomcp-fetch';
+         UPDATE meta SET version=4 WHERE owner='biomcp-query';
+         INSERT INTO reply(key,source,url,status,body,fetched_at,fresh_until)
+             VALUES (x'01','pubmed','https://example.test/old',200,x'7b7d',0,9223372036854775807);
+         CREATE TABLE foreign_state(value TEXT);
+         INSERT INTO foreign_state VALUES ('keep');
+         INSERT INTO meta VALUES ('foreign-owner',77);",
+    )?;
+
+    let output = env
+        .command(env!("CARGO_BIN_EXE_biomcp"), &args.map(str::to_owned))
+        .output()?;
+    let reply: Value = serde_json::from_slice(&output.stdout)?;
+    let notice = String::from_utf8(output.stderr)?;
+    if !output.status.success()
+        || reply.get("status") != Some(&json!("complete"))
+        || reply.pointer("/result/items") != first.pointer("/result/items")
+        || !notice.contains("cleared outdated biomcp-fetch cache tables")
+        || !notice.contains("cleared outdated biomcp-query cache tables")
+    {
+        return Err(
+            format!("expected a rebuilt cache and a replay answer: {notice}{reply}").into(),
+        );
+    }
+    if reply.pointer("/page/pool/id").is_none_or(|id| id == pool)
+        || count(&cx, "foreign_state")? != 1
+        || cx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM reply WHERE key=x'01')",
+            [],
+            |row| row.get::<_, bool>(0),
+        )?
+    {
+        return Err("rebuild retained obsolete data or removed foreign data".into());
+    }
+    let id = reply
+        .pointer("/page/pool/id")
+        .and_then(Value::as_str)
+        .ok_or("missing rebuilt pool")?;
+    let mut page = args.to_vec();
+    page.extend(["--pool", id]);
+    let current = env
+        .command(
+            env!("CARGO_BIN_EXE_biomcp"),
+            &page.into_iter().map(str::to_owned).collect::<Vec<_>>(),
+        )
+        .output()?;
+    let current_reply: Value = serde_json::from_slice(&current.stdout)?;
+    if !current.status.success()
+        || !current.stderr.is_empty()
+        || current_reply.pointer("/page/pool/id") != Some(&json!(id))
+    {
+        return Err("the current store did not reuse its pool without a rebuild notice".into());
+    }
+    Ok(())
+}
+
+fn damaged() -> Check {
+    let env = Environment::new()?;
+    let path = active(&env);
+    let directory = path.parent().ok_or("missing cache directory")?;
+    std::fs::create_dir_all(directory)?;
+    let bytes = b"deliberately damaged cache file";
+    std::fs::write(&path, bytes)?;
+    let old = directory.join("cache-1-2.sqlite");
+    Connection::open(&old)?.execute_batch(
+        "CREATE TABLE meta(owner TEXT,version INTEGER);
+         INSERT INTO meta VALUES ('biomcp-query',4);
+         CREATE TABLE pool(id TEXT);",
+    )?;
+
+    let error = invoke(&env, &["--offline", "health"], "", 5)?;
+    if error.get("cache_path").and_then(Value::as_str) != path.to_str()
+        || !error
+            .pointer("/error/message")
+            .and_then(Value::as_str)
+            .is_some_and(|message| message.contains("move the file"))
+    {
+        return Err(format!("cache error omitted the path or remedy: {error}").into());
+    }
+    let result = invoke(&env, &["store", "clean"], "", 0)?;
+    if result.pointer("/result/files").and_then(Value::as_u64) != Some(1)
+        || result
+            .pointer("/result/skipped_cache")
+            .and_then(Value::as_str)
+            != path.to_str()
+        || old.exists()
+        || std::fs::read(path)? != bytes
+    {
+        return Err(format!(
+            "cleanup did not skip the damaged file and remove the obsolete file: {result}"
+        )
+        .into());
+    }
+    Ok(())
 }
 fn seed(cx: &Connection) -> Check {
     cx.execute_batch(

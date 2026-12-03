@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 URL = 'https://civicdb.org/api/graphql'
 COMMON = 'id status significance disease{name doid} therapies{id name} therapyInteractionType'
 EVIDENCE = 'evidenceType evidenceLevel evidenceDirection source{citationId sourceType}'
-MEMBERS = 'molecularProfile{id name rawName link isComplex variants{id name link feature{id name} ... on GeneVariant{alleleRegistryId hgvsDescriptions coordinates{referenceBuild}}}}'
+MEMBERS = 'molecularProfile{id name rawName link isComplex variants{id name link feature{id name featureType featureInstance{... on Factor{ncitId}}} ... on RegionVariant{iscnName} ... on GeneVariant{alleleRegistryId hgvsDescriptions coordinates{referenceBuild}}}}'
 
 
 def record(case, request, data):
@@ -66,8 +66,19 @@ def main():
     put('B', 2, 'B1', [row(5, 'B')], 2)
     put('C', 2, None, [row(6, 'C', 'SUBMITTED')], 1, status='SUBMITTED')
     put(None, 2, None, [row(7, 'D', 'REJECTED')], 1, status='REJECTED')
-    record('drug/civic-evidence-streams', drug_request(count=2),
-           {'data': {'therapy': therapy, 'evidenceItems': connection([row(1), row(2)], 5, 'plain2')}})
+    put('A', 200, None, [row(8)], 1)
+    no_direction = row(9)
+    no_direction['evidenceDirection'] = 'NA'
+    put('A', 3, None, [no_direction], 1)
+    folder = ROOT / 'tests/replies/drug/civic-assertion-status/civic'
+    assertion = json.loads(next(p for p in folder.glob('0929*.json')).read_text())
+    query = ('query($id:Int!,$after:String){therapy(id:$id){id name link} '
+             'assertions(therapyId:$id,molecularProfileId:5117,status:SUBMITTED,first:200,after:$after)'
+             '{totalCount pageInfo{hasNextPage endCursor} nodes{' + COMMON
+             + ' assertionType assertionDirection ampLevel variantOrigin ' + MEMBERS + '}}}')
+    record('drug/civic-assertion-status', {'query': query, 'variables': {'id': 138, 'after': None}},
+           assertion['exchanges'][0]['body']['value'])
+
 
 
 if __name__ == '__main__':

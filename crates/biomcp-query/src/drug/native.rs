@@ -43,6 +43,9 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     let error = result.as_ref().err().copied();
     if let Ok(window) = result {
         out.include_refusals(window.refusals());
+        if window.is_short() {
+            status::unread(&mut out, biodata::text!("/page"), query.source().source());
+        }
         let next_offset = window.next_offset().filter(|_| window.total().is_some());
         let page = DrugPage {
             total: window.total(),
@@ -80,7 +83,7 @@ pub(super) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
         }
         out.body = page.with_query(query.clone());
     }
-    let remaining = leg.remaining();
+    let remaining = leg.command_remaining();
     finish(&mut out, leg, query.source().source(), error);
     status::search(&mut out);
     command.finish(remaining);
@@ -124,14 +127,14 @@ fn search_page(
             query.limit(),
         )?;
         problems.extend(opentargets::version(leg));
-        let skipped = (query.offset() % query.limit()) as usize;
-        let received = page.received().saturating_sub(skipped) as u32;
-        let mapped = opentargets::search_headers(page, skipped);
+        let skipped = query.offset() % query.limit();
+        let received = page.received().saturating_sub(skipped as usize) as u32;
+        let mapped = opentargets::search_headers(page, skipped as usize);
         problems.extend(mapped.problems);
         Ok(NativeWindow::new(
             mapped.value.items.into_vec(),
             query.offset(),
-            query.limit(),
+            query.limit() - skipped,
             mapped.value.total,
             received,
             mapped.refusals,
@@ -145,6 +148,7 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
         [DrugSection::Indications] => {
             biomcp_types::DrugIndications::into_reply(query.clone(), None)
         }
+        [DrugSection::Regulatory] => biomcp_types::DrugRegulatory::into_reply(query.clone(), None),
         [DrugSection::Xrefs] => biomcp_types::DrugXrefs::into_reply(query.clone(), None),
         _ => biomcp_types::DrugCard::into_reply(query.clone(), None),
     });
@@ -163,11 +167,11 @@ pub(super) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     if error.is_some() {
         crate::status::item(&mut out, false, true, false);
     }
-    let remaining = leg.remaining();
+    let remaining = leg.command_remaining();
     finish(&mut out, leg, query.source().source(), error);
     if error.is_none()
         && query.source() == DrugSource::Opentargets
-        && query.sections() == [DrugSection::Indications]
+        && query.sections() == [DrugSection::Regulatory]
     {
         regulatory_context::attach(cx, query, deadline, &mut out);
     }
@@ -180,6 +184,9 @@ fn finish(out: &mut Outcome, leg: Leg<'_>, source: Source, error: Option<Request
     if let Some(page) = &out.page {
         outcome.count = Some(page.total);
         outcome.retrieved_count = Some(page.returned);
+    }
+    if source == Source::Opentargets {
+        outcome.guide(crate::route_scope::OPEN_TARGETS);
     }
     out.sources.push(outcome);
     if out.status() == Status::Complete {

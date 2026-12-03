@@ -16,11 +16,15 @@
         "--condition",
         "gastrointestinal stromal tumor",
         "--limit",
-        "100"
+        "100",
+        "--exact-term"
       ],
       "expect": {
         "/status": "complete",
         "/page/total": 0,
+        "/sources/1/notices/*/message": {
+          "includes": "ClinicalTrials.gov general text (query.term=\"L576P AND KIT\"). The total counts this search's matches. Use --acronym or --official-title to search those fields."
+        },
         "/next": [
           {
             "kind": "disambiguate",
@@ -29,6 +33,7 @@
               "trial",
               "--condition",
               "gastrointestinal stromal tumor",
+              "--exact-term",
               "--gene",
               "KIT",
               "--limit",
@@ -44,6 +49,7 @@
               "gastrointestinal stromal tumor",
               "--criteria",
               "KIT",
+              "--exact-term",
               "--limit",
               "100",
               "--variant",
@@ -178,7 +184,7 @@
               "search",
               "trial",
               "--condition",
-              "gastrointestinal stromal tumor",
+              "Gastrointestinal Stromal Tumor",
               "--exact-condition",
               "--gene",
               "KIT",

@@ -1,13 +1,13 @@
 //! Source-scoped row collections; local windows retain exact native totals.
 use super::{Records, SPEC};
 use crate::{mapped::Problems, raw::Field};
-use biodata::{NcbiGeneId, StudyId, StudyProfileId, Text};
+use biodata::{NcbiGeneId, StudyId, StudyProfileId, StudySampleListId, Text};
 use biomcp_fetch::{Arg, BadReply, Freshness, Input, Leg, PathSegment, Read, Reply, RequestError};
 use biomcp_types::{Source, StudyGet, StudyMutation, StudySample};
 use serde::{Deserialize, Serialize};
 
 const MAX_ROWS: u64 = 10_000_000; // cBioPortal's documented maximum page size.
-const MAX_BYTES: u64 = 16 * 1024 * 1024;
+pub(super) const MAX_BYTES: u64 = 16 * 1024 * 1024;
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Sample {
@@ -34,20 +34,10 @@ struct Gene {
     entrez_gene_id: u32,
     hugo_gene_symbol: Text,
 }
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Profile {
-    study_id: StudyId,
-    molecular_profile_id: StudyProfileId,
-    molecular_alteration_type: Text,
-}
-#[derive(Deserialize)]
-#[serde(transparent)]
-struct Profiles(Vec<Profile>);
 macro_rules! reply {
     ($($t:ty),+) => {$(impl Reply for $t { fn check(&self) -> Result<(), BadReply> { Ok(()) } })+};
 }
-reply!(Samples, Mutations, Gene, Profiles);
+reply!(Samples, Mutations, Gene);
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -56,7 +46,10 @@ struct MutationFilter<'a> {
     sample_list_id: &'a biodata::StudySampleListId,
 }
 
-fn endpoint(path: &'static str, segments: &[&str]) -> Result<biomcp_fetch::Endpoint, RequestError> {
+pub(super) fn endpoint(
+    path: &'static str,
+    segments: &[&str],
+) -> Result<biomcp_fetch::Endpoint, RequestError> {
     let segments = segments
         .iter()
         .map(|v| PathSegment::new(v))
@@ -67,7 +60,7 @@ fn endpoint(path: &'static str, segments: &[&str]) -> Result<biomcp_fetch::Endpo
         .fresh(Freshness::Days(1))
         .bytes(MAX_BYTES))
 }
-fn problems(id: &StudyId) -> Problems {
+pub(super) fn problems(id: &StudyId) -> Problems {
     Problems {
         source: Source::Cbioportal,
         record: crate::mapped::record(id),
@@ -94,7 +87,7 @@ fn samples_all(
                     Err(BadReply)
                 }
             })
-            .cache_if(&|v| v.0.iter().all(|r| r.value.as_ref().is_some())),
+            .cache_if(&|v| super::super::scope::page_identities_admitted(&v.0)),
     )?;
     Ok((received.value, received.meta))
 }
@@ -130,7 +123,15 @@ pub fn samples(leg: &Leg<'_>, q: &StudyGet) -> Result<Records<StudySample>, Requ
 pub fn mutations(
     leg: &Leg<'_>,
     q: &StudyGet,
-) -> Result<(Records<StudyMutation>, StudyProfileId, NcbiGeneId), RequestError> {
+) -> Result<
+    (
+        Records<StudyMutation>,
+        StudyProfileId,
+        NcbiGeneId,
+        StudySampleListId,
+    ),
+    RequestError,
+> {
     let gene = gene(leg, q)?;
     let profile = profile(leg, q)?;
     let (sample_list_id, list_problems) = sample_list(leg, q.id())?;
@@ -172,7 +173,7 @@ pub fn mutations(
                     Err(BadReply)
                 }
             })
-            .cache_if(&|v| v.0.iter().all(|r| r.value.as_ref().is_some())),
+            .cache_if(&|v| super::super::scope::page_identities_admitted(&v.0)),
     )?;
     let mut problems = problems(q.id());
     problems.list.extend(list_problems);
@@ -201,10 +202,11 @@ pub fn mutations(
         },
         profile,
         gene,
+        sample_list_id,
     ))
 }
 
-fn gene(leg: &Leg<'_>, q: &StudyGet) -> Result<NcbiGeneId, RequestError> {
+pub(super) fn gene(leg: &Leg<'_>, q: &StudyGet) -> Result<NcbiGeneId, RequestError> {
     let selector = q
         .gene()
         .ok_or_else(|| biomcp_fetch::bad_reply(Source::Cbioportal, None))?;
@@ -228,39 +230,9 @@ fn gene(leg: &Leg<'_>, q: &StudyGet) -> Result<NcbiGeneId, RequestError> {
         .map_err(|_| biomcp_fetch::bad_reply(Source::Cbioportal, None))
 }
 fn profile(leg: &Leg<'_>, q: &StudyGet) -> Result<StudyProfileId, RequestError> {
-    let profiles = leg
-        .call(
-            &endpoint("/studies", &[q.id().as_str(), "molecular-profiles"])?,
-            Input::Params(&[("projection", Arg::Text("SUMMARY"))]),
-            Read::<Profiles>::json().check(&|p| {
-                if p.0.iter().all(|p| p.study_id == *q.id()) {
-                    Ok(())
-                } else {
-                    Err(BadReply)
-                }
-            }),
-        )?
-        .value;
-    let profile = profiles
-        .0
-        .into_iter()
-        .find(|p| {
-            p.molecular_alteration_type.as_str() == "MUTATION_EXTENDED"
-                && q.molecular_profile()
-                    .is_none_or(|id| *id == p.molecular_profile_id)
-        })
-        .ok_or(biomcp_fetch::SourceError {
-            source: Source::Cbioportal,
-            reason: biomcp_types::Reason::Unavailable,
-            status: None,
-            tls_cause: None,
-            retry_after: None,
-        })?
-        .molecular_profile_id;
-    Ok(profile)
+    super::profiles::selected(super::profiles::mutation_profiles(leg, q)?, q)
 }
-
-fn acquired(time: Option<i64>) -> Result<Option<u64>, RequestError> {
+pub(super) fn acquired(time: Option<i64>) -> Result<Option<u64>, RequestError> {
     time.map(u64::try_from)
         .transpose()
         .map_err(|_| biomcp_fetch::bad_reply(Source::Cbioportal, None))

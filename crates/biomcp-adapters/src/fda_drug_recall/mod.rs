@@ -2,9 +2,11 @@
 use biomcp_fetch::{Input, Read};
 mod map;
 mod raw;
+use crate::raw::Field;
 use biodata::{DrugRecallNumber, Text};
-use biomcp_fetch::{Arg, BadReply, Freshness, Leg, RequestError, SourceSpec, Terms};
-use biomcp_types::{DrugRecallCard, DrugRecallHeader, DrugSearch, Problem, Source, Use};
+use biomcp_fetch::{Arg, BadReply, Freshness, Leg, RequestError, SourceSpec};
+use biomcp_types::{DrugRecallCard, DrugRecallHeader, DrugSearch, Problem, Source};
+pub(crate) use map::date;
 use std::time::Duration;
 /// Shared openFDA admission policy for recall and its exact enforcement lookup.
 pub static SPEC: SourceSpec = SourceSpec {
@@ -12,14 +14,11 @@ pub static SPEC: SourceSpec = SourceSpec {
     user_agent: None,
     source: Source::FdaDrugRecall,
     base: "https://api.fda.gov",
-    terms: Terms {
-        name: "openFDA terms and license; third-party exceptions",
-        url: "https://open.fda.gov/terms/",
-        usage: Use::Open,
-    },
+    terms: crate::openfda::TERMS,
     quota: &crate::quotas::OPENFDA,
     key: crate::openfda_key::OPTIONAL,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 /// One bounded native recall-record page.
 #[derive(Debug)]
@@ -28,20 +27,37 @@ pub struct Page {
     pub items: Box<[DrugRecallHeader]>,
     /// Native count of recall records.
     pub total: u64,
-    /// Rejected optional values with record provenance.
+    /// Rejected optional values with record provenance, and one problem per declined record.
     pub problems: Vec<Problem>,
+    /// Whether a native record was declined, such as one without a recall number.
+    pub refusals: crate::Refusal,
+    /// Native records on the page, declined ones included; the next page starts after them.
+    pub consumed: u32,
 }
 fn literal(value: &Text) -> String {
-    format!(
-        "\"{}\"",
-        value.as_str().replace('\\', "\\\\").replace('"', "\\\"")
-    )
+    biomcp_types::openfda_phrase(value.as_str())
 }
-fn expression(q: &DrugSearch) -> String {
+/// BioMCP's own bound on one native recall request, so a name group stays one request.
+const NAME_QUERY_MAX_BYTES: usize = 4096;
+
+/// Whether one request can carry this name group with the search's other filters.
+pub fn names_fit(q: &DrugSearch, names: &[Text]) -> bool {
+    expression(q, names).len() <= NAME_QUERY_MAX_BYTES
+}
+
+/// The native selector: each name in the product description or harmonized names, with the
+/// other filters. One name gives the typed name's own selector.
+fn expression(q: &DrugSearch, names: &[Text]) -> String {
     let mut terms = Vec::new();
-    if let Some(v) = q.query() {
-        let name = literal(v);
-        terms.push(format!("(product_description:{name} OR openfda.brand_name:{name} OR openfda.generic_name:{name})"));
+    if !names.is_empty() {
+        let names: Vec<_> = names
+            .iter()
+            .map(|name| {
+                let name = literal(name);
+                format!("product_description:{name} OR openfda.brand_name:{name} OR openfda.generic_name:{name}")
+            })
+            .collect();
+        terms.push(format!("({})", names.join(" OR ")));
     }
     for (field, value) in [
         ("recalling_firm", q.firm()),
@@ -65,7 +81,14 @@ fn expression(q: &DrugSearch) -> String {
 }
 /// Search one bounded source-ordered native page.
 pub fn search(leg: &Leg<'_>, q: &DrugSearch) -> Result<Page, RequestError> {
-    let selector = expression(q);
+    let names: Vec<Text> = q.query().cloned().into_iter().collect();
+    search_names(leg, q, &names)
+}
+
+/// Search one bounded page for a group of names in one native query; the total is the
+/// source's own count for that query, never a sum per name.
+pub fn search_names(leg: &Leg<'_>, q: &DrugSearch, names: &[Text]) -> Result<Page, RequestError> {
+    let selector = expression(q, names);
     let mut args = Vec::new();
     if !selector.is_empty() {
         args.push(("search", Arg::Text(&selector)));
@@ -93,15 +116,19 @@ pub fn search(leg: &Leg<'_>, q: &DrugSearch) -> Result<Page, RequestError> {
         items: Box::default(),
         total: 0,
         problems: Vec::new(),
+        refusals: crate::Refusal::None,
+        consumed: 0,
     };
     if let raw::Response::Page { meta, results } = reply {
         page.total = meta.results.total;
+        page.consumed = u32::try_from(results.len()).unwrap_or(u32::MAX);
         page.items = results
             .into_iter()
-            .map(|row| {
+            .filter_map(|row| {
                 let row = map::mapped(row);
-                page.problems.extend(row.problems);
-                row.value.header
+                crate::mapped::page_problems(&mut page.problems, row.problems);
+                page.refusals.include(row.refusals);
+                row.value.map(|card| card.header)
             })
             .collect();
     }
@@ -137,7 +164,14 @@ fn exact(
         .fresh(Freshness::Days(1))
         .bytes(2 * 1024 * 1024)
         .json_absence();
-    let identity = |reply: &raw::Response<raw::Record>| !matches!(reply,raw::Response::Page {results,..} if results.iter().any(|r|&r.recall_number!=id));
+    let carries = |r: &raw::Record| {
+        r.recall_number
+            .as_ref()
+            .and_then(Field::as_ref)
+            .map(String::as_str)
+            == Some(id.as_str())
+    };
+    let identity = |reply: &raw::Response<raw::Record>| !matches!(reply,raw::Response::Page {results,..} if !results.iter().all(carries));
     let reply = leg
         .call(
             &endpoint,
@@ -178,7 +212,16 @@ pub fn get(
     leg: &Leg<'_>,
     id: &DrugRecallNumber,
 ) -> Result<Option<crate::Mapped<DrugRecallCard>>, Failure> {
-    exact(leg, "/drug/enforcement.json", "recall_number", id).map(|row| row.map(map::mapped))
+    // The identity check admits only rows carrying this recall number, so each maps to a card.
+    exact(leg, "/drug/enforcement.json", "recall_number", id).map(|row| {
+        row.map(map::mapped).and_then(|row| {
+            row.value.map(|value| crate::Mapped {
+                value,
+                problems: row.problems,
+                refusals: row.refusals,
+            })
+        })
+    })
 }
 
 /// Complete source policy and command declaration.

@@ -1,3 +1,4 @@
+use crate::chromosome::parse_named_chromosome;
 use crate::{Error, text_value};
 use std::{borrow::Cow, fmt, str::FromStr};
 /// Published rsID, CAid, clinvar:N, VCV accession, reference-qualified HGVS,
@@ -11,9 +12,12 @@ pub struct VariantInput {
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum InputKind {
     Id(crate::VariantId),
+    ClinvarAssertion(crate::AssertionId),
     Hgvs(crate::HgvsText),
     Chromosome,
-    Coordinates(String),
+    Coordinates { hgvs: String, single_base: bool },
+    Protein(Box<(crate::GeneSymbol, super::ProteinQuery)>),
+    CivicProfile { id: Option<u64> },
 }
 /// Namespace selected solely from the published identifier form.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,6 +32,10 @@ pub enum VariantNamespace {
     Hgvs,
     /// Chromosome HGVS description requiring an explicit build.
     Chromosome,
+    /// Checked gene and protein substitution, admitted only by variant get.
+    Protein,
+    /// Native CIViC molecular-profile ID or exact name.
+    CivicProfile,
     /// Identifier vocabulary is recognized but this get slice has no source route.
     Unsupported,
 }
@@ -65,8 +73,8 @@ impl VariantInput {
                     .parse()
                     .map_err(|_| Error::VariantInputInvalid)?,
             )
-        } else if let Some(hgvs) = coordinates(value.as_ref()) {
-            InputKind::Coordinates(hgvs)
+        } else if let Some(coordinates) = coordinates(value.as_ref()) {
+            coordinates
         } else if let Ok(hgvs) = value.parse::<crate::HgvsText>() {
             InputKind::Hgvs(hgvs)
         } else if crate::Expression::new(crate::ExpressionSyntax::HgvsG, text.clone(), None).is_ok()
@@ -76,6 +84,75 @@ impl VariantInput {
             return Err(Error::VariantInputInvalid);
         };
         Ok(Self { text, kind })
+    }
+    pub(super) fn lookup(value: &str) -> Result<Self, Error> {
+        let assertion = value
+            .parse::<crate::RcvId>()
+            .map(crate::AssertionId::Rcv)
+            .or_else(|_| value.parse::<crate::ScvId>().map(crate::AssertionId::Scv));
+        if let Ok(assertion) = assertion {
+            return Ok(Self {
+                text: input_text(value)?,
+                kind: InputKind::ClinvarAssertion(assertion),
+            });
+        }
+        if let Some(pair) = super::variant_shorthand::parse_shorthand(value) {
+            return Ok(Self {
+                text: crate::Text::new(value).map_err(|_| Error::VariantInputInvalid)?,
+                kind: InputKind::Protein(Box::new(pair)),
+            });
+        }
+        Self::new(value).or_else(|_| Self::civic_profile(value))
+    }
+
+    /// A profile name matches after trimming whitespace on both sides (1252).
+    fn civic_profile(value: &str) -> Result<Self, Error> {
+        let text = crate::Text::new(value).map_err(|_| Error::VariantInputInvalid)?;
+        if value.len() > Self::MAX_BYTES {
+            return Err(Error::VariantInputInvalid);
+        }
+        Ok(Self {
+            text,
+            kind: InputKind::CivicProfile { id: None },
+        })
+    }
+
+    pub(super) fn for_get(mut self, civic_only: bool) -> Result<Self, Error> {
+        let numeric = self.as_str().bytes().all(|b| b.is_ascii_digit());
+        if civic_only && (numeric || self.protein().is_some()) {
+            let id = if numeric {
+                let id = self
+                    .as_str()
+                    .parse::<i32>()
+                    .map_err(|_| Error::VariantInputInvalid)?;
+                if id <= 0 {
+                    return Err(Error::VariantInputInvalid);
+                }
+                Some(id as u64)
+            } else {
+                None
+            };
+            self.kind = InputKind::CivicProfile { id };
+        }
+        if !civic_only && matches!(self.kind, InputKind::CivicProfile { .. }) {
+            return Err(Error::VariantInputInvalid);
+        }
+        Ok(self)
+    }
+
+    /// Checked numeric CIViC molecular-profile ID, when the request selected one.
+    pub fn civic_profile_id(&self) -> Option<u64> {
+        match self.kind {
+            InputKind::CivicProfile { id } => id,
+            _ => None,
+        }
+    }
+
+    pub(super) fn protein(&self) -> Option<&(crate::GeneSymbol, super::ProteinQuery)> {
+        match &self.kind {
+            InputKind::Protein(pair) => Some(pair),
+            _ => None,
+        }
     }
     /// Preserve a parsed candidate identity and apply the input text bounds once.
     pub fn from_identity(id: crate::VariantId) -> Result<Self, Error> {
@@ -87,24 +164,34 @@ impl VariantInput {
     }
     /// Coordinates use GRCh38 unless the caller supplies another assembly.
     pub fn coordinate_form(&self) -> bool {
-        matches!(self.kind, InputKind::Coordinates(_))
+        matches!(self.kind, InputKind::Coordinates { .. })
+    }
+    /// A VCF-style coordinate with one reference base and one alternate base.
+    pub fn single_base_coordinate(&self) -> bool {
+        matches!(
+            self.kind,
+            InputKind::Coordinates {
+                single_base: true,
+                ..
+            }
+        )
     }
     /// Full VCF REF/ALT for source validation, before shared padding is removed.
     pub fn coordinate_validation(&self, build: crate::Build) -> Option<String> {
-        if !self.coordinate_form() {
+        if !matches!(
+            self.kind,
+            InputKind::Coordinates {
+                single_base: false,
+                ..
+            }
+        ) {
             return None;
         }
         let parts: Vec<_> = self.as_str().split('-').collect();
         let [chromosome, position, reference, alternate] = parts.as_slice() else {
             return None;
         };
-        if reference.len() == 1 && alternate.len() == 1 {
-            return None;
-        }
-        let chromosome = chromosome.strip_prefix("chr").unwrap_or(chromosome);
-        let chromosome: biodata::Chromosome = (if chromosome == "M" { "MT" } else { chromosome })
-            .parse()
-            .ok()?;
+        let chromosome = parse_named_chromosome(chromosome)?;
         let start: u64 = position.parse().ok()?;
         let end = start.checked_add(reference.len() as u64 - 1)?;
         let range = if start == end {
@@ -155,11 +242,17 @@ impl VariantInput {
     }
     /// Native resolver input omits a checked parenthetical gene label.
     pub fn native_hgvs(&self) -> Cow<'_, str> {
-        if let InputKind::Coordinates(hgvs) = &self.kind {
+        if let InputKind::Coordinates { hgvs, .. } = &self.kind {
             return Cow::Borrowed(hgvs);
         }
-        if let Some(body) = self.as_str().strip_prefix("chrM:") {
-            return Cow::Owned(format!("chrMT:{body}"));
+        if matches!(self.kind, InputKind::Chromosome)
+            && let Some((reference, body)) = self.as_str().split_once(':')
+            && let Some(chromosome) = parse_named_chromosome(reference)
+        {
+            let canonical = format!("chr{}", chromosome.name());
+            if canonical != reference {
+                return Cow::Owned(format!("{canonical}:{body}"));
+            }
         }
         if let Some((accession, _)) = self.reference_gene()
             && let Some((_, body)) = self.as_str().split_once(':')
@@ -183,6 +276,24 @@ impl VariantInput {
             _ => None,
         }
     }
+    /// Accessions that need a checked ClinVar archive rather than an allele resolver.
+    pub fn clinvar_archive_lookup(&self) -> bool {
+        self.clinvar_assertion().is_some() || self.versioned_vcv().is_some()
+    }
+    /// An RCV or SCV accession admitted by variant get.
+    pub fn clinvar_assertion(&self) -> Option<&crate::AssertionId> {
+        match &self.kind {
+            InputKind::ClinvarAssertion(id) => Some(id),
+            _ => None,
+        }
+    }
+    /// A VCV accession with a caller-specified archive version.
+    pub fn versioned_vcv(&self) -> Option<crate::VcvId> {
+        match self.identity() {
+            Some(crate::VariantId::Vcv(id)) if id.version().is_some() => Some(*id),
+            _ => None,
+        }
+    }
     /// Classify a published namespace, without parsing molecular meaning.
     pub fn namespace(&self) -> VariantNamespace {
         match &self.kind {
@@ -191,26 +302,24 @@ impl VariantInput {
             InputKind::Id(crate::VariantId::ClinVarVariation(_) | crate::VariantId::Vcv(_)) => {
                 VariantNamespace::ClinVar
             }
-            InputKind::Id(_) => VariantNamespace::Unsupported,
+            InputKind::Id(_) | InputKind::ClinvarAssertion(_) => VariantNamespace::Unsupported,
             InputKind::Hgvs(_) => VariantNamespace::Hgvs,
-            InputKind::Chromosome | InputKind::Coordinates(_) => VariantNamespace::Chromosome,
+            InputKind::Protein(_) => VariantNamespace::Protein,
+            InputKind::CivicProfile { .. } => VariantNamespace::CivicProfile,
+            InputKind::Chromosome | InputKind::Coordinates { .. } => VariantNamespace::Chromosome,
         }
     }
 }
-fn coordinates(value: &str) -> Option<String> {
+fn coordinates(value: &str) -> Option<InputKind> {
     let mut parts = value.split('-');
-    let chromosome = parts
-        .next()?
-        .strip_prefix("chr")
-        .unwrap_or(value.split('-').next()?);
-    let chromosome = if chromosome == "M" { "MT" } else { chromosome };
-    let _: biodata::Chromosome = chromosome.parse().ok()?;
+    let chromosome = parse_named_chromosome(parts.next()?)?;
     let position = parts.next()?;
+    let start: u64 = position.parse().ok()?;
     let reference = parts.next()?;
     let alternate = parts.next()?;
     if parts.next().is_some()
         || position.starts_with('0')
-        || position.parse::<u64>().ok()? == 0
+        || start == 0
         || reference.is_empty()
         || alternate.is_empty()
         || !reference
@@ -220,22 +329,27 @@ fn coordinates(value: &str) -> Option<String> {
     {
         return None;
     }
-    let change = coordinate_change(position.parse().ok()?, reference, alternate)?;
-    let expression = format!("chr{chromosome}:g.{change}");
+    let single_base = reference.len() == 1 && alternate.len() == 1;
+    let change = if single_base {
+        format!("{start}{reference}>{alternate}")
+    } else {
+        coordinate_change(start, reference, alternate)?
+    };
+    let expression = format!("chr{}:g.{change}", chromosome.name());
     crate::Expression::new(
         crate::ExpressionSyntax::HgvsG,
         crate::Text::new(&expression).ok()?,
         None,
     )
     .ok()?;
-    Some(expression)
+    Some(InputKind::Coordinates {
+        hgvs: expression,
+        single_base,
+    })
 }
 // VCF 4.4 REF/ALT padding and HGVS DNA deletion/insertion/delins grammar.
 // Source validation retains the original REF, including shared bases.
 fn coordinate_change(position: u64, reference: &str, alternate: &str) -> Option<String> {
-    if reference.len() == 1 && alternate.len() == 1 {
-        return Some(format!("{position}{reference}>{alternate}"));
-    }
     let original_reference = reference;
     let original_alternate = alternate;
     let mut start = position;
@@ -360,6 +474,22 @@ impl schemars::JsonSchema for LookupInput {
             .into(),
         );
         schema
+    }
+}
+
+/// Variant get also accepts exact source profile names containing spaces.
+#[cfg(feature = "schema")]
+pub(super) struct GetLookupInput;
+#[cfg(feature = "schema")]
+impl schemars::JsonSchema for GetLookupInput {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "VariantGetLookupInput".into()
+    }
+    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        schemars::json_schema!({
+            "type": "string",
+            "pattern": format!(r"^[^\r\n]{{1,{}}}$", VariantInput::MAX_BYTES),
+        })
     }
 }
 

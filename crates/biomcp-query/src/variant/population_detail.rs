@@ -6,8 +6,8 @@ use biomcp_fetch::RequestError;
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    GnomadCounts, PageInfo, Reason, Request, Section, Source, StepKind, VariantPopulationQuery,
-    VariantPopulationResult,
+    GnomadCounts, PageInfo, Reason, Request, Section, Source, SourceStatus, StepKind,
+    VariantPopulationQuery, VariantPopulationResult,
 };
 
 pub(crate) fn get(cx: &Ctx<'_>, query: &VariantPopulationQuery) -> Outcome {
@@ -38,11 +38,21 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantPopulationQuery) -> Outcome {
             false,
         ));
     }
-    next.extend(choices(query, &read.candidates, &mut read.problems));
+    next.extend(choices(
+        query,
+        &read.candidates,
+        read.myvariant_build,
+        &mut read.problems,
+    ));
     let status = match &read.population {
         Section::Data { .. } => status::item_status(true, false, read.dropped),
         _ if read.candidates.len() > 1 => status::item_status(true, false, read.dropped),
         Section::Empty { .. } => status::item_status(read.dropped, false, read.dropped),
+        Section::Unavailable {
+            reason: Reason::OutOfScope,
+            ..
+        } => status::item_status(true, false, true),
+        _ if read.population_refused => status::item_status(true, false, true),
         _ => status::item_status(false, true, false),
     };
     let out = crate::status::finish(
@@ -54,7 +64,15 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantPopulationQuery) -> Outcome {
                 groups,
                 candidates: std::mem::take(&mut read.candidates).into(),
             })
-            .with_query(query.answered_query(read.sources.first())),
+            .with_query(
+                query.answered_query(
+                    read.sources
+                        .iter()
+                        .find(|s| Some(s.source) == read.resolver)
+                        .or_else(|| read.sources.first()),
+                    super::population_scope::dataset(&read.sources),
+                ),
+            ),
             page,
             sources: read.sources,
             problems: read.problems,
@@ -67,6 +85,9 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantPopulationQuery) -> Outcome {
 }
 struct PopulationRead {
     dropped: bool,
+    resolver: Option<Source>,
+    myvariant_build: Option<biodata::Build>,
+    population_refused: bool,
     population: Section<biomcp_types::VariantPopulation>,
     groups: Vec<GnomadCounts>,
     candidates: Vec<biomcp_types::VariantHeader>,
@@ -81,6 +102,9 @@ fn read(
 ) -> PopulationRead {
     let mut read = PopulationRead {
         dropped: false,
+        resolver: None,
+        myvariant_build: None,
+        population_refused: false,
         population: Section::unavailable(Source::Gnomad, Reason::NoJoinId),
         groups: Vec::new(),
         candidates: Vec::new(),
@@ -89,37 +113,39 @@ fn read(
         local: None,
     };
     if cx.fetch.disabled(Source::Gnomad) {
-        read.population = Section::unavailable(Source::Gnomad, Reason::Disabled);
-        return read;
+        return read.disabled();
     }
-    if let Ok(identity) = query.identity() {
-        let found = super::identity::read(cx, &identity, deadline);
+    let identity = match query.identity() {
+        Ok(identity) => identity,
+        Err(_) => return read.unavailable(Reason::Rejected),
+    };
+    if super::population_scope::input_outside(identity.input()) {
+        return read.outside_scope();
+    }
+    if !super::population_identity::use_native_coordinate(cx.fetch, &identity) {
+        let found = super::population_identity::resolve(cx, &identity, deadline);
         deadline = deadline.after_stage(found.elapsed);
+        read.resolver = found.resolver;
+        read.myvariant_build = found.myvariant_build;
         read.dropped = found.dropped;
         read.sources = found.sources;
         read.problems = found.problems;
         read.local = found.local;
         read.candidates = found.rows;
         if let Some(reason) = found.reason {
-            read.population = if reason == Reason::NotFound {
-                Section::Empty {
-                    source: Source::Gnomad,
-                    record: None,
-                }
-            } else {
-                Section::unavailable(Source::Gnomad, reason)
-            };
-            return read;
+            return read.unavailable(reason);
         }
     }
-    let joined = super::population_identity::read(cx, &read.candidates, deadline);
+    if super::population_scope::candidate_outside(&read.candidates) {
+        return read.outside_scope();
+    }
+    let joined = super::population_identity::read(cx, &identity, &read.candidates, deadline);
     deadline = deadline.after_stage(joined.elapsed);
     read.sources.extend(joined.sources);
     read.problems.extend(joined.problems);
     read.local = read.local.or(joined.local);
     if let Some(reason) = joined.reason {
-        read.population = Section::unavailable(Source::Gnomad, reason);
-        return read;
+        return read.unavailable(reason);
     }
     let Some(id) = joined.id else {
         if read.candidates.len() < 2 {
@@ -137,11 +163,13 @@ fn read(
         cx,
         query,
         &id,
+        joined.unnormalized,
         &read.candidates,
         &mut read.problems,
         deadline,
     );
     read.dropped |= dropped;
+    read.population_refused = dropped;
     read.problems.extend(projection_problems(&section, &groups));
     read.sources.push(source);
     read.population = section;
@@ -150,16 +178,38 @@ fn read(
     read.candidates.clear();
     read
 }
+
+impl PopulationRead {
+    fn disabled(mut self) -> Self {
+        self.sources.push(biomcp_adapters::registry::outcome(
+            Source::Gnomad,
+            SourceStatus::Skipped(Some(Reason::Disabled)),
+        ));
+        self.unavailable(Reason::Disabled)
+    }
+
+    fn unavailable(mut self, reason: Reason) -> Self {
+        self.population = Section::unavailable(Source::Gnomad, reason);
+        self
+    }
+
+    fn outside_scope(mut self) -> Self {
+        self.sources.push(super::population_scope::skipped());
+        self.candidates.clear();
+        self.unavailable(Reason::OutOfScope)
+    }
+}
 fn choices(
     query: &VariantPopulationQuery,
     candidates: &[biomcp_types::VariantHeader],
+    myvariant_build: Option<biodata::Build>,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Vec<crate::next::Step> {
     candidates
         .iter()
         .filter(|_| candidates.len() > 1)
         .filter_map(|row| {
-            let (request, source) = super::identity::choice(row, problems)?;
+            let (request, source) = super::identity::choice(row, myvariant_build, problems)?;
             let (request, sources) = match request {
                 Request::GetVariant(identity) if candidates.len() > 1 => {
                     let query = crate::next::checked(
@@ -187,6 +237,7 @@ fn load(
     cx: &Ctx<'_>,
     query: &VariantPopulationQuery,
     id: &str,
+    unnormalized: bool,
     candidates: &[biomcp_types::VariantHeader],
     problems: &mut Vec<biomcp_types::Problem>,
     deadline: biomcp_fetch::Deadline<'_>,
@@ -214,21 +265,8 @@ fn load(
             .transpose()
     });
     let error = result.as_ref().err().copied();
-    let source = status::source(Source::Gnomad, leg.finish(), error);
-    let section = match result {
-        Ok(Some(data)) => Section::Data {
-            source: Source::Gnomad,
-            data,
-        },
-        Ok(None) => Section::Empty {
-            source: Source::Gnomad,
-            record: None,
-        },
-        Err(error) => Section::unavailable(
-            Source::Gnomad,
-            crate::status::reason(error).unwrap_or(biomcp_types::Reason::Unavailable),
-        ),
-    };
+    let mut source = status::source(Source::Gnomad, leg.finish(), error);
+    let section = super::population::source_section(result, id, dropped, unnormalized, &mut source);
     (
         section,
         groups,

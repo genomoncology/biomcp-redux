@@ -34,10 +34,17 @@ pub static SPEC: SourceSpec = SourceSpec {
     key: KeyUse::None,
     quota: &quotas::BIOTHINGS,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 const QUERY: Endpoint = SPEC.get("/query").fresh(Freshness::Days(1));
 const VARIANT: Endpoint = SPEC.get("/variant").fresh(Freshness::Days(1));
 const FIELDS: &str = "_id,dbsnp.rsid,dbsnp.gene.symbol,clinvar.variant_id";
+fn assembly(build: biodata::Build) -> &'static str {
+    match build {
+        biodata::Build::GRCh38 => "hg38",
+        _ => "hg19",
+    }
+}
 /// Resolve the exact published rsID or ClinVar ID, keeping every native candidate.
 /// Pages are bounded by the provider cap and source totals, never by taking its first hit.
 pub fn lookup(
@@ -64,11 +71,7 @@ fn lookup_with(
     if query.starts_with("chr") {
         return annotation(leg, query, build, population);
     }
-    let assembly = if build == biodata::Build::GRCh38 {
-        "hg38"
-    } else {
-        "hg19"
-    };
+    let assembly = assembly(build);
     if query.starts_with("clinvar.variant_id:") && components::disabled_on_leg(leg, "clinvar") {
         return Err(biomcp_fetch::SourceError {
             source: Source::MyVariant,
@@ -95,9 +98,8 @@ fn lookup_with(
                 ]),
                 Read::<raw::Page>::json().cache_if(&|page| {
                     page.hits.iter().all(|hit| {
-                        hit.as_ref().is_some_and(|hit| {
-                            biomcp_fetch::Reply::check(hit).is_ok() && hit.matches(query)
-                        })
+                        hit.as_ref()
+                            .is_some_and(|hit| hit.checked_lookup_hit(query))
                     })
                 }),
             )?
@@ -112,7 +114,7 @@ fn lookup_with(
             return Err(leg_bad());
         }
     }
-    Ok(mapped(leg, hits, query, build, population))
+    mapped(leg, hits, query, build, population)
 }
 fn leg_bad() -> RequestError {
     biomcp_fetch::SourceError {
@@ -137,11 +139,6 @@ fn annotation(
     build: biodata::Build,
     population: bool,
 ) -> Result<Mapped<Vec<VariantHeader>>, RequestError> {
-    let assembly = if build == biodata::Build::GRCh38 {
-        "hg38"
-    } else {
-        "hg19"
-    };
     let endpoint = VARIANT.clone().with_segments(&[PathSegment::new(id)?]);
     let fields = projection(leg, population);
     let annotation = leg
@@ -149,17 +146,17 @@ fn annotation(
             &endpoint,
             Input::Params(&[
                 ("fields", Arg::Text(&fields)),
-                ("assembly", Arg::Text(assembly)),
+                ("assembly", Arg::Text(assembly(build))),
             ]),
             Read::<raw::Annotation>::json().cache_if(&|annotation| {
                 annotation
                     .hit
                     .as_ref()
-                    .is_some_and(|hit| biomcp_fetch::Reply::check(hit).is_ok() && hit.matches(id))
+                    .is_some_and(|hit| hit.checked_lookup_hit(id))
             }),
         )?
         .value;
-    Ok(mapped(leg, vec![annotation.hit], id, build, population))
+    mapped(leg, vec![annotation.hit], id, build, population)
 }
 
 /// Filter independently disabled carried components before creating a request identity.
@@ -192,8 +189,23 @@ fn mapped(
     query: &str,
     build: biodata::Build,
     population: bool,
-) -> Mapped<Vec<VariantHeader>> {
-    if population {
+) -> Result<Mapped<Vec<VariantHeader>>, RequestError> {
+    if !hits.is_empty()
+        && hits.iter().all(|raw| {
+            raw.as_ref()
+                .is_some_and(|hit| hit.matches(query) && hit.uncertain_genomic_allele())
+        })
+    {
+        return Err(biomcp_fetch::SourceError {
+            source: Source::MyVariant,
+            reason: biomcp_types::Reason::OutOfScope,
+            status: None,
+            tls_cause: None,
+            retry_after: None,
+        }
+        .into());
+    }
+    Ok(if population {
         population::candidates(leg, hits, query)
     } else {
         map::candidates(
@@ -203,7 +215,7 @@ fn mapped(
             !components::disabled_on_leg(leg, "clinvar"),
             !components::disabled_on_leg(leg, "snpeff"),
         )
-    }
+    })
 }
 
 /// Complete source policy and command declaration.

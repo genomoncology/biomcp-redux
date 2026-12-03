@@ -34,7 +34,7 @@ pub(super) fn trials(registry: Arc<Registry>) -> Vec<Trial> {
 
 tool_only! {
 fn results(registry: &Registry) -> Result<(), String> {
-    let good = json!({"schema":"biomcp.error/4", "status":"usage",
+    let good = json!({"schema":"biomcp.error/5", "status":"usage",
         "error":{"code":"usage.schema","message":"use biomcp schema to list known artifact IDs"}});
     let args = vec!["unknown".into()];
     registry.validate(&good, &args, false)?;
@@ -167,7 +167,7 @@ fn raw_artifacts(registry: &Registry) -> Result<(), String> {
         &["schema".into(), "missing/1".into()],
         true,
     )?;
-    rejects(registry, &artifact("biomcp.error/4")?, &args, true)?;
+    rejects(registry, &artifact("biomcp.error/5")?, &args, true)?;
     let mut changed = source.clone();
     changed
         .as_object_mut()
@@ -185,6 +185,8 @@ fn raw_artifacts(registry: &Registry) -> Result<(), String> {
 
 tool_only! {
 fn references() -> Result<(), String> {
+    // The embedded registry compiles on first use, so prove here that every artifact compiles.
+    super::schema::Registry::embedded()?.compile_all()?;
     let parent = json!({"$id":"fixture.parent/1", "type":"object", "required":["schema", "child"],
         "properties":{"schema":{"const":"fixture.parent/1"},
             "child":{"$ref":"../fixture.child/1#/$defs/Count"}}});
@@ -298,8 +300,8 @@ fn discovery() -> Result<(), String> {
             .map(Vec::as_slice)
             .unwrap_or_default();
         for (entity, reply) in [
-            ("drug", "biomcp.drug-who-card/3"),
-            ("pgx", "biomcp.pgx-annotation/5"),
+            ("drug", "biomcp.drug-who-card/4"),
+            ("pgx", "biomcp.pgx-annotation/6"),
         ] {
             if command["command"] == json!(["get", entity])
                 && !schemas.iter().any(|id| id.as_str() == Some(reply))
@@ -333,7 +335,10 @@ fn discovery() -> Result<(), String> {
             replies.insert(id);
         }
     }
-    let advertised = tool_definitions(&environment)?;
+    environment.config(&json!({"mcp_tool_mode":"typed"}))
+        .map_err(|error| error.to_string())?;
+    let listed = listed_tools(&environment)?;
+    let advertised = super::protocol::typed_discovery::definitions(&environment, &listed)?;
     for tool in &advertised {
         replies.extend(reply_ids(
             tool.get("outputSchema").ok_or("missing output schema")?,
@@ -409,7 +414,7 @@ pub(super) fn reply_ids(schema: &Value) -> std::collections::BTreeSet<&str> {
 }
 
 tool_only! {
-fn tool_definitions(environment: &super::launch::Environment) -> Result<Vec<Value>, String> {
+fn listed_tools(environment: &super::launch::Environment) -> Result<Vec<Value>, String> {
     let mut reply = super::mcp::exchange(
         environment,
         &[super::mcp::request(json!(1), "tools/list", json!({}))],

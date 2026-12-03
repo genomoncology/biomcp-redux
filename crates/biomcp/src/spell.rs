@@ -12,6 +12,7 @@ pub(crate) fn step(kind: StepKind, action: &Action) -> Result<Step, serde_json::
             .into_iter()
             .map(String::into_boxed_str)
             .collect(),
+        options: Default::default(),
     })
 }
 pub(crate) fn action_args(action: &Action) -> Result<Vec<String>, serde_json::Error> {
@@ -41,6 +42,15 @@ pub(crate) fn action_args(action: &Action) -> Result<Vec<String>, serde_json::Er
             "key".into(),
             biomcp_query::sources::key_name(*source).into(),
         ]),
+        Action::SyncPurpleBookFile { path } => Ok(vec![
+            "sync".into(),
+            biomcp_query::Bundle::PURPLE_BOOK.name().into(),
+            "--file".into(),
+            path.to_string_lossy().into_owned(),
+        ]),
+        Action::Sync { bundle } if *bundle == biomcp_query::Bundle::ORPHADATA_XREFS => {
+            Ok(vec!["sync".into(), "orphadata".into(), "--xrefs".into()])
+        }
         Action::Sync { bundle } => Ok(vec!["sync".into(), bundle.name().into()]),
         Action::Run { request, fresh } => {
             let mut args = request_args(request)?;
@@ -125,14 +135,16 @@ fn fields(schema: &Value, query: &Value, args: &mut Vec<String>) -> Vec<String> 
             let is_trailing = property.get("x-trailing-section") == Some(&Value::Bool(true));
             let explicit = is_trailing && trailing_input(schema, query, property);
             if property.get("x-positional").is_none() && !is_trailing {
-                args.push(format!("--{}", name.replace('_', "-")));
+                args.push(crate::grammar::paging::flag(schema, query, name));
             }
             if property.get("x-comma-separated") == Some(&Value::Bool(true)) {
+                // A list is joined; comma-separated text is already one word.
                 args.push(
                     value
                         .as_array()
-                        .into_iter()
-                        .flatten()
+                        .map(Vec::as_slice)
+                        .unwrap_or(std::slice::from_ref(value))
+                        .iter()
                         .filter_map(Value::as_str)
                         .collect::<Vec<_>>()
                         .join(","),

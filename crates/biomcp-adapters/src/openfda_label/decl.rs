@@ -8,7 +8,7 @@ pub(crate) static DECL: SourceDecl = SourceDecl {
     registry_order: Some(47),
     probe: Probe::Get("", &[("limit", Arg::Num(1))]),
     components: &[],
-    auxiliary: &[],
+    auxiliary: &[&crate::dailymed::SPEC],
     bundles: &[],
     guidance: Guidance {
         deadline: None,

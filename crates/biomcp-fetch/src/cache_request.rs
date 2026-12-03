@@ -4,10 +4,11 @@ use crate::{
     Endpoint, Leg, Mode, Reply, RequestError,
     cache::{Cache, Entry, now},
 };
-use biomcp_types::Reason;
+use biomcp_types::{CopyOrigin, Reason};
 
 type CachedReply<T> = (
     T,
+    CopyOrigin,
     Option<i64>,
     Option<crate::ContentRange>,
     Option<crate::Pagination>,
@@ -28,6 +29,14 @@ enum Checked<T> {
 }
 
 impl Leg<'_> {
+    fn fetched_origin(&self) -> CopyOrigin {
+        if matches!(self.fetch.mode, Mode::Replay { .. }) {
+            CopyOrigin::Archive
+        } else {
+            CopyOrigin::Live
+        }
+    }
+
     fn cache_result(&self, result: Result<(), crate::CacheError>) {
         if let Err(error) = result {
             let mut report = self
@@ -47,12 +56,19 @@ impl Leg<'_> {
         codec: &Read<T>,
         live: impl FnOnce() -> Result<crate::request::Decoded<T>, RequestError>,
     ) -> Result<CachedReply<T>, RequestError> {
-        let (url, key) = (prepared.url.as_str(), &prepared.identity);
+        let url = prepared.url.as_str();
         if self.budget().expired() {
             return Err(self.failure(Reason::DeadlineExceeded, None).into());
         }
         if self.fetch.mode == Mode::Offline {
             return self.offline(endpoint, prepared, codec);
+        }
+        if codec.cache_only {
+            return if self.fresh {
+                Err(self.failure(Reason::Offline, None).into())
+            } else {
+                self.offline(endpoint, prepared, codec)
+            };
         }
         let Some((cache, seconds)) = self.fetch.cache.as_ref().zip(endpoint.fresh.seconds()) else {
             return live().map(|decoded| {
@@ -65,6 +81,7 @@ impl Leg<'_> {
                 } = decoded;
                 (
                     reply,
+                    self.fetched_origin(),
                     fetched,
                     range.as_deref().and_then(crate::ContentRange::parse),
                     pagination,
@@ -75,7 +92,7 @@ impl Leg<'_> {
         if matches!(self.fetch.mode, Mode::Live { .. } | Mode::Replay { .. }) && !self.fresh {
             match self.checked_cached(cache, prepared, codec)? {
                 Some(Checked::Positive(reply, true, fetched, range, pagination)) => {
-                    return Ok((reply, fetched, range, pagination));
+                    return Ok((reply, CopyOrigin::Cache, fetched, range, pagination));
                 }
                 Some(Checked::Positive(reply, false, fetched, range, pagination)) => {
                     stale = Some((reply, fetched, range, pagination))
@@ -92,7 +109,7 @@ impl Leg<'_> {
                 // A current absence replaces a formerly positive entry; no stale
                 // result can override it and the provider body is never stored.
                 self.cache_result(cache.write(
-                    key,
+                    &prepared.cache_key(codec.cache_revision),
                     self.spec.source,
                     url,
                     &Entry::new(404, Vec::new(), NEGATIVE_SECONDS, codec.name()),
@@ -101,7 +118,10 @@ impl Leg<'_> {
                 Err(error.into())
             }
             Err(RequestError::Source(error)) => {
-                if let Some(reply) = stale
+                if codec.json_absence && error.status == Some(404) {
+                    return Err(error.into());
+                }
+                if let Some((reply, fetched, range, pagination)) = stale
                     && !(matches!(self.spec.key, crate::KeyUse::Required(_))
                         && matches!(error.status, Some(401 | 403)))
                 {
@@ -111,7 +131,7 @@ impl Leg<'_> {
                         .unwrap_or_else(std::sync::PoisonError::into_inner);
                     report.stale = true;
                     report.failures.push(error);
-                    Ok(reply)
+                    Ok((reply, CopyOrigin::Cache, fetched, range, pagination))
                 } else {
                     Err(error.into())
                 }
@@ -137,13 +157,15 @@ impl Leg<'_> {
             pagination,
         } = decoded;
         let mut entry = Entry::new(status, body, seconds, codec.name());
+        let key = prepared.cache_key(codec.cache_revision);
         if codec.json_absence && status == 404 {
-            self.cache_result(cache.remove(&prepared.identity, self.budget()));
+            self.cache_result(cache.remove(&key, self.budget()));
         }
         // A recording without acquisition time cannot establish cache freshness.
         let Some(acquired) = fetched else {
             return Ok((
                 reply,
+                self.fetched_origin(),
                 None,
                 range.as_deref().and_then(crate::ContentRange::parse),
                 pagination,
@@ -154,7 +176,7 @@ impl Leg<'_> {
         entry.pagination = pagination;
         if (200..300).contains(&status) && codec.cacheable(&reply) && !self.license_unchecked() {
             self.cache_result(cache.write(
-                &prepared.identity,
+                &key,
                 self.spec.source,
                 &prepared.url,
                 &entry,
@@ -163,6 +185,7 @@ impl Leg<'_> {
         }
         Ok((
             reply,
+            self.fetched_origin(),
             fetched,
             entry
                 .content_range
@@ -192,7 +215,7 @@ impl Leg<'_> {
                             .unwrap_or_else(std::sync::PoisonError::into_inner)
                             .stale = true;
                     }
-                    return Ok((reply, fetched, range, pagination));
+                    return Ok((reply, CopyOrigin::Cache, fetched, range, pagination));
                 }
                 Some(Checked::Absent { fresh: true }) => {
                     return Err(self.failure(Reason::NotFound, Some(404)).into());
@@ -223,7 +246,7 @@ impl Leg<'_> {
         prepared: &crate::prepared::Prepared,
         codec: &Read<T>,
     ) -> Result<Option<Checked<T>>, RequestError> {
-        let key = &prepared.identity;
+        let key = &prepared.cache_key(codec.cache_revision);
         let entry = match cache.read(
             key,
             codec.limit.unwrap_or(self.fetch.config.max_body),
@@ -240,25 +263,16 @@ impl Leg<'_> {
         let Some(mut entry) = entry else {
             return Ok(None);
         };
+        if codec.json_absence && entry.status == 404 {
+            // A status-only legacy entry cannot establish a checked absence.
+            return Ok(None);
+        }
         self.contain_response(prepared, &entry, &entry.body, entry.status)?;
         self.filter_cached(cache, prepared, codec, &mut entry)?;
         let fresh = entry.fresh_until > now();
         if entry.status == 404 {
             if fresh {
-                self.observed(
-                    key,
-                    Some(404),
-                    0,
-                    crate::Shape::default(),
-                    std::time::Duration::ZERO,
-                    (
-                        std::any::type_name::<T>(),
-                        true,
-                        &prepared.url,
-                        codec.provenance(prepared, &entry.body, Some(entry.status)),
-                        None,
-                    ),
-                );
+                self.observe_cached(prepared, codec, &entry, crate::Shape::default());
             }
             return Ok(Some(Checked::Absent { fresh }));
         }
@@ -279,19 +293,11 @@ impl Leg<'_> {
                 .into());
         }
         if self.fetch.config.observations.is_some() && (fresh || self.fetch.mode == Mode::Offline) {
-            self.observed(
-                key,
-                Some(entry.status),
-                0,
+            self.observe_cached(
+                prepared,
+                codec,
+                &entry,
                 crate::Shape::inspect(&entry.body, codec.name()),
-                std::time::Duration::ZERO,
-                (
-                    std::any::type_name::<T>(),
-                    true,
-                    &prepared.url,
-                    codec.provenance(prepared, &entry.body, Some(entry.status)),
-                    None,
-                ),
             );
         }
         Ok(Some(Checked::Positive(
@@ -305,6 +311,29 @@ impl Leg<'_> {
             entry.pagination,
         )))
     }
+    fn observe_cached<T: Reply>(
+        &self,
+        prepared: &crate::prepared::Prepared,
+        codec: &Read<T>,
+        entry: &Entry,
+        shape: crate::Shape,
+    ) {
+        self.observed(
+            &prepared.identity,
+            Some(entry.status),
+            0,
+            shape,
+            std::time::Duration::ZERO,
+            (
+                std::any::type_name::<T>(),
+                true,
+                &prepared.url,
+                codec.provenance(prepared, &entry.body, Some(entry.status)),
+                None,
+            ),
+        );
+    }
+
     /// Sanitize a checked positive entry before either reuse or a persistent rewrite.
     fn filter_cached<T: Reply>(
         &self,
@@ -327,7 +356,7 @@ impl Leg<'_> {
                 // Text filtered on an unfinished lookup serves this read only.
                 if !self.license_unchecked() {
                     cache.write(
-                        &prepared.identity,
+                        &prepared.cache_key(codec.cache_revision),
                         self.spec.source,
                         &prepared.url,
                         entry,

@@ -71,16 +71,18 @@ impl Leg<'_> {
                 endpoint,
                 request,
                 |bytes, delay| {
-                    self.rpc_contain(bytes).map_err(|_| crate::BadReply)?;
+                    self.rpc_contain(bytes).map_err(|_| Reason::BadReply)?;
                     let delay = crate::record::millis(delay).map_err(|error| {
                         local = Some(error);
-                        crate::BadReply
+                        Reason::BadReply
                     })?;
                     spool.push(bytes, delay).map_err(|error| {
                         local = Some(error);
-                        crate::BadReply
+                        Reason::BadReply
                     })?;
-                    decoder.message(bytes)
+                    decoder
+                        .message(bytes)
+                        .map_err(|_| decoder.message_failure())
                 },
                 true,
                 limits,
@@ -155,6 +157,7 @@ impl Leg<'_> {
                 &identity.url,
                 Some(&identity.post).into(),
                 limits.wire_bytes as u64,
+                false,
             )?
             .ok_or(RecordError::Missing)?;
         let rpc = exchange.rpc.ok_or(RecordError::Malformed)?;
@@ -178,7 +181,7 @@ impl Leg<'_> {
             spool.push(&bytes, message.delay_ms)?;
             decoder
                 .message(&bytes)
-                .map_err(|_| self.failure(Reason::BadReply, None))?;
+                .map_err(|_| self.failure(decoder.message_failure(), None))?;
             if self.budget().expired() {
                 return Err(self.failure(Reason::DeadlineExceeded, None).into());
             }

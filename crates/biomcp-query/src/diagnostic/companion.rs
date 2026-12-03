@@ -1,5 +1,4 @@
 use crate::{Action, Bundle, Ctx, Outcome, status};
-use biodata::CompanionDiagnosticRelation;
 use biomcp_adapters::fda_cdx;
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
@@ -16,6 +15,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
             items: Box::default(),
             count_unit: None,
             distinct_id_total: None,
+            snapshot: None,
         })
         .with_query(q.clone()),
     );
@@ -57,6 +57,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
                 items: page.items,
                 count_unit: None,
                 distinct_id_total: None,
+                snapshot: page.info.content_revision.clone(),
             })
             .with_query(echo.clone());
             None
@@ -64,11 +65,14 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
         Err(error) => Some(error),
     };
     out.local = error.and_then(status::local);
-    let source = status::source(Source::FdaCdx, leg.finish(), error);
+    let mut source = status::source(Source::FdaCdx, leg.finish(), error);
+    if error.is_none() && q.biomarker().is_some() {
+        source.guide(fda_cdx::BIOMARKER_SCOPE);
+    }
     if matches!(source.state, SourceState::Stale) && out.status() == Status::Complete {
         crate::status::item(&mut out, true, false, true);
     }
-    if matches!(source.state, SourceState::Syncing | SourceState::Stale) {
+    if crate::next::wants_sync(&source) {
         out.next.push(crate::next::Step::new(
             StepKind::Sync,
             &[biomcp_types::Source::FdaCdx],
@@ -82,22 +86,11 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
     command.finish(deadline.remaining());
     out
 }
-fn pivots(out: &mut Outcome, rows: &[CompanionDiagnosticRelation], fresh: bool) {
+fn pivots(out: &mut Outcome, rows: &[biomcp_types::CompanionDiagnosticRow], fresh: bool) {
     let mut seen = HashSet::new();
     for row in rows {
-        let (devices, applications) = match row {
-            CompanionDiagnosticRelation::Individual {
-                device_ids,
-                drug_applications,
-                ..
-            }
-            | CompanionDiagnosticRelation::Group {
-                device_ids,
-                drug_applications,
-                ..
-            } => (device_ids, drug_applications),
-        };
-        for device in devices {
+        let owned = row.owned();
+        for device in &owned.device_ids {
             if !(device.as_str().starts_with('P') || device.as_str().starts_with('K'))
                 || !seen.insert(device.as_str().to_owned())
             {
@@ -131,10 +124,10 @@ fn pivots(out: &mut Outcome, rows: &[CompanionDiagnosticRelation], fresh: bool) 
                 }
             }
         }
-        for application in applications {
-            if seen.insert(application.id.as_str().to_owned())
+        for application in &owned.drug_applications {
+            if seen.insert(application.as_str().to_owned())
                 && let Some(id) = crate::next::checked(
-                    application.id.as_str().parse(),
+                    application.as_str().parse(),
                     biomcp_types::Source::FdaCdx,
                     &mut out.problems,
                 )

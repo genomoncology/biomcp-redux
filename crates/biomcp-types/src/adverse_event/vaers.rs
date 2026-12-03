@@ -14,6 +14,14 @@ biodata::wire_enum! { described
         Age => "age",
     }
 }
+biodata::wire_enum! { described
+    /// Local VAERS row order; omitted keeps CDC WONDER's own order.
+    VaersSort {
+        /// Most Events Reported first across the whole source table; equal counts and rows
+        /// without a count keep the source's order.
+        Reports => "reports",
+    }
+}
 impl VaersSection {
     /// Native grouping code.
     pub fn code(self) -> &'static str {
@@ -102,7 +110,7 @@ pub struct VaersRow {
     #[doc = " Native Events Reported count for this row. A footer counts occurrences, separate from \
         the message report total; suppressed and displayed-total text stay unchanged."]
     pub reports: VaersCell,
-    /// Native Percent cell, retaining values above one hundred percent.
+    /// Native Percent cell: percent of the `report_total` reports, kept as given; a footer may exceed one hundred.
     pub percent: VaersCell,
 }
 /// Applied source text, retaining its original content and source role.
@@ -145,8 +153,9 @@ pub struct VaersSummary {
     pub report_total: Box<str>,
     /// Whole native footer cells, never a sum calculated by this program.
     pub footer: VaersRow,
-    /// Native row order with local paging.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    /// Native row order, or the whole table ordered by native count with --sort reports, with
+    /// local paging.
+    #[serde(default)]
     pub rows: Box<[VaersRow]>,
     /// Applied native messages, evaluated caveats and footnotes.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
@@ -155,6 +164,6 @@ pub struct VaersSummary {
     pub interpretation: Box<str>,
 }
 impl ResponseBody for VaersSummary {
-    const SCHEMA: &'static str = "biomcp.vaers-summary/5";
+    const SCHEMA: &'static str = "biomcp.vaers-summary/6";
     type Query = super::AdverseEventSearch;
 }

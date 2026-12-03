@@ -1,4 +1,4 @@
-use super::{PgxAnnotationGet, PgxGet, PgxSearch, PgxSource, PgxTotalKind};
+use super::{PgxAnnotationGet, PgxGeneSearch, PgxGet, PgxSearch, PgxSource, PgxTotalKind};
 use crate::ResponseBody;
 use biodata::{
     ClinPgxAccession, GeneSymbol, PgxAnnotationDetail, PgxAnnotationHeader, PgxAnnotationReference,
@@ -15,6 +15,19 @@ pub struct PgxHeader {
     /// Declared source symbol.
     pub gene: GeneSymbol,
 }
+/// Source and selector for a PGx search page.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct PgxSearchHeader {
+    /// Explicit source.
+    pub source: PgxSource,
+    /// Selected drug name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drug: Option<biodata::Text>,
+    /// Selected dbSNP rsID.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub variant: Option<biodata::RsId>,
+}
 /// Independent collection scope; observed counts never imply native source totals.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -28,19 +41,28 @@ pub struct PgxPageInfo {
     /// Provenance of total.
     pub total_kind: PgxTotalKind,
 }
+/// One phenotype CPIC lists for the gene and drug, with its count of recommendation rows.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct PgxPhenotypeRows {
+    /// Native phenotype text for the gene; filter with --phenotype.
+    pub phenotype: Box<str>,
+    /// Recommendation rows with this phenotype, across all pages.
+    pub rows: u32,
+}
 macro_rules! collection {
-    ($name:ident,$row:ty,$query:ty,$schema:literal) => {
+    ($name:ident,$row:ty,$header:ty,$query:ty,$schema:literal) => {
         /// Independent source-ordered page of complete native records.
         #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
         #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
         pub struct $name {
-            /// Source and selected gene.
-            pub header: PgxHeader,
-            /// Complete native rows without duplicate summaries.
-            #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-            pub items: Box<[$row]>,
+            /// Source and selected context.
+            pub header: $header,
             /// Meaning and bounds of this collection.
             pub page: PgxPageInfo,
+            /// Complete native rows without duplicate summaries.
+            #[serde(default)]
+            pub items: Box<[$row]>,
         }
         impl ResponseBody for $name {
             const SCHEMA: &'static str = $schema;
@@ -48,12 +70,47 @@ macro_rules! collection {
         }
     };
 }
-collection!(PgxPage, PgxPair, PgxSearch, "biomcp.pgx-page/6");
+collection!(
+    PgxPage,
+    PgxPair,
+    PgxHeader,
+    PgxGeneSearch,
+    "biomcp.pgx-page/7"
+);
+/// Drug or variant evidence from the selected source.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "representation", rename_all = "kebab-case")]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub enum PgxDiscovery {
+    /// CPIC pair rows, with native totals.
+    Pairs {
+        /// Source and selected drug.
+        header: PgxSearchHeader,
+        /// Collection size and paging.
+        page: PgxPageInfo,
+        /// Native pair records.
+        items: Box<[PgxPair]>,
+    },
+    /// ClinPGx clinical annotation rows, with observed totals.
+    Clinical {
+        /// Source and selected drug or variant.
+        header: PgxSearchHeader,
+        /// Collection size and paging.
+        page: PgxPageInfo,
+        /// Native clinical annotation headers.
+        items: Box<[PgxAnnotationHeader]>,
+    },
+}
+impl ResponseBody for PgxDiscovery {
+    const SCHEMA: &'static str = "biomcp.pgx-discovery/1";
+    type Query = PgxSearch;
+}
 collection!(
     PgxGuidelines,
     PgxGuidelineReference,
+    PgxHeader,
     PgxGet,
-    "biomcp.pgx-guidelines/4"
+    "biomcp.pgx-guidelines/5"
 );
 /// Independent recommendation contracts preserve native table and view shapes.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -64,25 +121,28 @@ pub enum PgxRecommendations {
     View {
         /// Selected gene and source.
         header: PgxHeader,
+        /// Native source collection scope.
+        page: PgxPageInfo,
         /// Complete view rows in source order.
         #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
         items: Box<[PgxRecommendation]>,
-        /// Native source collection scope.
-        page: PgxPageInfo,
     },
     /// Exact drug selector uses the distinct native recommendation table.
     Table {
         /// Selected gene and source.
         header: PgxHeader,
+        /// Native source collection scope.
+        page: PgxPageInfo,
+        /// First page only: every phenotype CPIC lists for this gene and drug, in row order, with its row count.
+        #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+        phenotypes: Box<[PgxPhenotypeRows]>,
         /// Complete table rows without view-name enrichment.
         #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
         items: Box<[PgxDrugRecommendation]>,
-        /// Native source collection scope.
-        page: PgxPageInfo,
     },
 }
 impl ResponseBody for PgxRecommendations {
-    const SCHEMA: &'static str = "biomcp.pgx-recommendations/5";
+    const SCHEMA: &'static str = "biomcp.pgx-recommendations/6";
     type Query = PgxGet;
 }
 /// Compact exact source gene identity, not a selected gene-drug pair.
@@ -95,7 +155,7 @@ pub struct PgxCard {
     pub identity: PgxGeneIdentity,
 }
 impl ResponseBody for PgxCard {
-    const SCHEMA: &'static str = "biomcp.pgx-card/4";
+    const SCHEMA: &'static str = "biomcp.pgx-card/5";
     type Query = PgxGet;
 }
 /// Every source-returned mapping for the exact declared expression.
@@ -109,7 +169,7 @@ pub struct PgxDiplotype {
     pub diplotypes: Box<[PgxDiplotypeResult]>,
 }
 impl ResponseBody for PgxDiplotype {
-    const SCHEMA: &'static str = "biomcp.pgx-diplotype/4";
+    const SCHEMA: &'static str = "biomcp.pgx-diplotype/5";
     type Query = PgxGet;
 }
 /// One independent ClinPGx collection, preserving its native min-tier shape.
@@ -121,35 +181,35 @@ pub enum PgxAnnotations {
     Clinical {
         /// Declared gene and source.
         header: PgxHeader,
+        /// Observed bounded collection scope.
+        page: PgxPageInfo,
         /// Complete clinical min records.
         #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
         items: Box<[PgxAnnotationHeader]>,
-        /// Observed bounded collection scope.
-        page: PgxPageInfo,
     },
     /// Guideline references without invented full guidance.
     Guideline {
         /// Declared gene and source.
         header: PgxHeader,
+        /// Observed bounded collection scope.
+        page: PgxPageInfo,
         /// Complete guideline min references.
         #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
         items: Box<[PgxAnnotationReference]>,
-        /// Observed bounded collection scope.
-        page: PgxPageInfo,
     },
     /// Label references without invented full guidance.
     Label {
         /// Declared gene and source.
         header: PgxHeader,
+        /// Observed bounded collection scope.
+        page: PgxPageInfo,
         /// Complete label min references.
         #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
         items: Box<[PgxAnnotationReference]>,
-        /// Observed bounded collection scope.
-        page: PgxPageInfo,
     },
 }
 impl ResponseBody for PgxAnnotations {
-    const SCHEMA: &'static str = "biomcp.pgx-annotations/5";
+    const SCHEMA: &'static str = "biomcp.pgx-annotations/6";
     type Query = PgxGet;
 }
 /// Exact clinical annotation identity, distinct from any genomic allele identity.
@@ -171,6 +231,6 @@ pub struct PgxAnnotation {
     pub annotation: PgxAnnotationDetail,
 }
 impl ResponseBody for PgxAnnotation {
-    const SCHEMA: &'static str = "biomcp.pgx-annotation/5";
+    const SCHEMA: &'static str = "biomcp.pgx-annotation/6";
     type Query = PgxAnnotationGet;
 }

@@ -1,0 +1,36 @@
+{
+  "feature": "drug-label-history",
+  "story": "Livalo's SUPPL 22 is an upper bound for myasthenia gravis. The section can be read despite missing heading numbers.",
+  "live_check": "public",
+  "replay": "drug/label-history-livalo",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA022363",
+        "label-history",
+        "--source",
+        "drugsfda",
+        "--label-section",
+        "adverse_reactions",
+        "--find",
+        "myasthenia gravis"
+      ],
+      "expect": {
+        "/status": "partial",
+        "/result/section": "adverse_reactions",
+        "/result/versions": 12,
+        "/result/first/submission": "SUPPL 22",
+        "/result/first/approved": "2024-03-14",
+        "/result/first/state": "match",
+        "/result/before/submission": "SUPPL 20",
+        "/result/before/approved": "2022-11-09",
+        "/result/before/state": "no-match",
+        "/result/on_or_before": true
+      },
+      "max_bytes": 3000
+    }
+  ],
+  "verified": "2026-11-19 capture in pm job j43445 with --record, label PDFs replaced by synthetic PDFs of the reader's text (tests/replies/drug/label-history-README.md). The measured live reply was 2512 bytes; the 3000-byte ceiling is the ticket's limit."
+}

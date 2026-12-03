@@ -38,6 +38,7 @@ impl Step {
                     | GetDisease(_)
                     | GetDrug(_)
                     | GetWhoMedicine(_)
+                    | GetDrugMarkets(_)
                     | GetAdverseEvent(_)
                     | GetDiagnostic(_)
                     | GetPgx(_)
@@ -55,6 +56,25 @@ impl Step {
             }
         )
     }
+}
+
+/// A local copy needs an explicit sync: it is stale, being synced, or its first read hit the
+/// local size or time limit, which a retry of the same read cannot pass (1247).
+pub(crate) fn wants_sync(source: &biomcp_types::SourceOutcome) -> bool {
+    use biomcp_types::{Reason, SourceState};
+    matches!(source.state, SourceState::Stale | SourceState::Syncing)
+        || source.reason == Some(Reason::Offline)
+        || over_limit(source)
+}
+
+/// A bundle's first read stopped at the local size or time limit; nothing is syncing.
+pub(crate) fn over_limit(source: &biomcp_types::SourceOutcome) -> bool {
+    use biomcp_types::{Reason, SourceState};
+    source.state == SourceState::Failed
+        && matches!(
+            source.reason,
+            Some(Reason::TooLarge | Reason::DeadlineExceeded)
+        )
 }
 
 /// Wrap an already checked query without changing its cache policy.
@@ -87,9 +107,28 @@ pub(crate) fn checked<T, E>(
 
 /// Apply source exclusions and the shared response ordering and caps.
 pub(crate) fn finish(fetch: &biomcp_fetch::Fetch, result: &mut Outcome) {
-    result.next.retain(|step| {
-        !matches!(step.1, Action::NetworkHelp(_))
-            && !step.2.iter().any(|source| fetch.disabled(*source))
+    let reply_can_retry = retry_allowed(&[], &result.sources);
+    result.next.retain_mut(|step| {
+        if matches!(step.1, Action::NetworkHelp(_))
+            || step.2.iter().any(|source| fetch.disabled(*source))
+        {
+            return false;
+        }
+        let can_retry = reply_can_retry && retry_allowed(&step.2, &result.sources);
+        if step.0 == StepKind::Fresh {
+            return can_retry && !matches!(result.body, ReplyData::Usage(_));
+        }
+        // Some navigation steps inherit the caller's global freshness. Keep
+        // the navigation without suggesting a cache bypass after a refusal.
+        // A usage refusal's correction keeps its own freshness: a rejected
+        // continuation restarts past the cached first page that holds its cursor.
+        if !can_retry
+            && !matches!(result.body, ReplyData::Usage(_))
+            && let Action::Run { fresh, .. } = &mut step.1
+        {
+            *fresh = false;
+        }
+        true
     });
     let has_more = result
         .page
@@ -109,6 +148,21 @@ pub(crate) fn finish(fetch: &biomcp_fetch::Fetch, result: &mut Outcome) {
             Some(has_more || u64::from(page.offset) + u64::from(page.returned) < page.total),
         ),
     }
+}
+
+// A retry may repair one source in a mixed reply. A known permanent reason
+// only vetoes retries that have no recoverable source among their targets.
+fn retry_allowed(targets: &[Source], sources: &[biomcp_types::SourceOutcome]) -> bool {
+    let mut relevant = sources
+        .iter()
+        .filter(|source| targets.is_empty() || targets.contains(&source.source));
+    relevant.clone().any(|source| {
+        source
+            .reason
+            .map_or(source.state == biomcp_types::SourceState::Stale, |reason| {
+                reason.allows_retry(source.publisher_wait())
+            })
+    }) || relevant.all(|source| source.reason.is_none())
 }
 
 #[derive(Debug)]
@@ -142,6 +196,8 @@ fn navigation(body: &biomcp_types::ReplyData) -> Navigation<'_> {
         | ReplyData::GwasPage { .. }
         | ReplyData::PathwayEvents { .. }
         | ReplyData::ProteinComplexes { .. } => Navigation::NativeOrder,
+        // A CIViC claim page's next page comes before its per-record variant lookups (1253).
+        ReplyData::DrugCivic { .. } => Navigation::NativeOrder,
         ReplyData::PathwayCard { body: card, .. } => pathway_navigation(card.as_ref()),
         ReplyData::ProteinPage { .. } => Navigation::Selectable,
         ReplyData::ProteinFeatures { .. }
@@ -156,13 +212,18 @@ fn navigation(body: &biomcp_types::ReplyData) -> Navigation<'_> {
         ReplyData::StudyProfiles { .. }
         | ReplyData::StudySampleLists { .. }
         | ReplyData::StudySamples { .. }
+        | ReplyData::StudyStructuralVariants { .. }
         | ReplyData::StudyMutations { .. }
+        | ReplyData::StudyCopyNumber { .. }
         | ReplyData::StudyFiles { .. } => Navigation::Bounded,
-        ReplyData::PathwayPage { .. } | ReplyData::PhenotypePage { .. } => Navigation::Selectable,
+        ReplyData::PathwayPage { .. }
+        | ReplyData::PhenotypePage { .. }
+        | ReplyData::DiseaseValidity { .. } => Navigation::Selectable,
         ReplyData::PhenotypeTermCard { .. }
         | ReplyData::PhenotypeSynonyms { .. }
         | ReplyData::PhenotypeXrefs { .. }
-        | ReplyData::PhenotypeHierarchy { .. } => Navigation::Bounded,
+        | ReplyData::PhenotypeHierarchy { .. }
+        | ReplyData::PhenotypeAncestors { .. } => Navigation::Bounded,
         ReplyData::PathwayGenes { .. } => Navigation::Bounded,
         ReplyData::PgxAnnotations {
             body: Some(value), ..
@@ -288,16 +349,22 @@ fn bounded_navigation(body: &biomcp_types::ReplyData) -> Navigation<'_> {
         | ReplyData::DiagnosticSupplements { .. }
         | ReplyData::AdverseEventPage { .. }
         | ReplyData::DiseasePage { .. }
+        | ReplyData::HpoDiseasePage { .. }
         | ReplyData::PhenotypeDiseases { .. }
         | ReplyData::PhenotypeGenes { .. }
+        | ReplyData::PhenotypeMatches { .. }
         | ReplyData::DiseaseGenes { .. }
         | ReplyData::DiseasePhenotypes { .. }
         | ReplyData::DrugPage { .. }
+        | ReplyData::DrugPurpleBookPage { .. }
+        | ReplyData::DrugPurpleBookProducts { .. }
         | ReplyData::DrugWhoPage { .. }
         | ReplyData::DrugRecallCard { .. }
         | ReplyData::DrugRecallPage { .. }
+        | ReplyData::DrugWithdrawalPage { .. }
+        | ReplyData::DrugSafetySignalPage { .. }
+        | ReplyData::DrugSafetyCommunicationPage { .. }
         | ReplyData::DrugFdaPage { .. }
-        | ReplyData::DrugCivic { .. }
         | ReplyData::VariantPage { .. } => Navigation::Selectable,
         _ => Navigation::Bounded,
     }

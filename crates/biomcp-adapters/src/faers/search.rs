@@ -1,7 +1,9 @@
 use super::{SPEC, raw};
 use biodata::PartialDate;
-use biomcp_fetch::{Arg, BadReply, Freshness, Leg, ReplyMetadata, RequestError};
-use biomcp_types::{AdverseEventHeader, AdverseEventSearch, AdverseEventSource};
+use biomcp_fetch::{Arg, BadReply, Freshness, Leg, Received, ReplyMetadata, RequestError};
+use biomcp_types::{
+    AdverseEventDrugRole, AdverseEventHeader, AdverseEventSearch, AdverseEventSource,
+};
 /// One native ordered report page; no drug/reaction-array join.
 #[derive(Debug)]
 pub struct Page {
@@ -13,7 +15,7 @@ pub struct Page {
     pub components: Box<[biomcp_types::ComponentLabel]>,
     /// Whole report headers in source order.
     pub items: Vec<AdverseEventHeader>,
-    /// Native report count, never a population denominator.
+    /// Matching reports, never a population denominator.
     pub total: u64,
     /// Publisher dataset date, independent of retrieval.
     pub updated: Option<PartialDate>,
@@ -41,57 +43,35 @@ pub fn search(leg: &Leg<'_>, query: &AdverseEventSearch) -> Result<Page, Request
     } else {
         Box::default()
     };
-    let endpoint = SPEC.get("").fresh(Freshness::Days(1)).json_absence();
-    let (response, metadata) = crate::openfda::page(
-        biomcp_types::Source::Faers,
-        leg,
-        &endpoint,
-        &[
-            ("search", Arg::Text(&selector)),
-            ("limit", Arg::Num(query.limit().into())),
-            ("skip", Arg::Num(query.offset().into())),
-            ("sort", Arg::Text("receivedate:desc")),
-        ],
-        query.offset(),
-        query.limit(),
-        &|reply| {
-            if let raw::Response::Page { meta, .. } = reply
-                && (meta.results.skip != query.offset() || meta.results.limit != query.limit())
-            {
-                return Err(BadReply);
-            }
-            Ok(())
-        },
-    )
-    .map(|received| (received.value, received.meta))?;
+    let Received {
+        value,
+        meta: metadata,
+    } = if query.drug_role() == AdverseEventDrugRole::Suspect {
+        super::suspect::search(leg, query, &selector)?
+    } else {
+        fetch(leg, &selector, query.offset(), query.limit())?
+    };
     let mut problems = crate::mapped::Problems {
         source: biomcp_types::Source::Faers,
         record: None,
         list: Vec::new(),
     };
-    match response {
-        raw::Response::Page { meta, results } => Ok(Page {
-            refusals: crate::Refusal::None,
-            components,
-            items: results
+    match value {
+        raw::Response::Page { meta, results } => {
+            let items = results
                 .into_iter()
-                .map(|v| {
-                    problems.record = crate::mapped::record(&v.safetyreportid);
-                    AdverseEventHeader {
-                        id: v.safetyreportid,
-                        source: AdverseEventSource::Faers,
-                        version: problems.field("safetyreportversion", v.safetyreportversion),
-                        serious: problems.field("serious", v.serious),
-                        event_type: None,
-                        first_received: problems.field("receivedate", v.receivedate),
-                    }
-                })
-                .collect(),
-            total: meta.results.total,
-            updated: meta.last_updated,
-            problems: problems.list,
-            metadata,
-        }),
+                .map(|v| header(v, &mut problems))
+                .collect();
+            Ok(Page {
+                refusals: crate::Refusal::None,
+                components,
+                items,
+                total: meta.results.total,
+                updated: meta.last_updated,
+                problems: problems.list,
+                metadata,
+            })
+        }
         raw::Response::Absent { .. } => Ok(Page {
             refusals: crate::Refusal::None,
             components,
@@ -101,5 +81,49 @@ pub fn search(leg: &Leg<'_>, query: &AdverseEventSearch) -> Result<Page, Request
             problems: Vec::new(),
             metadata,
         }),
+    }
+}
+pub(super) fn fetch<T: crate::openfda::Item>(
+    leg: &Leg<'_>,
+    selector: &str,
+    offset: u32,
+    limit: u32,
+) -> Result<Received<raw::Response<T>>, RequestError> {
+    let endpoint = SPEC.get("").fresh(Freshness::Days(1)).json_absence();
+    crate::openfda::page(
+        biomcp_types::Source::Faers,
+        leg,
+        &endpoint,
+        &[
+            ("search", Arg::Text(selector)),
+            ("limit", Arg::Num(limit.into())),
+            ("skip", Arg::Num(offset.into())),
+            ("sort", Arg::Text("receivedate:desc")),
+        ],
+        offset,
+        limit,
+        &|reply| {
+            if let raw::Response::Page { meta, .. } = reply
+                && (meta.results.skip != offset || meta.results.limit != limit)
+            {
+                return Err(BadReply);
+            }
+            Ok(())
+        },
+    )
+}
+
+/// One report row, with openFDA's words beside its `serious` code.
+fn header(v: raw::Header, problems: &mut crate::mapped::Problems) -> AdverseEventHeader {
+    problems.record = crate::mapped::record(&v.safetyreportid);
+    let serious = problems.field("serious", v.serious);
+    AdverseEventHeader {
+        id: v.safetyreportid,
+        source: AdverseEventSource::Faers,
+        version: problems.field("safetyreportversion", v.safetyreportversion),
+        serious_label: super::words::label(super::words::SERIOUS_SHORT, serious.as_deref()),
+        serious,
+        event_type: None,
+        first_received: problems.field("receivedate", v.receivedate),
     }
 }

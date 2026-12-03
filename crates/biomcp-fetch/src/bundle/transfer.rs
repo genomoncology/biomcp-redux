@@ -2,7 +2,8 @@
 use crate::{
     CacheError, Deadline, SchemaOwner,
     cache::{
-        Cache, check_current_owners, check_predecessor, db_error, sql_deadline, write_transaction,
+        Cache, check_current_owners, db_error, predecessor_is_current, sql_deadline,
+        write_transaction,
     },
 };
 use rusqlite::Connection;
@@ -61,9 +62,9 @@ impl Cache {
         connection
             .execute("ATTACH DATABASE ?1 AS predecessor", [uri.as_str()])
             .map_err(|error| db_error(error))?;
-        let Some(_version) = stage(&connection, name, owners, deadline)? else {
+        if !stage(&connection, name, owners, deadline)? {
             return Ok(false);
-        };
+        }
         connection
             .execute_batch("DETACH DATABASE predecessor")
             .map_err(|error| db_error(error))?;
@@ -106,21 +107,16 @@ fn stage(
     name: &str,
     owners: &[SchemaOwner],
     deadline: Deadline<'_>,
-) -> Result<Option<u32>, CacheError> {
+) -> Result<bool, CacheError> {
     let snapshot = connection
         .unchecked_transaction()
         .map_err(|error| db_error(error))?;
-    check_predecessor(&snapshot, owners)?;
-    if !source_table(&snapshot, "bundle")? || !exists(&snapshot, "predecessor", name)? {
-        return Ok(None);
+    if !predecessor_is_current(&snapshot, owners)?
+        || !source_table(&snapshot, "bundle")?
+        || !exists(&snapshot, "predecessor", name)?
+    {
+        return Ok(false);
     }
-    let version = snapshot
-        .query_row(
-            "SELECT version FROM predecessor.meta WHERE owner='biomcp-fetch'",
-            [],
-            |r| r.get(0),
-        )
-        .map_err(|error| db_error(error))?;
     let bytes: u32 = snapshot
         .query_row(
             "SELECT bytes FROM predecessor.bundle WHERE name=?1",
@@ -128,11 +124,12 @@ fn stage(
             |r| r.get(0),
         )
         .map_err(|error| db_error(error))?;
-    if u64::from(bytes) > super::MAX_BUNDLE_BYTES {
+    // A stored set records its streamed parts' bytes too (0931), so only they can pass the held ceiling.
+    if u64::from(bytes) > super::MAX_BUNDLE_BYTES + super::MAX_STREAMED_BYTES {
         return Err(CacheError::Limit);
     }
     for table in TABLES {
-        stage_table(&snapshot, *table, name, version, deadline)?;
+        stage_table(&snapshot, *table, name, deadline)?;
     }
     let complete: bool = snapshot
         .query_row(
@@ -145,7 +142,7 @@ fn stage(
         return Err(CacheError::Internal);
     }
     snapshot.commit().map_err(|error| db_error(error))?;
-    Ok(Some(version))
+    Ok(true)
 }
 fn source_table(connection: &Connection, table: &str) -> Result<bool, CacheError> {
     connection
@@ -160,28 +157,17 @@ fn stage_table(
     connection: &Connection,
     table: Table,
     name: &str,
-    version: u32,
     deadline: Deadline<'_>,
 ) -> Result<(), CacheError> {
-    let present = source_table(connection, table.name)?;
-    if !present
-        && !matches!(
-            (table.name, version),
-            ("bundle_content", 1..=3) | ("bundle_rejection", 1..=4)
-        )
-    {
+    if !source_table(connection, table.name)? {
         return Err(CacheError::Version);
     }
-    let source = if present { "predecessor" } else { "main" };
     connection
         .execute_batch(&format!(
-            "CREATE TEMP TABLE stage_{} AS SELECT {} FROM {source}.{} WHERE 0",
+            "CREATE TEMP TABLE stage_{} AS SELECT {} FROM predecessor.{} WHERE 0",
             table.name, table.columns, table.name
         ))
         .map_err(|error| db_error(error))?;
-    if !present {
-        return Ok(());
-    }
     sql_deadline(connection, deadline)?;
     let mut select = connection
         .prepare(&format!(

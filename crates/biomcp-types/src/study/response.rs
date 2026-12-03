@@ -15,16 +15,17 @@ pub struct StudySnapshot {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct StudyPage {
-    /// Whole source headers, without expanded descriptions.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub items: Box<[StudyHeader]>,
+    // The page comes before the rows (0942): a reader of only the start sees the total.
     /// Snapshot-scoped matching counts and offset.
     pub page: PageInfo,
+    /// Whole source headers, without expanded descriptions.
+    #[serde(default)]
+    pub items: Box<[StudyHeader]>,
     /// Catalog acquisition provenance.
     pub snapshot: StudySnapshot,
 }
 impl ResponseBody for StudyPage {
-    const SCHEMA: &'static str = "biomcp.study-page/5";
+    const SCHEMA: &'static str = "biomcp.study-page/6";
     type Query = StudySearch;
 }
 /// Exact card with independent live section states and catalog provenance.
@@ -55,7 +56,7 @@ pub struct StudyCard {
     pub samples: Option<Section<StudySamples>>,
 }
 impl ResponseBody for StudyCard {
-    const SCHEMA: &'static str = "biomcp.study-card/7";
+    const SCHEMA: &'static str = "biomcp.study-card/8";
     type Query = StudyGet;
 }
 
@@ -64,7 +65,7 @@ page!(
     StudyProfiles,
     StudyProfile,
     StudyGet,
-    "biomcp.study-profiles/4",
+    "biomcp.study-profiles/5",
     "One independently acquired, bounded native metadata collection."
 );
 page!(
@@ -72,7 +73,7 @@ page!(
     StudySampleLists,
     StudySampleList,
     StudyGet,
-    "biomcp.study-sample-lists/4",
+    "biomcp.study-sample-lists/5",
     "One independently acquired, bounded native metadata collection."
 );
 /// One native repository directory page; blob sizes do not describe data content.
@@ -81,11 +82,15 @@ page!(
 pub struct StudyFiles {
     /// Exact study directory scope.
     pub study_id: StudyId,
-    /// Source-ordered repository file references.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub items: Box<[StudyFile]>,
+    /// Rows in the whole collection, equal to `page.total`; the count to report (1022).
+    #[serde(default)]
+    pub total: u64,
+    // The page comes before the rows (0942): a reader of only the start sees the total.
     /// Bounds within the complete received directory.
     pub page: PageInfo,
+    /// Source-ordered repository file references.
+    #[serde(default)]
+    pub items: Box<[StudyFile]>,
     /// Directory acquisition wall time in Unix seconds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acquired: Option<u64>,
@@ -95,7 +100,7 @@ pub struct StudyFiles {
     pub license_notice: Option<Text>,
 }
 impl ResponseBody for StudyFiles {
-    const SCHEMA: &'static str = "biomcp.study-files/3";
+    const SCHEMA: &'static str = "biomcp.study-files/4";
     type Query = StudyGet;
 }
 
@@ -125,17 +130,21 @@ pub struct StudyMutation {
 pub struct StudySamples {
     /// Exact native study scope.
     pub study_id: StudyId,
-    /// Source sample identities and types in native order.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub items: Box<[StudySample]>,
+    /// Rows in the whole collection, equal to `page.total`; the count to report (1022).
+    #[serde(default)]
+    pub total: u64,
+    // The page comes before the rows (0942): a reader of only the start sees the total.
     /// Bounds within the received collection.
     pub page: PageInfo,
+    /// Source sample identities and types in native order.
+    #[serde(default)]
+    pub items: Box<[StudySample]>,
     /// Source collection acquisition time.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acquired: Option<u64>,
 }
 impl ResponseBody for StudySamples {
-    const SCHEMA: &'static str = "biomcp.study-samples/1";
+    const SCHEMA: &'static str = "biomcp.study-samples/2";
     type Query = StudyGet;
 }
 /// Source mutation rows and the explicit gene/profile scope used to obtain them.
@@ -146,16 +155,49 @@ pub struct StudyMutations {
     pub study_id: StudyId,
     /// Selected mutation profile, including an automatically chosen default.
     pub molecular_profile_id: biodata::StudyProfileId,
+    /// All-cases sample list sent to cBioPortal. Older replies may omit it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sample_list_id: Option<biodata::StudySampleListId>,
     /// Exact cBioPortal gene identifier.
     pub entrez_gene_id: biodata::NcbiGeneId,
-    /// Source mutation observations in source order.
-    pub items: Box<[StudyMutation]>,
+    /// Rows in the whole collection, equal to `page.total`; the count to report (1022).
+    #[serde(default)]
+    pub total: u64,
     /// Bounds within the received collection.
     pub page: PageInfo,
+    /// Source mutation observations in source order.
+    pub items: Box<[StudyMutation]>,
     /// Source collection acquisition time.
     pub acquired: Option<u64>,
 }
 impl ResponseBody for StudyMutations {
-    const SCHEMA: &'static str = "biomcp.study-mutations/1";
+    const SCHEMA: &'static str = "biomcp.study-mutations/2";
+    type Query = StudyGet;
+}
+/// cBioPortal's own sample counts for one gene's amplification and deep-deletion calls in one
+/// discrete copy-number (GISTIC) profile; BioMCP counts nothing itself.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct StudyCopyNumber {
+    /// Exact source study ID.
+    pub study_id: StudyId,
+    /// Selected discrete copy-number profile, including an automatically chosen default.
+    pub molecular_profile_id: biodata::StudyProfileId,
+    /// Exact cBioPortal gene identifier.
+    pub entrez_gene_id: biodata::NcbiGeneId,
+    /// cBioPortal's `numberOfSamples`: samples in the profile.
+    pub number_of_samples: u32,
+    /// cBioPortal's `numberOfSamplesWithAlterationInGene` for call 2, high-level amplification;
+    /// 0 when cBioPortal omits it, as it does when no sample has the call.
+    pub amplified: u32,
+    /// cBioPortal's `numberOfSamplesWithAlterationInGene` for call -2, deep (homozygous) deletion;
+    /// 0 when cBioPortal omits it, as it does when no sample has the call.
+    pub deep_deleted: u32,
+    /// Source acquisition time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acquired: Option<u64>,
+}
+impl ResponseBody for StudyCopyNumber {
+    const SCHEMA: &'static str = "biomcp.study-copy-number/1";
     type Query = StudyGet;
 }

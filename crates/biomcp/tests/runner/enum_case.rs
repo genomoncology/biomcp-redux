@@ -1,6 +1,6 @@
 //! Every published query choice keeps its meaning across letter case and adapters.
+mod hosted;
 use crate::runner::{
-    http::Server,
     launch::Environment,
     mcp::{exchange_with_globals, request},
 };
@@ -46,13 +46,16 @@ fn declared_sources() -> Result<(), String> {
                 let mut values = seed(verb, entity, &schema)?;
                 values.insert("source".into(), source.clone());
                 values.extend(
-                    fact_context(entity, key)
+                    fact_context(verb, entity, key)
                         .as_object()
                         .ok_or("context")?
                         .clone(),
                 );
-                if (entity, key.as_str()) == ("pgx", "annotation_id") {
-                    values.remove("gene"); // The annotation form takes its ID in place of a gene.
+                if matches!(
+                    (verb, entity, key.as_str()),
+                    ("get", "pgx", "annotation_id") | ("search", "pgx", "drug" | "variant")
+                ) {
+                    values.remove("gene");
                 }
                 let sample = sample(key, property, &schema);
                 values.insert(key.into(), sample);
@@ -79,12 +82,19 @@ fn declared_sources() -> Result<(), String> {
     }
 }
 
-fn fact_context(entity: &str, key: &str) -> Value {
+fn fact_context(verb: &str, entity: &str, key: &str) -> Value {
+    if (verb, entity) == ("search", "pgx") {
+        return json!({});
+    }
     match (entity, key) {
-        ("pgx", "kind" | "snapshot") => json!({"section":"annotations"}),
+        ("pgx", "drug" | "kind" | "level" | "snapshot") => json!({"section":"annotations"}),
         ("pgx", "diplotype") => json!({"section":"diplotype"}),
         ("pgx", "drug_id") => json!({"section":"recommendations"}),
+        ("pgx", "phenotype") => json!({"section":"recommendations","drug_id":"RxNorm:1234"}),
+        ("drug", "decision_from" | "decision_to") => json!({"section":"approvals"}),
+        ("drug", "partner") => json!({"section":"interactions"}),
         ("variant", "tumor_type") => json!({"build":"GRCh38"}),
+        ("adverse-event", "sort") => json!({"text":"COVID19"}),
         _ => json!({}),
     }
 }
@@ -103,10 +113,15 @@ fn sample(key: &str, property: &Value, schema: &Value) -> Value {
         "device_id" => json!("P000001"),
         "drug_application" => json!("NDA012345"),
         "gene" => json!("BRAF"),
+        "variant" => json!("rs12777823"),
         "gene_id" => json!(673),
         "diplotype" => json!("*1/*2"),
         "drug_id" => json!("RxNorm:1234"),
-        "annotation_id" => json!("PA166104949"),
+        "annotation_id" => json!("PA900000002"),
+        // A saved-result name has the store's form, so the command reaches its lookup.
+        "pool" | "snapshot" | "name_snapshot" => json!("0".repeat(64)),
+        // WHO IVD publishes only a year; a year is also a valid WHO PQ bound.
+        "prequalified_from" | "prequalified_to" => json!("2020"),
         key if key.ends_with("_from") || key.ends_with("_to") => json!("2020-01-01"),
         "since" | "until" => json!("2020"),
         _ if node.get("type") == Some(&json!("boolean")) => json!(true),
@@ -159,7 +174,7 @@ fn check() -> Result<(), String> {
             }
         }
     }
-    hosted_sources(&env, &mut failures)?;
+    hosted::hosted_sources(&env, &mut failures)?;
     writeln!(
         std::io::stdout(),
         "ENUM_CASE parameters={count} values={added} failures={}",
@@ -185,7 +200,7 @@ fn parameter(
     let property = field(field(schema, "properties"), key);
     let array = resolved(property, schema).get("type") == Some(&json!("array"));
     let value = |text: &str| if array { json!([text]) } else { json!(text) };
-    context(verb, entity, key, &mut values)?;
+    context(verb, entity, key, schema, &mut values)?;
     values.insert(key.into(), value(canonical));
     let expected = cli(env, &argv(verb, entity, schema, &values))?;
     if expected.get("query").is_none() {
@@ -250,7 +265,7 @@ fn listed_value(
     word: &str,
 ) -> Result<(), String> {
     let mut values = seed(verb, entity, schema)?;
-    context(verb, entity, key, &mut values)?;
+    context(verb, entity, key, schema, &mut values)?;
     let property = field(field(schema, "properties"), key);
     if let Some(scope) = choice_node(property, schema).get("x-enum-by-field") {
         scope_for(scope, word, &mut values);
@@ -307,61 +322,12 @@ fn refuses(reply: &Value, key: &str, word: &str) -> bool {
         && option.is_some_and(|option| option.trim_start_matches('-').replace('-', "_") == key)
         && !listed
         && error.get("source").is_none()
-        && error.get("message")
-            != Some(&json!(
-                "a selected source does not support the requested filters"
-            ))
-}
-
-// The hosted list must never offer a word that only reaches a source hosting has switched off.
-fn hosted_sources(env: &Environment, failures: &mut Vec<String>) -> Result<(), String> {
-    let server = Server::configured_globals(
-        "127.0.0.1:0",
-        Some(json!({"mcp_tool_mode":"typed"})),
-        None,
-        None,
-        None,
-        &["--offline".into(), "--hosted".into()],
-    )?;
-    let frame = request(json!(1), "tools/list", json!({}));
-    let (_, catalog) = server.request("POST", "/mcp", &frame.to_string())?;
-    let tools = catalog
-        .pointer("/result/tools")
-        .and_then(Value::as_array)
-        .ok_or("hosted tools")?;
-    let tools = crate::runner::protocol::typed_catalog::commands(tools);
-    for (verb, entity, id) in biomcp_types::command_paths() {
-        let name = format!("{verb}_{entity}").replace('-', "_");
-        let Some(tool) = tools.iter().find(|tool| tool["name"] == name.as_str()) else {
-            continue;
-        };
-        let schema = cli(env, &["schema".into(), id.into()])?;
-        for word in listed(
-            "source",
-            tool.pointer("/inputSchema/properties/source/enum"),
-        ) {
-            let mut values = seed(verb, entity, &schema)?;
-            context(verb, entity, "source", &mut values)?;
-            values.insert("source".into(), json!(word));
-            let call = request(
-                json!(2),
-                "tools/call",
-                crate::runner::protocol::typed_catalog::entity(&name, json!(values)),
-            );
-            let (_, reply) = server.request("POST", "/mcp", &call.to_string())?;
-            if only_disabled(reply.pointer("/result/structuredContent/sources")) {
-                failures.push(format!("hosted {name} offers refused source {word}"));
-            }
-        }
-    }
-    Ok(())
-}
-
-fn only_disabled(sources: Option<&Value>) -> bool {
-    sources
-        .and_then(Value::as_array)
-        .filter(|sources| !sources.is_empty())
-        .is_some_and(|sources| sources.iter().all(|s| s["reason"] == "disabled"))
+        && ![
+            "a selected source does not support the requested filters",
+            "error.option is not accepted with the other options as given; valid_values names every option involved",
+        ]
+        .iter()
+        .any(|message| error.get("message") == Some(&json!(message)))
 }
 
 fn choice_node<'a>(node: &'a Value, root: &'a Value) -> &'a Value {
@@ -554,25 +520,46 @@ fn context(
     verb: &str,
     entity: &str,
     key: &str,
+    schema: &Value,
     values: &mut Map<String, Value>,
 ) -> Result<(), String> {
+    let properties = field(schema, "properties");
+    let source = resolved(field(properties, "source"), schema);
+    if let Some(component) = field(properties, key).get("x-required-component")
+        && source
+            .get("enum")
+            .and_then(Value::as_array)
+            .is_some_and(|choices| choices.contains(component))
+    {
+        values.insert("source".into(), component.clone());
+    }
     let extra = match (verb, entity, key) {
-        ("get", "drug", "civic_kind" | "evidence_level" | "evidence_status") => {
+        ("get", "drug", key) if key == "civic_kind" || key.starts_with("evidence_") => {
             json!({"source":"civic", "section":["civic"], "civic_kind":"evidence"})
         }
-        ("get", "variant", "civic_kind" | "evidence_level" | "evidence_status") => {
+        ("get", "variant", key) if key == "civic_kind" || key.starts_with("evidence_") => {
             json!({"section":["civic"], "civic_kind":"evidence", "civic_profile":1})
         }
-        ("get", "pgx", "kind") => json!({"source":"clinpgx", "section":"annotations"}),
+        ("get", "variant", "clinvar_kind") => json!({"section":["clinvar"]}),
+        ("get", "gene", "constraint_release") => json!({"section":["constraint"]}),
+        ("get", "pgx", "kind" | "level") => json!({"section":"annotations"}),
+        ("search", "pgx", "source") => json!({"drug":"warfarin"}),
         ("get", "disease", "ontology") => json!({"source":"ols"}),
-        ("search", "drug", "classification") => json!({"source":"fda-drug-recall"}),
-        ("search", "drug", "name_selector") => json!({"source":"chembl"}),
-        ("search", "adverse-event", "section") => json!({"source":"vaers", "text":"COVID19"}),
+        ("search", "adverse-event", "section" | "sort") => {
+            json!({"source":"vaers", "text":"COVID19"})
+        }
+        ("search", "adverse-event", "event_type") => json!({"source":"maude"}),
         ("search", "trial", "biomarker_use") => json!({"source":"nci", "biomarker_code":"C96022"}),
+        ("search", "trial", "sponsor_role") => json!({"sponsor":"Revolution Medicines"}),
         ("search", "variant", _) => json!({"gene":"KRAS", "protein":"p.G12D"}),
+        // A ranking group or metric applies only to a text of HP IDs.
+        ("search", "phenotype", "group" | "metric" | "search_mode") => json!({"text":"HP:0001250"}),
         _ => json!({}),
     };
     values.extend(extra.as_object().ok_or("context")?.clone());
+    if (verb, entity, key) == ("search", "pgx", "source") {
+        values.remove("gene");
+    }
     if (verb, entity) == ("search", "variant")
         || (verb, entity, key) == ("search", "trial", "biomarker_use")
     {

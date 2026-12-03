@@ -1,4 +1,6 @@
-pub(super) use crate::mapped::text;
+//! Preserve ClinVar classification domains and submission provenance.
+pub(super) use super::aggregate::{aggregate, has_classification};
+use crate::mapped::text;
 use crate::xml_element::Element;
 use biodata::{Attribution, VariantRef};
 
@@ -6,7 +8,7 @@ use biomcp_fetch::BadReply;
 use biomcp_types::{
     AssertionCondition, AssertionDetail, AssertionDomain, AssertionKind, Source, VariantAssertion,
 };
-const DOMAINS: [(&str, AssertionDomain); 3] = [
+pub(super) const DOMAINS: [(&str, AssertionDomain); 3] = [
     ("GermlineClassification", AssertionDomain::Germline),
     (
         "SomaticClinicalImpact",
@@ -14,75 +16,12 @@ const DOMAINS: [(&str, AssertionDomain); 3] = [
     ),
     ("OncogenicityClassification", AssertionDomain::Oncogenicity),
 ];
-pub(super) fn aggregate(
-    record: Element<'_>,
-    class: Element<'_>,
-    kind: AssertionKind,
-    subject: VariantRef,
-    conditions: Vec<AssertionCondition>,
-    problems: &mut crate::mapped::Problems,
-    refusals: &mut crate::Refusal,
-) -> Result<Vec<VariantAssertion>, BadReply> {
-    problems.record = record.attr("Accession")?.and_then(crate::mapped::record);
-    let mut rows = Vec::new();
-    for (name, domain) in DOMAINS {
-        let Some(group) = class.child(name)? else {
-            continue;
-        };
-        let descriptions = group.children("Description")?;
-        for description in descriptions {
-            let Some(label) = problems.text("description", Some(&description.text()?)) else {
-                *refusals = crate::Refusal::Refused;
-                continue;
-            };
-            let evaluated = description
-                .attr("DateLastEvaluated")?
-                .or(group.attr("DateLastEvaluated")?);
-            let Some(attribution) = attribution(record, evaluated, None, kind, problems)? else {
-                *refusals = crate::Refusal::Refused;
-                continue;
-            };
-            let review = problems.text("review_status", group.value(&["ReviewStatus"])?.as_deref());
-            let detail = AssertionDetail {
-                impact_therapies: problems.text(
-                    "impact_therapies",
-                    description.attr("DrugForTherapeuticAssertion")?.as_deref(),
-                ),
-                impact_assertion_type: problems.text(
-                    "impact_assertion_type",
-                    description.attr("ClinicalImpactAssertionType")?.as_deref(),
-                ),
-                impact_clinical_significance: problems.text(
-                    "impact_clinical_significance",
-                    description
-                        .attr("ClinicalImpactClinicalSignificance")?
-                        .as_deref(),
-                ),
-                conditions: if let Some(list) = group.child("ConditionList")? {
-                    super::detail::conditions(list, problems)?.into()
-                } else {
-                    conditions.clone().into()
-                },
-                ..Default::default()
-            };
-            rows.push(crate::assertion::row(
-                kind,
-                domain,
-                label,
-                attribution,
-                subject.clone(),
-                detail,
-                review,
-            ));
-        }
-    }
-    Ok(rows)
-}
 pub(super) fn submission(
     record: Element<'_>,
     subject: VariantRef,
     problems: &mut crate::mapped::Problems,
     refusals: &mut crate::Refusal,
+    evidence_only: bool,
 ) -> Result<Vec<VariantAssertion>, BadReply> {
     problems.record = None;
     let Some(accession) = record.child("ClinVarAccession")? else {
@@ -90,13 +29,20 @@ pub(super) fn submission(
         *refusals = crate::Refusal::Refused;
         return Ok(Vec::new());
     };
-    let Some(class) = record.child("Classification")? else {
+    let class = record.child("Classification")?;
+    let unclassified_record = evidence_only && !has_classification(class)?;
+    if class.is_none() && !unclassified_record {
         return Ok(Vec::new());
-    };
+    }
+    let evaluated = class
+        .map(|class| class.attr("DateLastEvaluated"))
+        .transpose()?
+        .flatten();
+    let submitter = accession.attr("SubmitterName")?;
     let Some(attribution) = attribution(
         accession,
-        class.attr("DateLastEvaluated")?,
-        accession.attr("SubmitterName")?,
+        evaluated,
+        submitter,
         AssertionKind::Scv,
         problems,
     )?
@@ -105,7 +51,38 @@ pub(super) fn submission(
         return Ok(Vec::new());
     };
     let detail = super::detail::submission(record, problems)?;
+    if unclassified_record {
+        return Ok(vec![unclassified(
+            AssertionKind::Scv,
+            attribution,
+            class,
+            subject,
+            detail,
+            problems,
+        )?]);
+    }
+    let class = class.ok_or(BadReply)?;
     let review = problems.text("review_status", class.value(&["ReviewStatus"])?.as_deref());
+    classified_submission(
+        class,
+        attribution,
+        subject,
+        detail,
+        review,
+        problems,
+        refusals,
+    )
+}
+
+fn classified_submission(
+    class: Element<'_>,
+    attribution: Attribution,
+    subject: VariantRef,
+    detail: AssertionDetail,
+    review: Option<biodata::Text>,
+    problems: &mut crate::mapped::Problems,
+    refusals: &mut crate::Refusal,
+) -> Result<Vec<VariantAssertion>, BadReply> {
     let mut rows = Vec::new();
     for (name, domain) in DOMAINS {
         let Some(value) = class.child(name)? else {
@@ -149,7 +126,58 @@ pub(super) fn submission(
     }
     Ok(rows)
 }
-fn attribution(
+pub(super) fn unclassified_rcv(
+    record: Element<'_>,
+    group: Option<Element<'_>>,
+    subject: VariantRef,
+    conditions: Vec<AssertionCondition>,
+    problems: &mut crate::mapped::Problems,
+    refusals: &mut crate::Refusal,
+) -> Result<Option<VariantAssertion>, BadReply> {
+    let Some(attribution) = attribution(record, None, None, AssertionKind::Rcv, problems)? else {
+        *refusals = crate::Refusal::Refused;
+        return Ok(None);
+    };
+    let detail = AssertionDetail {
+        conditions_missing: conditions.is_empty(),
+        conditions: conditions.into(),
+        ..Default::default()
+    };
+    unclassified(
+        AssertionKind::Rcv,
+        attribution,
+        group,
+        subject,
+        detail,
+        problems,
+    )
+    .map(Some)
+}
+
+fn unclassified(
+    kind: AssertionKind,
+    attribution: Attribution,
+    group: Option<Element<'_>>,
+    subject: VariantRef,
+    detail: AssertionDetail,
+    problems: &mut crate::mapped::Problems,
+) -> Result<VariantAssertion, BadReply> {
+    let review = group
+        .map(|group| group.value(&["ReviewStatus"]))
+        .transpose()?
+        .flatten();
+    Ok(crate::assertion::row(
+        kind,
+        AssertionDomain::Unclassified,
+        text("no classification provided")?,
+        attribution,
+        subject,
+        detail,
+        problems.text("review_status", review.as_deref()),
+    ))
+}
+
+pub(super) fn attribution(
     record: Element<'_>,
     evaluated: Option<String>,
     submitter: Option<String>,

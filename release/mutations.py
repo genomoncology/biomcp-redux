@@ -14,6 +14,11 @@ import time
 
 from toolchain import manifest
 
+if __package__:
+    from .test_wait import machine_wait
+else:
+    from test_wait import machine_wait
+
 CAP_SECONDS = 90 * 60
 CALIBRATION_SIZE = 20
 RULE_FILES = ('crates/biomcp-query/src/status.rs', 'crates/biomcp-query/src/**/next.rs',
@@ -37,10 +42,14 @@ def git(*args):
     return subprocess.check_output(['git', *args], text=True).strip()
 
 
+def process_rows(columns):
+    output = subprocess.check_output(['ps', '-axo', columns], text=True, timeout=machine_wait(2))
+    return [line.split() for line in output.splitlines()]
+
+
 def stop(child):
     """Native Cargo children have their own groups; retain them before parents exit."""
-    rows = [tuple(map(int, line.split())) for line in subprocess.check_output(
-        ['ps', '-axo', 'pid=,ppid=,pgid='], text=True, timeout=2).splitlines()]
+    rows = [tuple(map(int, row)) for row in process_rows('pid=,ppid=,pgid=')]
     owned = {child.pid}
     while True:
         descendants = owned | {pid for pid, parent, _ in rows if parent in owned}
@@ -55,9 +64,16 @@ def stop(child):
                 os.killpg(group, sig)
             except ProcessLookupError:
                 pass
+            except PermissionError:
+                # macOS can return EPERM while the last members of a group exit.
+                if sys.platform != 'darwin' or any(
+                    int(pgid) == group and not state.startswith('Z') and 'E' not in state
+                    for pgid, state in process_rows('pgid=,state=')
+                ):
+                    raise
         if sig == signal.SIGTERM:
             try:
-                child.wait(timeout=2)
+                child.wait(timeout=machine_wait(2))
             except subprocess.TimeoutExpired:
                 pass
     child.wait()

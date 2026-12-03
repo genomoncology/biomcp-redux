@@ -7,20 +7,29 @@ fn limit() -> u32 {
 
 biodata::wire_enum! {
     described
-    /// Supported bounded study metadata sections; gene counts are deferred.
+    /// Supported bounded study metadata sections.
     StudySection {
-        /// Five exact native molecular profile references.
+        /// Molecular profiles.
         Profiles => "profiles",
-        /// Five sample-list metadata records, without member sample IDs.
+        /// Sample-list metadata.
         SampleLists => "sample-lists",
-        /// Source mutation rows for the required gene and selected mutation profile.
+        /// Mutation rows for one gene, using the all-cases sample list.
         Mutations => "mutations",
-        /// Source sample identities and types only.
+        /// Fusions and rearrangements for one gene.
+        StructuralVariants => "structural-variants",
+        /// Sample IDs and types.
         Samples => "samples",
-        /// Five repository file references; no automatic download.
+        /// Discrete copy-number counts for one gene.
+        Cna => "cna",
+        /// Repository file links.
         Files => "files",
-        /// Bounded first pages; mutations are included only when gene is supplied.
+        /// First pages; mutations require a gene.
         All => "all"
+    }
+}
+impl StudySection {
+    fn requires_gene(self) -> bool {
+        matches!(self, Self::Mutations | Self::StructuralVariants | Self::Cna)
     }
 }
 #[doc = " Literal stored metadata search; text is never parsed as a query language. No frequency, \
@@ -52,7 +61,7 @@ struct SearchFields {
     cancer_type: Option<CbioportalCancerTypeId>,
     /// Maximum headers per page.
     #[serde(default = "limit")]
-    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 50)))]
+    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = crate::HELD_PAGE_MAX)))]
     limit: u32,
     /// Zero-based offset in the checked snapshot.
     #[serde(default)]
@@ -68,7 +77,7 @@ impl TryFrom<SearchFields> for StudySearch {
         if v.text.is_none() && v.cancer_type.is_none() {
             return Err(QueryInvalid::new(&["text", "cancer_type"]));
         }
-        if !(1..=50).contains(&v.limit) {
+        if !(1..=crate::HELD_PAGE_MAX).contains(&v.limit) {
             return Err(QueryInvalid::new(&["limit"]));
         }
         Ok(Self(v))
@@ -123,24 +132,24 @@ pub struct StudyGet(GetFields);
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct GetFields {
-    /// Exact source study ID; no default or repair.
+    /// Exact study ID.
     #[cfg_attr(feature = "schema", schemars(extend("x-positional" = 0)))]
     id: StudyId,
-    /// Omit for the card; all returns bounded first pages only.
+    /// Omit for the study card.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-positional" = 1)))]
     section: Option<StudySection>,
-    /// Maximum records in each selected section.
+    /// Rows per section (default 5).
     #[serde(default = "limit")]
-    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 50)))]
+    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = crate::HELD_PAGE_MAX)))]
     section_limit: u32,
-    /// Offset within one named section; all requires zero.
+    /// Offset in one section.
     #[serde(default)]
     section_offset: u32,
-    /// Exact cBioPortal HUGO gene symbol or Entrez ID; required for mutations.
+    /// HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     gene: Option<Text>,
-    /// Exact mutation profile ID; omitted selects the study's first mutation profile.
+    /// Exact profile ID. Defaults to the first of that section's kind.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     molecular_profile: Option<biodata::StudyProfileId>,
 }
@@ -148,19 +157,19 @@ crate::query::validation::checked_query!(StudyGet, GetFields);
 impl TryFrom<GetFields> for StudyGet {
     type Error = QueryInvalid;
     fn try_from(v: GetFields) -> Result<Self, Self::Error> {
-        if !(1..=50).contains(&v.section_limit) {
+        if !(1..=crate::HELD_PAGE_MAX).contains(&v.section_limit) {
             return Err(QueryInvalid::new(&["section_limit"]));
         }
         if matches!(v.section, None | Some(StudySection::All)) && v.section_offset != 0 {
             return Err(QueryInvalid::new(&["section", "section_offset"]));
         }
-        if (v.section == Some(StudySection::Mutations) || v.molecular_profile.is_some())
-            && v.gene.is_none()
-        {
+        let requires_gene = v.section.is_some_and(StudySection::requires_gene);
+        if (requires_gene || v.molecular_profile.is_some()) && v.gene.is_none() {
             return Err(QueryInvalid::new(&["gene"]));
         }
         if (v.gene.is_some() || v.molecular_profile.is_some())
-            && !matches!(v.section, Some(StudySection::Mutations | StudySection::All))
+            && !requires_gene
+            && v.section != Some(StudySection::All)
         {
             return Err(QueryInvalid::new(&["section", "gene", "molecular_profile"]));
         }
@@ -184,11 +193,11 @@ impl StudyGet {
     pub fn gene(&self) -> Option<&Text> {
         self.0.gene.as_ref()
     }
-    /// Caller-selected mutation profile, otherwise chosen from study metadata.
+    /// Caller-selected profile, otherwise chosen from study metadata.
     pub fn molecular_profile(&self) -> Option<&biodata::StudyProfileId> {
         self.0.molecular_profile.as_ref()
     }
-    /// Bind subsequent mutation pages to the selected source profile.
+    /// Bind subsequent pages to the selected source profile.
     pub fn with_molecular_profile(&self, profile: biodata::StudyProfileId) -> Self {
         let mut q = self.clone();
         q.0.molecular_profile = Some(profile);
@@ -197,6 +206,10 @@ impl StudyGet {
     /// Exact checked study ID.
     pub fn id(&self) -> &StudyId {
         &self.0.id
+    }
+    /// Interpret the selector as a GWAS Catalog accession when its namespace matches.
+    pub fn gwas_accession(&self) -> Option<biodata::GwasStudyId> {
+        self.id().as_str().parse().ok()
     }
     /// Selected metadata section.
     pub fn section(&self) -> Option<StudySection> {
@@ -214,7 +227,7 @@ impl StudyGet {
     pub fn with_section(&self, section: StudySection) -> Self {
         let mut q = self.clone();
         q.0.section = Some(section);
-        if !matches!(section, StudySection::Mutations | StudySection::All) {
+        if !section.requires_gene() && section != StudySection::All {
             q.0.gene = None;
             q.0.molecular_profile = None;
         }

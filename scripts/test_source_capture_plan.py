@@ -13,6 +13,9 @@ import unittest
 
 SCRIPT = Path(__file__).with_name('source_capture.py').resolve()
 ROOT = SCRIPT.parent.parent
+sys.path[:0] = [str(ROOT), str(SCRIPT.parent)]
+from release.test_wait import machine_wait
+from source_capture import MAX_REQUEST_DEADLINE_SECONDS
 
 
 class Source(http.server.BaseHTTPRequestHandler):
@@ -80,7 +83,8 @@ class CapturePlanTests(unittest.TestCase):
 
     def plan(self, paths):
         url = 'http://127.0.0.1:' + str(self.server.server_port)
-        value = {'deadline_seconds': 2, 'max_bytes': 4096, 'spacing_seconds': 0,
+        value = {'deadline_seconds': min(machine_wait(2), MAX_REQUEST_DEADLINE_SECONDS),
+                 'max_bytes': 4096, 'spacing_seconds': 0,
                  'requests': [{'id': str(n), 'source': 'stub', 'url': url + path,
                                'response_format': 'json'} for n, path in enumerate(paths)]}
         path = self.base / 'plan.json'

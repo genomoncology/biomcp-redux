@@ -27,10 +27,25 @@ pub static SPEC: SourceSpec = SourceSpec {
     key: KeyUse::None,
     quota: &quotas::LITSENSE,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 pub(crate) const SENTENCES: Endpoint = SPEC.get("/api/sentences/").fresh(Freshness::Days(1));
+const MAX_SENTENCES: usize = 100;
 /// Read one bounded provider reply and keep each paper's first sentence, without score sorting.
 pub fn search(leg: &Leg<'_>, term: &str) -> Result<Mapped<Vec<ArticleItem>>, RequestError> {
+    Ok(read(leg, term)?.articles)
+}
+
+/// One bounded batch before and after deduplication by PMID.
+#[derive(Debug)]
+pub struct Search {
+    /// First sentence per paper, in the original order.
+    pub articles: Mapped<Vec<ArticleItem>>,
+    /// The provider returned its maximum number of sentences.
+    pub capped: bool,
+}
+
+fn read(leg: &Leg<'_>, term: &str) -> Result<Search, RequestError> {
     let reply = leg
         .call(
             &SENTENCES,
@@ -39,6 +54,7 @@ pub fn search(leg: &Leg<'_>, term: &str) -> Result<Mapped<Vec<ArticleItem>>, Req
                 .filter_body(&|body| crate::article_rights::litsense(leg, body)),
         )?
         .value;
+    let capped = reply.0.len() == MAX_SENTENCES;
     let mut items: Vec<ArticleItem> = Vec::new();
     let mut problems = Problems {
         source: Source::LitSense,
@@ -72,6 +88,11 @@ pub fn search(leg: &Leg<'_>, term: &str) -> Result<Mapped<Vec<ArticleItem>>, Req
             pmid: Some(sentence.pmid.0),
             found_by: [(ArticleSource::Litsense, (index + 1) as u32)].into(),
             cited_by: None,
+            open_access: None,
+            open_access_source: None,
+            open_access_not_checked: false,
+            license_not_checked: false,
+            license: None,
             intents: None,
             influential: None,
             contexts: None,
@@ -83,10 +104,13 @@ pub fn search(leg: &Leg<'_>, term: &str) -> Result<Mapped<Vec<ArticleItem>>, Req
             }),
         });
     }
-    Ok(Mapped {
-        refusals,
-        value: items,
-        problems: problems.list,
+    Ok(Search {
+        articles: Mapped {
+            refusals,
+            value: items,
+            problems: problems.list,
+        },
+        capped,
     })
 }
 #[derive(Deserialize)]
@@ -105,10 +129,23 @@ struct Sentence {
 }
 impl Reply for Sentences {
     fn check(&self) -> Result<(), BadReply> {
-        if self.0.len() > 100 {
+        if self.0.len() > MAX_SENTENCES {
             return Err(BadReply);
         }
         Ok(())
+    }
+}
+
+/// Describe the provider window and say when a full batch may leave articles out.
+pub fn window_notice(capped: bool) -> String {
+    if capped {
+        format!(
+            "LitSense returned its top {MAX_SENTENCES} sentences. The page total counts distinct articles in that window. More articles may match."
+        )
+    } else {
+        format!(
+            "LitSense returns up to {MAX_SENTENCES} sentences. BioMCP keeps the first sentence per article."
+        )
     }
 }
 
@@ -116,7 +153,7 @@ impl Reply for Sentences {
 pub fn search_query(
     leg: &Leg<'_>,
     query: &biomcp_types::ArticleSearch,
-) -> (Result<Mapped<Vec<ArticleItem>>, RequestError>, String) {
+) -> (Result<Search, RequestError>, String) {
     let term = query
         .gene()
         .map(ToString::to_string)
@@ -125,7 +162,7 @@ pub fn search_query(
         .filter(|s| !s.is_empty())
         .collect::<Vec<_>>()
         .join(" ");
-    (search(leg, &term), term)
+    (read(leg, &term), term)
 }
 
 /// Complete source policy and command declaration.

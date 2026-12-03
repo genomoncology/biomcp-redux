@@ -12,7 +12,7 @@ const ATTRIBUTION: &str =
 pub(super) fn search(cx: &Ctx<'_>, q: &TrialSearch) -> Outcome {
     let mut out = empty(
         (NciTrialPage {
-            items: Box::default(),
+            items: (!q.count_only()).then(Box::default),
             request: Box::default(),
             condition_resolution: None,
             attribution: ATTRIBUTION.into(),
@@ -34,7 +34,12 @@ pub(super) fn search(cx: &Ctx<'_>, q: &TrialSearch) -> Outcome {
         || q.next_page()
             .is_some_and(|p| p.as_str().parse::<u32>().is_err())
     {
-        out.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError);
+        let option = if q.limit() > nci::PAGE_LIMIT {
+            "--limit"
+        } else {
+            "--next-page"
+        };
+        out.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError(option));
         return out;
     }
     let command = cx.fetch.command_deadline(cx.budget);
@@ -104,9 +109,10 @@ fn apply(
     fresh: bool,
     out: &mut Outcome,
     source: &mut biomcp_types::SourceOutcome,
-    page: nci::Page,
+    mut page: nci::Page,
 ) {
     out.include_refusals(page.refusals);
+    out.problems.append(&mut page.problems);
     source.count = Some(page.total);
     source.retrieved_count = Some(page.data.len() as u32);
     {
@@ -121,35 +127,13 @@ fn apply(
         .next_page()
         .and_then(|v| v.as_str().parse::<u32>().ok())
         .unwrap_or_default();
-    let returned = if q.count_only() {
-        0
-    } else {
-        page.data.len() as u32
-    };
-    out.page = Some(biomcp_types::PageInfo {
-        offset,
-        returned,
-        total: page.total,
-        pool: None,
-        truncated: None,
-    });
-    if !q.count_only() && returned > 0 && u64::from(offset.saturating_add(returned)) < page.total {
-        let token = Text::new(&offset.saturating_add(returned).to_string());
-        if let Some(token) = crate::next::checked(token, Source::Nci, &mut out.problems) {
-            out.next.push(crate::next::Step::run(
-                StepKind::Page,
-                &[Source::Nci],
-                Request::SearchTrial(q.at_page(token, offset.saturating_add(returned))),
-                fresh,
-            ));
-        }
-    }
+    pagination(q, fresh, offset, out, &page);
     if let ReplyData::NciTrialPage {
         body: Some(body), ..
     } = &mut out.body
         && !q.count_only()
     {
-        body.items = page
+        let items: Box<[_]> = page
             .data
             .into_iter()
             .map(|mut r| {
@@ -172,8 +156,40 @@ fn apply(
                 }
             })
             .collect();
-        let problems: Vec<_> = body.items.iter().filter_map(phase_problem).collect();
-        out.problems.extend(problems);
+        out.problems.extend(items.iter().filter_map(phase_problem));
+        body.items = Some(items);
+    }
+}
+
+fn pagination(q: &TrialSearch, fresh: bool, offset: u32, out: &mut Outcome, page: &nci::Page) {
+    if !q.count_only() {
+        status::native_page(
+            out,
+            Source::Nci,
+            offset,
+            q.limit(),
+            Some(page.total),
+            page.received,
+        );
+    }
+    let returned = if q.count_only() {
+        0
+    } else {
+        page.data.len() as u32
+    };
+    out.page = Some(status::page_info(offset, returned, page.total));
+    // The next page starts after every received row, refused ones included.
+    let read = offset.saturating_add(page.received);
+    if !q.count_only() && page.received > 0 && u64::from(read) < page.total {
+        let token = Text::new(&read.to_string());
+        if let Some(token) = crate::next::checked(token, Source::Nci, &mut out.problems) {
+            out.next.push(crate::next::Step::run(
+                StepKind::Page,
+                &[Source::Nci],
+                Request::SearchTrial(q.at_page(token, read)),
+                fresh,
+            ));
+        }
     }
 }
 

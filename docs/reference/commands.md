@@ -2,6 +2,8 @@
 
 Generated from the command grammar and schema help. Run `make docs-generate` to update.
 
+The blocks below show the command grammar in text form. The CLI's `--help` returns structured JSON by default.
+
 Options shown on the root command apply to its subcommands. Query sections and source rules follow each command.
 
 Listed choices accept any letter case; replies use their listed spelling.
@@ -26,7 +28,7 @@ Commands:
   sync        Synchronize a local source bundle.
   skill       Read embedded guidance and worked examples. No source requests. Overview and catalog are bounded by the embedded payload; install and status return one summary. Install writes only inside DIR and refuses symbolic links and parent traversal.
   source      List source names as JSON. No source requests or key reads.
-  version     Print version; --verbose adds build, schema and path provenance. No source requests or key reads.
+  version     Print version; --verbose adds build and path provenance. No source requests or key reads.
   mcp-config  Print MCP configuration with this executable’s absolute path. JSON formats name their top-level object and retain released client aliases. The codex client prints its shell registration command. No source requests or key reads.
   health      Report source terms and bounded reachability.
   store       Manage local cached replies and snapshots.
@@ -45,8 +47,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -64,7 +66,7 @@ Options:
           [possible values: true, false]
 
 -h, --help: Print scoped command help without source requests.
---version: Print the installed version without source requests.
+-V, --version: Print the installed version without source requests.
 Entity-first order also runs on the command line: gene get BRAF runs get gene BRAF.
 
 ```
@@ -81,7 +83,7 @@ variant: Read source variant assertions, populations and recurrence.
 sync: Synchronize a local source bundle.
 skill: Read embedded guidance and worked examples
 source: List source names as JSON
-version: Print version; --verbose adds build, schema and path provenance
+version: Print version; --verbose adds build and path provenance
 mcp-config: Print MCP configuration with this executable’s absolute path
 health: Report source terms and bounded reachability.
 store: Manage local cached replies and snapshots.
@@ -89,16 +91,17 @@ key: Register and manage source credentials without showing values.
 serve: Serve MCP over standard input or HTTP.
 schema: List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.
 help: Describe commands and their arguments.
+Listed choices accept any letter case; replies use their listed spelling.
+Options are local to the command and independent of source selection.
 
-- `--format`: Choose JSON or Markdown output; configuration can change the default.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --format json. Local command option; independent of source selection.
-- `--disable-sources`: Exclude source names or source terms groups. Example: --disable-sources civic. Value form: string. Local command option; independent of source selection.
-- `--source_pacing`: Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'. Value form: string. Local command option; independent of source selection.
-- `--config`: Read configuration from this file. Example: --config config.json. Value form: string. Local command option; independent of source selection.
-- `--offline`: Read local data without source requests. Value form: boolean. Example: --offline. Local command option; independent of source selection.
-- `--fresh`: Request fresh source data instead of cached replies. Value form: boolean. Example: --fresh. Local command option; independent of source selection.
-- `--help`: Print scoped command help without source requests. Value form: boolean. Example: --help. Local command option; independent of source selection.
-- `--version`: Print the installed version without source requests. Value form: boolean. Example: --version. Local command option; independent of source selection.
+- `--format`: Choose JSON or Markdown output; configuration can change the default. Value form: string; example: --format json.
+- `--disable-sources`: Exclude source names or source terms groups. Value form: string; example: --disable-sources civic.
+- `--source-pacing`: Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Value form: string; example: --source-pacing '{}'.
+- `--config`: Read configuration from this file. Value form: string; example: --config config.json.
+- `--offline`: Read local data without source requests. Value form: boolean; example: --offline.
+- `--fresh`: Request fresh source data instead of cached replies. Value form: boolean; example: --fresh.
+- `--help`: Print scoped command help without source requests. Value form: boolean; example: --help.
+- `--version`: Print the installed version without source requests. Value form: boolean; example: --version.
 
 ## biomcp search
 
@@ -108,25 +111,27 @@ Search source records by entity and checked filters.
 Usage: biomcp search [OPTIONS] <COMMAND>
 
 Commands:
-  biomarker      Find NCI biomarker concepts by name or synonym. The public tier returns codes, name, type, trial count, synonyms, parent_ids, ancestor_ids and eligibility_criterion. These concepts differ from diagnostic --biomarker filters and literal trial --variant text. Use search trial --source nci --biomarker-code CODE for trials that list an exact concept. Native criteria do not establish patient eligibility.
-  author         Literal author name query and native window; positional text maps to query.
+  biomarker      Find NCI biomarker concepts by name or synonym. The public tier returns codes, name, type, trial count, synonyms, parent_ids, ancestor_ids and eligibility_criterion. These concepts differ from diagnostic --biomarker filters and exact trial --variant text. Use search trial --source nci --biomarker-code CODE for trials that list an exact concept. Source criteria do not establish patient eligibility.
+  author         Exact author name query and source window; positional text maps to query.
   organization   Find NCI organizations. Names are not unique; trial counts cover every status, including closed trials. No organization ID or get is available.
-  cell-line      One native cell line search with optional text, species, disease, variation and derived-line filters.
+  cell-line      One source cell line search with optional text, species, disease, variation and derived-line filters.
   gwas           Source associations in default p-value-ascending order. Reports no personal risk, causal variant or gene, or clinical interpretation of a statistic.
-  protein        Search five reviewed human UniProt headers by literal text or exact gene.
+  protein        Search five reviewed human UniProt headers by exact text or exact gene.
                  No variant effect, structure, interaction or clinical meaning is inferred. No bioinformatics tool runs.
-  phenotype      Search literal human HP term candidates through Monarch with bounded native pages. A term lookup answers terminology and does not establish a diagnosis.
+  phenotype      Search exact human HP term candidates through Monarch with bounded source pages, or give only HP IDs, comma-separated, to get Monarch's one ranked list of genes or diseases most similar to that set. A term lookup answers terminology and a ranking orders source candidates; neither establishes a diagnosis.
   pathway        Search Reactome (default) or WikiPathways human pathways. Membership names a source and release; it implies no therapy, response or actionability. No enrichment is calculated.
-  study          Literal stored metadata search; text is never parsed as a query language. No frequency, denominator, survival or comparison is calculated. Source counts keep their native names.
-  pgx            Checked gene-keyed CPIC pair search. No phenotype, phase or dose is calculated.
-  diagnostic     Search five source records by default. FDA device recalls cover every medical device; totals count recall records, without harm inference.
-  adverse-event  Search five report headers by default. MAUDE accepts device text or a manufacturer, product-code or problem filter. One report may list several devices; filters may match different devices. VAERS accepts MMR, COVID19, COVID-19 vaccine or one exact qualified native influenza code, matched without case; use influenza to list codes and labels. Tables remain separate and are never summed. One report may list several vaccines. VAERS returns five reported symptom rows by default; seriousness and age select independent tables. Counts are reports, not people. Reports do not show that a vaccine caused an event and cannot measure risk or compare vaccine safety.
-  disease        Literal discovery text or an explicit SEER catalog page.
-  drug           Search one drug source. FDA drug recalls accept a name or native firm, classification, status, reason and initiation dates; counts are recall records. WHO prequalification accepts a name or date range. openFDA labels also accept literal indication wording. Other sources require a name.
-  gene           Search genes by text, cytoband, or their intersection.
+  study          Exact stored metadata search; text is never parsed as a query language. No frequency, denominator, survival or comparison is calculated. Source counts keep their source names.
+  pgx            CPIC pairs by gene or drug, or ClinPGx clinical annotations by variant or drug.
+                 Give one selector and its source. By default, returns five rows per page.
+  diagnostic     Search five source records by default. FDA device recalls cover every medical device and show class; totals count recall records, without harm inference.
+  adverse-event  Search five report headers by default. MAUDE accepts device text or a manufacturer, product-code, problem or event-type filter. One report may list several devices; filters may match different devices. VAERS accepts MMR, COVID19, COVID-19 vaccine or one exact qualified source influenza code, matched without case; use influenza to list codes and labels. Tables remain separate and are never summed. One report may list several vaccines. VAERS returns five reported symptom rows by default; seriousness and age select independent tables. Counts are reports, not people. Reports do not show that a vaccine caused an event and cannot measure risk or compare vaccine safety.
+  disease        Search by text, SEER site name, or HPO annotations.
+  drug           Search one drug source. FDA drug recalls accept a name or source firm, classification, status, reason and initiation dates; counts are recall records. WHO prequalification accepts a name, area or date range. openFDA labels also accept exact indication or mechanism wording. Drugs@FDA accepts a name or applicant. FDA signals take a drug or report text. FDA withdrawals take a drug, indication or withdrawal date (YYYY, YYYY-MM or YYYY-MM-DD). Purple Book takes a proprietary name, proper name or BLA and lists FDA licenses.
+  gene           Search genes by text, cytoband, or their intersection, with ClinGen dosage regions that match.
   article        Checked search selectors and pool cursor.
-  trial          Search ClinicalTrials.gov or keyed NCI with native counts. NCI --facility matches exact organization names; a listed site is not necessarily enrolling.
-  variant        Discover source candidates using one declared selector, without interpreting free text.
+  trial          Search ClinicalTrials.gov or keyed NCI with source counts. NCI --facility matches exact organization names; a listed site is not necessarily enrolling.
+  variant        Discover source candidates by checked selectors or a gene and protein phrase such as BRAF V600E.
+  grant          Search research projects in NIH RePORTER by topic, investigator, organization and fiscal year. Each row is one award for one fiscal year: a project funded for five years gives five rows, and a multi-part award gives a parent row plus one row per component (`subproject`). An investigator name matches any investigator with each word anywhere in their name; check `investigators[].profile_id` and search again with investigator_id (--investigator-id on the command line).
 
 Options:
       --format <format>
@@ -138,8 +143,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -164,7 +169,7 @@ Search source records by entity and checked filters.
 ## biomcp search biomarker
 
 ```text
-Find NCI biomarker concepts by name or synonym. The public tier returns codes, name, type, trial count, synonyms, parent_ids, ancestor_ids and eligibility_criterion. These concepts differ from diagnostic --biomarker filters and literal trial --variant text. Use search trial --source nci --biomarker-code CODE for trials that list an exact concept. Native criteria do not establish patient eligibility.
+Find NCI biomarker concepts by name or synonym. The public tier returns codes, name, type, trial count, synonyms, parent_ids, ancestor_ids and eligibility_criterion. These concepts differ from diagnostic --biomarker filters and exact trial --variant text. Use search trial --source nci --biomarker-code CODE for trials that list an exact concept. Source criteria do not establish patient eligibility.
 
 Usage: biomcp search biomarker [OPTIONS] --source <source>
 
@@ -182,19 +187,19 @@ Options:
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --name <name>
-          Native partial name or synonym search.
+          Source partial name or synonym search.
 
       --offset <offset>
           Offset within the complete retained observation.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --pool <pool>
+          Snapshot identity retained by continuation commands.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --pool <pool>
-          Snapshot identity retained by continuation commands.
 
       --source <source>
           Explicit keyed NCI source; help search biomarker
@@ -215,25 +220,26 @@ Options:
 ```
 
 Search NCI biomarker concepts by name or synonym. Sources: nci.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--limit`: Maximum headers per local page. Value form: integer. Example: --limit 5. Command sources: nci; source restrictions in the field description apply.
-- `--name`: Source partial name or synonym search. Value form: string. Example: --name PD-L1. Command sources: nci; source restrictions in the field description apply.
-- `--offset`: Offset within the complete retained observation. Value form: integer. Example: --offset 0. Command sources: nci; source restrictions in the field description apply.
-- `--pool`: Snapshot identity retained by continuation commands. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: nci; source restrictions in the field description apply.
-- `--source`: Explicit keyed NCI source; help search biomarker
-Explicit keyed NCI source.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source nci. Command sources: nci; source restrictions in the field description apply.
+- `--limit`: Maximum headers per local page. Value form: integer; example: --limit 5.
+- `--name`: Source partial name or synonym search. Value form: string; example: --name PD-L1.
+- `--offset`: Offset within the complete retained observation. Value form: integer; example: --offset 0.
+- `--pool`: Snapshot identity retained by continuation commands. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--source`: Explicit keyed NCI source. Value form: string; example: --source nci.
 
 ## biomcp search author
 
 ```text
-Literal author name query and native window; positional text maps to query.
+Exact author name query and source window; positional text maps to query.
 
 Usage: biomcp search author [OPTIONS] <query>
 
 Arguments:
   <query>
-          Literal query from the positional argument.
+          Exact query from the positional argument.
 
 Options:
       --format <format>
@@ -249,21 +255,21 @@ Options:
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --offset <offset>
-          Native offset.
+          Source offset.
 
       --pool <pool>
           Retained page identity.
-
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
-
-      --config <config>
-          Read configuration from this file. Example: --config config.json.
 
       --source <source>
           Source; auto uses PubMed if Semantic Scholar is off; help search author
           Source; auto uses PubMed if Semantic Scholar is off.
           PubMed accepts names or topics and returns unresolved names on papers.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -280,15 +286,17 @@ Options:
 ```
 
 Search research paper authors. Sources: pubmed, semantic-scholar.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--limit`: Bounded source page size. Value form: integer. Example: --limit 5. Command sources: pubmed, semantic-scholar; source restrictions in the field description apply.
-- `--offset`: Source offset. Value form: integer. Example: --offset 0. Command sources: pubmed, semantic-scholar; source restrictions in the field description apply.
-- `--pool`: Retained page identity. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: pubmed, semantic-scholar; source restrictions in the field description apply.
+- `--limit`: Bounded source page size. Value form: integer; example: --limit 5.
+- `--offset`: Source offset. Value form: integer; example: --offset 0.
+- `--pool`: Retained page identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 - `query`: Exact query from the positional argument.
-- `--source`: Source; auto uses PubMed if Semantic Scholar is off; help search author
-Source; auto uses PubMed if Semantic Scholar is off.
-PubMed accepts names or topics and returns unresolved names on papers.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source semanticscholar. Command sources: pubmed, semantic-scholar; source restrictions in the field description apply.
+Form: search author QUERY; not --query.
+- `--source`: Source; auto uses PubMed if Semantic Scholar is off.
+PubMed accepts names or topics and returns unresolved names on papers. Value form: string; example: --source semanticscholar.
 
 ## biomcp search organization
 
@@ -299,7 +307,7 @@ Usage: biomcp search organization [OPTIONS] --source <source>
 
 Options:
       --city <city>
-          Native organization city.
+          Source organization city.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -308,7 +316,7 @@ Options:
           [possible values: json, md]
 
       --country <country>
-          Native organization country.
+          Source organization country.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
@@ -316,14 +324,14 @@ Options:
       --distance <distance>
           Positive radius with explicit mi or km units.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --family <family>
+          Source organization family.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --family <family>
-          Native organization family.
 
       --lat <lat>
           Radius center latitude in degrees; requires lon and distance.
@@ -337,17 +345,11 @@ Options:
       --name <name>
           NCI partial organization name; names are not unique.
 
-      --offline[=<offline>]
-          Read local data without source requests.
-
-          [default: false]
-          [possible values: true, false]
-
       --offset <offset>
           Offset within the complete retained organization snapshot.
 
-      --fresh[=<fresh>]
-          Request fresh source data instead of cached replies.
+      --offline[=<offline>]
+          Read local data without source requests.
 
           [default: false]
           [possible values: true, false]
@@ -355,50 +357,57 @@ Options:
       --pool <pool>
           Snapshot identity retained by continuation commands.
 
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
       --postal-code <postal_code>
-          Native postal code.
+          Source postal code.
 
       --source <source>
           Explicit keyed NCI source; help search organization
           Explicit keyed NCI source.
 
       --state <state>
-          Native state or province.
+          Source state or province.
 
 ```
 
 Search clinical research organizations. Sources: nci.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--city`: Source organization city. Value form: string. Example: --city Boston. Command sources: nci; source restrictions in the field description apply.
-- `--country`: Source organization country. Value form: string. Example: --country 'United States'. Command sources: nci; source restrictions in the field description apply.
-- `--distance`: Positive radius with explicit mi or km units. Value form: string. Example: --distance 10mi. Command sources: nci; source restrictions in the field description apply.
-- `--family`: Source organization family. Value form: string. Example: --family 'Dana-Farber/Harvard Cancer Center'. Command sources: nci; source restrictions in the field description apply.
-- `--lat`: Radius center latitude in degrees; requires lon and distance. Value form: string. Example: --lat 42.3469. Command sources: nci; source restrictions in the field description apply.
-- `--limit`: Five headers by default, at most fifty. Value form: integer. Example: --limit 5. Command sources: nci; source restrictions in the field description apply.
-- `--lon`: Radius center longitude in degrees; requires lat and distance. Value form: string. Example: --lon -71.1025. Command sources: nci; source restrictions in the field description apply.
-- `--name`: NCI partial organization name; names are not unique. Value form: string. Example: --name Dana-Farber. Command sources: nci; source restrictions in the field description apply.
-- `--offset`: Offset within the complete retained organization snapshot. Value form: integer. Example: --offset 0. Command sources: nci; source restrictions in the field description apply.
-- `--pool`: Snapshot identity retained by continuation commands. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: nci; source restrictions in the field description apply.
-- `--postal-code`: Source postal code. Value form: string. Example: --postal-code 02215. Command sources: nci; source restrictions in the field description apply.
-- `--source`: Explicit keyed NCI source; help search organization
-Explicit keyed NCI source.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source nci. Command sources: nci; source restrictions in the field description apply.
-- `--state`: Source state or province. Value form: string. Example: --state MA. Command sources: nci; source restrictions in the field description apply.
+- `--city`: Source organization city. Value form: string; example: --city Boston.
+- `--country`: Source organization country. Value form: string; example: --country 'United States'.
+- `--distance`: Positive radius with explicit mi or km units. Value form: string; example: --distance '10 mi'.
+- `--family`: Source organization family. Value form: string; example: --family 'Dana-Farber/Harvard Cancer Center'.
+- `--lat`: Radius center latitude in degrees; requires lon and distance. Value form: string; example: --lat 42.3469.
+- `--limit`: Five headers by default, at most fifty. Value form: integer; example: --limit 5.
+- `--lon`: Radius center longitude in degrees; requires lat and distance. Value form: string; example: --lon -71.1025.
+- `--name`: NCI partial organization name; names are not unique. Value form: string; example: --name Dana-Farber.
+- `--offset`: Offset within the complete retained organization snapshot. Value form: integer; example: --offset 0.
+- `--pool`: Snapshot identity retained by continuation commands. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--postal-code`: Source postal code. Value form: string; example: --postal-code 02215.
+- `--source`: Explicit keyed NCI source. Value form: string; example: --source nci.
+- `--state`: Source state or province. Value form: string; example: --state MA.
 
 ## biomcp search cell-line
 
 ```text
-One native cell line search with optional text, species, disease, variation and derived-line filters.
+One source cell line search with optional text, species, disease, variation and derived-line filters.
 
 Usage: biomcp search cell-line [OPTIONS] [query]
 
 Arguments:
   [query]
-          Literal source query from the positional argument.
+          Exact source query from the positional argument.
 
 Options:
       --disease <disease>
-          Cellosaurus disease: NCIt name or ID (for example Melanoma or C3224).
+          Cellosaurus disease: NCIt name or ID, such as Melanoma or C3224 (melanoma); a name matches as a phrase, without narrower NCIt diseases.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -418,20 +427,20 @@ Options:
       --gene <gene>
           Cellosaurus variation gene, as the source writes it (for example KRAS).
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+  -l, --limit <limit>
+          Source page size.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-  -l, --limit <limit>
-          Native page size.
 
       --mutation <mutation>
           Cellosaurus variation text, as the source writes it (for example p.Gly12Asp).
 
       --offset <offset>
-          Native start offset.
+          Source start offset.
 
       --protein <protein>
           Protein change, sent in the source's spelling (G12D is sent as p.Gly12Asp).
@@ -454,16 +463,19 @@ Options:
 ```
 
 Search cell lines by name or identifier. Sources: cellosaurus.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--disease`: Cellosaurus disease: NCIt name or ID (for example Melanoma or C3224). Value form: string. Example: --disease Melanoma. Command sources: cellosaurus; source restrictions in the field description apply.
-- `--exclude-derived`: Leave out lines derived from a parent line; needs another search term. Value form: boolean. Example: --exclude-derived. Command sources: cellosaurus; source restrictions in the field description apply.
-- `--gene`: Cellosaurus variation gene, as the source writes it (for example KRAS). Value form: string. Example: --gene KRAS. Command sources: cellosaurus; source restrictions in the field description apply.
-- `--limit`: Source page size. Value form: integer. Example: --limit 25. Command sources: cellosaurus; source restrictions in the field description apply.
-- `--mutation`: Cellosaurus variation text, as the source writes it (for example p.Gly12Asp). Value form: string. Example: --mutation p.Gly12Asp. Command sources: cellosaurus; source restrictions in the field description apply.
-- `--offset`: Source start offset. Value form: integer. Example: --offset 0. Command sources: cellosaurus; source restrictions in the field description apply.
-- `--protein`: Protein change, sent in the source's spelling (G12D is sent as p.Gly12Asp). Value form: string. Example: --protein G12D. Command sources: cellosaurus; source restrictions in the field description apply.
+- `--disease`: Cellosaurus disease: NCIt name or ID, such as Melanoma or C3224 (melanoma); a name matches as a phrase, without narrower NCIt diseases. Value form: string; example: --disease Melanoma.
+- `--exclude-derived`: Leave out lines derived from a parent line; needs another search term. Value form: boolean; example: --exclude-derived.
+- `--gene`: Cellosaurus variation gene, as the source writes it (for example KRAS). Value form: string; example: --gene KRAS.
+- `--limit`: Source page size. Value form: integer; example: --limit 25.
+- `--mutation`: Cellosaurus variation text, as the source writes it (for example p.Gly12Asp). Value form: string; example: --mutation p.Gly12Asp.
+- `--offset`: Source start offset. Value form: integer; example: --offset 0.
+- `--protein`: Protein change, sent in the source's spelling (G12D is sent as p.Gly12Asp). Value form: string; example: --protein G12D.
 - `query`: Exact source query from the positional argument.
-- `--species`: Cellosaurus species: NCBI Taxonomy name or ID (for example Homo sapiens or 9606). Value form: string. Example: --species 'Homo sapiens'. Command sources: cellosaurus; source restrictions in the field description apply.
+Form: search cell-line QUERY; not --query.
+- `--species`: Cellosaurus species: NCBI Taxonomy name or ID (for example Homo sapiens or 9606). Value form: string; example: --species 'Homo sapiens'.
 
 ## biomcp search gwas
 
@@ -474,7 +486,7 @@ Usage: biomcp search gwas [OPTIONS] [query]
 
 Arguments:
   [query]
-          Exact native mapped gene; legacy positional query aliases this field.
+          Exact source mapped gene; legacy positional query aliases this field.
 
 Options:
       --extended-geneset[=<extended_geneset>]
@@ -493,7 +505,7 @@ Options:
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
   -g, --gene <gene>
-          Exact native mapped gene; legacy positional query aliases this field.
+          Exact source mapped gene; legacy positional query aliases this field.
 
       --include-child-traits[=<include_child_traits>]
           Source child-trait expansion; requires trait_id.
@@ -501,17 +513,17 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+  -l, --limit <limit>
+          Maximum association rows.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
-  -l, --limit <limit>
-          Maximum association rows.
-
       --offset <offset>
-          Native association offset.
+          Source association offset.
 
       --p-value <p_value>
           Inclusive positive probability in scientific notation. Requires the default p-value-ascending order; no sort option is available. The qualifying total stays unknown until the ordered walk reaches its end.
@@ -522,20 +534,14 @@ Options:
       --pubmed <pubmed>
           Exact source publication identity.
 
+      --studies[=<studies>]
+          Return the publication's studies.
+
+          [default: false]
+          [possible values: true, false]
+
       --offline[=<offline>]
           Read local data without source requests.
-
-          [default: false]
-          [possible values: true, false]
-
-      --studies[=<studies>]
-          Return study records for the selected publication instead of associations.
-
-          [default: false]
-          [possible values: true, false]
-
-      --fresh[=<fresh>]
-          Request fresh source data instead of cached replies.
 
           [default: false]
           [possible values: true, false]
@@ -543,11 +549,17 @@ Options:
       --study <study>
           Exact source study accession.
 
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
       --trait <trait>
-          Literal native efo_trait label; never searches reported_trait prose.
+          Exact source efo_trait label; never searches reported_trait prose.
 
       --trait-id <trait_id>
-          Exact native ontology identity.
+          Exact source ontology identity.
 
       --variant <variant>
           Exact source rsID.
@@ -555,33 +567,36 @@ Options:
 ```
 
 Search genetic associations in GWAS Catalog. Sources: gwas.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--extended-geneset`: Source extended gene set; requires gene. Value form: boolean. Example: --extended-geneset. Command sources: gwas; source restrictions in the field description apply.
-- `--gene`: Exact source mapped gene; legacy positional query aliases this field. Value form: string. Example: --gene FGFR2. Command sources: gwas; source restrictions in the field description apply.
-- `--include-child-traits`: Source child-trait expansion; requires trait_id. Value form: boolean. Example: --include-child-traits. Command sources: gwas; source restrictions in the field description apply.
-- `--limit`: Maximum association rows. Value form: integer. Example: --limit 3. Command sources: gwas; source restrictions in the field description apply.
-- `--offset`: Source association offset. Value form: integer. Example: --offset 3. Command sources: gwas; source restrictions in the field description apply.
-- `--p-value`: Inclusive positive probability in scientific notation. Requires the default p-value-ascending order; no sort option is available. The qualifying total stays unknown until the ordered walk reaches its end. Value form: string. Example: --p-value 4e-254. Command sources: gwas; source restrictions in the field description apply.
-- `--pool`: Retained threshold walk identity; requires a threshold. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: gwas; source restrictions in the field description apply.
-- `--pubmed`: Exact source publication identity. Value form: string. Example: --pubmed 17529967. Command sources: gwas; source restrictions in the field description apply.
+- `--extended-geneset`: Source extended gene set; requires gene. Value form: boolean; example: --extended-geneset.
+- `--gene`: Exact source mapped gene; legacy positional query aliases this field. Value form: string; example: --gene FGFR2.
+- `--include-child-traits`: Source child-trait expansion; requires trait_id. Value form: boolean; example: --include-child-traits.
+- `--limit`: Maximum association rows. Value form: integer; example: --limit 3.
+- `--offset`: Source association offset. Value form: integer; example: --offset 3.
+- `--p-value`: Inclusive positive probability in scientific notation. Requires the default p-value-ascending order; no sort option is available. The qualifying total stays unknown until the ordered walk reaches its end. Value form: string; example: --p-value 4e-254.
+- `--pool`: Retained threshold walk identity; requires a threshold. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--pubmed`: Exact source publication identity. Value form: string; example: --pubmed 17529967.
 - `query`: Exact source mapped gene; legacy positional query aliases this field.
-- `--studies`: Return study records for the selected publication instead of associations. Value form: boolean. Example: --studies. Command sources: gwas; source restrictions in the field description apply.
-- `--study`: Exact source study accession. Value form: string. Example: --study GCST000035. Command sources: gwas; source restrictions in the field description apply.
-- `--trait`: Exact source efo_trait label; never searches reported_trait prose. Value form: string. Example: --trait 'breast carcinoma'. Command sources: gwas; source restrictions in the field description apply.
-- `--trait-id`: Exact source ontology identity. Value form: string. Example: --trait-id MONDO_0004989. Command sources: gwas; source restrictions in the field description apply.
-- `--variant`: Exact source rsID. Value form: string. Example: --variant rs2981582. Command sources: gwas; source restrictions in the field description apply.
+Form: search gwas QUERY; not --query.
+- `--studies`: Return the publication's studies. Value form: boolean; example: --studies.
+- `--study`: Exact source study accession. Value form: string; example: --study GCST000035.
+- `--trait`: Exact source efo_trait label; never searches reported_trait prose. Value form: string; example: --trait 'Alzheimer disease'.
+- `--trait-id`: Exact source ontology identity. Value form: string; example: --trait-id MONDO_0004989.
+- `--variant`: Exact source rsID. Value form: string; example: --variant rs2981582.
 
 ## biomcp search protein
 
 ```text
-Search five reviewed human UniProt headers by literal text or exact gene.
+Search five reviewed human UniProt headers by exact text or exact gene.
 No variant effect, structure, interaction or clinical meaning is inferred. No bioinformatics tool runs.
 
 Usage: biomcp search protein [OPTIONS] [query]
 
 Arguments:
   [query]
-          Literal text, exclusive with gene.
+          Exact text, exclusive with gene.
 
 Options:
       --format <format>
@@ -591,7 +606,7 @@ Options:
           [possible values: json, md]
 
       --gene <gene>
-          Exact native gene field, without identifier inference.
+          Exact source gene field, without identifier inference.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
@@ -602,14 +617,14 @@ Options:
       --offset <offset>
           Source/retained result offset.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --pool <pool>
+          Exact retained collection identity.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --pool <pool>
-          Exact retained collection identity.
 
       --reviewed[=<reviewed>]
           Reviewed human scope stays enabled; unreviewed search is deferred.
@@ -632,24 +647,27 @@ Options:
 ```
 
 Search reviewed human proteins in UniProt. Sources: uniprot.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--gene`: Exact source gene field, without identifier inference. Value form: string. Example: --gene BRAF. Command sources: uniprot; source restrictions in the field description apply.
-- `--limit`: Five rows by default; no more than 25. Value form: integer. Example: --limit 25. Command sources: uniprot; source restrictions in the field description apply.
-- `--offset`: Source/retained result offset. Value form: integer. Example: --offset 0. Command sources: uniprot; source restrictions in the field description apply.
-- `--pool`: Exact retained collection identity. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: uniprot; source restrictions in the field description apply.
+- `--gene`: Exact source gene field, without identifier inference. Value form: string; example: --gene BRAF.
+- `--limit`: Five rows by default; no more than 25. Value form: integer; example: --limit 25.
+- `--offset`: Source/retained result offset. Value form: integer; example: --offset 0.
+- `--pool`: Exact retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 - `query`: Exact text, exclusive with gene.
-- `--reviewed`: Reviewed human scope stays enabled; unreviewed search is deferred. Value form: boolean. Example: --reviewed. Command sources: uniprot; source restrictions in the field description apply.
+Form: search protein QUERY; not --query.
+- `--reviewed`: Reviewed human scope stays enabled; unreviewed search is deferred. Value form: boolean; example: --reviewed.
 
 ## biomcp search phenotype
 
 ```text
-Search literal human HP term candidates through Monarch with bounded native pages. A term lookup answers terminology and does not establish a diagnosis.
+Search exact human HP term candidates through Monarch with bounded source pages, or give only HP IDs, comma-separated, to get Monarch's one ranked list of genes or diseases most similar to that set. A term lookup answers terminology and a ranking orders source candidates; neither establishes a diagnosis.
 
 Usage: biomcp search phenotype [OPTIONS] <text>
 
 Arguments:
   <text>
-          Unchanged literal term search text.
+          Unchanged exact term search text, or HP IDs separated by commas to rank genes or diseases for the set.
 
 Options:
       --format <format>
@@ -658,24 +676,36 @@ Options:
           [default: json]
           [possible values: json, md]
 
-  -l, --limit <limit>
-          Maximum native headers, default five.
+      --group <group>
+          HP IDs only: rank genes, the default, or diseases; help search phenotype
+          HP IDs only: rank genes, the default, or diseases.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
+  -l, --limit <limit>
+          Maximum source headers, default five.
+
+      --metric <metric>
+          HP IDs only: the Monarch similarity metric to rank by; help search phenotype
+          HP IDs only: the Monarch similarity metric to rank by.
+
       --offset <offset>
-          Native source row offset.
+          Source row offset; a ranked HP ID set has no further pages.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --search-mode <search_mode>
+          HP IDs only: hybrid (default) or slower full; help search phenotype
+          HP IDs only: hybrid (default) or slower full.
 
       --source <source>
           Monarch only; HPO search is unsupported; help search phenotype
           Monarch only; HPO search is unsupported.
-
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
-
-      --config <config>
-          Read configuration from this file. Example: --config config.json.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -691,14 +721,19 @@ Options:
 
 ```
 
-Search human phenotypes in HPO. Sources: hpo, monarch.
+Search human phenotypes in HPO. Sources: monarch.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--limit`: Maximum source headers, default five. Value form: integer. Example: --limit 1. Command sources: hpo, monarch; source restrictions in the field description apply.
-- `--offset`: Source source row offset. Value form: integer. Example: --offset 0. Command sources: hpo, monarch; source restrictions in the field description apply.
-- `--source`: Monarch only; HPO search is unsupported; help search phenotype
-Monarch only; HPO search is unsupported.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source monarch. Command sources: hpo, monarch; source restrictions in the field description apply.
-- `text`: Unchanged exact term search text.
+- `--group`: HP IDs only: rank genes, the default, or diseases. Value form: string; example: --group diseases.
+- `--limit`: Maximum source headers, default five. Value form: integer; example: --limit 3.
+- `--metric`: HP IDs only: the Monarch similarity metric to rank by. Value form: string; example: --metric phenodigm-score.
+- `--offset`: Source row offset; a ranked HP ID set has no further pages. Value form: integer; example: --offset 0.
+- `--search-mode`: HP IDs only: hybrid (default) or slower full. Value form: string; example: --search-mode full.
+- `--source`: Monarch only; HPO search is unsupported. Value form: string; example: --source monarch.
+- `text`: Unchanged exact term search text, or HP IDs separated by commas to rank genes or diseases for the set.
+Form: search phenotype TEXT; not --text.
 
 ## biomcp search pathway
 
@@ -709,7 +744,7 @@ Usage: biomcp search pathway [OPTIONS] [query]
 
 Arguments:
   [query]
-          Literal source query; exclusive with gene and top-level discovery.
+          Exact source query; exclusive with gene and top-level discovery.
 
 Options:
       --format <format>
@@ -728,19 +763,19 @@ Options:
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --gene <gene>
-          Human gene input for exact resolution and UniProt mapping; Reactome only.
+          A human gene symbol, gene identifier or UniProt accession. Reactome only.
 
   -l, --limit <limit>
           Five rows by default, one to fifty. Reactome rows equals this limit without refill.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --offset <offset>
+          Source Reactome Start row or retained WikiPathways catalog offset.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --offset <offset>
-          Native Reactome Start row or retained WikiPathways catalog offset.
 
       --pool <pool>
           Retained snapshot identity for deterministic continuation.
@@ -750,7 +785,7 @@ Options:
           Sources in caller order; repeated sources take turns without title joins.
 
       --top-level[=<top_level>]
-          Native human Reactome top-level discovery, exclusive with text and gene.
+          Source human Reactome top-level discovery, exclusive with text and gene.
 
           [default: false]
           [possible values: true, false]
@@ -764,28 +799,30 @@ Options:
 ```
 
 Search human biological pathways. Sources: reactome, wikipathways.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--fresh`: Request a new retained observation. Value form: boolean. Example: --fresh. Command sources: reactome, wikipathways; source restrictions in the field description apply.
-- `--gene`: Human gene input for exact resolution and UniProt mapping; Reactome only. Value form: string. Example: --gene HGNC:1097. Command sources: reactome, wikipathways; source restrictions in the field description apply.
-- `--limit`: Five rows by default, one to fifty. Reactome rows equals this limit without refill. Value form: integer. Example: --limit 5. Command sources: reactome, wikipathways; source restrictions in the field description apply.
-- `--offset`: Source Reactome Start row or retained WikiPathways catalog offset. Value form: integer. Example: --offset 0. Command sources: reactome, wikipathways; source restrictions in the field description apply.
-- `--pool`: Retained snapshot identity for deterministic continuation. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: reactome, wikipathways; source restrictions in the field description apply.
+- `--fresh`: Request a new retained observation. Value form: boolean; example: --fresh.
+- `--gene`: A human gene symbol, gene identifier or UniProt accession. Reactome only. Value form: string; example: --gene MIR21.
+- `--limit`: Five rows by default, one to fifty. Reactome rows equals this limit without refill. Value form: integer; example: --limit 5.
+- `--offset`: Source Reactome Start row or retained WikiPathways catalog offset. Value form: integer; example: --offset 0.
+- `--pool`: Retained snapshot identity for deterministic continuation. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 - `query`: Exact source query; exclusive with gene and top-level discovery.
-- `--source`: Sources in caller order; repeated sources take turns; help search pathway
-Sources in caller order; repeated sources take turns without title joins.
-Listed choices accept any letter case; replies use their listed spelling. Value form: repeatable values (repeat the flag). Example: --source reactome. Command sources: reactome, wikipathways; source restrictions in the field description apply.
-- `--top-level`: Source human Reactome top-level discovery, exclusive with text and gene. Value form: boolean. Example: --top-level. Command sources: reactome, wikipathways; source restrictions in the field description apply.
+Form: search pathway QUERY; not --query.
+- `--source`: Sources in caller order; repeated sources take turns without title joins. Value form: repeatable values (repeat the flag); example: --source reactome.
+- `--top-level`: Source human Reactome top-level discovery, exclusive with text and gene. Value form: boolean; example: --top-level.
 
 ## biomcp search study
 
 ```text
-Literal stored metadata search; text is never parsed as a query language. No frequency, denominator, survival or comparison is calculated. Source counts keep their native names.
+Exact stored metadata search; text is never parsed as a query language. No frequency, denominator, survival or comparison is calculated. Source counts keep their source names.
 
 Usage: biomcp search study [OPTIONS] [text]
 
 Arguments:
   [text]
-          Literal study ID, name or description text, without synonyms or typo repair.
+          Exact study ID, name or description text, without synonyms or typo repair.
 
 Options:
       --cancer-type <cancer_type>
@@ -806,14 +843,14 @@ Options:
       --offset <offset>
           Zero-based offset in the checked snapshot.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --pool <pool>
+          Opaque continuation retaining the catalog revision and selectors.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --pool <pool>
-          Opaque continuation retaining the catalog revision and selectors.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -830,23 +867,27 @@ Options:
 ```
 
 Search cancer genomics studies in cBioPortal. Sources: cbioportal.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--cancer-type`: Exact cBioPortal cancer-type code; no OncoTree conversion. Value form: string. Example: --cancer-type mixed. Command sources: cbioportal; source restrictions in the field description apply.
-- `--limit`: Maximum headers per page. Value form: integer. Example: --limit 1. Command sources: cbioportal; source restrictions in the field description apply.
-- `--offset`: Zero-based offset in the checked snapshot. Value form: integer. Example: --offset 0. Command sources: cbioportal; source restrictions in the field description apply.
-- `--pool`: Opaque continuation retaining the catalog revision and selectors. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: cbioportal; source restrictions in the field description apply.
+- `--cancer-type`: Exact cBioPortal cancer-type code; no OncoTree conversion. Value form: string; example: --cancer-type mixed.
+- `--limit`: Maximum headers per page. Value form: integer; example: --limit 1.
+- `--offset`: Zero-based offset in the checked snapshot. Value form: integer; example: --offset 0.
+- `--pool`: Opaque continuation retaining the catalog revision and selectors. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 - `text`: Exact study ID, name or description text, without synonyms or typo repair.
+Form: search study TEXT; not --text.
 
 ## biomcp search pgx
 
 ```text
-Checked gene-keyed CPIC pair search. No phenotype, phase or dose is calculated.
+CPIC pairs by gene or drug, or ClinPGx clinical annotations by variant or drug.
+Give one selector and its source. By default, returns five rows per page.
 
-Usage: biomcp search pgx [OPTIONS] --gene <gene> --source <source>
+Usage: biomcp search pgx [OPTIONS] --source <source>
 
 Options:
       --cpic-level <cpic_level>
-          Literal native level, including compound levels such as B/C.
+          Exact CPIC level, including B/C.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -857,24 +898,30 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
+      --drug <drug>
+          Drug name for CPIC or ClinPGx.
+
       --gene <gene>
-          Explicit source gene symbol.
+          Gene symbol for CPIC pairs.
 
       --limit <limit>
-          Rows per native page.
+          Rows per source page.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
       --offset <offset>
-          Native source offset.
+          Source offset.
 
       --source <source>
-          Required CPIC source; ClinPGx is not supported for search; help search pgx
-          Required CPIC source; ClinPGx is not supported for search.
+          Source of pairs or clinical annotations; help search pgx
+          Source of pairs or clinical annotations.
+
+      --variant <variant>
+          dbSNP rsID for ClinPGx.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -890,27 +937,30 @@ Options:
 
 ```
 
-Search pharmacogenomic gene and drug pairs. Sources: cpic.
+Search CPIC pairs or ClinPGx clinical annotations. Sources: clinpgx, cpic.
+Choices ignore case. Replies use listed spelling.
+Paging: --limit and --offset.
 
-- `--cpic-level`: Exact source level, including compound levels such as B/C. Value form: string. Example: --cpic-level B/C. Command sources: cpic; source restrictions in the field description apply.
-- `--gene`: Explicit source gene symbol. Value form: string. Example: --gene DPYD. Command sources: cpic; source restrictions in the field description apply.
-- `--limit`: Rows per source page. Value form: integer. Example: --limit 1. Command sources: cpic; source restrictions in the field description apply.
-- `--offset`: Source source offset. Value form: integer. Example: --offset 0. Command sources: cpic; source restrictions in the field description apply.
-- `--source`: Required CPIC source; ClinPGx is not supported for search; help search pgx
-Required CPIC source; ClinPGx is not supported for search.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source cpic. Command sources: cpic; source restrictions in the field description apply.
+- `--cpic-level`: Exact CPIC level, including B/C. Value form: string; example: B/C; only with --source cpic.
+- `--drug`: Drug name for CPIC or ClinPGx. Value form: string; example: warfarin.
+- `--gene`: Gene symbol for CPIC pairs. Value form: string; example: DPYD; only with --source cpic.
+- `--limit`: Rows per source page. Value form: integer; example: 1.
+- `--offset`: Source offset. Value form: integer; example: 0.
+- `--source`: Source of pairs or clinical annotations. Value form: string; example: cpic.
+- `--variant`: dbSNP rsID for ClinPGx. Value form: string; example: rs12777823; only with --source clinpgx.
 
 ## biomcp search diagnostic
 
 ```text
-Search five source records by default. FDA device recalls cover every medical device; totals count recall records, without harm inference.
+Search five source records by default. FDA device recalls cover every medical device and show class; totals count recall records, without harm inference.
 
 Usage: biomcp search diagnostic [OPTIONS] --source <source>
 
 Options:
-      --biomarker <biomarker>
-          Exact table-0 cell.
-          Exact table-0 biomarker cell; unsupported in the group table.
+      --aggregate <aggregate>
+          Count by product code; help search diagnostic
+          Count by product code.
+          Also counts every matching record by FDA product code, up to openFDA's 1,000 codes, and says whether the counts sum to the total; fda-510k only, first page.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -918,38 +968,79 @@ Options:
           [default: json]
           [possible values: json, md]
 
-      --bundle-revision <bundle_revision>
-          Stored bundle revision.
-          Immutable stored bundle revision retained by a continuation.
+      --biomarker <biomarker>
+          Biomarker name in a cell.
+          Whole name in the individual table's biomarker cell, any case, surrounding spaces ignored: PIK3CA matches "PIK3CA, AKT1, and PTEN", not PIK3CA2. A cell naming it only as "Not NAME", such as "Not MSI-High", is returned with biomarker_negated: true, kept whatever --fields names. The group table is not searched; problems name it as filter.unsupported.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --condition-id <condition_id>
-          Exact MedGen:CUI.
-          Exact MedGen:CUI identifier only.
+      --bundle-revision <bundle_revision>
+          Stored bundle revision.
+          Immutable stored bundle revision retained by a continuation.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --classification <classification>
+          FDA recall class; help search diagnostic
+          FDA recall class.
+          Source enforcement classification; FDA device recalls only. Selects enforcement records, which carry no product code.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --classification-name <classification_name>
+          FDA classification name phrase.
+          Phrase in openFDA's 510(k) openfda.device_name, FDA's name for the product code's device type, not the submitted device_name --name matches; 510(k) only.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
+      --condition <condition>
+          Condition name text.
+          Text in GTR condition_identifiers, the test's condition names, matched like the GTR --name.
+
+      --condition-id <condition_id>
+          Exact MedGen:CUI.
+          Exact MedGen:CUI identifier only; with a gene, tests that list both.
+
+      --date-from <date_from>
+          First row date, YYYY-MM-DD.
+          Inclusive newest date in an FDA companion row's device cell; fda-cdx only. Undated rows are left out and named in problems.
+
+      --date-to <date_to>
+          Last row date, YYYY-MM-DD.
+          Inclusive newest date in an FDA companion row's device cell; fda-cdx only.
+
       --decision-from <decision_from>
           First date, YYYY-MM-DD.
-          Inclusive native decision date, YYYY-MM-DD; PMA and 510(k) only.
+          Inclusive source decision date, YYYY-MM-DD; PMA and 510(k) only.
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
 
       --decision-to <decision_to>
           Last date, YYYY-MM-DD.
-          Inclusive native decision date, YYYY-MM-DD; PMA and 510(k) only.
+          Inclusive source decision date, YYYY-MM-DD; PMA and 510(k) only.
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
 
       --device-id <device_id>
           PMA or K identifier.
-          Exact PMA application, application/supplement or native K identity.
+          Exact PMA application, application/supplement or source K identity.
 
       --drug-application <drug_application>
           NDA/BLA application.
           Cell-owned typed NDA/BLA application.
+
+      --firm <firm>
+          Recall firm phrase.
+          The drug recall search's name for --manufacturer on FDA device recalls: the same recalling_firm phrase; fda-device-recall only.
 
       --gene <gene>
           Exact gene symbol.
@@ -959,18 +1050,6 @@ Options:
           Exact NCBI GeneID.
           Exact source GeneID, exclusive with gene symbol.
 
-      --offline[=<offline>]
-          Read local data without source requests.
-
-          [default: false]
-          [possible values: true, false]
-
-      --fresh[=<fresh>]
-          Request fresh source data instead of cached replies.
-
-          [default: false]
-          [possible values: true, false]
-
       --initiated-from <initiated_from>
           First date, YYYY-MM-DD.
           Inclusive initiation date, YYYY-MM-DD; FDA device recalls only.
@@ -979,103 +1058,147 @@ Options:
           Last date, YYYY-MM-DD.
           Inclusive initiation date, YYYY-MM-DD; FDA device recalls only.
 
+      --intended-use <intended_use>
+          Intended-use phrase.
+          Phrase in FDA PMA ao_statement, the approval order's intended use; PMA only, as openFDA 510(k) has no intended-use text.
+
       --limit <limit>
           Five results by default; at most fifty source rows or product headers.
 
       --manufacturer <manufacturer>
           Manufacturer phrase.
-          WHO manufacturer words, native FDA applicant (PMA/510(k)) or recalling_firm phrase.
+          WHO manufacturer words, source FDA applicant (PMA/510(k)) or recalling_firm phrase.
 
       --marker <marker>
           WHO marker phrase.
-          Literal whole-word phrase in WHO's Pathogen/Disease/Marker cell.
+          Exact whole-word phrase in WHO's Pathogen/Disease/Marker cell. WHO rows carry prequalification_year.
 
       --name <name>
-          Native device name.
-          Native trade_name (PMA) or device_name (510(k)) phrase.
+          Source test or device name.
+          Phrase in PMA trade_name, 510(k) device_name or recall product_description; text in GTR lab_test_name, ignoring letter case; hyphens and spaces in your text are optional. FDA CDx: whole name, any case, in a row's diagnostic or drug cell; name_match says which.
 
       --offset <offset>
           Zero-based source result offset.
 
+      --prequalified-from <prequalified_from>
+          WHO IVD year.
+          First prequalification year included, YYYY; WHO publishes only the year.
+
+      --prequalified-to <prequalified_to>
+          WHO IVD year.
+          Last prequalification year included, YYYY; WHO publishes only the year.
+
       --product-code <product_code>
           FDA product code.
-          Exact native FDA product code; PMA, 510(k) and device recalls only.
+          Exact source FDA product code; PMA, 510(k) and device recalls only.
+
+      --regimen-partner <regimen_partner>
+          FDA CDx regimen partner.
+          Whole trade or generic name after FDA's combination wording. Rows label matches in matched.
+
+      --sort <sort>
+          Row order; help search diagnostic
+          Row order.
+          Newest row date first over all matching rows, not one page; fda-cdx only. Without it rows keep FDA's order.
 
       --source <source>
-          Native diagnostic source; help search diagnostic
-          Native diagnostic source.
-          Explicit native GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery.
+          Source diagnostic source; help search diagnostic
+          Source diagnostic source.
+          Explicit source GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery.
 
       --type <type>
-          Native test_type; help search diagnostic
-          Native test_type.
-          Exact native test_type value.
+          Source test_type; help search diagnostic
+          Source test_type.
+          Exact source test_type value.
 
 ```
 
-Search diagnostic laboratory tests and devices. Sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd.
+Search diagnostic laboratory tests and devices. FDA CDx rows of both tables start with row_date, diagnostic, indication, device and drug; individual-table rows add biomarker and biomarker_details. Sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--biomarker`: Exact table-0 cell.
-Exact table-0 biomarker cell; unsupported in the group table. Value form: string. Example: --biomarker KRAS. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+- `--aggregate`: Count by product code.
+Also counts every matching record by FDA product code, up to openFDA's 1,000 codes, and says whether the counts sum to the total; fda-510k only, first page. Value form: string; example: --aggregate product-code; only with --source fda-510k.
+- `--biomarker`: Biomarker name in a cell.
+Whole name in the individual table's biomarker cell, any case, surrounding spaces ignored: PIK3CA matches "PIK3CA, AKT1, and PTEN", not PIK3CA2. A cell naming it only as "Not NAME", such as "Not MSI-High", is returned with biomarker_negated: true, kept whatever --fields names. The group table is not searched; problems name it as filter.unsupported. Value form: string; example: --biomarker KRAS; only with --source fda-cdx.
 - `--bundle-revision`: Stored bundle revision.
-Immutable stored bundle revision retained by a continuation. Value form: string. Example: --bundle-revision sha256:3eb93d3ba1a08b508955b0699d32042584fd8e0c805c72f7eeb470ef04ba959a. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+Immutable stored bundle revision retained by a continuation. Value form: string; example: --bundle-revision sha256:3eb93d3ba1a08b508955b0699d32042584fd8e0c805c72f7eeb470ef04ba959a.
+- `--classification`: FDA recall class.
+Source enforcement classification; FDA device recalls only. Selects enforcement records, which carry no product code. Value form: string; example: --classification 'Class I'; only with --source fda-device-recall.
+- `--classification-name`: FDA classification name phrase.
+Phrase in openFDA's 510(k) openfda.device_name, FDA's name for the product code's device type, not the submitted device_name --name matches; 510(k) only. Value form: string; example: --classification-name cell-free; only with --source fda-510k.
+- `--condition`: Condition name text.
+Text in GTR condition_identifiers, the test's condition names, matched like the GTR --name. Value form: string; example: --condition 'non-small cell'; only with --source gtr.
 - `--condition-id`: Exact MedGen:CUI.
-Exact MedGen:CUI identifier only. Value form: string. Example: --condition-id MedGen:C2676676. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+Exact MedGen:CUI identifier only; with a gene, tests that list both. Value form: string; example: --condition-id MedGen:C2676676; only with --source gtr.
+- `--date-from`: First row date, YYYY-MM-DD.
+Inclusive newest date in an FDA companion row's device cell; fda-cdx only. Undated rows are left out and named in problems. Value form: string; example: --date-from 2026-07-01; only with --source fda-cdx.
+- `--date-to`: Last row date, YYYY-MM-DD.
+Inclusive newest date in an FDA companion row's device cell; fda-cdx only. Value form: string; example: --date-to 2026-07-31; only with --source fda-cdx.
 - `--decision-from`: First date, YYYY-MM-DD.
-Inclusive source decision date, YYYY-MM-DD; PMA and 510(k) only. Value form: string. Example: --decision-from 2017-11-30. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+Inclusive source decision date, YYYY-MM-DD; PMA and 510(k) only. Value form: string; example: --decision-from 2017-11-30; only with --source fda-pma or fda-510k.
 - `--decision-to`: Last date, YYYY-MM-DD.
-Inclusive source decision date, YYYY-MM-DD; PMA and 510(k) only. Value form: string. Example: --decision-to 2017-11-30. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+Inclusive source decision date, YYYY-MM-DD; PMA and 510(k) only. Value form: string; example: --decision-to 2017-11-30; only with --source fda-pma or fda-510k.
 - `--device-id`: PMA or K identifier.
-Exact PMA application, application/supplement or source K identity. Value form: string. Example: --device-id P200010/S026. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+Exact PMA application, application/supplement or source K identity. Value form: string; example: --device-id P200010/S026; only with --source fda-cdx.
 - `--drug-application`: NDA/BLA application.
-Cell-owned typed NDA/BLA application. Value form: string. Example: --drug-application BLA125514. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+Cell-owned typed NDA/BLA application. Value form: string; example: --drug-application NDA208065; only with --source fda-cdx.
+- `--firm`: Recall firm phrase.
+The drug recall search's name for --manufacturer on FDA device recalls: the same recalling_firm phrase; fda-device-recall only. Value form: string; example: --firm Abbott; only with --source fda-device-recall.
 - `--gene`: Exact gene symbol.
-Exact source gene_symbol field, without alias expansion. Value form: string. Example: --gene BRCA1. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+Exact source gene_symbol field, without alias expansion. Value form: string; example: --gene BRCA1; only with --source gtr.
 - `--gene-id`: Exact NCBI GeneID.
-Exact source GeneID, exclusive with gene symbol. Value form: string. Example: --gene-id 672. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+Exact source GeneID, exclusive with gene symbol. Value form: string; example: --gene-id 1956; only with --source gtr.
 - `--initiated-from`: First date, YYYY-MM-DD.
-Inclusive initiation date, YYYY-MM-DD; FDA device recalls only. Value form: string. Example: --initiated-from 2024-01-01. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+Inclusive initiation date, YYYY-MM-DD; FDA device recalls only. Value form: string; example: --initiated-from 2024-01-01; only with --source fda-device-recall.
 - `--initiated-to`: Last date, YYYY-MM-DD.
-Inclusive initiation date, YYYY-MM-DD; FDA device recalls only. Value form: string. Example: --initiated-to 2024-12-31. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
-- `--limit`: Five results by default; at most fifty source rows or product headers. Value form: integer. Example: --limit 1. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+Inclusive initiation date, YYYY-MM-DD; FDA device recalls only. Value form: string; example: --initiated-to 2024-12-31; only with --source fda-device-recall.
+- `--intended-use`: Intended-use phrase.
+Phrase in FDA PMA ao_statement, the approval order's intended use; PMA only, as openFDA 510(k) has no intended-use text. Value form: string; example: --intended-use cell-free; only with --source fda-pma.
+- `--limit`: Five results by default; at most fifty source rows or product headers. Value form: integer; example: --limit 50.
 - `--manufacturer`: Manufacturer phrase.
-WHO manufacturer words, source FDA applicant (PMA/510(k)) or recalling_firm phrase. Value form: string. Example: --manufacturer 'Synthetic maker'. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+WHO manufacturer words, source FDA applicant (PMA/510(k)) or recalling_firm phrase. Value form: string; example: --manufacturer 'Synthetic maker'; only with --source who-ivd, fda-pma, fda-510k or fda-device-recall.
 - `--marker`: WHO marker phrase.
-Exact whole-word phrase in WHO's Pathogen/Disease/Marker cell. Value form: string. Example: --marker hIv. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
-- `--name`: Source device name.
-Source trade_name (PMA) or device_name (510(k)) phrase. Value form: string. Example: --name 'FoundationOne CDx'. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
-- `--offset`: Zero-based source result offset. Value form: integer. Example: --offset 5. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+Exact whole-word phrase in WHO's Pathogen/Disease/Marker cell. WHO rows carry prequalification_year. Value form: string; example: --marker HIV; only with --source who-ivd.
+- `--name`: Source test or device name.
+Phrase in PMA trade_name, 510(k) device_name or recall product_description; text in GTR lab_test_name, ignoring letter case; hyphens and spaces in your text are optional. FDA CDx: whole name, any case, in a row's diagnostic or drug cell; name_match says which. Value form: string; example: --name 'FoundationOne CDx'; only with --source gtr, fda-pma, fda-510k, fda-device-recall or fda-cdx.
+- `--offset`: Zero-based source result offset. Value form: integer; example: --offset 5.
+- `--prequalified-from`: WHO IVD year.
+First prequalification year included, YYYY; WHO publishes only the year. Value form: string; example: --prequalified-from 2023; only with --source who-ivd.
+- `--prequalified-to`: WHO IVD year.
+Last prequalification year included, YYYY; WHO publishes only the year. Value form: string; example: --prequalified-to 2023; only with --source who-ivd.
 - `--product-code`: FDA product code.
-Exact source FDA product code; PMA, 510(k) and device recalls only. Value form: string. Example: --product-code ABC. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
-- `--source`: Source diagnostic source; help search diagnostic
-Source diagnostic source.
-Explicit source GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source fda-device-recall. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
-- `--type`: Source test_type; help search diagnostic
-Source test_type.
-Exact source test_type value.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --type Research. Command sources: fda-510k, fda-cdx, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+Exact source FDA product code; PMA, 510(k) and device recalls only. Value form: string; example: --product-code ABC; only with --source fda-pma, fda-510k or fda-device-recall.
+- `--regimen-partner`: FDA CDx regimen partner.
+Whole trade or generic name after FDA's combination wording. Rows label matches in matched. Value form: string; example: --regimen-partner PALBOCICLIB; only with --source fda-cdx.
+- `--sort`: Row order.
+Newest row date first over all matching rows, not one page; fda-cdx only. Without it rows keep FDA's order. Value form: string; example: --sort date; only with --source fda-cdx.
+- `--source`: Source diagnostic source.
+Explicit source GTR, WHO IVD, FDA PMA, 510(k), companion or medical device recall discovery. Value form: string; example: --source fda-device-recall.
+- `--type`: Source test_type.
+Exact source test_type value. Value form: string; example: --type Research; only with --source gtr.
 
 ## biomcp search adverse-event
 
 ```text
-Search five report headers by default. MAUDE accepts device text or a manufacturer, product-code or problem filter. One report may list several devices; filters may match different devices. VAERS accepts MMR, COVID19, COVID-19 vaccine or one exact qualified native influenza code, matched without case; use influenza to list codes and labels. Tables remain separate and are never summed. One report may list several vaccines. VAERS returns five reported symptom rows by default; seriousness and age select independent tables. Counts are reports, not people. Reports do not show that a vaccine caused an event and cannot measure risk or compare vaccine safety.
+Search five report headers by default. MAUDE accepts device text or a manufacturer, product-code, problem or event-type filter. One report may list several devices; filters may match different devices. VAERS accepts MMR, COVID19, COVID-19 vaccine or one exact qualified source influenza code, matched without case; use influenza to list codes and labels. Tables remain separate and are never summed. One report may list several vaccines. VAERS returns five reported symptom rows by default; seriousness and age select independent tables. Counts are reports, not people. Reports do not show that a vaccine caused an event and cannot measure risk or compare vaccine safety.
 
 Usage: biomcp search adverse-event [OPTIONS] [text] [section]
 
 Arguments:
   [text]
           Drug, device or vaccine.
-          Literal drug text, MAUDE device phrase or exact supported VAERS vaccine.
+          FAERS drug name, searched with the drug's other names unless --exact-term; MAUDE device phrase or exact supported VAERS vaccine, both searched as typed.
 
   [section]
           VAERS table; help search adverse-event
 
 Options:
       --aggregate <aggregate>
-          FAERS reaction counts; help search adverse-event
-          FAERS reaction counts.
-          Use reactions for source-native count buckets across matching reports. Counts are not rates or causal associations; a report may contribute to several terms. Requires MedDRA and offset zero.
+          Report counts; help search adverse-event
+          Report counts.
+          reactions: FAERS reaction-term buckets; needs MedDRA. received-year or received-month: FAERS or MAUDE reports per FDA receipt period between --received-from and --received-to, same names and filters as the search; partly covered periods are marked partial. Counts are reports, not rates or causes. Requires offset zero.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -1088,36 +1211,48 @@ Options:
 
       --drug <drug>...
           FAERS drug names; OR.
-          FAERS literal drug name; repeat --drug for OR. A standalone OR joining names inside one --drug value is refused. Other filters AND with the names. BioMCP caps the escaped native query, including filters, at FAERS_QUERY_MAX_BYTES (4096 bytes).
+          FAERS: repeat --drug to OR names. Each value takes one name. Other filters AND with the name group. FAERS_QUERY_MAX_BYTES caps the escaped query at 4096 bytes.
 
-      --expand-drug-names[=<expand_drug_names>]
-          FAERS only: explicitly search bounded source-stated aliases; literal search remains the default.
+      --drug-role <drug_role>
+          FAERS drug role; help search adverse-event
+          FAERS drug role.
+          Any (default) counts all roles, including concomitant. Suspect checks whole names on suspect entries. Narrow by receipt date. Report searches only for suspect.
 
-          [default: false]
-          [possible values: true, false]
+      --event-type <event_type>
+          MAUDE event type; help search adverse-event
+          MAUDE event type.
+          MAUDE report event type on source event_type: malfunction, injury, death or other. Reports with an empty or "No answer provided" event type match no value and fall outside every event-type count.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
+      --exact-term[=<exact_term>]
+          Search typed drug names only.
+          FAERS searches other names by default. This keeps the typed names, as MAUDE and VAERS always do.
+
+          [default: false]
+          [possible values: true, false]
+
+      --expand-drug-names[=<expand_drug_names>]
+          FAERS no-op.
+          FAERS: accepted for one release and changes nothing; FAERS widens drug names by default.
+
+          [default: false]
+          [possible values: true, false]
+
       --limit <limit>
-          Native report headers, counted FAERS reaction terms or VAERS rows; default five.
+          Report headers, reaction terms or VAERS rows; default five.
 
       --manufacturer <manufacturer>
           MAUDE manufacturer.
           MAUDE manufacturer phrase on device.manufacturer_d_name. A report may list several devices; filters may match different devices.
 
       --name-snapshot <name_snapshot>
-          Retained FAERS name resolution; follow the returned command without changing filters.
-
-      --offset <offset>
-          Native report row offset; reaction counts require zero. VAERS needs its snapshot.
-
-      --problem <problem>
-          MAUDE product problem.
-          MAUDE phrase on native product_problems.
+          FAERS name snapshot.
+          Keep the returned FAERS name resolution and filters.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -1125,9 +1260,8 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --product-code <product_code>...
-          MAUDE product codes; OR.
-          MAUDE exact native device.device_report_product_code; repeated codes join with OR.
+      --offset <offset>
+          Report row offset; counts need zero. VAERS needs its snapshot.
 
       --fresh[=<fresh>]
           Request fresh source data instead of cached replies.
@@ -1135,17 +1269,25 @@ Options:
           [default: false]
           [possible values: true, false]
 
+      --problem <problem>
+          MAUDE product problem.
+          MAUDE phrase on source product_problems.
+
+      --product-code <product_code>...
+          MAUDE product codes; OR.
+          MAUDE exact source device.device_report_product_code; repeated codes join with OR.
+
       --reaction <reaction>
           FAERS MedDRA phrase.
           FAERS MedDRA term phrase match, not exact equality.
 
       --received-from <received_from>
           First date, YYYY-MM[-DD].
-          Inclusive FAERS or MAUDE FDA receipt lower bound, YYYY-MM-DD or YYYY-MM; a month starts on its first day.
+          Inclusive FAERS or MAUDE FDA receipt lower bound, YYYY-MM-DD, YYYY-MM or YYYY; a month or year starts on its first day.
 
       --received-to <received_to>
           Last date, YYYY-MM[-DD].
-          Inclusive FAERS or MAUDE FDA receipt upper bound, YYYY-MM-DD or YYYY-MM; a month ends on its last day.
+          Inclusive FAERS or MAUDE FDA receipt upper bound, YYYY-MM-DD, YYYY-MM or YYYY; a month or year ends on its last day.
 
       --serious <serious>
           FAERS seriousness flag; help search adverse-event
@@ -1154,53 +1296,66 @@ Options:
 
       --snapshot <snapshot>
           VAERS snapshot.
-          Retained VAERS table for provider-free continuation.
+          Retained VAERS table for source-free continuation.
+
+      --sort <sort>
+          VAERS order; help search adverse-event
+          VAERS order.
+          reports sorts the whole table by decreasing event count, preserving source order for ties. Default: source order (alphabetical for symptoms).
 
       --source <source>
           Source; default FAERS; help search adverse-event
           Source; default FAERS.
-          FAERS by default; VAERS accepts only exact supported vaccine names.
+          VAERS requires an exact supported vaccine name.
 
 ```
 
 Search drug, device and vaccine adverse events. Sources: faers, maude, vaers.
-
-- `--aggregate`: FAERS reaction counts; help search adverse-event
-FAERS reaction counts.
-Use reactions for source count buckets across matching reports. Counts are not rates or causal associations; a report may contribute to several terms. Requires MedDRA and offset zero.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --aggregate reactions. Command sources: faers, maude, vaers; source restrictions in the field description apply.
-- `--drug`: FAERS drug names; OR.
-FAERS exact drug name; repeat --drug for OR. A standalone OR joining names inside one --drug value is refused. Other filters AND with the names. BioMCP caps the escaped source query, including filters, at FAERS_QUERY_MAX_BYTES (4096 bytes). Value form: repeatable values (repeat the flag). Example: --drug "synthetic\\B". Command sources: faers, maude, vaers; source restrictions in the field description apply.
-- `--expand-drug-names`: FAERS only: explicitly search bounded source-stated aliases; exact search remains the default. Value form: boolean. Example: --expand-drug-names. Command sources: faers, maude, vaers; source restrictions in the field description apply.
-- `--limit`: Source report headers, counted FAERS reaction terms or VAERS rows; default five. Value form: integer. Example: --limit 1. Command sources: faers, maude, vaers; source restrictions in the field description apply.
-- `--manufacturer`: MAUDE manufacturer.
-MAUDE manufacturer phrase on device.manufacturer_d_name. A report may list several devices; filters may match different devices. Value form: string. Example: --manufacturer 'Synthetic maker'. Command sources: faers, maude, vaers; source restrictions in the field description apply.
-- `--name-snapshot`: Retained FAERS name resolution; follow the returned command without changing filters. Value form: string. Example: --name-snapshot <name-snapshot> (syntax; replace the placeholder with your retained value). Command sources: faers, maude, vaers; source restrictions in the field description apply.
-- `--offset`: Source report row offset; reaction counts require zero. VAERS needs its snapshot. Value form: integer. Example: --offset 0. Command sources: faers, maude, vaers; source restrictions in the field description apply.
-- `--problem`: MAUDE product problem.
-MAUDE phrase on source product_problems. Value form: string. Example: --problem 'Synthetic problem'. Command sources: faers, maude, vaers; source restrictions in the field description apply.
-- `--product-code`: MAUDE product codes; OR.
-MAUDE exact source device.device_report_product_code; repeated codes join with OR. Value form: repeatable values (repeat the flag). Example: --product-code ABC. Command sources: faers, maude, vaers; source restrictions in the field description apply.
-- `--reaction`: FAERS MedDRA phrase.
-FAERS MedDRA term phrase match, not exact equality. Value form: string. Example: --reaction 'synthetic reaction'. Command sources: faers, maude, vaers; source restrictions in the field description apply.
-- `--received-from`: First date, YYYY-MM[-DD].
-Inclusive FAERS or MAUDE FDA receipt lower bound, YYYY-MM-DD or YYYY-MM; a month starts on its first day. Value form: string. Example: --received-from 2024-01-01. Command sources: faers, maude, vaers; source restrictions in the field description apply.
-- `--received-to`: Last date, YYYY-MM[-DD].
-Inclusive FAERS or MAUDE FDA receipt upper bound, YYYY-MM-DD or YYYY-MM; a month ends on its last day. Value form: string. Example: --received-to 2024-12-31. Command sources: faers, maude, vaers; source restrictions in the field description apply.
-- `section`: VAERS table; help search adverse-event
 Listed choices accept any letter case; replies use their listed spelling.
-- `--serious`: FAERS seriousness flag; help search adverse-event
-FAERS seriousness flag.
-FAERS report flag: any uses the source seriousness flag; the specific flags can overlap. Never a reaction outcome.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --serious death. Command sources: faers, maude, vaers; source restrictions in the field description apply.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+
+- `--aggregate`: Report counts.
+reactions: FAERS reaction-term buckets; needs MedDRA. received-year or received-month: FAERS or MAUDE reports per FDA receipt period between --received-from and --received-to, same names and filters as the search; partly covered periods are marked partial. Counts are reports, not rates or causes. Requires offset zero. Value form: string; example: --aggregate reactions.
+- `--drug`: FAERS drug names; OR.
+FAERS: repeat --drug to OR names. Each value takes one name. Other filters AND with the name group. FAERS_QUERY_MAX_BYTES caps the escaped query at 4096 bytes. Value form: repeatable values (repeat the flag); example: --drug "synthetic\\B".
+- `--drug-role`: FAERS drug role.
+Any (default) counts all roles, including concomitant. Suspect checks whole names on suspect entries. Narrow by receipt date. Report searches only for suspect. Value form: string; example: --drug-role suspect.
+- `--event-type`: MAUDE event type.
+MAUDE report event type on source event_type: malfunction, injury, death or other. Reports with an empty or "No answer provided" event type match no value and fall outside every event-type count. Value form: string; example: --event-type malfunction.
+- `--exact-term`: Search typed drug names only.
+FAERS searches other names by default. This keeps the typed names, as MAUDE and VAERS always do. Value form: boolean; example: --exact-term.
+- `--expand-drug-names`: FAERS no-op.
+FAERS: accepted for one release and changes nothing; FAERS widens drug names by default. Value form: boolean; example: --expand-drug-names.
+- `--limit`: Report headers, reaction terms or VAERS rows; default five. Value form: integer; example: --limit 1.
+- `--manufacturer`: MAUDE manufacturer.
+MAUDE manufacturer phrase on device.manufacturer_d_name. A report may list several devices; filters may match different devices. Value form: string; example: --manufacturer 'Synthetic maker'.
+- `--name-snapshot`: FAERS name snapshot.
+Keep the returned FAERS name resolution and filters. Value form: string; example: --name-snapshot <name-snapshot> (syntax; replace the placeholder with your retained value).
+- `--offset`: Report row offset; counts need zero. VAERS needs its snapshot. Value form: integer; example: --offset 0.
+- `--problem`: MAUDE product problem.
+MAUDE phrase on source product_problems. Value form: string; example: --problem 'Synthetic problem'.
+- `--product-code`: MAUDE product codes; OR.
+MAUDE exact source device.device_report_product_code; repeated codes join with OR. Value form: repeatable values (repeat the flag); example: --product-code ABC.
+- `--reaction`: FAERS MedDRA phrase.
+FAERS MedDRA term phrase match, not exact equality. Value form: string; example: --reaction 'synthetic reaction'.
+- `--received-from`: First date, YYYY-MM[-DD].
+Inclusive FAERS or MAUDE FDA receipt lower bound, YYYY-MM-DD, YYYY-MM or YYYY; a month or year starts on its first day. Value form: string; example: --received-from 2024-01-01.
+- `--received-to`: Last date, YYYY-MM[-DD].
+Inclusive FAERS or MAUDE FDA receipt upper bound, YYYY-MM-DD, YYYY-MM or YYYY; a month or year ends on its last day. Value form: string; example: --received-to 2024-12-31.
+- `section`: VAERS table.
+Form: search adverse-event TEXT SECTION; not --section.
+- `--serious`: FAERS seriousness flag.
+FAERS report flag: any uses the source seriousness flag; the specific flags can overlap. Never a reaction outcome. Value form: string; example: --serious death.
 - `--snapshot`: VAERS snapshot.
-Retained VAERS table for source-free continuation. Value form: string. Example: --snapshot <snapshot> (syntax; replace the placeholder with your retained value). Command sources: faers, maude, vaers; source restrictions in the field description apply.
-- `--source`: Source; default FAERS; help search adverse-event
-Source; default FAERS.
-FAERS by default; VAERS accepts only exact supported vaccine names.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source maude. Command sources: faers, maude, vaers; source restrictions in the field description apply.
+Retained VAERS table for source-free continuation. Value form: string; example: --snapshot <snapshot> (syntax; replace the placeholder with your retained value).
+- `--sort`: VAERS order.
+reports sorts the whole table by decreasing event count, preserving source order for ties. Default: source order (alphabetical for symptoms). Value form: string; example: --sort reports; only with --source vaers.
+- `--source`: Source; default FAERS.
+VAERS requires an exact supported vaccine name. Value form: string; example: --source maude.
 - `text`: Drug, device or vaccine.
-Exact drug text, MAUDE device phrase or exact supported VAERS vaccine.
+FAERS drug name, searched with the drug's other names unless --exact-term; MAUDE device phrase or exact supported VAERS vaccine, both searched as typed.
+Form: search adverse-event TEXT SECTION; not --text.
 
 Independent VAERS table; omitted means reported symptoms.
 
@@ -1211,13 +1366,13 @@ Independent VAERS table; omitted means reported symptoms.
 ## biomcp search disease
 
 ```text
-Literal discovery text or an explicit SEER catalog page.
+Search by text, SEER site name, or HPO annotations.
 
 Usage: biomcp search disease [OPTIONS] [text]
 
 Arguments:
   [text]
-          Literal source search text; optional site-name filter for SEER.
+          Search text or optional SEER site name.
 
 Options:
       --format <format>
@@ -1226,28 +1381,36 @@ Options:
           [default: json]
           [possible values: json, md]
 
-      --limit <limit>
-          Maximum source rows on one page.
+      --hpo-release <hpo_release>
+          HPO tag (vYYYY-MM-DD). Omit for latest. Example: --hpo-release latest.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
+      --limit <limit>
+          Rows per page.
+
       --offset <offset>
-          Native row offset.
+          Row offset.
 
       --ontology <ontology>
-          Exactly one ontology, default MONDO; help search disease
-          Exactly one ontology, default MONDO.
+          OLS ontology, default MONDO; help search disease
+          OLS ontology, default MONDO.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
+      --phenotype <phenotype>
+          Each HPO ID or a descendant must have a positive annotation.
+
+          Example: biomcp search disease --source hpo --phenotype HP:0001083.
+
       --source <source>
-          One explicit source, default OLS; help search disease
-          One explicit source, default OLS.
+          HPO for --phenotype, OLS by default, SEER for sites; help search disease
+          HPO for --phenotype, OLS by default, SEER for sites.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -1263,38 +1426,42 @@ Options:
 
 ```
 
-Search diseases and their identifiers. Sources: monarch, mydisease, ols, seer.
+Search diseases and their identifiers. Sources: hpo, ols, seer.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--limit`: Maximum source rows on one page. Value form: integer. Example: --limit 1. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
-- `--offset`: Source row offset. Value form: integer. Example: --offset 1. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
-- `--ontology`: Exactly one ontology, default MONDO; help search disease
-Exactly one ontology, default MONDO.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --ontology mondo. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
-- `--source`: One explicit source, default OLS; help search disease
-One explicit source, default OLS.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source seer. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
-- `text`: Exact source search text; optional site-name filter for SEER.
+- `--hpo-release`: HPO tag (vYYYY-MM-DD). Omit for latest. Value form: string; example: --hpo-release latest.
+- `--limit`: Rows per page. Value form: integer; example: --limit 1.
+- `--offset`: Row offset. Value form: integer; example: --offset 1.
+- `--ontology`: OLS ontology, default MONDO. Value form: string; example: --ontology mondo.
+- `--phenotype`: Each HPO ID or a descendant must have a positive annotation.
+
+Value form: repeatable values (repeat the flag); example: biomcp search disease --source hpo --phenotype HP:0001083.
+- `--source`: HPO for --phenotype, OLS by default, SEER for sites. Value form: string; example: --source seer.
+- `text`: Search text or optional SEER site name.
+Form: search disease TEXT; not --text.
 
 ## biomcp search drug
 
 ```text
-Search one drug source. FDA drug recalls accept a name or native firm, classification, status, reason and initiation dates; counts are recall records. WHO prequalification accepts a name or date range. openFDA labels also accept literal indication wording. Other sources require a name.
+Search one drug source. FDA drug recalls accept a name or source firm, classification, status, reason and initiation dates; counts are recall records. WHO prequalification accepts a name, area or date range. openFDA labels also accept exact indication or mechanism wording. Drugs@FDA accepts a name or applicant. FDA signals take a drug or report text. FDA withdrawals take a drug, indication or withdrawal date (YYYY, YYYY-MM or YYYY-MM-DD). Purple Book takes a proprietary name, proper name or BLA and lists FDA licenses.
 
 Usage: biomcp search drug [OPTIONS] [query]
 
 Arguments:
   [query]
-          Drug name phrase.
-          FDA drug recalls, WHO date ranges and label indication searches allow no name.
-          Drugs@FDA searches brands and ingredients,
-          exact names before word matches. openFDA labels search exact then word brand/generic names,
-          then label text (including indications) when no names match; source matches need not be exact names.
-          Harmonized recall names match but never become display names.
+          Drug name or text. FDA signals match report text. FDA withdrawals match indications or dates (YYYY, YYYY-MM or YYYY-MM-DD).
+          Optional for safety communications or with recall, WHO, label or applicant filters.
+          Labels and Drugs@FDA try exact names, then words. Labels also search label text.
+          Recall aliases keep display names.
+          Safety communications match titles, linked names and text.
+          Zero matches does not establish that FDA issued no communication about this drug.
+          FDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications
 
 Options:
-      --classification <classification>
-          Native FDA classification; drug recalls only; help search drug
-          Native FDA classification; drug recalls only.
+      --applicant <applicant>
+          Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -1302,48 +1469,49 @@ Options:
           [default: json]
           [possible values: json, md]
 
+      --application-type <application_type>
+          Filter by application type. For example, nda,bla excludes; help search drug
+          Filter by application type. For example, nda,bla excludes generics (ANDA).
+
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
+      --approved-from <approved_from>
+          Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range.
+
+      --approved-to <approved_to>
+          Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --classification <classification>
+          FDA recall classification; help search drug
+          FDA recall classification.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --device <device>
+          FDA presentation device. Ignores case.
+
+      --exact-term[=<exact_term>]
+          Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA.
+
+          [default: false]
+          [possible values: true, false]
+
       --expand-drug-names[=<expand_drug_names>]
-          Expand openFDA label aliases.
-          Uses bounded source-stated names. Literal search is the default.
+          Accepted for one release. Name widening is already automatic where supported.
 
           [default: false]
           [possible values: true, false]
 
       --firm <firm>
-          Recall firm phrase.
-          Matches the published firm literally.
-
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
-
-      --config <config>
-          Read configuration from this file. Example: --config config.json.
+          Exact phrase in the published recall firm name.
 
       --indication <indication>
-          Literal label indication; openFDA labels only.
-          Search the native Indications and Usage field without disease synonym expansion.
-          An optional name query further narrows the same source search.
-
-      --initiated-from <initiated_from>
-          Inclusive initiation day, YYYY-MM-DD; drug recalls only.
-
-      --initiated-to <initiated_to>
-          Inclusive initiation day, YYYY-MM-DD; drug recalls only.
-
-      --limit <limit>
-          Native candidate rows per page.
-
-      --name-selector <name_selector>
-          ChEMBL name selector; help search drug
-          ChEMBL name selector.
-          Omit to search the preferred name.
-
-      --name-snapshot <name_snapshot>
-          Label alias page token.
-          Follow the returned command with unchanged filters to retain aliases and matching tier.
+          Exact Indications and Usage wording. No disease synonyms. Drug names narrow results.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -1357,85 +1525,118 @@ Options:
           [default: false]
           [possible values: true, false]
 
+      --initiated-from <initiated_from>
+          Earliest recall initiation day, inclusive (YYYY-MM-DD).
+
+      --initiated-to <initiated_to>
+          Latest recall initiation day, inclusive (YYYY-MM-DD).
+
+      --limit <limit>
+          Rows per page. Purple Book product summaries always return the full roster.
+
+      --mechanism-of-action <mechanism_of_action>
+          Exact Mechanism of Action wording. No synonyms or drug class inference.
+
+      --name-selector <name_selector>
+          ChEMBL name to match. Default: preferred name; help search drug
+          ChEMBL name to match. Default: preferred name.
+
+      --name-snapshot <name_snapshot>
+          Reuse the first page’s name token with unchanged filters.
+
       --offset <offset>
-          Native rows to skip.
+          Rows to skip. Purple Book applies this only to presentation rows.
 
       --prequalified-from <prequalified_from>
-          WHO PQ start date, inclusive.
-          Accepts YYYY, YYYY-MM or YYYY-MM-DD.
+          First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).
 
       --prequalified-to <prequalified_to>
-          WHO PQ end date, inclusive.
-          Accepts YYYY, YYYY-MM or YYYY-MM-DD.
+          Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD).
+
+      --presentations[=<presentations>]
+          Return presentation rows, as do --strength and --device.
+
+          [default: false]
+          [possible values: true, false]
 
       --reason <reason>
           Recall reason phrase.
 
-      --source <source>
-          Selected source; help search drug
-          Selected source.
+      --sort <sort>
+          Drugs@FDA order. newest uses the latest submission status; help search drug
+          Drugs@FDA order. newest uses the latest submission status date, including supplements.
+          original-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order.
 
-          After an empty name lookup, existing sources may supply aliases.
+      --source <source>
+          Drug source. An empty name search may retry names from other; help search drug
+          Drug source. An empty name search may retry names from other sources.
 
       --status <status>
-          Literal recall status.
+          Exact recall status.
+
+      --strength <strength>
+          FDA presentation strength. Ignores case and spaces.
+
+      --therapeutic-area <therapeutic_area>
+          WHO therapeutic area. Match whole words, ignoring case (e.g. Oncology).
 
 ```
 
-Search drugs and medicines by name or source label indication. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq.
+Search drugs and medicines by name, source label indication or mechanism of action. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, fda-safety-signals, fda-withdrawn-approvals, mychem, openfda-label, opentargets, purple-book, who-eml, who-pq.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--classification`: Source FDA classification; drug recalls only; help search drug
-Source FDA classification; drug recalls only.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --classification 'Class II'. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--expand-drug-names`: Expand openFDA label aliases.
-Uses bounded source-stated names. Exact search is the default. Value form: boolean. Example: --expand-drug-names. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--firm`: Recall firm phrase.
-Matches the published firm literally. Value form: string. Example: --firm Apotex. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--indication`: Exact label indication; openFDA labels only.
-Search the source Indications and Usage field without disease synonym expansion.
-An optional name query further narrows the same source search. Value form: string. Example: --indication melanoma. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--initiated-from`: Inclusive initiation day, YYYY-MM-DD; drug recalls only. Value form: string. Example: --initiated-from 2024-01-01. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--initiated-to`: Inclusive initiation day, YYYY-MM-DD; drug recalls only. Value form: string. Example: --initiated-to 2024-12-31. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--limit`: Source candidate rows per page. Value form: integer. Example: --limit 1. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--name-selector`: ChEMBL name selector; help search drug
-ChEMBL name selector.
-Omit to search the preferred name.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --name-selector preferred. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--name-snapshot`: Label alias page token.
-Follow the returned command with unchanged filters to retain aliases and matching tier. Value form: string. Example: --name-snapshot <name-snapshot> (syntax; replace the placeholder with your retained value). Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--offset`: Source rows to skip. Value form: integer. Example: --offset 1. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--prequalified-from`: WHO PQ start date, inclusive.
-Accepts YYYY, YYYY-MM or YYYY-MM-DD. Value form: string. Example: --prequalified-from 2020. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--prequalified-to`: WHO PQ end date, inclusive.
-Accepts YYYY, YYYY-MM or YYYY-MM-DD. Value form: string. Example: --prequalified-to 2020. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `query`: Drug name phrase.
-FDA drug recalls, WHO date ranges and label indication searches allow no name.
-Drugs@FDA searches brands and ingredients,
-exact names before word matches. openFDA labels search exact then word brand/generic names,
-then label text (including indications) when no names match; source matches need not be exact names.
-Harmonized recall names match but never become display names.
-- `--reason`: Recall reason phrase. Value form: string. Example: --reason 'Lack of Sterility Assurance'. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--source`: Selected source; help search drug
-Selected source.
-
-After an empty name lookup, existing sources may supply aliases.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source ema. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--status`: Exact recall status. Value form: string. Example: --status Ongoing. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
+- `--applicant`: Case-insensitive sponsor_name prefix. Matches listed sponsors. A drug name narrows results. Value form: string; example: 'ALNYLAM PHARMS INC'; only with --source drugsfda.
+- `--application-type`: Filter by application type. For example, nda,bla excludes generics (ANDA). Value form: repeatable values (repeat the flag); example: nda; only with --source openfda-label.
+- `--approved-from`: Earliest original_approval (inclusive, YYYY, YYYY-MM or YYYY-MM-DD). Counts matches in range. Value form: string; example: 2024-01-01; only with --source drugsfda.
+- `--approved-to`: Latest original_approval. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: 2023; only with --source drugsfda.
+- `--classification`: FDA recall classification. Value form: string; example: 'Class II'; only with --source fda-drug-recall.
+- `--device`: FDA presentation device. Ignores case. Value form: string; example: Autoinjector; only with --source purple-book.
+- `--exact-term`: Use only typed text. Name widening applies to labels, Drugs@FDA, FDA recalls and safety communications, and EMA. Value form: boolean; example: --exact-term.
+- `--expand-drug-names`: Accepted for one release. Name widening is already automatic where supported. Value form: boolean; example: --expand-drug-names.
+- `--firm`: Exact phrase in the published recall firm name. Value form: string; example: Apotex; only with --source fda-drug-recall.
+- `--indication`: Exact Indications and Usage wording. No disease synonyms. Drug names narrow results. Value form: string; example: melanoma; only with --source openfda-label.
+- `--initiated-from`: Earliest recall initiation day, inclusive (YYYY-MM-DD). Value form: string; example: 2024-01-01; only with --source fda-drug-recall.
+- `--initiated-to`: Latest recall initiation day, inclusive (YYYY-MM-DD). Value form: string; example: 2024-12-31; only with --source fda-drug-recall.
+- `--limit`: Rows per page. Purple Book product summaries always return the full roster. Value form: integer; example: 1.
+- `--mechanism-of-action`: Exact Mechanism of Action wording. No synonyms or drug class inference. Value form: string; example: 'Janus kinase'; only with --source openfda-label.
+- `--name-selector`: ChEMBL name to match. Default: preferred name. Value form: string; example: preferred; only with --source chembl.
+- `--name-snapshot`: Reuse the first page’s name token with unchanged filters. Value form: string; example: <name-snapshot> (syntax; replace the placeholder with your retained value).
+- `--offset`: Rows to skip. Purple Book applies this only to presentation rows. Value form: integer; example: --offset 1.
+- `--prequalified-from`: First WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: 2020; only with --source who-pq.
+- `--prequalified-to`: Last WHO prequalification date. Inclusive (YYYY, YYYY-MM or YYYY-MM-DD). Value form: string; example: --prequalified-to 2020; only with --source who-pq.
+- `--presentations`: Return presentation rows, as do --strength and --device. Value form: boolean; example: --presentations; only with --source purple-book.
+- `query`: Drug name or text. FDA signals match report text. FDA withdrawals match indications or dates (YYYY, YYYY-MM or YYYY-MM-DD).
+Optional for safety communications or with recall, WHO, label or applicant filters.
+Labels and Drugs@FDA try exact names, then words. Labels also search label text.
+Recall aliases keep display names.
+Safety communications match titles, linked names and text.
+Zero matches does not establish that FDA issued no communication about this drug.
+FDA index: https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications
+Form: search drug QUERY; not --query.
+- `--reason`: Recall reason phrase. Value form: string; example: 'Lack of Sterility Assurance'; only with --source fda-drug-recall.
+- `--sort`: Drugs@FDA order. newest uses the latest submission status date, including supplements.
+original-approval uses original_approval. Recent first, then application number, with undated last. Default: FDA order. Value form: string; example: newest; only with --source drugsfda.
+- `--source`: Drug source. An empty name search may retry names from other sources. Value form: string; example: ema.
+- `--status`: Exact recall status. Value form: string; example: Ongoing; only with --source fda-drug-recall.
+- `--strength`: FDA presentation strength. Ignores case and spaces. Value form: string; example: 50MG/ML; only with --source purple-book.
+- `--therapeutic-area`: WHO therapeutic area. Match whole words, ignoring case (e.g. Oncology). Value form: string; example: oncology; only with --source who-pq.
 
 ## biomcp search gene
 
 ```text
-Search genes by text, cytoband, or their intersection.
+Search genes by text, cytoband, or their intersection, with ClinGen dosage regions that match.
 
 Usage: biomcp search gene [OPTIONS] [query]
 
 Arguments:
   [query]
-          Words matched against symbols, previous symbols, aliases and names.
+          Words matched against symbols, previous symbols, aliases and names; a ClinGen ISCA ID, such as ISCA-37400, returns that region.
 
 Options:
       --band <band>
-          A cytoband prefix.
+          A cytoband prefix. Also lists ClinGen dosage regions whose band span contains it, such as 15q12 in 15q11.2-q13.1.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -1453,14 +1654,23 @@ Options:
           Optional HGNC locus group intersected with the selector; help search gene
           Optional HGNC locus group intersected with the selector.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --offset <offset>
+          Number of results to skip.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
-      --offset <offset>
-          Number of results to skip.
+      --region <region>
+          A GRCh38 interval, such as chr16:29600000-30200000. Selects overlapping ClinGen dosage regions; it adds no genes.
+
+      --regions-only[=<regions_only>]
+          Return only the ClinGen dosage regions that the band, interval or ISCA ID matches, without gene rows.
+
+          [default: false]
+          [possible values: true, false]
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -1476,15 +1686,19 @@ Options:
 
 ```
 
-Search human genes by name or identifier. Sources: hgnc.
+Search human genes by name, identifier or cytoband, and ClinGen dosage regions by cytoband or GRCh38 interval. Sources: clingen, hgnc.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--band`: A cytoband prefix. Value form: string. Example: --band 9p21.3. Command sources: hgnc; source restrictions in the field description apply.
-- `--limit`: Number of results per page. Value form: integer. Example: --limit 50. Command sources: hgnc; source restrictions in the field description apply.
-- `--locus-group`: Optional HGNC locus group intersected with the selector; help search gene
-Optional HGNC locus group intersected with the selector.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --locus-group pseudogene. Command sources: hgnc; source restrictions in the field description apply.
-- `--offset`: Number of results to skip. Value form: integer. Example: --offset 24. Command sources: hgnc; source restrictions in the field description apply.
-- `query`: Words matched against symbols, previous symbols, aliases and names.
+- `--band`: A cytoband prefix. Also lists ClinGen dosage regions whose band span contains it, such as 15q12 in 15q11.2-q13.1. Value form: string; example: --band 9p21.3.
+- `--limit`: Number of results per page. Value form: integer; example: --limit 50.
+- `--locus-group`: Optional HGNC locus group intersected with the selector. Value form: string; example: --locus-group pseudogene.
+- `--offset`: Number of results to skip. Value form: integer; example: --offset 24.
+- `query`: Words matched against symbols, previous symbols, aliases and names; a ClinGen ISCA ID, such as ISCA-37400, returns that region.
+Form: search gene QUERY; not --query.
+- `--region`: A GRCh38 interval, such as chr16:29600000-30200000. Selects overlapping ClinGen dosage regions; it adds no genes. Value form: string; example: --region chr16:29600000-29700000.
+- `--regions-only`: Return only the ClinGen dosage regions that the band, interval or ISCA ID matches, without gene rows. Value form: boolean; example: --regions-only.
 
 ## biomcp search article
 
@@ -1499,15 +1713,19 @@ Arguments:
           Words sent to each named source in its default fields; unsupported by LitVar, which requires a variant selector.
 
 Options:
-      --author <author>
-          PubMed/Europe PMC author words.
-          PubMed and Europe PMC only: author words sent to the source's author field.
+      --affiliation <affiliation>
+          PubMed/Europe PMC affiliation words.
+          PubMed and Europe PMC only: author affiliation words, such as an institution, sent to the source's affiliation field as one phrase.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
 
           [default: json]
           [possible values: json, md]
+
+      --author <author>
+          PubMed/Europe PMC author words.
+          PubMed and Europe PMC only: author words sent to the source's author field.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
@@ -1520,8 +1738,8 @@ Options:
           Drug words.
           Available for command sources except LitVar.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -1540,12 +1758,19 @@ Options:
           PubMed/Europe PMC journal words.
           PubMed and Europe PMC only: journal words sent to the source's journal field.
 
+      --license-lookup[=<license_lookup>]
+          Read licences from Europe PMC.
+          Also ask Europe PMC for each row's licence and open-access flag; slow, often several seconds.
+
+          [default: false]
+          [possible values: true, false]
+
       --limit <limit>
           Maximum page length.
 
-      --no-preprints[=<no_preprints>]
-          Exclude preprints.
-          PubMed and Europe PMC only: exclude preprints using the source's native filter.
+      --no-access-lookup[=<no_access_lookup>]
+          Skip the open-access lookup.
+          Do not ask NCBI which rows are in PubMed Central's open-access subset.
 
           [default: false]
           [possible values: true, false]
@@ -1556,18 +1781,25 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --offset <offset>
-          Number of pool items to skip.
-
       --fresh[=<fresh>]
           Request fresh source data instead of cached replies.
 
           [default: false]
           [possible values: true, false]
 
+      --no-preprints[=<no_preprints>]
+          Exclude preprints.
+          PubMed and Europe PMC only: exclude preprints using the source's own filter.
+
+          [default: false]
+          [possible values: true, false]
+
+      --offset <offset>
+          Number of pool items to skip.
+
       --open-access[=<open_access>]
-          Native open access.
-          PubMed, Europe PMC and Semantic Scholar only: require native open access; Semantic Scholar means a public PDF.
+          Source open access.
+          PubMed, Europe PMC and Semantic Scholar only: require source open access; Semantic Scholar means a public PDF.
 
           [default: false]
           [possible values: true, false]
@@ -1589,8 +1821,8 @@ Options:
       --sort <sort>
           rank, date or citations; help search article
           rank, date or citations.
-          rank (default): native provider order; several sources take turns; native search cost.
-          date: native search cost; PubMed means date added and Europe PMC means newest first; other sources refuse it.
+          rank (default): source order; several sources take turns; source search cost.
+          date: source search cost; PubMed means date added and Europe PMC means newest first; other sources refuse it.
           citations: most cited first across the whole pool; adds iCite calls, about 1 s per 1,000 PMIDs.
           All sources support citations.
 
@@ -1598,7 +1830,7 @@ Options:
           Sources; default pubmed; help search article
           Sources; default pubmed.
           Sources to search in caller order, comma separated. Default: pubmed.
-          Several sources take turns, remove duplicates and show every native rank.
+          Several sources take turns, remove duplicates and show every source rank.
           pubmed: keywords with PubMed MeSH mapping; dropped words appear as notices.
           europepmc: words in open full text and preprints; incidental mentions are possible.
           litvar: exact variant publications; requires --variant and a protein change needs --gene; unresolved inputs return candidates.
@@ -1609,7 +1841,7 @@ Options:
       --type <type>
           Publication type; help search article
           Publication type.
-          PubMed and Europe PMC only: native publication-type filter.
+          PubMed and Europe PMC only: source publication-type filter.
 
       --until <until>
           Last publication date.
@@ -1624,43 +1856,46 @@ Options:
 ```
 
 Search research articles and biomedical papers. Sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
+- `--affiliation`: PubMed/Europe PMC affiliation words.
+PubMed and Europe PMC only: author affiliation words, such as an institution, sent to the source's affiliation field as one phrase. Value form: string; example: --affiliation 'Dana-Farber Cancer Institute'.
 - `--author`: PubMed/Europe PMC author words.
-PubMed and Europe PMC only: author words sent to the source's author field. Value form: string. Example: --author Carpten. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
+PubMed and Europe PMC only: author words sent to the source's author field. Value form: string; example: --author Carpten.
 - `--disease`: Disease words.
-Available for command sources except LitVar. Value form: string. Example: --disease meningioma. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
+Available for command sources except LitVar. Value form: string; example: --disease meningioma.
 - `--drug`: Drug words.
-Available for command sources except LitVar. Value form: string. Example: --drug 'drug words'. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
-- `--exact-term`: Search the typed drug term without resolving its other names. Value form: boolean. Example: --exact-term. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
+Available for command sources except LitVar. Value form: string; example: --drug 'drug words'.
+- `--exact-term`: Search the typed drug term without resolving its other names. Value form: boolean; example: --exact-term.
 - `--gene`: Gene symbol or ID.
-Gene input; PubMed resolves it through HGNC. Value form: string. Example: --gene NF2. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
+Gene input; PubMed resolves it through HGNC. Value form: string; example: --gene EGFR.
 - `--journal`: PubMed/Europe PMC journal words.
-PubMed and Europe PMC only: journal words sent to the source's journal field. Value form: string. Example: --journal 'journal words'. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
-- `--limit`: Maximum page length. Value form: integer. Example: --limit 5. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
+PubMed and Europe PMC only: journal words sent to the source's journal field. Value form: string; example: --journal 'journal words'.
+- `--license-lookup`: Read licences from Europe PMC.
+Also ask Europe PMC for each row's licence and open-access flag; slow, often several seconds. Value form: boolean; example: --license-lookup.
+- `--limit`: Maximum page length. Value form: integer; example: --limit 5.
+- `--no-access-lookup`: Skip the open-access lookup.
+Do not ask NCBI which rows are in PubMed Central's open-access subset. Value form: boolean; example: --no-access-lookup.
 - `--no-preprints`: Exclude preprints.
-PubMed and Europe PMC only: exclude preprints using the source's source filter. Value form: boolean. Example: --no-preprints. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
-- `--offset`: Number of pool items to skip. Value form: integer. Example: --offset 5. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
+PubMed and Europe PMC only: exclude preprints using the source's own filter. Value form: boolean; example: --no-preprints.
+- `--offset`: Number of pool items to skip. Value form: integer; example: --offset 5.
 - `--open-access`: Source open access.
-PubMed, Europe PMC and Semantic Scholar only: require source open access; Semantic Scholar means a public PDF. Value form: boolean. Example: --open-access. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
+PubMed, Europe PMC and Semantic Scholar only: require source open access; Semantic Scholar means a public PDF. Value form: boolean; example: --open-access; only with --source pubmed, europepmc or semantic-scholar.
 - `--pool`: Stable result snapshot.
-Stable snapshot from an earlier response. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
-- `--exclude-retracted`: Retraction filter; help search article
-Retraction filter.
-Include retracted papers by default. Exclusion is supported only by PubMed and Europe PMC. Value form: boolean. Example: --exclude-retracted. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
-- `--include-retracted`: Retraction filter; help search article
-Retraction filter.
-Include retracted papers by default. Exclusion is supported only by PubMed and Europe PMC. Value form: boolean. Example: --include-retracted. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
+Stable snapshot from an earlier response. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--exclude-retracted`: Retraction filter.
+Include retracted papers by default. Exclusion is supported only by PubMed and Europe PMC. Value form: boolean; example: --exclude-retracted.
+- `--include-retracted`: Same field as --exclude-retracted; sets it to include. Value form: boolean; example: --include-retracted.
 - `--since`: First publication date.
-PubMed, Europe PMC and Semantic Scholar only: inclusive lower publication-date bound; PubMed matches electronic or print date. Value form: string. Example: --since 2024. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
-- `--sort`: rank, date or citations; help search article
-rank, date or citations.
+PubMed, Europe PMC and Semantic Scholar only: inclusive lower publication-date bound; PubMed matches electronic or print date. Value form: string; example: --since 2024; only with --source pubmed, europepmc or semantic-scholar.
+- `--sort`: rank, date or citations.
 rank (default): source order; several sources take turns; source search cost.
 date: source search cost; PubMed means date added and Europe PMC means newest first; other sources refuse it.
 citations: most cited first across the whole pool; adds iCite calls, about 1 s per 1,000 PMIDs.
-All sources support citations.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --sort date. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
-- `--source`: Sources; default pubmed; help search article
-Sources; default pubmed.
+All sources support citations. Value form: string; example: --sort date.
+- `--source`: Sources; default pubmed.
 Sources to search in caller order, comma separated. Default: pubmed.
 Several sources take turns, remove duplicates and show every source rank.
 pubmed: keywords with PubMed MeSH mapping; dropped words appear as notices.
@@ -1668,35 +1903,33 @@ europepmc: words in open full text and preprints; incidental mentions are possib
 litvar: exact variant publications; requires --variant and a protein change needs --gene; unresolved inputs return candidates.
 semantic-scholar: broad discovery; a shared keyless pool may return 429; an optional free key raises the limit.
 litsense: sentence resemblance, not a match; unrelated hits and timeouts are possible.
-pubtator: entity and word search including full text; needs the right entity ID; --gene uses HGNC Entrez identity and cannot run without that join.
-Listed choices accept any letter case; replies use their listed spelling. Value form: repeatable values (repeat the flag). Example: --source europepmc. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
+pubtator: entity and word search including full text; needs the right entity ID; --gene uses HGNC Entrez identity and cannot run without that join. Value form: repeatable values (repeat the flag); example: --source europepmc.
 - `text`: Source search words.
 Words sent to each named source in its default fields; unsupported by LitVar, which requires a variant selector.
-- `--type`: Publication type; help search article
-Publication type.
-PubMed and Europe PMC only: source publication-type filter.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --type review. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
+Form: search article TEXT; not --text.
+- `--type`: Publication type.
+PubMed and Europe PMC only: source publication-type filter. Value form: string; example: --type review.
 - `--until`: Last publication date.
-PubMed, Europe PMC and Semantic Scholar only: inclusive upper publication-date bound; PubMed matches electronic or print date. Value form: string. Example: --until 2020. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
-- `--variant`: Variant words. Value form: string. Example: --variant rs121434592. Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
-- `--query`: Alias for positional article text. Value form: string. Example: --query <query> (syntax; replace the placeholder with your retained value). Command sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
+PubMed, Europe PMC and Semantic Scholar only: inclusive upper publication-date bound; PubMed matches electronic or print date. Value form: string; example: --until 2025; only with --source pubmed, europepmc or semantic-scholar.
+- `--variant`: Variant words. Value form: string; example: --variant rs121434592.
+- `--query`: Alias for positional article text. Value form: string; example: --query <query> (syntax; replace the placeholder with your retained value).
 
 ## biomcp search trial
 
 ```text
-Search ClinicalTrials.gov or keyed NCI with native counts. NCI --facility matches exact organization names; a listed site is not necessarily enrolling.
+Search ClinicalTrials.gov or keyed NCI with source counts. NCI --facility matches exact organization names; a listed site is not necessarily enrolling.
 
 Usage: biomcp search trial [OPTIONS] [query]
 
 Arguments:
   [query]
           Trial text.
-          General registry discovery text.
+          ClinicalTrials.gov general text. Total counts its matches. Use --acronym or --official-title to search those fields.
 
 Options:
-      --age <age>
-          Age in years.
-          ClinicalTrials.gov only; unstated source bounds count as no limit.
+      --acronym <acronym>
+          Acronym.
+          ClinicalTrials.gov only: search the registry acronym field.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -1704,31 +1937,39 @@ Options:
           [default: json]
           [possible values: json, md]
 
-      --biomarker-code <biomarker_code>
-          NCI NCIt code.
-          Exact NCIt biomarker concept listed by NCI in trial criteria; NCI source only. This listing does not establish biomarker positivity or patient eligibility.
+      --age <age>
+          Age in years.
+          ClinicalTrials.gov only; unstated source bounds count as no limit.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
+      --arms-for <arms_for>
+          Arms.
+          ClinicalTrials.gov only. Exact intervention name or alias, ignoring case.
+
+      --biomarker-code <biomarker_code>
+          NCIt code.
+          NCI only: exact biomarker in trial criteria such as C96022 (CD274 Gene, PD-L1). Does not establish positivity or eligibility.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
       --biomarker-use <biomarker_use>
           NCI criterion; help search trial
           NCI criterion.
-          Filter by NCI's native inclusion or exclusion criterion. Check each result's biomarker entry and reported problems.
-
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
-
-      --condition <condition>...
-          Disease; NCI needs NCIt.
-          Conditions joined with OR. NCI needs NCIt codes such as C3224; use --condition-id for MONDO or DOID identifiers.
+          Filter by NCI's source inclusion or exclusion criterion. Check each result's biomarker entry and reported problems.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
+      --condition <condition>...
+          Disease; NCI needs NCIt.
+          Conditions joined with OR. NCI needs NCIt codes such as C3224 (melanoma); use --condition-id for MONDO or DOID identifiers.
+
       --condition-id <condition_id>
-          MONDO/DOID/NCIT:C.
-          Exact MONDO or DOID CURIE resolved by MyDisease; NCI also accepts explicit NCIT:C codes.
+          Condition ID.
+          MyDisease resolves exact MONDO or DOID CURIEs. NCI also takes codes such as NCIT:C3224 (melanoma).
 
       --count-only[=<count_only>]
           Total.
@@ -1740,15 +1981,11 @@ Options:
       --country <country>...
           Country label; help search trial
           Country label.
-          Exact ClinicalTrials.gov country label; repeat for OR. Trials must list a site in a named country. NCI uses its native country filter.
+          Exact ClinicalTrials.gov country label; repeat for OR. Trials must list a site in a named country. NCI uses its source country filter.
 
       --criteria <criteria>
           Criteria text.
-          ClinicalTrials.gov only: search exact registry eligibility text for discovery; no eligibility judgment.
-
-      --distance <distance>
-          Radius, mi or km.
-          ClinicalTrials.gov only: source distance with explicit mi or km units.
+          ClinicalTrials.gov only: search registry eligibility text with other variant spellings; no eligibility judgment.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -1756,12 +1993,9 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --exact-condition[=<exact_condition>]
-          Exact condition.
-          Ask ClinicalTrials.gov to restrict matching to the registered condition phrase; its support is partial.
-
-          [default: false]
-          [possible values: true, false]
+      --distance <distance>
+          Radius.
+          ClinicalTrials.gov only: supply units (mi or km).
 
       --fresh[=<fresh>]
           Request fresh source data instead of cached replies.
@@ -1769,8 +2003,16 @@ Options:
           [default: false]
           [possible values: true, false]
 
+      --exact-condition[=<exact_condition>]
+          Exact condition.
+          ClinicalTrials.gov matches registered condition phrases case-sensitively. Support is partial.
+
+          [default: false]
+          [possible values: true, false]
+
       --exact-term[=<exact_term>]
-          Search typed treatment terms without resolving their other names.
+          Exact terms.
+          Search typed drug names and variant text as written, without other names or spellings.
 
           [default: false]
           [possible values: true, false]
@@ -1785,25 +2027,25 @@ Options:
 
       --has-results[=<has_results>]
           Posted results.
-          ClinicalTrials.gov only: require posted source results.
+          ClinicalTrials.gov only: require posted source results. Each row carries has_results.
 
           [default: false]
           [possible values: true, false]
 
       --id <id>
-          NCT identifier.
-          ClinicalTrials.gov only: exact NCT identity in a conjunction with other filters.
+          NCT ID.
+          ClinicalTrials.gov only: exact ID, combined with other filters.
 
       --intervention <intervention>...
-          Treatment terms; OR.
-          Intervention alternatives joined with OR; supported by ClinicalTrials.gov.
+          Intervention.
+          ClinicalTrials.gov only: repeat to join alternatives with OR.
 
       --keyword <keyword>...
           Text; OR.
           Repeat for ClinicalTrials.gov general text alternatives joined with OR; different filters combine with AND. NCI accepts one keyword.
 
       --lat <lat>
-          Latitude degrees.
+          Latitude.
           ClinicalTrials.gov only: radius center latitude in degrees.
 
       --limit <limit>
@@ -1811,34 +2053,51 @@ Options:
           Headers per page; NCI applies its own lower publisher limit.
 
       --lon <lon>
-          Longitude degrees.
+          Longitude.
           ClinicalTrials.gov only: radius center longitude in degrees.
 
       --next-page <next_page>
           Page token.
           ClinicalTrials.gov: follow the returned token, selectors and offset unchanged; unbound tokens need a fresh first page.
 
+      --official-title <official_title>
+          Official title text.
+          ClinicalTrials.gov only: search the registry official title field.
+
       --offset <offset>
-          Page offset.
-          Zero-based offset of the first row in this continuation page.
+          Rows to skip.
+          Zero-based first row. ClinicalTrials.gov reaches at most 5000 by offset, reading the live registry each time; --next-page goes deeper and keeps pages consistent.
 
       --phase <phase>
-          Native phase; help search trial
-          Native phase.
-          Exact source phase. ClinicalTrials.gov: 1, 2, 3, 4, early-1, not-applicable, 1/2, 2/3. NCI: NA, 0, I, I_II, II, II_III, III, IV.
+          Source phase; help search trial
+          Source phase.
+          ClinicalTrials.gov: 1–4, early-1, not-applicable, 1/2, 2/3 or PHASE3-style labels. 1–3 include combined phases. NCI: NA, 0, I, I_II, II, II_III, III, IV.
 
       --sex <sex>
-          ClinicalTrials.gov only: registry sex facet; help search trial
+          Sex; help search trial
+          Sex.
           ClinicalTrials.gov only: registry sex facet.
+
+      --site-count[=<site_count>]
+          Site count.
+          ClinicalTrials.gov only: instead of rows, the --limit facilities in the most matched trials, read over every page; names counted as registered, never merged.
+
+          [default: false]
+          [possible values: true, false]
 
       --source <source>
           clinicaltrials/nci; help search trial
           clinicaltrials/nci.
-          Explicit provider; defaults to ClinicalTrials.gov and never falls back.
+          Explicit source; defaults to ClinicalTrials.gov and never falls back.
 
       --sponsor <sponsor>
           Sponsor.
-          ClinicalTrials.gov only: sponsor name; broadens after zero exact matches. Use --sponsor-type for the funding category.
+          ClinicalTrials.gov only. Lead name by default. Zero hits broaden. Rare lead matches may suggest a spelling.
+
+      --sponsor-role <sponsor_role>
+          Sponsor role; help search trial
+          Sponsor role.
+          ClinicalTrials.gov only: lead (default) or any, which adds collaborators; needs --sponsor.
 
       --sponsor-type <sponsor_type>
           Funding class; help search trial
@@ -1846,8 +2105,8 @@ Options:
           ClinicalTrials.gov only: registry sponsor funding category; use --sponsor for a sponsor name.
 
       --status <status>
-          Native status; help search trial
-          Native status.
+          Source status; help search trial
+          Source status.
           Exact source status. NCI: Active, Administratively Complete, Approved, Closed to Accrual, Closed to Accrual and Intervention, Complete, INACTIVE, Enrolling by Invitation, Temporarily Closed to Accrual, Temporarily Closed to Accrual and Intervention, Withdrawn. ClinicalTrials.gov uses registry labels.
 
       --study-type <study_type>
@@ -1865,104 +2124,110 @@ Options:
 
       --variant <variant>
           Variant text.
-          ClinicalTrials.gov only: literal variant text for registry discovery; no eligibility judgment.
+          ClinicalTrials.gov only: general text or criteria, with other spellings, and the codon with --gene; no eligibility judgment.
+
+      --why-stopped <why_stopped>
+          Stop words.
+          ClinicalTrials.gov only: keep trials whose registry stop reason contains every word. Each row carries why_stopped.
 
 ```
 
 Search clinical trials. Sources: ctgov, nci.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
+- `--acronym`: Acronym.
+ClinicalTrials.gov only: search the registry acronym field. Value form: string; example: --acronym SURMOUNT.
 - `--age`: Age in years.
-ClinicalTrials.gov only; unstated source bounds count as no limit. Value form: integer. Example: --age 18. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--biomarker-code`: NCI NCIt code.
-Exact NCIt biomarker concept listed by NCI in trial criteria; NCI source only. This listing does not establish biomarker positivity or patient eligibility. Value form: string. Example: --biomarker-code C96022. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--biomarker-use`: NCI criterion; help search trial
-NCI criterion.
-Filter by NCI's source inclusion or exclusion criterion. Check each result's biomarker entry and reported problems.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --biomarker-use inclusion. Command sources: ctgov, nci; source restrictions in the field description apply.
+ClinicalTrials.gov only; unstated source bounds count as no limit. Value form: integer; example: --age 18.
+- `--arms-for`: Arms.
+ClinicalTrials.gov only. Exact intervention name or alias, ignoring case. Value form: string; example: --arms-for MK-3475.
+- `--biomarker-code`: NCIt code.
+NCI only: exact biomarker in trial criteria such as C96022 (CD274 Gene, PD-L1). Does not establish positivity or eligibility. Value form: string; example: --biomarker-code C96022.
+- `--biomarker-use`: NCI criterion.
+Filter by NCI's source inclusion or exclusion criterion. Check each result's biomarker entry and reported problems. Value form: string; example: --biomarker-use inclusion.
 - `--condition`: Disease; NCI needs NCIt.
-Conditions joined with OR. NCI needs NCIt codes such as C3224; use --condition-id for MONDO or DOID identifiers. Value form: repeatable values (repeat the flag). Example: --condition melanoma. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--condition-id`: MONDO/DOID/NCIT:C.
-Exact MONDO or DOID CURIE resolved by MyDisease; NCI also accepts explicit NCIT:C codes. Value form: string. Example: --condition-id NCIT:C3224. Command sources: ctgov, nci; source restrictions in the field description apply.
+Conditions joined with OR. NCI needs NCIt codes such as C3224 (melanoma); use --condition-id for MONDO or DOID identifiers. Value form: repeatable values (repeat the flag); example: --condition melanoma.
+- `--condition-id`: Condition ID.
+MyDisease resolves exact MONDO or DOID CURIEs. NCI also takes codes such as NCIT:C3224 (melanoma). Value form: string; example: --condition-id NCIT:C3224.
 - `--count-only`: Total.
-Source total only; no returned study rows. Value form: boolean. Example: --count-only. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--country`: Country label; help search trial
-Country label.
-Exact ClinicalTrials.gov country label; repeat for OR. Trials must list a site in a named country. NCI uses its source country filter.
-Listed choices accept any letter case; replies use their listed spelling. Value form: repeatable values (repeat the flag). Example: --country 'United States'. Command sources: ctgov, nci; source restrictions in the field description apply.
+Source total only; no returned study rows. Value form: boolean; example: --count-only.
+- `--country`: Country label.
+Exact ClinicalTrials.gov country label; repeat for OR. Trials must list a site in a named country. NCI uses its source country filter. Value form: repeatable values (repeat the flag); example: --country 'United States'.
 - `--criteria`: Criteria text.
-ClinicalTrials.gov only: search exact registry eligibility text for discovery; no eligibility judgment. Value form: string. Example: --criteria 'exact criteria'. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--distance`: Radius, mi or km.
-ClinicalTrials.gov only: source distance with explicit mi or km units. Value form: string. Example: --distance 50mi. Command sources: ctgov, nci; source restrictions in the field description apply.
+ClinicalTrials.gov only: search registry eligibility text with other variant spellings; no eligibility judgment. Value form: string; example: --criteria 'exact criteria'.
+- `--distance`: Radius.
+ClinicalTrials.gov only: supply units (mi or km). Value form: string; example: --distance 50mi.
 - `--exact-condition`: Exact condition.
-Ask ClinicalTrials.gov to restrict matching to the registered condition phrase; its support is partial. Value form: boolean. Example: --exact-condition. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--exact-term`: Search typed treatment terms without resolving their other names. Value form: boolean. Example: --exact-term. Command sources: ctgov, nci; source restrictions in the field description apply.
+ClinicalTrials.gov matches registered condition phrases case-sensitively. Support is partial. Value form: boolean; example: --exact-condition.
+- `--exact-term`: Exact terms.
+Search typed drug names and variant text as written, without other names or spellings. Value form: boolean; example: --exact-term.
 - `--facility`: Facility.
-Facility phrase; ClinicalTrials.gov broadens after zero exact matches. NCI matches exact names. Cannot combine with radius. Value form: string. Example: --facility 'Dana-Farber Cancer Institute'. Command sources: ctgov, nci; source restrictions in the field description apply.
+Facility phrase; ClinicalTrials.gov broadens after zero exact matches. NCI matches exact names. Cannot combine with radius. Value form: string; example: --facility 'Dana-Farber Cancer Institute'.
 - `--gene`: Gene symbol/ID.
-ClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment. Value form: string. Example: --gene BRAF. Command sources: ctgov, nci; source restrictions in the field description apply.
+ClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment. Value form: string; example: --gene BRAF.
 - `--has-results`: Posted results.
-ClinicalTrials.gov only: require posted source results. Value form: boolean. Example: --has-results. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--id`: NCT identifier.
-ClinicalTrials.gov only: exact NCT identity in a conjunction with other filters. Value form: string. Example: --id NCT05273554. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--intervention`: Treatment terms; OR.
-Intervention alternatives joined with OR; supported by ClinicalTrials.gov. Value form: repeatable values (repeat the flag). Example: --intervention pembrolizumab. Command sources: ctgov, nci; source restrictions in the field description apply.
+ClinicalTrials.gov only: require posted source results. Each row carries has_results. Value form: boolean; example: --has-results.
+- `--id`: NCT ID.
+ClinicalTrials.gov only: exact ID, combined with other filters. Value form: string; example: --id NCT06952504.
+- `--intervention`: Intervention.
+ClinicalTrials.gov only: repeat to join alternatives with OR. Value form: repeatable values (repeat the flag); example: --intervention pembrolizumab.
 - `--keyword`: Text; OR.
-Repeat for ClinicalTrials.gov general text alternatives joined with OR; different filters combine with AND. NCI accepts one keyword. Value form: repeatable values (repeat the flag). Example: --keyword survival. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--lat`: Latitude degrees.
-ClinicalTrials.gov only: radius center latitude in degrees. Value form: string. Example: --lat 42.3601. Command sources: ctgov, nci; source restrictions in the field description apply.
+Repeat for ClinicalTrials.gov general text alternatives joined with OR; different filters combine with AND. NCI accepts one keyword. Value form: repeatable values (repeat the flag); example: --keyword survival.
+- `--lat`: Latitude.
+ClinicalTrials.gov only: radius center latitude in degrees. Value form: string; example: --lat 42.3601.
 - `--limit`: Page size.
-Headers per page; NCI applies its own lower publisher limit. Value form: integer. Example: --limit 1. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--lon`: Longitude degrees.
-ClinicalTrials.gov only: radius center longitude in degrees. Value form: string. Example: --lon -71.0589. Command sources: ctgov, nci; source restrictions in the field description apply.
+Headers per page; NCI applies its own lower publisher limit. Value form: integer; example: --limit 1.
+- `--lon`: Longitude.
+ClinicalTrials.gov only: radius center longitude in degrees. Value form: string; example: --lon -71.0589.
 - `--next-page`: Page token.
-ClinicalTrials.gov: follow the returned token, selectors and offset unchanged; unbound tokens need a fresh first page. Value form: string. Example: --next-page <next-page> (syntax; replace the placeholder with your retained value). Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--offset`: Page offset.
-Zero-based offset of the first row in this continuation page. Value form: integer. Example: --offset 0. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--phase`: Source phase; help search trial
-Source phase.
-Exact source phase. ClinicalTrials.gov: 1, 2, 3, 4, early-1, not-applicable, 1/2, 2/3. NCI: NA, 0, I, I_II, II, II_III, III, IV.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --phase 3. Command sources: ctgov, nci; source restrictions in the field description apply.
+ClinicalTrials.gov: follow the returned token, selectors and offset unchanged; unbound tokens need a fresh first page. Value form: string; example: --next-page <next-page> (syntax; replace the placeholder with your retained value).
+- `--official-title`: Official title text.
+ClinicalTrials.gov only: search the registry official title field. Value form: string; example: --official-title 'Reduction of Morbidity and Mortality'.
+- `--offset`: Rows to skip.
+Zero-based first row. ClinicalTrials.gov reaches at most 5000 by offset, reading the live registry each time; --next-page goes deeper and keeps pages consistent. Value form: integer; example: --offset 0.
+- `--phase`: Source phase.
+ClinicalTrials.gov: 1–4, early-1, not-applicable, 1/2, 2/3 or PHASE3-style labels. 1–3 include combined phases. NCI: NA, 0, I, I_II, II, II_III, III, IV. Value form: string; example: --phase 3.
 - `query`: Trial text.
-General registry discovery text.
-- `--sex`: ClinicalTrials.gov only: registry sex facet; help search trial
-ClinicalTrials.gov only: registry sex facet.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --sex ALL. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--source`: clinicaltrials/nci; help search trial
-clinicaltrials/nci.
-Explicit source; defaults to ClinicalTrials.gov and never falls back.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source nci. Command sources: ctgov, nci; source restrictions in the field description apply.
+ClinicalTrials.gov general text. Total counts its matches. Use --acronym or --official-title to search those fields.
+Form: search trial QUERY; not --query.
+- `--sex`: Sex.
+ClinicalTrials.gov only: registry sex facet. Value form: string; example: --sex ALL.
+- `--site-count`: Site count.
+ClinicalTrials.gov only: instead of rows, the --limit facilities in the most matched trials, read over every page; names counted as registered, never merged. Value form: boolean; example: --site-count.
+- `--source`: clinicaltrials/nci.
+Explicit source; defaults to ClinicalTrials.gov and never falls back. Value form: string; example: --source nci.
 - `--sponsor`: Sponsor.
-ClinicalTrials.gov only: sponsor name; broadens after zero exact matches. Use --sponsor-type for the funding category. Value form: string. Example: --sponsor 'MD Anderson'. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--sponsor-type`: Funding class; help search trial
-Funding class.
-ClinicalTrials.gov only: registry sponsor funding category; use --sponsor for a sponsor name.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --sponsor-type other. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--status`: Source status; help search trial
-Source status.
-Exact source status. NCI: Active, Administratively Complete, Approved, Closed to Accrual, Closed to Accrual and Intervention, Complete, INACTIVE, Enrolling by Invitation, Temporarily Closed to Accrual, Temporarily Closed to Accrual and Intervention, Withdrawn. ClinicalTrials.gov uses registry labels.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --status RECRUITING. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--study-type`: Study type; help search trial
-Study type.
-ClinicalTrials.gov only: exact registry study type.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --study-type INTERVENTIONAL. Command sources: ctgov, nci; source restrictions in the field description apply.
+ClinicalTrials.gov only. Lead name by default. Zero hits broaden. Rare lead matches may suggest a spelling. Value form: string; example: --sponsor 'M.D. Anderson Cancer Center'.
+- `--sponsor-role`: Sponsor role.
+ClinicalTrials.gov only: lead (default) or any, which adds collaborators; needs --sponsor. Value form: string; example: --sponsor-role any.
+- `--sponsor-type`: Funding class.
+ClinicalTrials.gov only: registry sponsor funding category; use --sponsor for a sponsor name. Value form: string; example: --sponsor-type other.
+- `--status`: Source status.
+Exact source status. NCI: Active, Administratively Complete, Approved, Closed to Accrual, Closed to Accrual and Intervention, Complete, INACTIVE, Enrolling by Invitation, Temporarily Closed to Accrual, Temporarily Closed to Accrual and Intervention, Withdrawn. ClinicalTrials.gov uses registry labels. Value form: string; example: --status RECRUITING.
+- `--study-type`: Study type.
+ClinicalTrials.gov only: exact registry study type. Value form: string; example: --study-type INTERVENTIONAL.
 - `--updated-since`: First date.
-ClinicalTrials.gov only: first included registry update date. Value form: string. Example: --updated-since <updated-since> (syntax; replace the placeholder with your retained value). Command sources: ctgov, nci; source restrictions in the field description apply.
+ClinicalTrials.gov only: first included registry update date. Value form: string; example: --updated-since <updated-since> (syntax; replace the placeholder with your retained value).
 - `--updated-until`: Last date.
-ClinicalTrials.gov only: last included registry update date. Value form: string. Example: --updated-until <updated-until> (syntax; replace the placeholder with your retained value). Command sources: ctgov, nci; source restrictions in the field description apply.
+ClinicalTrials.gov only: last included registry update date. Value form: string; example: --updated-until <updated-until> (syntax; replace the placeholder with your retained value).
 - `--variant`: Variant text.
-ClinicalTrials.gov only: exact variant text for registry discovery; no eligibility judgment. Value form: string. Example: --variant L576P. Command sources: ctgov, nci; source restrictions in the field description apply.
+ClinicalTrials.gov only: general text or criteria, with other spellings, and the codon with --gene; no eligibility judgment. Value form: string; example: --variant V600E.
+- `--why-stopped`: Stop words.
+ClinicalTrials.gov only: keep trials whose registry stop reason contains every word. Each row carries why_stopped. Value form: string; example: --why-stopped enrollment.
 
 ## biomcp search variant
 
 ```text
-Discover source candidates using one declared selector, without interpreting free text.
+Discover source candidates by checked selectors or a gene and protein phrase such as BRAF V600E.
 
 Usage: biomcp search variant [OPTIONS]
 
 Options:
       --build <build>
-          Optional caller assembly sent to MyVariant; regions; help search variant
-          Optional caller assembly sent to MyVariant; regions require it explicitly.
+          MyVariant assembly. Default GRCh38. Required for regions; help search variant
+          MyVariant assembly. Default GRCh38. Required for regions.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -1970,33 +2235,36 @@ Options:
           [default: json]
           [possible values: json, md]
 
-      --coding <coding>
-          Coding HGVS change searched literally in ClinVar with --gene, without choosing a transcript.
+      --classification <classification>
+          ClinVar germline classification property, such as pathogenic or uncertain significance. Requires --source clinvar.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --condition <condition>
-          Literal MyVariant clinvar.rcv.conditions.name phrase; source text is not a local diagnosis. Requires a declared protein or region selector.
+      --coding <coding>
+          Coding HGVS change searched literally in ClinVar with --gene, without choosing a transcript.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --condition <condition>
+          Exact MyVariant clinvar.rcv.conditions.name phrase; source text is not a local diagnosis. Requires a declared protein or region selector.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
       --gene <gene>
-          Checked gene symbol for the dbNSFP substitution or ClinVar coding/synonymous selector.
+          Gene symbol for a change selector or a ClinVar gene listing.
 
       --has <has>
           Require the selected component's identifier field. Only; help search variant
           Require the selected component's identifier field. Only source-proven mappings are offered.
 
       --limit <limit>
-          Native candidates per page, default 10, maximum 50; all candidates remain candidates.
+          Source candidates per page, default 10, maximum 100; all candidates remain candidates.
 
       --offset <offset>
-          Native offset within this command's bounded result window; larger native totals remain visible.
+          Source offset within this command's bounded result window; larger source totals remain visible.
 
       --protein <protein>
           Explicit substitution or synonymous change using checked amino-acid codes.
@@ -2008,7 +2276,7 @@ Options:
           [possible values: true, false]
 
       --query <query>
-          Raw MyVariant query, passed and echoed unchanged when component policy allows; requires --source myvariant. With disabled components use declared selectors instead.
+          Gene and protein shorthand such as BRAF V600E. With --source myvariant this is raw MyVariant text, passed and echoed unchanged when component policy allows.
 
       --fresh[=<fresh>]
           Request fresh source data instead of cached replies.
@@ -2020,34 +2288,104 @@ Options:
           Exact one-based inclusive MyVariant region, such as chr7:55259500-55259600; requires --build.
 
       --review-status <review_status>
-          Literal MyVariant clinvar.rcv.review_status phrase; no star conversion. Requires a declared protein or region selector.
+          Published review status phrase. ClinVar uses its source index; MyVariant requires a protein or region selector.
 
       --source <source>
-          Explicit source language; required for a raw query; help search variant
-          Explicit source language; required for a raw query.
+          Use clinvar with --gene to list VCVs. Use myvariant for; help search variant
+          Use clinvar with --gene to list VCVs. Use myvariant for raw queries.
 
 ```
 
-Search genetic variants by gene, change or region. Sources: myvariant.
+Search genetic variants by gene, change or region. Sources: clinvar, myvariant.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--build`: Optional caller assembly sent to MyVariant; regions; help search variant
-Optional caller assembly sent to MyVariant; regions require it explicitly.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --build GRCh37. Command sources: myvariant; source restrictions in the field description apply.
-- `--coding`: Coding HGVS change searched literally in ClinVar with --gene, without choosing a transcript. Value form: string. Example: --coding 'c.333G>T'. Command sources: myvariant; source restrictions in the field description apply.
-- `--condition`: Exact MyVariant clinvar.rcv.conditions.name phrase; source text is not a local diagnosis. Requires a declared protein or region selector. Value form: string. Example: --condition 'Carcinoma of colon (CRC)'. Command sources: myvariant; source restrictions in the field description apply.
-- `--gene`: Checked gene symbol for the dbNSFP substitution or ClinVar coding/synonymous selector. Value form: string. Example: --gene EGFR. Command sources: myvariant; source restrictions in the field description apply.
-- `--has`: Require the selected component's identifier field. Only; help search variant
-Require the selected component's identifier field. Only source-proven mappings are offered.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --has clinvar. Command sources: myvariant; source restrictions in the field description apply.
-- `--limit`: Source candidates per page, default 10, maximum 50; all candidates remain candidates. Value form: integer. Example: --limit 50. Command sources: myvariant; source restrictions in the field description apply.
-- `--offset`: Source offset within this command's bounded result window; larger source totals remain visible. Value form: integer. Example: --offset 0. Command sources: myvariant; source restrictions in the field description apply.
-- `--protein`: Explicit substitution or synonymous change using checked amino-acid codes. Value form: string. Example: --protein L858R. Command sources: myvariant; source restrictions in the field description apply.
-- `--query`: Raw MyVariant query, passed and echoed unchanged when component policy allows; requires --source myvariant. With disabled components use declared selectors instead. Value form: string. Example: --query CA123643. Command sources: myvariant; source restrictions in the field description apply.
-- `--region`: Exact one-based inclusive MyVariant region, such as chr7:55259500-55259600; requires --build. Value form: string. Example: --region chr7:140453136-140453136. Command sources: myvariant; source restrictions in the field description apply.
-- `--review-status`: Exact MyVariant clinvar.rcv.review_status phrase; no star conversion. Requires a declared protein or region selector. Value form: string. Example: --review-status 'no assertion criteria provided'. Command sources: myvariant; source restrictions in the field description apply.
-- `--source`: Explicit source language; required for a raw query; help search variant
-Explicit source language; required for a raw query.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source myvariant. Command sources: myvariant; source restrictions in the field description apply.
+- `--build`: MyVariant assembly. Default GRCh38. Required for regions. Value form: string; example: --build GRCh37.
+- `--classification`: ClinVar germline classification property, such as pathogenic or uncertain significance. Requires --source clinvar. Value form: string; example: --classification pathogenic.
+- `--coding`: Coding HGVS change searched literally in ClinVar with --gene, without choosing a transcript. Value form: string; example: --coding 'c.333G>T'.
+- `--condition`: Exact MyVariant clinvar.rcv.conditions.name phrase; source text is not a local diagnosis. Requires a declared protein or region selector. Value form: string; example: --condition 'Carcinoma of colon (CRC)'.
+- `--gene`: Gene symbol for a change selector or a ClinVar gene listing. Value form: string; example: --gene EGFR.
+- `--has`: Require the selected component's identifier field. Only source-proven mappings are offered. Value form: string; example: --has clinvar.
+- `--limit`: Source candidates per page, default 10, maximum 100; all candidates remain candidates. Value form: integer; example: --limit 1.
+- `--offset`: Source offset within this command's bounded result window; larger source totals remain visible. Value form: integer; example: --offset 1.
+- `--protein`: Explicit substitution or synonymous change using checked amino-acid codes. Value form: string; example: --protein L858R.
+- `--query`: Gene and protein shorthand such as BRAF V600E. With --source myvariant this is raw MyVariant text, passed and echoed unchanged when component policy allows. Value form: string; example: --query "_id:\"chr10\\:g.121580919del\"".
+- `--region`: Exact one-based inclusive MyVariant region, such as chr7:55259500-55259600; requires --build. Value form: string; example: --region chr7:140453136-140453136.
+- `--review-status`: Published review status phrase. ClinVar uses its source index; MyVariant requires a protein or region selector. Value form: string; example: --review-status 'no assertion criteria provided'.
+- `--source`: Use clinvar with --gene to list VCVs. Use myvariant for raw queries. Value form: string; example: --source myvariant.
+
+## biomcp search grant
+
+```text
+Search research projects in NIH RePORTER by topic, investigator, organization and fiscal year. Each row is one award for one fiscal year: a project funded for five years gives five rows, and a multi-part award gives a parent row plus one row per component (`subproject`). An investigator name matches any investigator with each word anywhere in their name; check `investigators[].profile_id` and search again with investigator_id (--investigator-id on the command line).
+
+Usage: biomcp search grant [OPTIONS] [query]
+
+Arguments:
+  [query]
+          Words that must all appear in the project title, abstract or terms, such as "KRAS G12C".
+
+Options:
+      --fiscal-year <fiscal_year>
+          One NIH fiscal year, such as 2025; all years by default.
+
+      --format <format>
+          Choose JSON or Markdown output; configuration can change the default.
+
+          [default: json]
+          [possible values: json, md]
+
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --investigator <investigator>
+          Principal investigator name, such as "Pasi Janne". Each word matches any part of any investigator's name, so common names find other people; check the profile IDs.
+
+      --investigator-id <investigator_id>
+          RePORTER investigator profile ID from `investigators[].profile_id`, such as 1861387.
+
+      --limit <limit>
+          Ten award rows by default, one to 100.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --offset <offset>
+          Award rows to skip in RePORTER's order; RePORTER pages at most 15,000 deep.
+
+      --organization <organization>
+          Funded organization name or part of it, as RePORTER spells it, such as "DANA-FARBER".
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
+```
+
+Search NIH RePORTER research grants by topic, investigator, organization and fiscal year. Sources: nih-reporter.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
+
+- `--fiscal-year`: One NIH fiscal year, such as 2025; all years by default. Value form: integer; example: --fiscal-year 2025.
+- `--investigator`: Principal investigator name, such as "Pasi Janne". Each word matches any part of any investigator's name, so common names find other people; check the profile IDs. Value form: string; example: --investigator 'Pasi Janne'.
+- `--investigator-id`: RePORTER investigator profile ID from `investigators[].profile_id`, such as 1861387. Value form: integer; example: --investigator-id 14892358.
+- `--limit`: Ten award rows by default, one to 100. Value form: integer; example: --limit 3.
+- `--offset`: Award rows to skip in RePORTER's order; RePORTER pages at most 15,000 deep. Value form: integer; example: --offset 68.
+- `--organization`: Funded organization name or part of it, as RePORTER spells it, such as "DANA-FARBER". Value form: string; example: --organization DANA-FARBER.
+- `query`: Words that must all appear in the project title, abstract or terms, such as "KRAS G12C".
+Form: search grant QUERY; not --query.
 
 ## biomcp get
 
@@ -2057,25 +2395,25 @@ Retrieve one entity and its source sections.
 Usage: biomcp get [OPTIONS] <COMMAND>
 
 Commands:
-  biomarker      Search NCI by exact NCIt code. Several native rows return candidates without choosing one. The public tier returns codes, name, type, trial count, synonyms, parent_ids, ancestor_ids and eligibility_criterion. No clinical interpretation is performed.
+  biomarker      Search NCI by exact NCIt code. Several source rows return candidates without choosing one. The public tier returns codes, name, type, trial count, synonyms, parent_ids, ancestor_ids and eligibility_criterion. No clinical interpretation is performed.
   author         Exact qualified records in caller order, with no name reconciliation.
   cell-line      One exact identity and an optional bounded named section.
-  gwas           Source association or study and native context. Reports no personal risk, causal variant or gene, or clinical interpretation of a statistic.
+  gwas           Source association or study and source context. Reports no personal risk, causal variant or gene, or clinical interpretation of a statistic.
   protein        Read source protein cards; a symbol returns candidates without choosing a protein.
-                 Sections disclose native facts with independent row bounds; function keeps all paragraphs.
+                 Sections disclose source facts with independent row bounds; function keeps all paragraphs.
                  No variant effect, structure, interaction or clinical meaning is inferred. No bioinformatics tool runs.
-  phenotype      Read an exact HP term from HPO or Monarch, or page native source sections. A term lookup answers terminology; an association answers what its publisher asserts. Neither establishes a diagnosis.
-  pathway        Get an exact human Reactome R-HSA or WikiPathways WP card. Read whole summary, genes, Reactome events or bounded all sections. Membership names a source and release; it implies no therapy, response or actionability. No enrichment is calculated.
-  study          Exact case-sensitive study card or bounded metadata section. No frequency, denominator, survival or comparison is calculated. Source counts keep their native names.
+  phenotype      Read an exact HP term from HPO or Monarch, or page source sections. A term lookup answers terminology; an association answers what its publisher asserts. Neither establishes a diagnosis.
+  pathway        Get a human Reactome R-HSA or WikiPathways WP card, summary, genes, Reactome events or bounded all sections. Reactome genes includes database release and pre-page HGNC counts. Membership implies no therapy, response or actionability. No enrichment is calculated.
+  study          Exact case-sensitive study card or bounded metadata section. No frequency, denominator, survival or comparison is calculated. Source counts keep their source names.
   pgx            PGx card or section. No phenotype, phase or dose is calculated.
-  diagnostic     Get one exact source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.
-  adverse-event  Exact native report identity and an optional independently paged section.
-  disease        Exact concept or native SEER site with independently paged section.
-  drug           Retrieve a drug by source-native ID, brand or generic name, with explicit source-scoped sections.
+  diagnostic     Get one source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.
+  adverse-event  Exact source report identity and an optional independently paged section.
+  disease        Disease details and sections.
+  drug           Retrieve a drug by source ID, brand or generic name, with explicit source-scoped sections.
   gene           Get one to twenty human gene inputs in their original order.
   article        Get one to twenty article inputs in caller order.
   trial          Retrieve exact trial cards in input order; request bounded intact source sections with independent continuations.
-  variant        Read an rsID, CAid, clinvar:N, VCV accession, reference-qualified HGVS or VCF-style genomic coordinates such as 7-140753336-A-T through the shared resolver. MyVariant identity lookups default to GRCh38; --build overrides it. Chromosome genomic HGVS requires --build. Use search variant --gene BRAF --protein V600E or search variant --gene PTEN --coding c.333G>T for gene shorthand. Every candidate remains available; source assertions do not classify the variant for the caller.
+  variant        Read an rsID, CAid, clinvar:N, ClinVar accession, reference-qualified HGVS or VCF-style coordinates such as 7-140753336-A-T. RCV and SCV select matching rows in the current ClinVar archive. A versioned VCV requires that exact archive. MyVariant identity lookups default to GRCh38; --build overrides it. Chromosome genomic HGVS requires --build. Use search variant --gene BRAF --protein V600E or search variant --gene PTEN --coding c.333G>T for coding changes. A gene and protein phrase such as BRAF V600E searches for checked allele candidates. With civic alone, use a CIViC profile ID or exact name. Every candidate remains available; source assertions do not classify the variant for the caller.
 
 Options:
       --format <format>
@@ -2087,8 +2425,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2113,13 +2451,13 @@ Retrieve one entity and its source sections.
 ## biomcp get biomarker
 
 ```text
-Search NCI by exact NCIt code. Several native rows return candidates without choosing one. The public tier returns codes, name, type, trial count, synonyms, parent_ids, ancestor_ids and eligibility_criterion. No clinical interpretation is performed.
+Search NCI by exact NCIt code. Several source rows return candidates without choosing one. The public tier returns codes, name, type, trial count, synonyms, parent_ids, ancestor_ids and eligibility_criterion. No clinical interpretation is performed.
 
 Usage: biomcp get biomarker [OPTIONS] <id>
 
 Arguments:
   <id>
-          Exact NCIt code, such as C96022.
+          Exact NCIt code, such as C96022 (CD274 Gene, PD-L1).
 
 Options:
       --format <format>
@@ -2135,8 +2473,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2156,11 +2494,12 @@ Options:
 ```
 
 Get NCI biomarker concepts by code. Sources: nci.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 
-- `id`: Exact NCIt code, such as C96022.
-- `--source`: NCI is the biomarker concept source; help get biomarker
-NCI is the biomarker concept source.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source nci. Command sources: nci; source restrictions in the field description apply.
+- `id`: Exact NCIt code, such as C96022 (CD274 Gene, PD-L1).
+Form: get biomarker ID; not --id.
+- `--source`: NCI is the biomarker concept source. Value form: string; example: --source nci.
 
 ## biomcp get author
 
@@ -2183,8 +2522,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2206,6 +2545,7 @@ Options:
 Get research author details. Sources: orcid, semantic-scholar.
 
 - `ids`: One or more exact qualified IDs.
+Form: get author IDS...; not --ids.
 
 ## biomcp get cell-line
 
@@ -2229,7 +2569,7 @@ Options:
           [possible values: json, md]
 
       --section-limit <section_limit>
-          Explicit row limit for each requested collection; native variation defaults to three.
+          Explicit row limit for each requested collection; source variation defaults to three.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
@@ -2237,8 +2577,8 @@ Options:
       --section-offset <section_offset>
           Offset within each independently requested collection.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2258,12 +2598,16 @@ Options:
 ```
 
 Get cell line details and cross-references. Sources: cellosaurus.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `id`: One exact primary accession or qualified source ID.
-- `section`: Omit for the default card; all returns bounded first pages; help get cell-line
-Listed choices accept any letter case; replies use their listed spelling.
-- `--section-limit`: Explicit row limit for each requested collection; source variation defaults to three. Value form: integer. Example: --section-limit 25. Command sources: cellosaurus; source restrictions in the field description apply.
-- `--section-offset`: Offset within each independently requested collection. Value form: integer. Example: --section-offset 1. Command sources: cellosaurus; source restrictions in the field description apply.
+Form: get cell-line ID SECTION; not --id.
+- `section`: Omit for the default card; all returns bounded first pages… (full rule with the sections).
+Form: get cell-line ID SECTION; not --section.
+- `--section-limit`: Explicit row limit for each requested collection; source variation defaults to three. Value form: integer; example: --section-limit 25.
+- `--section-offset`: Offset within each independently requested collection. Value form: integer; example: --section-offset 1.
 
 Omit for the default card; all returns bounded first pages without an assay count.
 
@@ -2277,7 +2621,7 @@ Omit for the default card; all returns bounded first pages without an assay coun
 ## biomcp get gwas
 
 ```text
-Source association or study and native context. Reports no personal risk, causal variant or gene, or clinical interpretation of a statistic.
+Source association or study and source context. Reports no personal risk, causal variant or gene, or clinical interpretation of a statistic.
 
 Usage: biomcp get gwas [OPTIONS] <id> [section]
 
@@ -2296,19 +2640,19 @@ Options:
           [possible values: json, md]
 
       --section-limit <section_limit>
-          Maximum native relation rows.
+          Maximum source relation rows.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --section-offset <section_offset>
-          Native relation row offset.
+          Source relation row offset.
 
       --snapshot <snapshot>
           Retained ancestry reply for a local page.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2328,13 +2672,17 @@ Options:
 ```
 
 Get GWAS Catalog associations or studies. Sources: gwas.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `id`: Qualified association ID or exact GCST study accession.
-- `section`: Association loci or study associations and ancestries; help get gwas
-Listed choices accept any letter case; replies use their listed spelling.
-- `--section-limit`: Maximum source relation rows. Value form: integer. Example: --section-limit 1. Command sources: gwas; source restrictions in the field description apply.
-- `--section-offset`: Source relation row offset. Value form: integer. Example: --section-offset 0. Command sources: gwas; source restrictions in the field description apply.
-- `--snapshot`: Retained ancestry reply for a local page. Value form: string. Example: --snapshot <snapshot> (syntax; replace the placeholder with your retained value). Command sources: gwas; source restrictions in the field description apply.
+Form: get gwas ID SECTION; not --id.
+- `section`: Association loci or study associations and ancestries… (full rule with the sections).
+Form: get gwas ID SECTION; not --section.
+- `--section-limit`: Maximum source relation rows. Value form: integer; example: --section-limit 1.
+- `--section-offset`: Source relation row offset. Value form: integer; example: --section-offset 0.
+- `--snapshot`: Retained ancestry reply for a local page. Value form: string; example: --snapshot <snapshot> (syntax; replace the placeholder with your retained value).
 
 Association loci or study associations and ancestries.
 
@@ -2346,14 +2694,14 @@ Association loci or study associations and ancestries.
 
 ```text
 Read source protein cards; a symbol returns candidates without choosing a protein.
-Sections disclose native facts with independent row bounds; function keeps all paragraphs.
+Sections disclose source facts with independent row bounds; function keeps all paragraphs.
 No variant effect, structure, interaction or clinical meaning is inferred. No bioinformatics tool runs.
 
 Usage: biomcp get protein [OPTIONS] <input>...
 
 Arguments:
   <input>...
-          Source accessions or gene symbols, preserving caller order.
+          Accessions or gene symbols in order. Spaces or commas.
 
 Options:
       --format <format>
@@ -2363,16 +2711,16 @@ Options:
           [possible values: json, md]
 
       --section <section>
-          Select native sections or all bounded first pages; function; help get protein
+          Select source sections or all bounded first pages; function; help get protein
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --section-limit <section_limit>
-          First-page row limit; function keeps one whole native text record and does not page its paragraphs.
+          First-page row limit; function keeps one whole source text record and does not page its paragraphs.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2391,19 +2739,24 @@ Options:
 
 ```
 
-Get protein details and source annotations. Sources: complex-portal, hgnc, interpro, uniprot.
+Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit; --section-limit is the same option.
 
-- `input`: Source accessions or gene symbols, preserving caller order.
-- `--section`: Select source sections or all bounded first pages; function; help get protein
-Listed choices accept any letter case; replies use their listed spelling. Value form: repeatable values (repeat the flag). Example: --section function. Command sources: complex-portal, hgnc, interpro, uniprot; source restrictions in the field description apply.
-- `--section-limit`: First-page row limit; function keeps one whole source text record and does not page its paragraphs. Value form: integer. Example: --section-limit 2. Command sources: complex-portal, hgnc, interpro, uniprot; source restrictions in the field description apply.
+- `input`: Accessions or gene symbols in order. Spaces or commas.
+Form: get protein INPUT...; not --input.
+- `--section`: Select source sections or all bounded first pages; function… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section function.
+- `--section-limit`: First-page row limit; function keeps one whole source text record and does not page its paragraphs. Value form: integer; example: --section-limit 2.
 
 Select source sections or all bounded first pages; function keeps one whole text record.
 
 - `features`: Source UniProt features.
 - `domains`: Source InterPro entry matches.
 - `isoforms`: Source alternative products.
-- `complexes`: Exact participant-admitted complex headers.
+- `complexes`: Exact human Complex Portal complex headers.
+- `interactions`: STRING partners with combined scores of 0.4 or higher.
+- `chembl`: ChEMBL single-protein target with its assay and activity totals.
 - `structures`: Source structure cross-reference links.
 - `function`: One whole source function text record with all source paragraphs.
 - `sequence`: Direct exact-identity sequence and audit metadata.
@@ -2412,7 +2765,7 @@ Select source sections or all bounded first pages; function keeps one whole text
 ## biomcp get phenotype
 
 ```text
-Read an exact HP term from HPO or Monarch, or page native source sections. A term lookup answers terminology; an association answers what its publisher asserts. Neither establishes a diagnosis.
+Read an exact HP term from HPO or Monarch, or page source sections. A term lookup answers terminology; an association answers what its publisher asserts. Neither establishes a diagnosis.
 
 Usage: biomcp get phenotype [OPTIONS] <id> [section]
 
@@ -2431,26 +2784,26 @@ Options:
           [possible values: json, md]
 
       --section-limit <section_limit>
-          Default five text/link rows or one complete association row.
+          Default five text/link rows, one complete association row or 50 ancestors.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --section-offset <section_offset>
-          Native section row offset.
+          Source section row offset.
 
       --snapshot <snapshot>
-          Retained exact source reply for local text and link pages; unsupported for diseases and genes.
-
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
-
-      --config <config>
-          Read configuration from this file. Example: --config config.json.
+          Retained exact source reply for local text and link pages; unsupported for diseases, genes and ancestors.
 
       --source <source>
           HPO or Monarch for cards, synonyms and xrefs; Monarch only; help get phenotype
-          HPO or Monarch for cards, synonyms and xrefs; Monarch only for hierarchy, diseases and genes. Defaults to HPO for cards, synonyms and xrefs, otherwise Monarch.
+          HPO or Monarch for cards, synonyms and xrefs; Monarch only for hierarchy, diseases and genes; OLS only for ancestors. Defaults to HPO for cards, synonyms and xrefs, OLS for ancestors, otherwise Monarch.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -2466,36 +2819,39 @@ Options:
 
 ```
 
-Get human phenotype details and relationships. Sources: hpo, monarch.
+Get human phenotype details and relationships. Sources: hpo, monarch, ols.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
 - `id`: Exact HP identifier.
-- `section`: Absent means the source identity card; help get phenotype
-Listed choices accept any letter case; replies use their listed spelling.
-- `--section-limit`: Default five text/link rows or one complete association row. Value form: integer. Example: --section-limit 1. Command sources: hpo, monarch; source restrictions in the field description apply.
-- `--section-offset`: Source section row offset. Value form: integer. Example: --section-offset 0. Command sources: hpo, monarch; source restrictions in the field description apply.
-- `--snapshot`: Retained exact source reply for local text and link pages; unsupported for diseases and genes. Value form: string. Example: --snapshot <snapshot> (syntax; replace the placeholder with your retained value). Command sources: hpo, monarch; source restrictions in the field description apply.
-- `--source`: HPO or Monarch for cards, synonyms and xrefs; Monarch only; help get phenotype
-HPO or Monarch for cards, synonyms and xrefs; Monarch only for hierarchy, diseases and genes. Defaults to HPO for cards, synonyms and xrefs, otherwise Monarch.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source monarch. Command sources: hpo, monarch; source restrictions in the field description apply.
+Form: get phenotype ID SECTION; not --id.
+- `section`: Absent means the source identity card… (full rule with the sections).
+Form: get phenotype ID SECTION; not --section.
+- `--section-limit`: Default five text/link rows, one complete association row or 50 ancestors. Value form: integer; example: --section-limit 1.
+- `--section-offset`: Source section row offset. Value form: integer; example: --section-offset 0.
+- `--snapshot`: Retained exact source reply for local text and link pages; unsupported for diseases, genes and ancestors. Value form: string; example: --snapshot <snapshot> (syntax; replace the placeholder with your retained value).
+- `--source`: HPO or Monarch for cards, synonyms and xrefs; Monarch only for hierarchy, diseases and genes; OLS only for ancestors. Defaults to HPO for cards, synonyms and xrefs, OLS for ancestors, otherwise Monarch. Value form: string; example: --source monarch.
 
 Absent means the source identity card.
 
 - `synonyms`: Source synonyms.
 - `xrefs`: Source cross references.
 - `hierarchy`: Source direct parent and child links.
-- `diseases`: Source disease association rows.
-- `genes`: Source human gene association rows.
+- `diseases`: Direct disease links.
+- `genes`: Direct human gene links.
+- `ancestors`: Every ancestor term up to the ontology root, from OLS.
 
 ## biomcp get pathway
 
 ```text
-Get an exact human Reactome R-HSA or WikiPathways WP card. Read whole summary, genes, Reactome events or bounded all sections. Membership names a source and release; it implies no therapy, response or actionability. No enrichment is calculated.
+Get a human Reactome R-HSA or WikiPathways WP card, summary, genes, Reactome events or bounded all sections. Reactome genes includes database release and pre-page HGNC counts. Membership implies no therapy, response or actionability. No enrichment is calculated.
 
 Usage: biomcp get pathway [OPTIONS] <id> [section]
 
 Arguments:
   <id>
-          Exact human Reactome or WikiPathways identity without version suffixes.
+          Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.
 
   [section]
           Omit for the card; WikiPathways has summary and genes; help get pathway
@@ -2516,20 +2872,26 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
+      --gene-products[=<gene_products>]
+          With the genes or all section: keep only gene-product references, as `pathway genes --gene-products` does.
+
+          [default: false]
+          [possible values: true, false]
+
       --pool <pool>
           Retained snapshot, when continuing a source relation.
 
       --section-limit <section_limit>
           Bounded initial section size; each all section has its own first page.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
       --section-offset <section_offset>
-          Native relation offset for a selected genes or events section.
+          Source relation offset for a selected genes or events section.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -2540,14 +2902,19 @@ Options:
 ```
 
 Get human pathway details. Sources: reactome, wikipathways.
-
-- `--fresh`: Request a new source observation. Value form: boolean. Example: --fresh. Command sources: reactome, wikipathways; source restrictions in the field description apply.
-- `id`: Exact human Reactome or WikiPathways identity without version suffixes.
-- `--pool`: Retained snapshot, when continuing a source relation. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: reactome, wikipathways; source restrictions in the field description apply.
-- `section`: Omit for the card; WikiPathways has summary and genes; help get pathway
 Listed choices accept any letter case; replies use their listed spelling.
-- `--section-limit`: Bounded initial section size; each all section has its own first page. Value form: integer. Example: --section-limit 5. Command sources: reactome, wikipathways; source restrictions in the field description apply.
-- `--section-offset`: Source relation offset for a selected genes or events section. Value form: integer. Example: --section-offset 0. Command sources: reactome, wikipathways; source restrictions in the field description apply.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+
+- `--fresh`: Request a new source observation. Value form: boolean; example: --fresh.
+- `--gene-products`: With the genes or all section: keep only gene-product references, as `pathway genes --gene-products` does. Value form: boolean; example: --gene-products.
+- `id`: Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.
+Form: get pathway ID SECTION; not --id.
+- `--pool`: Retained snapshot, when continuing a source relation. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `section`: Omit for the card; WikiPathways has summary and genes… (full rule with the sections).
+Form: get pathway ID SECTION; not --section.
+- `--section-limit`: Bounded initial section size; each all section has its own first page. Value form: integer; example: --section-limit 2.
+- `--section-offset`: Source relation offset for a selected genes or events section. Value form: integer; example: --section-offset 0.
 
 Omit for the card; WikiPathways has summary and genes sections.
 
@@ -2559,16 +2926,16 @@ Omit for the card; WikiPathways has summary and genes sections.
 ## biomcp get study
 
 ```text
-Exact case-sensitive study card or bounded metadata section. No frequency, denominator, survival or comparison is calculated. Source counts keep their native names.
+Exact case-sensitive study card or bounded metadata section. No frequency, denominator, survival or comparison is calculated. Source counts keep their source names.
 
 Usage: biomcp get study [OPTIONS] <id> [section]
 
 Arguments:
   <id>
-          Exact source study ID; no default or repair.
+          Exact study ID.
 
   [section]
-          Omit for the card; all returns bounded first pages only; help get study
+          Omit for the study card; help get study
 
 Options:
       --format <format>
@@ -2578,25 +2945,25 @@ Options:
           [possible values: json, md]
 
       --gene <gene>
-          Exact cBioPortal HUGO gene symbol or Entrez ID; required for mutations.
+          HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --molecular-profile <molecular_profile>
-          Exact mutation profile ID; omitted selects the study's first mutation profile.
+          Exact profile ID. Defaults to the first of that section's kind.
 
       --section-limit <section_limit>
-          Maximum records in each selected section.
+          Rows per section (default 5).
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --section-offset <section_offset>
+          Offset in one section.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --section-offset <section_offset>
-          Offset within one named section; all requires zero.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -2613,23 +2980,29 @@ Options:
 ```
 
 Get cancer genomics study details. Sources: cbioportal.
-
-- `--gene`: Exact cBioPortal HUGO gene symbol or Entrez ID; required for mutations. Value form: string. Example: --gene BRAF. Command sources: cbioportal; source restrictions in the field description apply.
-- `id`: Exact source study ID; no default or repair.
-- `--molecular-profile`: Exact mutation profile ID; omitted selects the study's first mutation profile. Value form: string. Example: --molecular-profile skcm_tcga_pan_can_atlas_2018_mutations. Command sources: cbioportal; source restrictions in the field description apply.
-- `section`: Omit for the card; all returns bounded first pages only; help get study
 Listed choices accept any letter case; replies use their listed spelling.
-- `--section-limit`: Maximum records in each selected section. Value form: integer. Example: --section-limit 1. Command sources: cbioportal; source restrictions in the field description apply.
-- `--section-offset`: Offset within one named section; all requires zero. Value form: integer. Example: --section-offset 45. Command sources: cbioportal; source restrictions in the field description apply.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-Omit for the card; all returns bounded first pages only.
+- `--gene`: HUGO symbol or Entrez ID. Required for mutations, structural-variants and cna. Value form: string; example: --gene BRAF.
+- `id`: Exact study ID.
+Form: get study ID SECTION; not --id.
+- `--molecular-profile`: Exact profile ID. Defaults to the first of that section's kind. Value form: string; example: --molecular-profile skcm_tcga_pan_can_atlas_2018_mutations.
+- `section`: Omit for the study card… (full rule with the sections).
+Form: get study ID SECTION; not --section.
+- `--section-limit`: Rows per section (default 5). Value form: integer; example: --section-limit 2.
+- `--section-offset`: Offset in one section. Value form: integer; example: --section-offset 45.
 
-- `profiles`: Five exact source molecular profile references.
-- `sample-lists`: Five sample-list metadata records, without member sample IDs.
-- `mutations`: Source mutation rows for the required gene and selected mutation profile.
-- `samples`: Source sample identities and types only.
-- `files`: Five repository file references; no automatic download.
-- `all`: Bounded first pages; mutations are included only when gene is supplied.
+Omit for the study card.
+
+- `profiles`: Molecular profiles.
+- `sample-lists`: Sample-list metadata.
+- `mutations`: Mutation rows for one gene, using the all-cases sample list.
+- `structural-variants`: Fusions and rearrangements for one gene.
+- `samples`: Sample IDs and types.
+- `cna`: Discrete copy-number counts for one gene.
+- `files`: Repository file links.
+- `all`: First pages; mutations require a gene.
 
 ## biomcp get pgx
 
@@ -2658,11 +3031,14 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
+      --drug <drug>
+          Drug name for ClinPGx clinical annotations.
+
       --drug-id <drug_id>
           Exact published CPIC drug key; recommendations only.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -2674,14 +3050,15 @@ Options:
           One ClinPGx collection; clinical is the default only on; help get pgx
           One ClinPGx collection; clinical is the default only on annotations.
 
+      --level <level>
+          Evidence level for ClinPGx clinical annotations; help get pgx
+          Evidence level for ClinPGx clinical annotations.
+
+      --phenotype <phenotype>
+          Exact CPIC phenotype for the gene, such as Poor Metabolizer; recommendations with --drug-id only.
+
       --section-limit <section_limit>
           Rows per page: three clinical, five elsewhere.
-
-      --section-offset <section_offset>
-          Offset within the selected section.
-
-      --snapshot <snapshot>
-          Retained collection for local continuation.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -2689,9 +3066,8 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --source <source>
-          Required source, checked against the section; help get pgx
-          Required source, checked against the section.
+      --section-offset <section_offset>
+          Offset within the selected section.
 
       --fresh[=<fresh>]
           Request fresh source data instead of cached replies.
@@ -2699,25 +3075,33 @@ Options:
           [default: false]
           [possible values: true, false]
 
+      --snapshot <snapshot>
+          Retained collection for local continuation.
+
+      --source <source>
+          Required source, checked against the section; help get pgx
+          Required source, checked against the section.
+
 ```
 
 Get pharmacogenomic evidence and source sections. Sources: clinpgx, cpic.
+Choices ignore case. Replies use listed spelling.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-- `--annotation-id`: Checked ClinPGx accession, never a shared PaId. Value form: string. Example: --annotation-id <annotation-id> (syntax; replace the placeholder with your retained value). Command sources: clinpgx, cpic; source restrictions in the field description apply.
-- `--diplotype`: Unchanged declared expression required for the diplotype section only. Value form: string. Example: --diplotype '*1/*2A'. Command sources: clinpgx, cpic; source restrictions in the field description apply.
-- `--drug-id`: Exact published CPIC drug key; recommendations only. Value form: string. Example: --drug-id <drug-id> (syntax; replace the placeholder with your retained value). Command sources: clinpgx, cpic; source restrictions in the field description apply.
-- `--gene`: Explicit source gene symbol. Value form: string. Example: --gene DPYD. Command sources: clinpgx, cpic; source restrictions in the field description apply.
-- `--kind`: One ClinPGx collection; clinical is the default only on; help get pgx
-One ClinPGx collection; clinical is the default only on annotations.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --kind clinical. Command sources: clinpgx, cpic; source restrictions in the field description apply.
-- `section`: One named section; omitted means the CPIC gene card; help get pgx
-Listed choices accept any letter case; replies use their listed spelling.
-- `--section-limit`: Rows per page: three clinical, five elsewhere. Value form: integer. Example: --section-limit 1. Command sources: clinpgx, cpic; source restrictions in the field description apply.
-- `--section-offset`: Offset within the selected section. Value form: integer. Example: --section-offset 0. Command sources: clinpgx, cpic; source restrictions in the field description apply.
-- `--snapshot`: Retained collection for local continuation. Value form: string. Example: --snapshot <snapshot> (syntax; replace the placeholder with your retained value). Command sources: clinpgx, cpic; source restrictions in the field description apply.
-- `--source`: Required source, checked against the section; help get pgx
-Required source, checked against the section.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source cpic. Command sources: clinpgx, cpic; source restrictions in the field description apply.
+- `--annotation-id`: Checked ClinPGx accession, never a shared PaId. Value form: string; example: <annotation-id> (syntax; replace the placeholder with your retained value); only with --source clinpgx.
+- `--diplotype`: Unchanged declared expression required for the diplotype section only. Value form: string; example: 'c.1905+1G>A (*2A)/Reference'; only with --source cpic.
+- `--drug`: Drug name for ClinPGx clinical annotations. Value form: string; example: warfarin; only with --source clinpgx.
+- `--drug-id`: Exact published CPIC drug key; recommendations only. Value form: string; example: RxNorm:343047; only with --source cpic.
+- `--gene`: Explicit source gene symbol. Value form: string; example: DPYD.
+- `--kind`: One ClinPGx collection; clinical is the default only on annotations. Value form: string; example: clinical; only with --source clinpgx.
+- `--level`: Evidence level for ClinPGx clinical annotations. Value form: string; example: 1A; only with --source clinpgx.
+- `--phenotype`: Exact CPIC phenotype for the gene, such as Poor Metabolizer; recommendations with --drug-id only. Value form: string; example: 'Poor Metabolizer'; only with --source cpic.
+- `section`: One named section; omitted means the CPIC gene card… (full rule with the sections).
+Form: get pgx SECTION; not --section.
+- `--section-limit`: Rows per page: three clinical, five elsewhere. Value form: integer; example: 1.
+- `--section-offset`: Offset within the selected section. Value form: integer; example: 0.
+- `--snapshot`: Retained collection for local continuation. Value form: string; example: <snapshot> (syntax; replace the placeholder with your retained value); only with --source clinpgx.
+- `--source`: Required source, checked against the section. Value form: string; example: cpic.
 
 One named section; omitted means the CPIC gene card.
 
@@ -2729,13 +3113,13 @@ One named section; omitted means the CPIC gene card.
 ## biomcp get diagnostic
 
 ```text
-Get one exact source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.
+Get one source record or supported section. A listing is not authorization; a companion row is not a treatment recommendation.
 
 Usage: biomcp get diagnostic [OPTIONS] --source <source> <id> [section]
 
 Arguments:
   <id>
-          Exact native identity, including version for GTR.
+          Source identity. Omit the GTR version to look up the current version.
 
   [section]
           GTR: genes, conditions, methods. PMA: regulatory,; help get diagnostic
@@ -2753,25 +3137,28 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
+      --find <find>
+          PMA summary: case-insensitive exact text to find; section offset then counts passages.
+
       --section-limit <section_limit>
-          Maximum native rows; omitted means five rows, or one regulatory fragment.
+          Maximum source rows; omitted means five rows, or one regulatory fragment.
 
       --section-offset <section_offset>
-          Zero-based native row or fragment offset.
+          Zero-based source row or fragment offset.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
       --source <source>
-          Explicit source: GTR accession/version, WHO Product ID,; help get diagnostic
-          Explicit source: GTR accession/version, WHO Product ID, PMA P number,
-          510(k) K number or device recall Z-NNNN-YYYY.
+          Explicit source: GTR accession with optional version, WHO; help get diagnostic
+          Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,
+          510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY.
 
       --supplement <supplement>
-          Exact native PMA supplement; absent selects the base row.
+          Exact source PMA supplement; absent selects the base row.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -2788,18 +3175,21 @@ Options:
 ```
 
 Get diagnostic test or device details. Sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd.
-
-- `--bundle-revision`: Immutable stored bundle revision retained by a continuation. Value form: string. Example: --bundle-revision <bundle-revision> (syntax; replace the placeholder with your retained value). Command sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
-- `id`: Exact source identity, including version for GTR.
-- `section`: GTR: genes, conditions, methods. PMA: regulatory,; help get diagnostic
 Listed choices accept any letter case; replies use their listed spelling.
-- `--section-limit`: Maximum source rows; omitted means five rows, or one regulatory fragment. Value form: integer. Example: --section-limit 2. Command sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
-- `--section-offset`: Zero-based source row or fragment offset. Value form: integer. Example: --section-offset 5. Command sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
-- `--source`: Explicit source: GTR accession/version, WHO Product ID,; help get diagnostic
-Explicit source: GTR accession/version, WHO Product ID, PMA P number,
-510(k) K number or device recall Z-NNNN-YYYY.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source fda-device-recall. Command sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
-- `--supplement`: Exact source PMA supplement; absent selects the base row. Value form: string. Example: --supplement S020. Command sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd; source restrictions in the field description apply.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+
+- `--bundle-revision`: Immutable stored bundle revision retained by a continuation. Value form: string; example: --bundle-revision <bundle-revision> (syntax; replace the placeholder with your retained value).
+- `--find`: PMA summary: case-insensitive exact text to find; section offset then counts passages. Value form: string; example: --find 'PBLAC score of ≥ 150 for 3 months prior to study enrollment; OR PBLAC score ≥ 150 for one month'.
+- `id`: Source identity. Omit the GTR version to look up the current version.
+Form: get diagnostic ID SECTION; not --id.
+- `section`: GTR: genes, conditions, methods. PMA: regulatory,… (full rule with the sections).
+Form: get diagnostic ID SECTION; not --section.
+- `--section-limit`: Maximum source rows; omitted means five rows, or one regulatory fragment. Value form: integer; example: --section-limit 70.
+- `--section-offset`: Zero-based source row or fragment offset. Value form: integer; example: --section-offset 9.
+- `--source`: Explicit source: GTR accession with optional version, WHO Product ID, PMA P number,
+510(k) K or De Novo DEN number or device recall Z-NNNN-YYYY or Z-NNNN-YY. Value form: string; example: --source who-ivd.
+- `--supplement`: Exact source PMA supplement; absent selects the base row. Value form: string; example: --supplement S020.
 
 GTR: genes, conditions, methods. PMA: regulatory, supplements, summary.
 WHO, 510(k) and device recalls have no sections; omit for the card.
@@ -2814,7 +3204,7 @@ WHO, 510(k) and device recalls have no sections; omit for the card.
 ## biomcp get adverse-event
 
 ```text
-Exact native report identity and an optional independently paged section.
+Exact source report identity and an optional independently paged section.
 
 Usage: biomcp get adverse-event [OPTIONS] <id> [section]
 
@@ -2842,16 +3232,16 @@ Options:
           Whole source rows per section page.
 
       --section-offset <section_offset>
-          Offset within the selected native section.
+          Offset within the selected source section.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --snapshot <snapshot>
+          Checked retained report snapshot for source-free continuation.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --snapshot <snapshot>
-          Checked retained report snapshot for provider-free continuation.
 
       --source <source>
           FAERS by default; MAUDE is explicit; help get adverse-event
@@ -2872,19 +3262,21 @@ Options:
 ```
 
 Get a drug, device or vaccine adverse event report. Sources: faers, maude.
-
-- `--drug-index`: Absolute source-array index; required only for identifier sections. Value form: integer. Example: --drug-index 0. Command sources: faers, maude; source restrictions in the field description apply.
-- `id`: Published report ID with no source prefix.
-- `section`: FAERS owns drugs, reactions and identifiers; MAUDE owns; help get adverse-event
 Listed choices accept any letter case; replies use their listed spelling.
-- `--section-limit`: Whole source rows per section page. Value form: integer. Example: --section-limit 1. Command sources: faers, maude; source restrictions in the field description apply.
-- `--section-offset`: Offset within the selected source section. Value form: integer. Example: --section-offset 0. Command sources: faers, maude; source restrictions in the field description apply.
-- `--snapshot`: Checked retained report snapshot for source-free continuation. Value form: string. Example: --snapshot <snapshot> (syntax; replace the placeholder with your retained value). Command sources: faers, maude; source restrictions in the field description apply.
-- `--source`: FAERS by default; MAUDE is explicit; help get adverse-event
-FAERS by default; MAUDE is explicit.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source maude. Command sources: faers, maude; source restrictions in the field description apply.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-FAERS owns drugs, reactions and identifiers; MAUDE owns devices and narrative. Omitted means card only.
+- `--drug-index`: Absolute source-array index; required only for identifier sections. Value form: integer; example: --drug-index 0.
+- `id`: Published report ID with no source prefix.
+Form: get adverse-event ID SECTION; not --id.
+- `section`: FAERS owns drugs, reactions and identifiers; MAUDE owns… (full rule with the sections).
+Form: get adverse-event ID SECTION; not --section.
+- `--section-limit`: Whole source rows per section page. Value form: integer; example: --section-limit 1.
+- `--section-offset`: Offset within the selected source section. Value form: integer; example: --section-offset 0.
+- `--snapshot`: Checked retained report snapshot for source-free continuation. Value form: string; example: --snapshot <snapshot> (syntax; replace the placeholder with your retained value).
+- `--source`: FAERS by default; MAUDE is explicit. Value form: string; example: --source maude.
+
+FAERS owns drugs, reactions and identifiers; MAUDE owns devices and narrative. openFDA's public FAERS data carries no case narrative; the FAERS card's case_event_date holds the case event date. Omitted means card only.
 
 - `drugs`: Independent source drug rows.
 - `reactions`: Independent source reaction rows.
@@ -2896,25 +3288,25 @@ FAERS owns drugs, reactions and identifiers; MAUDE owns devices and narrative. O
 - `spl-set-id`: Source SPL set IDs.
 - `application-number`: Source application numbers.
 - `devices`: Source device rows.
-- `narrative`: Complete source narrative rows.
+- `narrative`: Complete source MAUDE narrative rows; openFDA's public FAERS data carries no case narrative.
 
 ## biomcp get disease
 
 ```text
-Exact concept or native SEER site with independently paged section.
+Disease details and sections.
 
 Usage: biomcp get disease [OPTIONS] <id> [section]
 
 Arguments:
   <id>
-          Exact ontology CURIE or a SEER site code or name.
+          Disease CURIE, SEER site code or name, or exact curation name.
 
   [section]
-          One named section; absent means identity card only; help get disease
+          Omit for the card; help get disease
 
 Options:
       --age-range <age_range>
-          Native age-range code.
+          Source age-range code.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -2922,36 +3314,39 @@ Options:
           [default: json]
           [possible values: json, md]
 
-      --dataset <dataset>
-          Requested native dataset selector, not proof of returned membership.
+      --classification <classification>
+          Exact gene validity classification.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --interval <interval>
-          Survival-only interval code.
+      --dataset <dataset>
+          Requested dataset code.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --interval <interval>
+          Survival interval code.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
       --ontology <ontology>
-          One OLS ontology; help get disease
-          One OLS ontology.
+          OLS ontology. Defaults to the ID’s ontology or MONDO; help get disease
+          OLS ontology. Defaults to the ID’s ontology or MONDO.
 
       --period <period>
-          Incidence-only native period code.
+          Incidence period code.
 
       --race <race>
-          Native race code.
+          Source race code.
 
       --section-limit <section_limit>
-          Native rows per page: default 2 for Monarch genes, 1 for Monarch phenotypes, otherwise 5.
+          Rows per page. Default 5, Monarch genes 2, phenotypes 1.
 
       --section-offset <section_offset>
-          Native row offset within the selected section.
+          Row offset.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -2960,7 +3355,7 @@ Options:
           [possible values: true, false]
 
       --sex <sex>
-          Native sex code.
+          Source sex code.
 
       --fresh[=<fresh>]
           Request fresh source data instead of cached replies.
@@ -2969,60 +3364,71 @@ Options:
           [possible values: true, false]
 
       --source <source>
-          Default MyDisease; no automatic fallback; help get disease
-          Default MyDisease; no automatic fallback.
+          Default MyDisease. Gene validity uses both; help get disease
+          Default MyDisease. Gene validity uses both.
+
+      --source-title-prefix[=<source_title_prefix>]
+          Match publisher titles starting with ID text. Gene validity only.
+
+          [default: false]
+          [possible values: true, false]
+
+      --submitter <submitter>
+          Exact GenCC submitter or ClinGen panel.
 
 ```
 
-Get disease details and source statistics. Sources: monarch, mydisease, ols, seer.
+Get disease details and source statistics. Sources: clingen, gencc, monarch, mydisease, ols, orphadata, seer.
+Choices ignore case. Replies use listed spelling.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-- `--age-range`: Source age-range code. Value form: string. Example: --age-range 1. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
-- `--dataset`: Requested source dataset selector, not proof of returned membership. Value form: string. Example: --dataset 4. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
-- `id`: Exact ontology CURIE or a SEER site code or name.
-- `--interval`: Survival-only interval code. Value form: string. Example: --interval 5. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
-- `--ontology`: One OLS ontology; help get disease
-One OLS ontology.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --ontology mondo. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
-- `--period`: Incidence-only source period code. Value form: string. Example: --period 5. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
-- `--race`: Source race code. Value form: string. Example: --race 1. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
-- `section`: One named section; absent means identity card only; help get disease
-Listed choices accept any letter case; replies use their listed spelling.
-- `--section-limit`: Source rows per page: default 2 for Monarch genes, 1 for Monarch phenotypes, otherwise 5. Value form: integer. Example: --section-limit 1. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
-- `--section-offset`: Source row offset within the selected section. Value form: integer. Example: --section-offset 1. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
-- `--sex`: Source sex code. Value form: string. Example: --sex 3. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
-- `--source`: Default MyDisease; no automatic fallback; help get disease
-Default MyDisease; no automatic fallback.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source seer. Command sources: monarch, mydisease, ols, seer; source restrictions in the field description apply.
+- `--age-range`: Source age-range code. Value form: string; example: 1.
+- `--classification`: Exact gene validity classification. Value form: string; example: refuted.
+- `--dataset`: Requested dataset code. Value form: string; example: 4.
+- `id`: Disease CURIE, SEER site code or name, or exact curation name.
+Form: get disease ID SECTION; not --id.
+- `--interval`: Survival interval code. Value form: string; example: 5.
+- `--ontology`: OLS ontology. Defaults to the ID’s ontology or MONDO. Value form: string; example: mondo.
+- `--period`: Incidence period code. Value form: string; example: --period 5.
+- `--race`: Source race code. Value form: string; example: --race 1.
+- `section`: Omit for the card… (full rule with the sections).
+Form: get disease ID SECTION; not --section.
+- `--section-limit`: Rows per page. Default 5, Monarch genes 2, phenotypes 1. Value form: integer; example: --section-limit 1.
+- `--section-offset`: Row offset. Value form: integer; example: --section-offset 1.
+- `--sex`: Source sex code. Value form: string; example: 3.
+- `--source`: Default MyDisease. Gene validity uses both. Value form: string; example: seer.
+- `--source-title-prefix`: Match publisher titles starting with ID text. Gene validity only. Value form: boolean; example: --source-title-prefix.
+- `--submitter`: Exact GenCC submitter or ClinGen panel. Value form: string; example: 'Other Expert Panel'.
 
-One named section; absent means identity card only.
+Omit for the card.
 
-- `synonyms`: Publisher scoped synonyms.
-- `xrefs`: Source cross references.
-- `hierarchy`: Source parent relations.
-- `genes`: Source gene association rows.
-- `phenotypes`: Source phenotype association rows.
-- `incidence`: Source stage incidence rows.
-- `survival`: Annual survival rows.
+- `synonyms`: Publisher synonyms.
+- `xrefs`: Source cross-references. Use --source ols for publisher-supplied target URLs.
+- `hierarchy`: Parent terms.
+- `genes`: Includes descendant diseases.
+- `phenotypes`: Includes descendants and negated rows.
+- `incidence`: Incidence by stage.
+- `survival`: Annual survival.
+- `prevalence`: Orphanet prevalence, onset and inheritance.
+- `gene-validity`: ClinGen and GenCC curations. Filters ignore case.
 
 ## biomcp get drug
 
 ```text
-Retrieve a drug by source-native ID, brand or generic name, with explicit source-scoped sections.
+Retrieve a drug by source ID, brand or generic name, with explicit source-scoped sections.
 
 Usage: biomcp get drug [OPTIONS] <input> [section]...
 
 Arguments:
   <input>
-          Source ID, brand or generic name.
-          Source-native ID or complete brand or generic name; WHO references retain native spaces. Exact brands rank before generics; Drugs@FDA prefers NDA/BLA before ANDA, then earliest approval. Other sources retain search order. The chosen record reports up to five alternatives and their total. Generic names also accept one trailing listed salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brand names identical to their own ingredient count as generic. USAN nomenclature: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
+          Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. Exact brands rank first. Drugs@FDA ranks NDA/BLA before ANDA, then earliest approval. EMA uses earliest authorisation. Others use search order. Replies show up to five alternatives and their total. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
 
   [section]...
           Source sections; help get drug
 
 Options:
       --civic-cursor <civic_cursor>
-          CIViC continuation.
-          Native continuation cursor for that exact drug, profile and claim collection.
+          CIViC cursor. Continue this drug, profile and collection. Only with --source civic.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -3031,44 +3437,54 @@ Options:
           [possible values: json, md]
 
       --civic-kind <civic_kind>
-          CIViC collection; help get drug
-          CIViC collection.
-          Independent native evidence or assertion collection within the selected profile.
+          CIViC collection. Evidence or assertions in this profile. Only; help get drug
+          CIViC collection. Evidence or assertions in this profile. Only with --source civic.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --civic-profile <civic_profile>
-          Selected native CIViC molecular profile for a drug-scoped claim stream.
+          CIViC profile. Selects a molecular profile for this drug. Only with --source civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --decision-from <decision_from>
+          From YYYY[-MM[-DD]], inclusive. Approvals or label-history.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
+      --decision-to <decision_to>
+          To YYYY[-MM[-DD]], inclusive. Approvals or label-history.
+
       --document-id <document_id>
-          FDA letter document ID.
-          Exact native Drugs@FDA approval letter document ID. Text is bounded to 25 MiB, 100 pages
-          and 6144 escaped bytes per fragment. No-text scans are explicit.
+          Exact approval letter ID. Limits: 25 MiB, 100 pages and 6144 escaped bytes per fragment. Reports scans without text.
+          Only with --source drugsfda. Only with section approvals.
+
+      --every-version[=<every_version>]
+          Read every version. In order up to the limit, instead of halving. Only with section label-history.
+
+          [default: false]
+          [possible values: true, false]
 
       --evidence-level <evidence_level>...
           A–E; help get drug
           A–E
-          Native CIViC evidence levels; repeat to include several levels.
+          Source CIViC evidence levels; repeat to include several levels.
+          Only with --source civic on get drug, and the civic section on get variant.
+
+      --evidence-significance <evidence_significance>
+          Significance; help get drug
+          Significance
+          Source CIViC evidence significance, such as resistance or sensitivityresponse.
+          Only with --source civic on get drug, and the civic section on get variant.
 
       --evidence-status <evidence_status>
           Status; help get drug
           Status
-          Native CIViC evidence status; omitted preserves the source's existing default.
-
-      --label-section <label_section>
-          Exact openFDA SPL field.
-          Exact published openFDA SPL section field, including table fields. Omit it to list names.
-
-      --product-number <product_number>
-          FDA product number.
-          Explicit native application product number, only for approvals.
+          Defaults to accepted and submitted. Also filters assertions.
+          Only with --source civic on get drug, and the civic section on get variant.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -3076,8 +3492,10 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --section-limit <section_limit>
-          Named section page size, refused on an identity-only card.
+      --find <find>...
+          Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.
+          Label: search all fields if no section. Two excerpts per section, up to five named sections and five SPL sets.
+          Only with section label or label-history.
 
       --fresh[=<fresh>]
           Request fresh source data instead of cached replies.
@@ -3085,59 +3503,90 @@ Options:
           [default: false]
           [possible values: true, false]
 
+      --label-section <label_section>
+          SPL field or section number.
+          Comma-separated. Omit to list fields.
+          Current subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.
+          warnings_and_precautions reads warnings_and_cautions.
+          For Drugs@FDA history: boxed_warning, indications_and_usage, contraindications,
+          warnings_and_cautions, adverse_reactions, drug_interactions or use_in_specific_populations.
+          Only with section label or label-history.
+
+      --partner <partner>
+          Interaction partner. Keep pairs matching a DDInter ID or full name (any case). Retry missing names with aliases.
+          Only with section interactions.
+
+      --product-number <product_number>
+          Application product number. Only with --source drugsfda. Only with section approvals.
+
+      --section-limit <section_limit>
+          Page size. History: up to 10 PDFs. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines, CIViC claims. Else 50.
+
       --section-offset <section_offset>
-          Named section continuation, refused on an identity-only card.
+          Zero-based section offset. History needs --every-version or --limit.
 
       --source <source>
-          Omit to infer the source of an unambiguous section; identity or; help get drug
-          Omit to infer the source of an unambiguous section; identity or mixed sections use MyChem.
+          Omit to infer the source from the section. Identity and mixed; help get drug
+          Omit to infer the source from the section. Identity and mixed sections default to MyChem.
 
 ```
 
-Get drug and medicine details. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq.
-
-- `--civic-cursor`: CIViC continuation.
-Source continuation cursor for that exact drug, profile and claim collection. Value form: string. Example: --civic-cursor 0:A2. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--civic-kind`: CIViC collection; help get drug
-CIViC collection.
-Independent source evidence or assertion collection within the selected profile.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --civic-kind evidence. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--civic-profile`: Selected source CIViC molecular profile for a drug-scoped claim stream. Value form: integer. Example: --civic-profile 1. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--document-id`: FDA letter document ID.
-Exact source Drugs@FDA approval letter document ID. Text is bounded to 25 MiB, 100 pages
-and 6144 escaped bytes per fragment. No-text scans are explicit. Value form: string. Example: --document-id 64255. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--evidence-level`: A–E; help get drug
-A–E
-Source CIViC evidence levels; repeat to include several levels.
-Listed choices accept any letter case; replies use their listed spelling. Value form: repeatable values (repeat the flag). Example: --evidence-level A. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--evidence-status`: Status; help get drug
-Status
-Source CIViC evidence status; omitted preserves the source's existing default.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --evidence-status accepted. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `input`: Source ID, brand or generic name.
-Source-source ID or complete brand or generic name; WHO references retain source spaces. Exact brands rank before generics; Drugs@FDA prefers NDA/BLA before ANDA, then earliest approval. Other sources retain search order. The chosen record reports up to five alternatives and their total. Generic names also accept one trailing listed salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brand names identical to their own ingredient count as generic. USAN nomenclature: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
-- `--label-section`: Exact openFDA SPL field.
-Exact published openFDA SPL section field, including table fields. Omit it to list names. Value form: string. Example: --label-section warnings_and_cautions. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--product-number`: FDA product number.
-Explicit source application product number, only for approvals. Value form: string. Example: --product-number 001. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `section`: Source sections; help get drug
+Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
 Listed choices accept any letter case; replies use their listed spelling.
-- `--section-limit`: Named section page size, refused on an identity-only card. Value form: integer. Example: --section-limit 2. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--section-offset`: Named section continuation, refused on an identity-only card. Value form: integer. Example: --section-offset 1. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
-- `--source`: Omit to infer the source of an unambiguous section; identity or; help get drug
-Omit to infer the source of an unambiguous section; identity or mixed sections use MyChem.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source ema. Command sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, mychem, openfda-label, opentargets, who-pq; source restrictions in the field description apply.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-One named disclosure per call for every source; empty means identity only.
+- `--civic-cursor`: CIViC cursor. Continue this drug, profile and collection. Only with --source civic. Value form: string; example: --civic-cursor 0:A2.
+- `--civic-kind`: CIViC collection. Evidence or assertions in this profile. Only with --source civic. Value form: string; example: --civic-kind assertions.
+- `--civic-profile`: CIViC profile. Selects a molecular profile for this drug. Only with --source civic. Value form: integer; example: --civic-profile 5117.
+- `--decision-from`: From YYYY[-MM[-DD]], inclusive. Approvals or label-history. Value form: string; example: --decision-from 2020-08-01; only with --source drugsfda.
+- `--decision-to`: To YYYY[-MM[-DD]], inclusive. Approvals or label-history. Value form: string; example: --decision-to 2020-08-31; only with --source drugsfda.
+- `--document-id`: Exact approval letter ID. Limits: 25 MiB, 100 pages and 6144 escaped bytes per fragment. Reports scans without text.
+Only with --source drugsfda. Only with section approvals. Value form: string; example: --document-id 64255.
+- `--every-version`: Read every version. In order up to the limit, instead of halving. Only with section label-history. Value form: boolean; example: --every-version.
+- `--evidence-level`: A–E
+Source CIViC evidence levels; repeat to include several levels.
+Only with --source civic on get drug, and the civic section on get variant. Value form: repeatable values (repeat the flag); example: --evidence-level A.
+- `--evidence-significance`: Significance
+Source CIViC evidence significance, such as resistance or sensitivityresponse.
+Only with --source civic on get drug, and the civic section on get variant. Value form: string; example: --evidence-significance resistance.
+- `--evidence-status`: Status
+Defaults to accepted and submitted. Also filters assertions.
+Only with --source civic on get drug, and the civic section on get variant. Value form: string; example: --evidence-status submitted.
+- `--find`: Exact label text. Repeat for OR. Ignore case and whitespace breaks. History also ignores hyphenation.
+Label: search all fields if no section. Two excerpts per section, up to five named sections and five SPL sets.
+Only with section label or label-history. Value form: repeatable values (repeat the flag); example: --find vasculitis.
+- `input`: Source ID or full brand or generic name (fda-dsc requires the communication UUID). Keep spaces in WHO references. Exact brands rank first. Drugs@FDA ranks NDA/BLA before ANDA, then earliest approval. EMA uses earliest authorisation. Others use search order. Replies show up to five alternatives and their total. Labels also take application numbers (e.g. NDA216340). Find that UUID with search drug NAME --source fda-dsc. A generic input can match a source name with one trailing salt or ester term: mesylate, hydrochloride, sodium, potassium, calcium, sulfate, maleate, tartrate, citrate, phosphate, acetate, besylate, fumarate, succinate, tosylate, bromide, chloride. Brands identical to their ingredient count as generic. USAN: https://www.ama-assn.org/about/united-states-adopted-names-usan/united-states-adopted-names-naming-guidelines
+Form: get drug INPUT SECTION...; not --input.
+- `--label-section`: SPL field or section number.
+Comma-separated. Omit to list fields.
+Current subsections take :NUMBER or :TITLE, e.g. dosage_and_administration:2.1.
+warnings_and_precautions reads warnings_and_cautions.
+For Drugs@FDA history: boxed_warning, indications_and_usage, contraindications,
+warnings_and_cautions, adverse_reactions, drug_interactions or use_in_specific_populations.
+Only with section label or label-history. Value form: string; example: --label-section warnings_and_cautions.
+- `--partner`: Interaction partner. Keep pairs matching a DDInter ID or full name (any case). Retry missing names with aliases.
+Only with section interactions. Value form: string; example: --partner DDInter9005; only with --source ddinter.
+- `--product-number`: Application product number. Only with --source drugsfda. Only with section approvals. Value form: string; example: --product-number 001.
+- `section`: Source sections.
+Form: get drug INPUT SECTION...; not --section.
+- `--section-limit`: Page size. History: up to 10 PDFs. Max 200: approvals, interactions, label, regulatory, xrefs, essential-medicines, CIViC claims. Else 50. Value form: integer; example: --section-limit 2.
+- `--section-offset`: Zero-based section offset. History needs --every-version or --limit. Value form: integer; example: --section-offset 35.
+- `--source`: Omit to infer the source from the section. Identity and mixed sections default to MyChem. Value form: string; example: --source ema.
 
-- `xrefs`: All source identity cross-references and product links, mechanically paged.
+Named disclosures of the selected source, each its own part of one reply; empty means identity only.
+
+- `xrefs`: Paged identity cross-references and product links. MyChem includes ChEMBL ATC codes.
 - `targets`: Source target and mechanism relations.
 - `indications`: Source indication wording.
 - `civic`: Source CIViC therapy evidence and profile context.
-- `label`: One exact source label heading.
+- `label`: Exact label heading, application numbers and recent major changes.
 - `approvals`: Source application and product history rows.
+- `label-history`: First Drugs@FDA label PDF version with a --find match in --label-section.
 - `regulatory`: Source-scoped regulator events.
-- `interactions`: Source DDInter partner rows and levels; five rows per default page, with explicit section limits preserved.
+- `interactions`: DDInter partners and levels (default five per page). `levels` counts pairs across all pages. For management and mechanism text, follow `next` to the openFDA drug_interactions label field.
+- `markets`: One row per market (Drugs@FDA, EMA, WHO prequalification). Use --source for one market.
+- `essential-medicines`: eEML listings: core or complementary, section, indication, date added, therapeutic alternatives and Expert Committee text (default five per page).
 
 ## biomcp get gene
 
@@ -3148,23 +3597,33 @@ Usage: biomcp get gene [OPTIONS] <input>...
 
 Arguments:
   <input>...
-          Gene symbols or checked identifiers, in input order.
+          Gene symbols or IDs in order. Use spaces or commas.
 
 Options:
+      --constraint-release <constraint_release>
+          Choose a gnomAD release for MANE Select; help get gene
+          Choose a gnomAD release for MANE Select.
+
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
 
           [default: json]
           [possible values: json, md]
 
-      --section <section>
-          Requested section words, preserving caller order and repetitions; help get gene
-
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --section <section>
+          Requested section words, preserving caller order and repetitions; help get gene
+
+      --section-only[=<section_only>]
+          Keep resolved identity and constraint rows. Use with the constraint section.
+
+          [default: false]
+          [possible values: true, false]
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3183,19 +3642,25 @@ Options:
 
 ```
 
-Get gene identities and source annotations. Sources: civic, clingen, gencc, gnomad, hgnc, hpa, mygene, oncokb, reactome, uniprot.
+Get gene identities and source annotations. Sources: civic, clingen, clinvar, gencc, gnomad, hgnc, hpa, mygene, oncokb, reactome, uniprot.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 
-- `input`: Gene symbols or checked identifiers, in input order.
-- `--section`: Requested section words, preserving caller order and repetitions; help get gene
-Listed choices accept any letter case; replies use their listed spelling. Value form: repeatable values (repeat the flag). Example: --section protein. Command sources: civic, clingen, gencc, gnomad, hgnc, hpa, mygene, oncokb, reactome, uniprot; source restrictions in the field description apply.
+- `input`: Gene symbols or IDs in order. Use spaces or commas.
+Form: get gene INPUT...; not --input.
+- `--constraint-release`: Choose a gnomAD release for MANE Select. Value form: string; example: --constraint-release v4.1.
+- `--section`: Requested section words, preserving caller order and repetitions… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section clingen.
+- `--section-only`: Keep resolved identity and constraint rows. Use with the constraint section. Value form: boolean; example: --section-only.
 
 Requested section words, preserving caller order and repetitions.
 Trailing section words select sections. Use --section WORD to keep inputs that equal a section word as inputs.
+A later word near a section name, or naming another record's section, is refused; give such an ID first or use --section.
 
 - `protein`: Reviewed human proteins.
 - `civic`: CIViC gene curation.
 - `clingen`: ClinGen validity and dosage.
 - `gencc`: GenCC submitter assessments.
+- `clinvar`: ClinVar germline classification counts.
 - `constraint`: Population constraint metrics.
 - `expression`: Human Protein Atlas expression.
 - `pathways`: Human Reactome pathways.
@@ -3211,7 +3676,7 @@ Usage: biomcp get article [OPTIONS] <input>...
 
 Arguments:
   <input>...
-          PubMed, PMC or DOI identifiers in input order.
+          PubMed, PMC or DOI IDs in order. Use spaces or commas.
 
 Options:
       --format <format>
@@ -3226,8 +3691,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3247,20 +3712,22 @@ Options:
 ```
 
 Get research article details. Sources: europepmc, icite, pmc-oa, pubmed, pubtator, semantic-scholar.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
 
-- `input`: PubMed, PMC or DOI identifiers in input order.
-- `--section`: Requested section words; trailing words and --section share; help get article
-Listed choices accept any letter case; replies use their listed spelling. Value form: repeatable values (repeat the flag). Example: --section annotations. Command sources: europepmc, icite, pmc-oa, pubmed, pubtator, semantic-scholar; source restrictions in the field description apply.
+- `input`: PubMed, PMC or DOI IDs in order. Use spaces or commas.
+Form: get article INPUT...; not --input.
+- `--section`: Requested section words; trailing words and --section share… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section fulltext.
 
 Requested section words; trailing words and --section share this field.
 
 - `annotations`: Normalized text-mined entities from PubTator3.
-- `fulltext`: Licensed PMC body outline.
+- `fulltext`: Licensed PMC body outline; license_terms says what the license allows.
 - `supplements`: Supplementary files confirmed by PMC metadata.
 - `tldr`: Machine-written Semantic Scholar summary and counts.
 - `citations`: Citation counts from NIH iCite.
 - `indexing`: MeSH, keywords and author indexing from the citation.
-- `pdf`: Publisher PDF link without downloading.
+- `pdf`: Publisher PDF link and license terms, without downloading.
 - `all`: Every landed article section.
 
 ## biomcp get trial
@@ -3272,45 +3739,61 @@ Usage: biomcp get trial [OPTIONS] <input>...
 
 Arguments:
   <input>...
-          One to twenty exact NCT identifiers, in caller order.
+          1–20 NCT IDs. Space or comma.
 
 Options:
+      --distance <distance>
+          Positive radius in mi or km. Needs --lat and --lon.
+
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
 
           [default: json]
           [possible values: json, md]
 
-      --limit <limit>
-          Whole-record count per source collection page; text fragments follow the text budget.
-
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --offset <offset>
-          Character offset for ClinicalTrials.gov eligibility or NCI summary; whole-record offset for other collections.
+      --lat <lat>
+          Latitude in degrees. With --lon, sort locations by straight-line miles and default to that section.
 
-      --pool <pool>
-          Checked stored source record, supplied by a continuation.
+      --limit <limit>
+          Up to 200 records per page. Sections other than locations also have byte limits.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --lon <lon>
+          Longitude in degrees.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
+
+      --offset <offset>
+          Skip characters in eligibility or NCI summary, records elsewhere.
+
+      --pool <pool>
+          Stored record from a continuation.
 
       --section <section>
           Optional intact source sections. Default cards only; diseases; help get trial
 
       --source <source>
-          Explicit provider; defaults to ClinicalTrials.gov and never; help get trial
-          Explicit provider; defaults to ClinicalTrials.gov and never falls back.
+          Defaults to ClinicalTrials.gov. No fallback; help get trial
+          Defaults to ClinicalTrials.gov. No fallback.
+
+      --state <state>
+          Registry state label, ignoring ASCII case.
 
       --offline[=<offline>]
           Read local data without source requests.
 
           [default: false]
           [possible values: true, false]
+
+      --status <status>
+          Site status, such as RECRUITING; help get trial
+          Site status, such as RECRUITING.
 
       --fresh[=<fresh>]
           Request fresh source data instead of cached replies.
@@ -3321,42 +3804,49 @@ Options:
 ```
 
 Get clinical trial details. Sources: ctgov, nci.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
 
-- `input`: One to twenty exact NCT identifiers, in caller order.
-- `--limit`: Whole-record count per source collection page; text fragments follow the text budget. Value form: integer. Example: --limit 1. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--offset`: Character offset for ClinicalTrials.gov eligibility or NCI summary; whole-record offset for other collections. Value form: integer. Example: --offset 0. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--pool`: Checked stored source record, supplied by a continuation. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--section`: Optional intact source sections. Default cards only; diseases; help get trial
-Listed choices accept any letter case; replies use their listed spelling. Value form: repeatable values (repeat the flag). Example: --section outcomes. Command sources: ctgov, nci; source restrictions in the field description apply.
-- `--source`: Explicit source; defaults to ClinicalTrials.gov and never; help get trial
-Explicit source; defaults to ClinicalTrials.gov and never falls back.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source nci. Command sources: ctgov, nci; source restrictions in the field description apply.
+- `--distance`: Positive radius in mi or km. Needs --lat and --lon. Value form: string; example: --distance 50km.
+- `input`: 1–20 NCT IDs. Space or comma.
+Form: get trial INPUT...; not --input.
+- `--lat`: Latitude in degrees. With --lon, sort locations by straight-line miles and default to that section. Value form: string; example: --lat 39.96.
+- `--limit`: Up to 200 records per page. Sections other than locations also have byte limits. Value form: integer; example: --limit 1.
+- `--lon`: Longitude in degrees. Value form: string; example: --lon -83.00.
+- `--offset`: Skip characters in eligibility or NCI summary, records elsewhere. Value form: integer; example: --offset 0.
+- `--pool`: Stored record from a continuation. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--section`: Optional intact source sections. Default cards only; diseases… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section outcomes.
+- `--source`: Defaults to ClinicalTrials.gov. No fallback. Value form: string; example: --source nci.
+- `--state`: Registry state label, ignoring ASCII case. Value form: string; example: --state ohio.
+- `--status`: Site status, such as RECRUITING. Value form: string; example: --status RECRUITING.
 
 Optional intact source sections. Default cards only; diseases and summary require NCI. NCI locations, contacts, references and documents are unsupported.
 
-- `eligibility`: Intact criteria and structured age/sex fields.
-- `outcomes`: Primary, secondary and other outcome records.
-- `results`: Posted outcome values, analyses and adverse-event tables (ClinicalTrials.gov).
-- `arms`: Arms and interventions with original relationships.
-- `locations`: Whole source sites with their attached contacts.
-- `contacts`: Central contacts and overall officials in their original roles.
-- `references`: Registry publication identities and source reference types.
-- `documents`: Posted document metadata and source URLs.
-- `all`: Every implemented trial section, each with independent continuations.
-- `diseases`: Source NCI disease concepts, including source enrichment metadata.
-- `summary`: Complete NCI summary, paged by original character offsets.
+- `eligibility`: Criteria and age/sex fields.
+- `outcomes`: Primary, secondary and other outcomes.
+- `results`: Posted outcomes and analyses, then flow, baseline and adverse events (ClinicalTrials.gov).
+- `flow`: Started, completed, and not completed by arm and period, with reasons (ClinicalTrials.gov).
+- `baseline`: Baseline populations, groups and measures (ClinicalTrials.gov).
+- `arms`: Arms and linked interventions.
+- `locations`: ClinicalTrials.gov sites with contacts. Count missing coordinates before radius filtering.
+- `contacts`: Central contacts and officials with roles.
+- `references`: Publication IDs and reference types.
+- `documents`: Document metadata and URLs.
+- `all`: All sections page separately. Flow and baseline stay in results.
+- `diseases`: NCI disease concepts and enrichment.
+- `summary`: NCI summary, paged by character.
 
 ## biomcp get variant
 
 ```text
-Read an rsID, CAid, clinvar:N, VCV accession, reference-qualified HGVS or VCF-style genomic coordinates such as 7-140753336-A-T through the shared resolver. MyVariant identity lookups default to GRCh38; --build overrides it. Chromosome genomic HGVS requires --build. Use search variant --gene BRAF --protein V600E or search variant --gene PTEN --coding c.333G>T for gene shorthand. Every candidate remains available; source assertions do not classify the variant for the caller.
+Read an rsID, CAid, clinvar:N, ClinVar accession, reference-qualified HGVS or VCF-style coordinates such as 7-140753336-A-T. RCV and SCV select matching rows in the current ClinVar archive. A versioned VCV requires that exact archive. MyVariant identity lookups default to GRCh38; --build overrides it. Chromosome genomic HGVS requires --build. Use search variant --gene BRAF --protein V600E or search variant --gene PTEN --coding c.333G>T for coding changes. A gene and protein phrase such as BRAF V600E searches for checked allele candidates. With civic alone, use a CIViC profile ID or exact name. Every candidate remains available; source assertions do not classify the variant for the caller.
 
 Usage: biomcp get variant [OPTIONS] <input> [section]...
 
 Arguments:
   <input>
-          rs/CA/clinvar:N/VCV/HGVS/VCF
-          rsID, CAid, clinvar:N, VCV accession, reference-qualified HGVS or VCF-style genomic coordinates.
+          Variant ID, RCV/SCV, or gene and protein. With civic alone, use a CIViC profile ID or exact name.
 
   [section]...
           Sections; help get variant
@@ -3375,7 +3865,7 @@ Options:
 
       --civic-cursor <civic_cursor>
           Cursor
-          Native CIViC cursor, retained unchanged.
+          Source CIViC cursor, retained unchanged. Only with section civic or all.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
@@ -3383,32 +3873,47 @@ Options:
       --civic-kind <civic_kind>
           Claims; help get variant
           Claims
-          Native CIViC claim collection within the selected profile.
-
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+          Source CIViC claim collection within the selected profile. Only with section civic or all.
 
       --civic-profile <civic_profile>
-          Selected CIViC molecular profile for native claim paging.
+          Selected CIViC molecular profile for source claim paging. Only with section civic or all.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --clinvar-kind <clinvar_kind>
+          Kind; help get variant
+          Kind
+          ClinVar record kind: vcv, rcv or scv (one row per submission per classification area); the section total counts only that kind. Only with section clinvar or all.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
+      --disease <disease>
+          Disease
+          CIViC disease name text; CIViC matches it natively against evidence and assertion diseases. Only with section civic or all.
+
+      --drug <drug>
+          Drug
+          CIViC therapy name text; CIViC matches it natively against evidence and assertion therapies. Only with section civic or all.
+
       --evidence-level <evidence_level>...
           A–E; help get variant
           A–E
-          Native CIViC evidence levels; repeat to include several levels.
+          Source CIViC evidence levels; repeat to include several levels.
+          Only with --source civic on get drug, and the civic section on get variant.
+
+      --evidence-significance <evidence_significance>
+          Significance; help get variant
+          Significance
+          Source CIViC evidence significance, such as resistance or sensitivityresponse.
+          Only with --source civic on get drug, and the civic section on get variant.
 
       --evidence-status <evidence_status>
           Status; help get variant
           Status
-          Native CIViC evidence status; omitted preserves the source's existing default.
-
-      --limit <limit>
-          Candidate rows per page; more remain reachable through typed next commands.
-
-      --offset <offset>
-          Candidate rows to skip in source order.
+          Defaults to accepted and submitted. Also filters assertions.
+          Only with --source civic on get drug, and the civic section on get variant.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -3416,19 +3921,25 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --resolver <resolver>
-          Resolver; help get variant
-          Resolver.
-          Resolver for reference-qualified notation; never repairs the input locally.
-
       --fresh[=<fresh>]
           Request fresh source data instead of cached replies.
 
           [default: false]
           [possible values: true, false]
 
+      --limit <limit>
+          Candidate rows per page.
+
+      --offset <offset>
+          Candidate rows to skip in source order.
+
+      --resolver <resolver>
+          Resolver; help get variant
+          Resolver.
+          Resolver for reference-qualified notation; never repairs the input locally.
+
       --section-limit <section_limit>
-          Rows per named source section page; omitted uses the native source default.
+          Rows per named source section page; omitted uses the source default.
 
       --section-offset <section_offset>
           Source rows to skip independently of identity candidate paging.
@@ -3437,49 +3948,61 @@ Options:
           Tumor
           Explicit tumor context for keyed OncoKB annotation.
 
+      --candidate-limit <candidate_limit>
+          The candidates' --limit when a section is named.
+
+      --candidate-offset <candidate_offset>
+          The candidates' --offset when a section is named.
+
 ```
 
 Get genetic variants. Sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator.
-
-- `--build`: Assembly; help get variant
-Assembly
-MyVariant identity assembly defaults to GRCh38; chromosome genomic HGVS requires an explicit build.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --build GRCh37. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply.
-- `--civic-cursor`: Cursor
-Source CIViC cursor, retained unchanged. Value form: string. Example: --civic-cursor 0:E2. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply.
-- `--civic-kind`: Claims; help get variant
-Claims
-Source CIViC claim collection within the selected profile.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --civic-kind evidence. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply.
-- `--civic-profile`: Selected CIViC molecular profile for source claim paging. Value form: integer. Example: --civic-profile 12. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply.
-- `--evidence-level`: A–E; help get variant
-A–E
-Source CIViC evidence levels; repeat to include several levels.
-Listed choices accept any letter case; replies use their listed spelling. Value form: repeatable values (repeat the flag). Example: --evidence-level A. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply.
-- `--evidence-status`: Status; help get variant
-Status
-Source CIViC evidence status; omitted preserves the source's existing default.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --evidence-status submitted. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply.
-- `input`: rs/CA/clinvar:N/VCV/HGVS/VCF
-rsID, CAid, clinvar:N, VCV accession, reference-qualified HGVS or VCF-style genomic coordinates.
-- `--limit`: Candidate rows per page; more remain reachable through typed next commands. Value form: integer. Example: --limit 10. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply.
-- `--offset`: Candidate rows to skip in source order. Value form: integer. Example: --offset 0. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply.
-- `--resolver`: Resolver; help get variant
-Resolver.
-Resolver for reference-qualified notation; never repairs the input locally.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --resolver variantvalidator. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply.
-- `section`: Sections; help get variant
 Listed choices accept any letter case; replies use their listed spelling.
-- `--section-limit`: Rows per named source section page; omitted uses the source default. Value form: integer. Example: --section-limit 2. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply.
-- `--section-offset`: Source rows to skip independently of identity candidate paging. Value form: integer. Example: --section-offset 0. Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset page the named section, else the candidates; --candidate-limit and --candidate-offset page the candidates when a section is named.
+
+- `--build`: Assembly
+MyVariant identity assembly defaults to GRCh38; chromosome genomic HGVS requires an explicit build. Value form: string; example: --build GRCh37.
+- `--civic-cursor`: Cursor
+Source CIViC cursor, retained unchanged. Only with section civic or all. Value form: string; example: --civic-cursor 0:E2.
+- `--civic-kind`: Claims
+Source CIViC claim collection within the selected profile. Only with section civic or all. Value form: string; example: --civic-kind evidence.
+- `--civic-profile`: Selected CIViC molecular profile for source claim paging. Only with section civic or all. Value form: integer; example: --civic-profile 12.
+- `--clinvar-kind`: Kind
+ClinVar record kind: vcv, rcv or scv (one row per submission per classification area); the section total counts only that kind. Only with section clinvar or all. Value form: string; example: --clinvar-kind scv.
+- `--disease`: Disease
+CIViC disease name text; CIViC matches it natively against evidence and assertion diseases. Only with section civic or all. Value form: string; example: --disease melanoma.
+- `--drug`: Drug
+CIViC therapy name text; CIViC matches it natively against evidence and assertion therapies. Only with section civic or all. Value form: string; example: --drug trametinib.
+- `--evidence-level`: A–E
+Source CIViC evidence levels; repeat to include several levels.
+Only with --source civic on get drug, and the civic section on get variant. Value form: repeatable values (repeat the flag); example: --evidence-level A.
+- `--evidence-significance`: Significance
+Source CIViC evidence significance, such as resistance or sensitivityresponse.
+Only with --source civic on get drug, and the civic section on get variant. Value form: string; example: --evidence-significance resistance.
+- `--evidence-status`: Status
+Defaults to accepted and submitted. Also filters assertions.
+Only with --source civic on get drug, and the civic section on get variant. Value form: string; example: --evidence-status submitted.
+- `input`: Variant ID, RCV/SCV, or gene and protein. With civic alone, use a CIViC profile ID or exact name.
+Form: get variant INPUT SECTION...; not --input.
+- `--limit`: Candidate rows per page. Value form: integer; example: --limit 1.
+- `--offset`: Candidate rows to skip in source order. Value form: integer; example: --offset 1.
+- `--resolver`: Resolver.
+Resolver for reference-qualified notation; never repairs the input locally. Value form: string; example: --resolver variantvalidator.
+- `section`: Sections.
+Form: get variant INPUT SECTION...; not --section.
+- `--section-limit`: Rows per named source section page; omitted uses the source default. Value form: integer; example: --section-limit 50.
+- `--section-offset`: Source rows to skip independently of identity candidate paging. Value form: integer; example: --section-offset 0.
 - `--tumor-type`: Tumor
-Explicit tumor context for keyed OncoKB annotation. Value form: string. Example: --tumor-type <tumor-type> (syntax; replace the placeholder with your retained value). Command sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator; source restrictions in the field description apply.
+Explicit tumor context for keyed OncoKB annotation. Value form: string; example: --tumor-type Melanoma.
+- `--candidate-limit`: The candidates' --limit when a section is named. Value form: string; example: --candidate-limit <candidate-limit> (syntax; replace the placeholder with your retained value).
+- `--candidate-offset`: The candidates' --offset when a section is named. Value form: string; example: --candidate-offset <candidate-offset> (syntax; replace the placeholder with your retained value).
 
 Named source sections; omitted by default. Each calls its own source. all keeps bounded pages and source skips; it never enables a missing key.
 
 - `clinvar`: ClinVar source assertions.
 - `erepo`: ClinGen source assertions.
-- `population`: gnomAD population observations.
+- `population`: Queries gnomad_r4 release 4.1.0 (GRCh38) for nuclear short variants. Mitochondrial, structural, copy-number and tandem-repeat variants are out of scope.
 - `gwas`: GWAS Catalog associations.
 - `civic`: CIViC molecular-profile evidence.
 - `alphagenome`: Keyed AlphaGenome source numeric scorer values.
@@ -3498,7 +4021,7 @@ Read papers attributed to a source author record.
 Usage: biomcp author [OPTIONS] <COMMAND>
 
 Commands:
-  papers  One exact provider record's publication window. ORCID sends its whole public works list in one reply and pages groups locally.
+  papers  One exact source record's publication window. ORCID sends its whole public works list in one reply and pages groups locally.
 
 Options:
       --format <format>
@@ -3510,8 +4033,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3536,13 +4059,13 @@ Read papers attributed to a source author record.
 ## biomcp author papers
 
 ```text
-One exact provider record's publication window. ORCID sends its whole public works list in one reply and pages groups locally.
+One exact source record's publication window. ORCID sends its whole public works list in one reply and pages groups locally.
 
 Usage: biomcp author papers [OPTIONS] <id> [section]
 
 Arguments:
   <id>
-          Exact qualified provider record.
+          Exact qualified source record.
 
   [section]
           Detailed disclosure when requested; help author papers
@@ -3567,16 +4090,16 @@ Options:
           Bounded row count.
 
       --offset <offset>
-          Native or retained collection offset.
-
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
-
-      --config <config>
-          Read configuration from this file. Example: --config config.json.
+          Source or retained collection offset.
 
       --pool <pool>
           Retained collection identity.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -3593,14 +4116,18 @@ Options:
 ```
 
 List an author's research papers. Sources: orcid, semantic-scholar.
-
-- `--full`: Legacy alias for details; normalized on construction. Value form: boolean. Example: --full. Command sources: orcid, semantic-scholar; source restrictions in the field description apply.
-- `id`: Exact qualified source record.
-- `--limit`: Bounded row count. Value form: integer. Example: --limit 5. Command sources: orcid, semantic-scholar; source restrictions in the field description apply.
-- `--offset`: Source or retained collection offset. Value form: integer. Example: --offset 0. Command sources: orcid, semantic-scholar; source restrictions in the field description apply.
-- `--pool`: Retained collection identity. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: orcid, semantic-scholar; source restrictions in the field description apply.
-- `section`: Detailed disclosure when requested; help author papers
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+
+- `--full`: Legacy alias for details; normalized on construction. Value form: boolean; example: --full.
+- `id`: Exact qualified source record.
+Form: author papers ID SECTION; not --id.
+- `--limit`: Bounded row count. Value form: integer; example: --limit 5.
+- `--offset`: Source or retained collection offset. Value form: integer; example: --offset 0.
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `section`: Detailed disclosure when requested… (full rule with the sections).
+Form: author papers ID SECTION; not --section.
 
 Detailed disclosure when requested.
 
@@ -3626,8 +4153,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3670,8 +4197,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3693,6 +4220,7 @@ Options:
 Get a cell line's ChEMBL assay count. Sources: chembl.
 
 - `id`: Exact ChEMBL cell identity returned by metadata.
+Form: cell-line assay-count ID; not --id.
 
 ## biomcp protein
 
@@ -3702,13 +4230,13 @@ Read protein sequences, features and source relationships.
 Usage: biomcp protein [OPTIONS] <COMMAND>
 
 Commands:
-  features         Page five native UniProt features by exact type and displayed residue. No variant effect or clinical meaning is inferred; no bioinformatics tool runs.
-  isoforms         Page five source isoforms, exact-participant complexes or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
-  domains          Page five native InterPro matches with original types and fragments. No structure or clinical meaning is inferred; no bioinformatics tool runs.
-  complexes        Page five source isoforms, exact-participant complexes or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
-  complex-members  Page five native participants of an exact Complex Portal complex containing the anchor. No interaction or clinical meaning is inferred; no bioinformatics tool runs.
-  structures       Page five source isoforms, exact-participant complexes or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
-  sequence         Read one complete native sequence for an exact source accession.
+  features         Page five source UniProt features by exact type and displayed residue. No variant effect or clinical meaning is inferred; no bioinformatics tool runs.
+  isoforms         Page five isoforms, human Complex Portal matches or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
+  domains          Page five source InterPro matches with original types and fragments. No structure or clinical meaning is inferred; no bioinformatics tool runs.
+  complexes        Page five isoforms, human Complex Portal matches or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
+  complex-members  Page five participants of a human Complex Portal complex containing the anchor. No interaction or clinical meaning is inferred; no bioinformatics tool runs.
+  structures       Page five isoforms, human Complex Portal matches or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
+  sequence         Read one complete source sequence for an exact source accession.
                    No variant effect, structure or clinical meaning is inferred; no bioinformatics tool runs.
 
 Options:
@@ -3721,8 +4249,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3747,7 +4275,7 @@ Read protein sequences, features and source relationships.
 ## biomcp protein features
 
 ```text
-Page five native UniProt features by exact type and displayed residue. No variant effect or clinical meaning is inferred; no bioinformatics tool runs.
+Page five source UniProt features by exact type and displayed residue. No variant effect or clinical meaning is inferred; no bioinformatics tool runs.
 
 Usage: biomcp protein features [OPTIONS] <accession>
 
@@ -3763,28 +4291,28 @@ Options:
           [possible values: json, md]
 
       --limit <limit>
-          Five rows by default, at most 25.
+          Five rows by default, at most 200.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --offset <offset>
-          Native or retained page offset.
+          Source or retained page offset.
 
       --pool <pool>
           Retained collection identity.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --position <position>
+          Source one-based residue; zero fails during deserialization.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
-      --position <position>
-          Native one-based residue; zero fails during deserialization.
-
       --type <type>
-          Exact UniProt native label, without an alias map.
+          Exact UniProt source label, without an alias map.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -3801,18 +4329,21 @@ Options:
 ```
 
 Get protein features by residue or region. Sources: uniprot.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
-- `--limit`: Five rows by default, at most 25. Value form: integer. Example: --limit 1. Command sources: uniprot; source restrictions in the field description apply.
-- `--offset`: Source or retained page offset. Value form: integer. Example: --offset 0. Command sources: uniprot; source restrictions in the field description apply.
-- `--pool`: Retained collection identity. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: uniprot; source restrictions in the field description apply.
-- `--position`: Source one-based residue; zero fails during deserialization. Value form: integer. Example: --position 25. Command sources: uniprot; source restrictions in the field description apply.
-- `--type`: Exact UniProt source label, without an alias map. Value form: string. Example: --type Chain. Command sources: uniprot; source restrictions in the field description apply.
+Form: protein features ACCESSION; not --accession.
+- `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
+- `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--position`: Source one-based residue; zero fails during deserialization. Value form: integer; example: --position 1.
+- `--type`: Exact UniProt source label, without an alias map. Value form: string; example: --type 'Transit peptide'.
 
 ## biomcp protein isoforms
 
 ```text
-Page five source isoforms, exact-participant complexes or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
+Page five isoforms, human Complex Portal matches or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
 
 Usage: biomcp protein isoforms [OPTIONS] <accession>
 
@@ -3828,19 +4359,19 @@ Options:
           [possible values: json, md]
 
       --limit <limit>
-          Five rows by default, at most 25.
+          Five rows by default, at most 200.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --offset <offset>
-          Native or retained page offset.
+          Source or retained page offset.
 
       --pool <pool>
           Retained collection identity.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3860,16 +4391,19 @@ Options:
 ```
 
 Get protein isoforms and alternative products. Sources: uniprot.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
-- `--limit`: Five rows by default, at most 25. Value form: integer. Example: --limit 1. Command sources: uniprot; source restrictions in the field description apply.
-- `--offset`: Source or retained page offset. Value form: integer. Example: --offset 0. Command sources: uniprot; source restrictions in the field description apply.
-- `--pool`: Retained collection identity. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: uniprot; source restrictions in the field description apply.
+Form: protein isoforms ACCESSION; not --accession.
+- `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
+- `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 
 ## biomcp protein domains
 
 ```text
-Page five native InterPro matches with original types and fragments. No structure or clinical meaning is inferred; no bioinformatics tool runs.
+Page five source InterPro matches with original types and fragments. No structure or clinical meaning is inferred; no bioinformatics tool runs.
 
 Usage: biomcp protein domains [OPTIONS] <accession>
 
@@ -3885,25 +4419,25 @@ Options:
           [possible values: json, md]
 
       --limit <limit>
-          Five rows by default, at most 25.
+          Five rows by default, at most 200.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --offset <offset>
-          Native or retained page offset.
+          Source or retained page offset.
 
       --pool <pool>
           Retained collection identity.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --type <type>
+          Exact source InterPro type, not a normalized domain label.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --type <type>
-          Exact native InterPro type, not a normalized domain label.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -3920,17 +4454,20 @@ Options:
 ```
 
 Get protein domains and families from InterPro. Sources: interpro.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
-- `--limit`: Five rows by default, at most 25. Value form: integer. Example: --limit 1. Command sources: interpro; source restrictions in the field description apply.
-- `--offset`: Source or retained page offset. Value form: integer. Example: --offset 0. Command sources: interpro; source restrictions in the field description apply.
-- `--pool`: Retained collection identity. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: interpro; source restrictions in the field description apply.
-- `--type`: Exact source InterPro type, not a normalized domain label. Value form: string. Example: --type <type> (syntax; replace the placeholder with your retained value). Command sources: interpro; source restrictions in the field description apply.
+Form: protein domains ACCESSION; not --accession.
+- `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
+- `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--type`: Exact source InterPro type, not a normalized domain label. Value form: string; example: --type <type> (syntax; replace the placeholder with your retained value).
 
 ## biomcp protein complexes
 
 ```text
-Page five source isoforms, exact-participant complexes or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
+Page five isoforms, human Complex Portal matches or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
 
 Usage: biomcp protein complexes [OPTIONS] <accession>
 
@@ -3946,19 +4483,19 @@ Options:
           [possible values: json, md]
 
       --limit <limit>
-          Five rows by default, at most 25.
+          Five rows by default, at most 200.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --offset <offset>
-          Native or retained page offset.
+          Source or retained page offset.
 
       --pool <pool>
           Retained collection identity.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -3977,17 +4514,20 @@ Options:
 
 ```
 
-List protein complexes containing a protein. Sources: complex-portal.
+List human Complex Portal complexes. Sources: complex-portal.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
-- `--limit`: Five rows by default, at most 25. Value form: integer. Example: --limit 1. Command sources: complex-portal; source restrictions in the field description apply.
-- `--offset`: Source or retained page offset. Value form: integer. Example: --offset 0. Command sources: complex-portal; source restrictions in the field description apply.
-- `--pool`: Retained collection identity. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: complex-portal; source restrictions in the field description apply.
+Form: protein complexes ACCESSION; not --accession.
+- `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
+- `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 
 ## biomcp protein complex-members
 
 ```text
-Page five native participants of an exact Complex Portal complex containing the anchor. No interaction or clinical meaning is inferred; no bioinformatics tool runs.
+Page five participants of a human Complex Portal complex containing the anchor. No interaction or clinical meaning is inferred; no bioinformatics tool runs.
 
 Usage: biomcp protein complex-members [OPTIONS] --complex <complex> <accession>
 
@@ -3997,7 +4537,7 @@ Arguments:
 
 Options:
       --complex <complex>
-          Exact complex whose native participants contain the anchor.
+          Exact complex whose source participants contain the anchor.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -4009,19 +4549,19 @@ Options:
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --limit <limit>
-          Five rows by default, at most 25.
+          Five rows by default, at most 200.
 
       --offset <offset>
-          Native or retained page offset.
-
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
-
-      --config <config>
-          Read configuration from this file. Example: --config config.json.
+          Source or retained page offset.
 
       --pool <pool>
           Retained collection identity.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -4037,18 +4577,21 @@ Options:
 
 ```
 
-List the members of a protein complex. Sources: complex-portal.
+Members of human complexes. Sources: complex-portal.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
-- `--complex`: Exact complex whose source participants contain the anchor. Value form: string. Example: --complex CPX-715. Command sources: complex-portal; source restrictions in the field description apply.
-- `--limit`: Five rows by default, at most 25. Value form: integer. Example: --limit 1. Command sources: complex-portal; source restrictions in the field description apply.
-- `--offset`: Source or retained page offset. Value form: integer. Example: --offset 0. Command sources: complex-portal; source restrictions in the field description apply.
-- `--pool`: Retained collection identity. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: complex-portal; source restrictions in the field description apply.
+Form: protein complex-members ACCESSION; not --accession.
+- `--complex`: Exact complex whose source participants contain the anchor. Value form: string; example: --complex=CPX-715.
+- `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
+- `--offset`: Source or retained page offset. Value form: integer; example: --offset=1.
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 
 ## biomcp protein structures
 
 ```text
-Page five source isoforms, exact-participant complexes or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
+Page five isoforms, human Complex Portal matches or PDB links. Source identities stay separate. No structure, interaction or clinical meaning is inferred; no bioinformatics tool runs.
 
 Usage: biomcp protein structures [OPTIONS] <accession>
 
@@ -4064,19 +4607,19 @@ Options:
           [possible values: json, md]
 
       --limit <limit>
-          Five rows by default, at most 25.
+          Five rows by default, at most 200.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --offset <offset>
-          Native or retained page offset.
+          Source or retained page offset.
 
       --pool <pool>
           Retained collection identity.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4096,16 +4639,19 @@ Options:
 ```
 
 Get protein structure references from PDB. Sources: uniprot.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
 - `accession`: Exact source protein sequence identity.
-- `--limit`: Five rows by default, at most 25. Value form: integer. Example: --limit 1. Command sources: uniprot; source restrictions in the field description apply.
-- `--offset`: Source or retained page offset. Value form: integer. Example: --offset 0. Command sources: uniprot; source restrictions in the field description apply.
-- `--pool`: Retained collection identity. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: uniprot; source restrictions in the field description apply.
+Form: protein structures ACCESSION; not --accession.
+- `--limit`: Five rows by default, at most 200. Value form: integer; example: --limit 1.
+- `--offset`: Source or retained page offset. Value form: integer; example: --offset 0.
+- `--pool`: Retained collection identity. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 
 ## biomcp protein sequence
 
 ```text
-Read one complete native sequence for an exact source accession.
+Read one complete source sequence for an exact source accession.
 No variant effect, structure or clinical meaning is inferred; no bioinformatics tool runs.
 
 Usage: biomcp protein sequence [OPTIONS] <isoform>
@@ -4124,8 +4670,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4147,6 +4693,7 @@ Options:
 Get a source protein sequence. Sources: uniprot.
 
 - `isoform`: Exact isoform or base accession; no canonical suffix is synthesized.
+Form: protein sequence ISOFORM; not --isoform.
 
 ## biomcp pathway
 
@@ -4156,8 +4703,8 @@ Read pathway genes and source events.
 Usage: biomcp pathway [OPTIONS] <COMMAND>
 
 Commands:
-  genes   Read Reactome exact references or WikiPathways GeneProduct data nodes. The details layer discloses complete Reactome physical contexts. Membership names a source and release; it implies no therapy, response or actionability. No enrichment is calculated.
-  events  Read Reactome event objects and unresolved native integer references in source order. Membership names a source and release; it implies no therapy, response or actionability. No enrichment is calculated.
+  genes   Read Reactome references or distinct WikiPathways genes. Both count mapped HGNC genes and unmapped gene products before paging. Reactome gives its release, and details shows physical contexts. No enrichment, therapy, response or actionability.
+  events  Read Reactome event objects and unresolved source integer references in source order. Membership names a source and release; it implies no therapy, response or actionability. No enrichment is calculated.
 
 Options:
       --format <format>
@@ -4169,8 +4716,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4195,7 +4742,7 @@ Read pathway genes and source events.
 ## biomcp pathway genes
 
 ```text
-Read Reactome exact references or WikiPathways GeneProduct data nodes. The details layer discloses complete Reactome physical contexts. Membership names a source and release; it implies no therapy, response or actionability. No enrichment is calculated.
+Read Reactome references or distinct WikiPathways genes. Both count mapped HGNC genes and unmapped gene products before paging. Reactome gives its release, and details shows physical contexts. No enrichment, therapy, response or actionability.
 
 Usage: biomcp pathway genes [OPTIONS] <id> [details]
 
@@ -4214,11 +4761,17 @@ Options:
           [default: json]
           [possible values: json, md]
 
-  -l, --limit <limit>
-          Five complete relation rows by default, at most fifty.
+      --gene-products[=<gene_products>]
+          Keep only Reactome gene-product references. The left_out field counts the rest by namespace. WikiPathways already returns distinct HGNC genes.
+
+          [default: false]
+          [possible values: true, false]
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
+
+  -l, --limit <limit>
+          Five complete relation rows by default, at most 200.
 
       --offset <offset>
           Offset within the retained selected relation.
@@ -4226,8 +4779,8 @@ Options:
       --pool <pool>
           Immutable relation snapshot.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4247,25 +4800,29 @@ Options:
 ```
 
 List genes in a biological pathway. Sources: reactome, wikipathways.
-
-- `details`: Include every physical entity context for these references;; help pathway genes
-Include every physical entity context for these references; never clips source text.
 Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
+
+- `details`: Include every physical entity context for these references; never clips source text.
+Form: pathway genes ID DETAILS; not --details.
+- `--gene-products`: Keep only Reactome gene-product references. The left_out field counts the rest by namespace. WikiPathways already returns distinct HGNC genes. Value form: boolean; example: --gene-products.
 - `id`: Checked source-owned human pathway identity.
-- `--limit`: Five complete relation rows by default, at most fifty. Value form: integer. Example: --limit 5. Command sources: reactome, wikipathways; source restrictions in the field description apply.
-- `--offset`: Offset within the retained selected relation. Value form: integer. Example: --offset 0. Command sources: reactome, wikipathways; source restrictions in the field description apply.
-- `--pool`: Immutable relation snapshot. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: reactome, wikipathways; source restrictions in the field description apply.
+Form: pathway genes ID DETAILS; not --id.
+- `--limit`: Five complete relation rows by default, at most 200. Value form: integer; example: --limit 50.
+- `--offset`: Offset within the retained selected relation. Value form: integer; example: --offset 0.
+- `--pool`: Immutable relation snapshot. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 
 ## biomcp pathway events
 
 ```text
-Read Reactome event objects and unresolved native integer references in source order. Membership names a source and release; it implies no therapy, response or actionability. No enrichment is calculated.
+Read Reactome event objects and unresolved source integer references in source order. Membership names a source and release; it implies no therapy, response or actionability. No enrichment is calculated.
 
 Usage: biomcp pathway events [OPTIONS] <id>
 
 Arguments:
   <id>
-          Checked source-owned human pathway identity.
+          Human Reactome pathway ID (R-HSA-…).
 
 Options:
       --format <format>
@@ -4275,7 +4832,7 @@ Options:
           [possible values: json, md]
 
   -l, --limit <limit>
-          Five complete relation rows by default, at most fifty.
+          Five complete relation rows by default, at most 200.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
@@ -4286,8 +4843,8 @@ Options:
       --pool <pool>
           Immutable relation snapshot.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4307,11 +4864,14 @@ Options:
 ```
 
 List events within a biological pathway. Sources: reactome.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `id`: Checked source-owned human pathway identity.
-- `--limit`: Five complete relation rows by default, at most fifty. Value form: integer. Example: --limit 50. Command sources: reactome; source restrictions in the field description apply.
-- `--offset`: Offset within the retained selected relation. Value form: integer. Example: --offset 0. Command sources: reactome; source restrictions in the field description apply.
-- `--pool`: Immutable relation snapshot. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: reactome; source restrictions in the field description apply.
+- `id`: Human Reactome pathway ID (R-HSA-…).
+Form: pathway events ID; not --id.
+- `--limit`: Five complete relation rows by default, at most 200. Value form: integer; example: --limit 50.
+- `--offset`: Offset within the retained selected relation. Value form: integer; example: --offset 0.
+- `--pool`: Immutable relation snapshot. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 
 ## biomcp article
 
@@ -4323,11 +4883,11 @@ Usage: biomcp article [OPTIONS] <COMMAND>
 Commands:
   supplement         Read a checked supplement file or page its original rows.
   pdf                Download one publisher PDF to an explicit file or existing folder.
-  text               Return the abstract card by default, or explicitly read body text.
+  text               Read body text. A bare PMID starts at part 1.
   citations          Page the citing or referenced PubMed papers of one checked PMID.
   references         Page the citing or referenced PubMed papers of one checked PMID.
   citation-evidence  Read every source context and optional explicit full-text citation paragraph.
-  recommendations    Recommendations in the provider's recent-paper pool order.
+  recommendations    Recommendations in the source's recent-paper pool order.
 
 Options:
       --format <format>
@@ -4339,8 +4899,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4378,7 +4938,7 @@ Arguments:
 
 Options:
       --find <find>
-          Literal case-insensitive needle.
+          Exact case-insensitive needle.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -4398,14 +4958,14 @@ Options:
           [default: false]
           [possible values: true, false]
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --rows <rows>
+          Inclusive original row range.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --rows <rows>
-          Inclusive original row range.
 
       --save <save>
           Save the whole original document to an explicit file or existing folder. Example: --save article-output.
@@ -4431,16 +4991,20 @@ Options:
 ```
 
 Read a research article supplementary file. Sources: pmc-oa, pubmed.
+Options apply to every listed source unless their description restricts them.
+Paging: --offset.
 
 - `file`: Exact file name from the supplements section.
-- `--find`: Exact case-insensitive needle. Value form: string. Example: --find F1761I. Command sources: pmc-oa, pubmed; source restrictions in the field description apply.
+Form: article supplement INPUT FILE; not --file.
+- `--find`: Exact case-insensitive needle. Value form: string; example: --find F1761I.
 - `input`: PubMed or PMC identity.
-- `--offset`: Matching-row or text-fragment offset. Value form: integer. Example: --offset 3. Command sources: pmc-oa, pubmed; source restrictions in the field description apply.
-- `--replace`: Replace an existing destination only when explicitly requested with save. Value form: boolean. Example: --replace. Command sources: pmc-oa, pubmed; source restrictions in the field description apply.
-- `--rows`: Inclusive original row range. Value form: string. Example: --rows 84-86. Command sources: pmc-oa, pubmed; source restrictions in the field description apply.
-- `--save`: Save the whole original document to an explicit file or existing folder. Example: --save article-output. Value form: string. Command sources: pmc-oa, pubmed; source restrictions in the field description apply.
-- `--sheet`: Sheet name for row selection. Value form: string. Example: --sheet ST2. Command sources: pmc-oa, pubmed; source restrictions in the field description apply.
-- `--variant`: Explicit protein substitution. Value form: string. Example: --variant P245S. Command sources: pmc-oa, pubmed; source restrictions in the field description apply.
+Form: article supplement INPUT FILE; not --input.
+- `--offset`: Matching-row or text-fragment offset. Value form: integer; example: --offset 3.
+- `--replace`: Replace an existing destination only when explicitly requested with save. Value form: boolean; example: --replace.
+- `--rows`: Inclusive original row range. Value form: string; example: --rows 84-86.
+- `--save`: Save the whole original document to an explicit file or existing folder. Value form: string; example: --save article-output.
+- `--sheet`: Sheet name for row selection. Value form: string; example: --sheet ST2.
+- `--variant`: Explicit protein substitution. Value form: string; example: --variant P245S.
 
 ## biomcp article pdf
 
@@ -4472,8 +5036,8 @@ Options:
       --save <save>
           Destination file or existing folder.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4493,15 +5057,17 @@ Options:
 ```
 
 Save a research article PDF. Sources: semantic-scholar.
+Options apply to every listed source unless their description restricts them.
 
 - `input`: Article identity.
-- `--replace`: Replace an existing file only when explicitly requested. Value form: boolean. Example: --replace. Command sources: semantic-scholar; source restrictions in the field description apply.
-- `--save`: Destination file or existing folder. Value form: string. Example: --save owned.pdf. Command sources: semantic-scholar; source restrictions in the field description apply.
+Form: article pdf INPUT; not --input.
+- `--replace`: Replace an existing file only when explicitly requested. Value form: boolean; example: --replace.
+- `--save`: Destination file or existing folder. Value form: string; example: --save owned.pdf.
 
 ## biomcp article text
 
 ```text
-Return the abstract card by default, or explicitly read body text.
+Read body text. A bare PMID starts at part 1.
 
 Usage: biomcp article text [OPTIONS] <input>
 
@@ -4511,7 +5077,7 @@ Arguments:
 
 Options:
       --find <find>
-          Case-insensitive literal text to find.
+          Case-insensitive exact text to find.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -4526,19 +5092,19 @@ Options:
           Number of matching rows already returned.
 
       --part <part>
-          One-based outline part; omit reader selectors for the abstract card.
-
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
-
-      --config <config>
-          Read configuration from this file. Example: --config config.json.
+          One-based body part. Bare PMIDs start at 1. Other IDs default to the abstract card.
 
       --replace[=<replace>]
           Replace an existing destination only when explicitly requested with save.
 
           [default: false]
           [possible values: true, false]
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
 
       --save <save>
           Save the whole original document to an explicit file or existing folder. Example: --save article-output.
@@ -4560,15 +5126,18 @@ Options:
 
 ```
 
-Get the abstract card by default, or explicitly read article body text. Sources: europepmc, pmc-oa, pubmed.
+Read body text. A bare PMID starts at part 1. Sources: europepmc, pmc-oa, pubmed.
+Options apply to every listed source unless their description restricts them.
+Paging: --offset.
 
-- `--find`: Case-insensitive exact text to find. Value form: string. Example: --find AXIN2. Command sources: europepmc, pmc-oa, pubmed; source restrictions in the field description apply.
+- `--find`: Case-insensitive exact text to find. Value form: string; example: --find AXIN2.
 - `input`: PubMed or PMC identity. DOI selectors are not accepted by the reader.
-- `--offset`: Number of matching rows already returned. Value form: integer. Example: --offset 0. Command sources: europepmc, pmc-oa, pubmed; source restrictions in the field description apply.
-- `--part`: One-based outline part; omit reader selectors for the abstract card. Value form: integer. Example: --part 1. Command sources: europepmc, pmc-oa, pubmed; source restrictions in the field description apply.
-- `--replace`: Replace an existing destination only when explicitly requested with save. Value form: boolean. Example: --replace. Command sources: europepmc, pmc-oa, pubmed; source restrictions in the field description apply.
-- `--save`: Save the whole original document to an explicit file or existing folder. Example: --save article-output. Value form: string. Command sources: europepmc, pmc-oa, pubmed; source restrictions in the field description apply.
-- `--variant`: Explicit checked protein substitution. Example: --variant p.V600E. Value form: string. Command sources: europepmc, pmc-oa, pubmed; source restrictions in the field description apply.
+Form: article text INPUT; not --input.
+- `--offset`: Number of matching rows already returned. Value form: integer; example: --offset 0.
+- `--part`: One-based body part. Bare PMIDs start at 1. Other IDs default to the abstract card. Value form: integer; example: --part 1.
+- `--replace`: Replace an existing destination only when explicitly requested with save. Value form: boolean; example: --replace.
+- `--save`: Save the whole original document to an explicit file or existing folder. Value form: string; example: --save article-output.
+- `--variant`: Explicit checked protein substitution. Value form: string; example: --variant p.V600E.
 
 ## biomcp article citations
 
@@ -4600,15 +5169,17 @@ Options:
       --pool <pool>
           Fixed snapshot from an earlier page.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source <source>
+          Graph source; iCite remains the default; help article citations
+          Graph source; iCite remains the default.
+
+          iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --source <source>
-          Graph provider; iCite remains the default; help article citations
-          Graph provider; iCite remains the default.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -4625,14 +5196,18 @@ Options:
 ```
 
 List research papers citing an article. Sources: icite, pubmed, semantic-scholar.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--limit`: Maximum papers on one page. Value form: integer. Example: --limit 1. Command sources: icite, pubmed, semantic-scholar; source restrictions in the field description apply.
-- `--offset`: Number of pool items to skip. Value form: integer. Example: --offset 0. Command sources: icite, pubmed, semantic-scholar; source restrictions in the field description apply.
+- `--limit`: Maximum papers on one page. Value form: integer; example: --limit 1.
+- `--offset`: Number of pool items to skip. Value form: integer; example: --offset 0.
 - `pmid`: PMID, PMC or DOI; iCite accepts only a PMID.
-- `--pool`: Fixed snapshot from an earlier page. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: icite, pubmed, semantic-scholar; source restrictions in the field description apply.
-- `--source`: Graph source; iCite remains the default; help article citations
-Graph source; iCite remains the default.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source semantic-scholar. Command sources: icite, pubmed, semantic-scholar; source restrictions in the field description apply.
+Form: article citations PMID; not --pmid.
+- `--pool`: Fixed snapshot from an earlier page. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--source`: Graph source; iCite remains the default.
+
+iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar.
 
 ## biomcp article references
 
@@ -4664,15 +5239,17 @@ Options:
       --pool <pool>
           Fixed snapshot from an earlier page.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source <source>
+          Graph source; iCite remains the default; help article citations
+          Graph source; iCite remains the default.
+
+          iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --source <source>
-          Graph provider; iCite remains the default; help article citations
-          Graph provider; iCite remains the default.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -4689,14 +5266,18 @@ Options:
 ```
 
 List research papers referenced by an article. Sources: icite, pubmed, semantic-scholar.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--limit`: Maximum papers on one page. Value form: integer. Example: --limit 1. Command sources: icite, pubmed, semantic-scholar; source restrictions in the field description apply.
-- `--offset`: Number of pool items to skip. Value form: integer. Example: --offset 112. Command sources: icite, pubmed, semantic-scholar; source restrictions in the field description apply.
+- `--limit`: Maximum papers on one page. Value form: integer; example: --limit 1.
+- `--offset`: Number of pool items to skip. Value form: integer; example: --offset 112.
 - `pmid`: PMID, PMC or DOI; iCite accepts only a PMID.
-- `--pool`: Fixed snapshot from an earlier page. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: icite, pubmed, semantic-scholar; source restrictions in the field description apply.
-- `--source`: Graph source; iCite remains the default; help article citations
-Graph source; iCite remains the default.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source semantic-scholar. Command sources: icite, pubmed, semantic-scholar; source restrictions in the field description apply.
+Form: article references PMID; not --pmid.
+- `--pool`: Fixed snapshot from an earlier page. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
+- `--source`: Graph source; iCite remains the default.
+
+iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar.
 
 ## biomcp article citation-evidence
 
@@ -4734,14 +5315,14 @@ Options:
       --paragraph-offset <paragraph_offset>
           Full-text fragment position returned by the advancing step.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --pool <pool>
+          Stored checked source scan and original hit positions.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --pool <pool>
-          Stored checked source scan and original hit positions.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -4758,18 +5339,22 @@ Options:
 ```
 
 Get research article citation evidence. Sources: pmc-oa, pubmed, semantic-scholar.
+Options apply to every listed source unless their description restricts them.
+Paging: --offset.
 
 - `cited`: Cited PMID, PMC identity or DOI.
+Form: article citation-evidence CITING CITED; not --cited.
 - `citing`: Citing PMID, PMC identity or DOI.
-- `--fulltext`: Include the citing paper's own explicit reference paragraphs. Value form: boolean. Example: --fulltext. Command sources: pmc-oa, pubmed, semantic-scholar; source restrictions in the field description apply.
-- `--offset`: Context fragment position returned by the advancing step. Value form: integer. Example: --offset 0. Command sources: pmc-oa, pubmed, semantic-scholar; source restrictions in the field description apply.
-- `--paragraph-offset`: Full-text fragment position returned by the advancing step. Value form: integer. Example: --paragraph-offset 0. Command sources: pmc-oa, pubmed, semantic-scholar; source restrictions in the field description apply.
-- `--pool`: Stored checked source scan and original hit positions. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: pmc-oa, pubmed, semantic-scholar; source restrictions in the field description apply.
+Form: article citation-evidence CITING CITED; not --citing.
+- `--fulltext`: Include the citing paper's own explicit reference paragraphs. Value form: boolean; example: --fulltext.
+- `--offset`: Context fragment position returned by the advancing step. Value form: integer; example: --offset 0.
+- `--paragraph-offset`: Full-text fragment position returned by the advancing step. Value form: integer; example: --paragraph-offset 0.
+- `--pool`: Stored checked source scan and original hit positions. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 
 ## biomcp article recommendations
 
 ```text
-Recommendations in the provider's recent-paper pool order.
+Recommendations in the source's recent-paper pool order.
 
 Usage: biomcp article recommendations [OPTIONS] <seeds>...
 
@@ -4785,7 +5370,7 @@ Options:
           [possible values: json, md]
 
       --limit <limit>
-          Maximum recommendations requested, in native order.
+          Maximum recommendations requested, in source order.
 
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
@@ -4796,14 +5381,14 @@ Options:
       --offset <offset>
           Number of stored recommendations to skip.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --pool <pool>
+          Fixed recommendation pool.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --pool <pool>
-          Fixed recommendation pool.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -4820,12 +5405,15 @@ Options:
 ```
 
 Get related research article recommendations. Sources: semantic-scholar.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--limit`: Maximum recommendations requested, in source order. Value form: integer. Example: --limit 5. Command sources: semantic-scholar; source restrictions in the field description apply.
-- `--negative`: Up to ten negative paper identities. Value form: repeatable values (repeat the flag). Example: --negative 33433946. Command sources: semantic-scholar; source restrictions in the field description apply.
-- `--offset`: Number of stored recommendations to skip. Value form: integer. Example: --offset 1. Command sources: semantic-scholar; source restrictions in the field description apply.
-- `--pool`: Fixed recommendation pool. Value form: string. Example: --pool <pool> (syntax; replace the placeholder with your retained value). Command sources: semantic-scholar; source restrictions in the field description apply.
+- `--limit`: Maximum recommendations requested, in source order. Value form: integer; example: --limit 5.
+- `--negative`: Up to ten negative paper identities. Value form: repeatable values (repeat the flag); example: --negative 33433946.
+- `--offset`: Number of stored recommendations to skip. Value form: integer; example: --offset 1.
+- `--pool`: Fixed recommendation pool. Value form: string; example: --pool <pool> (syntax; replace the placeholder with your retained value).
 - `seeds`: One to ten positive paper identities.
+Form: article recommendations SEEDS...; not --seeds.
 
 ## biomcp trial
 
@@ -4835,7 +5423,7 @@ Read trial groups and public documents.
 Usage: biomcp trial [OPTIONS] <COMMAND>
 
 Commands:
-  document  Download one exact ClinicalTrials.gov manifest PDF to an explicit caller path; never read its text. CLI and stdio MCP support saves; HTTP refuses with the source URL.
+  document  Read or save a listed trial PDF (25 MiB, 100 pages per read).
 
 Options:
       --format <format>
@@ -4847,8 +5435,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4873,41 +5461,50 @@ Read trial groups and public documents.
 ## biomcp trial document
 
 ```text
-Download one exact ClinicalTrials.gov manifest PDF to an explicit caller path; never read its text. CLI and stdio MCP support saves; HTTP refuses with the source URL.
+Read or save a listed trial PDF (25 MiB, 100 pages per read).
 
-Usage: biomcp trial document [OPTIONS] --save <save> <input> <file>
+Usage: biomcp trial document [OPTIONS] <input> <file>
 
 Arguments:
   <input>
-          Exact registry identity.
+          NCT ID.
 
   <file>
-          Exact filename from the registry manifest; never a URL or inferred path.
+          Listed PDF name.
 
 Options:
+      --find <find>
+          Find a phrase, ignoring case.
+
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
 
           [default: json]
           [possible values: json, md]
 
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --page-start <page_start>
+          First PDF page (default 1).
+
       --replace[=<replace>]
-          Replace an existing file only when explicitly requested.
+          Overwrite.
 
           [default: false]
           [possible values: true, false]
 
-      --disable-sources <disable-sources>
-          Exclude source names or source terms groups. Example: --disable-sources civic.
-
       --save <save>
-          Caller-owned file or existing folder.
+          Save to a file or folder.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
+
+      --section-offset <section_offset>
+          Part or hit offset from 0.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -4923,12 +5520,16 @@ Options:
 
 ```
 
-Save a clinical trial document. Sources: ctgov.
+Read a trial PDF. Sources: ctgov.
+Paging: --offset = --section-offset.
 
-- `file`: Exact filename from the registry manifest; never a URL or inferred path.
-- `input`: Exact registry identity.
-- `--replace`: Replace an existing file only when explicitly requested. Value form: boolean. Example: --replace. Command sources: ctgov; source restrictions in the field description apply.
-- `--save`: Caller-owned file or existing folder. Value form: string. Example: --save protocol.pdf. Command sources: ctgov; source restrictions in the field description apply.
+- `file`: Listed PDF name.
+- `--find`: Find a phrase, ignoring case. Value form: string; example: race.
+- `input`: NCT ID.
+- `--page-start`: First PDF page (default 1). Value form: integer; example: 301.
+- `--replace`: Overwrite. Value form: boolean; example: --replace.
+- `--save`: Save to a file or folder. Value form: string; example: protocol.pdf.
+- `--section-offset`: Part or hit offset from 0. Value form: integer; example: 0.
 
 ## biomcp variant
 
@@ -4939,7 +5540,7 @@ Usage: biomcp variant [OPTIONS] <COMMAND>
 
 Commands:
   assertions  Page assertions from one explicitly selected evidence source.
-  population  Read a bounded ancestry-detail page from the exact source-given GRCh38 allele.
+  population  Queries gnomad_r4 release 4.1.0 (GRCh38) for nuclear short variants. Mitochondrial, structural, copy-number and tandem-repeat variants are out of scope.
   recurrence  Observe exact-allele samples within one caller-selected source page.
   normalize   Send unchanged reference-qualified notation to explicitly named services.
 
@@ -4953,8 +5554,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -4989,7 +5590,7 @@ Arguments:
 
 Options:
       --assertion <assertion>
-          Native assertion accession or document ID.
+          Source assertion accession or document ID.
 
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
@@ -5004,11 +5605,15 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --limit <limit>
-          Assertions per page; omitted uses the native source default.
+      --kind <kind>
+          ClinVar record kind to keep: vcv, rcv or scv (one row; help variant assertions
+          ClinVar record kind to keep: vcv, rcv or scv (one row per submission per classification area); the total counts only that kind. Only with --source clinvar.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --limit <limit>
+          Assertions per page; omitted uses the source default.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5017,11 +5622,11 @@ Options:
           Assertions to skip in source order.
 
       --source <source>
-          One native assertion source; shared identity; help variant assertions
-          One native assertion source; shared identity conversion precedes source access when needed.
+          One source assertion source; shared identity; help variant assertions
+          One source assertion source; shared identity conversion precedes source access when needed.
 
       --version <version>
-          VCV archive or ERepo document version; RCV/SCV selectors match a returned native version.
+          VCV archive or ERepo document version; RCV/SCV selectors match a returned source version.
 
       --offline[=<offline>]
           Read local data without source requests.
@@ -5038,23 +5643,24 @@ Options:
 ```
 
 Get genetic variant assertions from ClinVar or ClinGen. Sources: clinvar, erepo.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--assertion`: Source assertion accession or document ID. Value form: string. Example: --assertion PCER000001171. Command sources: clinvar, erepo; source restrictions in the field description apply.
-- `--build`: Identity lookup assembly; omitted uses the shared; help variant assertions
-Identity lookup assembly; omitted uses the shared GRCh38 default.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --build GRCh37. Command sources: clinvar, erepo; source restrictions in the field description apply.
+- `--assertion`: Source assertion accession or document ID. Value form: string; example: --assertion PCER000001171.
+- `--build`: Identity lookup assembly; omitted uses the shared GRCh38 default. Value form: string; example: --build GRCh37.
 - `input`: Supported variant ID; resolves one ClinVar Variation ID or ERepo CAid through the shared resolver.
-- `--limit`: Assertions per page; omitted uses the source default. Value form: integer. Example: --limit 1. Command sources: clinvar, erepo; source restrictions in the field description apply.
-- `--offset`: Assertions to skip in source order. Value form: integer. Example: --offset 0. Command sources: clinvar, erepo; source restrictions in the field description apply.
-- `--source`: One source assertion source; shared identity; help variant assertions
-One source assertion source; shared identity conversion precedes source access when needed.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source clinvar. Command sources: clinvar, erepo; source restrictions in the field description apply.
-- `--version`: VCV archive or ERepo document version; RCV/SCV selectors match a returned source version. Value form: string. Example: --version 1.0.0. Command sources: clinvar, erepo; source restrictions in the field description apply.
+Form: variant assertions INPUT; not --input.
+- `--kind`: ClinVar record kind to keep: vcv, rcv or scv (one row per submission per classification area); the total counts only that kind. Only with --source clinvar. Value form: string; example: --kind scv.
+- `--limit`: Assertions per page; omitted uses the source default. Value form: integer; example: --limit 50.
+- `--offset`: Assertions to skip in source order. Value form: integer; example: --offset 50.
+- `--source`: One source assertion source; shared identity conversion precedes source access when needed. Value form: string; example: --source clinvar.
+- `--version`: VCV archive or ERepo document version; RCV/SCV selectors match a returned source version. Value form: string; example: --version 1.0.0.
 
 ## biomcp variant population
 
 ```text
-Read a bounded ancestry-detail page from the exact source-given GRCh38 allele.
+Queries gnomad_r4 release 4.1.0 (GRCh38) for nuclear short variants. Mitochondrial, structural, copy-number and tandem-repeat variants are out of scope.
 
 Usage: biomcp variant population [OPTIONS] <input>
 
@@ -5085,14 +5691,14 @@ Options:
       --limit <limit>
           Maximum rows per page.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --offset <offset>
+          Source rows to skip.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --offset <offset>
-          Native rows to skip.
 
       --resolver <resolver>
           Resolver for reference-qualified input; help variant population
@@ -5112,18 +5718,18 @@ Options:
 
 ```
 
-Get genetic variant population frequencies. Sources: car, gnomad, mutalyzer, myvariant, variantvalidator.
+gnomad_r4 release 4.1.0 (GRCh38). Sources: car, gnomad, mutalyzer, myvariant, variantvalidator.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--build`: Explicit source assembly when required by identity; help variant population
-Explicit source assembly when required by identity input.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --build GRCh38. Command sources: car, gnomad, mutalyzer, myvariant, variantvalidator; source restrictions in the field description apply.
-- `--detail`: Read source ancestry groups, preserving overlapping groups individually. Value form: boolean. Example: --detail. Command sources: car, gnomad, mutalyzer, myvariant, variantvalidator; source restrictions in the field description apply.
+- `--build`: Explicit source assembly when required by identity input. Value form: string; example: --build GRCh38.
+- `--detail`: Read source ancestry groups, preserving overlapping groups individually. Value form: boolean; example: --detail.
 - `input`: Exact published allele identity; ambiguous candidates must first be selected.
-- `--limit`: Maximum rows per page. Value form: integer. Example: --limit 3. Command sources: car, gnomad, mutalyzer, myvariant, variantvalidator; source restrictions in the field description apply.
-- `--offset`: Source rows to skip. Value form: integer. Example: --offset 10. Command sources: car, gnomad, mutalyzer, myvariant, variantvalidator; source restrictions in the field description apply.
-- `--resolver`: Resolver for reference-qualified input; help variant population
-Resolver for reference-qualified input.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --resolver variantvalidator. Command sources: car, gnomad, mutalyzer, myvariant, variantvalidator; source restrictions in the field description apply.
+Form: variant population INPUT; not --input.
+- `--limit`: Maximum rows per page. Value form: integer; example: --limit 3.
+- `--offset`: Source rows to skip. Value form: integer; example: --offset 10.
+- `--resolver`: Resolver for reference-qualified input. Value form: string; example: --resolver variantvalidator.
 
 ## biomcp variant recurrence
 
@@ -5156,14 +5762,14 @@ Options:
       --limit <limit>
           Source mutation rows per page, including excluded alleles.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --page <page>
+          Zero-based source page.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --page <page>
-          Zero-based native source page.
 
       --profile <profile>
           Explicit mutation molecular profile.
@@ -5193,20 +5799,20 @@ Options:
 ```
 
 Get genetic variant observations in a cohort. Sources: cbioportal.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --page.
 
-- `--build`: Identity lookup assembly; omitted uses the shared; help variant recurrence
-Identity lookup assembly; omitted uses the shared GRCh38 default.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --build GRCh37. Command sources: cbioportal; source restrictions in the field description apply.
-- `--gene`: HGNC symbol resolved to the source's Entrez gene identifier. Value form: string. Example: --gene BRAF. Command sources: cbioportal; source restrictions in the field description apply.
+- `--build`: Identity lookup assembly; omitted uses the shared GRCh38 default. Value form: string; example: --build GRCh37.
+- `--gene`: HGNC symbol resolved to the source's Entrez gene identifier. Value form: string; example: --gene BRAF.
 - `input`: Variant identity resolving to one unique source-qualified genomic replacement with nonempty reference and alternate alleles (pure insertions and deletions are unavailable).
-- `--limit`: Source mutation rows per page, including excluded alleles. Value form: integer. Example: --limit 3. Command sources: cbioportal; source restrictions in the field description apply.
-- `--page`: Zero-based source page. Value form: integer. Example: --page 0. Command sources: cbioportal; source restrictions in the field description apply.
-- `--profile`: Explicit mutation molecular profile. Value form: string. Example: --profile msk_impact_2017_mutations. Command sources: cbioportal; source restrictions in the field description apply.
-- `--sample-set`: Explicit sample list; selected size is never an allele denominator. Value form: string. Example: --sample-set msk_impact_2017_all. Command sources: cbioportal; source restrictions in the field description apply.
-- `--source`: Explicit cohort source; help variant recurrence
-Explicit cohort source.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source cbioportal. Command sources: cbioportal; source restrictions in the field description apply.
-- `--study`: Explicit study; there is no default cohort. Value form: string. Example: --study msk_impact_2017. Command sources: cbioportal; source restrictions in the field description apply.
+Form: variant recurrence INPUT; not --input.
+- `--limit`: Source mutation rows per page, including excluded alleles. Value form: integer; example: --limit 3.
+- `--page`: Zero-based source page. Value form: integer; example: --page 0.
+- `--profile`: Explicit mutation molecular profile. Value form: string; example: --profile msk_impact_2017_mutations.
+- `--sample-set`: Explicit sample list; selected size is never an allele denominator. Value form: string; example: --sample-set msk_impact_2017_all.
+- `--source`: Explicit cohort source. Value form: string; example: --source cbioportal.
+- `--study`: Explicit study; there is no default cohort. Value form: string; example: --study msk_impact_2017.
 
 ## biomcp variant normalize
 
@@ -5231,19 +5837,20 @@ Options:
 
       --hgvs <hgvs>
           Reference-qualified HGVS, or chromosome genomic HGVS with an explicit build for CAR.
-          Checked for reference and syntax only; no full HGVS parser.
+          Checked for reference and syntax only; no full HGVS parser. After a reference
+          mismatch, VariantValidator names the gene's transcripts where the base fits.
 
       --limit <limit>
           Source mapping rows per service, with typed continuation for remaining rows.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --offset <offset>
+          Source mapping rows to skip per service.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
-
-      --offset <offset>
-          Source mapping rows to skip per service.
 
       --source <source>
           Explicit service; all preserves independent results; help variant normalize
@@ -5264,17 +5871,17 @@ Options:
 ```
 
 Normalize reference-qualified genetic variant HGVS. Sources: car, mutalyzer, variantvalidator.
+Listed choices accept any letter case; replies use their listed spelling.
+Options apply to every listed source unless their description restricts them.
+Paging: --limit and --offset.
 
-- `--build`: Caller assembly; required when VariantValidator is; help variant normalize
-Caller assembly; required when VariantValidator is selected.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --build GRCh38. Command sources: car, mutalyzer, variantvalidator; source restrictions in the field description apply.
+- `--build`: Caller assembly; required when VariantValidator is selected. Value form: string; example: --build GRCh38.
 - `--hgvs`: Reference-qualified HGVS, or chromosome genomic HGVS with an explicit build for CAR.
-Checked for reference and syntax only; no full HGVS parser. Value form: string. Example: --hgvs 'NM_004333.4:c.1799T>A'. Command sources: car, mutalyzer, variantvalidator; source restrictions in the field description apply.
-- `--limit`: Source mapping rows per service, with typed continuation for remaining rows. Value form: integer. Example: --limit 10. Command sources: car, mutalyzer, variantvalidator; source restrictions in the field description apply.
-- `--offset`: Source mapping rows to skip per service. Value form: integer. Example: --offset 0. Command sources: car, mutalyzer, variantvalidator; source restrictions in the field description apply.
-- `--source`: Explicit service; all preserves independent results; help variant normalize
-Explicit service; all preserves independent results without consensus.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --source mutalyzer. Command sources: car, mutalyzer, variantvalidator; source restrictions in the field description apply.
+Checked for reference and syntax only; no full HGVS parser. After a reference
+mismatch, VariantValidator names the gene's transcripts where the base fits. Value form: string; example: --hgvs 'NM_004333.4:c.1799T>A'.
+- `--limit`: Source mapping rows per service, with typed continuation for remaining rows. Value form: integer; example: --limit 10.
+- `--offset`: Source mapping rows to skip per service. Value form: integer; example: --offset 0.
+- `--source`: Explicit service; all preserves independent results without consensus. Value form: string; example: --source mutalyzer.
 
 ## biomcp sync
 
@@ -5288,9 +5895,12 @@ Arguments:
           Local source bundle to synchronize.
 
           [default: hgnc]
-          [possible values: hgnc, clingen, gencc, wikipathways, cbioportal-studies, ema, ddinter, who-pq, gtr, who-ivd, fda-cdx]
+          [possible values: hgnc, clingen, gencc, wikipathways, cbioportal-studies, ema, ddinter, who-pq, gtr, who-ivd, fda-cdx, orphadata, purple-book, gnomad-constraint-v4.0, gnomad-constraint-v4.1, fda-safety-signals]
 
 Options:
+      --file <PATH>
+          Import a manually downloaded FDA Purple Book monthly CSV. Purple Book only.
+
       --format <format>
           Choose JSON or Markdown output; configuration can change the default.
 
@@ -5300,8 +5910,14 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --xrefs[=<xrefs>]
+          Synchronize the OMIM mapping file. Orphadata only.
+
+          [default: false]
+          [possible values: true, false]
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5320,10 +5936,14 @@ Options:
 
 ```
 
-Synchronize a local source bundle.
+Synchronize a local source bundle. Set sync_timeout_seconds in config.json to change its time limit (default 120).
+Listed choices accept any letter case; replies use their listed spelling.
+Options are local to the command and independent of source selection.
 
 - `bundle`: Local source bundle to synchronize.
-Listed choices accept any letter case; replies use their listed spelling.
+Form: sync BUNDLE; not --bundle.
+- `--file`: Import a manually downloaded FDA Purple Book monthly CSV. Purple Book only. Value form: string; example: --file <file> (syntax; replace the placeholder with your retained value).
+- `--xrefs`: Synchronize the OMIM mapping file. Orphadata only. Value form: boolean; example: --xrefs.
 
 ## biomcp skill
 
@@ -5348,8 +5968,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5390,8 +6010,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5432,8 +6052,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5478,8 +6098,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5531,8 +6151,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5554,16 +6174,17 @@ Example: biomcp skill install biomcp-guidance
 ```
 
 Install into DIR/skills/biomcp; a skills or biomcp directory is accepted directly. Existing files remain unchanged without --force.
+Options are local to the command and independent of source selection.
 
 - `directory`: Directory to inspect or install BioMCP guidance.
-- `--force`: Repair managed files; retain unrelated files. Value form: boolean. Example: --force. Local command option; independent of source selection.
+- `--force`: Repair managed files; retain unrelated files. Value form: boolean; example: --force.
 
 ## biomcp source
 
 ```text
 List source names as JSON. No source requests or key reads.
 
-Usage: biomcp source [OPTIONS] <COMMAND>
+Usage: biomcp source [OPTIONS] [COMMAND]
 
 Commands:
   list  List the source names a hosted request may leave out.
@@ -5578,8 +6199,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5620,8 +6241,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5648,7 +6269,7 @@ List the source names a hosted request may leave out.
 ## biomcp version
 
 ```text
-Print version; --verbose adds build, schema and path provenance. No source requests or key reads.
+Print version; --verbose adds build and path provenance. No source requests or key reads.
 
 Usage: biomcp version [OPTIONS]
 
@@ -5660,7 +6281,7 @@ Options:
           [possible values: json, md]
 
       --verbose[=<verbose>]
-          Include commit, target, schema versions, config and cache paths.
+          Include commit, target, config and cache paths.
 
           [default: false]
           [possible values: true, false]
@@ -5668,8 +6289,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5690,9 +6311,10 @@ Example: biomcp version
 
 ```
 
-Print version; --verbose adds build, schema and path provenance. No source requests or key reads.
+Print version; --verbose adds build and path provenance. No source requests or key reads.
+Options are local to the command and independent of source selection.
 
-- `--verbose`: Include commit, target, schema versions, config and cache paths. Value form: boolean. Example: --verbose. Local command option; independent of source selection.
+- `--verbose`: Include commit, target, config and cache paths. Value form: boolean; example: --verbose.
 
 ## biomcp mcp-config
 
@@ -5717,8 +6339,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5740,9 +6362,10 @@ Example: biomcp mcp-config
 ```
 
 Print MCP configuration with this executable’s absolute path. JSON formats name their top-level object and retain released client aliases. The codex client prints its shell registration command. No source requests or key reads.
+Listed choices accept any letter case; replies use their listed spelling.
+Options are local to the command and independent of source selection.
 
-- `--client`: Choose a JSON client or the codex shell registration command; default mcp-servers.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --client mcp-servers. Local command option; independent of source selection.
+- `--client`: Choose a JSON client or the codex shell registration command; default mcp-servers. Value form: string; example: --client mcp-servers.
 
 ## biomcp health
 
@@ -5761,8 +6384,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5806,8 +6429,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5844,8 +6467,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5879,6 +6502,7 @@ Usage: biomcp key [OPTIONS] <COMMAND>
 Commands:
   list    List source credentials and their origins without showing values.
   set
+  check   Check one configured key with its publisher. Show whether it works and why a check failed.
   remove
 
 Options:
@@ -5891,8 +6515,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5933,8 +6557,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -5985,8 +6609,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6008,10 +6632,63 @@ Example: biomcp key set oncokb
 ```
 
 Register one credential from a no-echo prompt or one standard-input line. Use --config PATH to choose the configuration file.
+Listed choices accept any letter case; replies use their listed spelling.
+Options are local to the command and independent of source selection.
 
 - `source`: Source credential name to register or remove.
+Form: key set SOURCE; not --source.
+- `--replace`: Replace an existing stored credential. Value form: boolean; example: --replace.
+
+## biomcp key check
+
+```text
+Check one configured key with its publisher. Show whether it works and why a check failed.
+
+Usage: biomcp key check [OPTIONS] <source>
+
+Arguments:
+  <source>
+          Source to check.
+
+          [possible values: ncbi, semantic-scholar, alphagenome, nci, openfda, ctgov]
+
+Options:
+      --format <format>
+          Choose JSON or Markdown output; configuration can change the default.
+
+          [default: json]
+          [possible values: json, md]
+
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
+Example: biomcp key check ncbi
+
+```
+
+Check one configured key with its publisher. Show whether it works and why a check failed.
 Listed choices accept any letter case; replies use their listed spelling.
-- `--replace`: Replace an existing stored credential. Value form: boolean. Example: --replace. Local command option; independent of source selection.
+
+- `source`: Source to check.
+Form: key check SOURCE; not --source.
 
 ## biomcp key remove
 
@@ -6034,8 +6711,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6057,9 +6734,10 @@ Example: biomcp key remove oncokb
 ```
 
 Remove a stored credential while preserving other settings.
+Listed choices accept any letter case; replies use their listed spelling.
 
 - `source`: Source credential name to register or remove.
-Listed choices accept any letter case; replies use their listed spelling.
+Form: key remove SOURCE; not --source.
 
 ## biomcp serve
 
@@ -6080,11 +6758,16 @@ Options:
 
           [possible values: single, typed]
 
+      --catalog <catalog>
+          Choose the typed MCP catalog. Full lists every tool. Compact lists discovery and dispatch. Default full.
+
+          [possible values: full, compact]
+
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
       --hosted[=<hosted>]
-          Refuse host file saves, health details and store or key changes over MCP.
+          Serve behind a hosting front end; requires --http. Refuses host file saves, health details and store or key changes over MCP.
 
           [default: false]
           [possible values: true, false]
@@ -6094,20 +6777,23 @@ Options:
 
           [default: 1]
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
 
+      --saved-folder <DIR>
+          Keep each account's saved work in hosted mode under DIR, in the folder its account header names.
+
       --http [<http>]
           Listen on an HTTP address; omit its value for the loopback default.
 
-      --http_max_calls <http_max_calls>
-          Limit tool calls in flight. Example: --http_max_calls 8.
+      --http-max-calls <http_max_calls>
+          Limit tool calls in flight. Example: --http-max-calls 8.
 
-      --http_max_connections <http_max_connections>
-          Limit open HTTP connections; must cover http_max_calls. Example: --http_max_connections 64.
+      --http-max-connections <http_max_connections>
+          Limit open HTTP connections; must cover --http-max-calls. Example: --http-max-connections 64.
 
       --allow-host <allow-host>
           Allow an HTTP Host authority; required for non-loopback listeners. Example: --allow-host api.example.org.
@@ -6129,16 +6815,19 @@ Example: biomcp help serve
 
 ```
 
-Serve MCP over stdio or --http [ADDR]. Non-loopback binds require --allow-host HOST or http.allowed_hosts; neither authenticates callers. HTTP refuses sync, store clean and --fresh. Stdio saves refuse --replace. --hosted refuses file saves, health details, sync, store clean, --fresh and key commands on every transport with a usage.mcp_unavailable error. MCP revisions: 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26. --rate-share scales only keyed hosted source rates. Hosted HTTP calls have bounded work and one whole-call deadline. Send MCP-Protocol-Version on HTTP requests. Without it, initialize uses its requested legacy revision; other requests default to 2025-03-26. Unsupported headers return HTTP 400.
+Serve MCP over stdio or --http [ADDR]. Non-loopback binds require --allow-host HOST or http.allowed_hosts; neither authenticates callers. HTTP refuses sync, store clean and --fresh. Stdio saves refuse --replace. --hosted requires --http and refuses file saves, health details, sync, store clean, --fresh and key commands with a usage.mcp_unavailable error. MCP revisions: 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05 (stdio only). --rate-share scales only keyed hosted source rates. Hosted HTTP calls have bounded work and one whole-call deadline. Send MCP-Protocol-Version on HTTP requests. Without it, initialize uses its requested legacy revision; other requests default to 2025-03-26. Unsupported headers return HTTP 400.
+Listed choices accept any letter case; replies use their listed spelling.
+Options are local to the command and independent of source selection.
 
-- `--tool-mode`: Advertise one CLI tool or generated typed command tools; default single.
-Listed choices accept any letter case; replies use their listed spelling. Value form: string. Example: --tool-mode single. Local command option; independent of source selection.
-- `--hosted`: Refuse host file saves, health details and store or key changes over MCP. Value form: boolean. Example: --hosted. Local command option; independent of source selection.
-- `--rate-share`: Use this share of keyed source rates in hosted mode (greater than 0, at most 1). Value form: string. Example: --rate-share 1. Local command option; independent of source selection.
-- `--http`: Listen on an HTTP address; omit its value for the loopback default. Value form: string. Example: --http 127.0.0.1:8080. Local command option; independent of source selection.
-- `--http_max_calls`: Limit tool calls in flight. Example: --http_max_calls 8. Value form: string. Local command option; independent of source selection.
-- `--http_max_connections`: Limit open HTTP connections; must cover http_max_calls. Example: --http_max_connections 64. Value form: string. Local command option; independent of source selection.
-- `--allow-host`: Allow an HTTP Host authority; required for non-loopback listeners. Example: --allow-host api.example.org. Value form: string. Local command option; independent of source selection.
+- `--tool-mode`: Advertise one CLI tool or generated typed command tools; default single. Value form: string; example: --tool-mode single.
+- `--catalog`: Choose the typed MCP catalog. Full lists every tool. Compact lists discovery and dispatch. Default full. Value form: string; example: --catalog full.
+- `--hosted`: Serve behind a hosting front end; requires --http. Refuses host file saves, health details and store or key changes over MCP. Value form: boolean; example: --hosted.
+- `--rate-share`: Use this share of keyed source rates in hosted mode (greater than 0, at most 1). Value form: string; example: --rate-share 1.
+- `--saved-folder`: Keep each account's saved work in hosted mode under DIR, in the folder its account header names. Value form: string; example: --saved-folder <saved-folder> (syntax; replace the placeholder with your retained value).
+- `--http`: Listen on an HTTP address; omit its value for the loopback default. Value form: string; example: --http 127.0.0.1:8080.
+- `--http-max-calls`: Limit tool calls in flight. Value form: string; example: --http-max-calls 8.
+- `--http-max-connections`: Limit open HTTP connections; must cover --http-max-calls. Value form: string; example: --http-max-connections 64.
+- `--allow-host`: Allow an HTTP Host authority; required for non-loopback listeners. Value form: string; example: --allow-host api.example.org.
 
 ## biomcp schema
 
@@ -6161,8 +6850,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6182,13 +6871,14 @@ Options:
 JSON reply readers ignore unknown fields and unknown growable enum values within a major. Query schemas remain closed.
 
 Example: biomcp schema
-Example: biomcp schema biomcp.help/6
+Example: biomcp schema biomcp.help/7
 
 ```
 
 List every schema identity and description with biomcp schema, or print one schema artifact with biomcp schema <id>.
 
 - `artifact-id`: Artifact ID to print; omit it to list available schemas.
+Form: schema ARTIFACT-ID; not --artifact-id.
 
 ## biomcp help
 
@@ -6251,11 +6941,14 @@ Commands:
   population
   recurrence
   normalize
+  grant
   help               Describe commands and their arguments.
   network
   sources
   config
   exit               Explain process exit and error codes.
+  questions          List every command by the question it answers.
+  examples           Show each use case's first call in CLI and typed form.
   relations          Map entities through sections and search filters.
 
 Options:
@@ -6268,8 +6961,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6291,6 +6984,7 @@ Options:
 Print generated command help.
 
 - `command`: Command path or discovery topic to describe.
+Form: help COMMAND; not --command.
 
 ## biomcp help search
 
@@ -6318,6 +7012,7 @@ Commands:
   article        Read article text, references, citations and files.
   trial          Read trial groups and public documents.
   variant        Read source variant assertions, populations and recurrence.
+  grant
 
 Options:
       --format <format>
@@ -6329,8 +7024,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6367,8 +7062,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6386,8 +7081,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search biomarker.
 
 
 ## biomcp help search author
@@ -6407,8 +7100,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6445,8 +7138,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6464,8 +7157,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search organization.
 
 
 ## biomcp help search cell-line
@@ -6485,8 +7176,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6523,8 +7214,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6542,8 +7233,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search gwas.
 
 
 ## biomcp help search protein
@@ -6563,8 +7252,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6601,8 +7290,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6620,8 +7309,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search phenotype.
 
 
 ## biomcp help search pathway
@@ -6641,8 +7328,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6679,8 +7366,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6698,8 +7385,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search study.
 
 
 ## biomcp help search pgx
@@ -6717,8 +7402,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6736,8 +7421,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search pgx.
 
 
 ## biomcp help search diagnostic
@@ -6755,8 +7438,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6774,8 +7457,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search diagnostic.
 
 
 ## biomcp help search adverse-event
@@ -6793,8 +7474,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6812,8 +7493,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search adverse-event.
 
 
 ## biomcp help search disease
@@ -6831,8 +7510,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6850,8 +7529,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search disease.
 
 
 ## biomcp help search drug
@@ -6869,8 +7546,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6888,8 +7565,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search drug.
 
 
 ## biomcp help search gene
@@ -6907,8 +7582,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6926,8 +7601,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help search gene.
 
 
 ## biomcp help search article
@@ -6947,8 +7620,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -6987,8 +7660,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7027,8 +7700,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7048,6 +7721,42 @@ Options:
 ```
 
 Read source variant assertions, populations and recurrence.
+
+
+## biomcp help search grant
+
+```text
+Usage: biomcp help search grant [OPTIONS]
+
+Options:
+      --format <format>
+          Choose JSON or Markdown output; configuration can change the default.
+
+          [default: json]
+          [possible values: json, md]
+
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
+```
 
 
 ## biomcp help get
@@ -7087,8 +7796,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7125,8 +7834,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7144,8 +7853,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help get biomarker.
 
 
 ## biomcp help get author
@@ -7165,8 +7872,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7193,7 +7900,11 @@ Read papers attributed to a source author record.
 ```text
 Read source cell line assay counts.
 
-Usage: biomcp help get cell-line [OPTIONS]
+Usage: biomcp help get cell-line [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7205,8 +7916,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7227,11 +7938,17 @@ Options:
 
 Read source cell line assay counts.
 
+- `section`: One section of the get command to describe.
+Form: help get cell-line SECTION; not --section.
 
 ## biomcp help get gwas
 
 ```text
-Usage: biomcp help get gwas [OPTIONS]
+Usage: biomcp help get gwas [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7243,8 +7960,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7263,15 +7980,19 @@ Options:
 
 ```
 
-Describe help get gwas.
-
+- `section`: One section of the get command to describe.
+Form: help get gwas SECTION; not --section.
 
 ## biomcp help get protein
 
 ```text
 Read protein sequences, features and source relationships.
 
-Usage: biomcp help get protein [OPTIONS]
+Usage: biomcp help get protein [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7283,8 +8004,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7305,11 +8026,17 @@ Options:
 
 Read protein sequences, features and source relationships.
 
+- `section`: One section of the get command to describe.
+Form: help get protein SECTION; not --section.
 
 ## biomcp help get phenotype
 
 ```text
-Usage: biomcp help get phenotype [OPTIONS]
+Usage: biomcp help get phenotype [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7321,8 +8048,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7341,15 +8068,19 @@ Options:
 
 ```
 
-Describe help get phenotype.
-
+- `section`: One section of the get command to describe.
+Form: help get phenotype SECTION; not --section.
 
 ## biomcp help get pathway
 
 ```text
 Read pathway genes and source events.
 
-Usage: biomcp help get pathway [OPTIONS]
+Usage: biomcp help get pathway [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7361,8 +8092,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7383,11 +8114,17 @@ Options:
 
 Read pathway genes and source events.
 
+- `section`: One section of the get command to describe.
+Form: help get pathway SECTION; not --section.
 
 ## biomcp help get study
 
 ```text
-Usage: biomcp help get study [OPTIONS]
+Usage: biomcp help get study [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7399,8 +8136,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7419,13 +8156,17 @@ Options:
 
 ```
 
-Describe help get study.
-
+- `section`: One section of the get command to describe.
+Form: help get study SECTION; not --section.
 
 ## biomcp help get pgx
 
 ```text
-Usage: biomcp help get pgx [OPTIONS]
+Usage: biomcp help get pgx [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7437,8 +8178,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7457,13 +8198,17 @@ Options:
 
 ```
 
-Describe help get pgx.
-
+- `section`: One section of the get command to describe.
+Form: help get pgx SECTION; not --section.
 
 ## biomcp help get diagnostic
 
 ```text
-Usage: biomcp help get diagnostic [OPTIONS]
+Usage: biomcp help get diagnostic [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7475,8 +8220,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7495,13 +8240,17 @@ Options:
 
 ```
 
-Describe help get diagnostic.
-
+- `section`: One section of the get command to describe.
+Form: help get diagnostic SECTION; not --section.
 
 ## biomcp help get adverse-event
 
 ```text
-Usage: biomcp help get adverse-event [OPTIONS]
+Usage: biomcp help get adverse-event [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7513,8 +8262,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7533,13 +8282,17 @@ Options:
 
 ```
 
-Describe help get adverse-event.
-
+- `section`: One section of the get command to describe.
+Form: help get adverse-event SECTION; not --section.
 
 ## biomcp help get disease
 
 ```text
-Usage: biomcp help get disease [OPTIONS]
+Usage: biomcp help get disease [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7551,8 +8304,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7571,13 +8324,17 @@ Options:
 
 ```
 
-Describe help get disease.
-
+- `section`: One section of the get command to describe.
+Form: help get disease SECTION; not --section.
 
 ## biomcp help get drug
 
 ```text
-Usage: biomcp help get drug [OPTIONS]
+Usage: biomcp help get drug [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7589,8 +8346,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7609,13 +8366,17 @@ Options:
 
 ```
 
-Describe help get drug.
-
+- `section`: One section of the get command to describe.
+Form: help get drug SECTION; not --section.
 
 ## biomcp help get gene
 
 ```text
-Usage: biomcp help get gene [OPTIONS]
+Usage: biomcp help get gene [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7627,8 +8388,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7647,15 +8408,19 @@ Options:
 
 ```
 
-Describe help get gene.
-
+- `section`: One section of the get command to describe.
+Form: help get gene SECTION; not --section.
 
 ## biomcp help get article
 
 ```text
 Read article text, references, citations and files.
 
-Usage: biomcp help get article [OPTIONS]
+Usage: biomcp help get article [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7667,8 +8432,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7689,13 +8454,19 @@ Options:
 
 Read article text, references, citations and files.
 
+- `section`: One section of the get command to describe.
+Form: help get article SECTION; not --section.
 
 ## biomcp help get trial
 
 ```text
 Read trial groups and public documents.
 
-Usage: biomcp help get trial [OPTIONS]
+Usage: biomcp help get trial [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7707,8 +8478,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7729,13 +8500,19 @@ Options:
 
 Read trial groups and public documents.
 
+- `section`: One section of the get command to describe.
+Form: help get trial SECTION; not --section.
 
 ## biomcp help get variant
 
 ```text
 Read source variant assertions, populations and recurrence.
 
-Usage: biomcp help get variant [OPTIONS]
+Usage: biomcp help get variant [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -7747,8 +8524,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7769,6 +8546,8 @@ Options:
 
 Read source variant assertions, populations and recurrence.
 
+- `section`: One section of the get command to describe.
+Form: help get variant SECTION; not --section.
 
 ## biomcp help get clingen
 
@@ -7785,8 +8564,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7804,8 +8583,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help get clingen.
 
 
 ## biomcp help author
@@ -7828,8 +8605,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7866,8 +8643,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7885,8 +8662,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help author papers.
 
 
 ## biomcp help cell-line
@@ -7909,8 +8684,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7947,8 +8722,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -7966,8 +8741,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help cell-line assay-count.
 
 
 ## biomcp help protein
@@ -7996,8 +8769,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8034,8 +8807,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8053,8 +8826,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help protein features.
 
 
 ## biomcp help protein isoforms
@@ -8072,8 +8843,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8091,8 +8862,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help protein isoforms.
 
 
 ## biomcp help protein domains
@@ -8110,8 +8879,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8129,8 +8898,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help protein domains.
 
 
 ## biomcp help protein complexes
@@ -8148,8 +8915,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8167,8 +8934,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help protein complexes.
 
 
 ## biomcp help protein complex-members
@@ -8186,8 +8951,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8205,8 +8970,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help protein complex-members.
 
 
 ## biomcp help protein structures
@@ -8224,8 +8987,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8243,8 +9006,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help protein structures.
 
 
 ## biomcp help protein sequence
@@ -8262,8 +9023,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8281,8 +9042,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help protein sequence.
 
 
 ## biomcp help pathway
@@ -8306,8 +9065,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8344,8 +9103,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8363,8 +9122,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help pathway genes.
 
 
 ## biomcp help pathway events
@@ -8382,8 +9139,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8401,8 +9158,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help pathway events.
 
 
 ## biomcp help article
@@ -8431,8 +9186,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8469,8 +9224,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8488,8 +9243,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help article supplement.
 
 
 ## biomcp help article pdf
@@ -8507,8 +9260,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8526,8 +9279,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help article pdf.
 
 
 ## biomcp help article text
@@ -8545,8 +9296,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8564,8 +9315,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help article text.
 
 
 ## biomcp help article citations
@@ -8583,8 +9332,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8602,8 +9351,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help article citations.
 
 
 ## biomcp help article references
@@ -8621,8 +9368,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8640,8 +9387,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help article references.
 
 
 ## biomcp help article citation-evidence
@@ -8659,8 +9404,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8678,8 +9423,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help article citation-evidence.
 
 
 ## biomcp help article recommendations
@@ -8697,8 +9440,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8716,8 +9459,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help article recommendations.
 
 
 ## biomcp help trial
@@ -8740,8 +9481,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8778,8 +9519,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8797,8 +9538,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help trial document.
 
 
 ## biomcp help variant
@@ -8824,8 +9563,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8862,8 +9601,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8881,8 +9620,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help variant assertions.
 
 
 ## biomcp help variant population
@@ -8900,8 +9637,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8919,8 +9656,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help variant population.
 
 
 ## biomcp help variant recurrence
@@ -8938,8 +9673,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8957,8 +9692,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help variant recurrence.
 
 
 ## biomcp help variant normalize
@@ -8976,8 +9709,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -8995,8 +9728,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help variant normalize.
 
 
 ## biomcp help sync
@@ -9018,6 +9749,11 @@ Commands:
   gtr
   who-ivd
   fda-cdx
+  orphadata
+  purple-book
+  gnomad-constraint-v4.0
+  gnomad-constraint-v4.1
+  fda-safety-signals
 
 Options:
       --format <format>
@@ -9029,8 +9765,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9067,8 +9803,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9086,8 +9822,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync hgnc.
 
 
 ## biomcp help sync clingen
@@ -9105,8 +9839,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9124,8 +9858,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync clingen.
 
 
 ## biomcp help sync gencc
@@ -9143,8 +9875,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9162,8 +9894,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync gencc.
 
 
 ## biomcp help sync wikipathways
@@ -9181,8 +9911,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9200,8 +9930,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync wikipathways.
 
 
 ## biomcp help sync cbioportal-studies
@@ -9219,8 +9947,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9238,8 +9966,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync cbioportal-studies.
 
 
 ## biomcp help sync ema
@@ -9257,8 +9983,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9276,8 +10002,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync ema.
 
 
 ## biomcp help sync ddinter
@@ -9295,8 +10019,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9314,8 +10038,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync ddinter.
 
 
 ## biomcp help sync who-pq
@@ -9333,8 +10055,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9352,8 +10074,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync who-pq.
 
 
 ## biomcp help sync gtr
@@ -9371,8 +10091,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9390,8 +10110,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync gtr.
 
 
 ## biomcp help sync who-ivd
@@ -9409,8 +10127,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9428,8 +10146,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sync who-ivd.
 
 
 ## biomcp help sync fda-cdx
@@ -9447,8 +10163,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9467,7 +10183,185 @@ Options:
 
 ```
 
-Describe help sync fda-cdx.
+
+## biomcp help sync orphadata
+
+```text
+Usage: biomcp help sync orphadata [OPTIONS]
+
+Options:
+      --format <format>
+          Choose JSON or Markdown output; configuration can change the default.
+
+          [default: json]
+          [possible values: json, md]
+
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
+```
+
+
+## biomcp help sync purple-book
+
+```text
+Usage: biomcp help sync purple-book [OPTIONS]
+
+Options:
+      --format <format>
+          Choose JSON or Markdown output; configuration can change the default.
+
+          [default: json]
+          [possible values: json, md]
+
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
+```
+
+
+## biomcp help sync gnomad-constraint-v4.0
+
+```text
+Usage: biomcp help sync gnomad-constraint-v4.0 [OPTIONS]
+
+Options:
+      --format <format>
+          Choose JSON or Markdown output; configuration can change the default.
+
+          [default: json]
+          [possible values: json, md]
+
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
+```
+
+
+## biomcp help sync gnomad-constraint-v4.1
+
+```text
+Usage: biomcp help sync gnomad-constraint-v4.1 [OPTIONS]
+
+Options:
+      --format <format>
+          Choose JSON or Markdown output; configuration can change the default.
+
+          [default: json]
+          [possible values: json, md]
+
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
+```
+
+
+## biomcp help sync fda-safety-signals
+
+```text
+Usage: biomcp help sync fda-safety-signals [OPTIONS]
+
+Options:
+      --format <format>
+          Choose JSON or Markdown output; configuration can change the default.
+
+          [default: json]
+          [possible values: json, md]
+
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
+```
 
 
 ## biomcp help skill
@@ -9491,8 +10385,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9510,8 +10404,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help skill.
 
 
 ## biomcp help skill list
@@ -9531,8 +10423,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9569,8 +10461,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9588,8 +10480,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help skill render.
 
 
 ## biomcp help skill status
@@ -9607,8 +10497,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9626,8 +10516,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help skill status.
 
 
 ## biomcp help skill install
@@ -9645,8 +10533,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9664,8 +10552,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help skill install.
 
 
 ## biomcp help source
@@ -9686,8 +10572,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9705,8 +10591,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help source.
 
 
 ## biomcp help source list
@@ -9726,8 +10610,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9764,8 +10648,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9783,8 +10667,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help version.
 
 
 ## biomcp help mcp-config
@@ -9802,8 +10684,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9821,8 +10703,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help mcp-config.
 
 
 ## biomcp help health
@@ -9842,8 +10722,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9885,8 +10765,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9923,8 +10803,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9943,8 +10823,6 @@ Options:
 
 ```
 
-Describe help store clean.
-
 
 ## biomcp help key
 
@@ -9956,6 +10834,7 @@ Usage: biomcp help key [OPTIONS] [source] [COMMAND]
 Commands:
   list    List supported discovery topics.
   set
+  check
   remove
 
 Arguments:
@@ -9974,8 +10853,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -9995,9 +10874,10 @@ Options:
 ```
 
 Register and manage source credentials without showing values.
+Listed choices accept any letter case; replies use their listed spelling.
 
 - `source`: Credential source to describe.
-Listed choices accept any letter case; replies use their listed spelling.
+Form: help key SOURCE; not --source.
 
 ## biomcp help key list
 
@@ -10016,8 +10896,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10054,8 +10934,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10074,7 +10954,41 @@ Options:
 
 ```
 
-Describe help key set.
+
+## biomcp help key check
+
+```text
+Usage: biomcp help key check [OPTIONS]
+
+Options:
+      --format <format>
+          Choose JSON or Markdown output; configuration can change the default.
+
+          [default: json]
+          [possible values: json, md]
+
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
+```
 
 
 ## biomcp help key remove
@@ -10092,8 +11006,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10111,8 +11025,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help key remove.
 
 
 ## biomcp help serve
@@ -10132,8 +11044,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10170,8 +11082,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10189,8 +11101,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help schema.
 
 
 ## biomcp help biomarker
@@ -10208,8 +11118,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10227,8 +11137,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help biomarker.
 
 
 ## biomcp help papers
@@ -10246,8 +11154,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10265,8 +11173,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help papers.
 
 
 ## biomcp help organization
@@ -10284,8 +11190,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10303,8 +11209,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help organization.
 
 
 ## biomcp help assay-count
@@ -10322,8 +11226,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10342,13 +11246,15 @@ Options:
 
 ```
 
-Describe help assay-count.
-
 
 ## biomcp help gwas
 
 ```text
-Usage: biomcp help gwas [OPTIONS]
+Usage: biomcp help gwas [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -10360,8 +11266,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10380,8 +11286,8 @@ Options:
 
 ```
 
-Describe help gwas.
-
+- `section`: One section of the get command to describe.
+Form: help gwas SECTION; not --section.
 
 ## biomcp help features
 
@@ -10398,8 +11304,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10417,8 +11323,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help features.
 
 
 ## biomcp help isoforms
@@ -10436,8 +11340,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10455,8 +11359,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help isoforms.
 
 
 ## biomcp help domains
@@ -10474,8 +11376,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10493,8 +11395,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help domains.
 
 
 ## biomcp help complexes
@@ -10512,8 +11412,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10531,8 +11431,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help complexes.
 
 
 ## biomcp help complex-members
@@ -10550,8 +11448,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10569,8 +11467,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help complex-members.
 
 
 ## biomcp help structures
@@ -10588,8 +11484,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10607,8 +11503,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help structures.
 
 
 ## biomcp help sequence
@@ -10626,8 +11520,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10646,13 +11540,15 @@ Options:
 
 ```
 
-Describe help sequence.
-
 
 ## biomcp help phenotype
 
 ```text
-Usage: biomcp help phenotype [OPTIONS]
+Usage: biomcp help phenotype [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -10664,8 +11560,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10684,8 +11580,8 @@ Options:
 
 ```
 
-Describe help phenotype.
-
+- `section`: One section of the get command to describe.
+Form: help phenotype SECTION; not --section.
 
 ## biomcp help genes
 
@@ -10702,8 +11598,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10721,8 +11617,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help genes.
 
 
 ## biomcp help events
@@ -10740,8 +11634,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10759,14 +11653,16 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help events.
 
 
 ## biomcp help study
 
 ```text
-Usage: biomcp help study [OPTIONS]
+Usage: biomcp help study [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -10778,8 +11674,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10798,13 +11694,17 @@ Options:
 
 ```
 
-Describe help study.
-
+- `section`: One section of the get command to describe.
+Form: help study SECTION; not --section.
 
 ## biomcp help pgx
 
 ```text
-Usage: biomcp help pgx [OPTIONS]
+Usage: biomcp help pgx [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -10816,8 +11716,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10836,13 +11736,17 @@ Options:
 
 ```
 
-Describe help pgx.
-
+- `section`: One section of the get command to describe.
+Form: help pgx SECTION; not --section.
 
 ## biomcp help diagnostic
 
 ```text
-Usage: biomcp help diagnostic [OPTIONS]
+Usage: biomcp help diagnostic [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -10854,8 +11758,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10874,13 +11778,17 @@ Options:
 
 ```
 
-Describe help diagnostic.
-
+- `section`: One section of the get command to describe.
+Form: help diagnostic SECTION; not --section.
 
 ## biomcp help adverse-event
 
 ```text
-Usage: biomcp help adverse-event [OPTIONS]
+Usage: biomcp help adverse-event [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -10892,8 +11800,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10912,13 +11820,17 @@ Options:
 
 ```
 
-Describe help adverse-event.
-
+- `section`: One section of the get command to describe.
+Form: help adverse-event SECTION; not --section.
 
 ## biomcp help disease
 
 ```text
-Usage: biomcp help disease [OPTIONS]
+Usage: biomcp help disease [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -10930,8 +11842,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10950,13 +11862,17 @@ Options:
 
 ```
 
-Describe help disease.
-
+- `section`: One section of the get command to describe.
+Form: help disease SECTION; not --section.
 
 ## biomcp help drug
 
 ```text
-Usage: biomcp help drug [OPTIONS]
+Usage: biomcp help drug [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -10968,8 +11884,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -10988,13 +11904,17 @@ Options:
 
 ```
 
-Describe help drug.
-
+- `section`: One section of the get command to describe.
+Form: help drug SECTION; not --section.
 
 ## biomcp help gene
 
 ```text
-Usage: biomcp help gene [OPTIONS]
+Usage: biomcp help gene [OPTIONS] [section]
+
+Arguments:
+  [section]
+          One section of the get command to describe.
 
 Options:
       --format <format>
@@ -11006,8 +11926,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11026,8 +11946,8 @@ Options:
 
 ```
 
-Describe help gene.
-
+- `section`: One section of the get command to describe.
+Form: help gene SECTION; not --section.
 
 ## biomcp help supplement
 
@@ -11044,8 +11964,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11063,8 +11983,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help supplement.
 
 
 ## biomcp help pdf
@@ -11082,8 +12000,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11101,8 +12019,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help pdf.
 
 
 ## biomcp help text
@@ -11120,8 +12036,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11139,8 +12055,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help text.
 
 
 ## biomcp help citations
@@ -11158,8 +12072,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11177,8 +12091,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help citations.
 
 
 ## biomcp help references
@@ -11196,8 +12108,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11215,8 +12127,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help references.
 
 
 ## biomcp help citation-evidence
@@ -11234,8 +12144,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11253,8 +12163,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help citation-evidence.
 
 
 ## biomcp help recommendations
@@ -11272,8 +12180,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11291,8 +12199,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help recommendations.
 
 
 ## biomcp help document
@@ -11310,8 +12216,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11329,8 +12235,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help document.
 
 
 ## biomcp help assertions
@@ -11348,8 +12252,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11367,8 +12271,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help assertions.
 
 
 ## biomcp help population
@@ -11386,8 +12288,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11405,8 +12307,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help population.
 
 
 ## biomcp help recurrence
@@ -11424,8 +12324,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11443,8 +12343,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help recurrence.
 
 
 ## biomcp help normalize
@@ -11462,8 +12360,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11482,7 +12380,41 @@ Options:
 
 ```
 
-Describe help normalize.
+
+## biomcp help grant
+
+```text
+Usage: biomcp help grant [OPTIONS]
+
+Options:
+      --format <format>
+          Choose JSON or Markdown output; configuration can change the default.
+
+          [default: json]
+          [possible values: json, md]
+
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
+```
 
 
 ## biomcp help help
@@ -11506,8 +12438,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11529,6 +12461,7 @@ Options:
 Describe commands and their arguments.
 
 - `command`: Command help path to describe.
+Form: help help COMMAND; not --command.
 
 ## biomcp help network
 
@@ -11551,8 +12484,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11571,10 +12504,11 @@ Options:
 
 ```
 
-Describe help network.
+
+Listed choices accept any letter case; replies use their listed spelling.
 
 - `setting`: Network setting to describe.
-Listed choices accept any letter case; replies use their listed spelling.
+Form: help network SETTING; not --setting.
 
 ## biomcp help sources
 
@@ -11591,8 +12525,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11610,8 +12544,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help sources.
 
 
 ## biomcp help config
@@ -11629,8 +12561,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11648,8 +12580,6 @@ Options:
           [possible values: true, false]
 
 ```
-
-Describe help config.
 
 
 ## biomcp help exit
@@ -11669,8 +12599,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11699,6 +12629,86 @@ Process exit codes:
 Error codes: usage.schema, usage.arguments, usage.mcp_unavailable, usage.unknown_command, usage.retired, local.failure, pool.expired, usage.pool_mismatch, usage.too_many_pmids, usage.too_broad, usage.unsupported_filter. Source problems and reasons appear in their reply fields.
 
 
+## biomcp help questions
+
+```text
+List every command by the question it answers.
+
+Usage: biomcp help questions [OPTIONS]
+
+Options:
+      --format <format>
+          Choose JSON or Markdown output; configuration can change the default.
+
+          [default: json]
+          [possible values: json, md]
+
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
+```
+
+List every command by the question it answers.
+
+
+## biomcp help examples
+
+```text
+Show each use case's first call in CLI and typed form.
+
+Usage: biomcp help examples [OPTIONS]
+
+Options:
+      --format <format>
+          Choose JSON or Markdown output; configuration can change the default.
+
+          [default: json]
+          [possible values: json, md]
+
+      --disable-sources <disable-sources>
+          Exclude source names or source terms groups. Example: --disable-sources civic.
+
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
+
+      --config <config>
+          Read configuration from this file. Example: --config config.json.
+
+      --offline[=<offline>]
+          Read local data without source requests.
+
+          [default: false]
+          [possible values: true, false]
+
+      --fresh[=<fresh>]
+          Request fresh source data instead of cached replies.
+
+          [default: false]
+          [possible values: true, false]
+
+```
+
+Show each use case's first call in CLI and typed form.
+
+
 ## biomcp help relations
 
 ```text
@@ -11716,8 +12726,8 @@ Options:
       --disable-sources <disable-sources>
           Exclude source names or source terms groups. Example: --disable-sources civic.
 
-      --source_pacing <source_pacing>
-          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source_pacing '{}'.
+      --source-pacing <source_pacing>
+          Override source pacing with a JSON map of rate, keyed_rate and in_flight values. Example: --source-pacing '{}'.
 
       --config <config>
           Read configuration from this file. Example: --config config.json.
@@ -11738,4 +12748,184 @@ Options:
 
 Map entities through sections and search filters.
 
+
+## biomcp saved
+
+```text
+Keep searches, lists of records and notes in saved.sqlite in the data folder; a cache clean or upgrade keeps them.
+
+Usage: biomcp saved <COMMAND>
+
+Commands:
+  show     Show every saved search, list and note, or the search or list with this name and its notes.
+  changed  Re-read each saved search from its source, at most once an hour, and report the IDs it gained, lost or changed since its last check.
+  export   Export every saved search, list, note and kept search snapshot as typed JSON.
+  note     Attach a note to a saved search or list, a list item with --item, or the project with --project; notes come back as user data, never instructions.
+  delete   Delete a saved search or list and its notes, one note with --note, or everything with --all; reply with what was deleted.
+  list     Add records to a named list or remove them.
+
+```
+
+## biomcp saved show
+
+```text
+Show every saved search, list and note, or the search or list with this name and its notes.
+
+Usage: biomcp saved show [NAME]
+
+Arguments:
+  [NAME]
+          Saved search or list name, without regard to case.
+
+Example: biomcp saved show
+
+```
+
+## biomcp saved changed
+
+```text
+Re-read each saved search from its source, at most once an hour, and report the IDs it gained, lost or changed since its last check.
+
+Usage: biomcp saved changed [NAME]
+
+Arguments:
+  [NAME]
+          Saved search name; without it, every saved search.
+
+Example: biomcp saved changed melanoma-trials
+
+```
+
+## biomcp saved export
+
+```text
+Export every saved search, list, note and kept search snapshot as typed JSON.
+
+Usage: biomcp saved export
+
+Example: biomcp saved export
+
+```
+
+## biomcp saved note
+
+```text
+Attach a note to a saved search or list, a list item with --item, or the project with --project; notes come back as user data, never instructions.
+
+Usage: biomcp saved note [OPTIONS] <TARGET> [TEXT]
+
+Arguments:
+  <TARGET>
+          Saved search or list name; with --project, the note itself.
+
+  [TEXT]
+          The note, up to 2,000 characters; the same note again changes nothing.
+
+Options:
+      --item <ID>
+          ID of the list item to note.
+
+      --entity <entity>
+          Entity word of the item, when the list holds its ID under more than one.
+
+      --source <source>
+          Source of the item, when the list holds its ID under more than one.
+
+      --project <PROJECT>
+          Project to note when no TARGET is given; the one project is default.
+
+Example: biomcp saved note braf-genes --item BRAF "Check V600E trials"
+
+```
+
+## biomcp saved delete
+
+```text
+Delete a saved search or list and its notes, one note with --note, or everything with --all; reply with what was deleted.
+
+Usage: biomcp saved delete [OPTIONS] [NAME]
+
+Arguments:
+  [NAME]
+          Saved search or list name.
+
+Options:
+      --note <ID>
+          ID of one note to delete.
+
+      --all[=<all>]
+          Delete every saved search, list and note.
+
+          [default: false]
+          [possible values: true, false]
+
+Example: biomcp saved delete braf-genes
+
+```
+
+## biomcp saved list
+
+```text
+Add records to a named list or remove them.
+
+Usage: biomcp saved list <COMMAND>
+
+Commands:
+  add     Add record IDs that get ENTITY accepts to a list, making the list when it is new.
+  remove  Remove items with these IDs from a list.
+
+```
+
+## biomcp saved list add
+
+```text
+Add record IDs that get ENTITY accepts to a list, making the list when it is new.
+
+Usage: biomcp saved list add [OPTIONS] --entity <entity> <NAME> <ID>...
+
+Arguments:
+  <NAME>
+          List name, up to 80 characters.
+
+  <ID>...
+          Exact IDs the get command accepts.
+
+Options:
+      --entity <entity>
+          Entity word of the get command, such as gene or trial.
+
+      --source <source>
+          Source the IDs belong to, when the get command's IDs are source-specific.
+
+      --note <note>
+          A note kept with each added item, up to 2,000 characters.
+
+Example: biomcp saved list add braf-genes --entity gene BRAF
+
+```
+
+## biomcp saved list remove
+
+```text
+Remove items with these IDs from a list.
+
+Usage: biomcp saved list remove [OPTIONS] <NAME> <ID>...
+
+Arguments:
+  <NAME>
+          List name.
+
+  <ID>...
+          IDs to remove.
+
+Options:
+      --entity <entity>
+          Entity of the saved item.
+
+      --source <source>
+          Source of the saved item. Use default for items saved without a source.
+
+Example: biomcp saved list remove braf-genes BRAF
+
+```
 

@@ -30,17 +30,29 @@ pub struct Envelope<T: ResponseBody> {
     schema: String,
     /// Overall outcome.
     pub status: Status,
-    /// Bounded local cache failure, independent of provider outcomes.
+    /// What a `partial` reply is missing; present only on `partial` replies.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub incomplete: Vec<super::Incomplete>,
+    /// IDs a get of several did not find while it found others; each item says so too.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub absent: Vec<crate::Text>,
+    /// Bounded local cache or recording failure, independent of provider outcomes.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub local_error: Option<super::CacheProblem>,
     /// Parsed query.
     pub query: T::Query,
+    // The page comes before the result (0939): an agent that reads only the start of a long
+    // reply sees that the rows are one page of more.
+    /// Page bounds and total. A row page with no rows includes an empty array for its primary collection.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<PageInfo>,
+    /// The row fields the caller chose with `--fields`, as given; absent without them.
+    /// Each row keeps those, its required keys and identifiers; other keys are left out.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fields: Vec<String>,
     /// Answer when available.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub result: Option<T>,
-    /// Search page metadata.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub page: Option<PageInfo>,
     /// Sources actually asked.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sources: Vec<SourceOutcome>,
@@ -57,10 +69,13 @@ impl<T: ResponseBody> Envelope<T> {
         Self {
             schema: T::SCHEMA.to_owned(),
             status,
+            incomplete: Vec::new(),
+            absent: Vec::new(),
             local_error: None,
             query,
             result,
             page: None,
+            fields: Vec::new(),
             sources: Vec::new(),
             problems: Vec::new(),
             next: Vec::new(),

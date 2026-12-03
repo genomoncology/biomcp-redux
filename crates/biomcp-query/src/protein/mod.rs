@@ -64,3 +64,32 @@ fn reply_problem(
         }],
     );
 }
+
+fn merge_notice(
+    asked: &biodata::UniProtIsoform,
+    primary: &biodata::UniProtIsoform,
+) -> Option<String> {
+    (asked != primary)
+        .then(|| format!("UniProt redirected secondary accession {asked} to {primary}."))
+}
+
+fn scope_message(
+    scope: biomcp_adapters::uniprot::Scope,
+) -> (biomcp_types::ErrorMessage, &'static str) {
+    use biomcp_adapters::uniprot::Scope;
+    use biomcp_types::ErrorMessage;
+    match scope {
+        Scope::NonHuman => (ErrorMessage::ProteinNonHuman, "is non-human"),
+        Scope::Unreviewed => (ErrorMessage::ProteinAccessionUnreviewed, "is unreviewed"),
+        Scope::Deleted => (ErrorMessage::ProteinDeleted, "was deleted"),
+    }
+}
+
+fn refuse(out: &mut Outcome, argument: &str, message: biomcp_types::ErrorMessage) {
+    use biomcp_types::{ReplyData, UsageArguments, UsageError};
+    out.body = ReplyData::Usage(UsageError::Arguments(UsageArguments {
+        argument: Some(argument.into()),
+        message: Some(message),
+        ..Default::default()
+    }));
+}

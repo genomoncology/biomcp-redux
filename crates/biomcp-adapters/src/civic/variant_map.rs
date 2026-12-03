@@ -1,14 +1,14 @@
 pub(super) use super::variant_subject::{member, record, subject};
 use super::{
     variant::{bounds, failure},
-    variant_claims, variant_raw as raw,
+    variant_claim_page::{claim_pages, claims},
+    variant_raw as raw,
 };
 use crate::{Mapped, mapped::Problems, raw::Field};
-use biodata::{Text, VariantRef};
 use biomcp_fetch::RequestError;
 use biomcp_types::{
-    CivicClaimKind, CivicClaimPage, CivicMember, CivicMembership, CivicProfile, CivicStatement,
-    Reason, Source, SourceRecord, VariantCivic, VariantGet,
+    CivicMember, CivicMembership, CivicProfile, Reason, Source, SourceRecord, VariantCivic,
+    VariantGet,
 };
 
 pub(super) fn identity(value: Option<Field<u64>>, field: &str, cx: &mut Problems) -> Option<u64> {
@@ -18,10 +18,45 @@ pub(super) fn identity(value: Option<Field<u64>>, field: &str, cx: &mut Problems
         Some(if raw::id(value) { Ok(value) } else { Err(()) }),
     )
 }
+pub(super) fn empty() -> Mapped<VariantCivic> {
+    Mapped {
+        refusals: crate::Refusal::None,
+        value: VariantCivic {
+            total: 0,
+            profiles: Box::default(),
+            allele_profiles: Box::default(),
+            page: bounds(0, 0, 0),
+            next: None,
+            near: Box::default(),
+            near_total: 0,
+        },
+        problems: Vec::new(),
+    }
+}
+/// An empty page offering the profiles whose names start with the input, out of `total`; a name
+/// that makes no valid get is reported as a problem, so every offered get runs (1252).
+pub(super) fn near(query: &VariantGet, names: &[Box<str>], total: u64) -> Mapped<VariantCivic> {
+    let mut mapped = empty();
+    mapped.value.near_total = total;
+    let mut cx = Problems {
+        source: Source::Civic,
+        record: None,
+        list: Vec::new(),
+    };
+    mapped.value.near = names
+        .iter()
+        .filter_map(|name| {
+            cx.optional("molecular_profile.name", Some(query.for_profile_name(name)))
+        })
+        .collect();
+    mapped.problems = cx.list;
+    mapped
+}
 pub(super) fn page(
     raw: raw::Connection<raw::Profile>,
     query: &VariantGet,
-    allele: &str,
+    allele: Option<&str>,
+    selected: Option<u64>,
 ) -> Result<Mapped<VariantCivic>, RequestError> {
     let consumed = raw.nodes.len();
     let mut cx = Problems {
@@ -40,7 +75,7 @@ pub(super) fn page(
         }
     }
     let page = bounds(
-        if query.civic_profile().is_some() {
+        if selected.is_some() {
             0
         } else {
             query.section_offset()
@@ -48,7 +83,7 @@ pub(super) fn page(
         profiles.len(),
         raw.total_count,
     );
-    let next = if query.civic_profile().is_none() && raw.page_info.has_next_page {
+    let next = if selected.is_none() && raw.page_info.has_next_page {
         Some(
             query.at_section_offset(
                 query
@@ -63,9 +98,13 @@ pub(super) fn page(
     Ok(Mapped {
         refusals,
         value: VariantCivic {
+            total: page.total,
             profiles: profiles.into(),
+            allele_profiles: Box::default(),
             page,
             next,
+            near: Box::default(),
+            near_total: 0,
         },
         problems: cx.list,
     })
@@ -73,7 +112,7 @@ pub(super) fn page(
 fn map(
     raw: raw::Profile,
     query: &VariantGet,
-    allele: &str,
+    allele: Option<&str>,
     cx: &mut Problems,
     refusals: &mut crate::Refusal,
 ) -> Result<Option<CivicProfile>, RequestError> {
@@ -112,26 +151,15 @@ fn map(
         cx,
     );
     context_bad |= cx.list.len() != before_subject;
-    let membership = membership(exact, context_bad, &record, cx);
-    let mut evidence_page = claim_page(
-        &raw.evidence_items,
-        query,
-        id,
-        CivicClaimKind::Evidence,
-        exact,
-    )?;
-    let mut assertion_page = claim_page(
-        &raw.assertions,
-        query,
-        id,
-        CivicClaimKind::Assertions,
-        exact,
-    )?;
+    let membership = membership(allele, exact, context_bad, &record, cx);
+    let attached = membership != CivicMembership::Candidate;
+    let (mut evidence_page, mut assertion_page) =
+        claim_pages(&raw.evidence_items, &raw.assertions, query, id, attached)?;
     let mut statements = Vec::new();
-    if exact {
+    if attached {
         let (claims, evidence_returned) = claims(
-            raw.evidence_items.nodes,
-            raw.assertions.nodes,
+            query.evidence_filter(),
+            (raw.evidence_items.nodes, raw.assertions.nodes),
             subject.as_ref(),
             context_bad,
             &record.id,
@@ -158,11 +186,15 @@ fn map(
     }))
 }
 fn membership(
+    allele: Option<&str>,
     exact: bool,
     context_bad: bool,
     record: &SourceRecord,
     cx: &mut Problems,
 ) -> CivicMembership {
+    if allele.is_none() {
+        return CivicMembership::Profile;
+    }
     if exact {
         return CivicMembership::Exact;
     }
@@ -172,38 +204,9 @@ fn membership(
     }
     CivicMembership::Candidate
 }
-fn claims(
-    evidence: Vec<raw::Evidence>,
-    assertions: Vec<raw::Assertion>,
-    subject: Option<&VariantRef>,
-    context_bad: bool,
-    record: &Text,
-    cx: &mut Problems,
-    refusals: &mut crate::Refusal,
-) -> (Vec<CivicStatement>, u32) {
-    let mut statements = Vec::new();
-    for row in evidence {
-        cx.record = Some(record.clone());
-        if let Some(row) = variant_claims::evidence(row, subject, context_bad, cx) {
-            statements.push(row.claim);
-        } else {
-            *refusals = crate::Refusal::Refused;
-        }
-    }
-    let evidence_returned = statements.len() as u32;
-    for row in assertions {
-        cx.record = Some(record.clone());
-        if let Some(row) = variant_claims::assertion(row, subject, context_bad, cx) {
-            statements.push(row.claim);
-        } else {
-            *refusals = crate::Refusal::Refused;
-        }
-    }
-    (statements, evidence_returned)
-}
 fn checked_members(
     raw: Box<[raw::Member]>,
-    allele: &str,
+    allele: Option<&str>,
     cx: &mut Problems,
     refusals: &mut crate::Refusal,
 ) -> (Vec<CivicMember>, bool) {
@@ -213,7 +216,7 @@ fn checked_members(
     for value in raw.into_vec() {
         cx.record = parent.clone();
         if let Some((member, caid)) = member(value, cx) {
-            exact |= caid.as_ref().is_some_and(|id| id.as_str() == allele);
+            exact |= caid.as_ref().is_some_and(|id| Some(id.as_str()) == allele);
             members.push(member);
         } else {
             *refusals = crate::Refusal::Refused;
@@ -221,27 +224,4 @@ fn checked_members(
     }
     cx.record = parent;
     (members, exact)
-}
-fn claim_page<T>(
-    raw: &raw::Connection<T>,
-    query: &VariantGet,
-    profile: u64,
-    kind: CivicClaimKind,
-    exact: bool,
-) -> Result<CivicClaimPage, RequestError> {
-    let next =
-        if exact && (raw.page_info.has_next_page || raw.nodes.is_empty() && raw.total_count > 0) {
-            Some(
-                query
-                    .with_civic_page(profile, kind, raw.page_info.end_cursor.clone())
-                    .map_err(|_| failure(Reason::BadReply))?,
-            )
-        } else {
-            None
-        };
-    Ok(CivicClaimPage {
-        returned: if exact { raw.nodes.len() as u32 } else { 0 },
-        total: raw.total_count,
-        next,
-    })
 }

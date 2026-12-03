@@ -5,14 +5,17 @@
   "title": "DrugSection",
   "type": "string",
   "x-enum-descriptions": [
-    " All native identity cross-references and product links, mechanically paged.",
+    " Paged identity cross-references and product links. MyChem includes ChEMBL ATC codes.",
     " Native target and mechanism relations.",
     " Native indication wording.",
     " Native CIViC therapy evidence and profile context.",
-    " One exact native label heading.",
+    " Exact label heading, application numbers and recent major changes.",
     " Native application and product history rows.",
+    " First Drugs@FDA label PDF version with a --find match in --label-section.",
     " Source-scoped regulator events.",
-    " Native DDInter partner rows and levels; five rows per default page, with explicit section limits preserved."
+    " DDInter partners and levels (default five per page). `levels` counts pairs across all pages. For management and mechanism text, follow `next` to the openFDA drug_interactions label field.",
+    " One row per market (Drugs@FDA, EMA, WHO prequalification). Use --source for one market.",
+    " eEML listings: core or complementary, section, indication, date added, therapeutic alternatives and Expert Committee text (default five per page)."
   ],
   "x-extensible-enum": [
     "xrefs",
@@ -21,7 +24,10 @@
     "civic",
     "label",
     "approvals",
+    "label-history",
     "regulatory",
-    "interactions"
+    "interactions",
+    "markets",
+    "essential-medicines"
   ]
 }

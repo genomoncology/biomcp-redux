@@ -1,5 +1,6 @@
 use super::gene::{QueryInvalid, present};
-use crate::{NctId, Text, TrialSource};
+use crate::{NctId, Text, TrialSection, TrialSource};
+use biodata::TrialSiteStatus;
 use serde::{Deserialize, Serialize};
 /// Retrieve exact trial cards in input order; request bounded intact source sections with independent continuations.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -11,7 +12,7 @@ pub struct TrialGet(Fields);
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct Fields {
-    /// One to twenty exact NCT identifiers, in caller order.
+    /// 1–20 NCT IDs in caller order.
     #[cfg_attr(feature="schema", schemars(length(min=1,max=20), extend("x-positional"=0)))]
     input: Box<[NctId]>,
     #[doc = " Optional intact source sections. Default cards only; diseases and summary require NCI. \
@@ -19,14 +20,14 @@ struct Fields {
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     #[cfg_attr(feature="schema", schemars(extend("x-trailing-section"=true)))]
     section: Box<[TrialSection]>,
-    /// Whole-record count per source collection page; text fragments follow the text budget.
+    /// Up to 200 records per page. Sections other than locations also have byte limits.
     #[serde(default = "default_limit")]
-    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 50)))]
+    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 200)))]
     limit: u32,
-    /// Character offset for ClinicalTrials.gov eligibility or NCI summary; whole-record offset for other collections.
+    /// Skip characters in eligibility or NCI summary, records elsewhere.
     #[serde(default)]
     offset: u32,
-    /// Checked stored source record, supplied by a continuation.
+    /// Stored record from a continuation.
     #[serde(
         default,
         deserialize_with = "present",
@@ -34,7 +35,47 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     pool: Option<Text>,
-    /// Explicit provider; defaults to ClinicalTrials.gov and never falls back.
+    /// Latitude in degrees. With --lon, sort locations by straight-line miles and default to that section.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
+    lat: Option<Text>,
+    /// Longitude in degrees.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
+    lon: Option<Text>,
+    /// Registry state label, ignoring ASCII case.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
+    state: Option<Text>,
+    /// Site status, such as RECRUITING.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "TrialSiteStatus"))]
+    status: Option<TrialSiteStatus>,
+    /// Positive radius in mi or km. Needs --lat and --lon.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
+    distance: Option<Text>,
+    /// Defaults to ClinicalTrials.gov. No fallback.
     #[serde(default, skip_serializing_if = "TrialSource::is_default")]
     source: TrialSource,
 }
@@ -44,7 +85,12 @@ fn default_limit() -> u32 {
 crate::query::validation::checked_query!(TrialGet, Fields);
 impl TryFrom<Fields> for TrialGet {
     type Error = QueryInvalid;
-    fn try_from(v: Fields) -> Result<Self, Self::Error> {
+    fn try_from(mut v: Fields) -> Result<Self, Self::Error> {
+        if v.section.is_empty()
+            && (v.site_filter().is_some() || (v.lat.is_some() && v.lon.is_some()))
+        {
+            v.section = Box::new([TrialSection::Locations]);
+        }
         if v.source == TrialSource::Ctgov
             && v.section
                 .iter()
@@ -55,7 +101,7 @@ impl TryFrom<Fields> for TrialGet {
         if !(1..=20).contains(&v.input.len()) {
             return Err(QueryInvalid::new(&["input"]));
         }
-        if !(1..=50).contains(&v.limit) {
+        if !(1..=200).contains(&v.limit) {
             return Err(QueryInvalid::new(&["limit"]));
         }
         if (v.pool.is_some() || v.offset != 0)
@@ -65,11 +111,51 @@ impl TryFrom<Fields> for TrialGet {
         {
             return Err(QueryInvalid::new(&["pool", "offset", "input", "section"]));
         }
-        if v.offset != 0 && v.pool.is_none() {
-            return Err(QueryInvalid::new(&["offset", "pool"])
-                .with_message(crate::ErrorMessage::TrialSectionPool));
-        }
+        v.validate_locations()?;
         Ok(Self(v))
+    }
+}
+impl Fields {
+    fn site_filter(&self) -> Option<&'static str> {
+        if self.state.is_some() {
+            Some("state")
+        } else if self.status.is_some() {
+            Some("status")
+        } else {
+            self.distance.as_ref().map(|_| "distance")
+        }
+    }
+
+    fn validate_locations(&self) -> Result<(), QueryInvalid> {
+        let locations = self
+            .section
+            .iter()
+            .any(|s| matches!(s, TrialSection::Locations | TrialSection::All));
+        if let Some(option) = self.site_filter() {
+            if self.source != TrialSource::Ctgov {
+                return Err(QueryInvalid::new(&[option, "source"]));
+            }
+            if !locations {
+                return Err(QueryInvalid::new(&[option, "section"]));
+            }
+        }
+        match (&self.lat, &self.lon) {
+            (None, None) if self.distance.is_none() => {}
+            (Some(lat), Some(lon)) => {
+                super::trial::point(lat, lon)?;
+                if !locations {
+                    return Err(QueryInvalid::new(&["lat", "lon", "section"]));
+                }
+            }
+            _ if self.distance.is_some() => {
+                return Err(QueryInvalid::new(&["lat", "lon", "distance"]));
+            }
+            _ => return Err(QueryInvalid::new(&["lat", "lon"])),
+        }
+        if let Some(distance) = &self.distance {
+            super::trial::validation::radius_miles(distance)?;
+        }
+        Ok(())
     }
 }
 impl TrialGet {
@@ -103,6 +189,26 @@ impl TrialGet {
     pub fn pool(&self) -> Option<&Text> {
         self.0.pool.as_ref()
     }
+    /// Checked point in degrees that site distances are measured from.
+    pub fn point(&self) -> Option<(f64, f64)> {
+        super::trial::point(self.0.lat.as_ref()?, self.0.lon.as_ref()?).ok()
+    }
+    /// Filter sites by registry state label.
+    pub fn site_state(&self) -> Option<&str> {
+        self.0.state.as_ref().map(Text::as_str)
+    }
+    /// Filter sites by their registry recruitment status.
+    pub fn site_status(&self) -> Option<TrialSiteStatus> {
+        self.0.status
+    }
+    /// Maximum straight-line distance in miles from the checked point.
+    pub fn site_radius_miles(&self) -> Option<f64> {
+        super::trial::validation::radius_miles(self.0.distance.as_ref()?).ok()
+    }
+    /// Whether any location filter was supplied.
+    pub fn filters_sites(&self) -> bool {
+        self.0.site_filter().is_some()
+    }
     /// One card or section request, used by typed next steps.
     pub fn single(input: NctId, section: Option<TrialSection>, limit: u32) -> Self {
         Self(Fields {
@@ -111,16 +217,36 @@ impl TrialGet {
             limit,
             offset: 0,
             pool: None,
+            lat: None,
+            lon: None,
+            state: None,
+            status: None,
+            distance: None,
             source: TrialSource::Ctgov,
         })
     }
     /// Continue one immutable source record at a checked position.
     pub fn page(&self, input: NctId, section: TrialSection, pool: Text, offset: u32) -> Self {
         let mut next = Self::single(input, Some(section), self.limit());
+        if section == TrialSection::Locations {
+            next.0.lat = self.0.lat.clone();
+            next.0.lon = self.0.lon.clone();
+            next.0.state = self.0.state.clone();
+            next.0.status = self.0.status;
+            next.0.distance = self.0.distance.clone();
+        }
         next.0.source = self.source();
         next.0.pool = Some(pool);
         next.0.offset = offset;
         next
+    }
+    /// The same request for a checked subset of its own inputs, such as unread batch items.
+    pub fn with_input(&self, input: Vec<NctId>) -> Self {
+        let mut q = self.clone();
+        if !input.is_empty() && input.iter().all(|id| self.0.input.contains(id)) {
+            q.0.input = input.into();
+        }
+        q
     }
     /// Initial request without continuation state.
     pub fn identity(&self) -> Self {
@@ -128,56 +254,5 @@ impl TrialGet {
         q.0.pool = None;
         q.0.offset = 0;
         q
-    }
-}
-biodata::wire_enum! {
-    described
-    /// Available source protocol sections.
-    TrialSection {
-        /// Intact criteria and structured age/sex fields.
-        Eligibility => "eligibility",
-        /// Primary, secondary and other outcome records.
-        Outcomes => "outcomes",
-        /// Posted outcome values, analyses and adverse-event tables (ClinicalTrials.gov).
-        Results => "results",
-        /// Arms and interventions with original relationships.
-        Arms => "arms",
-        /// Whole source sites with their attached contacts.
-        Locations => "locations",
-        /// Central contacts and overall officials in their original roles.
-        Contacts => "contacts",
-        /// Registry publication identities and native reference types.
-        References => "references",
-        /// Posted document metadata and source URLs.
-        Documents => "documents",
-        /// Every implemented trial section, each with independent continuations.
-        All => "all",
-        /// Native NCI disease concepts, including source enrichment metadata.
-        Diseases => "diseases",
-        /// Complete NCI summary, paged by original character offsets.
-        Summary => "summary",
-    }
-}
-
-impl TrialSource {
-    /// Implemented protocol sections in source presentation order.
-    pub const fn sections(self) -> &'static [TrialSection] {
-        use TrialSection::{
-            Arms, Contacts, Diseases, Documents, Eligibility, Locations, Outcomes, References,
-            Results, Summary,
-        };
-        match self {
-            Self::Ctgov => &[
-                Eligibility,
-                Outcomes,
-                Arms,
-                Locations,
-                Contacts,
-                References,
-                Documents,
-                Results,
-            ],
-            Self::Nci => &[Eligibility, Outcomes, Arms, Diseases, Summary],
-        }
     }
 }

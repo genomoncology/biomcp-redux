@@ -11,12 +11,16 @@ pub use crate::ddinter::SPEC as DDINTER;
 pub use crate::drugsfda::SPEC as DRUGSFDA;
 /// Canonical EMA source declaration.
 pub use crate::ema::SPEC as EMA;
+/// Canonical FDA_DSC source declaration.
+pub use crate::fda_dsc::SPEC as FDA_DSC;
 /// Canonical MYCHEM source declaration.
 pub use crate::mychem::SPEC as MYCHEM;
 /// Canonical OPENFDA_LABEL source declaration.
 pub use crate::openfda_label::SPEC as OPENFDA_LABEL;
 /// Canonical OPENTARGETS source declaration.
 pub use crate::opentargets::SPEC as OPENTARGETS;
+/// Canonical WHO_EML source declaration.
+pub use crate::who_eml::SPEC as WHO_EML;
 pub(crate) const FDA_TERMS: Terms = Terms {
     name: "openFDA terms; original label rights retained",
     url: "https://open.fda.gov/terms/",

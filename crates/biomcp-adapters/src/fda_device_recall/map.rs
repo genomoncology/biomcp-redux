@@ -4,7 +4,7 @@ use crate::{
     raw::Field,
 };
 use biodata::Text;
-use biomcp_types::{DeviceRecallCard, DeviceRecallHeader, Problem, Source};
+use biomcp_types::{DeviceRecallCard, DeviceRecallHeader, DiagnosticCandidate, Problem, Source};
 const SOURCE: Source = Source::FdaDeviceRecall;
 fn list(
     value: Option<Field<Vec<Field<Text>>>>,
@@ -41,12 +41,11 @@ pub(super) fn mapped(row: raw::Record) -> Mapped<DeviceRecallCard> {
         push_problem(&mut problems, SOURCE, id.clone(), "event_date_initiated");
     }
     let mut text = |field, value| {
-        let admit = if matches!(field, "res_event_number" | "product_code" | "recall_status") {
-            crate::mapped::field_code_text
+        if matches!(field, "res_event_number" | "product_code" | "recall_status") {
+            crate::mapped::field_code_text(&mut problems, SOURCE, id.clone(), field, value)
         } else {
-            field_text
-        };
-        admit(&mut problems, SOURCE, id.clone(), field, value)
+            field_text(&mut problems, SOURCE, id.clone(), field, value)
+        }
     };
     let header = DeviceRecallHeader {
         recall_number: row.product_res_number,
@@ -65,14 +64,16 @@ pub(super) fn mapped(row: raw::Record) -> Mapped<DeviceRecallCard> {
     Mapped {
         refusals: crate::Refusal::None,
         value: DeviceRecallCard {
-            header,
-            reason,
             root_cause,
-            product_description,
             distribution_pattern,
-            classification: None,
             k_numbers,
             pma_numbers,
+            ..Row {
+                header,
+                product_description,
+                reason,
+            }
+            .card()
         },
         problems,
     }
@@ -90,5 +91,122 @@ pub(super) fn classification(row: raw::Enforcement) -> Mapped<Option<Text>> {
         refusals: crate::Refusal::None,
         value,
         problems,
+    }
+}
+/// The exact enforcement record adds its classification and seriousness fields to the card.
+/// An empty native string states no value.
+pub(super) fn enforcement(row: raw::Enforcement, card: &mut DeviceRecallCard) -> Vec<Problem> {
+    let mut problems = Vec::new();
+    let id = record(&row.recall_number);
+    let given = |value: Option<Field<String>>| {
+        value.filter(|v| !matches!(v.as_ref(), Some(s) if s.trim().is_empty()))
+    };
+    let mut text = |field, value, code| {
+        if code {
+            crate::mapped::field_code_text(&mut problems, SOURCE, id.clone(), field, given(value))
+        } else {
+            field_text(&mut problems, SOURCE, id.clone(), field, given(value))
+        }
+    };
+    card.classification = text("classification", row.classification, true);
+    card.voluntary_mandated = text("voluntary_mandated", row.voluntary_mandated, true);
+    card.initial_firm_notification = text(
+        "initial_firm_notification",
+        row.initial_firm_notification,
+        false,
+    );
+    card.product_quantity = text("product_quantity", row.product_quantity, false);
+    let mut date = |field, value| {
+        crate::fda_drug_recall::date(SOURCE, given(value), field, id.clone(), &mut problems)
+    };
+    card.classified = date("center_classification_date", row.center_classification_date);
+    card.reported = date("report_date", row.report_date);
+    problems
+}
+/// The search fields of one native recall record: its header, product description and reason.
+pub(super) struct Row {
+    header: DeviceRecallHeader,
+    product_description: Option<Text>,
+    reason: Option<Text>,
+}
+impl Row {
+    fn card(self) -> DeviceRecallCard {
+        DeviceRecallCard {
+            header: self.header,
+            reason: self.reason,
+            root_cause: None,
+            product_description: self.product_description,
+            distribution_pattern: None,
+            classification: None,
+            voluntary_mandated: None,
+            initial_firm_notification: None,
+            product_quantity: None,
+            classified: None,
+            reported: None,
+            k_numbers: None,
+            pma_numbers: None,
+        }
+    }
+}
+/// The compact search row of one native recall record.
+pub(super) fn row(row: raw::Record, problems: &mut Vec<Problem>) -> Row {
+    let row = mapped(row);
+    problems.extend(row.problems);
+    Row {
+        header: row.value.header,
+        product_description: row.value.product_description,
+        reason: row.value.reason,
+    }
+}
+/// An enforcement record without its recall record retains the shared identity and its own
+/// reason_for_recall, which both openFDA datasets publish (0901).
+pub(super) fn bare(class: &mut raw::Enforcement, problems: &mut Vec<Problem>) -> Row {
+    let reason = field_text(
+        problems,
+        SOURCE,
+        record(&class.recall_number),
+        "reason_for_recall",
+        class.reason_for_recall.take(),
+    );
+    Row {
+        header: DeviceRecallHeader {
+            recall_number: class.recall_number.clone(),
+            event_number: None,
+            firm: None,
+            product_code: None,
+            status: None,
+            initiated: None,
+        },
+        product_description: None,
+        reason,
+    }
+}
+/// A card backed only by an exact enforcement record.
+pub(super) fn enforcement_card(mut row: raw::Enforcement) -> Mapped<DeviceRecallCard> {
+    let mut problems = Vec::new();
+    let mut value = bare(&mut row, &mut problems).card();
+    problems.extend(enforcement(row, &mut value));
+    Mapped {
+        refusals: crate::Refusal::None,
+        value,
+        problems,
+    }
+}
+/// One search row; a row without an enforcement record states no classification.
+pub(super) fn candidate(
+    row: Row,
+    class: Option<raw::Enforcement>,
+    problems: &mut Vec<Problem>,
+) -> DiagnosticCandidate {
+    let classification = class.and_then(|row| {
+        let row = classification(row);
+        problems.extend(row.problems);
+        row.value
+    });
+    DiagnosticCandidate::DeviceRecall {
+        header: row.header,
+        classification,
+        product_description: row.product_description,
+        reason: row.reason,
     }
 }

@@ -2,11 +2,12 @@
 //! Cancellation interrupts sockets and cooperative checks; DNS resolution and TCP connect retain their existing deadline bounds.
 use super::{launch::Environment, mcp::request, process::Process};
 use crate::runner::transcript::trial as transcript_trial;
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::{
     fs,
-    io::{BufRead, BufReader, Read, Write},
+    io::{BufRead, BufReader, Write},
     net::{Shutdown, TcpListener},
     process::Stdio,
     sync::mpsc,
@@ -29,6 +30,7 @@ pub(super) fn trials() -> Vec<Trial> {
 }
 
 const WATCHDOG: Duration = Duration::from_secs(30);
+pub(super) const CANCEL_LIMIT: Duration = Duration::from_secs(5);
 enum Probe {
     Stop,
     Cancelled,
@@ -42,7 +44,7 @@ impl ProxyControl {
     fn check(&self, probe: Probe) -> Result<(), String> {
         self.commands.send(probe).map_err(|e| e.to_string())?;
         self.checked
-            .recv_timeout(WATCHDOG)
+            .recv_timeout(machine_wait(WATCHDOG))
             .map_err(|_| "proxy check watchdog")?
     }
 }
@@ -93,7 +95,8 @@ fn run(mode: Mode) -> Result<(), String> {
         for line in BufReader::new(stdout).lines() {
             let reply = line
                 .map_err(|e| e.to_string())
-                .and_then(|line| serde_json::from_str::<Value>(&line).map_err(|e| e.to_string()));
+                .and_then(|line| serde_json::from_str::<Value>(&line).map_err(|e| e.to_string()))
+                .map(super::mcp::readable);
             if reply_tx.send(reply).is_err() {
                 break;
             }
@@ -125,7 +128,10 @@ fn configure(
     let path = environment.root().join("source.pem");
     fs::write(&path, certificate).map_err(|e| e.to_string())?;
     environment
-        .config(&json!({"proxy":format!("http://{address}"), "ca_bundle":path, "mcp_max_calls":8}))
+        .config(
+            &json!({"proxy":format!("http://{address}"), "ca_bundle":path, "mcp_max_calls":8,
+            "mcp_queue_wait_seconds":1}),
+        )
         .map_err(|e| e.to_string())
 }
 fn mode_input(
@@ -148,7 +154,7 @@ fn mode_input(
                 ),
             )?;
             connected
-                .recv_timeout(WATCHDOG)
+                .recv_timeout(machine_wait(WATCHDOG))
                 .map_err(|_| "second active CONNECT watchdog")??;
             send(
                 stdin,
@@ -156,7 +162,7 @@ fn mode_input(
             )?;
             control.check(Probe::Isolation)?;
             let reply = replies
-                .recv_timeout(WATCHDOG)
+                .recv_timeout(machine_wait(WATCHDOG))
                 .map_err(|_| "other call completion watchdog")??;
             if reply.get("id") != Some(&json!("other"))
                 || reply.pointer("/result/structuredContent/status") != Some(&json!("complete"))
@@ -174,7 +180,7 @@ fn mode_input(
             stdin.write_all(b"\n").map_err(|e| e.to_string())?;
             stdin.flush().map_err(|e| e.to_string())?;
             let reply = replies
-                .recv_timeout(WATCHDOG)
+                .recv_timeout(machine_wait(WATCHDOG))
                 .map_err(|_| "oversized reply watchdog")??;
             if reply.pointer("/error/code") != Some(&json!(-32600)) {
                 return Err(format!("missing oversized frame error: {reply}"));
@@ -192,7 +198,7 @@ fn mode_reply(mode: Mode, reply_rx: &mpsc::Receiver<Result<Value, String>>) -> R
         return Ok(());
     }
     let reply = reply_rx
-        .recv_timeout(WATCHDOG)
+        .recv_timeout(machine_wait(WATCHDOG))
         .map_err(|_| "missing tool reply")??;
     if reply.get("id") != Some(&json!("call"))
         || reply.pointer("/result/structuredContent/status") != Some(&json!("failed"))
@@ -222,7 +228,7 @@ fn prove(
         ),
     )?;
     connected
-        .recv_timeout(WATCHDOG)
+        .recv_timeout(machine_wait(WATCHDOG))
         .map_err(|_| "CONNECT watchdog")??;
     if replies.try_recv().is_ok() {
         return Err("tool completed before held CONNECT was released".into());
@@ -236,7 +242,7 @@ fn prove(
         ),
     )?;
     let disabled = replies
-        .recv_timeout(WATCHDOG)
+        .recv_timeout(machine_wait(WATCHDOG))
         .map_err(|_| "disabled call watchdog")??;
     if disabled.get("id") != Some(&json!("disabled"))
         || disabled.pointer("/result/structuredContent/sources/0/reason")
@@ -248,7 +254,7 @@ fn prove(
     }
     send(stdin, request(json!("ping"), "ping", json!({})))?;
     let reply = replies
-        .recv_timeout(WATCHDOG)
+        .recv_timeout(machine_wait(WATCHDOG))
         .map_err(|_| "ping watchdog")??;
     if reply.get("id") != Some(&json!("ping")) || reply.get("error").is_some() {
         return Err(format!("ping did not pass pending call: {reply}"));
@@ -269,7 +275,7 @@ fn hold(
     checked: mpsc::Sender<Result<(), String>>,
     tls: std::sync::Arc<rustls::ServerConfig>,
 ) -> Result<(), String> {
-    let deadline = Instant::now() + WATCHDOG;
+    let deadline = Instant::now() + machine_wait(WATCHDOG);
     let mut held = Vec::new();
     loop {
         match release.try_recv() {
@@ -302,9 +308,9 @@ fn hold(
     }
     Ok(())
 }
-fn peer_eof(stream: &mut std::net::TcpStream) -> Result<(), String> {
+pub(super) fn peer_eof(stream: &mut std::net::TcpStream) -> Result<(), String> {
     stream
-        .set_read_timeout(Some(Duration::from_secs(5)))
+        .set_read_timeout(Some(CANCEL_LIMIT))
         .map_err(|e| e.to_string())?;
     let mut byte = [0];
     match super::socket_read::read(stream, &mut byte) {
@@ -352,21 +358,30 @@ fn resume_other(
     .map_err(|e| e.to_string())?;
     tls.flush().map_err(|e| e.to_string())
 }
-fn proxy_request(
+pub(super) fn proxy_request(
     mut stream: std::net::TcpStream,
     connected: &mpsc::Sender<Result<(), String>>,
 ) -> Result<std::net::TcpStream, String> {
     stream.set_nonblocking(false).map_err(|e| e.to_string())?;
     stream
-        .set_read_timeout(Some(WATCHDOG))
+        .set_read_timeout(Some(machine_wait(WATCHDOG)))
         .map_err(|e| e.to_string())?;
     let mut header = Vec::new();
-    while !header.ends_with(b"\r\n\r\n") && header.len() < 8192 {
+    let mut closed = false;
+    while !closed && !header.ends_with(b"\r\n\r\n") && header.len() < 8192 {
         let mut byte = [0];
-        stream.read_exact(&mut byte).map_err(|e| e.to_string())?;
-        header.extend(byte);
+        match super::socket_read::read(&mut stream, &mut byte) {
+            Ok(0) => closed = true,
+            Ok(_) => header.extend(byte),
+            Err(error) if error.kind() == std::io::ErrorKind::ConnectionReset => closed = true,
+            Err(error) => return Err(error.to_string()),
+        }
     }
-    let result = if header.starts_with(b"CONNECT ") && header.ends_with(b"\r\n\r\n") {
+    // A call cancelled while it opens its socket may close before CONNECT is complete. Report that
+    // to whoever waits for a CONNECT, and keep the socket so the cancel check sees it closed.
+    let result = if closed {
+        Err("peer closed before CONNECT".into())
+    } else if header.starts_with(b"CONNECT ") && header.ends_with(b"\r\n\r\n") {
         Ok(())
     } else {
         Err("proxy expected CONNECT".into())
@@ -399,13 +414,13 @@ fn cancel_capacity(
         ),
     )?;
     let ninth = replies
-        .recv_timeout(WATCHDOG)
+        .recv_timeout(machine_wait(WATCHDOG))
         .map_err(|_| "capacity probe watchdog")??;
     if ninth.get("id") != Some(&json!("ninth"))
         || ninth.pointer("/error/code") != Some(&json!(-31000))
         || !super::capacity_refusal(&ninth, 8)
     {
-        return Err(format!("eight workers were not occupied: {ninth}"));
+        return Err(format!("no timed refusal behind eight held calls: {ninth}"));
     }
     for id in std::iter::once(json!("call")).chain((1..8).map(|id| json!(id))) {
         send(
@@ -414,7 +429,7 @@ fn cancel_capacity(
         )?;
     }
     control.check(Probe::Cancelled)?;
-    let end = Instant::now() + Duration::from_secs(5);
+    let end = Instant::now() + CANCEL_LIMIT;
     loop {
         send(
             stdin,

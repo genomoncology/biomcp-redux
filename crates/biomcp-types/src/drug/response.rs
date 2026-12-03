@@ -1,8 +1,8 @@
 use super::{DrugGet, DrugSearch, DrugSection, DrugSource};
 use crate::{ResponseBody, Section, Step};
 use biodata::{
-    AuthorizationEvent, DrugId, DrugIdentityLevel, DrugIdentityRelation, DrugIndicationClaim,
-    DrugInteractionClaim, DrugLabelReference, DrugTargetRelation, PartialDate, Text,
+    DrugId, DrugIdentityLevel, DrugIdentityRelation, DrugInteractionClaim, DrugLabelReference,
+    DrugTargetRelation, PartialDate, Text,
 };
 use serde::{Deserialize, Serialize};
 /// One source candidate, without authorization, targets, label text or interactions.
@@ -25,12 +25,25 @@ pub struct DrugHeader {
     /// Complete native name fields matching the search input; omitted outside label searches.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub matched_name: Option<super::DrugNameMatch>,
+    /// The label sentence holding the searched mechanism wording; openFDA label mechanism searches only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(with = "Text"))]
+    pub matched_sentence: Option<Text>,
     /// Native record type.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub r#type: Option<Text>,
     /// Native source revision, omitted when the source supplies none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<Text>,
+    /// DailyMed currency warning for this openFDA search row.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub currency_notice: Option<Box<str>>,
+    /// The label's effective date, as openFDA's `effective_time` states it; openFDA labels only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effective_date: Option<PartialDate>,
+    /// The label's FDA application numbers, such as NDA216340, as openFDA states them; openFDA labels only.
+    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
+    pub application_numbers: Box<[Text]>,
     /// Source record URL.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("format" = "uri")))]
@@ -80,12 +93,14 @@ pub struct DrugCard {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct DrugPage {
-    /// Native candidates, preserving their separate identity levels.
-    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
-    pub items: Box<[DrugHeader]>,
+    // Totals come before the rows (0939): an agent that reads only the start of a long reply
+    // sees that the rows are one page of more.
     /// Native total when supplied; absent remains unknown.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub total: Option<u64>,
+    /// Native candidates, preserving their separate identity levels.
+    #[serde(default)]
+    pub items: Box<[DrugHeader]>,
 }
 /// One bounded native row page, without fabricating an unknown total.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -93,9 +108,8 @@ pub struct DrugPage {
 #[serde(bound(deserialize = "T: Deserialize<'de>"))]
 #[cfg_attr(feature = "schema", schemars(rename = "DrugRecords_{T}"))]
 pub struct DrugRecords<T> {
-    /// Native source rows in order.
-    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
-    pub records: Box<[T]>,
+    // Offset, total and truncation come before the rows (0937): an agent that reads only the
+    // start of a long reply sees that the rows are one page of more.
     /// Source row offset.
     pub offset: u32,
     /// Native total only when supplied.
@@ -104,6 +118,9 @@ pub struct DrugRecords<T> {
     /// Native source truncation indicator.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub truncated: Option<bool>,
+    /// Native source rows in order.
+    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
+    pub records: Box<[T]>,
     /// Dataset or bundle revision.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<Text>,
@@ -130,8 +147,14 @@ pub struct DrugLabelText {
     pub label: DrugLabelReference,
     /// Exact native label heading.
     pub heading: Text,
+    /// Fragments of this section after this reply; absent when this reply ends the section.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remaining: Option<u64>,
     /// Original text slice, preserving whitespace and wording.
     pub text: Box<str>,
+    /// Present on a phrase search. The full section text and fragment page are omitted from the search.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub search: Option<super::DrugLabelMatches>,
     /// Original source reply retrieval date; absent for legacy captures without a timestamp.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub retrieved: Option<PartialDate>,
@@ -150,14 +173,18 @@ pub struct DrugLabelText {
 pub struct DrugLabel {
     /// Selected native identity, checked independently of section facts.
     pub identity: DrugHeader,
-    /// Existing typed section state, preserving empty, unavailable and skipped outcomes.
-    pub label: Section<DrugLabelText>,
-    /// Label section names present for this record, listed when no label_section was given.
+    /// The label's own recent major changes section text, when it has one, so a reader sees what changed lately without asking for it.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
-    pub sections: Box<[Text]>,
-    /// How to read one of those sections.
+    pub recent_major_changes: Box<[Text]>,
+    /// How to read one of those sections, which requested section the label lacks, or why a section returned no text in this reply.
+    // Serialized before the section list so a reader that stops early still sees it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hint: Option<Text>,
+    /// Existing typed section state, preserving empty, unavailable and skipped outcomes.
+    pub label: Section<DrugLabelText>,
+    /// Label section names. In an all-section phrase search, this lists other matching sections.
+    #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
+    pub sections: Box<[Text]>,
 }
 /// Native target and mechanism relations, without a clinical indication inference.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -167,18 +194,6 @@ pub struct DrugTargets {
     pub identity: DrugHeader,
     /// Existing typed section state, preserving empty, unavailable and skipped outcomes.
     pub targets: Section<DrugRecords<DrugTargetRelation>>,
-}
-/// Source-native indication wording, populations and combinations.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct DrugIndications {
-    /// Selected native identity, checked independently of section facts.
-    pub identity: DrugHeader,
-    /// Existing typed section state, preserving empty, unavailable and skipped outcomes.
-    pub indications: Section<DrugRecords<DrugIndicationClaim>>,
-    /// Independent FDA application events found by the source's drug-name lookup.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub regulatory_context: Option<DrugRegulatoryContext>,
 }
 /// Native FDA events beside phase facts, without an indication-level assertion.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -230,11 +245,9 @@ impl DrugApprovals {
 pub struct DrugRegulatory {
     /// Selected native identity, checked independently of section facts.
     pub identity: DrugHeader,
-    /// Existing typed section state, preserving empty, unavailable and skipped outcomes.
-    pub regulatory: Section<DrugRecords<AuthorizationEvent>>,
-    /// The source's own published description of each date role in these records.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub date_roles: Box<[DateRoleLabel]>,
+    /// The source-specific contents of the regulatory section.
+    #[serde(flatten)]
+    pub part: super::DrugRegulatoryPart,
 }
 /// One native date role with the source's own published description of it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -257,41 +270,57 @@ pub struct DrugInteractions {
     pub identity: DrugHeader,
     /// Existing typed section state, preserving empty, unavailable and skipped outcomes.
     pub interactions: Section<DrugRecords<DrugInteractionClaim>>,
+    /// DDInter identities the requested partner names; empty when DDInter's files name no such drug.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub partners: Box<[DrugHeader]>,
+    /// What DDInter's files hold: a level per listed pair and no management text; and, for a
+    /// partner, whether DDInter names that drug at all.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hint: Option<Text>,
+    /// Pairs per DDInter level across every listed pair, not only this page; most severe first.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub levels: Box<[DrugLevelCount]>,
+}
+/// How many listed pairs carry one DDInter level.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct DrugLevelCount {
+    /// DDInter's level as published; omitted for pairs whose row gives none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<Text>,
+    /// Listed pairs with this level.
+    pub count: u64,
 }
 impl ResponseBody for DrugPage {
-    const SCHEMA: &'static str = "biomcp.drug-page/7";
+    const SCHEMA: &'static str = "biomcp.drug-page/8";
     type Query = DrugSearch;
 }
 impl ResponseBody for DrugCard {
-    const SCHEMA: &'static str = "biomcp.drug-card/6";
+    const SCHEMA: &'static str = "biomcp.drug-card/7";
     type Query = DrugGet;
 }
 impl ResponseBody for DrugLabel {
-    const SCHEMA: &'static str = "biomcp.drug-label/7";
+    const SCHEMA: &'static str = "biomcp.drug-label/8";
     type Query = DrugGet;
 }
 impl ResponseBody for DrugTargets {
-    const SCHEMA: &'static str = "biomcp.drug-targets/8";
-    type Query = DrugGet;
-}
-impl ResponseBody for DrugIndications {
-    const SCHEMA: &'static str = "biomcp.drug-indications/8";
+    const SCHEMA: &'static str = "biomcp.drug-targets/9";
     type Query = DrugGet;
 }
 impl ResponseBody for DrugCivic {
-    const SCHEMA: &'static str = "biomcp.drug-civic/11";
+    const SCHEMA: &'static str = "biomcp.drug-civic/12";
     type Query = DrugGet;
 }
 impl ResponseBody for DrugApprovals {
-    const SCHEMA: &'static str = "biomcp.drug-approvals/8";
+    const SCHEMA: &'static str = "biomcp.drug-approvals/9";
     type Query = DrugGet;
 }
 impl ResponseBody for DrugRegulatory {
-    const SCHEMA: &'static str = "biomcp.drug-regulatory/6";
+    const SCHEMA: &'static str = "biomcp.drug-regulatory/8";
     type Query = DrugGet;
 }
 impl ResponseBody for DrugInteractions {
-    const SCHEMA: &'static str = "biomcp.drug-interactions/8";
+    const SCHEMA: &'static str = "biomcp.drug-interactions/9";
     type Query = DrugGet;
 }
 
@@ -305,11 +334,11 @@ pub struct DrugXrefs {
     pub xrefs: Section<DrugRecords<DrugIdentityRelation>>,
 }
 impl ResponseBody for DrugXrefs {
-    const SCHEMA: &'static str = "biomcp.drug-xrefs/5";
+    const SCHEMA: &'static str = "biomcp.drug-xrefs/6";
     type Query = DrugGet;
 }
 
-/// Exact source name choice; brand before generic, original FDA application then earliest approval, otherwise source order.
+/// Exact source name choice; brand before generic, FDA application then earliest approval, labels by holder then indications, else source order.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct DrugNameResolution {
@@ -320,8 +349,12 @@ pub struct DrugNameResolution {
     /// Applied ambiguity ordering, emitted only from fixed nonempty rule text.
     #[cfg_attr(feature = "schema", schemars(with = "Text"))]
     pub ranking: Box<str>,
-    /// Total exact source records, including the selected record.
+    /// Distinct exact-name source records found among the rows read, including the selected record; MyChem reads at most 250 rows.
     pub total: u64,
+    /// Which record was chosen and why: label names, and CIViC names listed under several therapies.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(with = "Option<Text>"))]
+    pub reason: Option<Box<str>>,
     /// Up to five other exact records as ready get commands.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub alternatives: Box<[Step]>,

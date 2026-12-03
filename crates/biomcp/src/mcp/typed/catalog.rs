@@ -29,9 +29,9 @@ pub(in crate::mcp) fn available(
         })
 }
 
-pub(in crate::mcp) fn excluded(
-    context: crate::command::Context<'_>,
-) -> io::Result<BTreeSet<Source>> {
+pub(crate) fn excluded(context: crate::command::Context<'_>) -> io::Result<BTreeSet<Source>> {
+    #[cfg(test)]
+    crate::mcp::hosted_tests::EXCLUDED.with(|count| count.set(count.get() + 1));
     let mut sources = crate::config::excluded_sources(context.globals, context.settings)
         .map_err(|error| io::Error::other(error.0))?;
     sources.extend(crate::command::hosted_use::disabled(
@@ -105,8 +105,8 @@ pub(super) fn hosted_schema(
 ) -> Value {
     schema = caller_schema(schema, verb, entity, excluded);
     if let Some(properties) = schema.get_mut("properties").and_then(Value::as_object_mut) {
-        properties.remove("save");
-        properties.remove("replace");
+        properties.shift_remove("save");
+        properties.shift_remove("replace");
     }
     schema
 }
@@ -170,7 +170,7 @@ pub(in crate::mcp) fn argument_allowed(
 }
 
 /// One source or a list; a list field stays offered while any listed source is on.
-pub(in crate::mcp) fn argument_sources(schema: &Value, name: &str) -> Vec<Source> {
+pub(crate) fn argument_sources(schema: &Value, name: &str) -> Vec<Source> {
     let fact = schema
         .get("properties")
         .and_then(|fields| fields.get(name.trim_start_matches('-').replace('-', "_")))
@@ -185,7 +185,7 @@ pub(in crate::mcp) fn argument_sources(schema: &Value, name: &str) -> Vec<Source
         .collect()
 }
 
-pub(in crate::mcp) fn request_allowed(
+pub(crate) fn request_allowed(
     request: &biomcp_types::Request,
     excluded: &BTreeSet<Source>,
 ) -> io::Result<bool> {
@@ -268,7 +268,7 @@ pub(in crate::mcp) fn required_components(
             {
                 required.insert(component);
             }
-            if matches!(name.as_str(), "section" | "sections")
+            if matches!(name.as_str(), "section" | "sections" | "aggregate")
                 && let Some(component) = biomcp_types::command_section_component(verb, entity, word)
             {
                 required.insert(component);
@@ -340,18 +340,24 @@ fn filter(node: &mut Value, excluded: &BTreeSet<Source>) {
 }
 
 pub(in crate::mcp) fn instructions(context: crate::command::Context<'_>) -> io::Result<String> {
-    let excluded = excluded(context)?;
+    instructions_with_excluded(context, &excluded(context)?)
+}
+
+pub(in crate::mcp) fn instructions_with_excluded(
+    context: crate::command::Context<'_>,
+    excluded: &BTreeSet<Source>,
+) -> io::Result<String> {
     let mut commands = Vec::new();
     let mut schemas = BTreeMap::new();
     for (verb, entity, id) in crate::grammar::command_paths() {
         let query = super::schema(id)?;
-        if !available(verb, entity, &query, &excluded, context.globals.hosted) {
+        if !available(verb, entity, &query, excluded, context.globals.hosted) {
             continue;
         }
-        let relevant = relevant(verb, entity, &query, &excluded);
+        let relevant = relevant(verb, entity, &query, excluded);
         let mut query = schema(query, &relevant);
         if context.globals.hosted {
-            query = hosted_schema(query, verb, entity, &excluded);
+            query = hosted_schema(query, verb, entity, excluded);
         }
         schemas.insert(id.into(), query.to_string());
         commands.push((verb, entity, id));

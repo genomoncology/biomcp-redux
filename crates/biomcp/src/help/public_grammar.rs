@@ -91,7 +91,7 @@ pub(super) fn overview(
         let description = commands
             .iter()
             .find(|c| c.command == child_path)
-            .map(|c| c.description.clone())
+            .map(|c| super::argument_details::without_option_lines(&c.description))
             .or_else(|| child.get_about().map(ToString::to_string))
             .unwrap_or_default();
         result.push(HelpCommand {
@@ -222,8 +222,7 @@ fn add(commands: &mut Vec<HelpCommand>, parser: &Command, path: Vec<String>, roo
             description: parser
                 .get_about()
                 .map(ToString::to_string)
-                .filter(|description| !description.is_empty())
-                .unwrap_or_else(|| format!("Describe {}.", path.join(" "))),
+                .unwrap_or_default(),
             arguments,
             sections: Vec::new(),
             section_rule: None,

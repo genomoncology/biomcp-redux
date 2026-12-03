@@ -8,7 +8,10 @@ pub(super) fn instructions(
     mode: crate::config::ToolMode,
     context: crate::command::Context<'_>,
 ) -> String {
-    let mut instructions = if mode == crate::config::ToolMode::Typed {
+    let compact = mode == crate::config::ToolMode::Typed && super::discovery::configured(context);
+    let mut instructions = if compact {
+        super::discovery::INSTRUCTIONS.into()
+    } else if mode == crate::config::ToolMode::Typed {
         super::typed::instructions(context)
             .unwrap_or_else(|_| "Use help for command arguments.".into())
     } else if context.globals.hosted {
@@ -19,27 +22,112 @@ pub(super) fn instructions(
     };
     instructions.push('\n');
     instructions.push_str(crate::grammar::ENUM_CASE_GUIDANCE);
+    if crate::config::mcp_skills(context.settings) {
+        instructions.push_str("\nLoad ");
+        instructions.push_str(super::skills::GUIDE_URI);
+        instructions.push_str(" for multi-step work.");
+    }
     instructions
 }
-pub(super) const REVISIONS: [&str; 4] = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
+pub(super) const NOVEMBER_2024: &str = "2024-11-05";
+const MARCH_2025: &str = "2025-03-26";
+pub(super) const REVISIONS: [&str; 5] = [
+    "2026-07-28",
+    "2025-11-25",
+    "2025-06-18",
+    MARCH_2025,
+    NOVEMBER_2024,
+];
+pub(super) const HTTP_REVISIONS: &[&str] = REVISIONS.split_at(4).0;
 pub(super) const VERSION_KEY: &str = "io.modelcontextprotocol/protocolVersion";
 pub(super) const CAPABILITIES_KEY: &str = "io.modelcontextprotocol/clientCapabilities";
 
-pub(super) fn info() -> Value {
-    json!({"name":"biomcp", "version":env!("CARGO_PKG_VERSION")})
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum ReplyVersion {
+    Current,
+    Legacy,
+    March2025,
+    November2024,
+}
+
+impl ReplyVersion {
+    pub(super) fn for_revision(revision: &str) -> Self {
+        match revision {
+            NOVEMBER_2024 => Self::November2024,
+            MARCH_2025 => Self::March2025,
+            _ if revision == REVISIONS[0] => Self::Current,
+            _ => Self::Legacy,
+        }
+    }
+
+    fn form(self, settings: &crate::config::Settings) -> ReplyForm {
+        if self == Self::November2024 {
+            ReplyForm::TextOnly
+        } else {
+            crate::config::mcp_reply_form(settings)
+        }
+    }
+}
+
+pub(super) fn info(version: ReplyVersion) -> Value {
+    let mut info = json!({"name":"biomcp", "version":env!("CARGO_PKG_VERSION")});
+    if matches!(version, ReplyVersion::Current | ReplyVersion::Legacy)
+        && let Some(fields) = info.as_object_mut()
+    {
+        fields.insert("title".into(), json!("BioMCP"));
+    }
+    info
+}
+
+pub(super) fn named_tool(title: &str, mut tool: Value) -> Value {
+    if let Some(fields) = tool.as_object_mut() {
+        fields.insert("title".into(), json!(title));
+        if let Some(annotations) = fields.get_mut("annotations").and_then(Value::as_object_mut)
+            && annotations.get("readOnlyHint").and_then(Value::as_bool) == Some(true)
+        {
+            annotations.insert("idempotentHint".into(), json!(true));
+        }
+    }
+    tool
+}
+
+pub(super) fn display_name(name: &str) -> String {
+    name.split('_')
+        .map(|word| {
+            let mut chars = word.chars();
+            chars
+                .next()
+                .into_iter()
+                .map(|first| first.to_ascii_uppercase())
+                .chain(chars)
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 pub(super) fn error(id: Value, code: i32, message: &str) -> Value {
     json!({"jsonrpc":"2.0", "id":id, "error":{"code":code,"message":message}})
 }
-/// Keeps the code and leading text hosting relies on, then says what to do.
-pub(super) fn capacity(id: Value, limit: usize) -> Value {
+/// Keeps the code and leading text hosting relies on, then says how long to wait.
+pub(super) fn capacity(
+    id: Value,
+    limit: usize,
+    waited: std::time::Duration,
+    retry: std::time::Duration,
+) -> Value {
+    let waited = waited.as_secs();
+    let retry = retry
+        .as_secs()
+        .saturating_add(u64::from(retry.subsec_nanos() > 0))
+        .max(1);
     let message = format!(
-        "Tool capacity exceeded: this server runs at most {limit} tool calls at once. \
-         Retry this call after one of your running calls returns, \
-         or after a few seconds if none are running."
+        "Tool capacity exceeded: this server runs at most {limit} tool calls at once, \
+         and this call waited {waited} seconds for a turn. \
+         Retry this call after {retry} seconds."
     );
-    error(id, -31000, &message)
+    json!({"jsonrpc":"2.0", "id":id, "error":{"code":-31000,"message":message,
+        "data":{"retry_after_seconds":retry}}})
 }
 pub(super) fn timeout(id: Value) -> Value {
     json!({"jsonrpc":"2.0", "id":id, "error":{"code":-32000,"message":"Tool deadline exceeded",
@@ -71,19 +159,21 @@ const RESULT_CHARACTER_CAP: usize = 150_000;
 use crate::config::ReplyForm;
 
 const DESCRIPTION: &str = concat!(
-    "Run a BioMCP CLI command. arguments has exactly one field: args, an array of command words (strings), ",
-    "without the biomcp executable. Example: {\"args\":[\"help\"]}. Start with help for the command map; ",
-    "use help <command> for options and schema <id> for a complete reply schema. ",
-    "Replies are JSON source evidence with status, problems and next commands; inspect them before interpreting results."
+    "Run a supported BioMCP command with CLI-style arguments. Example: {\"args\":[\"help\"]}. Start with help for the command map, ",
+    "help <entity> for source reads, help <command> for options, and help skill render for the agent guide. ",
+    "Check the JSON reply's status, problems and next commands before using the evidence."
 );
 
 pub(super) fn tool(root: &crate::grammar::Root, read_only: bool) -> std::io::Result<Value> {
-    Ok(json!({"name":"biomcp", "description":DESCRIPTION,
+    Ok(named_tool(
+        "BioMCP",
+        json!({"name":"biomcp", "description":DESCRIPTION,
         "annotations":{"readOnlyHint":read_only,"destructiveHint":false,"openWorldHint":true},
         "inputSchema":{"$schema":SCHEMA_DIALECT,"type":"object","properties":{
             "args":{"type":"array","items":{"type":"string"},
                 "description":"CLI command words, without biomcp. Example: [\"help\"]"}},
-            "required":["args"],"additionalProperties":false},"outputSchema":super::output_schema::for_tool(root, "biomcp")?}))
+            "required":["args"],"additionalProperties":false},"outputSchema":super::output_schema::for_tool(root, "biomcp")?}),
+    ))
 }
 
 pub(super) fn tools(root: &crate::grammar::Root, read_only: bool) -> std::io::Result<Vec<Value>> {
@@ -92,13 +182,31 @@ pub(super) fn tools(root: &crate::grammar::Root, read_only: bool) -> std::io::Re
     Ok(tools)
 }
 
-pub(super) fn result(id: Value, mut value: Value, modern: bool) -> Value {
-    if modern && let Some(object) = value.as_object_mut() {
-        object.insert("resultType".into(), json!("complete"));
-        object.insert(
-            "_meta".into(),
-            json!({"io.modelcontextprotocol/serverInfo":info()}),
-        );
+pub(super) fn result(id: Value, value: Value, modern: bool) -> Value {
+    if modern {
+        current_result(id, value, "complete")
+    } else {
+        json!({"jsonrpc":"2.0","id":id,"result":value})
+    }
+}
+
+pub(super) fn input_required(id: Value, value: Value) -> Value {
+    current_result(id, value, "input_required")
+}
+
+fn current_result(id: Value, mut value: Value, kind: &str) -> Value {
+    if let Some(object) = value.as_object_mut() {
+        object.insert("resultType".into(), json!(kind));
+        if let Some(metadata) = object
+            .entry("_meta")
+            .or_insert_with(|| json!({}))
+            .as_object_mut()
+        {
+            metadata.insert(
+                "io.modelcontextprotocol/serverInfo".into(),
+                info(ReplyVersion::Current),
+            );
+        }
     }
     json!({"jsonrpc":"2.0","id":id,"result":value})
 }
@@ -108,9 +216,11 @@ pub(super) fn result(id: Value, mut value: Value, modern: bool) -> Value {
 pub(super) fn tool_result(
     id: Value,
     outcome: &crate::command::Outcome,
-    modern: bool,
-    form: ReplyForm,
+    version: ReplyVersion,
+    settings: &crate::config::Settings,
 ) -> Value {
+    let modern = version == ReplyVersion::Current;
+    let form = version.form(settings);
     let failed = !matches!(
         outcome.status,
         crate::exit::Status::Success | crate::exit::Status::Absent
@@ -130,27 +240,39 @@ pub(super) fn tool_result(
     };
     result(id, content(error, true, form), modern)
 }
-// A summary line names where this form puts the JSON, so it never names an absent field.
-pub(super) fn reply_note(form: ReplyForm) -> &'static str {
-    match form {
-        ReplyForm::StructuredOnly => "JSON reply is in structuredContent.",
-        ReplyForm::Both | ReplyForm::TextOnly => "JSON reply follows.",
+pub(super) fn discovery_result(
+    id: Value,
+    value: Value,
+    version: ReplyVersion,
+    context: crate::command::Context<'_>,
+) -> Value {
+    if !within_cap(&value) {
+        return error(id, -32603, "Output schema unavailable");
     }
+    let form = version.form(context.settings);
+    result(
+        id,
+        content(value, false, form),
+        version == ReplyVersion::Current,
+    )
 }
+
+// The JSON value is the whole text: no status line or summary precedes it.
 fn content(value: Value, failed: bool, form: ReplyForm) -> Value {
-    let mut result = match form {
-        ReplyForm::Both => json!({"content":[{"type":"text","text":value.to_string()}],
-            "structuredContent":value.clone(), "isError":failed}),
+    let text = || json!([{"type":"text","text":value.to_string()}]);
+    match form {
+        ReplyForm::Once => {
+            json!({"content":[], "structuredContent":value, "isError":failed})
+        }
+        ReplyForm::Both => {
+            json!({"content":text(), "structuredContent":value, "isError":failed})
+        }
         ReplyForm::StructuredOnly => {
-            json!({"content":[{"type":"text","text":reply_note(form)}],
-            "structuredContent":value.clone(), "isError":failed})
+            json!({"content":[{"type":"text","text":"JSON reply is in structuredContent."}],
+            "structuredContent":value, "isError":failed})
         }
-        ReplyForm::TextOnly => {
-            json!({"content":[{"type":"text","text":value.to_string()}], "isError":failed})
-        }
-    };
-    crate::view::protein::append_mcp(&mut result, &value);
-    result
+        ReplyForm::TextOnly => json!({"content":text(), "isError":failed}),
+    }
 }
 pub(super) fn within_cap(value: &Value) -> bool {
     // Admit the JSON value once, independent of its configured wire representation.

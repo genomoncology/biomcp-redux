@@ -1,14 +1,16 @@
 //! Hosted discovery and follow-ups describe this server's actual authority.
-//! live_check: local HTTP/stdio transport replay with recorded public replies; no live calls.
+//! live_check: local HTTP transport replay with recorded public replies; no live calls.
 use super::super::{
     http::Server,
     launch::{Environment, fixtures},
-    mcp::{exchange_with_globals, request},
+    mcp::request,
 };
 use serde_json::{Value, json};
 
 #[path = "hosted_surface/components.rs"]
 mod components;
+#[path = "hosted_surface/near_sections.rs"]
+mod near_sections;
 
 type Check = Result<(), String>;
 
@@ -25,6 +27,7 @@ fn check() -> Check {
         for (claim, result) in [
             ("continuation", continuation(mode)),
             ("components", components::check(mode)),
+            ("near sections", near_sections::check(mode)),
             ("surface", surface(mode)),
         ] {
             if let Err(error) = result {
@@ -40,19 +43,27 @@ fn check() -> Check {
 }
 
 fn surface(mode: &str) -> Check {
-    let (server, config) = server(
+    let (server, _config) = server(
         mode,
         &["ctgov", "meddra", "gmdn", "reactome"],
         "replies/drug/openfda-label-page",
-    )?;
-    parser_recovery(&server, &config, mode)?;
+    )
+    .map_err(|error| format!("surface server startup: {error}"))?;
+    parser_recovery(&server, mode).map_err(|error| format!("parser recovery: {error}"))?;
     if mode == "typed" {
         let tools = catalog(&server)?;
         let gene = super::typed_catalog::command(&tools, "get_gene").ok_or("get_gene")?;
         let validator = jsonschema::validator_for(gene.get("inputSchema").ok_or("gene schema")?)
             .map_err(|e| e.to_string())?;
-        if !validator.is_valid(&json!({"input":["BRAF"]}))
-            || validator.is_valid(&json!({"input":["BRAF"],"section":["oncokb"]}))
+        // Section words are plain text listed in the description; the server refuses the rest.
+        let sections = gene
+            .get("description")
+            .and_then(Value::as_str)
+            .and_then(|text| text.split_once("Sections:"))
+            .map(|(_, rest)| rest.split_whitespace().next().unwrap_or_default());
+        if !validator.is_valid(&json!({"id":["BRAF"]}))
+            || validator.is_valid(&json!({"input":["BRAF"]}))
+            || sections.is_none_or(|sections| sections.contains("oncokb"))
         {
             return Err("hosted gene schema disagrees with supported input/OncoKB policy".into());
         }
@@ -92,25 +103,14 @@ fn server(mode: &str, disabled: &[&str], replay: &str) -> Result<(Server, Enviro
     Ok((server, config))
 }
 
-fn parser_recovery(server: &Server, env: &Environment, mode: &str) -> Check {
+fn parser_recovery(server: &Server, mode: &str) -> Check {
     let invalid = params(
         mode,
         "article_text",
         &["article", "text", "--unexpected"],
         json!({"unexpected":true}),
     );
-    recovery(&call(server, invalid.clone())?)?;
-    let stdio = exchange_with_globals(
-        env,
-        &[request(json!(3), "tools/call", invalid)],
-        &["--hosted".into(), "--offline".into()],
-    )?;
-    recovery(
-        stdio
-            .first()
-            .and_then(|reply| reply.pointer("/result/structuredContent"))
-            .ok_or("stdio error reply")?,
-    )
+    recovery(&call(server, invalid)?)
 }
 
 fn offered_help(server: &Server, mode: &str) -> Check {
@@ -124,7 +124,7 @@ fn offered_help(server: &Server, mode: &str) -> Check {
         "config",
         "relations",
     ] {
-        let reply = help(server, mode, path)?;
+        let reply = help(server, mode, path).map_err(|error| format!("help {path:?}: {error}"))?;
         let commands = reply
             .pointer("/result/commands")
             .and_then(Value::as_array)
@@ -225,7 +225,8 @@ fn source_notices(server: &Server, mode: &str) -> Check {
             "",
         ),
     ] {
-        let reply = query(server, mode, tool, &args, input)?;
+        let reply = query(server, mode, tool, &args, input)
+            .map_err(|error| format!("source notices for {args:?}: {error}"))?;
         if expected == "next"
             && reply
                 .get("next")
@@ -357,7 +358,7 @@ fn recovery(reply: &Value) -> Check {
                     | "--replace"
                     | "--fresh"
                     | "--config"
-                    | "--source_pacing"
+                    | "--source-pacing"
             )
         ) {
             return Err(format!("hosted recovery offers refused option: {reply}"));

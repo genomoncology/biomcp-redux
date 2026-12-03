@@ -2,7 +2,6 @@
 //! The query layer reports its result-window bound without replacing native order with scroll order.
 use super::{QUERY, map, raw};
 use crate::Mapped;
-use biodata::Build;
 use biomcp_fetch::{Arg, BadReply, Leg, Reply, RequestError};
 use biomcp_fetch::{Input, Read};
 use biomcp_types::{VariantHeader, VariantSearch};
@@ -33,7 +32,7 @@ impl Reply for Page {
     fn check(&self) -> Result<(), BadReply> {
         if self.error.is_some()
             || self.success == Some(false)
-            || self.hits.len() > 50
+            || self.hits.len() > biomcp_types::SEARCH_PAGE_MAX as usize
             || self.hits.len() as u64 > self.total
         {
             return Err(BadReply);
@@ -49,22 +48,14 @@ pub fn search(
     reference: &Leg<'_>,
 ) -> Result<SearchPage, RequestError> {
     let fields = super::annotation_fields(leg, FIELDS);
-    let mut args = vec![
+    let assembly = super::assembly(query.myvariant_build());
+    let args = [
         ("q", Arg::Text(term)),
         ("size", Arg::Num(u64::from(query.limit()))),
         ("from", Arg::Num(u64::from(query.offset()))),
         ("fields", Arg::Text(&fields)),
+        ("assembly", Arg::Text(assembly)),
     ];
-    if let Some(build) = query.build() {
-        args.push((
-            "assembly",
-            Arg::Text(if build == Build::GRCh38 {
-                "hg38"
-            } else {
-                "hg19"
-            }),
-        ));
-    }
     let page = leg
         .call(
             &QUERY,
@@ -99,8 +90,6 @@ fn mapped_page(
     query: &VariantSearch,
     reference: &Leg<'_>,
 ) -> SearchPage {
-    let fallback =
-        query.uses_dbnsfp_selector() && super::components::disabled_on_leg(leg, "dbnsfp");
     let mut excluded = 0;
     let mut reference_error = None;
     let mut rows = Mapped {
@@ -121,7 +110,7 @@ fn mapped_page(
         };
         let id = hit.id.clone();
         let build = super::search_build::source_build(&hit);
-        if fallback {
+        if query.uses_protein_selector() {
             match super::corroboration::confirmed(&hit, leg, reference) {
                 Ok(true) => {}
                 result => {

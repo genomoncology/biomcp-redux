@@ -17,14 +17,19 @@ pub static SPEC: SourceSpec = SourceSpec {
     quota: &crate::quotas::BIOTHINGS,
     key: KeyUse::None,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
+mod chembl_names;
 mod links;
 mod map;
+mod name_hits;
 mod names;
 mod normalize;
 mod raw;
 use biomcp_fetch::{Arg, Endpoint, Freshness, Leg, PathSegment, RequestError};
 use biomcp_types::{DrugCard, DrugPage};
+pub use chembl_names::{ChemblNames, ChemblRecord, chembl_names};
+pub use name_hits::{NameHit, NameHits, search_names};
 /// Reviewed identity fields, excluding every unapproved source component.
 pub const SEARCH_FIELDS: &str = "drugbank.id,drugbank.name,chembl.molecule_chembl_id,chembl.pref_name,chembl.molecule_type,\
                     gtopdb.ligand_id,gtopdb.name,gtopdb.type,unii.unii,unii.display_name,unii.ingredient_type,ndc.product_id,\
@@ -33,7 +38,7 @@ const CARD_FIELDS: &str = concat!(
     "drugbank.id,drugbank.name,chembl.molecule_chembl_id,chembl.pref_name,chembl.molecule_type,gtopdb.ligand_id,gtopdb.name,\
                     gtopdb.type,unii.unii,unii.display_name,unii.ingredient_type,ndc.product_id,ndc.productndc,ndc.producttypename,\
                     ndc.nonproprietaryname,ndc.proprietaryname",
-    ",drugbank.synonyms,chembl.molecule_hierarchy,chembl.molecule_synonyms,drugcentral.id,drugcentral.synonyms,drugcentral.xrefs,\
+    ",drugbank.synonyms,chembl.atc_classifications,chembl.molecule_hierarchy,chembl.molecule_synonyms,drugcentral.id,drugcentral.synonyms,drugcentral.xrefs,\
                     gtopdb.synonyms,gtopdb.chembl_id,gtopdb.xrefs,unii.rxcui,unii.ncit,ndc.applicationnumber,ndc.dosageformname,\
                     ndc.package,openfda.generic_name,openfda.brand_name,openfda.spl_set_id,openfda.application_number"
 );
@@ -55,21 +60,45 @@ pub fn search(
     limit: u32,
     offset: u32,
 ) -> Result<(crate::Mapped<DrugPage>, u32), RequestError> {
-    search_fields(leg, query, limit, offset, SEARCH_FIELDS)
+    search_fields(leg, query, limit, offset, SEARCH_FIELDS, names::matching)
 }
-/// Search the same source with its complete native brand and generic name fields for exact
-/// resolution. Each item comes with whether its record has drug rows, not only product rows.
-pub fn search_names(
+/// Number of native rows considered for promotion on default discovery.
+pub const RANKED_ROWS: u32 = 250;
+const RANK_FIELDS: &str = "drugbank.synonyms,chembl.molecule_synonyms.molecule_synonym,drugcentral.synonyms,\
+                    gtopdb.synonyms,openfda.generic_name,openfda.brand_name";
+/// Rank one fixed prefix before applying user offsets. Later rows retain the source order.
+/// Return consumed page slots and whether the native read was short.
+pub fn search_ranked(
     leg: &Leg<'_>,
     query: &str,
     limit: u32,
     offset: u32,
-) -> Result<(crate::Mapped<DrugPage>, u32, Vec<bool>), RequestError> {
-    let reply = search_reply(leg, query, limit, offset, NAME_READ_FIELDS)?;
-    let received = reply.hits.len() as u32;
-    map::page(reply, leg, query)
-        .map(|(page, drug)| (page, received, drug))
-        .map_err(|_| biomcp_fetch::bad_reply(Source::Mychem, None))
+) -> Result<(crate::Mapped<DrugPage>, u32, bool), RequestError> {
+    let fields = format!("{SEARCH_FIELDS},{RANK_FIELDS}");
+    if offset >= RANKED_ROWS {
+        let (mapped, received) =
+            search_fields(leg, query, limit, offset, &fields, names::exact_matching)?;
+        let short = crate::native_page_short(offset, limit, mapped.value.total, received);
+        return Ok((mapped, received, short));
+    }
+    let (mut mapped, received) =
+        search_fields(leg, query, RANKED_ROWS, 0, &fields, names::exact_matching)?;
+    mapped
+        .value
+        .items
+        .sort_by_key(|row| row.matched_name.is_none());
+    // A rejected native row still consumes a position. Never assign its slot to a tail row.
+    let consumed = received.saturating_sub(offset).min(limit);
+    mapped.value.items = mapped
+        .value
+        .items
+        .into_vec()
+        .into_iter()
+        .skip(offset as usize)
+        .take(consumed as usize)
+        .collect();
+    let short = crate::native_page_short(0, RANKED_ROWS, mapped.value.total, received);
+    Ok((mapped, consumed, short))
 }
 /// One source row stating a name, with the structure that row describes.
 #[derive(Debug)]
@@ -146,11 +175,12 @@ fn search_fields(
     limit: u32,
     offset: u32,
     requested: &str,
+    matching: names::NameMatch,
 ) -> Result<(crate::Mapped<DrugPage>, u32), RequestError> {
     let reply = search_reply(leg, query, limit, offset, requested)?;
     let received = reply.hits.len() as u32;
-    map::page(reply, leg, query)
-        .map(|(page, _)| (page, received))
+    map::page(reply, leg, query, matching, |_, _, _, _| {})
+        .map(|page| (page, received))
         .map_err(|_| biomcp_fetch::bad_reply(Source::Mychem, None))
 }
 fn search_reply(
@@ -176,6 +206,15 @@ fn search_reply(
         )?
         .value)
 }
+/// Explain why a DrugBank identifier cannot select a BioMCP MyChem record.
+pub fn get_scope(input: &str) -> Option<&'static str> {
+    let (prefix, digits) = input.split_at_checked(2)?;
+    (prefix.eq_ignore_ascii_case("DB")
+        && digits.len() == 5
+        && digits.bytes().all(|b| b.is_ascii_digit()))
+    .then_some("MyChem.info drug gets accept a drug name or a native MyChem record ID. BioMCP has no DrugBank-ID lookup route.")
+}
+
 /// Retrieve an exact native document and verify the returned identity, never searching by name.
 pub fn get(leg: &Leg<'_>, id: &str) -> Result<crate::Mapped<DrugDocument>, RequestError> {
     let segment = PathSegment::new(id).map_err(RequestError::Input)?;
@@ -211,11 +250,14 @@ pub struct DrugDocument {
 /// Publisher components named by the request projection, before disabled fields are removed.
 pub fn requested_components(
     search: bool,
+    ranked: bool,
 ) -> impl Iterator<Item = &'static crate::registry::Component> {
     let fields = if search { SEARCH_FIELDS } else { CARD_FIELDS };
+    let extra = if ranked { RANK_FIELDS } else { "" };
     crate::drug_sources::components::all().filter(move |component| {
         fields
             .split(',')
+            .chain(extra.split(','))
             .any(|field| field.split('.').next() == Some(component.name))
     })
 }

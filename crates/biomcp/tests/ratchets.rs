@@ -7,10 +7,16 @@ mod dependency_sources;
 mod errors;
 #[path = "runner/features.rs"]
 mod feature_contract;
+#[path = "ratchets/label_section_placement.rs"]
+mod label_section_placement;
 #[path = "ratchets/lints.rs"]
 mod lints;
 #[path = "ratchets/module_shape.rs"]
 mod module_shape;
+#[path = "ratchets/noncommercial_replies.rs"]
+mod noncommercial_replies;
+#[path = "ratchets/openfda_owner.rs"]
+mod openfda_owner;
 #[path = "ratchets/placement.rs"]
 mod placement;
 #[path = "ratchets/process_setup.rs"]
@@ -31,6 +37,8 @@ mod source_declarations;
 mod spellings;
 #[path = "ratchets/transport_sources.rs"]
 mod transport_sources;
+#[path = "ratchets/unread_replies.rs"]
+mod unread_replies;
 
 #[path = "ratchets/required.rs"]
 mod required;
@@ -47,6 +55,10 @@ fn check(root: &Path) -> Check {
         source::check(root),
         process_setup::check(root),
         source_declarations::check(root),
+        noncommercial_replies::check(root),
+        noncommercial_replies::ids(root),
+        openfda_owner::check(root),
+        unread_replies::check(root),
     ])
 }
 
@@ -191,6 +203,11 @@ fn request_hosts(
 }
 
 #[test]
+fn openfda_reply_checks_have_one_owner() -> Check {
+    openfda_owner::proof()
+}
+
+#[test]
 fn required_surface_has_asserted_calls() -> Check {
     required::required_surface_has_asserted_calls()
 }
@@ -202,3 +219,81 @@ fn required_coverage_rejects_planted_gaps() -> Check {
 
 #[path = "../build/front_map.rs"]
 mod front_map;
+
+const UNREAD_HASH: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+fn unread_fails(root: &std::path::Path, built: &[(&str, &str)], folder: &str) -> Check {
+    match unread_replies::unread(root, built) {
+        Ok(()) => Err(format!("unread {folder} passed").into()),
+        Err(error)
+            if error
+                .to_string()
+                .contains(&format!("tests/replies/{folder} ")) =>
+        {
+            Ok(())
+        }
+        Err(error) => Err(error),
+    }
+}
+
+#[test]
+fn a_planted_recording_folder_fails_until_something_names_it() -> Check {
+    let tree = tempfile::tempdir()?;
+    let root = tree.path();
+    proof_support::put(
+        root,
+        &format!("tests/replies/planted/case/pubmed/{UNREAD_HASH}.json"),
+        "{}",
+    )?;
+    proof_support::put(
+        root,
+        &format!("tests/replies/planted/case/child/pubmed/{UNREAD_HASH}.json"),
+        "{}",
+    )?;
+    proof_support::put(
+        root,
+        "tests/replies/planted/case/README.md",
+        "replay: planted/case",
+    )?;
+    unread_fails(root, &[], "planted/case")?;
+    // A parent path in a test and a child folder's replay never name the folder.
+    proof_support::put(
+        root,
+        "crates/a/tests/parent.rs",
+        "join(\"replies/planted\")",
+    )?;
+    proof_support::put(
+        root,
+        "tests/cases/child.yaml",
+        "replay: planted/case/child\n",
+    )?;
+    unread_fails(root, &[], "planted/case")?;
+    unread_fails(root, &[("planted/other", "x.rs")], "planted/other")?;
+    unread_replies::unread(root, &[("planted/case", "crates/a/tests/built.rs")])?;
+    for (file, text) in [
+        ("tests/cases/case.yaml", "replay: planted/case\n"),
+        (
+            "tests/cases/case.json",
+            "{\n  \"replay\": \"planted/case\",\n}",
+        ),
+        ("crates/a/tests/a.rs", "replay(\"planted/case\", |_| {})"),
+        (
+            "crates/a/tests/a.rs",
+            "join(\"../../tests/replies/planted/case/pubmed\")",
+        ),
+        (
+            "scripts/a.py",
+            &format!("'tests/replies/planted/case/pubmed/{UNREAD_HASH}.json'"),
+        ),
+    ] {
+        let named = tempfile::tempdir()?;
+        proof_support::put(
+            named.path(),
+            &format!("tests/replies/planted/case/pubmed/{UNREAD_HASH}.json"),
+            "{}",
+        )?;
+        proof_support::put(named.path(), file, text)?;
+        unread_replies::unread(named.path(), &[])?;
+    }
+    Ok(())
+}

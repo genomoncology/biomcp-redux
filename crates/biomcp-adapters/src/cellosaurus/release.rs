@@ -22,9 +22,8 @@ pub fn release(
         version: problems.required_field("release.version", release.version),
         updated: problems.required_field("release.updated", release.updated),
     };
-    if let Some(date) = value.updated {
-        leg.data_date(&date.to_string());
-    }
+    let date = value.updated.map(|date| date.to_string());
+    leg.registry_release(date.as_deref(), value.version.as_ref());
     Ok(crate::Mapped {
         refusals: crate::Refusal::None,
         value,

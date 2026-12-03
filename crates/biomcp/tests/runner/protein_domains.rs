@@ -29,14 +29,18 @@ pub(super) fn trials() -> Vec<Trial> {
     ]
 }
 fn domains() -> Result<(), String> {
-    let stub = Stub::for_source("www.ebi.ac.uk", "application/json", |_| {
+    let stub = Stub::for_source("www.ebi.ac.uk", "application/json", |request| {
+        if request.contains("/entry/unintegrated/") {
+            return Ok(r#"{"count":0}"#.into());
+        }
         Ok(json!(
             { "count":2,"next":null,"previous":null,"results":[ {"metadata":{"accession":"IPR002117","name":"Native family",
             "source_database":"interpro","type":"family","member_databases":{}},"proteins":[{"accession":"p04637","protein_length":393,
-            "organism":"9606","entry_protein_locations":[{"fragments":[{"start":2,"end":10,"dc-status":"N_TERMINAL_DISC"},{"start":20,"end":30,
+            "organism":"9606","source_database":"reviewed",
+            "entry_protein_locations":[{"fragments":[{"start":2,"end":10,"dc-status":"N_TERMINAL_DISC"},{"start":20,"end":30,
             "dc-status":"C_TERMINAL_DISC"}]},{"fragments":[{"start":40,"end":50,"dc-status":"CONTINUOUS"}]}]}]},
             {"metadata":{"accession":"IPR010991","name":"Native domain","source_database":"interpro","type":"domain","member_databases":{}},
-            "proteins":[{"accession":"p04637","protein_length":393,"organism":"9606","entry_protein_locations":[]}]} ]}
+            "proteins":[{"accession":"p04637","protein_length":393,"organism":"9606","source_database":"reviewed","entry_protein_locations":[]}]} ]}
         )
         .to_string())
     })?;
@@ -72,6 +76,7 @@ fn domains() -> Result<(), String> {
     )?;
     super::protein_budgets::check(&selected, "synthetic-domains/selected-domain", "cli")?;
     if selected.pointer("/page/total") != Some(&json!(1))
+        || selected.pointer("/result/total") != Some(&json!(1))
         || selected.pointer("/result/native_total") != Some(&json!(2))
         || selected.pointer("/result/items/0/id") != Some(&json!("IPR010991"))
     {
@@ -91,7 +96,7 @@ fn domains() -> Result<(), String> {
         return Err("empty type selection became a missing source".into());
     }
     admission(&env)?;
-    if stub.finish()?.len() != 3 {
+    if stub.finish()?.len() != 4 {
         return Err("a rejected native protein identity was cached".into());
     }
     Ok(())

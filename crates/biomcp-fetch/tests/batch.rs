@@ -6,6 +6,7 @@
     reason = "Scoped public API tests use checked local fixtures; setup and worker failures must fail the test"
 )]
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
 
 mod support;
 use biomcp_fetch::{Fetch, FetchConfig, KeyUse, Quota, Rate, RequestError, SourceKey};
@@ -40,8 +41,12 @@ fn quota(in_flight: u8) -> &'static Quota {
 fn overlapping_requests_keep_input_order_and_independent_failures() {
     let server = Server::new();
     let spec = server.spec(quota(3), KeyUse::None);
-    let fetch = Fetch::open(FetchConfig::default()).unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let fetch = Fetch::open(FetchConfig {
+        source_deadlines: [(spec.source, machine_wait(spec.deadline))].into(),
+        ..FetchConfig::default()
+    })
+    .unwrap();
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             leg.batch(&["/0", "/1", "/2"], |leg, chunk| {
@@ -70,8 +75,12 @@ fn overlapping_requests_keep_input_order_and_independent_failures() {
 fn worker_bound_and_inline_nesting_hold_across_multiple_chunks() {
     let server = Server::new();
     let spec = server.spec(quota(1), KeyUse::None);
-    let fetch = Fetch::open(FetchConfig::default()).unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(30)));
+    let fetch = Fetch::open(FetchConfig {
+        source_deadlines: [(spec.source, machine_wait(spec.deadline))].into(),
+        ..FetchConfig::default()
+    })
+    .unwrap();
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(30))));
     let chunks = vec![1; biomcp_fetch::MAX_BATCH_WORKERS * 2];
     let (sent, receive) = mpsc::channel();
     thread::scope(|scope| {
@@ -84,13 +93,18 @@ fn worker_bound_and_inline_nesting_hold_across_multiple_chunks() {
                 });
                 let (release, wait) = mpsc::channel();
                 sent.send((worker, release)).unwrap();
-                wait.recv_timeout(Duration::from_secs(30)).unwrap();
+                wait.recv_timeout(machine_wait(Duration::from_secs(30)))
+                    .unwrap();
                 nested.into_iter().collect::<Result<Vec<_>, _>>()
             })
         });
         // Every admitted worker overlaps, without assuming which one arrived first.
         let held: Vec<_> = (0..biomcp_fetch::MAX_BATCH_WORKERS)
-            .map(|_| receive.recv_timeout(Duration::from_secs(30)).unwrap())
+            .map(|_| {
+                receive
+                    .recv_timeout(machine_wait(Duration::from_secs(30)))
+                    .unwrap()
+            })
             .collect();
         let mut threads = HashSet::new();
         for (id, release) in held {
@@ -98,7 +112,9 @@ fn worker_bound_and_inline_nesting_hold_across_multiple_chunks() {
             release.send(()).unwrap();
         }
         for _ in biomcp_fetch::MAX_BATCH_WORKERS..chunks.len() {
-            let (id, release) = receive.recv_timeout(Duration::from_secs(30)).unwrap();
+            let (id, release) = receive
+                .recv_timeout(machine_wait(Duration::from_secs(30)))
+                .unwrap();
             threads.insert(id);
             release.send(()).unwrap();
         }
@@ -166,8 +182,12 @@ fn empty_and_refused_batches_never_execute_callbacks() {
 fn panic_propagates_only_after_other_workers_finish() {
     let server = Server::new();
     let spec = server.spec(quota(1), KeyUse::None);
-    let fetch = Fetch::open(FetchConfig::default()).unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(30)));
+    let fetch = Fetch::open(FetchConfig {
+        source_deadlines: [(spec.source, machine_wait(spec.deadline))].into(),
+        ..FetchConfig::default()
+    })
+    .unwrap();
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(30))));
     let (sent, receive) = mpsc::channel();
     let done = AtomicUsize::new(0);
     thread::scope(|scope| {
@@ -190,7 +210,9 @@ fn panic_propagates_only_after_other_workers_finish() {
                 })
             }))
         });
-        receive.recv_timeout(Duration::from_secs(30)).unwrap();
+        receive
+            .recv_timeout(machine_wait(Duration::from_secs(30)))
+            .unwrap();
         server.next().ok();
         assert!(worker.join().unwrap().is_err());
         assert_eq!(done.load(Ordering::SeqCst), 1);
@@ -214,8 +236,12 @@ fn panic_propagates_only_after_other_workers_finish() {
 fn provider_slots_bound_a_batch_independently_of_workers() {
     let server = Server::new();
     let spec = server.spec(quota(2), KeyUse::None);
-    let fetch = Fetch::open(FetchConfig::default()).unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(30)));
+    let fetch = Fetch::open(FetchConfig {
+        source_deadlines: [(spec.source, machine_wait(spec.deadline))].into(),
+        ..FetchConfig::default()
+    })
+    .unwrap();
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(30))));
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             leg.batch(&[(); 8], |leg, ()| {
@@ -268,6 +294,7 @@ fn recording(
 ) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     let capture = Fetch::open(FetchConfig {
+        source_deadlines: [(spec.source, machine_wait(spec.deadline))].into(),
         mode: biomcp_fetch::Mode::Record {
             dir: dir.path().to_owned(),
         },
@@ -277,7 +304,10 @@ fn recording(
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
             for value in 0..count {
-                let leg = capture.leg(spec, capture.deadline(Duration::from_secs(30)));
+                let leg = capture.leg(
+                    spec,
+                    capture.deadline(machine_wait(Duration::from_secs(30))),
+                );
                 assert_eq!(
                     leg.call(
                         &spec.get("/number"),
@@ -436,7 +466,7 @@ fn batch_stale_fallbacks_retain_original_failures_after_later_success() {
         ..FetchConfig::default()
     })
     .unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(30)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(30))));
     let endpoint = spec.get("/cached").fresh(biomcp_fetch::Freshness::Hours(1));
     thread::scope(|scope| {
         let seed = scope.spawn(|| {

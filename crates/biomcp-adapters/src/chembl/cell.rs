@@ -9,17 +9,17 @@ use serde::Deserialize;
 const CELLS: biomcp_fetch::Endpoint = SPEC.get("/cell_line.json").fresh(Freshness::Days(1));
 const ASSAYS: biomcp_fetch::Endpoint = SPEC.get("/assay.json").fresh(Freshness::Days(1));
 const STATUS: biomcp_fetch::Endpoint = SPEC.get("/status.json").fresh(Freshness::Days(1));
-/// Cell-specific native paging; drug endpoint validation remains independent.
+/// Cell and target native paging; drug endpoint validation remains independent.
 #[derive(Debug, Deserialize)]
-struct PageMeta {
-    total_count: u64,
+pub(super) struct PageMeta {
+    pub(super) total_count: u64,
     offset: u32,
     limit: u32,
     next: Option<biodata::Text>,
     previous: Option<biodata::Text>,
 }
 impl PageMeta {
-    fn check(&self, count: usize, limit: u32, offset: u32) -> Result<(), BadReply> {
+    pub(super) fn check(&self, count: usize, limit: u32, offset: u32) -> Result<(), BadReply> {
         let expected = self
             .total_count
             .saturating_sub(u64::from(offset))
@@ -137,17 +137,9 @@ pub fn cells(
                     }
                 })
                 .cache_if(&|r| {
-                    let accepted = r
-                        .cell_lines
-                        .iter()
-                        .filter(|row| row.value.as_ref().is_some_and(Cell::identity_admitted))
-                        .count();
-                    let refusals = if accepted < r.cell_lines.len() {
-                        crate::Refusal::Refused
-                    } else {
-                        crate::Refusal::None
-                    };
-                    refusals.identities_admitted(accepted, r.cell_lines.len())
+                    crate::native_window::page_identities_admitted(&r.cell_lines, |row| {
+                        row.value.as_ref().is_some_and(Cell::identity_admitted)
+                    })
                 }),
         )
         .map(|received| (received.value, received.meta))?;
@@ -248,9 +240,8 @@ pub fn release(leg: &Leg<'_>) -> Result<crate::Mapped<CellLineRelease>, RequestE
         version: problems.required_field("chembl_db_version", r.chembl_db_version),
         updated: problems.required_field("chembl_release_date", r.chembl_release_date),
     };
-    if let Some(date) = value.updated {
-        leg.data_date(&date.to_string());
-    }
+    let date = value.updated.map(|date| date.to_string());
+    leg.registry_release(date.as_deref(), value.version.as_ref());
     Ok(crate::Mapped {
         refusals: crate::Refusal::None,
         value,

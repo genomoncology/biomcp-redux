@@ -1,13 +1,23 @@
 //! One help entry point delegates command paths to the existing CLI help owner.
 use serde_json::{Value, json};
 
-pub(super) fn tool() -> Value {
-    json!({"name":"help",
-        "description":"Read BioMCP command help, argument schema, sections and examples for a command path.",
+pub(super) fn tool(output_schema: bool) -> std::io::Result<Value> {
+    let mut tool = json!({"name":"help",
+        "description":concat!(
+            "Read help for arguments, sources, sections and examples. ",
+            "Copy continuation tokens from next calls. Agent guide: command: skill render."
+        ),
         "inputSchema":{"$schema":super::super::protocol::SCHEMA_DIALECT,"type":"object",
             "properties":{"command":{"type":"string","description":"Command path, such as search trial, get gene or sources; empty for the map."}},
             "required":["command"],"additionalProperties":false},
-        "annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":true}})
+        "annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":true}});
+    if output_schema && let Some(fields) = tool.as_object_mut() {
+        fields.insert(
+            "outputSchema".into(),
+            super::super::output_shape::for_help()?,
+        );
+    }
+    Ok(super::super::protocol::named_tool("Help", tool))
 }
 pub(super) fn parse(params: &Value) -> Option<super::super::research::Call> {
     let fields = params.get("arguments")?.as_object()?;

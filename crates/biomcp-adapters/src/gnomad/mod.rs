@@ -2,6 +2,9 @@
 use biomcp_fetch::{Input, Read};
 mod map;
 mod raw;
+
+/// Indexed gnomAD release constraint tables.
+pub mod release;
 use crate::{Mapped, quotas};
 use biodata::EnsemblGeneId;
 use biomcp_fetch::{Endpoint, Freshness, KeyUse, Leg, RequestError, SourceSpec};
@@ -21,6 +24,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     key: KeyUse::None,
     quota: &quotas::GNOMAD,
     deadline: Duration::from_secs(8),
+    command_budget: None,
 };
 const GENES: Endpoint = SPEC
     .post_json("/api")

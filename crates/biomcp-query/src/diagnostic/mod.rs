@@ -9,16 +9,32 @@ mod next;
 mod pma;
 mod recall;
 mod summary;
+#[cfg(test)]
+mod summary_tests;
 mod who;
 pub(super) use crate::status::empty;
 use crate::{Action, Bundle, Ctx, Outcome, status};
 use biomcp_adapters::gtr;
 use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::{
-    DiagnosticPage, DiagnosticSearch, DiagnosticSearchSource, PageInfo, Request, Source,
+    DiagnosticPage, DiagnosticSearch, DiagnosticSearchSource, PageInfo, Reason, Request, Source,
     SourceState, Status, StepKind,
 };
 pub(crate) use get::get;
+/// An openFDA device page; a 510(k) product-code count is set by its caller.
+fn device_page(
+    items: Box<[biomcp_types::DiagnosticCandidate]>,
+    unit: biomcp_types::DiagnosticCountUnit,
+    source_query: Option<Box<str>>,
+) -> DiagnosticPage {
+    DiagnosticPage {
+        items,
+        count_unit: Some(unit),
+        distinct_id_total: None,
+        source_query,
+        product_code_counts: None,
+    }
+}
 fn finish(out: &mut Outcome, leg: Leg<'_>, error: Option<RequestError>) {
     finish_bundle(out, leg, error, Source::Gtr, Bundle::GTR);
 }
@@ -39,14 +55,13 @@ fn finish_bundle(
     {
         crate::status::item(out, true, false, true);
     }
-    if out
-        .sources
+    if out.sources.iter().any(|s| {
+        crate::next::wants_sync(s)
+            || (s.source, s.reason) == (Source::Gtr, Some(Reason::Unavailable))
+    }) && !out
+        .next
         .iter()
-        .any(|s| matches!(s.state, SourceState::Syncing | SourceState::Stale))
-        && !out
-            .next
-            .iter()
-            .any(|step| step.1 == Action::Sync { bundle })
+        .any(|step| step.1 == Action::Sync { bundle })
     {
         out.next.push(crate::next::Step::new(
             StepKind::Sync,
@@ -55,16 +70,39 @@ fn finish_bundle(
         ));
     }
 }
+/// The openFDA firm and product code values every device source searches, each named by the
+/// option typed: a device recall takes --firm for --manufacturer (0976).
+fn firm(q: &DiagnosticSearch) -> [(&'static str, Option<&biodata::Text>, bool); 2] {
+    [
+        (q.manufacturer_option(), q.manufacturer(), false),
+        ("--product-code", q.product_code(), false),
+    ]
+}
+/// Search an openFDA device source and name each typed value sent as other words (0841).
+fn openfda_search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Option<Outcome> {
+    let (mut out, source) = match q.source() {
+        DiagnosticSearchSource::FdaPma => (device_search::search(cx, q), Source::FdaPma),
+        DiagnosticSearchSource::Fda510k => (device_search::search(cx, q), Source::Fda510k),
+        // The recall name notice already names the phrase searched (0901).
+        DiagnosticSearchSource::FdaDeviceRecall => {
+            let mut out = recall::search(cx, q);
+            crate::openfda_text::disclose(&mut out, Source::FdaDeviceRecall, firm(q));
+            return Some(out);
+        }
+        _ => return None,
+    };
+    let values = [
+        ("--name", q.name(), false),
+        ("--intended-use", q.intended_use(), false),
+        ("--classification-name", q.classification_name(), false),
+    ];
+    crate::openfda_text::disclose(&mut out, source, values.into_iter().chain(firm(q)));
+    Some(out)
+}
 /// Search only stored source-native GTR relations and retain matched selectors.
 pub(crate) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
-    if matches!(
-        q.source(),
-        DiagnosticSearchSource::FdaPma | DiagnosticSearchSource::Fda510k
-    ) {
-        return device_search::search(cx, q);
-    }
-    if q.source() == DiagnosticSearchSource::FdaDeviceRecall {
-        return recall::search(cx, q);
+    if let Some(out) = openfda_search(cx, q) {
+        return out;
     }
     if q.source() == DiagnosticSearchSource::FdaCdx {
         return companion::search(cx, q);
@@ -76,6 +114,8 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
             items: Box::default(),
             count_unit: Some(count),
             distinct_id_total: None,
+            source_query: None,
+            product_code_counts: None,
         })
         .with_query(q.clone()),
     );
@@ -121,14 +161,41 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &DiagnosticSearch) -> Outcome {
             items,
             count_unit: Some(count),
             distinct_id_total: None,
+            source_query: None,
+            product_code_counts: None,
         })
         .with_query(q.clone());
     }
     finish_bundle(&mut out, leg, error, source, bundle);
     status::search(&mut out);
+    if !who && error.is_none() {
+        name_notice(&mut out, q);
+    }
     command.finish(deadline.remaining());
     out
 }
+/// Say how GTR matched `--name` and `--condition`, so a zero is read against the matching rule.
+fn name_notice(out: &mut Outcome, q: &DiagnosticSearch) {
+    let Some(source) = out.sources.last_mut() else {
+        return;
+    };
+    if q.name().is_some() {
+        source
+            .notices
+            .push(recall::guidance(GTR_NAME_NOTICE.into()));
+    }
+    if q.condition().is_some() {
+        source
+            .notices
+            .push(recall::guidance(GTR_CONDITION_NOTICE.into()));
+    }
+}
+const GTR_NAME_NOTICE: &str = "--name matched GTR lab_test_name ignoring letter case and hyphens; \
+    hyphens and spaces in your text are optional, so non-small cell also finds Nonsmall cell; \
+    no synonym or abbreviation expansion.";
+const GTR_CONDITION_NOTICE: &str = "--condition matched the condition names in GTR \
+    condition_identifiers by the same rule as --name; no synonym or abbreviation expansion, \
+    so NSCLC does not find non-small cell lung cancer.";
 fn search_source(
     source: DiagnosticSearchSource,
 ) -> (

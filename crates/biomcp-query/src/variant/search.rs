@@ -2,38 +2,53 @@
 use crate::{Ctx, Outcome, status};
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
+use biomcp_types::VariantSearchExclusionReason as ExclusionReason;
 
 use biomcp_adapters::{clinvar, myvariant};
 use biomcp_types::{
     PageInfo, ReplyData, Request, Source, StepKind, VariantGet, VariantPage, VariantResolver,
     VariantSearch,
 };
+const PROTEIN_COMPONENT: &str = myvariant::components::SNPEFF.name;
 /// Discover one source-native page; a zero result remains distinct from a failed source.
-pub(crate) fn search(cx: &Ctx<'_>, query: &VariantSearch) -> Outcome {
+pub(crate) fn discover(cx: &Ctx<'_>, query: &VariantSearch) -> Outcome {
+    let command = cx.fetch.command_deadline(cx.budget);
+    let mut deadline = command.deadline();
+    let out = search(cx, query, &mut deadline);
+    command.finish(deadline.remaining());
+    out
+}
+
+pub(super) fn search<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantSearch,
+    deadline: &mut biomcp_fetch::Deadline<'a>,
+) -> Outcome {
     if query.raw_query()
         && !cx.fetch.disabled(Source::MyVariant)
         && myvariant::components::restricted(cx.fetch)
     {
         return policy_error();
     }
-    let command = cx.fetch.command_deadline(cx.budget);
-    let deadline = command.deadline();
+    let query = &query.clone().with_myvariant_build();
     let spec = if query.uses_clinvar_selector() {
         &clinvar::SPEC
     } else {
         &myvariant::SPEC
     };
-    let leg = cx.fetch.leg(spec, deadline).fresh(cx.fresh);
+    let leg = cx.fetch.leg(spec, *deadline).fresh(cx.fresh);
+    let started = leg.remaining();
     let terms = component_terms("clinvar", query.uses_clinvar_filters());
-    let (selector, source_query) = selector(cx, query);
-    let selector_terms = component_terms(selector, query.uses_dbnsfp_selector());
+    let source_query = query.source_query();
+    let selector_terms = component_terms(PROTEIN_COMPONENT, query.uses_protein_selector());
     let reply = match (&terms, &selector_terms) {
-        (Ok(_), Ok(_)) => fetch_page(cx, &leg, query, selector, &source_query, deadline),
+        (Ok(_), Ok(_)) => fetch_page(cx, &leg, query, &source_query, *deadline),
         (Err(error), _) | (_, Err(error)) => Err(*error),
     };
     let terms = terms.ok().flatten();
     let selector_terms = selector_terms.ok().flatten();
     let error = reply.as_ref().err().copied();
+    *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
     let source = status::source(spec.source, leg.finish(), error);
     let mut out = crate::status::finish(
         [crate::status::item_status(false, true, false)],
@@ -66,6 +81,7 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &VariantSearch) -> Outcome {
             reply.total,
             &mut out.problems,
         );
+        describe_search(query, spec.source, reply.total, &mut out);
         out.page = Some(PageInfo {
             offset: query.offset(),
             returned,
@@ -79,44 +95,60 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &VariantSearch) -> Outcome {
             filter_terms: terms,
             source_query,
             build: query.build(),
-            excluded: (reply.excluded > 0).then_some(biomcp_types::VariantSearchExclusions {
-                count: reply.excluded,
-                reason: biomcp_types::VariantSearchExclusionReason::ReferenceUnconfirmed,
-            }),
+            excluded: reply.excluded,
             items: reply.rows.value.into(),
         })
         .with_query(query.clone());
     }
     status::search(&mut out);
-    command.finish(deadline.remaining());
     out
 }
-fn selector(cx: &Ctx<'_>, query: &VariantSearch) -> (&'static str, String) {
-    if myvariant::components::disabled(cx.fetch, "dbnsfp") {
-        ("snpeff", query.snpeff_source_query())
-    } else {
-        ("dbnsfp", query.source_query())
+
+fn describe_search(query: &VariantSearch, source: Source, total: u64, out: &mut Outcome) {
+    if source == Source::ClinVar {
+        if let Some(source) = out.sources.first_mut() {
+            source.count = Some(total);
+            if total == 0 {
+                source.guide("ClinVar reported zero records for this search.");
+            }
+        }
+        return;
     }
+    if source != Source::MyVariant || total != 0 {
+        return;
+    }
+    let Some(query) = query.structured_protein_search() else {
+        return;
+    };
+    if let Some(source) = out.sources.first_mut() {
+        source.guide("MyVariant found no records for this raw query. Search by gene and protein to query those annotation fields.");
+    }
+    out.next.push(crate::next::Step::run(
+        StepKind::Configure,
+        &[Source::MyVariant],
+        Request::SearchVariant(query),
+        false,
+    ));
 }
 fn fetch_page(
     cx: &Ctx<'_>,
     leg: &biomcp_fetch::Leg<'_>,
     query: &VariantSearch,
-    selector: &str,
     source_query: &str,
     deadline: biomcp_fetch::Deadline<'_>,
 ) -> Result<SearchPage, biomcp_fetch::RequestError> {
     if query.uses_clinvar_selector() {
         return clinvar::search(leg, query).map(|page| SearchPage {
             reference_source: None,
-            excluded: 0,
+            excluded: exclusions(page.excluded, ExclusionReason::ProteinUnconfirmed),
             total: page.total,
             consumed: page.consumed,
             rows: page.rows,
         });
     }
     if (query.uses_clinvar_filters() && myvariant::components::disabled(cx.fetch, "clinvar"))
-        || (query.uses_dbnsfp_selector() && myvariant::components::disabled(cx.fetch, selector))
+        || (query.uses_protein_selector()
+            && myvariant::components::disabled(cx.fetch, PROTEIN_COMPONENT))
     {
         return Err(biomcp_fetch::SourceError::disabled(Source::MyVariant).into());
     }
@@ -127,15 +159,21 @@ fn fetch_page(
         .then(|| status::source(Source::ClinVar, report, page.reference_error));
     Ok(SearchPage {
         reference_source,
-        excluded: page.excluded,
+        excluded: exclusions(page.excluded, ExclusionReason::ReferenceUnconfirmed),
         total: page.total,
         consumed: page.consumed,
         rows: page.rows,
     })
 }
+fn exclusions(
+    count: u32,
+    reason: ExclusionReason,
+) -> Option<biomcp_types::VariantSearchExclusions> {
+    (count > 0).then_some(biomcp_types::VariantSearchExclusions { count, reason })
+}
 struct SearchPage {
     reference_source: Option<biomcp_types::SourceOutcome>,
-    excluded: u32,
+    excluded: Option<biomcp_types::VariantSearchExclusions>,
     total: u64,
     consumed: u32,
     rows: biomcp_adapters::Mapped<Vec<biomcp_types::VariantHeader>>,
@@ -186,9 +224,18 @@ fn next(
                 problems,
             )
         {
+            let (q, source) = if query.clinvar_gene_listing() {
+                (
+                    q.with_sections(Box::new([biomcp_types::VariantSection::Clinvar])),
+                    Source::ClinVar,
+                )
+            } else {
+                let source = super::source(&q).source;
+                (q, source)
+            };
             next.push(crate::next::Step::run(
                 StepKind::Disambiguate,
-                &[super::source(&q).source],
+                &[source],
                 Request::GetVariant(q),
                 false,
             ));

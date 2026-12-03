@@ -36,14 +36,14 @@ debug = false
 [workspace.dependencies]
 lopdf = { version = "=0.47.0", default-features = false }
 biomcp-test-support = { version = "=1.0.0", path = "crates/biomcp-test-support" }
-# BioData v1.0.0, pinned to the annotated tag's commit.
-biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "8bcd2456cab32d04daaac5ea0a17ea4151d4224e", features = ["schema"] }
+# BioData v1.0.0 plus the older FDA recall number forms (BioData 0025), pinned to its commit.
+biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "d979c98e6fe1e0376033dea72ade249b7e1b5496", features = ["schema"] }
 biomcp-adapters = { version = "=1.0.0", path = "crates/biomcp-adapters" }
 biomcp-fetch = { version = "=1.0.0", path = "crates/biomcp-fetch" }
 biomcp-query = { version = "=1.0.0", path = "crates/biomcp-query" }
 biomcp-types = { version = "=1.0.0", path = "crates/biomcp-types" }
+caseless = "=0.2.2"
 shlex = "=2.0.1"
-winnow = { version = "1.0.4", default-features = false, features = ["ascii", "alloc"] }
 url = "2.5.8"
 # Keep publisher hosts ASCII-only without ICU Unicode normalization.
 idna_adapter = "=1.0.0"
@@ -54,10 +54,14 @@ clap = { version = "4.6.7", default-features = false, features = ["std", "string
 serde = { version = "1.0.229", default-features = false, features = ["std", "derive"] }
 # Keep finite numeric source values stable across CLI and MCP JSON boundaries.
 serde_ignored = "0.1.14"
-serde_json = { version = "1.0.154", features = ["float_roundtrip", "raw_value"] }
+# MCP replies list fields in the order reply types declare them, as CLI JSON does (0972).
+serde_json = { version = "1.0.154", features = ["float_roundtrip", "preserve_order", "raw_value"] }
 toml = { version = "1.1.8", default-features = false, features = ["parse", "serde", "std"] }
 tempfile = "3.27.0"
+rustix = { version = "1.1.6", default-features = false, features = ["std", "process"] }
 libtest-mimic = "0.8.2"
+# Test-only GFM reference renderer: source text in Markdown output must render inert.
+comrak = { version = "0.57.0", default-features = false }
 serde-saphyr = { version = "2.0.0", default-features = false, features = ["deserialize"] }
 
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
@@ -70,7 +74,7 @@ jsonschema = { version = "0.46.0", default-features = false }
 
 sha2 = { version = "0.11.1", default-features = false }
 httpdate = "1.0.3"
-calamine = { version = "0.38.0", default-features = false }
+calamine = { version = "0.39.0", default-features = false }
 csv = "1.4.0"
 flate2 = "1.1.10"
 zip = { version = "9.0", default-features = false, features = ["deflate"] }

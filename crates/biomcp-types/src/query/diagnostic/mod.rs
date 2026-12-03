@@ -3,7 +3,7 @@ mod search_validation;
 use super::QueryInvalid;
 use biodata::{DiagnosticDeviceId, FdaDrugApplication, GeneSymbol, NcbiGeneId, PartialDate, Text};
 pub use id::DiagnosticId;
-use search_validation::{validate_device, validate_recall};
+use search_validation::{validate_condition, validate_device, validate_recall, validate_who_years};
 use serde::{Deserialize, Serialize};
 mod get;
 pub use get::DiagnosticGet;
@@ -26,6 +26,10 @@ biodata::wire_enum! {
  #[doc = "Exact native medical device recall."] FdaDeviceRecall => "fda-device-recall" }
 }
 biodata::wire_enum! {
+    /// FDA companion-table row order over every matching row of the stored snapshot.
+    DiagnosticSort { #[doc = "Newest row date first; undated rows last."] Date => "date" }
+}
+biodata::wire_enum! {
     described
     /// Source-supported diagnostic sections; no all section.
     DiagnosticSection {
@@ -35,6 +39,13 @@ biodata::wire_enum! {
         #[doc = "FDA SSED PDF text: 25 MiB, 100 pages and 6144 escaped bytes per fragment; scans without text are explicit."] Summary => "summary",
         #[doc = "Selected PMA submission statement; one fragment per page."] Regulatory => "regulatory",
         #[doc = "PMA base application supplement headers; five per page."] Supplements => "supplements"
+    }
+}
+biodata::wire_enum! {
+    described
+    /// Source-native count of matching 510(k) records.
+    DiagnosticAggregate {
+        #[doc = "Matching 510(k) records by FDA product code, from openFDA's count facet."] ProductCode => "product-code"
     }
 }
 fn limit() -> u32 {
@@ -55,7 +66,16 @@ const PRODUCT_CODE_SOURCES: [crate::Source; 3] = [
     crate::Source::Fda510k,
     crate::Source::FdaDeviceRecall,
 ];
-/// Search five source records by default. FDA device recalls cover every medical device; totals count recall records, without harm inference.
+// Sources that answer this field; it stays offered while any of them is on.
+#[cfg(feature = "schema")]
+const NAME_SOURCES: [crate::Source; 5] = [
+    crate::Source::Gtr,
+    crate::Source::FdaPma,
+    crate::Source::Fda510k,
+    crate::Source::FdaDeviceRecall,
+    crate::Source::FdaCdx,
+];
+/// Search five source records by default. FDA device recalls cover every medical device and show class; totals count recall records, without harm inference.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "SearchFields")]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -75,11 +95,15 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Gtr)))]
     gene: Option<GeneSymbol>,
-    #[doc = "Exact MedGen:CUI.\nExact MedGen:CUI identifier only."]
+    #[doc = "Exact MedGen:CUI.\nExact MedGen:CUI identifier only; with a gene, tests that list both."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = "^MedGen:C[0-9]+$")))]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Gtr)))]
     condition_id: Option<Text>,
+    #[doc = "Condition name text.\nText in GTR condition_identifiers, the test's condition names, matched like the GTR --name."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Gtr)))]
+    condition: Option<Text>,
     #[doc = "Native test_type.\nExact native test_type value."]
     #[serde(default, rename = "type", skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Gtr)))]
@@ -92,11 +116,31 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaCdx)))]
     drug_application: Option<FdaDrugApplication>,
-    #[doc = "Exact table-0 cell.\nExact table-0 biomarker cell; unsupported in the group table."]
+    #[doc = "FDA CDx regimen partner.\nWhole trade or generic name after FDA's combination wording. Rows label matches in matched."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaCdx)))]
+    regimen_partner: Option<Text>,
+    #[doc = "Biomarker name in a cell.\nWhole name in the individual table's biomarker cell, any case, \
+    surrounding spaces ignored: PIK3CA matches \"PIK3CA, AKT1, and PTEN\", not PIK3CA2. \
+    A cell naming it only as \"Not NAME\", such as \"Not MSI-High\", is returned with biomarker_negated: true, kept whatever --fields names. \
+    The group table is not searched; problems name it as filter.unsupported."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaCdx)))]
     biomarker: Option<Text>,
-    #[doc = "WHO marker phrase.\nLiteral whole-word phrase in WHO's Pathogen/Disease/Marker cell."]
+    #[doc = "First row date, YYYY-MM-DD.\nInclusive newest date in an FDA companion row's device cell; fda-cdx only. \
+    Undated rows are left out and named in problems."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaCdx)))]
+    date_from: Option<PartialDate>,
+    #[doc = "Last row date, YYYY-MM-DD.\nInclusive newest date in an FDA companion row's device cell; fda-cdx only."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaCdx)))]
+    date_to: Option<PartialDate>,
+    #[doc = "Row order.\nNewest row date first over all matching rows, not one page; fda-cdx only. Without it rows keep FDA's order."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaCdx)))]
+    sort: Option<DiagnosticSort>,
+    #[doc = "WHO marker phrase.\nLiteral whole-word phrase in WHO's Pathogen/Disease/Marker cell. WHO rows carry prequalification_year."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::WhoIvd)))]
     marker: Option<Text>,
@@ -104,6 +148,12 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = MANUFACTURER_SOURCES)))]
     manufacturer: Option<Text>,
+    #[doc = "Recall firm phrase.\nThe drug recall search's name for --manufacturer on FDA device recalls: \
+    the same recalling_firm phrase; fda-device-recall only."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaDeviceRecall)))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-alias-of" = "manufacturer")))]
+    firm: Option<Text>,
     #[doc = "FDA product code.\nExact native FDA product code; PMA, 510(k) and device recalls only."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = PRODUCT_CODE_SOURCES)))]
@@ -116,10 +166,25 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaDeviceRecall)))]
     initiated_to: Option<PartialDate>,
-    #[doc = "Native device name.\nNative trade_name (PMA) or device_name (510(k)) phrase."]
+    #[doc = "FDA recall class.\nNative enforcement classification; FDA device recalls only. Selects enforcement records, which carry no product code."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = [crate::Source::FdaPma, crate::Source::Fda510k])))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaDeviceRecall)))]
+    classification: Option<crate::DrugRecallClassification>,
+    #[doc = "Native test or device name.\nPhrase in PMA trade_name, 510(k) device_name or recall product_description; text in GTR lab_test_name, \
+    ignoring letter case; hyphens and spaces in your text are optional. FDA CDx: whole name, any case, in a row's diagnostic or drug cell; \
+    name_match says which."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = NAME_SOURCES)))]
     name: Option<Text>,
+    #[doc = "Intended-use phrase.\nPhrase in FDA PMA ao_statement, the approval order's intended use; PMA only, as openFDA 510(k) has no intended-use text."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::FdaPma)))]
+    intended_use: Option<Text>,
+    #[doc = "FDA classification name phrase.\nPhrase in openFDA's 510(k) openfda.device_name, FDA's name for the product code's device type, \
+    not the submitted device_name --name matches; 510(k) only."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Fda510k)))]
+    classification_name: Option<Text>,
     #[doc = "First date, YYYY-MM-DD.\nInclusive native decision date, YYYY-MM-DD; PMA and 510(k) only."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = [crate::Source::FdaPma, crate::Source::Fda510k])))]
@@ -128,6 +193,19 @@ struct SearchFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = [crate::Source::FdaPma, crate::Source::Fda510k])))]
     decision_to: Option<PartialDate>,
+    #[doc = "WHO IVD year.\nFirst prequalification year included, YYYY; WHO publishes only the year."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::WhoIvd)))]
+    prequalified_from: Option<PartialDate>,
+    #[doc = "WHO IVD year.\nLast prequalification year included, YYYY; WHO publishes only the year."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::WhoIvd)))]
+    prequalified_to: Option<PartialDate>,
+    #[doc = "Count by product code.\nAlso counts every matching record by FDA product code, up to openFDA's 1,000 codes, \
+    and says whether the counts sum to the total; fda-510k only, first page."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-required-component" = crate::Source::Fda510k)))]
+    aggregate: Option<DiagnosticAggregate>,
     /// Five results by default; at most fifty source rows or product headers.
     #[serde(default = "limit")]
     #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 50)))]
@@ -138,14 +216,19 @@ struct SearchFields {
     #[doc = "Stored bundle revision.\nImmutable stored bundle revision retained by a continuation."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     bundle_revision: Option<Text>,
+    /// The caller typed --firm, which folds into manufacturer, so a notice names --firm (0976).
+    #[serde(skip)]
+    firm_typed: bool,
 }
 crate::query::validation::checked_query!(DiagnosticSearch, SearchFields);
 impl TryFrom<SearchFields> for DiagnosticSearch {
     type Error = QueryInvalid;
-    fn try_from(v: SearchFields) -> Result<Self, Self::Error> {
+    fn try_from(mut v: SearchFields) -> Result<Self, Self::Error> {
+        search_validation::fold_firm(&mut v)?;
         let gtr = v.gene_id.is_some()
             || v.gene.is_some()
             || v.condition_id.is_some()
+            || v.condition.is_some()
             || v.test_type.is_some();
         let cdx = v.device_id.is_some() || v.drug_application.is_some() || v.biomarker.is_some();
         let who = v.marker.is_some() || v.manufacturer.is_some();
@@ -155,17 +238,10 @@ impl TryFrom<SearchFields> for DiagnosticSearch {
         if !(1..=50).contains(&v.limit) {
             return Err(QueryInvalid::new(&["limit"]));
         }
-        if [
-            v.gene.is_some(),
-            v.gene_id.is_some(),
-            v.condition_id.is_some(),
-        ]
-        .into_iter()
-        .filter(|v| *v)
-        .count()
-            > 1
-        {
-            return Err(QueryInvalid::new(&["gene", "gene_id", "condition_id"]));
+        // A gene and a condition together keep tests that list both (0949).
+        if v.gene.is_some() && v.gene_id.is_some() {
+            return Err(QueryInvalid::new(&["gene", "gene_id"])
+                .with_message(crate::ErrorMessage::DiagnosticGeneOrGeneId));
         }
         if v.source == DiagnosticSearchSource::Gtr && (cdx || who) {
             return Err(QueryInvalid::new(&[
@@ -183,6 +259,7 @@ impl TryFrom<SearchFields> for DiagnosticSearch {
                 "gene_id",
                 "gene",
                 "condition_id",
+                "condition",
                 "type",
                 "marker",
                 "manufacturer",
@@ -194,6 +271,7 @@ impl TryFrom<SearchFields> for DiagnosticSearch {
                 "gene_id",
                 "gene",
                 "condition_id",
+                "condition",
                 "type",
                 "device_id",
                 "drug_application",
@@ -208,12 +286,15 @@ impl TryFrom<SearchFields> for DiagnosticSearch {
         {
             return Err(QueryInvalid::new(&["marker", "manufacturer"]));
         }
+        validate_who_years(&v)?;
+        search_validation::validate_aggregate(&v)?;
         if v.device_id
             .as_ref()
             .is_some_and(|id| !(id.as_str().starts_with('P') || id.as_str().starts_with('K')))
         {
             return Err(QueryInvalid::new(&["device_id"]));
         }
+        validate_condition(&v)?;
         if v.condition_id.as_ref().is_some_and(|id| {
             id.as_str()
                 .strip_prefix("MedGen:C")
@@ -233,20 +314,33 @@ impl DiagnosticSearch {
             gene_id: None,
             gene: None,
             condition_id: None,
+            condition: None,
             test_type: None,
             drug_application: None,
+            regimen_partner: None,
             biomarker: None,
+            date_from: None,
+            date_to: None,
+            sort: None,
             marker: None,
             manufacturer: None,
+            firm: None,
             name: None,
+            intended_use: None,
+            classification_name: None,
             decision_from: None,
             decision_to: None,
             product_code: None,
             initiated_from: None,
             initiated_to: None,
+            classification: None,
+            prequalified_from: None,
+            prequalified_to: None,
+            aggregate: None,
             limit: limit(),
             offset: 0,
             bundle_revision: None,
+            firm_typed: false,
         })
     }
 
@@ -266,6 +360,10 @@ impl DiagnosticSearch {
     pub fn condition_id(&self) -> Option<&Text> {
         self.0.condition_id.as_ref()
     }
+    /// GTR condition name text, matched like the GTR test name.
+    pub fn condition(&self) -> Option<&Text> {
+        self.0.condition.as_ref()
+    }
     /// Exact native test type.
     pub fn test_type(&self) -> Option<biodata::GtrTestType> {
         self.0.test_type
@@ -278,9 +376,25 @@ impl DiagnosticSearch {
     pub fn drug_application(&self) -> Option<&FdaDrugApplication> {
         self.0.drug_application.as_ref()
     }
+    /// Drug explicitly named as a regimen partner in FDA's drug cell.
+    pub fn regimen_partner(&self) -> Option<&Text> {
+        self.0.regimen_partner.as_ref()
+    }
     /// Whole exact biomarker cell.
     pub fn biomarker(&self) -> Option<&Text> {
         self.0.biomarker.as_ref()
+    }
+    /// Inclusive FDA companion row-date lower bound.
+    pub fn date_from(&self) -> Option<PartialDate> {
+        self.0.date_from
+    }
+    /// Inclusive FDA companion row-date upper bound.
+    pub fn date_to(&self) -> Option<PartialDate> {
+        self.0.date_to
+    }
+    /// Whole-snapshot FDA companion row order, when asked.
+    pub fn sort(&self) -> Option<DiagnosticSort> {
+        self.0.sort
     }
     /// Literal WHO marker words.
     pub fn marker(&self) -> Option<&Text> {
@@ -289,6 +403,15 @@ impl DiagnosticSearch {
     /// WHO manufacturer words, native FDA applicant (PMA/510(k)) or recalling_firm phrase.
     pub fn manufacturer(&self) -> Option<&Text> {
         self.0.manufacturer.as_ref()
+    }
+    /// The option the caller typed for the manufacturer: --firm on a device recall, else
+    /// --manufacturer.
+    pub fn manufacturer_option(&self) -> &'static str {
+        if self.0.firm_typed {
+            "--firm"
+        } else {
+            "--manufacturer"
+        }
     }
     /// Exact native FDA product code.
     pub fn product_code(&self) -> Option<&Text> {
@@ -302,9 +425,22 @@ impl DiagnosticSearch {
     pub fn initiated_to(&self) -> Option<PartialDate> {
         self.0.initiated_to
     }
-    /// Native device name phrase.
+    /// Native enforcement classification selecting device recalls.
+    pub fn classification(&self) -> Option<crate::DrugRecallClassification> {
+        self.0.classification
+    }
+    /// Native device name phrase, device recall product description phrase or GTR test name text,
+    /// ignoring letter case; hyphens and spaces in your text are optional; FDA CDx diagnostic or drug cell name.
     pub fn name(&self) -> Option<&Text> {
         self.0.name.as_ref()
+    }
+    /// Phrase in the FDA PMA approval-order statement (ao_statement).
+    pub fn intended_use(&self) -> Option<&Text> {
+        self.0.intended_use.as_ref()
+    }
+    /// Phrase in FDA's 510(k) classification name (openFDA's harmonized openfda.device_name).
+    pub fn classification_name(&self) -> Option<&Text> {
+        self.0.classification_name.as_ref()
     }
     /// Inclusive native decision range lower bound.
     pub fn decision_from(&self) -> Option<PartialDate> {
@@ -313,6 +449,34 @@ impl DiagnosticSearch {
     /// Inclusive native decision range upper bound.
     pub fn decision_to(&self) -> Option<PartialDate> {
         self.0.decision_to
+    }
+    /// Inclusive WHO IVD prequalification year lower bound.
+    pub fn prequalified_from(&self) -> Option<PartialDate> {
+        self.0.prequalified_from
+    }
+    /// Inclusive WHO IVD prequalification year upper bound.
+    pub fn prequalified_to(&self) -> Option<PartialDate> {
+        self.0.prequalified_to
+    }
+    /// Count asked beside the page, when any.
+    pub fn aggregate(&self) -> Option<DiagnosticAggregate> {
+        self.0.aggregate
+    }
+    /// The same search without its count, for the next page of records.
+    pub fn without_aggregate(&self) -> Self {
+        let mut v = self.clone();
+        v.0.aggregate = None;
+        v
+    }
+    /// The same first page with its --name sent as the FDA applicant (--manufacturer) (1040).
+    pub fn name_as_manufacturer(&self) -> Result<Self, QueryInvalid> {
+        let mut v = self.0.clone();
+        if v.manufacturer.is_some() {
+            return Err(QueryInvalid::new(&["manufacturer"]));
+        }
+        v.manufacturer = v.name.take();
+        v.offset = 0;
+        v.try_into()
     }
     /// Native rows per page.
     pub fn limit(&self) -> u32 {

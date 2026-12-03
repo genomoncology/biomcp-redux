@@ -34,7 +34,16 @@ pub(crate) struct Step {
     #[serde(default)]
     pub(crate) offline: bool,
     pub(crate) mcp: Option<Vec<String>>,
+    /// Send the `mcp` call to a hosted HTTP server instead of stdio.
+    #[serde(default)]
+    pub(crate) hosted: bool,
+    /// Send the `mcp` call to a plain (not hosted) HTTP server instead of stdio.
+    #[serde(default)]
+    pub(crate) http: bool,
     pub(crate) mcp_call: Option<McpCall>,
+    /// Direct-call aliases which the advertised schema must reject by name.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) unadvertised_arguments: Vec<String>,
     #[serde(default)]
     pub(crate) is_error: bool,
     #[serde(default)]
@@ -43,6 +52,12 @@ pub(crate) struct Step {
     pub(crate) full_output_bytes: bool,
     pub(crate) max_bytes: Option<usize>,
     pub(crate) max_tokens: Option<usize>,
+    /// JSON pointers whose values must start within this many bytes of the raw reply.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) starts_within: BTreeMap<String, usize>,
+    /// Exact JSON pointers to objects whose names the raw reply lists in exactly this order.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) key_order: BTreeMap<String, Vec<String>>,
     #[serde(default)]
     pub(crate) expect: BTreeMap<String, Value>,
 }

@@ -1,6 +1,9 @@
 //! Native identity discovery follows NCBI's ClinVar E-utilities search contract.
 //! <https://www.ncbi.nlm.nih.gov/clinvar/docs/programmatic_access/>
 use super::SPEC;
+use super::gene_reply::{Summaries, summaries};
+use super::search_errors::SearchErrors;
+use super::synonymous::Matches;
 use crate::{Mapped, mapped::Problems, raw::Field};
 use biodata::{ClinVarVariationId, Variant, VariantId};
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, Reply, RequestError};
@@ -15,6 +18,8 @@ pub struct SearchPage {
     pub total: u64,
     /// Native positions consumed, including refused records.
     pub consumed: u32,
+    /// Candidates withheld because their structured record did not confirm the asked change.
+    pub excluded: u32,
     /// Source identities in their original order.
     pub rows: Mapped<Vec<VariantHeader>>,
 }
@@ -30,7 +35,50 @@ struct Page {
     idlist: Vec<Field<Id>>,
     #[serde(rename = "ERROR")]
     error: Option<serde::de::IgnoredAny>,
-    errorlist: Option<serde::de::IgnoredAny>,
+    errorlist: Option<SearchErrors>,
+}
+#[derive(Deserialize)]
+struct AccessionSearch {
+    esearchresult: Page,
+}
+impl Reply for AccessionSearch {
+    fn check(&self) -> Result<(), BadReply> {
+        let page = &self.esearchresult;
+        if page.error.is_some()
+            || page.retstart != "0"
+            || page.idlist.iter().any(|id| id.as_ref().is_none())
+            || !matches!((page.count, page.idlist.len()), (0, 0) | (1, 1))
+            || page.unexpected_errors()
+        {
+            return Err(BadReply);
+        }
+        Ok(())
+    }
+}
+
+pub(super) fn variation_id(
+    leg: &Leg<'_>,
+    accession: &str,
+) -> Result<Option<ClinVarVariationId>, RequestError> {
+    let term = format!("{accession}[clv_acc]");
+    let reply = leg.call(
+        &SEARCH,
+        Input::Params(&[
+            ("db", Arg::Text("clinvar")),
+            ("term", Arg::Text(&term)),
+            ("retmode", Arg::Text("json")),
+            ("retmax", Arg::Num(1)),
+            ("tool", Arg::Text("biomcp")),
+        ]),
+        Read::<AccessionSearch>::json(),
+    )?;
+    Ok(reply
+        .value
+        .esearchresult
+        .idlist
+        .first()
+        .and_then(|id| id.as_ref())
+        .map(|id| id.identity))
 }
 #[derive(Deserialize)]
 #[serde(try_from = "String")]
@@ -61,8 +109,8 @@ impl Reply for Search {
             .filter_map(|id| id.as_ref().map(|id| id.identity.get()))
             .collect();
         if page.error.is_some()
-            || page.errorlist.is_some()
-            || page.idlist.len() > 50
+            || page.unexpected_errors()
+            || page.idlist.len() > biomcp_types::SEARCH_PAGE_MAX as usize
             || ids.len()
                 != page
                     .idlist
@@ -74,6 +122,14 @@ impl Reply for Search {
             return Err(BadReply);
         }
         Ok(())
+    }
+}
+
+impl Page {
+    fn unexpected_errors(&self) -> bool {
+        self.errorlist
+            .as_ref()
+            .is_some_and(|errors| !errors.allows_result(self.count, self.idlist.len()))
     }
 }
 /// Search supplied gene and variant notation without choosing a reference sequence.
@@ -116,10 +172,28 @@ pub fn search(leg: &Leg<'_>, query: &VariantSearch) -> Result<SearchPage, Reques
                 }),
         )?
         .value;
-    Ok(mapped_page(reply.esearchresult))
+    let page = reply.esearchresult;
+    let summaries = if query.clinvar_gene_listing() {
+        Some(summaries(leg, &ids(&page))?)
+    } else {
+        None
+    };
+    let matched = query
+        .uses_synonymous_selector()
+        .then(|| super::synonymous::matches(leg, &ids(&page), query))
+        .transpose()?;
+    Ok(mapped_page(page, summaries, matched.as_ref()))
 }
 
-fn mapped_page(page: Page) -> SearchPage {
+fn ids(page: &Page) -> Vec<Box<str>> {
+    page.idlist
+        .iter()
+        .filter_map(|id| id.as_ref())
+        .map(|id| id.identity.get().to_string().into())
+        .collect()
+}
+
+fn mapped_page(page: Page, summaries: Option<Summaries>, matched: Option<&Matches>) -> SearchPage {
     let consumed = page.idlist.len() as u32;
     let mut problems = Problems {
         source: Source::ClinVar,
@@ -127,6 +201,7 @@ fn mapped_page(page: Page) -> SearchPage {
         list: Vec::new(),
     };
     let mut refusals = crate::Refusal::None;
+    let mut excluded = 0;
     let rows = page
         .idlist
         .into_iter()
@@ -135,19 +210,46 @@ fn mapped_page(page: Page) -> SearchPage {
                 refusals = crate::Refusal::Refused;
                 return None;
             };
-            let identity = VariantId::ClinVarVariation(id.identity);
+            if matched.is_some_and(|m| m.withheld(&id.identity, &id.text, &mut problems.list)) {
+                excluded += 1;
+                return None;
+            }
+            let mut ids = vec![VariantId::ClinVarVariation(id.identity)];
+            let mut record_id = id.text;
+            let mut label = None;
+            if let Some(summaries) = &summaries {
+                let Some(summary) =
+                    problems.required("uid", summaries.get(&id.identity.get().to_string()))
+                else {
+                    refusals = crate::Refusal::Refused;
+                    return None;
+                };
+                ids.push(VariantId::Vcv(summary.accession));
+                let Some(accession) = problems.optional(
+                    "accession",
+                    Some(biodata::Text::new(&summary.accession.to_string())),
+                ) else {
+                    refusals = crate::Refusal::Refused;
+                    return None;
+                };
+                record_id = accession;
+                label = problems
+                    .optional("title", Some(crate::mapped::source_text(&summary.title)))
+                    .map(Box::new);
+            }
             let record = SourceRecord {
                 namespace: biodata::IdentifierNamespace::Unknown,
-                id: id.text,
+                id: record_id,
                 url: None,
             };
             Some(VariantHeader {
                 identity: Variant {
-                    ids: Box::new([identity]),
+                    ids: ids.into(),
                     representations: Box::default(),
                     genes: Box::default(),
                 },
                 requested: None,
+                label,
                 transcripts: Box::default(),
                 source: Source::ClinVar,
                 record,
@@ -160,6 +262,7 @@ fn mapped_page(page: Page) -> SearchPage {
     SearchPage {
         total: page.count,
         consumed,
+        excluded,
         rows: Mapped {
             refusals,
             value: rows,

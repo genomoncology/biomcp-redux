@@ -20,6 +20,11 @@ macro_rules! command_types {
                 "search", "organization", OrganizationSearch, "organization-search", "biomcp.organization-search/2", OrganizationSearch,
                 "organization-search", "biomcp.organization-search/2", "biomcp.organization-search/2", 4, Direct
             );
+            /// Search NIH RePORTER research grants by topic, investigator, organization and fiscal year.
+            SearchGrant(GrantSearch) => (
+                "search", "grant", GrantSearch, "grant-search", "biomcp.grant-search/1", GrantSearch, "grant-search",
+                "biomcp.grant-search/1", "biomcp.grant-search/1", 59, Direct
+            );
             /// Search research paper authors.
             SearchAuthor(AuthorSearch) => (
                 "search", "author", AuthorSearch, "author-search-query", "biomcp.author-search-query/3", AuthorSearch, "author-search-query",
@@ -71,12 +76,12 @@ macro_rules! command_types {
                 "protein", "domains", ProteinDomainsQuery, "protein-domains-query", "biomcp.protein-domains-query/2", ProteinDomainsQuery,
                 "protein-domains-query", "biomcp.protein-domains-query/2", "biomcp.protein-domains-query/2", 13, Direct
             );
-            /// List protein complexes containing a protein.
+            /// List human Complex Portal complexes.
             ProteinComplexes(ProteinRelationQuery) => (
                 "protein", "complexes", ProteinRelationQuery, "protein-relation-query", "biomcp.protein-relation-query/2", ProteinRelationQuery,
                 "protein-relation-query", "biomcp.protein-relation-query/2", "biomcp.protein-relation-query/2", 14, Direct
             );
-            /// List the members of a protein complex.
+            /// Members of human complexes.
             ProteinComplexMembers(ProteinComplexMembersQuery) => (
                 "protein", "complex-members", ProteinComplexMembersQuery, "protein-complex-members-query", "biomcp.protein-complex-members-query/2",
                 ProteinComplexMembersQuery, "protein-complex-members-query", "biomcp.protein-complex-members-query/2",
@@ -114,7 +119,7 @@ macro_rules! command_types {
             );
             /// Search human phenotypes in HPO.
             SearchPhenotype(PhenotypeSearch) => (
-                "search", "phenotype", PhenotypeSearch, "phenotype-search-query", "biomcp.phenotype-search-query/1", PhenotypeSearch,
+                "search", "phenotype", PhenotypeSearchCommand, "phenotype-search-query", "biomcp.phenotype-search-query/1", PhenotypeSearchCommand,
                 "phenotype-search-query", "biomcp.phenotype-search-query/1", "biomcp.phenotype-search-query/1", 20, Direct
             );
             /// Get human phenotype details and relationships.
@@ -152,7 +157,7 @@ macro_rules! command_types {
                 "get", "study", StudyGet, "study-get", "biomcp.study-get/1", StudyGet, "study-get", "biomcp.study-get/1", "biomcp.study-get/1", 27,
                 Direct
             );
-            /// Search pharmacogenomic gene and drug pairs.
+            /// Search CPIC pairs or ClinPGx clinical annotations.
             SearchPgx(PgxSearch) => (
                 "search", "pgx", PgxSearch, "pgx-search", "biomcp.pgx-search/3", PgxSearch, "pgx-search", "biomcp.pgx-search/3",
                 "biomcp.pgx-search/3", 28, Direct
@@ -189,7 +194,7 @@ macro_rules! command_types {
             );
             /// Search diseases and their identifiers.
             SearchDisease(DiseaseSearch) => (
-                "search", "disease", DiseaseSearch, "disease-search", "biomcp.disease-search/1", DiseaseSearch, "disease-search",
+                "search", "disease", DiseaseSearchCommand, "disease-search", "biomcp.disease-search/1", DiseaseSearchCommand, "disease-search",
                 "biomcp.disease-search/1", "biomcp.disease-search/1", 34, Direct
             );
             /// Get disease details and source statistics.
@@ -197,20 +202,25 @@ macro_rules! command_types {
                 "get", "disease", DiseaseGet, "disease-get", "biomcp.disease-get/3", DiseaseGet, "disease-get", "biomcp.disease-get/3",
                 "biomcp.disease-get/3", 35, Direct
             );
-            /// Search drugs and medicines by name or native label indication.
+            /// Search drugs and medicines by name, native label indication or mechanism of action.
             SearchDrug(DrugSearch) => (
                 "search", "drug", DrugSearch, "drug-search", "biomcp.drug-search/4", DrugSearch, "drug-search", "biomcp.drug-search/4",
                 "biomcp.drug-search/4", 36, Direct
             );
-            /// Get drug and medicine details.
+            /// Get drug or medicine.
             GetDrug(DrugGet) => (
                 "get", "drug", DrugGet, "drug-get", "biomcp.drug-get/3", DrugGetCommand, "drug-get-command", "biomcp.drug-get-command/2",
                 "biomcp.drug-get-command/2", 37, GetDrug
             );
-            /// Get drug and medicine details.
+            /// Get drug or medicine.
             GetWhoMedicine(DrugWhoGet) => (
                 "get", "drug", DrugWhoGet, "drug-who-get", "biomcp.drug-who-get/2", DrugGetCommand, "drug-get-command", "biomcp.drug-get-command/2",
                 "biomcp.drug-get-command/2", 37, GetDrug
+            );
+            /// Get drug or medicine.
+            GetDrugMarkets(DrugMarketsGet) => (
+                "get", "drug", DrugMarketsGet, "drug-markets-get", "biomcp.drug-markets-get/1", DrugGetCommand, "drug-get-command",
+                "biomcp.drug-get-command/2", "biomcp.drug-get-command/2", 37, GetDrug
             );
             /// Get genetic variant assertions from ClinVar or ClinGen.
             VariantAssertions(VariantAssertionsGet) => (
@@ -243,7 +253,7 @@ macro_rules! command_types {
                 "search", "variant", VariantSearch, "variant-search", "biomcp.variant-search/5", VariantSearch, "variant-search",
                 "biomcp.variant-search/5", "biomcp.variant-search/5", 55, Direct
             );
-            /// Save a clinical trial document.
+            /// Read a trial PDF.
             TrialDocument(TrialDocumentGet) => (
                 "trial", "document", TrialDocumentGet, "trial-document", "biomcp.trial-document/2", TrialDocumentGet, "trial-document",
                 "biomcp.trial-document/2", "biomcp.trial-document/2", 51, Direct
@@ -278,7 +288,7 @@ macro_rules! command_types {
                 "article", "supplement", ArticleSupplement, "article-supplement", "biomcp.article-supplement/3", ArticleSupplement,
                 "article-supplement", "biomcp.article-supplement/3", "biomcp.article-supplement/3", 42, Direct
             );
-            /// Get the abstract card by default, or explicitly read article body text.
+            /// Read body text. A bare PMID starts at part 1.
             ArticleText(ArticleText) => (
                 "article", "text", ArticleText, "article-text", "biomcp.article-text/4", ArticleText, "article-text", "biomcp.article-text/4",
                 "biomcp.article-text/4", 44, Direct
@@ -307,7 +317,7 @@ macro_rules! command_types {
             GetGene(GeneGet) => (
                 "get", "gene", GeneGet, "gene-get", "biomcp.gene-get/2", GeneGet, "gene-get", "biomcp.gene-get/2", "biomcp.gene-get/2", 38, Direct
             );
-            /// Search human genes by name or identifier.
+            /// Search human genes by name, identifier or cytoband, and ClinGen dosage regions by cytoband or GRCh38 interval.
             SearchGene(GeneSearch) => (
                 "search", "gene", GeneSearch, "gene-search", "biomcp.gene-search/2", GeneSearch, "gene-search", "biomcp.gene-search/2",
                 "biomcp.gene-search/2", 39, Direct

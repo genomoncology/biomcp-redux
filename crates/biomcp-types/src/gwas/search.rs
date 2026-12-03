@@ -23,7 +23,7 @@ pub struct GwasSearch(SearchFields);
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct SearchFields {
-    /// Return study records for the selected publication instead of associations.
+    /// Return the publication's studies.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     studies: bool,
     /// Exact source rsID.
@@ -139,6 +139,10 @@ impl TryFrom<SearchFields> for GwasSearch {
         {
             return Err(QueryInvalid::new(&["studies", "pubmed"]));
         }
+        // A dependent flag names itself first, though no selector is given either (1064).
+        if f.include_child_traits && f.trait_id.is_none() {
+            return Err(QueryInvalid::new(&["include_child_traits", "trait_id"]));
+        }
         if f.variant.is_none()
             && f.r#trait.is_none()
             && f.trait_id.is_none()
@@ -149,9 +153,6 @@ impl TryFrom<SearchFields> for GwasSearch {
             return Err(QueryInvalid::new(&[
                 "variant", "trait", "trait_id", "gene", "study", "pubmed",
             ]));
-        }
-        if f.include_child_traits && f.trait_id.is_none() {
-            return Err(QueryInvalid::new(&["include_child_traits", "trait_id"]));
         }
         if f.extended_geneset && f.gene.is_none() {
             return Err(QueryInvalid::new(&["extended_geneset", "gene"]));
@@ -209,6 +210,13 @@ impl GwasSearch {
     /// Checked trait_id selector.
     pub fn trait_id(&self) -> Option<&GwasTraitId> {
         self.0.trait_id.as_ref()
+    }
+    /// Start a new search with an explicitly chosen catalog trait ID.
+    pub fn choose_trait(&self, id: GwasTraitId) -> Self {
+        let mut query = self.restart();
+        query.0.r#trait = None;
+        query.0.trait_id = Some(id);
+        query
     }
     /// Checked gene selector.
     pub fn gene(&self) -> Option<&GeneSymbol> {

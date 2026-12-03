@@ -16,8 +16,9 @@ pub(super) fn load(
             .push(status::source(Source::UniProt, leg.finish(), Some(e)));
         return Err(e);
     }
-    let (_, offset, selected) = q.window();
-    if selected.is_none() && offset != 0 || selected.is_some() && cx.fresh {
+    let (_, _, selected) = q.window();
+    // An offset without a pool reads the current copy, or starts one, as a first page does (1061).
+    if selected.is_some() && cx.fresh {
         restart(q, out, false);
         return Ok(None);
     }
@@ -38,11 +39,17 @@ pub(super) fn load(
         restart(q, out, mismatch);
         return Ok(None);
     }
-    let result = uniprot::entry(&leg, q.accession());
+    let result = uniprot::lookup(&leg, q.accession());
     let error = result.as_ref().err().copied();
     out.sources
         .push(status::source(Source::UniProt, leg.finish(), error));
-    let mapped = result?;
+    let mapped = match result? {
+        uniprot::Lookup::Card(mapped) => mapped,
+        uniprot::Lookup::Outside(scope) => {
+            super::super::refuse(out, "accession", super::super::scope_message(scope).0);
+            return Ok(None);
+        }
+    };
     out.include_refusals(mapped.refusals);
     out.problems = mapped.problems;
     let Some(entry) = mapped.value else {
@@ -51,6 +58,11 @@ pub(super) fn load(
         }
         return Ok(None);
     };
+    if let Some(notice) = super::super::merge_notice(q.accession(), &entry.header.protein.accession)
+        && let Some(source) = out.sources.last_mut()
+    {
+        source.guide(notice);
+    }
     let size = q.total(&entry) as u32;
     let pool = crate::publish::keep(
         source_snapshot::publish(

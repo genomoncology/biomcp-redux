@@ -34,7 +34,7 @@ pub(super) fn therapies(
                 Some(if raw::id(id) { Ok(id) } else { Err(()) }),
             )
         });
-        let label = cx.source_field("therapies.name", row.name);
+        let label = cx.required_source_field("therapies.name", row.name);
         if let Some(id) = id
             && let Some(id) = cx.optional("therapies.id", Some(id.to_string().parse()))
         {
@@ -45,8 +45,12 @@ pub(super) fn therapies(
                 identity_level: biodata::DrugIdentityLevel::Unknown,
                 name_resolution: None,
                 matched_name: None,
+                matched_sentence: None,
+                currency_notice: None,
                 r#type: None,
                 version: None,
+                effective_date: None,
+                application_numbers: Box::default(),
                 url: None,
             });
         }

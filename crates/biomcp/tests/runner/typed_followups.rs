@@ -3,11 +3,13 @@
 use super::super::{
     http::Server,
     launch::{Environment, fixtures},
-    mcp::{exchange_with_globals, request},
+    mcp::{exchange_wire, exchange_with_globals, http_wire, request},
 };
 use serde_json::{Value, json};
 #[path = "typed_owned_followups.rs"]
 mod owned;
+#[path = "typed_section_pages.rs"]
+mod section_pages;
 #[path = "../../src/schema/steps.rs"]
 mod step_paths;
 
@@ -17,11 +19,12 @@ pub(super) fn trials() -> Vec<libtest_mimic::Trial> {
         || check().map_err(Into::into),
     )];
     trials.extend(owned::trials());
+    trials.extend(section_pages::trials());
     trials
 }
 
 pub(super) fn check() -> Result<(), String> {
-    for form in ["structured-only", "text-only", "both"] {
+    for form in ["once", "structured-only", "text-only", "both"] {
         for hosted in [false, true] {
             check_form(form, hosted, false)?;
         }
@@ -110,7 +113,6 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
     } else {
         vec![]
     };
-    globals.extend(hosted_globals.clone());
     globals.extend([
         "--config".into(),
         env.root()
@@ -118,7 +120,63 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
             .to_string_lossy()
             .into_owned(),
     ]);
-    let frames = [
+    let frames = gene_frames();
+    let server = Server::configured_globals(
+        "127.0.0.1:0",
+        Some(config),
+        Some(replay),
+        None,
+        None,
+        &hosted_globals,
+    )?;
+    // Hosted mode serves only HTTP, so its one reply per frame is HTTP; local mode adds an HTTP pair.
+    let replies = if hosted {
+        frames
+            .iter()
+            .map(|frame| hosted_frame(&server, frame))
+            .collect::<Result<Vec<_>, _>>()?
+    } else {
+        exchange_wire(&env, &frames, &globals, None)?
+    };
+    let tools = replies
+        .iter()
+        .find(|v| v["id"] == 1)
+        .and_then(|v| v.pointer("/result/tools"))
+        .and_then(Value::as_array)
+        .ok_or("tools")?;
+    let definition = super::typed_discovery::definition(
+        replies
+            .iter()
+            .find(|reply| reply["id"] == 4)
+            .ok_or("gene discovery reply")?,
+    )?;
+    let schema = definition.get("outputSchema").ok_or("gene output schema")?;
+    for (index, frame) in frames.iter().enumerate().skip(1).take(2) {
+        let first = replies
+            .iter()
+            .find(|v| v["id"] == frame["id"])
+            .ok_or("first reply")?;
+        let http = (!hosted)
+            .then(|| http_wire(&server, frame, ""))
+            .transpose()?;
+        for (transport, reply) in std::iter::once(first).chain(http.as_ref()).enumerate() {
+            check_reply(
+                reply,
+                form,
+                tools,
+                schema,
+                (index == 1 && !restricted, restricted),
+            )?;
+            if form == "both" && !hosted && !restricted && index == 1 && transport == 0 {
+                check_wrong_argument(reply, tools)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn gene_frames() -> [Value; 4] {
+    [
         request(json!(1), "tools/list", json!({})),
         request(
             json!(2),
@@ -130,53 +188,62 @@ fn check_form(form: &str, hosted: bool, restricted: bool) -> Result<(), String> 
             "tools/call",
             crate::runner::protocol::typed_catalog::entity("get_gene", json!({})),
         ),
-    ];
-    let replies = exchange_with_globals(&env, &frames, &globals)?;
-    let server = Server::configured_globals(
-        "127.0.0.1:0",
-        Some(config),
-        Some(replay),
-        None,
-        None,
-        &hosted_globals,
-    )?;
-    let tools = replies
-        .iter()
-        .find(|v| v["id"] == 1)
-        .and_then(|v| v.pointer("/result/tools"))
-        .and_then(Value::as_array)
-        .ok_or("tools")?;
-    for (index, frame) in frames.iter().enumerate().skip(1) {
-        let (status, http) = server.request("POST", "/mcp", &frame.to_string())?;
-        if status != 200 {
-            return Err(format!("HTTP {status}: {http}"));
-        }
-        let stdio = replies
-            .iter()
-            .find(|v| v["id"] == frame["id"])
-            .ok_or("stdio reply")?;
-        for reply in [stdio, &http] {
-            check_reply(reply, tools, index == 1 && !restricted, restricted)?;
-        }
+        super::typed_discovery::definition_request(json!(4), "gene"),
+    ]
+}
+
+fn hosted_frame(server: &Server, frame: &Value) -> Result<Value, String> {
+    if frame["method"] == "tools/list" {
+        server
+            .request("POST", "/mcp", &frame.to_string())
+            .map(|(_, reply)| reply)
+    } else {
+        http_wire(server, frame, "")
     }
-    Ok(())
+}
+
+fn check_wrong_argument(reply: &Value, tools: &[Value]) -> Result<(), String> {
+    let result = reply.get("result").ok_or("result")?;
+    let mut value = super::reply_form::check_content(result, Some("both"))?;
+    let schema = response_schema(&value).ok_or("gene response schema")?;
+    let paths = step_paths::paths(&schema, &schema, &value);
+    let arguments = paths
+        .iter()
+        .find_map(|path| {
+            let step = value.pointer(path)?;
+            let action = step.pointer("/arguments/action")?.as_str()?;
+            step.pointer(&format!("/arguments/{action}"))
+                .filter(|arguments| arguments.is_object())?;
+            Some(format!("{path}/arguments/{action}"))
+        })
+        .ok_or("gene replay has no entity follow-up")?;
+    value
+        .pointer_mut(&arguments)
+        .and_then(Value::as_object_mut)
+        .ok_or("entity follow-up arguments")?
+        .insert("wrong_argument".into(), json!("typo"));
+    match check_next(&value, tools, &mut 0) {
+        Err(error)
+            if error.contains("Additional properties") && error.contains("wrong_argument") =>
+        {
+            Ok(())
+        }
+        Err(error) => Err(format!(
+            "planted argument rejected for the wrong reason: {error}"
+        )),
+        Ok(()) => Err("typed schema admitted a planted wrong_argument".into()),
+    }
 }
 
 fn check_reply(
     reply: &Value,
+    form: &str,
     tools: &[Value],
-    section_expected: bool,
-    restricted: bool,
+    schema: &Value,
+    (section_expected, restricted): (bool, bool),
 ) -> Result<(), String> {
-    let text = reply
-        .pointer("/result/content/0/text")
-        .and_then(Value::as_str)
-        .ok_or("text")?;
-    let value = reply
-        .pointer("/result/structuredContent")
-        .cloned()
-        .or_else(|| serde_json::from_str(text.split_once('\n')?.1).ok())
-        .ok_or("typed body")?;
+    let result = reply.get("result").ok_or("result")?;
+    let value = super::reply_form::check_content(result, Some(form))?;
     let mut sections = 0;
     check_next(&value, tools, &mut sections)?;
     if restricted
@@ -201,14 +268,11 @@ fn check_reply(
     if section_expected && sections == 0 {
         return Err("gene replay supplied no typed section follow-up".into());
     }
+    let text = reply.to_string();
     if text.contains("--config") || text.contains("--replay") || text.contains("--case-cache") {
-        return Err(format!("server arguments leaked: {text}"));
+        return Err(format!("server arguments leaked: {text:.400}"));
     }
-    let owner = tools
-        .iter()
-        .find(|tool| tool["name"] == "gene")
-        .ok_or("gene")?;
-    jsonschema::validator_for(&owner["outputSchema"])
+    jsonschema::validator_for(schema)
         .map_err(|e| e.to_string())?
         .validate(&value)
         .map_err(|e| e.to_string())?;

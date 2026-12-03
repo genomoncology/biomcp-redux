@@ -1,9 +1,14 @@
 //! HGNC published approved and withdrawn human gene identities.
 mod fields;
 mod map;
+mod omim;
 mod raw;
 use crate::{Mapped, quotas};
-use biodata::{Gene, GeneSymbol, HgncId, HgncStatus, MatchKind, Text};
+use biodata::{Gene, HgncId, MatchKind, Text};
+pub use omim::{OMIM_SPEC, omim_genes};
+
+/// Gene search reads the approved complete set. Exact gets also read the withdrawn file.
+pub const SEARCH_SCOPE: &str = "HGNC gene search covers approved human gene records.";
 
 use biomcp_fetch::{
     Bundle, BundleInfo, Fetch, Find, Freshness, KeyKind, KeyUse, Leg, RequestError, RowFormat,
@@ -27,6 +32,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     key: KeyUse::None,
     quota: &quotas::HGNC,
     deadline: Duration::from_secs(120),
+    command_budget: None,
 };
 const COMPLETE: Bundle<raw::Gene> = Bundle {
     spec: &SPEC,
@@ -91,18 +97,18 @@ pub fn sync_all(fetch: &Fetch) -> Result<Mapped<biomcp_types::SyncResult>, Reque
 pub fn lookup(leg: &Leg<'_>, find: Find<'_>) -> Result<Mapped<Vec<Gene>>, RequestError> {
     Ok(map::genes(leg.rows(&COMPLETE, find)?))
 }
-/// Withdrawn identity and every stated successor, without following chains.
-#[derive(Debug)]
-pub struct Withdrawn {
-    /// Original HGNC identity.
-    pub hgnc_id: HgncId,
-    /// Original source symbol.
-    pub symbol: GeneSymbol,
-    /// Source-stated withdrawn status.
-    pub hgnc_status: HgncStatus,
-    /// All source-stated merge targets, in source order.
-    pub merged_into: Box<[HgncId]>,
+/// Look up the published miRBase precursor accession for an approved HGNC identity.
+pub fn mirbase(leg: &Leg<'_>, id: HgncId) -> Result<Option<String>, RequestError> {
+    let rows = leg.rows(&COMPLETE, Find::Exact(KeyKind::Id, &id.to_string()))?;
+    Ok(rows.into_iter().find_map(|row| {
+        row.mirbase.filter(|value| {
+            value.strip_prefix("MI").is_some_and(|digits| {
+                digits.len() == 7 && digits.bytes().all(|byte| byte.is_ascii_digit())
+            })
+        })
+    }))
 }
+pub use biomcp_types::WithdrawnGene as Withdrawn;
 /// Find withdrawn records by explicit HGNC identity or source symbol.
 pub fn withdrawn(leg: &Leg<'_>, input: &GeneInput) -> Result<Mapped<Vec<Withdrawn>>, RequestError> {
     let text = input.to_string();
@@ -157,6 +163,8 @@ pub(crate) fn bundle_state(leg: &Leg<'_>) -> Result<biomcp_types::LocalBundleSta
         .stored_bundle_state(&COMPLETE)?
         .with(leg.stored_bundle_state(&WITHDRAWN)?))
 }
+
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&COMPLETE, &WITHDRAWN];
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;

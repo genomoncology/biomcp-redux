@@ -23,12 +23,13 @@ pub struct PathwayHeader {
     pub revision: Option<Text>,
 }
 biodata::wire_enum! {
-    /// Meaning of the collection total, independent of admitted rows on a page.
+    /// Meaning of the collection total; only `read` grows with the rows handed out.
     PathwayTotalKind {
         #[doc = "Native source-reported total before exact page admission."] Source => "source",
         #[doc = "Number of observed members in the retained relation."] Observed => "observed",
         #[doc = "Distinct namespaced references, preserving isoform identifiers."] DistinctReferences => "distinct-references",
-        #[doc = "Native GeneProduct data nodes, including repeated references."] DataNodes => "data-nodes"
+        #[doc = "Native GeneProduct data nodes, including repeated references."] DataNodes => "data-nodes",
+        #[doc = "Rows read so far from several sources; each source's own count is in sources[].count and is never summed."] Read => "read"
     }
 }
 /// Native page position and explicit count provenance; a short admitted page can continue.
@@ -39,9 +40,9 @@ pub struct PathwayPageInfo {
     pub offset: u32,
     /// Whole admitted rows on this page.
     pub returned: u32,
-    /// Source-reported or observed relation total, as qualified by total_kind.
+    /// Source-reported, observed or read-so-far total, as qualified by total_kind.
     pub total: u64,
-    /// Whether the total comes from the source or this retained collection.
+    /// Whether the total comes from the source, this retained collection, or the rows read so far (`read`).
     pub total_kind: PathwayTotalKind,
     /// Next native position, independent of returned rows; absent only at the end.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -54,14 +55,15 @@ pub struct PathwayPageInfo {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct PathwayPage {
-    /// Whole admitted pathway headers in native order.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub items: Box<[PathwayHeader]>,
+    // The total comes before the rows (0942): a reader of only the start sees it.
     /// Native position and total provenance.
     pub page: PathwayPageInfo,
+    /// Whole admitted pathway headers in native order.
+    #[serde(default)]
+    pub items: Box<[PathwayHeader]>,
 }
 impl ResponseBody for PathwayPage {
-    const SCHEMA: &'static str = "biomcp.pathway-page/8";
+    const SCHEMA: &'static str = "biomcp.pathway-page/9";
     type Query = PathwaySearch;
 }
 /// One checked source pathway with supported disclosures and whole native text.
@@ -87,28 +89,77 @@ pub struct PathwayCard {
     pub events: Option<crate::Section<PathwayEvents>>,
 }
 impl ResponseBody for PathwayCard {
-    const SCHEMA: &'static str = "biomcp.pathway-card/10";
+    const SCHEMA: &'static str = "biomcp.pathway-card/11";
     type Query = PathwayGet;
 }
 
-/// Independent source-ordered distinct membership references and their observed counts.
+/// Source-ordered pathway membership and its observed counts.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct PathwayGenes {
     /// Exact source pathway owning this relation.
     pub header: PathwayHeader,
-    /// Distinct namespaced source references in first occurrence order.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub items: Box<[PathwayMember]>,
-    /// Distinct-reference total and continuation.
+    /// Native Reactome database release for this observation, separate from pathway version.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub release: Option<Text>,
+    /// Mapped human genes and unmapped gene-product references across the full relation, before paging.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gene_count: Option<PathwayGeneCount>,
+    // The total comes before the rows (0942): a reader of only the start sees it.
+    /// Reference rows in the whole collection, equal to `page.total`.
+    #[serde(default)]
+    pub total: u64,
+    /// Membership total and continuation.
     pub page: PathwayPageInfo,
+    /// Only with `gene_products`: rows left out as non-gene references, which `total` excludes (1045).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub left_out: Option<PathwayLeftOut>,
     /// All reference occurrences across physical entities before distinct-reference grouping.
     pub reference_occurrences: u64,
     /// All native physical entities, never described as gene counts.
     pub physical_entities: u64,
+    /// Distinct Reactome references or WikiPathways genes in first occurrence order.
+    #[serde(default)]
+    pub items: Box<[PathwayMember]>,
+}
+/// Distinct mapped human genes and unmapped gene-product references before paging.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct PathwayGeneCount {
+    /// Mapping and reference scope for both counts.
+    pub scope: PathwayGeneCountScope,
+    /// Unique HGNC IDs from exact, unambiguous source-reference matches.
+    pub distinct: u64,
+    /// Gene-product references or WikiPathways nodes without a unique HGNC match.
+    pub unmapped: u64,
+}
+biodata::wire_enum! {
+    /// Reference collection and mapping used for a pathway's human-gene count.
+    PathwayGeneCountScope {
+        #[doc = "Gene-product references mapped to HGNC; excludes non-gene references."] HgncGeneProducts => "hgnc-gene-products"
+    }
+}
+/// Distinct references a gene-products read left out, such as ChEBI small molecules.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct PathwayLeftOut {
+    /// Left-out rows in the whole collection.
+    pub rows: u64,
+    /// Left-out rows per source namespace, in first occurrence order.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub namespaces: Box<[PathwayNamespaceCount]>,
+}
+/// Rows of one source namespace.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct PathwayNamespaceCount {
+    /// Source namespace, such as `chebi`.
+    pub namespace: Text,
+    /// Distinct references in it.
+    pub rows: u64,
 }
 impl ResponseBody for PathwayGenes {
-    const SCHEMA: &'static str = "biomcp.pathway-genes/9";
+    const SCHEMA: &'static str = "biomcp.pathway-genes/10";
     type Query = PathwayGenesQuery;
 }
 page!(
@@ -116,7 +167,7 @@ page!(
     PathwayEvents,
     PathwayEventRef,
     PathwayEventsQuery,
-    "biomcp.pathway-events/6",
+    "biomcp.pathway-events/7",
     "Independent source-ordered page of whole native references."
 );
 /// Receipt for one independently validated WikiPathways metadata catalog.
@@ -147,6 +198,6 @@ pub struct WikiPathwaysSync {
 }
 
 impl ResponseBody for WikiPathwaysSync {
-    const SCHEMA: &'static str = "biomcp.wikipathways-sync/4";
+    const SCHEMA: &'static str = "biomcp.wikipathways-sync/5";
     type Query = crate::SyncQuery;
 }

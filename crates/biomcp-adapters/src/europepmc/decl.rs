@@ -18,7 +18,9 @@ pub(crate) static DECL: SourceDecl = SourceDecl {
     auxiliary: &[],
     bundles: &[],
     guidance: Guidance {
-        deadline: None,
+        deadline: Some(
+            "The Europe PMC search exceeded BioMCP's wait limit before a usable reply arrived.",
+        ),
         quota: None,
     },
     key: None,

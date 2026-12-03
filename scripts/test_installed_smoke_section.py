@@ -11,6 +11,9 @@ from unittest.mock import patch
 
 from scripts.installed_smoke_section import bind_fixtures, cleanup, observe
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.test_wait import machine_wait
+
 
 class InstalledSmokeTooling(unittest.TestCase):
     def test_modified_runtime_fixture_is_rejected(self):
@@ -34,22 +37,22 @@ class InstalledSmokeTooling(unittest.TestCase):
 
     def test_observer_error_is_recorded_and_stops_owned_child(self):
         with tempfile.TemporaryDirectory() as directory:
-            child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'], start_new_session=True)
+            child = subprocess.Popen([sys.executable, '-c', 'import threading; threading.Event().wait()'], start_new_session=True)
             errors = []
             try:
                 with patch('scripts.installed_smoke_section.identities', side_effect=PermissionError):
                     observe(child, threading.Event(), errors, Path(directory) / 'processes.jsonl')
-                self.assertNotEqual(child.wait(timeout=5), 0)
+                self.assertNotEqual(child.wait(timeout=machine_wait(5)), 0)
                 self.assertEqual(errors, ['PermissionError'])
             finally:
                 cleanup(child.pid)
-                child.wait(timeout=5)
+                child.wait(timeout=machine_wait(5))
 
     def test_cleanup_kills_term_resistant_owned_descendant(self):
         script = """
 import os, signal, subprocess, sys
 signal.signal(signal.SIGTERM, signal.SIG_IGN)
-child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])
+child = subprocess.Popen([sys.executable, '-c', 'import threading; threading.Event().wait()'])
 print(child.pid, flush=True)
 child.wait()
 """
@@ -59,7 +62,7 @@ child.wait()
             descendant = int(child.stdout.readline())
             cleanup(child.pid)
             child.stdout.read()  # EOF waits for every inherited stdout owner to exit.
-            self.assertEqual(child.wait(timeout=5), -signal.SIGKILL)
+            self.assertEqual(child.wait(timeout=machine_wait(5)), -signal.SIGKILL)
             status = Path('/proc') / str(descendant) / 'status'
             try:
                 state = next(line for line in status.read_text().splitlines() if line.startswith('State:'))
@@ -69,7 +72,7 @@ child.wait()
                 self.assertIn(state.split()[1], {'X', 'Z'})
         finally:
             cleanup(child.pid)
-            child.wait(timeout=5)
+            child.wait(timeout=machine_wait(5))
             child.stdout.close()
 
 

@@ -20,7 +20,7 @@ type Saved = (
     bool,
 );
 fn key(q: &PathwaySearch) -> Result<Vec<u8>, RequestError> {
-    source_snapshot::key("pathway-union", &q.restart())
+    source_snapshot::key("pathway-union/2", &q.restart())
 }
 fn page(q: &PathwaySearch) -> PathwayPage {
     PathwayPage {
@@ -29,7 +29,7 @@ fn page(q: &PathwaySearch) -> PathwayPage {
             offset: q.offset(),
             returned: 0,
             total: 0,
-            total_kind: PathwayTotalKind::Source,
+            total_kind: PathwayTotalKind::Read,
             next_offset: None,
             pool: None,
         },
@@ -52,9 +52,9 @@ fn execute(
     deadline: Deadline<'_>,
     out: &mut Outcome,
 ) -> Result<(), RequestError> {
-    // Reconstructing a mixed admitted offset would require walking prior native pages.
-    // Continue only from retained source positions; fresh restarts begin at zero.
-    if q.offset() > 0 && (q.pool().is_none() || cx.fresh || q.fresh()) {
+    // A mixed admitted offset is reached by walking the earlier pages of a new copy (1061);
+    // a retained copy continues only from its own positions, and a fresh one begins at zero.
+    if q.offset() > 0 && q.pool().is_some() && (cx.fresh || q.fresh()) {
         expired(q, out);
         return Ok(());
     }
@@ -72,7 +72,7 @@ fn execute(
             expired(q, out);
             return Ok(());
         }
-        None => initial(cx, q, deadline, out),
+        None => walk(cx, q, deadline, out),
     };
     if !replay {
         advance(cx, q, deadline, &mut saved, out);
@@ -137,6 +137,20 @@ fn expired(q: &PathwaySearch, out: &mut Outcome) {
         run(Request::SearchPathway(q.restart())),
     ));
 }
+/// A new copy advanced through the pages before the caller's offset.
+fn walk(cx: &Ctx<'_>, q: &PathwaySearch, deadline: Deadline<'_>, out: &mut Outcome) -> Saved {
+    let mut saved = initial(cx, q, deadline, out);
+    let mut at = 0;
+    while at < q.offset() {
+        let earlier = q.at_offset(at).with_limit(q.offset() - at);
+        advance(cx, &earlier, deadline, &mut saved, out);
+        match saved.0.page.next_offset {
+            Some(next) if saved.0.page.returned > 0 => at = next,
+            _ => break,
+        }
+    }
+    saved
+}
 fn initial(cx: &Ctx<'_>, q: &PathwaySearch, deadline: Deadline<'_>, out: &mut Outcome) -> Saved {
     let mut saved = (page(q), vec![], 0, vec![], vec![], false);
     for source in q.sources() {
@@ -159,6 +173,9 @@ fn initial(cx: &Ctx<'_>, q: &PathwaySearch, deadline: Deadline<'_>, out: &mut Ou
                 Ok((rows, info)) => {
                     saved.5 |= rows.refusals == biomcp_adapters::Refusal::Refused;
                     let total = rows.value.len() as u64;
+                    if let Some(source) = saved.3.last_mut() {
+                        source.count = Some(total);
+                    }
                     saved.4.extend(rows.problems);
                     (
                         rows.value,
@@ -208,6 +225,9 @@ fn refill(
         }
         match reply {
             Ok(reply) => {
+                if let Some(source) = saved.3.get_mut(index) {
+                    source.count = Some(reply.total);
+                }
                 saved.5 |= reply.rows.refusals == biomcp_adapters::Refusal::Refused;
                 let next = offset.saturating_add(reply.consumed);
                 state.0 = reply.rows.value;
@@ -226,19 +246,32 @@ fn advance(
     saved: &mut Saved,
     out: &mut Outcome,
 ) {
+    // The previous page's total less the rows still queued is what earlier pages handed out;
+    // on the first page that is zero.
+    let handed = saved
+        .0
+        .page
+        .total
+        .saturating_sub(saved.1.iter().map(|s| s.0.len() as u64).sum::<u64>());
     refill(cx, q, deadline, saved, out);
     let mut items = Vec::new();
     let mut misses = 0;
     while items.len() < q.limit() as usize && misses < saved.1.len() {
         let index = saved.2 % saved.1.len();
-        // A shortened native page stops at its source turn, without refilling or
-        // moving later catalog rows ahead of unrequested source rows.
-        if saved
-            .1
-            .get(index)
-            .is_some_and(|s| s.0.is_empty() && s.1.is_some())
-        {
-            break;
+        // A source whose queued rows ran out reads its next native page at its turn, so the
+        // page fills and offsets stay in step (1061); later catalog rows never move ahead of
+        // unread source rows, and a failed read ends the page.
+        let empty = |saved: &Saved| {
+            saved
+                .1
+                .get(index)
+                .is_some_and(|s| s.0.is_empty() && s.1.is_some())
+        };
+        if empty(saved) {
+            refill(cx, q, deadline, saved, out);
+            if empty(saved) {
+                break;
+            }
         }
         saved.2 = (index + 1) % saved.1.len();
         if let Some(state) = saved.1.get_mut(index)
@@ -251,14 +284,17 @@ fn advance(
         }
     }
     let returned = items.len() as u32;
+    // Rows handed out before this page, on it, and still queued from either source.
+    let read = handed + u64::from(returned) + saved.1.iter().map(|s| s.0.len() as u64).sum::<u64>();
     let continuing = saved.1.iter().any(|s| !s.0.is_empty() || s.1.is_some());
     saved.0 = PathwayPage {
         items: items.into(),
         page: PathwayPageInfo {
             offset: q.offset(),
             returned,
-            total: saved.1.iter().map(|s| s.2).sum(),
-            total_kind: PathwayTotalKind::Source,
+            // Each source's own count stays in its source report; totals are never summed.
+            total: read,
+            total_kind: PathwayTotalKind::Read,
             next_offset: continuing.then_some(q.offset().saturating_add(returned.max(1))),
             pool: None,
         },

@@ -2,6 +2,7 @@
 
 use biomcp_fetch::{BadReply, Reply};
 use biomcp_fetch::{Fetch, FetchConfig, Input, KeyUse, Read, RequestError, SourceSpec};
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{Reason, Source};
 use flate2::{Compression, write::GzEncoder};
 use serde::Deserialize;
@@ -78,7 +79,8 @@ fn spec(base: &'static str) -> &'static SourceSpec {
         source: Source::UniProt,
         base,
         key: KeyUse::None,
-        deadline: Duration::from_secs(10),
+        deadline: machine_wait(Duration::from_secs(10)),
+        command_budget: None,
         quota: Box::leak(Box::new(biomcp_fetch::Quota::new(
             biomcp_fetch::SourceKey::declare("double-gzip"),
             biomcp_fetch::Rate::per_second(1000),
@@ -96,14 +98,14 @@ fn read(encoded: bool, body: Vec<u8>, limit: u64) -> (Result<String, RequestErro
     let (base, seen) = serve(encoded, body);
     let spec = spec(base);
     let fetch = Fetch::open(FetchConfig::default()).unwrap();
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))));
     let endpoint = spec.get("/entry.json").bytes(limit).double_gzip();
     let result = leg
         .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
         .map(|received| received.value.answer);
     (
         result,
-        seen.recv_timeout(Duration::from_secs(10))
+        seen.recv_timeout(machine_wait(Duration::from_secs(10)))
             .unwrap_or_default(),
     )
 }

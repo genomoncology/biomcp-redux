@@ -1,10 +1,7 @@
-use super::{
-    PathwayId, PathwaySection, QueryInvalid, Text, default_limit, native_id, reactome, valid_limit,
-};
+use super::{PathwayId, PathwaySection, QueryInvalid, Text, default_limit, native_id, reactome};
 use serde::{Deserialize, Serialize};
-#[doc = " Get an exact human Reactome R-HSA or WikiPathways WP card. Read whole summary, genes, \
-    Reactome events or bounded all sections. Membership names a source and release; it \
-    implies no therapy, response or actionability. No enrichment is calculated."]
+#[doc = " Get a human Reactome R-HSA or WikiPathways WP card, summary, genes, Reactome events or bounded all sections. Reactome genes includes database \
+    release and pre-page HGNC counts. Membership implies no therapy, response or actionability. No enrichment is calculated."]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "GetFields")]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -14,7 +11,7 @@ pub struct PathwayGet(GetFields);
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct GetFields {
-    /// Exact human Reactome or WikiPathways identity without version suffixes.
+    /// Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.
     #[serde(with = "native_id")]
     #[cfg_attr(feature = "schema", schemars(with = "str", regex(pattern = "^(R-HSA-|WP)[1-9][0-9]*$"), extend("x-positional" = 0)))]
     id: PathwayId,
@@ -28,7 +25,7 @@ struct GetFields {
     section: Option<PathwaySection>,
     /// Bounded initial section size; each all section has its own first page.
     #[serde(default = "default_limit")]
-    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 50)))]
+    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = crate::HELD_PAGE_MAX)))]
     section_limit: u32,
     /// Native relation offset for a selected genes or events section.
     #[serde(default)]
@@ -44,6 +41,9 @@ struct GetFields {
     /// Request a new source observation.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     fresh: bool,
+    /// With the genes or all section: keep only gene-product references, as `pathway genes --gene-products` does.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    gene_products: bool,
 }
 crate::query::validation::checked_query!(PathwayGet, GetFields);
 impl TryFrom<GetFields> for PathwayGet {
@@ -53,14 +53,19 @@ impl TryFrom<GetFields> for PathwayGet {
             v.section,
             Some(PathwaySection::Genes | PathwaySection::Events)
         );
-        if !valid_limit(v.section_limit) {
+        if !(1..=crate::HELD_PAGE_MAX).contains(&v.section_limit) {
             return Err(QueryInvalid::new(&["section_limit"]));
         }
         if v.section == Some(PathwaySection::Events) && !reactome(&v.id) {
-            return Err(QueryInvalid::new(&["section", "id"]));
+            return Err(QueryInvalid::new(&["id"]));
         }
         if !relation && v.section_offset != 0 {
             return Err(QueryInvalid::new(&["section_offset", "section"]));
+        }
+        if v.gene_products
+            && !matches!(v.section, Some(PathwaySection::Genes | PathwaySection::All))
+        {
+            return Err(QueryInvalid::new(&["gene_products", "section"]));
         }
         Ok(Self(v))
     }
@@ -75,14 +80,20 @@ impl PathwayGet {
             section_offset: 0,
             pool: None,
             fresh: false,
+            gene_products: false,
         })
     }
-    /// Select a source-supported disclosure.
+    /// Select a source-supported disclosure; the gene-products option stays only where genes are read.
     pub fn with_section(&self, section: PathwaySection) -> Result<Self, QueryInvalid> {
         let mut value = self.0.clone();
         value.section = Some(section);
         value.section_offset = 0;
+        value.gene_products &= matches!(section, PathwaySection::Genes | PathwaySection::All);
         Self::try_from(value)
+    }
+    /// Whether the genes section keeps only gene-product references.
+    pub fn gene_products(&self) -> bool {
+        self.0.gene_products
     }
     /// Checked source identity.
     pub fn id(&self) -> &PathwayId {

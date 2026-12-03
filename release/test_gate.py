@@ -15,16 +15,23 @@ from release.test_licenses import write_payloads
 
 from release.artifacts import binary_archive, platform_tag, wheel
 
+from release.test_wait import machine_wait
+
 
 CANDIDATE = r'''import json, os, pathlib, sys
 args = sys.argv[1:]
+help_reply = {'result': {'commands': ['get']}}
 with open(LOG, 'a') as stream:
     stream.write(json.dumps({'binary': sys.argv[0], 'args': args}) + '\n')
 if args[0] in ('version', 'health'):
     assert 'ONCOKB_API_KEY' not in os.environ
     config = pathlib.Path(os.environ['APPDATA']) / 'biomcp/config.json'
-    disabled = json.loads(config.read_text())['disable_sources']
-    assert disabled[:3] == ['open', 'noncommercial', 'licensed']
+    if pathlib.Path(sys.argv[0]).parent.name.startswith('.biomcp-install.'):
+        assert args == ['version']
+        assert not config.exists()
+    else:
+        disabled = json.loads(config.read_text())['disable_sources']
+        assert disabled[:3] == ['open', 'noncommercial', 'licensed']
     assert pathlib.Path.cwd() != pathlib.Path(LOG).parent
     if args[0] == FAIL:
         sys.exit(7)
@@ -44,7 +51,7 @@ if args[0] in ('version', 'health'):
 elif args[0] == 'schema':
     print(json.dumps({'$id': args[1]}))
 elif args[0] == 'help':
-    print('{"result":{"commands":["get"]}}')
+    print(json.dumps(help_reply))
 elif args == ['serve']:
     cache = pathlib.Path(os.environ['XDG_CACHE_HOME'])
     cache.mkdir(parents=True, exist_ok=True)
@@ -53,8 +60,13 @@ elif args == ['serve']:
         value = json.loads(frame)
         if 'id' not in value:
             continue
-        result = ({'serverInfo': {'version': '1.0.0'}} if value['id'] == 1 else
-                  {'tools': [{'name': 'biomcp'}]} if value['id'] == 2 else {})
+        replies = {
+            'initialize': {'serverInfo': {'version': '1.0.0'}},
+            'tools/list': {'tools': [{'name': 'biomcp'}]},
+            'tools/call': {'isError': False, 'structuredContent': help_reply,
+                           'content': [{'type': 'text', 'text': json.dumps(help_reply)}]},
+        }
+        result = replies[value['method']]
         print(json.dumps({'jsonrpc': '2.0', 'id': value['id'], 'result': result}))
 else:
     sys.exit('provider path is forbidden in this fixture')
@@ -74,7 +86,7 @@ class TimeoutConfiguration(unittest.TestCase):
                 with self.subTest(variable=variable, value=value):
                     env = dict(os.environ, **{variable: value})
                     result = subprocess.run([sys.executable, '-c', script], env=env,
-                                            capture_output=True, text=True, timeout=15)
+                                            capture_output=True, text=True, timeout=machine_wait(15))
                     if value == '0.1':
                         self.assertEqual(result.returncode, 0, result.stderr)
                     else:
@@ -124,7 +136,7 @@ else:
 """
         with tempfile.TemporaryDirectory() as directory:
             result = subprocess.run([sys.executable, '-c', script, directory],
-                                    capture_output=True, text=True, timeout=60)
+                                    capture_output=True, text=True, timeout=machine_wait(60))
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_archive_bootstrap_preserves_tooling_and_product_identity(self):
@@ -264,7 +276,7 @@ else:
                 env['PATH'] = os.defpath
                 result = subprocess.run([sys.executable, 'release/gate.py', '--prepared', '--artifacts', str(output),
                                          '--scratch', str(scratch), '--python', str(selected_python)], env=env,
-                                        capture_output=True, text=True, timeout=120)
+                                        capture_output=True, text=True, timeout=machine_wait(120))
                 if fail:
                     self.assertNotEqual(result.returncode, 0)
                     message = ('unexpected desktop bundle members' if fail in ('LICENSE', 'THIRD-PARTY-NOTICES.txt', 'unexpected')
@@ -276,6 +288,9 @@ else:
                 cli = [row for row in rows if 'command' in row]
                 self.assertEqual(len(cli), 15)
                 executed = [json.loads(line) for line in log.read_text().splitlines()]
+                staged = [call for call in executed if Path(call['binary']).parent.name.startswith('.biomcp-install.')]
+                self.assertEqual([call['args'] for call in staged], [['version']])
+                self.assertEqual(Path(staged[0]['binary']).parent.parent, (scratch / 'download-installer-bin').resolve())
                 for artifact in ('wheel', 'desktop-extension', 'mcp-registry', 'install-script', 'download-install-script'):
                     selected = [row for row in cli if row['artifact'] == artifact]
                     self.assertEqual([row['command'] for row in selected], [['version'], ['version', '--verbose'], ['health', '--offline']])

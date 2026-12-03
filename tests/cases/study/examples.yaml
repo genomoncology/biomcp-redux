@@ -37,6 +37,9 @@
         "study",
         "Atlas"
       ],
+      "starts_within": {
+        "/result/page/total": 400
+      },
       "expect": {
         "/status": "complete",
         "": {
@@ -74,7 +77,7 @@
           "max_bytes": 1313
         }
       },
-      "max_bytes": 1122
+      "max_bytes": 1470
     },
     {
       "run": [
@@ -88,7 +91,7 @@
           "max_bytes": 1314
         }
       },
-      "max_bytes": 1123
+      "max_bytes": 1471
     }
   ]
 }

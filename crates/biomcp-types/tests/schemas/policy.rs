@@ -19,9 +19,34 @@ pub(super) struct Reviews {
     successors: Vec<Successor>,
     #[serde(default)]
     enum_transitions: Vec<EnumTransition>,
+    #[serde(default)]
+    length_raises: Vec<LengthRaise>,
+    #[serde(default)]
+    required_removals: Vec<RequiredRemoval>,
 }
 
-#[derive(Debug, Deserialize)]
+/// A reviewed reply field that may be absent from now on, at one exact schema path.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RequiredRemoval {
+    schema: String,
+    path: String,
+    field: String,
+    review: String,
+}
+
+/// A reviewed raise of a text length limit, such as a shared BioData text type's.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LengthRaise {
+    schema: String,
+    path: String,
+    from: u64,
+    to: u64,
+    review: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct PatternWidening {
     schema: String,
@@ -66,6 +91,35 @@ struct EnumTransition {
 }
 
 impl Reviews {
+    /// Saved schemas take only reviewed widenings: a pattern or a text length limit, such as
+    /// a shared BioData type's.
+    pub(super) fn widenings_only(&self) -> Self {
+        Self {
+            pattern_widenings: self.pattern_widenings.clone(),
+            length_raises: self.length_raises.clone(),
+            ..Self::default()
+        }
+    }
+
+    /// Whether a raise of a text length limit at this schema path was reviewed.
+    pub(super) fn length_raise(
+        &self,
+        name: &str,
+        major: u64,
+        path: &str,
+        from: Option<u64>,
+        to: Option<u64>,
+    ) -> bool {
+        self.length_raises.iter().any(|entry| {
+            entry.schema == format!("{name}/{major}")
+                && entry.path == path
+                && from == Some(entry.from)
+                && to == Some(entry.to)
+                && entry.from < entry.to
+                && !entry.review.trim().is_empty()
+        })
+    }
+
     /// Replace only an explicitly reviewed enum node in a private baseline copy.
     pub(super) fn enum_baseline(&self, old: &Value, new: &Value) -> Value {
         let mut baseline = old.clone();
@@ -99,6 +153,25 @@ impl Reviews {
                 && entry.from.as_deref() == from
                 && entry.to.as_deref() == to
                 && !entry.review.trim().is_empty()
+        })
+    }
+
+    /// Whether a reply keeps every old required field, apart from fields reviewed to become
+    /// optional at this exact schema path.
+    pub(super) fn required_kept(
+        &self,
+        (name, major, path): (&str, u64, &str),
+        old: &std::collections::BTreeSet<String>,
+        new: &std::collections::BTreeSet<String>,
+    ) -> bool {
+        old.iter().all(|field| {
+            new.contains(field)
+                || self.required_removals.iter().any(|entry| {
+                    entry.schema == format!("{name}/{major}")
+                        && entry.path == path
+                        && entry.field == *field
+                        && !entry.review.trim().is_empty()
+                })
         })
     }
 
@@ -270,4 +343,46 @@ fn enum_review_rejects_unknown_fields_and_nonstring_values() {
     ] {
         assert!(serde_json::from_value::<Reviews>(value).is_err());
     }
+}
+
+#[test]
+fn required_removal_binds_reply_schema_path_and_field() {
+    use super::compatibility::check_reviewed;
+    use serde_json::json;
+    let reviews: Reviews = serde_json::from_value(json!({"required_removals":[{
+        "schema":"biomcp.example/1","path":"","field":"text","review":"Reviewed absence"
+    }]}))
+    .expect("valid review fixture");
+    let schema = |name: &str, required: &[&str]| {
+        json!({"$id":name,"type":"object","required":required,"properties":{
+            "text":{"type":"string"},"other":{"type":"string"}
+        }})
+    };
+    for (name, field, kind, accepted) in [
+        ("biomcp.example/1", "text", ContractKind::Reply, true),
+        ("biomcp.example/1", "other", ContractKind::Reply, false),
+        ("biomcp.unrelated/1", "text", ContractKind::Reply, false),
+    ] {
+        let rest: Vec<&str> = ["text", "other"]
+            .into_iter()
+            .filter(|f| *f != field)
+            .collect();
+        assert_eq!(
+            check_reviewed(
+                &schema(name, &["text", "other"]),
+                &schema(name, &rest),
+                kind,
+                &reviews
+            )
+            .is_ok(),
+            accepted,
+            "{name} {field}"
+        );
+    }
+    assert!(
+        serde_json::from_value::<Reviews>(
+            json!({"required_removals":[{"schema":"x/1","path":"","field":"f","review":"ok","typo":true}]})
+        )
+        .is_err()
+    );
 }

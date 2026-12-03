@@ -7,6 +7,8 @@ use std::{collections::BTreeMap, env, error::Error, fs, path::PathBuf};
 
 #[path = "build/argument_examples.rs"]
 mod argument_examples;
+#[path = "build/first_read.rs"]
+mod first_read;
 #[path = "build/front_map.rs"]
 mod front_map;
 #[path = "build/schema_metadata.rs"]
@@ -72,7 +74,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         PathBuf::from(env::var("OUT_DIR")?).join("typed-front-map.txt"),
         typed_map,
     )?;
-    embed_skills(&map)?;
+    embed_skills()?;
     embed_examples()
 }
 
@@ -125,6 +127,7 @@ const EXAMPLE_CASES: &[(&str, usize)] = &[
     ("protein/examples.yaml", 11),
     ("protein/examples.yaml", 12),
     ("protein/examples.yaml", 13),
+    ("phenotype/set-ranks.yaml", 0),
     ("phenotype/examples.yaml", 0),
     ("phenotype/examples.yaml", 1),
     ("phenotype/examples.yaml", 2),
@@ -173,6 +176,8 @@ const EXAMPLE_CASES: &[(&str, usize)] = &[
     ("drug/ema-sync.yaml", 1),
     ("drug/ddinter.yaml", 0),
     ("drug/ddinter.yaml", 2),
+    ("drug/markets.yaml", 2),
+    ("drug/label-history-example.yaml", 0),
     ("disease/examples.yaml", 0),
     ("disease/examples.yaml", 1),
     ("disease/examples.yaml", 2),
@@ -189,7 +194,7 @@ const EXAMPLE_CASES: &[(&str, usize)] = &[
     ("article/fulltext/outline.yaml", 1),
     ("article/supplements/workbook.yaml", 0),
     ("article/supplements/protein-change.yaml", 0),
-    ("article/citations/citing.yaml", 0),
+    ("article/citations/reach/citing.yaml", 0),
     ("article/edges/window.yaml", 0),
     ("article/citations/references.yaml", 0),
     ("article/edges/references.yaml", 0),
@@ -319,21 +324,31 @@ fn git_revision() -> Result<String, Box<dyn Error>> {
     Ok(String::from_utf8(commit.stdout)?.trim().to_owned())
 }
 
-fn embed_skills(map: &str) -> Result<(), Box<dyn Error>> {
+fn embed_skills() -> Result<(), Box<dyn Error>> {
     let directory = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?).join("../../skills");
     println!("cargo:rerun-if-changed={}", directory.display());
     let mut assets = BTreeMap::new();
     skill_files(&directory, &directory, &mut assets)?;
-    let guide = assets.get_mut("SKILL.md").ok_or("missing skill guide")?;
-    // The marker is a comment because the plugin marketplace serves this file as written.
-    let marker = "<!-- {{front-map}} -->";
-    if guide.matches("{{front-map}}").count() != 1 || !guide.lines().any(|line| line == marker) {
-        return Err("skill template requires exactly one front-map comment line".into());
+    let guide = assets.get("SKILL.md").ok_or("missing skill guide")?;
+    // The guide is served as written, by the plugin marketplace too; the map is on request.
+    if guide.contains("{{") {
+        return Err("skill guide must hold no template marker".into());
     }
-    if guide.len() > 4096 {
-        return Err("agent skill template exceeds 4 KB".into());
+    // Ticket 1129 PM ruling: allow 4,600 bytes to keep the full command map and FDA examples.
+    if guide.len() > 4_600 {
+        return Err("agent skill template exceeds 4,600 bytes".into());
     }
-    *guide = guide.replace(marker, map);
+    let examples = first_read::examples(&directory.join("use-cases"))?;
+    let out = PathBuf::from(env::var("OUT_DIR")?);
+    embed_research_frontmatter(&out)?;
+    fs::write(
+        out.join("question-map.txt"),
+        first_read::question_map(&biomcp_types::command_paths())?,
+    )?;
+    fs::write(
+        out.join("first-read-examples.json"),
+        serde_json::to_vec(&first_read::embedded(&examples)?)?,
+    )?;
     let entries = assets
         .iter()
         .map(|(name, text)| format!("({name:?}, {text:?}),\n"))
@@ -342,6 +357,29 @@ fn embed_skills(map: &str) -> Result<(), Box<dyn Error>> {
         PathBuf::from(env::var("OUT_DIR")?).join("skills.rs"),
         format!("&[\n{entries}]\n"),
     )?;
+    Ok(())
+}
+
+fn embed_research_frontmatter(out: &std::path::Path) -> Result<(), Box<dyn Error>> {
+    let guide = "src/skill/biomcp-research/SKILL.md";
+    println!("cargo:rerun-if-changed={guide}");
+    let text = fs::read_to_string(guide)?;
+    let (frontmatter, _) = text
+        .strip_prefix("---\n")
+        .and_then(|text| text.split_once("\n---\n"))
+        .ok_or("research skill must start with YAML frontmatter")?;
+    let fields: serde_json::Value = serde_saphyr::from_str(frontmatter)?;
+    if fields.get("name").and_then(serde_json::Value::as_str) != Some("biomcp-research")
+        || fields
+            .get("description")
+            .and_then(serde_json::Value::as_str)
+            .is_none_or(|text| text.trim().is_empty() || text.chars().count() > 1024)
+    {
+        return Err(
+            "research skill requires its name and a description of 1–1,024 characters".into(),
+        );
+    }
+    fs::write(out.join("research-frontmatter.json"), fields.to_string())?;
     Ok(())
 }
 fn skill_files(

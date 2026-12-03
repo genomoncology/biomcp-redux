@@ -1,7 +1,7 @@
 {
   "live_check": "synthetic response case",
   "feature": "article-sections",
-  "story": "An annotation cut failure preserves the article card and the later offline result.",
+  "story": "An unusable annotation reply preserves the article card and offers no retry.",
   "replay": "article/annotations/synthetic-cut",
   "steps": [
     {
@@ -16,7 +16,7 @@
         "/result/items/0/answer/card/pmid": "33123537",
         "/result/items/0/sections/annotations/state": "unavailable",
         "/result/items/0/sections/annotations/reason": "bad-reply",
-        "/next/0/kind": "fresh"
+        "/next/*/kind": {"excludes": "fresh"}
       },
       "max_bytes": 3400
     }

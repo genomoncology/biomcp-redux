@@ -7,8 +7,8 @@ use biodata::{Doi, PartialDate, Pmcid, Pmid, SemanticScholarId};
 use biomcp_fetch::{Input, Read};
 
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, Reply, RequestError};
-use biomcp_types::{ArticleHeader, ArticleItem, ArticleKey};
 use serde::Deserialize;
+mod paper;
 mod receive;
 const SEARCH: Endpoint = super::SPEC.get("/paper/search").fresh(Freshness::Days(1));
 /// A native search window, before duplicate suppression or DOI resolution.
@@ -74,14 +74,22 @@ struct RawPaper {
     authors: Option<Field<Vec<Field<RawAuthor>>>>,
 }
 #[derive(Debug, Deserialize)]
-struct RawIds {
+pub(super) struct RawIds {
     #[serde(rename = "PubMed")]
-    pubmed: Option<Field<Pmid>>,
+    pub(super) pubmed: Option<Field<Pmid>>,
     #[serde(rename = "PubMedCentral")]
-    pmc: Option<Field<String>>,
+    pub(super) pmc: Option<Field<String>>,
     #[serde(rename = "DOI")]
-    doi: Option<Field<Doi>>,
+    pub(super) doi: Option<Field<Doi>>,
 }
+pub(super) fn parse_pmcid(value: &str) -> Result<Pmcid, biodata::Error> {
+    if value.starts_with("PMC") {
+        value.parse()
+    } else {
+        format!("PMC{value}").parse()
+    }
+}
+
 #[derive(Debug, Deserialize)]
 struct RawAuthor {
     #[serde(rename = "authorId")]
@@ -97,14 +105,9 @@ impl From<RawPaper> for Paper {
         };
         let mut refusals = crate::Refusal::None;
         let external_ids = p.field("external_ids", raw.external_ids).map(|ids| {
-            let pmc = p.field("pmcid", ids.pmc).and_then(|id| {
-                let id = if id.starts_with("PMC") {
-                    id
-                } else {
-                    format!("PMC{id}")
-                };
-                p.optional("pmcid", Some(id.parse()))
-            });
+            let pmc = p
+                .field("pmcid", ids.pmc)
+                .and_then(|id| p.optional("pmcid", Some(parse_pmcid(&id))));
             ExternalIds {
                 pubmed: p.field("pmid", ids.pubmed),
                 pmc,
@@ -184,80 +187,6 @@ pub fn search(
         Read::json().filter_body(&|body| crate::article_rights::semantic::filter(leg, body, None)),
     )
     .map(|received| received.value)
-}
-impl Paper {
-    /// Map identifiers and source metadata without joining another provider.
-    pub fn item(self, problems: &mut Vec<biomcp_types::Problem>) -> ArticleItem {
-        problems.extend(self.problems);
-        let record = self.paper_id.as_ref().and_then(crate::mapped::record);
-        let mut p = Problems {
-            source: biomcp_types::Source::SemanticScholar,
-            record: record.clone(),
-            list: Vec::new(),
-        };
-        let date = self.publication_date.or_else(|| {
-            self.year
-                .and_then(|v| p.optional("date", Some(v.to_string().parse())))
-        });
-        problems.extend(p.list);
-        let ids = self.external_ids;
-        let pmid = ids.as_ref().and_then(|v| v.pubmed);
-        let pmcid = ids.as_ref().and_then(|v| v.pmc);
-        let doi = ids.and_then(|v| v.doi);
-        let key = if let Some(id) = pmid {
-            Some(ArticleKey::Pubmed(id))
-        } else if let Some(id) = pmcid {
-            Some(ArticleKey::Pmc(id))
-        } else if let Some(id) = doi.clone() {
-            Some(ArticleKey::Doi(id))
-        } else {
-            self.paper_id.map(ArticleKey::SemanticScholar)
-        };
-        let header = self.title.map(|title| ArticleHeader {
-            pmid,
-            pmcid,
-            doi,
-            europepmc_id: None,
-            title: Some(title.into()),
-            journal: crate::mapped::field_text(
-                problems,
-                biomcp_types::Source::SemanticScholar,
-                record,
-                "venue",
-                self.venue
-                    .filter(|v| !v.is_empty())
-                    .map(crate::raw::Field::Value),
-            ),
-            electronic_date: None,
-            date,
-            types: Box::default(),
-            types_unknown: true,
-            first_author: self
-                .authors
-                .as_ref()
-                .and_then(|a| a.first())
-                .and_then(|a| a.name.clone()),
-            first_author_id: self
-                .authors
-                .as_ref()
-                .and_then(|a| a.first())
-                .and_then(|a| a.id.clone()),
-            author_count: self.authors.as_ref().map_or(0, |a| a.len() as u32),
-        });
-        ArticleItem {
-            text_withheld: None,
-            context_license: None,
-            key,
-            pmid,
-            header,
-            cited_by: None,
-            sentence: None,
-            intents: None,
-            influential: None,
-            contexts: None,
-            found_by: Default::default(),
-        }
-    }
 }
 pub(super) fn paper_discoveries<'a>(
     papers: impl Iterator<Item = &'a Paper>,

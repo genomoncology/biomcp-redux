@@ -1,11 +1,11 @@
-//! Reviewed source timing guidance shared by replies and command help.
+//! Reviewed guidance for source outcomes and command help.
 use biomcp_types::{Reason, Source, SourceNotice};
 /// Explain a source deadline without inferring an outage or a provider completion guarantee.
 pub fn deadline(source: Source) -> Option<&'static str> {
     crate::decl::decl(source).guidance.deadline
 }
 pub use crate::vaers::decl::WONDER_QUOTA;
-/// Preserve a latency or admission reason and attach the corresponding next step.
+/// Explain a reported source reason when it has reviewed guidance.
 pub fn notices(
     source: Source,
     reason: Option<Reason>,
@@ -13,10 +13,33 @@ pub fn notices(
 ) -> Vec<SourceNotice> {
     let message = match reason {
         Some(Reason::DeadlineExceeded) => deadline(source),
+        Some(Reason::RateLimited) if retry.is_none_or(|delay| delay.is_zero()) => {
+            Some("The source rate-limited this request.")
+        }
         Some(Reason::RateLimited) => {
             Some("The source rate-limited this request; retry after the reported delay.")
         }
         Some(Reason::LocalQuota) => crate::decl::decl(source).guidance.quota,
+        Some(Reason::NotStated) if source == Source::PmcOa => {
+            Some("PMC lists no license for this article, so BioMCP won't read its text.")
+        }
+        Some(Reason::BadReply) if source == Source::PmcOa => {
+            Some("BioMCP could not validate the reply from PMC Open Access.")
+        }
+        Some(Reason::NotFound) if source == Source::MyDisease => {
+            Some(crate::mydisease::ABSENCE_SCOPE)
+        }
+        Some(Reason::OutOfScope) if source == Source::Seer => Some(crate::seer::SITE_SCOPE),
+        Some(Reason::OutOfScope) if source == Source::AlleleRegistry => Some(
+            "The registry returned a protein allele. This lookup requires a genomic allele. \
+             Use variant normalize --source car to see the registry's protein-level matches.",
+        ),
+        Some(Reason::OutOfScope) if source == Source::MyVariant => Some(
+            "MyVariant returned an allele with uncertain genomic bounds. This lookup requires exact genomic coordinates.",
+        ),
+        Some(Reason::TooLarge) if source == Source::AlphaGenome => Some(
+            "AlphaGenome's scoring reply exceeded BioMCP's bounds for message size, total bytes or metadata rows.",
+        ),
         _ => None,
     };
     message

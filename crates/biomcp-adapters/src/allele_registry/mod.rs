@@ -25,12 +25,15 @@ pub static SPEC: SourceSpec = SourceSpec {
     key: KeyUse::None,
     quota: &quotas::ALLELE_REGISTRY,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 const ALLELE: Endpoint = SPEC
     .get("/allele")
     .json_rejections()
     .fresh(biomcp_fetch::Freshness::Days(1));
+const ALLELES: Endpoint = SPEC.get("/alleles").fresh(biomcp_fetch::Freshness::Days(1));
 const FIELDS: &str = "none+@id+communityStandardTitle+genomicAlleles+transcriptAlleles.MANE+externalRecords.dbSNP+externalRecords.ClinVarVariations";
+const PROTEIN_FIELDS: &str = "none+@id+type+aminoAcidAlleles.matchingRegisteredTranscripts.@id";
 /// Checked service result including a source validation code.
 #[derive(Debug)]
 pub enum Resolution {
@@ -43,11 +46,70 @@ pub enum Resolution {
 }
 /// Resolve unchanged HGVS through the declared GET endpoint.
 pub fn hgvs(leg: &Leg<'_>, input: &str) -> Result<Resolution, RequestError> {
-    Ok(map::allele(read(leg, input, false)?, None))
+    let protein = is_protein_hgvs(input);
+    let raw = read_fields(leg, input, false, fields(protein))?;
+    if protein && raw.protein_identity().is_ok() {
+        return Err(biomcp_fetch::SourceError {
+            source: Source::AlleleRegistry,
+            reason: biomcp_types::Reason::OutOfScope,
+            status: None,
+            tls_cause: None,
+            retry_after: None,
+        }
+        .into());
+    }
+    Ok(map::allele(raw, None))
+}
+/// Qualify a chromosome alias on the explicit build and resolve its unchanged description.
+pub fn chromosome_hgvs(
+    leg: &Leg<'_>,
+    input: &str,
+    build: biodata::Build,
+) -> Result<Resolution, RequestError> {
+    hgvs(leg, &qualify(input, Some(build))?)
 }
 /// Read a canonical source record directly, without another resolver.
 pub fn by_id(leg: &Leg<'_>, input: &str) -> Result<Resolution, RequestError> {
     Ok(map::allele(read(leg, input, true)?, Some(input)))
+}
+/// Find the registry alleles that state one exact ClinVar variation as their own record.
+/// Rows that do not carry that variation are left out; no other resolver is consulted.
+pub fn by_clinvar(leg: &Leg<'_>, variation: u64) -> Result<Vec<Resolution>, RequestError> {
+    by_external_id(leg, "ClinVar.variationId", variation, "clinvar:")
+}
+/// Find the registry alleles that state the requested dbSNP ID.
+pub fn by_rsid(leg: &Leg<'_>, rs: u64) -> Result<Vec<Resolution>, RequestError> {
+    by_external_id(leg, "dbSNP.rs", rs, "rs")
+}
+fn by_external_id(
+    leg: &Leg<'_>,
+    parameter: &str,
+    number: u64,
+    prefix: &str,
+) -> Result<Vec<Resolution>, RequestError> {
+    let id = number.to_string();
+    let reply = leg
+        .call(
+            &ALLELES,
+            Input::Params(&[(parameter, Arg::Text(&id)), ("fields", Arg::Text(FIELDS))]),
+            biomcp_fetch::Read::<raw::Alleles>::json(),
+        )?
+        .value;
+    let expected = format!("{prefix}{id}");
+    Ok(reply
+        .0
+        .into_iter()
+        .map(|allele| map::allele(allele, None))
+        .filter(|row| match row {
+            Resolution::Found(row) => row
+                .value
+                .identity
+                .ids
+                .iter()
+                .any(|id| id.to_string() == expected),
+            _ => true,
+        })
+        .collect())
 }
 fn read(leg: &Leg<'_>, input: &str, by_id: bool) -> Result<raw::Allele, RequestError> {
     read_fields(leg, input, by_id, FIELDS)
@@ -67,12 +129,18 @@ fn read_fields(
     if !by_id {
         params.insert(0, ("hgvs", Arg::Text(input)));
     }
+    let protein = fields == PROTEIN_FIELDS;
     let reply = leg
         .call(
             &endpoint,
             Input::Params(&params),
             biomcp_fetch::Read::<raw::Allele>::json().cache_if(&|r| {
-                r.error_type.is_none() && r.identity(by_id.then_some(input)).is_ok()
+                r.error_type.is_none()
+                    && if protein {
+                        r.protein_identity().is_ok()
+                    } else {
+                        r.identity(by_id.then_some(input)).is_ok()
+                    }
             }),
         )?
         .value;
@@ -86,21 +154,32 @@ pub fn normalize(
     build: Option<biodata::Build>,
 ) -> Result<crate::Mapped<biomcp_types::NormalizationResult>, RequestError> {
     let qualified = qualify(input, build)?;
-    let raw = read(leg, &qualified, false)?;
-    Ok(normalization::map(raw))
+    let protein = is_protein_hgvs(&qualified);
+    let raw = read_fields(leg, &qualified, false, fields(protein))?;
+    Ok(normalization::map(raw, protein))
+}
+
+fn is_protein_hgvs(input: &str) -> bool {
+    input
+        .split_once(':')
+        .is_some_and(|(_, description)| description.starts_with("p."))
+}
+
+fn fields(protein: bool) -> &'static str {
+    if protein { PROTEIN_FIELDS } else { FIELDS }
 }
 
 // CAR GET accepts reference-qualified HGVS. Bind only the explicit chromosome alias
 // through the shared reference table; leave the genomic description unchanged.
 fn qualify(input: &str, build: Option<biodata::Build>) -> Result<String, RequestError> {
     let Some((chromosome, description)) = input
-        .strip_prefix("chr")
-        .and_then(|value| value.split_once(':'))
+        .split_once(':')
+        .filter(|(name, _)| name.starts_with("chr"))
     else {
         return Ok(input.into());
     };
     let build = build.ok_or(biomcp_fetch::bad_reply(Source::AlleleRegistry, None))?;
-    let chromosome = biodata::Chromosome::parse(if chromosome == "M" { "MT" } else { chromosome })
+    let chromosome = biodata::parse_chromosome(chromosome)
         .map_err(|_| biomcp_fetch::bad_reply(Source::AlleleRegistry, None))?;
     Ok(format!("{}:{description}", chromosome.accession(build)))
 }

@@ -1,7 +1,10 @@
 //! Literal source term discovery and independent exact term cards.
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
+mod ancestors;
 mod associations;
+mod matches;
+mod obsolete;
 mod record;
 mod sections;
 use crate::{Ctx, Outcome, status};
@@ -16,12 +19,18 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
         Some(biomcp_types::PhenotypeSection::Diseases | biomcp_types::PhenotypeSection::Genes)
     ) {
         associations::get(cx, q)
+    } else if q.section() == Some(biomcp_types::PhenotypeSection::Ancestors) {
+        ancestors::get(cx, q)
     } else {
         record::get(cx, q)
     }
 }
-/// Search one native HP page without source substitution or local selection.
+/// Search one native HP page without source substitution or local selection,
+/// or read Monarch's one ranking when the text is only HP IDs.
 pub(crate) fn search(cx: &Ctx<'_>, q: &PhenotypeSearch) -> Outcome {
+    if q.terms().is_some() {
+        return matches::search(cx, q);
+    }
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&monarch::SPEC, deadline).fresh(cx.fresh);
@@ -40,6 +49,14 @@ pub(crate) fn search(cx: &Ctx<'_>, q: &PhenotypeSearch) -> Outcome {
     out.local = error.and_then(status::local);
     if let Ok(page) = reply {
         out.include_refusals(page.refusals);
+        status::native_page(
+            &mut out,
+            Source::Monarch,
+            q.offset(),
+            q.limit(),
+            Some(page.total),
+            page.received,
+        );
         out.problems.extend(page.problems);
         let returned = page.items.len() as u32;
         for item in &page.items {
@@ -88,7 +105,7 @@ fn problem(out: &mut Outcome, source: Source, record: Option<biodata::Text>) {
     if out
         .sources
         .iter()
-        .any(|s| s.reason == Some(biomcp_types::Reason::BadReply))
+        .any(|s| s.source == source && s.reason == Some(biomcp_types::Reason::BadReply))
     {
         out.problems.push(biomcp_types::Problem {
             source,

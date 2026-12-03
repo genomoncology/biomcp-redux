@@ -1,5 +1,5 @@
 //! One exact term reply supplies every local section page.
-use super::{empty, problem, recovery, run};
+use super::{empty, obsolete, problem, recovery, run};
 use crate::{Ctx, Outcome, source_snapshot, status};
 use biodata::{PhenotypeHierarchyLink, PhenotypeSynonym, PhenotypeXref, Text};
 use biomcp_adapters::{hpo, monarch};
@@ -25,30 +25,60 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
     let mut out = empty(super::sections::empty(q));
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    match load(cx, q, deadline, &mut out) {
-        Ok(Some((rows, token))) => super::sections::apply(
-            &mut out,
-            q,
-            &token.map_or_else(|| q.clone(), |t| q.with_snapshot(t)),
-            rows,
-        ),
-        Ok(None) => (),
+    let record: Option<Text> = q.id().as_str().parse().ok();
+    let obsolete = match load(cx, q, deadline, &mut out) {
+        Ok(Some((rows, token))) => apply(cx, q, deadline, &mut out, rows, token, record.clone()),
+        Ok(None) => false,
         Err(error) => {
             out.local = status::local(error);
             if matches!(error,RequestError::Source(e) if e.reason==Reason::NotFound) {
                 crate::status::item(&mut out, false, false, false);
             }
+            false
         }
-    }
-    problem(&mut out, source(q), q.id().as_str().parse().ok());
+    };
+    problem(&mut out, source(q), record);
     recovery(&mut out, Request::GetPhenotype(q.restart()));
+    if !obsolete && q.section() == Some(biomcp_types::PhenotypeSection::Hierarchy) {
+        // Offered whether or not Monarch answered: OLS does not depend on it.
+        super::sections::ancestors(&mut out, q);
+    }
     command.finish(deadline.remaining());
     out
+}
+fn apply(
+    cx: &Ctx<'_>,
+    q: &PhenotypeGet,
+    deadline: Deadline<'_>,
+    out: &mut Outcome,
+    rows: Rows,
+    token: Option<Text>,
+    record: Option<Text>,
+) -> bool {
+    match obsolete::card(&rows.0) {
+        Some(obsolete::Card::Monarch) => obsolete::monarch(cx, deadline, q, out, record),
+        Some(obsolete::Card::Hpo(replacement)) => {
+            obsolete::apply(
+                out,
+                q,
+                Source::Hpo,
+                "HPO",
+                std::slice::from_ref(replacement),
+            );
+        }
+        None => {
+            let query = token.map_or_else(|| q.clone(), |t| q.with_snapshot(t));
+            super::sections::apply(out, q, &query, rows, record);
+            return false;
+        }
+    }
+    true
 }
 pub(super) fn source(q: &PhenotypeGet) -> Source {
     match q.source() {
         PhenotypeSource::Hpo => Source::Hpo,
         PhenotypeSource::Monarch => Source::Monarch,
+        PhenotypeSource::Ols => Source::Ols,
     }
 }
 fn load(
@@ -60,6 +90,7 @@ fn load(
     let spec = match q.source() {
         PhenotypeSource::Hpo => &hpo::SPEC,
         PhenotypeSource::Monarch => &monarch::SPEC,
+        PhenotypeSource::Ols => &biomcp_adapters::ols::SPEC,
     };
     let leg = cx.fetch.leg(spec, deadline).fresh(cx.fresh);
     if cx.fetch.disabled(source(q))
@@ -85,10 +116,15 @@ fn load(
         (saved, Some(token.clone()))
     } else {
         let saved = acquire(q, leg, out)?;
-        let token = crate::publish::keep(
-            source_snapshot::write(cx, &key(q)?, &saved, &out.sources, deadline),
-            out,
-        )?;
+        let ((card, ..), ..) = &saved;
+        let token = if obsolete::card(card).is_some() {
+            None
+        } else {
+            crate::publish::keep(
+                source_snapshot::write(cx, &key(q)?, &saved, &out.sources, deadline),
+                out,
+            )?
+        };
         (saved, token)
     };
     out.sources = saved.1;
@@ -125,6 +161,8 @@ fn acquire(
                 fetched(r.metadata),
             )
         }),
+        // Query validation sends OLS only to the ancestors section, which never reads a card.
+        PhenotypeSource::Ols => Err(biomcp_fetch::InputError::Serialization.into()),
     };
     let error = reply.as_ref().err().copied();
     out.sources.push(status::source(

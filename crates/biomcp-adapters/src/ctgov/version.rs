@@ -28,7 +28,7 @@ pub fn version(
             problems.optional("dataTimestamp", Some(checked))
         });
     if let Some(date) = &value {
-        leg.data_date(date.value.as_str());
+        leg.registry_release(Some(date.value.as_str()), None);
     }
     Ok(crate::Mapped {
         refusals: crate::Refusal::None,

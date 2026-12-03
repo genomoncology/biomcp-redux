@@ -35,6 +35,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     }),
     quota: &quotas::ONCOKB,
     deadline: Duration::from_secs(8),
+    command_budget: None,
 };
 const GENES: Endpoint = SPEC
     .get("/api/v1/utils/allCuratedGenes")
@@ -113,6 +114,7 @@ pub fn version(leg: &Leg<'_>) -> Result<Mapped<Option<Text>>, RequestError> {
     let value = cx
         .field("dataVersion", info.data_version)
         .and_then(|value| cx.field("dataVersion.version", value.version));
+    leg.registry_release(None, value.as_ref());
     Ok(Mapped {
         refusals: crate::Refusal::None,
         value,

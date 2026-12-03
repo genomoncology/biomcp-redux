@@ -1,0 +1,221 @@
+//! Which stated names one provider searches, and why each other name was left out.
+use biodata::Text;
+
+/// Most official names one search keeps past the name limit, so one OR group stays bounded.
+const OFFICIAL_NAME_CEILING: usize = 10;
+
+/// Why the searching provider cannot take a name, or `None` when it can.
+pub(crate) type Fit = fn(&str) -> Option<&'static str>;
+
+/// Every name fits a provider that takes any literal text.
+pub(crate) fn any(_: &str) -> Option<&'static str> {
+    None
+}
+
+/// openFDA refuses a whole query holding non-ASCII text or an entity such as `Eliquis&reg;`,
+/// and ChEMBL's "X component of Y" and bracketed product names are not names of the drug alone.
+pub(crate) fn openfda(name: &str) -> Option<&'static str> {
+    let lowered = name.to_ascii_lowercase();
+    if !name.is_ascii() {
+        Some("non-ascii")
+    } else if name.contains(['&', '<', '>']) {
+        Some("markup")
+    } else if lowered.contains(" component of ") {
+        Some("component of another product")
+    } else if name.contains(['(', ')', '[', ']']) {
+        Some("bracketed")
+    } else if lowered.split_whitespace().any(|word| word == "or") {
+        Some("boolean")
+    } else {
+        None
+    }
+}
+
+/// Labels a source states only in the context of one paper or patent name no drug on their own
+/// and match unrelated records in every provider, so no widened search takes them. MyChem states
+/// them as "COMPOUND 20", "(R)-38", "KRAS G12C INHIBITOR 9", "compound 20 [PMID: 32250617]" and
+/// "Embodiment 3A [US10414756]". Development codes such as "MRTX849" or "AMG 510" stay, as do
+/// systematic names, whose brackets never follow a space.
+fn context_only(name: &str) -> Option<&'static str> {
+    let lowered = name.to_lowercase();
+    if lowered.contains(" [") || lowered.contains("pmid") {
+        return Some("citation label");
+    }
+    let words: Vec<&str> = lowered.split_whitespace().collect();
+    let placeholder = match words.as_slice() {
+        [only] => numbered(only),
+        [.., word, last] => PLACEHOLDER_WORDS.contains(word) && numbered(last),
+        [] => false,
+    };
+    placeholder.then_some("placeholder label")
+}
+
+/// A paper's own number for a molecule, such as "20", "3a" or "(r)-38".
+fn numbered(word: &str) -> bool {
+    let number = word
+        .strip_prefix('(')
+        .and_then(|rest| rest.split_once(")-"))
+        .map_or(word, |(_, number)| number);
+    let digits = number.trim_end_matches(|c: char| c.is_ascii_lowercase());
+    number.len() - digits.len() <= 1
+        && (1..=3).contains(&digits.len())
+        && digits.chars().all(|c| c.is_ascii_digit())
+}
+
+/// Words that name a molecule only by its number within one paper or patent.
+const PLACEHOLDER_WORDS: &[&str] = &[
+    "compound",
+    "cpd",
+    "example",
+    "embodiment",
+    "analog",
+    "analogue",
+    "inhibitor",
+];
+
+fn lowered(name: &Text) -> String {
+    name.as_str().to_lowercase()
+}
+
+/// The names one provider will search, and how many the record stated beyond them.
+pub(crate) struct Capped {
+    pub(crate) names: Vec<Text>,
+    left_out: usize,
+    /// Names left out because they are context-only labels or the provider cannot take them,
+    /// each with its reason.
+    unfit: Vec<(Text, &'static str)>,
+    /// Official names past [`OFFICIAL_NAME_CEILING`], named in the notice.
+    official_left_out: Vec<Text>,
+}
+
+impl Capped {
+    /// The names left out, grouped by reason in first-seen order, then the counts past each
+    /// limit, for a compact notice.
+    pub(crate) fn left_out(&self) -> Vec<String> {
+        let mut groups: Vec<(&str, Vec<&str>)> = Vec::new();
+        for (name, reason) in &self.unfit {
+            match groups.iter_mut().find(|(seen, _)| seen == reason) {
+                Some((_, names)) => names.push(name.as_str()),
+                None => groups.push((reason, vec![name.as_str()])),
+            }
+        }
+        let mut out: Vec<String> = groups
+            .into_iter()
+            .map(|(reason, names)| format!("skipped {reason}: {}", names.join(", ")))
+            .collect();
+        if self.left_out > 0 {
+            out.push(format!("{} past drug_search_name_limit", self.left_out));
+        }
+        if !self.official_left_out.is_empty() {
+            out.push(format!(
+                "{} official past {OFFICIAL_NAME_CEILING}",
+                self.official_left_out.len()
+            ));
+        }
+        out
+    }
+    pub(crate) fn message(&self, source: biomcp_types::Source, record: &str) -> String {
+        let total = self.names.len() + self.left_out + self.unfit.len();
+        let mut message = format!("Searched the names stated by {source} record {record}.");
+        if !self.unfit.is_empty() {
+            let names: Vec<_> = self
+                .unfit
+                .iter()
+                .map(|(name, reason)| format!("{:?} ({reason})", name.as_str()))
+                .collect();
+            message.push_str(&format!(
+                " Left out {} of {total} names: {}.",
+                self.unfit.len(),
+                names.join(", ")
+            ));
+        }
+        if self.left_out > 0 {
+            message.push_str(&format!(
+                " Left out {} of {total} names, past the drug_search_name_limit setting.",
+                self.left_out
+            ));
+        }
+        if !self.official_left_out.is_empty() {
+            let names: Vec<_> = self.official_left_out.iter().map(Text::as_str).collect();
+            message.push_str(&format!(
+                " Left out official names past the ceiling of {OFFICIAL_NAME_CEILING}: {}.",
+                names.join(", ")
+            ));
+        }
+        message
+    }
+}
+
+/// One spelling per name, the typed one kept when the provider can take it. Official names
+/// pass the limit up to [`OFFICIAL_NAME_CEILING`]; the record's preferred names rank next and then the shortest, so the same
+/// drug keeps the same names whichever of them was typed.
+pub(crate) fn capped(
+    names: Vec<Text>,
+    (preferred, official): (&[String], &[String]),
+    input: &Text,
+    limit: usize,
+    fit: Fit,
+) -> Capped {
+    let mut seen = std::collections::BTreeSet::new();
+    let mut unfit = Vec::new();
+    let mut names: Vec<_> = std::iter::once(input.clone())
+        .chain(names)
+        .filter(|name| seen.insert(lowered(name)))
+        .filter(|name| {
+            // The typed name is always searched when the provider can take it.
+            let label = if name == input {
+                None
+            } else {
+                context_only(name.as_str())
+            };
+            match label.or_else(|| fit(name.as_str())) {
+                Some(reason) => {
+                    unfit.push((name.clone(), reason));
+                    false
+                }
+                None => true,
+            }
+        })
+        .collect();
+    let lowered_set = |names: &[String]| -> std::collections::BTreeSet<_> {
+        names.iter().map(|name| name.to_lowercase()).collect()
+    };
+    let preferred = lowered_set(preferred);
+    let official = lowered_set(official);
+    names.sort_by_key(|name| {
+        (
+            !official.contains(&lowered(name)),
+            !preferred.contains(&lowered(name)),
+            name.as_str().chars().count(),
+            lowered(name),
+        )
+    });
+    let kept_official = names
+        .iter()
+        .filter(|name| official.contains(&lowered(name)))
+        .count();
+    let limit = limit.max(kept_official.min(OFFICIAL_NAME_CEILING));
+    let left_out = names.len().saturating_sub(limit);
+    let mut cut = names.split_off(limit.min(names.len()));
+    // The typed name stays, in place of the last name that is not official, else the last one.
+    if let Some(at) = cut.iter().position(|name| name == input) {
+        let typed = cut.remove(at);
+        let slot = names
+            .iter()
+            .rposition(|name| !official.contains(&lowered(name)))
+            .or(names.len().checked_sub(1));
+        if let Some(kept) = slot.and_then(|slot| names.get_mut(slot)) {
+            cut.push(std::mem::replace(kept, typed));
+        }
+    }
+    let official_left_out = cut
+        .into_iter()
+        .filter(|name| official.contains(&lowered(name)))
+        .collect();
+    Capped {
+        names,
+        left_out,
+        unfit,
+        official_left_out,
+    }
+}

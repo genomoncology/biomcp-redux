@@ -14,9 +14,12 @@
         "--limit",
         "50"
       ],
+      "starts_within": {
+        "/result/page/total": 1200
+      },
       "expect": {
         "/status": "complete",
-        "/schema": "biomcp.gwas-study-page/1",
+        "/schema": "biomcp.gwas-study-page/2",
         "/result/items": {
           "count": 7
         },
@@ -37,6 +40,9 @@
         "--limit",
         "50"
       ],
+      "starts_within": {
+        "/result/page/total": 1200
+      },
       "expect": {
         "/status": "complete",
         "/result/items": {

@@ -1,8 +1,8 @@
 //! Exact native 510(k) identity is checked before ordinary cache admission.
 use biomcp_fetch::{Input, Read};
 mod raw;
-use biomcp_fetch::{Arg, BadReply, Freshness, Leg, RequestError, SourceSpec, Terms};
-use biomcp_types::{DiagnosticClearance, DiagnosticGet, Source, Use};
+use biomcp_fetch::{Arg, BadReply, Freshness, Leg, RequestError, SourceSpec};
+use biomcp_types::{DiagnosticClearance, DiagnosticGet, Source};
 use std::time::Duration;
 /// One source declaration for policy, quota and dispatch.
 pub static SPEC: SourceSpec = SourceSpec {
@@ -10,21 +10,18 @@ pub static SPEC: SourceSpec = SourceSpec {
     user_agent: None,
     source: Source::Fda510k,
     base: "https://api.fda.gov/device/510k.json",
-    terms: Terms {
-        name: "openFDA terms and license; third-party exceptions",
-        url: "https://open.fda.gov/terms/",
-        usage: Use::Open,
-    },
+    terms: crate::openfda::TERMS,
     quota: &crate::quotas::OPENFDA,
     key: crate::openfda_key::OPTIONAL,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 /// Failed admission retains whether the returned identity conflicted.
 #[derive(Debug)]
 pub struct Failure {
     /// Ordinary fetch failure and source outcome.
     pub error: RequestError,
-    /// A native row claimed another exact K number.
+    /// A native row claimed another exact K or DEN number.
     pub identity_conflict: bool,
 }
 /// Retrieve only the exact source-native clearance; no harmonized fields enter the projection.
@@ -91,6 +88,9 @@ fn identity(reply: &raw::Response, q: &DiagnosticGet) -> bool {
 pub(crate) mod decl;
 
 mod search;
-pub use search::search;
+pub use search::{expression, search};
+
+mod counts;
+pub use counts::{CODE_LIMIT, ProductCodes, product_codes};
 
 pub use crate::device_search::Page as SearchPage;

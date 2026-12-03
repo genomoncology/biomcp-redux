@@ -1,8 +1,28 @@
 .DEFAULT_GOAL := landing-gate
 
+# release/notices.py needs tomllib (Python 3.11+), and the build machine's
+# python3 is 3.9. Run every Python step on the newest Python 3.11+ found, or on
+# PYTHON=/path/to/python when given. When python3 itself is older, put a folder
+# holding only a python3 link to the chosen Python first on PATH, so scripts that
+# call python3 get it and no other tool on PATH changes.
+PYTHON_FOUND := $(shell for p in $(if $(PYTHON),$(PYTHON),python3.13 python3.12 python3.11 python3); do \
+	$$p -c 'import sys; sys.version_info >= (3, 11) and print(sys.executable)' 2>/dev/null \
+	| grep . && break; done)
+ifeq ($(PYTHON_FOUND),)
+$(error no Python 3.11 or newer found$(if $(PYTHON), at PYTHON=$(PYTHON)); install one or run make PYTHON=/path/to/python3.11+)
+endif
+override PYTHON := $(PYTHON_FOUND)
+export PYTHON
+ifneq ($(shell python3 -c 'import sys; print(sys.version_info >= (3, 11))' 2>/dev/null),True)
+PYTHON_SHIM := $(CURDIR)/target/python-shim
+$(shell mkdir -p "$(PYTHON_SHIM)" && ln -sf "$(PYTHON)" "$(PYTHON_SHIM)/python3")
+export PATH := $(PYTHON_SHIM):$(PATH)
+endif
+BIOMCP_DEBUG = $(if $(CARGO_TARGET_DIR),$(CARGO_TARGET_DIR),target)/debug/biomcp
+
 # Cargo and the test harnesses do not interpret pm's fractional core booking.
 ifneq ($(strip $(PM_JOB_CORES)),)
-PM_WORKERS := $(shell python3 -c 'import math,os; print(max(1, math.floor(float(os.environ["PM_JOB_CORES"]))))')
+PM_WORKERS := $(shell $(PYTHON) -c 'import math,os; print(max(1, math.floor(float(os.environ["PM_JOB_CORES"]))))')
 ifeq ($(PM_WORKERS),)
 $(error PM_JOB_CORES must be a finite number)
 endif
@@ -11,33 +31,62 @@ export RUST_TEST_THREADS ?= $(PM_WORKERS)
 endif
 TEST_THREADS = $(if $(strip $(RUST_TEST_THREADS)),-- --test-threads $(RUST_TEST_THREADS))
 
-.PHONY: landing-gate full-suite plain-cli-build fmt lint ratchets test audit coverage unreached
+.PHONY: landing-gate handoff-check full-suite plain-cli-build fmt lint ratchets test audit coverage unreached
 
 landing-gate:
-	+python3 scripts/landing_gate.py
+	+BIOMCP_LANDING_GATE=1 $(PYTHON) scripts/landing_gate.py
+
+handoff-check:
+	+BIOMCP_LANDING_GATE= $(PYTHON) scripts/landing_gate.py --handoff
 
 full-suite:
-	+python3 scripts/landing_gate.py --full
+	+$(PYTHON) scripts/landing_gate.py --full
 
 # Keep these sequential even when the caller uses make -j.
-.PHONY: pre-job check-cheap proof gate-stage-check
-pre-job: check-cheap
+.PHONY: pre-job check-cheap proof tool-proofs changed-tool-proofs gate-stage-check
+pre-job:
+ifeq ($(BIOMCP_LANDING_GATE),1)
+	+$(PYTHON) scripts/timed_stage.py script-tests $(MAKE) --no-print-directory BIOMCP_LANDING_GATE= script-tests
+endif
+	+$(MAKE) --no-print-directory check-cheap
+ifeq ($(BIOMCP_LANDING_GATE),1)
+	+$(PYTHON) scripts/timed_stage.py release-tests $(MAKE) --no-print-directory release-tests
+	+$(PYTHON) scripts/timed_stage.py mcp-interop $(MAKE) --no-print-directory mcp-interop
+endif
 
 LINT_GOALS = unused-dependencies check-no-default-features lint-workspace lint-tools lint-rustdoc
 
 check-cheap:
-	python3 scripts/check_docs.py
-	+$(MAKE) --no-print-directory --keep-going -j1 shell-check fmt $(LINT_GOALS) ratchets
+	$(PYTHON) scripts/check_docs.py
+	+$(MAKE) --no-print-directory --keep-going -j1 shell-check fmt $(LINT_GOALS) ratchets value-proof
+
+# The retained other-source value proofs rotted unseen while nothing ran them (1025).
+.PHONY: value-proof
+value-proof:
+	cargo test --locked -p biomcp --test tools -- --other-source-value-proof "$$(mktemp -d)"
 
 .PHONY: shell-check
 shell-check:
-	python3 scripts/check_shell.py
+	$(PYTHON) scripts/check_shell.py
 
+# Plain cargo test reuses the cases build, where trials.py vendors and rebuilds every crate (0944).
+TOOL_PROOFS = BIOMCP_TEST_PYTHON="$(PYTHON)" cargo test --locked -p biomcp --test tools -- --proofs
+
+# Without PROOFS, the whole tooling-proof catalog.
 proof: pre-job
-	python3 scripts/trials.py --target tools --proofs $(PROOFS)
+	$(if $(strip $(PROOFS)),$(PYTHON) scripts/trials.py --target tools --proofs $(PROOFS),$(TOOL_PROOFS))
+
+# The full suite runs every proof and the landing gate the proofs the branch changed, as
+# scripts/changed_tool_proofs.py selects them;
+# pre-job has already linted them (0944).
+tool-proofs:
+	$(TOOL_PROOFS) $(if $(strip $(RUST_TEST_THREADS)),--test-threads $(RUST_TEST_THREADS))
+
+changed-tool-proofs:
+	$(PYTHON) scripts/changed_tool_proofs.py
 
 gate-stage-check:
-	python3 -m unittest scripts.test_gate_stages
+	$(PYTHON) -m unittest scripts.test_gate_stages
 
 plain-cli-build:
 	cargo build --locked -p biomcp --bin biomcp --timings
@@ -56,12 +105,17 @@ lint-workspace:
 	cargo clippy --keep-going --workspace --all-targets --locked -- -D warnings
 
 lint-tools:
-	cargo clippy --keep-going --locked -p biomcp --test tools -- -D warnings
+	cargo clippy --keep-going --locked -p biomcp --test cases --test tools -- -D warnings
 
 lint-rustdoc:
 	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked --keep-going
 
-ratchets: plain-cli-build
+.PHONY: test-wait-check
+test-wait-check:
+	$(PYTHON) scripts/check_test_waits.py
+	$(PYTHON) scripts/test_timing_ratchet.py
+
+ratchets: test-wait-check plain-cli-build
 	cargo test --locked -p biomcp --test ratchets $(TEST_THREADS)
 
 test:
@@ -70,19 +124,33 @@ test:
 audit:
 	cargo deny --locked check licenses advisories bans sources
 
-.PHONY: cases
+.PHONY: cases reach-check
 cases:
+ifeq ($(BIOMCP_LANDING_GATE),1)
+	cargo test --locked -p biomcp --test cases -- --skip reach/ $(if $(strip $(RUST_TEST_THREADS)),--test-threads $(RUST_TEST_THREADS))
+	+$(PYTHON) scripts/timed_stage.py reach-check $(MAKE) --no-print-directory reach-check
+else
 	cargo test --locked -p biomcp --test cases $(TEST_THREADS)
+endif
+
+reach-check:
+	cargo test --locked -p biomcp --test cases reach/ $(TEST_THREADS)
+	$(PYTHON) scripts/civic_reach.py --biomcp "$(BIOMCP_DEBUG)" --pinned
 
 .PHONY: rights
 rights:
-	python3 scripts/article_licenses.py
-	python3 scripts/test_article_licenses.py
+	$(PYTHON) scripts/article_licenses.py
+	$(PYTHON) scripts/test_article_licenses.py
 
 .PHONY: library-tests
 library-tests:
 	cargo test --workspace --exclude biomcp --features biomcp-types/schema --locked $(TEST_THREADS)
 	cargo test --locked -p biomcp --bin biomcp $(TEST_THREADS)
+
+# The landing gate's share of library-tests: only the crates the branch changed (0914).
+.PHONY: changed-library-tests
+changed-library-tests:
+	$(PYTHON) scripts/changed_library_tests.py
 
 coverage: schema-shape-check
 	sh scripts/coverage.sh run
@@ -95,31 +163,65 @@ schema-shape-check: docs-check library-tests
 unreached:
 	sh scripts/coverage.sh unreached
 
+# The landing gate runs this after pre-job builds the debug binary: documented
+# example calls must pass their tool schemas, configuration examples must run, and the first read must hold.
+.PHONY: first-read-check
+first-read-check:
+	$(PYTHON) scripts/check_docs.py --executable "$(BIOMCP_DEBUG)"
+	$(PYTHON) scripts/check_front_map.py "$(BIOMCP_DEBUG)"
+
+.PHONY: catalog-size
+catalog-size: plain-cli-build
+	@$(PYTHON) scripts/check_front_map.py "$(BIOMCP_DEBUG)" --catalog-size
+
 .PHONY: docs-check
 docs-check:
 	cargo test --locked -p biomcp --test cases readme/ $(TEST_THREADS)
 	cargo test --locked -p biomcp --bin biomcp grammar::reference::reference_matches_grammar $(TEST_THREADS)
-	python3 release/toolchain.py check
-	python3 -m unittest release.test_toolchain
-	python3 release/tools.py
-	python3 -m unittest release.test_tools release.test_linux release.test_mutations
-	python3 scripts/check_docs.py --executable "$(if $(CARGO_TARGET_DIR),$(CARGO_TARGET_DIR),target)/debug/biomcp"
-	python3 scripts/check_front_map.py "$(if $(CARGO_TARGET_DIR),$(CARGO_TARGET_DIR),target)/debug/biomcp"
+	$(PYTHON) release/toolchain.py check
+	$(PYTHON) release/tools.py
+	$(PYTHON) -m unittest $(RELEASE_TEST_SUITES)
+	+$(MAKE) --no-print-directory first-read-check
 	+$(MAKE) --no-print-directory rights
-	python3 scripts/test_docs.py
-	python3 scripts/test_source_capture.py
-	python3 scripts/test_source_capture_plan.py
-	python3 scripts/test_coverage.py
-	python3 scripts/test_reply_diff.py
-	python3 scripts/test_schema_release.py
+	+$(MAKE) --no-print-directory script-tests
+	$(PYTHON) -m unittest release.test_checks.ReviewedPublicHistory release.test_checks.ReviewedSiblingHistory release.test_security
+
+# Run the same script checks in the landing gate and standalone docs check.
+.PHONY: script-tests
+script-tests:
+	$(PYTHON) scripts/test_docs.py
+	$(PYTHON) scripts/test_source_capture.py
+	$(PYTHON) scripts/test_source_capture_plan.py
+	$(PYTHON) scripts/test_coverage.py
+	$(PYTHON) scripts/test_reply_diff.py
+	$(PYTHON) scripts/test_schema_release.py
 	+$(MAKE) --no-print-directory gate-stage-check
-	python3 scripts/test_build_workers.py
-	python3 scripts/test_trials.py
-	python3 scripts/test_cache_process_load.py
-	python3 scripts/test_nightly_live_check.py
-	python3 -m unittest release.test_installer release.test_checks release.test_gate release.test_windows release.test_artifacts.ReleaseCommands
-	python3 -m unittest release.test_workflow release.test_security release.test_licenses release.test_docs
-	python3 -m unittest release.test_source_revision release.test_workflow_contracts release.test_publication release.test_promotion
+	$(PYTHON) scripts/test_build_workers.py
+	$(PYTHON) scripts/test_trials.py
+	$(PYTHON) scripts/test_cache_process_load.py
+	$(PYTHON) scripts/test_nightly_live_check.py
+	$(PYTHON) scripts/test_weekly_reach_census.py
+	$(PYTHON) scripts/test_civic_reach.py
+
+# Release fixtures use local files, stubs and loopback servers.
+RELEASE_TEST_SUITES = release.test_linux release.test_artifacts.ReleaseCommands \
+		release.test_checks.SmokeSchema release.test_checks.OptimizedSmoke release.test_docs \
+		release.test_gate \
+		release.test_installer release.test_licenses release.test_mutations release.test_promotion release.test_publication \
+		release.test_section release.test_source_revision release.test_toolchain release.test_tools release.test_windows \
+		release.test_workflow release.test_workflow_contracts
+
+.PHONY: release-tests
+release-tests:
+	unset BIOMCP_TEST_ARCHIVE_BOOTSTRAP BIOMCP_TEST_CLAUDE_INSTALL BIOMCP_TEST_PINNED_INSTALLER; \
+		$(PYTHON) -m unittest $(RELEASE_TEST_SUITES)
+
+.PHONY: mcp-interop
+# Dependency setup fetches a pinned Node and uses the worker's uv.
+# Client sessions use the debug binary and a local replay.
+mcp-interop:
+	$(PYTHON) scripts/mcp_interop.py "$(abspath $(BIOMCP_DEBUG))"
+
 .PHONY: release-linux
 release-linux:
 	sh release/linux.sh $(CONTAINER_ARGS)
@@ -130,47 +232,55 @@ release-artifacts:
 
 .PHONY: nightly-live-check
 nightly-live-check:
-	python3 scripts/nightly_live_check.py
+	$(PYTHON) scripts/nightly_live_check.py
+
+.PHONY: weekly-reach-census
+weekly-reach-census:
+	$(PYTHON) scripts/weekly_reach_census.py
 
 .PHONY: source-capture
 source-capture:
-	python3 scripts/source_capture.py --plan "$(PLAN)" --out "$(OUT)"
+	$(PYTHON) scripts/source_capture.py --plan "$(PLAN)" --out "$(OUT)"
 
 .PHONY: docs-generate
 docs-generate:
 	cargo test --locked -p biomcp --bin biomcp grammar::reference::write_reference $(if $(strip $(RUST_TEST_THREADS)),-- --test-threads $(RUST_TEST_THREADS) --ignored,-- --ignored)
-.PHONY: schema-generate schema-release-check
+.PHONY: schema-generate schema-release-check changed-schema-release-check
 schema-generate:
-	python3 scripts/schema_release.py --generate
+	$(PYTHON) scripts/schema_release.py --generate
 
 schema-release-check:
-	python3 scripts/schema_release.py
+	$(PYTHON) scripts/schema_release.py
+
+# The landing gate's share: the comparison runs only when the branch changed its inputs (0997).
+changed-schema-release-check:
+	$(PYTHON) scripts/schema_release.py --changed
 
 .PHONY: tensor-proto-check
 tensor-proto-check:
-	python3 scripts/regenerate_tensor_proto.py --check
+	$(PYTHON) scripts/regenerate_tensor_proto.py --check
 
 .PHONY: secrets
 secrets:
-	python3 release/secrets.py history . --since "$(SECRET_SCAN_BASE)"
+	$(PYTHON) release/secrets.py history . --since "$(SECRET_SCAN_BASE)"
 
 # This ancestor was covered by the retained j24209 full-history scan.
 # Advance only after the replacement ancestor has passed secret screening.
 SECRET_SCAN_BASE ?= $(shell cat release/secrets-main)
 .PHONY: secrets-full
 secrets-full:
-	python3 release/secrets.py history .
+	$(PYTHON) release/secrets.py history .
 
 COLD_REPORT ?= $(CURDIR)/dist/cold-report.json
 
 .PHONY: release-cold
 release-cold:
-	python3 release/rehearse.py cold --report "$(COLD_REPORT)" -- $(CONTAINER_ARGS)
+	$(PYTHON) release/rehearse.py cold --report "$(COLD_REPORT)" -- $(CONTAINER_ARGS)
 
 .PHONY: release-mutations
 release-mutations:
 	@test -n "$(MUTATION_REPORT)" || (echo 'Set MUTATION_REPORT to a job-owned stage report'; exit 1)
-	python3 release/rehearse.py mutation --report "$(MUTATION_REPORT)" -- $(MUTATION_ARGS)
+	$(PYTHON) release/rehearse.py mutation --report "$(MUTATION_REPORT)" -- $(MUTATION_ARGS)
 
 .PHONY: workflow-lint
 workflow-lint:
@@ -179,24 +289,44 @@ workflow-lint:
 
 .PHONY: unused-dependencies
 unused-dependencies:
-	python3 release/toolchain.py install-machete
+	$(PYTHON) release/toolchain.py install-machete
 	cargo machete
 
 # Long suite: real-time and multi-process checks repeated under load, run at final
 # release and for touched checks: make stress STRESS_ARGS="--only fetch/retries".
 .PHONY: stress
 stress:
+ifeq ($(filter --list,$(STRESS_ARGS)),)
 	mkdir -p target/stress
-	cargo build --locked -p biomcp -p biomcp-fetch --bin biomcp --test cases --test tools --test cache --test retries --test transport --test quotas --test grpc_worker --test grpc_persistence --test bundle --message-format=json > target/stress/build.jsonl
-	python3 scripts/cache_process_load.py target/stress/build.jsonl $(STRESS_ARGS)
+	cargo build --locked -p biomcp -p biomcp-fetch -p biomcp-query --bin biomcp \
+		--test cases --test tools --test cache --test retries --test transport --test quotas \
+		--test grpc_worker --test grpc_persistence --test bundle --test article_search --test gene_resolution \
+		--test article_rights --test health \
+		--test batch --test double_gzip --test record --test post \
+		--message-format=json > target/stress/build.jsonl
+	cargo test --locked -p biomcp-fetch -p biomcp-query --lib --no-run \
+		--message-format=json >> target/stress/build.jsonl
+	cargo test --locked -p biomcp --bin biomcp --no-run \
+		--message-format=json >> target/stress/build.jsonl
+endif
+	$(PYTHON) scripts/cache_process_load.py target/stress/build.jsonl $(STRESS_ARGS)
 
 .PHONY: hosted-http-load
 hosted-http-load:
 	cargo test --locked -p biomcp --bin biomcp hosted_http_sync_load -- --ignored --nocapture
 
+.PHONY: hosted-label-memory
+hosted-label-memory:
+	cargo build --locked --release -p biomcp --bin biomcp
+	$(PYTHON) scripts/hosted_label_memory.py $(if $(CARGO_TARGET_DIR),$(CARGO_TARGET_DIR),target)/release/biomcp
+
 .PHONY: hosted-surface-check
 hosted-surface-check:
-	python3 scripts/trials.py --installed mcp-hosted/served-surface-and-source-policy mcp-parity/typed-hosted-catalog
+	$(PYTHON) scripts/trials.py --installed mcp-hosted/served-surface-and-source-policy mcp-parity/typed-hosted-catalog
+
+.PHONY: civic-reach-census
+civic-reach-census: plain-cli-build
+	$(PYTHON) scripts/civic_reach.py --biomcp "$(BIOMCP_DEBUG)" $(CIVIC_REACH_ARGS)
 
 .PHONY: site-build site-reference
 site-build: plain-cli-build

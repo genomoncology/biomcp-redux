@@ -24,9 +24,14 @@ pub(super) struct Record {
 }
 #[derive(Debug, Deserialize)]
 pub(super) struct Names {
+    /// FDA application numbers, such as NDA022406 or ANDA208544.
+    pub application_number: Option<Vec<NativeText>>,
     pub brand_name: Option<Vec<NativeText>>,
     pub generic_name: Option<Vec<NativeText>>,
     pub spl_set_id: Option<Vec<DrugId>>,
+    /// `[true]` on a label filed by its product's original packager; openFDA omits it on a
+    /// repackager's copy, which instead names the original product NDC.
+    pub is_original_packager: Option<Vec<bool>>,
 }
 impl Record {
     /// Only published native sections survive admission; absent remains absent.
@@ -50,13 +55,36 @@ impl Record {
             .copied()
             .flatten()
         {
-            let value =
-                problems.optional("spl_product_data_elements", Some(Text::from_source(value)));
+            let value = problems.optional(
+                "spl_product_data_elements",
+                Some(crate::native_text::admit(value)),
+            );
             if name.is_none() {
                 name = value;
             }
         }
         (name, problems.list)
+    }
+    /// Admit each recent major changes element, naming any that cannot be admitted.
+    pub(super) fn recent_major_changes(&self) -> (Box<[Text]>, Vec<biomcp_types::Problem>) {
+        let mut problems = crate::mapped::Problems {
+            source: biomcp_types::Source::OpenfdaLabel,
+            record: crate::mapped::record(&self.id),
+            list: Vec::new(),
+        };
+        let changes = self
+            .parts("recent_major_changes")
+            .iter()
+            .copied()
+            .flatten()
+            .filter_map(|value| {
+                problems.optional(
+                    "recent_major_changes",
+                    Some(crate::native_text::admit(value)),
+                )
+            })
+            .collect();
+        (changes, problems.list)
     }
     pub(super) fn check(&self) -> Result<(), BadReply> {
         use biomcp_types::DrugSource;

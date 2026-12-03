@@ -4,16 +4,25 @@ import json
 import os
 import shlex
 import subprocess
+import sqlite3
 import sys
 import tempfile
 import time
+
+from hosted_store_age import hosted_bundles, stale_copies
+
+# BRAF V600E profile 12 returns the mapped diagnostic evidence EID79.
+CIVIC_PROFILE = '12'
+CIVIC_EVIDENCE = 'EID79'
+CIVIC_CHECK = ('get', 'variant', CIVIC_PROFILE, 'civic', '--civic-kind', 'evidence',
+               '--section-limit', '1')
 
 # One or two public, keyless commands per source family. Keep KEGG and LitSense out.
 CHECKS = (
     ('get', 'gene', 'BRAF'),
     ('search', 'gene', 'KRAS'),
     ('search', 'variant', '--gene', 'EGFR', '--protein', 'L858R', '--build', 'GRCh37'),
-    ('get', 'variant', 'CA123643', 'civic', '--disable-sources', 'myvariant'),
+    CIVIC_CHECK,
     ('search', 'article', 'AKT1 E17K'),
     ('article', 'citations', '17611497'),
     ('article', 'recommendations', '34096690', '--limit', '5'),
@@ -24,6 +33,7 @@ CHECKS = (
     ('search', 'disease', 'breast cancer', '--source', 'ols', '--ontology', 'mondo', '--limit', '1'),
     ('get', 'disease', 'MONDO:0007254', 'synonyms', '--source', 'mydisease', '--section-limit', '2'),
     ('search', 'pathway', 'Signaling by EGFR'),
+    ('search', 'grant', '--investigator', 'Pasi Janne', '--limit', '2'),
     ('get', 'pathway', 'R-HSA-5673001', 'summary'),
     ('search', 'protein', '--gene', 'EGFR', '--reviewed'),
     ('get', 'protein', 'P00533', '--section', 'function', '--section-limit', '2'),
@@ -56,8 +66,13 @@ def one_line(text):
 
 def build():
     """Return the built executable, or raise with the compiler's first error."""
+    return build_products()[0]
+
+
+def build_products():
     result = subprocess.run(BUILD, capture_output=True, text=True, check=False)
     executable, error = None, None
+    libraries = {}
     for line in result.stdout.splitlines():
         try:
             message = json.loads(line)
@@ -66,16 +81,43 @@ def build():
         target = message.get('target') or {}
         if message.get('executable') and target.get('name') == 'biomcp':
             executable = message['executable']
+        if message.get('reason') == 'compiler-artifact':
+            for path in message.get('filenames', ()):
+                if path.endswith('.rlib'):
+                    libraries[target['name']] = path
         details = message.get('message') or {}
         if error is None and details.get('level') == 'error':
             error = details.get('message')
     if result.returncode or not executable:
         lines = result.stderr.strip().splitlines()
         raise ValueError(error or (lines[-1] if lines else 'exit ' + str(result.returncode)))
-    return executable
+    return executable, libraries
 
 
-def reason(result, searching):
+def civic_reason(reply):
+    if not any(row.get('source') == 'civic' and row.get('state') == 'ok'
+               for row in reply.get('sources', [])):
+        return 'no successful CIViC source read'
+    missing_record = f'missing CIViC profile {CIVIC_PROFILE} evidence {CIVIC_EVIDENCE}'
+    try:
+        section = reply['result']['candidates'][0]['sections']['civic']
+        profile = section['data']['profiles'][0]
+        claim = profile['statements'][0]
+        if (section['state'] != 'data' or profile['record']['id'] != CIVIC_PROFILE
+                or claim['record']['id'] != CIVIC_EVIDENCE):
+            return missing_record
+    except (IndexError, KeyError, TypeError):
+        return missing_record
+    try:
+        if (not claim.get('statement_unmapped')
+                and claim['statement']['attribution']['record'] == CIVIC_EVIDENCE):
+            return None
+    except (KeyError, TypeError):
+        pass
+    return f'missing mapped CIViC statement for {CIVIC_EVIDENCE}'
+
+
+def reason(result, args):
     """Name why a command failed from its reply, or return None when it answered."""
     try:
         reply = json.loads(result.stdout)
@@ -97,8 +139,10 @@ def reason(result, searching):
         return 'no results'
     # Some searches have no top-level page, and an empty list may be left out of the reply.
     body = reply.get('result')
-    if searching and not (isinstance(body, dict) and body.get('items')):
+    if args[0] == 'search' and not (isinstance(body, dict) and body.get('items')):
         return 'no results'
+    if args == CIVIC_CHECK:
+        return civic_reason(reply)
     return None
 
 
@@ -170,16 +214,30 @@ def check(executable, args, environment, timeout, attempt):
         attempt_record(args, attempt, started, failure=type(error).__name__)
         return str(error)
     attempt_record(args, attempt, started, result=result)
-    return reason(result, args[0] == 'search')
+    return reason(result, args)
+
+
+def check_hosted_store(path, libraries):
+    """Return the hosted store's failure lines and a note when it has none."""
+    if path is None:
+        return [], 'hosted store: not checked, set BIOMCP_HOSTED_STORE or pass --hosted-store'
+    try:
+        with tempfile.TemporaryDirectory(prefix='biomcp-store-check-') as folder:
+            failures = stale_copies(path, hosted_bundles(libraries, folder), time.time())
+    except (OSError, ValueError, subprocess.SubprocessError, sqlite3.Error) as error:
+        return ['FAIL hosted store: ' + one_line(error)], None
+    return failures, None if failures else 'hosted store: stored copies are within their refresh periods'
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pause', type=float, default=1.0, help='Seconds between commands')
     parser.add_argument('--timeout', type=float, default=120.0, help='Seconds for one command')
+    parser.add_argument('--hosted-store', default=os.environ.get('BIOMCP_HOSTED_STORE'),
+                        help='Hosted store SQLite file (or set BIOMCP_HOSTED_STORE)')
     args = parser.parse_args()
     try:
-        executable = build()
+        executable, libraries = build_products()
     except (OSError, ValueError) as error:
         print('FAIL {}: {}'.format(shlex.join(BUILD), one_line(error)))
         print('live check: not run, the build failed')
@@ -207,11 +265,14 @@ def main():
             else:
                 failures.append('FAIL {}: {}'.format(command, one_line(problem)))
     # Failures come last because the failure mail carries only the end of the log.
-    for line in failures:
+    store_failures, store_note = check_hosted_store(args.hosted_store, libraries)
+    if store_note:
+        print(store_note)
+    for line in (*store_failures, *failures):
         print(line)
     print('live check: {} of {} commands failed in {:.0f} seconds'.format(
         len(failures), len(CHECKS), time.monotonic() - started))
-    return int(bool(failures))
+    return int(bool(store_failures or failures))
 
 
 if __name__ == '__main__':

@@ -29,7 +29,7 @@
           ]
         }
       },
-      "max_bytes": 2013
+      "max_bytes": 1897
     },
     {
       "run": [
@@ -59,15 +59,23 @@
             "domains",
             "isoforms",
             "complexes",
+            "interactions",
+            "chembl",
             "structures",
             "function",
             "sequence",
             "all"
           ]
         },
+        "/result/commands/0/sections/*/description": {
+          "includes_all_of": [
+            "Exact human Complex Portal complex headers.",
+            "STRING partners with combined scores of 0.4 or higher."
+          ]
+        },
         "/result/commands/0/section_rule": "Select source sections or all bounded first pages; function keeps one whole text record."
       },
-      "max_bytes": 2348
+      "max_bytes": 2429
     },
     {
       "run": [
@@ -95,7 +103,7 @@
           ]
         }
       },
-      "max_bytes": 2021
+      "max_bytes": 1723
     },
     {
       "run": [
@@ -122,7 +130,7 @@
           ]
         }
       },
-      "max_bytes": 1769
+      "max_bytes": 1603
     },
     {
       "run": [
@@ -148,7 +156,7 @@
           ]
         }
       },
-      "max_bytes": 1406
+      "max_bytes": 1333
     },
     {
       "run": [
@@ -174,7 +182,7 @@
           ]
         }
       },
-      "max_bytes": 1439
+      "max_bytes": 1385
     },
     {
       "run": [
@@ -201,7 +209,7 @@
           ]
         }
       },
-      "max_bytes": 1786
+      "max_bytes": 1577
     },
     {
       "run": [
@@ -227,7 +235,7 @@
           ]
         }
       },
-      "max_bytes": 1408
+      "max_bytes": 1298
     },
     {
       "run": [
@@ -250,8 +258,8 @@
           ]
         }
       },
-      "max_bytes": 493
+      "max_bytes": 548
     }
   ],
-  "verified": "Help limits are refreshed by scripts/refresh_help_cases.py from complete offline CLI stdout."
+  "verified": "scripts/refresh_help_cases.py reports complete offline CLI stdout sizes for review."
 }

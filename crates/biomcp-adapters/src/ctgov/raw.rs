@@ -6,11 +6,18 @@ use crate::{
 use biodata::{NctId, PartialDate, Text, TrialPhase, TrialStatus};
 use biomcp_types::Source;
 
+use super::detail::RawDate;
 use biomcp_fetch::{BadReply, Reply};
 use biomcp_types::TrialHeader;
 use serde::Deserialize;
+#[path = "raw_arms.rs"]
+mod arms;
+#[path = "raw_dates.rs"]
+mod dates;
 #[path = "raw_gene.rs"]
 mod gene_context;
+use arms::{DesignInfo, Interventions};
+use dates::Dates;
 #[derive(Deserialize)]
 #[serde(transparent)]
 pub(super) struct FirstPage(pub(super) RawPage);
@@ -74,6 +81,12 @@ impl Reply for RawPage {
 #[serde(rename_all = "camelCase")]
 pub(super) struct Study {
     pub(super) protocol_section: Protocol,
+    has_results: Option<Field<bool>>,
+}
+impl Study {
+    pub(super) fn header(self, arms_for: Option<&Text>) -> Result<Mapped<TrialHeader>, BadReply> {
+        self.protocol_section.header(self.has_results, arms_for)
+    }
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -81,6 +94,7 @@ pub(super) struct Protocol {
     identification_module: Identification,
     status_module: Option<Field<Status>>,
     design_module: Option<Field<Design>>,
+    sponsor_collaborators_module: Option<Field<Sponsor>>,
     conditions_module: Option<Field<Conditions>>,
     arms_interventions_module: Option<Field<Interventions>>,
     contacts_locations_module: Option<Field<CountryLocations>>,
@@ -92,12 +106,26 @@ pub(super) struct Protocol {
 struct Identification {
     nct_id: NctId,
     brief_title: Option<Field<Text>>,
+    acronym: Option<Field<Text>>,
+    official_title: Option<Field<Text>>,
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Status {
     overall_status: Option<Field<TrialStatus>>,
+    why_stopped: Option<Field<Box<str>>>,
+    start_date_struct: Option<Field<RawDate>>,
+    primary_completion_date_struct: Option<Field<RawDate>>,
     last_update_post_date_struct: Option<Field<Updated>>,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Sponsor {
+    lead_sponsor: Option<Field<SponsorName>>,
+}
+#[derive(Deserialize)]
+struct SponsorName {
+    name: Option<Field<Text>>,
 }
 #[derive(Deserialize)]
 struct Updated {
@@ -107,6 +135,7 @@ struct Updated {
 #[serde(rename_all = "camelCase")]
 struct Design {
     phases: Option<Field<Vec<Field<TrialPhase>>>>,
+    design_info: Option<Field<DesignInfo>>,
 }
 #[derive(Deserialize)]
 struct Conditions {
@@ -123,14 +152,6 @@ struct Description {
 #[serde(rename_all = "camelCase")]
 struct Eligibility {
     eligibility_criteria: Option<Field<Box<str>>>,
-}
-#[derive(Deserialize)]
-struct Interventions {
-    interventions: Option<Field<Vec<Field<Intervention>>>>,
-}
-#[derive(Deserialize)]
-struct Intervention {
-    name: Option<Field<Text>>,
 }
 #[derive(Deserialize)]
 struct CountryLocations {
@@ -170,34 +191,47 @@ impl Protocol {
         requested.iter().all(|word| present.contains(word))
     }
 
-    pub(super) fn header(self) -> Result<Mapped<TrialHeader>, BadReply> {
+    fn header(
+        self,
+        has_results: Option<Field<bool>>,
+        arms_for: Option<&Text>,
+    ) -> Result<Mapped<TrialHeader>, BadReply> {
         let mut refusals = crate::Refusal::None;
         let mut problems = Problems {
             source: Source::ClinicalTrialsGov,
             record: crate::mapped::record(self.identification_module.nct_id),
             list: Vec::new(),
         };
-        let status = problems.field("statusModule", self.status_module);
-        let (status, updated) = if let Some(status) = status {
-            let overall = problems.field("overallStatus", status.overall_status);
-            let overall = problems.required("overallStatus", overall);
-            let updated = problems
-                .field(
-                    "lastUpdatePostDateStruct",
-                    status.last_update_post_date_struct,
-                )
-                .and_then(|d| problems.field("lastUpdatePostDateStruct.date", d.date));
-            let updated = problems.required("lastUpdatePostDateStruct.date", updated);
-            (overall, updated)
-        } else {
-            (
-                problems.required("overallStatus", None),
-                problems.required("lastUpdatePostDateStruct.date", None),
+        let dates = Dates::read(self.status_module, &mut problems);
+        let sponsor = problems
+            .field(
+                "sponsorCollaboratorsModule",
+                self.sponsor_collaborators_module,
             )
-        };
-        let phases = problems
+            .and_then(|s| problems.field("leadSponsor", s.lead_sponsor))
+            .and_then(|s| problems.field("leadSponsor.name", s.name));
+        let (phases, primary_purpose) = problems
             .field("designModule", self.design_module)
-            .map_or_else(Box::default, |d| problems.fields("phases", d.phases));
+            .map_or_else(Default::default, |d| {
+                let phases = problems.fields("phases", d.phases);
+                let purpose =
+                    arms_for.and_then(|_| arms::primary_purpose(d.design_info, &mut problems));
+                (phases, purpose)
+            });
+        let title = problems.required_field("briefTitle", self.identification_module.brief_title);
+        let acronym = problems.field("acronym", self.identification_module.acronym);
+        let official_title =
+            problems.field("officialTitle", self.identification_module.official_title);
+        let conditions = problems
+            .field("conditionsModule", self.conditions_module)
+            .map_or_else(Vec::new, |v| {
+                problems.fields("conditions", v.conditions).into_vec()
+            });
+        let (interventions, matched_arms) = problems
+            .field("armsInterventionsModule", self.arms_interventions_module)
+            .map_or_else(Default::default, |module| {
+                module.rows(arms_for, &mut problems, &mut refusals)
+            });
         let value = TrialHeader {
             nct_id: self.identification_module.nct_id,
             url: Text::new(&format!(
@@ -205,33 +239,21 @@ impl Protocol {
                 self.identification_module.nct_id
             ))
             .map_err(|_| BadReply)?,
-            title: problems.required_field("briefTitle", self.identification_module.brief_title),
-            status,
+            title,
+            acronym,
+            official_title,
+            status: dates.status,
+            why_stopped: dates.why_stopped,
             phases,
-            conditions: names(
-                problems
-                    .field("conditionsModule", self.conditions_module)
-                    .map_or_else(Vec::new, |v| {
-                        problems.fields("conditions", v.conditions).into_vec()
-                    }),
-            ),
-            interventions: names(
-                problems
-                    .field("armsInterventionsModule", self.arms_interventions_module)
-                    .map_or_else(Vec::new, |v| {
-                        super::refusals::records(
-                            &mut problems,
-                            &mut refusals,
-                            "interventions",
-                            v.interventions,
-                        )
-                        .into_vec()
-                    })
-                    .into_iter()
-                    .filter_map(|v| problems.field("interventions.name", v.name))
-                    .collect(),
-            ),
-            updated,
+            conditions: names(conditions),
+            interventions: names(interventions),
+            matched_arms,
+            primary_purpose,
+            sponsor,
+            start: dates.start,
+            primary_completion: dates.primary_completion,
+            has_results: problems.field("hasResults", has_results),
+            updated: dates.updated,
         };
         Ok(Mapped {
             refusals,
@@ -253,9 +275,7 @@ fn names(mut values: Vec<Text>) -> biomcp_types::Capped<Text> {
 }
 
 fn words(value: &str) -> Vec<String> {
-    value
-        .split(|c: char| !c.is_alphanumeric())
-        .filter(|word| !word.is_empty())
+    biomcp_types::alphanumeric_words(value)
         .map(str::to_lowercase)
         .collect()
 }

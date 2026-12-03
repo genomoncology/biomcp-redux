@@ -36,10 +36,8 @@ fn list(names: &str) -> String {
     format!("{HEADER}: {names}\r\n")
 }
 
-fn clinpgx_server(assets: &Environment) -> Check<(Stub, Server)> {
-    let stub = Stub::for_source("api.clinpgx.org", "application/json", |_| {
-        Ok(r#"{"status":"success","data":[]}"#.into())
-    })?;
+pub(super) fn clinpgx_server(assets: &Environment) -> Check<(Stub, Server)> {
+    let stub = crate::runner::clinpgx::clinical_stub()?;
     stub.retain(assets.shared_root());
     let ca = assets.root().join("ca.pem");
     std::fs::write(&ca, &stub.certificate).map_err(|e| e.to_string())?;
@@ -94,7 +92,7 @@ fn only_narrows() -> Check {
     let ddinter = [
         "get",
         "drug",
-        "DDInter1",
+        "DDInter9001",
         "interactions",
         "--source",
         "ddinter",

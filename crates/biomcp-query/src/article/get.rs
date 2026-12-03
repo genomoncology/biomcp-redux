@@ -2,18 +2,77 @@
 use crate::{Ctx, Outcome, status};
 use biodata::Pmid;
 use biomcp_adapters::pubmed;
-use biomcp_fetch::{Leg, RequestError};
+use biomcp_fetch::{Deadline, Leg, RequestError};
 use biomcp_types::ReplyBody;
 use biomcp_types::{Article, ArticleInput};
 use biomcp_types::{
-    ArticleCardItem, ArticleCards, ArticleGet, ArticleMatch, ArticleResolution, ReplyData, Source,
-    SourceState, Status,
+    ArticleCardItem, ArticleCards, ArticleGet, ArticleMatch, ArticleResolution, ArticleSectionWord,
+    ReplyData, Source, SourceState, Status,
 };
 /// Resolve and hydrate article cards under one absolute command deadline.
 pub(crate) fn get(cx: &Ctx<'_>, query: &ArticleGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
-    let deadline = command.deadline();
-    let leg = cx.fetch.leg(&pubmed::SPEC, deadline).fresh(cx.fresh);
+    let mut deadline = command.deadline();
+    let mut out = read(cx, query, &mut deadline, false);
+    super::next::get(query, &mut out);
+    command.finish(deadline.remaining());
+    out
+}
+
+/// Hydrate the abstract and link without opening another PMC reader.
+pub(super) fn text_card<'a>(
+    cx: &Ctx<'a>,
+    input: &ArticleInput,
+    deadline: &mut Deadline<'a>,
+) -> (ArticleGet, Outcome) {
+    let query = ArticleGet::single_with_section(input.clone(), ArticleSectionWord::Fulltext);
+    let card = read(cx, &query, deadline, true);
+    (query, card)
+}
+
+/// Return the abstract card with the text reader's observed fulltext outcome.
+pub(super) fn closed_card(query: &ArticleGet, card: Outcome, reader: Outcome) -> Outcome {
+    let resolved = matches!(&card.body, ReplyData::ArticleCards { body: Some(cards), .. }
+        if cards.items.iter().any(|item| matches!(item.answer, Some(ArticleResolution::Resolved { .. }))));
+    let (mut out, extra) = if resolved {
+        (card, reader)
+    } else {
+        (reader, card)
+    };
+    let partial = !resolved || out.status() == Status::Partial || extra.status() == Status::Partial;
+    carry(&mut out, extra);
+    status::item(&mut out, true, false, partial);
+    if resolved {
+        super::next::get(query, &mut out);
+    }
+    out
+}
+
+/// Keep the diagnostics and provenance from both PubMed reads.
+pub(super) fn carry(out: &mut Outcome, extra: Outcome) {
+    for source in extra.sources {
+        if let Some(existing) = out
+            .sources
+            .iter_mut()
+            .find(|row| row.source == source.source)
+        {
+            status::retain_source_state(existing, &source);
+        } else {
+            out.sources.push(source);
+        }
+    }
+    status::append(&mut out.problems, extra.problems);
+    out.local = out.local.or(extra.local);
+    out.dropped |= extra.dropped;
+}
+
+fn read<'a>(
+    cx: &Ctx<'a>,
+    query: &ArticleGet,
+    deadline: &mut Deadline<'a>,
+    known_not_open: bool,
+) -> Outcome {
+    let leg = cx.fetch.leg(&pubmed::SPEC, *deadline).fresh(cx.fresh);
     let started = leg.remaining();
     let mut resolutions = Vec::new();
     let mut ids = Vec::new();
@@ -21,14 +80,16 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &ArticleGet) -> Outcome {
     let mut local = None;
     for input in query.input() {
         let result = pubmed::resolve_ids(&leg, input, cx.ncbi_email.as_ref());
-        if let Err(e) = result {
-            error.get_or_insert(e);
-            local = local.or(status::local(e));
-        }
-        if let Ok(found) = &result {
-            for id in found {
-                if !ids.contains(id) {
-                    ids.push(*id);
+        match &result {
+            Err(e) => {
+                error.get_or_insert(*e);
+                local = local.or(status::local(*e));
+            }
+            Ok(found) => {
+                for id in found {
+                    if !ids.contains(id) {
+                        ids.push(*id);
+                    }
                 }
             }
         }
@@ -73,8 +134,8 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &ArticleGet) -> Outcome {
             local,
         },
     );
-    let mut deadline = deadline.after_stage(started.saturating_sub(remaining));
-    super::preprint::cards(cx, &mut deadline, &mut out);
+    *deadline = deadline.after_stage(started.saturating_sub(remaining));
+    super::preprint::cards(cx, deadline, &mut out);
     let requested = if let ReplyData::ArticleCards {
         body: Some(cards), ..
     } = &mut out.body
@@ -83,12 +144,12 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &ArticleGet) -> Outcome {
     } else {
         false
     };
-    if requested {
+    if known_not_open {
+        super::sections::fulltext::mark_not_open(&mut out);
+    } else if requested {
         super::sections::indexing::join(query, &records, &mut out);
-        super::sections::run(cx, &mut deadline, query, &mut out);
+        super::sections::run(cx, deadline, query, &mut out);
     }
-    super::next::get(query, &mut out);
-    command.finish(deadline.remaining());
     out
 }
 pub(super) type Record = (pubmed::FetchedArticle, Option<i64>);
@@ -102,15 +163,33 @@ fn fetch(leg: &Leg<'_>, ids: &[Pmid], cx: &Ctx<'_>) -> (Vec<Record>, Vec<Failure
     let mut failures = Vec::new();
     for (ids, result) in chunks.into_iter().zip(results) {
         match result {
-            Ok((rows, metadata)) => {
-                for row in rows {
+            Ok(batch) => {
+                for row in batch.articles {
                     if row.article.pmid.is_some_and(|id| ids.contains(&id))
                         && !records
                             .iter()
                             .any(|(r, _): &Record| r.article.pmid == row.article.pmid)
                     {
-                        records.push((row, metadata.fetched));
+                        records.push((row, batch.metadata.fetched));
                     }
+                }
+                if batch.unbound_book {
+                    let error = biomcp_fetch::SourceError {
+                        source: Source::PubMed,
+                        reason: biomcp_types::Reason::BadReply,
+                        status: None,
+                        tls_cause: None,
+                        retry_after: None,
+                    };
+                    failures.extend(
+                        ids.iter()
+                            .filter(|id| {
+                                !records
+                                    .iter()
+                                    .any(|(row, _)| row.article.pmid == Some(**id))
+                            })
+                            .map(|id| (*id, error.into())),
+                    );
                 }
             }
             Err(error) => failures.extend(ids.iter().map(|id| (*id, error))),
@@ -200,8 +279,16 @@ fn unchecked(article: &Article) -> bool {
 
 fn sources(
     query: &ArticleGet,
-    source: biomcp_types::SourceOutcome,
+    mut source: biomcp_types::SourceOutcome,
 ) -> Vec<biomcp_types::SourceOutcome> {
+    if query
+        .input()
+        .iter()
+        .any(|input| matches!(input, ArticleInput::Doi(_)))
+    {
+        source
+            .guide("DOI lookup tries PubMed first and checks Europe PMC when PubMed has no match.");
+    }
     if query
         .input()
         .iter()

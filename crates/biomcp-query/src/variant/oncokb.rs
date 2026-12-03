@@ -51,6 +51,7 @@ pub(super) fn section(
                 .collect();
             let returned = data.records.len() as u32;
             let next_offset = u64::from(query.section_offset()) + u64::from(returned);
+            data.total = total;
             data.page = PageInfo {
                 offset: query.section_offset(),
                 returned,
@@ -94,11 +95,7 @@ fn genomic(row: &VariantHeader, build: Build) -> Option<String> {
         let chromosome = if let Some(allele) = &r.allele {
             biodata::Chromosome::from_accession(allele.location().sequence, build).ok()?
         } else {
-            reference
-                .strip_prefix("chr")
-                .unwrap_or(reference)
-                .parse()
-                .ok()?
+            biomcp_types::primary_chromosome(reference)?
         };
         Some(format!("{}:{body}", chromosome.name()))
     })
@@ -125,7 +122,12 @@ fn unavailable(reason: Reason) -> super::sections::Result<VariantOncokb> {
     )
 }
 fn source(status: biomcp_types::SourceStatus) -> SourceOutcome {
-    biomcp_adapters::registry::outcome(Source::Oncokb, status)
+    let mut outcome = biomcp_adapters::registry::outcome(Source::Oncokb, status);
+    if outcome.reason == Some(Reason::NoKey) {
+        outcome.guide("With a key, genomic HGVS, assembly and tumor type, OncoKB can return variant classifications \
+             and therapeutic, diagnostic and prognostic evidence.");
+    }
+    outcome
 }
 
 pub(super) fn input_genomic(query: &VariantGet, build: Build) -> Option<String> {
@@ -136,11 +138,7 @@ pub(super) fn input_genomic(query: &VariantGet, build: Build) -> Option<String> 
     let chromosome = if let Ok(accession) = reference.parse::<biodata::Accession>() {
         biodata::Chromosome::from_accession(accession, build).ok()?
     } else {
-        reference
-            .strip_prefix("chr")
-            .unwrap_or(reference)
-            .parse()
-            .ok()?
+        biomcp_types::primary_chromosome(reference)?
     };
     Some(format!("{}:{body}", chromosome.name()))
 }

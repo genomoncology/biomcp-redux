@@ -7,6 +7,7 @@ use crate::runner::transcript::trial as transcript_trial;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 type Check = Result<(), String>;
+const COPY_ORIGIN: &str = "/sources/0/copies/0/origin";
 pub(super) fn trials() -> Vec<Trial> {
     // Keep the real HTTP headers, cache request counts and response-bound pages.
     [
@@ -38,10 +39,22 @@ fn both(env: &Environment, args: Vec<String>, exit: i32) -> Result<Value, String
         .ok_or("missing command")?;
     let (globals, command) = args.split_at(start);
     let mcp = super::mcp::call_with_globals(env, command, exit >= 2, globals)?;
-    if cli != mcp {
+    let expected = if cli.pointer(COPY_ORIGIN) == Some(&json!("live")) {
+        // The CLI populated the cache before the tool read the same page.
+        with_origin(cli.clone(), "cache")
+    } else {
+        cli.clone()
+    };
+    if expected != mcp {
         return Err(format!("CLI/MCP differs: {cli} {mcp}"));
     }
     Ok(cli)
+}
+fn with_origin(mut reply: Value, origin: &str) -> Value {
+    if let Some(value) = reply.pointer_mut(COPY_ORIGIN) {
+        *value = json!(origin);
+    }
+    reply
 }
 fn scenario(name: &'static str) -> Check {
     let (args, body) = rows::scenario(name)?;
@@ -63,6 +76,9 @@ fn scenario(name: &'static str) -> Check {
     let stub = Stub::counted(
         move |request| {
             check_request(name, request)?;
+            if phenotype_read(request) {
+                return Ok(json!([{"phenotype":"Uncertain synthetic result"},{"phenotype":"Uncertain synthetic result"}]).to_string());
+            }
             let mut body = body.clone();
             if request.contains("offset=1") {
                 if name == "pairs" {
@@ -78,37 +94,63 @@ fn scenario(name: &'static str) -> Check {
             Ok(body.to_string())
         },
         move |request| {
-            if request.contains("offset=1") {
+            if phenotype_read(request) {
+                "Content-Range: 0-1/2\r\n".into()
+            } else if request.contains("offset=1") {
                 "Content-Range: 1-1/2\r\n".into()
             } else {
                 format!("Content-Range: {range}\r\n")
             }
         },
-        move |_| if total > returned { 206 } else { 200 },
+        move |request| {
+            if total > returned && !phenotype_read(request) {
+                206
+            } else {
+                200
+            }
+        },
     )?;
     let env = environment(&stub)?;
     let record = env.root().join("record");
     let mut recording = vec!["--record".into(), record.to_string_lossy().into()];
     recording.extend(args.clone());
     let cold = invoke(&env, recording, 0)?;
+    if name == "pairs" {
+        verify_live_copy(&cold)?;
+    }
     let warm = both(&env, args.clone(), 0)?;
-    if cold != warm {
+    if with_origin(cold.clone(), "cache") != warm {
         return Err("warm cache lost native response".into());
     }
     let replay_env = Environment::new().map_err(|e| e.to_string())?;
     let mut replay = vec!["--replay".into(), record.to_string_lossy().into()];
     replay.extend(args.clone());
-    if both(&replay_env, replay, 0)? != cold {
+    if both(&replay_env, replay, 0)? != with_origin(cold.clone(), "archive") {
         return Err("recording lost native response".into());
     }
     verify_body(name, &cold, &original, total)?;
     markdown(&env, &args, cold.get("next").is_some())?;
     blocked(&env, &args, &record)?;
-    let expected = follow_page(&env, &cold, total)?;
+    // The table's first page also reads every row's phenotype once.
+    let expected = follow_page(&env, &cold, total)? + usize::from(name == "table");
     if stub.finish()?.len() != expected {
         return Err("warm cache or disabled call opened HTTP".into());
     }
     Ok(())
+}
+fn verify_live_copy(reply: &Value) -> Check {
+    if reply.pointer(COPY_ORIGIN) != Some(&json!("live"))
+        || reply
+            .pointer("/sources/0/copies/0/acquired")
+            .and_then(Value::as_i64)
+            .is_none_or(|time| time <= 0)
+    {
+        return Err("live CPIC page has no acquisition receipt".into());
+    }
+    Ok(())
+}
+fn phenotype_read(request: &str) -> bool {
+    request.contains("select=phenotype%3Aphenotypes")
 }
 fn check_request(name: &str, r: &str) -> Check {
     if !r.to_ascii_lowercase().contains("prefer: count=exact") {
@@ -222,6 +264,12 @@ fn verify_body(name: &str, cold: &Value, original: &Value, total: usize) -> Chec
     }
     if name == "table" && cold.pointer("/result/representation") != Some(&json!("table")) {
         return Err("table confused with view".into());
+    }
+    if name == "table"
+        && cold.pointer("/result/phenotypes")
+            != Some(&json!([{"phenotype":"Uncertain synthetic result","rows":2}]))
+    {
+        return Err(format!("first page lost the phenotype list: {cold}"));
     }
     if name == "empty"
         && (cold.get("status") != Some(&json!("complete"))

@@ -13,6 +13,11 @@ import tempfile
 import zipfile
 
 if __package__:
+    from .test_wait import machine_wait
+else:
+    from test_wait import machine_wait
+
+if __package__:
     from .artifacts import cargo, inspect
     from .source_revision import revision as source_revision
     from .notices import NAMES as LEGAL_NAMES
@@ -70,7 +75,7 @@ def cli_checks(binary, record):
         # Discover their IDs offline from the installed candidate, then disable
         # every source explicitly before the recorded checks.
         discovered = subprocess.run([str(binary.resolve()), "health", "--offline"], env=env, cwd=root,
-                                    capture_output=True, text=True, timeout=60)
+                                    capture_output=True, text=True, timeout=machine_wait(60))
         if discovered.returncode or discovered.stderr:
             raise ValueError("installed CLI command failed: " + discovered.stdout + discovered.stderr)
         discovery = json.loads(discovered.stdout)
@@ -81,7 +86,7 @@ def cli_checks(binary, record):
         rows = []
         for command in [["version"], ["version", "--verbose"], ["health", "--offline"]]:
             result = subprocess.run([str(binary.resolve())] + command, env=env, cwd=root,
-                                    capture_output=True, text=True, timeout=60)
+                                    capture_output=True, text=True, timeout=machine_wait(60))
             if result.returncode or result.stderr:
                 raise ValueError("installed CLI command failed: " + result.stdout + result.stderr)
             if command == ["version"]:
@@ -107,9 +112,13 @@ def cli_checks(binary, record):
 
 def stage_fixtures(source, fixtures):
     shutil.copytree(source / "tests", fixtures, dirs_exist_ok=True)
-    provenance = Path("sdlc/planning/slices/gene.md")
-    (fixtures / "support" / provenance).parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(source / provenance, fixtures / "support" / provenance)
+    support = fixtures / "support"
+    for path in (Path("sdlc/planning/slices/gene.md"),
+                 Path("crates/biomcp-adapters/src/purple_book/seed.csv")):
+        (support / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / path, support / path)
+    use_cases = Path("skills/use-cases")
+    shutil.copytree(source / use_cases, support / use_cases, dirs_exist_ok=True)
 
 
 def installed(args):

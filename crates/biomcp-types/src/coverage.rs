@@ -1,13 +1,17 @@
 //! Source coverage for public command discovery, including implicit source sections.
 use crate::Source;
 
-/// A section's required component, separate from alternative publishers.
+/// A section's or aggregate's required component, separate from alternative publishers.
 pub fn command_section_component(verb: &str, entity: &str, word: &str) -> Option<Source> {
     match (verb, entity) {
         ("get", "adverse-event") => word
             .parse::<crate::AdverseEventSection>()
             .ok()
             .and_then(|section| section.required_component()),
+        ("search", "adverse-event") => word
+            .parse::<crate::AdverseEventAggregate>()
+            .ok()
+            .and_then(|aggregate| aggregate.required_component()),
         _ => None,
     }
 }
@@ -17,14 +21,15 @@ pub fn command_implicit_sources(verb: &str, entity: &str) -> &'static [Source] {
     use Source::{
         AlleleRegistry, AlphaGenome, CancerHotspots, Cbioportal, Cellosaurus, Chembl, Civic,
         ClinGen, ClinVar, ClinicalTrialsGov, ComplexPortal, Erepo, EuropePmc, Gencc, Gnomad, Gwas,
-        Hgnc, Hpa, Icite, InterPro, Mutalyzer, MyGene, MyVariant, Oncokb, Orcid, PmcOa, PubMed,
-        PubTator, Reactome, SemanticScholar, UniProt, VariantValidator, WikiPathways,
+        Hgnc, Hpa, Icite, InterPro, Mutalyzer, MyGene, MyVariant, NihReporter, Oncokb, Orcid,
+        PmcOa, PubMed, PubTator, Reactome, SemanticScholar, StringDb, UniProt, VariantValidator,
+        WikiPathways,
     };
     match (verb, entity) {
         ("protein", "domains") => &[InterPro],
         ("protein", "complexes" | "complex-members") => &[ComplexPortal],
         ("protein", _) | ("search", "protein") => &[UniProt],
-        ("get", "protein") => &[Hgnc, UniProt, InterPro, ComplexPortal],
+        ("get", "protein") => &[Hgnc, UniProt, InterPro, ComplexPortal, StringDb, Chembl],
         ("cell-line", _) => &[Chembl],
         ("search" | "get", "cell-line") => &[Cellosaurus],
         ("pathway", "events") => &[Reactome],
@@ -45,9 +50,10 @@ pub fn command_implicit_sources(verb: &str, entity: &str) -> &'static [Source] {
             Oncokb,
             AlleleRegistry,
         ],
-        ("search", "gene") => &[Hgnc],
+        ("search", "gene") => &[Hgnc, ClinGen],
+        ("search", "grant") => &[NihReporter],
         ("get", "gene") => &[
-            Hgnc, MyGene, UniProt, Civic, ClinGen, Gencc, Gnomad, Hpa, Reactome, Oncokb,
+            Hgnc, MyGene, UniProt, Civic, ClinGen, Gencc, ClinVar, Gnomad, Hpa, Reactome, Oncokb,
         ],
         ("article", "text") => &[PubMed, PmcOa, EuropePmc],
         ("article", "supplement") => &[PubMed, PmcOa],
@@ -98,6 +104,12 @@ pub fn command_section_sources(
         ("get", "adverse-event") => one(word, |s: AdverseEventSection| s.source().source()),
         ("search", "adverse-event") => one(word, |_: VaersSection| Source::Vaers),
         ("get", "drug") => word.parse::<DrugSection>().ok().map(|s| {
+            // The markets section reads each market's own source.
+            if s == DrugSection::Markets {
+                return [DrugSource::Drugsfda, DrugSource::Ema, DrugSource::WhoPq]
+                    .map(DrugSource::source)
+                    .into();
+            }
             DrugSource::ALL
                 .into_iter()
                 .filter(|source| source.sections().contains(&s))

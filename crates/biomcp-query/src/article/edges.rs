@@ -3,10 +3,13 @@ use crate::{Ctx, Outcome, store::Store};
 use biodata::Text;
 use biomcp_fetch::{CacheError, Deadline, RequestError};
 use biomcp_types::ReplyBody;
-use biomcp_types::{ArticleEdges, ArticleItem, ArticleKey, ReplyData, Request, StepKind};
+use biomcp_types::{
+    ArticleEdges, ArticleItem, ArticleKey, ReplyData, Request, Source, Status, StepKind,
+};
 pub(super) fn run(cx: &Ctx<'_>, query: &ArticleEdges, references: bool) -> Outcome {
     let mut out = empty(
         (biomcp_types::ArticleEdgePage {
+            order: None,
             items: Box::default(),
         })
         .with_query(query.clone()),
@@ -16,6 +19,15 @@ pub(super) fn run(cx: &Ctx<'_>, query: &ArticleEdges, references: bool) -> Outco
     if let Err(error) = execute(cx, query, references, &mut deadline, &mut out) {
         out.local = crate::status::local(error);
         crate::status::item(&mut out, false, true, false);
+    }
+    // A zero-sized iCite pool can only be built from a supplied, empty citing list.
+    if !references
+        && out.status() == Status::Complete
+        && out.page.as_ref().is_some_and(|page| page.total == 0)
+        && let Some(pmid) = query.pmid()
+        && let Some(source) = out.sources.iter_mut().find(|s| s.source == Source::Icite)
+    {
+        source.guide(format!("iCite lists no citing papers for PMID {pmid}."));
     }
     command.finish(deadline.remaining());
     out
@@ -130,6 +142,7 @@ fn create<'a>(
     } else {
         order::fetch(cx, deadline, &[pmid])
     };
+    out.dropped |= parent.dropped;
     crate::status::append(&mut out.problems, parent.problems);
     out.sources.push(parent.source);
     if let Some(error) = parent.local {
@@ -140,17 +153,19 @@ fn create<'a>(
         restart(query, references, out, true);
         return Ok(None);
     }
-    let ids = parent
-        .rows
-        .into_iter()
-        .find(|row| row.pmid == pmid)
-        .and_then(|row| {
-            if references {
-                row.references
-            } else {
-                row.citing
-            }
-        });
+    let row = parent.rows.into_iter().find(|row| row.pmid == pmid);
+    if row.is_none() && !out.dropped {
+        crate::status::item(out, false, false, false);
+        return Ok(None);
+    }
+    let ids = row.and_then(|row| {
+        crate::status::append(&mut out.problems, row.problems);
+        if references {
+            row.references
+        } else {
+            row.citing
+        }
+    });
     let Some(ids) = ids else {
         crate::status::item(out, false, true, false);
         if let Some(source) = out.sources.last_mut() {
@@ -161,6 +176,9 @@ fn create<'a>(
         restart(query, references, out, true);
         return Ok(None);
     };
+    if ids.is_empty() {
+        return Ok(Some(Vec::new()));
+    }
     if order::refuse(ids.len(), out) {
         return Ok(None);
     }
@@ -173,6 +191,11 @@ fn create<'a>(
             pmid: Some(id),
             header: None,
             cited_by: None,
+            open_access: None,
+            open_access_source: None,
+            open_access_not_checked: false,
+            license_not_checked: false,
+            license: None,
             intents: None,
             influential: None,
             contexts: None,

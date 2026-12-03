@@ -1,14 +1,18 @@
 //! Stored FDA companion diagnostic tables with source-owned association selectors.
+mod biomarker;
 mod bundle;
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = bundle::SCHEDULED;
+mod date;
 mod html;
 mod identity;
 mod raw;
+mod row;
 mod search;
 use biomcp_fetch::{KeyUse, SourceSpec, Terms};
 use biomcp_types::{Source, Use};
 pub(crate) use bundle::state as bundle_state;
 pub use bundle::sync;
-pub use search::{Search, search};
+pub use search::{BIOMARKER_SCOPE, Search, search};
 use std::time::Duration;
 /// One publisher declaration for health, outcomes and admission before any I/O.
 pub static SPEC: SourceSpec = SourceSpec {
@@ -24,6 +28,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     quota: &crate::quotas::FDA_WEBSITE,
     key: KeyUse::None,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 
 /// Small read-only publisher probe; never an export or synchronization.

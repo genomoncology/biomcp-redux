@@ -1,6 +1,7 @@
 //! MCP HTTP through the actual process and isolated local sockets.
 use super::launch::Environment;
 use crate::runner::transcript::trial as transcript_trial;
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::{
@@ -9,6 +10,8 @@ use std::{
     process::Child,
     time::Duration,
 };
+#[path = "http_revisions.rs"]
+mod revisions;
 #[path = "http_start.rs"]
 mod start;
 type Check = Result<(), String>;
@@ -28,6 +31,9 @@ pub(super) fn trials() -> Vec<Trial> {
         }),
         transcript_trial("mcp-http/local-health-and-discovery", || {
             lifecycle().map_err(Into::into)
+        }),
+        transcript_trial("mcp-http/start-errors", || {
+            start::errors().map_err(Into::into)
         }),
         transcript_trial(
             "mcp-http/revisions-parity-and-concurrent-identities",
@@ -93,7 +99,7 @@ impl Server {
         // Native Windows console Ctrl-C is exercised by the platform rehearsal.
         #[cfg(windows)]
         self.child.kill().map_err(|e| e.to_string())?;
-        let end = std::time::Instant::now() + Duration::from_secs(5);
+        let end = std::time::Instant::now() + machine_wait(Duration::from_secs(5));
         loop {
             if let Some(status) = self.child.try_wait().map_err(|e| e.to_string())? {
                 if cfg!(unix) && !status.success() {
@@ -153,7 +159,15 @@ impl Server {
             .unwrap_or_default();
         let name_header = value
             .as_ref()
-            .and_then(|v| v.pointer("/params/name"))
+            .and_then(|v| {
+                v.pointer(
+                    if v.get("method").and_then(Value::as_str) == Some("resources/read") {
+                        "/params/uri"
+                    } else {
+                        "/params/name"
+                    },
+                )
+            })
             .and_then(Value::as_str)
             .map(|name| format!("Mcp-Name: {name}\r\n"))
             .unwrap_or_default();
@@ -161,9 +175,16 @@ impl Server {
             "Content-Type: application/json\r\nAccept: application/json, text/event-stream\r\nMCP-Protocol-Version: \
         2026-07-28\r\n{method_header}{name_header}{extra}"
         );
-        let (status, body, _) =
-            self.raw(method, path, &self.address.to_string(), &headers, body)?;
-        Ok((status, body.unwrap_or(Value::Null)))
+        let (status, body, _) = self
+            .raw(method, path, &self.address.to_string(), &headers, body)
+            .map_err(|error| {
+                format!(
+                    "{method} {path} {} {}: {error}",
+                    method_header.trim_end(),
+                    name_header.trim_end()
+                )
+            })?;
+        Ok((status, body.map_or(Value::Null, super::mcp::readable)))
     }
     pub(super) fn raw(
         &self,
@@ -173,23 +194,27 @@ impl Server {
         headers: &str,
         body: &str,
     ) -> Result<(u16, Option<Value>, String), String> {
-        let mut socket = TcpStream::connect(self.address).map_err(|e| e.to_string())?;
+        let mut socket =
+            TcpStream::connect(self.address).map_err(|e| format!("HTTP connect: {e}"))?;
         socket
-            .set_read_timeout(Some(Duration::from_secs(5)))
-            .map_err(|e| e.to_string())?;
+            .set_read_timeout(Some(super::process::watchdog()))
+            .map_err(|e| format!("HTTP read timeout setup: {e}"))?;
         let wire = format!(
             "{method} {path} HTTP/1.1\r\nHost: {host}\r\n{headers}Connection: close\r\nContent-Length: {}\r\n\r\n{body}",
             body.len()
         );
         socket
             .write_all(wire.as_bytes())
-            .map_err(|e| e.to_string())?;
+            .map_err(|e| format!("HTTP request write: {e}"))?;
         let mut bytes = Vec::new();
         // A refusal closes without reading caller bytes, which can end with TCP reset.
         if let Err(error) = socket.take(1024 * 1024).read_to_end(&mut bytes)
             && error.kind() != std::io::ErrorKind::ConnectionReset
         {
-            return Err(error.to_string());
+            return Err(format!(
+                "HTTP response read after {} bytes: {error}",
+                bytes.len()
+            ));
         }
         let response = String::from_utf8(bytes).map_err(|e| e.to_string())?;
         let (headers, body) = response
@@ -266,7 +291,7 @@ fn legacy_headers() -> &'static str {
 }
 fn protocols() -> Check {
     let server = Server::start()?;
-    legacy_versions(&server)?;
+    revisions::check(&server)?;
     let discover = super::mcp::request(json!(7), "server/discover", json!({}));
     server.request("POST", "/mcp", &discover.to_string())?;
     let list = legacy(7, "tools/list", json!({}));
@@ -297,47 +322,6 @@ fn protocols() -> Check {
         return Err("replayed HTTP call lost stdio parity".into());
     }
     concurrent(&server, &globals)
-}
-fn legacy_versions(server: &Server) -> Check {
-    let base = "Content-Type: application/json\r\nAccept: application/json, text/event-stream\r\n";
-    let host = server.address.to_string();
-    for revision in ["2025-11-25", "2025-06-18", "2025-03-26"] {
-        let explicit = format!("MCP-Protocol-Version: {revision}\r\n");
-        for version_header in [explicit, String::new()] {
-            let headers = format!("{base}{version_header}");
-            let init = json!({"jsonrpc":"2.0","id":7,"method":"initialize","params":{
-                "protocolVersion":revision,"capabilities":{},"clientInfo":{"name":"local-proof","version":"1"}}});
-            let call = json!({"jsonrpc":"2.0","id":8,"method":"tools/call",
-                "params":{"name":"biomcp","arguments":{"args":["help"]}}});
-            for (request, pointer, expected) in [
-                (init, "/result/protocolVersion", json!(revision)),
-                (call, "/result/isError", json!(false)),
-            ] {
-                let fallback = version_header.is_empty() && pointer == "/result/isError";
-                let transport_revision = if fallback { "2025-03-26" } else { revision };
-                let body = request.to_string();
-                let (status, reply, response) =
-                    server.raw("POST", "/mcp", &host, &headers, &body)?;
-                if status != 200
-                    || reply.as_ref().and_then(|v| v.pointer(pointer)) != Some(&expected)
-                    || !response
-                        .contains(&format!("MCP-Protocol-Version: {transport_revision}\r\n"))
-                    || response.to_ascii_lowercase().contains("session-id")
-                {
-                    return Err(format!("legacy {revision}: {status} {reply:?}"));
-                }
-            }
-        }
-    }
-    let headers = format!("{base}MCP-Protocol-Version: 2099-01-01\r\n");
-    let body = legacy(9, "tools/list", json!({})).to_string();
-    let (status, reply, _) = server.raw("POST", "/mcp", &host, &headers, &body)?;
-    if status != 400
-        || reply.as_ref().and_then(|v| v.pointer("/error/code")) != Some(&json!(-32022))
-    {
-        return Err(format!("unsupported revision: {status} {reply:?}"));
-    }
-    Ok(())
 }
 fn concurrent(server: &Server, globals: &[String]) -> Check {
     // Distinct replies expose cross-client ID and protocol state mistakes.
@@ -406,6 +390,9 @@ fn admission() -> Check {
     let server = Server::configured_key("127.0.0.1:0", None, None, None, Some("clinic.example"))?;
     if server.raw("GET", "/health", "clinic.example", "", "")?.0 != 200 {
         return Err("explicit allowed Host was rejected".into());
+    }
+    if server.raw("POST", "/missing", "clinic.example", "", "")?.0 != 404 {
+        return Err("unknown HTTP path needs HTTP 404".into());
     }
     metadata_cases(&server)?;
     let host = server.address.to_string();
@@ -580,7 +567,7 @@ fn metadata_cases(server: &Server) -> Check {
     if status != 404 || reply.pointer("/error/code") != Some(&json!(-32601)) {
         return Err("unsupported modern method needs HTTP 404 and RPC -32601".into());
     }
-    let headers = "Content-Type: application/json\r\nAccept: application/json, text/event-stream\r\nMCP-Protocol-Version: 2024-11-05\r\n";
+    let headers = "Content-Type: application/json\r\nAccept: application/json, text/event-stream\r\nMCP-Protocol-Version: 2024-10-07\r\n";
     let (status, reply, _) = server.raw(
         "POST",
         "/mcp",

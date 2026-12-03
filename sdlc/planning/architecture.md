@@ -36,6 +36,8 @@ The command reference owns the public command inventory. This file carries no se
 
 `crates/biomcp-adapters/src/decl.rs` defines `SourceDecl` and an exhaustive `decl(Source)` dispatcher. Each source module owns its declaration and `SourceSpec`. The declaration carries display and discovery order, probe behavior, bundles, carried components, auxiliary policies, guidance and credential registration. The adapter registry derives its views from these declarations.
 
+Before adding or changing a source, or designing an entity, work through [source and entity design](source-design.md), which starts from the source's own record types.
+
 | Rule | Owner | Enforcement |
 | --- | --- | --- |
 | Each concrete source policy has one matching declaration and publisher terms. | Adapter source declarations | Check: `crates/biomcp/tests/ratchets/source_declarations.rs`; Check: `crates/biomcp/tests/ratchets/source_declaration_proof.rs` |
@@ -79,11 +81,12 @@ The audit retains explicit classified exceptions and ceilings. It does not prove
 
 The fetch layer distinguishes setup errors, input errors, source failures, cache errors and recording errors. `RequestError` preserves these categories. The consumer layer owns usage errors and error envelopes. The binary's `exit::Status` owns process exit codes. Product code returns typed errors; display implementations supply stable codes.
 
-`crates/biomcp-query/src/status.rs` owns `Outcome` status. Search classification uses the asked providers and the native refusal flag. A provider with zero rows can answer successfully. Failed, stale or synchronizing requested data can make an otherwise answered result partial. Skipped sources do not establish absence. Get classification combines identity results and requested availability. Optional field problems alone do not establish a refused record. Local failures remain separate from useful source answers.
+`crates/biomcp-query/src/status.rs` owns `Outcome` status. Search classification uses the asked providers and the native refusal flag. A provider with zero rows can answer successfully. Failed, stale or synchronizing requested data can make an otherwise answered result partial. Skipped sources do not establish absence. Get classification combines identity results and requested availability. Optional field problems alone do not establish a refused record. Local failures remain separate from useful source answers. The reply envelope (`crates/biomcp/src/incomplete.rs`) owns the final status words: a reply is `complete` only when every row in `sources` answered or was skipped on purpose and nothing is marked missing. Any failed, stale or syncing row makes an otherwise answered reply `partial`, whether the row is a named provider, a name lookup or a per-row lookup; `absent` and `failed` are unchanged. Every `partial` reply carries `incomplete` right after `status`: one `{at, source, reason}` entry per missing thing, where `at` points to the detail already in the reply (a source row, a result node whose `state` is `unavailable` or `no-text`, or an entry the command names with `status::missing`). A skip with reason `disabled` is not missing and adds no entry, whichever command marked it; when no sibling section of that record was read, the skip is listed with reason `disabled` and the reply is `partial`. A record refused into `problems` is named by the problem's own `code`. A get that finds nothing while a name lookup that could have resolved it failed is `failed`, not `absent`.
 
 | Rule | Owner | Enforcement |
 | --- | --- | --- |
 | Unit error conversions and numeric exit literals do not bypass typed owners. | Error and exit types | Check: `crates/biomcp/tests/ratchets/errors.rs` |
+| `complete` never sits beside a failed, stale or syncing source row, every `partial` reply has an `incomplete` entry, and every entry's pointer resolves inside the reply. | Reply envelope status owner | Check: `crates/biomcp/tests/runner/status_words.rs` (every replayed case reply and every runner-trial command output) |
 | A failed requested article section keeps the valid card and a partial result. | Shared status owner and article query | Check: `tests/cases/article/sections/failure-cut.yaml`; Check: `tests/cases/article/sections/failure-500.yaml` |
 | Native member refusal makes the retained answer partial. | Shared status owner and adapter refusal fact | Check: `tests/cases/phenotype/refused-member.yaml`; Check: `tests/cases/orcid/refused-member.yaml` |
 | Disabled source outcomes retain their reason through pool reuse. | Source policy and status mapping | Check: `tests/cases/author/papers-disabled-pool.yaml`; Check: `tests/cases/author/search-disabled-pool.yaml` |
@@ -170,6 +173,7 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp/src/mcp/worker_tests.rs` | Test worker panic completion and exact serialized tool result character boundaries that public requests cannot intentionally produce. |
 | `crates/biomcp/src/mcp/http/call.rs` | Prove HTTP failure recovery, safe diagnostic fields and hosted worker capacity and shutdown ownership at private boundaries. |
 | `crates/biomcp/src/config/credential_reads_tests.rs` | Observe forbidden credential environment reads at the private settings boundary while executing real commands. |
+| `crates/biomcp/src/mcp/hosted_tests.rs` | Count excluded-source computations per hosted help page at the private projection boundary without exporting a hook. |
 | `crates/biomcp-adapters/tests/deferred_keys_tests.rs` | Exercise deferred credential admission through the public AlphaGenome adapter without reading binary settings. |
 | `crates/biomcp-types/tests/author_contracts.rs` | Exercise checked source-qualified author records and standalone native paper and work-group contracts before adapters exist. |
 | `crates/biomcp-types/tests/cell_line_contracts.rs` | Exercise checked cell identities, native variation members and provenance, and standalone consumer contracts through the public library API before adapters exist. |
@@ -186,6 +190,7 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-types/tests/pgx_contracts.rs` | Exercise checked pharmacogenomics requests and neutral native record contracts before adapters exist. |
 | `crates/biomcp-types/tests/adverse_event_contracts.rs` | Exercise neutral report records and checked source-specific adverse event contracts before adapters exist. |
 | `crates/biomcp-types/tests/drug_contracts.rs` | Exercise published drug identifier, neutral record and consumer schema contracts through the public library API before adapters exist. |
+| `crates/biomcp-types/tests/drug_contracts/relations.rs` | Exercise native drug targets and indication relations through the public library API. |
 | `crates/biomcp-types/tests/core.rs` | Exercise checked values and schema contracts through the public library API. |
 | `crates/biomcp-types/tests/gene_ids.rs` | Exercise checked values and schema contracts through the public library API. |
 | `crates/biomcp-types/tests/gene_model.rs` | Exercise checked values and schema contracts through the public library API. |
@@ -196,8 +201,10 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-types/tests/schemas.rs` | Exercise checked values and schema contracts through the public library API. |
 | `crates/biomcp-types/tests/schemas/disease.rs` | Exercise standalone disease option metadata and synthetic envelope schema contracts before command registration. |
 | `crates/biomcp-types/tests/schemas/compatibility_cases.rs` | Exercise checked values and schema contracts through the public library API. |
+| `crates/biomcp-types/tests/schemas/compatibility_cases/evolution.rs` | Exercise reviewed schema transitions and extensible contracts through the compatibility checker. |
 | `crates/biomcp-types/tests/schemas/policy.rs` | Test reviewed schema pattern changes at exact paths and reject near misses. |
 | `crates/biomcp-types/tests/schemas/compatibility_recursive_cases.rs` | Exercise recursive public schema graphs and their compatibility constraints. |
+| `crates/biomcp-types/tests/schemas/compatibility_saved_cases.rs` | Hold saved-work schemas to added optional fields only. |
 | `crates/biomcp-types/tests/schemas/temporal.rs` | Exercise native timestamp schema spelling and temporal property consistency. |
 | `crates/biomcp-types/tests/schemas/drug.rs` | Exercise public drug header and card disclosure boundaries through their serialized values and schemas. |
 | `crates/biomcp-types/tests/schemas/registry.rs` | Register public value and research query schema contracts for schema drift checks. |
@@ -214,14 +221,23 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-adapters/tests/custom_refusals/stored.rs` | Inspect stored native relation refusal facts and source member indexes omitted from command JSON. |
 | `crates/biomcp-adapters/tests/custom_refusals/transport.rs` | Inspect native page consumption and retained member refusal facts omitted from command JSON. |
 | `crates/biomcp-adapters/tests/protein_storage.rs` | Read legacy serialized adapter values through the public storage type without a source request. |
+| `crates/biomcp-adapters/tests/pdf_reader.rs` | Read trimmed real FDA PDFs drawn through form objects or misdecoding fonts, and judge the garbled-text check on short synthetic text. |
+| `crates/biomcp-adapters/tests/pdf_maps.rs` | Count or refuse character maps written here however they tokenise, and mark unmapped glyphs as missing text. |
+| `crates/biomcp-adapters/tests/pdf_structure.rs` | Refuse PDFs written here whose tables list one object many times, that hold too much to load, or that are damaged. |
 | `crates/biomcp-adapters/tests/pmc_body.rs` | Reconstruct complete source rows and retain JATS reference IDs and links omitted from command JSON. |
 | `crates/biomcp-adapters/tests/pmc_limits.rs` | Reject invalid table spans and duplicate table IDs before allocation with a tiny decoder boundary table. |
 | `crates/biomcp-fetch/src/cache/contention.rs` | Order independent SQLite snapshots and writer admission at the private transaction boundary without product hooks. |
 | `crates/biomcp-fetch/src/destination_tests.rs` | Cover public DNS address and redirect rejection tables without contacting private destinations. |
 | `crates/biomcp-fetch/src/grpc/dns_tests.rs` | Prove a stalled platform lookup cannot outlive its caller budget or begin a stream, without changing the host resolver configuration. |
 | `crates/biomcp-fetch/src/retry_tests.rs` | Cover Retry-After forms and backoff boundaries without one recording per table row. |
+| `crates/biomcp-adapters/src/article_rights/pubmed_book_tests.rs` | Prove that the private PubMed chapter retention filter discards noncitation XML before storage. |
+| `crates/biomcp-adapters/src/pubmed/efetch_book_tests.rs` | Prove that missing, malformed and conflicting chapter accessions cannot generate a Bookshelf link. |
+| `crates/biomcp-adapters/src/native_window_tests.rs` | Check the private cache admission rule for empty, usable, mixed and all-refused native pages. |
+| `crates/biomcp-adapters/src/native_text_tests.rs` | Show CR, CR-LF and blank-line runs joining to one space through the private source text helper, with other controls still escaped (0961). |
+| `crates/biomcp-adapters/src/openfda_label/search_tests.rs` | Check made-up labels through the private record: name page sections and brand matches. |
+| `crates/biomcp-adapters/src/who_eml/matching_tests.rs` | Check all WHO eEML names against the private matcher with one pinned source snapshot. |
+| `crates/biomcp-adapters/src/who_pq/raw_tests.rs` | Map WHO prequalification date cells and the shared private source date rule. |
 | `crates/biomcp-fetch/src/xml_tests.rs` | Cover inline XML markup and decoder limits with many tiny inputs. |
-| `crates/biomcp-adapters/tests/alphagenome.rs` | Exercise the selected request encoding and complete bounded envelopes through the public protocol API. |
 | `crates/biomcp-fetch/tests/alphagenome.rs` | Exercise required-key routing through a synthetic stream. |
 | `crates/biomcp-fetch/tests/alphagenome/routing.rs` | Exercise required-key admission and placeholder credential routing through a local TLS stream. |
 | `crates/biomcp-adapters/tests/score_variant.rs` | Exercise the ruled scoring request and complete scorer admission through the public protocol API. |
@@ -229,12 +245,17 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-fetch/tests/bundle.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
 | `crates/biomcp-fetch/tests/bundle/download.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
 | `crates/biomcp-fetch/tests/bundle/native.rs` | Exercise complete native TSV replacement sets and decoded bounds through the public transport API. |
-| `crates/biomcp-fetch/tests/bundle/rejections.rs` | Exercise rejected source rows, persisted revalidation and old-store migration through the public transport API. |
+| `crates/biomcp-fetch/tests/bundle/rejections.rs` | Exercise rejected source rows, persisted revalidation and skipping outdated bundle predecessors through the public transport API. |
 | `crates/biomcp-fetch/tests/bundle/rows.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
+| `crates/biomcp-fetch/tests/bundle/sets.rs` | Exercise complete-set publication and failed replacement through the public transport API. |
+| `crates/biomcp-fetch/tests/bundle/streamed.rs` | Exercise streamed gzip XML parts and their decoded bound through the public transport API. |
+| `crates/biomcp-fetch/tests/bundle/set_record.rs` | Record and replay a multi-file sync whose part exceeds the ordinary record limits through the public Fetch API. |
 | `crates/biomcp-fetch/tests/bundle/shutdown.rs` | Cancel and join server-owned bundle work while preserving caller cancellation independence and published rows through the public Fetch API. |
 | `crates/biomcp-fetch/tests/cache.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
+| `crates/biomcp-fetch/tests/cache/ceiling.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
 | `crates/biomcp-fetch/tests/cache/credentials.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
 | `crates/biomcp-fetch/tests/cache/freshness.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
+| `crates/biomcp-fetch/tests/cache/absence.rs` | Exercise failed cache invalidation while reading an absent source record through the public API. |
 | `crates/biomcp-fetch/tests/cache/storage.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
 | `crates/biomcp-fetch/tests/grpc_persistence.rs` | Exercise checked RPC cache admission and bounded recording replay through the public transport API. |
 | `crates/biomcp-fetch/tests/grpc_persistence/policy.rs` | Exercise credential containment, concurrent stream capture and atomic publication through the public transport API. |
@@ -246,6 +267,8 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-fetch/tests/post.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
 | `crates/biomcp-fetch/tests/quotas.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
 | `crates/biomcp-fetch/tests/record.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
+| `crates/biomcp-fetch/tests/record/bytes.rs` | Exercise binary capture and replay, path confinement, and partial body refusal through the public API. |
+| `crates/biomcp-fetch/tests/record/command_budget.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
 | `crates/biomcp-fetch/tests/record/errors.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
 | `crates/biomcp-fetch/tests/record/metadata.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
 | `crates/biomcp-fetch/tests/retries.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
@@ -259,11 +282,16 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-fetch/tests/xml.rs` | Exercise transport ownership, local server behavior and cache/record failures through its public API. |
 | `crates/biomcp-query/tests/article_search.rs` | Exercise concurrent pool publication/hydration, injected SQL corruption, external writers and API-only deadline boundaries. |
 | `crates/biomcp-query/src/store/privacy_tests.rs` | Prove caller ownership and atomic current-pool admission at the private query store transaction boundary before retained routes publish continuations. |
+| `crates/biomcp-query/src/store/saved/skip_tests.rs` | Check saved list items picked by source and stored values a newer build wrote, at the private saved store boundary. |
+| `crates/biomcp-query/src/store/saved/tests.rs` | Check that saved-work migrations only add and a newer file stays unchanged, at the private saved store boundary. |
+| `crates/biomcp-query/src/trial/page_tests.rs` | Keep an earlier refusal flag across a clean page at the private trial page join, which no recorded reply can order on demand. |
+| `crates/biomcp-query/src/diagnostic/summary_tests.rs` | Find every match in synthetic long extracted lines at the private PMA summary passage cut, which a recorded document cannot shape on demand. |
 | `crates/biomcp-query/tests/gene_resolution.rs` | Mutate isolated cache freshness and preserve a local bundle failure under an API-only short command deadline. |
 | `crates/biomcp-query/tests/health.rs` | Exercise command and per-source probe deadlines and failure diagnostics through the public health API with deterministic replay time. |
 | `crates/biomcp/tests/ratchets.rs` | Enforce repository structure and prove refusal of planted violations in isolated trees. |
 | `crates/biomcp/tests/ratchets/lints.rs` | Prove the shared Clippy settings reject planted scalar, banned-type and reason drift. |
 | `crates/biomcp/tests/ratchets/dependency_sources.rs` | Reject unapproved Git revisions and missing source policy inputs through the dependency guard. |
+| `crates/biomcp/tests/ratchets/noncommercial_replies.rs` | Prove unmarked noncommercial replies are refused in an isolated tree. |
 | `crates/biomcp/tests/ratchets/proof.rs` | Enforce repository structure and prove refusal of planted violations in isolated trees. |
 | `crates/biomcp-query/tests/article_rights.rs` | Inspect raw replies, ranked pools and full-text refusal identities through public queries using synthetic transport. |
 | `crates/biomcp-query/tests/article_rights/authors.rs` | Prove private abstract refusal metadata survives raw cache reuse and rewrite legacy author continuation bytes through public queries. |
@@ -271,7 +299,7 @@ The runner tool proof `schema-discovery/capture-retains-replay-owner` drops the 
 | `crates/biomcp-query/tests/article_rights/lookups.rs` | Inspect stored replies and pools after failed or capped license lookups, and repeat reads, through public queries. |
 | `crates/biomcp-query/tests/article_rights/routes.rs` | Inspect synthetic transport replies for source-owned abstract and passage rights and bounded dependency admission. |
 
-Everything else goes through the runner.
+The label section finder has item-specific test placement exceptions in the ratchet. Everything else goes through the runner.
 
 ## 11. Structural checks
 

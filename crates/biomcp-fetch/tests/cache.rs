@@ -9,6 +9,7 @@
     reason = "Scoped callers exercise public cache behavior against controlled local peers"
 )]
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
 #[path = "support/cache_process.rs"]
 mod cache_process;
 #[path = "support/early.rs"]
@@ -49,7 +50,7 @@ fn get(
     params: &[(&str, Arg<'_>)],
 ) -> Result<Answer, RequestError> {
     fetch
-        .leg(spec, fetch.deadline(Duration::from_secs(10)))
+        .leg(spec, fetch.deadline(machine_wait(Duration::from_secs(10))))
         .call(endpoint, Input::Params(params), Read::json())
         .map(|received| received.value)
 }
@@ -83,6 +84,8 @@ fn source(error: RequestError) -> biomcp_fetch::SourceError {
     error
 }
 
+#[path = "cache/ceiling.rs"]
+mod ceiling;
 #[path = "cache/credentials.rs"]
 mod credentials;
 #[path = "cache/freshness.rs"]
@@ -93,7 +96,6 @@ mod storage;
 const CHECKED_OWNER: biomcp_fetch::SchemaOwner = biomcp_fetch::SchemaOwner {
     name: "checked-owner",
     version: 1,
-    migratable_versions: &[],
     tables: &["checked_data"],
 };
 

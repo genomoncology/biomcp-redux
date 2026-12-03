@@ -37,6 +37,38 @@ fn copied_reference_values_keep_canonical_spellings() -> Check {
     Ok(())
 }
 #[test]
+fn provider_chromosomes_accept_primary_names_and_numeric_aliases() {
+    for number in 1..=25 {
+        let chromosome = Chromosome::new(number).expect("primary chromosome");
+        for name in [
+            chromosome.name(),
+            number.to_string(),
+            format!("{number:02}"),
+            format!("+{number}"),
+        ] {
+            assert_eq!(primary_chromosome(&name), Some(chromosome));
+            assert_eq!(primary_chromosome(&format!("chr{name}")), Some(chromosome));
+        }
+    }
+    for name in ["M", "chrM"] {
+        assert_eq!(primary_chromosome(name), Chromosome::new(25));
+    }
+    for name in [
+        "",
+        "chr",
+        "chrchr1",
+        "0",
+        "26",
+        "mt",
+        "CHR1",
+        " 1",
+        "chrUn_GL000220",
+    ] {
+        assert_eq!(primary_chromosome(name), None, "{name}");
+    }
+}
+
+#[test]
 fn shared_allele_shape_allows_reference_alleles_and_refuses_rna() -> Check {
     // Copied owner edge table, adapted to SequenceLocation; normalization is absent.
     for (end, reference, alternate, valid) in [
@@ -486,7 +518,7 @@ fn card_ids_requested_and_statement_subjects_share_published_text()
                 "identity":{"ids":[id]}, "requested":id,
                 "source":"erepo", "record":{"namespace":"unknown","id":"synthetic-record"},
                 "sections":{"erepo":{"state":"data", "source":"erepo", "data":{
-                    "assertions":[{"kind":"erepo", "domain":"germline", "statement":{
+                    "total":1, "assertions":[{"kind":"erepo", "domain":"germline", "statement":{
                         "subject":{"level":"allele", "id":id},
                         "proposition":"pathogenicity", "classification":{"label":"synthetic"},
                         "attribution":{"source":"erepo", "record":"synthetic-record"}
@@ -550,13 +582,13 @@ fn clinvar_codings_use_exact_publisher_labels() -> Check {
 fn typed_candidate_assertions_preserve_source_identity_and_page() -> Check {
     for (text, source) in [("clinvar:13961", "clinvar"), ("CA000434", "erepo")] {
         let id: VariantId = text.parse()?;
-        let query = VariantAssertionsGet::from_identity(id.clone(), 2, 3)?;
+        let query = VariantAssertionsGet::from_identity(id.clone(), 2, 3, None)?;
         assert_eq!(query.input().identity(), Some(&id));
         assert_eq!(
             serde_json::to_value(query)?,
             json!({"input": text, "source": source, "limit": 2, "offset": 3})
         );
     }
-    assert!(VariantAssertionsGet::from_identity("rs113488022".parse()?, 2, 3).is_err());
+    assert!(VariantAssertionsGet::from_identity("rs113488022".parse()?, 2, 3, None).is_err());
     Ok(())
 }

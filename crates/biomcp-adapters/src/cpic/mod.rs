@@ -16,13 +16,43 @@ pub static SPEC: SourceSpec = SourceSpec {
     quota: &crate::quotas::CPIC,
     key: KeyUse::None,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
+mod diplotype;
+mod drug;
+mod pair;
+mod phenotypes;
 mod raw;
 mod read;
-pub use read::{Page, card, diplotype, drug_recommendations, guidelines, recommendations, search};
+mod search;
+pub use diplotype::{diplotype, diplotype_examples};
+pub use drug::clinpgx_drug;
+pub use pair::pair;
+pub use phenotypes::{PhenotypeList, drug_phenotypes};
+pub use read::{Page, card, drug_recommendations, guidelines, recommendations};
+pub use search::search;
+
+/// Scope of the pair view shared by direct searches and recommendation explanations.
+pub const PAIR_SCOPE: &str = "CPIC's pair view excludes pairs that CPIC has removed.";
 
 /// Native gene collection shared by record reads and the bounded health probe.
 pub(crate) const GENE_PATH: &str = "/gene";
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+
+// PostgREST imatch passes the pattern to PostgreSQL. Keep user text literal.
+fn regex_literal(value: &str) -> String {
+    let mut escaped = String::with_capacity(value.len());
+    for ch in value.chars() {
+        if r"\.^$|?*+()[]{}".contains(ch) {
+            escaped.push('\\');
+        }
+        escaped.push(ch);
+    }
+    escaped
+}
+
+fn case_insensitive(value: &str) -> String {
+    format!("imatch.^{}$", regex_literal(value))
+}

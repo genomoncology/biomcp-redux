@@ -1,6 +1,6 @@
 //! Capability and selector checks run before transport admission.
 use crate::Action;
-use biomcp_types::{DiseaseSection, DiseaseSource, Request, UsageError};
+use biomcp_types::{DiseaseSection, DiseaseSource, ErrorMessage, Request, UsageError};
 impl Action {
     /// Prepare source selectors and preserve existing usage refusal envelopes.
     pub fn prepare(self) -> Result<Self, UsageError> {
@@ -17,38 +17,181 @@ fn disease_unsupported(action: &Action) -> bool {
         Action::Run {
             request: Request::SearchDisease(q),
             ..
-        } => !matches!(q.source(), DiseaseSource::Ols | DiseaseSource::Seer),
+        } => !search_supported(q.source()),
         Action::Run {
             request: Request::GetDisease(q),
             ..
-        } => match q.source() {
-            DiseaseSource::Ols => !matches!(
-                q.section(),
-                None | Some(DiseaseSection::Synonyms | DiseaseSection::Xrefs)
-            ),
-            DiseaseSource::MyDisease => {
-                let supported = biomcp_adapters::mydisease::supported_id(q.id().as_str());
-                !supported
-                    || !matches!(
-                        q.section(),
-                        None | Some(
-                            DiseaseSection::Synonyms
-                                | DiseaseSection::Xrefs
-                                | DiseaseSection::Hierarchy
-                        )
-                    )
-            }
-            DiseaseSource::Monarch => !matches!(
-                q.section(),
-                Some(DiseaseSection::Genes | DiseaseSection::Phenotypes)
-            ),
-            DiseaseSource::Seer => !matches!(
-                q.section(),
-                Some(DiseaseSection::Incidence | DiseaseSection::Survival)
-            ),
-        },
+        } => {
+            q.validity_sources().is_none()
+                && !get_supported(q.source(), q.section(), q.id().as_str())
+        }
         _ => false,
     }
+}
+fn search_supported(source: DiseaseSource) -> bool {
+    matches!(
+        source,
+        DiseaseSource::Ols | DiseaseSource::Seer | DiseaseSource::Hpo
+    )
+}
+/// Whether this source serves the ID and section, so a refusal never offers a source that would come back
+/// not found. OLS holds only its own ontologies' IDs.
+pub(crate) fn get_supported(
+    source: DiseaseSource,
+    section: Option<DiseaseSection>,
+    id: &str,
+) -> bool {
+    match source {
+        DiseaseSource::Ols => {
+            biomcp_types::DiseaseOntology::of(id).is_some()
+                && matches!(
+                    section,
+                    None | Some(DiseaseSection::Synonyms | DiseaseSection::Xrefs)
+                )
+        }
+        DiseaseSource::MyDisease => {
+            biomcp_adapters::mydisease::supported_id(id)
+                && matches!(
+                    section,
+                    None | Some(
+                        DiseaseSection::Synonyms
+                            | DiseaseSection::Xrefs
+                            | DiseaseSection::Hierarchy
+                    )
+                )
+        }
+        // Monarch holds MONDO IDs; another ID is read through the MONDO record that cross-references it.
+        DiseaseSource::Monarch => {
+            biomcp_adapters::mydisease::supported_id(id)
+                && matches!(
+                    section,
+                    Some(DiseaseSection::Genes | DiseaseSection::Phenotypes)
+                )
+        }
+        DiseaseSource::Seer => matches!(
+            section,
+            Some(DiseaseSection::Incidence | DiseaseSection::Survival)
+        ),
+        DiseaseSource::Hpo => false,
+        DiseaseSource::Orphadata => match section {
+            Some(DiseaseSection::Prevalence) => true,
+            Some(DiseaseSection::Xrefs) => biomcp_adapters::orphadata::orpha_code(id).is_some(),
+            _ => false,
+        },
+        DiseaseSource::ClinGen | DiseaseSource::Gencc => {
+            section == Some(DiseaseSection::GeneValidity)
+        }
+    }
+}
+/// Every disease section, in declaration order.
+const DISEASE_SECTIONS: [DiseaseSection; 9] = [
+    DiseaseSection::Synonyms,
+    DiseaseSection::Xrefs,
+    DiseaseSection::Hierarchy,
+    DiseaseSection::Genes,
+    DiseaseSection::Phenotypes,
+    DiseaseSection::Incidence,
+    DiseaseSection::Survival,
+    DiseaseSection::Prevalence,
+    DiseaseSection::GeneValidity,
+];
+/// A source that serves only named sections, read without one: the sections it serves.
+fn disease_sections(action: &Action) -> Option<UsageError> {
+    let Action::Run {
+        request: Request::GetDisease(q),
+        ..
+    } = action
+    else {
+        return None;
+    };
+    if q.section().is_some() {
+        return None;
+    }
+    let values = DISEASE_SECTIONS
+        .into_iter()
+        .filter(|section| get_supported(q.source(), Some(*section), q.id().as_str()))
+        .map(|section| section.as_str().parse())
+        .collect::<Result<Vec<biodata::Text>, _>>();
+    let values = match values {
+        Ok(values) if !values.is_empty() => values,
+        _ => return None,
+    };
+    Some(UsageError::Arguments(biomcp_types::UsageArguments {
+        argument: Some("section".into()),
+        message: Some(match q.source() {
+            DiseaseSource::Orphadata if values.len() > 1 => ErrorMessage::DiseaseOrphaSection,
+            DiseaseSource::Orphadata => ErrorMessage::DiseaseOrphadataSection,
+            DiseaseSource::Monarch => ErrorMessage::DiseaseMonarchSection,
+            _ => ErrorMessage::ArgumentMissing,
+        }),
+        valid_values: Some(values.into()),
+        next: vec![biomcp_types::Step {
+            kind: biomcp_types::StepKind::Configure,
+            args: ["help", "get", "disease"].map(Into::into).into(),
+            options: Default::default(),
+        }],
+    }))
+}
+/// The sources that serve this disease request, named on `--source`; a source read without
+/// the section it needs names the section instead.
+fn disease_sources(action: &Action) -> UsageError {
+    if let Some(sections) = disease_sections(action) {
+        return sections;
+    }
+    let (path, accepted): ([&str; 2], Vec<DiseaseSource>) = match action {
+        Action::Run {
+            request: Request::SearchDisease(_),
+            ..
+        } => (
+            ["search", "disease"],
+            DiseaseSource::ALL
+                .iter()
+                .copied()
+                .filter(|source| search_supported(*source))
+                .collect(),
+        ),
+        Action::Run {
+            request: Request::GetDisease(q),
+            ..
+        } => (
+            ["get", "disease"],
+            DiseaseSource::ALL
+                .iter()
+                .copied()
+                .filter(|source| get_supported(*source, q.section(), q.id().as_str()))
+                .collect(),
+        ),
+        _ => return UsageError::argument("--source".into()),
+    };
+    let values = accepted
+        .iter()
+        .map(|source| source.as_str().parse())
+        .collect::<Result<Vec<biodata::Text>, _>>();
+    let values = match values {
+        Ok(values) => values,
+        Err(_) => return UsageError::argument("--source".into()),
+    };
+    let message = match action {
+        Action::Run {
+            request: Request::GetDisease(q),
+            ..
+        } if !values.is_empty() => Some(match q.section() {
+            Some(DiseaseSection::Genes) => ErrorMessage::DiseaseGenesSource,
+            Some(DiseaseSection::Phenotypes) => ErrorMessage::DiseasePhenotypesSource,
+            _ => ErrorMessage::DiseaseGetSource,
+        }),
+        _ => None,
+    };
+    UsageError::Arguments(biomcp_types::UsageArguments {
+        argument: Some("--source".into()),
+        message,
+        valid_values: (!values.is_empty()).then(|| values.into()),
+        next: vec![biomcp_types::Step {
+            kind: biomcp_types::StepKind::Configure,
+            args: ["help", path[0], path[1]].map(Into::into).into(),
+            options: Default::default(),
+        }],
+    })
 }
 fn prepare_disease(action: Action) -> Result<Action, biomcp_adapters::seer::SelectorError> {
     if let Action::Run {
@@ -109,6 +252,7 @@ pub(crate) fn selector_error(error: biomcp_adapters::seer::SelectorError) -> Usa
             args: ["search", "disease", "--source", "seer"]
                 .map(Into::into)
                 .into(),
+            options: Default::default(),
         }],
     }
 }
@@ -119,7 +263,7 @@ fn unsupported(action: &Action) -> Option<UsageError> {
     } = action
         && matches!(q.id(), biomcp_types::CellLineInput::Source(id) if biomcp_adapters::cellosaurus::native_database(id).is_none())
     {
-        return Some(UsageError::arguments());
+        return Some(UsageError::argument("id".into()));
     }
     if let Action::Run {
         request: Request::GetCellLine(query),
@@ -133,7 +277,7 @@ fn unsupported(action: &Action) -> Option<UsageError> {
         ));
     }
     if disease_unsupported(action) {
-        return Some(UsageError::arguments());
+        return Some(disease_sources(action));
     }
     if let Action::Run {
         request: Request::SearchTrial(q),
@@ -173,9 +317,28 @@ fn drug_selector(action: &Action) -> Result<(), UsageError> {
         return Ok(());
     };
     let label_only = query.sections() == [biomcp_types::DrugSection::Label];
+    // One section the default source lacks: the sources that serve it, each call written out.
+    // A source the caller named keeps the answer of the sections that source serves.
+    let defaulted = query.source() == biomcp_types::DrugSource::Mychem;
+    let serving = match query.sections() {
+        [section] if defaulted && !label_only => biomcp_types::DrugSource::ALL
+            .into_iter()
+            .filter(|source| source.sections().contains(section))
+            .map(|source| (<&str>::from(*section), source.as_str()))
+            .collect::<Vec<_>>(),
+        _ => Vec::new(),
+    };
     let (option, values) = if !query.supports_sections() && label_only {
         // Only the openFDA label source serves a label read, so name the source to pass.
         ("source", "openfda-label".parse().map(|v| vec![v]))
+    } else if !query.supports_sections() && !serving.is_empty() {
+        (
+            "source",
+            serving
+                .iter()
+                .map(|(_, source)| source.parse())
+                .collect::<Result<Vec<biodata::Text>, _>>(),
+        )
     } else if !query.supports_sections() {
         (
             "section",
@@ -189,19 +352,41 @@ fn drug_selector(action: &Action) -> Result<(), UsageError> {
     } else {
         return Ok(());
     };
-    let values = values.map_err(|_| UsageError::arguments())?;
+    let values = values.map_err(|_| UsageError::argument(option.into()))?;
+    let message = if query.source() == biomcp_types::DrugSource::Drugsfda
+        && query.sections() == [biomcp_types::DrugSection::Regulatory]
+    {
+        biomcp_types::ErrorMessage::DrugFdaRegulatorySection
+    } else {
+        biomcp_types::ErrorMessage::SourceSelector
+    };
     Err(UsageError::SourceSelector {
         source: query.source().source(),
-        message: if query.sections().len() > 1 {
-            biomcp_types::ErrorMessage::OneSection
-        } else {
-            biomcp_types::ErrorMessage::SourceSelector
-        },
+        message,
         option: option.into(),
         valid_values: values.into(),
-        next: vec![biomcp_types::Step {
-            kind: biomcp_types::StepKind::Configure,
-            args: ["help", "get", "drug"].map(Into::into).into(),
-        }],
+        next: serving
+            .iter()
+            .filter(|_| option == "source" && !label_only)
+            .map(|(section, source)| biomcp_types::Step {
+                kind: biomcp_types::StepKind::Configure,
+                args: [
+                    "get",
+                    "drug",
+                    query.input().as_str(),
+                    *section,
+                    "--source",
+                    *source,
+                ]
+                .map(Into::into)
+                .into(),
+                options: Default::default(),
+            })
+            .chain([biomcp_types::Step {
+                kind: biomcp_types::StepKind::Configure,
+                args: ["help", "get", "drug"].map(Into::into).into(),
+                options: Default::default(),
+            }])
+            .collect(),
     })
 }

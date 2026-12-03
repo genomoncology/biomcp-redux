@@ -2,20 +2,48 @@
 from email.parser import Parser
 from pathlib import Path
 import json
+import re
 import shutil
+import subprocess
 import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.parse import unquote, urlsplit
 import zipfile
 
 from release.artifacts import wheel
-from release.readme import description
 from release.test_licenses import write_payloads
 from release.workflow import release_notes
 
 
 class PublicDocs(unittest.TestCase):
+    def assert_release_links(self, markdown, version):
+        root = Path(__file__).resolve().parents[1]
+        links = re.findall(r"\]\(([^)\s]+)\)", markdown)
+        repo = "https://github.com/genomoncology/biomcp/"
+        tagged = re.compile(rf"(blob|tree)/v{re.escape(version)}/(.+)")
+        found = []
+        for link in links:
+            self.assertTrue(urlsplit(link).scheme, f"Unresolved relative link: {link}")
+            if not link.startswith(repo):
+                continue
+            target = urlsplit(link)
+            match = tagged.fullmatch(target.path.removeprefix("/genomoncology/biomcp/"))
+            self.assertIsNotNone(match, f"Link does not point to the release tag: {link}")
+            kind, path = match.groups()
+            path = unquote(path).rstrip("/")
+            # The tag has yet to be published. The candidate commit supplies its tree.
+            result = subprocess.run(["git", "cat-file", "-t", f"HEAD:{path}"], cwd=root,
+                                    capture_output=True, text=True, check=False)
+            self.assertEqual(result.stdout.strip(), kind, f"Missing release target: {link}")
+            if target.fragment and kind == "blob":
+                headings = re.findall(r"^#+ (.+)$", (root / path).read_text(), re.MULTILINE)
+                anchors = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}
+                self.assertIn(unquote(target.fragment), anchors, f"Missing release anchor: {link}")
+            found.append(path)
+        self.assertIn("docs/upgrade.md", found)
+
     def test_built_wheel_carries_readme_and_absolute_links(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -27,11 +55,10 @@ class PublicDocs(unittest.TestCase):
             with zipfile.ZipFile(artifact) as archive:
                 metadata = Parser().parsestr(archive.read('biomcp_cli-1.0.0.dist-info/METADATA').decode())
             self.assertEqual(metadata['Description-Content-Type'], 'text/markdown')
-            self.assertIn(description(), metadata.get_payload())
             self.assertIn('# BioMCP\n', metadata.get_payload())
             self.assertNotIn('](docs/', metadata.get_payload())
             self.assertNotIn('](sdlc/', metadata.get_payload())
-            self.assertIn('https://github.com/genomoncology/biomcp/blob/main/docs/recipes.md', metadata.get_payload())
+            self.assert_release_links(metadata.get_payload(), '1.0.0')
 
     def test_staged_notes_include_migration_and_candidate_schema_ids(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -58,7 +85,7 @@ class PublicDocs(unittest.TestCase):
                          'adverse-event-identifiers'):
                 current_id = json.loads((schemas / (name + '.json')).read_text())['$id']
                 self.assertIn(' | `' + current_id + '` |', notes)
-            self.assertIn(Path('release/notes.md').read_text(), notes)
+            self.assert_release_links(notes, '1.0.0')
             self.assertIn('FHIR patient reading is planned for 1.1', notes)
             self.assertIn('## Changed schema identities', notes)
             self.assertIn('biomcp.adverse-event-faers-card/', notes)

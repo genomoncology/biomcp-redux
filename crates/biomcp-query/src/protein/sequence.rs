@@ -8,28 +8,35 @@ use biomcp_types::{
     Problem, ProblemCode, ProteinSequenceQuery, ProteinSequenceResult, Reason, Request, Source,
     StepKind,
 };
-pub(super) fn read(
+fn read(
     leg: &Leg<'_>,
     q: &ProteinSequenceQuery,
+    out: &mut Outcome,
 ) -> Result<Mapped<Option<ProteinSequence>>, RequestError> {
-    if q.isoform.as_str().contains('-') {
-        return uniprot::sequence(leg, &q.isoform).map(|sequence| Mapped {
-            refusals: biomcp_adapters::Refusal::None,
-            value: Some(sequence),
-            problems: Vec::new(),
-        });
-    }
-    let mapped = uniprot::entry(leg, &q.isoform)?;
+    let mapped = match uniprot::lookup(leg, &q.isoform)? {
+        uniprot::Lookup::Card(mapped) => mapped,
+        uniprot::Lookup::Outside(scope) => {
+            super::refuse(out, "isoform", super::scope_message(scope).0);
+            return Ok(Mapped {
+                refusals: biomcp_adapters::Refusal::None,
+                value: None,
+                problems: Vec::new(),
+            });
+        }
+    };
     let value = mapped
         .value
         .map(|entry| {
-            entry.sequence.ok_or(RequestError::Source(SourceError {
-                source: Source::UniProt,
-                reason: Reason::BadReply,
-                status: None,
-                tls_cause: None,
-                retry_after: None,
-            }))
+            entry
+                .sequence
+                .filter(|sequence| sequence.accession == entry.header.protein.accession)
+                .ok_or(RequestError::Source(SourceError {
+                    source: Source::UniProt,
+                    reason: Reason::BadReply,
+                    status: None,
+                    tls_cause: None,
+                    retry_after: None,
+                }))
         })
         .transpose()?;
     Ok(Mapped {
@@ -38,6 +45,7 @@ pub(super) fn read(
         problems: mapped.problems,
     })
 }
+
 pub(super) fn problem(id: &biodata::UniProtIsoform) -> Problem {
     Problem {
         source: Source::UniProt,
@@ -54,27 +62,38 @@ pub(super) fn run(cx: &Ctx<'_>, q: &ProteinSequenceQuery) -> Outcome {
         q.clone(),
         None,
     ));
-    let result = read(&leg, q);
-    let error = result.as_ref().err().copied();
-    if let Ok(mapped) = result {
-        out.include_refusals(mapped.refusals);
-        out.problems = mapped.problems;
-        {
-            let found = mapped.value.is_some();
-            crate::status::item(&mut out, found, false, false);
-        };
-        out.body = biomcp_types::ProteinSequenceResult::into_reply(
-            q.clone(),
-            mapped
-                .value
-                .map(|sequence| ProteinSequenceResult { sequence }),
-        );
+    let mut redirect = None;
+    let error = match read(&leg, q, &mut out) {
+        Ok(mapped) => {
+            if !matches!(out.body, biomcp_types::ReplyData::Usage(_)) {
+                out.include_refusals(mapped.refusals);
+                out.problems = mapped.problems;
+                status::item(&mut out, mapped.value.is_some(), false, false);
+                redirect = mapped
+                    .value
+                    .as_ref()
+                    .and_then(|sequence| super::merge_notice(&q.isoform, &sequence.accession));
+                out.body = ProteinSequenceResult::into_reply(
+                    q.clone(),
+                    mapped
+                        .value
+                        .map(|sequence| ProteinSequenceResult { sequence }),
+                );
+            }
+            None
+        }
+        Err(error) => {
+            if status::reason(error) == Some(Reason::BadReply) {
+                out.problems.push(problem(&q.isoform));
+            }
+            Some(error)
+        }
+    };
+    let mut source = status::source(Source::UniProt, leg.finish(), error);
+    if let Some(notice) = redirect {
+        source.guide(notice);
     }
-    if error.is_some_and(|e| matches!(e, RequestError::Source(e) if e.reason == Reason::BadReply)) {
-        out.problems.push(problem(&q.isoform));
-    }
-    out.sources
-        .push(status::source(Source::UniProt, leg.finish(), error));
+    out.sources.push(source);
     if error.is_some() {
         out.next.push(crate::next::Step::run(
             StepKind::Fresh,
@@ -82,10 +101,11 @@ pub(super) fn run(cx: &Ctx<'_>, q: &ProteinSequenceQuery) -> Outcome {
             Request::ProteinSequence(q.clone()),
             true,
         ));
-    } else if out
-        .sources
-        .iter()
-        .any(|s| s.state == biomcp_types::SourceState::Stale)
+    } else if !matches!(out.body, biomcp_types::ReplyData::Usage(_))
+        && out
+            .sources
+            .iter()
+            .any(|s| s.state == biomcp_types::SourceState::Stale)
     {
         crate::status::item(&mut out, true, false, true);
     }

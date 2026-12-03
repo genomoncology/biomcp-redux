@@ -14,14 +14,14 @@ pub(crate) struct Decoded<T> {
     pub(crate) pagination: Option<crate::Pagination>,
 }
 #[derive(serde::Serialize)]
-struct Wire {
+pub(crate) struct Wire {
     fetched: Option<i64>,
-    status: u16,
+    pub(crate) status: u16,
     content_type: String,
     content_range: Option<String>,
     pagination: Option<crate::Pagination>,
     #[serde(skip)] // Raw and decoded body scanning stays separate from metadata.
-    body: Vec<u8>,
+    pub(crate) body: Vec<u8>,
     retry_after: Option<Duration>,
 }
 pub(crate) enum Failure {
@@ -159,6 +159,8 @@ impl Leg<'_> {
         prepared.identity_encoding = ep.identity_encoding;
         prepared.double_gzip = ep.double_gzip;
         prepared.stall_limit = ep.stall_limit.filter(|_| prepared.idempotent);
+        prepared.wait_throttle = ep.wait_throttle && prepared.idempotent;
+        prepared.throttle_retry = ep.throttle_retry;
         prepared.exact_count = ep.exact_count;
         if ep.exact_count {
             use sha2::Digest;
@@ -178,10 +180,12 @@ impl Leg<'_> {
         }
         codec.json_rejections = ep.json_rejections && codec.name() == "application/json";
         codec.json_absence = ep.json_absence && codec.name() == "application/json";
-        let (reply, fetched, content_range, pagination) =
+        codec.json_see_other = ep.json_see_other && codec.name() == "application/json";
+        let (reply, origin, fetched, content_range, pagination) =
             self.cached(ep, &prepared, &codec, || self.attempts(&prepared, &codec))?;
         let metadata = crate::ReplyMetadata {
             identity: prepared.identity,
+            origin,
             fetched,
             content_range,
             pagination,
@@ -199,28 +203,36 @@ impl Leg<'_> {
         prepared: &Prepared,
         codec: &Read<T>,
     ) -> Result<Decoded<T>, RequestError> {
-        for attempt in 0..crate::retry::ATTEMPTS {
-            let permit = self
-                .acquire_quota()
-                .map_err(|delay| self.quota_failure(delay))?
-                .ok_or_else(|| self.failure(Reason::DeadlineExceeded, None))?;
+        // Waits a throttle reply asks for do not count as attempts on a `wait_throttle` endpoint;
+        // the budget bounds them.
+        let mut attempt = 0;
+        // A `throttle_retry` request sent once more keeps its admission: the source refused it unread.
+        let mut held = None;
+        while attempt < crate::retry::ATTEMPTS {
+            let permit = match held.take() {
+                Some(permit) => permit,
+                None => self
+                    .acquire_quota()
+                    .map_err(|delay| self.quota_failure(delay))?
+                    .ok_or_else(|| self.failure(Reason::DeadlineExceeded, None))?,
+            };
             let started = Instant::now();
             let limit = prepared.stall_limit.filter(|_| attempt == 0);
             let exchange = self.exchange(prepared, codec, limit);
             self.observe_exchange::<T>(prepared, &exchange, started.elapsed(), codec);
             if limit.is_some() && timed_out(&exchange) && !self.budget().expired() {
+                attempt += 1;
                 continue;
             }
             let (mut error, retryable, delay) = match exchange {
                 Ok(response) => {
                     let status = response.status;
-                    if (200..300).contains(&status)
-                        || codec.json_rejections && matches!(status, 400 | 422)
-                        || codec.json_absence && status == 404
-                    {
+                    if (200..300).contains(&status) || codec.decodes_error_status(status) {
                         return self.decode(response, codec).map_err(Into::into);
                     }
-                    let delay = response.retry_after;
+                    let delay = response
+                        .retry_after
+                        .or(prepared.throttle_retry.filter(|_| status == 429));
                     (
                         self.failure(crate::retry::status_reason(status), Some(status)),
                         crate::retry::retry_status(status),
@@ -236,31 +248,38 @@ impl Leg<'_> {
                     (failure, retryable, None)
                 }
             };
-            drop(permit);
+            let once_more =
+                prepared.throttle_retry.is_some() && error.status == Some(429) && attempt == 0;
+            held = once_more.then_some(permit);
+            let retries = prepared.idempotent || once_more;
             if self.budget().expired() {
                 return Err(self.failure(Reason::DeadlineExceeded, error.status).into());
             }
             error.retry_after = delay;
-            if prepared.idempotent
-                && retryable
-                && delay.is_some_and(|wait| wait >= self.budget().remaining())
-            {
+            if retries && retryable && delay.is_some_and(|wait| wait >= self.budget().remaining()) {
                 error.reason = Reason::RateLimited;
                 return Err(error.into());
             }
-            if !prepared.idempotent || !retryable || attempt + 1 == crate::retry::ATTEMPTS {
+            let throttled = prepared.wait_throttle && error.status == Some(429) && delay.is_some();
+            if !retries || !retryable || (!throttled && attempt + 1 == crate::retry::ATTEMPTS) {
                 return Err(error.into());
             }
-            let wait = delay.unwrap_or_else(|| crate::retry::backoff(&prepared.identity, attempt));
+            // A zero or past retry time still waits the ordinary backoff, so no refusal is hammered.
+            let wait = delay
+                .unwrap_or_default()
+                .max(crate::retry::backoff(&prepared.identity, attempt));
             if !crate::retry::wait(wait, self.budget()) {
                 return Err(self.failure(Reason::DeadlineExceeded, error.status).into());
+            }
+            if !throttled {
+                attempt += 1;
             }
         }
         // Every iteration either returns or advances to the next attempt.
         Err(self.failure(Reason::Unavailable, None).into())
     }
 
-    fn observe_exchange<T: Reply>(
+    pub(crate) fn observe_exchange<T: Reply>(
         &self,
         prepared: &Prepared,
         exchange: &Result<Wire, Failure>,
@@ -298,7 +317,7 @@ impl Leg<'_> {
         }
     }
 
-    fn exchange<T: Reply>(
+    pub(crate) fn exchange<T: Reply>(
         &self,
         prepared: &Prepared,
         codec: &Read<T>,
@@ -349,8 +368,18 @@ impl Leg<'_> {
             body,
             retry_after,
         };
-        self.contain_response(prepared, &wire, &wire.body, status)
-            .map_err(Failure::Local)?;
+        if let Err(error) = self.contain_response(prepared, &wire, &wire.body, status) {
+            // A 429 from any source may name the key it throttled, as NCBI's body does. A keyed
+            // request reads the throttle body only to scan it for its key; the reply is retried
+            // and its body is never parsed, so it keeps its status and loses its body. A key
+            // left in its headers, or in any other reply, is refused.
+            if status != 429 {
+                return Err(Failure::Local(error));
+            }
+            wire.body.clear();
+            self.contain_response(prepared, &wire, &wire.body, status)
+                .map_err(Failure::Local)?;
+        }
         self.filter_wire(&mut wire, codec)?;
         if recording {
             self.record_wire(prepared, codec, &wire, started)
@@ -373,6 +402,7 @@ impl Leg<'_> {
                 &prepared.url,
                 prepared.recording(),
                 codec.limit.unwrap_or(self.fetch.config.max_body),
+                codec.set_part,
             )
             .map_err(|error| {
                 if codec.limit.is_some() && error == crate::RecordError::Limit {
@@ -411,14 +441,25 @@ impl Leg<'_> {
             return Ok(Vec::new());
         }
         let limit = codec.limit.unwrap_or(self.fetch.config.max_body);
+        if status == 200
+            && let Some(record) = codec.part_length
+            && !response.headers().contains_key("content-encoding")
+            && let Some(length) = response.body().content_length()
+        {
+            record(length);
+            if length > limit {
+                return Err(Failure::Local(
+                    self.failure(codec.overflow_reason, Some(status)).into(),
+                ));
+            }
+        }
         let body = self.read_body(
             response,
             status,
             recording
                 || self.keyed()
                 || !prepared.outgoing.is_empty()
-                || codec.json_rejections && matches!(status, 400 | 422)
-                || codec.json_absence && status == 404,
+                || codec.decodes_error_status(status),
             limit,
             codec.overflow_reason,
         )?;
@@ -489,6 +530,7 @@ impl Leg<'_> {
             &prepared.url,
             prepared.recording(),
             exchange,
+            codec.set_part,
         )
     }
 

@@ -1,6 +1,7 @@
 //! Query paging preserves source refusals and the accepted row order.
 use biomcp_fetch::{Certificates, Fetch, FetchConfig, Network, Secret};
 use biomcp_test_support::network_stub::Stub;
+use biomcp_test_support::wait::machine_wait;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -15,19 +16,9 @@ fn trials() -> Vec<Trial> {
 
 fn collection_pages() -> Check {
     for section in ["targets", "indications"] {
-        for offset in 0..3 {
-            let mut expected = None;
-            for refused in [false, true] {
-                let result = query_page(section, offset, refused)?;
-                if refused {
-                    assert_eq!(
-                        Some(result),
-                        expected,
-                        "accepted page changed after refusal"
-                    );
-                } else {
-                    expected = Some(result);
-                }
+        for refused in [false, true] {
+            for offset in 0..3 {
+                query_page(section, offset, refused)?;
             }
         }
     }
@@ -74,11 +65,7 @@ fn publisher(refused: bool) -> Result<Stub, String> {
     )
 }
 
-fn query_page(
-    section: &str,
-    offset: u32,
-    refused: bool,
-) -> Result<Value, Box<dyn std::error::Error>> {
+fn query_page(section: &str, offset: u32, refused: bool) -> Check {
     let stub = publisher(refused)?;
     let fetch = Fetch::open(FetchConfig {
         network: Network::new(
@@ -95,9 +82,11 @@ fn query_page(
     let result = biomcp_query::run(
         &biomcp_query::Ctx {
             fetch: &fetch,
-            budget: Duration::from_secs(20),
+            budget: machine_wait(Duration::from_secs(20)),
             fresh: false,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+            label_bytes: biomcp_query::LABEL_BYTES,
+            fit_deadline: biomcp_query::FIT_DEADLINE,
             ncbi_email: None,
         },
         &biomcp_types::Request::GetDrug(query),
@@ -122,39 +111,70 @@ fn query_page(
     };
     let data = value.pointer(&format!("/{section}/data"));
     let data = data.ok_or("accepted page missing")?;
-    assert_eq!(
-        data.get("total"),
-        Some(&Value::from(2)),
-        "accepted total changed"
-    );
-    assert_eq!(
-        data.get("offset"),
-        Some(&Value::from(offset)),
-        "accepted offset changed"
-    );
-    assert_eq!(
-        data.get("records")
-            .and_then(Value::as_array)
-            .map_or(0, Vec::len),
-        usize::from(offset < 2),
-        "accepted rows changed"
-    );
     let page = result.page.ok_or("query lost page metadata")?;
-    assert_eq!(page.total, 2, "query total changed");
-    assert_eq!(
-        page.returned,
-        u32::from(offset < 2),
-        "query received count changed"
-    );
+    check_page(section, data, page, offset, refused)?;
     assert_eq!(
         result.next.is_empty(),
-        offset > 0,
+        u64::from(offset + 1)
+            >= data
+                .get("total")
+                .and_then(Value::as_u64)
+                .ok_or("missing total")?,
         "query continuation changed"
     );
     let requests = stub.finish()?;
     let reads = requests.iter().filter(|(_, r)| r.contains("/graphql"));
     assert_eq!(reads.count(), 2, "query did not reach synthetic publisher");
-    Ok(data.clone())
+    Ok(())
+}
+
+fn check_page(
+    section: &str,
+    data: &Value,
+    page: biomcp_types::PageInfo,
+    offset: u32,
+    refused: bool,
+) -> Check {
+    let (total, slots, id_path) = match (section, refused) {
+        ("targets", true) => (
+            3,
+            [Some("ENSG00000141510"), None, Some("ENSG00000146648")],
+            "/records/0/native_target/id",
+        ),
+        ("targets", false) => (
+            2,
+            [Some("ENSG00000141510"), Some("ENSG00000146648"), None],
+            "/records/0/native_target/id",
+        ),
+        _ => (
+            2,
+            [Some("EFO_0001"), Some("EFO_0002"), None],
+            "/records/0/disease_references/0/id",
+        ),
+    };
+    let expected = slots.get(offset as usize).copied().flatten();
+    assert_eq!(
+        data.get("total").and_then(Value::as_u64),
+        Some(total),
+        "section total changed"
+    );
+    assert_eq!(
+        data.get("offset").and_then(Value::as_u64),
+        Some(u64::from(offset)),
+        "section offset changed"
+    );
+    assert_eq!(
+        data.pointer(id_path).and_then(Value::as_str),
+        expected,
+        "native slot changed"
+    );
+    assert_eq!(page.total, total, "query total changed");
+    assert_eq!(
+        page.returned,
+        u32::from(expected.is_some()),
+        "query returned count changed"
+    );
+    Ok(())
 }
 
 fn main() {

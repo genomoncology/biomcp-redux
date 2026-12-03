@@ -1,11 +1,19 @@
 use super::{Environment, Stub, Value, call, entry, json, setup};
 pub(super) fn features() -> Result<(), String> {
     let stub = Stub::for_sources(
-        &["rest.uniprot.org", "www.ebi.ac.uk"],
+        &[
+            "rest.uniprot.org",
+            "www.ebi.ac.uk",
+            "version-12-5.string-db.org",
+        ],
         |_| "application/json",
         |request| {
             if request.contains("/interpro/") {
                 Ok(json!({"count":0,"next":null,"results":[]}).to_string())
+            } else if request.contains("/interaction_partners") {
+                Ok("[]".to_owned())
+            } else if request.contains("/chembl/") {
+                Ok(json!({"page_meta":{"limit":5,"offset":0,"total_count":0,"next":null,"previous":null},"targets":[]}).to_string())
             } else if request.contains("/complex-ws/") {
                 Ok(json!({"size":0,"totalNumberOfResults":0,"elements":[]}).to_string())
             } else {
@@ -31,7 +39,8 @@ pub(super) fn features() -> Result<(), String> {
     section_context(&env)?;
     retained_relations(&env)?;
     usage(&env)?;
-    if stub.finish()?.len() != 3 {
+    // One request per source, plus InterPro's count of unintegrated signatures.
+    if stub.finish()?.len() != 6 {
         return Err("retained entry sections repeated provider requests".into());
     }
     Ok(())
@@ -117,14 +126,20 @@ fn retained(env: &Environment, first: &Value) -> Result<(), String> {
     if mismatch.pointer("/error/code") != Some(&json!("usage.pool_mismatch")) {
         return Err("section pool accepted another selector".into());
     }
-    call(
+    // A page past the end of a pooled collection is empty with its total (1061).
+    let past = call(
         env,
         None,
         &[
             "protein", "features", "P00533", "--limit", "1", "--pool", pool, "--offset", "100",
         ],
-        3,
+        0,
     )?;
+    if past.pointer("/page/returned") != Some(&json!(0))
+        || past.pointer("/page/offset") != Some(&json!(100))
+    {
+        return Err("a page past the end was not empty".into());
+    }
     let next = super::super::action(first, "page")?;
     let words: Vec<_> = next.iter().map(String::as_str).collect();
     let page = call(env, None, &words, 0)?;
@@ -147,6 +162,7 @@ fn section_context(env: &Environment) -> Result<(), String> {
         || all
             .pointer("/result/items/0/sections/structures/data/items/0/properties")
             .is_some()
+        || all.pointer("/result/coordinate_note").is_none()
     {
         return Err("native section facts were dropped or invented".into());
     }

@@ -27,7 +27,21 @@ pub(super) fn request(
             }
         }
         Rewrite::GetDrug => {
-            if value.get("source").and_then(Value::as_str) == Some("who-pq") {
+            if markets(&value) {
+                // The markets section takes a name and at most a source, so any other option is refused.
+                let refused: Vec<&str> = value
+                    .as_object()
+                    .into_iter()
+                    .flat_map(|fields| fields.keys())
+                    .map(String::as_str)
+                    .filter(|key| !MARKETS_FIELDS.contains(key))
+                    .collect();
+                if !refused.is_empty() {
+                    return Err(QueryInvalid::new(&refused)
+                        .with_message(biomcp_types::ErrorMessage::DrugMarketsSource));
+                }
+                decode_query(value).map(Request::GetDrugMarkets)
+            } else if value.get("source").and_then(Value::as_str) == Some("who-pq") {
                 decode_query(value).map(Request::GetWhoMedicine)
             } else {
                 decode_query(value).map(Request::GetDrug)
@@ -76,11 +90,30 @@ pub(super) fn request(
     }
 }
 
+/// The only fields the markets request takes; section help lists no other option for it.
+pub(crate) const MARKETS_FIELDS: &[&str] = &["input", "section", "source"];
+
+/// A drug get whose sections name markets is the markets request, which refuses anything else.
+fn markets(value: &Value) -> bool {
+    match value.get("section") {
+        Some(Value::String(section)) => section == "markets",
+        Some(Value::Array(sections)) => sections.iter().any(|s| s.as_str() == Some("markets")),
+        _ => false,
+    }
+}
+
 pub(crate) fn query_value(request: &Request) -> Result<Value, serde_json::Error> {
     let mut value = checked_value(request)?;
     match request.rewrite() {
-        Rewrite::Direct
-        | Rewrite::GetDrug
+        Rewrite::Direct => {
+            // A ranked drug page must spell its continuation with the source still implicit.
+            let infer_source = matches!(request, Request::SearchDrug(query) if query.ranks_default_names())
+                || matches!(request, Request::GetDisease(query) if query.default_source() == Some(query.source()));
+            if infer_source && let Some(fields) = value.as_object_mut() {
+                fields.remove("source");
+            }
+        }
+        Rewrite::GetDrug
         | Rewrite::GetGwas
         | Rewrite::SearchGwas
         | Rewrite::SearchCellLine
@@ -112,7 +145,7 @@ pub(crate) fn query_value(request: &Request) -> Result<Value, serde_json::Error>
             }
         }
     }
-    Ok(value)
+    Ok(crate::key_order::sorted(&value))
 }
 
 macro_rules! boundary {

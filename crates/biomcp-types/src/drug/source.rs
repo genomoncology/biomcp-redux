@@ -1,5 +1,5 @@
 use super::DrugSection;
-use biodata::DrugId;
+use biodata::{DrugId, Text};
 use serde::{Deserialize, Serialize};
 /// One explicitly selected record source; omitted search source means MyChem.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -25,10 +25,20 @@ pub enum DrugSource {
     Ema,
     /// DDInter native bundle records.
     Ddinter,
+    /// WHO Model List of Essential Medicines listings from the WHO eEML.
+    WhoEml,
+    /// FDA Drug Safety Communications.
+    FdaDsc,
+    /// FDA potential safety signals (search only).
+    FdaSafetySignals,
+    /// FDA withdrawn cancer accelerated approvals (search only).
+    FdaWithdrawnApprovals,
+    /// FDA Purple Book licensed biologics (search only).
+    PurpleBook,
 }
 impl DrugSource {
     /// Every retained drug source; registry bindings use these canonical values.
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 15] = [
         Self::WhoPq,
         Self::FdaDrugRecall,
         Self::Mychem,
@@ -39,7 +49,19 @@ impl DrugSource {
         Self::Drugsfda,
         Self::Ema,
         Self::Ddinter,
+        Self::WhoEml,
+        Self::FdaDsc,
+        Self::FdaSafetySignals,
+        Self::FdaWithdrawnApprovals,
+        Self::PurpleBook,
     ];
+    /// Whether the public get command has a form for this source.
+    pub(super) const fn supports_get(self) -> bool {
+        !matches!(
+            self,
+            Self::PurpleBook | Self::FdaSafetySignals | Self::FdaWithdrawnApprovals
+        )
+    }
     /// Canonical source spelling, reusing an existing source identity when present.
     pub fn as_str(self) -> &'static str {
         self.source().into()
@@ -57,6 +79,11 @@ impl DrugSource {
             Self::Drugsfda => crate::Source::Drugsfda,
             Self::Ema => crate::Source::Ema,
             Self::Ddinter => crate::Source::Ddinter,
+            Self::WhoEml => crate::Source::WhoEml,
+            Self::FdaDsc => crate::Source::FdaDsc,
+            Self::FdaSafetySignals => crate::Source::FdaSafetySignals,
+            Self::FdaWithdrawnApprovals => crate::Source::FdaWithdrawnApprovals,
+            Self::PurpleBook => crate::Source::PurpleBook,
         }
     }
 }
@@ -91,7 +118,18 @@ impl schemars::JsonSchema for DrugSource {
         "DrugSource".into()
     }
     fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        let names = Self::ALL.map(Self::as_str);
+        Self::selector_schema(|_| true)
+    }
+}
+
+#[cfg(feature = "schema")]
+impl DrugSource {
+    pub(super) fn selector_schema(supports: impl Fn(Self) -> bool) -> schemars::Schema {
+        let names = Self::ALL
+            .into_iter()
+            .filter(|source| supports(*source))
+            .map(Self::as_str)
+            .collect::<Vec<_>>();
         schemars::json_schema!({"description":"A supported drug data source.",
             "type":"string", "enum":names, "x-enum-open":true})
     }
@@ -101,18 +139,25 @@ impl DrugSource {
     /// Named disclosures actually served by this source's exact-ID endpoint.
     pub fn sections(self) -> &'static [super::DrugSection] {
         use super::DrugSection::{
-            Approvals, Civic, Indications, Interactions, Label, Regulatory, Targets, Xrefs,
+            Approvals, Civic, EssentialMedicines, Indications, Interactions, Label, LabelHistory,
+            Regulatory, Targets, Xrefs,
         };
         match self {
             Self::Mychem => &[Xrefs],
             Self::Chembl => &[Targets, Indications, Xrefs],
-            Self::Opentargets => &[Targets, Indications],
+            Self::Opentargets => &[Targets, Indications, Regulatory],
             Self::Civic => &[Civic],
             Self::OpenfdaLabel => &[Label],
-            Self::Drugsfda => &[Approvals],
+            Self::Drugsfda => &[Approvals, LabelHistory],
             Self::Ema => &[Regulatory],
             Self::Ddinter => &[Interactions],
-            Self::WhoPq | Self::FdaDrugRecall => &[],
+            Self::WhoEml => &[EssentialMedicines],
+            Self::WhoPq
+            | Self::FdaDrugRecall
+            | Self::FdaDsc
+            | Self::FdaSafetySignals
+            | Self::FdaWithdrawnApprovals
+            | Self::PurpleBook => &[],
         }
     }
 }
@@ -131,11 +176,16 @@ impl DrugSource {
         let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
         match self {
             Self::FdaDrugRecall => id.parse::<biodata::DrugRecallNumber>().is_ok(),
-            Self::WhoPq => false,
+            Self::WhoPq
+            | Self::PurpleBook
+            | Self::FdaSafetySignals
+            | Self::FdaWithdrawnApprovals => false,
             Self::Mychem => true,
             Self::Chembl | Self::Opentargets => id.strip_prefix("CHEMBL").is_some_and(digits),
             Self::Civic => civic_id(&id).is_some(),
             Self::Ddinter => id.strip_prefix("DDInter").is_some_and(digits),
+            // An eEML medicine number, as its page address states it.
+            Self::WhoEml => digits(&id),
             Self::Drugsfda => ["NDA", "ANDA", "BLA"].iter().any(|p| {
                 id.strip_prefix(p)
                     .is_some_and(|s| s.len() == 6 && digits(s))
@@ -143,13 +193,32 @@ impl DrugSource {
             Self::Ema => id
                 .strip_prefix("EMEA/H/C/")
                 .is_some_and(|s| s.len() == 6 && digits(s)),
-            Self::OpenfdaLabel => {
+            // FDA's page identifier for one communication, as its index links it.
+            Self::OpenfdaLabel | Self::FdaDsc => {
                 let pieces: Vec<_> = id.split('-').collect();
                 pieces.iter().map(|s| s.len()).eq([8, 4, 4, 4, 12])
                     && pieces
                         .iter()
                         .all(|s| s.bytes().all(|b| b.is_ascii_hexdigit()))
             }
+        }
+    }
+}
+
+impl DrugSource {
+    /// An application number in any letter case, spelled as its source prints it, such as
+    /// NDA212526 for nda212526; any other input stays as typed (1081).
+    pub(super) fn listed_case(self, input: Text) -> Text {
+        let upper = input.as_str().to_ascii_uppercase();
+        let owner = match self {
+            Self::Drugsfda | Self::OpenfdaLabel => Self::Drugsfda,
+            Self::Ema => Self::Ema,
+            _ => return input,
+        };
+        let numbered = upper.parse::<DrugId>().is_ok_and(|id| owner.accepts(&id));
+        match Text::new(&upper) {
+            Ok(upper) if numbered => upper,
+            _ => input,
         }
     }
 }
@@ -167,6 +236,10 @@ pub(super) fn civic_id(value: &str) -> Option<std::num::NonZeroU32> {
 pub(super) fn inferred_source(sections: &[DrugSection]) -> DrugSource {
     let candidates: Vec<_> = DrugSource::ALL
         .into_iter()
+        // FDA context is an explicit Open Targets selection. Unqualified regulatory reads use EMA.
+        .filter(|source| {
+            *source != DrugSource::Opentargets || !sections.contains(&DrugSection::Regulatory)
+        })
         .filter(|source| {
             !sections.is_empty()
                 && sections
@@ -189,10 +262,7 @@ impl DrugSource {
             return false;
         }
         let value = input.to_string();
-        value.len() == 10
-            && value
-                .bytes()
-                .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
+        self.name_or_key(&value)
             || value.bytes().all(|b| b.is_ascii_digit() || b == b'-')
                 && value.bytes().any(|b| b.is_ascii_digit())
             || value.len() == 27
@@ -202,5 +272,16 @@ impl DrugSource {
             || value.starts_with("CHEMBL")
             || value.starts_with("DB") && value[2..].bytes().all(|b| b.is_ascii_digit())
             || value.bytes().all(|b| b.is_ascii_digit())
+    }
+}
+
+impl DrugSource {
+    /// Unprefixed MyChem keys share their spelling with some drug names.
+    pub(super) fn name_or_key(self, value: &str) -> bool {
+        self == Self::Mychem
+            && value.len() == 10
+            && value
+                .bytes()
+                .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
     }
 }

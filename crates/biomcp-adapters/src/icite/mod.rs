@@ -1,11 +1,10 @@
 //! Public iCite metadata; no abstracts or provider-specific scoring blend.
 use crate::{quotas, raw::Field};
 use biodata::{FiniteNumber, Pmid, Text};
-use biomcp_fetch::{Input, Read};
+mod read;
+pub use read::{publications, references};
 
-use biomcp_fetch::{
-    Arg, BadReply, Endpoint, Freshness, KeyUse, Leg, Reply, RequestError, SourceSpec,
-};
+use biomcp_fetch::{BadReply, Endpoint, Freshness, KeyUse, Reply, SourceSpec};
 use biomcp_types::{Citations, Problem, ProblemCode, Source};
 use serde::Deserialize;
 use std::{collections::BTreeSet, time::Duration};
@@ -25,6 +24,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     key: KeyUse::None,
     quota: &quotas::ICITE,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 const PUBS: Endpoint = SPEC.get("/pubs").fresh(Freshness::Days(1));
 const FIELDS: &str = "pmid,pubYear,citedByPmidCount,citedByPmids,citedPmids,citedByClinicalArticle,citingClinicalPmids,rcr,rcrIsProvisional";
@@ -42,76 +42,6 @@ pub struct Publication {
     /// Distinct referenced paper IDs when the source supplied the list.
     pub references: Option<Vec<Pmid>>,
 }
-/// Request one documented metadata batch, joining only requested identities.
-pub fn publications(
-    leg: &Leg<'_>,
-    ids: &[Pmid],
-) -> Result<crate::Mapped<Vec<Publication>>, RequestError> {
-    request::<Raw>(leg, ids)
-}
-/// Request metadata while observing the native reference selection.
-pub fn references(
-    leg: &Leg<'_>,
-    ids: &[Pmid],
-) -> Result<crate::Mapped<Vec<Publication>>, RequestError> {
-    request::<References>(leg, ids)
-}
-fn request<T: Reply + Into<Raw> + serde::de::DeserializeOwned>(
-    leg: &Leg<'_>,
-    ids: &[Pmid],
-) -> Result<crate::Mapped<Vec<Publication>>, RequestError> {
-    if ids.is_empty() || ids.len() > BATCH_LIMIT {
-        return Err(biomcp_fetch::bad_reply(Source::Icite, Some(200)));
-    }
-    let names: Vec<_> = ids
-        .iter()
-        .map(|id| id.to_string().into_boxed_str())
-        .collect();
-    let raw: Raw = leg
-        .call(
-            &PUBS,
-            Input::Params(&[
-                ("pmids", Arg::Ids(&names)),
-                ("legacy", Arg::Text("false")),
-                ("fl", Arg::Text(FIELDS)),
-            ]),
-            Read::<T>::json(),
-        )?
-        .value
-        .into();
-    if raw
-        .data
-        .iter()
-        .filter_map(Field::as_ref)
-        .any(|r| !ids.contains(&r.pmid.0))
-    {
-        return Err(biomcp_fetch::bad_reply(Source::Icite, Some(200)));
-    }
-    let mut p = crate::mapped::Problems {
-        source: Source::Icite,
-        record: None,
-        list: Vec::new(),
-    };
-    let mut refusals = crate::Refusal::None;
-    let value = raw
-        .data
-        .into_iter()
-        .filter_map(|r| match p.required("pmid", r.value()) {
-            Some(row) => Some(row),
-            None => {
-                refusals = crate::Refusal::Refused;
-                None
-            }
-        })
-        .map(Row::map)
-        .collect();
-    Ok(crate::Mapped {
-        refusals,
-        value,
-        problems: p.list,
-    })
-}
-
 #[derive(Deserialize)]
 #[serde(try_from = "u32")]
 struct Id(Pmid);
@@ -134,11 +64,13 @@ impl Raw {
         };
         let row = row.as_ref()?;
         let ids = if references {
-            &row.cited_pmids
+            row.cited_pmids.as_ref()?.as_ref()?.as_slice()
         } else {
-            &row.cited_by_pmids
+            let CitingList::Supplied { ids } = &row.citing else {
+                return None;
+            };
+            ids.as_ref()?.as_deref().unwrap_or(&[])
         };
-        let ids = ids.as_ref()?.as_ref()?;
         let mut seen = BTreeSet::new();
         biomcp_fetch::Identities::bounded(
             "pmid",
@@ -196,11 +128,22 @@ impl Reply for Raw {
 struct Row {
     pmid: Id,
     cited_by_pmid_count: Option<Field<u64>>,
-    cited_by_pmids: Option<Field<Vec<Id>>>,
+    #[serde(flatten)]
+    citing: CitingList,
     cited_pmids: Option<Field<Vec<Id>>>,
     citing_clinical_pmids: Option<Field<Vec<Id>>>,
     rcr: Option<Field<FiniteNumber>>,
     rcr_is_provisional: Option<Field<bool>>,
+}
+// iCite sends null for an uncited paper. An omitted field still means unknown.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum CitingList {
+    Supplied {
+        #[serde(rename = "citedByPmids")]
+        ids: Field<Option<Vec<Id>>>,
+    },
+    Omitted {},
 }
 fn distinct(ids: Vec<Id>) -> Vec<Pmid> {
     let mut seen = BTreeSet::new();
@@ -214,7 +157,11 @@ impl Row {
         let mut problems = Vec::new();
         let id = self.pmid.0;
         let count = field(self.cited_by_pmid_count, id, "cited_by", &mut problems);
-        let citing = field(self.cited_by_pmids, id, "cited_by", &mut problems).map(distinct);
+        let citing = match self.citing {
+            CitingList::Supplied { ids } => field(Some(ids), id, "cited_by", &mut problems)
+                .map(|ids| distinct(ids.unwrap_or_default())),
+            CitingList::Omitted {} => None,
+        };
         let references = field(self.cited_pmids, id, "references", &mut problems).map(distinct);
         let clinical = field(
             self.citing_clinical_pmids,

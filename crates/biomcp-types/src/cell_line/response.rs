@@ -1,3 +1,5 @@
+#[cfg(feature = "schema")]
+use super::page::CappedPage;
 use super::{CellLineAssayCountQuery, CellLineGet, CellLineInput, CellLineSearch, CellLineSection};
 use crate::{Capped, ItemStatus, ResponseBody, Section};
 use biodata::{
@@ -30,7 +32,7 @@ pub struct CellLineHeader {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct CellLinePage {
     /// Native result order, without reranking or selected identity.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    #[serde(default)]
     pub items: Box<[CellLineHeader]>,
     /// What a variation filter matched; only variation-filtered searches carry it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -132,10 +134,18 @@ pub struct CellLineSections {
 pub struct CellLineNames {
     /// Selected exact primary accession.
     pub accession: CellosaurusAccession,
-    /// Whole source rows and the total in this collection only.
-    pub items: Capped<CellLineName>,
     /// Offset within this collection, never within another section.
     pub offset: u32,
+    /// Rows in the whole collection, equal to `items.total`; the count to report (1022).
+    #[serde(default)]
+    pub total: u64,
+    /// Whole source rows and the total in this collection only.
+    #[serde(serialize_with = "super::page::serialize")]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "CappedPage<'static, CellLineName>")
+    )]
+    pub items: Capped<CellLineName>,
     /// Independently fetched publisher release.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub release: Option<CellLineRelease>,
@@ -149,10 +159,18 @@ pub struct CellLineNames {
 pub struct CellLineXrefs {
     /// Selected exact primary accession.
     pub accession: CellosaurusAccession,
-    /// Whole source rows and the total in this collection only.
-    pub items: Capped<CellLineXref>,
     /// Offset within this collection, never within another section.
     pub offset: u32,
+    /// Rows in the whole collection, equal to `items.total`; the count to report (1022).
+    #[serde(default)]
+    pub total: u64,
+    /// Whole source rows and the total in this collection only.
+    #[serde(serialize_with = "super::page::serialize")]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "CappedPage<'static, CellLineXref>")
+    )]
+    pub items: Capped<CellLineXref>,
     /// Independently fetched publisher release.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub release: Option<CellLineRelease>,
@@ -166,10 +184,18 @@ pub struct CellLineXrefs {
 pub struct CellLineVariants {
     /// Selected exact primary accession.
     pub accession: CellosaurusAccession,
-    /// Whole source rows and the total in this collection only.
-    pub items: Capped<CellLineVariation>,
     /// Offset within this collection, never within another section.
     pub offset: u32,
+    /// Rows in the whole collection, equal to `items.total`; the count to report (1022).
+    #[serde(default)]
+    pub total: u64,
+    /// Whole source rows and the total in this collection only.
+    #[serde(serialize_with = "super::page::serialize")]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "CappedPage<'static, CellLineVariation>")
+    )]
+    pub items: Capped<CellLineVariation>,
     /// Independently fetched publisher release.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub release: Option<CellLineRelease>,
@@ -183,14 +209,29 @@ pub struct CellLineVariants {
 pub struct CellLineIdentityPage {
     /// Selected exact primary accession.
     pub accession: CellosaurusAccession,
-    /// Whole species rows and their source total.
-    pub species: Capped<CellLineXref>,
-    /// Whole disease rows and their independent source total.
-    pub diseases: Capped<CellLineXref>,
-    /// Whole scoped warning rows and their independent source total.
-    pub warnings: Capped<CellLineWarning>,
     /// Requested offset applied independently to each collection.
     pub offset: u32,
+    /// Whole species rows and their source total.
+    #[serde(serialize_with = "super::page::serialize")]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "CappedPage<'static, CellLineXref>")
+    )]
+    pub species: Capped<CellLineXref>,
+    /// Whole disease rows and their independent source total.
+    #[serde(serialize_with = "super::page::serialize")]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "CappedPage<'static, CellLineXref>")
+    )]
+    pub diseases: Capped<CellLineXref>,
+    /// Whole scoped warning rows and their independent source total.
+    #[serde(serialize_with = "super::page::serialize")]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "CappedPage<'static, CellLineWarning>")
+    )]
+    pub warnings: Capped<CellLineWarning>,
     /// Independently fetched publisher release.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub release: Option<CellLineRelease>,
@@ -243,10 +284,18 @@ pub struct CellLineChembl {
 
     /// Requested exact accession.
     pub accession: CellosaurusAccession,
-    /// Every selected whole metadata row and the native total.
-    pub items: Capped<CellLineChemblRecord>,
     /// Native metadata page offset.
     pub offset: u32,
+    /// Rows in the whole collection, equal to `items.total`; the count to report (1022).
+    #[serde(default)]
+    pub total: u64,
+    /// Every selected whole metadata row and the native total.
+    #[serde(serialize_with = "super::page::serialize")]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "CappedPage<'static, CellLineChemblRecord>")
+    )]
+    pub items: Capped<CellLineChemblRecord>,
 }
 /// Native assay total for one source-local cell identity; no activity or sensitivity count.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -265,35 +314,35 @@ pub struct CellLineAssayCount {
     pub assay_count: u64,
 }
 impl ResponseBody for CellLinePage {
-    const SCHEMA: &'static str = "biomcp.cell-line-page/7";
+    const SCHEMA: &'static str = "biomcp.cell-line-page/8";
     type Query = CellLineSearch;
 }
 impl ResponseBody for CellLineCard {
-    const SCHEMA: &'static str = "biomcp.cell-line-card/8";
+    const SCHEMA: &'static str = "biomcp.cell-line-card/9";
     type Query = CellLineGet;
 }
 impl ResponseBody for CellLineNames {
-    const SCHEMA: &'static str = "biomcp.cell-line-names/5";
+    const SCHEMA: &'static str = "biomcp.cell-line-names/6";
     type Query = CellLineGet;
 }
 impl ResponseBody for CellLineIdentityPage {
-    const SCHEMA: &'static str = "biomcp.cell-line-identity/6";
+    const SCHEMA: &'static str = "biomcp.cell-line-identity/7";
     type Query = CellLineGet;
 }
 impl ResponseBody for CellLineXrefs {
-    const SCHEMA: &'static str = "biomcp.cell-line-xrefs/6";
+    const SCHEMA: &'static str = "biomcp.cell-line-xrefs/7";
     type Query = CellLineGet;
 }
 impl ResponseBody for CellLineVariants {
-    const SCHEMA: &'static str = "biomcp.cell-line-variants/7";
+    const SCHEMA: &'static str = "biomcp.cell-line-variants/8";
     type Query = CellLineGet;
 }
 impl ResponseBody for CellLineChembl {
-    const SCHEMA: &'static str = "biomcp.cell-line-chembl/7";
+    const SCHEMA: &'static str = "biomcp.cell-line-chembl/8";
     type Query = CellLineGet;
 }
 impl ResponseBody for CellLineAssayCount {
-    const SCHEMA: &'static str = "biomcp.cell-line-assay-count/6";
+    const SCHEMA: &'static str = "biomcp.cell-line-assay-count/7";
     type Query = CellLineAssayCountQuery;
 }
 
@@ -315,6 +364,6 @@ pub struct CellLineRelease {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct CellLineFilteredPage(pub CellLinePage);
 impl ResponseBody for CellLineFilteredPage {
-    const SCHEMA: &'static str = "biomcp.cell-line-filtered-page/1";
+    const SCHEMA: &'static str = "biomcp.cell-line-filtered-page/2";
     type Query = super::CellLineSearchCommand;
 }

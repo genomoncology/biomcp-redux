@@ -115,7 +115,7 @@
       ]
     },
     "Reply_CacheProblem": {
-      "description": "A local cache failure that leaves the provider outcome intact.",
+      "description": "A local cache or recording failure, independent of what the provider returned.",
       "enum": [
         "busy",
         "database",
@@ -124,7 +124,14 @@
         "internal",
         "limit",
         "snapshot",
-        "version"
+        "version",
+        "recording-conflict",
+        "recording-io",
+        "recording-missing",
+        "recording-exhausted",
+        "recording-malformed",
+        "recording-limit",
+        "recording-non-utf8"
       ],
       "type": "string"
     },
@@ -194,6 +201,70 @@
         "usage",
         "name",
         "url"
+      ],
+      "type": "object"
+    },
+    "Reply_CopyOrigin": {
+      "description": "Where BioMCP obtained the copy used in the answer.",
+      "enum": [
+        "live",
+        "cache",
+        "bundled",
+        "archive"
+      ],
+      "type": "string"
+    },
+    "Reply_CopyReceipt": {
+      "description": "Acquisition provenance of one copy used by the source.",
+      "properties": {
+        "acquired": {
+          "description": "The copy's original acquisition in Unix seconds, when known to that precision.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "captured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Capture date when the copy is dated only to a calendar day."
+        },
+        "captured_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Latest day the copy can have been captured, when its capture date was not recorded."
+        },
+        "origin": {
+          "$ref": "#/$defs/Reply_CopyOrigin",
+          "description": "Where the selected copy came from."
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Immutable content revision when the retained copy has one."
+        }
+      },
+      "required": [
+        "origin"
       ],
       "type": "object"
     },
@@ -496,6 +567,24 @@
       ],
       "type": "object"
     },
+    "Reply_GeneIdentity": {
+      "description": "The identity retained when reading a gene section alone.",
+      "properties": {
+        "hgnc_id": {
+          "$ref": "#/$defs/Reply_HgncId",
+          "description": "HGNC identifier."
+        },
+        "symbol": {
+          "$ref": "#/$defs/Reply_GeneSymbol",
+          "description": "Source-preserved symbol."
+        }
+      },
+      "required": [
+        "hgnc_id",
+        "symbol"
+      ],
+      "type": "object"
+    },
     "Reply_GeneInput": {
       "description": "An input classified before source resolution; aliases remain free text.",
       "pattern": "^[\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*(?:HGNC:(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})|ENSG[0-9]{11}(\\.(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0}))?|(?:4294967295|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[0-1][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[0-1][0-9]{2}|42949672[0-8][0-9]{1}|429496729[0-4][0-9]{0})|(?!(?:[Hh][Gg][Nn][Cc]:|[Ee][Nn][Ss][Gg]))(?![0-9]+[\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*$)[^\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000](?:[\\s\\S]*[^\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000])?)[\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*$",
@@ -532,6 +621,29 @@
           "type": "object"
         },
         {
+          "description": "One resolved identity in a section-only read.",
+          "properties": {
+            "gene": {
+              "$ref": "#/$defs/Reply_GeneIdentity",
+              "description": "Resolved HGNC identity."
+            },
+            "match": {
+              "$ref": "#/$defs/Reply_Match",
+              "description": "How the source matched the input."
+            },
+            "resolution": {
+              "const": "resolved-identity",
+              "type": "string"
+            }
+          },
+          "required": [
+            "resolution",
+            "gene",
+            "match"
+          ],
+          "type": "object"
+        },
+        {
           "description": "Every candidate, with no silent selection.",
           "properties": {
             "candidates": {
@@ -548,6 +660,27 @@
           },
           "required": [
             "resolution"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Several withdrawn records share the requested symbol.",
+          "properties": {
+            "candidates": {
+              "description": "Candidate withdrawn records in HGNC identifier order.",
+              "items": {
+                "$ref": "#/$defs/Reply_WithdrawnGene"
+              },
+              "type": "array"
+            },
+            "resolution": {
+              "const": "ambiguous-withdrawn",
+              "type": "string"
+            }
+          },
+          "required": [
+            "resolution",
+            "candidates"
           ],
           "type": "object"
         },
@@ -675,6 +808,46 @@
         "merged_split"
       ]
     },
+    "Reply_Incomplete": {
+      "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "JSON pointer into this reply, such as `/sources/1` or a record's field."
+        },
+        "code": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ProblemCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The refused record's own problem code, when a problem is the cause."
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Reason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why, when a typed source reason is known."
+        },
+        "source": {
+          "$ref": "#/$defs/Reply_Source",
+          "description": "The source whose data is missing."
+        }
+      },
+      "required": [
+        "at",
+        "source"
+      ],
+      "type": "object"
+    },
     "Reply_LocusGroup": {
       "description": "HGNC locus group, separate from a missing source value.",
       "type": "string",
@@ -788,6 +961,14 @@
         "plus_clinical"
       ]
     },
+    "Reply_Markdown": {
+      "description": "Nonempty source Markdown retains LF, CR and tab formatting; unsafe controls use visible escapes. The parser additionally rejects whitespace-only values.",
+      "format": "markdown",
+      "maxLength": 1048576,
+      "minLength": 1,
+      "pattern": "^(?![\\s\\S]*[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
+      "type": "string"
+    },
     "Reply_Match": {
       "description": "A source-stated match, preserving the text that matched.",
       "properties": {
@@ -885,7 +1066,7 @@
           "type": "integer"
         },
         "total": {
-          "description": "Total matching identities held by this snapshot.",
+          "description": "Total matches: the source's own count when one source states more than the snapshot holds, otherwise the identities held by this snapshot.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -964,7 +1145,7 @@
               "type": "null"
             }
           ],
-          "description": "The record's canonical identifier, when known."
+          "description": "The record's canonical identifier, when known. A `record.declined` problem has none, so\nit names the record by a source key, such as `event_id:100178`."
         },
         "source": {
           "$ref": "#/$defs/Reply_Source",
@@ -984,12 +1165,16 @@
       "x-enum-descriptions": [
         " The field value was not recognized.",
         " Native collection exceeds the admitted complete source page.",
-        " A source repeats one exact identity with incompatible records."
+        " A source repeats one exact identity with incompatible records.",
+        " A source record without a usable identity was left off the page; each problem names one such record.",
+        " The asked filter cannot read the records the field names, so they were not searched and may hold matches the page leaves out."
       ],
       "x-extensible-enum": [
         "value.unknown",
         "collection.incomplete",
-        "identity.conflict"
+        "identity.conflict",
+        "record.declined",
+        "filter.unsupported"
       ]
     },
     "Reply_Reason": {
@@ -1014,7 +1199,9 @@
         " The source was disabled.",
         " No recording matched the request.",
         " The source data was being synchronized.",
-        " Identity lacks the identifier required to join this source."
+        " Identity lacks the identifier required to join this source.",
+        " The selected dataset does not cover this class of record.",
+        " The source document was read but does not state the value."
       ],
       "x-extensible-enum": [
         "not-found",
@@ -1035,7 +1222,9 @@
         "disabled",
         "replay-miss",
         "syncing",
-        "no-join-id"
+        "no-join-id",
+        "out-of-scope",
+        "not-stated"
       ]
     },
     "Reply_Source": {
@@ -1082,6 +1271,7 @@
         " Drugs@FDA application records.",
         " European Medicines Agency.",
         " WHO finished pharmaceutical products.",
+        " WHO Model List of Essential Medicines, from the WHO eEML.",
         " DDInter interaction records.",
         " MyChem DrugBank Open identity subset only.",
         " MyChem DrugCentral component.",
@@ -1111,10 +1301,17 @@
         " FDA native 510(k) clearance records.",
         " openFDA medical device product recall records.",
         " FDA drug enforcement recall records.",
+        " FDA Drug Safety Communications web pages.",
+        " FDA potential safety signals from quarterly reports.",
+        " FDA cancer indications with withdrawn accelerated approval.",
+        " FDA Purple Book biologic product roster.",
         " Clinical Pharmacogenetics Implementation Consortium.",
         " ClinPGx pharmacogenomics annotations.",
         " Public cBioPortal with study-specific reuse terms.",
-        " Cellosaurus cell line identity."
+        " Cellosaurus cell line identity.",
+        " Orphadata Science epidemiology and natural-history files.",
+        " STRING.",
+        " NIH RePORTER research project grants."
       ],
       "x-extensible-enum": [
         "hgnc",
@@ -1157,6 +1354,7 @@
         "drugsfda",
         "ema",
         "who-pq",
+        "who-eml",
         "ddinter",
         "drugbank-open",
         "drugcentral",
@@ -1186,10 +1384,17 @@
         "fda-510k",
         "fda-device-recall",
         "fda-drug-recall",
+        "fda-dsc",
+        "fda-safety-signals",
+        "fda-withdrawn-approvals",
+        "purple-book",
         "cpic",
         "clinpgx",
         "cbioportal",
-        "cellosaurus"
+        "cellosaurus",
+        "orphadata",
+        "string-db",
+        "nih-reporter"
       ]
     },
     "Reply_SourceNotice": {
@@ -1227,6 +1432,44 @@
           "type": "object"
         },
         {
+          "description": "Variant spellings and registry fields actually searched.",
+          "properties": {
+            "codon": {
+              "description": "Codon forms searched, which match trials written for any change at that position.",
+              "items": {
+                "$ref": "#/$defs/Reply_Text"
+              },
+              "type": "array"
+            },
+            "input": {
+              "$ref": "#/$defs/Reply_Text",
+              "description": "Whole caller-supplied variant or criteria text."
+            },
+            "kind": {
+              "const": "variant-search",
+              "type": "string"
+            },
+            "message": {
+              "description": "What was searched, where, and how to search the typed text only.",
+              "type": "string"
+            },
+            "spellings": {
+              "description": "Spellings of the same change actually searched, including the typed text.",
+              "items": {
+                "$ref": "#/$defs/Reply_Text"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "input",
+            "spellings",
+            "message"
+          ],
+          "type": "object"
+        },
+        {
           "description": "Local request limits, source observations and recovery guidance.",
           "properties": {
             "data_date": {
@@ -1252,6 +1495,31 @@
                 "integer",
                 "null"
               ]
+            }
+          },
+          "required": [
+            "kind",
+            "message"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Release metadata from a registry request made independently of the returned records.",
+          "properties": {
+            "data_date": {
+              "description": "Date or processing timestamp the registry reported, when available.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "const": "registry-release",
+              "type": "string"
+            },
+            "message": {
+              "description": "Description of the independently checked release.",
+              "type": "string"
             }
           },
           "required": [
@@ -1382,6 +1650,13 @@
     "Reply_SourceOutcome": {
       "description": "One source's outcome with source notices and request guidance.",
       "properties": {
+        "copies": {
+          "description": "Acquisition provenance of contributing copies without their own dated payload.",
+          "items": {
+            "$ref": "#/$defs/Reply_CopyReceipt"
+          },
+          "type": "array"
+        },
         "count": {
           "description": "Provider matching count.",
           "format": "uint64",
@@ -1408,6 +1683,17 @@
             }
           ],
           "description": "Failure or stale-fallback reason."
+        },
+        "registry_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Version from a registry request made independently of the returned records."
         },
         "retrieved_count": {
           "description": "Number of retrieved identities.",
@@ -1437,25 +1723,14 @@
           ],
           "description": "Exact provider search term."
         },
-        "terms": {
-          "description": "Publisher terms name from the source registry.",
-          "type": "string"
-        },
-        "terms_url": {
-          "description": "Publisher page documenting the terms.",
-          "format": "uri",
-          "type": "string"
-        },
         "use": {
           "$ref": "#/$defs/Reply_Use",
-          "description": "Reviewed source use category; publisher terms remain authoritative."
+          "description": "Reviewed source use category; publisher terms remain authoritative: see `help sources`."
         }
       },
       "required": [
         "source",
         "use",
-        "terms",
-        "terms_url",
         "state"
       ],
       "type": "object"
@@ -1538,6 +1813,14 @@
       ],
       "type": "object"
     },
+    "Reply_SponsorRole": {
+      "description": "Sponsor roles a sponsor name may match.",
+      "enum": [
+        "lead",
+        "any"
+      ],
+      "type": "string"
+    },
     "Reply_SponsorType": {
       "description": "Registry funding category facet.",
       "enum": [
@@ -1571,6 +1854,13 @@
         "kind": {
           "$ref": "#/$defs/Reply_StepKind",
           "description": "Purpose of the action."
+        },
+        "options": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Options this call also takes, each with a placeholder to fill in, such as\n`\"--decision-from\": \"<YYYY-MM-DD>\"`; add any of them to `args`. MCP names them as tool\narguments. Absent when the step is only runnable as it is.",
+          "type": "object"
         }
       },
       "required": [
@@ -1661,6 +1951,60 @@
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
       "type": "string"
     },
+    "Reply_TrialArm": {
+      "description": "Registry arm with source intervention relationships.",
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Markdown"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Original arm description."
+        },
+        "intervention_names": {
+          "description": "Source intervention names, including their native prefixes.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialArmKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Native arm type."
+        },
+        "label": {
+          "description": "Exact arm label.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Reply_TrialArmKind": {
+      "description": "Native registry arm group type from the publisher enum metadata.",
+      "type": "string",
+      "x-extensible-enum": [
+        "EXPERIMENTAL",
+        "ACTIVE_COMPARATOR",
+        "PLACEBO_COMPARATOR",
+        "SHAM_COMPARATOR",
+        "NO_INTERVENTION",
+        "OTHER"
+      ]
+    },
     "Reply_TrialConditionResolution": {
       "description": "Exact condition identity used for one trial request, without eligibility inference.",
       "properties": {
@@ -1743,20 +2087,88 @@
       ],
       "type": "object"
     },
+    "Reply_TrialDate": {
+      "description": "A registry date retains its actual or estimated qualifier.",
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/Reply_PartialDate",
+          "description": "Checked source date at its original precision."
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialDateKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source qualifier, absent only if the registry omitted it."
+        }
+      },
+      "required": [
+        "date"
+      ],
+      "type": "object"
+    },
+    "Reply_TrialDateKind": {
+      "description": "Registry date qualifier, without local interpretation.",
+      "enum": [
+        "ACTUAL",
+        "ESTIMATED"
+      ],
+      "type": "string"
+    },
     "Reply_TrialHeader": {
       "description": "Small source-attributed trial discovery record.",
       "properties": {
+        "acronym": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source acronym, when registered."
+        },
         "conditions": {
           "$ref": "#/$defs/Reply_Capped_Text",
           "description": "Source condition names."
+        },
+        "has_results": {
+          "description": "Whether the registry has posted results, absent when the row carries no flag.",
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "interventions": {
           "$ref": "#/$defs/Reply_Capped_Text",
           "description": "Source intervention names."
         },
+        "matched_arms": {
+          "description": "Registry arms linked to the intervention selected with --arms-for.",
+          "items": {
+            "$ref": "#/$defs/Reply_TrialArm"
+          },
+          "type": "array"
+        },
         "nct_id": {
           "$ref": "#/$defs/Reply_NctId",
           "description": "Exact registry identity."
+        },
+        "official_title": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source official protocol title, when registered."
         },
         "phases": {
           "description": "Source phases; absent phases remain absent.",
@@ -1764,6 +2176,46 @@
             "$ref": "#/$defs/Reply_TrialPhase"
           },
           "type": "array"
+        },
+        "primary_completion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source primary completion date with its qualifier, when present."
+        },
+        "primary_purpose": {
+          "description": "Registry study purpose, when --arms-for is requested and the source provides it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sponsor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Lead sponsor as registered, absent when the row carries none."
+        },
+        "start": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source start date with its actual or estimated qualifier, when present."
         },
         "status": {
           "anyOf": [
@@ -1802,13 +2254,17 @@
           "$ref": "#/$defs/Reply_Text",
           "description": "Publisher's canonical record URL.",
           "format": "uri"
+        },
+        "why_stopped": {
+          "description": "Registry reason the trial stopped early, absent when the registry gives none.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
-        "nct_id",
-        "conditions",
-        "interventions",
-        "url"
+        "nct_id"
       ],
       "type": "object"
     },
@@ -1842,11 +2298,23 @@
           "description": "Unresolved gene identity, without a registry request."
         },
         "items": {
+          "default": [],
           "description": "Native study headers in registry order.",
           "items": {
             "$ref": "#/$defs/Reply_TrialHeader"
           },
           "type": "array"
+        },
+        "site_counts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialSiteCounts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "With --site-count, in place of rows: facilities in the most matched trials."
         },
         "source_updated": {
           "anyOf": [
@@ -1927,22 +2395,30 @@
     "Reply_TrialSearch": {
       "description": "Search ClinicalTrials.gov or keyed NCI with native counts. NCI --facility matches exact organization names; a listed site is not necessarily enrolling.",
       "properties": {
+        "acronym": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Acronym.\nClinicalTrials.gov only: search the registry acronym field."
+        },
         "age": {
           "description": "Age in years.\nClinicalTrials.gov only; unstated source bounds count as no limit.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
         },
+        "arms_for": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Arms.\nClinicalTrials.gov only. Exact intervention name or alias, ignoring case."
+        },
         "biomarker_code": {
           "$ref": "#/$defs/Reply_NcitId",
-          "description": "NCI NCIt code.\nExact NCIt biomarker concept listed by NCI in trial criteria; NCI source only. This listing does not establish biomarker positivity or patient eligibility."
+          "description": "NCIt code.\nNCI only: exact biomarker in trial criteria such as C96022 (CD274 Gene, PD-L1). Does not establish positivity or eligibility."
         },
         "biomarker_use": {
           "$ref": "#/$defs/Reply_NciBiomarkerUse",
           "description": "NCI criterion.\nFilter by NCI's native inclusion or exclusion criterion. Check each result's biomarker entry and reported problems."
         },
         "condition": {
-          "description": "Disease; NCI needs NCIt.\nConditions joined with OR. NCI needs NCIt codes such as C3224; use --condition-id for MONDO or DOID identifiers.",
+          "description": "Disease; NCI needs NCIt.\nConditions joined with OR. NCI needs NCIt codes such as C3224 (melanoma); use --condition-id for MONDO or DOID identifiers.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -1951,7 +2427,7 @@
         },
         "condition_id": {
           "$ref": "#/$defs/Reply_Curie",
-          "description": "MONDO/DOID/NCIT:C.\nExact MONDO or DOID CURIE resolved by MyDisease; NCI also accepts explicit NCIT:C codes."
+          "description": "Condition ID.\nMyDisease resolves exact MONDO or DOID CURIEs. NCI also takes codes such as NCIT:C3224 (melanoma)."
         },
         "count_only": {
           "description": "Total.\nSource total only; no returned study rows.",
@@ -2195,18 +2671,18 @@
         },
         "criteria": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Criteria text.\nClinicalTrials.gov only: search exact registry eligibility text for discovery; no eligibility judgment."
+          "description": "Criteria text.\nClinicalTrials.gov only: search registry eligibility text with other variant spellings; no eligibility judgment."
         },
         "distance": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Radius, mi or km.\nClinicalTrials.gov only: source distance with explicit mi or km units."
+          "description": "Radius.\nClinicalTrials.gov only: supply units (mi or km)."
         },
         "exact_condition": {
-          "description": "Exact condition.\nAsk ClinicalTrials.gov to restrict matching to the registered condition phrase; its support is partial.",
+          "description": "Exact condition.\nClinicalTrials.gov matches registered condition phrases case-sensitively. Support is partial.",
           "type": "boolean"
         },
         "exact_term": {
-          "description": "Search typed treatment terms without resolving their other names.",
+          "description": "Exact terms.\nSearch typed drug names and variant text as written, without other names or spellings.",
           "type": "boolean"
         },
         "facility": {
@@ -2218,15 +2694,15 @@
           "description": "Gene symbol/ID.\nClinicalTrials.gov only: resolve one checked gene for registry text discovery; no eligibility judgment."
         },
         "has_results": {
-          "description": "Posted results.\nClinicalTrials.gov only: require posted source results.",
+          "description": "Posted results.\nClinicalTrials.gov only: require posted source results. Each row carries has_results.",
           "type": "boolean"
         },
         "id": {
           "$ref": "#/$defs/Reply_NctId",
-          "description": "NCT identifier.\nClinicalTrials.gov only: exact NCT identity in a conjunction with other filters."
+          "description": "NCT ID.\nClinicalTrials.gov only: exact ID, combined with other filters."
         },
         "intervention": {
-          "description": "Treatment terms; OR.\nIntervention alternatives joined with OR; supported by ClinicalTrials.gov.",
+          "description": "Intervention.\nClinicalTrials.gov only: repeat to join alternatives with OR.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -2243,7 +2719,7 @@
         },
         "lat": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Latitude degrees.\nClinicalTrials.gov only: radius center latitude in degrees."
+          "description": "Latitude.\nClinicalTrials.gov only: radius center latitude in degrees."
         },
         "limit": {
           "default": 10,
@@ -2255,31 +2731,39 @@
         },
         "lon": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Longitude degrees.\nClinicalTrials.gov only: radius center longitude in degrees."
+          "description": "Longitude.\nClinicalTrials.gov only: radius center longitude in degrees."
         },
         "next_page": {
           "$ref": "#/$defs/Reply_Text",
           "description": "Page token.\nClinicalTrials.gov: follow the returned token, selectors and offset unchanged; unbound tokens need a fresh first page."
         },
+        "official_title": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Official title text.\nClinicalTrials.gov only: search the registry official title field."
+        },
         "offset": {
           "default": 0,
-          "description": "Page offset.\nZero-based offset of the first row in this continuation page.",
+          "description": "Rows to skip.\nZero-based first row. ClinicalTrials.gov reaches at most 5000 by offset, reading the live registry each time; --next-page goes deeper and keeps pages consistent.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
         },
         "phase": {
           "$ref": "#/$defs/Reply_TrialPhaseFilter",
-          "description": "Native phase.\nExact source phase. ClinicalTrials.gov: 1, 2, 3, 4, early-1, not-applicable, 1/2, 2/3. NCI: NA, 0, I, I_II, II, II_III, III, IV."
+          "description": "Native phase.\nClinicalTrials.gov: 1–4, early-1, not-applicable, 1/2, 2/3 or PHASE3-style labels. 1–3 include combined phases. NCI: NA, 0, I, I_II, II, II_III, III, IV."
         },
         "query": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Trial text.\nGeneral registry discovery text.",
+          "description": "Trial text.\nClinicalTrials.gov general text. Total counts its matches. Use --acronym or --official-title to search those fields.",
           "x-positional": 0
         },
         "sex": {
           "$ref": "#/$defs/Reply_TrialSex",
-          "description": "ClinicalTrials.gov only: registry sex facet."
+          "description": "Sex.\nClinicalTrials.gov only: registry sex facet."
+        },
+        "site_count": {
+          "description": "Site count.\nClinicalTrials.gov only: instead of rows, the --limit facilities in the most matched trials, read over every page; names counted as registered, never merged.",
+          "type": "boolean"
         },
         "source": {
           "$ref": "#/$defs/Reply_TrialSource",
@@ -2287,7 +2771,11 @@
         },
         "sponsor": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Sponsor.\nClinicalTrials.gov only: sponsor name; broadens after zero exact matches. Use --sponsor-type for the funding category."
+          "description": "Sponsor.\nClinicalTrials.gov only. Lead name by default. Zero hits broaden. Rare lead matches may suggest a spelling."
+        },
+        "sponsor_role": {
+          "$ref": "#/$defs/Reply_SponsorRole",
+          "description": "Sponsor role.\nClinicalTrials.gov only: lead (default) or any, which adds collaborators; needs --sponsor."
         },
         "sponsor_type": {
           "$ref": "#/$defs/Reply_SponsorType",
@@ -2311,7 +2799,11 @@
         },
         "variant": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Variant text.\nClinicalTrials.gov only: literal variant text for registry discovery; no eligibility judgment."
+          "description": "Variant text.\nClinicalTrials.gov only: general text or criteria, with other spellings, and the codon with --gene; no eligibility judgment."
+        },
+        "why_stopped": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Stop words.\nClinicalTrials.gov only: keep trials whose registry stop reason contains every word. Each row carries why_stopped."
         }
       },
       "type": "object"
@@ -2324,6 +2816,77 @@
         "MALE"
       ],
       "type": "string"
+    },
+    "Reply_TrialSiteCount": {
+      "description": "One registered facility and the number of trials read that list it.",
+      "properties": {
+        "city": {
+          "description": "Site city as registered.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "country": {
+          "description": "Site country as registered.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "facility": {
+          "description": "Facility name as registered.",
+          "type": "string"
+        },
+        "trials": {
+          "description": "Trials read that list this site.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "facility",
+        "trials"
+      ],
+      "type": "object"
+    },
+    "Reply_TrialSiteCounts": {
+      "description": "Facilities counted across the matched trials read, each name exactly as the registry\nwrites it with its city and country; different spellings of one facility stay apart.",
+      "properties": {
+        "facilities": {
+          "description": "Facilities by number of trials, most first, then by name.",
+          "items": {
+            "$ref": "#/$defs/Reply_TrialSiteCount"
+          },
+          "type": "array"
+        },
+        "facilities_total": {
+          "description": "Distinct facility, city and country rows among the trials read.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "trials_matched": {
+          "description": "Registry total of matched trials.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "trials_read": {
+          "description": "Number of trial records read across the returned registry pages.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trials_matched",
+        "trials_read",
+        "facilities_total",
+        "facilities"
+      ],
+      "type": "object"
     },
     "Reply_TrialSource": {
       "description": "Independent trial providers; results are never folded or used as fallbacks.",
@@ -2433,12 +2996,63 @@
         "per-record"
       ],
       "type": "string"
+    },
+    "Reply_WithdrawnGene": {
+      "description": "One withdrawn HGNC record and its source-stated successors.",
+      "properties": {
+        "hgnc_id": {
+          "$ref": "#/$defs/Reply_HgncId",
+          "description": "Original HGNC identifier."
+        },
+        "hgnc_status": {
+          "$ref": "#/$defs/Reply_HgncStatus",
+          "description": "Stated HGNC withdrawn-file status."
+        },
+        "merged_into": {
+          "description": "All stated merge destinations.",
+          "items": {
+            "$ref": "#/$defs/Reply_HgncId"
+          },
+          "type": "array"
+        },
+        "symbol": {
+          "$ref": "#/$defs/Reply_GeneSymbol",
+          "description": "Original symbol."
+        }
+      },
+      "required": [
+        "hgnc_id",
+        "symbol",
+        "hgnc_status"
+      ],
+      "type": "object"
     }
   },
-  "$id": "biomcp.trial-page/14",
+  "$id": "biomcp.trial-page/18",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
+    "absent": {
+      "description": "IDs a get of several did not find while it found others; each item says so too.",
+      "items": {
+        "$ref": "#/$defs/Reply_Text"
+      },
+      "type": "array"
+    },
+    "fields": {
+      "description": "The row fields the caller chose with `--fields`, as given; absent without them.\nEach row keeps those, its required keys and identifiers; other keys are left out.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "incomplete": {
+      "description": "What a `partial` reply is missing; present only on `partial` replies.",
+      "items": {
+        "$ref": "#/$defs/Reply_Incomplete"
+      },
+      "type": "array"
+    },
     "local_error": {
       "anyOf": [
         {
@@ -2448,7 +3062,7 @@
           "type": "null"
         }
       ],
-      "description": "Bounded local cache failure, independent of provider outcomes."
+      "description": "Bounded local cache or recording failure, independent of provider outcomes."
     },
     "next": {
       "description": "Available next commands.",
@@ -2466,7 +3080,7 @@
           "type": "null"
         }
       ],
-      "description": "Search page metadata."
+      "description": "Page bounds and total. A row page with no rows includes an empty array for its primary collection."
     },
     "problems": {
       "description": "Rejected source fields.",
@@ -2491,7 +3105,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.trial-page/14",
+      "const": "biomcp.trial-page/18",
       "type": "string"
     },
     "sources": {

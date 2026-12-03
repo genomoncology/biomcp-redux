@@ -1,14 +1,19 @@
 //! Stored GTR test/version and relation reports under one atomic snapshot.
 mod bundle;
+mod laboratory;
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = bundle::SCHEDULED;
 mod get;
+mod kept;
 mod map;
+mod name;
 mod raw;
 mod search;
+mod xml;
 use biomcp_fetch::{KeyUse, SourceSpec, Terms};
 use biomcp_types::{Source, Use};
 pub(crate) use bundle::state as bundle_state;
 pub use bundle::sync;
-pub use get::{Record, get};
+pub use get::{Accession, Record, get, get_accession};
 pub use search::{Search, search};
 use std::time::Duration;
 /// One publisher declaration for health, outcomes and admission before any I/O.
@@ -25,6 +30,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     quota: &crate::quotas::GTR,
     key: KeyUse::None,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 
 fn revision(

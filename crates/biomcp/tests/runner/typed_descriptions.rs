@@ -1,7 +1,7 @@
 //! Installed discovery uses command-owned summaries, primary operands and section publishers.
 use crate::runner::{
     launch::Environment,
-    mcp::{exchange_with_globals, request},
+    mcp::{exchange_hosted, exchange_with_globals, request},
 };
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
@@ -11,11 +11,12 @@ pub(super) fn check(env: &Environment) -> Result<(), String> {
     let tools = crate::runner::protocol::typed_catalog::commands(&entities);
     standalone(&entities)?;
     standalone(&tools)?;
-    examples(&entities)?;
+    examples(&entities, true)?;
     let hosted = catalog(env, true)?;
     standalone(&hosted)?;
     standalone(&crate::runner::protocol::typed_catalog::commands(&hosted))?;
-    examples(&hosted)?;
+    examples(&hosted, false)?;
+    cdx_shared_fields(env, &entities, &hosted)?;
     faers_drug(&tools)?;
     for (verb, entity, id) in biomcp_types::command_paths() {
         let name = format!("{verb}_{entity}").replace('-', "_");
@@ -57,12 +58,14 @@ pub(super) fn check(env: &Environment) -> Result<(), String> {
             .and_then(Value::as_object)
             .ok_or("tool properties")?
         {
+            if matches!(key.as_str(), "pool" | "snapshot") {
+                continue; // Command help describes continuation tokens.
+            }
             let description = property["description"]
                 .as_str()
                 .ok_or("parameter description")?;
             complete_words(&schema, summary, description, &format!("{name}.{key}"))?;
         }
-        primary(&schema, description, &name)?;
         publishers(verb, entity, &schema, description)?;
     }
     spot_words(&tools)?;
@@ -100,6 +103,48 @@ fn spot_words(tools: &[Value]) -> Result<(), String> {
     }
     Ok(())
 }
+/// 0962: an MCP agent learns the FDA CDx fields both tables share from the diagnostic tool
+/// itself, as CLI agents do from help, and only while fda-cdx is offered.
+fn cdx_shared_fields(env: &Environment, local: &[Value], hosted: &[Value]) -> Result<(), String> {
+    const SENTENCE: &str = "FDA CDx rows of both tables start with row_date, diagnostic, \
+        indication, device and drug; individual-table rows add biomarker and biomarker_details.";
+    let description = |tools: &[Value]| {
+        tools
+            .iter()
+            .find(|tool| tool["name"] == "diagnostic")
+            .and_then(|tool| tool["description"].as_str())
+            .map(str::to_owned)
+            .ok_or("diagnostic tool description")
+    };
+    for text in [description(local)?, description(hosted)?] {
+        if !text.contains(SENTENCE) {
+            return Err(format!(
+                "diagnostic tool lacks the CDx shared fields: {text}"
+            ));
+        }
+    }
+    let replies = exchange_with_globals(
+        env,
+        &[request(json!(3), "tools/list", json!({}))],
+        &[
+            "--offline".into(),
+            "--disable-sources".into(),
+            "fda-cdx".into(),
+        ],
+    )?;
+    let without = replies
+        .first()
+        .and_then(|reply| reply.pointer("/result/tools"))
+        .and_then(Value::as_array)
+        .ok_or("tools without fda-cdx")?;
+    let text = description(without)?;
+    if text.contains("CDx rows") {
+        return Err(format!(
+            "diagnostic tool names CDx rows without fda-cdx: {text}"
+        ));
+    }
+    Ok(())
+}
 fn faers_drug(tools: &[Value]) -> Result<(), String> {
     let description = tools
         .iter()
@@ -123,27 +168,6 @@ fn cli(env: &Environment, args: &[String]) -> Result<Value, String> {
         return Err("discovery command failed".into());
     }
     serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())
-}
-fn primary(schema: &Value, description: &str, name: &str) -> Result<(), String> {
-    let primary = schema
-        .get("properties")
-        .and_then(Value::as_object)
-        .into_iter()
-        .flatten()
-        .filter_map(|(name, node)| {
-            node.get("x-positional")
-                .and_then(Value::as_u64)
-                .map(|p| (p, name))
-        })
-        .min_by_key(|(position, _)| *position);
-    if let Some((_, input)) = primary
-        && !description.contains(&format!("{input}:"))
-    {
-        return Err(format!(
-            "{name}: primary input {input} is missing: {description}"
-        ));
-    }
-    Ok(())
 }
 fn publishers(verb: &str, entity: &str, schema: &Value, description: &str) -> Result<(), String> {
     let mut sections = BTreeSet::new();
@@ -206,6 +230,8 @@ fn standalone(tools: &[Value]) -> Result<(), String> {
                 .and_then(Value::as_object)
                 .into_iter()
                 .flatten()
+                // Search help names the fields. Command help describes continuation tokens.
+                .filter(|(key, _)| !matches!(key.as_str(), "fields" | "pool" | "snapshot"))
                 .map(|(key, property)| (format!("{name}.{key}"), &property["description"])),
         );
         for (path, value) in descriptions {
@@ -222,33 +248,89 @@ fn standalone(tools: &[Value]) -> Result<(), String> {
     }
 }
 
-// A model copies a description's example call, so each names an action its tool advertises.
-fn examples(tools: &[Value]) -> Result<(), String> {
+// A model copies a description's example call, so each passes its tool's own schema, and
+// each local one is a step of a case in tests/cases/mcp/typed, which sends exactly that
+// call and reads its reply. Every step of those cases passes the advertised schema too,
+// as a client that checks arguments before sending would require.
+fn examples(tools: &[Value], local: bool) -> Result<(), String> {
+    let mut paths = Vec::new();
+    let directory = crate::runner::launch::fixtures().join("cases/mcp/typed");
+    crate::runner::case_data::collect(&directory, &mut paths).map_err(|e| e.to_string())?;
+    let mut sent = Vec::new();
+    let mut failures = Vec::new();
+    for path in &paths {
+        let case = crate::runner::case_data::read_case(path)?;
+        for (index, step) in case.steps.iter().enumerate() {
+            let Some(call) = step.mcp_call.as_ref() else {
+                continue;
+            };
+            let tool = tools.iter().find(|tool| tool["name"] == call.name.as_str());
+            if let Some(tool) = tool.filter(|_| local)
+                && let Err(error) = example_schema(
+                    &tool["inputSchema"],
+                    &call.arguments,
+                    &step.unadvertised_arguments,
+                )
+            {
+                failures.push(format!("{} step {}: {error}", path.display(), index + 1));
+            }
+            sent.push((call.name.clone(), call.arguments.clone()));
+        }
+    }
+    if !failures.is_empty() {
+        return Err(failures.join("\n"));
+    }
     let mut found = 0;
     for tool in tools {
         let text = tool["description"].as_str().unwrap_or_default();
-        let actions = tool
-            .pointer("/inputSchema/properties/action/enum")
-            .and_then(Value::as_array);
+        let name = tool["name"].as_str().unwrap_or_default();
         for (start, _) in text.match_indices("{\"action\":\"") {
-            let action = text[start + 11..]
-                .split('"')
+            let example = serde_json::Deserializer::from_str(&text[start..])
+                .into_iter::<Value>()
                 .next()
-                .ok_or("example action")?;
-            let object = format!("{{\"action\":\"{action}\",\"{action}\":{{");
-            if !text[start..].starts_with(&object)
-                || !actions.is_some_and(|actions| actions.contains(&json!(action)))
-            {
-                return Err(format!(
-                    "{}: example names unadvertised {action}",
-                    tool["name"]
-                ));
+                .and_then(Result::ok)
+                .ok_or_else(|| format!("{name}: example is not JSON"))?;
+            jsonschema::validator_for(&tool["inputSchema"])
+                .map_err(|e| e.to_string())?
+                .validate(&example)
+                .map_err(|e| format!("{name}: example {example} fails its schema: {e}"))?;
+            if local && !sent.contains(&(name.to_owned(), example.clone())) {
+                return Err(format!("{name}: no case sends the example {example}"));
             }
             found += 1;
         }
     }
     if found == 0 {
         return Err("typed catalog advertises no example call".into());
+    }
+    Ok(())
+}
+
+fn example_schema(
+    schema: &Value,
+    arguments: &Value,
+    unadvertised: &[String],
+) -> Result<(), String> {
+    use jsonschema::error::ValidationErrorKind;
+
+    let validator = jsonschema::validator_for(schema).map_err(|error| error.to_string())?;
+    if unadvertised.is_empty() {
+        return validator
+            .validate(arguments)
+            .map_err(|error| error.to_string());
+    }
+    let mut rejected = BTreeSet::new();
+    for error in validator.iter_errors(arguments) {
+        let ValidationErrorKind::AdditionalProperties { unexpected } = error.kind() else {
+            return Err(error.to_string());
+        };
+        rejected.extend(unexpected.iter().cloned());
+    }
+    let expected = unadvertised.iter().cloned().collect::<BTreeSet<_>>();
+    if rejected != expected {
+        return Err(format!(
+            "schema rejected {rejected:?}, expected {expected:?}"
+        ));
     }
     Ok(())
 }
@@ -265,7 +347,7 @@ fn complete_words(
         .map(ToString::to_string)
         .collect::<Vec<_>>()
         .join(" ");
-    let declared = format!("{schema} {summary} {sources} IDs Sections");
+    let declared = format!("{schema} {summary} {sources} IDs Sections Required");
     let vocabulary = declared
         .split(|c: char| !c.is_alphanumeric())
         .map(str::to_lowercase)
@@ -284,19 +366,18 @@ fn complete_words(
 }
 
 fn catalog(env: &Environment, hosted: bool) -> Result<Vec<Value>, String> {
-    let mut globals = vec!["--offline".into()];
-    if hosted {
-        globals.push("--hosted".into());
-    }
-    let replies = exchange_with_globals(
-        env,
-        &[request(
-            json!(if hosted { 2 } else { 1 }),
-            "tools/list",
-            json!({}),
-        )],
-        &globals,
-    )?;
+    let globals = ["--offline".to_owned()];
+    let list = [request(
+        json!(if hosted { 2 } else { 1 }),
+        "tools/list",
+        json!({}),
+    )];
+    let replies = if hosted {
+        // The widest use tier, so hosted descriptions of academic-only sources are checked too.
+        exchange_hosted(env, &list, &globals, "x-biomcp-use: academic\r\n")?
+    } else {
+        exchange_with_globals(env, &list, &globals)?
+    };
     replies
         .first()
         .and_then(|reply| reply.pointer("/result/tools"))

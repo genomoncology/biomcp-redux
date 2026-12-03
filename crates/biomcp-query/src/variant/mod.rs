@@ -5,6 +5,7 @@ mod alphagenome_join;
 mod alphagenome_page;
 pub(crate) mod assertions;
 mod civic;
+mod clinvar;
 mod components;
 mod conservation;
 mod continuations;
@@ -17,8 +18,10 @@ pub(crate) mod normalize;
 mod oncokb;
 mod predict;
 pub(crate) mod recurrence;
+mod scope;
 pub(crate) mod search;
 mod sections;
+mod shorthand;
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_adapters::{allele_registry, mutalyzer, myvariant, variantvalidator};
@@ -28,76 +31,105 @@ use biomcp_types::{
     VariantResolution,
 };
 /// Resolve one checked input without guessing a build, allele or preferred candidate.
-pub(crate) fn get(cx: &Ctx<'_>, query: &VariantGet) -> Outcome {
+pub(crate) fn lookup(cx: &Ctx<'_>, query: &VariantGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
-    if let Some(source) = direct::source(cx.fetch, query) {
-        let out = direct::get(cx, query, source, deadline);
-        command.finish(deadline.remaining());
-        return out;
+    let out = match query.shorthand_search() {
+        Some(search) => shorthand::get(cx, query, &search, &mut deadline),
+        None => get(cx, query, &mut deadline),
+    };
+    command.finish(deadline.remaining());
+    out
+}
+
+fn get<'a>(cx: &Ctx<'a>, query: &VariantGet, deadline: &mut biomcp_fetch::Deadline<'a>) -> Outcome {
+    if query.input().clinvar_archive_lookup() {
+        return clinvar::get(cx, query, deadline);
     }
-    let spec = source(query);
-    let population = identity::requested(query) && !cx.fetch.disabled(Source::Gnomad);
-    let found = identity::read(cx, query, deadline);
-    deadline = deadline.after_stage(found.elapsed);
-    let found_resolution = identity_resolution(&found);
-    let mut dropped = found.dropped;
-    let mut problems = found.problems;
-    let mut candidates = found.rows;
-    let mut rejection = found.rejection;
-    let mut resolution = found_resolution;
-    let population_reason = population_reason(population, resolution, found.reason);
-    let mut sources = found.sources;
-    let mut local = found.local;
+    if let Some(source) = direct::source(cx.fetch, query) {
+        return direct::get(cx, query, source, *deadline);
+    }
+    let mut found = identity::for_get(cx, query, *deadline);
+    *deadline = deadline.after_stage(found.elapsed);
+    if query.input().namespace() == VariantNamespace::ClinVar && found.rows.is_empty() {
+        return clinvar::fallback(cx, query, deadline, found);
+    }
+    let resolver = found.resolver.unwrap_or_else(|| source(query).source);
+    let mut resolution = identity_resolution(&found);
     if query.sections().is_empty()
-        && spec.source == Source::AlleleRegistry
+        && resolver == Source::AlleleRegistry
         && resolution == VariantResolution::Resolved
     {
         let (source, error) = enrich(
             cx,
-            &mut deadline,
-            &mut candidates,
-            &mut problems,
-            &mut dropped,
+            deadline,
+            &mut found.rows,
+            &mut found.problems,
+            &mut found.dropped,
         );
-        sources.push(source);
-        local = local.or(error);
+        found.sources.push(source);
+        found.local = found.local.or(error);
     }
-    if transcript_gene_mismatch(query, &candidates) {
-        candidates.clear();
+    let mut rejection = found.rejection;
+    if transcript_gene_mismatch(query, &found.rows) {
+        found.rows.clear();
         resolution = VariantResolution::Rejected;
         rejection = Text::new("transcript_gene_mismatch").ok();
     }
-    match_transcripts(query, &mut candidates);
+    found.rejection = rejection;
+    match_transcripts(query, &mut found.rows);
+    finish_get(cx, query, deadline, found, resolver, resolution)
+}
+
+fn finish_get<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    deadline: &mut biomcp_fetch::Deadline<'a>,
+    found: identity::Identity,
+    resolver: Source,
+    mut resolution: VariantResolution,
+) -> Outcome {
+    let mut candidates = found.rows;
+    let mut sources = found.sources;
+    let mut problems = found.problems;
     let page = candidate_page(query, resolution, &mut candidates);
-    let (section_sources, section_problems, section_error, incomplete) =
-        sections::apply(cx, query, &mut candidates, &mut deadline, population_reason);
+    let (section_sources, section_problems, section_error, incomplete) = sections::apply_resolved(
+        cx,
+        query,
+        &mut candidates,
+        deadline,
+        &mut resolution,
+        found.reason,
+    );
+    if let Some(refused) = civic::mismatch(query, &candidates, &section_sources, page.as_ref()) {
+        return refused;
+    }
     sources.extend(section_sources);
     problems.extend(section_problems);
-    local = local.or(section_error);
-    let mut next = next(
-        cx.fetch,
+    let local = found.local.or(section_error);
+    let next = steps(
+        cx,
         query,
         resolution,
-        &candidates,
-        page.as_ref(),
+        (&candidates, page.as_ref()),
+        found.myvariant_build,
+        &mut sources,
         &mut problems,
     );
-    next.extend(oncokb::next(query, &sources));
-    next.extend(alphagenome::next(&sources));
-    let out = crate::status::finish(
-        [overall(resolution, dropped || incomplete, &sources)],
+    crate::status::finish(
+        [overall(resolution, found.dropped || incomplete, &sources)],
         crate::status::Parts {
-            dropped,
+            dropped: found.dropped,
             body: reply(
                 query,
                 VariantCard {
                     resolution,
-                    source: spec.source,
+                    source: resolver,
                     candidates: candidates.into(),
-                    rejection,
+                    rejection: found.rejection,
                 },
                 &sources,
+                found.myvariant_build,
             ),
             page,
             sources,
@@ -105,9 +137,34 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantGet) -> Outcome {
             next,
             local,
         },
+    )
+}
+/// The reply's steps: candidate and page steps, then another build, an OncoKB key or an
+/// AlphaGenome key when the sources' outcomes call for one.
+fn steps(
+    cx: &Ctx<'_>,
+    query: &VariantGet,
+    resolution: VariantResolution,
+    (candidates, page): (&[VariantHeader], Option<&biomcp_types::PageInfo>),
+    myvariant_build: Option<biodata::Build>,
+    sources: &mut [biomcp_types::SourceOutcome],
+    problems: &mut Vec<biomcp_types::Problem>,
+) -> Vec<crate::next::Step> {
+    let mut next = next(
+        cx.fetch,
+        query,
+        resolution,
+        candidates,
+        page,
+        myvariant_build,
+        problems,
     );
-    command.finish(deadline.remaining());
-    out
+    next.extend(continuations::alternate_build(
+        cx.fetch, query, resolution, sources, problems,
+    ));
+    next.extend(oncokb::next(query, sources));
+    next.extend(alphagenome::next(sources));
+    next
 }
 fn transcript_gene_mismatch(query: &VariantGet, candidates: &[VariantHeader]) -> bool {
     let Some((reference, gene)) = query.input().reference_gene() else {
@@ -260,7 +317,10 @@ pub(crate) fn source(query: &VariantGet) -> &'static biomcp_fetch::SourceSpec {
     }
     let direct = matches!(
         query.input().namespace(),
-        VariantNamespace::Rs | VariantNamespace::ClinVar | VariantNamespace::Chromosome
+        VariantNamespace::Rs
+            | VariantNamespace::ClinVar
+            | VariantNamespace::Chromosome
+            | VariantNamespace::Protein
     );
     if direct {
         &myvariant::SPEC
@@ -385,6 +445,7 @@ mod population;
 pub(crate) mod population_detail;
 mod population_identity;
 mod population_release;
+mod population_scope;
 
 fn myvariant_identity(
     query: &VariantGet,
@@ -427,11 +488,14 @@ fn reply(
     query: &VariantGet,
     body: VariantCard,
     sources: &[biomcp_types::SourceOutcome],
+    myvariant_build: Option<biodata::Build>,
 ) -> biomcp_types::ReplyData {
     let echo = biomcp_types::VariantGetQuery::new(
         query.clone(),
         body.source,
         sources.iter().find(|v| v.source == body.source),
+        myvariant_build,
+        population_scope::dataset(sources),
     );
     body.with_query(echo)
 }

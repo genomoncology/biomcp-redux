@@ -17,6 +17,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     quota: &crate::quotas::OPENTARGETS,
     key: KeyUse::None,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 mod raw;
 use biomcp_fetch::{BadReply, Freshness, Leg, RequestError};
@@ -125,7 +126,7 @@ pub fn version(leg: &Leg<'_>) -> Vec<biomcp_types::Problem> {
         list: Vec::new(),
     };
     if let Some(date) = problems.optional("meta.dataVersion", Some(date)) {
-        leg.data_date(&date);
+        leg.registry_release(Some(&date), None);
     }
     problems.list
 }

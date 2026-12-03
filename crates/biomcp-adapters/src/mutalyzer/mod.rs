@@ -22,6 +22,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     key: KeyUse::None,
     quota: &quotas::MUTALYZER,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 const NORMALIZE: Endpoint = SPEC
     .get("/normalize")
@@ -174,6 +175,7 @@ pub fn resolve(leg: &Leg<'_>, input: &str) -> Result<Resolution, RequestError> {
         },
         transcripts: Box::default(),
         myvariant: None,
+        label: None,
         requested: None,
         sections: None,
         component_terms: Box::default(),

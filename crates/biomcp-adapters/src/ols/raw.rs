@@ -1,5 +1,5 @@
 use crate::native_text::NativeText;
-use crate::raw::Field;
+use crate::raw::{Field, OneOrMany};
 use biodata::{Curie, Text};
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
@@ -17,6 +17,7 @@ pub(super) struct SearchResponse {
 #[derive(Deserialize)]
 pub(super) struct Hit {
     pub obo_id: Option<Field<Curie>>,
+    pub short_form: Option<Field<Text>>,
     pub label: Option<Field<NativeText>>,
     pub ontology_name: String,
     pub iri: Option<Field<Text>>,
@@ -47,7 +48,7 @@ pub(super) struct Term {
     pub iri: Option<Field<Text>>,
     pub description: Option<Field<Vec<Field<NativeText>>>>,
     pub is_obsolete: Option<crate::raw::Field<bool>>,
-    pub term_replaced_by: Option<Field<Vec<Field<String>>>>,
+    pub term_replaced_by: Option<Field<OneOrMany<Field<String>>>>,
     pub annotation: Option<Field<Annotation>>,
     pub synonyms: Option<Field<Vec<Field<NativeText>>>>,
     pub obo_synonym: Option<Field<Vec<Field<Synonym>>>>,
@@ -67,6 +68,7 @@ pub(super) struct Xref {
     pub database: Field<String>,
     pub id: Field<String>,
     pub description: Option<Field<NativeText>>,
+    pub url: Option<Field<Text>>,
 }
 impl Reply for Exact {
     fn check(&self) -> Result<(), BadReply> {

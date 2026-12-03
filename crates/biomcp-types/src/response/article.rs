@@ -1,5 +1,7 @@
 mod pdf;
+mod terms;
 pub use pdf::{ArticlePdfResult, OpenAccessStatus, PdfLink, PdfSaved};
+pub use terms::license_terms;
 mod supplement;
 use crate::{ArticleHeader, ArticleSearch, ArticleSource, Doi, EuropePmcId, Pmcid, Pmid};
 use serde::{Deserialize, Serialize};
@@ -54,6 +56,21 @@ pub struct ArticleItem {
     /// iCite citing-paper count, only under citation ordering.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cited_by: Option<u64>,
+    /// Open-access flag from `open_access_source`; the two sources define open access differently. Not a licence.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub open_access: Option<bool>,
+    /// `pubmed`: in PubMed Central's open-access subset, per NCBI's filter; `europepmc`: Europe PMC's flag.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub open_access_source: Option<crate::Source>,
+    /// True on a search row whose open-access flag was not checked or could not be read.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub open_access_not_checked: bool,
+    /// License Europe PMC states for the paper, even when it is not open access.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub license: Option<biodata::License>,
+    /// True on a search row whose licence was not checked; only the Europe PMC lookup reads licences.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub license_not_checked: bool,
     /// Record-owned text was not admitted under the current use policy.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text_withheld: Option<WithheldArticleText>,
@@ -81,27 +98,39 @@ pub struct ArticleItem {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct ArticlePage {
     /// Original ordered items.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    #[serde(default)]
     pub items: Box<[ArticleItem]>,
     /// Nearby source candidates when an exact variant was not uniquely selected.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub candidates: Vec<LitVarCandidate>,
 }
 impl super::ResponseBody for ArticlePage {
-    const SCHEMA: &'static str = "biomcp.article-page/9";
+    const SCHEMA: &'static str = "biomcp.article-page/11";
     type Query = ArticleSearch;
 }
 
-/// A page of citing or referenced papers in citation order.
+biodata::wire_enum! {
+    /// How the papers of an edge pool are ordered.
+    EdgeOrder {
+        /// Most-cited papers first, by iCite `cited_by`; equal or missing counts keep iCite's order.
+        MostCitedFirst => "most-cited-first",
+        /// Semantic Scholar's own order, not sorted by BioMCP.
+        SourceOrder => "source-order",
+    }
+}
+/// A page of citing or referenced papers.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct ArticleEdgePage {
+    /// How the pool is ordered: iCite pools list the most-cited papers first by each row's `cited_by`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub order: Option<EdgeOrder>,
     /// Papers in the fixed edge pool.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    #[serde(default)]
     pub items: Box<[ArticleEdgeItem]>,
 }
 impl super::ResponseBody for ArticleEdgePage {
-    const SCHEMA: &'static str = "biomcp.article-edges/10";
+    const SCHEMA: &'static str = "biomcp.article-edges/12";
     type Query = crate::ArticleEdges;
 }
 

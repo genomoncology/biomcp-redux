@@ -39,9 +39,7 @@ impl Saved {
             })
     }
 }
-pub(super) fn search(cx: &Ctx<'_>, q: &GwasSearch) -> Outcome {
-    let command = cx.fetch.command_deadline(cx.budget);
-    let deadline = command.deadline();
+pub(super) fn search(cx: &Ctx<'_>, q: &GwasSearch, deadline: Deadline<'_>) -> Outcome {
     let mut out = crate::status::empty(biomcp_types::GwasPage::into_reply(
         biomcp_types::GwasPageQuery::Search(q.clone()),
         None,
@@ -78,7 +76,6 @@ pub(super) fn search(cx: &Ctx<'_>, q: &GwasSearch) -> Outcome {
             &mut out.problems,
         );
     }
-    command.finish(deadline.remaining());
     out
 }
 fn key(q: &GwasSearch) -> Result<Vec<u8>, RequestError> {
@@ -100,14 +97,15 @@ fn read(
     deadline: Deadline<'_>,
     out: &mut Outcome,
 ) -> Result<(), RequestError> {
-    let leg = cx.fetch.leg(&gwas::SPEC, deadline).fresh(cx.fresh);
     if cx.fetch.disabled(Source::Gwas) {
+        let leg = cx.fetch.leg(&gwas::SPEC, deadline);
         let error = biomcp_fetch::SourceError::disabled(Source::Gwas).into();
         out.sources
             .push(status::source(Source::Gwas, leg.finish(), Some(error)));
         return Err(error);
     }
-    if q.pool().is_none() && q.offset() != 0 || q.pool().is_some() && cx.fresh {
+    // An offset without a pool walks a new threshold copy to that row (1061).
+    if q.pool().is_some() && cx.fresh {
         restart(q, out, false);
         return Ok(());
     }
@@ -125,12 +123,15 @@ fn read(
         }
         None => (Saved::default(), None),
     };
-    if q.offset() as usize > saved.rows.len() {
-        restart(q, out, false);
-        return Ok(());
-    }
     let needed = q.offset().saturating_add(q.limit()) as usize;
-    if !saved.done && saved.rows.len() < needed {
+    out.sources = saved.sources.clone();
+    // One source page per call, as before; an offset given without a pool reads on until its
+    // page is full or the threshold ends, so a page short of the end is never empty (1061).
+    let walking = q.pool().is_none() && q.offset() > 0;
+    let mut read = false;
+    while !saved.done && saved.rows.len() < needed && (!read || walking) {
+        read = true;
+        let leg = cx.fetch.leg(&gwas::SPEC, deadline).fresh(cx.fresh);
         let result = gwas::search(&leg, &q.at_offset(saved.received));
         let error = result.as_ref().err().copied();
         let mut incoming = status::source(Source::Gwas, leg.finish(), error);
@@ -146,8 +147,6 @@ fn read(
         } else {
             saved.sources = vec![incoming];
         }
-        out.sources = saved.sources.clone();
-    } else {
         out.sources = saved.sources.clone();
     }
     let size = saved.rows.len() as u32;
@@ -233,10 +232,36 @@ fn render(cx: &Ctx<'_>, q: &GwasSearch, saved: Saved, pool: Option<Pool>, out: &
         .as_ref()
         .filter(|_| !saved.done || (offset as usize) < saved.rows.len())
         .map(|pool| GwasPageQuery::Search(q.in_pool(pool.info.id.clone(), offset)));
+    let qualifying_total = (saved.done && !incomplete).then_some(saved.rows.len() as u64);
+    // The source counts before BioMCP's p-value cut; once the walk ends the cut count is known.
+    let source_total = saved.total.unwrap_or(0);
+    if qualifying_total.is_none()
+        && let Some(source) = out.sources.iter_mut().find(|s| s.source == Source::Gwas)
+    {
+        source
+            .notices
+            .push(biomcp_types::SourceNotice::RequestGuidance {
+                data_date: None,
+                message: if saved.done {
+                    format!(
+                        "GWAS Catalog's count of {source_total} is before the p-value cut; some \
+                         rows could not be checked against the cut, so the count at or below it \
+                         is unknown."
+                    )
+                } else {
+                    format!(
+                        "GWAS Catalog's count of {source_total} is before the p-value cut; the \
+                         count at or below it is known when paging reaches the end."
+                    )
+                }
+                .into(),
+                retry_after_seconds: None,
+            });
+    }
     let page = PageInfo {
         offset: q.offset(),
         returned,
-        total: saved.total.unwrap_or(0),
+        total: qualifying_total.unwrap_or(source_total),
         pool: pool.map(|p| p.info),
         truncated: Some(!saved.done),
     };
@@ -244,7 +269,7 @@ fn render(cx: &Ctx<'_>, q: &GwasSearch, saved: Saved, pool: Option<Pool>, out: &
         items,
         page: page.clone(),
         continuation,
-        qualifying_total: (saved.done && !incomplete).then_some(saved.rows.len() as u64),
+        qualifying_total,
     };
     out.next = next::search(
         q,

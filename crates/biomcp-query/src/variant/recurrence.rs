@@ -5,7 +5,9 @@ use crate::{Ctx, Outcome, status};
 
 use biomcp_adapters::{cbioportal, hgnc};
 use biomcp_fetch::{Deadline, Find, KeyKind, RequestError};
-use biomcp_types::{Reason, Request, Source, StepKind, VariantRecurrence, VariantRecurrenceQuery};
+use biomcp_types::{
+    Reason, Request, Source, SourceNotice, StepKind, VariantRecurrence, VariantRecurrenceQuery,
+};
 /// Read one native page without inventing an assayed denominator or selecting an ambiguous allele.
 pub(crate) fn run(cx: &Ctx<'_>, query: &VariantRecurrenceQuery) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
@@ -54,7 +56,14 @@ fn execute(
         ));
         return Err(error);
     }
-    let identity = identity(cx, query, deadline, out)?;
+    if matching::pure_indel(query.input()) {
+        outside_scope(out);
+        return Ok(());
+    }
+    let Some(identity) = identity(cx, query, deadline, out)? else {
+        outside_scope(out);
+        return Ok(());
+    };
     let gene = gene(cx, query, deadline, out)?;
     let leg = cx.fetch.leg(&cbioportal::SPEC, deadline).fresh(cx.fresh);
     let result = cbioportal::cohort(&leg, query)
@@ -69,8 +78,16 @@ fn execute(
     let window = rows.window;
     out.include_refusals(window.refusals());
     metadata(query, &cohort, out);
-    let (count, problems) = matching::count(&identity, &window.rows, query.study());
-    out.problems.extend(problems);
+    let (count, uncomparable) = matching::count(&identity, &window.rows);
+    if uncomparable > 0 {
+        out.problems.push(matching::problem(
+            Source::Cbioportal,
+            query.study().as_str(),
+            "mutation.exact_allele",
+        ));
+    }
+    let uncomparable = uncomparable + (window.received() as usize - window.rows.len());
+    notice_uncomparable(out, uncomparable);
     let more = window.has_more();
     let mut body = empty();
     body.identity = Some(identity);
@@ -82,13 +99,12 @@ fn execute(
     body.all_pages_read = query.page() == 0 && !more;
     body.more = more;
     out.body = body.with_query(query.clone());
-    {
-        let unavailable = !(out
+    let unavailable = uncomparable > 0
+        || out
             .sources
             .iter()
-            .all(|s| s.state == biomcp_types::SourceState::Ok));
-        crate::status::item(out, true, false, unavailable);
-    };
+            .any(|s| s.state != biomcp_types::SourceState::Ok);
+    status::item(out, true, false, unavailable);
     if more && let Some(next) = query.next_page() {
         out.next.push(crate::next::Step::run(
             StepKind::Page,
@@ -99,6 +115,33 @@ fn execute(
     }
     Ok(())
 }
+
+fn notice_uncomparable(out: &mut Outcome, count: usize) {
+    if count > 0
+        && let Some(source) = out
+            .sources
+            .iter_mut()
+            .find(|s| s.source == Source::Cbioportal)
+    {
+        source.notices.push(SourceNotice::RequestGuidance {
+            data_date: None,
+            message: format!("Could not compare {count} mutation rows with the requested allele.")
+                .into(),
+            retry_after_seconds: None,
+        });
+    }
+}
+
+fn outside_scope(out: &mut Outcome) {
+    out.sources.push(super::scope::outcome(
+        Source::Cbioportal,
+        &format!(
+            "BioMCP's cBioPortal recurrence count requires {}.",
+            VariantRecurrenceQuery::INPUT_REQUIREMENT
+        ),
+    ));
+}
+
 fn metadata(query: &VariantRecurrenceQuery, cohort: &cbioportal::Cohort, out: &mut Outcome) {
     out.problems.extend(cohort.problems.iter().cloned());
     if cohort.selected_sample_count.is_none() {
@@ -115,7 +158,7 @@ fn identity(
     query: &VariantRecurrenceQuery,
     deadline: Deadline<'_>,
     out: &mut Outcome,
-) -> Result<biodata::Variant, RequestError> {
+) -> Result<Option<biodata::Variant>, RequestError> {
     let q = biomcp_types::VariantGet::new(
         query.input().clone(),
         biomcp_types::VariantResolver::Car,
@@ -133,25 +176,28 @@ fn identity(
     }
     let mut candidates = found.rows;
     let rejection = found.rejection;
-    if candidates.len() != 1
-        || rejection.is_some()
-        || !candidates
-            .first()
-            .is_some_and(|c| c.identity.representations.iter().any(matching::supported))
+    if let [candidate] = candidates.as_slice()
+        && rejection.is_none()
     {
-        out.problems
-            .push(super::identity::missing(Source::Cbioportal));
-        out.problems.push(matching::problem(
-            spec.source,
-            query.input().as_str(),
-            "identity.exact_allele",
-        ));
-        if let Some(source) = out.sources.last_mut() {
-            source.set_status(biomcp_types::SourceStatus::Failed(Some(Reason::Rejected)));
+        let forms = &candidate.identity.representations;
+        if forms.iter().any(matching::supported) {
+            return Ok(Some(candidates.remove(0).identity));
         }
-        return Err(rejected(spec.source, Reason::Rejected));
+        if forms.iter().any(matching::pure_indel_form) {
+            return Ok(None);
+        }
     }
-    Ok(candidates.remove(0).identity)
+    out.problems
+        .push(super::identity::missing(Source::Cbioportal));
+    out.problems.push(matching::problem(
+        spec.source,
+        query.input().as_str(),
+        "identity.exact_allele",
+    ));
+    if let Some(source) = out.sources.last_mut() {
+        source.set_status(biomcp_types::SourceStatus::Failed(Some(Reason::Rejected)));
+    }
+    Err(rejected(spec.source, Reason::Rejected))
 }
 fn gene(
     cx: &Ctx<'_>,

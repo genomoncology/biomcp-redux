@@ -18,19 +18,14 @@ pub(super) fn prepare(
     if control != "refused" {
         step.expect.clear();
         let count = usize::from(control == "optional");
-        if count == 0 && owner.count.ends_with("items") {
-            let (parent, field) = owner.count.rsplit_once('/').ok_or("native items pointer")?;
-            step.expect.insert(parent.into(), json!({"omits":[field]}));
-        } else {
-            step.expect.insert(
-                owner.count.into(),
-                if owner.count.ends_with("items") {
-                    json!({"count":count})
-                } else {
-                    json!(count)
-                },
-            );
-        }
+        step.expect.insert(
+            owner.count.into(),
+            if owner.count.ends_with("items") {
+                json!({"count":count})
+            } else {
+                json!(count)
+            },
+        );
         if !owner.total.is_empty() {
             step.expect.insert(
                 owner.total.into(),
@@ -64,19 +59,8 @@ pub(super) fn prepare(
         }
     }
     // Empty metadata study sections retain their successfully loaded study identity.
-    if control == "empty" && owner.feature != "study-get" {
-        if step
-            .run
-            .as_ref()
-            .is_some_and(|args| args.first().is_some_and(|arg| arg == "search"))
-        {
-            step.expect.insert("/status".into(), json!("complete"));
-        } else {
-            step.exit = 1;
-            if owner.feature == "disease-seer" {
-                step.expect.insert("/status".into(), json!("absent"));
-            }
-        }
+    if control == "empty" {
+        expect_empty(owner, &mut step);
     }
     let wire = if owner.string {
         json!(body.to_string()).to_string()
@@ -84,6 +68,72 @@ pub(super) fn prepare(
         body.to_string()
     };
     Ok((step, wire))
+}
+
+fn expect_empty(owner: &Owner, step: &mut Step) {
+    let (source, notice) = match owner.name {
+        "chembl-search" => ("chembl", None),
+        "mychem-search" => ("mychem", None),
+        "monarch-disease" => (
+            "monarch",
+            Some("Monarch includes gene associations for descendant diseases."),
+        ),
+        "monarch-phenotype" => (
+            "monarch",
+            Some("Monarch reads only direct links to this phenotype."),
+        ),
+        // Check status alongside the stub's raw short window after the call.
+        "cellosaurus-candidates" => return,
+        // Empty metadata sections retain their successfully loaded study identity.
+        _ if owner.feature == "study-get" => return,
+        _ => {
+            step.exit = 1;
+            if owner.feature == "disease-seer" {
+                step.expect.insert("/status".into(), json!("absent"));
+            }
+            return;
+        }
+    };
+    step.expect.extend([
+        ("/status".into(), json!("complete")),
+        ("/sources/0/source".into(), json!(source)),
+        ("/sources/0/state".into(), json!("ok")),
+    ]);
+    if let Some(notice) = notice {
+        step.expect.insert(
+            "/sources/0/notices/*/message".into(),
+            json!({"includes": notice}),
+        );
+    } else {
+        step.expect.insert("/sources/0/count".into(), json!(0));
+    }
+}
+
+pub(super) fn check_short_cellosaurus_page(wire: &str, result: &Value) -> Result<(), String> {
+    // The first native window ends at an empty list. There is no separate count reply.
+    let native: Value = serde_json::from_str(wire).map_err(|error| error.to_string())?;
+    if !native
+        .pointer("/Cellosaurus/cell-line-list")
+        .and_then(Value::as_array)
+        .is_some_and(Vec::is_empty)
+    {
+        return Err("Cellosaurus control must serve an empty native first window".into());
+    }
+    for (pointer, expected) in [
+        ("/status", json!("complete")),
+        ("/sources/0/source", json!("cellosaurus")),
+        ("/sources/0/state", json!("ok")),
+        ("/page/offset", json!(0)),
+        ("/page/total", json!(0)),
+        ("/result/items", json!([])),
+    ] {
+        if result.pointer(pointer) != Some(&expected) {
+            return Err(format!(
+                "empty Cellosaurus window: {pointer} expected {expected}: {result}"
+            ));
+        }
+    }
+    Ok(())
 }
 
 pub(super) fn kinds(owner: &Owner) -> &'static [&'static str] {

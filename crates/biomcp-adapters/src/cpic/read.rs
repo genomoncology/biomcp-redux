@@ -1,13 +1,10 @@
 //! Complete native CPIC rows with provider counts checked before cache admission.
 use super::SPEC;
 use crate::{mapped::Problems, pgx_sources::Native, raw::Field};
-use biodata::{
-    PgxDiplotypeResult, PgxDrugRecommendation, PgxGeneIdentity, PgxGuidelineReference, PgxPair,
-    PgxRecommendation,
-};
+use biodata::{PgxDrugRecommendation, PgxGeneIdentity, PgxGuidelineReference, PgxRecommendation};
 use biomcp_fetch::Input;
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, Reply, RequestError};
-use biomcp_types::{PgxGet, PgxSearch};
+use biomcp_types::PgxGet;
 use serde::Deserialize;
 /// One native array and its exact collection size.
 #[derive(Debug)]
@@ -31,7 +28,7 @@ impl<T: serde::de::DeserializeOwned> Reply for Rows<T> {
         Ok(())
     }
 }
-fn read<T: serde::de::DeserializeOwned + Native>(
+pub(super) fn read<T: serde::de::DeserializeOwned + Native>(
     leg: &Leg<'_>,
     path: &'static str,
     args: &[(&str, Arg<'_>)],
@@ -100,40 +97,20 @@ fn read<T: serde::de::DeserializeOwned + Native>(
         problems: problems.list,
     })
 }
-/// Search exact gene pairs, preserving native level namespaces and row order.
-pub fn search(leg: &Leg<'_>, query: &PgxSearch) -> Result<Page<PgxPair>, RequestError> {
-    let gene = format!("eq.{}", query.gene());
-    let level = query.cpic_level().map(|v| format!("eq.{}", v.as_str()));
-    let mut args = vec![
-        ("select", Arg::Text("*")),
-        ("genesymbol", Arg::Text(&gene)),
-        ("order", Arg::Text("pairid.asc")),
-        ("limit", Arg::Num(query.limit().into())),
-        ("offset", Arg::Num(query.offset().into())),
-    ];
-    if let Some(level) = &level {
-        args.push(("cpiclevel", Arg::Text(level)));
-    }
-    read::<super::raw::PgxPair>(
-        leg,
-        "/pair_view",
-        &args,
-        query.offset(),
-        query.limit(),
-        false,
-        |rows: &[PgxPair], _range| {
-            rows.iter().all(|r| {
-                &r.genesymbol == query.gene()
-                    && query
-                        .cpic_level()
-                        .is_none_or(|v| r.cpiclevel.as_deref() == Some(v.as_str()))
-            }) && ordered(rows.iter().map(|r| r.pairid.id))
-        },
-    )
-}
 /// Select only the seven reviewed native identity fields.
 pub fn card(leg: &Leg<'_>, query: &PgxGet) -> Result<Page<PgxGeneIdentity>, RequestError> {
-    let gene = format!("eq.{}", query.gene());
+    let symbol = query.gene().as_str();
+    let page = card_for_gene(leg, query, &format!("eq.{symbol}"))?;
+    if page.total == 0 {
+        return card_for_gene(leg, query, &super::case_insensitive(symbol));
+    }
+    Ok(page)
+}
+fn card_for_gene(
+    leg: &Leg<'_>,
+    query: &PgxGet,
+    gene: &str,
+) -> Result<Page<PgxGeneIdentity>, RequestError> {
     read::<super::raw::PgxGeneIdentity>(
         leg,
         super::GENE_PATH,
@@ -142,7 +119,7 @@ pub fn card(leg: &Leg<'_>, query: &PgxGet) -> Result<Page<PgxGeneIdentity>, Requ
                 "select",
                 Arg::Text("symbol,hgncid,ncbiid,ensemblid,clinpgxid,lookupmethod,version"),
             ),
-            ("symbol", Arg::Text(&gene)),
+            ("symbol", Arg::Text(gene)),
             ("limit", Arg::Num(5)),
             ("offset", Arg::Num(0)),
         ],
@@ -192,17 +169,22 @@ pub fn drug_recommendations(
         .ok_or(biomcp_fetch::InputError::Serialization)?;
     let drug = format!("eq.{id}");
     let key = format!("lookupkey->>{}", query.gene());
+    let filter = super::phenotypes::filter(query);
+    let mut args = vec![
+        ("select", Arg::Text("*")),
+        (key.as_str(), Arg::Text("not.is.null")),
+        ("drugid", Arg::Text(&drug)),
+        ("order", Arg::Text("id.asc")),
+        ("limit", Arg::Num(query.section_limit().into())),
+        ("offset", Arg::Num(query.section_offset().into())),
+    ];
+    if let Some((field, value)) = &filter {
+        args.push((field.as_str(), Arg::Text(value)));
+    }
     read::<super::raw::PgxDrugRecommendation>(
         leg,
         "/recommendation",
-        &[
-            ("select", Arg::Text("*")),
-            (&key, Arg::Text("not.is.null")),
-            ("drugid", Arg::Text(&drug)),
-            ("order", Arg::Text("id.asc")),
-            ("limit", Arg::Num(query.section_limit().into())),
-            ("offset", Arg::Num(query.section_offset().into())),
-        ],
+        &args,
         query.section_offset(),
         query.section_limit(),
         false,
@@ -212,6 +194,7 @@ pub fn drug_recommendations(
                     && r.lookupkey
                         .keys()
                         .any(|k| k.to_string() == query.gene().to_string())
+                    && super::phenotypes::matches(query, r.phenotypes.as_ref())
             }) && ordered(rows.iter().map(|r| r.id.id))
         },
     )
@@ -245,34 +228,7 @@ pub fn guidelines(
         },
     )
 }
-/// Retrieve every mapping for the unchanged expression; literal empty is success.
-pub fn diplotype(leg: &Leg<'_>, query: &PgxGet) -> Result<Page<PgxDiplotypeResult>, RequestError> {
-    let expression = query
-        .diplotype()
-        .ok_or(biomcp_fetch::InputError::Serialization)?;
-    let gene = format!("eq.{}", query.gene());
-    let value = format!("eq.{expression}");
-    read::<super::raw::PgxDiplotypeResult>(
-        leg,
-        "/diplotype",
-        &[
-            ("select", Arg::Text("*")),
-            ("genesymbol", Arg::Text(&gene)),
-            ("diplotype", Arg::Text(&value)),
-            ("limit", Arg::Num(query.section_limit().into())),
-            ("offset", Arg::Num(query.section_offset().into())),
-        ],
-        query.section_offset(),
-        query.section_limit(),
-        true,
-        |rows: &[PgxDiplotypeResult], _range| {
-            rows.iter().all(|r| {
-                &r.genesymbol == query.gene() && r.diplotype.as_ref() == expression.to_string()
-            })
-        },
-    )
-}
-fn ordered(values: impl Iterator<Item = i64>) -> bool {
+pub(super) fn ordered(values: impl Iterator<Item = i64>) -> bool {
     let mut previous = None;
     for value in values {
         if previous.is_some_and(|p| value <= p) {

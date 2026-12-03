@@ -5,15 +5,23 @@ fn cancellation_reaches_local_checkpoints_without_stopping_another_call() {
     let shared = Fetch::open(FetchConfig::default()).unwrap();
     let (call, cancellation) = shared.cancellable().unwrap();
     let (other, _) = shared.cancellable().unwrap();
-    let deadline = call.deadline(Duration::from_secs(30));
+    let deadline = call.deadline(machine_wait(Duration::from_secs(30)));
     let local = deadline.local();
-    let command = call.command_deadline(Duration::from_secs(30));
+    let command = call.command_deadline(machine_wait(Duration::from_secs(30)));
     cancellation.cancel();
     assert!(deadline.expired());
     assert!(local.expired());
     assert!(command.deadline().expired());
-    assert!(!other.deadline(Duration::from_secs(30)).expired());
-    assert!(!shared.deadline(Duration::from_secs(30)).expired());
+    assert!(
+        !other
+            .deadline(machine_wait(Duration::from_secs(30)))
+            .expired()
+    );
+    assert!(
+        !shared
+            .deadline(machine_wait(Duration::from_secs(30)))
+            .expired()
+    );
 }
 
 mod sessions {
@@ -21,7 +29,7 @@ mod sessions {
         Certificates, Destinations, Fetch, FetchConfig, Input, KeyUse, Network, Quota, Rate, Read,
         Secret, Secrets, SourceKey, SourceSpec, Terms,
     };
-    use biomcp_test_support::network_stub::Stub;
+    use biomcp_test_support::{network_stub::Stub, wait::machine_wait};
     use biomcp_types::{Source, Use};
     use std::time::Duration;
 
@@ -38,8 +46,10 @@ mod sessions {
             "",
             Certificates::from_pem(stub.certificate.as_bytes())?,
         )?;
+        let wait = machine_wait(Duration::from_secs(10));
         let shared = Fetch::open(FetchConfig {
             network,
+            source_deadlines: [(Source::PubMed, wait)].into(),
             ..Default::default()
         })?
         .with_hosted_secrets(Secrets::default());
@@ -61,11 +71,12 @@ mod sessions {
                 8,
             ),
             deadline: Duration::from_secs(10),
+            command_budget: None,
         };
         let spec = &SPEC;
         for path in ["/first", "/second"] {
             let (call, cancellation) = shared.cancellable()?;
-            let reply = call.leg(spec, call.deadline(spec.deadline)).call(
+            let reply = call.leg(spec, call.deadline(wait)).call(
                 &spec.get(path).bytes(1024),
                 Input::Params(&[]),
                 Read::bytes(),
@@ -76,7 +87,7 @@ mod sessions {
             );
             cancellation.cancel();
             let error = call
-                .leg(spec, call.deadline(spec.deadline))
+                .leg(spec, call.deadline(wait))
                 .call(
                     &spec.get("/after-cancel").bytes(1024),
                     Input::Params(&[]),

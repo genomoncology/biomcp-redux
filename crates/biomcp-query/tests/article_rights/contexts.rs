@@ -1,4 +1,5 @@
 use super::{hosted, record};
+use biomcp_test_support::wait::machine_wait;
 use std::time::Duration;
 
 #[test]
@@ -19,7 +20,7 @@ fn citation_context_rights_preserve_papers_and_explain_withheld_text() {
     let empty_fetch = hosted(empty.path());
     let empty_leg = empty_fetch.leg(
         &biomcp_adapters::semantic_scholar::SPEC,
-        empty_fetch.deadline(Duration::from_secs(20)),
+        empty_fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     let empty_result = biomcp_adapters::semantic_scholar::edges(
         &empty_leg,
@@ -39,7 +40,7 @@ fn citation_context_rights_preserve_papers_and_explain_withheld_text() {
     let fetch = hosted(input.path());
     let leg = fetch.leg(
         &biomcp_adapters::semantic_scholar::SPEC,
-        fetch.deadline(Duration::from_secs(20)),
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
     );
     let result = biomcp_adapters::semantic_scholar::edges(
         &leg,

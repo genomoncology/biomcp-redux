@@ -3,7 +3,7 @@ use crate::Ctx;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
     AssertionSource, Problem, Reason, Section, Source, SourceOutcome, VariantGet, VariantHeader,
-    VariantSection, VariantSections,
+    VariantResolution, VariantSection, VariantSections,
 };
 pub(super) type Result<T> = (
     Section<T>,
@@ -13,6 +13,62 @@ pub(super) type Result<T> = (
     bool,
 );
 type Completed<'a> = (VariantSections, Collected, Deadline<'a>);
+
+pub(super) fn apply_resolved(
+    cx: &Ctx<'_>,
+    query: &VariantGet,
+    candidates: &mut Vec<VariantHeader>,
+    deadline: &mut Deadline<'_>,
+    resolution: &mut VariantResolution,
+    reason: Option<Reason>,
+) -> (Vec<SourceOutcome>, Vec<Problem>, Option<RequestError>, bool) {
+    let population = super::identity::requested(query) && !cx.fetch.disabled(Source::Gnomad);
+    let native = population && super::population_identity::use_native_coordinate(cx.fetch, query);
+    let reason = if native && *resolution != VariantResolution::Candidates {
+        None
+    } else {
+        super::population_reason(population, *resolution, reason)
+    };
+    if !population || !candidates.is_empty() || *resolution == VariantResolution::Candidates {
+        return apply(cx, query, candidates, deadline, reason);
+    }
+    let blocked = if native {
+        None
+    } else {
+        Some(reason.unwrap_or(Reason::NoJoinId))
+    };
+    let mut collected = Collected::default();
+    let population = collected.keep(super::population::section(
+        cx,
+        query,
+        &[],
+        *deadline,
+        blocked,
+    ));
+    if *resolution != VariantResolution::Rejected {
+        *resolution = if matches!(
+            population,
+            Section::Unavailable { .. } | Section::Skipped { .. }
+        ) {
+            VariantResolution::Unavailable
+        } else {
+            VariantResolution::Unresolved
+        };
+    }
+    let mut candidate = super::direct::candidate(query, Source::Gnomad);
+    candidate.sections = Some(Box::new(VariantSections {
+        population: Some(population),
+        ..VariantSections::default()
+    }));
+    candidates.push(candidate);
+    (
+        collected.sources,
+        collected.problems,
+        collected.local,
+        collected.incomplete,
+    )
+}
+
 pub(super) fn apply<'a>(
     cx: &Ctx<'_>,
     query: &VariantGet,
@@ -20,15 +76,50 @@ pub(super) fn apply<'a>(
     deadline: &mut Deadline<'a>,
     population_reason: Option<Reason>,
 ) -> (Vec<SourceOutcome>, Vec<Problem>, Option<RequestError>, bool) {
+    apply_sections(cx, query, candidates, deadline, population_reason, false)
+}
+
+pub(super) fn apply_unresolved<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantGet,
+    candidates: &mut [VariantHeader],
+    deadline: &mut Deadline<'a>,
+) -> (Vec<SourceOutcome>, Vec<Problem>, Option<RequestError>, bool) {
+    apply_sections(cx, query, candidates, deadline, None, true)
+}
+
+fn apply_sections<'a>(
+    cx: &Ctx<'_>,
+    query: &VariantGet,
+    candidates: &mut [VariantHeader],
+    deadline: &mut Deadline<'a>,
+    population_reason: Option<Reason>,
+    archive_only: bool,
+) -> (Vec<SourceOutcome>, Vec<Problem>, Option<RequestError>, bool) {
     let mut collected = Collected::default();
     for candidate in candidates {
-        let mut sections = VariantSections::default();
+        let mut sections = candidate
+            .sections
+            .take()
+            .map(|sections| *sections)
+            .unwrap_or_default();
+        let existing_clinvar = sections.clinvar.is_some();
         let origin = *deadline;
         let candidate_ref = &*candidate;
         let jobs: Vec<Box<dyn FnOnce() -> Completed<'a> + Send + '_>> = selected(query)
+            .filter(|section| *section != VariantSection::Clinvar || !existing_clinvar)
             .map(|section| {
-                Box::new(move || read(cx, query, candidate_ref, origin, population_reason, section))
-                    as Box<dyn FnOnce() -> Completed<'a> + Send + '_>
+                Box::new(move || {
+                    read(
+                        cx,
+                        query,
+                        candidate_ref,
+                        origin,
+                        population_reason,
+                        section,
+                        archive_only,
+                    )
+                }) as Box<dyn FnOnce() -> Completed<'a> + Send + '_>
             })
             .collect();
         for (result, mut more, completed) in crate::fan_out::run(jobs) {
@@ -51,8 +142,22 @@ pub(super) fn apply<'a>(
                 *deadline = completed;
             }
         }
-        if !query.sections().is_empty() {
+        if existing_clinvar || !query.sections().is_empty() {
             candidate.sections = Some(Box::new(sections));
+        }
+    }
+    if population_reason == Some(Reason::NoJoinId) {
+        let missing = super::identity::missing(Source::Gnomad);
+        if collected.problems.contains(&missing) {
+            collected.problems.retain(|problem| problem != &missing);
+            collected.problems.push(Problem {
+                field: concat!(
+                    "input: multiple candidate alleles match this input; ",
+                    "select one exact allele to read gnomAD population data"
+                )
+                .into(),
+                ..missing
+            });
         }
     }
     (
@@ -69,13 +174,22 @@ fn read<'a>(
     mut deadline: Deadline<'a>,
     population_reason: Option<Reason>,
     section: VariantSection,
+    archive_only: bool,
 ) -> Completed<'a> {
+    // Provider continuations carry only the section whose page advanced.
+    let query = &query.for_section(section);
     let mut sections = VariantSections::default();
     let mut collected = Collected::default();
     let candidates = std::slice::from_ref(candidate);
     macro_rules! attach {
         ($field:ident, $read:expr) => {
-            sections.$field = Some(collected.keep(permitted(cx, section, || $read)))
+            sections.$field = Some(collected.keep(permitted(cx, section, || {
+                if archive_only {
+                    no_join(section)
+                } else {
+                    $read
+                }
+            })))
         };
     }
     match section {
@@ -145,6 +259,19 @@ impl Collected {
         )
     }
 }
+fn no_join<T>(section: VariantSection) -> Result<T> {
+    (
+        Section::unavailable(
+            source(section).unwrap_or(Source::MyVariant),
+            Reason::NoJoinId,
+        ),
+        Vec::new(),
+        Vec::new(),
+        None,
+        false,
+    )
+}
+
 pub(super) fn source(section: VariantSection) -> Option<Source> {
     section.direct_source()
 }
@@ -214,4 +341,19 @@ pub(super) fn selected(query: &VariantGet) -> impl Iterator<Item = VariantSectio
     .filter(|section| {
         query.sections().contains(section) || query.sections().contains(&VariantSection::All)
     })
+}
+
+/// The CIViC section of a profile input whose profile lookup failed before the section read.
+pub(super) fn failed_civic(
+    candidates: &mut [VariantHeader],
+    (source, error): (SourceOutcome, RequestError),
+) -> (Vec<SourceOutcome>, Vec<Problem>, Option<RequestError>, bool) {
+    let reason = crate::status::reason(error).unwrap_or(Reason::Unavailable);
+    for candidate in candidates {
+        candidate.sections = Some(Box::new(VariantSections {
+            civic: Some(Section::unavailable(Source::Civic, reason)),
+            ..VariantSections::default()
+        }));
+    }
+    (vec![source], Vec::new(), crate::status::local(error), false)
 }

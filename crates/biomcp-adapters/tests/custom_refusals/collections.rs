@@ -1,5 +1,6 @@
 use super::{Check, Refusal, replay::replay};
 use biomcp_adapters::{cellosaurus, complex_portal, europepmc, litvar};
+use biomcp_test_support::wait::machine_wait;
 use serde_json::{Value, json};
 use std::time::Duration;
 
@@ -14,7 +15,7 @@ fn complex_xref_refusal_preserves_participant_and_snapshot() -> Check {
         (json!([false]), Refusal::Refused),
     ] {
         let mut changed = false;
-        let (_root, fetch) = replay("protein/examples", |source, record| {
+        let (_root, fetch) = replay("protein/complex-xref-synthetic", |source, record| {
             if source == "complex-portal"
                 && let Some(value) =
                     record.pointer_mut("/exchanges/0/body/value/elements/0/interactors/0/xrefs")
@@ -26,7 +27,7 @@ fn complex_xref_refusal_preserves_participant_and_snapshot() -> Check {
         assert!(changed, "Complex Portal native participant fixture missing");
         let leg = fetch.leg(
             &complex_portal::SPEC,
-            fetch.deadline(Duration::from_secs(20)),
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
         );
         let page = complex_portal::search(&leg, &"P00533".parse()?)?;
         assert_eq!(
@@ -72,7 +73,10 @@ fn cell_line_variation_refusal_preserves_retained_parent() -> Check {
             }
         })?;
         assert!(changed, "Cellosaurus native variation fixture missing");
-        let leg = fetch.leg(&cellosaurus::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &cellosaurus::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let card = cellosaurus::complete(&leg, &"CVCL_0004".parse()?, None)?;
         assert_eq!(card.refusals, expected, "complete card lost child refusal");
         assert!(card.card.is_some());
@@ -100,7 +104,10 @@ fn european_search_refuses_record_identity_without_refusing_title() -> Check {
             }
         })?;
         assert!(changed, "Europe PMC native search fixture missing");
-        let leg = fetch.leg(&europepmc::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &europepmc::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let page = europepmc::search(&leg, "EGFR lung cancer", biomcp_types::ArticleSort::Rank)?;
         assert_eq!(page.refusals, expected, "search lost actual record refusal");
         assert_eq!(page.count, 1);
@@ -129,7 +136,10 @@ fn publication_identifier_refusals_preserve_native_count() -> Check {
             }
         })?;
         assert!(changed, "LitVar native publications fixture missing");
-        let leg = fetch.leg(&litvar::SPEC, fetch.deadline(Duration::from_secs(20)));
+        let leg = fetch.leg(
+            &litvar::SPEC,
+            fetch.deadline(machine_wait(Duration::from_secs(20))),
+        );
         let litvar::Selection::Exact(variant) = litvar::select(&leg, None, "rs121434592")?.value
         else {
             return Err("exact LitVar fixture did not select identity".into());

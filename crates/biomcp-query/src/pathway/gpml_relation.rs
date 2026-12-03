@@ -1,11 +1,12 @@
-//! A complete GPML relation is checked once and retained before any page is selected.
-use super::{relation::Saved, relation::Selection};
+//! A complete GPML relation is mapped and retained before any page is selected.
+use super::relation::{Saved, Selection};
 use crate::{Ctx, Outcome, status};
-use biodata::{PathwayId, PathwaySpecies};
-use biomcp_adapters::wikipathways;
-use biomcp_fetch::{Deadline, RequestError, SourceError};
+use biodata::{PathwayId, PathwayMember, PathwaySpecies};
+use biomcp_adapters::wikipathways::{self, Members};
+use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
-    PathwayGenes, PathwayHeader, PathwayPageInfo, PathwayTotalKind, Reason, Source,
+    PathwayGeneCount, PathwayGeneCountScope, PathwayGenes, PathwayHeader, PathwayPageInfo,
+    PathwayTotalKind, Source, SourceState,
 };
 
 pub(super) fn fetch(
@@ -13,7 +14,7 @@ pub(super) fn fetch(
     q: &Selection<'_>,
     deadline: Deadline<'_>,
     out: &mut Outcome,
-) -> Result<Saved, RequestError> {
+) -> Result<Option<Saved>, RequestError> {
     let PathwayId::Wikipathways(id) = q.id else {
         return Err(biomcp_fetch::InputError::Serialization.into());
     };
@@ -28,52 +29,102 @@ pub(super) fn fetch(
         // The stored human catalog admits the identity; its date is never a GPML revision.
         let card = wikipathways::card(&leg, id, false)?;
         if card.value.is_none() {
-            return Err(SourceError {
-                source: Source::WikiPathways,
-                reason: Reason::NotFound,
-                status: None,
-                tls_cause: None,
-                retry_after: None,
-            }
-            .into());
+            return Ok(None);
         }
         let mapped = wikipathways::members(&leg, id)?;
-        let rows = mapped.value;
-        let count = rows.items.len();
-        Ok::<_, RequestError>(Saved {
-            dropped: card.refusals == biomcp_adapters::Refusal::Refused
-                || mapped.refusals == biomcp_adapters::Refusal::Refused,
-            genes: Some(PathwayGenes {
-                header: PathwayHeader {
-                    id: q.id.clone(),
-                    name: rows.name,
-                    species: PathwaySpecies::Human,
-                    version: None,
-                    revision: Some(rows.version),
-                },
-                items: rows.items.into(),
-                page: PathwayPageInfo {
-                    offset: 0,
-                    returned: count as u32,
-                    total: count as u64,
-                    total_kind: PathwayTotalKind::DataNodes,
-                    next_offset: None,
-                    pool: None,
-                },
-                reference_occurrences: count as u64,
-                physical_entities: rows.data_nodes,
-            }),
-            events: None,
-            sources: Vec::new(),
-            problems: card.problems.into_iter().chain(mapped.problems).collect(),
-        })
+        Ok::<_, RequestError>(Some((card, mapped)))
     })();
-    out.sources.push(status::source(
-        Source::WikiPathways,
-        leg.finish(),
-        reply.as_ref().err().copied(),
-    ));
-    let mut saved = reply?;
-    saved.sources = out.sources.clone();
-    Ok(saved)
+    let (card, mapped) = match reply {
+        Ok(Some(pair)) => pair,
+        other => {
+            out.sources.push(super::scope::report(
+                Source::WikiPathways,
+                leg.finish(),
+                other.as_ref().err().copied(),
+            ));
+            return other.map(|_| None);
+        }
+    };
+    let mut rows = mapped.value;
+    let reference_occurrences = rows.items.len() as u64;
+    let mut problems: Vec<_> = card.problems.into_iter().chain(mapped.problems).collect();
+    let mut sources = out.sources.clone();
+    let mut xref_error = None;
+    let (items, unresolved) = super::gpml_membership::resolve(
+        cx,
+        std::mem::take(&mut rows.items),
+        deadline,
+        q.fresh,
+        &mut sources,
+        &mut problems,
+        || match wikipathways::gene_xrefs(&leg, id, rows.version.as_str()) {
+            Ok(xrefs) => Some(xrefs),
+            Err(error) => {
+                xref_error = Some(error);
+                None
+            }
+        },
+    );
+    sources.insert(
+        0,
+        status::source(Source::WikiPathways, leg.finish(), xref_error),
+    );
+    let unmapped = rows.unmapped + unresolved;
+    let skipped_join = sources
+        .iter()
+        .any(|source| source.source == Source::Hgnc && source.state == SourceState::Skipped);
+    Ok(Some(Saved {
+        dropped: card.refusals == biomcp_adapters::Refusal::Refused
+            || mapped.refusals == biomcp_adapters::Refusal::Refused
+            || skipped_join
+            || unmapped > 0,
+        genes: Some(gene_body(
+            q.id.clone(),
+            rows,
+            items,
+            unmapped,
+            reference_occurrences,
+        )),
+        events: None,
+        sources,
+        problems,
+    }))
+}
+
+fn gene_body(
+    id: PathwayId,
+    rows: Members,
+    items: Vec<PathwayMember>,
+    unmapped: u64,
+    reference_occurrences: u64,
+) -> PathwayGenes {
+    let total = items.len() as u64;
+    PathwayGenes {
+        header: PathwayHeader {
+            id,
+            name: rows.name,
+            species: PathwaySpecies::Human,
+            version: None,
+            revision: Some(rows.version),
+        },
+        release: None,
+        gene_count: Some(PathwayGeneCount {
+            scope: PathwayGeneCountScope::HgncGeneProducts,
+            distinct: total,
+            unmapped,
+        }),
+        total,
+        items: items.into(),
+        page: PathwayPageInfo {
+            offset: 0,
+            returned: total as u32,
+            total,
+            total_kind: PathwayTotalKind::Observed,
+            next_offset: None,
+            pool: None,
+        },
+        left_out: None,
+        reference_occurrences,
+        physical_entities: rows.data_nodes,
+    }
 }

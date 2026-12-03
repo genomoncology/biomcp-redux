@@ -32,7 +32,7 @@ impl Therapy {
             .and_then(Field::as_ref)
             .is_some_and(|names| {
                 names.iter().filter_map(Field::as_ref).any(|name| {
-                    biomcp_types::DrugNameMatch::same_name(name.as_str(), text.as_str())
+                    biomcp_types::DrugNameMatch::same_identity(name.as_str(), text.as_str())
                 })
             });
         self.header(cx).map(|mut header| {
@@ -51,9 +51,13 @@ impl Therapy {
         Some(DrugHeader {
             name_resolution: None,
             matched_name: None,
+            matched_sentence: None,
+            currency_notice: None,
             id: cx.optional("id", Some(id.to_string().parse()))?,
             source: DrugSource::Civic,
             version: None,
+            effective_date: None,
+            application_numbers: Box::default(),
             name,
             identity_level: DrugIdentityLevel::Unknown,
             r#type: cx.optional("type", Some(Text::new("Therapy"))),

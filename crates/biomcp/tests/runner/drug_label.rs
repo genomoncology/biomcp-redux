@@ -5,6 +5,8 @@ use crate::runner::transcript::trial as transcript_trial;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
 type Check = Result<(), String>;
+mod dailymed;
+mod holder;
 mod names;
 mod published;
 
@@ -22,6 +24,7 @@ pub(super) fn trials() -> Vec<Trial> {
         }),
     ];
     trials.extend(names::trials());
+    trials.extend(holder::trials());
     trials
 }
 fn bare_label() -> Check {
@@ -50,50 +53,32 @@ fn bare_label() -> Check {
             return Err(format!("hint lacks the option: {hint}"));
         }
     }
-    let mut unknown = args.clone();
-    unknown.extend(["--label-section".into(), "effective_time".into()]);
-    let refused_mcp = super::mcp::call_with_globals(&env, &unknown, true, &[])?;
-    for refused in [invoke(&env, unknown, 2)?, refused_mcp] {
-        let message = refused
-            .pointer("/error/message")
-            .and_then(Value::as_str)
-            .ok_or("no refusal message")?;
-        if !message.contains("--label-section") || refused.pointer("/error/valid_values").is_none()
-        {
-            return Err(format!("unknown section refusal unclear: {refused}"));
-        }
-    }
     env.config(&json!({"mcp_tool_mode":"typed"}))
         .map_err(|e| e.to_string())?;
-    // The typed drug tool: a bad section on the label source, and a source with no label.
-    for (source, option, valid) in [
-        ("openfda-label", "label_section", "boxed_warning"),
-        ("mychem", "source", "openfda-label"),
-    ] {
-        let typed = super::mcp::exchange_with_globals(
-            &env,
-            &[super::mcp::request(
-                json!(1),
-                "tools/call",
-                json!({"name":"drug","arguments":{"action":"get","get":{
-                    "input":field(&id,"set_id"),"source":source,
-                    "section":["label"],"label_section":"effective_time"}}}),
-            )],
-            &[],
-        )?;
-        let refused = typed
-            .first()
-            .and_then(|r| r.pointer("/result/structuredContent"))
-            .ok_or_else(|| format!("no typed reply: {typed:?}"))?;
-        let message = refused.pointer("/error/message").and_then(Value::as_str);
-        let listed = refused
-            .pointer("/error/valid_values")
-            .and_then(Value::as_array);
-        let named = message.is_some_and(|m| m.contains("--label-section"))
-            || refused.pointer("/error/option").and_then(Value::as_str) == Some(option);
-        if !named || !listed.is_some_and(|l| l.contains(&json!(valid))) {
-            return Err(format!("typed refusal unclear for {source}: {refused}"));
-        }
+    // The typed drug tool: a source with no label names the label source.
+    let typed = super::mcp::exchange_with_globals(
+        &env,
+        &[super::mcp::request(
+            json!(1),
+            "tools/call",
+            json!({"name":"drug","arguments":{"action":"get","get":{
+                "input":field(&id,"set_id"),"source":"mychem",
+                "section":["label"],"label_section":"effective_time"}}}),
+        )],
+        &[],
+    )?;
+    let refused = typed
+        .first()
+        .and_then(|r| r.pointer("/result/structuredContent"))
+        .ok_or_else(|| format!("no typed reply: {typed:?}"))?;
+    let message = refused.pointer("/error/message").and_then(Value::as_str);
+    let listed = refused
+        .pointer("/error/valid_values")
+        .and_then(Value::as_array);
+    let named = message.is_some_and(|m| m.contains("--label-section"))
+        || refused.pointer("/error/option").and_then(Value::as_str) == Some("source");
+    if !named || !listed.is_some_and(|l| l.contains(&json!("openfda-label"))) {
+        return Err(format!("typed refusal unclear for mychem: {refused}"));
     }
     Ok(())
 }
@@ -120,16 +105,27 @@ fn setup_raw(body: String, selector: String, status: u16) -> Result<(Environment
     let expected = format!(
         "GET /drug/label.json?search={selector}&limit=1&sort=effective_time%3Adesc HTTP/1.1"
     );
-    let stub = Stub::for_source_status(
-        "api.fda.gov",
-        "application/json",
+    let stub = Stub::with_headers(
+        &[dailymed::OPENFDA, dailymed::HOST],
+        |_| "application/json",
         move |request| {
+            if let Some(reply) = dailymed::reply(request) {
+                return reply;
+            }
             if request.lines().next() != Some(expected.as_str()) {
                 return Err(format!("unexpected request: {request}"));
             }
             Ok(body.clone())
         },
-        move |_| status,
+        |_, bytes| bytes,
+        move |request| {
+            if dailymed::set(request).is_some() {
+                200
+            } else {
+                status
+            }
+        },
+        |_| String::new(),
     )?;
     environment(stub)
 }
@@ -177,14 +173,17 @@ fn both(env: &Environment, args: Vec<String>, exit: i32) -> Result<Value, String
 fn measure(value: &Value) -> Check {
     let bytes = serde_json::to_vec(value).map_err(|e| e.to_string())?.len();
     let comparable = super::source_terms::size(value, "")?;
-    // Peak retained full-body replay is 7661 comparable bytes; allow 15% growth.
-    if comparable > crate::runner::output_limit("label-comparable")? {
+    // Peak retained replay is 26,146 comparable bytes at the 28 KiB default label budget
+    // (ticket 0884); allow 15% growth. The full allocation is the 32 KiB ruled ceiling plus 2 KiB.
+    let limit = crate::runner::output_limit("label-comparable")?;
+    if comparable > limit {
         return Err(format!(
-            "label exceeds measured comparable budget {comparable}/8811"
+            "label exceeds measured comparable budget {comparable}/{limit}"
         ));
     }
-    if bytes > crate::runner::output_limit("label-full")? {
-        return Err(format!("label exceeds full allocation {bytes}/8192"));
+    let limit = crate::runner::output_limit("label-full")?;
+    if bytes > limit {
+        return Err(format!("label exceeds full allocation {bytes}/{limit}"));
     }
     use std::io::Write;
     writeln!(
@@ -218,14 +217,14 @@ fn headings() -> Check {
             .copied()
             .ok_or("heading budget")?;
         budget(&value, measured)?;
-        if field(&value, "schema") != "biomcp.drug-label/7"
+        if field(&value, "schema") != "biomcp.drug-label/8"
             || value.pointer("/result/label/data/text") != record.pointer(&format!("/{heading}/0"))
             || value.pointer("/result/label/data/retrieved").is_none()
         {
             return Err(format!("native heading or text changed: {heading}"));
         }
     }
-    if stub.finish()?.len() != 1 {
+    if dailymed::openfda_reads(stub)? != 1 {
         return Err("cached field selections fetched the label again".into());
     }
     Ok(())

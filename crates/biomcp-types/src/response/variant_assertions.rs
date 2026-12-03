@@ -1,14 +1,21 @@
 use crate::{
-    Attribution, Concept, Curie, PageInfo, PartialDate, Pmid, Statement, Text, VariantAssertionsGet,
+    Attribution, Concept, Curie, PageInfo, PartialDate, Pmid, Statement, Text,
+    VariantAssertionsGet, VcvId,
 };
 use serde::{Deserialize, Serialize};
 /// One source-ordered page, with native record and classification boundaries intact.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct VariantAssertions {
+    /// Rows in the whole section, equal to `page.total`; the count to report (1026).
+    #[serde(default)]
+    pub total: u64,
     /// Source assertion rows in native order.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    #[serde(default)]
     pub assertions: Box<[VariantAssertion]>,
+    /// ClinVar record that appears only as a member of other variations.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub included_only: Option<ClinvarIncluded>,
     /// Page bounds over native rows.
     pub page: PageInfo,
     /// Typed continuation preserving source and selectors.
@@ -16,8 +23,20 @@ pub struct VariantAssertions {
     pub next: Option<VariantAssertionsGet>,
 }
 impl super::ResponseBody for VariantAssertions {
-    const SCHEMA: &'static str = "biomcp.variant-assertions/8";
+    const SCHEMA: &'static str = "biomcp.variant-assertions/9";
     type Query = VariantAssertionsGet;
+}
+/// ClinVar record with no direct submissions and the VCV records that include it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct ClinvarIncluded {
+    /// Accession of the included-only record.
+    pub record: VcvId,
+    /// Version of the included-only record.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub version: Option<Text>,
+    /// Including ClinVar accessions, with versions when supplied.
+    pub included_in: Box<[VcvId]>,
 }
 /// A native record/domain pair, never a vote or merged classification.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -27,6 +46,15 @@ pub struct VariantAssertion {
     pub kind: AssertionKind,
     /// Source classification domain.
     pub domain: AssertionDomain,
+    /// Source record ID, at this path on mapped and unmapped rows alike.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub record: Option<Text>,
+    /// This row matches the RCV or SCV accession requested by variant get.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub matched: bool,
+    /// Source submitter or panel, at this path on mapped and unmapped rows alike.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub submitter: Option<Text>,
     /// The native conclusion has no common-model statement.
     #[serde(default, skip_serializing_if = "is_false")]
     pub statement_unmapped: bool,
@@ -36,7 +64,7 @@ pub struct VariantAssertion {
     /// Native assertion whose category the common model cannot represent.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unmapped: Option<UnmappedAssertion>,
-    /// Original source detail, returned only for an explicitly selected record.
+    /// Original source detail. Compact RCV rows retain conditions the statement cannot express.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<AssertionDetail>,
 }
@@ -87,6 +115,9 @@ pub struct AssertionDetail {
     /// All source conditions; ID-only conditions stay ID-only.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     pub conditions: Box<[AssertionCondition]>,
+    /// ClinVar supplied no conditions for this RCV.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub conditions_missing: bool,
     /// Native trait relationships, kept separate from assertion conditions.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     pub condition_relationships: Box<[AssertionConditionRelationship]>,
@@ -183,6 +214,8 @@ biodata::wire_enum! {
         SomaticClinicalImpact=>"somatic_clinical_impact",
         /// Somatic oncogenicity.
         Oncogenicity=>"oncogenicity",
+        /// A ClinVar record with no classification assigned.
+        Unclassified=>"unclassified",
     }
 }
 

@@ -5,17 +5,29 @@ use biodata::{Build, Chromosome, PopulationDataType, PopulationSex, Text};
 use biomcp_adapters::gnomad;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
-    GnomadCounts, Problem, ProblemCode, Reason, Section, Source, SourceOutcome, VariantGet,
-    VariantHeader, VariantPopulation,
+    GnomadCounts, Problem, ProblemCode, Reason, Section, Source, SourceNotice, SourceOutcome,
+    VariantGet, VariantHeader, VariantPopulation,
 };
+
 /// Read only gnomAD after one unambiguous source allele has been established.
 pub(super) fn section(
     cx: &Ctx<'_>,
-    _query: &VariantGet,
+    query: &VariantGet,
     candidates: &[VariantHeader],
     deadline: Deadline<'_>,
     blocked: Option<Reason>,
 ) -> super::sections::Result<VariantPopulation> {
+    if super::population_scope::input_outside(query.input())
+        || (blocked.is_none() && super::population_scope::candidate_outside(candidates))
+    {
+        return (
+            Section::unavailable(Source::Gnomad, Reason::OutOfScope),
+            vec![super::population_scope::skipped()],
+            Vec::new(),
+            None,
+            false,
+        );
+    }
     if let Some(reason) = blocked {
         return (
             Section::unavailable(Source::Gnomad, reason),
@@ -25,7 +37,7 @@ pub(super) fn section(
             false,
         );
     }
-    let joined = super::population_identity::read(cx, candidates, deadline);
+    let joined = super::population_identity::read(cx, query, candidates, deadline);
     let Some(id) = joined.id else {
         let mut result = missing(joined.reason.unwrap_or(Reason::NoJoinId));
         result.1 = joined.sources;
@@ -45,25 +57,8 @@ pub(super) fn section(
             .transpose()
     });
     let error = result.as_ref().err().copied();
-    let source = status::source(Source::Gnomad, leg.finish(), error);
-    let value = match result {
-        Ok(Some(data)) => Section::Data {
-            source: Source::Gnomad,
-            data,
-        },
-        Ok(None) => Section::Empty {
-            source: Source::Gnomad,
-            record: Text::new(&id).ok().map(|id| biomcp_types::SourceRecord {
-                namespace: biodata::IdentifierNamespace::Unknown,
-                id,
-                url: None,
-            }),
-        },
-        Err(e) => Section::unavailable(
-            Source::Gnomad,
-            crate::status::reason(e).unwrap_or(biomcp_types::Reason::Unavailable),
-        ),
-    };
+    let mut source = status::source(Source::Gnomad, leg.finish(), error);
+    let value = source_section(result, &id, dropped, joined.unnormalized, &mut source);
     (
         value,
         joined.sources.into_iter().chain([source]).collect(),
@@ -72,6 +67,46 @@ pub(super) fn section(
         dropped,
     )
 }
+/// Apply the same source outcome to both population views.
+pub(super) fn source_section(
+    result: Result<Option<VariantPopulation>, RequestError>,
+    id: &str,
+    dropped: bool,
+    unnormalized: bool,
+    source: &mut SourceOutcome,
+) -> Section<VariantPopulation> {
+    match result {
+        Ok(Some(data)) => Section::Data {
+            source: Source::Gnomad,
+            data,
+        },
+        Ok(None) if dropped => Section::unavailable(Source::Gnomad, Reason::BadReply),
+        Ok(None) if unnormalized => Section::unavailable(Source::Gnomad, Reason::NoJoinId),
+        Ok(None) => no_record(id, source),
+        Err(e) => Section::unavailable(
+            Source::Gnomad,
+            crate::status::reason(e).unwrap_or(biomcp_types::Reason::Unavailable),
+        ),
+    }
+}
+
+/// Only the adapter's accepted variant miss reaches this state.
+fn no_record(id: &str, source: &mut SourceOutcome) -> Section<VariantPopulation> {
+    let dataset = gnomad::variant::DATASET;
+    source.notices.push(SourceNotice::RequestGuidance {
+        data_date: None,
+        message: format!(
+            "gnomAD found no variant record for {id} in {dataset}. This lookup has no measured allele frequency."
+        )
+        .into(),
+        retry_after_seconds: None,
+    });
+    Section::Empty {
+        source: Source::Gnomad,
+        record: biomcp_types::SourceRecord::asked(Some(dataset), id),
+    }
+}
+
 /// Derive an exact SNV key without a second registry request.
 pub(super) fn join(candidates: &[VariantHeader]) -> Option<String> {
     let [row] = candidates else {
@@ -120,7 +155,22 @@ pub(super) fn summary(
         .first()
         .and_then(|row| row.identity.ids.first())
         .cloned()
-        .map(biodata::VariantRef::allele);
+        .map_or_else(
+            || coordinate_subject(raw.variant_id.as_str()),
+            |id| Ok(biodata::VariantRef::allele(id)),
+        );
+    let subject = match subject {
+        Ok(subject) => Some(subject),
+        Err(_) => {
+            problems.push(Problem {
+                source: Source::Gnomad,
+                record: Some(raw.variant_id.clone()),
+                field: "subject".into(),
+                code: ProblemCode::ValueUnknown,
+            });
+            None
+        }
+    };
     let mut project = |subset: &gnomad::variant::Subset,
                        data_type,
                        va: Option<&Vec<gnomad::variant::CohortFrequency>>,
@@ -168,6 +218,25 @@ pub(super) fn summary(
         genome,
         joint: joint(raw, problems),
     })
+}
+fn coordinate_subject(id: &str) -> Result<biodata::VariantRef, RequestError> {
+    let bad_id = || biomcp_fetch::bad_reply(Source::Gnomad, None);
+    let input = id
+        .parse::<biomcp_types::VariantInput>()
+        .map_err(|_| bad_id())?;
+    let hgvs = match input.coordinate_validation(Build::GRCh38) {
+        Some(hgvs) => hgvs,
+        None => {
+            let native = input.native_hgvs();
+            let (chromosome, description) = native.split_once(':').ok_or_else(bad_id)?;
+            let chromosome = biodata::parse_chromosome(chromosome).map_err(|_| bad_id())?;
+            let accession = chromosome.accession(Build::GRCh38);
+            format!("{accession}:{description}")
+        }
+    };
+    hgvs.parse()
+        .map(biodata::VariantRef::allele_hgvs)
+        .map_err(|_| bad_id())
 }
 fn joint(raw: &gnomad::variant::Variant, problems: &[Problem]) -> Section<Box<GnomadCounts>> {
     match &raw.joint {

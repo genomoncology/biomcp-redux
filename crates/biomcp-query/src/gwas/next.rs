@@ -1,6 +1,5 @@
 //! One source-order navigation policy for an association page.
-use biomcp_types::Source;
-use biomcp_types::{GwasPageQuery, GwasSearch, Request, StepKind};
+use biomcp_types::{GwasPageQuery, GwasSearch, Request, Source, StepKind};
 type Steps = Vec<crate::next::Step>;
 pub(super) fn search(
     query: &GwasSearch,

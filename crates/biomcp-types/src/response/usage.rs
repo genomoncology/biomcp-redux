@@ -30,8 +30,8 @@ pub enum UsageError {
         /// Checked article filter.
         option: crate::ArticleFilter,
     },
-    /// A body position is invalid.
-    TextPositionError,
+    /// A body position or selector is invalid; names the option at fault.
+    TextPositionError(&'static str),
     /// ClinicalTrials.gov rejected a request carrying a registry continuation.
     TrialContinuationRejected,
     /// A retained registry continuation cannot establish its position and selectors.
@@ -50,15 +50,29 @@ pub enum UsageError {
     },
     /// Generic checked arguments and fixed grammar guidance.
     Arguments(UsageArguments),
+    /// Unknown gene-validity classification with each publisher's native vocabulary.
+    DiseaseValidityClassification {
+        /// Canonical source names and their accepted labels.
+        by_source: std::collections::BTreeMap<String, Box<[crate::Text]>>,
+    },
+    /// An unrecognized source exclusion selector.
+    SourceExclusion {
+        /// The rejected selector when it names a registered component.
+        value: Option<crate::Text>,
+        /// The registered switches and terms groups.
+        valid_values: Box<[crate::Text]>,
+    },
     /// An invalid schema identity.
     Schema,
     /// An unknown command and its grammar-owned recovery.
     UnknownCommand {
+        /// The unrecognized command word, when it is safe to name.
+        word: Option<String>,
         /// Grammar-owned help command.
         next: crate::Step,
     },
-    /// Fixed migration guidance.
-    Retired(crate::ErrorMessage),
+    /// Fixed migration guidance and the replacement call for this request, when one checks.
+    Retired(crate::ErrorMessage, Vec<crate::Step>),
     /// A transport cannot execute this command.
     McpUnavailable(crate::ErrorMessage),
     /// A hosted source key belongs in account settings.
@@ -79,6 +93,19 @@ pub enum UsageError {
         /// Native selector vocabulary.
         valid_values: Box<[crate::Text]>,
         /// Native discovery commands.
+        next: Vec<crate::Step>,
+    },
+    /// Chosen `--fields` names that a call's rows do not carry.
+    FieldsUnknown {
+        /// The source whose rows were checked, when the query fixes one.
+        source: Option<crate::Source>,
+        /// The rows' field names.
+        valid_values: Box<[crate::Text]>,
+        /// Chosen field names with no field to place them in; the next call leaves them out.
+        unplaced: Box<[crate::Text]>,
+        /// The refusal's text: `FieldsUnsaid` when `unplaced` leaves out a name it cannot repeat.
+        message: crate::ErrorMessage,
+        /// The same call with each name it can place in its field, or help.
         next: Vec<crate::Step>,
     },
     /// Checked selectors differ from the retained pool.
@@ -104,6 +131,30 @@ impl UsageError {
     /// Refuse arguments without retaining caller values.
     pub fn arguments() -> Self {
         Self::Arguments(UsageArguments::default())
+    }
+    /// Refuse a ClinicalTrials.gov offset deeper than the ID walk reaches, naming the way on.
+    pub fn offset_too_deep() -> Self {
+        let max = crate::TrialSearch::OFFSET_WALK_MAX;
+        Self::Arguments(UsageArguments {
+            argument: Some("--offset".into()),
+            message: Some(crate::ErrorMessage::TrialOffsetDeep),
+            valid_values: [format!("integer >= 0 <= {max}"), "--next-page".into()]
+                .iter()
+                .map(|value| crate::Text::new(value).ok())
+                .collect::<Option<Box<[_]>>>(),
+            next: Vec::new(),
+        })
+    }
+    /// Refuse a character offset past the end of a text of `length` characters.
+    pub fn offset_past_text(length: usize) -> Self {
+        Self::Arguments(UsageArguments {
+            argument: Some("--offset".into()),
+            message: Some(crate::ErrorMessage::OffsetPastText),
+            valid_values: crate::Text::new(&format!("integer >= 0 <= {length}"))
+                .ok()
+                .map(|bound| Box::from([bound])),
+            next: Vec::new(),
+        })
     }
     /// Name a grammar-owned argument.
     pub fn argument(argument: Box<str>) -> Self {

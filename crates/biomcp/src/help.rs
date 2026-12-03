@@ -4,9 +4,13 @@ mod argument_details;
 #[path = "../coverage.rs"]
 pub(crate) mod coverage;
 mod discovery;
-pub(crate) use discovery::relations;
+mod documentation;
+pub(crate) use documentation::{documentation, key_documentation};
+pub(crate) mod guide;
+pub(crate) use discovery::{plain, relations};
 pub(crate) const FRONT_MAP: &str = include_str!(concat!(env!("OUT_DIR"), "/front-map.txt"));
 mod schema_fields;
+pub(crate) mod source_routes;
 use schema_fields::{resolve, value_type};
 mod public_grammar;
 mod source_settings;
@@ -27,6 +31,18 @@ pub(crate) fn dispatch(root: &crate::grammar::Root, path: &[String]) -> io::Resu
             }
         }
         return Ok(help);
+    }
+    if let [verb, entity, section] = path
+        && verb == "get"
+        && let Some(help) = section_help(root, entity, section)?
+    {
+        return Ok(help);
+    }
+    if path == ["questions"] {
+        return Ok(guide::questions());
+    }
+    if path == ["examples"] {
+        return guide::examples(root);
     }
     if let [topic] = path
         && matches!(topic.as_str(), "sources" | "config")
@@ -63,14 +79,18 @@ pub(crate) fn dispatch(root: &crate::grammar::Root, path: &[String]) -> io::Resu
             .iter()
             .any(|(_, entity, _)| path.first().is_some_and(|word| word.as_str() == *entity));
     if entity {
-        for command in &mut commands {
-            command.arguments.clear();
-            command.sections.clear();
-            command.section_rule = None;
-        }
+        commands.iter_mut().for_each(without_options);
         compact(&mut commands);
+        if let Some(entity) = path.first()
+            && let Some(page) = guide::tool_page(root, entity)?
+        {
+            commands.insert(0, page);
+        }
     } else if !public_grammar::overview(root, &mut commands, path)? {
         compact(&mut commands);
+    }
+    if path != ["get", "cell-line"] {
+        fields_line(&mut commands, path);
     }
     if path.is_empty() {
         let mut map = topic("map", FRONT_MAP.into());
@@ -78,6 +98,159 @@ pub(crate) fn dispatch(root: &crate::grammar::Root, path: &[String]) -> io::Resu
         commands.insert(0, map);
     }
     Ok(Help { commands })
+}
+/// An entity page lists commands without their options, sections or option-wide lines.
+fn without_options(command: &mut HelpCommand) {
+    command.description = argument_details::without_option_lines(&command.description);
+    command.arguments.clear();
+    command.sections.clear();
+    command.section_rule = None;
+}
+/// Help on one section: its get command with that section, the options its sources take,
+/// and the examples that read it.
+fn section_help(
+    root: &crate::grammar::Root,
+    entity: &str,
+    section: &str,
+) -> io::Result<Option<Help>> {
+    let path = ["get".to_owned(), entity.to_owned()];
+    let Some(mut command) = commands(root)?.into_iter().find(|c| c.command == path) else {
+        return Ok(None);
+    };
+    if !command.sections.iter().any(|word| word.word == section) {
+        return Ok(None);
+    }
+    command.sections.retain(|word| word.word == section);
+    let schema: Value = match crate::grammar::command_paths()
+        .iter()
+        .find(|(verb, name, _)| *verb == "get" && *name == entity)
+        .and_then(|(_, _, id)| crate::schema::find(id))
+    {
+        Some(text) => serde_json::from_str(text)?,
+        None => return Ok(None),
+    };
+    let candidates = coverage::command_sources("get", entity, &schema)
+        .iter()
+        .filter_map(|name| name.parse::<biomcp_types::Source>().ok())
+        .collect::<Vec<_>>();
+    let sources = biomcp_types::command_section_sources("get", entity, section, &candidates)
+        .unwrap_or_default();
+    let names = sources.iter().map(ToString::to_string).collect::<Vec<_>>();
+    // The markets section is its own request, which takes a name and at most a source.
+    let alone = entity == "drug" && section == "markets";
+    if alone {
+        markets_arguments(&mut command.arguments);
+    }
+    if entity == "drug" && section == "label-history" {
+        command
+            .arguments
+            .retain(|argument| argument.name != "--section-limit");
+    }
+    if !sources.is_empty() {
+        command.arguments.retain(|argument| {
+            let only = only_sources(&argument.description);
+            let sections = only_sections(&argument.description);
+            (only.is_empty() || only.iter().any(|source| sources.contains(source)))
+                && (sections.is_empty() || sections.contains(&section))
+        });
+        for argument in &mut command.arguments {
+            if matches!(argument.name.as_str(), "--source" | "--sources") {
+                argument.choices.retain(|choice| names.contains(choice));
+            }
+        }
+        // The section's own sources replace the command-wide source line; the case line stays.
+        let cased = command
+            .description
+            .lines()
+            .find_map(argument_details::case_guidance);
+        command.description = format!("get {entity} {section}. Sources: {}.", names.join(", "));
+        if let Some(guidance) = cased {
+            command.description.push('\n');
+            command.description.push_str(guidance);
+        }
+        // An example that names neither the section nor its sources reads something else.
+        command.examples.retain(|example| {
+            example
+                .iter()
+                .any(|word| word == section || (!alone && names.contains(word)))
+        });
+    }
+    argument_details::approval_document_hint(&mut command, entity, section);
+    // Stable: the first recorded example that reads this section leads.
+    command
+        .examples
+        .sort_by_key(|example| !example.iter().any(|word| word == section));
+    let mut commands = vec![command];
+    compact(&mut commands);
+    if entity == "cell-line" {
+        fields_line(&mut commands, &path);
+    }
+    Ok(Some(Help { commands }))
+}
+
+/// The markets request's own arguments: a name and at most a source, which infers nothing and
+/// without a value reads every market (1081).
+fn markets_arguments(arguments: &mut Vec<HelpArgument>) {
+    arguments.retain(|argument| {
+        let field = argument.name.trim_start_matches("--").replace('-', "_");
+        crate::grammar::rewrite::MARKETS_FIELDS.contains(&field.as_str())
+    });
+    if let Some(input) = arguments
+        .iter_mut()
+        .find(|argument| argument.name == "input")
+    {
+        input.description = "Complete brand or generic name. Use get drug INPUT markets.".into();
+    }
+    for argument in arguments.iter_mut().filter(|a| a.name == "--source") {
+        let form = argument
+            .description
+            .find("Value form")
+            .unwrap_or(argument.description.len());
+        argument.description = format!(
+            "One market's source, to read only that market; omit it to read every market. {}",
+            &argument.description[form..]
+        );
+    }
+}
+
+/// Sources an option names after "Only with --source", from the schema or the source fact.
+fn only_sources(description: &str) -> Vec<biomcp_types::Source> {
+    description
+        .replace("Only with --source ", "only with --source ")
+        .split("only with --source ")
+        .skip(1)
+        .filter_map(|rest| rest.split(['.', ';']).next())
+        .flat_map(|list| list.split([',', ' ']))
+        .filter_map(|word| word.parse().ok())
+        .collect()
+}
+/// Sections an option names after "Only with section", such as the variant CIViC options.
+fn only_sections(description: &str) -> Vec<&str> {
+    description
+        .split("Only with section ")
+        .skip(1)
+        .filter_map(|rest| rest.split(['.', ';']).next())
+        .flat_map(|list| list.split([',', ' ']))
+        .filter(|word| !word.is_empty() && *word != "or")
+        .collect()
+}
+/// Search help names the row fields a caller may choose; a get with section rows says how.
+fn fields_line(commands: &mut [HelpCommand], path: &[String]) {
+    if let [verb, entity] = path
+        && let Some(command) = commands.iter_mut().find(|command| command.command == path)
+        && let Some(line) = crate::fields::help_line(
+            verb,
+            entity,
+            &command
+                .sections
+                .iter()
+                .map(|section| section.word.clone())
+                .collect::<Vec<_>>(),
+        )
+    {
+        command.description.push('\n');
+        command.description.push_str(&line);
+    }
 }
 // Large catalogs remain available through the command's complete query schema.
 const INLINE_CHOICE_LIMIT: usize = 24;
@@ -94,9 +267,11 @@ pub(crate) fn compact(commands: &mut [HelpCommand]) {
                     .iter()
                     .find(|(verb, entity, _)| command.command == [*verb, *entity])
             {
+                // Names the option, so two large lists on one page say different sentences.
                 argument.description.push_str(&format!(
-                    " {} allowed values. Full list: biomcp schema {schema}.",
-                    argument.choices.len()
+                    " {} allowed values for {}; full list: biomcp schema {schema}.",
+                    argument.choices.len(),
+                    argument.name
                 ));
                 argument.choices.clear();
             }
@@ -126,15 +301,30 @@ pub(crate) fn commands(root: &crate::grammar::Root) -> io::Result<Vec<HelpComman
         let properties = field(&schema, "properties")
             .as_object()
             .ok_or_else(|| io::Error::other("missing properties"))?;
-        let arguments = properties
+        let mut arguments = properties
             .iter()
             .flat_map(|(name, node)| arguments(name, node, &schema))
-            .collect();
-        let sections = section_words(&schema);
+            .collect::<Vec<_>>();
+        if let Some(help) = crate::grammar::batch_id_help(verb, entity)
+            && let Some(input) = arguments
+                .iter_mut()
+                .find(|argument| argument.name == "input")
+        {
+            input.description = help.into();
+        }
+        if (verb, entity) == ("get", "gene") {
+            arguments.sort_by_key(|argument| argument.position.is_none());
+        }
+        let mut sections = section_words(&schema);
+        if (verb, entity) == ("get", "variant")
+            && let Some(population) = sections.iter_mut().find(|word| word.word == "population")
+        {
+            population.description = biomcp_query::sources::gnomad_variant_scope_help();
+        }
         commands.push(HelpCommand {
             reply_schemas: crate::schema::replies(id, verb, entity),
             command: vec![verb.into(), entity.into()],
-            description: command_description(verb, entity, &schema),
+            description: discovery::command_description(verb, entity, &schema),
             arguments,
             section_rule: (!sections.is_empty()).then(|| {
                 let section = field(field(&schema, "properties"), "section");
@@ -170,17 +360,10 @@ pub(crate) fn commands(root: &crate::grammar::Root) -> io::Result<Vec<HelpComman
     }
     Ok(commands)
 }
-fn command_description(verb: &str, entity: &str, schema: &Value) -> String {
-    let sources = coverage::command_sources(verb, entity, schema)
-        .into_iter()
-        .collect::<Vec<_>>()
-        .join(", ");
-    let summary = biomcp_types::COMMANDS
-        .iter()
-        .find(|row| row.verb == verb && row.entity == entity)
-        .map_or("", |row| row.summary.trim());
-    format!("{summary} Sources: {sources}.")
-}
+/// FDA spells the two companion tables' headers differently, so readers need the shared names (0959).
+/// The typed `diagnostic` tool ends its own description with the same sentence (0962, mcp/typed/description.rs).
+pub(crate) const CDX_SHARED_FIELDS: &str = " FDA CDx rows of both tables start with row_date, diagnostic, indication, device and drug; \
+    individual-table rows add biomarker and biomarker_details.";
 
 fn extra_commands(commands: &mut Vec<HelpCommand>, examples: &BTreeMap<String, Vec<Vec<String>>>) {
     for (command, description) in [
@@ -195,13 +378,14 @@ fn extra_commands(commands: &mut Vec<HelpCommand>, examples: &BTreeMap<String, V
         ),
         (
             vec!["sync", "[hgnc|clingen|gencc]"],
-            "Synchronize a local source bundle.",
+            "Synchronize a local source bundle. Set sync_timeout_seconds in config.json to change its time limit (default 120).",
         ),
         (
             vec!["help", "[COMMAND...]"],
             "Print generated command help.",
         ),
         (vec!["key", "list"], crate::keys::LIST_HELP),
+        (vec!["key", "check", "<source>"], crate::key_check::HELP),
         (
             vec!["key", "set", "<source>", "[--replace]"],
             "Register one credential from a no-echo prompt or one standard-input line. Use --config PATH to choose the configuration file.",
@@ -214,8 +398,9 @@ fn extra_commands(commands: &mut Vec<HelpCommand>, examples: &BTreeMap<String, V
             vec!["serve"],
             "Serve MCP over stdio or --http [ADDR]. Non-loopback binds require --allow-host HOST or \
                 http.allowed_hosts; neither authenticates callers. HTTP refuses sync, store clean and --fresh. \
-                Stdio saves refuse --replace. --hosted refuses file saves, health details, sync, store clean, \
-                --fresh and key commands on every transport with a usage.mcp_unavailable error. MCP revisions: 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26. \
+                Stdio saves refuse --replace. --hosted requires --http and refuses file saves, health details, sync, store clean, \
+                --fresh and key commands with a usage.mcp_unavailable error. \
+                MCP revisions: 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05 (stdio only). \
                 --rate-share scales only keyed hosted source rates. Hosted HTTP calls have bounded work and one whole-call deadline. \
                 Send MCP-Protocol-Version on HTTP requests. Without it, initialize uses its requested legacy revision; \
                 other requests default to 2025-03-26. Unsupported headers return HTTP 400.",
@@ -269,12 +454,20 @@ fn bundle_commands(commands: &mut Vec<HelpCommand>, examples: &BTreeMap<String, 
 }
 fn arguments(name: &str, node: &Value, root: &Value) -> Vec<HelpArgument> {
     if let Some(flags) = node.get("x-cli-flags").and_then(Value::as_object) {
+        let first = flags.keys().next().cloned().unwrap_or_default();
         return flags
-            .keys()
-            .map(|flag| {
+            .iter()
+            .map(|(flag, setting)| {
                 let mut value = argument(flag, node, root);
                 value.value_type = "boolean".into();
                 value.choices.clear();
+                // Flags that set one field share its text; the first flag carries it.
+                if *flag != first {
+                    value.description = match setting.as_str() {
+                        Some(setting) => format!("Same field as --{first}; sets it to {setting}."),
+                        None => format!("Same field as --{first}."),
+                    };
+                }
                 value
             })
             .collect();

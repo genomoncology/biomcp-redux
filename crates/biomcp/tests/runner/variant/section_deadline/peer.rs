@@ -1,5 +1,6 @@
 //! One joined local peer holds two independent provider replies behind request events.
 use super::super::super::{launch, network_stub, variant_hotspots};
+use biomcp_test_support::wait::machine_wait;
 use rustls::{ServerConnection, StreamOwned};
 use serde_json::{Value, json};
 use std::{
@@ -130,10 +131,10 @@ fn accept(
     config: std::sync::Arc<rustls::ServerConfig>,
 ) -> Result<(Tls, &'static str, String), String> {
     socket
-        .set_read_timeout(Some(Duration::from_secs(30)))
+        .set_read_timeout(Some(machine_wait(Duration::from_secs(30))))
         .map_err(|e| e.to_string())?;
     socket
-        .set_write_timeout(Some(Duration::from_secs(30)))
+        .set_write_timeout(Some(machine_wait(Duration::from_secs(30))))
         .map_err(|e| e.to_string())?;
     let mut socket = socket;
     let connect = network_stub::source_request(&mut socket)?;

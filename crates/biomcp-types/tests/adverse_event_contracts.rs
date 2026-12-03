@@ -246,32 +246,7 @@ fn eight_consumer_envelopes_validate_and_identifier_pages_keep_closed_native_sco
     envelope::<AdverseEventReactions>(json!({"id":"26940567","section":"reactions"}), base.clone())
         .unwrap();
     base.as_object_mut().unwrap().remove("reactions");
-    for (name, field) in [
-        ("unii", "unii"),
-        ("rxcui", "rxcui"),
-        ("product-ndc", "product_ndc"),
-        ("package-ndc", "package_ndc"),
-        ("spl-id", "spl_id"),
-        ("spl-set-id", "spl_set_id"),
-        ("application-number", "application_number"),
-    ] {
-        let mut page = base.clone();
-        page["section"] = json!(name);
-        page[field] =
-            json!({"drug_index":18,"records":["001-02","001-02",""],"offset":0,"total":3});
-        assert_eq!(
-            roundtrip::<AdverseEventIdentifiers>(page.clone()).unwrap(),
-            page
-        );
-        envelope::<AdverseEventIdentifiers>(
-            json!({"id":"26940567","section":name,"drug_index":18}),
-            page.clone(),
-        )
-        .unwrap();
-        let known = page.clone();
-        page["arbitrary_field"] = json!([]);
-        assert_eq!(roundtrip::<AdverseEventIdentifiers>(page).unwrap(), known);
-    }
+    identifier_envelopes(&base).unwrap();
     base["header"] = json!({"id":"50952244","source":"maude"});
     base["devices"] = json!({"records":[{"index":0,"brand_name":""}],"offset":0,"total":1});
     envelope::<AdverseEventDevices>(
@@ -291,16 +266,57 @@ fn eight_consumer_envelopes_validate_and_identifier_pages_keep_closed_native_sco
     )
     .unwrap();
 }
+#[cfg(feature = "schema")]
+fn identifier_envelopes(base: &Value) -> Result<(), Box<dyn std::error::Error>> {
+    use biomcp_types::AdverseEventIdentifiers;
+    for (name, field) in [
+        ("unii", "unii"),
+        ("rxcui", "rxcui"),
+        ("product-ndc", "product_ndc"),
+        ("package-ndc", "package_ndc"),
+        ("spl-id", "spl_id"),
+        ("spl-set-id", "spl_set_id"),
+        ("application-number", "application_number"),
+    ] {
+        let mut page = base.clone();
+        let fields = page
+            .as_object_mut()
+            .ok_or("identifier page must be an object")?;
+        fields.insert("section".into(), json!(name));
+        fields.insert(
+            field.into(),
+            json!({"drug_index":18,"records":["001-02","001-02",""],"offset":0,"total":3}),
+        );
+        assert_eq!(
+            roundtrip::<AdverseEventIdentifiers>(page.clone())?,
+            page,
+            "{name} identifier page must preserve native values and their order"
+        );
+        envelope::<AdverseEventIdentifiers>(
+            json!({"id":"26940567","section":name,"drug_index":18}),
+            page.clone(),
+        )?;
+        let known = page.clone();
+        page.as_object_mut()
+            .ok_or("identifier page must be an object")?
+            .insert("arbitrary_field".into(), json!([]));
+        assert_eq!(
+            roundtrip::<AdverseEventIdentifiers>(page)?,
+            known,
+            "{name} identifier page must drop unknown fields"
+        );
+    }
+    Ok(())
+}
+
 #[test]
 fn request_boundaries_reject_missing_text_null_limits_invalid_dates_and_removed_options() {
     for value in [
         json!({}),
         json!({"text":""}),
         json!({"text":"x","limit":0}),
-        json!({"text":"x","limit":51}),
+        json!({"text":"x","limit":101}),
         json!({"text":"x","limit":null}),
-        json!({"text":"x","received_to":"2024"}),
-        json!({"text":"x","source":"maude","received_from":"2020"}),
         json!({"text":"x","source":"maude","received_from":"2020-02","received_to":"2020-01"}),
         json!({"text":"MMR","source":"vaers","received_from":"2020-01"}),
         json!({"text":"x","count":"reaction"}),
@@ -314,7 +330,7 @@ fn request_boundaries_reject_missing_text_null_limits_invalid_dates_and_removed_
         json!({"id":""}),
         json!({"id":"MAUDE:50952244","source":"maude"}),
         json!({"id":"1","section_limit":0}),
-        json!({"id":"1","section_limit":51}),
+        json!({"id":"1","section_limit":201}),
         json!({"id":"1","section_limit":null}),
         json!({"id":"1","section":"all"}),
         json!({"id":"1","section":"reporter"}),
@@ -325,7 +341,39 @@ fn request_boundaries_reject_missing_text_null_limits_invalid_dates_and_removed_
     for date in [
         json!({"text":"x","received_from":"2024-02-29"}),
         json!({"text":"x","received_to":"2024-02-29"}),
+        // 0894 made a bare year a whole-year bound for FAERS and MAUDE receipt dates.
+        json!({"text":"x","received_to":"2024"}),
+        json!({"text":"x","source":"maude","received_from":"2020"}),
     ] {
         assert!(serde_json::from_value::<AdverseEventSearch>(date).is_ok());
     }
+}
+/// Every header field belongs to some source's row list, and each listed name is a field.
+#[test]
+fn row_fields_cover_the_header() {
+    let full: biomcp_types::AdverseEventHeader = serde_json::from_value(json!({
+        "id": "1",
+        "source": "faers",
+        "version": "1",
+        "serious": "1",
+        "serious_label": "x",
+        "event_type": "x",
+        "first_received": "x"
+    }))
+    .unwrap();
+    let value = serde_json::to_value(full).unwrap();
+    let mut keys: Vec<&str> = value
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    keys.sort_unstable();
+    let mut listed: Vec<&str> = biomcp_types::AdverseEventHeader::ROW_FIELDS
+        .iter()
+        .flat_map(|(_, names)| names.iter().copied())
+        .collect();
+    listed.sort_unstable();
+    listed.dedup();
+    assert_eq!(keys, listed);
 }

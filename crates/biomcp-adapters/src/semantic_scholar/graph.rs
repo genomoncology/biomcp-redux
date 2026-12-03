@@ -1,16 +1,14 @@
 //! Bounded paper sections and native citation graph windows.
+use super::elision;
 use crate::{
     mapped::{Problems, record},
     raw::Field,
 };
-use biodata::Text;
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, PathSegment, Reply, RequestError};
 use biomcp_types::ArticleInput;
-use biomcp_types::Capped;
 use serde::Deserialize;
-mod summary;
 const PAPER: Endpoint = super::SPEC.get("/paper").fresh(Freshness::Days(1));
-pub use summary::PaperSummary;
+pub use super::summary::PaperSummary;
 /// Bind a checked article identity to the shared graph source without accepting a free URL.
 pub fn paper_endpoint(input: &ArticleInput) -> Result<Endpoint, RequestError> {
     let value = super::paper_id(input)?;
@@ -23,9 +21,9 @@ pub fn summary(leg: &Leg<'_>, input: &ArticleInput) -> Result<PaperSummary, Requ
         &paper_endpoint(input)?,
         biomcp_fetch::Input::Params(&[(
             "fields",
-            Arg::Text("tldr,citationCount,influentialCitationCount"),
+            Arg::Text("paperId,externalIds,tldr,citationCount,influentialCitationCount"),
         )]),
-        biomcp_fetch::Read::json(),
+        biomcp_fetch::Read::<PaperSummary>::json().check(&|paper| paper.check_identity(input)),
     )
     .map(|received| received.value)
 }
@@ -55,8 +53,8 @@ pub struct Edge {
     pub intents: Option<Box<[biomcp_types::CitationIntent]>>,
     /// Missing is distinct from false.
     pub is_influential: Option<bool>,
-    /// Missing is distinct from a reported empty list.
-    pub contexts: Option<Vec<String>>,
+    /// Source positions, with refused contexts kept as empty slots.
+    pub contexts: Option<Vec<Option<String>>>,
     /// Independently resolved license of the citing paper.
     pub context_license: Option<biodata::License>,
     /// Text was removed while retaining the paper and edge metadata.
@@ -92,13 +90,23 @@ impl From<RawEdge> for Edge {
                 .collect()
         });
         let is_influential = p.field("influential", raw.is_influential);
-        let contexts = p.field("contexts", raw.contexts).map(|values| {
-            values
-                .into_iter()
-                .filter_map(|v| p.field("contexts", Some(v)))
-                .collect()
-        });
         let mut refusals = crate::Refusal::None;
+        let contexts = raw
+            .contexts
+            .and_then(|values| p.member("contexts", values.value().ok_or(()), &mut refusals))
+            .map(|values| {
+                values
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, value)| {
+                        p.member(
+                            &format!("contexts.{}", index + 1),
+                            value.value().filter(|text| !text.is_empty()).ok_or(()),
+                            &mut refusals,
+                        )
+                    })
+                    .collect()
+            });
         for paper in [&raw.citing_paper, &raw.cited_paper].into_iter().flatten() {
             refusals.include(paper.refusals);
         }
@@ -120,6 +128,9 @@ struct RawEdges {
     next: Option<u32>,
     #[serde(deserialize_with = "edge_data")]
     data: Option<Vec<Field<Edge>>>,
+    /// Read only for the publisher-elision notice; any other shape is ignored.
+    #[serde(rename = "citingPaperInfo")]
+    paper: Option<serde_json::Value>,
 }
 impl Reply for RawEdges {
     fn discoveries(&self) -> Option<Vec<biomcp_fetch::Identities>> {
@@ -156,56 +167,6 @@ fn edge_data<'de, D: serde::Deserializer<'de>>(
     decoder: D,
 ) -> Result<Option<Vec<Field<Edge>>>, D::Error> {
     Option::<Vec<Field<Edge>>>::deserialize(decoder)
-}
-impl Edge {
-    /// Keep the selected direction's paper and first whole context.
-    pub fn item(
-        self,
-        references: bool,
-        problems: &mut Vec<biomcp_types::Problem>,
-    ) -> Result<biomcp_types::ArticleEdgeItem, BadReply> {
-        problems.extend(self.problems);
-        let mut item = if references {
-            self.cited_paper
-        } else {
-            self.citing_paper
-        }
-        .ok_or(BadReply)?
-        .item(problems);
-        item.intents = self.intents;
-        item.influential = self.is_influential;
-        item.context_license = self.context_license;
-        item.text_withheld = self.text_withheld.map(|notice| {
-            if notice.url.is_some() {
-                notice
-            } else {
-                crate::article_rights::withheld_item(&item)
-            }
-        });
-        item.contexts = self
-            .contexts
-            .map(|contexts| {
-                Ok(Capped {
-                    total: contexts.len() as u64,
-                    items: contexts
-                        .into_iter()
-                        .take(1)
-                        .filter_map(|text| {
-                            let mut p = Problems {
-                                source: biomcp_types::Source::SemanticScholar,
-                                record: item.pmid.and_then(record),
-                                list: Vec::new(),
-                            };
-                            let value = p.optional("contexts", Some(Text::from_source(&text)));
-                            problems.extend(p.list);
-                            value
-                        })
-                        .collect(),
-                })
-            })
-            .transpose()?;
-        Ok(item)
-    }
 }
 /// Read at most one thousand edges without sorting the provider's rows.
 pub fn edges(
@@ -244,9 +205,14 @@ pub fn edges(
             }),
         )?
         .value;
+    let withheld = references && elision::names(raw.paper.as_ref(), "references");
     let data = raw.data.ok_or(biomcp_fetch::SourceError {
         source: biomcp_types::Source::SemanticScholar,
-        reason: biomcp_types::Reason::Unavailable,
+        reason: if withheld {
+            biomcp_types::Reason::OutOfScope
+        } else {
+            biomcp_types::Reason::Unavailable
+        },
         status: Some(200),
         tls_cause: None,
         retry_after: None,

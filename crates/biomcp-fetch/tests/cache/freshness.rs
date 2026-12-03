@@ -1,5 +1,7 @@
 use super::*;
 use biomcp_fetch::{Input, Read};
+use biomcp_test_support::wait::machine_wait;
+const CACHE_WAIT: Duration = Duration::from_secs(10);
 #[path = "absence.rs"]
 mod absence;
 
@@ -68,7 +70,7 @@ fn body_and_send_failures_can_use_only_a_checked_stale_positive() {
     expire(&path);
     let report = thread::scope(|scope| {
         let worker = scope.spawn(|| {
-            let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+            let leg = fetch.leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)));
             assert!(
                 leg.call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
                     .map(|received| received.value)
@@ -85,7 +87,7 @@ fn body_and_send_failures_can_use_only_a_checked_stale_positive() {
     assert_eq!(report.failures[0].reason, Reason::BadReply);
     assert_eq!(report.failures[0].status, Some(200));
     drop(server);
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)));
     assert!(
         leg.call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| received.value)
@@ -153,7 +155,7 @@ fn per_leg_freshness_reaches_batch_children_without_leaking_to_siblings() {
     })
     .unwrap();
     let fresh = fetch
-        .leg(spec, fetch.deadline(Duration::from_secs(10)))
+        .leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)))
         .fresh(true);
     exchange(&server, 200, r#"{"answer":true,"fresh":true}"#, || {
         let results = fresh.batch(&[()], |leg, ()| {
@@ -198,7 +200,8 @@ fn concurrent_replay_legs_share_the_cache_without_spurious_local_busy_errors() {
             None,
             8,
         ))),
-        deadline: Duration::from_secs(10),
+        deadline: machine_wait(CACHE_WAIT),
+        command_budget: None,
     }));
     let endpoint = spec.get("/answer").fresh(Freshness::Hours(1));
     for index in 0..8 {
@@ -232,7 +235,7 @@ fn concurrent_replay_legs_share_the_cache_without_spurious_local_busy_errors() {
                 let start = &start;
                 let endpoint = &endpoint;
                 scope.spawn(move || {
-                    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+                    let leg = fetch.leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)));
                     start.wait();
                     leg.call(
                         endpoint,
@@ -268,7 +271,7 @@ fn mixed_cached_and_live_replies_keep_their_own_fetch_times() {
             .unwrap(),
         1
     );
-    let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+    let leg = fetch.leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)));
     let cached_ready = std::sync::Barrier::new(2);
     thread::scope(|scope| {
         let worker = scope.spawn(|| {
@@ -324,7 +327,7 @@ fn mixed_cached_and_live_replies_keep_their_own_fetch_times() {
         ..config(&path)
     })
     .unwrap();
-    let leg = offline.leg(spec, offline.deadline(Duration::from_secs(10)));
+    let leg = offline.leg(spec, offline.deadline(machine_wait(CACHE_WAIT)));
     leg.call(
         &endpoint,
         Input::Params(&[("id", Arg::Num(1))]),
@@ -349,6 +352,7 @@ fn native_search_headers_survive_record_replay_and_offline_cache() {
         key: KeyUse::None,
         quota: original.quota,
         deadline: original.deadline,
+        command_budget: None,
         terms: biomcp_fetch::Terms {
             name: "Synthetic",
             url: "https://example.test/terms",
@@ -364,7 +368,7 @@ fn native_search_headers_survive_record_replay_and_offline_cache() {
     })
     .unwrap();
     let run = |fetch: &Fetch| {
-        let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(10)));
+        let leg = fetch.leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)));
         let (reply, meta) = leg
             .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
             .map(|received| (received.value, received.meta))
@@ -496,7 +500,7 @@ fn busy_read_is_a_miss_before_the_live_deadline() {
                 // not spend the source budget waiting for the cache connection.
                 server
                     .requests
-                    .recv_timeout(Duration::from_secs(10))
+                    .recv_timeout(machine_wait(CACHE_WAIT))
                     .unwrap()
                     .ok();
                 Ok(worker)
@@ -529,7 +533,7 @@ fn negative_admission_and_json_absence_removal_keep_the_source_answer() {
         connection.execute_batch("BEGIN IMMEDIATE").unwrap();
         let (result, report) = exchange(&server, 404, r#"{"absent":true}"#, || {
             let leg = fetch
-                .leg(spec, fetch.deadline(Duration::from_secs(10)))
+                .leg(spec, fetch.deadline(machine_wait(CACHE_WAIT)))
                 .fresh(true);
             let result = if json_absence {
                 leg.call(&endpoint, Input::Params(&[]), Read::<Absence>::json())
@@ -555,33 +559,10 @@ fn negative_admission_and_json_absence_removal_keep_the_source_answer() {
 }
 
 #[test]
-fn failed_invalidation_removal_cannot_reuse_an_unchecked_stale_entry() {
-    let directory = tempfile::tempdir().unwrap();
-    let path = directory.path().join("cache.sqlite");
-    let server = Server::new();
-    let spec = spec(&server, KeyUse::None);
-    let fetch = Fetch::open(config(&path)).unwrap();
-    let endpoint = spec.get("/answer").fresh(Freshness::Hours(1));
-    exchange(&server, 200, r#"{"answer":true}"#, || {
-        get(&fetch, spec, &endpoint, &[])
-    })
-    .unwrap();
-    let connection = Connection::open(&path).unwrap();
-    connection
-        .execute(
-            "UPDATE reply SET body=?1, fresh_until=0",
-            [b"{}".as_slice()],
-        )
-        .unwrap();
-    connection.execute_batch("BEGIN IMMEDIATE").unwrap();
-    let (result, report) = exchange(&server, 400, "rejected", || {
-        let leg = fetch.leg(spec, fetch.deadline(Duration::from_secs(2)));
-        let result = leg
-            .call(&endpoint, Input::Params(&[]), Read::<Answer>::json())
-            .map(|received| received.value);
-        (result, leg.finish())
-    });
-    assert_eq!(source(result.unwrap_err()).reason, Reason::Rejected);
-    assert_eq!(report.cache_problems, [CacheError::Busy]);
-    assert!(!report.stale);
+fn unchecked_json_404_skips_a_stale_positive() {
+    absence::unchecked_json_404_cannot_fall_back_to_a_stale_positive();
+}
+#[test]
+fn json_absence_skips_a_status_only_404_entry() {
+    absence::status_only_404_entry_cannot_answer_a_json_absence_read();
 }

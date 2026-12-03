@@ -26,10 +26,14 @@ fn native_header(
     Ok(DrugHeader {
         name_resolution: None,
         matched_name: None,
+        matched_sentence: None,
+        currency_notice: None,
         id: id.parse()?,
         source: DrugSource::Opentargets,
         name: field_text(&mut p.list, p.source, p.record.clone(), "name", name),
         version: None,
+        effective_date: None,
+        application_numbers: Box::default(),
         identity_level: biodata::DrugIdentityLevel::Unknown,
         r#type: Some("drug".parse()?),
         url: Some(format!("https://platform.opentargets.org/drug/{id}").parse()?),
@@ -85,17 +89,17 @@ pub fn search_headers(raw: Search, skip: usize) -> Mapped<biomcp_types::DrugPage
         problems: p.list,
     }
 }
-/// Preserve each admitted native target while omitting rejected mechanism metadata.
+/// Preserve each target position while admitting independent optional metadata.
 pub fn targets(
     drug: &DrugIdentity,
     rows: Mechanisms,
-) -> Result<Mapped<Box<[DrugTargetRelation]>>, Error> {
+) -> Result<Mapped<Box<[Option<DrugTargetRelation>]>>, Error> {
     let mut p = problems(&drug.id.to_string());
     let mut values = Vec::new();
     let mut refusals = crate::Refusal::None;
-    for row in rows.0.rows {
-        let Some(row) = p.required_field("mechanismsOfAction", Some(row)) else {
-            refusals = crate::Refusal::Refused;
+    for row in rows.0.into_iter().flat_map(|collection| collection.rows) {
+        let Some(row) = p.member("mechanismsOfAction", row.value().ok_or(()), &mut refusals) else {
+            values.push(None);
             continue;
         };
         let mechanism = field_text(
@@ -110,12 +114,22 @@ pub fn targets(
             None => Some("mechanism".parse()?),
             value => field_text(&mut p.list, p.source, p.record.clone(), "actionType", value),
         };
-        for target in p.fields("targets", row.targets) {
-            let Some(id) = p.optional(
+        let Some(targets) = row.targets else { continue };
+        let Some(targets) = p.member("targets", targets.value().ok_or(()), &mut refusals) else {
+            values.push(None);
+            continue;
+        };
+        for target in targets {
+            let Some(target) = p.member("targets", target.value().ok_or(()), &mut refusals) else {
+                values.push(None);
+                continue;
+            };
+            let Some(id) = p.member(
                 "targets.id",
-                Some(target.id.parse::<biodata::EnsemblGeneId>()),
+                target.id.parse::<biodata::EnsemblGeneId>(),
+                &mut refusals,
             ) else {
-                refusals = crate::Refusal::Refused;
+                values.push(None);
                 continue;
             };
             let label = field_text(
@@ -141,7 +155,7 @@ pub fn targets(
                 label,
                 url: None,
             };
-            values.push(DrugTargetRelation::new(
+            values.push(Some(DrugTargetRelation::new(
                 drug.clone(),
                 gene,
                 Some(native),
@@ -149,7 +163,7 @@ pub fn targets(
                 mechanism.clone(),
                 Box::default(),
                 attribution(drug)?,
-            )?);
+            )?));
         }
     }
     Ok(Mapped {
@@ -244,7 +258,7 @@ pub struct Drug(pub(super) super::raw::Drug);
 /// Native mechanism collection retained privately until mapping.
 #[derive(Debug, serde::Deserialize)]
 #[serde(transparent)]
-pub struct Mechanisms(Rows<Mechanism>);
+pub struct Mechanisms(Option<Rows<Mechanism>>);
 /// Native indication collection retained privately until mapping.
 #[derive(Debug, serde::Deserialize)]
 #[serde(transparent)]
@@ -273,10 +287,7 @@ pub fn card(header: DrugHeader, fetched: Option<i64>) -> biomcp_types::DrugCard 
         version: None,
         updated: None,
         retrieved: crate::drug_sources::received_date(fetched),
-        available_sections: Box::new([
-            biomcp_types::DrugSection::Targets,
-            biomcp_types::DrugSection::Indications,
-        ]),
+        available_sections: biomcp_types::DrugSource::Opentargets.sections().into(),
         next: Box::default(),
     }
 }

@@ -20,11 +20,17 @@ pub struct Read<'a, T> {
     xml_media: Option<fn(&str) -> bool>,
     normalize_body: Option<BodyNormalizer>,
     filter_body: Option<&'a BodyFilter<'a>>,
+    pub(crate) cache_revision: Option<&'static str>,
     pub(crate) limit: Option<u64>,
     pub(crate) overflow_reason: biomcp_types::Reason,
     pub(crate) json_rejections: bool,
     pub(crate) json_absence: bool,
+    pub(crate) json_see_other: bool,
     octet_stream: Option<&'static str>,
+    /// A bundle-set part records its bytes under the set's limits, not the ordinary binary cap.
+    pub(crate) set_part: bool,
+    pub(crate) cache_only: bool,
+    pub(crate) part_length: Option<&'a dyn Fn(u64)>,
     parse: fn(&[u8]) -> Option<T>,
     range_check: Option<&'a RangeCheck<'a, T>>,
 }
@@ -37,6 +43,12 @@ impl<T> std::fmt::Debug for Read<'_, T> {
     }
 }
 impl<'a, T: Reply> Read<'a, T> {
+    /// Use only a checked cache entry, even when transport is enabled.
+    pub fn cache_only(mut self) -> Self {
+        self.cache_only = true;
+        self
+    }
+
     /// Remove disallowed source fields before decoding, recording or cache admission.
     /// The same policy applies to existing cached bytes without refetching them.
     pub fn filter_body(mut self, filter: &'a BodyFilter<'a>) -> Self {
@@ -51,6 +63,11 @@ impl<'a, T: Reply> Read<'a, T> {
             || Ok(Cow::Borrowed(body)),
             |filter| filter(body).map(Cow::Owned),
         )
+    }
+    /// Give a changed stored representation a fresh cache identity while keeping the wire request and replay identity.
+    pub fn cache_revision(mut self, revision: &'static str) -> Self {
+        self.cache_revision = Some(revision);
+        self
     }
     /// Check request-bound identity before cache admission and every reuse.
     pub fn check(mut self, check: &'a ReplyCheck<'a, T>) -> Self {
@@ -91,6 +108,15 @@ impl<'a, T: Reply> Read<'a, T> {
         self
     }
 
+    pub(crate) fn decodes_error_status(&self, status: u16) -> bool {
+        match status {
+            303 => self.json_see_other,
+            400 | 422 => self.json_rejections,
+            404 => self.json_absence,
+            _ => false,
+        }
+    }
+
     pub(crate) fn decode_response(
         &self,
         body: &[u8],
@@ -112,16 +138,21 @@ impl<'a, T: Reply> Read<'a, T> {
             xml_media: None,
             normalize_body: None,
             filter_body: None,
+            cache_revision: None,
             validate: None,
             check: None,
             cache_if: None,
             range_check: None,
             diagnostic_inputs: None,
             octet_stream: None,
+            set_part: false,
+            cache_only: false,
+            part_length: None,
             limit: None,
             overflow_reason: biomcp_types::Reason::TooLarge,
             json_rejections: false,
             json_absence: false,
+            json_see_other: false,
             parse: |body| serde_json::from_slice(body).ok(),
         }
     }
@@ -142,16 +173,21 @@ impl<'a, T: Reply> Read<'a, T> {
             xml_media: Some(T::accepts_media),
             normalize_body: Some(T::normalize_body),
             filter_body: None,
+            cache_revision: None,
             validate: None,
             check: None,
             cache_if: None,
             range_check: None,
             diagnostic_inputs: None,
             octet_stream: None,
+            set_part: false,
+            cache_only: false,
+            part_length: None,
             limit: None,
             overflow_reason: biomcp_types::Reason::TooLarge,
             json_rejections: false,
             json_absence: false,
+            json_see_other: false,
             parse: |body| {
                 let text = std::str::from_utf8(body).ok()?;
                 let text = text.strip_prefix('\u{feff}').unwrap_or(text);
@@ -212,6 +248,7 @@ impl Read<'_, Probe> {
             xml_media: None,
             normalize_body: None,
             filter_body: None,
+            cache_revision: None,
             validate: None,
             check: None,
             cache_if: None,
@@ -221,7 +258,11 @@ impl Read<'_, Probe> {
             overflow_reason: biomcp_types::Reason::TooLarge,
             json_rejections: false,
             json_absence: false,
+            json_see_other: false,
             octet_stream: None,
+            set_part: false,
+            cache_only: false,
+            part_length: None,
             parse: |_| Some(Probe),
         }
     }
@@ -233,6 +274,11 @@ impl<'a> Read<'a, Bytes> {
         self.codec = Codec::Bytes(media.media());
         self
     }
+    /// Record and replay these bytes as one part of a bundle set (0906).
+    pub(crate) fn set_part(mut self) -> Self {
+        self.set_part = true;
+        self
+    }
 
     /// Read opaque bytes under an explicit bound.
     pub fn bytes() -> Self {
@@ -241,16 +287,21 @@ impl<'a> Read<'a, Bytes> {
             xml_media: None,
             normalize_body: None,
             filter_body: None,
+            cache_revision: None,
             validate: None,
             check: None,
             cache_if: None,
             range_check: None,
             diagnostic_inputs: None,
             octet_stream: None,
+            set_part: false,
+            cache_only: false,
+            part_length: None,
             limit: None,
             overflow_reason: biomcp_types::Reason::TooLarge,
             json_rejections: false,
             json_absence: false,
+            json_see_other: false,
             parse: |body| Some(Bytes(body.to_vec())),
         }
     }

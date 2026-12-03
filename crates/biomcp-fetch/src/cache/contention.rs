@@ -3,6 +3,7 @@
 //! outside-in concurrent replacement exercises the complete publication path.
 use super::{Cache, CacheError, Connection, Duration};
 use crate::{Deadline, deadline::VirtualClock};
+use biomcp_test_support::wait::machine_wait;
 
 #[test]
 fn discretionary_read_waits_for_held_local_sql_until_deadline() {
@@ -24,7 +25,7 @@ fn discretionary_read_waits_for_held_local_sql_until_deadline() {
     drop(owner);
     assert_eq!(
         cache.try_sql(
-            Deadline::start(Duration::from_secs(5), None),
+            Deadline::start(machine_wait(Duration::from_secs(5)), None),
             |connection| {
                 let busy: i64 = connection
                     .query_row("PRAGMA busy_timeout", [], |row| row.get(0))
@@ -46,7 +47,7 @@ fn discretionary_read_refuses_expired_or_cancelled_local_wait() {
         .unwrap()
         .cancellable()
         .unwrap();
-    let cancelled = fetch.deadline(Duration::from_secs(5));
+    let cancelled = fetch.deadline(machine_wait(Duration::from_secs(5)));
     cancellation.cancel();
     for deadline in [Deadline::start(Duration::ZERO, None), cancelled] {
         assert_eq!(
@@ -150,7 +151,7 @@ fn required_write_reserves_before_snapshot_and_preserves_existing_reader() {
 fn schema_admission_clears_ownership_before_poison_is_observed() {
     let directory = tempfile::tempdir().unwrap();
     let cache = Cache::open_with_owners(&directory.path().join("cache.sqlite"), &[]).unwrap();
-    let deadline = || Deadline::start(Duration::from_secs(5), None);
+    let deadline = || Deadline::start(machine_wait(Duration::from_secs(5)), None);
     assert_eq!(
         cache.admit(deadline(), || {
             assert!(matches!(
@@ -254,7 +255,7 @@ fn wal_retries_an_observed_busy_after_the_writer_releases() {
         .unwrap();
     let connection = Connection::open(&path).unwrap();
     let mut attempts = 0;
-    let deadline = Deadline::start(Duration::from_secs(15), None);
+    let deadline = Deadline::start(machine_wait(Duration::from_secs(15)), None);
     let result = super::retry_wal(&connection, deadline, || {
         attempts += 1;
         let timeout: i64 = connection

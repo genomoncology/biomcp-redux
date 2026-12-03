@@ -1,3 +1,4 @@
+pub(super) use super::labels::labels;
 use super::{Annotation, native};
 use crate::Mapped;
 use biodata::{Attribution, Curie, DiseaseEndpoint, DiseaseRelation, DiseaseSynonym};
@@ -95,6 +96,7 @@ pub(super) fn annotation(record: native::Record) -> Result<Mapped<Annotation>, R
         refusals: crate::Refusal::None,
         value: Annotation {
             card: DiseaseCard {
+                disorder_type: None,
                 requested_id: record.requested_id.clone(),
                 returned_id: record.returned_id.clone(),
                 alias: None,
@@ -122,13 +124,17 @@ pub(super) fn annotation(record: native::Record) -> Result<Mapped<Annotation>, R
     }
     let value = &mut mapped.value;
     if record.requested_id != record.returned_id {
+        // The alias is the MONDO cross-reference row that resolved the requested identifier.
+        let (field, spelling) =
+            super::xref(record.requested_id.as_str()).ok_or(InputError::Serialization)?;
+        let predicate = format!("mydisease:mondo.xrefs.{field}");
         value.card.alias = value
             .xrefs
             .iter()
             .find(|r| {
                 r.subject.id == record.returned_id
-                    && r.object.id == record.requested_id
-                    && r.predicate.to_string() == "mydisease:mondo.xrefs.doid"
+                    && r.object.id.as_str().eq_ignore_ascii_case(&spelling)
+                    && r.predicate.as_str() == predicate
             })
             .cloned();
         if value.card.alias.is_none() {
@@ -166,12 +172,27 @@ fn rows(
             &format!("{}.{}", component_id(component), field),
             Some(predicate(component, &field)),
         );
-        mapped.value.synonyms.push(DiseaseSynonym {
+        let row = DiseaseSynonym {
             value: value.value.clone(),
             scope,
             language: None,
             attribution: attribution.clone(),
-        });
+        };
+        // One row per distinct text; the first row keeps it and later rows are listed with it.
+        let text = row.value.as_str().to_lowercase();
+        match mapped
+            .value
+            .synonyms
+            .iter_mut()
+            .find(|item| item.synonym.value.as_str().to_lowercase() == text)
+        {
+            Some(item) => {
+                let mut also = std::mem::take(&mut item.also_stated_by).into_vec();
+                also.push(row);
+                item.also_stated_by = also.into();
+            }
+            None => mapped.value.synonyms.push(row.into()),
+        }
     }
     mapped.problems.extend(problems.list);
     for value in &component.xrefs {

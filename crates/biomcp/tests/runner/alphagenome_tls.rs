@@ -3,9 +3,14 @@ use super::{alphagenome::invoke, launch::Environment};
 use crate::runner::transcript::trial as transcript_trial;
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
+#[path = "alphagenome_admission.rs"]
+mod admission;
 #[path = "alphagenome_capture.rs"]
 mod capture;
+#[path = "alphagenome_limits.rs"]
+mod limits;
 use biomcp_test_support::grpc as support;
+use limits::{fixture, source_fixture};
 const SECTION: &str = "/result/candidates/0/sections/alphagenome";
 const KEY: &str = "synthetic-alphagenome-cli-placeholder";
 pub(super) fn trials() -> Vec<Trial> {
@@ -16,7 +21,11 @@ pub(super) fn trials() -> Vec<Trial> {
     ));
     trials.push(transcript_trial(
         "variant-alphagenome/alphagenome-field-admission-local-tls",
-        || field_admission().map_err(Into::into),
+        || admission::check().map_err(Into::into),
+    ));
+    trials.push(transcript_trial(
+        "variant-alphagenome/alphagenome-response-limits",
+        || limits::bounded_replies().map_err(Into::into),
     ));
     trials.extend(capture::trials());
     trials
@@ -127,7 +136,8 @@ fn successful(
     {
         return Err("Markdown lost native nonfinite scalar labels".into());
     }
-    if !markdown.contains("--section-offset") {
+    // With a section named, the section's next page is taught as --offset (1061).
+    if !markdown.contains("--offset") {
         return Err("Markdown omitted executable scorer paging".into());
     }
     if later.pointer(&format!("{SECTION}/data/scorers/0/rows/0/tensor_index"))
@@ -200,9 +210,9 @@ fn routed(fixture: &support::Fixture, expected: usize) -> Result<(), String> {
 }
 fn refusals() -> Result<(), String> {
     for (build, coordinates, mitochondrial, reason) in [
-        ("GRCh37", true, false, "unsupported"),
+        ("GRCh37", true, false, "out-of-scope"),
         ("GRCh38", false, false, "no-join-id"),
-        ("GRCh38", true, true, "unsupported"),
+        ("GRCh38", true, true, "out-of-scope"),
     ] {
         let expression = if mitochondrial {
             "NC_012920.1:m.100A>T"
@@ -314,125 +324,17 @@ fn groups(reply: &Value) -> Result<(), String> {
     }
     Ok(())
 }
-fn field_admission() -> Result<(), String> {
-    for (mode, field, omitted) in [
-        ("variant", "variant", ""),
-        ("track", "tracks.0.name", ""),
-        ("gene", "genes.0.gene_id", ""),
-        ("endedness", "tracks.0.endedness", "track/endedness"),
-        (
-            "ontology",
-            "tracks.0.ontology_term.ontology_type",
-            "track/ontology_term",
-        ),
-        (
-            "biosample",
-            "tracks.0.biosample.type",
-            "track/biosample/type",
-        ),
-        ("gene-strand", "genes.0.strand", "gene/strand"),
-    ] {
-        let fixture = fixture(changed_messages(mode), 200)?;
-        let env = environment(&fixture)?;
-        let args = [
-            "get",
-            "variant",
-            "CA123643",
-            "alphagenome",
-            "--section-limit",
-            "1",
-        ]
-        .map(str::to_owned);
-        let reply = invoke(&env, &args, 0)?;
-        let scorer = format!("{SECTION}/data/scorers/0");
-        let expected = format!("scorers.0.{field}");
-        let problems = reply
-            .get("problems")
-            .and_then(Value::as_array)
-            .ok_or("missing field problem")?;
-        if problems.len() != 1
-            || problems.first().and_then(|problem| problem.get("field")) != Some(&json!(expected))
-        {
-            return Err(format!(
-                "{mode} lost its single scoped field problem: {problems:?}"
-            ));
-        }
-        if omitted.is_empty() {
-            if reply.pointer(&format!("{scorer}/page/returned")) != Some(&json!(0))
-                || reply.pointer(&format!("{scorer}/rows")).is_some()
-            {
-                return Err(format!("{mode} admitted a scalar with invalid identity"));
-            }
-        } else if reply.pointer(&format!("{scorer}/rows/0/tensor_index")) != Some(&json!([0, 0, 0]))
-            || reply
-                .pointer(&format!("{scorer}/rows/0/{omitted}"))
-                .is_some()
-        {
-            return Err(format!(
-                "{mode} lost its scalar or retained the invalid field"
-            ));
-        }
-        let next = invoke(&env, &page_args(&reply)?, 0)?;
-        let expected_returned = usize::from(!matches!(mode, "gene" | "variant"));
-        if next.pointer(&format!("{scorer}/page/offset")) != Some(&json!(1))
-            || next.pointer(&format!("{scorer}/page/returned")) != Some(&json!(expected_returned))
-            || next.pointer(&format!("{SECTION}/data/scorers/1/rows/0/gene/gene_id"))
-                != Some(&json!("ENSG00000100000"))
-        {
-            return Err(format!(
-                "{mode} shifted native positions or refused a valid sibling"
-            ));
-        }
-        fixture.finish().map_err(|e| e.to_string())?;
-    }
-    Ok(())
-}
-fn fixture(messages: Vec<Vec<u8>>, status: u16) -> Result<support::Fixture, String> {
-    let allele = json!({"@id":"http://reg.genome.network/allele/CA123643","genomicAlleles":[{
-        "referenceGenome":"GRCh38","hgvs":["NC_000007.14:g.140753336A>T"],
-        "coordinates":[{"start":140753335,"end":140753336,"referenceAllele":"A","allele":"T"}]}]});
-    source_fixture(messages, status, allele)
-}
-fn source_fixture(
-    messages: Vec<Vec<u8>>,
-    status: u16,
-    allele: Value,
-) -> Result<support::Fixture, String> {
-    support::Fixture::with_http(
-        support::Hold::None,
-        0,
-        true,
-        false,
-        messages,
-        Some(support::HttpReply {
-            hosts: vec![
-                "gdmscience.googleapis.com".into(),
-                "reg.genome.network".into(),
-                "myvariant.info".into(),
-            ],
-            replies: vec![
-                ("GET /allele".into(), allele.to_string().into_bytes()),
-                (
-                    "GET /v1/query?".into(),
-                    json!({"total":1,"hits":[{"_id":"chr7:g.140753336A>T",
-                        "chrom":"7","hg38":{"start":140753336,"end":140753336},
-                        "clingen":{"caid":"CA123643"},"dbsnp":{"rsid":"rs113488022"}}]})
-                    .to_string()
-                    .into_bytes(),
-                ),
-            ],
-        }),
-        status,
-    )
-    .map_err(|e| e.to_string())
-}
 fn environment(fixture: &support::Fixture) -> Result<Environment, String> {
+    configured_environment(fixture, false)
+}
+fn configured_environment(fixture: &support::Fixture, typed: bool) -> Result<Environment, String> {
     let env = Environment::new().map_err(|e| e.to_string())?;
     let ca = env.root().join("ca.pem");
     std::fs::write(&ca, &fixture.certificate).map_err(|e| e.to_string())?;
     env.config(
         &json!({"proxy":format!("http://{}",fixture.address), "ca_bundle":ca,
-        "keys":{"alphagenome_api_key":KEY}}),
+        "keys":{"alphagenome_api_key":KEY},
+        "mcp_tool_mode": if typed { "typed" } else { "single" }}),
     )
     .map_err(|e| e.to_string())?;
     Ok(env)

@@ -63,6 +63,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &AuthorGet) -> Outcome {
             card,
         });
     }
+    orcid_scope(&mut out);
     status::get(&mut out, items.iter().map(|i| i.status));
     recovery(cx, &mut out, Request::GetAuthor(q.clone()));
     for item in &items {
@@ -83,6 +84,21 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &AuthorGet) -> Outcome {
     out.next.truncate(5);
     command.finish(deadline.remaining());
     out
+}
+
+fn orcid_scope(out: &mut Outcome) {
+    if let Some(source) = out
+        .sources
+        .iter_mut()
+        .find(|source| source.source == Source::Orcid)
+    {
+        source.guide(format!(
+            "ORCID cards show the public name only. Author papers lists public works. \
+             {} Each ORCID reply is limited to {} MiB.",
+            crate::route_scope::ORCID,
+            biomcp_adapters::orcid::MAX_BODY_MIB
+        ));
+    }
 }
 
 fn cards(query: &AuthorGet, items: Vec<AuthorCardItem>) -> biomcp_types::ReplyData {

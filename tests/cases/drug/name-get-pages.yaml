@@ -1,6 +1,6 @@
 {
   "feature": "drug-name-get",
-  "story": "MyChem free text can rank a drug's exact name behind looser matches and product-only records, so a name get reads further pages until one holds a drug record of that name, answers with the drug before any product-only record, and says how far it read when a page cap stops it first. A capped product-only match stays partial only when its record fetch succeeds; record failures stay failed, and an exhausted product-only match is complete.",
+  "story": "MyChem free text can rank a drug's exact name behind looser matches and product-only records, so a name get reads further pages to settle the rank, answers with the drug before any product-only record, and says how far it read when a page cap leaves later matches unread. A capped product-only match stays partial only when its record fetch succeeds; record failures stay failed, and an exhausted product-only match is complete.",
   "live_check": "Synthetic names in real MyChem reply shapes; no live provider observation.",
   "replay": "drug/name-get-pages",
   "steps": [
@@ -65,6 +65,9 @@
       "expect": {
         "/status": "failed",
         "/sources/0/source": "mychem",
+        "/sources/0/state": "ok",
+        "/sources/0/count": 1000,
+        "/sources/0/retrieved_count": 250,
         "/sources/0/notices/0/message": "Read the first 250 of 1000 matches without a drug record of that exact name; later matches were not examined."
       },
       "max_bytes": 9000
@@ -100,7 +103,8 @@
         "/status": "failed",
         "/sources/0/source": "mychem",
         "/sources/0/notices/0/message": "Read the first 250 of 251 matches without a drug record of that exact name; later matches were not examined.",
-        "/sources/0/state": "failed"
+        "/sources/0/state": "failed",
+        "/sources/0": {"omits": ["count", "retrieved_count"]}
       },
       "max_bytes": 9000
     },

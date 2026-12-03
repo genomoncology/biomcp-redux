@@ -12,6 +12,7 @@ use biomcp_types::{
     ArticleEdgePage, ArticleEdges, ArticlePage, ArticleSearch, ArticleSort, PageInfo, ReplyData,
     Request, Source, StepKind,
 };
+use std::time::Duration;
 #[derive(Clone, Copy)]
 pub(super) enum Cursor<'a> {
     Search(&'a ArticleSearch),
@@ -74,7 +75,7 @@ pub(super) fn read<'a>(
         crate::status::item(out, false, true, false);
         return Ok(());
     }
-    out.dropped |= pool.dropped;
+    out.dropped |= pool.dropped || pubtator_short(&pool.sources);
     status::append(&mut out.problems, pool.problems.clone());
     let id = pool.info.id.as_str();
     let mut rows = store.page(id, query.offset(), query.limit())?;
@@ -83,16 +84,15 @@ pub(super) fn read<'a>(
         .filter(|r| r.item.header.is_none() && (!r.checked || cx.fresh))
         .filter_map(|r| r.item.pmid)
         .collect();
-    if !missing.is_empty() {
-        let deadline = store.deadline();
-        let leg = cx.fetch.leg(&pubmed::SPEC, deadline).fresh(cx.fresh);
-        let started = leg.remaining();
-        let result = pubmed::summaries(&leg, &missing, cx.ncbi_email.as_ref());
-        store.set_deadline(consume(deadline, started, leg.remaining()));
+    // Titles and the access lookup need only the page's PMIDs, so they run together (1046).
+    let wanted = super::access::wanted(cx, query, &rows);
+    let reads = super::access::read(cx, store.deadline(), &missing, &wanted);
+    store.set_deadline(consume(store.deadline(), reads.elapsed, Duration::ZERO));
+    if let Some((result, report)) = reads.summaries {
         match result {
             Ok(mapped) => {
                 out.include_refusals(mapped.refusals);
-                let source = status::source(Source::PubMed, leg.finish(), None);
+                let source = status::source(Source::PubMed, report, None);
                 keep_source(out, &source);
                 let saved = crate::publish::keep(
                     store
@@ -117,7 +117,7 @@ pub(super) fn read<'a>(
                 }
             }
             Err(error) => {
-                let source = status::source(Source::PubMed, leg.finish(), Some(error));
+                let source = status::source(Source::PubMed, report, Some(error));
                 replace_source(out, source, &pool.sources);
                 if !disabled(error) {
                     crate::status::item(out, false, true, false);
@@ -127,8 +127,18 @@ pub(super) fn read<'a>(
             }
         }
     }
+    let (failed_lookups, answered) =
+        super::access::settle(store, id, &mut rows, (reads.open, reads.access), out)?;
     filter_stored_text(cx, store, id, &mut rows, out)?;
+    super::access::mark_licenses(query, &mut rows, &answered);
     finish(query, pool, rows, out);
+    sort_step(query, pool, store, out);
+    for source in failed_lookups {
+        super::access::failed(source, out);
+        if !out.next.iter().any(|step| step.0 == StepKind::Fresh) {
+            query.retry(Some(pool.info.id.clone()), out);
+        }
+    }
     Ok(())
 }
 fn disabled(error: RequestError) -> bool {
@@ -230,44 +240,47 @@ fn finish(query: Cursor<'_>, pool: &Pool, rows: Vec<StoredItem>, out: &mut Outco
         .any(|s| s.state == biomcp_types::SourceState::Stale);
     let failed = sources::failed(&out.sources);
     let partial = stale || failed || rows.iter().any(|r| r.item.header.is_none());
+    let unresolved = out.status() == biomcp_types::Status::Partial;
     for row in &rows {
         status::append(&mut out.problems, row.problems.clone());
     }
-    {
-        let unavailable = partial;
-        crate::status::item(out, true, false, unavailable);
-    };
+    crate::status::item(out, true, false, partial || unresolved);
     let missing_external = rows
         .iter()
         .any(|r| r.item.pmid.is_none() && r.item.header.is_none());
     let returned = u32::try_from(rows.len()).unwrap_or(u32::MAX);
-    let total = u64::from(pool.info.size);
+    let held = u64::from(pool.info.size);
+    let total = source_total(query, &pool.sources).unwrap_or(held);
     out.page = Some(PageInfo {
         offset: query.offset(),
         returned,
         total,
         pool: Some(pool.info.clone()),
-        truncated: Some(pool.sources.iter().any(|s| {
-            s.count
-                .zip(s.retrieved_count)
-                .is_some_and(|(count, fetched)| count > u64::from(fetched))
-                || s.notices
-                    .iter()
-                    .any(|n| matches!(n, biomcp_types::SourceNotice::GraphTruncated { .. }))
-        })),
+        truncated: Some(truncated(&pool.sources)),
     });
-    let items = rows.into_iter().map(|r| r.item).collect();
+    let search = matches!(query, Cursor::Search(_));
+    let items = rows
+        .into_iter()
+        .map(|mut r| {
+            r.item.open_access_not_checked = search && r.item.open_access.is_none();
+            r.item.license_not_checked &= search;
+            r.item
+        })
+        .collect();
     out.body = match query {
         Cursor::Search(q) => (ArticlePage {
             items,
-            candidates: Vec::new(),
+            candidates: candidates(out),
         })
         .with_query(q.clone()),
-        Cursor::Edges(q, _) => (ArticleEdgePage { items }).with_query(q.clone()),
-        Cursor::Recommend(q) => (super::recommend::body(items, total == 0)).with_query(q.clone()),
+        Cursor::Edges(q, _) => edge_page(q, items),
+        Cursor::Recommend(q) => (super::recommend::body(items, held == 0)).with_query(q.clone()),
     };
-    actions(query, pool, returned, total, out);
+    actions(query, pool, returned, held, out);
     if let Cursor::Search(search) = query {
+        if u64::from(query.offset().saturating_add(returned)) >= held {
+            window_end(out);
+        }
         super::next::search(search, total, partial, out);
     }
     if partial {
@@ -280,23 +293,103 @@ fn finish(query: Cursor<'_>, pool: &Pool, rows: Vec<StoredItem>, out: &mut Outco
             out,
         );
     }
-    if let Cursor::Search(search) = query
-        && search.sort() != ArticleSort::Citations
-    {
-        out.next.push(crate::next::Step::run(
-            StepKind::Sort,
-            &super::next::search_sources(search),
-            Request::SearchArticle(search.ordered(ArticleSort::Citations)),
-            false,
-        ));
-    }
 }
 
-fn actions(query: Cursor<'_>, pool: &Pool, returned: u32, total: u64, out: &mut Outcome) {
+fn sort_step(query: Cursor<'_>, pool: &Pool, store: &Store<'_>, out: &mut Outcome) {
+    let Cursor::Search(search) = query else {
+        return;
+    };
+    if search.sort() == ArticleSort::Citations || !super::order::can_suggest(pool, store) {
+        return;
+    }
+    let mut sources = super::next::search_sources(search);
+    sources.push(Source::Icite);
+    out.next.push(crate::next::Step::run(
+        StepKind::Sort,
+        &sources,
+        Request::SearchArticle(search.ordered(ArticleSort::Citations)),
+        false,
+    ));
+}
+
+// Older named PubTator pools can still show the shortfall in their native source counters.
+fn pubtator_short(sources: &[biomcp_types::SourceOutcome]) -> bool {
+    sources.iter().any(|source| {
+        source.source == Source::PubTator
+            && source
+                .count
+                .zip(source.retrieved_count)
+                .is_some_and(|(count, received)| {
+                    biomcp_adapters::pubtator::short_prefix(count, received)
+                })
+    })
+}
+
+/// One searched source's own count when it matched more than the retrieved window holds.
+/// Several sources' counts are never summed; their union keeps the held size. Only the
+/// query's own sources count as searched, so name and title lookups stay out, and a source
+/// searched once per name stays in with no single count, so the total is the held size.
+fn source_total(query: Cursor<'_>, sources: &[biomcp_types::SourceOutcome]) -> Option<u64> {
+    let asked = query.sources();
+    let searched: Vec<_> = sources
+        .iter()
+        .filter(|s| asked.contains(&s.source))
+        .collect();
+    let [source] = searched.as_slice() else {
+        return None;
+    };
+    source
+        .count
+        .zip(source.retrieved_count)
+        .and_then(|(count, fetched)| (count > u64::from(fetched)).then_some(count))
+}
+/// Some source matched more than it returned, or still had graph pages.
+fn truncated(sources: &[biomcp_types::SourceOutcome]) -> bool {
+    sources.iter().any(|s| {
+        s.count
+            .zip(s.retrieved_count)
+            .is_some_and(|(count, fetched)| count > u64::from(fetched))
+            || s.notices.iter().any(|n| match n {
+                biomcp_types::SourceNotice::GraphTruncated { .. } => true,
+                biomcp_types::SourceNotice::RequestGuidance { message, .. }
+                    if s.source == Source::LitSense =>
+                {
+                    message.as_ref() == biomcp_adapters::litsense::window_notice(true)
+                }
+                _ => false,
+            })
+    })
+}
+/// At the end of the read window, say why rows a source matched past it have no page step.
+fn window_end(out: &mut Outcome) {
+    for source in &mut out.sources {
+        let Some((count, read)) = source
+            .count
+            .zip(source.retrieved_count)
+            .filter(|(count, read)| *count > u64::from(*read))
+        else {
+            continue;
+        };
+        let name = biomcp_adapters::registry::display_name(source.source);
+        source
+            .notices
+            .push(biomcp_types::SourceNotice::RequestGuidance {
+                data_date: None,
+                message: format!(
+                    "{name} matched {count}, but BioMCP reads only its first {read}, so rows past \
+                     those can't be paged. Narrow the search to reach them."
+                )
+                .into(),
+                retry_after_seconds: None,
+            });
+    }
+}
+/// Page steps stay inside the held window, even when the source matched more.
+fn actions(query: Cursor<'_>, pool: &Pool, returned: u32, held: u64, out: &mut Outcome) {
     if let Some(offset) = query
         .offset()
         .checked_add(returned)
-        .filter(|offset| u64::from(*offset) < total && returned > 0)
+        .filter(|offset| u64::from(*offset) < held && returned > 0)
     {
         out.next.push(crate::next::Step::run(
             StepKind::Page,
@@ -408,7 +501,9 @@ pub(super) fn fetched<'a>(
     items: Vec<biomcp_types::ArticleItem>,
     out: &mut Outcome,
 ) {
-    let total = items.len() as u64;
+    let held = items.len() as u64;
+    let total = source_total(query, &out.sources).unwrap_or(held);
+    let cut = truncated(&out.sources);
     let mut items: Box<[_]> = items
         .into_iter()
         .skip(query.offset() as usize)
@@ -416,21 +511,58 @@ pub(super) fn fetched<'a>(
         .collect();
     live_titles(cx, deadline, &mut items, out);
     let untitled = items.iter().any(|item| item.header.is_none());
+    if matches!(query, Cursor::Search(_))
+        && u64::from(query.offset()).saturating_add(items.len() as u64) >= held
+    {
+        window_end(out);
+    }
     out.page = Some(PageInfo {
         offset: query.offset(),
         returned: items.len() as u32,
         total,
         pool: None,
-        truncated: None,
+        truncated: cut.then_some(true),
     });
     out.body = match query {
         Cursor::Search(q) => ArticlePage {
             items,
-            candidates: Vec::new(),
+            candidates: candidates(out),
         }
         .with_query(q.clone()),
-        Cursor::Edges(q, _) => ArticleEdgePage { items }.with_query(q.clone()),
-        Cursor::Recommend(q) => super::recommend::body(items, total == 0).with_query(q.clone()),
+        Cursor::Edges(q, _) => edge_page(q, items),
+        Cursor::Recommend(q) => super::recommend::body(items, held == 0).with_query(q.clone()),
     };
-    status::item(out, true, false, untitled);
+    status::item(
+        out,
+        true,
+        false,
+        untitled || out.status() == biomcp_types::Status::Partial,
+    );
+}
+
+fn candidates(out: &mut Outcome) -> Vec<biomcp_types::LitVarCandidate> {
+    match &mut out.body {
+        ReplyData::ArticlePage {
+            body: Some(page), ..
+        } => std::mem::take(&mut page.candidates),
+        _ => Vec::new(),
+    }
+}
+
+/// iCite pools are sorted by `cited_by` when created; Semantic Scholar pools keep source order.
+/// An empty page states no order.
+fn edge_page(
+    query: &ArticleEdges,
+    items: impl Into<Box<[biomcp_types::ArticleItem]>>,
+) -> ReplyData {
+    let order = match query.source() {
+        biomcp_types::EdgeSource::Icite => biomcp_types::EdgeOrder::MostCitedFirst,
+        biomcp_types::EdgeSource::SemanticScholar => biomcp_types::EdgeOrder::SourceOrder,
+    };
+    let items = items.into();
+    ArticleEdgePage {
+        order: (!items.is_empty()).then_some(order),
+        items,
+    }
+    .with_query(query.clone())
 }

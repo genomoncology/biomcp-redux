@@ -99,7 +99,7 @@ fn admission() -> Result<(), String> {
             &[
                 "get",
                 "drug",
-                "DDInter1",
+                "DDInter9001",
                 "interactions",
                 "--source",
                 "ddinter",
@@ -158,20 +158,7 @@ fn admission() -> Result<(), String> {
 }
 fn retained() -> Result<(), String> {
     let assets = Environment::new().map_err(|e| e.to_string())?;
-    let stub = Stub::for_source("api.clinpgx.org", "application/json", |_| {
-        Ok(r#"{"status":"success","data":[]}"#.into())
-    })?;
-    stub.retain(assets.shared_root());
-    let ca = assets.root().join("ca.pem");
-    std::fs::write(&ca, &stub.certificate).map_err(|e| e.to_string())?;
-    let mut server = Server::configured_globals(
-        "127.0.0.1:0",
-        Some(json!({"proxy":format!("http://{}",stub.address),"ca_bundle":ca})),
-        None,
-        None,
-        None,
-        &["--hosted".into()],
-    )?;
+    let (stub, mut server) = exclusions::clinpgx_server(&assets)?;
     let academic = call(&server, CLINPGX, ACADEMIC, false)?;
     if !source_ok(&academic, "clinpgx") {
         return Err(format!("academic noncommercial source failed: {academic}"));

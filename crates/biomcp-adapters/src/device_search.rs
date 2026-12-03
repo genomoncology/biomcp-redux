@@ -13,15 +13,26 @@ pub struct Page {
     pub problems: Vec<Problem>,
 }
 fn literal(value: &biodata::Text) -> String {
-    format!(
-        "\"{}\"",
-        value.as_str().replace('\\', "\\\\").replace('"', "\\\"")
-    )
+    biomcp_types::openfda_phrase(value.as_str())
 }
-fn expression(q: &DiagnosticSearch, name: &str) -> String {
+/// The exact openFDA search expression for a PMA (`trade_name`) or 510(k) (`device_name`) page.
+pub(crate) fn expression(q: &DiagnosticSearch, name: &str) -> String {
     let mut terms = Vec::new();
     if let Some(value) = q.name() {
         terms.push(format!("{name}:{}", literal(value)));
+    }
+    if let Some(value) = q.intended_use() {
+        terms.push(format!(
+            "ao_statement:{}",
+            crate::fda_device_recall::phrase(value)
+        ));
+    }
+    // Validation admits a classification name for 510(k) only.
+    if let Some(value) = q.classification_name() {
+        terms.push(format!(
+            "openfda.device_name:{}",
+            crate::fda_device_recall::phrase(value)
+        ));
     }
     if let Some(value) = q.manufacturer() {
         terms.push(format!("applicant:{}", literal(value)));

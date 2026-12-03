@@ -13,14 +13,14 @@
             "--pool"
           ]
         },
-        "/result/commands/0/description": "Search research paper authors. Sources: pubmed, semantic-scholar.",
+        "/result/commands/0/description": "Search research paper authors. Sources: pubmed, semantic-scholar.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless their description restricts them.\nPaging: --limit and --offset.\nFields: affiliations, counts, id, name. Choose some with --fields a,b or a dotted path a.b (typed: fields list); always kept: id.",
         "/result/commands/0/examples": {
           "count": 1
         },
         "/status": "complete"
       },
       "full_output_bytes": true,
-      "max_bytes": 2300,
+      "max_bytes": 1836,
       "run": [
         "help",
         "search",
@@ -41,7 +41,7 @@
         "/status": "complete"
       },
       "full_output_bytes": true,
-      "max_bytes": 539,
+      "max_bytes": 581,
       "run": [
         "help",
         "get",
@@ -50,5 +50,5 @@
     }
   ],
   "story": "Author help describes exact provider identity and unavailable topic rank",
-  "verified": "Help limits are refreshed by scripts/refresh_help_cases.py from complete offline CLI stdout."
+  "verified": "scripts/refresh_help_cases.py reports complete offline CLI stdout sizes for review."
 }

@@ -6,6 +6,7 @@ mod readable;
 use super::{
     launch::Environment,
     mcp::{exchange, request},
+    protocol::typed_discovery,
     trial_get::command,
 };
 use crate::runner::transcript::trial as transcript_trial;
@@ -52,11 +53,14 @@ pub(super) fn call_checked(
         .and_then(Value::as_str)
         .ok_or("tool name")?
         .to_owned();
-    let replies = super::mcp::exchange_with_globals(
-        env,
-        &[request(json!(1), "tools/call", params)],
-        globals,
-    )?;
+    let mut frames = vec![request(json!(1), "tools/call", params)];
+    if tools
+        .iter()
+        .any(|tool| tool["name"] == called && tool.get("outputSchema").is_none())
+    {
+        frames.push(typed_discovery::definition_request(json!(2), &called));
+    }
+    let replies = super::mcp::exchange_with_globals(env, &frames, globals)?;
     let result = replies
         .iter()
         .find(|v| v.get("id") == Some(&json!(1)))
@@ -65,25 +69,16 @@ pub(super) fn call_checked(
     if expected_error.is_some_and(|expected| result.get("isError") != Some(&json!(expected))) {
         return Err("named MCP is_error mismatch".into());
     }
-    let value = result
-        .get("structuredContent")
-        .ok_or("missing structured content")?;
-    let text = result
-        .pointer("/content/0/text")
-        .and_then(Value::as_str)
-        .ok_or("missing text")?;
-    let typed = tools
+    let value = &super::mcp::one_value(result)?;
+    let definition = replies
         .iter()
-        .any(|tool| tool.get("name") == Some(&json!("help")));
-    let payload = if typed {
-        text.lines().last().unwrap_or_default()
-    } else {
-        text
-    };
-    if serde_json::from_str::<Value>(payload).map_err(|e| e.to_string())? != *value {
-        return Err("research text differs from structured content".into());
-    }
-    validate_reply_schema(&tools, &called, value)?;
+        .find(|reply| reply.get("id") == Some(&json!(2)))
+        .map(typed_discovery::definition)
+        .transpose()?;
+    let advertised = definition
+        .as_ref()
+        .map_or(tools.as_slice(), std::slice::from_ref);
+    validate_reply_schema(advertised, &called, value)?;
     use std::io::Write;
     writeln!(
         std::io::stderr(),
@@ -93,7 +88,7 @@ pub(super) fn call_checked(
     .map_err(|e| e.to_string())?;
     Ok(value.clone())
 }
-fn catalog(env: &Environment, globals: &[String]) -> Result<Vec<Value>, String> {
+pub(super) fn catalog(env: &Environment, globals: &[String]) -> Result<Vec<Value>, String> {
     // The call's server creates the observation file, which opens only once.
     let mut catalog_globals = Vec::with_capacity(globals.len());
     let mut remaining = globals.iter();
@@ -117,13 +112,17 @@ fn catalog(env: &Environment, globals: &[String]) -> Result<Vec<Value>, String> 
         .ok_or("tool catalog missing".into())
 }
 
-fn validate_reply_schema(tools: &[Value], name: &str, value: &Value) -> Result<(), String> {
+pub(super) fn validate_reply_schema(
+    tools: &[Value],
+    name: &str,
+    value: &Value,
+) -> Result<(), String> {
     let tool = tools
         .iter()
         .find(|v| v.get("name") == Some(&json!(name)))
         .ok_or("tool definition missing")?;
     let Some(schema) = tool.get("outputSchema") else {
-        // Shared help intentionally omits an advertised output schema; its reply
+        // A help definition can omit its output schema by configuration. Its reply
         // must still satisfy its complete canonical artifact schema.
         if name == "help" {
             return super::schema::Registry::embedded()?.validate(value, &[], false);
@@ -234,7 +233,11 @@ fn scenario(query: &str, args: Vec<&str>, capture: &str) -> Result<(), String> {
         .ok_or("CLI rows missing")?;
     let search_cap = match args.get(1).map(String::as_str) {
         Some("article") => crate::runner::output_limit("research-measured-1732")?,
-        Some("trial") => crate::runner::output_limit("research-measured-8192")?,
+        // PM ruling (1127): keep the registered acronym and official title. Main measured
+        // 8,291 bytes in j44818; apply the standard 15 percent allowance to that measurement.
+        Some("trial") => {
+            (crate::runner::output_limit("research-trial-search-measured")? * 115).div_ceil(100)
+        }
         _ => crate::runner::output_limit("research-measured-2864")?,
     };
     bounded(&wrapped, search_cap)?;

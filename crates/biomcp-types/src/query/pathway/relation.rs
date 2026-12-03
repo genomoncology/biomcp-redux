@@ -1,4 +1,4 @@
-use super::{PathwayId, QueryInvalid, Text, default_limit, native_id, reactome, valid_limit};
+use super::{PathwayId, QueryInvalid, Text, default_limit, native_id, reactome};
 use serde::{Deserialize, Serialize};
 /// Explicit full physical-context disclosure; omission keeps membership compact.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -8,18 +8,18 @@ enum Details {
     Details,
 }
 macro_rules! fields {
-    ($name:ident, $pattern:literal, $($extra:tt)*) => {
+    ($name:ident, $pattern:literal, $identity:literal, $($extra:tt)*) => {
         #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
         #[serde(deny_unknown_fields)]
         #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
         struct $name {
-            /// Checked source-owned human pathway identity.
+            #[doc = $identity]
             #[serde(with = "native_id")]
             #[cfg_attr(feature = "schema", schemars(with = "str", regex(pattern = $pattern), extend("x-positional" = 0)))]
             id: PathwayId,
-            /// Five complete relation rows by default, at most fifty.
+            /// Five complete relation rows by default, at most 200.
             #[serde(default = "default_limit")]
-            #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 50)))]
+            #[cfg_attr(feature = "schema", schemars(range(min = 1, max = crate::HELD_PAGE_MAX)))]
             limit: u32,
             /// Offset within the retained selected relation.
             #[serde(default)]
@@ -32,12 +32,19 @@ macro_rules! fields {
         }
     };
 }
-fields!(EventFields, "^R-HSA-[1-9][0-9]*$",);
-fields!(GeneFields, "^(R-HSA-|WP)[1-9][0-9]*$",
+fields!(
+    EventFields,
+    "^R-HSA-[1-9][0-9]*$",
+    "Human Reactome pathway ID (R-HSA-…).",
+);
+fields!(GeneFields, "^(R-HSA-|WP)[1-9][0-9]*$", "Checked source-owned human pathway identity.",
     /// Include every physical entity context for these references; never clips source text.
     #[serde(default, deserialize_with = "super::super::gene::present", skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(with = "Details", extend("x-positional" = 1)))]
     details: Option<Details>,
+    /// Keep only Reactome gene-product references. The left_out field counts the rest by namespace. WikiPathways already returns distinct HGNC genes.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    gene_products: bool,
 );
 macro_rules! relation {
     ($name:ident, $fields:ident, $wire:literal, $check:ident, $doc:literal $(, $extra:ident: $default:expr)*) => {
@@ -51,7 +58,7 @@ macro_rules! relation {
         impl TryFrom<$fields> for $name {
             type Error = QueryInvalid;
             fn try_from(v: $fields) -> Result<Self, Self::Error> {
-                if !valid_limit(v.limit) { return Err(QueryInvalid::new(&["limit"])); }
+                if !(1..=crate::HELD_PAGE_MAX).contains(&v.limit) { return Err(QueryInvalid::new(&["limit"])); }
         $check(&v)?;
                 Ok(Self(v))
             }
@@ -81,9 +88,10 @@ impl crate::Paged for $name {
     };
 }
 relation!(PathwayGenesQuery, GeneFields, "GeneFields", valid_genes,
-    "Read Reactome exact references or WikiPathways GeneProduct data nodes. The details layer discloses \
-        complete Reactome physical contexts. Membership names a source and release; it implies no therapy, \
-        response or actionability. No enrichment is calculated.", details: None);
+    "Read Reactome references or distinct WikiPathways genes. Both count mapped HGNC genes and unmapped gene products before paging. \
+        Reactome gives its release, and details shows physical contexts. No enrichment, therapy, response or actionability.",
+    details: None, gene_products: false
+);
 relation!(
     PathwayEventsQuery,
     EventFields,
@@ -104,6 +112,15 @@ impl PathwayGenesQuery {
     /// Whether full physical contexts were explicitly requested.
     pub fn details(&self) -> bool {
         self.0.details.is_some()
+    }
+    /// Keep only gene-product references and count the rest.
+    pub fn with_gene_products(mut self, on: bool) -> Self {
+        self.0.gene_products = on;
+        self
+    }
+    /// Whether non-gene references are left out.
+    pub fn gene_products(&self) -> bool {
+        self.0.gene_products
     }
 }
 

@@ -18,6 +18,8 @@
         "eligibility",
         "outcomes",
         "results",
+        "flow",
+        "baseline",
         "arms",
         "locations",
         "contacts",
@@ -29,18 +31,35 @@
       ],
       "type": "string",
       "x-enum-descriptions": [
-        " Intact criteria and structured age/sex fields.",
-        " Primary, secondary and other outcome records.",
-        " Posted outcome values, analyses and adverse-event tables (ClinicalTrials.gov).",
-        " Arms and interventions with original relationships.",
-        " Whole source sites with their attached contacts.",
-        " Central contacts and overall officials in their original roles.",
-        " Registry publication identities and native reference types.",
-        " Posted document metadata and source URLs.",
-        " Every implemented trial section, each with independent continuations.",
-        " Native NCI disease concepts, including source enrichment metadata.",
-        " Complete NCI summary, paged by original character offsets."
+        " Criteria and age/sex fields.",
+        " Primary, secondary and other outcomes.",
+        " Posted outcomes and analyses, then flow, baseline and adverse events (ClinicalTrials.gov).",
+        " Started, completed, and not completed by arm and period, with reasons (ClinicalTrials.gov).",
+        " Baseline populations, groups and measures (ClinicalTrials.gov).",
+        " Arms and linked interventions.",
+        " ClinicalTrials.gov sites with contacts. Count missing coordinates before radius filtering.",
+        " Central contacts and officials with roles.",
+        " Publication IDs and reference types.",
+        " Document metadata and URLs.",
+        " All sections page separately. Flow and baseline stay in results.",
+        " NCI disease concepts and enrichment.",
+        " NCI summary, paged by character."
       ]
+    },
+    "TrialSiteStatus": {
+      "description": "Native site recruitment status, distinct from overall trial status.",
+      "enum": [
+        "NOT_YET_RECRUITING",
+        "RECRUITING",
+        "ENROLLING_BY_INVITATION",
+        "ACTIVE_NOT_RECRUITING",
+        "SUSPENDED",
+        "TERMINATED",
+        "COMPLETED",
+        "WITHDRAWN",
+        "AVAILABLE"
+      ],
+      "type": "string"
     },
     "TrialSource": {
       "description": "Independent trial providers; results are never folded or used as fallbacks.",
@@ -56,8 +75,12 @@
   "additionalProperties": false,
   "description": "Retrieve exact trial cards in input order; request bounded intact source sections with independent continuations.",
   "properties": {
+    "distance": {
+      "$ref": "#/$defs/Text",
+      "description": "Positive radius in mi or km. Needs --lat and --lon."
+    },
     "input": {
-      "description": "One to twenty exact NCT identifiers, in caller order.",
+      "description": "1–20 NCT IDs in caller order.",
       "items": {
         "$ref": "#/$defs/NctId"
       },
@@ -66,24 +89,32 @@
       "type": "array",
       "x-positional": 0
     },
+    "lat": {
+      "$ref": "#/$defs/Text",
+      "description": "Latitude in degrees. With --lon, sort locations by straight-line miles and default to that section."
+    },
     "limit": {
       "default": 10,
-      "description": "Whole-record count per source collection page; text fragments follow the text budget.",
+      "description": "Up to 200 records per page. Sections other than locations also have byte limits.",
       "format": "uint32",
-      "maximum": 50,
+      "maximum": 200,
       "minimum": 1,
       "type": "integer"
     },
+    "lon": {
+      "$ref": "#/$defs/Text",
+      "description": "Longitude in degrees."
+    },
     "offset": {
       "default": 0,
-      "description": "Character offset for ClinicalTrials.gov eligibility or NCI summary; whole-record offset for other collections.",
+      "description": "Skip characters in eligibility or NCI summary, records elsewhere.",
       "format": "uint32",
       "minimum": 0,
       "type": "integer"
     },
     "pool": {
       "$ref": "#/$defs/Text",
-      "description": "Checked stored source record, supplied by a continuation."
+      "description": "Stored record from a continuation."
     },
     "section": {
       "description": "Optional intact source sections. Default cards only; diseases; help get trial",
@@ -96,7 +127,15 @@
     },
     "source": {
       "$ref": "#/$defs/TrialSource",
-      "description": "Explicit provider; defaults to ClinicalTrials.gov and never; help get trial\nExplicit provider; defaults to ClinicalTrials.gov and never falls back."
+      "description": "Defaults to ClinicalTrials.gov. No fallback; help get trial\nDefaults to ClinicalTrials.gov. No fallback."
+    },
+    "state": {
+      "$ref": "#/$defs/Text",
+      "description": "Registry state label, ignoring ASCII case."
+    },
+    "status": {
+      "$ref": "#/$defs/TrialSiteStatus",
+      "description": "Site status, such as RECRUITING; help get trial\nSite status, such as RECRUITING."
     }
   },
   "required": [

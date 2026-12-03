@@ -115,9 +115,11 @@ impl Leg<'_> {
         Leg {
             fresh: self.fresh,
             refreshed_bundles: self.refreshed_bundles.clone(),
+            recorded_bundles: self.recorded_bundles.clone(),
             fetch: self.fetch,
             spec: self.spec,
             deadline: self.deadline,
+            opened_end: self.opened_end,
             clock: self.budget().fork(),
             wrong_clock: self.wrong_clock,
             no_key: self.no_key,

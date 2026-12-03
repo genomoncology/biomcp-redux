@@ -5,7 +5,6 @@ pub(super) use crate::mapped::text;
 use biodata::{DrugIdentityLevel, DrugIdentityRelation};
 use biomcp_fetch::{BadReply, Leg};
 use biomcp_types::{DrugCard, DrugHeader, DrugPage, DrugSource};
-
 pub(super) fn components(
     hit: Hit,
     leg: &Leg<'_>,
@@ -35,14 +34,17 @@ pub(super) fn components(
     }
     (hit.id, problems.field("_version", hit.version), rows)
 }
-
 fn header(id: &str, rows: &[(&str, Component)]) -> Result<DrugHeader, BadReply> {
     Ok(DrugHeader {
         name_resolution: None,
         matched_name: None,
+        matched_sentence: None,
+        currency_notice: None,
         id: id.parse().map_err(|_| BadReply)?,
         source: DrugSource::Mychem,
         version: None,
+        effective_date: None,
+        application_numbers: Box::default(),
         name: rows
             .iter()
             .find_map(|(_, c)| name(c))
@@ -63,19 +65,25 @@ fn header(id: &str, rows: &[(&str, Component)]) -> Result<DrugHeader, BadReply> 
         url: Some(text(&format!("https://mychem.info/v1/chem/{id}"))?),
     })
 }
-/// One page, with whether each item's record has drug rows of its own, not only product rows.
+/// One page, with the native evidence for each mapped item.
 pub(super) fn page(
     page: Page,
     leg: &Leg<'_>,
     query: &str,
-) -> Result<(crate::Mapped<DrugPage>, Vec<bool>), BadReply> {
+    matching: super::names::NameMatch,
+    mut observe: impl FnMut(
+        &DrugHeader,
+        &[(&str, Component)],
+        Option<f64>,
+        &mut crate::mapped::Problems,
+    ),
+) -> Result<crate::Mapped<DrugPage>, BadReply> {
     let mut problems = crate::mapped::Problems {
         source: biomcp_types::Source::Mychem,
         record: None,
         list: Vec::new(),
     };
     let mut items = Vec::new();
-    let mut drug = Vec::new();
     let mut refusals = crate::Refusal::None;
     for hit in page.hits {
         problems.record = None;
@@ -88,22 +96,22 @@ pub(super) fn page(
             refusals = crate::Refusal::Refused;
             continue;
         }
+        let score = hit.score();
         let (id, _, rows) = components(hit, leg, &mut problems);
         let rows = super::names::speaking(rows);
         let mut item = header(&id, &rows)?;
-        item.matched_name = super::names::matching(&rows, query);
+        item.matched_name = matching(&rows, query);
+        observe(&item, &rows, score, &mut problems);
         items.push(item);
-        drug.push(super::names::has_drug_rows(&rows));
     }
-    let page = crate::Mapped {
+    Ok(crate::Mapped {
         refusals,
         value: DrugPage {
             items: items.into(),
             total: Some(page.total),
         },
         problems: problems.list,
-    };
-    Ok((page, drug))
+    })
 }
 pub(super) fn card(
     hit: Hit,
@@ -177,25 +185,7 @@ pub(super) fn card(
 }
 
 pub(super) fn aliases_for(c: &Component) -> Vec<String> {
-    let mut aliases = Vec::new();
-    aliases.extend(
-        c.synonyms
-            .as_ref()
-            .map(strings)
-            .unwrap_or_default()
-            .into_iter()
-            .flat_map(super::names::split)
-            .map(str::to_owned),
-    );
-    aliases.extend(
-        c.molecule_synonyms
-            .as_ref()
-            .into_iter()
-            .flatten()
-            .filter_map(|s| s.molecule_synonym.as_deref())
-            .flat_map(super::names::split)
-            .map(str::to_owned),
-    );
+    let mut aliases = super::names::synonyms(c).collect::<Vec<_>>();
     for values in [&c.generic_name, &c.brand_name] {
         aliases.extend(
             values
@@ -259,6 +249,7 @@ fn references_for(
     for (relation, values) in [
         ("openfda.spl_set_id", &c.spl_set_id),
         ("openfda.application_number", &c.application_number),
+        ("chembl.atc_classifications", &c.atc_classifications),
     ] {
         for target in values.as_ref().map(strings).unwrap_or_default() {
             refs.extend(super::links::mapped_reference(

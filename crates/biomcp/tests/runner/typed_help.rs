@@ -67,11 +67,19 @@ fn discovery_contract(single: &[Value], typed: &[Value]) -> Result<(), String> {
         .and_then(Value::as_array)
         .ok_or("single catalog")?;
     for name in ["search", "fetch"] {
-        let expected = original
+        let mut expected = original
             .iter()
             .find(|t| t.get("name") == Some(&json!(name)))
+            .cloned()
             .ok_or("research tool")?;
-        if !tools.contains(expected) {
+        let description = expected
+            .get_mut("description")
+            .ok_or("research description")?;
+        let original = description.as_str().ok_or("research description text")?;
+        *description = json!(format!(
+            "{original} Reply schema: biomcp schema <id>, id from the reply's schema field."
+        ));
+        if !tools.contains(&expected) {
             return Err(format!("{name} contract changed"));
         }
     }
@@ -174,17 +182,13 @@ pub(super) fn recovery() -> Result<(), String> {
             {
                 return Err(format!("invalid call lost CLI usage: {result}"));
             }
-            let text = result
-                .pointer("/result/content/0/text")
-                .and_then(Value::as_str)
-                .ok_or("summary")?;
-            let next = text
-                .lines()
-                .next()
-                .and_then(|line| line.split_once("next "))
-                .map(|(_, next)| next)
-                .ok_or_else(|| format!("no typed help next: {text}"))?;
-            let next: Value = serde_json::from_str(next).map_err(|e| e.to_string())?;
+            let mut next = result
+                .pointer("/result/structuredContent/next/0")
+                .cloned()
+                .ok_or_else(|| format!("no typed help next: {result}"))?;
+            if let Some(call) = next.as_object_mut() {
+                call.remove("kind");
+            }
             let expected = json!({"name":"help","arguments":{"command":command}});
             if next != expected {
                 return Err(format!("wrong help next: {next}, expected {expected}"));
@@ -192,7 +196,7 @@ pub(super) fn recovery() -> Result<(), String> {
             let executed = call(&env, &server, &request(json!(2), "tools/call", next), http)?;
             if executed.pointer("/result/isError") != Some(&json!(false))
                 || executed.pointer("/result/structuredContent/schema")
-                    != Some(&json!("biomcp.help/6"))
+                    != Some(&json!("biomcp.help/7"))
             {
                 return Err(format!("help next not executable: {executed}"));
             }

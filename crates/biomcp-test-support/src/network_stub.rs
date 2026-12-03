@@ -1,5 +1,6 @@
 //! A local CONNECT peer terminates TLS with a synthetic private trust anchor.
 use crate::fixture_evidence as evidence;
+use crate::wait::machine_wait;
 
 /// Create the shared retained evidence directory.
 pub fn evidence_directory() -> std::io::Result<std::path::PathBuf> {
@@ -281,7 +282,7 @@ impl Drop for Stub {
 }
 fn disconnected(socket: &mut TcpStream) -> Result<(), String> {
     socket
-        .set_read_timeout(Some(std::time::Duration::from_secs(30)))
+        .set_read_timeout(Some(machine_wait(std::time::Duration::from_secs(30))))
         .map_err(|error| error.to_string())?;
     match socket.read(&mut [0]) {
         Ok(0) => Ok(()),

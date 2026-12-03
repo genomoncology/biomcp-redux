@@ -5,8 +5,9 @@ use biomcp_fetch::Deadline;
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    AssertionSource, PageInfo, Reason, Request, Section, StepKind, VariantAssertion,
-    VariantAssertions, VariantAssertionsGet, VariantGet, VariantHeader,
+    AssertionDetail, AssertionKind, AssertionSource, ClinvarIncluded, PageInfo, Reason, Request,
+    Section, StepKind, VariantAssertion, VariantAssertions, VariantAssertionsGet, VariantGet,
+    VariantHeader,
 };
 pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
@@ -87,21 +88,29 @@ pub(super) fn section(
     deadline: Deadline<'_>,
     source: AssertionSource,
 ) -> super::sections::Result<VariantAssertions> {
-    let id = candidates.first().and_then(|c| {
-        c.requested
+    let id = if let [candidate] = candidates {
+        if let Some(requested) = candidate
+            .requested
             .as_ref()
-            .into_iter()
-            .chain(c.identity.ids.iter())
-            .find(|id| {
-                matches!(
-                    (source, id),
-                    (
-                        AssertionSource::Clinvar,
-                        VariantId::ClinVarVariation(_) | VariantId::Vcv(_)
-                    ) | (AssertionSource::Erepo, VariantId::Ca(_))
-                )
-            })
-    });
+            .filter(|id| native_id(source, id))
+        {
+            Some(requested)
+        } else if source == AssertionSource::Erepo {
+            candidate
+                .identity
+                .ids
+                .iter()
+                .find(|id| native_id(source, id))
+        } else {
+            match select(source, candidates) {
+                Selection::Found(id) => Some(id),
+                Selection::Missing => None,
+                Selection::Ambiguous => return ambiguous_clinvar(),
+            }
+        }
+    } else {
+        None
+    };
     let Some(id) = id else {
         return (
             Section::unavailable(source.source(), Reason::NoJoinId),
@@ -115,6 +124,7 @@ pub(super) fn section(
         id.clone(),
         query.assertion_limit(source),
         query.section_offset(),
+        query.clinvar_kind(),
     ) {
         Ok(query) => query,
         Err(_) => {
@@ -134,15 +144,10 @@ fn resolved(
     query: &VariantAssertionsGet,
     deadline: Deadline<'_>,
 ) -> super::sections::Result<VariantAssertions> {
-    let native = query.input().identity().is_some_and(|id| {
-        matches!(
-            (query.source(), id),
-            (
-                AssertionSource::Clinvar,
-                VariantId::ClinVarVariation(_) | VariantId::Vcv(_)
-            ) | (AssertionSource::Erepo, VariantId::Ca(_))
-        )
-    });
+    let native = query
+        .input()
+        .identity()
+        .is_some_and(|id| native_id(query.source(), id));
     if native {
         return read(cx, query, deadline);
     }
@@ -155,9 +160,19 @@ fn resolved(
         Err(_) => return missing(query, Vec::new(), Vec::new(), None, false),
     };
     let found = super::identity::read(cx, &identity, deadline);
-    let input = match selection(query, &found.rows) {
-        Ok(input) => input,
-        Err(_) => {
+    let id = match select(query.source(), &found.rows) {
+        Selection::Found(id) => id,
+        Selection::Ambiguous if query.source() == AssertionSource::Clinvar => {
+            let (section, sources, _, _, _) = ambiguous_clinvar();
+            return (
+                section,
+                found.sources.into_iter().chain(sources).collect(),
+                found.problems,
+                found.local,
+                found.dropped,
+            );
+        }
+        Selection::Missing | Selection::Ambiguous => {
             return missing(
                 query,
                 found.sources,
@@ -166,6 +181,10 @@ fn resolved(
                 found.dropped,
             );
         }
+    };
+    let input = match biomcp_types::VariantInput::from_identity(id.clone()) {
+        Ok(input) => input,
+        Err(_) => return unreadable_selector(query.source(), found),
     };
     let converted = query.with_input(input);
     let (section, sources, problems, local, dropped) =
@@ -182,35 +201,74 @@ fn resolved(
         found.dropped || dropped,
     )
 }
-fn selection(
-    query: &VariantAssertionsGet,
-    candidates: &[VariantHeader],
-) -> Result<biomcp_types::VariantInput, biomcp_types::QueryInvalid> {
+fn native_id(source: AssertionSource, id: &VariantId) -> bool {
+    matches!(
+        (source, id),
+        (
+            AssertionSource::Clinvar,
+            VariantId::ClinVarVariation(_) | VariantId::Vcv(_)
+        ) | (AssertionSource::Erepo, VariantId::Ca(_))
+    )
+}
+
+enum Selection<'a> {
+    Found(&'a VariantId),
+    Missing,
+    Ambiguous,
+}
+
+fn select(source: AssertionSource, candidates: &[VariantHeader]) -> Selection<'_> {
+    if candidates.len() > 1 {
+        return Selection::Ambiguous;
+    }
     let [row] = candidates else {
-        return Err(biomcp_types::QueryInvalid::new(&["input"]));
+        return Selection::Missing;
     };
-    let mut ids = row
+    let ids = row
         .identity
         .ids
         .iter()
-        .filter(|id| {
-            matches!(
-                (query.source(), id),
-                (
-                    AssertionSource::Clinvar,
-                    VariantId::ClinVarVariation(_) | VariantId::Vcv(_)
-                ) | (AssertionSource::Erepo, VariantId::Ca(_))
-            )
-        })
+        .filter(|id| native_id(source, id))
         .collect::<std::collections::BTreeSet<_>>();
-    if ids.len() != 1 {
-        return Err(biomcp_types::QueryInvalid::new(&["input"]));
+    if ids.len() > 1 {
+        return Selection::Ambiguous;
     }
-    let id = ids
-        .pop_first()
-        .ok_or_else(|| biomcp_types::QueryInvalid::new(&["input"]))?;
-    biomcp_types::VariantInput::from_identity(id.clone())
-        .map_err(|_| biomcp_types::QueryInvalid::new(&["input"]))
+    ids.into_iter()
+        .next()
+        .map_or(Selection::Missing, Selection::Found)
+}
+
+fn unreadable_selector(
+    source: AssertionSource,
+    mut found: super::identity::Identity,
+) -> super::sections::Result<VariantAssertions> {
+    let provider = found
+        .sources
+        .first_mut()
+        .map_or(source.source(), |outcome| {
+            outcome.set_status(biomcp_types::SourceStatus::Failed(Some(Reason::BadReply)));
+            outcome.source
+        });
+    found.problems.push(biomcp_types::Problem {
+        source: provider,
+        record: None,
+        field: "identity.assertions_selector".into(),
+        code: biomcp_types::ProblemCode::ValueUnknown,
+    });
+    (
+        Section::unavailable(source.source(), Reason::BadReply),
+        found.sources,
+        found.problems,
+        found.local,
+        true,
+    )
+}
+
+fn ambiguous_clinvar() -> super::sections::Result<VariantAssertions> {
+    super::scope::section(
+        AssertionSource::Clinvar.source(),
+        "ClinVar assertions require one allele and one ClinVar Variation ID or VCV accession. This input produced multiple candidates.",
+    )
 }
 fn missing(
     query: &VariantAssertionsGet,
@@ -240,32 +298,40 @@ fn read(
     let leg = cx.fetch.leg(spec, deadline).fresh(cx.fresh);
     let native = query.input().source_id();
     let input = native.as_ref();
+    let selection = query
+        .assertion()
+        .map(|id| (id, query.version().map(|v| v.as_str())));
     let result = match query.source() {
         AssertionSource::Clinvar => biomcp_adapters::clinvar::assertions(
             &leg,
             input.strip_prefix("clinvar:").unwrap_or(input),
-            query
-                .assertion()
-                .map(|id| (id, query.version().map(|v| v.as_str()))),
-        ),
-        AssertionSource::Erepo => biomcp_adapters::erepo::assertions(
-            &leg,
-            input,
-            query
-                .assertion()
-                .map(|id| (id, query.version().map(|v| v.as_str()))),
-        ),
+            query.input().versioned_vcv(),
+            selection,
+        )
+        .map(|mapped| {
+            (
+                mapped.value.rows,
+                mapped.value.included_only,
+                mapped.problems,
+                mapped.refusals,
+            )
+        }),
+        AssertionSource::Erepo => biomcp_adapters::erepo::assertions(&leg, input, selection)
+            .map(|mapped| (mapped.value, None, mapped.problems, mapped.refusals)),
     };
     let error = result.as_ref().err().copied();
-    let outcome = status::source(spec.source, leg.finish(), error);
+    let mut outcome = status::source(spec.source, leg.finish(), error);
+    if spec.source == biomcp_types::Source::Erepo {
+        outcome.guide("Excludes assertions without a CAid.");
+    }
     let mut dropped = false;
     let mut problems = Vec::new();
     let section = match result {
-        Ok(rows) => {
-            dropped = rows.refusals == biomcp_adapters::Refusal::Refused;
-            problems = rows.problems;
-            let data = page(query, rows.value);
-            if data.page.total == 0 {
+        Ok((rows, included_only, mapped_problems, refusals)) => {
+            dropped = refusals == biomcp_adapters::Refusal::Refused;
+            problems = mapped_problems;
+            let data = page(query, rows, included_only);
+            if data.page.total == 0 && data.included_only.is_none() {
                 Section::Empty {
                     source: spec.source,
                     record: None,
@@ -290,7 +356,11 @@ fn read(
         dropped,
     )
 }
-fn page(query: &VariantAssertionsGet, mut rows: Vec<VariantAssertion>) -> VariantAssertions {
+pub(super) fn page(
+    query: &VariantAssertionsGet,
+    mut rows: Vec<VariantAssertion>,
+    included_only: Option<ClinvarIncluded>,
+) -> VariantAssertions {
     if let Some(id) = query.assertion() {
         let id = id.to_string();
         rows.retain(|r| {
@@ -302,6 +372,9 @@ fn page(query: &VariantAssertionsGet, mut rows: Vec<VariantAssertion>) -> Varian
             })
         });
     }
+    if let Some(kind) = query.kind() {
+        rows.retain(|r| r.kind == kind.assertion_kind());
+    }
     let total = rows.len() as u64;
     let mut rows = rows
         .into_iter()
@@ -310,18 +383,35 @@ fn page(query: &VariantAssertionsGet, mut rows: Vec<VariantAssertion>) -> Varian
         .collect::<Vec<_>>();
     if query.assertion().is_none() {
         for row in &mut rows {
-            if !row.statement_unmapped {
-                row.detail = None;
-            }
-            if let Some(s) = &mut row.statement {
-                s.citations = Box::default();
-                s.criteria = Box::default();
+            if let Some(statement) = &mut row.statement {
+                row.detail = row
+                    .detail
+                    .take()
+                    .filter(|detail| {
+                        row.kind == AssertionKind::Rcv
+                            && (statement.condition.is_none()
+                                || detail.conditions.iter().any(|condition| {
+                                    condition.id.is_none() && condition.accession.is_some()
+                                }))
+                    })
+                    .map(|detail| AssertionDetail {
+                        conditions: detail.conditions,
+                        conditions_missing: detail.conditions_missing,
+                        ..Default::default()
+                    });
+                statement.citations = Box::default();
+                // A summary without a document ID has no detail view for its criteria.
+                if row.kind != AssertionKind::Erepo || row.record.is_some() {
+                    statement.criteria = Box::default();
+                }
             }
         }
     }
     let returned = rows.len() as u32;
     VariantAssertions {
+        total,
         assertions: rows.into(),
+        included_only,
         page: PageInfo {
             offset: query.offset(),
             returned,
@@ -335,7 +425,9 @@ fn page(query: &VariantAssertionsGet, mut rows: Vec<VariantAssertion>) -> Varian
 }
 fn empty(query: &VariantAssertionsGet) -> VariantAssertions {
     VariantAssertions {
+        total: 0,
         assertions: Box::default(),
+        included_only: None,
         page: PageInfo {
             offset: query.offset(),
             returned: 0,

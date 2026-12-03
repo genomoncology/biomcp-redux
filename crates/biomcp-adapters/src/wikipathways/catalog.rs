@@ -29,10 +29,12 @@ const CATALOGS: BundleSet<CatalogRow> = BundleSet {
     row: PhantomData,
 };
 
+pub(super) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&CATALOGS];
+
 /// Download both metadata catalogs and publish their checked pair atomically.
 pub fn sync(fetch: &Fetch) -> Result<crate::Mapped<WikiPathwaysSync>, RequestError> {
     let info = fetch.sync_set(&CATALOGS)?;
-    let leg = fetch.leg(&SPEC, fetch.deadline(SPEC.deadline));
+    let leg = fetch.sync_leg(&SPEC);
     let (rows, _) = leg.stored_set_rows(&CATALOGS, Find::Exact(KeyKind::Band, "catalog"))?;
     let search = rows
         .iter()
@@ -109,7 +111,15 @@ pub fn card(
         value: None,
         problems: Vec::new(),
     };
-    for row in rows.into_iter().filter(|r| r.part.as_ref() == "get") {
+    let mut nonhuman = false;
+    for row in rows {
+        nonhuman |=
+            row.value.native.as_ref().is_some_and(|native| {
+                native.id == *id && native.species.as_ref() != "Homo sapiens"
+            });
+        if row.part.as_ref() != "get" {
+            continue;
+        }
         mapped
             .problems
             .extend(row.value.problems.into_iter().flatten());
@@ -138,6 +148,16 @@ pub fn card(
             genes: None,
             events: None,
         });
+    }
+    if mapped.value.is_none() && nonhuman {
+        return Err(biomcp_fetch::SourceError {
+            source: SPEC.source,
+            reason: biomcp_types::Reason::OutOfScope,
+            status: None,
+            tls_cause: None,
+            retry_after: None,
+        }
+        .into());
     }
     Ok(mapped)
 }

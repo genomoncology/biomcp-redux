@@ -1,15 +1,21 @@
 """Run the live check with fake cargo and product commands."""
+import contextlib
+from copy import deepcopy
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import sqlite3
 import stat
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
+from hosted_store_age import stale_copies
 from nightly_live_check import CHECKS
 
 CARGO = '''#!/usr/bin/env python3
@@ -20,10 +26,37 @@ if os.environ.get('FAKE_BUILD') == 'fail':
     sys.exit(101)
 print(json.dumps({'reason': 'compiler-artifact', 'target': {'name': 'biomcp'},
                   'executable': os.environ['FAKE_BIOMCP']}))
+print(json.dumps({'reason': 'compiler-artifact', 'target': {'name': 'biomcp_query'},
+                  'filenames': ['libbiomcp_query.rlib']}))
 '''
+# The fake compiler installs a reader that lists two hosted bundles; DDInter stays unlisted.
+RUSTC = '''#!/usr/bin/env python3
+import os, sys
+with open(sys.argv[-1], 'w') as reader:
+    reader.write('#!/usr/bin/env python3\\nprint("hgnc\\\\thgnc\\\\ngencc\\\\tgencc")\\n')
+os.chmod(sys.argv[-1], 0o755)
+'''
+DAY = 86400
+# The columns the product store keeps for each bundle and its acquired content.
+STORE = '''CREATE TABLE bundle(name TEXT PRIMARY KEY, fresh_until INTEGER NOT NULL);
+CREATE TABLE bundle_content(name TEXT PRIMARY KEY, retrieved_at INTEGER NOT NULL);'''
+
+
+def write_store(path, copies):
+    """Write (name, fresh_until, retrieved_at or None) rows to a WAL store like the product's."""
+    with contextlib.closing(sqlite3.connect(path)) as store:
+        store.execute('PRAGMA journal_mode=WAL')
+        store.executescript(STORE)
+        for name, fresh_until, retrieved_at in copies:
+            store.execute('INSERT INTO bundle VALUES (?, ?)', (name, fresh_until))
+            if retrieved_at is not None:
+                store.execute('INSERT INTO bundle_content VALUES (?, ?)', (name, retrieved_at))
+        store.commit()
+
+
 # Replies keep the fields real source, search and usage replies carry.
 BIOMCP = '''#!/usr/bin/env python3
-import json, os, sys, time
+import json, os, sys, threading
 with open(SEEN, 'a') as seen:
     seen.write(json.dumps({'args': sys.argv[1:], 'env': sorted(os.environ)}) + '\\n')
 words = ' '.join(sys.argv[1:])
@@ -34,18 +67,18 @@ for key, (code, body, *once) in replies.items():
         if once == ['sequence']:
             code, body = body[min(tries - 1, len(body) - 1)]
         if body == 'hang':
-            time.sleep(30)
+            threading.Event().wait()
         print(body if isinstance(body, str) else json.dumps(body))
         print('crash detail', file=sys.stderr) if code == 101 else None
         sys.exit(code)
-print(json.dumps({'schema': 'biomcp.article-page/9', 'status': 'complete',
+print(json.dumps({'schema': 'biomcp.article-page/10', 'status': 'complete',
                   'page': {'offset': 0, 'returned': 1, 'total': 193},
                   'result': {'items': [{'pmid': '1'}]},
                   'sources': [{'source': 'pubmed', 'state': 'ok', 'count': 193}],
                   'problems': [{'source': 'pubmed', 'field': 'electronic_date',
                                 'code': 'value.unknown'}]}))
 '''
-FAILED_SOURCE = {'schema': 'biomcp.article-page/9', 'status': 'failed',
+FAILED_SOURCE = {'schema': 'biomcp.article-page/10', 'status': 'failed',
                  'sources': [{'source': 'pubmed', 'state': 'failed', 'reason': 'proxy',
                               'term': 'AKT1 E17K'}]}
 NO_RESULTS = {'schema': 'biomcp.trial-page/14', 'status': 'complete',
@@ -57,34 +90,84 @@ NO_ITEMS = {'schema': 'biomcp.cell-line-page/1', 'status': 'complete', 'page': N
 EMPTY_ITEMS = {'schema': 'biomcp.pathway-page/1', 'status': 'complete', 'page': None,
                'result': {'items': [], 'page': {'offset': 0, 'returned': 0, 'total': 0}},
                'sources': [{'source': 'reactome', 'state': 'ok'}]}
-USAGE = {'schema': 'biomcp.error/4', 'status': 'usage',
+USAGE = {'schema': 'biomcp.error/5', 'status': 'usage',
          'error': {'code': 'usage.arguments', 'message': 'expected a supported command'}}
-PARTIAL = {'schema': 'biomcp.gene-cards/13', 'status': 'partial',
+PARTIAL = {'schema': 'biomcp.gene-cards/14', 'status': 'partial',
            'sources': [{'source': 'hgnc', 'state': 'ok'},
                        {'source': 'gnomad', 'state': 'failed', 'reason': 'timeout'}]}
+CIVIC_COMMAND = 'get variant 12 civic --civic-kind evidence --section-limit 1'
+CIVIC_PROFILE_REPLY = {'record': {'id': '12'}, 'statements': [{
+    'record': {'id': 'EID79'}, 'statement': {'attribution': {'record': 'EID79'}},
+}]}
+CIVIC_COMPLETE = {
+    'status': 'complete', 'sources': [{'source': 'civic', 'state': 'ok'}],
+    'result': {'candidates': [{'sections': {'civic': {
+        'state': 'data', 'data': {'profiles': [CIVIC_PROFILE_REPLY]},
+    }}}]},
+}
 
 
 class LiveCheck(unittest.TestCase):
-    def run_check(self, replies=None, build=None, extra=()):
+    def run_check(self, replies=None, build=None, extra=(), hosted=None):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             seen = root / 'seen.jsonl'
             # The product sees only the allowed environment, so its settings live in the file.
-            settings = 'SEEN = {!r}\nREPLIES = {!r}\n'.format(str(seen), json.dumps(replies or {}))
-            for name, body in (('cargo', CARGO), ('biomcp', BIOMCP.replace('\n', '\n' + settings, 1))):
+            replies = {CIVIC_COMMAND: [0, CIVIC_COMPLETE], **(replies or {})}
+            settings = 'SEEN = {!r}\nREPLIES = {!r}\n'.format(str(seen), json.dumps(replies))
+            for name, body in (('cargo', CARGO), ('rustc', RUSTC),
+                               ('biomcp', BIOMCP.replace('\n', '\n' + settings, 1))):
                 path = root / name
                 path.write_text(body)
                 path.chmod(path.stat().st_mode | stat.S_IXUSR)
             env = {**os.environ, 'PATH': str(root) + os.pathsep + os.environ['PATH'],
                    'FAKE_BIOMCP': str(root / 'biomcp'),
+                   'RUSTC': str(root / 'rustc'),
                    'NCBI_API_KEY': 'test-only-value', 'ONCOKB_TOKEN': 'test-only-value'}
             if build:
                 env['FAKE_BUILD'] = build
+            env.pop('BIOMCP_HOSTED_STORE', None)
+            if hosted is not None:
+                env['BIOMCP_HOSTED_STORE'] = str(root / 'hosted.sqlite')
+                write_store(env['BIOMCP_HOSTED_STORE'], hosted)
             result = subprocess.run(
                 [sys.executable, 'scripts/nightly_live_check.py', '--pause', '0', *extra],
                 cwd=ROOT, env=env, capture_output=True, text=True, check=False)
             rows = [json.loads(line) for line in seen.read_text().splitlines()] if seen.exists() else []
         return result, rows
+
+    def test_hosted_copy_past_its_refresh_date_fails_the_run(self):
+        now = int(time.time())
+        nov3 = int(datetime(2026, 11, 3, tzinfo=timezone.utc).timestamp())
+        result, rows = self.run_check(hosted=[('hgnc', now - DAY, nov3), ('ddinter', now - DAY, nov3)])
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        lines = result.stdout.splitlines()
+        self.assertEqual(lines[-2], 'FAIL hosted store: hgnc (hgnc) retrieved 2026-11-03 is past its refresh date')
+        self.assertNotIn('ddinter', result.stdout)
+        self.assertTrue(lines[-1].startswith('live check: 0 of '), lines[-1])
+        self.assertEqual(len(rows), len(CHECKS))
+
+    def test_hosted_copies_within_their_refresh_date_pass(self):
+        now = int(time.time())
+        # A publisher 304 advances fresh_until but keeps the old acquisition date.
+        result, _ = self.run_check(hosted=[('hgnc', now + DAY, now - 365 * DAY),
+                                           ('ddinter', now - DAY, now - 365 * DAY)])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('hosted store: stored copies are within their refresh periods', result.stdout)
+
+    def test_unset_hosted_store_says_it_was_not_checked(self):
+        result, _ = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('hosted store: not checked, set BIOMCP_HOSTED_STORE', result.stdout)
+
+    def test_missing_hosted_store_fails_without_creating_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = Path(folder) / 'missing.sqlite'
+            result, _ = self.run_check(extra=('--hosted-store', str(store)))
+            self.assertFalse(store.exists())
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('FAIL hosted store: unable to open database file', result.stdout)
+
 
     def test_passing_run_checks_every_command_and_exits_zero(self):
         result, rows = self.run_check()
@@ -92,6 +175,27 @@ class LiveCheck(unittest.TestCase):
         self.assertEqual(len(rows), len(CHECKS))
         self.assertIn('live check: 0 of {} commands failed in '.format(len(CHECKS)),
                       result.stdout.splitlines()[-1])
+        self.assertIn('ok biomcp ' + CIVIC_COMMAND, result.stdout)
+
+    def test_civic_requires_a_successful_read_and_the_expected_mapped_claim(self):
+        failed = {'status': 'failed', 'sources': [
+            {'source': 'civic', 'state': 'failed', 'reason': 'unavailable'}]}
+        empty = {**CIVIC_COMPLETE, 'result': {'candidates': []}}
+        native_only = deepcopy(CIVIC_COMPLETE)
+        profiles = native_only['result']['candidates'][0]['sections']['civic']['data']['profiles']
+        claim = profiles[0]['statements'][0]
+        del claim['statement']
+        claim['statement_unmapped'] = True
+        for code, body, reason in (
+                (4, failed, 'civic: unavailable'),
+                (0, {**CIVIC_COMPLETE, 'sources': []}, 'no successful CIViC source read'),
+                (0, empty, 'missing CIViC profile 12 evidence EID79'),
+                (0, native_only, 'missing mapped CIViC statement for EID79'),
+                (0, {**native_only, 'status': 'partial'}, 'exit 0, status partial')):
+            with self.subTest(reason=reason):
+                result, _ = self.run_check({CIVIC_COMMAND: [code, body]})
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f'FAIL biomcp {CIVIC_COMMAND}: {reason}', result.stdout)
 
     def test_each_failure_is_one_line_with_command_and_reason_at_the_end(self):
         result, _ = self.run_check({
@@ -206,6 +310,32 @@ class LiveCheck(unittest.TestCase):
             words = ' '.join(row).lower()
             self.assertNotIn('kegg', words)
             self.assertNotIn('litsense', words)
+
+
+class HostedStoreAge(unittest.TestCase):
+    NOW = 1_800_000_000
+    HOSTED = [('hgnc', 'hgnc'), ('gencc', 'gencc'), ('orphadata', 'orphadata')]
+
+    def test_unknown_retrieval_date_fails_and_undownloaded_bundles_are_skipped(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = Path(folder) / 'hosted.sqlite'
+            write_store(store, [('hgnc', self.NOW + DAY, None), ('gencc', self.NOW, self.NOW - DAY)])
+            self.assertEqual(stale_copies(store, self.HOSTED, self.NOW), [
+                'FAIL hosted store: hgnc (hgnc) has an unknown retrieval date',
+                'FAIL hosted store: gencc (gencc) retrieved 2027-01-14 is past its refresh date',
+            ])
+
+    def test_reads_beside_an_open_writer_without_changing_the_store(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = Path(folder) / 'hosted.sqlite'
+            write_store(store, [('hgnc', self.NOW + DAY, self.NOW)])
+            before = store.read_bytes()
+            with contextlib.closing(sqlite3.connect(store, isolation_level=None)) as server:
+                server.execute('BEGIN IMMEDIATE')
+                server.execute('UPDATE bundle SET fresh_until = 0')
+                self.assertEqual(stale_copies(store, self.HOSTED, self.NOW), [])
+                server.execute('ROLLBACK')
+            self.assertEqual(store.read_bytes(), before)
 
 
 if __name__ == '__main__':

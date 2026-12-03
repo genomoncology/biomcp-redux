@@ -147,9 +147,9 @@ pub(crate) const HTTP_HOST: (&str, &[&str]) = (
     &["option serve --allow-host"],
 );
 
-// This hosted stdio call asserts refusal and the ordinary unhosted health reply.
+// This hosted HTTP call asserts refusal and the ordinary unhosted health reply.
 pub(crate) const HOSTED_MODE: (&str, &[&str]) =
-    ("mcp-hosted/stdio/health", &["option serve --hosted"]);
+    ("mcp-hosted/http/health", &["option serve --hosted"]);
 
 // This hosted call asserts separate pacing for two source header keys.
 pub(crate) const HOSTED_PACING: (&str, &[&str]) = (
@@ -157,21 +157,33 @@ pub(crate) const HOSTED_PACING: (&str, &[&str]) = (
     &["option serve --rate-share"],
 );
 
+// A hosted server with a saved-work folder keeps each account's file under its header.
+pub(crate) const SAVED_FOLDER: (&str, &[&str]) = (
+    "saved-work/hosted-account-folder",
+    &["option serve --saved-folder"],
+);
+
 // Operator flags override file settings and keep discovery available under tool load.
 pub(crate) const HTTP_CAPACITY: (&str, &[&str]) = (
     "mcp-http/configured-capacity-and-refusals",
     &[
-        "option serve --http_max_calls",
-        "option serve --http_max_connections",
+        "option serve --http-max-calls",
+        "option serve --http-max-connections",
     ],
 );
 
 // The process settings case proves the source pacing map flag and its file precedence.
 pub(crate) const SOURCE_PACING: (&str, &[&str]) = (
     "source-pacing/settings-and-ceilings",
-    &["global --source_pacing"],
+    &["global --source-pacing"],
 );
 
 /// Typed discovery and explicit mode override use the installed MCP boundary.
 pub(crate) const TYPED_TOOLS: (&str, &[&str]) =
     ("mcp-parity/mcp-typed-tools", &["option serve --tool-mode"]);
+
+/// Plain listing serves the operator's configured catalog, with a CLI override.
+pub(crate) const TYPED_CATALOG: (&str, &[&str]) = (
+    "mcp-typed-discovery/listed-dispatch",
+    &["option serve --catalog"],
+);

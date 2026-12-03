@@ -2,7 +2,7 @@
 //! live_check: synthetic drug replay and retained native public organization replay; no live requests.
 use crate::runner::{
     launch::{Environment, fixtures},
-    mcp::{exchange_with_globals, request},
+    mcp::{exchange_wire, exchange_with_globals, request},
     transcript::trial,
 };
 use libtest_mimic::Trial;
@@ -28,6 +28,9 @@ pub(super) fn trials() -> Vec<Trial> {
         trial("mcp-parity/typed-owned-fresh-unavailable", || {
             fresh().map_err(Into::into)
         }),
+        trial("mcp-parity/typed-owned-unsupported-fresh", || {
+            unsupported_fresh().map_err(|e| e.to_string().into())
+        }),
     ]
 }
 fn drug() -> Result<(), String> {
@@ -48,7 +51,7 @@ fn drug() -> Result<(), String> {
                 .pointer("/result/identity/name_resolution/alternatives/0")
                 .ok_or("drug alternatives")?,
             "get_drug",
-            json!({"input":"NDA021588","source":"drugsfda"}),
+            json!({"id":"NDA021588","source":"drugsfda"}),
             &tools,
         )?;
     }
@@ -105,7 +108,7 @@ fn responses(
     name: &str,
     arguments: Value,
 ) -> Result<Vec<(Value, Vec<Value>)>, String> {
-    ["both", "structured-only", "text-only"]
+    ["once", "both", "structured-only", "text-only"]
         .into_iter()
         .map(|form| {
             let mut config = config.clone();
@@ -143,7 +146,7 @@ fn response(
         .ok_or("catalog")?
         .clone();
     let route = super::super::typed_catalog::command(&tools, name).ok_or("nested request route")?;
-    let replies = exchange_with_globals(
+    let replies = exchange_wire(
         &env,
         &[request(
             json!(2),
@@ -151,19 +154,15 @@ fn response(
             super::super::typed_catalog::call(&route, &arguments),
         )],
         &globals,
+        None,
     )?;
     let reply = replies
         .iter()
         .find(|v| v["id"] == 2)
         .ok_or("nested reply")?;
-    let value = reply
-        .pointer("/result/structuredContent")
-        .cloned()
-        .or_else(|| {
-            let text = reply.pointer("/result/content/0/text")?.as_str()?;
-            serde_json::from_str(text.split_once('\n')?.1).ok()
-        })
-        .ok_or("nested body")?;
+    let form = config.get("mcp_reply_form").and_then(Value::as_str);
+    let value =
+        super::super::reply_form::check_content(reply.get("result").ok_or("nested result")?, form)?;
     Ok((value, tools))
 }
 fn research_text() -> Result<(), String> {
@@ -199,12 +198,20 @@ fn fresh() -> Result<(), String> {
         .output()
         .map_err(|e| e.to_string())?;
     let cli: Value = serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;
-    if !cli
-        .get("next")
-        .and_then(Value::as_array)
-        .is_some_and(|steps| steps.iter().any(|step| step["kind"] == "fresh"))
-    {
-        return Err(format!("CLI supplied no force-refresh witness: {cli}"));
+    // Offline is a local setting that a forced re-read cannot change, so neither surface
+    // offers one; the CLI still names its recovery.
+    let steps = cli.get("next").and_then(Value::as_array);
+    if steps.is_none_or(|steps| {
+        steps
+            .iter()
+            .any(|step| step.get("kind") == Some(&json!("fresh")))
+            || !steps
+                .iter()
+                .any(|step| step.get("kind") == Some(&json!("sync")))
+    }) {
+        return Err(format!(
+            "CLI offline recovery offered a fresh read or no sync: {cli}"
+        ));
     }
     let replies = exchange_with_globals(
         &env,
@@ -233,6 +240,49 @@ fn fresh() -> Result<(), String> {
         ));
     }
     Ok(())
+}
+
+fn unsupported_fresh() -> Result<(), Box<dyn std::error::Error>> {
+    let env = Environment::new()?;
+    let (globals, cli) = crate::runner::trial_get::local_error_batch(&env)?;
+    if cli.get("local_error") != Some(&json!("database")) || !has_fresh(&cli) {
+        return Err(format!("CLI did not supply the local-error retry: {cli}").into());
+    }
+    env.config(&json!({"mcp_tool_mode":"typed"}))?;
+    let replies = exchange_with_globals(
+        &env,
+        &[request(
+            json!(1),
+            "tools/call",
+            crate::runner::protocol::typed_catalog::entity(
+                "get_trial",
+                json!({"input":["NCT02296125","NCT01811710"]}),
+            ),
+        )],
+        &globals,
+    )?;
+    let value = replies
+        .first()
+        .and_then(|reply| reply.pointer("/result/structuredContent"))
+        .ok_or("missing typed trial reply")?;
+    if value.get("local_error") != cli.get("local_error") || has_fresh(value) {
+        return Err(format!(
+            "typed reply lost the local error or kept the unsupported retry: {value}"
+        )
+        .into());
+    }
+    Ok(())
+}
+
+fn has_fresh(value: &Value) -> bool {
+    value
+        .get("next")
+        .and_then(Value::as_array)
+        .is_some_and(|steps| {
+            steps
+                .iter()
+                .any(|step| step.get("kind") == Some(&json!("fresh")))
+        })
 }
 
 // Direct schema-boundary checks cannot be injected through the closed command models.

@@ -83,6 +83,8 @@ canonical_enum! {
         Ema => "ema",
         /// WHO finished pharmaceutical products.
         WhoPq => "who-pq",
+        /// WHO Model List of Essential Medicines, from the WHO eEML.
+        WhoEml => "who-eml",
         /// DDInter interaction records.
         Ddinter => "ddinter",
         /// MyChem DrugBank Open identity subset only.
@@ -141,6 +143,14 @@ canonical_enum! {
         FdaDeviceRecall => "fda-device-recall",
         /// FDA drug enforcement recall records.
         FdaDrugRecall => "fda-drug-recall",
+        /// FDA Drug Safety Communications web pages.
+        FdaDsc => "fda-dsc",
+        /// FDA potential safety signals from quarterly reports.
+        FdaSafetySignals => "fda-safety-signals",
+        /// FDA cancer indications with withdrawn accelerated approval.
+        FdaWithdrawnApprovals => "fda-withdrawn-approvals",
+        /// FDA Purple Book biologic product roster.
+        PurpleBook => "purple-book",
         /// Clinical Pharmacogenetics Implementation Consortium.
         Cpic => "cpic",
         /// ClinPGx pharmacogenomics annotations.
@@ -149,6 +159,12 @@ canonical_enum! {
         Cbioportal => "cbioportal",
         /// Cellosaurus cell line identity.
         Cellosaurus => "cellosaurus",
+        /// Orphadata Science epidemiology and natural-history files.
+        Orphadata => "orphadata",
+        /// STRING.
+        StringDb => "string-db",
+        /// NIH RePORTER research project grants.
+        NihReporter => "nih-reporter",
     }
 }
 
@@ -193,6 +209,21 @@ canonical_enum! {
         Syncing => "syncing",
         /// Identity lacks the identifier required to join this source.
         NoJoinId => "no-join-id",
+        /// The selected dataset does not cover this class of record.
+        OutOfScope => "out-of-scope",
+        /// The source document was read but does not state the value.
+        NotStated => "not-stated",
+    }
+}
+
+impl Reason {
+    /// Whether repeating the same upstream read can help now.
+    pub fn allows_retry(self, publisher_wait: bool) -> bool {
+        !publisher_wait
+            && matches!(
+                self,
+                Self::DeadlineExceeded | Self::RateLimited | Self::LocalQuota | Self::Unavailable
+            )
     }
 }
 

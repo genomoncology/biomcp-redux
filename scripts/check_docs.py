@@ -6,9 +6,16 @@ import subprocess
 import sys
 import json
 import shlex
+import tempfile
 from pathlib import Path
 
-from parity import LEDGER_END, LEDGER_START, UPGRADE_END, UPGRADE_START, rows, table, upgrade
+import configuration_examples
+from parity import LEDGER_END, LEDGER_START, UPGRADE_END, UPGRADE_START, inventory, rows, table, upgrade
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from release.tools import check as check_manifest_tools, check_read_only  # noqa: E402
+
+from release.test_wait import machine_wait
 
 
 def architecture(root):
@@ -32,8 +39,9 @@ INTERNAL_WORDS = {"e712a02b83a65ca2", "2572e799420e05c9", "a1fb86a4c024c04c", "0
 # Common words that name an internal machine only as an SSH or copy host, such as HOST:/path.
 INTERNAL_HOSTS = INTERNAL_WORDS | {"b5f2031eb62e37c6", "c685a2c9bab235cc", "16477688c0e00699", "1b4c9133da73a711"}
 INTERNAL_USERS = {"b54a95127a4b573f", "a1fb86a4c024c04c"}
-# Third-party source data and planning records are reviewed separately.
-INTERNAL_SKIP = ("sdlc/", "tests/replies/", "tests/fixtures/")
+# Third-party source data is reviewed separately. sdlc/data/ is the registry `pm disk` reads; its
+# Location lines must name the machine and folder (0992).
+INTERNAL_SKIP = ("sdlc/data/", "tests/replies/", "tests/fixtures/")
 
 
 def digest(word):
@@ -68,6 +76,35 @@ def internal_names(root):
                 raise ValueError(f"{name}:{number}: internal machine name or workspace path in a public file")
 
 
+# An NCIt code given as an example names its concept beside it on the same line, because an agent
+# took C3224, melanoma, for pancreatic cancer (1007). The names are the ones the recorded source
+# replies and planning slices give: C3224 in sdlc/planning/slices/disease.md, C96022 in
+# tests/cases/biomarker/code.yaml.
+NCIT_EXAMPLES = {"C3224": "melanoma", "C96022": "CD274 Gene"}
+NCIT_CODE = re.compile(r"(?<![\w:])(?:NCIT:)?(C[0-9]{4,})\b")
+
+
+def ncit_examples(root):
+    for name in public_files(root):
+        if not (name.startswith(("docs/", "skills/", "crates/biomcp-types/schemas/"))
+                or name in ("README.md", "release/notes.md")
+                or (name.startswith("crates/") and "/src/" in name and name.endswith(".rs"))):
+            continue
+        try:
+            text = (root / name).read_text()
+        except (UnicodeDecodeError, OSError):
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            if name.startswith("crates/biomcp-types/schemas/") and line.lstrip().startswith('"pattern":'):
+                # A JSON-encoded regex escapes the literal parentheses around concept names.
+                line = line.replace(r"\\(", "(").replace(r"\\)", ")")
+            for code in NCIT_CODE.findall(line):
+                concept = NCIT_EXAMPLES.get(code)
+                if concept is None or f"{code} ({concept}".lower() not in line.lower():
+                    raise ValueError(f"{name}:{number}: NCIt example {code} must name its concept beside it, "
+                                     f"such as C3224 (melanoma); add a new code to NCIT_EXAMPLES")
+
+
 # MCP tools through 0.9 and the 1.0 candidates, before the entity tools. Each name appears in public text
 # only inside the release notes' mapping table, which tells 0.x and hosted users where it went.
 RETIRED_TOOLS = set("""
@@ -82,7 +119,7 @@ search_pgx search_phenotype search_protein search_study search_trial search_vari
 variant_assertions variant_normalize variant_population variant_recurrence
 """.split())
 REUSED_AS_ACTION = {"author_papers"}  # an old command name that is also a new action name
-SHARED_TOOLS = {"biomcp", "help", "search", "fetch"}
+SHARED_TOOLS = {"biomcp", "help", "search", "fetch", "saved"}
 ENTITY_TOOLS = {"gene", "variant", "disease", "drug", "trial", "article", "protein", "pathway", "phenotype",
                 "adverse_event", "diagnostic", "cell_line", "study"}
 TABLE = re.compile(r"<!-- retired-tools:start -->\n(.*?)<!-- retired-tools:end -->\n", re.S)
@@ -91,7 +128,7 @@ EXAMPLE = re.compile(r"`(\{\"action\":.*?\})`(?=[\s,.;:)|]|$)")
 
 def doc_files(root):
     return [name for name in public_files(root)
-            if name.endswith((".md", ".json")) and not name.startswith(("crates/", "tests/", "scripts/"))
+            if name.endswith((".md", ".json")) and not name.startswith(("crates/", "tests/", "scripts/", "sdlc/"))
             and (not name.startswith("release/") or name == "release/notes.md")]
 
 
@@ -138,26 +175,31 @@ def example_calls(root):
                 except json.JSONDecodeError as error:
                     raise ValueError(f"{name}:{number}: example call is not JSON: {error}") from error
                 action = call.get("action")
-                if sorted(call) != sorted(["action", action]) or not isinstance(call.get(action), dict):
+                # A typed call may also carry its tool's `fields` list beside the action (1071).
+                if (sorted(set(call) - {"fields"}) != sorted(["action", action]) or not isinstance(call.get(action), dict)
+                        or not isinstance(call.get("fields", []), list)):
                     raise ValueError(f"{name}:{number}: example call is not an action with one object named after it")
                 found.append((f"{name}:{number}", tools[-1], call))
     return found
 
 
-def catalog(executable):
-    """Ask the installed server for the typed tool list, as an MCP client does."""
+def catalog(executable, mode="typed"):
+    """Ask the installed stdio server for its tool list, as an MCP client does."""
     frames = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
                   "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "docs", "version": "1"}}},
               {"jsonrpc": "2.0", "method": "notifications/initialized"},
               {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}]
-    reply = subprocess.run([str(executable), "serve", "--tool-mode", "typed", "--offline"], check=False,
-                           input="".join(json.dumps(frame) + "\n" for frame in frames),
-                           capture_output=True, text=True, timeout=60)
+    with tempfile.TemporaryDirectory() as scratch:
+        directory = Path(scratch)
+        reply = subprocess.run([str(executable.resolve()), "serve", "--tool-mode", mode, "--offline"],
+                               cwd=directory, env=configuration_examples.isolated_environment(directory),
+                               input="".join(json.dumps(frame) + "\n" for frame in frames),
+                               capture_output=True, text=True, timeout=machine_wait(60), check=False)
     for line in reply.stdout.splitlines():
         message = json.loads(line)
         if message.get("id") == 2:
             return {tool["name"]: tool for tool in message["result"]["tools"]}
-    raise ValueError(f"typed server returned no tool list: {reply.stderr}")
+    raise ValueError(f"{mode} server returned no tool list: {reply.stderr}")
 
 ANNOTATIONS = {"$schema", "$id", "$defs", "title", "description", "default", "examples", "deprecated", "readOnly",
                "format"}
@@ -229,13 +271,19 @@ def schema_errors(schema, value, root, path="$"):
 
 
 def validate_examples(root, executable):
-    """Each example must pass its tool's input schema, as 0758 requires of tool descriptions."""
+    """Check the served schemas and run the configuration guide examples."""
+    check_read_only(root, catalog(executable, "single"))
     tools = catalog(executable)
     if set(tools) != ENTITY_TOOLS | SHARED_TOOLS:
-        raise ValueError(f"typed server offers {sorted(tools)}, not the 17 entity and shared tools")
+        raise ValueError(f"typed server offers {sorted(tools)}, not the 13 entity tools and the shared tools")
     seen = set()
-    for where, tool, call in example_calls(root):
-        errors = schema_errors(tools[tool]["inputSchema"], call, tools[tool]["inputSchema"])
+    examples = example_calls(root)
+    for where, tool, call in examples:
+        schema = tools[tool]["inputSchema"]
+        # The served schemas take action as any string, so check it names one of the tool's action objects.
+        if call["action"] == "action" or call["action"] not in schema.get("properties", {}):
+            raise ValueError(f"{where}: example call for {tool} names action {call['action']!r}, which {tool} does not offer")
+        errors = schema_errors(schema, call, schema)
         if errors:
             raise ValueError(f"{where}: example call for {tool} fails its schema: {errors[0]}")
         seen.add(tool)
@@ -244,6 +292,8 @@ def validate_examples(root, executable):
     for old, tool, action in mapping(root):
         if tool in tools and f'"{action}"' not in json.dumps(tools[tool]["inputSchema"]) and action != "none":
             raise ValueError(f"release notes map {old} to {tool} {action}, which the server does not offer")
+
+    configuration_examples.check(root, executable, examples, ENTITY_TOOLS)
 
 
 def commercial_setup(root):
@@ -260,9 +310,102 @@ def commercial_setup(root):
         raise ValueError("local source exclusions configuration example is invalid JSON") from error
 
 
+def config_keys(root):
+    """The configuration key table names exactly the keys the config file parser accepts."""
+    source = (root / "crates/biomcp/src/config/file.rs").read_text()
+    parser = source.split("fn diagnose(", 1)[1].split("\n}\n", 1)[0]
+    accepted = set(re.findall(r'(?:take\(&mut map, |map\s*\.remove\()"([a-z_]+)"', parser))
+    text = (root / "docs/configuration.md").read_text()
+    sections = re.findall(r"(?ms)^## Configuration keys\n(.*?)(?=^## |\Z)", text)
+    if len(sections) != 1:
+        raise ValueError("configuration needs one configuration keys section")
+    # A nested key such as http.allowed_hosts names the outer and inner parser keys.
+    documented = {part for cell in re.findall(r"(?m)^\| ([^|]+) \|", sections[0])
+                  for key in re.findall(r"`([a-z_.]+)`", cell) for part in key.split(".")}
+    if documented != accepted:
+        raise ValueError(f"configuration keys differ from the config file parser: {sorted(documented ^ accepted)}")
+
+
+def check_skill_examples(root, skill):
+    examples = {tuple(shlex.split(line, comments=True)[1:])
+                for block in re.findall(r"```sh\n(.*?)```", skill, re.S)
+                for line in block.splitlines() if line.startswith("biomcp ")}
+    for path in (root / "tests/cases").rglob("*.yaml"):
+        if not examples:
+            return
+        # The docs check uses the JSON-form cases, as the README check does.
+        content = path.read_text()
+        if not content.lstrip().startswith("{"):
+            continue
+        case = json.loads(content)
+        if not case.get("replay"):
+            continue
+        for step in case.get("steps", []):
+            if step.get("exit", 0) != 0:
+                continue
+            expected = step.get("expect", {})
+            returned = expected.get("/page/returned")
+            # A snapshot or unread source can leave a search partial even when it returns rows.
+            if expected.get("/status") == "complete" or (
+                expected.get("/status") == "partial" and type(returned) is int and returned > 0
+            ):
+                examples.discard(tuple(step.get("run", [])))
+    if examples:
+        raise ValueError(f"agent skill example has no successful replay case: {shlex.join(min(examples))}")
+
+
+# ServerDetail string lengths in the 2025-12-11 MCP Registry schema that server.json pins with "$schema".
+# maxLength counts Unicode code points, as Python's len() on str does. version is added at release.
+REGISTRY_LENGTHS = {"name": (3, 200, True), "title": (1, 100, False), "description": (1, 100, True)}
+
+
+def registry_lengths(root):
+    manifest = json.loads((root / "server.json").read_text(encoding="utf-8"))
+    for field, (low, high, required) in REGISTRY_LENGTHS.items():
+        if field not in manifest and not required:
+            continue
+        value = manifest.get(field)
+        if not isinstance(value, str):
+            raise ValueError(f"server.json: {field} must be a string")
+        if not low <= len(value) <= high:
+            raise ValueError(f"server.json: {field} is {len(value)} characters; the MCP Registry allows {low} to {high}")
+
+
+def drug_help_ceilings(root):
+    # Ticket 1121 limits these two JSON help pages to 9,000 bytes each.
+    cap = 9_000
+    path = root / "tests/cases/drug/help.yaml"
+    steps = json.loads(path.read_text())["steps"]
+    for action in ("search", "get"):
+        command = ["help", action, "drug"]
+        matches = [step for step in steps
+                  if step.get("run") == command and step.get("exit", 0) == 0]
+        limit = matches[0].get("max_bytes") if len(matches) == 1 else None
+        if type(limit) is not int or not 0 < limit <= cap or matches[0].get("full_output_bytes") is not True:
+            raise ValueError(f"biomcp {' '.join(command)} requires one full-output max_bytes ceiling of at most {cap:,}")
+
+
+def reader_upgrade_links(root):
+    for name in ("README.md", "CHANGELOG.md", "release/notes.md"):
+        for number, line in enumerate((root / name).read_text().splitlines(), 1):
+            if re.search(r"(?:\]\(\s*|\]:\s*|<)<?[^)\s>]*\bsdlc/", line):
+                raise ValueError(f"{name}:{number}: link to the public upgrade guide instead of sdlc/")
+
+    commands = set()
+    for old_column in re.findall(r"^\|([^|]*)\|", (root / "docs/upgrade.md").read_text(), re.MULTILINE):
+        commands.update(re.findall(r"`([^`]+)`", old_column))
+    missing = inventory(root).keys() - commands
+    if missing:
+        raise ValueError(f"docs/upgrade.md: missing 0.9 commands: {', '.join(sorted(missing))}")
+
+
 def check(root, executable=None):
+    reader_upgrade_links(root)
+    drug_help_ceilings(root)
+    registry_lengths(root)
     architecture(root)
     internal_names(root)
+    ncit_examples(root)
     retired(root)
     example_calls(root)
     if executable:
@@ -276,13 +419,17 @@ def check(root, executable=None):
         raise ValueError("README examples differ from recorded cases")
 
     commercial = commercial_setup(root)
+    config_keys(root)
     for path in (root / "tests/cases/readme").glob("*.yaml"):
         case = json.loads(path.read_text())
         if case.get("replay") and case.get("config") != commercial:
             raise ValueError(f"Configuration commercial setup differs from {path}")
 
-    if (root / "skills/SKILL.md").stat().st_size > 4096:
-        raise ValueError("agent skill exceeds 4 KB")
+    skill = (root / "skills/SKILL.md").read_text()
+    # Ticket 1129 PM ruling: allow 4,600 bytes to keep the full command map and FDA examples.
+    if len(skill.encode()) > 4_600:
+        raise ValueError("agent skill exceeds 4,600 bytes")
+    check_skill_examples(root, skill)
     roadmap = (root / "ROADMAP.md").read_text()
     if roadmap.count(LEDGER_START) != 1 or roadmap.count(LEDGER_END) != 1:
         raise ValueError("parity table differs: expected one generated ledger block")
@@ -317,16 +464,23 @@ def check(root, executable=None):
     for path in (root / "scripts").glob("*.py"):
         if len(path.read_text().splitlines()) > 600:
             raise ValueError(f"script exceeds file line limit: {path.name}")
+    # The desktop manifest names the default tools/list, so a rename fails here, not at release (0997).
+    try:
+        check_manifest_tools(root)
+    except (KeyError, IndexError, TypeError) as error:
+        raise ValueError(f"desktop manifest tools cannot be read: {error!r}") from error
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument("--executable", type=Path, help="biomcp executable; validates example calls against its tool schemas")
+    parser.add_argument("--executable", type=Path, help="biomcp executable for tool schemas and configuration example replays")
     args = parser.parse_args()
     try:
         check(args.root, args.executable)
     except (ValueError, OSError) as error:
         print(str(error), file=sys.stderr)
         sys.exit(1)
-    print("Parity, feature declarations and architecture check references agree; public files name no internal machine or workspace path")
+    print("Architecture check files, retired tool names, example calls, README examples, the parity ledger, "
+          "upgrade commands, configuration keys, feature line format, named NCIt examples and desktop manifest tools hold; public files name no internal "
+          "machine or workspace path")

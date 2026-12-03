@@ -25,7 +25,7 @@ pub(super) fn check() -> Result<(), String> {
             .get("name")
             .and_then(Value::as_str)
             .ok_or("tool name")?;
-        let writes = matches!(name, "biomcp" | "article" | "trial");
+        let writes = matches!(name, "biomcp" | "article" | "trial" | "saved");
         if tool.pointer("/annotations/readOnlyHint") != Some(&json!(!writes)) {
             return Err(format!("wrong file capability hint: {name}"));
         }
@@ -51,6 +51,7 @@ fn hosted(budgets: &mut Vec<String>) -> Result<(), String> {
     let hosted = catalog(&server, None, budgets)?;
     capture("restricted", &hosted, budgets)?;
     assert_hosted(&hosted)?;
+    trial_document(&server, &hosted)?;
     source_fields(&hosted)?;
     source_help(&server)?;
     refused_source(&server)?;
@@ -89,20 +90,102 @@ fn hosted(budgets: &mut Vec<String>) -> Result<(), String> {
     Ok(())
 }
 
-// One case per owner: a field goes only when every source that answers it is off.
+fn trial_document(server: &Server, hosted: &Value) -> Result<(), String> {
+    let tools = hosted
+        .pointer("/result/tools")
+        .and_then(Value::as_array)
+        .ok_or("hosted tools")?;
+    let command = super::typed_catalog::command(tools, "trial_document")
+        .ok_or("hosted catalog omits trial document reads")?;
+    let fields = command
+        .pointer("/inputSchema/properties")
+        .and_then(Value::as_object)
+        .ok_or("trial document fields")?;
+    if ["find", "section_offset"]
+        .iter()
+        .any(|field| !fields.contains_key(*field))
+        || ["save", "replace"]
+            .iter()
+            .any(|field| fields.contains_key(*field))
+    {
+        return Err(format!(
+            "hosted trial document has wrong options: {fields:?}"
+        ));
+    }
+
+    let call = |host: &Server, arguments| {
+        let request = request(
+            json!(7),
+            "tools/call",
+            super::typed_catalog::call(&command, &arguments),
+        );
+        host.request("POST", "/mcp", &request.to_string())
+            .map(|(_, reply)| reply)
+    };
+    // Each read gets its own replay of the manifest and synthetic PDF.
+    for (arguments, pointer, expected) in [
+        (
+            json!({"id":"NCT01467466","file":"SAP_001.pdf","section_offset":0}),
+            "/text/text",
+            "Statistical Analysis Plan v2.0",
+        ),
+        (
+            json!({"id":"NCT01467466","file":"SAP_001.pdf","find":"Wald chi-square p-value"}),
+            "/hits/0/text",
+            "Wald chi-square p-value",
+        ),
+    ] {
+        let replay = Server::configured_globals(
+            "127.0.0.1:0",
+            Some(json!({"mcp_tool_mode":"typed"})),
+            Some(super::super::launch::fixtures().join("replies/trial/posted-sap")),
+            None,
+            None,
+            &["--hosted".into()],
+        )?;
+        let reply = call(&replay, arguments)?;
+        if !reply
+            .pointer(&format!(
+                "/result/structuredContent/result/content/data{pointer}"
+            ))
+            .and_then(Value::as_str)
+            .is_some_and(|text| text.contains(expected))
+        {
+            return Err(format!("hosted trial document read failed: {reply}"));
+        }
+    }
+
+    let save = server.environment().root().join("trial.pdf");
+    let reply = call(
+        server,
+        json!({"id":"NCT01467466","file":"SAP_001.pdf","save":save}),
+    )?;
+    if reply.pointer("/result/structuredContent/error/code")
+        != Some(&json!("usage.mcp_unavailable"))
+        || save.exists()
+    {
+        return Err(format!(
+            "hosted trial document save escaped refusal: {reply}"
+        ));
+    }
+    Ok(())
+}
+
+// One case per owner: a field goes only when every source that answers it is off. Fields
+// are under their advertised names: `query` for search text and `id` for the record ID.
 fn source_fields(hosted: &Value) -> Result<(), String> {
     let owners: [(&str, &[&str], &[&str]); 4] = [
         (
             "search_drug",
-            &["prequalified_from", "prequalified_to"],
+            &["prequalified_from", "prequalified_to", "therapeutic_area"],
             &["query", "indication", "firm"],
         ),
         (
             "search_diagnostic",
             &["marker"],
-            &["manufacturer", "name", "gene", "product_code"],
+            &["manufacturer", "query", "gene", "product_code"],
         ),
-        ("get_variant", &["tumor_type"], &["input", "build"]),
+        ("get_variant", &["tumor_type"], &["id", "build"]),
         (
             "search_article",
             &[],
@@ -210,12 +293,7 @@ fn assert_hosted(hosted: &Value) -> Result<(), String> {
         .ok_or("hosted tools")?;
     if crate::runner::protocol::typed_catalog::commands(tools)
         .iter()
-        .any(|tool| {
-            matches!(
-                tool["name"].as_str(),
-                Some("article_pdf" | "trial_document")
-            )
-        })
+        .any(|tool| tool["name"].as_str() == Some("article_pdf"))
     {
         return Err("hosted catalog advertises mandatory save".into());
     }
@@ -223,9 +301,13 @@ fn assert_hosted(hosted: &Value) -> Result<(), String> {
         if tool.pointer("/annotations/readOnlyHint") != Some(&json!(true)) {
             return Err("hosted catalog marks a refused write as writable".into());
         }
+        // The WHO eEML (who-eml) is CC BY 3.0 IGO, so the restricted catalog keeps it, by key
+        // and by name; every other WHO source is noncommercial.
         let advertised =
             json!({"description":tool.get("description"),"inputSchema":tool.get("inputSchema")})
-                .to_string();
+                .to_string()
+                .replace("who-eml", "")
+                .replace("WHO Essential Medicines List", "");
         if advertised.to_lowercase().contains("oncokb")
             || advertised.contains("who-pq")
             || advertised
@@ -283,7 +365,7 @@ fn catalog(
             && (instructions.contains("oncokb")
                 || instructions
                     .split(|c: char| !c.is_alphanumeric() && c != '_')
-                    .any(|word| matches!(word, "pdf" | "document")))
+                    .any(|word| word == "pdf"))
     {
         return Err("hosted instructions advertise refused tools/sources or exceed budget".into());
     }

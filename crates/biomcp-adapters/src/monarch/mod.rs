@@ -17,15 +17,18 @@ pub static SPEC: SourceSpec = SourceSpec {
     quota: &crate::quotas::MONARCH,
     key: KeyUse::None,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 
 mod map;
 mod presence;
 mod raw;
 mod receive;
+mod scope;
 use biodata::Curie;
 use biomcp_fetch::{Arg, BadReply, Freshness, InputError, Leg, ReplyMetadata, RequestError};
 use biomcp_types::{DiseaseAssociationItem, DiseaseGet, DiseaseSection};
+pub use scope::{disease_scope, phenotype_scope};
 /// Native association rows with their original retrieval metadata.
 #[derive(Debug)]
 pub struct Page {
@@ -57,7 +60,7 @@ pub fn associations(leg: &Leg<'_>, query: &DiseaseGet, id: &Curie) -> Result<Pag
     let args = [
         (
             if genes { "object" } else { "subject" },
-            Arg::Text(query.id().as_str()),
+            Arg::Text(id.as_str()),
         ),
         (
             if genes {
@@ -130,6 +133,25 @@ fn check_page(
         return Err(BadReply);
     }
     Ok(())
+}
+/// Confirm Monarch holds an entity and tell whether its ID is deprecated.
+pub fn deprecated(leg: &Leg<'_>, id: &str) -> Result<bool, RequestError> {
+    let endpoint = SPEC
+        .get("/v3/api/entity")
+        .with_segments(&[biomcp_fetch::PathSegment::new(id)?])
+        .fresh(Freshness::Days(1));
+    leg.call(
+        &endpoint,
+        Input::Params(&[]),
+        Read::<raw::Entity>::json().check(&|node| {
+            if node.id.as_ref().map(Curie::as_str) == Some(id) {
+                Ok(())
+            } else {
+                Err(BadReply)
+            }
+        }),
+    )
+    .map(|reply| reply.value.deprecated == Some(true))
 }
 /// Reviewed terms for the carried components remain explicit on pages and rows.
 pub fn components() -> Result<Box<[biomcp_types::ComponentLabel]>, RequestError> {

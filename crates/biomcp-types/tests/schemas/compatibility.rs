@@ -1,3 +1,5 @@
+#[path = "compatibility/additive.rs"]
+mod additive;
 #[path = "compatibility/scalars.rs"]
 mod scalars;
 use super::policy::{ContractKind, Reviews};
@@ -44,6 +46,9 @@ pub(super) fn check_reviewed(
     kind: ContractKind,
     reviews: &Reviews,
 ) -> Check<()> {
+    let saved = identity(old)?.0.starts_with("biomcp.saved-");
+    let widenings = reviews.widenings_only();
+    let reviews = if saved { &widenings } else { reviews };
     let baseline = reviews.enum_baseline(old, new);
     let old = &baseline;
     let old_shapes = shapes(old)?;
@@ -51,6 +56,7 @@ pub(super) fn check_reviewed(
     let (old_name, old_major) = identity(old)?;
     let (new_name, new_major) = identity(new)?;
     if new_major < old_major
+        || saved && new_major != old_major
         || old_name != new_name
             && !(new_major > old_major
                 && matches!(kind, ContractKind::Reply)
@@ -72,7 +78,7 @@ pub(super) fn check_reviewed(
         let new = new_shapes
             .get(&new_path)
             .ok_or("missing new structural path")?;
-        if !compatible(old, new, kind, reviews, (old_name, old_major, &path)) {
+        if !additive::compatible(saved, old, new, kind, reviews, (old_name, old_major, &path)) {
             return Err(format!("incompatible contract at {path}"));
         }
         for (edge, child) in &old.children {
@@ -137,7 +143,7 @@ fn compatible(
         || old.types != new.types
         || match kind {
             ContractKind::Query => !new.required.is_subset(&old.required),
-            ContractKind::Reply => !old.required.is_subset(&new.required),
+            ContractKind::Reply => !reviews.required_kept(identity, &old.required, &new.required),
         }
         || lowered(old.maximum_length, new.maximum_length)
         || new.minimum_length > old.minimum_length
@@ -537,7 +543,7 @@ fn tagged_branches(branches: &Value) -> Check<Vec<(String, &Value)>> {
 const ANNOTATIONS: &str = concat!(
     "$schema $id $defs title description default x-enum-descriptions x-extensible-enum ",
     "x-enum-by-field x-positional x-trailing-section x-section-rule x-comma-separated x-cli-flags x-reply-query-titles x-identifier ",
-    "x-required-component x-required-components"
+    "x-required-component x-required-components x-alias-of x-kept"
 );
 fn validate_keywords(object: &serde_json::Map<String, Value>, path: &str) -> Check<()> {
     for key in object.keys() {

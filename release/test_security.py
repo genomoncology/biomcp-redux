@@ -22,6 +22,8 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
+from release.test_wait import machine_wait
+
 ROOT = Path(__file__).resolve().parents[1]
 # A cold scanner download may exhaust its retries before the scan itself starts.
 SCREENING_TIMEOUT_SECONDS = secret_scan.DOWNLOAD_BUDGET_SECONDS + 180
@@ -105,7 +107,7 @@ class Screening(unittest.TestCase):
                     [sys.executable, str(ROOT / "release/secrets.py"), "artifacts", str(artifacts),
                      "--cache", str(ROOT / "target/security-tools")],
                     cwd=ROOT, env={**environment(root), "PATH": os.defpath},
-                    capture_output=True, text=True, timeout=SCREENING_TIMEOUT_SECONDS)
+                    capture_output=True, text=True, timeout=machine_wait(SCREENING_TIMEOUT_SECONDS))
                 print("AlphaGenome public-literal screening exit=" + str(result.returncode)
                       + " expected=" + str(expected))
                 self.assertEqual(result.returncode, expected, "artifact screening boundary changed")
@@ -225,7 +227,7 @@ class Screening(unittest.TestCase):
             artifacts, tools = root / "artifacts", root / "tools"
             artifacts.mkdir()
             tools.mkdir()
-            for name in ["secrets.py", "smoke.py", "toolchain.py", "toolchain.json", "public_fixtures.py"]:
+            for name in ["secrets.py", "smoke.py", "test_wait.py", "toolchain.py", "toolchain.json", "public_fixtures.py"]:
                 shutil.copy2(ROOT / "release" / name, tools / name)
             def key():
                 return subprocess.check_output([shutil.which("openssl"), "genpkey", "-algorithm", "RSA",
@@ -362,7 +364,7 @@ class Screening(unittest.TestCase):
                 archive.add(inner, arcname="layer/payload.whl")
             for mode, target in [("history", repo), ("artifacts", artifacts)]:
                 result = subprocess.run([sys.executable, str(ROOT / "release/secrets.py"), mode, str(target)],
-                                        cwd=ROOT, env=env, capture_output=True, text=True, timeout=SCREENING_TIMEOUT_SECONDS)
+                                        cwd=ROOT, env=env, capture_output=True, text=True, timeout=machine_wait(SCREENING_TIMEOUT_SECONDS))
                 self.assertEqual(result.returncode, 1, "planted fixture must fail secret screening")
                 self.assertTrue(token not in result.stdout + result.stderr, "scanner disclosed matched text")
                 self.assertTrue("access_token =" not in result.stdout + result.stderr, "scanner disclosed a source line")
@@ -493,7 +495,7 @@ class Screening(unittest.TestCase):
             tools, repo = root / "tools", root / "repo"
             tools.mkdir()
             repo.mkdir()
-            for name in ["secrets.py", "smoke.py", "toolchain.py", "toolchain.json"]:
+            for name in ["secrets.py", "smoke.py", "test_wait.py", "toolchain.py", "toolchain.json"]:
                 shutil.copy2(ROOT / "release" / name, tools / name)
             env = {**environment(root), "PATH": os.defpath, "GIT_CONFIG_NOSYSTEM": "1"}
             def git(*args):
@@ -538,9 +540,10 @@ class Screening(unittest.TestCase):
             git("branch", "side-only-exception", sibling_commit)
             sibling_entries = [entries[0], {**entries[1], "commit": sibling_commit}]
             screen(sibling_entries, 0)
-            # Detached sibling worktrees do not belong to this scanner's scope.
+            # Detached sibling worktrees do not belong to this scanner's scope,
+            # but a reachable commit still holds the reviewed blob at its path.
             git("branch", "-D", "side-only-exception")
-            screen(sibling_entries, 2, "history-ignore-unreachable-commit", row=2)
+            screen(sibling_entries, 0)
             screen([{**r, "line": 2} for r in entries], 2, "history-ignore-wrong-line")
             screen([{**r, "rule": "unrelated-rule"} for r in entries], 1)
             screen([{**r, "commit": empty} for r in entries], 2, "history-ignore-wrong-blob")
@@ -548,6 +551,67 @@ class Screening(unittest.TestCase):
             git("add", ".")
             git("commit", "--quiet", "-m", "Change the same path")
             screen(entries, 1)
+
+    def test_history_exceptions_survive_a_squash_landing(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            tools, repo = root / "tools", root / "repo"
+            tools.mkdir()
+            repo.mkdir()
+            for name in ["secrets.py", "smoke.py", "test_wait.py", "toolchain.py", "toolchain.json"]:
+                shutil.copy2(ROOT / "release" / name, tools / name)
+            env = {**environment(root), "PATH": os.defpath, "GIT_CONFIG_NOSYSTEM": "1"}
+            def git(*args):
+                return subprocess.check_output(["git", "-C", str(repo), *args], env=env, stderr=subprocess.DEVNULL).decode().strip()
+            git("init", "--quiet", "--initial-branch", "main")
+            git("config", "user.name", "Fixture")
+            git("config", "user.email", "fixture@example.invalid")
+            (repo / "README").write_text("fixture\n")
+            git("add", ".")
+            git("commit", "--quiet", "-m", "Initial fixture")
+            main = git("rev-parse", "HEAD")
+            token = github_token()
+            path = "tests/replies/credential.json"
+            file = repo / path
+            git("checkout", "--quiet", "-b", "ticket")
+            file.parent.mkdir(parents=True)
+            file.write_text('api_key = "' + token + '"\n')
+            git("add", ".")
+            git("commit", "--quiet", "-m", "Add fixture")
+            git("commit", "--quiet", "--allow-empty", "-m", "Second branch commit")
+            branch = git("rev-parse", "HEAD~1")
+            rows = [{"commit": branch, "blob": git("rev-parse", "HEAD:" + path), "file": path, "line": 1,
+                     "rule": rule, "reason": "Synthetic squash landing fixture."}
+                    for rule in ["github-pat", "generic-api-key"]]
+            # A squash landing publishes one new commit on main with the same
+            # tree, then drops the branch, so the reviewed commit is unreachable.
+            squashed = git("commit-tree", "HEAD^{tree}", "-p", main, "-m", "Land ticket")
+            git("checkout", "--quiet", "main")
+            git("reset", "--quiet", "--hard", squashed)
+            git("branch", "-D", "ticket")
+            self.assertNotIn(branch, git("rev-list", "--all").split())
+            ignore = tools / "secrets.ignore.jsonl"
+            def screen(records, expected, code=None):
+                ignore.write_text("".join(json.dumps(row) + "\n" for row in records))
+                result = subprocess.run([sys.executable, str(tools / "secrets.py"), "history", str(repo),
+                                         "--cache", str(ROOT / "target/security-tools")],
+                                        cwd=ROOT, env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode, expected, "squash-landed history binding changed behavior")
+                self.assertNotIn(token, result.stdout + result.stderr)
+                if code:
+                    self.assertEqual(result.stderr, json.dumps({"code": code, "row": 1}) + "\n")
+            screen(rows, 0)
+            screen([{**row, "line": 2} for row in rows], 2, "history-ignore-wrong-line")
+            screen([{**row, "rule": "unrelated-rule"} for row in rows], 1)
+            # A blob that never reached this path covers nothing.
+            screen([{**row, "file": "tests/replies/other.json"} for row in rows], 1)
+            screen([{**row, "blob": "0" * 40} for row in rows], 1)
+            # A reachable commit must still hold the blob it names.
+            screen([{**row, "commit": main} for row in rows], 2, "history-ignore-wrong-blob")
+            file.write_text(file.read_text() + "changed blob\n")
+            git("add", ".")
+            git("commit", "--quiet", "-m", "Change the same path")
+            screen(rows, 1)
 
     def test_working_tree_patterns_do_not_allow_other_fields_or_accessions(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -597,9 +661,9 @@ class Screening(unittest.TestCase):
             (project / "Cargo.toml").write_text('[package]\nname="audit-fixture"\nversion="0.1.0"\nedition="2021"\nlicense="MIT"\n[dependencies]\nsource-fixture={git="https://unknown.example.invalid/dependency"}\n')
             for name in ["Makefile", "deny.toml"]:
                 (project / name).write_bytes((ROOT / name).read_bytes())
-            resolved = subprocess.run(["cargo", "generate-lockfile"], cwd=project, env=env, capture_output=True, text=True, timeout=120)
+            resolved = subprocess.run(["cargo", "generate-lockfile"], cwd=project, env=env, capture_output=True, text=True, timeout=machine_wait(120))
             self.assertEqual(resolved.returncode, 0, resolved.stderr)
-            result = subprocess.run(["make", "audit"], cwd=project, env=env, capture_output=True, text=True, timeout=120)
+            result = subprocess.run(["make", "audit"], cwd=project, env=env, capture_output=True, text=True, timeout=machine_wait(120))
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("unknown.example.invalid/dependency", result.stdout + result.stderr)
             self.assertIn("source", result.stdout + result.stderr)

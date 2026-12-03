@@ -5,14 +5,46 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct VariantCivic {
-    /// Source profiles in native order; name candidates carry no attached statements.
+    /// Rows in the whole section, equal to `page.total`; the count to report (1026).
+    #[serde(default)]
+    pub total: u64,
+    /// Source profiles; on an allele join, single-variant profiles come first and the rest
+    /// keep native order. Name candidates carry no attached statements.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub profiles: Box<[CivicProfile]>,
+    /// Every profile holding the joined allele, in the order `profiles` pages, when more than
+    /// one does; the section offset N opens entry N with its claims.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub allele_profiles: Box<[CivicProfileName]>,
     /// Disclosure bounds for this section.
     pub page: PageInfo,
     /// Continue this section without changing the input or source selectors.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next: Option<VariantGet>,
+    /// When no CIViC profile has the input's name, gets for the profiles whose names start with
+    /// it; offered as next steps, never read in its place (1252).
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub near: Box<[VariantGet]>,
+    /// CIViC profile names `near` was chosen from; more than its length means the list was cut.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub near_total: u64,
+}
+fn is_zero(value: &u64) -> bool {
+    *value == 0
+}
+
+/// One CIViC profile named without its claims.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct CivicProfileName {
+    /// Native profile ID, usable as `civic_profile`.
+    pub id: Text,
+    /// Whole source profile label, including its logical expression.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<Text>,
+    /// Native complex-profile flag; `false` marks a single-variant profile.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compound: Option<bool>,
 }
 
 /// One source molecular profile, preserving compound expressions.
@@ -67,6 +99,15 @@ pub struct CivicMember {
     /// Native feature identifier, distinct from the variant identifier.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub feature_record: Option<crate::Curie>,
+    /// Native CIViC feature type.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub feature_type: Option<CivicFeatureType>,
+    /// NCI Thesaurus identifier for a Factor, when stated.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ncit_id: Option<Text>,
+    /// Native ISCN name for a Region variant, when stated.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub iscn_name: Option<Text>,
     /// Every native notation, without selecting a transcript or repairing a spelling.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
     pub hgvs_descriptions: Box<[Text]>,
@@ -89,7 +130,7 @@ pub struct CivicClaimPage<Continuation = VariantGet> {
     pub next: Option<Continuation>,
 }
 
-/// One CIViC claim with native labels that exceed the common statement model.
+/// One CIViC claim with its native facts and common statement when available.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct CivicStatement {
@@ -98,8 +139,8 @@ pub struct CivicStatement {
     pub statement_unmapped: bool,
     /// Common source-attributed claim.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub statement: Option<Statement>,
-    /// Complete native claim facts when the common subject or proposition is unavailable.
+    pub statement: Option<CivicCommonStatement>,
+    /// Native claim facts when the common statement cannot represent the claim.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub native: Option<CivicNativeClaim>,
     /// Native claim identity, retained even when no common proposition applies.
@@ -119,12 +160,38 @@ pub struct CivicStatement {
     /// Exact nullable native AMP value, including Not Applicable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub amp_level: Option<Text>,
-    /// Native relationship between therapies; the common statement cannot express it.
+    /// Original CIViC relationship between therapies.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub therapy_interaction_type: Option<Text>,
 }
 
-/// Source facts retained without inventing a common-model subject or proposition.
+impl CivicStatement {
+    /// The publisher explicitly says direction does not apply.
+    pub const DIRECTION_NOT_APPLICABLE: &str = "NA";
+
+    /// Whether native facts alone leave an unresolved mapping problem.
+    pub fn mapping_incomplete(&self, problems: &[crate::Problem]) -> bool {
+        self.statement_unmapped
+            && (self.direction.as_ref().map(Text::as_str) != Some(Self::DIRECTION_NOT_APPLICABLE)
+                || problems
+                    .iter()
+                    .any(|problem| problem.record.as_ref() == Some(&self.record.id)))
+    }
+}
+
+/// A common statement with CIViC's relationship between the listed therapies.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct CivicCommonStatement {
+    /// Common source-attributed claim.
+    #[serde(flatten)]
+    pub claim: Statement,
+    /// Original CIViC therapy relationship. COMBINATION means given together, SUBSTITUTES means each taken alone, and SEQUENTIAL means given in order.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub therapy_interaction_type: Option<Text>,
+}
+
+/// Facts as supplied by CIViC.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct CivicNativeClaim {
@@ -178,7 +245,25 @@ biodata::wire_enum! {
     CivicMembership {
         /// Source member identity was checked against the requested variant.
         Exact => "exact",
+        /// A source member with another allele states the same protein change as the requested variant.
+        Protein => "protein",
         /// Only a source name matched; no claim is attached to an allele.
         Candidate => "candidate",
+        /// The caller selected the CIViC profile itself.
+        Profile => "profile",
+    }
+}
+
+biodata::wire_enum! {
+    /// Native CIViC feature type.
+    CivicFeatureType {
+        /// Gene feature.
+        Gene => "gene",
+        /// Fusion feature.
+        Fusion => "fusion",
+        /// Genome-wide or molecular factor.
+        Factor => "factor",
+        /// Cytogenetic region.
+        Region => "region",
     }
 }

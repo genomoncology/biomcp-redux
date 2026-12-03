@@ -1,11 +1,71 @@
 //! Start one isolated HTTP process and retain its validated readiness address.
 use super::{Environment, Server};
+use biomcp_test_support::wait::machine_wait;
 use serde_json::Value;
 #[cfg(unix)]
 use serde_json::json;
 use std::{net::SocketAddr, process::Stdio, time::Duration};
 // Bound child initialization before a trial begins sending HTTP requests.
 const HTTP_STARTUP_GUARD: Duration = Duration::from_secs(15);
+
+pub(super) fn errors() -> super::Check {
+    use std::net::TcpListener;
+    let listener = TcpListener::bind("127.0.0.1:0").map_err(|error| error.to_string())?;
+    let busy = listener
+        .local_addr()
+        .map_err(|error| error.to_string())?
+        .to_string();
+    let env = Environment::new().map_err(|error| error.to_string())?;
+    for (options, code, error_code, option, fix) in [
+        (
+            vec!["--http", &busy],
+            5,
+            "local.failure",
+            "--http",
+            "available IP address and port",
+        ),
+        (
+            vec!["--http", "localhost:8080"],
+            2,
+            "usage.arguments",
+            "--http",
+            "an IP address and port",
+        ),
+        (
+            vec!["--http", "--allow-host", "bad host"],
+            2,
+            "usage.arguments",
+            "--allow-host",
+            "hostname or IP address",
+        ),
+    ] {
+        let args = std::iter::once("serve")
+            .chain(options)
+            .map(str::to_owned)
+            .collect::<Vec<_>>();
+        let output = env
+            .command(env!("CARGO_BIN_EXE_biomcp"), &args)
+            .output()
+            .map_err(|error| error.to_string())?;
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let reply: Value =
+            serde_json::from_slice(&output.stdout).map_err(|error| error.to_string())?;
+        if output.status.code() != Some(code)
+            || reply.pointer("/error/code").and_then(Value::as_str) != Some(error_code)
+            || reply.pointer("/error/option").and_then(Value::as_str) != Some(option)
+            || !stderr.contains(error_code)
+            || !stderr.contains(fix)
+            || stderr.lines().count() != 1
+        {
+            return Err(format!(
+                "{args:?}: expected exit {code} and guidance mentioning {fix:?}; got {} and {stderr:?}",
+                output.status
+            ));
+        }
+    }
+    Ok(())
+}
+
 impl Server {
     pub(super) fn configured_key(
         bind: &str,
@@ -38,7 +98,7 @@ impl Server {
         clippy::disallowed_types,
         reason = "Own the HTTP diagnostic receiver shared by concurrent test callers"
     )]
-    pub(super) fn configured_launch(
+    pub(in crate::runner) fn configured_launch(
         bind: &str,
         config: Option<Value>,
         replay: Option<std::path::PathBuf>,
@@ -76,7 +136,7 @@ impl Server {
             .stdout(Stdio::null())
             .stderr(Stdio::piped())
             .spawn()
-            .map_err(|e| e.to_string())?;
+            .map_err(|e| format!("HTTP child spawn: {e}"))?;
         let (diagnostics, messages) = std::sync::mpsc::channel();
         let mut server = Self {
             child,
@@ -98,7 +158,7 @@ impl Server {
             }
         }));
         let event = receiver
-            .recv_timeout(HTTP_STARTUP_GUARD)
+            .recv_timeout(machine_wait(HTTP_STARTUP_GUARD))
             .map_err(|_| "HTTP readiness event timed out")?
             .map_err(|e| e.to_string())?;
         let event: Value =

@@ -29,6 +29,9 @@ pub(super) fn get(query: &ArticleGet, out: &mut Outcome) {
         let Some(input) = input else {
             continue;
         };
+        if missing_license_outline(item) {
+            abstract_step(input.clone(), &mut out.next);
+        }
         if !item.more.is_empty() {
             let words = item
                 .more
@@ -77,6 +80,23 @@ pub(super) fn get(query: &ArticleGet, out: &mut Outcome) {
         );
     }
 }
+fn missing_license_outline(item: &biomcp_types::ArticleCardItem) -> bool {
+    item.sections.as_ref().is_some_and(|sections| {
+        matches!(
+            sections.fulltext,
+            Some(biomcp_types::Section::Unavailable {
+                source: Source::PmcOa,
+                reason: biomcp_types::Reason::NotStated,
+            })
+        ) || matches!(
+            sections.supplements,
+            Some(biomcp_types::Section::Unavailable {
+                source: Source::PmcOa,
+                reason: biomcp_types::Reason::NotStated,
+            })
+        )
+    })
+}
 fn pdf(
     item: &biomcp_types::ArticleCardItem,
     next: &mut Vec<crate::next::Step>,
@@ -122,6 +142,32 @@ fn push(next: &mut Vec<crate::next::Step>, kind: StepKind, sources: &[Source], r
     let step = crate::next::Step::run(kind, sources, request, false);
     if next.len() < 5 && !next.contains(&step) {
         next.push(step);
+    }
+}
+
+/// Offer the same selectors on PubMed when the selected Europe PMC search fails.
+pub(super) fn pubmed_alternative(
+    cx: &crate::Ctx<'_>,
+    query: &biomcp_types::ArticleSearch,
+    out: &mut Outcome,
+) {
+    use biomcp_types::ArticleSource;
+    if query.sources().contains(&ArticleSource::Europepmc)
+        && !query.sources().contains(&ArticleSource::Pubmed)
+        && !cx.fetch.disabled(Source::PubMed)
+        && out
+            .sources
+            .iter()
+            .any(|source| source.source == Source::EuropePmc && source.retryable())
+    {
+        out.next.insert(
+            0,
+            crate::next::Step::new(
+                StepKind::Restart,
+                &[Source::PubMed],
+                Action::PubmedSearch(query.with_source(ArticleSource::Pubmed)),
+            ),
+        );
     }
 }
 
@@ -222,21 +268,40 @@ pub(super) fn authors(out: &mut Outcome) {
 
 /// Unsearchable bodies still permit an explicit abstract read.
 pub(super) fn text(query: &biomcp_types::ArticleText, out: &mut Outcome) {
-    if matches!(&out.body, ReplyData::ArticleTextResult { body: Some(body), .. }
-        if !matches!(body.content, biomcp_types::Section::Data { .. }))
-        && let Some(get) = crate::next::checked(
-            ArticleGet::new(vec![query.input().clone()].into()),
-            biomcp_types::Source::PubMed,
-            &mut out.problems,
-        )
-    {
-        out.next.push(crate::next::Step::run(
-            StepKind::Disambiguate,
-            &get_sources(&get),
-            Request::GetArticle(get),
-            false,
-        ));
+    let ReplyData::ArticleTextResult {
+        body: Some(body), ..
+    } = &out.body
+    else {
+        return;
+    };
+    let missing_license = matches!(
+        body.content,
+        biomcp_types::Section::Unavailable {
+            source: Source::PmcOa,
+            reason: biomcp_types::Reason::NotStated,
+        }
+    );
+    if !matches!(body.content, biomcp_types::Section::Data { .. }) {
+        abstract_step(query.input().clone(), &mut out.next);
     }
+    if missing_license && let Some(term) = query.find() {
+        push(
+            &mut out.next,
+            StepKind::Disambiguate,
+            &[Source::LitSense],
+            Request::SearchArticle(biomcp_types::ArticleSearch::for_sentence(term.clone())),
+        );
+    }
+}
+
+pub(super) fn abstract_step(input: ArticleInput, next: &mut Vec<crate::next::Step>) {
+    let get = ArticleGet::single(input);
+    push(
+        next,
+        StepKind::Disambiguate,
+        &get_sources(&get),
+        Request::GetArticle(get),
+    );
 }
 
 /// Native abstract provider plus explicitly requested section providers.

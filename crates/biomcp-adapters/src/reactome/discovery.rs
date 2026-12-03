@@ -160,6 +160,16 @@ pub fn card(
         }
         result => result?,
     };
+    if row.st_id == id.as_str() && !map::human_pathway(&row.species_name, &row.schema_class) {
+        return Err(biomcp_fetch::SourceError {
+            source: Source::Reactome,
+            reason: biomcp_types::Reason::OutOfScope,
+            status: Some(200),
+            tls_cause: None,
+            retry_after: None,
+        }
+        .into());
+    }
     let mut problems = crate::mapped::Problems {
         source: Source::Reactome,
         record: crate::mapped::text(id.as_str()).ok(),
@@ -199,5 +209,8 @@ pub fn release(leg: &Leg<'_>) -> Result<Text, RequestError> {
             biomcp_fetch::Read::<raw::Version>::json_text(),
         )?
         .value;
-    Text::new(&value.0.to_string()).map_err(|_| biomcp_fetch::InputError::Serialization.into())
+    let version = value.0.to_string();
+    let text = Text::new(&version).map_err(|_| biomcp_fetch::InputError::Serialization)?;
+    leg.registry_release(None, Some(&text));
+    Ok(text)
 }

@@ -1,4 +1,4 @@
-use super::{drug_raw as raw, variant_claims, variant_map};
+use super::{drug_raw as raw, evidence_filter::admits_status, variant_claims, variant_map};
 use crate::{mapped::Problems, raw::Field};
 use biodata::VariantRef;
 use biomcp_types::{DrugCivicClaim, DrugCivicMember, DrugCivicProfile, DrugGet};
@@ -61,9 +61,7 @@ fn build(
     query: &DrugGet,
     cx: &mut Problems,
 ) -> Option<DrugCivicClaim> {
-    if mapped.claim.status.as_ref().is_some_and(|status| {
-        !status.is_unknown() && !matches!(status, biomcp_types::CivicStatus::Accepted)
-    }) {
+    if !admits_status(query.evidence_filter(), mapped.claim.status.as_ref()) {
         cx.required::<()>("status", None);
         return None;
     }

@@ -1,4 +1,4 @@
-//! Direct exact-term HPO service policy; no discovery or bundle endpoint.
+//! Direct exact-term HPO reads and named release annotation search.
 use crate::disease_sources::components::HPO;
 use biomcp_fetch::Input;
 use biomcp_fetch::{KeyUse, SourceSpec, Terms};
@@ -19,11 +19,12 @@ pub static SPEC: SourceSpec = SourceSpec {
     key: KeyUse::None,
     quota: &crate::quotas::HPO,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 
 mod raw;
 use biodata::{Attribution, PhenotypeCard, PhenotypeSynonym, PhenotypeXref, Text};
-use biomcp_fetch::{BadReply, Freshness, InputError, Leg, ReplyMetadata, RequestError};
+use biomcp_fetch::{Freshness, InputError, Leg, ReplyMetadata, RequestError};
 use biomcp_types::{PhenotypeGet, PhenotypeSection, PhenotypeTermCard};
 /// Exact native term and its original retrieval metadata.
 #[derive(Debug)]
@@ -34,12 +35,14 @@ pub struct Record {
     pub card: PhenotypeTermCard,
     /// Checked retrieval metadata.
     pub metadata: ReplyMetadata,
-    /// Unclassified source synonyms; missing remains unavailable.
+    /// Unclassified source synonyms; missing remains unavailable (the section is `partial`).
     pub synonyms: Option<Box<[PhenotypeSynonym]>>,
-    /// Source references, without an inferred predicate.
+    /// Source references, without an inferred predicate; missing remains unavailable.
     pub xrefs: Option<Box<[PhenotypeXref]>>,
 }
-/// Read exactly one HPO identity without fallback or local term selection.
+/// Read HPO's term for the requested identity, preserving the ID the endpoint returns.
+/// The term endpoint serves the replacement card for a retired ID. Callers must
+/// check the returned ID before using any card fields as facts about the request.
 pub fn get(leg: &Leg<'_>, query: &PhenotypeGet) -> Result<Record, RequestError> {
     let endpoint = SPEC
         .get("/api/hp/terms")
@@ -49,13 +52,7 @@ pub fn get(leg: &Leg<'_>, query: &PhenotypeGet) -> Result<Record, RequestError> 
         .call(
             &endpoint,
             Input::Params(&[]),
-            biomcp_fetch::Read::<raw::Term>::json().check(&|term| {
-                if &term.id == query.id() {
-                    Ok(())
-                } else {
-                    Err(BadReply)
-                }
-            }),
+            biomcp_fetch::Read::<raw::Term>::json(),
         )
         .map(|received| (received.value, received.meta))?;
     map(term, metadata, query)
@@ -77,8 +74,13 @@ fn map(
         .publications
         .map(|v| problems.fields("publicationReferences", Some(v)));
     let descendants = problems.field("descendantCount", term.descendants);
-    let synonyms = term.synonyms.map(|v| problems.fields("synonyms", Some(v)));
-    let xrefs = term.xrefs.map(|v| problems.fields("xrefs", Some(v)));
+    // HPO sends `[]` for none, so a missing list is a changed reply, named as a problem.
+    let synonyms = problems
+        .required("synonyms", term.synonyms)
+        .map(|v| problems.fields("synonyms", Some(v)));
+    let xrefs = problems
+        .required("xrefs", term.xrefs)
+        .map(|v| problems.fields("xrefs", Some(v)));
     let mut sections = Vec::new();
     if synonyms.is_some() {
         sections.push(PhenotypeSection::Synonyms);
@@ -145,3 +147,7 @@ fn attribution(id: &biodata::HpId) -> Result<Attribution, RequestError> {
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+
+/// Exact tagged ontology, disease annotations and gene links.
+pub mod release;
+mod release_ontology;

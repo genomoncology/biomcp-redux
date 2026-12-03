@@ -19,6 +19,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     quota: &crate::quotas::WHO,
     key: KeyUse::None,
     deadline: Duration::from_secs(15),
+    command_budget: None,
 };
 
 const SET: biomcp_fetch::BundleSet<raw::Native> = biomcp_fetch::BundleSet {
@@ -32,7 +33,7 @@ const SET: biomcp_fetch::BundleSet<raw::Native> = biomcp_fetch::BundleSet {
     format: biomcp_fetch::RowFormat::NativeCsv {
         max_bytes: 2 * 1024 * 1024,
     },
-    // Local expiry policy, not a WHO publication cadence. Reads never synchronize.
+    // Local expiry policy, not a WHO publication cadence. Reads never refresh a stored copy.
     fresh: biomcp_fetch::Freshness::Days(1),
     row: std::marker::PhantomData,
 };

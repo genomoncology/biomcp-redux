@@ -1,12 +1,17 @@
 //! Typed tools derive their contracts and CLI spelling from the command registry.
 mod arguments;
-pub(super) mod catalog;
+pub(crate) mod catalog;
 pub(super) use catalog::instructions;
 mod description;
+mod examples;
+pub(crate) use examples::calls as example_calls;
 mod followups;
+mod forms;
 mod grouping;
 pub(super) use grouping::Catalog;
 mod help;
+mod refusal;
+mod saved;
 mod summary;
 mod validation;
 
@@ -15,86 +20,68 @@ pub(super) fn prepare(
     context: crate::command::Context<'_>,
     args: &[std::ffi::OsString],
     read_only: bool,
-) -> io::Result<Option<String>> {
+) -> io::Result<()> {
     if crate::config::mcp_tool_mode(context.globals, context.settings)
         != crate::config::ToolMode::Typed
     {
-        return Ok(None);
+        return Ok(());
     }
     let advertised = catalog(context, read_only)?;
     prepare_with_catalog(outcome, context, args, &advertised)
 }
 
+/// Spell the reply's next steps as tool calls; a refused option with none gets its correction.
 pub(super) fn prepare_with_catalog(
     outcome: &mut crate::command::Outcome,
     context: crate::command::Context<'_>,
     args: &[std::ffi::OsString],
     advertised: &Catalog,
-) -> io::Result<Option<String>> {
+) -> io::Result<()> {
     if crate::config::mcp_tool_mode(context.globals, context.settings)
         != crate::config::ToolMode::Typed
     {
-        return Ok(None);
+        return Ok(());
     }
     let value = outcome.value_mut()?;
-    let calls = followups::project(context.root, value, advertised)?;
-    Ok(Some(summary::render(
-        context.root,
-        value,
-        args,
-        advertised,
-        &calls,
-        crate::config::mcp_reply_form(context.settings),
-    )))
+    // A typed call names its sections in the section field, not with --section.
+    if let Some(message) = value.pointer_mut("/error/message")
+        && *message == json!(ErrorMessage::ArgumentSectionNotId)
+    {
+        *message = json!(ErrorMessage::ArgumentSectionNotIdTyped);
+    }
+    if followups::project(context.root, value, advertised)?.is_empty()
+        && value.get("status") == Some(&json!("usage"))
+        && let Some(mut call) = summary::correction(context.root, value, args, advertised)
+        && let Some(fields) = value.as_object_mut()
+    {
+        if let Some(call) = call.as_object_mut() {
+            call.insert("kind".into(), json!("configure"));
+        }
+        fields.insert("next".into(), json!([call]));
+    }
+    // Typed only: a save step's call is the `saved` tool's, which single mode lacks.
+    if let Some(step) = saved::step(context, value, args, advertised)
+        && let Some(fields) = value.as_object_mut()
+        && let Some(next) = fields
+            .entry("next")
+            .or_insert_with(|| json!([]))
+            .as_array_mut()
+    {
+        next.push(step);
+    }
+    Ok(())
 }
 
 pub(super) fn tool_result(
     id: Value,
     completed: &super::research::Completed,
-    modern: bool,
+    version: super::protocol::ReplyVersion,
     settings: &crate::config::Settings,
 ) -> Value {
-    let form = crate::config::mcp_reply_form(settings);
-    let mut reply = super::protocol::tool_result(id, &completed.outcome, modern, form);
-    let Some(summary) = completed.summary.as_ref() else {
-        return reply;
-    };
-    let value = reply
-        .pointer("/result/structuredContent")
-        .cloned()
-        .or_else(|| serde_json::from_str(reply.pointer("/result/content/0/text")?.as_str()?).ok());
-    if let Some(value) = value {
-        let summary = if completed
-            .outcome
-            .value()
-            .is_ok_and(|original| original == &value)
-        {
-            summary.clone()
-        } else {
-            format!(
-                "{}: {}",
-                value
-                    .get("status")
-                    .and_then(Value::as_str)
-                    .unwrap_or("complete"),
-                super::protocol::reply_note(form)
-            )
-        };
-        let text = if matches!(form, crate::config::ReplyForm::StructuredOnly) {
-            summary
-        } else {
-            format!("{summary}\n{value}")
-        };
-        if let Some(result) = reply.get_mut("result").and_then(Value::as_object_mut) {
-            result.insert("content".into(), json!([{"type":"text","text":text}]));
-        }
-        if let Some(result) = reply.get_mut("result") {
-            crate::view::protein::append_mcp(result, &value);
-        }
-    }
-    reply
+    super::protocol::tool_result(id, &completed.outcome, version, settings)
 }
 
+use biomcp_types::ErrorMessage;
 use serde_json::{Value, json};
 use std::io;
 
@@ -102,13 +89,13 @@ fn name(verb: &str, entity: &str) -> String {
     catalog::front_map::command_name(verb, entity)
 }
 /// Catalog tools that are not entity tools. A test walks the real catalog against this list.
-const FIXED_TOOLS: [&str; 4] = ["biomcp", "help", "search", "fetch"];
+const FIXED_TOOLS: [&str; 5] = ["biomcp", "help", "search", "fetch", saved::NAME];
 /// Whether a caller-supplied tool name is one this build can serve, so it is safe to log.
 pub(in crate::mcp) fn served(tool: &str) -> bool {
     FIXED_TOOLS.contains(&tool)
         || catalog::front_map::ENTITY_TOOLS
             .iter()
-            .any(|(name, _, _)| *name == tool)
+            .any(|(name, ..)| *name == tool)
 }
 pub(in crate::mcp) fn schema(id: &str) -> io::Result<Value> {
     serde_json::from_str(
@@ -120,9 +107,34 @@ pub(super) fn tools(
     context: crate::command::Context<'_>,
     read_only: bool,
 ) -> io::Result<Vec<Value>> {
-    Ok(catalog(context, read_only)?.tools)
+    let mut tools = discovery_tools(context, read_only, None)?;
+    for tool in &mut tools {
+        if let Some(description) = tool["description"].as_str() {
+            tool["description"] = json!(format!(
+                "{description} Reply schema: biomcp schema <id>, id from the reply's schema field."
+            ));
+        }
+    }
+    grouping::check_budget(context.settings, &tools)?;
+    Ok(tools)
+}
+
+pub(super) fn discovery_tools(
+    context: crate::command::Context<'_>,
+    read_only: bool,
+    definition: Option<&str>,
+) -> io::Result<Vec<Value>> {
+    Ok(build_catalog(context, read_only, definition)?.tools)
 }
 fn catalog(context: crate::command::Context<'_>, read_only: bool) -> io::Result<grouping::Catalog> {
+    build_catalog(context, read_only, None)
+}
+
+fn build_catalog(
+    context: crate::command::Context<'_>,
+    read_only: bool,
+    definition: Option<&str>,
+) -> io::Result<grouping::Catalog> {
     let enum_limit = crate::config::mcp_typed_schema_options(context.settings).1;
     let excluded = catalog::excluded(context)?;
     let commands = crate::grammar::command_paths()
@@ -145,8 +157,14 @@ fn catalog(context: crate::command::Context<'_>, read_only: bool) -> io::Result<
                         .is_ok_and(|source| !excluded.contains(&source))
                 })
                 .collect();
-            let description = description::render(verb, entity, &schema, &excluded);
-            let input = arguments::input_with_limit(&schema, enum_limit);
+            let description = description::render(verb, entity, &schema, &sources, &excluded);
+            let mut input = arguments::input_with_limit(&schema, enum_limit);
+            forms::advertise(
+                &mut input,
+                &forms::forms(verb, &schema),
+                (verb, entity) == ("get", "drug"),
+            );
+            forms::unadvertise(&mut input, &schema);
             let caller_schema = catalog::caller_schema(schema, verb, entity, &excluded);
             let canonical = json!({"name":name(verb, entity),
                 "inputSchema":arguments::input_with_limit(&caller_schema, usize::MAX)});
@@ -163,7 +181,7 @@ fn catalog(context: crate::command::Context<'_>, read_only: bool) -> io::Result<
         .into_iter()
         .flatten()
         .collect::<Vec<_>>();
-    grouping::catalog(context, read_only, commands, excluded)
+    grouping::catalog(context, read_only, definition, commands, excluded)
 }
 pub(super) fn parse(
     context: crate::command::Context<'_>,
@@ -178,6 +196,9 @@ pub(super) fn parse(
     let root = context.root;
     let mut catalog = catalog(context, read_only).ok()?;
     let called = params.get("name")?.as_str()?;
+    if called == saved::NAME {
+        return saved::parse(context, params, read_only, catalog);
+    }
     if called == "help" {
         let mut call = help::parse(params)?;
         call.catalog = Some(catalog);
@@ -188,33 +209,60 @@ pub(super) fn parse(
         call.catalog = Some(catalog);
         return Some(Ok(call));
     }
-    let (tool, _, placed) = catalog::front_map::ENTITY_TOOLS
+    let (tool, _, placed, ..) = catalog::front_map::ENTITY_TOOLS
         .iter()
-        .find(|(tool, _, _)| *tool == called)?;
+        .find(|(tool, ..)| *tool == called)?;
     catalog.current = Some((*tool).into());
+    let empty = serde_json::Map::new();
     let fields = match params.get("arguments") {
-        Some(Value::Object(fields)) => fields.clone(),
-        Some(Value::Null) | None => serde_json::Map::new(),
+        Some(Value::Object(fields)) => fields,
+        Some(Value::Null) | None => &empty,
         Some(_) => return None,
     };
     let action = fields.get("action").and_then(Value::as_str);
     let Some(&(action, command, _)) = placed.iter().find(|(placed, _, _)| Some(*placed) == action)
     else {
         let actions = catalog.actions(tool);
-        return Some(Err(rejected("action", &actions, catalog)));
+        let section = action.and_then(|word| refusal::section(root, placed, word, fields));
+        return Some(Err(rejected(
+            "action",
+            &actions,
+            section,
+            catalog,
+            cause(action),
+        )));
     };
-    if let Some(key) = fields.keys().find(|key| *key != "action" && *key != action) {
+    // Schema-filling clients may populate every action. Only the chosen payload is read.
+    if let Some(key) = fields.keys().find(|key| {
+        !matches!(key.as_str(), "action" | "fields")
+            && !placed.iter().any(|(name, ..)| *name == key.as_str())
+    }) {
         return Some(Err(rejected(
             key,
             &["action".into(), action.into()],
+            None,
             catalog,
+            ErrorMessage::ArgumentUnknown,
         )));
     }
     let path = crate::grammar::command_paths()
         .into_iter()
         .find(|&(verb, entity, _)| name(verb, entity) == command)?;
-    let values = fields.get(action).cloned().unwrap_or_else(|| json!({}));
-    command_call(root, path, action, &values, fresh, catalog)
+    let mut values = fields.get(action).cloned().unwrap_or_else(|| json!({}));
+    let chosen = match refusal::take_fields(fields.get("fields"), &mut values) {
+        Ok(chosen) => chosen,
+        Err(cause) => {
+            return Some(Err(rejected("fields", &[], None, catalog, cause)));
+        }
+    };
+    command_call(
+        root,
+        path,
+        action,
+        &values,
+        (fresh, chosen.as_deref()),
+        catalog,
+    )
 }
 
 /// Check one action's object against its command's schema and spell its CLI call.
@@ -223,43 +271,67 @@ fn command_call(
     (verb, entity, id): (&'static str, &'static str, &'static str),
     action: &str,
     values: &Value,
-    fresh: bool,
+    (fresh, chosen): (bool, Option<&str>),
     catalog: Catalog,
 ) -> Option<Result<super::research::Call, Rejected>> {
     let schema = schema(id).ok()?;
     let input = arguments::input(&schema);
-    if !validation::valid(&input, values) {
-        let properties = input.get("properties")?.as_object()?;
-        let fields = values.as_object();
-        let key =
-            fields.and_then(|fields| fields.keys().find(|key| !properties.contains_key(*key)));
-        let error = biomcp_types::UsageError::Arguments(biomcp_types::UsageArguments {
-            argument: Some(key.map_or_else(|| action.into(), |key| key.clone().into())),
-            valid_values: Some(
-                properties
-                    .keys()
-                    .map(|key| biodata::Text::new(key).ok())
-                    .collect::<Option<Vec<_>>>()?
-                    .into(),
-            ),
-            next: vec![biomcp_types::Step {
-                kind: biomcp_types::StepKind::Configure,
-                args: ["help", verb, entity].into_iter().map(Box::from).collect(),
-            }],
-            ..Default::default()
-        });
-        let known = fields
-            .map(|fields| {
-                Value::Object(
-                    fields
-                        .iter()
-                        .filter(|(key, _)| properties.contains_key(*key))
-                        .map(|(key, value)| (key.clone(), value.clone()))
-                        .collect(),
-                )
-            })
-            .unwrap_or_else(|| json!({}));
+    let forms = forms::forms(verb, &schema);
+    let mut values = values.clone();
+    forms::omit_unset(&mut values, &forms, &input, &schema);
+    let normalized = forms::normalize(&mut values, &forms, &input);
+    // Either paging name reaches the field the command reads it from (1061).
+    if let Some(fields) = values.as_object_mut() {
+        crate::grammar::paging::rename(&schema, fields);
+    }
+    let refused = normalized.err().or_else(|| {
+        (!validation::valid(&input, &values)).then(|| {
+            let unknown = refusal::unknown(&input, &values);
+            forms::Refused {
+                cause: match unknown.as_deref() {
+                    Some("hgvs") if (verb, entity) == ("search", "variant") => {
+                        ErrorMessage::ArgumentHgvsSearch
+                    }
+                    Some(_) => ErrorMessage::ArgumentUnknown,
+                    None => ErrorMessage::ArgumentValue,
+                },
+                argument: unknown.unwrap_or_else(|| action.into()),
+                valid: refusal::names(&input, &forms),
+            }
+        })
+    });
+    if let Some(refused) = refused {
+        let known = refusal::known(&input, &values);
         let args = arguments::cli(root, verb, entity, &schema, &known)?;
+        let specific = (refused.cause == ErrorMessage::ArgumentUnknown
+            && refused.argument == "source"
+            && values.as_object()?.len() == known.as_object()?.len() + 1)
+            .then(|| refusal::source(root, &[verb, entity], &args, &values))
+            .flatten();
+        let mut error = refusal::arguments(&refused, &["help", verb, entity])?;
+        if let Some(specific) = specific {
+            error = specific;
+        } else if let biomcp_types::UsageError::Arguments(usage) = &mut error {
+            let steps = refusal::split(root, (verb, entity), &schema, &values, &refused, chosen);
+            if !steps.is_empty() {
+                usage.next = steps;
+                if (verb, entity) == ("get", "drug") {
+                    usage.message = Some(ErrorMessage::DrugGetOneId);
+                }
+            } else if (verb, entity) == ("get", "cell-line")
+                && refused.cause == ErrorMessage::ArgumentValue
+                && let Some(step) = values
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .and_then(crate::grammar::cell_line_name)
+            {
+                usage.next = vec![step];
+            } else if refusal::unknown(&input, &values).as_ref() == Some(&refused.argument)
+                && let Some(step) = refusal::fix(root, &args, &input, &values)
+            {
+                usage.next = vec![step];
+            }
+        }
         return Some(Err(Rejected {
             error,
             args,
@@ -267,9 +339,12 @@ fn command_call(
             catalog: Some(catalog),
         }));
     }
-    let mut args = arguments::cli(root, verb, entity, &schema, values)?;
+    let mut args = arguments::cli(root, verb, entity, &schema, &values)?;
     if fresh {
         args.insert(2, "--fresh".into());
+    }
+    if let Some(chosen) = chosen {
+        args.insert(0, format!("--fields={chosen}").into());
     }
     Some(Ok(super::research::Call {
         args,
@@ -279,7 +354,27 @@ fn command_call(
 }
 
 /// Refuse an entity call's own shape: a missing or unknown action, or a field beside it.
-fn rejected(argument: &str, valid: &[String], catalog: Catalog) -> Rejected {
+/// A guessed action that is a section of get is answered with that get call.
+fn rejected(
+    argument: &str,
+    valid: &[String],
+    fix: Option<Vec<std::ffi::OsString>>,
+    catalog: Catalog,
+    message: ErrorMessage,
+) -> Rejected {
+    let args = fix.unwrap_or_else(|| vec!["help".into()]);
+    let step = biomcp_types::Step {
+        kind: if args.first().is_some_and(|word| word == "help") {
+            biomcp_types::StepKind::Configure
+        } else {
+            biomcp_types::StepKind::Section
+        },
+        args: args
+            .iter()
+            .map(|word| word.to_string_lossy().into())
+            .collect(),
+        options: Default::default(),
+    };
     let error = biomcp_types::UsageError::Arguments(biomcp_types::UsageArguments {
         argument: Some(argument.into()),
         valid_values: valid
@@ -287,11 +382,8 @@ fn rejected(argument: &str, valid: &[String], catalog: Catalog) -> Rejected {
             .map(|value| biodata::Text::new(value).ok())
             .collect::<Option<Vec<_>>>()
             .map(Into::into),
-        next: vec![biomcp_types::Step {
-            kind: biomcp_types::StepKind::Configure,
-            args: ["help".into()].into(),
-        }],
-        ..Default::default()
+        next: vec![step],
+        message: Some(message),
     });
     Rejected {
         error,
@@ -299,6 +391,13 @@ fn rejected(argument: &str, valid: &[String], catalog: Catalog) -> Rejected {
         command: None,
         catalog: Some(catalog),
     }
+}
+
+/// A required word left out is missing; one given but not accepted is a bad value.
+fn cause(given: Option<&str>) -> ErrorMessage {
+    given.map_or(ErrorMessage::ArgumentMissing, |_| {
+        ErrorMessage::ArgumentValue
+    })
 }
 
 pub(super) struct Rejected {
@@ -311,7 +410,7 @@ pub(super) struct Rejected {
 pub(super) fn rejection(
     id: Value,
     mut rejected: Rejected,
-    modern: bool,
+    version: super::protocol::ReplyVersion,
     context: crate::command::Context<'_>,
     read_only: bool,
 ) -> io::Result<Value> {
@@ -323,13 +422,14 @@ pub(super) fn rejection(
         if let biomcp_types::UsageError::Arguments(arguments) = &mut rejected.error
             && let Some(values) = arguments.valid_values.take()
         {
+            let forms = forms::forms(verb, &schema);
             let values = values
                 .into_vec()
                 .into_iter()
                 .filter(|value| {
                     schema
                         .get("properties")
-                        .and_then(|fields| fields.get(value.as_str()))
+                        .and_then(|fields| fields.get(forms::field(&forms, value.as_str())))
                         .is_some()
                 })
                 .collect::<Vec<_>>();
@@ -338,16 +438,21 @@ pub(super) fn rejection(
     }
     let mut outcome =
         crate::command::usage_envelope(rejected.error, crate::command::Encoding::Mcp)?;
-    super::hosted::project(&mut outcome, context, &rejected.args)?;
-    let summary = if let Some(catalog) = rejected.catalog.as_ref() {
-        prepare_with_catalog(&mut outcome, context, &rejected.args, catalog)?
+    super::hosted::project(
+        &mut outcome,
+        context,
+        &rejected.args,
+        rejected.catalog.as_ref(),
+    )?;
+    if let Some(catalog) = rejected.catalog.as_ref() {
+        prepare_with_catalog(&mut outcome, context, &rejected.args, catalog)?;
     } else {
-        prepare(&mut outcome, context, &rejected.args, read_only)?
-    };
+        prepare(&mut outcome, context, &rejected.args, read_only)?;
+    }
     Ok(tool_result(
         id,
-        &super::research::Completed { outcome, summary },
-        modern,
+        &super::research::Completed { outcome },
+        version,
         context.settings,
     ))
 }

@@ -3,16 +3,23 @@
     clippy::unwrap_used,
     clippy::panic,
     clippy::disallowed_macros,
+    clippy::disallowed_methods,
     clippy::disallowed_types,
     clippy::indexing_slicing,
     clippy::too_many_lines,
     reason = "Isolated synthetic transport and SQLite witness"
 )]
 use biomcp_fetch::{Fetch, FetchConfig, Mode};
+use biomcp_test_support::wait::machine_wait;
 use biomcp_types::{ArticleSearch, ReplyData, Request, Use};
 use std::time::Duration;
 
 fn run(fetch: &Fetch) -> biomcp_query::Outcome {
+    search(fetch, |query| query)
+}
+/// The rights search, adjusted; the flag that skips NCBI's open-access check is part of the
+/// pool's identity, so a test that skips it must skip it on every page.
+fn search(fetch: &Fetch, adjust: fn(ArticleSearch) -> ArticleSearch) -> biomcp_query::Outcome {
     biomcp_query::run(
         &biomcp_query::Ctx {
             fetch,
@@ -20,13 +27,15 @@ fn run(fetch: &Fetch) -> biomcp_query::Outcome {
             fresh: false,
             ncbi_email: None,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+            label_bytes: biomcp_query::LABEL_BYTES,
+            fit_deadline: biomcp_query::FIT_DEADLINE,
         },
-        &Request::SearchArticle(
+        &Request::SearchArticle(adjust(
             serde_json::from_str::<ArticleSearch>(
                 r#"{"text":"rights witness","exact_term":true,"source":["litsense"],"limit":3}"#,
             )
             .unwrap(),
-        ),
+        )),
     )
 }
 fn replay(path: &std::path::Path) -> Fetch {
@@ -124,10 +133,12 @@ fn assert_withheld_fulltext(fetch: &Fetch) {
     let fulltext = biomcp_query::run(
         &biomcp_query::Ctx {
             fetch,
-            budget: Duration::from_secs(20),
+            budget: machine_wait(Duration::from_secs(20)),
             fresh: false,
             ncbi_email: None,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+            label_bytes: biomcp_query::LABEL_BYTES,
+            fit_deadline: biomcp_query::FIT_DEADLINE,
         },
         &Request::ArticleText(query),
     );
@@ -171,10 +182,12 @@ fn restricted_continuation_keeps_legacy_pool_rank_and_removes_disallowed_text() 
     let restricted = biomcp_query::run(
         &biomcp_query::Ctx {
             fetch: &fetch,
-            budget: Duration::from_secs(20),
+            budget: machine_wait(Duration::from_secs(20)),
             fresh: false,
             ncbi_email: None,
             drug_name_limit: biomcp_query::DRUG_NAME_LIMIT,
+            label_bytes: biomcp_query::LABEL_BYTES,
+            fit_deadline: biomcp_query::FIT_DEADLINE,
         },
         &Request::SearchArticle(query),
     );

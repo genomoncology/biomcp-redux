@@ -72,14 +72,25 @@ impl<T> NativeWindow<T> {
     pub fn received(&self) -> u32 {
         self.received
     }
+    /// Whether the source supplied fewer slots than the requested window needed.
+    pub fn is_short(&self) -> bool {
+        native_page_short(self.offset, self.limit, self.total, self.received)
+    }
     /// Whether the native window contained no rows before filtering.
     pub fn provider_empty(&self) -> bool {
         self.received == 0
     }
     /// Admit valid native empty pages or pages with at least one accepted identity.
     pub fn identities_admitted(&self) -> bool {
-        self.refusals
-            .identities_admitted(self.rows.len(), self.received as usize)
+        self.identities_admitted_if(|_| true)
+    }
+
+    /// Apply a later identity check without losing the original native window.
+    pub(crate) fn identities_admitted_if(&self, accepts: impl FnMut(&T) -> bool) -> bool {
+        identities_admitted(
+            self.provider_empty() && self.refusals == crate::Refusal::None,
+            self.rows.iter().any(accepts),
+        )
     }
     /// Whether native rows indicate a further window, independent of accepted rows.
     pub fn has_more(&self) -> bool {
@@ -107,9 +118,25 @@ impl<T> NativeWindow<T> {
     }
 }
 
-impl crate::Refusal {
-    /// Admit an accepted identity or a native collection with no refused records.
-    pub(crate) fn identities_admitted(self, accepted: usize, received: usize) -> bool {
-        accepted > 0 || (received == 0 && self == Self::None)
-    }
+/// A known total can show that a source page stopped before its requested window was filled.
+pub fn native_page_short(offset: u32, limit: u32, total: Option<u64>, received: u32) -> bool {
+    total.is_some_and(|total| {
+        u64::from(received)
+            < total
+                .saturating_sub(u64::from(offset))
+                .min(u64::from(limit))
+    })
+}
+
+/// Test the identities in a checked native page before any rows are removed.
+pub(crate) fn page_identities_admitted<T>(
+    rows: impl IntoIterator<Item = T>,
+    accepts: impl FnMut(T) -> bool,
+) -> bool {
+    let mut rows = rows.into_iter().peekable();
+    identities_admitted(rows.peek().is_none(), rows.any(accepts))
+}
+
+fn identities_admitted(native_empty: bool, accepted_identity: bool) -> bool {
+    native_empty || accepted_identity
 }

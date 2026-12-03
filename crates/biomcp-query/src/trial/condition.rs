@@ -3,7 +3,9 @@ use crate::{Ctx, Outcome, status};
 use biodata::{Curie, Text};
 use biomcp_adapters::mydisease;
 use biomcp_fetch::Deadline;
-use biomcp_types::{ReplyData, Source, TrialConditionResolution, TrialSearch, TrialSource};
+use biomcp_types::{
+    ReplyData, Request, Source, StepKind, TrialConditionResolution, TrialSearch, TrialSource,
+};
 
 pub(super) fn resolve<'a>(
     cx: &Ctx<'a>,
@@ -54,6 +56,12 @@ pub(super) fn resolve<'a>(
         Ok(mapped) => {
             out.include_refusals(mapped.refusals);
             out.problems.extend(mapped.problems);
+            if let Some(stated) = crate::disease::mydisease::obsolete(&mapped.value.card) {
+                obsolete(query, out, &mapped.value.card, &stated);
+                identify(mapped.value, &mut resolution);
+                assign(out, resolution);
+                return None;
+            }
             resolved(query.source(), mapped.value, &mut resolution)
         }
         Err(_) => None,
@@ -74,19 +82,9 @@ fn resolved(
     annotation: mydisease::Annotation,
     resolution: &mut TrialConditionResolution,
 ) -> Option<Text> {
-    let card = annotation.card;
-    let label = card.concept.label.clone();
-    resolution.concept = Some(card.concept);
-    resolution.alias = card.alias;
-    resolution.attribution = Some(card.attribution);
-    resolution.components = card.components;
-    resolution.ncit_candidates = annotation
-        .xrefs
-        .into_iter()
-        .filter(|row| row.object.id.to_string().starts_with("NCIT:"))
-        .collect();
+    identify(annotation, resolution);
     if source == TrialSource::Ctgov {
-        return label;
+        return resolution.concept.as_ref()?.label.clone();
     }
     let choices: std::collections::BTreeSet<_> = resolution
         .ncit_candidates
@@ -102,6 +100,48 @@ fn resolved(
     resolution.selected_ncit = Some(unique);
     Some(value)
 }
+fn identify(annotation: mydisease::Annotation, resolution: &mut TrialConditionResolution) {
+    let card = annotation.card;
+    resolution.concept = Some(card.concept);
+    resolution.alias = card.alias;
+    resolution.attribution = Some(card.attribution);
+    resolution.components = card.components;
+    resolution.ncit_candidates = annotation
+        .xrefs
+        .into_iter()
+        .filter(|row| row.object.id.to_string().starts_with("NCIT:"))
+        .collect();
+}
+
+fn obsolete(
+    query: &TrialSearch,
+    out: &mut Outcome,
+    card: &biomcp_types::DiseaseCard,
+    stated: &str,
+) {
+    let replacements = card.replaced_by.as_deref().unwrap_or_default();
+    let id = &card.returned_id;
+    let message = format!("{stated} The trial registry was not searched.");
+    let mut steps = Vec::new();
+    for id in replacements
+        .iter()
+        .filter(|target| *target != id && *target != &card.requested_id)
+    {
+        if let Some(request) = crate::next::checked(
+            query.with_replacement_condition(id.clone()),
+            Source::MyDisease,
+            &mut out.problems,
+        ) {
+            steps.push(crate::next::Step::new(
+                StepKind::Disambiguate,
+                &[Source::MyDisease, query.source().source()],
+                crate::next::run(Request::SearchTrial(request)),
+            ));
+        }
+    }
+    crate::obsolete::reply(out, Source::MyDisease, message, steps);
+}
+
 fn ncit_code(id: &Curie) -> Option<String> {
     let value = id.to_string();
     let (namespace, local) = value.split_once(':')?;
@@ -125,7 +165,8 @@ fn assign(out: &mut Outcome, resolution: TrialConditionResolution) {
 
 /// A lexical mismatch does not establish why the registry matched a record.
 pub(super) fn word_notice(
-    query: &biomcp_types::TrialSearch,
+    query: &TrialSearch,
+    page: &biomcp_adapters::ctgov::SearchPage,
     fresh: bool,
     source: &mut biomcp_types::SourceOutcome,
     outcome: &mut super::Outcome,
@@ -137,7 +178,10 @@ pub(super) fn word_notice(
             "and may expand synonyms."
         ).into(),
     });
-    if let Some(query) = query.exact_condition_search() {
+    if !query.count_only()
+        && let Some(registered) = registered_spellings(query.condition(), page)
+        && let Some(query) = query.exact_condition_search(registered)
+    {
         outcome.next.push(crate::next::Step::new(
             biomcp_types::StepKind::Disambiguate,
             &[query.source().source()],
@@ -147,4 +191,25 @@ pub(super) fn word_notice(
             },
         ));
     }
+}
+
+/// The registered spelling of each searched condition, from the first returned row that registers it.
+///
+/// The registry's default condition match ignores letter case while its exact operator does not, so
+/// only a registered condition equal to the searched text apart from case names the same condition.
+fn registered_spellings(
+    searched: &[Text],
+    page: &biomcp_adapters::ctgov::SearchPage,
+) -> Option<Box<[Text]>> {
+    searched
+        .iter()
+        .map(|condition| {
+            let wanted = condition.as_str().to_lowercase();
+            page.items
+                .iter()
+                .flat_map(|row| &row.conditions.items)
+                .find(|registered| registered.as_str().to_lowercase() == wanted)
+                .cloned()
+        })
+        .collect()
 }

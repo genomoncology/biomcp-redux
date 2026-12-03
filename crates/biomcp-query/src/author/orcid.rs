@@ -110,10 +110,16 @@ fn present(
     id: &OrcidId,
     out: &mut Outcome,
     groups: Box<[OrcidWorkGroup]>,
-    source: SourceOutcome,
+    mut source: SourceOutcome,
     pool: Option<crate::store::Pool>,
 ) {
-    let total = groups.len() as u64;
+    let admitted = groups.len() as u64;
+    let refused = out
+        .problems
+        .iter()
+        .filter(|problem| problem.code == biomcp_types::ProblemCode::RecordDeclined)
+        .count() as u64;
+    let total = admitted + refused;
     let rows: Box<[_]> = groups
         .into_iter()
         .skip(q.offset() as usize)
@@ -123,7 +129,7 @@ fn present(
     let offset = q.offset().saturating_add(returned);
     if let Some(pool) = pool
         .as_ref()
-        .filter(|_| u64::from(offset) < total && returned > 0)
+        .filter(|_| u64::from(offset) < admitted && returned > 0)
     {
         out.next.push(crate::next::Step::new(
             StepKind::Page,
@@ -145,6 +151,10 @@ fn present(
         let unavailable = source.state == SourceState::Stale;
         crate::status::item(out, true, false, unavailable);
     };
+    source.guide(format!(
+        "ORCID returns public works. Reply cap {} MiB.",
+        orcid::MAX_BODY_MIB
+    ));
     out.sources = vec![source];
     out.body = (OrcidWorks {
         collection_scope: OrcidWorksScope::WholePublicWorksReply,
@@ -170,12 +180,14 @@ fn pivots(out: &mut Outcome, rows: &[OrcidWorkGroup]) {
                 &mut out.problems,
             )
             .map(biomcp_types::ArticleInput::Pmid),
-            Some("doi") => crate::next::checked(
+            // DOI-only works stay listed without a step: article reads by DOI often end
+            // absent or time out.
+            Some("pmc") => crate::next::checked(
                 id.id.as_str().parse(),
                 biomcp_types::Source::Orcid,
                 &mut out.problems,
             )
-            .map(biomcp_types::ArticleInput::Doi),
+            .map(biomcp_types::ArticleInput::Pmcid),
             _ => None,
         };
         if let Some(input) = input

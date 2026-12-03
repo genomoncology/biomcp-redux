@@ -21,6 +21,8 @@ pub(crate) struct Prepared {
     pub(crate) identity_encoding: bool,
     pub(crate) double_gzip: bool,
     pub(crate) stall_limit: Option<std::time::Duration>,
+    pub(crate) wait_throttle: bool,
+    pub(crate) throttle_retry: Option<std::time::Duration>,
     pub(crate) publisher: bool,
     pub(crate) exact_count: bool,
 }
@@ -68,12 +70,25 @@ impl Prepared {
             identity_encoding: false,
             double_gzip: false,
             stall_limit: None,
+            wait_throttle: false,
+            throttle_retry: None,
             publisher: false,
             exact_count: false,
         }
     }
 }
 impl Prepared {
+    pub(crate) fn cache_key(&self, revision: Option<&str>) -> [u8; 32] {
+        let Some(revision) = revision else {
+            return self.identity;
+        };
+        let mut hash = Sha256::new();
+        hash.update(b"cache-revision\0");
+        hash.update(self.identity);
+        hash.update(revision);
+        hash.finalize().into()
+    }
+
     pub(crate) fn recording(&self) -> crate::record::Request<'_> {
         if self.method == Method::Head {
             crate::record::Request::Head

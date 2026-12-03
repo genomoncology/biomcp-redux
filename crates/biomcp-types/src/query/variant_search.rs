@@ -1,6 +1,8 @@
 use super::ProteinQuery;
 use super::gene::{QueryInvalid, present};
-use crate::{Build, Chromosome, GeneSymbol, Text, text_value};
+use super::variant_shorthand::{parse_shorthand, shorthand_words};
+use crate::chromosome::parse_named_chromosome;
+use crate::{Build, GeneSymbol, Text, text_value};
 use biodata::CodingChange;
 use serde::{Deserialize, Serialize};
 use std::{fmt, str::FromStr};
@@ -10,6 +12,8 @@ biodata::wire_enum! {
     VariantSearchSource {
         /// MyVariant.info candidate discovery.
         Myvariant => "myvariant",
+        /// ClinVar variation records by gene.
+        Clinvar => "clinvar",
     }
 }
 biodata::wire_enum! {
@@ -19,20 +23,21 @@ biodata::wire_enum! {
         Clinvar => "clinvar",
     }
 }
-/// MyVariant's one-based inclusive primary-chromosome region spelling, kept unchanged.
+/// One-based inclusive primary-chromosome region, using MyVariant's spelling.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct VariantRegion(Box<str>);
+pub struct VariantRegion {
+    chromosome: String,
+    start: u32,
+    end: u32,
+}
 impl FromStr for VariantRegion {
     type Err = QueryInvalid;
     fn from_str(value: &str) -> Result<Self, Self::Err> {
         let (chromosome, bounds) = value
             .split_once(':')
             .ok_or_else(|| QueryInvalid::new(&["region"]))?;
-        chromosome
-            .strip_prefix("chr")
-            .ok_or_else(|| QueryInvalid::new(&["region"]))?
-            .parse::<Chromosome>()
-            .map_err(|_| QueryInvalid::new(&["region"]))?;
+        let chromosome =
+            parse_named_chromosome(chromosome).ok_or_else(|| QueryInvalid::new(&["region"]))?;
         let (start, end) = bounds
             .split_once('-')
             .ok_or_else(|| QueryInvalid::new(&["region"]))?;
@@ -45,22 +50,33 @@ impl FromStr for VariantRegion {
             }
             v.parse::<u32>().map_err(|_| QueryInvalid::new(&["region"]))
         };
-        if position(start)? > position(end)? {
+        let (start, end) = (position(start)?, position(end)?);
+        if start > end {
             return Err(QueryInvalid::new(&["region"]));
         }
-        Ok(Self(value.into()))
+        Ok(Self {
+            chromosome: chromosome.name(),
+            start,
+            end,
+        })
+    }
+}
+impl VariantRegion {
+    /// Canonical chromosome without the `chr` prefix, then the inclusive start and end.
+    pub fn bounds(&self) -> (&str, u32, u32) {
+        (&self.chromosome, self.start, self.end)
     }
 }
 impl fmt::Display for VariantRegion {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
+        write!(f, "chr{}:{}-{}", self.chromosome, self.start, self.end)
     }
 }
 text_value!(
     VariantRegion,
     "VariantRegion",
     format!(
-        "^chr([1-9]|1[0-9]|2[0-2]|X|Y|MT):{}-{}$",
+        "^(chr)?([1-9]|1[0-9]|2[0-2]|X|Y|M|MT):{}-{}$",
         biodata::schema_pattern::decimal(u32::MAX.into()),
         biodata::schema_pattern::decimal(u32::MAX.into())
     ),
@@ -95,22 +111,23 @@ text_value!(
     },
     "Explicit MyVariant query text. The schema limits Unicode character count; the parser additionally limits UTF-8 byte count to the same maximum."
 );
-/// Discover source candidates using one declared selector, without interpreting free text.
+/// Discover source candidates by checked selectors or a gene and protein phrase such as BRAF V600E.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "Fields")]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "schema", schemars(with = "Fields", extend("anyOf" = [
+    {"required":["gene","source"]},
     {"required":["gene","protein"]},
     {"required":["gene","coding"]},
     {"required":["region","build"]},
-    {"required":["query","source"]}
+    {"required":["query"]}
 ])))]
 pub struct VariantSearch(Fields);
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 struct Fields {
-    /// Checked gene symbol for the dbNSFP substitution or ClinVar coding/synonymous selector.
+    /// Gene symbol for a change selector or a ClinVar gene listing.
     #[serde(
         default,
         deserialize_with = "present",
@@ -142,8 +159,8 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "VariantRegion"))]
     region: Option<VariantRegion>,
-    #[doc = " Raw MyVariant query, passed and echoed unchanged when component policy allows; requires \
-        --source myvariant. With disabled components use declared selectors instead."]
+    #[doc = " Gene and protein shorthand such as BRAF V600E. With --source myvariant this is \
+        raw MyVariant text, passed and echoed unchanged when component policy allows."]
     #[serde(
         default,
         deserialize_with = "present",
@@ -151,7 +168,7 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "MyVariantQuery"))]
     query: Option<MyVariantQuery>,
-    /// Optional caller assembly sent to MyVariant; regions require it explicitly.
+    /// MyVariant assembly. Default GRCh38. Required for regions.
     #[serde(
         default,
         deserialize_with = "present",
@@ -159,7 +176,7 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Build"))]
     build: Option<Build>,
-    /// Explicit source language; required for a raw query.
+    /// Use clinvar with --gene to list VCVs. Use myvariant for raw queries.
     #[serde(
         default,
         deserialize_with = "present",
@@ -167,7 +184,7 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "VariantSearchSource"))]
     source: Option<VariantSearchSource>,
-    /// Literal MyVariant clinvar.rcv.review_status phrase; no star conversion. Requires a declared protein or region selector.
+    /// Published review status phrase. ClinVar uses its native index; MyVariant requires a protein or region selector.
     #[serde(
         default,
         deserialize_with = "present",
@@ -175,6 +192,14 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "Text", length(max = MAX_FILTER_CHARS)))]
     review_status: Option<Text>,
+    /// ClinVar germline classification property, such as pathogenic or uncertain significance. Requires --source clinvar.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Text", length(max = MAX_FILTER_CHARS)))]
+    classification: Option<Text>,
     /// Literal MyVariant clinvar.rcv.conditions.name phrase; source text is not a local diagnosis. Requires a declared protein or region selector.
     #[serde(
         default,
@@ -191,9 +216,9 @@ struct Fields {
     )]
     #[cfg_attr(feature = "schema", schemars(with = "VariantSearchField"))]
     has: Option<VariantSearchField>,
-    /// Native candidates per page, default 10, maximum 50; all candidates remain candidates.
+    /// Native candidates per page, default 10, maximum 100; all candidates remain candidates.
     #[serde(default = "default_limit")]
-    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 50)))]
+    #[cfg_attr(feature = "schema", schemars(range(min = 1, max = crate::SEARCH_PAGE_MAX)))]
     limit: u32,
     /// Native offset within this command's bounded result window; larger native totals remain visible.
     #[serde(default)]
@@ -206,7 +231,14 @@ fn default_limit() -> u32 {
 crate::query::validation::checked_query!(VariantSearch, Fields);
 impl TryFrom<Fields> for VariantSearch {
     type Error = QueryInvalid;
-    fn try_from(f: Fields) -> Result<Self, Self::Error> {
+    fn try_from(mut f: Fields) -> Result<Self, Self::Error> {
+        f.resolve_shorthand();
+        let clinvar = f.source == Some(VariantSearchSource::Clinvar);
+        if clinvar {
+            f.validate_clinvar()?;
+        } else if f.classification.is_some() {
+            return Err(QueryInvalid::new(&["classification", "source"]));
+        }
         let protein = f.gene.is_some()
             && f.protein.is_some()
             && f.coding.is_none()
@@ -234,12 +266,19 @@ impl TryFrom<Fields> for VariantSearch {
             && f.protein.is_none()
             && f.coding.is_none()
             && f.region.is_none();
-        if !(protein || coding || region || raw) {
+        if !(protein || coding || region || raw) && f.query.is_some() {
+            // Name the raw query the caller typed, not a gene selector it never passed.
+            return Err(QueryInvalid::new(&[
+                "query", "source", "gene", "protein", "coding", "region", "build",
+            ])
+            .with_message(crate::ErrorMessage::VariantRawQuery));
+        }
+        if !(clinvar || protein || coding || region || raw) {
             return Err(QueryInvalid::new(&[
                 "gene", "protein", "coding", "region", "build", "query", "source",
             ]));
         }
-        if !(1..=50).contains(&f.limit) {
+        if !(1..=crate::SEARCH_PAGE_MAX).contains(&f.limit) {
             return Err(QueryInvalid::new(&["limit"]));
         }
         if f.offset >= Self::MAX_RESULTS {
@@ -267,18 +306,59 @@ impl TryFrom<Fields> for VariantSearch {
     }
 }
 impl VariantSearch {
-    /// Inspect one unchanged source record without assigning an assembly.
+    /// Checked positional shorthand as the two original selector words.
+    pub fn shorthand_fields(value: &str) -> Option<(&str, &str)> {
+        parse_shorthand(value)?;
+        shorthand_words(value)
+    }
+
+    pub(super) fn for_shorthand(
+        gene: GeneSymbol,
+        protein: ProteinQuery,
+        build: Option<Build>,
+        limit: u32,
+        offset: u32,
+    ) -> Option<Self> {
+        Self::try_from(Fields {
+            gene: Some(gene),
+            protein: Some(protein),
+            coding: None,
+            region: None,
+            query: None,
+            build,
+            source: None,
+            review_status: None,
+            classification: None,
+            condition: None,
+            has: None,
+            limit,
+            offset,
+        })
+        .ok()
+    }
+
+    /// A separate structured search for a raw query that matches the checked protein shorthand.
+    pub fn structured_protein_search(&self) -> Option<Self> {
+        let (gene, protein) = parse_shorthand(&self.0.query.as_ref()?.0)?;
+        Self::for_shorthand(gene, protein, self.build(), self.0.limit, 0)
+    }
+
+    /// Inspect one unchanged source record on the index that returned it.
     /// <https://docs.myvariant.info/en/latest/doc/variant_query_service.html#fielded-queries>
-    pub fn source_record(id: &crate::VariantInput) -> Result<Self, QueryInvalid> {
+    pub fn source_record(
+        id: &crate::VariantInput,
+        build: Option<Build>,
+    ) -> Result<Self, QueryInvalid> {
         Self::try_from(Fields {
             gene: None,
             protein: None,
             coding: None,
             region: None,
-            build: None,
+            build,
             query: Some(format!("_id:\"{}\"", literal(id.as_str())).parse()?),
             source: Some(VariantSearchSource::Myvariant),
             review_status: None,
+            classification: None,
             condition: None,
             has: None,
             limit: default_limit(),
@@ -289,24 +369,37 @@ impl VariantSearch {
     pub const MAX_RESULTS: u32 = 10_000;
     /// Whether this search requires the independently controlled ClinVar component.
     pub fn uses_clinvar_filters(&self) -> bool {
-        self.0.filtered()
+        !self.clinvar_gene_listing() && self.0.filtered()
     }
     /// Whether the caller selected opaque source syntax rather than declared selectors.
     pub fn raw_query(&self) -> bool {
         self.0.query.is_some()
     }
-    /// Whether the declared selector searches dbNSFP's gene and protein fields.
-    pub fn uses_dbnsfp_selector(&self) -> bool {
+    /// Whether the declared selector searches SnpEff's gene and protein fields.
+    pub fn uses_protein_selector(&self) -> bool {
         self.0.protein.as_ref().is_some_and(|p| !p.is_synonymous())
     }
-    /// Whether the caller selected native ClinVar coding or synonymous notation.
+    /// Whether the caller selected a native ClinVar search.
     pub fn uses_clinvar_selector(&self) -> bool {
-        self.0.coding.is_some()
-            || self
-                .0
-                .protein
-                .as_ref()
-                .is_some_and(ProteinQuery::is_synonymous)
+        self.clinvar_gene_listing() || self.0.coding.is_some() || self.uses_synonymous_selector()
+    }
+    /// Whether ClinVar candidates need an explicit unchanged protein residue.
+    pub fn uses_synonymous_selector(&self) -> bool {
+        self.0
+            .protein
+            .as_ref()
+            .is_some_and(ProteinQuery::is_synonymous)
+    }
+    /// Check an allele's gene identity and explicit synonymous protein notation.
+    pub fn matches_synonymous_protein(&self, gene: &GeneSymbol, notation: &str) -> bool {
+        self.0.gene.as_ref() == Some(gene)
+            && self.0.protein.as_ref().is_some_and(|protein| {
+                protein.is_synonymous() && protein.forms().iter().any(|form| form == notation)
+            })
+    }
+    /// Whether to list and summarize native ClinVar variation records by gene.
+    pub fn clinvar_gene_listing(&self) -> bool {
+        self.0.source == Some(VariantSearchSource::Clinvar)
     }
     /// Compare a source protein spelling with the caller's checked substitution spellings.
     pub fn matches_protein(&self, gene: Option<&str>, notation: &str) -> bool {
@@ -318,10 +411,15 @@ impl VariantSearch {
                 .0
                 .protein
                 .as_ref()
-                .is_some_and(|p| p.forms().iter().any(|form| form == notation))
+                .is_some_and(|p| p.snpeff_forms().any(|form| form == notation))
     }
-    /// Exact declared source query; no alternative notation or free-text guessing.
+    /// Exact source query, using checked protein spellings for SnpEff substitutions.
     pub fn source_query(&self) -> String {
+        if self.clinvar_gene_listing()
+            && let Some(gene) = &self.0.gene
+        {
+            return self.0.clinvar_query(gene);
+        }
         if let Some(q) = &self.0.query {
             return q.to_string();
         }
@@ -333,32 +431,13 @@ impl VariantSearch {
         {
             return format!("{gene}[GENE] AND \"{protein}\"[VRNM]");
         }
-        let mut term = if let Some(region) = &self.0.region {
-            region.to_string()
-        } else {
-            match (&self.0.gene, &self.0.protein) {
-                (Some(g), Some(p)) => format!(
-                    "dbnsfp.genename:{} AND dbnsfp.hgvsp:\"p.{}\"",
-                    literal(g.as_str()),
-                    literal(p.as_str().strip_prefix("p.").unwrap_or(p.as_str()))
-                ),
-                _ => String::new(),
-            }
-        };
-        self.0.append_filters(&mut term);
-        term
-    }
-    /// Open SnpEff selector using the same literal protein forms as transcript matching.
-    /// Other selectors retain their ordinary source query.
-    pub fn snpeff_source_query(&self) -> String {
-        if !self.uses_dbnsfp_selector() {
-            return self.source_query();
-        }
-        let mut term = match (&self.0.gene, &self.0.protein) {
-            (Some(gene), Some(protein)) => {
+        let mut term = match (&self.0.region, &self.0.gene, &self.0.protein) {
+            (Some(region), _, _) => region.to_string(),
+            (_, Some(gene), Some(protein)) => {
                 let forms = protein
-                    .forms()
+                    .snpeff_forms()
                     .map(|p| format!("\"{}\"", literal(&p)))
+                    .collect::<Vec<_>>()
                     .join(" OR ");
                 format!(
                     "snpeff.ann.genename:{} AND snpeff.ann.hgvs_p:({forms})",
@@ -373,6 +452,17 @@ impl VariantSearch {
     /// Assembly explicitly declared in the request.
     pub fn build(&self) -> Option<Build> {
         self.0.build
+    }
+    /// Assembly sent to the MyVariant index.
+    pub fn myvariant_build(&self) -> Build {
+        self.build().unwrap_or(super::VariantGet::DEFAULT_BUILD)
+    }
+    /// Echo the chosen assembly and carry it through MyVariant pagination.
+    pub fn with_myvariant_build(mut self) -> Self {
+        if !self.uses_clinvar_selector() {
+            self.0.build = Some(self.myvariant_build());
+        }
+        self
     }
     /// Native page size, clipped at this command's result-window boundary.
     pub fn limit(&self) -> u32 {
@@ -391,6 +481,74 @@ impl crate::Paged for VariantSearch {
 }
 
 impl Fields {
+    fn validate_clinvar(&self) -> Result<(), QueryInvalid> {
+        if self.gene.is_none()
+            || self.protein.is_some()
+            || self.coding.is_some()
+            || self.region.is_some()
+            || self.query.is_some()
+            || self.build.is_some()
+            || self.condition.is_some()
+            || self.has.is_some()
+        {
+            return Err(QueryInvalid::new(&[
+                "source",
+                "gene",
+                "protein",
+                "coding",
+                "region",
+                "query",
+                "build",
+                "condition",
+                "has",
+            ]));
+        }
+        for (field, value) in [
+            ("classification", &self.classification),
+            ("review_status", &self.review_status),
+        ] {
+            if value.as_ref().is_some_and(|v| {
+                let text = v.as_str();
+                text.chars().count() > MAX_FILTER_CHARS
+                    || text.chars().any(char::is_control)
+                    || text.contains(['"', '\\', '[', ']'])
+            }) {
+                return Err(QueryInvalid::new(&[field]));
+            }
+        }
+        Ok(())
+    }
+
+    fn clinvar_query(&self, gene: &GeneSymbol) -> String {
+        let mut term = format!("{gene}[GENE]");
+        if let Some(classification) = &self.classification {
+            let property = classification.as_str().to_ascii_lowercase();
+            let property = match property.as_str() {
+                "uncertain significance" => "vus",
+                "conflicting classifications of pathogenicity" => "has conflicts",
+                other => other,
+            };
+            term.push_str(&format!(" AND \"clinsig {property}\"[prop]"));
+        }
+        if let Some(status) = &self.review_status {
+            term.push_str(&format!(" AND \"{status}\"[rvst]"));
+        }
+        term
+    }
+
+    fn resolve_shorthand(&mut self) {
+        if self.source.is_none()
+            && self.gene.is_none()
+            && self.protein.is_none()
+            && self.coding.is_none()
+            && self.region.is_none()
+            && let Some((gene, protein)) = self.query.as_ref().and_then(|q| parse_shorthand(&q.0))
+        {
+            self.gene = Some(gene);
+            self.protein = Some(protein);
+            self.query = None;
+        }
+    }
     fn filtered(&self) -> bool {
         self.review_status.is_some() || self.condition.is_some() || self.has.is_some()
     }

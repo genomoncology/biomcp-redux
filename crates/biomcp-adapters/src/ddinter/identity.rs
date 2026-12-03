@@ -34,7 +34,7 @@ pub(super) fn identity(id: &str, name: Option<&str>) -> Result<DrugIdentity, bio
     Ok(DrugIdentity {
         id: id.parse()?,
         namespace: Text::new("ddinter")?,
-        name: name.map(Text::from_source).transpose()?,
+        name: name.map(crate::native_text::admit).transpose()?,
         // The CSV describes drug pairs, without identifying ingredient/product level.
         identity_level: DrugIdentityLevel::Unknown,
         r#type: None,
@@ -45,6 +45,8 @@ pub(super) fn header(identity: DrugIdentity) -> DrugHeader {
     DrugHeader {
         name_resolution: None,
         matched_name: None,
+        matched_sentence: None,
+        currency_notice: None,
         id: identity.id,
         source: DrugSource::Ddinter,
         name: identity.name,
@@ -52,5 +54,7 @@ pub(super) fn header(identity: DrugIdentity) -> DrugHeader {
         r#type: identity.r#type,
         url: identity.url,
         version: None,
+        effective_date: None,
+        application_numbers: Box::default(),
     }
 }

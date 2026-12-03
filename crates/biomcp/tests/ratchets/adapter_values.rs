@@ -1,6 +1,6 @@
 //! Classify adapter and query value drops beside the existing source ratchet.
 #[path = "private_refusal.rs"]
-pub(crate) mod private_refusal;
+mod private_refusal;
 use super::super::{Check, rust_files};
 use super::tokens;
 use serde::Deserialize;
@@ -24,21 +24,43 @@ struct Site {
     reason: String,
 }
 pub(super) fn check(root: &Path) -> Check {
-    let audit = validate(include_str!("adapter_value_audit.json"))?;
+    let path = root.join("crates/biomcp/tests/ratchets/adapter_value_audit.json");
+    let measured = sites(root)?;
+    match fs::read_to_string(path) {
+        Ok(text) => {
+            let audit = validate(&text)?;
+            super::super::diagnostics(vec![check_ceilings(&audit), compare(audit, measured)])
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            compare(Audit { sites: Vec::new() }, measured)
+        }
+        Err(error) => Err(error.into()),
+    }
+}
+
+pub(crate) fn compare(audit: Audit, measured: Vec<DropSite>) -> Check {
+    let mut active: BTreeMap<_, _> = audit
+        .sites
+        .into_iter()
+        .map(|entry| ((entry.path, entry.site), entry.maximum))
+        .collect();
     let mut violations = Vec::new();
-    for (relative, site, count) in sites(root)? {
-        if !audit
-            .sites
-            .iter()
-            .any(|entry| entry.path == relative && entry.site == site && count <= entry.maximum)
-        {
+    for (relative, site, count) in measured {
+        let maximum = active.remove(&(relative.clone(), site.clone()));
+        if maximum != Some(count) {
             let rule = if site.starts_with("adapter serde refusal:") {
                 "raw serde default or deny_unknown_fields forbidden"
             } else {
                 "classify new optional-value drop or file rule"
             };
-            violations.push(format!("{relative}: {rule}: {site}"));
+            violations.push(format!(
+                "{relative}: {rule}: {site}: measured {count}, allowance {}",
+                maximum.map_or_else(|| "missing".into(), |value| value.to_string())
+            ));
         }
+    }
+    for ((path, site), maximum) in active {
+        violations.push(format!("{path}: stale audit allowance {maximum}: {site}"));
     }
     if violations.is_empty() {
         Ok(())
@@ -86,8 +108,20 @@ fn reviewed_absence(entry: &Site) -> bool {
 }
 const REVIEWED_ABSENCES: &[(&str, &str)] = &[
     (
+        "crates/biomcp-query/src/phenotype/ancestors.rs",
+        "get: and_then ( | value | u64 : : try_from ( value ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/phenotype/ancestors.rs",
+        "get: . id ( ) . as_str ( ) . parse ( ) . ok ( )",
+    ),
+    (
         "crates/biomcp-query/src/trial/portable_continuation.rs",
         "restore: ? ) else { return Ok ( None ) ; } ; let Ok ( cursor ) = serde_json : : from_slice : : < Cursor > (",
+    ),
+    (
+        "crates/biomcp-adapters/src/civic/variant_protein.rs",
+        "alleles: . hgvs_p . as_ref ( ) ? . as_str ( ) ) . ok ( )",
     ),
     (
         "crates/biomcp-adapters/src/article_rights/policy.rs",
@@ -129,13 +163,13 @@ const REVIEWED_ABSENCES: &[(&str, &str)] = &[
         "crates/biomcp-adapters/src/gnomad/map.rs",
         "constraint: ) > ( field , None ) ; return None ; } Err ( _ ) = > return None",
     ),
+    (
+        "crates/biomcp-adapters/src/fda_cdx/date.rs",
+        "date: year , Some ( month ) , Some ( day ) ) . ok ( )",
+    ),
 ];
 fn initial_entry(entry: &Site) -> bool {
-    let identity = format!("{}\n{}", entry.path, entry.site);
-    let hash: String = Sha256::digest(identity.as_bytes())
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
+    let hash = debt_identity(entry);
     INITIAL_IDENTITIES
         .lines()
         .filter_map(|line| line.split_once(' '))
@@ -146,20 +180,29 @@ fn initial_entry(entry: &Site) -> bool {
                     .is_ok_and(|maximum| entry.maximum <= maximum)
         })
 }
-fn audit() -> Result<Audit, Box<dyn std::error::Error>> {
-    Ok(serde_json::from_str(include_str!(
-        "adapter_value_audit.json"
-    ))?)
+
+fn debt_identity(entry: &Site) -> String {
+    let identity = format!("{}\n{}", entry.path, entry.site);
+    Sha256::digest(identity.as_bytes())
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
 }
-pub(super) fn pending(
-    path: &str,
-    site: &str,
-    count: usize,
-) -> Result<bool, Box<dyn std::error::Error>> {
-    Ok(audit()?
+
+fn check_ceilings(audit: &Audit) -> Check {
+    let active: BTreeSet<_> = audit
         .sites
         .iter()
-        .any(|entry| entry.path == path && entry.site == site && count <= entry.maximum))
+        .filter(|entry| !reviewed_absence(entry))
+        .map(|entry| format!("{} {}", debt_identity(entry), entry.maximum))
+        .collect();
+    let ceilings: BTreeSet<_> = INITIAL_IDENTITIES.lines().map(str::to_owned).collect();
+    if active != ceilings {
+        return Err(
+            "adapter_value_ceilings.txt must match the active debt identities and counts".into(),
+        );
+    }
+    Ok(())
 }
 type DropSite = (String, String, usize);
 pub(crate) fn sites(root: &Path) -> Result<Vec<DropSite>, Box<dyn std::error::Error>> {
@@ -318,7 +361,7 @@ fn close(tail: &[String], open: usize) -> Option<usize> {
     }
     None
 }
-pub(super) fn attribute_site(tokens: &[String], index: usize) -> Option<String> {
+fn attribute_site(tokens: &[String], index: usize) -> Option<String> {
     if tokens.get(index)? != "#" {
         return None;
     }
@@ -338,6 +381,6 @@ pub(super) fn attribute_site(tokens: &[String], index: usize) -> Option<String> 
     ))
 }
 
-// Initial path/fingerprint/count identities form a fixed ceiling. The active
-// inventory may remove entries, lower counts or reclassify without changing it.
+// Path/fingerprint/count identities freeze the accepted debt. Retire identities
+// and lower counts with the active audit so removed debt cannot return.
 const INITIAL_IDENTITIES: &str = include_str!("adapter_value_ceilings.txt");

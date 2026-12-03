@@ -2,11 +2,20 @@ use biodata::InterProId;
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 use std::collections::BTreeMap;
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 pub(super) struct Page {
     pub count: u64,
     pub next: Option<String>,
     pub results: Vec<Entry>,
+}
+#[derive(Deserialize, serde::Serialize)]
+pub(super) struct Count {
+    pub count: u64,
+}
+impl Reply for Count {
+    fn check(&self) -> Result<(), BadReply> {
+        Ok(())
+    }
 }
 impl Reply for Page {
     fn check(&self) -> Result<(), BadReply> {
@@ -23,15 +32,38 @@ impl Reply for Page {
 }
 impl Page {
     pub(super) fn admitted(&self, id: &biodata::UniProtIsoform) -> bool {
-        self.results.iter().all(|e| {
-            !e.proteins.is_empty()
-                && e.proteins.iter().all(|p| {
-                    p.accession == id.as_str().to_ascii_lowercase()
-                        && p.organism.as_deref() == Some("9606")
+        self.matches(id) && !self.outside_scope()
+    }
+
+    pub(super) fn matches(&self, id: &biodata::UniProtIsoform) -> bool {
+        let accession = id.as_str().to_ascii_lowercase();
+        self.results.iter().all(|entry| {
+            !entry.proteins.is_empty()
+                && entry.proteins.iter().all(|protein| {
+                    protein.accession == accession
+                        && protein
+                            .organism
+                            .as_deref()
+                            .is_some_and(|taxon| taxon.parse::<u32>().is_ok_and(|taxon| taxon > 0))
+                        && matches!(
+                            protein.source_database.as_deref(),
+                            Some("reviewed" | "unreviewed")
+                        )
                 })
         })
     }
+
+    pub(super) fn outside_scope(&self) -> bool {
+        self.results
+            .iter()
+            .flat_map(|entry| &entry.proteins)
+            .any(|protein| {
+                protein.organism.as_deref() != Some("9606")
+                    || protein.source_database.as_deref() != Some("reviewed")
+            })
+    }
 }
+
 #[derive(Debug, Deserialize)]
 pub(super) struct Entry {
     pub metadata: Metadata,
@@ -51,6 +83,7 @@ pub(super) struct Protein {
     pub accession: String,
     pub protein_length: Option<crate::raw::Field<u32>>,
     pub organism: Option<String>,
+    pub source_database: Option<String>,
     pub entry_protein_locations: Option<crate::raw::Field<Vec<crate::raw::Field<Location>>>>,
 }
 #[derive(Debug, Deserialize)]

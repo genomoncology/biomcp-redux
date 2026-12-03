@@ -1,9 +1,11 @@
-//! Confined native request identities with synthetic response-only boundary variants.
-use biomcp_adapters::pmc_oa;
+//! PMC response boundary checks with synthetic inputs.
+use biomcp_adapters::{pmc_oa, sheet};
 use biomcp_fetch::{Fetch, FetchConfig, Mode, RequestError};
-use biomcp_types::Reason;
+use biomcp_test_support::wait::machine_wait;
+use biomcp_types::{FileKind, Reason};
 use serde_json::Value;
-use std::{fs, path::Path, time::Duration};
+use std::{fs, io::Write, path::Path, time::Duration};
+use zip::{ZipWriter, write::SimpleFileOptions};
 type Error = Box<dyn std::error::Error>;
 #[expect(
     clippy::disallowed_methods,
@@ -47,7 +49,10 @@ fn read(
         },
         ..FetchConfig::default()
     })?;
-    let leg = fetch.leg(&pmc_oa::SPEC, fetch.deadline(Duration::from_secs(20)));
+    let leg = fetch.leg(
+        &pmc_oa::SPEC,
+        fetch.deadline(machine_wait(Duration::from_secs(20))),
+    );
     Ok(
         pmc_oa::read(&leg, "PMC5606870".parse()?, Some("28944238".parse()?))
             .map(|mapped| mapped.value),
@@ -76,5 +81,32 @@ fn table_spans_are_bounded_before_expansion() -> Result<(), Error> {
         |_| {},
         &article("", "<table-wrap id=\"T1\"/><table-wrap id=\"T1\"/>"),
     )?)?;
+    Ok(())
+}
+
+#[test]
+fn xlsx_reader_refuses_ods_bytes() -> Result<(), Error> {
+    let mut ods = ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    let options = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+    ods.start_file("mimetype", options)?;
+    ods.write_all(b"application/vnd.oasis.opendocument.spreadsheet")?;
+    ods.start_file("content.xml", options)?;
+    ods.write_all(
+        br#"<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+            office:version="1.3"><office:body><office:spreadsheet/></office:body></office:document-content>"#,
+    )?;
+    let bytes = ods.finish()?.into_inner();
+    let directory = tempfile::tempdir()?;
+    let fetch = Fetch::open(FetchConfig {
+        mode: Mode::Replay {
+            dir: directory.path().into(),
+        },
+        ..FetchConfig::default()
+    })?;
+    let deadline = fetch
+        .deadline(machine_wait(Duration::from_secs(20)))
+        .local();
+    let reply = sheet::read(&bytes, FileKind::Xlsx, deadline);
+    assert!(matches!(reply, Err(Reason::BadReply)), "{reply:?}");
     Ok(())
 }

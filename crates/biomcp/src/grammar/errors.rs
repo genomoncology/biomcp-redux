@@ -5,29 +5,6 @@ use clap::{
     error::{ContextKind, ContextValue, ErrorKind},
 };
 
-// The parser's usage context names its own command, including when parsing stopped
-// before matches could be returned. Never recover that path from caller argv.
-fn command_context<'a>(root: &'a Command, error: &clap::Error) -> (&'a Command, Vec<&'a str>) {
-    let usage = error
-        .get(ContextKind::Usage)
-        .map(ToString::to_string)
-        .unwrap_or_default();
-    let mut words = usage
-        .split_whitespace()
-        .skip_while(|word| *word != root.get_name());
-    words.next();
-    let mut command = root;
-    let mut path = Vec::new();
-    for word in words {
-        let Some(child) = command.find_subcommand(word) else {
-            break;
-        };
-        path.push(child.get_name());
-        command = child;
-    }
-    (command, path)
-}
-
 fn invalid_argument<'a>(
     command: &'a Command,
     path: &[&str],
@@ -74,65 +51,83 @@ fn excess_positional<'a>(
 }
 
 fn parser_usage(command: &Command, path: &[&str], error: &clap::Error) -> Option<UsageArguments> {
-    let (argument, valid_values) = if let Some(argument) = invalid_argument(command, path, error) {
-        let identity = argument
-            .get_long()
-            .map_or_else(|| argument.get_id().to_string(), |name| format!("--{name}"));
-        let schema = path
-            .first()
-            .zip(path.get(1))
-            .and_then(|(verb, entity)| super::validation::schema(verb, entity));
-        let values = schema
-            .as_ref()
-            .and_then(|schema| {
-                super::validation::accepted(
-                    schema,
-                    schema.get("properties")?.get(argument.get_id().as_str())?,
-                )
-            })
-            .or_else(|| {
-                let values: Vec<_> = argument
-                    .get_value_parser()
-                    .possible_values()?
-                    .map(|value| biodata::Text::new(value.get_name()).ok())
-                    .collect::<Option<_>>()?;
-                (!values.is_empty()).then(|| values.into())
-            })
-            .or_else(|| {
-                let form = if argument.get_action().takes_values() {
-                    "one value"
-                } else {
-                    "a flag without a value"
-                };
-                Some(vec![biodata::Text::new(form).ok()?].into())
-            });
-        (identity, values)
-    } else if error.kind() == ErrorKind::UnknownArgument {
-        let ContextValue::String(spelling) = error.get(ContextKind::InvalidArg)? else {
+    use biomcp_types::ErrorMessage;
+    let (argument, valid_values, message) =
+        if let Some(argument) = invalid_argument(command, path, error) {
+            let message = match error.kind() {
+                _ if super::context::valueless(error) => ErrorMessage::ArgumentNoValue,
+                ErrorKind::MissingRequiredArgument => ErrorMessage::ArgumentMissing,
+                ErrorKind::ArgumentConflict if super::repeated::is(error) => {
+                    ErrorMessage::ArgumentRepeated
+                }
+                ErrorKind::ArgumentConflict => ErrorMessage::ArgumentCombination,
+                _ => ErrorMessage::ArgumentValue,
+            };
+            let identity = argument
+                .get_long()
+                .map_or_else(|| argument.get_id().to_string(), |name| format!("--{name}"));
+            let schema = path
+                .first()
+                .zip(path.get(1))
+                .and_then(|(verb, entity)| super::validation::schema(verb, entity));
+            let values = schema
+                .as_ref()
+                .and_then(|schema| {
+                    super::validation::accepted(
+                        schema,
+                        schema.get("properties")?.get(argument.get_id().as_str())?,
+                    )
+                })
+                .or_else(|| {
+                    let values: Vec<_> = argument
+                        .get_value_parser()
+                        .possible_values()?
+                        .map(|value| biodata::Text::new(value.get_name()).ok())
+                        .collect::<Option<_>>()?;
+                    (!values.is_empty()).then(|| values.into())
+                })
+                .or_else(|| {
+                    let form = if argument.get_action().takes_values() {
+                        "one value"
+                    } else {
+                        "a flag without a value"
+                    };
+                    Some(vec![biodata::Text::new(form).ok()?].into())
+                });
+            let values = match message {
+                ErrorMessage::ArgumentCombination => super::repeated::together(error).or(values),
+                _ => values,
+            };
+            (identity, values, message)
+        } else if error.kind() == ErrorKind::UnknownArgument {
+            let ContextValue::String(spelling) = error.get(ContextKind::InvalidArg)? else {
+                return None;
+            };
+            // Only retain an option name supplied by the parser. Never echo values,
+            // including an inline value or an unexpected positional operand.
+            let spelling = spelling.split('=').next()?;
+            if !spelling.starts_with('-')
+                || !spelling
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '-')
+            {
+                return None;
+            }
+            let values = command
+                .get_arguments()
+                .filter(|argument| !argument.is_hide_set())
+                .filter_map(|argument| argument.get_long())
+                .filter_map(|name| super::paging::listed(command, spelling, name))
+                .map(|name| biodata::Text::new(&format!("--{name}")).ok())
+                .collect::<Option<Vec<_>>>()?;
+            let message = super::validation::unknown_option_message(path, spelling);
+            (spelling.to_owned(), Some(values.into()), message)
+        } else {
             return None;
         };
-        // Only retain an option name supplied by the parser. Never echo values,
-        // including an inline value or an unexpected positional operand.
-        let spelling = spelling.split('=').next()?;
-        if !spelling.starts_with('-')
-            || !spelling
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || c == '-')
-        {
-            return None;
-        }
-        let values = command
-            .get_arguments()
-            .filter_map(|argument| argument.get_long())
-            .map(|name| biodata::Text::new(&format!("--{name}")).ok())
-            .collect::<Option<Vec<_>>>()?;
-        (spelling.to_owned(), Some(values.into()))
-    } else {
-        return None;
-    };
     Some(UsageArguments {
         argument: Some(argument.into()),
-        message: None,
+        message: Some(message),
         valid_values,
         next: vec![super::validation::help(path.iter().copied())],
     })
@@ -164,25 +159,35 @@ fn parser_correction(
     {
         args.remove(index);
     }
-    let parser = if error.kind() == ErrorKind::MissingRequiredArgument {
-        root.clone()
-            .ignore_errors(true)
-            .mut_subcommand(*verb, |command| {
-                command
-                    .ignore_errors(true)
-                    .mut_subcommand(*entity, |command| command.ignore_errors(true))
-            })
-    } else {
-        root.clone()
+    // An unknown word is corrected only from a strict parse, except a section word typed
+    // after a record word, which is read leniently because the record option is missing.
+    let missing = error.kind() == ErrorKind::MissingRequiredArgument;
+    let spelling = match error.get(ContextKind::InvalidArg) {
+        Some(ContextValue::String(spelling)) => Some(spelling.as_str()),
+        _ => None,
     };
-    let matches = parser
-        .try_get_matches_from(std::iter::once(std::ffi::OsString::from("biomcp")).chain(args))
-        .ok()?;
-    let matches = matches
-        .subcommand_matches(verb)?
-        .subcommand_matches(entity)?;
-    let value = super::request_arguments(verb, entity, matches).ok()?;
     let schema = super::validation::schema(verb, entity)?;
+    let read = |strict: bool| {
+        let matches = lenient(root, path, strict)
+            .try_get_matches_from(
+                std::iter::once(std::ffi::OsString::from("biomcp")).chain(args.iter().cloned()),
+            )
+            .ok()?;
+        let matches = matches
+            .subcommand_matches(verb)?
+            .subcommand_matches(entity)?;
+        super::request_arguments(verb, entity, matches).ok()
+    };
+    let value = read(!missing);
+    let misplaced = |value: &serde_json::Value| {
+        super::sections::misplaced((verb, entity), &schema, value, spelling?)
+    };
+    if let Some(step) = value.as_ref().and_then(misplaced) {
+        return Some(step);
+    }
+    let Some(value) = value else {
+        return read(false).as_ref().and_then(misplaced);
+    };
     let declaration = biomcp_types::COMMANDS
         .iter()
         .find(|command| (command.verb, command.entity) == (*verb, *entity))?;
@@ -194,6 +199,7 @@ fn parser_correction(
         &[argument.get_id().as_str()],
         false,
     )
+    .map(|(step, _)| step)
 }
 
 /// Preserve parser-owned identities and command guidance from the first parse.
@@ -202,16 +208,54 @@ pub(super) fn parse_invalid(
     error: &clap::Error,
     args: &[std::ffi::OsString],
 ) -> super::ParseInvalid {
-    let (command, path) = command_context(root, error);
-    if let Some(mut arguments) = parser_usage(command, &path, error) {
-        let registered_argument = invalid_argument(command, &path, error).is_some();
-        if registered_argument {
-            super::recovery::next(&mut arguments, parser_correction(root, &path, error, args));
+    let (command, path) = super::context::command(root, error, args);
+    if let Some(refusal) = super::route_scope::parser(&path, error) {
+        return refusal;
+    }
+    let spelling = match error.get(ContextKind::InvalidArg) {
+        Some(ContextValue::String(spelling)) if error.kind() == ErrorKind::UnknownArgument => {
+            Some(spelling.as_str())
+        }
+        _ => None,
+    };
+    if let Some(arguments) = spelling.and_then(|spelling| {
+        super::renamed_process_options::usage(root, command, &path, spelling, args)
+    }) {
+        return super::ParseInvalid {
+            usage: Some(UsageError::Arguments(arguments)),
+            prefer_argument_error: true,
+            ..Default::default()
+        };
+    }
+    if spelling.is_some()
+        && path == ["get", "pathway"]
+        && let Some(refusal) = super::sections::pathway_multiple(root, command, args)
+    {
+        return refusal;
+    }
+    if let Some(refusal) = super::source_refusal::for_command(root, &path, spelling, args) {
+        return refusal;
+    }
+    if let Some(refusal) = parser_argument_refusal(root, command, &path, error, args, spelling) {
+        return refusal;
+    }
+    if let Some(spelling) = spelling
+        && let Some(arguments) = super::positional::fix(root, &path, args)
+            .or_else(|| super::words::excess(root, &path, args))
+            .or_else(|| super::positional::unplaced(command, &path, Some(spelling)))
+    {
+        let mut arguments = arguments;
+        if spelling.starts_with('-')
+            && let Some(step) = flag_fix(root, &path, spelling, args)
+        {
+            arguments.argument = Some(spelling.into());
+            super::recovery::next(&mut arguments, Some(step));
         }
         return super::ParseInvalid {
             argument: None,
             usage: Some(UsageError::Arguments(arguments)),
-            prefer_argument_error: registered_argument,
+            prefer_argument_error: false,
+            dropped: false,
         };
     }
     let message = match path.as_slice() {
@@ -221,46 +265,57 @@ pub(super) fn parse_invalid(
     };
     super::ParseInvalid {
         argument: None,
-        usage: message.map(UsageError::message),
+        // A command group answers a word it does not name with its commands.
+        usage: message.map(UsageError::message).or_else(|| {
+            (command.has_subcommands() && !path.is_empty())
+                .then(|| super::positional::unplaced(command, &path, None))
+                .flatten()
+                .map(UsageError::Arguments)
+        }),
         prefer_argument_error: false,
+        dropped: false,
     }
 }
 
-/// Carry checked constructor guidance without reading caller arguments again.
-pub(super) fn checked_invalid(
-    via: biomcp_types::Rewrite,
-    verb: &str,
-    entity: &str,
-    value: &serde_json::Value,
-    cause: &biomcp_types::QueryInvalid,
-) -> super::ParseInvalid {
-    let usage = super::validation::checked(verb, entity, cause)
-        .map(|mut arguments| {
-            let names: Vec<_> = cause.arguments().iter().map(AsRef::as_ref).collect();
-            let corrected = super::recovery::trial_first_page(via, (verb, entity), value, cause)
-                .or_else(|| {
-                    super::validation::schema(verb, entity).and_then(|schema| {
-                        super::recovery::corrected(
-                            via,
-                            (verb, entity),
-                            &schema,
-                            value,
-                            &names,
-                            false,
-                        )
-                    })
-                });
-            super::recovery::next(&mut arguments, corrected);
-            arguments
+fn parser_argument_refusal(
+    root: &Command,
+    command: &Command,
+    path: &[&str],
+    error: &clap::Error,
+    args: &[std::ffi::OsString],
+    spelling: Option<&str>,
+) -> Option<super::ParseInvalid> {
+    let mut arguments = parser_usage(command, path, error)?;
+    let registered_argument = invalid_argument(command, path, error).is_some();
+    let mut only_dropped = false;
+    let corrected = if registered_argument {
+        parser_correction(root, path, error, args)
+            .or_else(|| super::repeated::joined(root, path, error, args))
+            .or_else(|| {
+                let step = super::context::without(root, path, error, args);
+                only_dropped = step.is_some();
+                step
+            })
+    } else {
+        spelling.and_then(|spelling| {
+            flag_fix(root, path, spelling, args).or_else(|| {
+                let step = super::recovery::dropped(root, spelling, args);
+                only_dropped = step.is_some();
+                step
+            })
         })
-        .map(UsageError::Arguments)
-        .or_else(|| cause.message().map(UsageError::message));
-    super::ParseInvalid {
-        argument: None,
-        usage,
-        // A rejected value may still be an explicitly retired spelling.
-        prefer_argument_error: false,
+    };
+    let fixed = corrected.is_some();
+    super::recovery::next(&mut arguments, corrected);
+    if fixed && !registered_argument && !only_dropped {
+        shorten(&mut arguments);
     }
+    Some(super::ParseInvalid {
+        argument: None,
+        usage: Some(UsageError::Arguments(arguments)),
+        prefer_argument_error: registered_argument,
+        dropped: only_dropped,
+    })
 }
 
 /// Derive source/filter compatibility from the same checked constructors as execution.
@@ -270,6 +325,7 @@ pub(super) fn source_filter(
     entity: &str,
     value: &serde_json::Value,
     cause: &biomcp_types::QueryInvalid,
+    fields: &[String],
 ) -> Option<super::ParseInvalid> {
     if !cause
         .arguments()
@@ -314,11 +370,21 @@ pub(super) fn source_filter(
             corrected
                 .as_object_mut()?
                 .insert((*replacement).into(), filter_value.clone());
-            replacement_step(via, verb, entity, &schema, &corrected)
-                .unwrap_or_else(|| super::validation::help([verb, entity]))
+            vec![
+                replacement_step(via, verb, entity, &schema, &corrected)
+                    .unwrap_or_else(|| super::validation::help([verb, entity])),
+            ]
         } else {
-            super::recovery::corrected(via, (verb, entity), &schema, value, &[name], true)
-                .unwrap_or_else(|| super::validation::help([verb, entity]))
+            let sources: Vec<&str> = valid.iter().map(|source| source.as_str()).collect();
+            let swapped =
+                super::recovery::source_swap(via, (verb, entity), &schema, value, &sources, fields);
+            match swapped.or_else(|| {
+                super::recovery::corrected(via, (verb, entity), &schema, value, &[name], true)
+            }) {
+                Some((step, true)) => vec![step],
+                Some((step, false)) => vec![step, super::validation::help([verb, entity])],
+                None => vec![super::validation::help([verb, entity])],
+            }
         };
         return Some(super::ParseInvalid {
             argument: None,
@@ -328,9 +394,10 @@ pub(super) fn source_filter(
                     .message()
                     .or(Some(biomcp_types::ErrorMessage::UnsupportedFilter)),
                 valid_values: Some(valid.into()),
-                next: super::recovery::guidance(next, [verb, entity]),
+                next,
             })),
             prefer_argument_error: true,
+            dropped: false,
         });
     }
     None
@@ -435,7 +502,7 @@ fn replacement_step(
     schema: &serde_json::Value,
     value: &serde_json::Value,
 ) -> Option<biomcp_types::Step> {
-    super::rewrite::request(via, verb, entity, value.clone()).ok()?;
+    let request = super::rewrite::request(via, verb, entity, value.clone()).ok()?;
     let mut args: Vec<Box<str>> = vec![verb.into(), entity.into()];
     let properties = schema.get("properties")?.as_object()?;
     for (name, property) in properties {
@@ -445,7 +512,7 @@ fn replacement_step(
             args.push(value.into());
         }
     }
-    for (name, value) in value.as_object()? {
+    for (name, value) in crate::key_order::sorted(value).as_object()? {
         if properties.get(name)?.get("x-positional").is_some() {
             continue;
         }
@@ -465,5 +532,55 @@ fn replacement_step(
     Some(biomcp_types::Step {
         kind: biomcp_types::StepKind::Configure,
         args: args.into(),
+        options: super::options(&request),
     })
+}
+
+/// An option spelling this command lacks: the call with it spelled as this command takes it.
+fn flag_fix(
+    root: &Command,
+    path: &[&str],
+    spelling: &str,
+    args: &[std::ffi::OsString],
+) -> Option<biomcp_types::Step> {
+    super::positional::text_flag(root, path, spelling, args)
+        .or_else(|| super::positional::source_flag(root, path, spelling, args))
+        .or_else(|| super::positional::respelled(root, path, spelling, args))
+        .or_else(|| super::positional::hgvs_flag(root, path, spelling, args))
+}
+
+/// The root parser, with errors ignored along the command path unless `strict`.
+fn lenient(root: &Command, path: &[&str], strict: bool) -> Command {
+    let &[verb, entity] = path else {
+        return root.clone();
+    };
+    if strict {
+        return root.clone();
+    }
+    root.clone()
+        .ignore_errors(true)
+        .mut_subcommand(verb, |command| {
+            command
+                .ignore_errors(true)
+                .mut_subcommand(entity, |command| command.ignore_errors(true))
+        })
+}
+
+/// An unknown option whose next step respells it as the command takes it lists only the options that call
+/// uses, since the whole option list would only repeat help; a call that uses none, such
+/// as one with the text as its positional query, needs no list.
+fn shorten(arguments: &mut UsageArguments) {
+    let (Some(values), Some(step)) = (&arguments.valid_values, arguments.next.first()) else {
+        return;
+    };
+    let used: Vec<_> = values
+        .iter()
+        .filter(|value| {
+            step.args
+                .iter()
+                .any(|word| word.split('=').next() == Some(value.as_str()))
+        })
+        .cloned()
+        .collect();
+    arguments.valid_values = (!used.is_empty()).then(|| used.into());
 }

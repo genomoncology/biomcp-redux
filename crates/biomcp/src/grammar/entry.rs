@@ -11,7 +11,7 @@ impl EntryAlias {
     pub(crate) fn flags(self) -> &'static [&'static str] {
         match self {
             Self::Help => &["-h", "--help"],
-            Self::Version => &["--version"],
+            Self::Version => &["-V", "--version"],
         }
     }
     pub(crate) fn description(self) -> &'static str {
@@ -39,36 +39,35 @@ pub(super) fn arguments(args: &[OsString], root: &Command) -> Vec<OsString> {
     let mut command = root;
     let mut path = Vec::new();
     let mut globals = Vec::new();
+    let mut help = false;
     let mut words = args.iter().peekable();
     while let Some(word) = words.next() {
         let Some(text) = word.to_str() else { break };
         if text == "--" {
             break;
         }
-        if matches!(EntryAlias::parse(text), Some(EntryAlias::Help)) {
-            globals.push("help".into());
-            globals.extend(
-                path.into_iter()
-                    .filter(|name| *name != "help")
-                    .map(OsString::from),
-            );
-            return globals;
-        }
-        if matches!(EntryAlias::parse(text), Some(EntryAlias::Version)) && path.is_empty() {
-            globals.push("version".into());
-            globals.extend(words.cloned());
-            return globals;
-        }
-        if let Some(child) = command.find_subcommand(text) {
-            path.push(child.get_name());
-            command = child;
-            continue;
-        }
-        if !text.starts_with('-') && command.get_subcommands().next().is_some() {
-            return args.to_vec();
+        if !help {
+            if matches!(EntryAlias::parse(text), Some(EntryAlias::Help)) {
+                help = true;
+                continue;
+            }
+            if matches!(EntryAlias::parse(text), Some(EntryAlias::Version)) && path.is_empty() {
+                globals.push("version".into());
+                globals.extend(words.cloned());
+                return globals;
+            }
+            if let Some(child) = command.find_subcommand(text) {
+                path.push(child.get_name());
+                command = child;
+                continue;
+            }
+            if !text.starts_with('-') && command.get_subcommands().next().is_some() {
+                return args.to_vec();
+            }
         }
         if let Some((argument, inline)) = argument(command, text) {
-            let is_global = argument.is_global_set();
+            // The flag ends the command path, but its output format can follow it.
+            let is_global = argument.is_global_set() && (!help || argument.get_id() == "format");
             if is_global {
                 globals.push(word.clone());
             }
@@ -81,8 +80,13 @@ pub(super) fn arguments(args: &[OsString], root: &Command) -> Vec<OsString> {
             }
         }
     }
-    if path.is_empty() && globals.len() == args.len() {
+    if help || (path.is_empty() && globals.len() == args.len()) {
         globals.push("help".into());
+        globals.extend(
+            path.into_iter()
+                .filter(|name| *name != "help")
+                .map(OsString::from),
+        );
         return globals;
     }
     args.to_vec()
@@ -95,13 +99,49 @@ pub(super) fn argument<'a>(command: &'a Command, word: &str) -> Option<(&'a clap
     command
         .get_arguments()
         .find(|arg| {
-            name.strip_prefix("--")
-                .is_some_and(|name| arg.get_long() == Some(name))
-                || name.strip_prefix('-').is_some_and(|name| {
-                    name.len() == 1 && arg.get_short().is_some_and(|short| name.starts_with(short))
-                })
+            name.strip_prefix("--").is_some_and(|name| {
+                arg.get_long() == Some(name)
+                    || arg
+                        .get_all_aliases()
+                        .is_some_and(|aliases| aliases.contains(&name))
+            }) || name.strip_prefix('-').is_some_and(|name| {
+                name.len() == 1 && arg.get_short().is_some_and(|short| name.starts_with(short))
+            })
         })
         .map(|arg| (arg, inline))
+}
+
+// A usage error can occur before Clap reaches a later presentation option.
+pub(super) fn process_value<'a>(root: &Command, args: &'a [OsString], id: &str) -> Option<&'a str> {
+    let mut words = args.iter().peekable();
+    while let Some(word) = words.next() {
+        let Some(word) = word.to_str() else { continue };
+        if word == "--" {
+            break;
+        }
+        let Some((option, inline)) = argument(root, word) else {
+            continue;
+        };
+        if option.get_id() == id {
+            return if inline {
+                word.split_once('=').map(|(_, value)| value)
+            } else {
+                words
+                    .next()?
+                    .to_str()
+                    .filter(|value| !value.starts_with("--"))
+            };
+        }
+        if !inline
+            && takes_value(option, &mut words)
+            && words
+                .peek()
+                .is_some_and(|value| value.to_str().is_none_or(|value| !value.starts_with('-')))
+        {
+            words.next();
+        }
+    }
+    None
 }
 
 fn takes_value(
@@ -118,25 +158,39 @@ fn takes_value(
                     .is_some_and(|word| word.to_str().is_some_and(|word| word.starts_with('-'))))
 }
 
-pub(super) fn unknown_command(args: &[OsString], root: &Command) -> Option<Vec<String>> {
-    if super::command_words(root, args).next() == Some("schema") {
-        return None;
+pub(super) fn unknown_command(
+    args: &[OsString],
+    root: &Command,
+) -> Option<(Option<String>, Vec<String>)> {
+    let mut commands = super::command_words(root, args);
+    match (commands.next(), commands.next()) {
+        (Some("schema"), _) => return None,
+        (Some("variant" | "study"), Some("gwas-get")) => {
+            return Some((Some("gwas-get".into()), vec!["get".into(), "gwas".into()]));
+        }
+        _ => {}
     }
     let mut command = root;
     let mut path: Vec<String> = Vec::new();
+    // Under help the words name help topics, and the suggestion already starts with help.
+    let mut help = false;
     let mut words = args.iter().peekable();
     while let Some(word) = words.next().and_then(|word| word.to_str()) {
         if word == "--" || path.first().is_some_and(|word| word == "schema") {
             return None;
         }
-        if let Some((argument, inline)) = argument(command, word) {
+        if let Some((argument, inline)) =
+            argument(command, word).or_else(|| argument(root, word).filter(|_| help))
+        {
             if takes_value(argument, &mut words) && !inline {
                 words.next();
             }
             continue;
         }
         if let Some(child) = command.find_subcommand(word) {
-            if path.is_empty() && word == "help" {
+            if path.is_empty() && !help && word == "help" {
+                help = true;
+                command = child;
                 continue;
             }
             path.push(child.get_name().to_owned());
@@ -146,20 +200,81 @@ pub(super) fn unknown_command(args: &[OsString], root: &Command) -> Option<Vec<S
         if word.starts_with('-') && path.first().is_none_or(|name| name != "serve") {
             return None;
         }
+        let named = command_word(word);
         if let Some(typed) = typed_order(root, &path, word, words.clone()) {
-            return Some(typed);
+            return Some((named, typed));
+        }
+        if help
+            && path.is_empty()
+            && let Some(page) = help_reordered(command, word, words.clone())
+        {
+            return Some((named, page));
         }
         if command.get_subcommands().next().is_some() {
+            let word = word.to_lowercase();
             let nearest = command
                 .get_subcommands()
-                .min_by_key(|child| distance(word, child.get_name()))?;
-            path.push(nearest.get_name().to_owned());
-            return Some(path);
+                .min_by_key(|child| distance(&word, child.get_name()))?;
+            // A far guess under help names an unrelated page; the parent's help lists the real ones.
+            if help && 2 * distance(&word, nearest.get_name()) > nearest.get_name().len() {
+                return Some((named, path));
+            }
+            // A help suggestion never names help twice; plain help lists every command.
+            if nearest.get_name() != "help" {
+                path.push(nearest.get_name().to_owned());
+            }
+            return Some((named, path));
+        }
+        // A word past a help leaf: the leaf's own help is the working next step.
+        if help && !path.is_empty() {
+            return Some((named, path));
         }
         return (path.first().is_some_and(|name| name == "serve") && word.starts_with('-'))
-            .then_some(path);
+            .then_some((named, path));
     }
     None
+}
+
+// Only repeat a bounded command word. Values following a valid leaf never reach this.
+fn command_word(word: &str) -> Option<String> {
+    (!word.is_empty()
+        && word.len() <= 64
+        && word
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_')))
+    .then(|| word.to_owned())
+}
+
+// `help interactions drug`: a later word names an entity, so its page (or that get
+// section's page, when the unknown word is one of its sections) is the nearest real one.
+fn help_reordered<'a>(
+    help: &Command,
+    word: &str,
+    rest: impl Iterator<Item = &'a OsString>,
+) -> Option<Vec<String>> {
+    let entity = rest
+        .filter_map(|word| word.to_str())
+        .filter_map(|word| help.find_subcommand(word))
+        .map(Command::get_name)
+        .find(|name| {
+            super::command_paths()
+                .iter()
+                .any(|(_, entity, _)| entity == name)
+        })?;
+    Some(if has_section(entity, word) {
+        vec!["get".into(), entity.into(), word.into()]
+    } else {
+        vec![entity.into()]
+    })
+}
+
+fn has_section(entity: &str, section: &str) -> bool {
+    super::validation::schema("get", entity)
+        .and_then(|schema| {
+            let property = schema.pointer("/properties/section")?;
+            super::validation::accepted(&schema, property)
+        })
+        .is_some_and(|words| words.iter().any(|word| word.as_str() == section))
 }
 
 // A command typed in reverse has one exact path, so it needs no nearest-name guess.
@@ -179,6 +294,10 @@ fn typed_order<'a>(
     };
     let verb = root.find_subcommand(verb)?;
     let entity = verb.find_subcommand(entity)?;
+    // `get help` asks for help on get; the refusal already starts its step with help.
+    if verb.get_name() == "help" {
+        return Some(vec![entity.get_name().to_owned()]);
+    }
     Some(vec![
         verb.get_name().to_owned(),
         entity.get_name().to_owned(),
@@ -186,7 +305,7 @@ fn typed_order<'a>(
 }
 
 // Bound comparisons of untrusted text while keeping allocation proportional to known names.
-fn distance(input: &str, known: &str) -> usize {
+pub(super) fn distance(input: &str, known: &str) -> usize {
     let mut row: Vec<_> = (1..=known.len()).collect();
     let mut result = known.len();
     for (index, left) in input.chars().take(128).enumerate() {
@@ -234,14 +353,64 @@ pub(super) fn help_path(
                     .chain(matches.get_one::<String>("setting").cloned())
                     .collect(),
             ),
-            Some((verb, matches)) => Some(
-                std::iter::once(verb.into())
-                    .chain(matches.subcommand().map(|(name, _)| name.into()))
-                    .collect(),
-            ),
+            Some((verb, matches)) => {
+                // `help get drug approvals` and `help drug approvals` describe one section.
+                let (entity, section) = match matches.subcommand() {
+                    Some((entity, matches)) => (Some(entity), section(matches)),
+                    None => {
+                        let word = section(matches);
+                        (word.map(|_| verb), word)
+                    }
+                };
+                match (entity, section) {
+                    (Some(entity), Some(section)) => {
+                        checked_section(entity, section)?;
+                        Some(vec!["get".into(), entity.into(), section.into()])
+                    }
+                    _ => Some(
+                        std::iter::once(verb.into())
+                            .chain(entity.map(String::from))
+                            .collect(),
+                    ),
+                }
+            }
             None => Some(Vec::new()),
         }
     } else {
         None
+    })
+}
+
+fn section(matches: &clap::ArgMatches) -> Option<&str> {
+    matches
+        .try_get_one::<String>("section")
+        .ok()
+        .flatten()
+        .map(String::as_str)
+}
+
+/// Refuse a section the get command does not have, naming its sections and its help.
+fn checked_section(entity: &str, section: &str) -> Result<(), super::ParseInvalid> {
+    let schema =
+        super::validation::schema("get", entity).ok_or_else(super::ParseInvalid::default)?;
+    let property = schema
+        .pointer("/properties/section")
+        .ok_or_else(super::ParseInvalid::default)?;
+    let words = super::validation::accepted(&schema, property);
+    if words.iter().flatten().any(|word| word.as_str() == section) {
+        return Ok(());
+    }
+    Err(super::ParseInvalid {
+        argument: None,
+        usage: Some(biomcp_types::UsageError::Arguments(
+            biomcp_types::UsageArguments {
+                argument: Some("section".into()),
+                message: Some(biomcp_types::ErrorMessage::ArgumentValue),
+                valid_values: words,
+                next: vec![super::validation::help(["get", entity])],
+            },
+        )),
+        prefer_argument_error: true,
+        dropped: false,
     })
 }

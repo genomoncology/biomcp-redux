@@ -2,10 +2,7 @@ use super::{SPEC, raw};
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, RequestError};
 use biomcp_types::{AdverseEventHeader, AdverseEventSearch, AdverseEventSource, Source};
 fn phrase(field: &str, text: &biodata::Text) -> String {
-    format!(
-        "{field}:\"{}\"",
-        text.as_str().replace('\\', "\\\\").replace('"', "\\\"")
-    )
+    format!("{field}:{}", biomcp_types::openfda_phrase(text.as_str()))
 }
 /// Source-native phrases and exact product-code OR groups joined with AND.
 pub fn expression(query: &AdverseEventSearch) -> String {
@@ -28,6 +25,9 @@ pub fn expression(query: &AdverseEventSearch) -> String {
     }
     if let Some(text) = query.problem() {
         selectors.push(phrase("product_problems", text));
+    }
+    if let Some(kind) = query.event_type() {
+        selectors.push(format!("event_type.exact:\"{}\"", kind.native()));
     }
     if query.received_from().is_some() || query.received_to().is_some() {
         let from = query
@@ -108,6 +108,7 @@ pub(super) fn header(row: &biodata::MaudeReport) -> AdverseEventHeader {
         source: AdverseEventSource::Maude,
         version: None,
         serious: None,
+        serious_label: None,
         event_type: row.event_type.clone(),
         first_received: row.date_received.clone(),
     }

@@ -6,11 +6,18 @@ use biomcp_fetch::{Deadline, RequestError, SourceError};
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    PageInfo, ProteinComplexMembersQuery, ProteinDomainsQuery, ProteinRelationQuery, ReplyData,
-    Request, Source, StepKind,
+    PageInfo, ProteinComplexMembersQuery, ProteinDomainsQuery, ProteinRelationQuery, Reason,
+    ReplyData, Request, Source, SourceStatus, StepKind,
 };
 mod saved;
 use saved::Saved;
+/// Whether any domain row carries a span, so its reply needs the coordinate note.
+pub(super) fn spans(items: &[biodata::ProteinDomainMatch]) -> bool {
+    items
+        .iter()
+        .flat_map(|item| item.locations.iter())
+        .any(|location| !location.fragments.is_empty())
+}
 #[derive(Clone)]
 pub(super) enum Selection {
     Domains(ProteinDomainsQuery),
@@ -58,7 +65,13 @@ impl Selection {
         }
     }
     fn key(&self) -> Result<Vec<u8>, RequestError> {
-        source_snapshot::key("protein-source-relations", &self.request(None))
+        // Old domain pools predate the check for unreviewed InterPro entries.
+        let namespace = if matches!(self, Self::Domains(_)) {
+            "protein-reviewed-domains"
+        } else {
+            "protein-source-relations"
+        };
+        source_snapshot::key(namespace, &self.request(None))
     }
     pub(super) fn empty(&self) -> ReplyData {
         match self {
@@ -107,7 +120,8 @@ pub(super) fn read(
         return Err(e);
     }
     let (limit, offset, selected) = q.window();
-    if selected.is_none() && offset != 0 || selected.is_some() && cx.fresh {
+    // An offset without a pool reads the current copy, or starts one, as a first page does (1061).
+    if selected.is_some() && cx.fresh {
         restart(q, out, false);
         return Ok(());
     }
@@ -124,9 +138,14 @@ pub(super) fn read(
         return Ok(());
     }
     let total = saved.total();
-    if offset as u64 > total {
-        restart(q, out, false);
-        return Ok(());
+    if total == 0
+        && matches!(q, Selection::Complexes(_))
+        && let Some(source) = out
+            .sources
+            .iter_mut()
+            .find(|source| source.source == q.source())
+    {
+        source.guide(crate::route_scope::COMPLEX_PORTAL);
     }
     let returned = limit.min(total.saturating_sub(offset.into()) as u32);
     saved.member_steps(q, offset, limit, cx, deadline, out)?;
@@ -180,8 +199,19 @@ fn load(
         }
         let result = Saved::fetch(q, &leg);
         let error = result.as_ref().err().copied();
-        out.sources
-            .push(status::source(q.source(), leg.finish(), error));
+        let omitted = if matches!(q, Selection::Domains(_)) && result.is_ok() {
+            unintegrated_notice(&leg, q.accession())
+        } else {
+            None
+        };
+        let mut source = status::source(q.source(), leg.finish(), error);
+        source.notices.extend(omitted);
+        let absent = mark_absence(q, &mut source, error.and_then(status::reason));
+        out.sources.push(source);
+        if absent {
+            status::item(out, false, false, false);
+            return Ok(None);
+        }
         let saved = match result {
             Ok(saved) => saved,
             Err(error) => {
@@ -197,4 +227,49 @@ fn load(
         (saved, pool.map(|p| p.info))
     };
     Ok(Some(loaded))
+}
+
+fn mark_absence(
+    q: &Selection,
+    source: &mut biomcp_types::SourceOutcome,
+    reason: Option<Reason>,
+) -> bool {
+    match (q, reason) {
+        (_, Some(Reason::OutOfScope)) => {
+            source.set_status(SourceStatus::Skipped(reason));
+            source.guide(match q {
+                Selection::Domains(_) => {
+                    "BioMCP covers InterPro matches for reviewed human proteins only."
+                }
+                _ => crate::route_scope::COMPLEX_PORTAL,
+            });
+            true
+        }
+        (Selection::Members(_), Some(Reason::NotFound)) => {
+            source.set_status(SourceStatus::Ok);
+            true
+        }
+        _ => false,
+    }
+}
+
+fn unintegrated_notice(
+    leg: &biomcp_fetch::Leg<'_>,
+    id: &UniProtIsoform,
+) -> Option<biomcp_types::SourceNotice> {
+    let count_leg = leg.sibling(&interpro::SPEC);
+    let count = interpro::unintegrated_count(&count_leg, id);
+    let message = match (count, count_leg.finish().stale) {
+        // Existing recordings predate this optional lookup.
+        (Err(RequestError::Recording(biomcp_fetch::RecordError::Missing)), _) | (Ok(0), false) => {
+            return None;
+        }
+        (Ok(count), false) => format!("Omitted {count} unintegrated member-database signatures."),
+        _ => "The count of unintegrated member-database signatures is unavailable.".into(),
+    };
+    Some(biomcp_types::SourceNotice::RequestGuidance {
+        data_date: None,
+        message: message.into(),
+        retry_after_seconds: None,
+    })
 }

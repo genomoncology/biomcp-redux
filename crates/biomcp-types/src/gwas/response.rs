@@ -5,22 +5,23 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct GwasPage {
-    /// Shared complete association records.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub items: Box<[GwasAssociation]>,
+    // The page comes before the rows (0942): a reader of only the start sees the total.
     /// Native page scope and total.
     pub page: PageInfo,
     /// Complete qualifying count, unknown until the threshold walk reaches its end.
     #[serde(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub qualifying_total: Option<u64>,
+    /// Shared complete association records.
+    #[serde(default)]
+    pub items: Box<[GwasAssociation]>,
     /// Same-selector search continuation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(with = "GwasPageQuery"))]
     pub continuation: Option<GwasPageQuery>,
 }
 impl ResponseBody for GwasPage {
-    const SCHEMA: &'static str = "biomcp.gwas-page/8";
+    const SCHEMA: &'static str = "biomcp.gwas-page/9";
     type Query = GwasPageQuery;
 }
 /// Exact association card; no second association representation.
@@ -31,7 +32,7 @@ pub struct GwasAssociationCard {
     pub association: GwasAssociation,
 }
 impl ResponseBody for GwasAssociationCard {
-    const SCHEMA: &'static str = "biomcp.gwas-association/6";
+    const SCHEMA: &'static str = "biomcp.gwas-association/7";
     type Query = GwasGet;
 }
 /// Source reported gene identity, without a causal-gene interpretation.
@@ -73,7 +74,7 @@ pub struct GwasLoci {
     /// Exact owning association.
     pub association: GwasAssociationId,
     /// Native locus rows.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    #[serde(default)]
     pub items: Box<[GwasLocus]>,
     /// Same-resource relation continuation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -81,7 +82,7 @@ pub struct GwasLoci {
     pub continuation: Option<GwasGet>,
 }
 impl ResponseBody for GwasLoci {
-    const SCHEMA: &'static str = "biomcp.gwas-loci/4";
+    const SCHEMA: &'static str = "biomcp.gwas-loci/5";
     type Query = GwasGet;
 }
 /// Native study card; independent source descriptions are never reconciled.
@@ -90,6 +91,9 @@ impl ResponseBody for GwasLoci {
 pub struct GwasStudy {
     /// Exact accession.
     pub id: GwasStudyId,
+    /// The Catalog lists this record as unpublished.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unpublished: bool,
     /// Source publication identity.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub publication: Option<Pmid>,
@@ -105,6 +109,9 @@ pub struct GwasStudy {
     /// Whole replication sample prose.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replication_sample_description: Option<Text>,
+    /// Source sample counts by ancestry for unpublished studies.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    pub samples: Box<[GwasStudySample]>,
     /// Native discovery ancestry summaries.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub discovery_ancestries: Box<[Text]>,
@@ -151,8 +158,17 @@ pub struct GwasStudy {
     pub license_url: Option<Text>,
 }
 impl ResponseBody for GwasStudy {
-    const SCHEMA: &'static str = "biomcp.gwas-study/6";
+    const SCHEMA: &'static str = "biomcp.gwas-study/7";
     type Query = GwasGet;
+}
+/// An ancestry category and its reported sample count.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct GwasStudySample {
+    /// Catalog ancestry label.
+    pub ancestry: Text,
+    /// Catalog sample size for this label.
+    pub count: u64,
 }
 /// Native country and region metadata.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -198,7 +214,7 @@ pub struct GwasAncestries {
     /// Exact owning study.
     pub study: GwasStudyId,
     /// Independent source rows.
-    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
+    #[serde(default)]
     pub items: Box<[GwasAncestry]>,
     /// Retained relation continuation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -206,7 +222,7 @@ pub struct GwasAncestries {
     pub continuation: Option<GwasGet>,
 }
 impl ResponseBody for GwasAncestries {
-    const SCHEMA: &'static str = "biomcp.gwas-ancestries/5";
+    const SCHEMA: &'static str = "biomcp.gwas-ancestries/6";
     type Query = GwasGet;
 }
 
@@ -221,20 +237,20 @@ pub enum GwasPageQuery {
     Get(GwasGet),
 }
 
-/// One publication's native study page, without inferred clinical meaning.
+/// Catalog study records for a publication or an exact unpublished accession.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct GwasStudyPage {
-    /// Source study records and their native association totals.
-    pub items: Box<[GwasStudyRow]>,
     /// Native study page scope and total.
     pub page: PageInfo,
+    /// Source study records and their native association totals.
+    pub items: Box<[GwasStudyRow]>,
     /// Same publication and study result mode.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub continuation: Option<GwasSearch>,
 }
 impl ResponseBody for GwasStudyPage {
-    const SCHEMA: &'static str = "biomcp.gwas-study-page/1";
+    const SCHEMA: &'static str = "biomcp.gwas-study-page/2";
     type Query = GwasSearch;
 }
 /// Source study metadata and the count from its association page.
