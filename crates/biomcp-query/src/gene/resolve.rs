@@ -103,17 +103,20 @@ fn withdrawn(
     let mut rows = withdrawn.value;
     rows.sort_by_key(|row| row.hgnc_id);
     rows.dedup();
-    Ok(match rows.as_slice() {
-        [] => GeneResolution::NotFound {},
-        [row] => GeneResolution::Withdrawn {
+    Ok(match rows.pop() {
+        None => GeneResolution::NotFound {},
+        Some(row) if rows.is_empty() => GeneResolution::Withdrawn {
             hgnc_id: row.hgnc_id,
-            symbol: row.symbol.clone(),
+            symbol: row.symbol,
             hgnc_status: row.hgnc_status,
-            merged_into: row.merged_into.clone(),
+            merged_into: row.merged_into,
         },
-        _ => GeneResolution::AmbiguousWithdrawn {
-            candidates: rows.into(),
-        },
+        Some(last) => {
+            rows.push(last);
+            GeneResolution::AmbiguousWithdrawn {
+                candidates: rows.into(),
+            }
+        }
     })
 }
 
