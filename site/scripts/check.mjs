@@ -1,4 +1,5 @@
 import { checkInstaller } from '../src/lib/installer.mjs';
+import { markdownRoute } from '../src/lib/markdown-route.mjs';
 // The site checks that run on the built site:
 //   front matter is complete, no two files make one page, the word list holds, prose never
 //   types the version, the README's install lines match, no broken internal link or anchor,
@@ -188,7 +189,6 @@ for (const [from, to] of Object.entries(redirects)) {
 // (/a/b/ -> /a/b.md) was served too, so each twin must still resolve.
 // Addresses in product.hostFiles are files the publishing step places; see site/README.md.
 const hostFiles = product.hostFiles ?? {};
-const twinOf = (a) => (a === '/' ? '/index.md' : `${a.replace(/\/$/, '')}.md`);
 const old = fs.readFileSync(path.resolve('src/data/old-addresses.txt'), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
 for (const a of old) {
   if (hostFiles[a] !== undefined) {
@@ -196,7 +196,7 @@ for (const a of old) {
     continue;
   }
   if (!exists(a)) errors.push(`${a}: old address no longer resolves; add it to src/data/redirects.json`);
-  if (a.endsWith('/') && !exists(twinOf(a))) errors.push(`${twinOf(a)}: the Markdown twin of old address ${a} no longer resolves; scripts/agent-files.mjs writes one for each redirect`);
+  if (a.endsWith('/') && !exists(markdownRoute(a))) errors.push(`${markdownRoute(a)}: the Markdown twin of old address ${a} no longer resolves; scripts/agent-files.mjs writes one for each redirect`);
 }
 
 errors.push(...checkInstaller(dist));

@@ -17,7 +17,7 @@ export function readExample(id) {
   const show = fs.readFileSync(path.join(dir, file), 'utf8').replace(/^#!.*\n/, '').trimEnd();
   const read = (f) => (fs.existsSync(path.join(dir, f)) ? fs.readFileSync(path.join(dir, f), 'utf8') : null);
   const output = read('output.txt');
-  if (output === null && read('unverified') === null) throw new Error(`example ${id}: no output.txt; run npm run examples`);
+  if (!output?.trim() && read('unverified') === null) throw new Error(`example ${id}: no recorded output; run npm run examples -- ${id}`);
   return {
     id,
     show,

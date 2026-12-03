@@ -6,6 +6,7 @@ import product from '../product.config.mjs';
 import site from '../src/data/site.json' with { type: 'json' };
 import redirects from '../src/data/redirects.json' with { type: 'json' };
 import { pages, bodyMarkdown } from './pages.mjs';
+import { markdownRoute } from '../src/lib/markdown-route.mjs';
 
 const dist = path.resolve('dist');
 const all = pages();
@@ -23,7 +24,7 @@ for (const p of all) {
 let moved = 0;
 for (const [from, to] of Object.entries(redirects)) {
   if (!from.endsWith('/')) continue;
-  const twin = from === '/' ? '/index.md' : `${from.replace(/\/$/, '')}.md`;
+  const twin = markdownRoute(from);
   const out = path.join(dist, twin);
   if (fs.existsSync(out)) continue;
   const target = all.find((p) => p.route === to.split('#')[0]);

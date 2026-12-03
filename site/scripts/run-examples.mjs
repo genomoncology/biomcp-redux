@@ -134,6 +134,7 @@ function outputProblems(id, r) {
   const expectedExit = Number((file(id, 'expect-exit') ?? file(id, 'exit') ?? '0').trim());
   if (r.exit !== expectedExit) p.push(`exit ${r.exit}, expected ${expectedExit}; review the command and its documented outcome before refreshing this example`);
   if (r.timedOut) p.push(`timed out after ${(product.exampleTimeoutMs ?? 120000) / 1000} s`);
+  if (!r.out.trim()) p.push('empty output');
   if (r.out.includes('jq: error')) p.push('output holds "jq: error"');
   // A page never shows the build machine's paths: the program's folder, the sandbox or the repository.
   for (const dir of [bin, sandbox, path.resolve('..')]) if (r.out.includes(dir)) p.push(`output holds the machine path ${dir}; replace it with an example path`);
@@ -171,7 +172,6 @@ function judge(id, r) {
     return problems;
   }
   if (r.exit !== want) problems.push(`exit ${r.exit}, saved ${want}`);
-  if (!r.out.trim()) problems.push('empty output');
   const [was, now] = [shape(file(id, 'output.txt') ?? ''), shape(r.out)];
   if (was.join('\n') !== now.join('\n')) problems.push(`reply shape changed: saved [${was.join('; ')}], now [${now.join('; ')}]`);
   return problems;
