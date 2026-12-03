@@ -835,7 +835,8 @@ for (const r of registry) {
   if (!selectable.length && !reading.length) lines.push(`No command lists this source in its help. The example shows a source registry entry or a request that uses it.`, '');
   lines.push('## Limits', '', mdx(n.limits), '',
     '## Turn it off', '', `Leave this source out of one command with ${code('--disable-sources ' + r.source)}, or add ${code(JSON.stringify(r.source))} to ${code('disable_sources')} in ${code('config.json')}. ${disableGroups.has(r.usage) ? `The group ${code(r.usage)} also excludes sources and fields with that category.` : 'Use the source name to exclude it; this terms category is not a disable group.'} See [keys and configuration](/getting-started/api-keys/).`, '',
-    '## Next', '', `${n.guide === '/sources/' ? '' : `See [${mdx(pageTitle(n.guide))}](${n.guide}) for related commands. `}[Data sources](/sources/) lists every source.`.trimStart(), '',
+    '## Next', '', n.guide === '/sources/' ? '[Data sources](/sources/) lists every source.'
+      : `${n.guide.startsWith('/reference/') ? 'See' : `The task guide for ${mdx(label)} is`} [${mdx(pageTitle(n.guide))}](${n.guide}). [Data sources](/sources/) lists every source.`, '',
     );
   const sourcePage = path.join(SOURCES_OUT, `${srcSlug(r.source)}.mdx`);
   if (check && fs.existsSync(sourcePage)) {
