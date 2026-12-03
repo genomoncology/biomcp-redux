@@ -13,6 +13,12 @@ const ARCHIVE_INDEX: Endpoint = SPEC
     .bytes(1024 * 1024)
     .fresh(Freshness::Days(1));
 #[derive(Deserialize)]
+struct Inventory {
+    date: biodata::PartialDate,
+    reports: Vec<Entry>,
+}
+
+#[derive(Deserialize)]
 struct Entry {
     quarter: String,
     path: String,
@@ -23,10 +29,18 @@ pub(super) fn inventory(leg: &Leg<'_>, cache_only: bool) -> Result<Reports, Requ
     collect(crate::fda_html::anchors(&body).map(|(path, quarter)| (path.into(), quarter)))
 }
 
-pub(super) fn shipped() -> Result<Reports, RequestError> {
-    let entries: Vec<Entry> =
+/// Read the shipped inventory and disclose its collection date on the leg that used it.
+pub(super) fn shipped(leg: &Leg<'_>) -> Result<Reports, RequestError> {
+    let inventory: Inventory =
         serde_json::from_str(include_str!("archive.json")).map_err(|_| super::read::malformed())?;
-    collect(entries.into_iter().map(|entry| (entry.path, entry.quarter)))
+    let reports = collect(
+        inventory
+            .reports
+            .into_iter()
+            .map(|entry| (entry.path, entry.quarter)),
+    )?;
+    leg.retain_copy(biomcp_types::CopyReceipt::bundled(Some(inventory.date)));
+    Ok(reports)
 }
 
 fn collect(links: impl IntoIterator<Item = (String, String)>) -> Result<Reports, RequestError> {
