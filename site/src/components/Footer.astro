@@ -4,7 +4,7 @@ import { markdownRoute } from '../lib/markdown-route.mjs';
 const { entry } = Astro.locals.starlightRoute;
 const markdown = markdownRoute(Astro.url.pathname);
 ---
-{entry.data.kind && (
+{entry.data.kind && entry.id !== '404' && (
   <div class="markdown-actions">
     <a href={markdown}>View Markdown</a>
     <button type="button" data-copy-markdown={markdown} hidden>Copy Markdown</button>
