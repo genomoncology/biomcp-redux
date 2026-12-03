@@ -22,7 +22,8 @@
       ],
       "expect": {
         "/status": "complete",
-        "/result/items/0/card/id": {"namespace": "nct", "id": "NCT02563002"},
+        "/result/items/0/card/id/namespace": "nct",
+        "/result/items/0/card/id/id": "NCT02563002",
         "/result/items/0/sections/outcomes/data/items/0/kind": "primary",
         "/result/items/0/sections/outcomes/data/items/0/measure": "Progression-Free Survival (PFS) Per RECIST1.1 As Assessed by Central Imaging Vendor",
         "/result/items/0/sections/outcomes/data/items/0/time_frame": "Up to approximately 59 months"
