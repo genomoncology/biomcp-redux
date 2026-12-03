@@ -22,6 +22,7 @@ pub(super) fn capped(
             if let Some(narrow) =
                 next::checked(query.on_receipt_day(day), Source::Faers, &mut out.problems)
             {
+                report.guide(format!("The receipt day {day} fits the candidate cap."));
                 out.next.push(next::Step::run(
                     StepKind::Configure,
                     &[Source::Faers],

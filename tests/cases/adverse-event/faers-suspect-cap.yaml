@@ -8,7 +8,7 @@ steps:
       /status: partial
       /sources/0/source: faers
       /sources/0/count: 4583
-      /sources/0/notices/*/message: {includes: "at most 100 candidate reports"}
+      /sources/0/notices/*/message: {includes: "FAERS returned 4583 candidates. This suspect-role search is too broad because BioMCP can check at most 100 candidate reports."}
       /next/0/kind: configure
       /next/0/args: {includes_all_of: [Brukinsa, --drug-role, suspect, --received-from, --received-to]}
       "": {omits: [result, page]}
