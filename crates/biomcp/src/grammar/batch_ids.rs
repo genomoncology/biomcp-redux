@@ -146,10 +146,11 @@ pub(super) fn drug_label_names(
     }
     let input = value.get("input")?.as_str()?;
     let sections = value.get("section")?.as_array()?;
+    let label = <&str>::from(DrugSection::Label);
     let label_at = sections.iter().position(|section| {
         section
             .as_str()
-            .is_some_and(|word| word.eq_ignore_ascii_case(DrugSection::Label.as_str()))
+            .is_some_and(|word| word.eq_ignore_ascii_case(label))
     })?;
     let (extra_ids, sections) = sections.split_at(label_at);
     let extra_ids = extra_ids
