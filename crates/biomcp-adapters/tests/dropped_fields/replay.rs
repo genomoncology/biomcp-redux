@@ -23,6 +23,10 @@ pub(super) struct Replay {
 }
 
 impl Replay {
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "Open retained captures and prepare an isolated replay directory for the adapter"
+    )]
     pub(super) fn open(recording: &str, companions: bool) -> Check<Self> {
         let path = Path::new(recording);
         let file = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -81,6 +85,10 @@ impl Replay {
             .ok_or_else(|| "body missing".into())
     }
 
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "Write each mutated body to the isolated recording before replaying it"
+    )]
     pub(super) fn project<T: Debug>(
         &mut self,
         body: &Value,

@@ -126,6 +126,10 @@ mod local;
 mod protobuf;
 mod sources;
 
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Read the inventory filenames to check their coverage of the source registry"
+)]
 fn every_direct_adapter_has_an_inventory() -> Check {
     let registered: BTreeSet<_> = biomcp_adapters::registry::sources()
         .map(|spec| spec.source.to_string().replace('-', "_"))

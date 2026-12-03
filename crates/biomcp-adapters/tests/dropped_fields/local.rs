@@ -8,6 +8,10 @@ use std::{fs, time::Duration};
 
 const CSV: &str = include_str!("../../../../tests/fixtures/purple-book/newer.csv");
 
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Import each mutated Purple Book fixture from an isolated file"
+)]
 fn read(text: &str) -> Check<Option<String>> {
     let temp = tempfile::tempdir()?;
     let file = temp.path().join("purple-book.csv");

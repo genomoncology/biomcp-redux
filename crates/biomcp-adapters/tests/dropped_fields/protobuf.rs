@@ -31,6 +31,10 @@ fn fields(mut bytes: &[u8]) -> Check<BTreeMap<u32, Vec<Range<usize>>>> {
     Ok(found)
 }
 
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Replace the metadata message only inside the isolated RPC recording"
+)]
 fn accepts(dir: &Path, file: &Path, bytes: &[u8]) -> Check<bool> {
     fs::write(file, bytes)?;
     let mut secrets = Secrets::default();
@@ -55,6 +59,10 @@ fn accepts(dir: &Path, file: &Path, bytes: &[u8]) -> Check<bool> {
     ))
 }
 
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Copy the retained RPC recording and read its message fixture"
+)]
 pub(super) fn alphagenome() -> Check {
     let origin = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/dropped_fields")
