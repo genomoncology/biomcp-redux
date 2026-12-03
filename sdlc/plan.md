@@ -6,7 +6,19 @@ This plan covers the remaining work for 1.0, including milestone 10: a useful an
 
 Ian made agent tooling the content of 1.0, parked publication and the AWS rollout, and put one PM in charge. See [milestones 7 and 8](planning/milestones.md) for the release outcomes. On November 12 Ian set the bar for 1.0 at efficient tools and all eleven personas at A- or better, judged by a top-model review of each persona's run. Beating curl is outside that bar. [1.0 release decision](decisions/2026-11-12-1-0-is-done-when-tools-are-efficient-and-personas-reach-a-minus.md)
 
-## Now: fix every finding of the quality and test review (milestone 10)
+## Now: build on BioData, then land everything in one batch
+
+Ian, 2026-12-03, made building on BioData part of 1.0 ([decision](decisions/2026-12-03-biomcp-builds-on-biodata-in-1-0.md)); the [whole-project review](records/2026-12-03-adversarial-review-whole-project.md) found two more blocking bugs. Open 1.0 work: BioData 0027–0030 with core 1393–1396 (one lane per family), core fixes 1392, 1397, 1398 and 1399, the docs site (0401), then hosting 0157 and publication.
+
+Land it to cut testing overhead, because each full gate takes about 17 minutes and the build machines are the bottleneck:
+
+1. Developers run focused checks while working and one full handoff check at the end, not after every fix.
+2. BioData 0027–0030 land as one BioData batch.
+3. Core 1392–1399 land as one batch with one gate, pinned to that BioData main. 1392, 1397, 1398 and 1399 wait for it unless the BioData lanes slip by more than half a day.
+4. The docs branch merges that core once and regenerates its reference pages.
+5. Then one persona recheck, one stress run, and one hosting image build (0157, which includes the GTR refresh).
+
+## Earlier: fix every finding of the quality and test review (milestone 10)
 
 Ian approved fixing every finding of the November quality and test review for 1.0. The tickets hold the witnesses and acceptance criteria. Use `pm next --milestone 10` from a checkout of current main to see what can start. [Review](records/2026-11-29-quality-and-test-review.md) · [Decision](decisions/2026-11-30-fix-every-review-finding.md)
 
