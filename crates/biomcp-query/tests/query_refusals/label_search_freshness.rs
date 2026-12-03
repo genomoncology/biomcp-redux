@@ -31,17 +31,18 @@ pub(super) fn check() -> Result<(), Box<dyn std::error::Error>> {
 
     // Expire only the positive label reply. Keep the word-only query's cached absence.
     let db = rusqlite::Connection::open(case.join("replay.sqlite"))?;
+    let label_source = Source::OpenfdaLabel.to_string();
     assert_eq!(
         db.execute(
-            "UPDATE reply SET fresh_until = 0 WHERE source = 'openfda-label' AND status = 200",
-            [],
+            "UPDATE reply SET fresh_until = 0 WHERE source = ?1 AND status = 200",
+            [&label_source],
         )?,
         1
     );
 
     let unavailable = root.path().join("unavailable");
     copy_capture(REPLAY, &unavailable, |source, record| {
-        if source == Source::OpenfdaLabel.as_str() && record["exchanges"][0]["status"] == 200 {
+        if source == label_source && record["exchanges"][0]["status"] == 200 {
             // An unavailable, non-retryable refresh exposes the retained label rows.
             record["exchanges"][0]["status"] = Value::from(501);
         }
