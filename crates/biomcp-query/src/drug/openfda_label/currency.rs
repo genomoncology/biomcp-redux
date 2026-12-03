@@ -21,6 +21,13 @@ pub(super) fn current(
     listing
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum Listing {
+    Active(u32),
+    Archived,
+    Unchecked,
+}
+
 enum Currency {
     Current,
     Archived,
@@ -29,19 +36,18 @@ enum Currency {
 }
 
 impl Currency {
-    fn compare(header: &DrugHeader, active: Result<Option<u32>, ()>) -> Self {
-        let daily = match active {
-            Ok(Some(daily)) => daily,
-            Ok(None) => return Self::Archived,
-            Err(()) => return Self::Unchecked,
+    fn compare(header: &DrugHeader, listing: Listing) -> Self {
+        let daily = match listing {
+            Listing::Active(daily) => daily,
+            Listing::Archived => return Self::Archived,
+            Listing::Unchecked => return Self::Unchecked,
         };
-        let open = header
-            .version
-            .as_ref()
-            .and_then(|version| version.as_str().parse::<u32>().ok());
-        match open {
-            Some(open) if open == daily => Self::Current,
-            Some(open) if open < daily => Self::Older { open, daily },
+        let Some(version) = &header.version else {
+            return Self::Unchecked;
+        };
+        match version.as_str().parse::<u32>() {
+            Ok(open) if open == daily => Self::Current,
+            Ok(open) if open < daily => Self::Older { open, daily },
             _ => Self::Unchecked,
         }
     }
@@ -61,10 +67,14 @@ impl Currency {
     }
 }
 
-/// `Ok(None)` is an authoritative empty listing. A failed or stale check cannot establish that.
-fn set_version(leg: &Leg<'_>, id: &DrugId) -> Result<Option<u32>, ()> {
-    let rows = current(leg, Filter::Set(id)).ok().flatten().ok_or(())?;
-    Ok(rows.first().map(|row| row.spl_version))
+/// Only an authoritative empty set lookup establishes that a set is archived.
+fn set_version(leg: &Leg<'_>, id: &DrugId) -> Listing {
+    match current(leg, Filter::Set(id)) {
+        Ok(Some(rows)) => rows
+            .first()
+            .map_or(Listing::Archived, |row| Listing::Active(row.spl_version)),
+        Ok(None) | Err(_) => Listing::Unchecked,
+    }
 }
 
 pub(super) fn check(cx: &Ctx<'_>, deadline: Deadline<'_>, id: &DrugId, parts: &mut [Outcome]) {
@@ -82,7 +92,7 @@ pub(super) fn check(cx: &Ctx<'_>, deadline: Deadline<'_>, id: &DrugId, parts: &m
 }
 
 /// Compare the listing to the record actually read, once per returned label.
-pub(super) fn disclose(part: &mut Outcome, listed: Result<Option<u32>, ()>) {
+pub(super) fn disclose(part: &mut Outcome, listed: Listing) {
     if let Some(header) = identity(&mut part.body) {
         let notice = Currency::compare(header, listed).notice();
         header.currency_notice.clone_from(&notice);
@@ -150,8 +160,8 @@ pub(super) fn search(
 #[derive(Default)]
 struct PageChecks {
     counts: BTreeMap<String, usize>,
-    names: BTreeMap<String, Option<Vec<CurrentLabel>>>,
-    sets: BTreeMap<String, Result<Option<u32>, ()>>,
+    names: BTreeMap<String, Result<Option<Vec<CurrentLabel>>, RequestError>>,
+    sets: BTreeMap<String, Listing>,
 }
 
 impl PageChecks {
@@ -166,18 +176,18 @@ impl PageChecks {
         checks
     }
 
-    fn listed(&mut self, leg: &Leg<'_>, item: &DrugHeader) -> Result<Option<u32>, ()> {
+    fn listed(&mut self, leg: &Leg<'_>, item: &DrugHeader) -> Listing {
         if let Some(version) = self.listed_by_name(&item.id) {
-            return Ok(Some(version));
+            return Listing::Active(version);
         }
         if let Some(name) = &item.name {
             let key = name.as_str().to_lowercase();
             if self.counts.get(&key).is_some_and(|count| *count > 1) {
                 self.names
                     .entry(key)
-                    .or_insert_with(|| current(leg, Filter::Name(name)).ok().flatten());
+                    .or_insert_with(|| current(leg, Filter::Name(name)));
                 if let Some(version) = self.listed_by_name(&item.id) {
-                    return Ok(Some(version));
+                    return Listing::Active(version);
                 }
             }
         }
@@ -191,7 +201,10 @@ impl PageChecks {
     fn listed_by_name(&self, id: &DrugId) -> Option<u32> {
         self.names
             .values()
-            .filter_map(Option::as_ref)
+            .filter_map(|listing| match listing {
+                Ok(Some(rows)) => Some(rows),
+                _ => None,
+            })
             .flatten()
             .find(|row| row.setid == *id)
             .map(|row| row.spl_version)

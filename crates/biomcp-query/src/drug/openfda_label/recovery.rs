@@ -63,7 +63,7 @@ pub(in crate::drug) fn recover(
             header.name = crate::next::checked(Text::new(name), SOURCE, &mut part.problems);
         }
         currency::guide(part, "DailyMed identifies this as the current label set.");
-        currency::disclose(part, Ok(Some(current.spl_version)));
+        currency::disclose(part, currency::Listing::Active(current.spl_version));
     }
     Some(parts)
 }

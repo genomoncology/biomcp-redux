@@ -31,10 +31,14 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &biodata::Curie) -> Outc
     let id = &id;
     let leg = cx.fetch.leg(&monarch::SPEC, deadline).fresh(cx.fresh);
     let reply = monarch::associations(&leg, query, id);
-    let held = reply
-        .as_ref()
-        .ok()
-        .map(|page| crate::obsolete::monarch_retirement(&leg, id.as_str(), page.total));
+    let held = match &reply {
+        Ok(page) => Some(crate::obsolete::monarch_retirement(
+            &leg,
+            id.as_str(),
+            page.total,
+        )),
+        Err(_) => None,
+    };
     let unknown =
         |e: &RequestError| matches!(e, RequestError::Source(s) if s.reason == Reason::NotFound);
     let error = reply
