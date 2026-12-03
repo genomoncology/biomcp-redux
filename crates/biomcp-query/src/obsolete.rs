@@ -69,8 +69,9 @@ pub(crate) const MONARCH_UNCHECKED: &str = "Monarch entity retirement wasn't che
 pub(crate) fn monarch_retirement(
     leg: &Leg<'_>,
     id: &str,
-    total: u64,
+    page: &Result<monarch::Page, RequestError>,
 ) -> Result<Option<bool>, RequestError> {
+    let total = page.as_ref().map_err(|error| *error)?.total;
     let entity = leg.sibling(&monarch::SPEC);
     let result = monarch::deprecated(&entity, id);
     let stale = entity.finish().stale;

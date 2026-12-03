@@ -31,21 +31,10 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &biodata::Curie) -> Outc
     let id = &id;
     let leg = cx.fetch.leg(&monarch::SPEC, deadline).fresh(cx.fresh);
     let reply = monarch::associations(&leg, query, id);
-    let held = match &reply {
-        Ok(page) => Some(crate::obsolete::monarch_retirement(
-            &leg,
-            id.as_str(),
-            page.total,
-        )),
-        Err(_) => None,
-    };
+    let held = crate::obsolete::monarch_retirement(&leg, id.as_str(), &reply);
     let unknown =
         |e: &RequestError| matches!(e, RequestError::Source(s) if s.reason == Reason::NotFound);
-    let error = reply
-        .as_ref()
-        .err()
-        .copied()
-        .or(held.and_then(Result::err).filter(|e| !unknown(e)));
+    let error = held.err().filter(|e| reply.is_err() || !unknown(e));
     let mut out = empty(body(query, Vec::new(), Box::default(), None));
     // The MyDisease read that named the MONDO record stays first, with its mapping notice.
     if let Some(resolved) = mapped {
@@ -56,24 +45,24 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &DiseaseGet, id: &biodata::Curie) -> Outc
     source
         .notices
         .extend(monarch::disease_scope(query.section()));
-    if matches!(held, Some(Ok(None))) {
+    if matches!(held, Ok(None)) {
         source.guide(crate::obsolete::MONARCH_UNCHECKED);
     }
     out.sources.push(source);
     out.local = error.and_then(status::local);
-    if matches!(held, Some(Ok(Some(true)))) {
+    if matches!(held, Ok(Some(true))) {
         super::obsolete::monarch(cx, deadline, query, id, &mut out);
         command.finish(deadline.remaining());
         return out;
     }
     match reply {
         Ok(page) => {
-            let unchecked_empty = page.total == 0 && matches!(held, Some(Ok(None)));
+            let unchecked_empty = page.total == 0 && matches!(held, Ok(None));
             apply_page(&mut out, query, page);
             match held {
                 // Monarch holds the disease: no associations is a complete answer.
-                None | Some(Ok(_)) => status::item(&mut out, true, false, unchecked_empty),
-                Some(Err(e)) => status::item(&mut out, false, !unknown(&e), false),
+                Ok(_) => status::item(&mut out, true, false, unchecked_empty),
+                Err(e) => status::item(&mut out, false, !unknown(&e), false),
             }
         }
         Err(_) => status::item(&mut out, false, true, false),

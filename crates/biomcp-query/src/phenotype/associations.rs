@@ -13,25 +13,14 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
     let deadline = command.deadline();
     let leg = cx.fetch.leg(&monarch::SPEC, deadline).fresh(cx.fresh);
     let reply = monarch::phenotype::associations::get(&leg, q);
-    let held = match &reply {
-        Ok(page) => Some(crate::obsolete::monarch_retirement(
-            &leg,
-            q.id().as_str(),
-            page.total,
-        )),
-        Err(_) => None,
-    };
+    let held = crate::obsolete::monarch_retirement(&leg, q.id().as_str(), &reply);
     let unknown =
         |e: &RequestError| matches!(e, RequestError::Source(s) if s.reason == Reason::NotFound);
-    let error = reply
-        .as_ref()
-        .err()
-        .copied()
-        .or(held.and_then(Result::err).filter(|e| !unknown(e)));
+    let error = held.err().filter(|e| reply.is_err() || !unknown(e));
     let mut out = empty(body(q, Vec::new(), Box::default(), None));
     let mut source = status::source(Source::Monarch, leg.finish(), error);
     source.notices.push(monarch::phenotype_scope());
-    if matches!(held, Some(Ok(None))) {
+    if matches!(held, Ok(None)) {
         source.guide(crate::obsolete::MONARCH_UNCHECKED);
     }
     out.sources.push(source);
@@ -48,7 +37,7 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
             page.received,
         );
         out.problems.extend(page.problems);
-        if matches!(held, Some(Ok(Some(true)))) {
+        if matches!(held, Ok(Some(true))) {
             super::obsolete::monarch(cx, deadline, q, &mut out, record.clone());
         } else {
             let returned = page.items.len() as u32;
@@ -71,7 +60,7 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
                     ))),
                 ));
             }
-            let unchecked_empty = page.total == 0 && matches!(held, Some(Ok(None)));
+            let unchecked_empty = page.total == 0 && matches!(held, Ok(None));
             out.body = body(
                 q,
                 page.items,
@@ -82,7 +71,7 @@ pub(super) fn get(cx: &Ctx<'_>, q: &PhenotypeGet) -> Outcome {
             );
             match held {
                 // Monarch holds the term: no direct associations is a complete answer.
-                Some(Err(e)) => crate::status::item(&mut out, false, !unknown(&e), false),
+                Err(e) => crate::status::item(&mut out, false, !unknown(&e), false),
                 _ => crate::status::item(&mut out, true, false, unchecked_empty),
             }
         }
