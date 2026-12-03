@@ -358,7 +358,7 @@ fn recovery(reply: &Value) -> Check {
                     | "--replace"
                     | "--fresh"
                     | "--config"
-                    | "--source_pacing"
+                    | "--source-pacing"
             )
         ) {
             return Err(format!("hosted recovery offers refused option: {reply}"));

@@ -1,9 +1,4 @@
-//! Saved searches, lists and notes on the command line (sdlc/planning/saved-work.md, steps 1,
-//! 3 and 4).
-//!
-//! Only the command line reaches these commands: they stay out of the shared command
-//! tree, so MCP, hosted mode and their discovery are unchanged until the typed `saved`
-//! tool lands in its own ticket.
+//! Saved searches, lists and notes for CLI and MCP callers.
 use crate::command::{Encoding, Outcome};
 use crate::exit::Status as Exit;
 use biodata::Text;
@@ -50,7 +45,7 @@ const RUN_OPTIONS: &[&str] = &[
     "--offline",
     "--fresh",
     "--format",
-    "--source_pacing",
+    "--source-pacing",
 ];
 
 pub(crate) fn node(name: &'static str) -> Command {
@@ -327,17 +322,19 @@ fn run(
     let (globals, matches) = match crate::grammar::saved(args) {
         Ok(parsed) => parsed,
         Err(invalid) => {
-            let error = match invalid.argument {
-                Some(argument) => UsageError::argument(argument.into()),
-                None => UsageError::arguments(),
-            };
-            return usage(Encoding::Json, help_usage(error));
+            let error = invalid.usage.unwrap_or_else(|| {
+                let error = invalid
+                    .argument
+                    .map_or_else(UsageError::arguments, |argument| {
+                        UsageError::argument(argument.into())
+                    });
+                help_usage(error)
+            });
+            return usage(Encoding::cli(root, settings, args), error);
         }
     };
-    let encoding = match globals.format.or_else(|| crate::config::format(settings)) {
-        Some(crate::grammar::Format::Md) => Encoding::Markdown,
-        _ => Encoding::Json,
-    };
+    let encoding =
+        Encoding::from_format(globals.format.or_else(|| crate::config::format(settings)));
     verbs(root, settings, &globals, At::cli(encoding), &matches)
 }
 

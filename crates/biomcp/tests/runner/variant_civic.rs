@@ -26,7 +26,7 @@ fn run(environment: &Environment, args: &[&str]) -> Result<Value, String> {
         .command(env!("CARGO_BIN_EXE_biomcp"), &args)
         .output()
         .map_err(|e| e.to_string())?;
-    if out.status.code() != Some(4) || !out.stderr.is_empty() {
+    if out.status.code() != Some(4) || out.stderr.is_empty() {
         return Err(format!("wrong cursor refusal exit {:?}", out.status.code()));
     }
     serde_json::from_slice(&out.stdout)

@@ -17,6 +17,7 @@ pub(super) fn cases() -> Vec<(&'static str, &'static str, &'static str)> {
             "stdout max_bytes: expected <= 0",
         ),
         ("markdown-literal-separator", "  - run: [help, --, --format, md]\n    stdout: wrong", "literal stdout requires a plain-text local command"),
+        ("markdown-literal-stdout", "  - run: [version, --format=md]\n    stdout: wrong version", "stdout: expected"),
         ("literal-stdout", "  - run: [version]\n    stdout: wrong version", "stdout: expected"),
         ("mixed-stdout-json", "    stdout: wrong\n    expect: {'/type': string}", "literal stdout requires one explicit CLI call"),
         ("query-literal-stdout", "    stdout: '{}'", "literal stdout requires a plain-text local command"),

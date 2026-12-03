@@ -149,7 +149,7 @@ MCP revision `2024-11-05` is available over stdio only. Its HTTP transport requi
 
 `http_max_calls` limits tool calls in flight. `http_max_connections` limits open non-health HTTP connections. Each key accepts a positive integer. The server refuses `http_max_connections` when it is below `http_max_calls`. Pending framing readers and active requests share the connection cap. Framing readers share the existing worker bound of twice the connection setting plus one. `/health` uses neither the connection cap nor the tool call cap, but idle or incomplete sockets can exhaust framing workers and make it return 503. A front end that forwards complete requests avoids this raw-socket limit.
 
-Use the same names as flags on `serve --http`: `--http_max_calls` and `--http_max_connections`. The call default lives in [`DEFAULT_HTTP_CAPACITY`](../crates/biomcp/src/config.rs). With no connection setting, the server allows twice its call limit, so one call can wait behind each running call. Raise connections above calls to let discovery requests answer while tool calls occupy their slots.
+Use dashed names for the flags on `serve --http`: `--http-max-calls` and `--http-max-connections`. The call default lives in [`DEFAULT_HTTP_CAPACITY`](../crates/biomcp/src/config.rs). With no connection setting, the server allows twice its call limit, so one call can wait behind each running call. Raise connections above calls to let discovery requests answer while tool calls occupy their slots.
 
 `mcp_max_calls` limits tool calls in flight on a stdio `serve`, which serves one agent. It accepts a positive integer, and the default lives in [`DEFAULT_MCP_CAPACITY`](../crates/biomcp/src/config.rs): agents send many calls at once, and source pacing already bounds upstream load, so this ceiling only bounds local worker threads.
 
@@ -173,7 +173,7 @@ For example, this configuration gives discovery requests room alongside tool cal
 The equivalent flags are:
 
 ```sh
-biomcp serve --hosted --http --http_max_calls 32 --http_max_connections 48
+biomcp serve --hosted --http --http-max-calls 32 --http-max-connections 48
 ```
 
 The `--rate-share` flag scales only hosted buckets with an effective source key. Keyless hosted buckets and ordinary process buckets keep the source's full rate.
@@ -199,7 +199,7 @@ Each map entry can set `rate`, `keyed_rate` and `in_flight`. `rate` means reques
 The matching global flag accepts the same JSON map:
 
 ```sh
-biomcp serve --hosted --http --source_pacing '{"ncbi-eutils":{"rate":{"requests":1,"seconds":1}}}'
+biomcp serve --hosted --http --source-pacing '{"ncbi-eutils":{"rate":{"requests":1,"seconds":1}}}'
 ```
 
 Flag fields override file fields for that source. Other fields and sources remain as configured. Changing `rate` leaves a separate `keyed_rate` unchanged. Unknown sources, zero components and values above a source ceiling cause a named configuration error before source requests. Credential rates remain subject to `--rate-share` in hosted mode. Provider daily quotas, IP-wide limits and shared upstream pools still apply; this setting grants no extra provider capacity.

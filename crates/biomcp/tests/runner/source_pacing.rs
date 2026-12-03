@@ -54,7 +54,7 @@ fn check() -> Result<(), String> {
     .map_err(|e| e.to_string())?;
     let mut flags = args;
     flags.extend([
-        "--source_pacing".into(),
+        "--source-pacing".into(),
         json!({"hgnc":{"rate":{"requests":1,"seconds":1}}}).to_string(),
     ]);
     if invoke(&env, flags, 0)? != original {
@@ -86,7 +86,7 @@ fn check() -> Result<(), String> {
         env.config(&json!({"source_pacing":file}))
             .map_err(|e| e.to_string())?;
         let mut args = cached(&["get", "gene", "BRAF"], &case, Some(&root()));
-        args.extend(["--source_pacing".into(), flags.to_string()]);
+        args.extend(["--source-pacing".into(), flags.to_string()]);
         invoke(&env, args, exit)?;
     }
     startup()?;

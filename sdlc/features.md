@@ -150,6 +150,7 @@ store-coexistence: Allowed bundle reads import only names missing from the curre
 agent-skill: Agents read case-backed guidance and install managed guidance only inside an explicit directory.
 variant-alphagenome: Read independently paged native scoring groups for one source-resolved GRCh38 variant with the caller's required key.
 query-validation: A caller sees argument identities and accepted forms for input failures, accepting sources and declared replacements for incompatible filters, optional true or false values for boolean flags, and case-insensitive enumerated choices echoed canonically.
+cli-errors: Failed commands keep JSON on stdout with one diagnostic on stderr, and send Markdown errors to stderr with the same exit code.
 local-file-persistence: Create private Unix cache files and update symlinked credential configuration targets while retaining field order.
 diagnostic-device-recall: Search native device recall records with each row's exact enforcement classification, filter by classification, inspect exact recall numbers and follow product codes to MAUDE without inferring harm.
 grant-search: A caller finds NIH RePORTER award rows, including multi-part award components, by topic, investigator name or profile ID, organization and fiscal year, with institute, award amount and RePORTER's total.

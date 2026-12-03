@@ -540,7 +540,7 @@ pub(super) fn retained_cli(
         .map_err(|e| e.to_string())?;
     fs::write(directory.join("cli.stdout"), &output.stdout).map_err(|e| e.to_string())?;
     fs::write(directory.join("cli.stderr"), &output.stderr).map_err(|e| e.to_string())?;
-    if output.status.code() != Some(exit) || !output.stderr.is_empty() {
+    if output.status.code() != Some(exit) || output.stderr.is_empty() != (exit == 0) {
         return Err(format!(
             "native CLI exit {:?}, expected {exit}",
             output.status.code()

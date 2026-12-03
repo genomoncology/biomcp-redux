@@ -1,6 +1,7 @@
 # 1364 — cli-error-streams-and-flag-names
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 84430a18d232fc2feffa30c2c06644d4f6347bf5
 
 Milestone: 10
 

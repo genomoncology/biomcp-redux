@@ -11,24 +11,32 @@ const HTTP_STARTUP_GUARD: Duration = Duration::from_secs(15);
 pub(super) fn errors() -> super::Check {
     use std::net::TcpListener;
     let listener = TcpListener::bind("127.0.0.1:0").map_err(|error| error.to_string())?;
-    let busy = listener.local_addr().map_err(|error| error.to_string())?;
-    let cause = TcpListener::bind(busy)
-        .err()
-        .ok_or("a second listener bound the occupied port")?
+    let busy = listener
+        .local_addr()
+        .map_err(|error| error.to_string())?
         .to_string();
-    let busy = busy.to_string();
     let env = Environment::new().map_err(|error| error.to_string())?;
-    for (options, code, expected) in [
-        (vec!["--http", &busy], 5, vec![busy.as_str(), &cause]),
+    for (options, code, error_code, option, fix) in [
+        (
+            vec!["--http", &busy],
+            5,
+            "local.failure",
+            "--http",
+            "available IP address and port",
+        ),
         (
             vec!["--http", "localhost:8080"],
             2,
-            vec!["localhost:8080", "expected an IP address and port"],
+            "usage.arguments",
+            "--http",
+            "an IP address and port",
         ),
         (
             vec!["--http", "--allow-host", "bad host"],
             2,
-            vec!["--allow-host", "bad host", "hostname or IP address"],
+            "usage.arguments",
+            "--allow-host",
+            "hostname or IP address",
         ),
     ] {
         let args = std::iter::once("serve")
@@ -40,12 +48,17 @@ pub(super) fn errors() -> super::Check {
             .output()
             .map_err(|error| error.to_string())?;
         let stderr = String::from_utf8_lossy(&output.stderr);
+        let reply: Value =
+            serde_json::from_slice(&output.stdout).map_err(|error| error.to_string())?;
         if output.status.code() != Some(code)
-            || !output.stdout.is_empty()
-            || !expected.iter().all(|text| stderr.contains(text))
+            || reply.pointer("/error/code").and_then(Value::as_str) != Some(error_code)
+            || reply.pointer("/error/option").and_then(Value::as_str) != Some(option)
+            || !stderr.contains(error_code)
+            || !stderr.contains(fix)
+            || stderr.lines().count() != 1
         {
             return Err(format!(
-                "{args:?}: expected exit {code} and stderr containing {expected:?}; got {} and {stderr:?}",
+                "{args:?}: expected exit {code} and guidance mentioning {fix:?}; got {} and {stderr:?}",
                 output.status
             ));
         }

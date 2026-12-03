@@ -365,9 +365,9 @@ fn busy_capacity(configured: bool, flags: bool) -> Check {
     let mut globals = vec!["--hosted".into()];
     if flags {
         globals.extend([
-            "--http_max_calls".into(),
+            "--http-max-calls".into(),
             "2".into(),
-            "--http_max_connections".into(),
+            "--http-max-connections".into(),
             "4".into(),
         ]);
     }

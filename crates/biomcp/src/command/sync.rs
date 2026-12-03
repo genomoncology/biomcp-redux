@@ -102,7 +102,6 @@ fn finish<T: biomcp_types::ResponseBody<Query = biomcp_types::SyncQuery>>(
             source_outcome.notices.insert(0, time_limit_notice(limit));
         }
         source_outcome.notices.extend(error.tls_notice());
-        rate_limit_stderr(error, encoding)?;
     }
     source_outcome.notices.extend(date_notice);
     envelope.sources.push(source_outcome);
@@ -172,17 +171,4 @@ fn time_limit_notice(limit: std::time::Duration) -> biomcp_types::SourceNotice {
         .into(),
         retry_after_seconds: None,
     }
-}
-
-fn rate_limit_stderr(error: biomcp_fetch::SourceError, encoding: Encoding) -> io::Result<()> {
-    if error.reason == biomcp_types::Reason::RateLimited && !matches!(encoding, Encoding::Mcp) {
-        use std::io::Write;
-        let mut stderr = io::stderr().lock();
-        write!(stderr, "{error}")?;
-        if let Some(delay) = error.retry_after {
-            write!(stderr, "; retry after {delay:?}")?;
-        }
-        writeln!(stderr)?;
-    }
-    Ok(())
 }

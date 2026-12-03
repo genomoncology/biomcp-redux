@@ -76,7 +76,7 @@ pub(super) fn command(
         .command(env!("CARGO_BIN_EXE_biomcp"), &all)
         .output()
         .map_err(|e| e.to_string())?;
-    if output.status.code() != Some(exit) || !output.stderr.is_empty() {
+    if output.status.code() != Some(exit) || output.stderr.is_empty() != (exit == 0) {
         return Err(format!(
             "trial command exit {:?}, expected {exit}: {}",
             output.status.code(),

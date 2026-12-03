@@ -45,6 +45,7 @@ mod cache_contention;
 mod call_queue;
 mod capture;
 mod citation_values;
+mod cli_errors;
 mod clinpgx;
 mod configuration;
 mod cpic;
@@ -287,6 +288,7 @@ pub(super) fn protocol_trials() -> Vec<Trial> {
     trials.extend(article_lean::trials());
     trials.extend(article_pools::trials());
     trials.extend(configuration::trials());
+    trials.extend(cli_errors::trials());
     trials.extend(bundle_wait::trials());
     trials.extend(bundle_refresh::trials());
     trials.extend(bundle_sync::trials());

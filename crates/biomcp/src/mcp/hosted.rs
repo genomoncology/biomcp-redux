@@ -204,7 +204,7 @@ fn offered_argument(name: &str) -> bool {
         name,
         "--fresh"
             | "--config"
-            | "--source_pacing"
+            | "--source-pacing"
             | "--save"
             | "--replace"
             | "--replay"
