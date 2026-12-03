@@ -8,7 +8,7 @@ pub(super) fn serve_command() -> Command {
         .arg(Arg::new("catalog").long("catalog")
             .help("Choose the typed MCP catalog. Full lists every tool. Compact lists discovery and dispatch. Default full.")
             .value_parser(clap::value_parser!(crate::config::McpCatalog)))
-        .after_help("Example: biomcp serve\nExample: biomcp help serve")
+        .after_help("Example: biomcp help serve")
         .arg(
             super::boolean_argument(Arg::new("hosted")
                 .long("hosted")

@@ -59,7 +59,7 @@ pub(crate) fn grammar() -> clap::Command {
                 .help("Source to check.")
                 .value_parser(names),
         )
-        .after_help("Example: biomcp key check ncbi")
+        .after_help("Example: biomcp help key check")
 }
 
 pub(crate) fn cli(

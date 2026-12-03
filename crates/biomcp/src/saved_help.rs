@@ -51,14 +51,16 @@ pub(crate) fn help(
     if commands.is_empty() {
         return usage(encoding, help_usage(UsageError::arguments()));
     }
+    let docs_url = crate::help::documentation(root, &path);
     let reply = Envelope::new(
         Status::Complete,
         HelpQuery { command: path },
-        Some(Help { commands }),
+        Some(Help {
+            docs_url: Some(crate::help::documentation_reference(&docs_url)),
+            commands,
+        }),
     );
-    encoding.encode_help(&reply, || {
-        crate::help::documentation(root, &reply.query.command)
-    })
+    encoding.encode_help(&reply, &docs_url)
 }
 
 fn walk(command: &Command, path: Vec<String>, commands: &mut Vec<HelpCommand>) {

@@ -50,6 +50,8 @@ def discover(binary, env):
     return leaves
 
 
+DOCS_BASE_GUIDANCE = "Resolve docs_url against https://biomcp.org/reference/commands/."
+
 FIRST_READ_MODES = {"single": [], "typed": ["--tool-mode", "typed"],
                     "hosted": ["--hosted", "--tool-mode", "typed"], "hosted-single": ["--hosted"],
                     "typed-compact": ["--tool-mode", "typed", "--catalog", "compact"]}
@@ -161,6 +163,7 @@ def first_read_sizes(binary, env, repo):
         else:
             replies = stdio_replies(binary, flags, env, frames)
         instructions = replies[1]["result"]["instructions"]
+        require(DOCS_BASE_GUIDANCE in instructions, f"{mode} instructions omit the docs_url base")
         catalog = replies[2]["result"]
         tools = catalog["tools"]
         row = {"instructions_characters": len(instructions), "instructions_bytes": len(instructions.encode()),
@@ -279,6 +282,7 @@ def main():
         # because overview help pages read up front cost about 43% of help tokens in persona runs.
         require(len(rendered) <= FIRST_READ_CEILINGS["skill"], "skill grew past its ceiling")
         require("Run the command first." in rendered, "skill no longer tells agents to run the command first")
+        require(DOCS_BASE_GUIDANCE in rendered, "skill omits the docs_url base")
         for page in ("help questions", "help examples", "`biomcp help`:"):
             require(page not in rendered, f"skill sends agents to the overview page {page!r}")
         skill_words = set(re.findall(r"[a-z][a-z-]*", rendered))
@@ -316,7 +320,7 @@ def main():
                                  env=env, capture_output=True, text=True, timeout=machine_wait(30))
         require(process.returncode == 0 and not process.stderr, f"serve failed: {process.stderr}")
         reply = json.loads(process.stdout.splitlines()[0])
-        guidance = "Listed choices accept any letter case; replies use their listed spelling."
+        guidance = f"Choices ignore case. Replies use listed spelling.\n{DOCS_BASE_GUIDANCE}"
         instructions, skill_pointer = reply["result"]["instructions"].rsplit("\n", 1)
         require(instructions == front + "\n" + guidance
                 and "skill://biomcp-research/SKILL.md" in skill_pointer,

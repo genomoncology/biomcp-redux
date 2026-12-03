@@ -1,5 +1,5 @@
 //! Combine schema argument facts, recorded examples and registry source coverage.
-use crate::grammar::paging::help_line;
+use crate::grammar::{SHORT_ENUM_CASE_GUIDANCE, paging::help_line};
 use biomcp_types::{HelpArgument, HelpCommand};
 use std::collections::BTreeSet;
 
@@ -45,8 +45,8 @@ pub(super) fn complete(commands: &mut [HelpCommand]) {
             .collect::<Vec<_>>();
         let own = command.command.join(" ");
         let rule = command.section_rule.clone();
-        let concise = command.command == ["get", "disease"]
-            || command.command.get(1).is_some_and(|entity| entity == "pgx");
+        let disease = command.command == ["get", "disease"];
+        let concise = disease || command.command.get(1).is_some_and(|entity| entity == "pgx");
         let trial_document = command.command == ["trial", "document"];
         let mut example_values =
             (concise || trial_document || command.command == ["search", "drug"])
@@ -80,7 +80,7 @@ pub(super) fn complete(commands: &mut [HelpCommand]) {
             let sample = example_values.as_mut().map_or(sample.as_str(), |seen| {
                 short_example(&sample, &argument.name, &only, seen)
             });
-            option_sentence(argument, sample, &only);
+            option_sentence(argument, sample, &only, disease || trial_document);
         }
         let scope = if sources.is_empty() {
             LOCAL_OPTIONS
@@ -132,7 +132,7 @@ fn short_example<'a>(
         .unwrap_or(sample)
 }
 /// One sentence per option that names the option, so no option repeats another's.
-fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String]) {
+fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String], concise: bool) {
     let form = if argument.value_type == "array" {
         "repeatable values (repeat the flag)"
     } else {
@@ -142,11 +142,16 @@ fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String]) {
     if !argument.description.trim_end().ends_with('.') {
         argument.description.push('.');
     }
+    if concise && argument.value_type == "boolean" && sample == argument.name && only.is_empty() {
+        argument.description.push_str(" Value form: boolean.");
+        return;
+    }
+    let example = if concise { "try" } else { "example:" };
     if argument.description.contains("Example: ") {
         // The field's own example leads; the form joins its sentence.
         argument.description = argument.description.replacen(
             "Example: ",
-            &format!("Value form: {form}; example: "),
+            &format!("Value form: {form}; {example} "),
             1,
         );
         if !only.is_empty() {
@@ -163,15 +168,13 @@ fn option_sentence(argument: &mut HelpArgument, sample: &str, only: &[String]) {
         };
         argument
             .description
-            .push_str(&format!(" Value form: {form}; example: {sample}{scope}."));
+            .push_str(&format!(" Value form: {form}; {example} {sample}{scope}."));
     }
 }
 /// Said once per command page instead of after every option.
-pub(super) const SOURCE_OPTIONS: &str =
-    "Options apply to every listed source unless their description restricts them.";
+pub(super) const SOURCE_OPTIONS: &str = "Options apply to every listed source unless noted.";
 pub(super) const LOCAL_OPTIONS: &str =
     "Options are local to the command and independent of source selection.";
-const SHORT_ENUM_CASE_GUIDANCE: &str = "Choices ignore case. Replies use listed spelling.";
 pub(super) fn case_guidance(line: &str) -> Option<&'static str> {
     [crate::grammar::ENUM_CASE_GUIDANCE, SHORT_ENUM_CASE_GUIDANCE]
         .into_iter()
@@ -228,8 +231,12 @@ fn usage_form(command: &HelpCommand) -> String {
         .filter_map(|argument| Some((argument.position?, argument)))
         .collect::<Vec<_>>();
     positional.sort_by_key(|(position, _)| *position);
-    command
-        .command
+    // The command field and examples already name the article and protein subcommands.
+    let words = match command.command.first().map(String::as_str) {
+        Some("article" | "protein") => &[],
+        _ => command.command.as_slice(),
+    };
+    words
         .iter()
         .cloned()
         .chain(positional.into_iter().map(|(_, argument)| {
@@ -266,6 +273,9 @@ fn or_list(words: &[String]) -> String {
     }
 }
 fn example(argument: &HelpArgument, examples: &[Vec<String>]) -> String {
+    if argument.name == "--civic-cursor" {
+        return "--civic-cursor <cursor from next>".into();
+    }
     for example in examples {
         for (index, word) in example.iter().enumerate() {
             if word == &argument.name {

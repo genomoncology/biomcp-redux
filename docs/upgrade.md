@@ -6,7 +6,7 @@ To remove a standalone install, delete only the executable you installed. The in
 
 ## Update scripts and MCP clients
 
-JSON is now the default CLI output. For Markdown, add `--format md` to the command or set `"format": "md"` in configuration. MCP returns JSON. Scripts should read the advertised schema, get records from `result`, check `status` and `sources`, and pass a returned `next[].args` array as separate arguments. See the [output migration](../release/notes.md#output-migration) for the old-to-new field map.
+JSON is now the default CLI output. For Markdown, add `--format md` to the command or set `"format": "md"` in configuration. MCP wraps replies in JSON. The research `fetch` tool can carry record text formatted as Markdown. Scripts should read the advertised schema, get records from `result`, check `status` and `sources`, and pass a returned `next[].args` array as separate arguments. See the [output migration](../release/notes.md#output-migration) for the old-to-new field map.
 
 Run `biomcp mcp-config` and update your MCP client with the result. Stdio clients still start `biomcp serve`. By default, call the `biomcp` tool with the CLI argument array. For example, pass `["get", "gene", "KRAS"]` for a KRAS lookup. For one tool per entity, start `biomcp serve --tool-mode typed` and use the [old tool name map](../release/notes.md#typed-tool-names-for-0x-and-hosted-users). For HTTP, migrate to `biomcp serve --http [ADDR]` and use the `/mcp` endpoint. See [hosted server configuration](configuration.md#hosted-servers) for access and source settings.
 
@@ -85,7 +85,7 @@ The [command reference](reference/commands.md) lists the accepted arguments and 
 
 | 0.9 command | 1.0 command | Why it changed |
 | --- | --- | --- |
-| `search gene` | `search gene TEXT --locus-group GROUP --band BAND` | Use positional text, `--locus-group` for `--type` and `--band` for `--chromosome`. The pathway and GO filters and the gene-row region filter were removed. In 1.0, `--region` returns overlapping ClinGen dosage regions for a GRCh38 interval. |
+| `search gene` | `search gene TEXT --locus-group GROUP --band BAND` | Use positional text, `--locus-group` for `--type` and `--band` for a cytogenetic band such as `7q34`. The bare chromosome filter `--chromosome` was removed. The pathway and GO filters and the gene-row region filter were removed. In 1.0, `--region` returns overlapping ClinGen dosage regions for a GRCh38 interval. |
 | `get gene` | `get gene SYMBOL [SECTION...]` | The card uses HGNC identity. Use `expression` for Human Protein Atlas data, formerly `hpa`. GTEx, the DisGeNET section and locally computed enrichment were removed. See the command reference for available sections. |
 | `gene definition`, `gene get`, `gene SYMBOL` | `get gene SYMBOL` | The source card carries the gene definition. |
 | `gene drugs` | Unavailable | Reverse gene-to-drug lookup was removed. Use `get drug ID SECTION` to inspect a known drug's source records. |

@@ -450,6 +450,8 @@ const noCommand = {
 
 // ---------- one page per command ----------
 const usage = (c) => {
+  const fromParser = grammarUsage('biomcp ' + name(c));
+  if (fromParser && /[<\[]COMMAND[>\]]/.test(fromParser)) return fromParser;
   const pos = c.arguments.filter((a) => a.position !== undefined).sort((a, b) => a.position - b.position)
     .map((a) => (a.required ? `<${a.name}${a.value_type === 'array' ? '...' : ''}>` : `[${a.name}${a.value_type === 'array' ? '...' : ''}]`));
   const opt = c.arguments.some((a) => a.position === undefined) ? ['[OPTIONS]'] : [];
@@ -471,12 +473,13 @@ const TASK_GUIDE = (c) => {
 };
 for (const c of [...help, ...topics]) {
   const n = name(c);
+  const target = n.startsWith('help get ') ? help.find((entry) => name(entry) === n.slice(5)) : null;
   const args = [...c.arguments].sort((a, b) => (a.position ?? -1) - (b.position ?? -1) || a.name.localeCompare(b.name));
   const plain = plainOf(c);
   const replies = schemaOf.get(n) ?? [];
   const lines = [
     fm({ title: `biomcp ${n}`, description: `The ${site.product} ${site.version} command biomcp ${n}${plain ? `: ${plain}` : ''}`.slice(0, 300), goal: `Look up the arguments, sections and examples of biomcp ${n}.`, reader: 'A BioMCP user or agent checking one command', sidebar: { label: n } }),
-    ...esc(c.description || plain).split('\n'),
+    ...esc((target?.description ?? c.description) || plain).split('\n'),
     '',
     '## Usage',
     '',
@@ -516,13 +519,17 @@ for (const c of [...help, ...topics]) {
     lines.push('## Sources', '', `${code('--source')} picks the source to ask: ${src.map((s) => `[${s}](${srcRoute(s)})`).join(', ')}.`, '');
   }
   if (c.examples?.length) {
-    lines.push('## Examples', '', `The program's help gives ${c.examples.length > 1 ? 'these examples' : 'this example'}.`, '');
+    lines.push('## Examples', '');
     for (const e of c.examples) lines.push('```sh', wrapCommand(['biomcp', ...e.map(quote)]), '```', '');
   }
   const keyInfo = c.command[0] === 'help' && c.command[1] === 'key' ? keys.find((k) => k.name === c.command[2]) : null;
   if (keyInfo) {
+    const guidance = keyInfo.guidance ?? 'biomcp key set ' + keyInfo.name;
+    const separator = guidance.indexOf(';');
+    const command = separator < 0 ? guidance : guidance.slice(0, separator);
+    const note = separator < 0 ? '' : guidance.slice(separator + 1).trim();
     lines.push('## The key', '', `${code('biomcp help key ' + keyInfo.name)} reports these settings for the ${keyInfo.name} key:`, '', '| Setting | Value |', '| --- | --- |',
-      `| Set it with | ${code(keyInfo.guidance ?? 'biomcp key set ' + keyInfo.name)} |`, `| Source it unlocks | [${keyInfo.source}](${srcRoute(keyInfo.source)}) |`, `| Field in config.json | ${code(keyInfo.config)} |`, `| Environment variable | ${code(keyInfo.environment)} |`, '',
+      `| Set it with | ${code(command)}${note ? ` (${esc(note)})` : ''} |`, `| Source it unlocks | [${keyInfo.source}](${srcRoute(keyInfo.source)}) |`, `| Field in config.json | ${code(keyInfo.config)} |`, `| Environment variable | ${code(keyInfo.environment)} |`, '',
       `[Keys and configuration](/getting-started/api-keys/) shows how to set it.`, '');
   }
   if (replies.length) {
@@ -832,10 +839,10 @@ for (const r of registry) {
   ];
   const table = (cs) => ['| Command | Description |', '| --- | --- |', ...cs.map((c) => `| [${code('biomcp ' + name(c))}](${route(c)}) | ${mcell(plainOf(c))} |`)];
   if (selectable.length) lines.push(`Pick this source with ${code('--source ' + r.source)} on these commands:`, '', ...table(selectable), '');
-  if (reading.length) lines.push(`These commands read ${mdx(label)} as part of their reply. They do not take ${code('--source ' + r.source)}:`, '', ...table(reading), '');
+  if (reading.length) lines.push(`These commands can read ${mdx(label)} through their own options or sections. They do not take ${code('--source ' + r.source)}:`, '', ...table(reading), '');
   if (!selectable.length && !reading.length) lines.push(`No command lists this source in its help. The example shows a source registry entry or a request that uses it.`, '');
   lines.push('## Limits', '', mdx(n.limits), '',
-    '## Turn it off', '', `Leave this source out of one command with ${code('--disable-sources ' + r.source)}, or add ${code(JSON.stringify(r.source))} to ${code('disable_sources')} in ${code('config.json')}. ${disableGroups.has(r.usage) ? `The group ${code(r.usage)} also excludes sources and fields with that category.` : 'Use the source name to exclude it; this terms category is not a disable group.'} See [keys and configuration](/getting-started/api-keys/).`, '',
+    '## Turn it off', '', `Leave this source out of one command with ${code('--disable-sources ' + r.source)}, or add ${code(JSON.stringify(r.source))} to ${code('disable_sources')} in ${code('config.json')}. ${disableGroups.has(r.usage) ? `The group ${code(r.usage)} also excludes sources and fields in that [category](/reference/glossary/#category).` : 'Use the source name to exclude it; this terms category is not a disable group.'} See [keys and configuration](/getting-started/api-keys/).`, '',
     '## Next', '', n.guide === '/sources/' ? '[Data sources](/sources/) lists every source.'
       : `${n.guide.startsWith('/reference/') ? 'See' : `The task guide for ${mdx(label)} is`} [${mdx(pageTitle(n.guide))}](${n.guide}). [Data sources](/sources/) lists every source.`, '',
     );
