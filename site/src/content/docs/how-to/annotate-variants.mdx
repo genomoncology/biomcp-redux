@@ -19,7 +19,7 @@ BioMCP <Fact k="version" /> reads variants from MyVariant.info, the ClinGen Alle
 
 <Example id="variant-search" />
 
-The search returns identifiers that sources share: the dbSNP rsID, the ClinVar Variation ID and the genomic HGVS on the build the source used. Its `next` command reads the record with that build:
+The search returns identifiers that sources share: the dbSNP rsID, the ClinVar Variation ID and genomic HGVS when the source supplies it. Some representations lack an assembly. Use a returned identifier or supply a build you know for chromosome notation:
 
 ```sh
 biomcp get variant 'chr7:g.140453136A>T' --build GRCh37

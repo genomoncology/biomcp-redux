@@ -16,7 +16,7 @@ A listing is the FDA's or the laboratory's statement. A companion diagnostic row
 ## Requirements
 
 - BioMCP installed; see [install](/getting-started/installation/).
-- The `fda-cdx` bundle, and the `gtr` bundle for step 4. [Local data](/local-data/#bundle-sizes) shows their sizes.
+- The `fda-cdx` bundle, and the `gtr` bundle for step 4. [Local data](/local-data/#1-synchronize-a-bundle) shows a sync reply.
 
 ## 1. Synchronize the list
 
@@ -24,25 +24,25 @@ A listing is the FDA's or the laboratory's statement. A companion diagnostic row
 biomcp sync fda-cdx
 ```
 
-Search commands read the stored copy and never download it. Before the first sync, a search fails and names this command in `next`. [Local data](/local-data/#1-synchronize-a-bundle) shows the sync reply.
+A live search can fetch a missing copy. Use explicit sync if that first fetch fails or when you need to refresh the stored copy. [Local data](/local-data/#1-synchronize-a-bundle) shows the sync reply.
 
 ## 2. List the rows for a biomarker
 
-`--biomarker` matches the whole biomarker cell of the list's device table, exactly as written. The list has one row per device, indication and drug:
+`--biomarker` matches the whole biomarker name within the device table’s cell, ignoring case and surrounding spaces. For example, `PIK3CA` matches a cell listing PIK3CA, AKT1 and PTEN. The list has one row per device, indication and drug:
 
 <Example id="task-cdx-search" />
 
-15 rows have a biomarker cell of exactly `KRAS`. The same device appears once for each drug and indication it covers: the therascreen KRAS RGQ PCR Kit appears with cetuximab, panitumumab, sotorasib and adagrasib. The drug column carries the drug's NDA or BLA number, which [`get drug NDA... --source drugsfda`](/drugs-and-safety/#3-read-the-fda-approval-record) reads.
+The first line counts the matching FDA rows. The same device appears once for each drug and indication it covers: the therascreen KRAS RGQ PCR Kit appears with cetuximab, panitumumab, sotorasib and adagrasib. The drug column carries the drug's NDA or BLA number, which [`get drug NDA... --source drugsfda`](/drugs-and-safety/#3-read-the-fda-approval-record) reads.
 
 The reply's status is `partial`. The list has a second table, of tests for a group of drugs, and `--biomarker` cannot read that table. The source state is `ok` with reason `unsupported`, and `problems` names the field `table_1.biomarker`.
 
 ## 3. Count every row that names the biomarker
 
-An exact match leaves out cells that name more than one biomarker, such as `KRAS and NRAS`, and a cell that ends in a no-break space. Read every row of the device table and count the biomarker cells that contain `KRAS`:
+To read the full source text for each match, inspect the `biomarker` field. This example pages through the individual table and counts cell spellings that contain the text `KRAS`:
 
 <Example id="task-cdx-cells" />
 
-21 rows name KRAS, and `--biomarker KRAS` returned the 15 that read exactly `KRAS`. Search without `--biomarker` and read the `Biomarker(s)` cell when you need every row.
+This text tally describes the pages read. The command’s `--biomarker` filter uses whole names, so a substring tally can include other spellings.
 
 ## 4. Find genetic tests in GTR
 
@@ -50,7 +50,7 @@ GTR lists tests that laboratories register. `--gene` matches GTR's gene symbol e
 
 <Example id="task-cdx-gtr" />
 
-GTR holds 456 tests that name KRAS. Each row gives the GTR test ID, the test's name, the laboratory and the test type. `get diagnostic GTR000305704.1 --source gtr` reads one test.
+Use `page.total` in the full GTR reply for the number of tests that name KRAS. Each row gives the GTR test ID, the test's name, the laboratory and the test type. `get diagnostic GTR000305704.1 --source gtr` reads one test.
 
 ## Verify
 
@@ -58,8 +58,8 @@ Step 2 prints a row count above zero and the cobas KRAS Mutation Test among the 
 
 ## If it fails
 
-- The status is `failed` with source state `syncing`: the bundle is missing. Run `biomcp sync fda-cdx` or `biomcp sync gtr`.
-- No rows, or fewer than you expect: `--biomarker` matches the whole cell as written. Try the gene symbol alone, such as `KRAS`, not `KRAS G12C`, and count the cells as step 3 does.
+- If the first read cannot download the bundle, the reply can offer explicit sync. Run `biomcp sync fda-cdx` or `biomcp sync gtr`.
+- No rows, or fewer than you expect: Try the biomarker name, such as `KRAS`, and check whether the reply shows that the group table was outside the filter.
 - The list looks out of date: the source state is `stale`. Run the sync again.
 
 ## Limits

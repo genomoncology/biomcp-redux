@@ -46,7 +46,7 @@ Use `biomcp key check ncbi` to test the configured key with its publisher. Check
 
 ## Network trust and proxies
 
-For company networks, `ca_bundle` adds PEM certificates to platform trust and keeps verification enabled. `proxy` sets an explicit HTTP or HTTPS proxy. Otherwise BioMCP prefers `https_proxy`, `http_proxy` and `no_proxy` over `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`. Use `biomcp help network ca_bundle` or `biomcp help network proxy` for details.
+For company networks, `ca_bundle` adds PEM certificates to platform trust and keeps verification enabled. `proxy` sets an explicit HTTP or HTTPS proxy. Otherwise BioMCP prefers `https_proxy`, `http_proxy` and `no_proxy` over `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`. `NO_PROXY` accepts IPv6 addresses and CIDR ranges. BioMCP refuses publisher PDF downloads when a proxy applies. Use `biomcp help network ca_bundle` or `biomcp help network proxy` for details.
 
 ## Cache and store folders
 
