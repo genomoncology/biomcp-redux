@@ -184,7 +184,7 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 [[package]]
 name = "biodata"
 version = "1.0.0"
-source = "git+https://github.com/genomoncology/biodata?rev=bb4d9c389c6fd42fa37900593141aee2efc8038a#bb4d9c389c6fd42fa37900593141aee2efc8038a"
+source = "git+https://github.com/genomoncology/biodata?rev=194d1ee1bf85882b1de91dc13cbe70d7c30c2295#194d1ee1bf85882b1de91dc13cbe70d7c30c2295"
 dependencies = [
  "schemars",
  "serde",
