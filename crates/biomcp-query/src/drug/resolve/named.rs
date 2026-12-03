@@ -4,12 +4,13 @@ use crate::drug::aliases::name_evidence::recovery;
 use crate::drug::{cber, fork, label_choice, rejected_input, selected_as};
 use crate::{Ctx, Outcome, status};
 use biodata::{DrugId, Text};
+use biomcp_adapters::drugsfda::SALT_OR_ESTER_RANK;
 use biomcp_adapters::purple_book::CberProduct;
 use biomcp_types::ReplyBody;
 use biomcp_types::{
-    DrugCard, DrugGet, DrugHeader, DrugNameMatch, DrugNameResolution, DrugSearch, DrugSource,
-    Reason, ReplyData, Request, Source, SourceState, Status, Step, StepKind, UsageArguments,
-    UsageError,
+    DrugCard, DrugGet, DrugHeader, DrugNameMatch, DrugNameResolution, DrugSearch, DrugSection,
+    DrugSource, Reason, ReplyData, Request, Source, SourceState, Status, Step, StepKind,
+    UsageArguments, UsageError,
 };
 use std::cmp::Reverse;
 
@@ -51,7 +52,11 @@ fn resolve_parts(cx: &Ctx<'_>, queries: &[DrugGet], unsettled: &mut bool) -> Vec
             )))];
         }
     };
-    let (mut discovery, mut candidates, mychem) = discover(cx, query, &search, product, unsettled);
+    let approvals = queries
+        .iter()
+        .any(|part| part.sections().contains(&DrugSection::Approvals));
+    let (mut discovery, mut candidates, mychem) =
+        discover(cx, query, &search, product, unsettled, approvals);
     if crate::drug::ema::scope_only(&discovery) {
         return vec![crate::drug::ema::scope_get(query, discovery)];
     }
@@ -136,13 +141,14 @@ fn discover(
     search: &DrugSearch,
     product: Option<CberProduct>,
     unsettled: &mut bool,
+    approvals: bool,
 ) -> (
     Outcome,
     Vec<(Rank, DrugHeader)>,
     Option<name_pages::MychemNames>,
 ) {
     let (out, mut candidates) = match query.source() {
-        DrugSource::Drugsfda => name_pages::fda(cx, query.input(), search),
+        DrugSource::Drugsfda => name_pages::fda(cx, query.input(), search, approvals),
         DrugSource::OpenfdaLabel => name_pages::label(cx, query, search, product),
         DrugSource::Mychem => {
             let (out, names) = name_pages::mychem(cx, query, search);
@@ -153,8 +159,17 @@ fn discover(
         DrugSource::Ema => name_pages::ema(cx, query, search),
         _ => name_pages::discover(cx, search),
     };
-    candidates.sort_by(|a, b| a.0.cmp(&b.0));
+    if query.source() == DrugSource::Drugsfda {
+        candidates.sort_by(|(a, _), (b, _)| fda_rank_order(a).cmp(&fda_rank_order(b)));
+    } else {
+        candidates.sort_by(|a, b| a.0.cmp(&b.0));
+    }
     (out, candidates, None)
+}
+
+/// Salt and ester forms retain the generic tier in the existing FDA application order.
+fn fda_rank_order(rank: &Rank) -> (u8, u8, &str) {
+    (u8::from(rank.0 != 0), rank.1, &rank.4)
 }
 
 /// Whether MyChem answered every attempted native read with a definite miss.
@@ -225,7 +240,7 @@ pub(in crate::drug) fn applications(
     query: &DrugSearch,
     brand_only: bool,
 ) -> (Outcome, Option<Vec<DrugId>>) {
-    let (out, candidates) = name_pages::fda(cx, name, query);
+    let (out, candidates) = name_pages::fda(cx, name, query, false);
     let current = !unanswered(&out, true) && out.local.is_none();
     let ids = current.then(|| {
         let best = if brand_only {
@@ -297,10 +312,20 @@ fn chosen_name(
         ranking: ranking.into(),
         total: candidates.len() as u64,
         reason: mychem.map_or_else(
-            || {
-                (query.source() == DrugSource::OpenfdaLabel)
-                    .then(|| label_choice::reason(candidates))
-                    .flatten()
+            || match query.source() {
+                DrugSource::Drugsfda
+                    if candidates
+                        .first()
+                        .is_some_and(|(rank, _)| rank.0 == SALT_OR_ESTER_RANK) =>
+                {
+                    Some(
+                        "The selected application matched through a salt or ester form \
+                         of the requested generic name."
+                            .into(),
+                    )
+                }
+                DrugSource::OpenfdaLabel => label_choice::reason(candidates),
+                _ => None,
             },
             |choice| choice.reason.clone(),
         ),

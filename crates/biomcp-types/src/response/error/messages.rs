@@ -82,8 +82,8 @@ singleton! {
  DrugHistoryApprovals => "next reads the application's FDA submissions, with any decision dates kept. To find when text first appeared, \
   use label-history with --label-section and --find.",
  DrugHistoryDatesNeedText => "label-history needs --find and --label-section. Next keeps your decision dates and lists FDA submissions.",
- DrugHistoryLimitNeedsText => "--section-limit with label-history needs --find and --label-section. Next uses --label-section boxed_warning \
-  and --find warning as an example. Use your own search text and section.",
+ DrugHistoryLimitNeedsText => "label-history needs --find TEXT and a supported --label-section. Next adds --find warning \
+  as an example and keeps your section if supported, or uses boxed_warning.",
  DrugLabelEveryVersion => "--every-version reads archived labels through label-history. Next uses that route. When omitted, \
   it uses --label-section boxed_warning or --find warning as examples.",
  DrugGetOneId => "drug get takes one ID per call. Use the individual calls in next.",

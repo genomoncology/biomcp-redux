@@ -28,7 +28,7 @@ mod wire;
 use biodata::{DrugId, DrugIdentityLevel, Text};
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, ReplyMetadata, RequestError};
 use biomcp_types::{DrugFdaSort, DrugHeader, DrugSource};
-pub use map::Application;
+pub use map::{Application, SALT_OR_ESTER_RANK};
 use raw::Application as RawApplication;
 pub(crate) use raw::date;
 pub use search::{NameStep, names_fit, search, search_widened};
