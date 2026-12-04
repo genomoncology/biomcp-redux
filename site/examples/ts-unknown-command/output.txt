@@ -18,7 +18,7 @@ biomcp: usage.unknown_command: Unknown command "serach". Try biomcp help search.
   ]
 }
 exit code 2
-biomcp: usage.unknown_command: Unknown command "discover". Try biomcp help store.
+biomcp: usage.unknown_command: Unknown command "discover". Try biomcp help.
 {
   "schema": "biomcp.error/5",
   "status": "usage",
@@ -31,8 +31,7 @@ biomcp: usage.unknown_command: Unknown command "discover". Try biomcp help store
     {
       "kind": "configure",
       "args": [
-        "help",
-        "store"
+        "help"
       ]
     }
   ]
