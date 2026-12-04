@@ -192,6 +192,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "biodata-convert-example"
+version = "1.0.0"
+dependencies = [
+ "biodata",
+ "biomcp-adapters",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "biomcp"
 version = "1.0.0"
 dependencies = [
@@ -231,6 +241,7 @@ name = "biomcp-adapters"
 version = "1.0.0"
 dependencies = [
  "biodata",
+ "biomcp-decode",
  "biomcp-fetch",
  "biomcp-test-support",
  "biomcp-types",
@@ -251,10 +262,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "biomcp-decode"
+version = "1.0.0"
+dependencies = [
+ "quick-xml",
+ "serde",
+]
+
+[[package]]
 name = "biomcp-fetch"
 version = "1.0.0"
 dependencies = [
  "base64 0.23.1",
+ "biomcp-decode",
  "biomcp-test-support",
  "biomcp-types",
  "csv",

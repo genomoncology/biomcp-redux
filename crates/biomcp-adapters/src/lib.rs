@@ -33,6 +33,7 @@ pub mod orphadata;
 pub mod registry;
 mod source_date;
 mod source_text;
+mod text_parts;
 mod xml_element;
 
 fetch! {
@@ -108,7 +109,6 @@ pub mod monarch;
 /// NIH RePORTER research project grants.
 pub mod nih_reporter;
 pub mod seer;
-mod text_parts;
 mod received;
 pub use received::received_date;
 /// Adverse event publisher declarations and component admission.

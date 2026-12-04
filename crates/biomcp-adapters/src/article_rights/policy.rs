@@ -216,6 +216,7 @@ pub(super) fn pmid(value: &Value) -> Option<Pmid> {
     )
 }
 
+#[cfg(feature = "fetch")]
 /// Abstracts retain their source policy when no explicit record license exists.
 pub(crate) fn permitted(license: Option<biodata::License>, abstract_text: bool) -> bool {
     if abstract_text {
@@ -247,6 +248,7 @@ pub(crate) fn europepmc(leg: &Leg<'_>, body: &[u8]) -> Result<Vec<u8>, BadReply>
     }
     europepmc_body(body)
 }
+#[cfg(feature = "fetch")]
 fn europepmc_body(body: &[u8]) -> Result<Vec<u8>, BadReply> {
     let mut root: Value = serde_json::from_slice(body).map_err(|_| BadReply)?;
     let record = root.get_mut("result").ok_or(BadReply)?;

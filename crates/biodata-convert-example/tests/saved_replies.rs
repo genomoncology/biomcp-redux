@@ -1,5 +1,5 @@
-//! Feature biodata-conversions: a program that is not BioMCP turns a saved source reply into its
-//! BioData record by calling one public function, with no network and no BioMCP settings.
+//! A program that is not BioMCP turns a saved source reply into its BioData record by calling one
+//! public function, with no network and no BioMCP settings.
 use biomcp_adapters::{ctgov, faers, maude, mydisease, nci, ols, orphadata, pubmed};
 use serde_json::{Value, json};
 use std::path::Path;

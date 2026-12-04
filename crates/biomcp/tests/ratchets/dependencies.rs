@@ -7,10 +7,12 @@ use toml::Value;
 const LAYERS: &[(&str, &[&str])] = &[
     ("biodata", &["serde", "winnow", "schemars"]),
     ("biomcp-types", &["biodata", "serde", "schemars"]),
+    ("biomcp-decode", &["quick-xml", "serde"]),
     (
         "biomcp-fetch",
         &[
             "biomcp-types",
+            "biomcp-decode",
             "ureq",
             "url",
             "idna_adapter",
@@ -44,7 +46,8 @@ const LAYERS: &[(&str, &[&str])] = &[
             "prost",
             "biodata",
             "biomcp-types",
-            "biomcp-fetch",
+            "biomcp-decode",
+            "biomcp-fetch", // Optional: without it the crate holds only the source conversions.
             "serde",
             "serde_json", // Redact native article text before transport persists it.
             "serde_ignored",
@@ -57,6 +60,11 @@ const LAYERS: &[(&str, &[&str])] = &[
             "csv",
             "zip",
         ],
+    ),
+    // The example program proves the conversions need neither the fetch crate nor the binary.
+    (
+        "biodata-convert-example",
+        &["biomcp-adapters", "serde", "serde_json"],
     ),
     (
         "biomcp-query",
