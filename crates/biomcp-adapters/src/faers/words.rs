@@ -64,64 +64,6 @@ pub const SERIOUS: Words = &[
 /// [`SERIOUS`]: `1` is serious and `2` is not; the header's field description
 /// carries openFDA's full sentences once.
 pub const SERIOUS_SHORT: Words = &[("1", "serious"), ("2", "not serious")];
-/// The six seriousness flags have no published code list. Each description reads
-/// "This value is `1` if the adverse event resulted in ..., and absent otherwise";
-/// the `1` words are that clause. The data also carries `2` on most reports, which
-/// openFDA does not document; its words say only that the report did not record
-/// that result, so an importer never needs the 1/2 rule. Any other code is off-list.
-pub const SERIOUSNESS_DEATH: Words = &[
-    ("1", "The adverse event resulted in death"),
-    (
-        "2",
-        "The report did not record that the adverse event resulted in death",
-    ),
-];
-/// `seriousnesslifethreatening`; see [`SERIOUSNESS_DEATH`].
-pub const SERIOUSNESS_LIFETHREATENING: Words = &[
-    (
-        "1",
-        "The adverse event resulted in a life threatening condition",
-    ),
-    (
-        "2",
-        "The report did not record that the adverse event resulted in a life threatening condition",
-    ),
-];
-/// `seriousnesshospitalization`; see [`SERIOUSNESS_DEATH`].
-pub const SERIOUSNESS_HOSPITALIZATION: Words = &[
-    ("1", "The adverse event resulted in a hospitalization"),
-    (
-        "2",
-        "The report did not record that the adverse event resulted in a hospitalization",
-    ),
-];
-/// `seriousnessdisabling`; see [`SERIOUSNESS_DEATH`].
-pub const SERIOUSNESS_DISABLING: Words = &[
-    ("1", "The adverse event resulted in disability"),
-    (
-        "2",
-        "The report did not record that the adverse event resulted in disability",
-    ),
-];
-/// `seriousnesscongenitalanomali`; see [`SERIOUSNESS_DEATH`].
-pub const SERIOUSNESS_CONGENITALANOMALI: Words = &[
-    ("1", "The adverse event resulted in a congenital anomaly"),
-    (
-        "2",
-        "The report did not record that the adverse event resulted in a congenital anomaly",
-    ),
-];
-/// `seriousnessother`; see [`SERIOUSNESS_DEATH`].
-pub const SERIOUSNESS_OTHER: Words = &[
-    (
-        "1",
-        "The adverse event resulted in some other serious condition",
-    ),
-    (
-        "2",
-        "The report did not record that the adverse event resulted in some other serious condition",
-    ),
-];
 /// `primarysource.qualification`.
 pub const REPORTER_QUALIFICATION: Words = &[
     ("1", "Physician"),

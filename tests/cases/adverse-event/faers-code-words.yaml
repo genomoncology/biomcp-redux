@@ -17,7 +17,12 @@
         "/result/reporter/qualification": "1",
         "/result/reporter/qualification_label": "Physician",
         "/result/reporter/country": "US",
-        "/result/seriousness/death": "3",
+        "/result/seriousness/death": {
+          "equals": {
+            "status": "unrecognized",
+            "code": "3"
+          }
+        },
         "/result/seriousness": {
           "omits": [
             "death_label"
@@ -89,8 +94,8 @@
         "/status": "complete",
         "/result/drugs/records/0/role": "1",
         "/result/drugs/records/0/role_label": "Suspect (the drug was considered by the reporter to be the cause)",
-        "/result/drugs/records/0/actiondrug": "5",
-        "/result/drugs/records/0/actiondrug_label": "Unknown",
+        "/result/drugs/records/0/action_taken": "5",
+        "/result/drugs/records/0/action_taken_label": "Unknown",
         "/result/drugs/records/1/role": "7",
         "/result/drugs/records/1": {
           "omits": [

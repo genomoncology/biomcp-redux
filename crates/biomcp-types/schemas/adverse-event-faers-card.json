@@ -30,6 +30,17 @@
           "minimum": 0,
           "type": "integer"
         },
+        "first_received": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Checked first receipt date, or unchanged source text."
+        },
         "first_received_format": {
           "description": "Native first_received_format string; present empty values remain present.",
           "type": [
@@ -42,11 +53,15 @@
           "description": "Exact selected report identity."
         },
         "latest_received": {
-          "description": "Native latest_received string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source latest received date with original text when it cannot be checked."
         },
         "latest_received_format": {
           "description": "Native latest_received_format string; present empty values remain present.",
@@ -91,13 +106,13 @@
         "seriousness": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_AdverseEventSeriousness"
+              "$ref": "#/$defs/Reply_FaersSeriousness"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Independent source report flags, each labelled; openFDA documents only `1` for each."
+          "description": "Independent report flags with their native codes."
         },
         "snapshot": {
           "anyOf": [
@@ -116,11 +131,15 @@
           "format": "uri"
         },
         "transmitted": {
-          "description": "Native transmitted string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source transmitted date with original text when it cannot be checked."
         },
         "transmitted_format": {
           "description": "Native transmitted_format string; present empty values remain present.",
@@ -371,96 +390,6 @@
         " Complete native MAUDE narrative rows; openFDA's public FAERS data carries no case narrative."
       ]
     },
-    "Reply_AdverseEventSeriousness": {
-      "description": "Native seriousness flags, each with a label beside its `1` or `2`.\nopenFDA documents only `1` for each flag (\"absent otherwise\"); the data also carries `2`, labelled as the report not recording that result.",
-      "properties": {
-        "congenitalanomali": {
-          "description": "Native congenitalanomali string, including a present empty value.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "congenitalanomali_label": {
-          "description": "openFDA's wording for congenitalanomali `1`; for `2`, which openFDA does not document, says the report did not record that result.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "death": {
-          "description": "Native death string, including a present empty value.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "death_label": {
-          "description": "openFDA's wording for death `1`; for `2`, which openFDA does not document, says the report did not record that result.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "disabling": {
-          "description": "Native disabling string, including a present empty value.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "disabling_label": {
-          "description": "openFDA's wording for disabling `1`; for `2`, which openFDA does not document, says the report did not record that result.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "hospitalization": {
-          "description": "Native hospitalization string, including a present empty value.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "hospitalization_label": {
-          "description": "openFDA's wording for hospitalization `1`; for `2`, which openFDA does not document, says the report did not record that result.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "lifethreatening": {
-          "description": "Native lifethreatening string, including a present empty value.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "lifethreatening_label": {
-          "description": "openFDA's wording for lifethreatening `1`; for `2`, which openFDA does not document, says the report did not record that result.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "other": {
-          "description": "Native other string, including a present empty value.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "other_label": {
-          "description": "openFDA's wording for other `1`; for `2`, which openFDA does not document, says the report did not record that result.",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
     "Reply_AdverseEventSource": {
       "description": "An explicit source; never probe the other family.",
       "enum": [
@@ -631,6 +560,108 @@
         "805"
       ],
       "type": "string"
+    },
+    "Reply_FaersSeriousness": {
+      "description": "Independent overlapping report-level flags; no CTCAE or reaction-outcome conversion.",
+      "properties": {
+        "congenital_anomaly": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersSeriousnessFlag"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether a congenital anomaly was recorded."
+        },
+        "death": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersSeriousnessFlag"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether death was recorded."
+        },
+        "disability": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersSeriousnessFlag"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether disability was recorded."
+        },
+        "hospitalization": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersSeriousnessFlag"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether hospitalization was recorded."
+        },
+        "life_threatening": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersSeriousnessFlag"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether a life-threatening condition was recorded."
+        },
+        "other": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_FaersSeriousnessFlag"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether another serious outcome was recorded."
+        }
+      },
+      "type": "object"
+    },
+    "Reply_FaersSeriousnessFlag": {
+      "description": "A FAERS seriousness flag with its original code and meaning.",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/Reply_FaersSeriousnessStatus"
+        }
+      },
+      "required": [
+        "status",
+        "code"
+      ],
+      "type": "object"
+    },
+    "Reply_FaersSeriousnessStatus": {
+      "description": "Meaning of an individual FAERS seriousness flag.",
+      "enum": [
+        "recorded",
+        "not_recorded",
+        "unrecognized"
+      ],
+      "type": "string",
+      "x-enum-descriptions": [
+        " Code 1 records the outcome.",
+        " Code 2 leaves the outcome unrecorded.",
+        " Any other code, including an empty string."
+      ]
     },
     "Reply_FiniteNumber": {
       "description": "A finite decimal that JSON can represent without losing its value to null.",
@@ -863,6 +894,45 @@
         "no-join-id",
         "out-of-scope",
         "not-stated"
+      ]
+    },
+    "Reply_ReportDate": {
+      "description": "An adverse-event date at its stated precision, or source text that could not be parsed.",
+      "oneOf": [
+        {
+          "description": "Checked calendar date.",
+          "properties": {
+            "kind": {
+              "const": "date",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/Reply_PartialDate"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Unchanged text, including a present empty value.",
+          "properties": {
+            "kind": {
+              "const": "source_text",
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        }
       ]
     },
     "Reply_ReportId": {
@@ -1485,7 +1555,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.adverse-event-faers-card/6",
+  "$id": "biomcp.adverse-event-faers-card/7",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1562,7 +1632,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.adverse-event-faers-card/6",
+      "const": "biomcp.adverse-event-faers-card/7",
       "type": "string"
     },
     "sources": {

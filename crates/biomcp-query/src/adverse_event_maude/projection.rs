@@ -13,7 +13,7 @@ pub(super) fn project(
     snapshot: Option<Text>,
     positions: Positions,
 ) -> Result<(ReplyData, u64, u32, u32), biomcp_types::QueryInvalid> {
-    let header = header(&report);
+    let header = biomcp_adapters::maude::header(&report);
     let row = report;
     let offset = query.section_offset();
     let end = offset.saturating_add(query.section_limit());
@@ -110,13 +110,13 @@ fn card(
         header,
         snapshot,
         report_number: row.report_number,
-        event_date: row.date_of_event,
-        received: row.date_received,
+        event_date: row.event_date,
+        received: row.received,
         report_date: row.report_date,
-        date_report: row.date_report,
-        date_report_to_fda: row.date_report_to_fda,
-        number_devices_in_event: row.number_devices_in_event,
-        number_patients_in_event: row.number_patients_in_event,
+        reported: row.reported,
+        reported_to_fda: row.reported_to_fda,
+        reported_device_count: row.reported_device_count,
+        reported_patient_count: row.reported_patient_count,
         device_count: positions
             .devices
             .as_ref()
@@ -163,16 +163,4 @@ fn narrative_page(
         records.push(row);
     }
     Ok((records.into(), end))
-}
-
-fn header(row: &biodata::MaudeReport) -> biomcp_types::AdverseEventHeader {
-    biomcp_types::AdverseEventHeader {
-        id: row.mdr_report_key.clone(),
-        source: biomcp_types::AdverseEventSource::Maude,
-        version: None,
-        serious: None,
-        serious_label: None,
-        event_type: row.event_type.clone(),
-        first_received: row.date_received.clone(),
-    }
 }
