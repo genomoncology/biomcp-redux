@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search grant
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Search NIH RePORTER research grants by topic, investigator, organization and fiscal year. Sources: nih-reporter.
@@ -35,7 +35,7 @@ biomcp search grant [OPTIONS] [query]
 ## Examples
 
 ```sh
-biomcp help search grant
+biomcp search grant 'KRAS G12C' --limit 3
 ```
 
 ## Reply
