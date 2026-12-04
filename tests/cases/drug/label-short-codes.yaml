@@ -4,6 +4,10 @@
   "live_check": "public",
   "verified": "The actual CLI recorded these replies from the public sources on 2026-12-04 with --record (job j54770). Before the change the same search sent \"J1\" OR \"J-1\" and replied complete with 400 labels led by nasal allergy sprays (job j54763/j54769); the typed name alone with --exact-term finds the one Pepaxto set.",
   "replay": "drug/label-short-codes",
+  "config": {
+    "mcp_tool_mode": "typed",
+    "mcp_typed_output_schema": true
+  },
   "steps": [
     {
       "run": [
