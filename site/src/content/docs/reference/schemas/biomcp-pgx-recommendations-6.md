@@ -38,26 +38,26 @@ One of these forms:
 
 ### Reply_PgxDrugRecommendation
 
-Source-native PgxDrugRecommendation fields; no clinical interpretation.
+CPIC recommendation for a specific drug, with its lookup values and recommendation details.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `activityscore` | object or null | The source's own `activityscore` value, unchanged. Optional. |
-| `allelestatus` | object or null | The source's own `allelestatus` value, unchanged. Optional. |
-| `alternatedrugavailable` | boolean or null | The source's own `alternatedrugavailable` value, unchanged. Optional. |
-| `classification` | string or null | The source's own `classification` value, unchanged. Optional. |
-| `comments` | string or null | The source's own `comments` value, unchanged. Optional. |
-| `dosinginformation` | boolean or null | The source's own `dosinginformation` value, unchanged. Optional. |
-| `drugid` | [Reply_Curie](/reference/schemas/types/#reply_curie) | The source's own `drugid` value, unchanged. |
-| `drugrecommendation` | string or null | The source's own `drugrecommendation` value, unchanged. Optional. |
-| `guidelineid` | [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) or null | The source's own `guidelineid` value, unchanged. Optional. |
-| `id` | [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) | The source's own `id` value, unchanged. |
-| `implications` | object or null | The source's own `implications` value, unchanged. Optional. |
-| `lookupkey` | object | The source's own `lookupkey` value, unchanged. |
-| `otherprescribingguidance` | boolean or null | The source's own `otherprescribingguidance` value, unchanged. Optional. |
-| `phenotypes` | object or null | The source's own `phenotypes` value, unchanged. Optional. |
-| `population` | string or null | The source's own `population` value, unchanged. Optional. |
-| `version` | integer or null | The source's own `version` value, unchanged. Optional. |
+| `activityscore` | object or null | Activity score values for the gene results used by the recommendation, keyed by gene. Optional. |
+| `allelestatus` | object or null | Allele status text keyed by gene. Optional. |
+| `alternatedrugavailable` | boolean or null | Flag indicating whether an alternate drug is available. Optional. |
+| `classification` | string or null | Strength category assigned to the prescribing recommendation. Optional. |
+| `comments` | string or null | Comments supplied by CPIC. Optional. |
+| `dosinginformation` | boolean or null | Flag indicating whether dosing information is available. Optional. |
+| `drugid` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Drug identifier in prefix:local form. |
+| `drugrecommendation` | string or null | CPIC prescribing guidance for the drug and matched gene results. Optional. |
+| `guidelineid` | [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) or null | Numeric guideline identifier. Optional. |
+| `id` | [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) | Numeric recommendation row identifier. |
+| `implications` | object or null | Implication text keyed by gene. Optional. |
+| `lookupkey` | object | Gene result CPIC matches to select this recommendation, keyed by gene: a phenotype such as Poor Metabolizer, an activity score, or an allele status. |
+| `otherprescribingguidance` | boolean or null | Flag indicating whether other prescribing guidance is available. Optional. |
+| `phenotypes` | object or null | Phenotype labels keyed by gene. Optional. |
+| `population` | string or null | Population to which the recommendation applies. Optional. |
+| `version` | integer or null | Integer revision of this CPIC record. Optional. |
 
 ### Reply_PgxPhenotypeRows
 
@@ -70,22 +70,22 @@ One phenotype CPIC lists for the gene and drug, with its count of recommendation
 
 ### Reply_PgxRecommendation
 
-Source-native PgxRecommendation fields; no clinical interpretation.
+CPIC prescribing recommendation matched by a gene-keyed lookup.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `activityscore` | object or null | The source's own `activityscore` value, unchanged. Optional. |
-| `classification` | string or null | The source's own `classification` value, unchanged. Optional. |
-| `comments` | string or null | The source's own `comments` value, unchanged. Optional. |
-| `drugname` | string or null | The source's own `drugname` value, unchanged. Optional. |
-| `drugrecommendation` | string or null | The source's own `drugrecommendation` value, unchanged. Optional. |
-| `guidelinename` | string or null | The source's own `guidelinename` value, unchanged. Optional. |
-| `guidelineurl` | string or null | The source's own `guidelineurl` value, unchanged. Optional. |
-| `implications` | object or null | The source's own `implications` value, unchanged. Optional. |
-| `lookupkey` | object | The source's own `lookupkey` value, unchanged. |
-| `phenotypes` | object or null | The source's own `phenotypes` value, unchanged. Optional. |
-| `population` | string or null | The source's own `population` value, unchanged. Optional. |
-| `recommendationid` | [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) | The source's own `recommendationid` value, unchanged. |
+| `activityscore` | object or null | Activity score values for the gene results used by the recommendation, keyed by gene. Optional. |
+| `classification` | string or null | Strength category assigned to the prescribing recommendation. Optional. |
+| `comments` | string or null | Comments supplied by CPIC. Optional. |
+| `drugname` | string or null | Name of the drug to which the record applies. Optional. |
+| `drugrecommendation` | string or null | CPIC prescribing guidance for the drug and matched gene results. Optional. |
+| `guidelinename` | string or null | Title of the CPIC prescribing guideline covering the record. Optional. |
+| `guidelineurl` | string or null | Web address of the published CPIC prescribing guideline. Optional. |
+| `implications` | object or null | Implication text keyed by gene. Optional. |
+| `lookupkey` | object | Gene result CPIC matches to select this recommendation, keyed by gene: a phenotype such as Poor Metabolizer, an activity score, or an allele status. |
+| `phenotypes` | object or null | Phenotype labels keyed by gene. Optional. |
+| `population` | string or null | Population to which the recommendation applies. Optional. |
+| `recommendationid` | [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) | Numeric recommendation identifier. |
 
 </details>
 

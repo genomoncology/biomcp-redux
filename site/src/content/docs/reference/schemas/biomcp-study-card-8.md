@@ -108,18 +108,18 @@ Source-specific study card metadata; no inferred denominator or gene aggregate.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `cnaSampleCount` | integer or null | Native cnaSampleCount. Optional. |
-| `description` | string or null | Native description. Optional. |
-| `groups` | string | Native access groups, possibly empty; not a reuse license. |
+| `cnaSampleCount` | integer or null | Number of samples reported for copy-number analysis from cBioPortal's `cnaSampleCount`. Optional. |
+| `description` | string or null | Text describing the purpose and contents of the study. Optional. |
+| `groups` | string | Access group names or codes recorded on the study card. These do not grant data reuse rights. |
 | `header` | [Reply_StudyHeader](/reference/schemas/types/#reply_studyheader) | Compact study identity and publication references. |
-| `importDate` | [Reply_StudyImportTime](#reply_studyimporttime) or null | Native timezone-unstated import time. Optional. |
-| `patientCount` | integer or null | Only an explicitly stated card patientCount; captured cards omit it, distinct from zero. Optional. |
-| `publicStudy` | boolean | Native public-study access metadata. |
-| `readPermission` | boolean | Native access metadata; not a reuse license. |
+| `importDate` | [Reply_StudyImportTime](#reply_studyimporttime) or null | Date and time when the study was imported. cBioPortal's value does not specify a timezone. Optional. |
+| `patientCount` | integer or null | Number of patients when reported by cBioPortal's `patientCount`. Optional. |
+| `publicStudy` | boolean | Whether the study card marks the study as publicly accessible in cBioPortal. |
+| `readPermission` | boolean | Whether the study card grants read access in cBioPortal. Read access does not establish reuse rights. |
 | `resourceCounts` | list of [Reply_StudyResourceCount](#reply_studyresourcecount) | Independent resource-scoped counts, never summed into study totals. Optional. |
-| `sequencedSampleCount` | integer or null | Native sequencedSampleCount, not gene coverage. Optional. |
-| `structuralVariantCount` | integer or null | Native structuralVariantCount; its name does not imply sample units. Optional. |
-| `treatmentCount` | integer or null | Native treatmentCount without a unit conversion. Optional. |
+| `sequencedSampleCount` | integer or null | Number of sequenced samples from cBioPortal's `sequencedSampleCount`. Optional. |
+| `structuralVariantCount` | integer or null | Count from cBioPortal's `structuralVariantCount`. The field does not establish whether the count is of variants or samples. Optional. |
+| `treatmentCount` | integer or null | Count from cBioPortal's `treatmentCount` in the publisher's units. The count is not converted to a number of patients or samples. Optional. |
 
 ### Reply_StudyImportTime
 
@@ -129,19 +129,19 @@ Type: string.
 
 ### Reply_StudyResourceCount
 
-One native resource scope; counts remain attached to its study and resource.
+Counts and display metadata attached to one resource within a study.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `cancerStudyIdentifier` | [Reply_StudyId](/reference/schemas/types/#reply_studyid) | Exact resource study scope. |
-| `description` | string or null | Native resource description. Optional. |
-| `displayName` | string or null | Native resource display name. Optional. |
-| `openByDefault` | boolean | Native access/display setting, not a reuse license. |
-| `patientCount` | integer or null | Native patient count within this resource only. Optional. |
-| `priority` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native priority string, without numeric reinterpretation. Optional. |
-| `resourceId` | [Reply_StudyResourceId](#reply_studyresourceid) | Native resource ID. |
-| `resourceType` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Extensible native resource type, not a derived count unit. Optional. |
-| `sampleCount` | integer or null | Native count within this resource only. Optional. |
+| `description` | string or null | Text explaining what the study resource contains. Optional. |
+| `displayName` | string or null | Label used to display the resource in cBioPortal. Optional. |
+| `openByDefault` | boolean | Whether cBioPortal opens this resource by default. |
+| `patientCount` | integer or null | Number of patients counted within this resource alone. Optional. |
+| `priority` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source priority setting as text, with its original spelling. Optional. |
+| `resourceId` | [Reply_StudyResourceId](#reply_studyresourceid) | cBioPortal identifier for the resource within the study. |
+| `resourceType` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Category assigned to the resource by cBioPortal, independent of the units of its counts. Optional. |
+| `sampleCount` | integer or null | Number of samples counted within this resource alone. Optional. |
 
 ### Reply_StudyResourceId
 

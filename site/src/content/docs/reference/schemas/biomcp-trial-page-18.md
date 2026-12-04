@@ -48,7 +48,7 @@ Values: `EARLY_PHASE1`, `PHASE1`, `PHASE2`, `PHASE3`, `PHASE4`, `NA`.
 
 ### Reply_CtgovTrialStatus
 
-Publisher Status enum for OverallStatus from &lt;https://clinicaltrials.gov/api/v2/studies/enums&gt;.
+Overall status from ClinicalTrials.gov's `overallStatus`. See &lt;https://clinicaltrials.gov/api/v2/studies/enums&gt;.
 
 Values: `ACTIVE_NOT_RECRUITING`, `COMPLETED`, `ENROLLING_BY_INVITATION`, `NOT_YET_RECRUITING`, `RECRUITING`, `SUSPENDED`, `TERMINATED`, `WITHDRAWN`, `AVAILABLE`, `NO_LONGER_AVAILABLE`, `TEMPORARILY_NOT_AVAILABLE`, `APPROVED_FOR_MARKETING`, `WITHHELD`, `UNKNOWN`.
 

@@ -44,12 +44,12 @@ Source and assertion origin remain distinct provider claims.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `assertion_origin_client_id` | [Reply_OrcidClientId](#reply_orcidclientid) or null | Native origin client ID. Optional. |
-| `assertion_origin_name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native origin display name. Optional. |
-| `assertion_origin_orcid` | [Reply_OrcidId](#reply_orcidid) or null | Native assertion origin ORCID iD. Optional. |
-| `source_client_id` | [Reply_OrcidClientId](#reply_orcidclientid) or null | Native ORCID client ID; no person identity. Optional. |
-| `source_name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native source display name. Optional. |
-| `source_orcid` | [Reply_OrcidId](#reply_orcidid) or null | Native source ORCID iD. Optional. |
+| `assertion_origin_client_id` | [Reply_OrcidClientId](#reply_orcidclientid) or null | Identifier of the client application identified as the assertion's origin. Optional. |
+| `assertion_origin_name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Name displayed for the origin of the work assertion. Optional. |
+| `assertion_origin_orcid` | [Reply_OrcidId](#reply_orcidid) or null | ORCID iD of the person identified as the origin of the assertion. Optional. |
+| `source_client_id` | [Reply_OrcidClientId](#reply_orcidclientid) or null | Identifier of the ORCID client application that supplied the assertion. Optional. |
+| `source_name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Name displayed for the person or application supplying the assertion. Optional. |
+| `source_orcid` | [Reply_OrcidId](#reply_orcidid) or null | ORCID iD of the person who supplied the work assertion. Optional. |
 
 ### Reply_OrcidClientId
 
@@ -59,14 +59,14 @@ Type: string.
 
 ### Reply_OrcidExternalId
 
-Native ORCID external identifier before any article pivot.
+Identifier for a work in a database outside ORCID, with its relationship to the work.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id` | [Reply_Text](/reference/schemas/types/#reply_text) | Unchanged native identifier value. |
-| `namespace` | [Reply_IdentifierNamespace](/reference/schemas/types/#reply_identifiernamespace) | Open native external-id-type. |
-| `relationship` | [Reply_Text](/reference/schemas/types/#reply_text) | Open native relationship, including self and part-of. Optional. |
-| `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native identifier URL. Optional. |
+| `id` | [Reply_Text](/reference/schemas/types/#reply_text) | Identifier as written in the external database's scheme. |
+| `namespace` | [Reply_IdentifierNamespace](/reference/schemas/types/#reply_identifiernamespace) | Identifier scheme assigned in ORCID's `external-id-type`, such as DOI. |
+| `relationship` | [Reply_Text](/reference/schemas/types/#reply_text) | How the identifier relates to the work, such as identifying the work itself or a containing work. Optional. |
+| `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Link to the record named by the external identifier. Optional. |
 
 ### Reply_OrcidId
 
@@ -82,31 +82,31 @@ Values: `public`, `PUBLIC`.
 
 ### Reply_OrcidWorkAssertion
 
-One public summary, retained in native group order without representative selection.
+One public work summary within an ORCID work group. Each summary remains a separate assertion.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `display_index` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native display index retained without sorting. Optional. |
-| `external_ids` | list of [Reply_OrcidExternalId](#reply_orcidexternalid) | Every native assertion identifier in order. Optional. |
-| `journal_title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native journal title. Optional. |
-| `publication_date` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Native partial publication date. Optional. |
+| `display_index` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Display order value stored as text in the assertion. Optional. |
+| `external_ids` | list of [Reply_OrcidExternalId](#reply_orcidexternalid) | External work identifiers attached to this assertion, in source order. Optional. |
+| `journal_title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Name of the journal that published this work. Optional. |
+| `publication_date` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Publication date with the stated year, month or day precision. Optional. |
 | `put_code` | integer (uint64) | Source assertion identifier scoped to this ORCID record. |
-| `source` | [Reply_OrcidAssertionSource](#reply_orcidassertionsource) or null | Native source and origin provenance. Optional. |
-| `subtitle` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native subtitle. Optional. |
-| `title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native title; some summaries have none. Optional. |
-| `translated_title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native translated title. Optional. |
-| `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native work URL. Optional. |
+| `source` | [Reply_OrcidAssertionSource](#reply_orcidassertionsource) or null | Attribution for the submitter and origin of the assertion. Optional. |
+| `subtitle` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Subtitle of the work in this ORCID summary. Optional. |
+| `title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Title given to the work in this ORCID summary. Optional. |
+| `translated_title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Translated title supplied for this work. Optional. |
+| `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Web address given for the work in the summary. Optional. |
 | `visibility` | [Reply_OrcidPublicVisibility](#reply_orcidpublicvisibility) | Only public assertions belong to this product. |
-| `work_type` | [Reply_Text](/reference/schemas/types/#reply_text) | Open native work type. Optional. |
+| `work_type` | [Reply_Text](/reference/schemas/types/#reply_text) | ORCID's classification of the work, such as journal article or dataset. Optional. |
 
 ### Reply_OrcidWorkGroup
 
-One native work group is one group, regardless of assertion multiplicity.
+An ORCID work group containing one or more assertions about a work.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `assertions` | list of [Reply_OrcidWorkAssertion](#reply_orcidworkassertion) | Every public summary in native source order. Optional. |
-| `external_ids` | list of [Reply_OrcidExternalId](#reply_orcidexternalid) | Native group identifiers in source order. Optional. |
+| `assertions` | list of [Reply_OrcidWorkAssertion](#reply_orcidworkassertion) | Public summaries in the order listed by ORCID within the group. Optional. |
+| `external_ids` | list of [Reply_OrcidExternalId](#reply_orcidexternalid) | External identifiers attached to the group itself, in source order. Optional. |
 
 ### Reply_OrcidWorksScope
 

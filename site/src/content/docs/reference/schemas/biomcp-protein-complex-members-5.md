@@ -49,17 +49,17 @@ One more type appear only in this reply: [Reply_ProteinComplexMember](#reply_pro
 
 ### Reply_ProteinComplexMember
 
-A native participant; names never establish a protein identity.
+Member listed in the complex, with the identifier and type supplied by Complex Portal.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id` | [Reply_Text](/reference/schemas/types/#reply_text) | Native participant identifier, including non-protein identifiers. |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native display name. Optional. |
+| `id` | [Reply_Text](/reference/schemas/types/#reply_text) | Identifier of the participating entity, which can name a protein or another kind of member. |
+| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Label displayed for the participant in the complex. Optional. |
 | `organism` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Literal supplied organism text, including non-taxonomic source sentinels. Optional. |
-| `participant_type` | [Reply_Text](/reference/schemas/types/#reply_text) | Literal native participant type; non-protein members remain source facts. |
+| `participant_type` | [Reply_Text](/reference/schemas/types/#reply_text) | Class of participating entity, such as a protein or small molecule. |
 | `protein` | [Reply_UniProtIsoform](/reference/schemas/types/#reply_uniprotisoform) or null | Only an exact source-supplied protein identifier; never inferred from a name. Optional. |
-| `stoichiometry` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native stoichiometry text; no numeric imputation. Optional. |
-| `taxon` | integer or null | Native taxonomy identifier when supplied. Optional. |
+| `stoichiometry` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Stoichiometry as written, such as the number of copies of the member in the complex. Optional. |
+| `taxon` | integer or null | NCBI taxonomy number reported for the participant. Optional. |
 | `xrefs` | list of [Reply_Curie](/reference/schemas/types/#reply_curie) | Source-supplied cross-references only. Optional. |
 
 </details>

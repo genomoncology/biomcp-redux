@@ -29,12 +29,12 @@ Exact identity and available pages without hidden enrichment.
 | `alias` | [Reply_DiseaseRelation](/reference/schemas/types/#reply_diseaserelation) or null | [Native](/concepts/glossary/#native) relation proving a source-accepted alternate identifier. Optional. |
 | `attribution` | [Reply_Attribution](/reference/schemas/types/#reply_attribution) | Publisher record and version. |
 | `components` | list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel) | Applicable component terms. Optional. |
-| `concept` | [Reply_DiseaseConcept](/reference/schemas/types/#reply_diseaseconcept) | Native identity and complete primary label. |
+| `concept` | [Reply_DiseaseConcept](/reference/schemas/types/#reply_diseaseconcept) | The disease identifier and its primary display label. |
 | `consider` | list of [Reply_Curie](/reference/schemas/types/#reply_curie) or null | Publisher alternatives, never an automatic replacement. Optional. |
 | `definition` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Complete source definition when supplied. Optional. |
 | `disorder_type` | [Reply_Text](/reference/schemas/types/#reply_text) | Orphadata disorder type when supplied. Optional. |
-| `obsolete` | boolean or null | Publisher obsolete flag. Optional. |
-| `replaced_by` | list of [Reply_Curie](/reference/schemas/types/#reply_curie) or null | Publisher explicit replacement identifiers; null preserves no native replacement. Optional. |
+| `obsolete` | boolean or null | True when the publisher marks the disease term obsolete, meaning it is retired and should not be used for new records; false when the term is current. Optional. |
+| `replaced_by` | list of [Reply_Curie](/reference/schemas/types/#reply_curie) or null | Identifiers that the publisher explicitly recommends in place of this term. Null means no replacement was named. Optional. |
 | `requested_id` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Exact requested identifier. |
 | `returned_id` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Actual returned identifier. |
 | `sections` | list of [Reply_DiseaseSection](/reference/schemas/types/#reply_diseasesection) | Available named sections. Optional. |

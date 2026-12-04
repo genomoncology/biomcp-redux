@@ -79,7 +79,7 @@ Source link without a name-based identity inference.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `href` | string (uri-reference) | Original source URL. |
-| `label` | string or null | Native label when the capture supplies one. Optional. |
+| `label` | string or null | Text displayed for the link in the table cell, when supplied. Optional. |
 
 </details>
 

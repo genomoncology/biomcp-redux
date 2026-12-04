@@ -79,13 +79,13 @@ One original WHO CSV row; each repeated field retains its own row scope.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `assay_format` | string | Complete native assay format cell; no interpretation or inferred date. |
-| `manufacturer` | string | Complete native manufacturer cell; no interpretation or inferred date. |
-| `marker` | string | Complete native marker cell; no interpretation or inferred date. |
-| `prequalification_year` | string | Complete native prequalification year cell; no interpretation or inferred date. |
-| `product_code` | string | Complete native product code cell; no interpretation or inferred date. |
-| `product_name` | string | Complete native product name cell; no interpretation or inferred date. |
-| `regulatory_version` | string | Complete native regulatory version cell; no interpretation or inferred date. |
+| `assay_format` | string | Assay format text from the product listing. |
+| `manufacturer` | string | Manufacturer named in this product listing row. |
+| `marker` | string | Marker text as recorded on the WHO listing row. |
+| `prequalification_year` | string | Year of prequalification written in the WHO listing cell. |
+| `product_code` | string | Product code on this WHO listing row. |
+| `product_name` | string | Full name under which the product is listed by WHO. |
+| `regulatory_version` | string | Regulatory version label on the WHO listing row. |
 
 </details>
 

@@ -39,13 +39,13 @@ One more type appear only in this reply: [Reply_PhenotypeXref](#reply_phenotypex
 
 ### Reply_PhenotypeXref
 
-One exact native cross reference, without equivalence promotion.
+Reference from a phenotype term to a record in another named database.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `attribution` | [Reply_Attribution](/reference/schemas/types/#reply_attribution) | Publisher provenance. |
 | `id` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Exact publisher reference. |
-| `predicate` | [Reply_Curie](/reference/schemas/types/#reply_curie) or null | Native predicate when actually supplied. Optional. |
+| `predicate` | [Reply_Curie](/reference/schemas/types/#reply_curie) or null | Relationship identifier for the cross-reference, when supplied by the publisher. Optional. |
 
 </details>
 

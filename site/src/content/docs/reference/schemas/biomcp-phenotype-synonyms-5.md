@@ -39,12 +39,12 @@ Source synonym rows preserving publisher classes.
 
 ### Reply_PhenotypeSynonym
 
-One native synonym; HPO values remain unclassified.
+One alternative label for a phenotype term. HPO labels need not have a relationship class.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `attribution` | [Reply_Attribution](/reference/schemas/types/#reply_attribution) | Publisher provenance. |
-| `relationship` | [Reply_PhenotypeSynonymClass](#reply_phenotypesynonymclass) or null | Native Monarch relationship class; absent for HPO. Optional. |
+| `relationship` | [Reply_PhenotypeSynonymClass](#reply_phenotypesynonymclass) or null | Relationship of the synonym to the primary term as assigned by Monarch. Optional. |
 | `value` | string | Whole source text. |
 
 ### Reply_PhenotypeSynonymClass
@@ -53,10 +53,10 @@ Publisher synonym relationship class.
 
 | Value | Meaning |
 | --- | --- |
-| `exact` | Native exact synonym. |
-| `broad` | Native broad synonym. |
-| `narrow` | Native narrow synonym. |
-| `related` | Native related synonym. |
+| `exact` | The synonym denotes the same concept as the primary term. |
+| `broad` | The synonym describes a broader concept than the primary term. |
+| `narrow` | The synonym describes a narrower concept than the primary term. |
+| `related` | The synonym describes a related concept without an exact, broader or narrower classification. |
 
 </details>
 

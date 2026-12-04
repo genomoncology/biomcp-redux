@@ -38,23 +38,23 @@ One more type appear only in this reply: [Reply_PgxDiplotypeResult](#reply_pgxdi
 
 ### Reply_PgxDiplotypeResult
 
-Source-native PgxDiplotypeResult fields; no clinical interpretation.
+CPIC lookup result describing a diplotype, its allele functions and the resulting gene-level activity or phenotype.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `activityvalue1` | string or null | The source's own `activityvalue1` value, unchanged. Optional. |
-| `activityvalue2` | string or null | The source's own `activityvalue2` value, unchanged. Optional. |
-| `consultationtext` | string or null | The source's own `consultationtext` value, unchanged. Optional. |
-| `description` | string or null | The source's own `description` value, unchanged. Optional. |
-| `diplotype` | string | The source's own `diplotype` value, unchanged. |
-| `diplotypekey` | object or null | The source's own `diplotypekey` value, unchanged. Optional. |
-| `ehrpriority` | string or null | The source's own `ehrpriority` value, unchanged. Optional. |
-| `function1` | string or null | The source's own `function1` value, unchanged. Optional. |
-| `function2` | string or null | The source's own `function2` value, unchanged. Optional. |
-| `generesult` | string or null | The source's own `generesult` value, unchanged. Optional. |
-| `genesymbol` | [Reply_GeneSymbol](/reference/schemas/types/#reply_genesymbol) | The source's own `genesymbol` value, unchanged. |
-| `lookupkey` | object or null | The source's own `lookupkey` value, unchanged. Optional. |
-| `totalactivityscore` | string or null | The source's own `totalactivityscore` value, unchanged. Optional. |
+| `activityvalue1` | string or null | Activity value for the first allele as text. Optional. |
+| `activityvalue2` | string or null | Activity value for the second allele as text. Optional. |
+| `consultationtext` | string or null | Consultation text supplied by CPIC. Optional. |
+| `description` | string or null | Description of the diplotype result. Optional. |
+| `diplotype` | string | Pair of alleles used for the CPIC lookup. |
+| `diplotypekey` | object or null | Allele counts grouped by gene and allele label. Optional. |
+| `ehrpriority` | string or null | Electronic health record priority text. Optional. |
+| `function1` | string or null | Function label for the first allele. Optional. |
+| `function2` | string or null | Function label for the second allele. Optional. |
+| `generesult` | string or null | Gene-level result associated with the diplotype, such as a metabolizer phenotype. Optional. |
+| `genesymbol` | [Reply_GeneSymbol](/reference/schemas/types/#reply_genesymbol) | Gene symbol supplied by CPIC. |
+| `lookupkey` | object or null | Gene result CPIC uses to look up recommendations for this diplotype, keyed by gene: a phenotype such as Poor Metabolizer, an activity score, or an allele status. Optional. |
+| `totalactivityscore` | string or null | Combined activity score for the two alleles, stored as text. Optional. |
 
 </details>
 

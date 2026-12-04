@@ -60,25 +60,25 @@ Neutral pathway facts, without display sections or source calls.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `cited_in` | string or null | WikiPathways catalog citedIn cell, including a native empty cell. Optional. |
-| `description` | string or null | Complete native description when present; empty is distinct from absent. Optional. |
+| `cited_in` | string or null | Catalog citation text from WikiPathways' `citedIn`, which can be empty. Optional. |
+| `description` | string or null | Full description supplied for the pathway. An empty string remains distinct from an absent field. Optional. |
 | `id` | [Reply_PathwayId](/reference/schemas/types/#reply_pathwayid) | Checked source-owned identity. |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Whole native pathway name. Optional. |
-| `references` | list of [Reply_PathwayLiteratureRef](#reply_pathwayliteratureref) or null | Native pathway-level literature references, separate from each summation. Optional. |
-| `revision` | [Reply_Text](/reference/schemas/types/#reply_text) or null | WikiPathways native revision, separate from identity. Optional. |
+| `name` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Name assigned to the pathway by its publisher. Optional. |
+| `references` | list of [Reply_PathwayLiteratureRef](#reply_pathwayliteratureref) or null | References cited for the pathway as a whole, separate from summaries. Optional. |
+| `revision` | [Reply_Text](/reference/schemas/types/#reply_text) or null | WikiPathways revision identifier, independent of the pathway identifier itself. Optional. |
 | `species` | [Reply_PathwaySpecies](/reference/schemas/types/#reply_pathwayspecies) | Explicit source-stated human species. |
-| `summations` | list of [Reply_PathwaySummation](#reply_pathwaysummation) or null | Native Reactome summation objects in source order; not concatenated. Optional. |
-| `version` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Whole native Reactome stIdVersion, separate from stable identity. Optional. |
+| `summations` | list of [Reply_PathwaySummation](#reply_pathwaysummation) or null | Reactome summary entries for the pathway, in the order listed. Optional. |
+| `version` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Complete versioned identifier from Reactome's `stIdVersion`. Optional. |
 
 ### Reply_PathwayLiteratureRef
 
-A native pathway-level literature reference; never inferred from prose.
+A paper or other reference explicitly linked to the whole pathway.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `db_id` | [Reply_Identifier_NonZeroU64](/reference/schemas/types/#reply_identifier_nonzerou64) | Native literature database reference. |
-| `pubmed` | [Reply_Pmid](/reference/schemas/types/#reply_pmid) or null | Native PubMed identifier when supplied. Optional. |
-| `title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native title when supplied. Optional. |
+| `db_id` | [Reply_Identifier_NonZeroU64](/reference/schemas/types/#reply_identifier_nonzerou64) | Reactome database identifier for the literature record. |
+| `pubmed` | [Reply_Pmid](/reference/schemas/types/#reply_pmid) or null | PubMed identifier in decimal digits, when supplied. Optional. |
+| `title` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Title of the publication when supplied. Optional. |
 | `url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source record URL when supplied. Optional. |
 
 ### Reply_PathwaySection
@@ -94,12 +94,12 @@ Supported source-owned pathway disclosures.
 
 ### Reply_PathwaySummation
 
-One native summation, with its own database identity and whole text.
+One Reactome summary record with its own identifier and text.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `db_id` | [Reply_Identifier_NonZeroU64](/reference/schemas/types/#reply_identifier_nonzerou64) | Native summation database identity, not the pathway identity. |
-| `text` | string or null | Complete native text; no sentence clipping or reference reassignment. Optional. |
+| `db_id` | [Reply_Identifier_NonZeroU64](/reference/schemas/types/#reply_identifier_nonzerou64) | Reactome database identifier assigned to the summary record. |
+| `text` | string or null | Full summary text as supplied by Reactome. Optional. |
 
 ### Reply_Section_PathwayEvents
 

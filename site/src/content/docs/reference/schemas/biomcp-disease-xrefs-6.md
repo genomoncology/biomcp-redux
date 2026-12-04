@@ -43,10 +43,10 @@ One publisher cross-reference and its available outbound target.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `attribution` | [Reply_Attribution](/reference/schemas/types/#reply_attribution) | Publisher record and version. |
-| `description` | string or null | Unchanged native cross-reference description when supplied. Optional. |
-| `object` | [Reply_DiseaseEndpoint](/reference/schemas/types/#reply_diseaseendpoint) | Native object. |
+| `description` | string or null | Full description of the cross-reference when supplied. Optional. |
+| `object` | [Reply_DiseaseEndpoint](/reference/schemas/types/#reply_diseaseendpoint) | Concept at the other end of the relationship. |
 | `predicate` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Publisher predicate, without equivalence promotion. |
-| `subject` | [Reply_DiseaseEndpoint](/reference/schemas/types/#reply_diseaseendpoint) | Native subject. |
+| `subject` | [Reply_DiseaseEndpoint](/reference/schemas/types/#reply_diseaseendpoint) | Concept at the starting end of the relationship. |
 | `target_url` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Publisher-supplied HTTP(S) target, copied as supplied. Its destination is unverified. Optional. |
 
 </details>

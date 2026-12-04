@@ -50,7 +50,7 @@ One source-labelled abstract paragraph.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Source label, when supplied. Optional. |
+| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Heading that identifies the abstract section, such as Methods or Results. Optional. |
 | `text` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) | Whole paragraph text. |
 
 ### Reply_AnnotatedEntity
@@ -86,10 +86,10 @@ Publication content and the result of applying text access terms.
 | `bookshelf_url` | [Reply_Text](/reference/schemas/types/#reply_text) | The NCBI Bookshelf chapter identified by the PubMed book accession. Optional. |
 | `corrections` | list of [Reply_PublicationRelation](#reply_publicationrelation) | Publisher-stated relationships to other publications. Optional. |
 | `date` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Publication date at source precision. Optional. |
-| `doi` | [Reply_Doi](/reference/schemas/types/#reply_doi) | Checked DOI when supplied. Optional. |
+| `doi` | [Reply_Doi](/reference/schemas/types/#reply_doi) | Digital Object Identifier assigned to the publication, when available. Optional. |
 | `electronic_date` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Electronic publication date when different from the publication date. Optional. |
 | `europepmc_id` | [Reply_EuropePmcId](/reference/schemas/types/#reply_europepmcid) | Checked Europe PMC identifier when supplied. Optional. |
-| `journal` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Journal name. Optional. |
+| `journal` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Name of the journal in which the article was published. Optional. |
 | `pmcid` | [Reply_Pmcid](/reference/schemas/types/#reply_pmcid) | Checked PMC identifier when supplied. Optional. |
 | `pmid` | [Reply_Pmid](/reference/schemas/types/#reply_pmid) | Checked PubMed identifier when supplied. Optional. |
 | `text_withheld` | [Reply_WithheldArticleText](/reference/schemas/types/#reply_withheldarticletext) or null | Text access notice for this reply. Optional. |
@@ -222,9 +222,9 @@ A MeSH descriptor and its qualifiers retain their independent major-topic flags.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `descriptor` | [Reply_Text](/reference/schemas/types/#reply_text) | Source descriptor. |
+| `descriptor` | [Reply_Text](/reference/schemas/types/#reply_text) | Medical Subject Headings term assigned to the article. |
 | `major` | boolean | Descriptor major-topic flag. |
-| `qualifiers` | list of [Reply_MeshQualifier](#reply_meshqualifier) | Source qualifiers. Optional. |
+| `qualifiers` | list of [Reply_MeshQualifier](#reply_meshqualifier) | Subheadings that narrow the meaning of the assigned MeSH term. Optional. |
 
 ### Reply_MeshQualifier
 

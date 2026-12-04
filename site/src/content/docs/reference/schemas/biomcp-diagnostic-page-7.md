@@ -76,38 +76,38 @@ Matching 510(k) records counted by product code with openFDA's count facet (1019
 
 ### Reply_GtrConditionReference
 
-A checked native MedGen target with independently optional source label.
+MedGen identifier and optional display label for a condition named in a test row.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Native MedGen identity from the condition relation. |
-| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Native source label. Optional. |
+| `id` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Checked MedGen identifier from the condition row. |
+| `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Display label for the condition when the row supplies one. Optional. |
 
 ### Reply_GtrConditionRelation
 
-Native condition membership; SNOMED cells never become GeneID.
+One GTR condition row for a test version, with the condition's identifier and label.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `condition` | [Reply_GtrConditionReference](#reply_gtrconditionreference) | Shared MedGen concept with source label. |
-| `mim_number` | string | Native MIM cell, including empty. |
-| `snomed_ct_id` | string | Native SNOMED CT cell, including empty; never a gene ID. |
+| `mim_number` | string | Mendelian Inheritance in Man identifier cell, which can be blank. |
+| `snomed_ct_id` | string | SNOMED CT identifier for the condition, including a blank cell. |
 | `test_id` | [Reply_GtrTestId](/reference/schemas/types/#reply_gtrtestid) | Complete owning test accession/version. |
-| `test_type` | [Reply_GtrTestType](/reference/schemas/types/#reply_gtrtesttype) or null | Native source test type. Optional. |
+| `test_type` | [Reply_GtrTestType](/reference/schemas/types/#reply_gtrtesttype) or null | Test category reported on the condition relation row. Optional. |
 
 ### Reply_GtrGeneRelation
 
-Native gene relation; its numeric ID comes only from the gene row.
+One GTR gene row for a test version. Its numeric gene identifier comes from that row.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `gene` | [Reply_GtrGeneReference](/reference/schemas/types/#reply_gtrgenereference) | Shared source-given GeneID and gene_symbol; absent GeneID stays absent. |
-| `mim_number` | string | Native MIM cell, including empty. |
-| `native_gene_or_snomed_ct_id` | string or null | Uninterpreted nonempty `gene_or_SNOMED_CT_ID` when it is not a checked NCBI Gene ID. Optional. |
-| `native_medgen` | [Reply_Curie](/reference/schemas/types/#reply_curie) or null | Independent native MedGen identity from GTR_identifier. Optional. |
-| `object_name` | string | Full source object_name without interpretation. |
+| `gene` | [Reply_GtrGeneReference](/reference/schemas/types/#reply_gtrgenereference) | Gene identifier and symbol from NCBI GTR's `GeneID` and `gene_symbol`, when supplied. |
+| `mim_number` | string | Mendelian Inheritance in Man identifier cell, which can be blank. |
+| `native_gene_or_snomed_ct_id` | string or null | Unchanged nonempty text from NCBI GTR's `gene_or_SNOMED_CT_ID` when it does not parse as an NCBI Gene identifier. Optional. |
+| `native_medgen` | [Reply_Curie](/reference/schemas/types/#reply_curie) or null | Separate MedGen identifier from NCBI GTR's `GTR_identifier`. Optional. |
+| `object_name` | string | Complete object name as text. |
 | `test_id` | [Reply_GtrTestId](/reference/schemas/types/#reply_gtrtestid) | Complete owning test accession/version. |
-| `test_type` | [Reply_GtrTestType](/reference/schemas/types/#reply_gtrtesttype) or null | Native source test type. Optional. |
+| `test_type` | [Reply_GtrTestType](/reference/schemas/types/#reply_gtrtesttype) or null | Test category reported on the gene relation row. Optional. |
 
 ### Reply_GtrNameMatch
 
@@ -117,12 +117,12 @@ Values: `whole-word`, `partial-word`.
 
 ### Reply_GtrTestRelation
 
-Source-owned native membership or one independent method-list entry.
+Test membership for a gene or condition, or an entry from one of the test's method lists.
 
 One of these forms:
 
-- `kind` is `"gene"`: Native gene relation row. Fields: `relation` ([Reply_GtrGeneRelation](#reply_gtrgenerelation)).
-- `kind` is `"condition"`: Native condition relation row. Fields: `relation` ([Reply_GtrConditionRelation](#reply_gtrconditionrelation)).
+- `kind` is `"gene"`: Links one test version to a gene listed for it. Fields: `relation` ([Reply_GtrGeneRelation](#reply_gtrgenerelation)).
+- `kind` is `"condition"`: Links one test version to a condition listed for it. Fields: `relation` ([Reply_GtrConditionRelation](#reply_gtrconditionrelation)).
 - `kind` is `"method"`: One independent method-list entry. Fields: `relation` ([Reply_GtrMethod](/reference/schemas/types/#reply_gtrmethod)).
 
 </details>
