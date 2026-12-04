@@ -224,7 +224,7 @@ pub fn get(leg: &Leg<'_>, id: &str) -> Result<crate::Mapped<DrugDocument>, Reque
             &GET.clone().with_segments(&[segment]),
             biomcp_fetch::Input::Params(&[("fields", Arg::Text(&fields))]),
             Read::<raw::Hit>::json().check(&|hit| {
-                if hit.id == id {
+                if hit.id == id || hit.states_chembl_id(id) {
                     Ok(())
                 } else {
                     Err(biomcp_decode::BadReply)
