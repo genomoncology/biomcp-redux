@@ -635,10 +635,11 @@
       "type": "string"
     },
     "Reply_EvidenceNotice": {
-      "description": "Explicit successful empty outcomes, never inferred from a source failure.",
+      "description": "Source explanations for empty or unresolved article evidence.",
       "enum": [
         "not-in-references",
         "no-contexts",
+        "unresolved-reference",
         "no-recommendations"
       ],
       "type": "string"

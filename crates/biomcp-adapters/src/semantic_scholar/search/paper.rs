@@ -5,6 +5,18 @@ use biodata::ArticleCitation as ArticleHeader;
 use biomcp_types::{ArticleItem, ArticleKey};
 
 impl Paper {
+    /// Whether a supplied identifier used for citation matching was malformed.
+    pub fn unreadable_citation_identity(&self, check_pmid: bool, check_doi: bool) -> bool {
+        self.problems
+            .iter()
+            .any(|problem| match problem.field.as_ref() {
+                "external_ids" => true,
+                "pmid" => check_pmid,
+                "doi" => check_doi,
+                _ => false,
+            })
+    }
+
     /// Map identifiers and source metadata without joining another provider.
     pub fn item(self, problems: &mut Vec<biomcp_types::Problem>) -> ArticleItem {
         problems.extend(self.problems);
