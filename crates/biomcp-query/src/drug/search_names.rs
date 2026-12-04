@@ -197,38 +197,6 @@ pub(crate) fn salt_base(name: &str) -> Option<&str> {
     (stripped && !base.is_empty()).then_some(base)
 }
 
-/// The names one exact FDA label states for a typed drug name, such as its salt form, kept as
-/// evidence on `out`; none when the label lookup cannot run or names nothing more.
-#[expect(
-    clippy::disallowed_methods,
-    reason = "Times nested commands, which charge their own command clocks; it opens no leg (1038)"
-)]
-pub(crate) fn label_names<'a>(
-    cx: &Ctx<'a>,
-    input: &Text,
-    out: &mut Outcome,
-    deadline: &mut Deadline<'a>,
-) -> Vec<Text> {
-    let source = DrugSource::OpenfdaLabel;
-    if cx.fetch.disabled(source.source()) || deadline.remaining().is_zero() {
-        return Vec::new();
-    }
-    let stage = cx.fetch.deadline(deadline.remaining());
-    let started = stage.remaining();
-    let lookup = super::resolve::within(cx, deadline.remaining());
-    let found = card_naming(&lookup, source, input, out, true);
-    *deadline = deadline.after_stage(started.saturating_sub(stage.remaining()));
-    match found {
-        Found::Names {
-            names, evidence, ..
-        } => {
-            retain_evidence(out, evidence);
-            names
-        }
-        _ => Vec::new(),
-    }
-}
-
 /// Say why the term stayed as typed, when a source failed or stated several structures.
 fn unexpanded(
     out: &mut Outcome,
@@ -406,18 +374,6 @@ fn chembl(cx: &Ctx<'_>, input: &Text) -> Found {
 
 /// Read one exact label record through the get drug path; label rows are products of one drug.
 fn card(cx: &Ctx<'_>, source: DrugSource, input: &Text, out: &mut Outcome) -> Found {
-    card_naming(cx, source, input, out, false)
-}
-
-/// Read one exact label record; with `salts`, a label naming a salt of the typed molecule, as
-/// METFORMIN HYDROCHLORIDE for metformin, also names it.
-fn card_naming(
-    cx: &Ctx<'_>,
-    source: DrugSource,
-    input: &Text,
-    out: &mut Outcome,
-    salts: bool,
-) -> Found {
     let Some(query) = crate::next::checked(
         DrugGet::named(input.clone(), source),
         source.source(),
@@ -444,12 +400,10 @@ fn card_naming(
         return Found::Nothing;
     };
     let names = super::aliases::names(card);
-    if !names.iter().any(|name| {
-        DrugNameMatch::same_identity(name.as_str(), input.as_str())
-            || salts
-                && salt_base(name.as_str())
-                    .is_some_and(|base| DrugNameMatch::same_identity(base, input.as_str()))
-    }) {
+    if !names
+        .iter()
+        .any(|name| DrugNameMatch::same_identity(name.as_str(), input.as_str()))
+    {
         return Found::Nothing;
     }
     let preferred = names

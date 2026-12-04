@@ -56,23 +56,18 @@ fn resolve_parts_from(
     };
     let product = cber::for_query(cx, query);
     let deadline = lookup_deadline(cx);
-    let search = match DrugSearch::named(query.input().clone(), query.source(), 50) {
-        Ok(search) => search,
-        Err(_) => {
-            return vec![status::empty(ReplyData::Usage(UsageError::argument(
-                "input".into(),
-            )))];
-        }
+    let Ok(search) = DrugSearch::named(query.input().clone(), query.source(), 50) else {
+        return vec![status::empty(ReplyData::Usage(UsageError::argument(
+            "input".into(),
+        )))];
     };
     let approvals = queries
         .iter()
         .any(|part| part.sections().contains(&DrugSection::Approvals));
     let (mut discovery, mut candidates, mychem) =
         discover(cx, query, &search, product, unsettled, approvals);
-    if products
-        && let Some(outs) =
-            as_ingredient_parts(cx, queries, mychem.as_ref(), &candidates, unsettled)
-    {
+    let names = mychem.as_ref().filter(|_| products);
+    if let Some(outs) = as_ingredient_parts(cx, queries, names, &candidates, unsettled) {
         return outs;
     }
     if crate::drug::ema::scope_only(&discovery) {
