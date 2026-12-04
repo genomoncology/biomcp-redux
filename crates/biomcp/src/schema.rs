@@ -53,7 +53,15 @@ pub(crate) fn local_replies(command: &[String]) -> Vec<String> {
     }
     let id = match verb {
         "schema" => SchemaCatalog::SCHEMA,
-        "help" if command.get(1).is_some_and(|word| word == "key") => KeyHelp::SCHEMA,
+        // Only `help key <source>` prints key settings; `help key` and `help key check` print help.
+        "help"
+            if command.get(1).is_some_and(|word| word == "key")
+                && command
+                    .get(2)
+                    .is_some_and(|word| crate::keys::names().contains(&word.as_str())) =>
+        {
+            KeyHelp::SCHEMA
+        }
         "help" => Help::SCHEMA,
         "key" if command.get(1).is_some_and(|word| word == "check") => KeyCheck::SCHEMA,
         "key" => RegisteredKeys::SCHEMA,

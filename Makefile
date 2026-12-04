@@ -179,6 +179,7 @@ catalog-size: plain-cli-build
 docs-check:
 ifneq ($(wildcard site/astro.config.mjs),)
 	+$(MAKE) --no-print-directory help-route-check
+	cargo test --locked -p biomcp --bin biomcp grammar::reference::docs_contract_ $(TEST_THREADS)
 	cargo test --locked -p biomcp --test cases schema-discovery/help-examples -- --exact --ignored
 endif
 	cargo test --locked -p biomcp --test cases readme/ $(TEST_THREADS)
@@ -353,7 +354,7 @@ site-reference: docs-generate
 	python3 release/toolchain.py check
 	test "$$(node --version)" = "v$$(python3 release/toolchain.py get node)"
 	@(cd site && npm ci && BIOMCP_SITE_BIN_DIR="$(abspath $(dir $(BIOMCP_DEBUG)))" npm run reference && npm run answers); status=$$?; \
-	if [ -n "$(SITE_REFRESH_ARCHIVE)" ]; then COPYFILE_DISABLE=1 tar -czf "$(SITE_REFRESH_ARCHIVE)" site/src/content/docs/reference site/src/content/docs/sources site/src/content/docs/answers site/src/data docs/reference/commands.md docs/recipes.md; fi; \
+	if [ -n "$(SITE_REFRESH_ARCHIVE)" ]; then COPYFILE_DISABLE=1 tar -czf "$(SITE_REFRESH_ARCHIVE)" site/src/content/docs/reference site/src/content/docs/sources site/src/content/docs/answers site/src/data docs/reference/commands.md docs/reference/source-pacing.md docs/recipes.md skills/SKILL.md; fi; \
 	exit "$$status"
 
 .PHONY: site-live-check

@@ -1,8 +1,15 @@
-//! Execute the published argument arrays, using the originating case as replay evidence.
-use super::{case_data, launch, run_loaded_case, schema};
+//! Run every published help example live, page by page, from a clean store.
+//!
+//! Each command page's examples run in order in a fresh home with no keys and no store, so an
+//! example passes only with the setup that the page itself shows before it, such as
+//! `saved list add` before `saved delete` or `sync gtr` before a GTR search.
+use super::launch;
 use libtest_mimic::Trial;
 use serde_json::Value;
-use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Mutex;
+
+/// Pages run side by side; this bounds how many publishers see the gate at once.
+const PARALLEL_PAGES: usize = 4;
 
 pub(super) fn trial() -> Trial {
     Trial::test("schema-discovery/help-examples", || {
@@ -15,46 +22,50 @@ fn check() -> Result<(), String> {
     let catalog = std::fs::read(launch::checkout().join("../../site/src/data/help.json"))
         .map_err(|error| error.to_string())?;
     let catalog: Value = serde_json::from_slice(&catalog).map_err(|error| error.to_string())?;
-    let paths: Vec<(String, usize)> = serde_json::from_str(include_str!(concat!(
-        env!("OUT_DIR"),
-        "/example-cases.json"
-    )))
-    .map_err(|error| error.to_string())?;
-    let mut replays = BTreeMap::new();
-    for (file, index) in paths {
-        let path = launch::fixtures().join("cases").join(file);
-        let case = case_data::read_case(&path)?;
-        let args = case
-            .steps
-            .get(index)
-            .ok_or("example step index is out of range")?
-            .run
-            .clone()
-            .ok_or("example has no CLI call")?;
-        replays.entry(args).or_insert((path, index));
-    }
-    let mut examples = arguments(&catalog)?;
+    let mut pages = pages_of(&catalog)?;
     let env = launch::Environment::new().map_err(|error| error.to_string())?;
-    let saved = run(&env, &["help".into(), "saved".into()])?;
-    examples.extend(arguments(
+    let saved = match run(&env, &["help".into(), "saved".into()]) {
+        Ok(saved) => saved,
+        Err(Failure::NeedsKey) => return Err("saved help asked for a key".into()),
+        Err(Failure::Other(error)) => return Err(error),
+    };
+    pages.extend(pages_of(
         saved.get("result").ok_or("saved help has no result")?,
     )?);
-    if examples.is_empty() {
+    pages.retain(|(_, examples)| !examples.is_empty());
+    if pages.is_empty() {
         return Err("the help catalog contains no runnable examples".into());
     }
-    let registry = schema::Registry::embedded()?;
-    let mut failures = Vec::new();
-    for example in examples {
-        let result = match replays.get(&example) {
-            Some((path, index)) => replay(path, *index, &registry),
-            None => direct(&example),
-        };
-        match result {
-            Ok(reply) if reply.get("status").and_then(Value::as_str) != Some("absent") => {}
-            Ok(_) => failures.push(format!("biomcp {} returned absent", example.join(" "))),
-            Err(error) => failures.push(format!("biomcp {}: {error}", example.join(" "))),
+    let queue = Mutex::new(pages.into_iter());
+    let failures = Mutex::new(Vec::new());
+    let keyed = Mutex::new(Vec::new());
+    std::thread::scope(|scope| {
+        for _ in 0..PARALLEL_PAGES {
+            scope.spawn(|| {
+                loop {
+                    let next = queue.lock().map(|mut queue| queue.next()).ok().flatten();
+                    let Some((page, examples)) = next else { break };
+                    let (failed, skipped) = run_page(&page, &examples);
+                    if let Ok(mut all) = failures.lock() {
+                        all.extend(failed);
+                    }
+                    if let Ok(mut all) = keyed.lock() {
+                        all.extend(skipped);
+                    }
+                }
+            });
         }
+    });
+    let keyed = keyed.into_inner().map_err(|error| error.to_string())?;
+    if !keyed.is_empty() {
+        use std::io::Write as _;
+        let _ = writeln!(
+            std::io::stdout().lock(),
+            "help examples that need a key, not run keyless:\n{}",
+            keyed.join("\n")
+        );
     }
+    let failures = failures.into_inner().map_err(|error| error.to_string())?;
     if failures.is_empty() {
         Ok(())
     } else {
@@ -62,73 +73,109 @@ fn check() -> Result<(), String> {
     }
 }
 
-fn arguments(help: &Value) -> Result<BTreeSet<Vec<String>>, String> {
-    let mut examples = BTreeSet::new();
+/// Run one page's examples in order in a clean environment; return failures and key refusals.
+fn run_page(page: &str, examples: &[Vec<String>]) -> (Vec<String>, Vec<String>) {
+    let mut failures = Vec::new();
+    let mut keyed = Vec::new();
+    let env = match launch::Environment::new() {
+        Ok(env) => env,
+        Err(error) => return (vec![format!("{page}: {error}")], keyed),
+    };
+    for example in examples {
+        let shown = format!("{page}: biomcp {}", example.join(" "));
+        // One retry absorbs a publisher's passing rate limit or outage.
+        let outcome = match run(&env, example) {
+            Err(Failure::Other(_)) => {
+                std::thread::sleep(std::time::Duration::from_secs(5));
+                run(&env, example)
+            }
+            outcome => outcome,
+        };
+        match outcome {
+            Ok(reply) if reply.get("status").and_then(Value::as_str) == Some("absent") => {
+                failures.push(format!("{shown} returned absent"));
+            }
+            Ok(_) => {}
+            Err(Failure::NeedsKey) => keyed.push(shown),
+            Err(Failure::Other(error)) => failures.push(format!("{shown}: {error}")),
+        }
+    }
+    (failures, keyed)
+}
+
+fn pages_of(help: &Value) -> Result<Vec<(String, Vec<Vec<String>>)>, String> {
     let commands = help
         .get("commands")
         .and_then(Value::as_array)
         .ok_or("missing help commands")?;
-    for command in commands {
-        if let Some(calls) = command.get("examples").and_then(Value::as_array) {
-            for call in calls {
-                examples.insert(serde_json::from_value(call.clone()).map_err(|e| e.to_string())?);
-            }
-        }
-    }
-    Ok(examples)
+    commands
+        .iter()
+        .map(|command| {
+            let name = command
+                .get("command")
+                .and_then(Value::as_array)
+                .map(|words| {
+                    words
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                })
+                .unwrap_or_default();
+            let examples = match command.get("examples") {
+                Some(calls) => serde_json::from_value(calls.clone()).map_err(|e| e.to_string())?,
+                None => Vec::new(),
+            };
+            Ok((format!("help {name}"), examples))
+        })
+        .collect()
 }
 
-fn replay(
-    path: &std::path::Path,
-    step: usize,
-    registry: &schema::Registry,
-) -> Result<Value, String> {
-    let mut case = case_data::read_case(path)?;
-    let example = case
-        .steps
-        .get(step)
-        .ok_or("example step index is out of range")?;
-    if example.exit != 0 {
-        return Err("its replay expects a nonzero exit".into());
-    }
-    case.steps.truncate(step + 1);
-    run_loaded_case(case, path, registry, None)
+enum Failure {
+    /// The source needs a key the gate does not hold.
+    NeedsKey,
+    Other(String),
 }
 
-fn direct(args: &[String]) -> Result<Value, String> {
-    let env = launch::Environment::new().map_err(|error| error.to_string())?;
-    if args.starts_with(&["get".into(), "diagnostic".into()])
-        && args.windows(2).any(|pair| pair == ["--source", "who-ivd"])
-    {
-        run(&env, &["sync".into(), "who-ivd".into()])?;
-    }
-    if args.first().is_some_and(|verb| verb == "saved") {
-        let add = [
-            "saved",
-            "list",
-            "add",
-            "braf-genes",
-            "--entity",
-            "gene",
-            "BRAF",
-        ]
-        .map(String::from);
-        run(&env, &add)?;
-    }
-    run(&env, args)
-}
-
-fn run(env: &launch::Environment, args: &[String]) -> Result<Value, String> {
+fn run(env: &launch::Environment, args: &[String]) -> Result<Value, Failure> {
     let output = env
         .command(env!("CARGO_BIN_EXE_biomcp"), args)
         .output()
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| Failure::Other(error.to_string()))?;
+    let reply: Value = serde_json::from_slice(&output.stdout).unwrap_or(Value::Null);
     if !output.status.success() {
-        return Err(format!(
-            "{}: {}",
+        if needs_key(&reply) {
+            return Err(Failure::NeedsKey);
+        }
+        return Err(Failure::Other(format!(
+            "{}: {}{}",
             output.status,
+            String::from_utf8_lossy(&output.stdout)
+                .chars()
+                .take(600)
+                .collect::<String>(),
             String::from_utf8_lossy(&output.stderr)
-        ));
+        )));
     }
-    Ok(serde_json::from_slice(&output.stdout).unwrap_or(Value::Null))
+    Ok(reply)
+}
+
+/// A reply whose only failing sources were refused for lack of a key.
+fn needs_key(reply: &Value) -> bool {
+    let mut reasons = Vec::new();
+    collect_reasons(reply, &mut reasons);
+    !reasons.is_empty() && reasons.iter().all(|reason| reason == "no-key")
+}
+
+fn collect_reasons(value: &Value, reasons: &mut Vec<String>) {
+    match value {
+        Value::Object(map) => {
+            if let Some(Value::String(reason)) = map.get("reason") {
+                reasons.push(reason.clone());
+            }
+            map.values().for_each(|value| collect_reasons(value, reasons));
+        }
+        Value::Array(items) => items.iter().for_each(|value| collect_reasons(value, reasons)),
+        _ => {}
+    }
 }

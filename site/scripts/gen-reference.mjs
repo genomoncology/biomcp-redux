@@ -450,8 +450,10 @@ const noCommand = {
 
 // ---------- one page per command ----------
 const usage = (c) => {
+  // The parser's own usage line is the truth: it names every required option and positional,
+  // and grammar::reference::every_usage_line_parses runs each one through the parser.
   const fromParser = grammarUsage('biomcp ' + name(c));
-  if (fromParser && /[<\[]COMMAND[>\]]/.test(fromParser)) return fromParser;
+  if (fromParser) return fromParser;
   const pos = c.arguments.filter((a) => a.position !== undefined).sort((a, b) => a.position - b.position)
     .map((a) => (a.required ? `<${a.name}${a.value_type === 'array' ? '...' : ''}>` : `[${a.name}${a.value_type === 'array' ? '...' : ''}]`));
   const opt = c.arguments.some((a) => a.position === undefined) ? ['[OPTIONS]'] : [];
@@ -473,14 +475,16 @@ const TASK_GUIDE = (c) => {
 };
 for (const c of [...help, ...topics]) {
   const n = name(c);
-  const target = n.startsWith('help get ') ? help.find((entry) => name(entry) === n.slice(5)) : null;
+  // A help page describes itself and links the page of the command it shows.
+  const target = c.command[0] === 'help' && c.command.length > 1 ? help.find((entry) => name(entry) === n.slice(5)) : null;
   const args = [...c.arguments].sort((a, b) => (a.position ?? -1) - (b.position ?? -1) || a.name.localeCompare(b.name));
   const plain = plainOf(c);
   const replies = schemaOf.get(n) ?? [];
   const lines = [
     fm({ title: `biomcp ${n}`, description: `The ${site.product} ${site.version} command biomcp ${n}${plain ? `: ${plain}` : ''}`.slice(0, 300), goal: `Look up the arguments, sections and examples of biomcp ${n}.`, reader: 'A BioMCP user or agent checking one command', sidebar: { label: n } }),
-    ...esc((target?.description ?? c.description) || plain).split('\n'),
+    ...esc(c.description || plain).split('\n'),
     '',
+    ...(target ? [`The [${code('biomcp ' + name(target))}](${route(target)}) page lists that command's arguments and examples.`, ''] : []),
     '## Usage',
     '',
     '```text',

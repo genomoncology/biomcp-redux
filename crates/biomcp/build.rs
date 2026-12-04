@@ -78,6 +78,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     embed_examples()
 }
 
+/// Sources whose examples need a setup step that a clean store lacks.
+const EXAMPLE_SETUP: &[(&str, &[&str])] = &[("gtr", &["sync", "gtr"])];
+
 const EXAMPLE_CASES: &[(&str, usize)] = &[
     ("biomarker/synonym.yaml", 0),
     ("biomarker/code.yaml", 0),
@@ -238,7 +241,6 @@ const GUIDE_CASES: &[(&str, usize)] = &[
 fn embed_examples() -> Result<(), Box<dyn Error>> {
     let cases = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?).join("../../tests/cases");
     let mut examples = BTreeMap::<String, Vec<Vec<String>>>::new();
-    let mut witnesses = Vec::new();
     for (entries, help) in [(EXAMPLE_CASES, true), (GUIDE_CASES, false)] {
         for &(file, index) in entries {
             let path = cases.join(file);
@@ -262,7 +264,6 @@ fn embed_examples() -> Result<(), Box<dyn Error>> {
             if help {
                 examples.entry(command).or_default().push(run);
             }
-            witnesses.push((file, index));
         }
     }
     let out = PathBuf::from(env::var("OUT_DIR")?);
@@ -276,6 +277,21 @@ fn embed_examples() -> Result<(), Box<dyn Error>> {
                 .map(String::from)
                 .to_vec(),
         );
+    // A source whose bundle is too large to download on first use needs its sync first; the
+    // published list shows that step before the first example that reads the source, and the
+    // help-example gate runs each list in order from a clean store.
+    for calls in published.values_mut() {
+        for &(source, setup) in EXAMPLE_SETUP {
+            let setup: Vec<String> = setup.iter().map(|word| (*word).to_owned()).collect();
+            if let Some(first) = calls
+                .iter()
+                .position(|call| call.windows(2).any(|pair| pair == ["--source", source]))
+                && !calls[..first].contains(&setup)
+            {
+                calls.insert(first, setup);
+            }
+        }
+    }
     fs::write(
         out.join("published-examples.json"),
         serde_json::to_vec(&published)?,
@@ -284,10 +300,6 @@ fn embed_examples() -> Result<(), Box<dyn Error>> {
     fs::write(
         PathBuf::from(env::var("OUT_DIR")?).join("examples.json"),
         serde_json::to_vec(&examples)?,
-    )?;
-    fs::write(
-        PathBuf::from(env::var("OUT_DIR")?).join("example-cases.json"),
-        serde_json::to_vec(&witnesses)?,
     )?;
     Ok(())
 }
