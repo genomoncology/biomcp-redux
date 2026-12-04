@@ -70,19 +70,10 @@ fn resolve_parts_from(
     let (mut discovery, mut candidates, mychem) =
         discover(cx, query, &search, product, unsettled, approvals);
     if products
-        && let Some(ingredient) = mychem.as_ref().and_then(|names| names.product_ingredient())
-        && !DrugNameMatch::same_identity(&ingredient, query.input().as_str())
-        && let Some(renamed) = Text::new(&ingredient).ok().and_then(|name| {
-            queries
-                .iter()
-                .map(|q| q.with_name(name.clone()).ok())
-                .collect::<Option<Vec<DrugGet>>>()
-        })
+        && let Some(outs) =
+            as_ingredient_parts(cx, queries, mychem.as_ref(), &candidates, unsettled)
     {
-        return resolve_parts_from(cx, &renamed, unsettled, false)
-            .into_iter()
-            .map(|out| as_ingredient(cx, query, &ingredient, &candidates, out))
-            .collect();
+        return outs;
     }
     if crate::drug::ema::scope_only(&discovery) {
         return vec![crate::drug::ema::scope_get(query, discovery)];
@@ -402,6 +393,32 @@ pub(in crate::drug) fn carry(discovery: &Outcome, out: &mut Outcome) {
             out.sources.push(source.clone());
         }
     }
+}
+
+/// Read the ingredient's record when the name found only products of one ingredient.
+fn as_ingredient_parts(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    mychem: Option<&name_pages::MychemNames>,
+    candidates: &[(Rank, DrugHeader)],
+    unsettled: &mut bool,
+) -> Option<Vec<Outcome>> {
+    let query = queries.first()?;
+    let ingredient = mychem?.product_ingredient()?;
+    if DrugNameMatch::same_identity(&ingredient, query.input().as_str()) {
+        return None;
+    }
+    let name = Text::new(&ingredient).ok()?;
+    let renamed = queries
+        .iter()
+        .map(|q| q.with_name(name.clone()).ok())
+        .collect::<Option<Vec<DrugGet>>>()?;
+    Some(
+        resolve_parts_from(cx, &renamed, unsettled, false)
+            .into_iter()
+            .map(|out| as_ingredient(cx, query, &ingredient, candidates, out))
+            .collect(),
+    )
 }
 
 /// Name the typed brand on the ingredient's card, say why it opened, and offer each product.
