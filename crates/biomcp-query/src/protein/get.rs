@@ -2,7 +2,7 @@ use super::next;
 use crate::{Action, Bundle, Ctx, Outcome, status};
 use biodata::UniProtIsoform;
 use biomcp_adapters::{hgnc, uniprot};
-use biomcp_fetch::{Find, KeyKind, Leg, RequestError};
+use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::ReplyBody;
 use biomcp_types::{
     ErrorMessage, ProteinCard, ProteinCardItem, ProteinGet, ProteinInput, ReplyData, Request,
@@ -152,15 +152,15 @@ fn ids(
             _ => Vec::new(),
         });
     };
-    let rows = hgnc::lookup(hgnc_leg, Find::Exact(KeyKind::Symbol, symbol.as_str()))
-        .map_err(|error| (Source::Hgnc, error))?;
-    status::append(&mut out.problems, rows.problems);
-    let mut ids = Vec::new();
-    for gene in rows
-        .value
-        .into_iter()
-        .filter(|g| g.symbol.as_str() == symbol.as_str())
+    let genes = genes(hgnc_leg, symbol, out, protein).map_err(|error| (Source::Hgnc, error))?;
+    if genes.is_empty()
+        && let Ok(id) = UniProtIsoform::new(&symbol.as_str().to_ascii_uppercase())
     {
+        // A lowercase accession reads as a symbol HGNC does not know.
+        return Ok(vec![id]);
+    }
+    let mut ids = Vec::new();
+    for gene in genes {
         let links = if crate::gene::needs_uniprot_lookup(&gene) {
             protein.asked = true;
             let mapped = uniprot::gene_candidates(leg, &gene.symbol)
@@ -179,6 +179,21 @@ fn ids(
         }
     }
     Ok(ids)
+}
+/// The approved genes a typed symbol names, as `get gene` resolves it, with a notice when the
+/// text was an alias, a previous symbol or another letter case.
+fn genes(
+    hgnc_leg: &Leg<'_>,
+    symbol: &biodata::GeneSymbol,
+    out: &mut Outcome,
+    protein: &mut ProteinReads,
+) -> Result<Vec<biodata::Gene>, RequestError> {
+    let named = crate::gene::named_genes(hgnc_leg, symbol.as_str())?;
+    status::append(&mut out.problems, named.problems);
+    if let Some(note) = crate::gene::named_note(symbol.as_str(), &named.value) {
+        protein.notice(note);
+    }
+    Ok(named.value.into_iter().map(|(gene, _)| gene).collect())
 }
 /// Return the accessions whose entries failed; their other sources can still answer.
 fn hydrate(

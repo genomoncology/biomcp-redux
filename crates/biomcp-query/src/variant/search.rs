@@ -4,7 +4,7 @@ use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::VariantSearchExclusionReason as ExclusionReason;
 
-use biomcp_adapters::{clinvar, myvariant};
+use biomcp_adapters::{clinvar, hgnc, myvariant};
 use biomcp_types::{
     PageInfo, ReplyData, Request, Source, StepKind, VariantGet, VariantPage, VariantResolver,
     VariantSearch,
@@ -19,7 +19,45 @@ pub(crate) fn discover(cx: &Ctx<'_>, query: &VariantSearch) -> Outcome {
     out
 }
 
+/// A gene the source finds nothing for, such as the alias HER2, is searched again under the
+/// approved symbol HGNC gives it, as `get gene` resolves it, and the reply says so.
 pub(super) fn search<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantSearch,
+    deadline: &mut biomcp_fetch::Deadline<'a>,
+) -> Outcome {
+    let out = search_once(cx, query, deadline);
+    let Some(gene) = query.gene().filter(|_| query.uses_protein_selector()) else {
+        return out;
+    };
+    if out.page.as_ref().is_none_or(|page| page.total != 0) || cx.fetch.disabled(Source::Hgnc) {
+        return out;
+    }
+    let leg = cx.fetch.leg(&hgnc::SPEC, *deadline).fresh(cx.fresh);
+    let started = leg.remaining();
+    let named = crate::gene::named_genes(&leg, gene.as_str());
+    *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
+    let mut source = status::source(Source::Hgnc, leg.finish(), named.as_ref().err().copied());
+    let genes = named.map(|named| named.value).unwrap_or_default();
+    let approved = match genes.as_slice() {
+        [(found, _)] if !found.symbol.as_str().eq_ignore_ascii_case(gene.as_str()) => {
+            found.symbol.clone()
+        }
+        _ => {
+            let mut out = out;
+            out.sources.push(source);
+            return out;
+        }
+    };
+    if let Some(note) = crate::gene::named_note(gene.as_str(), &genes) {
+        source.guide(note);
+    }
+    let mut again = search_once(cx, &query.clone().with_gene(approved), deadline);
+    again.sources.insert(0, source);
+    again
+}
+
+fn search_once<'a>(
     cx: &Ctx<'a>,
     query: &VariantSearch,
     deadline: &mut biomcp_fetch::Deadline<'a>,

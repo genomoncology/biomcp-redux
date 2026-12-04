@@ -3,8 +3,75 @@ use biomcp_types::{CheckedQuery, QueryInvalid};
 use serde::de::{DeserializeSeed, IntoDeserializer, MapAccess};
 use serde_json::Value;
 
+/// Namespace prefixes people type before an ID the field already names, as in PMID:21639808.
+const REDUNDANT_PREFIXES: [&str; 2] = ["pmid:", "doi:"];
+
 /// Decode one checked query and retain only fixed guidance and field identities.
+///
+/// An ID typed in another letter case, with surrounding spaces or with a redundant namespace,
+/// such as nct04303780, RS113488022 or PMID:21639808, names the same record as its usual
+/// spelling. When one field is refused, those spellings of it are tried before refusing, so
+/// every way of writing the ID gets the same answer (1405).
 pub(super) fn decode_query<T: CheckedQuery>(value: Value) -> Result<T, QueryInvalid> {
+    let cause = match decode_once::<T>(value.clone()) {
+        Ok(query) => return Ok(query),
+        Err(cause) => cause,
+    };
+    let (Value::Object(fields), [field]) = (&value, cause.arguments()) else {
+        return Err(cause);
+    };
+    let Some(typed) = fields.get(field.as_ref()) else {
+        return Err(cause);
+    };
+    for respelled in respellings(typed) {
+        let mut retry = fields.clone();
+        retry.insert(field.to_string(), respelled);
+        if let Ok(query) = decode_once::<T>(Value::Object(retry)) {
+            return Ok(query);
+        }
+    }
+    Err(cause)
+}
+
+/// The other spellings of a refused text value, or of every text in a refused list.
+fn respellings(typed: &Value) -> Vec<Value> {
+    let forms: [fn(&str) -> String; 4] = [
+        |text| text.trim().to_owned(),
+        |text| text.trim().to_ascii_uppercase(),
+        |text| text.trim().to_ascii_lowercase(),
+        |text| {
+            let text = text.trim();
+            REDUNDANT_PREFIXES
+                .iter()
+                .find(|prefix| {
+                    text.get(..prefix.len())
+                        .is_some_and(|start| start.eq_ignore_ascii_case(prefix))
+                })
+                .map_or_else(|| text.to_owned(), |prefix| text[prefix.len()..].trim().to_owned())
+        },
+    ];
+    let respell = |value: &Value, form: fn(&str) -> String| match value {
+        Value::String(text) => Some(Value::String(form(text))),
+        Value::Array(items) => items
+            .iter()
+            .map(|item| item.as_str().map(|text| Value::String(form(text))))
+            .collect::<Option<Vec<_>>>()
+            .map(Value::Array),
+        _ => None,
+    };
+    let mut values: Vec<Value> = Vec::new();
+    for form in forms {
+        if let Some(value) = respell(typed, form)
+            && value != *typed
+            && !values.contains(&value)
+        {
+            values.push(value);
+        }
+    }
+    values
+}
+
+fn decode_once<T: CheckedQuery>(value: Value) -> Result<T, QueryInvalid> {
     let Value::Object(fields) = value else {
         return Err(QueryInvalid::default());
     };

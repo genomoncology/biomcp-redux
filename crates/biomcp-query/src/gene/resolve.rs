@@ -209,3 +209,74 @@ fn resolved(candidates: Vec<(Gene, Match)>) -> GeneResolution {
             .collect(),
     }
 }
+
+/// The approved genes a typed symbol, alias or previous symbol names, in any letter case, as
+/// `get gene` resolves it, so every command that takes a gene answers for the same genes.
+/// Ambiguous text gives every candidate; withdrawn or unknown text gives none.
+pub(crate) fn named_genes(
+    leg: &Leg<'_>,
+    text: &str,
+) -> Result<Mapped<Vec<(Gene, Match)>>, RequestError> {
+    let empty = |problems| Mapped {
+        refusals: biomcp_adapters::Refusal::None,
+        value: Vec::new(),
+        problems,
+    };
+    let Ok(input) = GeneInput::new(text) else {
+        return Ok(empty(Vec::new()));
+    };
+    let resolved = resolve(leg, &input)?;
+    let mut problems = resolved.problems;
+    let value = match resolved.value {
+        GeneResolution::Resolved { gene, r#match } => vec![(*gene, r#match)],
+        GeneResolution::Ambiguous { candidates } => {
+            let mut genes = Vec::new();
+            for candidate in candidates.iter() {
+                let rows = hgnc::lookup(
+                    leg,
+                    Find::Exact(KeyKind::Id, &candidate.hgnc_id.to_string()),
+                )?;
+                append_problems(&mut problems, rows.problems);
+                if let (Some(gene), Some(matched)) =
+                    (rows.value.into_iter().next(), candidate.r#match.clone())
+                {
+                    genes.push((gene, matched));
+                }
+            }
+            genes
+        }
+        _ => Vec::new(),
+    };
+    Ok(Mapped {
+        refusals: resolved.refusals,
+        value,
+        problems,
+    })
+}
+
+/// Say which approved symbol a typed alias, previous symbol or other letter case stands for.
+pub(crate) fn named_note(text: &str, genes: &[(Gene, Match)]) -> Option<String> {
+    let symbols: Vec<&str> = genes.iter().map(|(gene, _)| gene.symbol.as_str()).collect();
+    if symbols.len() == 1 && symbols[0] == text {
+        return None;
+    }
+    let kind = |matched: &Match| match matched.kind {
+        MatchKind::Alias => "an HGNC alias",
+        MatchKind::PreviousSymbol => "a previous HGNC symbol",
+        _ => "the HGNC symbol",
+    };
+    match genes {
+        [] => None,
+        [(gene, matched)] => Some(format!(
+            "{text} is {} of {}; this answer is for {}.",
+            kind(matched),
+            gene.symbol,
+            gene.symbol
+        )),
+        _ => Some(format!(
+            "{text} names {} HGNC genes: {}; this answer covers each.",
+            symbols.len(),
+            symbols.join(", ")
+        )),
+    }
+}

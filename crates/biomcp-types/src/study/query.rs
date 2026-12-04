@@ -189,9 +189,15 @@ impl StudyGet {
         })
     }
 
-    /// Caller gene selector, resolved only by cBioPortal.
+    /// Caller gene selector, resolved by cBioPortal, then by HGNC when cBioPortal has no such gene.
     pub fn gene(&self) -> Option<&Text> {
         self.0.gene.as_ref()
+    }
+    /// The same read for another spelling of its gene, such as HGNC's approved symbol.
+    pub fn with_gene(&self, gene: Text) -> Self {
+        let mut q = self.clone();
+        q.0.gene = Some(gene);
+        q
     }
     /// Caller-selected profile, otherwise chosen from study metadata.
     pub fn molecular_profile(&self) -> Option<&biodata::StudyProfileId> {
