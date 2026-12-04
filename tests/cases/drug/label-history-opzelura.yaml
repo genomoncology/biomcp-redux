@@ -1,6 +1,6 @@
 {
   "feature": "drug-label-history",
-  "story": "Opzelura's original label draws its boxed warning as an image, and its later labels number their contents `1.` or list them in two columns; the original's contents-list title for the box names major adverse cardiovascular events, so the reply gives the original, approved 2021-09-21, and stays under 3 KB.",
+  "story": "Opzelura's original label draws its full boxed warning as an image, and its later labels number their contents `1.` or list them in two columns. The original's highlights still print the box's summary as text, naming major adverse cardiovascular events (MACE), so the long phrase and the short search both give the original, approved 2021-09-21, as complete, and the reply stays under 3 KB.",
   "live_check": "public",
   "replay": "drug/label-history-opzelura",
   "steps": [
@@ -10,12 +10,24 @@
         "drug",
         "NDA215309",
         "label-history",
-        "--source",
-        "drugsfda",
+        "--find",
+        "major adverse cardiovascular events",
         "--label-section",
         "boxed_warning",
+        "--source",
+        "drugsfda"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "NDA215309",
+        "label-history",
         "--find",
-        "major adverse cardiovascular"
+        "major adverse cardiovascular events",
+        "--label-section",
+        "boxed_warning",
+        "--source",
+        "drugsfda"
       ],
       "expect": {
         "/status": "complete",
@@ -23,10 +35,51 @@
         "/result/versions": 5,
         "/result/first/submission": "ORIG 1",
         "/result/first/approved": "2021-09-21",
-        "/result/first/state": "match"
+        "/result/first/state": "match",
+        "/result/on_or_before": false
+      },
+      "max_bytes": 3000
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "NDA215309",
+        "label-history",
+        "--find",
+        "MACE",
+        "--label-section",
+        "boxed_warning",
+        "--source",
+        "drugsfda"
+      ],
+      "mcp": [
+        "get",
+        "drug",
+        "NDA215309",
+        "label-history",
+        "--find",
+        "MACE",
+        "--label-section",
+        "boxed_warning",
+        "--source",
+        "drugsfda"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/result/section": "boxed_warning",
+        "/result/versions": 5,
+        "/result/first/submission": "ORIG 1",
+        "/result/first/approved": "2021-09-21",
+        "/result/first/state": "match",
+        "/result/on_or_before": false
       },
       "max_bytes": 3000
     }
   ],
-  "verified": "2026-11-20 capture in pm job j43558 with --record, label PDFs replaced by synthetic PDFs of the reader's text (tests/replies/drug/label-history-README.md); the answer was checked against pdftotext on the original PDFs."
+  "verified": "2026-11-20 capture in pm job j43558 with --record, label PDFs replaced by synthetic PDFs of the reader's text (tests/replies/drug/label-history-README.md); the answer was checked against pdftotext on the original PDFs. The MACE step (1403) replays the same two labels; the original's highlights hold MACE in the boxed-warning summary (checked against the recorded reader text).",
+  "config": {
+    "mcp_tool_mode": "typed",
+    "mcp_typed_output_schema": true
+  }
 }
