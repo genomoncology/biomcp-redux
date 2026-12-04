@@ -12,22 +12,33 @@ const readJSON = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const cli = (command, args, cwd) => execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
 
 const familyRules = [
-  ['trial', 'Trials', /^(trial|nct-id)(-|$)/],
+  ['trial', 'Trials', /^(trial|nct-id|ctgov)(-|$)/],
   ['drug', 'Drugs', /^(drug|fda-drug)(-|$)/],
-  ['variant', 'Variants', /^(variant|allele|alteration|hgvs|iscn|clinvar|accession|coding|copy|population|sequence|transcript|genomic|chromosome|cigar|cytoband|ref-seq|mane|rs-id|vcv-id|scv-id|rcv-id|vrs-id|ca-id|cosmic-id)(-|$)/],
-  ['gene', 'Genes', /^(gene|hgnc|ensembl|ncbi-gene|clingen)(-|$)/],
+  ['variant', 'Variants', /^(variant|allele|alteration|hgvs|iscn|clinvar|accession|coding|copy|population|sequence|transcript|genomic|chromosome|cigar|cytoband|ref-seq|refseq|mane|rs-id|vcv-id|scv-id|rcv-id|vrs-id|ca-id|cosmic-id|acmg-amp2015|amp-asco-cap2017|oncokb|civic-evidence-level|category|nmd-escape|so-code|edit-kind|genotype-filter|predictor-score|profile|expression|representation|region|uncertain-location)(-|$)/],
+  ['gene', 'Genes', /^(gene|hgnc|ensembl|ncbi-gene|clingen|locus|match-kind|symbol-gene-ref)(-|$)/],
   ['disease', 'Diseases', /^(disease|mondo|omim|ncit|cbioportal-cancer)(-|$)/],
-  ['article', 'Articles and authors', /^(article|author|orcid|semantic-scholar|pub-med|pubmed|pmid|pmcid|doi|europepmc)(-|$)/],
-  ['adverse-event', 'Adverse events', /^(adverse-event|faers|maude|report-id)(-|$)/],
-  ['diagnostic', 'Diagnostics', /^(diagnostic|companion|device|pma|gtr|who)(-|$)/],
-  ['protein', 'Proteins', /^(protein|uni-prot|uniprot|inter-pro|amino-acids|residue)(-|$)/],
-  ['pathway', 'Pathways', /^(pathway|reactome|wiki-pathways|complex-portal)(-|$)/],
+  ['article', 'Articles and authors', /^(article|author|orcid|semantic-scholar|pub-med|pubmed|pmid|pmcid|doi|europepmc|mesh|publication|abstract)(-|$)/],
+  ['adverse-event', 'Adverse events', /^(adverse-event|faers|maude|report-id|report-date|with-unit-finite-number-faers)(-|$)/],
+  ['diagnostic', 'Diagnostics', /^(diagnostic|companion|device|pma|fda-pma|gtr|who)(-|$)/],
+  ['protein', 'Proteins', /^(protein|uni-prot|uniprot|inter-pro|interpro|amino-acids|residue)(-|$)/],
+  ['pathway', 'Pathways', /^(pathway|reactome|wiki-pathways|wikipathways|complex-portal)(-|$)/],
   ['phenotype', 'Phenotypes', /^(phenotype|hp-id|hpo)(-|$)/],
-  ['pharmacogenomics', 'Pharmacogenomics', /^(pgx|pharmacogenomic|clin-pgx|pa-id)(-|$)/],
-  ['study', 'Studies', /^(study|gwas)(-|$)/],
+  ['pharmacogenomics', 'Pharmacogenomics', /^(pgx|pharmacogenomic|clin-pgx|clinpgx|pa-id)(-|$)/],
+  ['study', 'Studies', /^(study|gwas|github-contents)(-|$)/],
   ['cell-line', 'Cell lines', /^(cell-line|cellosaurus|chembl-cell)(-|$)/],
 ];
 const shared = ['shared', 'Shared types'];
+// Types that belong to no one family. Any other key that matches no family rule fails
+// the build, so a renamed BioData key cannot slip into Shared types unnoticed.
+const sharedKeys = new Set([
+  'attribution', 'authorization-date', 'authorization-event', 'base', 'bound', 'build',
+  'cohort-observation', 'cohort-unit', 'concept', 'condition-count', 'contig', 'curie',
+  'direction', 'finite-number', 'fraction', 'identifier-int64', 'identifier-namespace',
+  'identifier-nonzero-uint64', 'identifier-text', 'license', 'markdown', 'method',
+  'partial-date', 'position1', 'predicate', 'proposition', 'scientific-p-value',
+  'source-text', 'span0', 'statement', 'statistic-estimate', 'statistic-selector', 'strand',
+  'subject', 'summary-source', 'term', 'text', 'uncertain-span0', 'with-unit-finite-number-text',
+]);
 const familyOf = (key) => (familyRules.find(([, , pattern]) => pattern.test(key)) ?? shared)[0];
 const route = (family) => `/biodata/${family}/`;
 const escape = (value) => String(value).replace(/[&<>"|*_`\\\[\]~]/g, (char) => `&#${char.charCodeAt(0)};`);
@@ -56,6 +67,11 @@ function loadSchemas(checkout) {
       file, schema, family: familyOf(key), anchor: `${key}-${version}`, name: schema.title,
       rustType: registry[schema.$id].type, owner: null,
     });
+  }
+  const unplaced = [...entries.values()].filter(({ family, anchor }) => family === shared[0]
+    && !sharedKeys.has(anchor.replace(/-\d+$/, ''))).map(({ anchor }) => anchor);
+  if (unplaced.length) {
+    throw new Error(`BioData types match no family; add each to a family rule or to sharedKeys: ${unplaced.join(', ')}`);
   }
   const missing = Object.keys(registry).filter((id) => !entries.has(id));
   if (!entries.size || missing.length) {
