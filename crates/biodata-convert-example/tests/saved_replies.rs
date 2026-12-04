@@ -63,14 +63,13 @@ fn nci_trial_becomes_a_trial_protocol() {
 }
 
 #[test]
-fn faers_page_becomes_faers_reports() {
-    let reports: Vec<biodata::FaersReport> = faers::to_reports(&reply(
+fn faers_single_report_get_becomes_a_faers_report() {
+    let report: Option<biodata::FaersReport> = faers::to_report(&reply(
         "adverse-event/faers-code-words/faers/30b19aed3f51c9829206f1f59fbaf4b2911ee722bb76b728a6f8e82107577339.json",
     ).unwrap())
     .unwrap();
-    let reports = record(reports).unwrap();
-    assert_eq!(reports.as_array().unwrap().len(), 1, "{reports:#}");
-    assert_eq!(reports[0]["report_id"], "101", "{reports:#}");
+    let report = record(report).unwrap();
+    assert_eq!(report["report_id"], "101", "{report:#}");
 }
 
 #[test]
@@ -177,7 +176,7 @@ fn an_openfda_page_short_of_its_reported_window_is_an_error() {
         5,
     );
     assert!(
-        faers::to_reports(&faers).is_err(),
+        faers::to_report(&faers).is_err(),
         "one FAERS row of two reported"
     );
     let maude = short(

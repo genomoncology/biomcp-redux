@@ -15,7 +15,7 @@ fn convert(source: &str, reply: &[u8]) -> Result<serde_json::Value, String> {
     match source {
         "ctgov" => json(ctgov::to_trial(reply)),
         "nci" => json(nci::to_trial(reply)),
-        "faers" => json(faers::to_reports(reply)),
+        "faers" => json(faers::to_report(reply)),
         "maude" => json(maude::to_reports(reply)),
         "mydisease" => json(mydisease::to_disease(reply)),
         "ols" => json(ols::to_disease(reply)),
