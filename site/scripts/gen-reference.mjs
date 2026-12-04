@@ -108,6 +108,11 @@ const tools = discoverTools(['--tool-mode', 'single']);
 const typedTools = discoverTools(['--tool-mode', 'typed']);
 const services = new Map(json(['source', 'list']).result.entries.map((entry) => [entry.source, entry.name]));
 const notes = YAML.parse(fs.readFileSync(path.resolve('src/data/sources.yaml'), 'utf8')) ?? {};
+// Cautions that belong to one source, moved off the old catch-all cautions page: "# source" blocks
+// whose "## " headings become subsections of that source page's Cautions section.
+const sourceCautions = new Map(fs.readFileSync(path.resolve('src/data/source-cautions.md'), 'utf8')
+  .split(/^# /m).slice(1).map((block) => { const [head, ...body] = block.split('\n'); return [head.trim(), body.join('\n').trim()]; }));
+for (const source of sourceCautions.keys()) if (!registry.some((r) => r.source === source)) throw new Error(`reference: src/data/source-cautions.md names unknown source ${source}`);
 const meanings = YAML.parse(fs.readFileSync(path.resolve('src/data/envelope.yaml'), 'utf8'));
 
 const rootBlock = commandBlocks.get('biomcp') ?? '';
@@ -847,7 +852,9 @@ for (const r of registry) {
   if (selectable.length) lines.push(`Pick this source with ${code('--source ' + r.source)} on these commands:`, '', ...table(selectable), '');
   if (reading.length) lines.push(`These commands can read ${mdx(label)} through their own options or sections. They do not take ${code('--source ' + r.source)}:`, '', ...table(reading), '');
   if (!selectable.length && !reading.length) lines.push(`No command lists this source in its help. The example shows a source registry entry or a request that uses it.`, '');
+  const cautions = sourceCautions.get(r.source);
   lines.push('## Limits', '', mdx(n.limits), '',
+    ...(cautions ? ['## Cautions', '', ...cautions.split('\n').map((line) => (/^#+ /.test(line) ? `#${line}` : mdx(line))), ''] : []),
     '## Turn it off', '', `Leave this source out of one command with ${code('--disable-sources ' + r.source)}, or add ${code(JSON.stringify(r.source))} to ${code('disable_sources')} in ${code('config.json')}. ${disableGroups.has(r.usage) ? `The group ${code(r.usage)} also excludes sources and fields in that [category](/concepts/glossary/#category).` : 'Use the source name to exclude it; this terms category is not a disable group.'} See [keys and configuration](/getting-started/api-keys/).`, '',
     '## Next', '', n.guide === '/sources/' ? '[Data sources](/sources/) lists every source.'
       : `${n.guide.startsWith('/reference/') ? 'See' : `The task guide for ${mdx(label)} is`} [${mdx(pageTitle(n.guide))}](${n.guide}). [Data sources](/sources/) lists every source.`, '',

@@ -54,6 +54,10 @@ Run `make civic-reach-census` to replay a fixed cohort through the CLI and check
 
 The landing reach check uses the pinned CIViC release and enforces the historical eligible count and share. Run `make civic-reach-census CIVIC_REACH_ARGS=--pinned` to run that census on its own. The live census reports the current counts and totals and fails if an eligible count falls below the same floor. An allele ID, a named therapy or a profile ID qualifies an item for the corresponding route. Compound profiles can appear in more than one feature class, and each accepted item counts once per class.
 
+## Refresh the FDA drug safety communications list
+
+BioMCP ships a list of FDA Drug Safety Communications so a first `--source fda-dsc` search answers at once. `scripts/fda_dsc_seed.py` remakes that list with the same reader the source uses.
+
 ## Check a change
 
 `make landing-gate` is the check every landing runs. It stops at the first failed stage and prints each stage's time. It runs `make rights`, `audit` and `secrets`, which take seconds and need no build, then `pre-job` (`check_docs.py`, shell, format, lint and structure ratchets), workflow lint, then `make cases`, the whole outside-in CLI and MCP suite on a plain build without coverage instrumentation. Then `make changed-tool-proofs` runs the `tools --proofs` proofs the branch changed against its merge base with main, so a broken proof fails the gate. A change to product code (`crates/biomcp/src/`, `crates/biomcp-types/`, `crates/biomcp-query/`, `crates/biomcp-fetch/`, `crates/biomcp-adapters/`), the case runner or proof code (`crates/biomcp/tests/`, `crates/biomcp-test-support/`, the biomcp manifest or build script), the Makefile, the selector, or the workspace build selects every proof. Recorded replies and fixtures a proof reads, and the files the binary embeds, select the proofs that read them. Anything else selects none. `make proof` and `make full-suite` run the whole catalog.

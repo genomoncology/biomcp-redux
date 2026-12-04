@@ -61,7 +61,7 @@ biomcp search trial --condition melanoma
 
 Live replies can change. Check the outcome for each source in `sources` and use the commands in `next` to read another page, open a section or resolve an ambiguous identity. An empty search returns zero in `page.total` and `page.returned` and an empty `result.items` array. Use `--format md` for Markdown at the command line. MCP returns JSON.
 
-See the [command reference](docs/reference/commands.md), [worked commands](docs/recipes.md), [source and entity cautions](docs/cautions.md) and [configuration guide](docs/configuration.md).
+See the [command reference](docs/reference/commands.md), [worked commands](docs/recipes.md), [cautions that apply across sources](docs/cautions.md) and [configuration guide](docs/configuration.md).
 
 ## Connect an MCP client
 

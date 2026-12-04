@@ -9,7 +9,10 @@
       ]
     },
     "bundle": {
-      "page": "/local-data/"
+      "page": [
+        "/concepts/glossary/#bundle",
+        "/local-data/"
+      ]
     },
     "entity": {
       "page": [
@@ -32,6 +35,26 @@
         "/results/"
       ],
       "pattern": "\\bnext list\\b"
+    },
+    "store": {
+      "page": [
+        "/concepts/glossary/#store",
+        "/local-data/"
+      ],
+      "pattern": "\\bthe store\\b"
+    },
+    "pool": {
+      "page": [
+        "/concepts/glossary/#pool",
+        "/troubleshooting/"
+      ],
+      "pattern": "\\bpools?\\b"
+    },
+    "native": {
+      "page": [
+        "/concepts/glossary/#native"
+      ],
+      "pattern": "\\bnative\\b"
     }
   }
 }
