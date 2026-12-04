@@ -261,14 +261,14 @@ pub(crate) fn named_note(text: &str, genes: &[(Gene, Match)]) -> Option<String> 
         return None;
     }
     let kind = |matched: &Match| match matched.kind {
-        MatchKind::Alias => "an HGNC alias",
-        MatchKind::PreviousSymbol => "a previous HGNC symbol",
-        _ => "the HGNC symbol",
+        MatchKind::Alias => "an HGNC alias of",
+        MatchKind::PreviousSymbol => "a previous HGNC symbol of",
+        _ => "another letter case of the HGNC symbol",
     };
     match genes {
         [] => None,
         [(gene, matched)] => Some(format!(
-            "{text} is {} of {}; this answer is for {}.",
+            "{text} is {} {}; this answer is for {}.",
             kind(matched),
             gene.symbol,
             gene.symbol
