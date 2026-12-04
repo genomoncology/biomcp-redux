@@ -18,16 +18,10 @@
 /protocolSection/designModule/designInfo/primaryPurpose
 /protocolSection/eligibilityModule/stdAges
 /protocolSection/identificationModule/officialTitle
-/protocolSection/identificationModule/orgStudyIdInfo
-/protocolSection/identificationModule/orgStudyIdInfo/id
 /protocolSection/identificationModule/organization
 /protocolSection/identificationModule/organization/class
 /protocolSection/identificationModule/organization/fullName
-/protocolSection/identificationModule/secondaryIdInfos
-/protocolSection/identificationModule/secondaryIdInfos/*/domain
-/protocolSection/identificationModule/secondaryIdInfos/*/id
 /protocolSection/identificationModule/secondaryIdInfos/*/link
-/protocolSection/identificationModule/secondaryIdInfos/*/type
 /protocolSection/ipdSharingStatementModule
 /protocolSection/ipdSharingStatementModule/accessCriteria
 /protocolSection/ipdSharingStatementModule/description
