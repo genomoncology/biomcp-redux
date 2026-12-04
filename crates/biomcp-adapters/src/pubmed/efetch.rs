@@ -87,8 +87,8 @@ pub fn fetch_articles(
 }
 }
 #[derive(Deserialize)]
-struct Records {
-    articles: Vec<FetchedArticle>,
+pub(super) struct Records {
+    pub(super) articles: Vec<FetchedArticle>,
     unbound_book: bool,
 }
 #[cfg(feature = "fetch")]
@@ -105,7 +105,7 @@ impl XmlReply for Records {
 }
 /// Every journal article and bound book chapter in one EFetch set; the public conversion and the
 /// article get share it.
-fn records(xml: &str) -> Result<Records, BadReply> {
+pub(super) fn records(xml: &str) -> Result<Records, BadReply> {
     let root = Element::root(xml, "PubmedArticleSet")?;
     if root.child("ERROR")?.is_some() {
         return Err(BadReply);
@@ -126,16 +126,6 @@ fn records(xml: &str) -> Result<Records, BadReply> {
         articles,
         unbound_book,
     })
-}
-/// Turn a saved PubMed EFetch reply (`efetch.fcgi?db=pubmed&retmode=xml`) into its BioData
-/// articles and book chapters, in reply order, with no network. BioMCP's article get decodes the
-/// same set the same way.
-pub fn to_articles(reply: &[u8]) -> Result<Vec<biodata::Article>, crate::ConvertError> {
-    Ok(records(crate::convert::xml(reply)?)?
-        .articles
-        .into_iter()
-        .map(|fetched| fetched.article.record)
-        .collect())
 }
 fn article(root: Element<'_>) -> Result<FetchedArticle, BadReply> {
     let citation = root.child("MedlineCitation")?.ok_or(BadReply)?;

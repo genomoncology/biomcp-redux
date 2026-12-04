@@ -159,7 +159,8 @@ pub fn unintegrated_count(leg: &Leg<'_>, id: &UniProtIsoform) -> Result<u64, Req
             return Ok(Vec::new());
         }
         // Discard member-database rows before they reach recordings or cache.
-        let count: raw::Count = serde_json::from_slice(body).map_err(|_| biomcp_decode::BadReply)?;
+        let count: raw::Count =
+            serde_json::from_slice(body).map_err(|_| biomcp_decode::BadReply)?;
         serde_json::to_vec(&count).map_err(|_| biomcp_decode::BadReply)
     };
     match leg.call(

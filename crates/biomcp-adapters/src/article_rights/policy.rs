@@ -122,6 +122,7 @@ pub fn return_unchecked(
     }
 }
 /// Apply the same per-record rule to a checked stored item without provider access.
+#[cfg(feature = "fetch")]
 fn filter_item(row: &mut ArticleItem, unchecked: bool) {
     let license = row.sentence.as_ref().and_then(|sentence| sentence.license);
     let abstract_text = row

@@ -1,132 +1,53 @@
 //! Orphanet-to-OMIM relations as published in Orphadata product 1.
-use super::raw::{Availability, Label, Term, label, term};
+use super::product1::natives;
 use crate::mapped::Problems;
 use biodata::{Attribution, Curie, Disease, DiseaseConcept};
+#[cfg(feature = "fetch")]
 use biomcp_decode::BadReply;
 use serde::{Deserialize, Serialize};
 
+/// Orphadata's file host.
+pub(super) const BASE: &str = "https://www.orphadata.com";
 /// Product 1's path on the Orphadata host.
 const PATH: &str = "/data/xml/en_product1.xml";
 
-#[derive(Deserialize)]
-struct Jdbor {
-    #[serde(rename = "@date")]
-    date: String,
-    #[serde(rename = "@version")]
-    version: Option<String>,
-    #[serde(rename = "Availability")]
-    availability: Availability,
-    #[serde(rename = "DisorderList")]
-    disorders: Disorders,
-}
-
-#[derive(Deserialize)]
-struct Disorders {
-    #[serde(rename = "Disorder")]
-    items: Option<Vec<Disorder>>,
-}
-
-#[derive(Deserialize)]
-struct Disorder {
-    #[serde(rename = "OrphaCode")]
-    code: Option<Label>,
-    #[serde(rename = "Name")]
-    name: Option<Label>,
-    #[serde(rename = "DisorderType")]
-    disorder_type: Option<Term>,
-    #[serde(rename = "ExternalReferenceList")]
-    references: Option<References>,
-}
-
-#[derive(Deserialize)]
-struct References {
-    #[serde(rename = "ExternalReference")]
-    items: Option<Vec<Reference>>,
-}
-
-#[derive(Deserialize)]
-struct Reference {
-    #[serde(rename = "Source")]
-    source: Option<Label>,
-    #[serde(rename = "Reference")]
-    id: Option<Label>,
-    #[serde(rename = "DisorderMappingRelation")]
-    relation: Option<Term>,
+#[derive(Debug, Deserialize, Serialize)]
+pub(super) struct Native {
+    pub(super) code: Option<String>,
+    pub(super) name: Option<String>,
+    pub(super) disorder_type: Option<String>,
+    pub(super) date: String,
+    pub(super) version: Option<String>,
+    pub(super) omim: Vec<Omim>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
-struct Native {
-    code: Option<String>,
-    name: Option<String>,
-    disorder_type: Option<String>,
-    date: String,
-    version: Option<String>,
-    omim: Vec<Omim>,
-}
-
-#[derive(Debug, Deserialize, Serialize)]
-struct Omim {
-    id: Option<String>,
-    relation: Option<String>,
-}
-
-/// Product 1 disorders in file order, each with its OMIM mappings; the public conversion and the
-/// stored bundle rows share this decoding.
-fn natives(body: &[u8]) -> Result<Vec<Native>, BadReply> {
-    let text = std::str::from_utf8(body).map_err(|_| BadReply)?;
-    let document: Jdbor = quick_xml::de::from_str(text).map_err(|_| BadReply)?;
-    document.availability.check()?;
-    if document.date.trim().is_empty() {
-        return Err(BadReply);
-    }
-    let disorders = document
-        .disorders
-        .items
-        .filter(|rows| !rows.is_empty())
-        .ok_or(BadReply)?;
-    Ok(disorders
-        .into_iter()
-        .map(|disorder| {
-            let omim = disorder
-                .references
-                .into_iter()
-                .flat_map(|list| list.items.into_iter().flatten())
-                .filter_map(|row| {
-                    (label(row.source).as_deref() == Some("OMIM")).then(|| Omim {
-                        id: label(row.id),
-                        relation: term(row.relation),
-                    })
-                })
-                .collect();
-            Native {
-                code: label(disorder.code),
-                name: label(disorder.name),
-                disorder_type: term(disorder.disorder_type),
-                date: document.date.clone(),
-                version: document.version.clone(),
-                omim,
-            }
-        })
-        .collect())
+pub(super) struct Omim {
+    pub(super) id: Option<String>,
+    pub(super) relation: Option<String>,
 }
 
 /// Turn a saved Orphadata product 1 file (`/data/xml/en_product1.xml`) into the BioData disease
 /// each disorder with an ORPHA code states, in file order, with no network. BioMCP's Orphadata
 /// disease card maps each stored disorder the same way.
 pub fn to_diseases(reply: &[u8]) -> Result<Vec<Disease>, crate::ConvertError> {
-    Ok(natives(reply)?
-        .iter()
-        .filter_map(|row| {
-            let code = row.code.as_deref().filter(|code| digits(code))?;
-            let id: Curie = format!("ORPHA:{code}").parse().ok()?;
-            let mut cx = Problems {
-                source: biomcp_types::Source::Orphadata,
-                record: crate::mapped::record(&id),
-                list: Vec::new(),
-            };
-            Some(row.disease(id, &mut cx))
-        })
-        .collect())
+    let mut diseases = Vec::new();
+    for row in natives(reply)? {
+        // BioMCP finds a stored disorder only by its numeric ORPHA code.
+        let Some(code) = row.code.as_deref().filter(|code| digits(code)) else {
+            continue;
+        };
+        let id: Curie = format!("ORPHA:{code}")
+            .parse()
+            .map_err(|_| crate::ConvertError::Record)?;
+        let mut cx = Problems {
+            source: biomcp_types::Source::Orphadata,
+            record: crate::mapped::record(&id),
+            list: Vec::new(),
+        };
+        diseases.push(row.disease(id, &mut cx));
+    }
+    Ok(diseases)
 }
 
 #[cfg(feature = "fetch")]
@@ -182,7 +103,7 @@ impl Native {
             record: cx.record.clone(),
             release: cx.text("JDBOR.date", Some(&self.date)),
             version: cx.text("JDBOR.version", self.version.as_deref()),
-            url: cx.text("url", Some(&format!("{}{PATH}", super::BASE))),
+            url: cx.text("url", Some(&format!("{BASE}{PATH}"))),
             approved: None,
             published: None,
             evaluated: None,
