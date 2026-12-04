@@ -216,7 +216,7 @@ pub(crate) fn label_names<'a>(
     let stage = cx.fetch.deadline(deadline.remaining());
     let started = stage.remaining();
     let lookup = super::resolve::within(cx, deadline.remaining());
-    let found = card(&lookup, source, input, out);
+    let found = card_naming(&lookup, source, input, out, true);
     *deadline = deadline.after_stage(started.saturating_sub(stage.remaining()));
     match found {
         Found::Names {
@@ -406,6 +406,18 @@ fn chembl(cx: &Ctx<'_>, input: &Text) -> Found {
 
 /// Read one exact label record through the get drug path; label rows are products of one drug.
 fn card(cx: &Ctx<'_>, source: DrugSource, input: &Text, out: &mut Outcome) -> Found {
+    card_naming(cx, source, input, out, false)
+}
+
+/// Read one exact label record; with `salts`, a label naming a salt of the typed molecule, as
+/// METFORMIN HYDROCHLORIDE for metformin, also names it.
+fn card_naming(
+    cx: &Ctx<'_>,
+    source: DrugSource,
+    input: &Text,
+    out: &mut Outcome,
+    salts: bool,
+) -> Found {
     let Some(query) = crate::next::checked(
         DrugGet::named(input.clone(), source),
         source.source(),
@@ -432,10 +444,12 @@ fn card(cx: &Ctx<'_>, source: DrugSource, input: &Text, out: &mut Outcome) -> Fo
         return Found::Nothing;
     };
     let names = super::aliases::names(card);
-    if !names
-        .iter()
-        .any(|name| DrugNameMatch::same_identity(name.as_str(), input.as_str()))
-    {
+    if !names.iter().any(|name| {
+        DrugNameMatch::same_identity(name.as_str(), input.as_str())
+            || salts
+                && salt_base(name.as_str())
+                    .is_some_and(|base| DrugNameMatch::same_identity(base, input.as_str()))
+    }) {
         return Found::Nothing;
     }
     let preferred = names
