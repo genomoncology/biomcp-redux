@@ -1,0 +1,2247 @@
+{
+ "gene.get.braf": [
+  [
+   "get",
+   "gene",
+   "BRAF"
+  ],
+  [
+   "get",
+   "gene",
+   "braf"
+  ],
+  [
+   "get",
+   "gene",
+   "HGNC:1097"
+  ],
+  [
+   "get",
+   "gene",
+   "hgnc:1097"
+  ],
+  [
+   "get",
+   "gene",
+   "673"
+  ],
+  [
+   "get",
+   "gene",
+   "ENSG00000157764"
+  ],
+  [
+   "get",
+   "gene",
+   " BRAF "
+  ],
+  {
+   "mcp": {
+    "name": "gene",
+    "arguments": {
+     "action": "get",
+     "get": {
+      "id": "braf"
+     }
+    }
+   }
+  }
+ ],
+ "gene.get.erbb2": [
+  [
+   "get",
+   "gene",
+   "ERBB2"
+  ],
+  [
+   "get",
+   "gene",
+   "HER2"
+  ],
+  [
+   "get",
+   "gene",
+   "her2"
+  ],
+  [
+   "get",
+   "gene",
+   "HGNC:3430"
+  ],
+  [
+   "get",
+   "gene",
+   "NEU"
+  ]
+ ],
+ "gene.get.cd274": [
+  [
+   "get",
+   "gene",
+   "CD274"
+  ],
+  [
+   "get",
+   "gene",
+   "PD-L1"
+  ],
+  [
+   "get",
+   "gene",
+   "PDL1"
+  ],
+  [
+   "get",
+   "gene",
+   "B7-H1"
+  ],
+  [
+   "get",
+   "gene",
+   "pd-l1"
+  ]
+ ],
+ "gene.get.tp53": [
+  [
+   "get",
+   "gene",
+   "TP53"
+  ],
+  [
+   "get",
+   "gene",
+   "p53"
+  ],
+  [
+   "get",
+   "gene",
+   "HGNC:11998"
+  ],
+  [
+   "get",
+   "gene",
+   "7157"
+  ]
+ ],
+ "gene.get.kmt2a": [
+  [
+   "get",
+   "gene",
+   "KMT2A"
+  ],
+  [
+   "get",
+   "gene",
+   "MLL"
+  ],
+  [
+   "get",
+   "gene",
+   "HGNC:7132"
+  ]
+ ],
+ "gene.clingen.erbb2": [
+  [
+   "get",
+   "gene",
+   "ERBB2",
+   "clingen"
+  ],
+  [
+   "get",
+   "gene",
+   "HER2",
+   "clingen"
+  ],
+  [
+   "get",
+   "gene",
+   "HGNC:3430",
+   "clingen"
+  ]
+ ],
+ "gene.pathways.cd274": [
+  [
+   "get",
+   "gene",
+   "CD274",
+   "pathways"
+  ],
+  [
+   "get",
+   "gene",
+   "PD-L1",
+   "pathways"
+  ]
+ ],
+ "gene.clinvar.brca1": [
+  [
+   "get",
+   "gene",
+   "BRCA1",
+   "clinvar"
+  ],
+  [
+   "get",
+   "gene",
+   "brca1",
+   "clinvar"
+  ],
+  [
+   "get",
+   "gene",
+   "HGNC:1100",
+   "clinvar"
+  ]
+ ],
+ "gene.search.kras": [
+  [
+   "search",
+   "gene",
+   "KRAS"
+  ],
+  [
+   "search",
+   "gene",
+   "kras"
+  ],
+  [
+   "search",
+   "gene",
+   "Kras"
+  ]
+ ],
+ "gene.search.name": [
+  [
+   "search",
+   "gene",
+   "kirsten rat sarcoma"
+  ],
+  [
+   "search",
+   "gene",
+   "Kirsten Rat Sarcoma"
+  ],
+  [
+   "search",
+   "gene",
+   "kirsten  rat sarcoma"
+  ]
+ ],
+ "gene.search.her2": [
+  [
+   "search",
+   "gene",
+   "HER2"
+  ],
+  [
+   "search",
+   "gene",
+   "her2"
+  ]
+ ],
+ "gene.search.band": [
+  [
+   "search",
+   "gene",
+   "--band",
+   "9p21.3",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "gene",
+   "--band",
+   "9P21.3",
+   "--limit",
+   "5"
+  ]
+ ],
+ "variant.get.braf": [
+  [
+   "get",
+   "variant",
+   "BRAF V600E"
+  ],
+  [
+   "get",
+   "variant",
+   "braf v600e"
+  ],
+  [
+   "get",
+   "variant",
+   "BRAF p.V600E"
+  ],
+  [
+   "get",
+   "variant",
+   "BRAF p.Val600Glu"
+  ],
+  [
+   "get",
+   "variant",
+   "rs113488022"
+  ],
+  [
+   "get",
+   "variant",
+   "RS113488022"
+  ],
+  [
+   "get",
+   "variant",
+   "NM_004333.6:c.1799T>A"
+  ],
+  [
+   "get",
+   "variant",
+   "chr7:g.140453136A>T",
+   "--build",
+   "GRCh37"
+  ],
+  [
+   "get",
+   "variant",
+   "NC_000007.14:g.140753336A>T"
+  ],
+  {
+   "mcp": {
+    "name": "variant",
+    "arguments": {
+     "action": "get",
+     "get": {
+      "id": "BRAF V600E"
+     }
+    }
+   }
+  }
+ ],
+ "variant.get.egfr": [
+  [
+   "get",
+   "variant",
+   "EGFR L858R"
+  ],
+  [
+   "get",
+   "variant",
+   "EGFR p.L858R"
+  ],
+  [
+   "get",
+   "variant",
+   "EGFR p.Leu858Arg"
+  ],
+  [
+   "get",
+   "variant",
+   "rs121434568"
+  ],
+  [
+   "get",
+   "variant",
+   "egfr l858r"
+  ]
+ ],
+ "variant.get.kras": [
+  [
+   "get",
+   "variant",
+   "KRAS G12C"
+  ],
+  [
+   "get",
+   "variant",
+   "KRAS p.G12C"
+  ],
+  [
+   "get",
+   "variant",
+   "rs121913530"
+  ],
+  [
+   "get",
+   "variant",
+   "KRAS Gly12Cys"
+  ]
+ ],
+ "variant.get.her2": [
+  [
+   "get",
+   "variant",
+   "ERBB2 S310F"
+  ],
+  [
+   "get",
+   "variant",
+   "HER2 S310F"
+  ]
+ ],
+ "variant.search.braf": [
+  [
+   "search",
+   "variant",
+   "--gene",
+   "BRAF",
+   "--protein",
+   "V600E"
+  ],
+  [
+   "search",
+   "variant",
+   "--query",
+   "BRAF V600E"
+  ],
+  [
+   "search",
+   "variant",
+   "--gene",
+   "braf",
+   "--protein",
+   "V600E"
+  ],
+  [
+   "search",
+   "variant",
+   "--gene",
+   "BRAF",
+   "--protein",
+   "p.V600E"
+  ],
+  [
+   "search",
+   "variant",
+   "--gene",
+   "BRAF",
+   "--protein",
+   "Val600Glu"
+  ],
+  [
+   "search",
+   "variant",
+   "--gene",
+   "BRAF",
+   "--protein",
+   "v600e"
+  ]
+ ],
+ "variant.search.her2": [
+  [
+   "search",
+   "variant",
+   "--gene",
+   "ERBB2",
+   "--protein",
+   "S310F"
+  ],
+  [
+   "search",
+   "variant",
+   "--gene",
+   "HER2",
+   "--protein",
+   "S310F"
+  ]
+ ],
+ "variant.clinvar.braf": [
+  [
+   "get",
+   "variant",
+   "rs113488022",
+   "clinvar"
+  ],
+  [
+   "get",
+   "variant",
+   "BRAF V600E",
+   "clinvar"
+  ],
+  [
+   "variant",
+   "assertions",
+   "rs113488022"
+  ],
+  [
+   "variant",
+   "assertions",
+   "BRAF V600E"
+  ]
+ ],
+ "variant.population": [
+  [
+   "variant",
+   "population",
+   "rs113488022"
+  ],
+  [
+   "variant",
+   "population",
+   "BRAF V600E"
+  ],
+  [
+   "get",
+   "variant",
+   "rs113488022",
+   "population"
+  ]
+ ],
+ "variant.civic": [
+  [
+   "get",
+   "variant",
+   "BRAF V600E",
+   "civic",
+   "--section-limit",
+   "2"
+  ],
+  [
+   "get",
+   "variant",
+   "rs113488022",
+   "civic",
+   "--section-limit",
+   "2"
+  ]
+ ],
+ "variant.search.clinvar.gene": [
+  [
+   "search",
+   "variant",
+   "--gene",
+   "BRCA1",
+   "--source",
+   "clinvar",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "variant",
+   "--gene",
+   "brca1",
+   "--source",
+   "clinvar",
+   "--limit",
+   "3"
+  ]
+ ],
+ "disease.get.melanoma": [
+  [
+   "get",
+   "disease",
+   "MONDO:0005105"
+  ],
+  [
+   "get",
+   "disease",
+   "mondo:0005105"
+  ],
+  [
+   "get",
+   "disease",
+   "melanoma"
+  ],
+  [
+   "get",
+   "disease",
+   "Melanoma"
+  ],
+  [
+   "get",
+   "disease",
+   "MONDO_0005105"
+  ],
+  {
+   "mcp": {
+    "name": "disease",
+    "arguments": {
+     "action": "get",
+     "get": {
+      "id": "melanoma"
+     }
+    }
+   }
+  }
+ ],
+ "disease.get.nsclc": [
+  [
+   "get",
+   "disease",
+   "MONDO:0005233"
+  ],
+  [
+   "get",
+   "disease",
+   "non-small cell lung carcinoma"
+  ],
+  [
+   "get",
+   "disease",
+   "NSCLC"
+  ],
+  [
+   "get",
+   "disease",
+   "non-small cell lung cancer"
+  ]
+ ],
+ "disease.get.cml": [
+  [
+   "get",
+   "disease",
+   "MONDO:0011996"
+  ],
+  [
+   "get",
+   "disease",
+   "chronic myelogenous leukemia"
+  ],
+  [
+   "get",
+   "disease",
+   "CML"
+  ],
+  [
+   "get",
+   "disease",
+   "chronic myeloid leukemia"
+  ]
+ ],
+ "disease.get.cf": [
+  [
+   "get",
+   "disease",
+   "MONDO:0009061"
+  ],
+  [
+   "get",
+   "disease",
+   "cystic fibrosis"
+  ],
+  [
+   "get",
+   "disease",
+   "DOID:1485"
+  ],
+  [
+   "get",
+   "disease",
+   "Orphanet:586"
+  ],
+  [
+   "get",
+   "disease",
+   "OMIM:219700"
+  ],
+  [
+   "get",
+   "disease",
+   "ORPHA:586"
+  ]
+ ],
+ "disease.genes": [
+  [
+   "get",
+   "disease",
+   "MONDO:0007254",
+   "genes"
+  ],
+  [
+   "get",
+   "disease",
+   "breast cancer",
+   "genes"
+  ]
+ ],
+ "disease.search.breast": [
+  [
+   "search",
+   "disease",
+   "breast cancer",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "disease",
+   "Breast Cancer",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "disease",
+   "breast  cancer",
+   "--limit",
+   "5"
+  ]
+ ],
+ "disease.search.nsclc": [
+  [
+   "search",
+   "disease",
+   "NSCLC",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "disease",
+   "non-small cell lung cancer",
+   "--limit",
+   "5"
+  ]
+ ],
+ "disease.prevalence.cf": [
+  [
+   "get",
+   "disease",
+   "ORPHA:586",
+   "prevalence"
+  ],
+  [
+   "get",
+   "disease",
+   "MONDO:0009061",
+   "prevalence"
+  ],
+  [
+   "get",
+   "disease",
+   "cystic fibrosis",
+   "prevalence"
+  ]
+ ],
+ "disease.validity": [
+  [
+   "get",
+   "disease",
+   "MONDO:0009061",
+   "gene-validity"
+  ],
+  [
+   "get",
+   "disease",
+   "cystic fibrosis",
+   "gene-validity"
+  ]
+ ],
+ "drug.get.pembro": [
+  [
+   "get",
+   "drug",
+   "pembrolizumab"
+  ],
+  [
+   "get",
+   "drug",
+   "Keytruda"
+  ],
+  [
+   "get",
+   "drug",
+   "KEYTRUDA"
+  ],
+  [
+   "get",
+   "drug",
+   "CHEMBL3137343"
+  ],
+  [
+   "get",
+   "drug",
+   "MK-3475"
+  ],
+  {
+   "mcp": {
+    "name": "drug",
+    "arguments": {
+     "action": "get",
+     "get": {
+      "id": "Keytruda"
+     }
+    }
+   }
+  }
+ ],
+ "drug.get.imatinib": [
+  [
+   "get",
+   "drug",
+   "imatinib"
+  ],
+  [
+   "get",
+   "drug",
+   "Gleevec"
+  ],
+  [
+   "get",
+   "drug",
+   "imatinib mesylate"
+  ],
+  [
+   "get",
+   "drug",
+   "CHEMBL941"
+  ],
+  [
+   "get",
+   "drug",
+   "IMATINIB"
+  ]
+ ],
+ "drug.label.search.imatinib": [
+  [
+   "search",
+   "drug",
+   "imatinib",
+   "--source",
+   "openfda-label",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "drug",
+   "Gleevec",
+   "--source",
+   "openfda-label",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "drug",
+   "IMATINIB",
+   "--source",
+   "openfda-label",
+   "--limit",
+   "5"
+  ]
+ ],
+ "drug.drugsfda.search": [
+  [
+   "search",
+   "drug",
+   "Gleevec",
+   "--source",
+   "drugsfda",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "drug",
+   "imatinib",
+   "--source",
+   "drugsfda",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "drug",
+   "gleevec",
+   "--source",
+   "drugsfda",
+   "--limit",
+   "5"
+  ]
+ ],
+ "drug.drugsfda.get": [
+  [
+   "get",
+   "drug",
+   "NDA021588",
+   "--source",
+   "drugsfda"
+  ],
+  [
+   "get",
+   "drug",
+   "nda021588",
+   "--source",
+   "drugsfda"
+  ],
+  [
+   "get",
+   "drug",
+   "NDA 021588",
+   "--source",
+   "drugsfda"
+  ],
+  [
+   "get",
+   "drug",
+   "Gleevec",
+   "--source",
+   "drugsfda"
+  ]
+ ],
+ "drug.label.boxed.pembro": [
+  [
+   "get",
+   "drug",
+   "Keytruda",
+   "label",
+   "--label-section",
+   "boxed_warning"
+  ],
+  [
+   "get",
+   "drug",
+   "pembrolizumab",
+   "label",
+   "--label-section",
+   "boxed_warning"
+  ]
+ ],
+ "drug.label.boxed.tofa": [
+  [
+   "get",
+   "drug",
+   "Xeljanz",
+   "label",
+   "--label-section",
+   "boxed_warning",
+   "--find",
+   "MACE"
+  ],
+  [
+   "get",
+   "drug",
+   "Xeljanz",
+   "label",
+   "--label-section",
+   "boxed_warning",
+   "--find",
+   "major adverse cardiovascular events"
+  ],
+  [
+   "get",
+   "drug",
+   "tofacitinib",
+   "label",
+   "--label-section",
+   "boxed_warning",
+   "--find",
+   "MACE"
+  ]
+ ],
+ "drug.label.history.tofa": [
+  [
+   "get",
+   "drug",
+   "Xeljanz",
+   "label-history",
+   "--find",
+   "MACE",
+   "--label-section",
+   "boxed_warning",
+   "--source",
+   "drugsfda"
+  ],
+  [
+   "get",
+   "drug",
+   "Xeljanz",
+   "label-history",
+   "--find",
+   "major adverse cardiovascular events",
+   "--label-section",
+   "boxed_warning",
+   "--source",
+   "drugsfda"
+  ],
+  [
+   "get",
+   "drug",
+   "tofacitinib",
+   "label-history",
+   "--find",
+   "MACE",
+   "--label-section",
+   "boxed_warning",
+   "--source",
+   "drugsfda"
+  ]
+ ],
+ "drug.indications.imatinib": [
+  [
+   "get",
+   "drug",
+   "CHEMBL941",
+   "indications",
+   "--source",
+   "chembl",
+   "--section-limit",
+   "3"
+  ],
+  [
+   "get",
+   "drug",
+   "imatinib",
+   "indications",
+   "--source",
+   "chembl",
+   "--section-limit",
+   "3"
+  ],
+  [
+   "get",
+   "drug",
+   "Gleevec",
+   "indications",
+   "--source",
+   "chembl",
+   "--section-limit",
+   "3"
+  ]
+ ],
+ "drug.ema": [
+  [
+   "search",
+   "drug",
+   "Keytruda",
+   "--source",
+   "ema"
+  ],
+  [
+   "search",
+   "drug",
+   "pembrolizumab",
+   "--source",
+   "ema"
+  ]
+ ],
+ "drug.recall": [
+  [
+   "search",
+   "drug",
+   "metformin",
+   "--source",
+   "fda-drug-recall",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "drug",
+   "Glucophage",
+   "--source",
+   "fda-drug-recall",
+   "--limit",
+   "3"
+  ]
+ ],
+ "drug.civic": [
+  [
+   "get",
+   "drug",
+   "vemurafenib",
+   "--source",
+   "civic"
+  ],
+  [
+   "get",
+   "drug",
+   "Zelboraf",
+   "--source",
+   "civic"
+  ]
+ ],
+ "drug.opentargets": [
+  [
+   "get",
+   "drug",
+   "imatinib",
+   "--source",
+   "opentargets"
+  ],
+  [
+   "get",
+   "drug",
+   "CHEMBL941",
+   "--source",
+   "opentargets"
+  ],
+  [
+   "get",
+   "drug",
+   "Gleevec",
+   "--source",
+   "opentargets"
+  ]
+ ],
+ "drug.mesh.trastuzumab": [
+  [
+   "get",
+   "drug",
+   "trastuzumab"
+  ],
+  [
+   "get",
+   "drug",
+   "Herceptin"
+  ]
+ ],
+ "trial.get": [
+  [
+   "get",
+   "trial",
+   "NCT04303780"
+  ],
+  [
+   "get",
+   "trial",
+   "nct04303780"
+  ],
+  [
+   "get",
+   "trial",
+   " NCT04303780 "
+  ],
+  {
+   "mcp": {
+    "name": "trial",
+    "arguments": {
+     "action": "get",
+     "get": {
+      "id": "nct04303780"
+     }
+    }
+   }
+  }
+ ],
+ "trial.idsearch": [
+  [
+   "search",
+   "trial",
+   "--id",
+   "NCT04303780"
+  ],
+  [
+   "search",
+   "trial",
+   "--id",
+   "nct04303780"
+  ]
+ ],
+ "trial.cond.melanoma": [
+  [
+   "search",
+   "trial",
+   "--condition",
+   "melanoma",
+   "--count-only"
+  ],
+  [
+   "search",
+   "trial",
+   "--condition",
+   "Melanoma",
+   "--count-only"
+  ],
+  [
+   "search",
+   "trial",
+   "--condition",
+   "MELANOMA",
+   "--count-only"
+  ]
+ ],
+ "trial.cond.nsclc": [
+  [
+   "search",
+   "trial",
+   "--condition",
+   "NSCLC",
+   "--count-only"
+  ],
+  [
+   "search",
+   "trial",
+   "--condition",
+   "non-small cell lung cancer",
+   "--count-only"
+  ],
+  [
+   "search",
+   "trial",
+   "--condition-id",
+   "MONDO:0005233",
+   "--count-only"
+  ]
+ ],
+ "trial.intervention": [
+  [
+   "search",
+   "trial",
+   "--intervention",
+   "pembrolizumab",
+   "--count-only"
+  ],
+  [
+   "search",
+   "trial",
+   "--intervention",
+   "Keytruda",
+   "--count-only"
+  ],
+  [
+   "search",
+   "trial",
+   "--intervention",
+   "MK-3475",
+   "--count-only"
+  ]
+ ],
+ "trial.gene": [
+  [
+   "search",
+   "trial",
+   "--gene",
+   "ERBB2",
+   "--count-only"
+  ],
+  [
+   "search",
+   "trial",
+   "--gene",
+   "HER2",
+   "--count-only"
+  ],
+  [
+   "search",
+   "trial",
+   "--gene",
+   "HGNC:3430",
+   "--count-only"
+  ]
+ ],
+ "trial.variant": [
+  [
+   "search",
+   "trial",
+   "--gene",
+   "BRAF",
+   "--variant",
+   "V600E",
+   "--count-only"
+  ],
+  [
+   "search",
+   "trial",
+   "--gene",
+   "BRAF",
+   "--variant",
+   "p.V600E",
+   "--count-only"
+  ]
+ ],
+ "trial.country": [
+  [
+   "search",
+   "trial",
+   "--condition",
+   "melanoma",
+   "--country",
+   "United States",
+   "--count-only"
+  ],
+  [
+   "search",
+   "trial",
+   "--condition",
+   "melanoma",
+   "--country",
+   "united states",
+   "--count-only"
+  ]
+ ],
+ "trial.status": [
+  [
+   "search",
+   "trial",
+   "--condition",
+   "melanoma",
+   "--status",
+   "recruiting",
+   "--count-only"
+  ],
+  [
+   "search",
+   "trial",
+   "--condition",
+   "melanoma",
+   "--status",
+   "RECRUITING",
+   "--count-only"
+  ]
+ ],
+ "article.get.vemurafenib": [
+  [
+   "get",
+   "article",
+   "21639808"
+  ],
+  [
+   "get",
+   "article",
+   "PMID:21639808"
+  ],
+  [
+   "get",
+   "article",
+   "pmid:21639808"
+  ],
+  [
+   "get",
+   "article",
+   "PMC3549296"
+  ],
+  [
+   "get",
+   "article",
+   "pmc3549296"
+  ],
+  [
+   "get",
+   "article",
+   "10.1056/NEJMoa1103782"
+  ],
+  [
+   "get",
+   "article",
+   "10.1056/nejmoa1103782"
+  ],
+  [
+   "get",
+   "article",
+   "https://doi.org/10.1056/NEJMoa1103782"
+  ],
+  [
+   "get",
+   "article",
+   "doi:10.1056/NEJMoa1103782"
+  ],
+  {
+   "mcp": {
+    "name": "article",
+    "arguments": {
+     "action": "get",
+     "get": {
+      "id": "PMC3549296"
+     }
+    }
+   }
+  }
+ ],
+ "article.search.akt1": [
+  [
+   "search",
+   "article",
+   "AKT1 E17K",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "article",
+   "akt1 e17k",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "article",
+   "AKT1  E17K",
+   "--limit",
+   "5"
+  ]
+ ],
+ "article.search.drug": [
+  [
+   "search",
+   "article",
+   "--drug",
+   "pembrolizumab",
+   "--disease",
+   "melanoma",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "article",
+   "--drug",
+   "Keytruda",
+   "--disease",
+   "melanoma",
+   "--limit",
+   "5"
+  ]
+ ],
+ "article.search.gene": [
+  [
+   "search",
+   "article",
+   "--gene",
+   "ERBB2",
+   "--disease",
+   "breast cancer",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "article",
+   "--gene",
+   "HER2",
+   "--disease",
+   "breast cancer",
+   "--limit",
+   "5"
+  ]
+ ],
+ "article.text": [
+  [
+   "article",
+   "text",
+   "PMC3549296"
+  ],
+  [
+   "article",
+   "text",
+   "21639808"
+  ]
+ ],
+ "article.citations": [
+  [
+   "article",
+   "citations",
+   "21639808",
+   "--limit",
+   "3"
+  ],
+  [
+   "article",
+   "citations",
+   "PMID:21639808",
+   "--limit",
+   "3"
+  ]
+ ],
+ "protein.get.egfr": [
+  [
+   "get",
+   "protein",
+   "P00533"
+  ],
+  [
+   "get",
+   "protein",
+   "EGFR"
+  ],
+  [
+   "get",
+   "protein",
+   "egfr"
+  ],
+  [
+   "get",
+   "protein",
+   "p00533"
+  ],
+  [
+   "get",
+   "protein",
+   "HER1"
+  ],
+  {
+   "mcp": {
+    "name": "protein",
+    "arguments": {
+     "action": "get",
+     "get": {
+      "id": "egfr"
+     }
+    }
+   }
+  }
+ ],
+ "protein.get.erbb2": [
+  [
+   "get",
+   "protein",
+   "P04626"
+  ],
+  [
+   "get",
+   "protein",
+   "ERBB2"
+  ],
+  [
+   "get",
+   "protein",
+   "HER2"
+  ]
+ ],
+ "protein.search": [
+  [
+   "search",
+   "protein",
+   "--gene",
+   "EGFR"
+  ],
+  [
+   "search",
+   "protein",
+   "--gene",
+   "egfr"
+  ]
+ ],
+ "protein.features": [
+  [
+   "protein",
+   "features",
+   "P15056",
+   "--limit",
+   "3"
+  ],
+  [
+   "protein",
+   "features",
+   "BRAF",
+   "--limit",
+   "3"
+  ]
+ ],
+ "protein.domains": [
+  [
+   "protein",
+   "domains",
+   "P00533",
+   "--limit",
+   "3"
+  ],
+  [
+   "protein",
+   "domains",
+   "EGFR",
+   "--limit",
+   "3"
+  ]
+ ],
+ "pathway.get": [
+  [
+   "get",
+   "pathway",
+   "R-HSA-5673001"
+  ],
+  [
+   "get",
+   "pathway",
+   "r-hsa-5673001"
+  ],
+  {
+   "mcp": {
+    "name": "pathway",
+    "arguments": {
+     "action": "get",
+     "get": {
+      "id": "R-HSA-5673001"
+     }
+    }
+   }
+  }
+ ],
+ "pathway.search.text": [
+  [
+   "search",
+   "pathway",
+   "Signaling by EGFR"
+  ],
+  [
+   "search",
+   "pathway",
+   "signaling by egfr"
+  ],
+  [
+   "search",
+   "pathway",
+   "SIGNALING BY EGFR"
+  ]
+ ],
+ "pathway.search.gene": [
+  [
+   "search",
+   "pathway",
+   "--gene",
+   "EGFR"
+  ],
+  [
+   "search",
+   "pathway",
+   "--gene",
+   "P00533"
+  ],
+  [
+   "search",
+   "pathway",
+   "--gene",
+   "egfr"
+  ],
+  [
+   "search",
+   "pathway",
+   "--gene",
+   "HGNC:3236"
+  ]
+ ],
+ "pathway.wp": [
+  [
+   "get",
+   "pathway",
+   "WP4806"
+  ],
+  [
+   "get",
+   "pathway",
+   "wp4806"
+  ]
+ ],
+ "phenotype.get": [
+  [
+   "get",
+   "phenotype",
+   "HP:0001250"
+  ],
+  [
+   "get",
+   "phenotype",
+   "hp:0001250"
+  ],
+  [
+   "get",
+   "phenotype",
+   "HP_0001250"
+  ],
+  {
+   "mcp": {
+    "name": "phenotype",
+    "arguments": {
+     "action": "get",
+     "get": {
+      "id": "HP:0001250"
+     }
+    }
+   }
+  }
+ ],
+ "phenotype.search": [
+  [
+   "search",
+   "phenotype",
+   "seizure"
+  ],
+  [
+   "search",
+   "phenotype",
+   "Seizure"
+  ],
+  [
+   "search",
+   "phenotype",
+   "SEIZURE"
+  ]
+ ],
+ "phenotype.rank.order": [
+  [
+   "search",
+   "phenotype",
+   "HP:0001250,HP:0001263"
+  ],
+  [
+   "search",
+   "phenotype",
+   "HP:0001263,HP:0001250"
+  ],
+  [
+   "search",
+   "phenotype",
+   "HP:0001250, HP:0001263"
+  ]
+ ],
+ "phenotype.disease.hpo": [
+  [
+   "search",
+   "disease",
+   "--source",
+   "hpo",
+   "--phenotype",
+   "HP:0001250",
+   "--phenotype",
+   "HP:0001263",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "disease",
+   "--source",
+   "hpo",
+   "--phenotype",
+   "HP:0001263",
+   "--phenotype",
+   "HP:0001250",
+   "--limit",
+   "5"
+  ]
+ ],
+ "ae.faers.pembro": [
+  [
+   "search",
+   "adverse-event",
+   "pembrolizumab",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "adverse-event",
+   "Keytruda",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "adverse-event",
+   "PEMBROLIZUMAB",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "adverse-event",
+   "--drug",
+   "pembrolizumab",
+   "--limit",
+   "3"
+  ]
+ ],
+ "ae.faers.agg": [
+  [
+   "search",
+   "adverse-event",
+   "imatinib",
+   "--aggregate",
+   "reactions",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "adverse-event",
+   "Gleevec",
+   "--aggregate",
+   "reactions",
+   "--limit",
+   "5"
+  ]
+ ],
+ "ae.faers.exact": [
+  [
+   "search",
+   "adverse-event",
+   "imatinib",
+   "--exact-term",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "adverse-event",
+   "Imatinib",
+   "--exact-term",
+   "--limit",
+   "3"
+  ]
+ ],
+ "ae.vaers": [
+  [
+   "search",
+   "adverse-event",
+   "COVID19",
+   "--source",
+   "vaers"
+  ],
+  [
+   "search",
+   "adverse-event",
+   "COVID-19 vaccine",
+   "--source",
+   "vaers"
+  ],
+  [
+   "search",
+   "adverse-event",
+   "covid19",
+   "--source",
+   "vaers"
+  ],
+  [
+   "search",
+   "adverse-event",
+   "COVID-19",
+   "--source",
+   "vaers"
+  ]
+ ],
+ "ae.maude": [
+  [
+   "search",
+   "adverse-event",
+   "insulin pump",
+   "--source",
+   "maude",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "adverse-event",
+   "Insulin Pump",
+   "--source",
+   "maude",
+   "--limit",
+   "3"
+  ]
+ ],
+ "diag.pma": [
+  [
+   "get",
+   "diagnostic",
+   "P200010",
+   "--source",
+   "fda-pma"
+  ],
+  [
+   "get",
+   "diagnostic",
+   "p200010",
+   "--source",
+   "fda-pma"
+  ],
+  [
+   "get",
+   "diagnostic",
+   "P200010"
+  ]
+ ],
+ "diag.cdx.biomarker": [
+  [
+   "search",
+   "diagnostic",
+   "--source",
+   "fda-cdx",
+   "--biomarker",
+   "EGFR",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "diagnostic",
+   "--source",
+   "fda-cdx",
+   "--biomarker",
+   "egfr",
+   "--limit",
+   "5"
+  ]
+ ],
+ "diag.gtr.gene": [
+  [
+   "search",
+   "diagnostic",
+   "--source",
+   "gtr",
+   "--gene",
+   "BRCA1",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "diagnostic",
+   "--source",
+   "gtr",
+   "--gene-id",
+   "672",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "diagnostic",
+   "--source",
+   "gtr",
+   "--gene",
+   "brca1",
+   "--limit",
+   "3"
+  ]
+ ],
+ "diag.510k": [
+  [
+   "get",
+   "diagnostic",
+   "K201090",
+   "--source",
+   "fda-510k"
+  ],
+  [
+   "get",
+   "diagnostic",
+   "k201090",
+   "--source",
+   "fda-510k"
+  ],
+  [
+   "get",
+   "diagnostic",
+   "K201090"
+  ]
+ ],
+ "cell.get": [
+  [
+   "get",
+   "cell-line",
+   "CVCL_0004"
+  ],
+  [
+   "get",
+   "cell-line",
+   "cvcl_0004"
+  ],
+  [
+   "get",
+   "cell-line",
+   "CVCL:0004"
+  ],
+  {
+   "mcp": {
+    "name": "cell_line",
+    "arguments": {
+     "action": "get",
+     "get": {
+      "id": "CVCL_0004"
+     }
+    }
+   }
+  }
+ ],
+ "cell.search.molm13": [
+  [
+   "search",
+   "cell-line",
+   "MOLM13"
+  ],
+  [
+   "search",
+   "cell-line",
+   "MOLM-13"
+  ],
+  [
+   "search",
+   "cell-line",
+   "molm-13"
+  ],
+  [
+   "search",
+   "cell-line",
+   "CVCL_2119"
+  ]
+ ],
+ "cell.search.mutation": [
+  [
+   "search",
+   "cell-line",
+   "--gene",
+   "KRAS",
+   "--protein",
+   "G12D",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "cell-line",
+   "--gene",
+   "KRAS",
+   "--mutation",
+   "p.Gly12Asp",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "cell-line",
+   "--gene",
+   "KRAS",
+   "--protein",
+   "p.G12D",
+   "--limit",
+   "5"
+  ]
+ ],
+ "cell.search.disease": [
+  [
+   "search",
+   "cell-line",
+   "--disease",
+   "Melanoma",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "cell-line",
+   "--disease",
+   "C3224",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "cell-line",
+   "--disease",
+   "melanoma",
+   "--limit",
+   "3"
+  ]
+ ],
+ "cell.search.species": [
+  [
+   "search",
+   "cell-line",
+   "HeLa",
+   "--species",
+   "9606",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "cell-line",
+   "HeLa",
+   "--species",
+   "Homo sapiens",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "cell-line",
+   "hela",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "cell-line",
+   "HeLa",
+   "--limit",
+   "3"
+  ]
+ ],
+ "study.get": [
+  [
+   "get",
+   "study",
+   "skcm_tcga_pan_can_atlas_2018"
+  ],
+  [
+   "get",
+   "study",
+   "SKCM_TCGA_PAN_CAN_ATLAS_2018"
+  ],
+  {
+   "mcp": {
+    "name": "study",
+    "arguments": {
+     "action": "get",
+     "get": {
+      "id": "skcm_tcga_pan_can_atlas_2018"
+     }
+    }
+   }
+  }
+ ],
+ "study.mutations": [
+  [
+   "get",
+   "study",
+   "skcm_tcga_pan_can_atlas_2018",
+   "mutations",
+   "--gene",
+   "BRAF",
+   "--section-limit",
+   "2"
+  ],
+  [
+   "get",
+   "study",
+   "skcm_tcga_pan_can_atlas_2018",
+   "mutations",
+   "--gene",
+   "673",
+   "--section-limit",
+   "2"
+  ],
+  [
+   "get",
+   "study",
+   "skcm_tcga_pan_can_atlas_2018",
+   "mutations",
+   "--gene",
+   "braf",
+   "--section-limit",
+   "2"
+  ]
+ ],
+ "study.search": [
+  [
+   "search",
+   "study",
+   "melanoma",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "study",
+   "Melanoma",
+   "--limit",
+   "5"
+  ]
+ ],
+ "study.recurrence": [
+  [
+   "variant",
+   "recurrence",
+   "BRAF V600E",
+   "--limit",
+   "3"
+  ],
+  [
+   "variant",
+   "recurrence",
+   "rs113488022",
+   "--limit",
+   "3"
+  ]
+ ],
+ "gwas.variant": [
+  [
+   "search",
+   "gwas",
+   "--variant",
+   "rs2981582",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "gwas",
+   "--variant",
+   "RS2981582",
+   "--limit",
+   "3"
+  ]
+ ],
+ "pgx.gene": [
+  [
+   "search",
+   "pgx",
+   "--gene",
+   "DPYD",
+   "--source",
+   "cpic"
+  ],
+  [
+   "search",
+   "pgx",
+   "--gene",
+   "dpyd",
+   "--source",
+   "cpic"
+  ]
+ ],
+ "pgx.drug": [
+  [
+   "search",
+   "pgx",
+   "--drug",
+   "fluorouracil",
+   "--source",
+   "cpic"
+  ],
+  [
+   "search",
+   "pgx",
+   "--drug",
+   "5-FU",
+   "--source",
+   "cpic"
+  ],
+  [
+   "search",
+   "pgx",
+   "--drug",
+   "Adrucil",
+   "--source",
+   "cpic"
+  ]
+ ],
+ "research.search": [
+  {
+   "mcp": {
+    "name": "search",
+    "arguments": {
+     "query": "BRAF V600E"
+    }
+   }
+  },
+  {
+   "mcp": {
+    "name": "search",
+    "arguments": {
+     "query": "braf v600e"
+    }
+   }
+  }
+ ],
+ "research.fetch": [
+  {
+   "mcp": {
+    "name": "fetch",
+    "arguments": {
+     "id": "gene:BRAF"
+    }
+   }
+  },
+  {
+   "mcp": {
+    "name": "fetch",
+    "arguments": {
+     "id": "gene:braf"
+    }
+   }
+  }
+ ]
+}
