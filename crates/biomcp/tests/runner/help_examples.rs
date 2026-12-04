@@ -24,7 +24,10 @@ fn check() -> Result<(), String> {
     for (file, index) in paths {
         let path = launch::fixtures().join("cases").join(file);
         let case = case_data::read_case(&path)?;
-        let args = case.steps[index]
+        let args = case
+            .steps
+            .get(index)
+            .ok_or("example step index is out of range")?
             .run
             .clone()
             .ok_or("example has no CLI call")?;
@@ -33,7 +36,9 @@ fn check() -> Result<(), String> {
     let mut examples = arguments(&catalog)?;
     let env = launch::Environment::new().map_err(|error| error.to_string())?;
     let saved = run(&env, &["help".into(), "saved".into()])?;
-    examples.extend(arguments(&saved["result"])?);
+    examples.extend(arguments(
+        saved.get("result").ok_or("saved help has no result")?,
+    )?);
     if examples.is_empty() {
         return Err("the help catalog contains no runnable examples".into());
     }
@@ -45,7 +50,7 @@ fn check() -> Result<(), String> {
             None => direct(&example),
         };
         match result {
-            Ok(reply) if reply["status"] != "absent" => {}
+            Ok(reply) if reply.get("status").and_then(Value::as_str) != Some("absent") => {}
             Ok(_) => failures.push(format!("biomcp {} returned absent", example.join(" "))),
             Err(error) => failures.push(format!("biomcp {}: {error}", example.join(" "))),
         }
@@ -59,8 +64,12 @@ fn check() -> Result<(), String> {
 
 fn arguments(help: &Value) -> Result<BTreeSet<Vec<String>>, String> {
     let mut examples = BTreeSet::new();
-    for command in help["commands"].as_array().ok_or("missing help commands")? {
-        if let Some(calls) = command["examples"].as_array() {
+    let commands = help
+        .get("commands")
+        .and_then(Value::as_array)
+        .ok_or("missing help commands")?;
+    for command in commands {
+        if let Some(calls) = command.get("examples").and_then(Value::as_array) {
             for call in calls {
                 examples.insert(serde_json::from_value(call.clone()).map_err(|e| e.to_string())?);
             }
@@ -75,7 +84,11 @@ fn replay(
     registry: &schema::Registry,
 ) -> Result<Value, String> {
     let mut case = case_data::read_case(path)?;
-    if case.steps[step].exit != 0 {
+    let example = case
+        .steps
+        .get(step)
+        .ok_or("example step index is out of range")?;
+    if example.exit != 0 {
         return Err("its replay expects a nonzero exit".into());
     }
     case.steps.truncate(step + 1);
