@@ -1,6 +1,6 @@
 # 1403 — label-history-find-agrees-across-phrasings
 
-Status: OPEN.
+Status: COMPLETE. Landed in batch 8107ccc3e; gate j54868 passed (handoff, schema-release, no-default-features)
 
 Milestone: 10
 
