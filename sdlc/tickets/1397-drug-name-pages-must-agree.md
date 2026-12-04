@@ -1,6 +1,6 @@
 # 1397 — drug-name-pages-must-agree
 
-Status: OPEN.
+Status: COMPLETE. Landed in the BioData core batch after j54513 passed.
 Landed: 7fc70bdda2defd6a799920bbd334d7a5ea35dc8e
 
 Milestone: 10
