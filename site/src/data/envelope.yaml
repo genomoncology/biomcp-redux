@@ -11,7 +11,7 @@ state:
   ok: The source answered.
   stale: The source answered from an older local copy.
   syncing: The source reads a local copy that is still downloading. The reply's `next` list names the `sync` command.
-  failed: BioMCP asked the source and it did not answer. The `reason` says why.
+  failed: The source gave no answer, either because it failed when asked or because BioMCP could not ask it, as with `--offline`. The `reason` says why.
   skipped: BioMCP did not ask the source, because of your settings or a missing key. The `reason` says why.
 kind:
   restart: Runs the query again to make a new pool or snapshot, for example after one expired.
@@ -23,4 +23,4 @@ kind:
   pivot: Follows an exact link to a record of another kind, such as from a variant to its gene.
   sync: Downloads a missing or stale local copy of a source.
   key: Explains how to set a source key.
-  configure: Explains a network setting that needs attention, such as the proxy.
+  configure: Points at a setting or help page to fix the request, such as the proxy setting or the help for a command whose arguments were wrong.

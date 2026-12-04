@@ -362,7 +362,7 @@ function describeType(name, def, ctx, id, params = new Map()) {
         const disc = Object.entries(v.properties).find(([, x]) => x.const !== undefined);
         const rest = Object.entries(v.properties).filter(([k]) => k !== disc?.[0]);
         const head = disc ? `${code(disc[0])} is ${code(JSON.stringify(disc[1].const))}` : 'An object';
-        const fields = rest.map(([k, x]) => `${code(k)} (${typeMd(x, ctx, id, params)})`);
+        const fields = rest.map(([k, x]) => `${code(k)} (${typeMd(x, ctx, id, params)}${(v.required ?? []).includes(k) ? '' : ', optional'})`);
         out.push(`- ${head}: ${cell(plainDesc(v.description)) || 'no description.'}${fields.length ? ` Fields: ${fields.join(', ')}.` : ''}`);
       } else out.push(`- ${typeMd(v, ctx, id, params)}${v.description ? `: ${cell(plainDesc(v.description))}` : ''}`);
     }
@@ -449,6 +449,8 @@ const noCommand = {
 };
 
 // ---------- one page per command ----------
+// A group such as `biomcp protein` needs one of its commands and replies with none of its own.
+const isGroup = (c) => /<COMMAND>/.test(grammarUsage('biomcp ' + name(c)) ?? '');
 const usage = (c) => {
   // The parser's own usage line is the truth: it names every required option and positional,
   // and grammar::reference::every_usage_line_parses runs each one through the parser.
@@ -536,7 +538,7 @@ for (const c of [...help, ...topics]) {
       `| Set it with | ${code(command)}${note ? ` (${esc(note)})` : ''} |`, `| Source it unlocks | [${keyInfo.source}](${srcRoute(keyInfo.source)}) |`, `| Field in config.json | ${code(keyInfo.config)} |`, `| Environment variable | ${code(keyInfo.environment)} |`, '',
       `[Keys and configuration](/getting-started/api-keys/) shows how to set it.`, '');
   }
-  if (replies.length) {
+  if (replies.length && !isGroup(c)) {
     lines.push('## Reply', '', `The reply is one JSON object. ${replies.length > 1 ? 'Its schema is one of' : 'Its schema is'} ${replies.map((id) => `[${code(id)}](${schemaRoute(id)})`).join(', ')}, whose page lists its fields.`, '');
   }
   const e = ENTITY_OF(c);
@@ -571,7 +573,7 @@ for (const c of [...help, ...topics]) {
 // ---------- reply schemas ----------
 {
   const all = [...help, ...topics];
-  const returnedBy = (id) => all.filter((c) => (schemaOf.get(name(c)) ?? []).includes(id));
+  const returnedBy = (id) => all.filter((c) => !isGroup(c) && (schemaOf.get(name(c)) ?? []).includes(id));
   const commandOf = (args) => all.filter((c) => c.command.every((w, i) => args[i] === w)).sort((a, b) => b.command.length - a.command.length)[0];
   // The command a call runs, with its section word when it reads one section of a get.
   const callCommand = (args) => {
@@ -619,7 +621,7 @@ for (const c of [...help, ...topics]) {
       lines.push('## Example reply', '', `${code(['biomcp', ...ex.args.map(quote)].join(' '))} returned this on ${ex.ran}. Lists show their first items; a line with … counts the rest, and text ending in … is cut.`, '', '```json', sketch(reply), '```', '');
       if (ex.reply.status === 'failed') lines.push(`The source did not answer that run, so ${code('status')} is ${code('failed')} and ${code('result')} is missing. A reply that succeeds fills ${code('result')} with the fields below.`, '');
     }
-    lines.push('## Fields', '', 'A field marked Optional can be missing from a reply. Every other field is always there.', '');
+    lines.push('## Fields', '', 'A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.', '');
     const say = (field, n) => {
       if (!n) return null;
       const t = typeHome.of.get(`${id}\u0000${n}`);
