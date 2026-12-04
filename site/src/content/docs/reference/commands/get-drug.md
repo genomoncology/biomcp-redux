@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get drug
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
@@ -79,6 +79,10 @@ biomcp get drug EMEA/H/C/000406 regulatory --source ema
 
 ```sh
 biomcp get drug dolutegravir markets
+```
+
+```sh
+biomcp get drug BLA761445 approvals --source drugsfda
 ```
 
 ```sh
