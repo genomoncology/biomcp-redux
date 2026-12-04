@@ -11,7 +11,16 @@ pub use positions::{Extras, Positions};
 pub fn to_reports(reply: &[u8]) -> Result<Vec<biodata::FaersReport>, crate::ConvertError> {
     Ok(crate::openfda::rows::<detail_raw::Report>(reply)?
         .into_iter()
-        .map(|row| detail_map::report(row).value.data)
+        .map(|row| {
+            // Row positions and extras are BioMCP reply facts beside the record.
+            let positions::Report {
+                data,
+                positions,
+                extras,
+            } = detail_map::report(row).value;
+            let _ = (positions, extras);
+            data
+        })
         .collect())
 }
 

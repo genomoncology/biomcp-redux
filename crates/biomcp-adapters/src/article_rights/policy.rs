@@ -2,12 +2,17 @@
 #[cfg(feature = "fetch")]
 use super::{Licenses, licenses, semantic};
 use biodata::Pmid;
+#[cfg(feature = "fetch")]
 use biomcp_decode::BadReply;
 #[cfg(feature = "fetch")]
 use biomcp_fetch::Leg;
-use biomcp_types::{ArticleItem, Use};
+use biomcp_types::ArticleItem;
+#[cfg(feature = "fetch")]
+use biomcp_types::Use;
+#[cfg(feature = "fetch")]
 use serde_json::Value;
 
+#[cfg(feature = "fetch")]
 /// A settled refusal kept in LitSense's cached rows.
 const WITHHELD: &str = "biomcp_text_withheld";
 
@@ -153,6 +158,7 @@ fn filter_item(row: &mut ArticleItem, unchecked: bool) {
     }
 }
 
+#[cfg(feature = "fetch")]
 pub(crate) fn withheld_item(row: &ArticleItem) -> biomcp_types::WithheldArticleText {
     use biomcp_types::ArticleKey;
     if let Some(id) = row.pmid {
@@ -208,6 +214,7 @@ pub fn text_withheld(input: &biomcp_types::ArticleInput) -> biomcp_types::Withhe
         url: read_url(&url),
     }
 }
+#[cfg(feature = "fetch")]
 pub(super) fn pmid(value: &Value) -> Option<Pmid> {
     parse_pmid(
         &value
@@ -234,6 +241,7 @@ pub(crate) fn permitted(license: Option<biodata::License>, abstract_text: bool) 
         license.is_some_and(crate::pmc_oa::commercial)
     }
 }
+#[cfg(feature = "fetch")]
 pub(super) fn is_abstract(section: &str) -> bool {
     matches!(
         section.trim().to_ascii_lowercase().as_str(),

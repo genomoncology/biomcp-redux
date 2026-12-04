@@ -1,5 +1,6 @@
 //! Shared facts for actually declined native records.
 use super::{Field, Problems};
+#[cfg(feature = "fetch")]
 use biomcp_types::{Problem, ProblemCode};
 
 /// Whether a mapper refused a record, independent of field diagnostics.

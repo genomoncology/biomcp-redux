@@ -1,11 +1,13 @@
 //! Record-owned permissions shared by article adapters and retained replies.
 mod policy;
 pub(crate) mod pubmed;
+#[cfg(feature = "fetch")]
+pub(crate) use policy::withheld_item;
 pub use policy::{
     item_unchecked, return_unchecked, take_unchecked, text_unchecked, text_withheld,
     unchecked_notice,
 };
-pub(crate) use policy::{parse_pmid, unchecked, withheld, withheld_item};
+pub(crate) use policy::{parse_pmid, unchecked, withheld};
 #[cfg(feature = "fetch")]
 mod abstracts;
 #[cfg(feature = "fetch")]

@@ -4,6 +4,7 @@ mod dates;
 mod eligibility;
 mod identity;
 mod posted;
+#[cfg(feature = "fetch")]
 pub(in crate::ctgov) use posted::why_stopped;
 mod projection;
 mod publications;
