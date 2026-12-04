@@ -30,7 +30,7 @@ pub static SPEC: SourceSpec = SourceSpec {
     destinations: biomcp_fetch::Destinations::Primary,
     user_agent: None,
     source: Source::Orphadata,
-    base: "https://www.orphadata.com",
+    base: super::BASE,
     terms: TERMS,
     quota: &crate::quotas::ORPHADATA,
     key: KeyUse::None,

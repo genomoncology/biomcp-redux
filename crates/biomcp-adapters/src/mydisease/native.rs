@@ -14,8 +14,6 @@ pub struct Record {
     pub version: Option<u64>,
     /// Present, admitted components; no component is fetched separately.
     pub components: Box<[Component]>,
-    /// Original transport retrieval time for this record.
-    pub metadata: biomcp_fetch::ReplyMetadata,
 }
 /// A single component with its own native identity and complete annotation.
 #[derive(Debug)]

@@ -1,38 +1,12 @@
 //! Orphanet-to-OMIM relations as published in Orphadata product 1.
 use super::raw::{Availability, Label, Term, label, term};
-use crate::mapped::{Mapped, Problems};
-use biodata::{Attribution, Curie, DiseaseEndpoint, DiseaseRelation};
-use biodata::{Disease, DiseaseConcept};
-use biomcp_fetch::{
-    BadReply, Bundle, DocumentMedia, Fetch, Find, Freshness, KeyKind, Keys, Leg, RequestError, Row,
-    RowFormat, encode_bundle_row,
-};
-use biomcp_types::{DiseaseCard, DiseaseSection};
+use crate::mapped::Problems;
+use biodata::{Attribution, Curie, Disease, DiseaseConcept};
+use biomcp_decode::BadReply;
 use serde::{Deserialize, Serialize};
 
-pub(super) const NAME: &str = "orphadata-xrefs";
-const FILE: Bundle<Native> = Bundle {
-    spec: &super::SPEC,
-    name: NAME,
-    path: "/data/xml/en_product1.xml",
-    fresh: Freshness::Days(30),
-    row: std::marker::PhantomData,
-    format: RowFormat::Document {
-        media: DocumentMedia::Xml,
-    },
-};
-
-pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&FILE];
-
-pub(super) fn sync(fetch: &Fetch) -> Result<Mapped<biomcp_types::SyncResult>, RequestError> {
-    fetch
-        .sync(&FILE)
-        .map(|info| crate::mapped::bundle_sync(FILE.spec.source, info))
-}
-
-pub(super) fn state(leg: &Leg<'_>) -> Result<biomcp_types::LocalBundleState, RequestError> {
-    leg.stored_bundle_state(&FILE)
-}
+/// Product 1's path on the Orphadata host.
+const PATH: &str = "/data/xml/en_product1.xml";
 
 #[derive(Deserialize)]
 struct Jdbor {
@@ -96,45 +70,71 @@ struct Omim {
     relation: Option<String>,
 }
 
+/// Product 1 disorders in file order, each with its OMIM mappings; the public conversion and the
+/// stored bundle rows share this decoding.
+fn natives(body: &[u8]) -> Result<Vec<Native>, BadReply> {
+    let text = std::str::from_utf8(body).map_err(|_| BadReply)?;
+    let document: Jdbor = quick_xml::de::from_str(text).map_err(|_| BadReply)?;
+    document.availability.check()?;
+    if document.date.trim().is_empty() {
+        return Err(BadReply);
+    }
+    let disorders = document
+        .disorders
+        .items
+        .filter(|rows| !rows.is_empty())
+        .ok_or(BadReply)?;
+    Ok(disorders
+        .into_iter()
+        .map(|disorder| {
+            let omim = disorder
+                .references
+                .into_iter()
+                .flat_map(|list| list.items.into_iter().flatten())
+                .filter_map(|row| {
+                    (label(row.source).as_deref() == Some("OMIM")).then(|| Omim {
+                        id: label(row.id),
+                        relation: term(row.relation),
+                    })
+                })
+                .collect();
+            Native {
+                code: label(disorder.code),
+                name: label(disorder.name),
+                disorder_type: term(disorder.disorder_type),
+                date: document.date.clone(),
+                version: document.version.clone(),
+                omim,
+            }
+        })
+        .collect())
+}
+
+/// Turn a saved Orphadata product 1 file (`/data/xml/en_product1.xml`) into the BioData disease
+/// each disorder with an ORPHA code states, in file order, with no network. BioMCP's Orphadata
+/// disease card maps each stored disorder the same way.
+pub fn to_diseases(reply: &[u8]) -> Result<Vec<Disease>, crate::ConvertError> {
+    Ok(natives(reply)?
+        .iter()
+        .filter_map(|row| {
+            let code = row.code.as_deref().filter(|code| digits(code))?;
+            let id: Curie = format!("ORPHA:{code}").parse().ok()?;
+            let mut cx = Problems {
+                source: biomcp_types::Source::Orphadata,
+                record: crate::mapped::record(&id),
+                list: Vec::new(),
+            };
+            Some(row.disease(id, &mut cx))
+        })
+        .collect())
+}
+
+#[cfg(feature = "fetch")]
 impl Row for Native {
     const REQUIRE_ACCEPTED_ROWS: bool = true;
 
     fn decode_document(body: &[u8]) -> Result<Vec<String>, BadReply> {
-        let text = std::str::from_utf8(body).map_err(|_| BadReply)?;
-        let document: Jdbor = quick_xml::de::from_str(text).map_err(|_| BadReply)?;
-        document.availability.check()?;
-        if document.date.trim().is_empty() {
-            return Err(BadReply);
-        }
-        let disorders = document
-            .disorders
-            .items
-            .filter(|rows| !rows.is_empty())
-            .ok_or(BadReply)?;
-        disorders
-            .into_iter()
-            .map(|disorder| {
-                let omim = disorder
-                    .references
-                    .into_iter()
-                    .flat_map(|list| list.items.into_iter().flatten())
-                    .filter_map(|row| {
-                        (label(row.source).as_deref() == Some("OMIM")).then(|| Omim {
-                            id: label(row.id),
-                            relation: term(row.relation),
-                        })
-                    })
-                    .collect();
-                encode_bundle_row(&Self {
-                    code: label(disorder.code),
-                    name: label(disorder.name),
-                    disorder_type: term(disorder.disorder_type),
-                    date: document.date.clone(),
-                    version: document.version.clone(),
-                    omim,
-                })
-            })
-            .collect()
+        natives(body)?.iter().map(encode_bundle_row).collect()
     }
 
     fn keys(&self) -> Keys {
@@ -160,6 +160,70 @@ fn digits(value: &str) -> bool {
     !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit())
 }
 
+impl Native {
+    /// The disease this disorder states; the public conversion and the card share it.
+    fn disease(&self, id: Curie, cx: &mut Problems) -> Disease {
+        Disease {
+            disorder_type: cx.text("DisorderType", self.disorder_type.as_deref()),
+            concept: DiseaseConcept {
+                id: Some(id),
+                label: cx.text("Name", self.name.as_deref()),
+            },
+            definition: None,
+            obsolete: None,
+            consider: None,
+            replaced_by: None,
+            attribution: self.attribution(cx),
+        }
+    }
+    fn attribution(&self, cx: &mut Problems) -> Attribution {
+        Attribution {
+            source: biomcp_types::Source::Orphadata.text(),
+            record: cx.record.clone(),
+            release: cx.text("JDBOR.date", Some(&self.date)),
+            version: cx.text("JDBOR.version", self.version.as_deref()),
+            url: cx.text("url", Some(&format!("{}{PATH}", super::BASE))),
+            approved: None,
+            published: None,
+            evaluated: None,
+            submitter: None,
+        }
+    }
+}
+
+fetch! {
+use crate::mapped::Mapped;
+use biodata::{DiseaseEndpoint, DiseaseRelation};
+use biomcp_fetch::{
+    Bundle, DocumentMedia, Fetch, Find, Freshness, KeyKind, Keys, Leg, RequestError, Row,
+    RowFormat, encode_bundle_row,
+};
+use biomcp_types::{DiseaseCard, DiseaseSection};
+
+pub(super) const NAME: &str = "orphadata-xrefs";
+const FILE: Bundle<Native> = Bundle {
+    spec: &super::SPEC,
+    name: NAME,
+    path: PATH,
+    fresh: Freshness::Days(30),
+    row: std::marker::PhantomData,
+    format: RowFormat::Document {
+        media: DocumentMedia::Xml,
+    },
+};
+
+pub(crate) const SCHEDULED: &[&dyn biomcp_fetch::ScheduledBundle] = &[&FILE];
+
+pub(super) fn sync(fetch: &Fetch) -> Result<Mapped<biomcp_types::SyncResult>, RequestError> {
+    fetch
+        .sync(&FILE)
+        .map(|info| crate::mapped::bundle_sync(FILE.spec.source, info))
+}
+
+pub(super) fn state(leg: &Leg<'_>) -> Result<biomcp_types::LocalBundleState, RequestError> {
+    leg.stored_bundle_state(&FILE)
+}
+
 fn disorder_rows(
     leg: &Leg<'_>,
     id: &Curie,
@@ -170,22 +234,6 @@ fn disorder_rows(
         .map_err(|_| biomcp_fetch::InputError::Serialization)?;
     let (rows, info) = leg.stored_rows(&FILE, Find::Exact(KeyKind::Id, code))?;
     Ok((canonical, rows, info))
-}
-
-impl Native {
-    fn attribution(&self, cx: &mut Problems) -> Attribution {
-        Attribution {
-            source: FILE.spec.source.text(),
-            record: cx.record.clone(),
-            release: cx.text("JDBOR.date", Some(&self.date)),
-            version: cx.text("JDBOR.version", self.version.as_deref()),
-            url: cx.text("url", Some(&format!("{}{}", FILE.spec.base, FILE.path))),
-            approved: None,
-            published: None,
-            evaluated: None,
-            submitter: None,
-        }
-    }
 }
 
 /// Read the disorder identity and classification from the product 1 catalog.
@@ -200,18 +248,7 @@ pub fn card(leg: &Leg<'_>, id: &Curie) -> Result<Mapped<Option<DiseaseCard>>, Re
         requested_id: id.clone(),
         returned_id: returned_id.clone(),
         alias: None,
-        disease: Disease {
-            disorder_type: cx.text("DisorderType", row.disorder_type.as_deref()),
-            concept: DiseaseConcept {
-                id: Some(returned_id),
-                label: cx.text("Name", row.name.as_deref()),
-            },
-            definition: None,
-            obsolete: None,
-            consider: None,
-            replaced_by: None,
-            attribution: row.attribution(&mut cx),
-        },
+        disease: row.disease(returned_id.clone(), &mut cx),
         sections: Box::new([DiseaseSection::Prevalence]),
         components: Box::default(),
     });
@@ -278,4 +315,5 @@ fn relation(
         attribution: attribution.clone(),
         description: mapping.relation.map(Into::into),
     })
+}
 }

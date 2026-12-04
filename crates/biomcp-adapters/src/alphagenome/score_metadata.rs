@@ -3,7 +3,7 @@
 //! <https://raw.githubusercontent.com/google-deepmind/alphagenome/55943112b83439e0c2512110f1ae607d4b5b492a/src/alphagenome/models/v1/variant_scoring_utils.py>
 use super::proto;
 use crate::mapped::Problems;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::{
     AlphaGenomeBiosample, AlphaGenomeGene, AlphaGenomeOntology, AlphaGenomeTrack,
     AlphaGenomeVariant,

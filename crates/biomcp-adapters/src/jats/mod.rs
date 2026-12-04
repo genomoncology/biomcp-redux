@@ -12,13 +12,15 @@ pub use body::BodyRow;
 pub use references::{Paragraph, Reference};
 mod markdown;
 /// Preserve JATS inline markup in a checked Markdown value.
-pub fn markdown(xml: &str) -> Result<biodata::Markdown, biomcp_fetch::BadReply> {
+pub fn markdown(xml: &str) -> Result<biodata::Markdown, biomcp_decode::BadReply> {
     markdown::checked(xml)
 }
 use crate::xml_element::Element;
 use biodata::{Pmcid, Text};
 
-use biomcp_fetch::{BadReply, Reply, xml::XmlReply};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
+use biomcp_fetch::{Reply, xml::XmlReply};
 use biomcp_types::FigureCaption;
 pub use parts::{Part, Row, TEXT_BYTES, escaped_bytes};
 use serde::{Deserialize, Deserializer};
@@ -51,11 +53,13 @@ impl<'de> Deserialize<'de> for Body {
         Err(serde::de::Error::custom("JATS requires XML"))
     }
 }
+#[cfg(feature = "fetch")]
 impl Reply for Body {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())
     }
 }
+#[cfg(feature = "fetch")]
 impl XmlReply for Body {
     fn decode_xml(xml: &str) -> Result<Self, BadReply> {
         let root = blocks::descendants(xml, "article")?

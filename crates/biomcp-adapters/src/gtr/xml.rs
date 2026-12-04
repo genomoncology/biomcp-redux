@@ -3,7 +3,7 @@
 //! `GTRLabData` holds one `GTRLab` (with `LabCertification`, `Organization/MailingAddress`
 //! and `Personnel`) and its `GTRLabTest` siblings (with `Specimen/SpecimenType`,
 //! `Order/URL` and `TestURL`), per the publisher's GTRPublicData.xsd.
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use quick_xml::{Reader, events::Event};
 use std::io::BufRead;
 

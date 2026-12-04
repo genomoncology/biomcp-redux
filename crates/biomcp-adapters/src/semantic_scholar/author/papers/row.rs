@@ -252,7 +252,7 @@ impl Paper {
     pub fn detail(
         self,
         problems: &mut Vec<biomcp_types::Problem>,
-    ) -> Result<AuthorPaperDetail, biomcp_fetch::BadReply> {
+    ) -> Result<AuthorPaperDetail, biomcp_decode::BadReply> {
         problems.extend(self.problems);
         Ok(self.detail)
     }

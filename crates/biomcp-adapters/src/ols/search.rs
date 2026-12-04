@@ -109,7 +109,8 @@ fn map_page(
         let iri = problems.field("iri", hit.iri);
         let label = problems.source_field("label", hit.label);
         let disease = biodata::Disease {
-            attribution: map::attribution(id.as_ref(), iri, ontology)?,
+            attribution: map::attribution(id.as_ref(), iri, ontology)
+                .map_err(|_| biomcp_fetch::InputError::Serialization)?,
             concept: biodata::DiseaseConcept { id, label },
             obsolete: problems.field("is_obsolete", hit.is_obsolete),
             definition: None,

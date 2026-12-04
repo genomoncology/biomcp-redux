@@ -4,7 +4,7 @@
 //! ASCII digits; a month name is the English name or its three-letter abbreviation, in any letter
 //! case. Field order and separators are each source's published format.
 use biodata::PartialDate;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 
 const MONTHS: [&str; 12] = [
     "January",

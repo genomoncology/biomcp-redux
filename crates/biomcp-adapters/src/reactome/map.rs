@@ -3,7 +3,7 @@ use crate::{mapped::Problems, raw::Field};
 use biodata::{
     Pathway, PathwayId, PathwayLiteratureRef, PathwaySpecies, PathwaySummation, ReactomeId, Text,
 };
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::{PathwayCard, PathwayHeader, PathwaySection, Source};
 
 pub(super) fn fields(record: &str) -> Problems {

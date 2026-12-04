@@ -1,4 +1,20 @@
 //! Source-native FAERS report discovery and its canonical publisher declaration.
+mod detail_map;
+mod detail_raw;
+mod positions;
+pub use positions::{Extras, Positions};
+
+/// Turn a saved openFDA drug event reply (`/drug/event.json`) into its BioData reports, in page
+/// order, with no network; a no-match reply has none. BioMCP's report get maps each row the
+/// same way.
+pub fn to_reports(reply: &[u8]) -> Result<Vec<biodata::FaersReport>, crate::ConvertError> {
+    Ok(crate::openfda::rows::<detail_raw::Report>(reply)?
+        .into_iter()
+        .map(|row| detail_map::report(row).value.data)
+        .collect())
+}
+
+fetch! {
 use biomcp_fetch::{SourceSpec, Terms};
 use biomcp_types::Source;
 use std::time::Duration;
@@ -27,12 +43,9 @@ pub use search::{Page, SearchResult, expression, search};
 pub use suspect::CandidateCap;
 
 pub mod detail;
-mod detail_map;
-mod detail_raw;
 
-mod positions;
 pub mod words;
-pub use positions::{Extras, Positions};
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

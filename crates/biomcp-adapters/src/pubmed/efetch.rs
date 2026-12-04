@@ -1,18 +1,21 @@
-use super::{SPEC, efetch_book, map::publication_type};
+use super::{efetch_book, map::publication_type};
 use crate::mapped::{Problems, record};
 use crate::xml_element::{Element, body_nodes};
 use biodata::{PartialDate, Pmid, Text};
-use biomcp_fetch::{Input, Read};
+use biomcp_decode::BadReply;
 use biomcp_types::{Problem, Source};
 
 use biodata::{
     AbstractPart, PublicationRelation as Correction,
     PublicationRelationDirection as CorrectionRelation, PublicationRelationKind as CorrectionKind,
 };
+fetch! {
+use super::SPEC;
 use biomcp_fetch::{
-    Arg, BadReply, Endpoint, Freshness, Leg, Reply, ReplyMetadata, RequestError, Secret,
+    Arg, Endpoint, Freshness, Input, Leg, Read, Reply, ReplyMetadata, RequestError, Secret,
     xml::XmlReply,
 };
+}
 use biomcp_types::Article;
 use serde::Deserialize;
 /// One citation and its separately requested indexing facts.
@@ -29,6 +32,7 @@ pub struct FetchedArticle {
     pub problems: Vec<Problem>,
 }
 /// Decoded PubMed citations from one EFetch response.
+#[cfg(feature = "fetch")]
 #[derive(Debug)]
 pub struct FetchedArticles {
     /// Usable citations in source order.
@@ -38,6 +42,7 @@ pub struct FetchedArticles {
     /// A book citation could not be bound to a valid PMID.
     pub unbound_book: bool,
 }
+fetch! {
 const FETCH: Endpoint = SPEC
     .post_form("/efetch.fcgi")
     .idempotent()
@@ -80,39 +85,57 @@ pub fn fetch_articles(
         unbound_book: reply.unbound_book,
     })
 }
+}
 #[derive(Deserialize)]
 struct Records {
     articles: Vec<FetchedArticle>,
     unbound_book: bool,
 }
+#[cfg(feature = "fetch")]
 impl Reply for Records {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())
     }
 }
+#[cfg(feature = "fetch")]
 impl XmlReply for Records {
     fn decode_xml(xml: &str) -> Result<Self, BadReply> {
-        let root = Element::root(xml, "PubmedArticleSet")?;
-        if root.child("ERROR")?.is_some() {
-            return Err(BadReply);
-        }
-        let mut articles = Vec::new();
-        let mut unbound_book = false;
-        for (kind, node) in body_nodes(root.0)? {
-            match kind.as_str() {
-                "PubmedArticle" => articles.push(article(node)?),
-                "PubmedBookArticle" => match efetch_book::chapter(node)? {
-                    Some(chapter) => articles.push(chapter),
-                    None => unbound_book = true,
-                },
-                _ => (),
-            }
-        }
-        Ok(Self {
-            articles,
-            unbound_book,
-        })
+        records(xml)
     }
+}
+/// Every journal article and bound book chapter in one EFetch set; the public conversion and the
+/// article get share it.
+fn records(xml: &str) -> Result<Records, BadReply> {
+    let root = Element::root(xml, "PubmedArticleSet")?;
+    if root.child("ERROR")?.is_some() {
+        return Err(BadReply);
+    }
+    let mut articles = Vec::new();
+    let mut unbound_book = false;
+    for (kind, node) in body_nodes(root.0)? {
+        match kind.as_str() {
+            "PubmedArticle" => articles.push(article(node)?),
+            "PubmedBookArticle" => match efetch_book::chapter(node)? {
+                Some(chapter) => articles.push(chapter),
+                None => unbound_book = true,
+            },
+            _ => (),
+        }
+    }
+    Ok(Records {
+        articles,
+        unbound_book,
+    })
+}
+/// Turn a saved PubMed EFetch reply (`efetch.fcgi?db=pubmed&retmode=xml`) into its BioData
+/// articles and book chapters, in reply order, with no network. BioMCP's article get decodes the
+/// same set the same way.
+pub fn to_articles(reply: &[u8]) -> Result<Vec<biodata::Article>, crate::ConvertError> {
+    Ok(records(crate::convert::xml(reply)?)?
+        .articles
+        .into_iter()
+        .map(|fetched| fetched.article.record)
+        .collect())
 }
 fn article(root: Element<'_>) -> Result<FetchedArticle, BadReply> {
     let citation = root.child("MedlineCitation")?.ok_or(BadReply)?;

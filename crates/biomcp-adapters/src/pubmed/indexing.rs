@@ -2,7 +2,7 @@ use crate::mapped::Problems;
 use crate::xml_element::Element;
 
 use biodata::{MeshHeading, MeshQualifier};
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::Capped;
 use biomcp_types::Indexing;
 pub(super) fn parse(

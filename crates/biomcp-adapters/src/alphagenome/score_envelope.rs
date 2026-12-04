@@ -6,7 +6,7 @@ use super::{
     score_reply::{Metadata, ScoreGroup, ScoreReply},
     wire,
 };
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::Reason;
 use prost::Message;
 pub(super) const OBSERVED_GENE_ROWS: usize = 13;

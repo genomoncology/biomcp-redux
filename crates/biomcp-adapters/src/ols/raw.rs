@@ -1,6 +1,7 @@
 use crate::native_text::NativeText;
 use crate::raw::{Field, OneOrMany};
 use biodata::{Curie, Text};
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 #[derive(Deserialize)]
@@ -23,6 +24,7 @@ pub(super) struct Hit {
     pub iri: Option<Field<Text>>,
     pub is_obsolete: Option<crate::raw::Field<bool>>,
 }
+#[cfg(feature = "fetch")]
 impl Reply for Search {
     fn check(&self) -> Result<(), BadReply> {
         if self.response.docs.len() > 50 || self.response.docs.len() as u64 > self.response.total {
@@ -70,6 +72,7 @@ pub(super) struct Xref {
     pub description: Option<Field<NativeText>>,
     pub url: Option<Field<Text>>,
 }
+#[cfg(feature = "fetch")]
 impl Reply for Exact {
     fn check(&self) -> Result<(), BadReply> {
         if self.embedded.terms.len() > 1 {

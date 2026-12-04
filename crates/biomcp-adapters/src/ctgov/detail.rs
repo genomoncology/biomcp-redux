@@ -1,5 +1,4 @@
 //! One registry record request with a typed protocol projection, checked against its requested identity before caching.
-use biomcp_fetch::{Input, Read};
 pub(super) mod arms;
 mod dates;
 mod eligibility;
@@ -18,7 +17,8 @@ use biodata::{
 use biomcp_types::Source;
 use posted::Enrollment;
 
-use biomcp_fetch::{BadReply, Freshness, Leg, Reply, ReplyMetadata, RequestError};
+#[cfg(feature = "fetch")]
+use biomcp_fetch::{BadReply, Freshness, Input, Leg, Read, Reply, ReplyMetadata, RequestError};
 use serde::{Deserialize, Serialize};
 /// Whole source protocol projection; query owns section paging.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -63,7 +63,13 @@ pub struct Detail {
     #[serde(default = "super::refusals::none", with = "super::refusals")]
     pub document_refusals: crate::Refusal,
 }
+/// Turn a saved ClinicalTrials.gov study reply (`/api/v2/studies/{nctId}`) into its BioData
+/// protocol, with no network; BioMCP's trial get projects the same study the same way.
+pub fn to_trial(reply: &[u8]) -> Result<TrialProtocol, crate::ConvertError> {
+    Ok(detail(crate::convert::json(reply)?).card)
+}
 /// Read a native protocol, resolving an obsolete ID when the registry redirects it.
+#[cfg(feature = "fetch")]
 pub fn get_with_alias(leg: &Leg<'_>, id: NctId) -> Result<(Detail, ReplyMetadata), RequestError> {
     let error = match get(leg, id) {
         Ok(detail) => return Ok(detail),
@@ -78,6 +84,7 @@ pub fn get_with_alias(leg: &Leg<'_>, id: NctId) -> Result<(Detail, ReplyMetadata
 }
 
 /// Read one exact native protocol and preserve that reply's timestamp.
+#[cfg(feature = "fetch")]
 pub fn get(leg: &Leg<'_>, id: NctId) -> Result<(Detail, ReplyMetadata), RequestError> {
     let endpoint = super::SPEC
         .get("/studies")
@@ -94,6 +101,10 @@ pub fn get(leg: &Leg<'_>, id: NctId) -> Result<(Detail, ReplyMetadata), RequestE
             }),
         )
         .map(|received| (received.value, received.meta))?;
+    Ok((detail(raw), metadata))
+}
+/// Project one whole study; the public conversion and the trial get share it.
+fn detail(raw: Study) -> Detail {
     let id = raw.protocol_section.identification_module.nct_id;
     let mut detail = raw.protocol_section.detail();
     let mut problems = Problems {
@@ -113,7 +124,7 @@ pub fn get(leg: &Leg<'_>, id: NctId) -> Result<(Detail, ReplyMetadata), RequestE
         });
     detail.refusals.include(detail.document_refusals);
     detail.problems = problems.list;
-    Ok((detail, metadata))
+    detail
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -122,6 +133,7 @@ struct Study {
     document_section: Option<Field<publications::Documents>>,
     results_section: Option<Field<results::Results>>,
 }
+#[cfg(feature = "fetch")]
 impl Reply for Study {
     fn check(&self) -> Result<(), BadReply> {
         Ok(())

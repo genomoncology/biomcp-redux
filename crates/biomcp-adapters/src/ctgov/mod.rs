@@ -1,15 +1,19 @@
 //! Native registry discovery; no local clinical interpretation or reordering.
+pub mod detail;
+pub use detail::to_trial;
+mod refusals;
+/// Reviewed document download origin.
+pub(crate) const DOCUMENT_ORIGIN: &str = "https://cdn.clinicaltrials.gov";
+fetch! {
 use biomcp_fetch::Input;
 mod alias;
 mod criteria_headings;
 pub use alias::alias_notice;
 pub mod criteria;
-pub mod detail;
 pub mod document;
 mod filters;
 mod gene;
 mod raw;
-mod refusals;
 mod version;
 use biodata::Text;
 use biomcp_fetch::{Arg, Endpoint, Freshness, KeyUse, Leg, RequestError, SourceSpec};
@@ -19,8 +23,6 @@ pub use gene::{GeneContext, GeneMention};
 use raw::{FirstPage, RawPage};
 use std::{collections::BTreeMap, time::Duration};
 pub use version::version;
-/// Reviewed document download origin.
-pub(crate) const DOCUMENT_ORIGIN: &str = "https://cdn.clinicaltrials.gov";
 /// Publisher terms apply to this registry; individual records are not a blanket CC0 grant.
 pub static SPEC: SourceSpec = SourceSpec {
     destinations: biomcp_fetch::Destinations::Additional(&[DOCUMENT_ORIGIN]),
@@ -273,3 +275,4 @@ mod skip;
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

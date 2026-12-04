@@ -1,13 +1,17 @@
 //! One record-owned license decision for article snippets and retained pools.
+#[cfg(feature = "fetch")]
 use super::{Licenses, licenses, semantic};
 use biodata::Pmid;
-use biomcp_fetch::{BadReply, Leg};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
+use biomcp_fetch::Leg;
 use biomcp_types::{ArticleItem, Use};
 use serde_json::Value;
 
 /// A settled refusal kept in LitSense's cached rows.
 const WITHHELD: &str = "biomcp_text_withheld";
 
+#[cfg(feature = "fetch")]
 /// Filter LitSense's original bytes before either raw or mapped persistence.
 pub(crate) fn litsense(leg: &Leg<'_>, body: &[u8]) -> Result<Vec<u8>, BadReply> {
     if !leg.disabled_use(Use::PerRecord) {
@@ -22,6 +26,7 @@ pub(crate) fn litsense(leg: &Leg<'_>, body: &[u8]) -> Result<Vec<u8>, BadReply> 
     let found = licenses(leg, &ids);
     litsense_body(rows, &found)
 }
+#[cfg(feature = "fetch")]
 fn litsense_body(mut rows: Value, found: &Licenses) -> Result<Vec<u8>, BadReply> {
     for row in rows.as_array_mut().ok_or(BadReply)? {
         let id = pmid(&row["pmid"]);
@@ -55,6 +60,7 @@ fn litsense_body(mut rows: Value, found: &Licenses) -> Result<Vec<u8>, BadReply>
     serde_json::to_vec(&rows).map_err(|_| BadReply)
 }
 
+#[cfg(feature = "fetch")]
 /// Stored article pools repeat the current rule before returning or rewriting rows.
 /// Returns whether any row's license is left unchecked, so its pool is not whole.
 pub fn items(leg: &Leg<'_>, rows: &mut [ArticleItem]) -> bool {
@@ -233,6 +239,7 @@ pub(super) fn is_abstract(section: &str) -> bool {
     )
 }
 
+#[cfg(feature = "fetch")]
 /// The core record itself supplies Europe PMC's explicit abstract license.
 pub(crate) fn europepmc(leg: &Leg<'_>, body: &[u8]) -> Result<Vec<u8>, BadReply> {
     if !leg.disabled_use(Use::PerRecord) {
@@ -252,6 +259,7 @@ fn europepmc_body(body: &[u8]) -> Result<Vec<u8>, BadReply> {
     serde_json::to_vec(&root).map_err(|_| BadReply)
 }
 
+#[cfg(feature = "fetch")]
 /// Repeat abstract rights when reading a source-native author continuation.
 pub fn snapshot(leg: &Leg<'_>, body: &[u8]) -> Result<Vec<u8>, BadReply> {
     semantic::snapshot(leg, body)

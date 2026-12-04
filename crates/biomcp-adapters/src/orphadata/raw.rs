@@ -1,5 +1,7 @@
 //! Orphadata product 9 XML files decoded into stored bundle rows.
-use biomcp_fetch::{BadReply, KeyKind, Keys, Row, encode_bundle_row};
+use biomcp_decode::BadReply;
+#[cfg(feature = "fetch")]
+use biomcp_fetch::{KeyKind, Keys, Row, encode_bundle_row};
 use serde::{Deserialize, Serialize};
 
 /// Every admitted file states this licence in its own `Availability` element.
@@ -174,6 +176,7 @@ impl Native {
         format!("Orphanet:{code}")
     }
 }
+#[cfg(feature = "fetch")]
 impl Row for Native {
     fn decode_document(body: &[u8]) -> Result<Vec<String>, BadReply> {
         let text = std::str::from_utf8(body).map_err(|_| BadReply)?;

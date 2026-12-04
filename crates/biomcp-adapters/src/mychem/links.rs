@@ -1,7 +1,7 @@
 //! Preserve native identity relations and their component record attribution.
 use super::{map::text, raw::Component};
 use biodata::{Attribution, DrugIdentity, DrugIdentityLevel, DrugIdentityRelation};
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 pub(super) fn strings(values: &crate::raw::OneOrMany<String>) -> Vec<&str> {
     match values {
         crate::raw::OneOrMany::One(v) => vec![v],

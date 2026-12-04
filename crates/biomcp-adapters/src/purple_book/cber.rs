@@ -1,6 +1,6 @@
 //! The monthly CSV omits the regulating center. The advanced search table publishes it.
 use biodata::PartialDate;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::DrugNameMatch;
 
 const TABLE: &str = include_str!("cber.tsv");

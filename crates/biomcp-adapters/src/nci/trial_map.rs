@@ -1,8 +1,6 @@
 //! Preserve native trial records while disclosing rejected fields.
 use super::{Trial, trial_raw as raw};
-use crate::mapped::{Problems, push_problem};
-use biomcp_fetch::Reply;
-use biomcp_types::Source;
+use crate::mapped::Problems;
 impl From<raw::Trial> for Trial {
     fn from(mut row: raw::Trial) -> Self {
         let mut p = Problems {
@@ -128,6 +126,10 @@ fn arms(
     result.into()
 }
 
+fetch! {
+use crate::mapped::push_problem;
+use biomcp_fetch::Reply;
+use biomcp_types::Source;
 #[derive(serde::Deserialize)]
 pub(super) struct Page {
     total: u64,
@@ -160,4 +162,5 @@ impl From<Page> for super::Page {
             problems,
         }
     }
+}
 }

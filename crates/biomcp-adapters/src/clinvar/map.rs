@@ -4,7 +4,7 @@ use crate::mapped::text;
 use crate::xml_element::Element;
 use biodata::{Attribution, VariantRef};
 
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::{
     AssertionCondition, AssertionDetail, AssertionDomain, AssertionKind, Source, VariantAssertion,
 };

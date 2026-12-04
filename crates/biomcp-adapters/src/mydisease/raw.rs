@@ -1,6 +1,7 @@
 use crate::native_text::NativeText;
 use crate::raw::{Field, OneOrMany};
 use biodata::Curie;
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -14,6 +15,7 @@ pub(super) struct Document {
     pub mondo: Option<Field<Component>>,
     pub disease_ontology: Option<Field<Component>>,
 }
+#[cfg(feature = "fetch")]
 impl Reply for Document {
     fn check(&self) -> Result<(), BadReply> {
         let mondo = self
@@ -89,6 +91,7 @@ impl Component {
 #[derive(Debug, Deserialize)]
 #[serde(transparent)]
 pub(super) struct LabelHits(pub Vec<LabelHit>);
+#[cfg(feature = "fetch")]
 impl Reply for LabelHits {
     fn check(&self) -> Result<(), BadReply> {
         if self.0.iter().any(|hit| hit.query.is_empty()) {

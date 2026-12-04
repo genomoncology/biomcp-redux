@@ -1,5 +1,4 @@
 //! PubMed native search order and citation metadata, without abstracts.
-use biomcp_fetch::{Input, Read};
 mod date;
 mod efetch;
 mod efetch_book;
@@ -7,9 +6,12 @@ mod efetch_book;
 mod efetch_book_tests;
 mod indexing;
 mod map;
-pub use efetch::{FetchedArticle, FetchedArticles, fetch_articles};
+pub use efetch::{FetchedArticle, to_articles};
 pub(crate) use map::publication_type;
 mod raw;
+fetch! {
+use biomcp_fetch::{Input, Read};
+pub use efetch::{FetchedArticles, fetch_articles};
 use crate::{Mapped, quotas};
 use biodata::Pmid;
 
@@ -219,3 +221,4 @@ pub use query::{open_access, resolve_ids, search_dois, search_query};
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}
