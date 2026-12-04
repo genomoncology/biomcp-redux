@@ -1,6 +1,7 @@
 # 1395 — dropped-fields-every-adapter
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: b43cb31d6f59d1a44e7d56fd6ab9a3701d32784d
 
 Milestone: 10
 

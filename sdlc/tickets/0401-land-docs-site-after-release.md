@@ -20,3 +20,5 @@ Refresh the site against the selected release code before the cut. In the same r
 - Defers: publishing the site, which needs Ian.
 
 Nightly live examples: once the site is on main, the PM schedules `make site-live-check SITE_EXAMPLE_CONFIG=` nightly as a pm job (M5, 2 cores, 6 GiB, 60-minute timeout) on main's head, per the fifth docs review.
+
+Done for 1.0 (Ian, 2026-12-03: "A continuous grading system is never going to pass... make a one-time punch list and fix them and then be done"): the docs are done when the eighth review's punch list (plus cutting docs/cautions.md to cross-cutting cautions only) is fixed and make site-build, docs-check and handoff-check pass. No further sampled grading rounds before release.
