@@ -110,8 +110,7 @@
         "/result/read/0/state": "section-not-bounded",
         "/result/read/0/label": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/215309Orig1s000correctedlbl.pdf",
         "/result/answer": "Text in boxed_warning on or before SUPPL 1, approved 2022-07-18; it may first appear earlier. BioMCP could not read the boxed_warning section of ORIG 1, approved 2021-09-21. Its text could be read, but not the box itself, as when the box is drawn as an image; BioMCP read the box's title and the highlights' summary where the label has them. The label PDF link is in read.",
-        "/next/1/kind": "section",
-        "/next/1/args/7": "warnings_and_precautions"
+        "/next/1/kind": "section"
       },
       "max_bytes": 3000
     }
