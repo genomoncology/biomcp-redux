@@ -37,25 +37,26 @@ pub(super) fn chapter(root: Element<'_>) -> Result<Option<FetchedArticle>, BadRe
     }
     let mut refusals = crate::Refusal::None;
     let indexing = super::indexing::parse(document, document, &mut problems, &mut refusals)?;
+    let identity =
+        biodata::ArticleIdentity::new(None, Some(pmid), None, None).map_err(|_| BadReply)?;
     Ok(Some(FetchedArticle {
         refusals,
         indexing,
         article: Article {
             text_withheld: Some(crate::article_rights::withheld(pmid)),
-            europepmc_id: None,
-            pmid: Some(pmid),
-            doi: None,
-            pmcid: None,
-            title,
-            book_title,
-            bookshelf_url: bookshelf_url(document, &mut problems)?,
-            journal: None,
-            date: pubdate(document.child("ContributionDate")?, "date", &mut problems)?,
-            electronic_date: None,
-            types: types.into(),
-            corrections: Box::default(),
-            authors: authors(document, &mut problems)?.into(),
-            abstract_parts: Box::default(),
+            record: biodata::Article {
+                identity,
+                title,
+                book_title,
+                bookshelf_url: bookshelf_url(document, &mut problems)?,
+                journal: None,
+                date: pubdate(document.child("ContributionDate")?, "date", &mut problems)?,
+                electronic_date: None,
+                types: types.into(),
+                corrections: Box::default(),
+                authors: authors(document, &mut problems)?.into(),
+                abstract_parts: Box::default(),
+            },
         },
         problems: problems.list,
     }))

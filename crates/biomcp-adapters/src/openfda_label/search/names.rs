@@ -73,6 +73,7 @@ pub(super) fn union(
             taken,
             crate::Refusal::None,
         ),
+        updated: first.updated,
         problems,
         metadata: first.metadata,
     })

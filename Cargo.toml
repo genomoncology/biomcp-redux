@@ -36,8 +36,8 @@ debug = false
 [workspace.dependencies]
 lopdf = { version = "=0.47.0", default-features = false }
 biomcp-test-support = { version = "=1.0.0", path = "crates/biomcp-test-support" }
-# BioData v1.0.0, pinned to the revision that supplies the checked-in reference schemas.
-biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "f5090146168a72369482aa477f52db566e9395e3", features = ["schema"] }
+# Pin BioData main with the schema, trial, FDA report, disease and article updates (0027–0030).
+biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "0e714c1f33ca9e1d60bd5f0b6278365271179ceb", features = ["schema"] }
 biomcp-adapters = { version = "=1.0.0", path = "crates/biomcp-adapters" }
 biomcp-fetch = { version = "=1.0.0", path = "crates/biomcp-fetch" }
 biomcp-query = { version = "=1.0.0", path = "crates/biomcp-query" }

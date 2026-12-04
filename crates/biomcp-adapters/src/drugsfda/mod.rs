@@ -32,7 +32,7 @@ pub use map::{Application, SALT_OR_ESTER_RANK};
 use raw::Application as RawApplication;
 pub(crate) use raw::date;
 pub use search::{NameStep, names_fit, search, search_widened};
-pub use whole::MOST as WHOLE_MOST;
+pub use whole::{MOST as WHOLE_MOST, NamePages};
 /// The native sort that orders applications by their latest submission status date. The source
 /// sorts a many-valued field by its largest value; the application number breaks ties so pages
 /// stay stable.

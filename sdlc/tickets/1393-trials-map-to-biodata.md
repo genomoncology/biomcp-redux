@@ -1,6 +1,7 @@
 # 1393 — trials-map-to-biodata
 
-Status: OPEN.
+Status: COMPLETE. Landed in the BioData core batch after j54513 passed.
+Landed: 6c275ff754378659c1c0e51a1ac8d9638a5f36cf
 
 Milestone: 10
 

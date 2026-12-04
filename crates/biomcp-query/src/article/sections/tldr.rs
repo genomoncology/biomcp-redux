@@ -23,9 +23,10 @@ pub(super) fn run<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut Outco
             continue;
         };
         let input = card
-            .pmid
+            .identity
+            .pmid()
             .map(ArticleInput::Pmid)
-            .or_else(|| card.doi.clone().map(ArticleInput::Doi));
+            .or_else(|| card.identity.doi().cloned().map(ArticleInput::Doi));
         let Some(input) = input else {
             continue;
         };

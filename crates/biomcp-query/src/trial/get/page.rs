@@ -30,7 +30,7 @@ pub(super) fn past_text(query: &TrialGet, snapshot: &Snapshot) -> Option<usize> 
 pub(super) fn render(
     query: &TrialGet,
     input: NctId,
-    snapshot: Snapshot,
+    mut snapshot: Snapshot,
     pool: Option<Text>,
     out: &mut Outcome,
     arm_projection: Option<&TrialArmProjection<'_>>,
@@ -38,7 +38,7 @@ pub(super) fn render(
     let requested = |section| {
         query.sections().contains(&section) || query.sections().contains(&TrialSection::All)
     };
-    let id = snapshot.detail.card.nct_id;
+    let id = snapshot.detail.nct_id;
     let mut sections = TrialSections::default();
     if requested(TrialSection::Eligibility) {
         sections.eligibility = Some(eligibility::render(query, &snapshot, pool.as_ref(), out));
@@ -54,6 +54,23 @@ pub(super) fn render(
     )?;
     sites::render(query, &snapshot, pool.as_ref(), &mut sections, out)?;
     publications::render(query, &snapshot, pool.as_ref(), &mut sections, out)?;
+    let more_ids = !query.sections().is_empty()
+        && !query.sections().contains(&TrialSection::All)
+        && snapshot
+            .detail
+            .card
+            .secondary_ids
+            .as_ref()
+            .is_some_and(|ids| !ids.is_empty());
+    if more_ids {
+        snapshot.detail.card.secondary_ids = None;
+        out.next.push(crate::next::Step::run(
+            StepKind::Section,
+            &[query.source().source()],
+            Request::GetTrial(TrialGet::single(id, None, query.limit())),
+            false,
+        ));
+    }
     for section in biomcp_types::TrialSource::Ctgov
         .sections()
         .iter()
@@ -83,6 +100,7 @@ pub(super) fn render(
         },
         card: Some(biomcp_types::TrialPostedCard {
             protocol: snapshot.detail.card,
+            more_ids: more_ids.then_some(true),
             results_first_posted: snapshot.detail.results_first_posted,
             enrollment: snapshot.detail.enrollment,
             why_stopped: snapshot.detail.why_stopped,
@@ -173,7 +191,7 @@ fn records_sections(
     out: &mut Outcome,
     arm_projection: Option<&TrialArmProjection<'_>>,
 ) -> Result<(), RequestError> {
-    let id = snapshot.detail.card.nct_id;
+    let id = snapshot.detail.nct_id;
     let requested = |section| {
         query.sections().contains(&section) || query.sections().contains(&TrialSection::All)
     };

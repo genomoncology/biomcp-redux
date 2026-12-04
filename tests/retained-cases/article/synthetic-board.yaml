@@ -30,7 +30,7 @@
       ],
       "expect": {
         "/status": "complete",
-        "/result/items/0/card/nct_id": "NCT04035486"
+        "/result/items/0/card/id/id": "NCT04035486"
       },
       "mcp": [
         "get",

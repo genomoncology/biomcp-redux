@@ -166,7 +166,7 @@ fn replace_source(
     out.sources.retain(|s| s.source != Source::PubMed);
     out.sources.push(source);
 }
-fn give_title(item: &mut biomcp_types::ArticleItem, headers: &[biomcp_types::ArticleHeader]) {
+fn give_title(item: &mut biomcp_types::ArticleItem, headers: &[biodata::ArticleCitation]) {
     if item.header.is_none() {
         item.header = headers.iter().find(|h| h.pmid == item.pmid).cloned();
     }

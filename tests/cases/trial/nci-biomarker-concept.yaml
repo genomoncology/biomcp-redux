@@ -25,11 +25,11 @@
       "expect": {
         "/page/total": 318,
         "/page/returned": 2,
-        "/result/items/0/nct_id": "NCT05677490",
+        "/result/items/0/secondary_ids/0/id": "NCT05677490",
         "/result/items/0/matched_biomarkers/0/nci_thesaurus_concept_id": "C96022",
         "/result/items/0/matched_biomarkers/0/eligibility_criterion": "inclusion",
         "/result/items/0/matched_biomarkers/0/inclusion_indicator": "TREE",
-        "/result/items/1/nct_id": "NCT06203600"
+        "/result/items/1/secondary_ids/0/id": "NCT06203600"
       },
       "max_bytes": 6500
     }

@@ -2,10 +2,10 @@ use super::{Record, raw, xrefs};
 use crate::mapped::{Problems, record as record_text};
 use crate::{Mapped, raw::Field};
 use biodata::{Attribution, Curie, DiseaseSynonym, Error, Text};
+use biodata::{Disease, DiseaseConcept};
 use biomcp_fetch::{InputError, RequestError};
 use biomcp_types::{
-    ComponentLabel, ComponentTerms, DiseaseCard, DiseaseConcept, DiseaseOntology, DiseaseSection,
-    Source,
+    ComponentLabel, ComponentTerms, DiseaseCard, DiseaseOntology, DiseaseSection, Source,
 };
 pub(super) fn attribution(
     id: Option<&Curie>,
@@ -101,19 +101,21 @@ pub(super) fn record(
     let definition = definition(term.description.as_ref(), &mut problems);
     Ok(Record {
         card: DiseaseCard {
-            disorder_type: None,
             requested_id: term.obo_id.clone(),
             returned_id: term.obo_id.clone(),
             alias: None,
-            concept: DiseaseConcept {
-                id: Some(term.obo_id),
-                label,
+            disease: Disease {
+                disorder_type: None,
+                concept: DiseaseConcept {
+                    id: Some(term.obo_id),
+                    label,
+                },
+                definition,
+                obsolete: problems.field("is_obsolete", term.is_obsolete),
+                consider,
+                replaced_by,
+                attribution,
             },
-            definition,
-            obsolete: problems.field("is_obsolete", term.is_obsolete),
-            consider,
-            replaced_by,
-            attribution,
             sections: sections.into(),
             components: components(ontology)?,
         },

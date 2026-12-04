@@ -3,6 +3,13 @@
     "Reply_AdverseEventDevice": {
       "description": "Native device fields; administrative addresses are excluded.",
       "properties": {
+        "availability": {
+          "description": "Native availability string; present empty values remain present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "brand_name": {
           "description": "Native brand_name string; present empty values remain present.",
           "type": [
@@ -24,27 +31,6 @@
             "null"
           ]
         },
-        "date_received": {
-          "description": "Native date_received string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "date_removed_flag": {
-          "description": "Native date_removed_flag string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "date_removed_year": {
-          "description": "Native date_removed_year string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
         "device_age_text": {
           "description": "Native device_age_text string; present empty values remain present.",
           "type": [
@@ -52,22 +38,8 @@
             "null"
           ]
         },
-        "device_availability": {
-          "description": "Native device_availability string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "device_evaluated_by_manufacturer": {
-          "description": "Native device_evaluated_by_manufacturer string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "device_event_key": {
-          "description": "Native device_event_key string; present empty values remain present.",
+        "device_event_id": {
+          "description": "Native device_event_id string; present empty values remain present.",
           "type": [
             "string",
             "null"
@@ -80,22 +52,19 @@
             "null"
           ]
         },
-        "expiration_date_of_device": {
-          "description": "Native expiration_date_of_device string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
+        "expiration_date": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source expiration date with original text when it cannot be checked."
         },
         "generic_name": {
           "description": "Native generic_name string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "implant_date_year": {
-          "description": "Native implant_date_year string; present empty values remain present.",
           "type": [
             "string",
             "null"
@@ -107,6 +76,17 @@
             "string",
             "null"
           ]
+        },
+        "implanted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source implanted date with original text when it cannot be checked."
         },
         "index": {
           "description": "Absolute native device index.",
@@ -128,6 +108,13 @@
             "null"
           ]
         },
+        "manufacturer_evaluation": {
+          "description": "Native manufacturer_evaluation string; present empty values remain present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "model": {
           "description": "Native model string; present empty values remain present.",
           "type": [
@@ -135,8 +122,8 @@
             "null"
           ]
         },
-        "other_id_number": {
-          "description": "Native other_id_number string; present empty values remain present.",
+        "other_id": {
+          "description": "Native other_id string; present empty values remain present.",
           "type": [
             "string",
             "null"
@@ -149,6 +136,35 @@
             "null"
           ]
         },
+        "received": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source received date with original text when it cannot be checked."
+        },
+        "removal_flag": {
+          "description": "Native removal_flag string; present empty values remain present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "removed": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source removed date with original text when it cannot be checked."
+        },
         "sequence": {
           "description": "Native sequence string; present empty values remain present.",
           "type": [
@@ -156,8 +172,8 @@
             "null"
           ]
         },
-        "serviced_by_3rd_party_flag": {
-          "description": "Native serviced_by_3rd_party_flag string; present empty values remain present.",
+        "third_party_service_flag": {
+          "description": "Native third_party_service_flag string; present empty values remain present.",
           "type": [
             "string",
             "null"
@@ -770,6 +786,45 @@
         "not-stated"
       ]
     },
+    "Reply_ReportDate": {
+      "description": "An adverse-event date at its stated precision, or source text that could not be parsed.",
+      "oneOf": [
+        {
+          "description": "Checked calendar date.",
+          "properties": {
+            "kind": {
+              "const": "date",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/Reply_PartialDate"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Unchanged text, including a present empty value.",
+          "properties": {
+            "kind": {
+              "const": "source_text",
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "Reply_ReportId": {
       "description": "Opaque published digits with source carried separately, never a prefixed wrapper.",
       "pattern": "^[0-9]+$",
@@ -1366,7 +1421,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.adverse-event-devices/5",
+  "$id": "biomcp.adverse-event-devices/6",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1443,7 +1498,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.adverse-event-devices/5",
+      "const": "biomcp.adverse-event-devices/6",
       "type": "string"
     },
     "sources": {

@@ -28,7 +28,7 @@
       "follow": "page",
       "expect": {
         "/result/drugs/records/0/index": 1,
-        "/result/drugs/records/0/medicinalproduct": "Synthetic position one",
+        "/result/drugs/records/0/product_name": "Synthetic position one",
         "/result/drugs/offset": 1
       }
     },
@@ -47,7 +47,7 @@
       "follow": "page",
       "expect": {
         "/result/drugs/records/0/index": 3,
-        "/result/drugs/records/0/medicinalproduct": "Synthetic position three",
+        "/result/drugs/records/0/product_name": "Synthetic position three",
         "/result/drugs/offset": 3
       }
     },

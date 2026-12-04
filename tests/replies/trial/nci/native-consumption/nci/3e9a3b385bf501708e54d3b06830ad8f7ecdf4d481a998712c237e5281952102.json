@@ -22,7 +22,7 @@
               "diseases": []
             },
             {
-              "nci_id": "NCI-2026-90006",
+              "nct_id": "NCT09100006",
               "brief_title": "Synthetic paging control",
               "current_trial_status": "Active",
               "phase": "II",

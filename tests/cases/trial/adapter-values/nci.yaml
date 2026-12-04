@@ -15,13 +15,13 @@
       "expect": {
         "/result/items/0/card": {
           "omits": [
-            "brief_title"
+            "title"
           ]
         },
         "/problems/*/field": [
           "brief_title"
         ],
-        "/result/items/0/card/nct_id": "NCT05136196"
+        "/result/items/0/card/secondary_ids/0/id": "NCT05136196"
       }
     }
   ],

@@ -97,6 +97,25 @@
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
       "type": "string"
     },
+    "Reply_Identifier_Text": {
+      "description": "An authority and its unchanged native identifier; unknown means the authority was not stated.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Native identifier value, with its original scalar type and precision."
+        },
+        "namespace": {
+          "$ref": "#/$defs/Reply_IdentifierNamespace",
+          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+        }
+      },
+      "required": [
+        "namespace",
+        "id"
+      ],
+      "type": "object",
+      "x-identifier": true
+    },
     "Reply_Incomplete": {
       "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
       "properties": {
@@ -136,6 +155,14 @@
         "source"
       ],
       "type": "object"
+    },
+    "Reply_Markdown": {
+      "description": "Nonempty source Markdown retains LF, CR and tab formatting; unsafe controls use visible escapes. The parser additionally rejects whitespace-only values.",
+      "format": "markdown",
+      "maxLength": 1048576,
+      "minLength": 1,
+      "pattern": "^(?![\\s\\S]*[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
+      "type": "string"
     },
     "Reply_NciArm": {
       "description": "Source arm header; interventions follow as indexed records.",
@@ -662,39 +689,46 @@
         "brief_summary": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_NciTextPage"
+              "$ref": "#/$defs/Reply_Markdown"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Native short summary, only on exact retrieval."
+          "description": "Whole brief summary, preserving whitespace."
         },
-        "brief_title": {
+        "completion": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_Text"
+              "$ref": "#/$defs/Reply_TrialDate"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Native title."
+          "description": "Source completion date, when present."
         },
-        "current_trial_status": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_Text"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native status, without a registry translation."
+        "conditions": {
+          "description": "All registered condition names.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "diseases": {
           "$ref": "#/$defs/Reply_TrialRecords_NciDiseaseRef",
           "description": "Publisher-provided disease concepts in source order."
+        },
+        "id": {
+          "$ref": "#/$defs/Reply_Identifier_Text",
+          "description": "Primary identifier in the publisher's registry."
+        },
+        "interventions": {
+          "description": "All registered intervention names.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "matched_biomarkers": {
           "description": "Entries with the exact searched biomarker code, preserving source order and native fields.",
@@ -723,29 +757,117 @@
             "null"
           ]
         },
-        "nci_id": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Publisher NCI identifier."
+        "phases": {
+          "description": "Exact phase spellings reported by the registry.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
-        "nct_id": {
-          "$ref": "#/$defs/Reply_NctId",
-          "description": "Registry cross-reference supplied by NCI."
-        },
-        "phase": {
+        "primary_completion": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_NciTrialPhase"
+              "$ref": "#/$defs/Reply_TrialDate"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Native phase."
+          "description": "Source primary completion date, when present."
+        },
+        "secondary_ids": {
+          "description": "Additional identifiers in source order. An empty list records that the source\ngave none. An absent field means the identifiers were omitted or unavailable.",
+          "items": {
+            "$ref": "#/$defs/Reply_TrialIdentifier"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "sponsor": {
+          "description": "Lead sponsor as registered.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source start date, when present."
+        },
+        "status": {
+          "description": "Exact overall status spelling reported by the registry.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "study_type": {
+          "description": "Exact study type spelling reported by the registry.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_NciTextPage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Native short summary, only on exact retrieval."
+        },
+        "title": {
+          "description": "Source brief title, absent when missing or rejected.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "updated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Last posted registry update, absent when missing or rejected."
+        },
+        "updated_kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialDateKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Native qualifier for the posted update date, absent when the registry omitted it."
+        },
+        "url": {
+          "description": "Canonical publisher record URL, when available.",
+          "format": "uri",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
-        "nci_id",
-        "nct_id",
+        "id",
         "diseases"
       ],
       "type": "object"
@@ -859,10 +981,6 @@
         "status"
       ],
       "type": "object"
-    },
-    "Reply_NciTrialPhase": {
-      "description": "Native publisher vocabulary; new values are retained unchanged. Known values: NA; 0; I; I_II; II; II_III; III; IV; ",
-      "type": "string"
     },
     "Reply_NciTrialSections": {
       "description": "Independently paged native collections from one immutable source record.",
@@ -2313,6 +2431,38 @@
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
       "type": "string"
     },
+    "Reply_TrialDate": {
+      "description": "A registry date retains its actual or estimated qualifier.",
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/Reply_PartialDate",
+          "description": "Checked source date at its original precision."
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_TrialDateKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source qualifier, absent only if the registry omitted it."
+        }
+      },
+      "required": [
+        "date"
+      ],
+      "type": "object"
+    },
+    "Reply_TrialDateKind": {
+      "description": "Registry date qualifier, without local interpretation.",
+      "enum": [
+        "ACTUAL",
+        "ESTIMATED"
+      ],
+      "type": "string"
+    },
     "Reply_TrialGet": {
       "description": "Retrieve exact trial cards in input order; request bounded intact source sections with independent continuations.",
       "properties": {
@@ -2382,6 +2532,36 @@
         "input"
       ],
       "type": "object"
+    },
+    "Reply_TrialIdentifier": {
+      "description": "A publisher-provided trial cross-reference with its native identifier type.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Native identifier value, with its original scalar type and precision."
+        },
+        "id_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Type reported by the publisher, when provided."
+        },
+        "namespace": {
+          "$ref": "#/$defs/Reply_IdentifierNamespace",
+          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+        }
+      },
+      "required": [
+        "namespace",
+        "id"
+      ],
+      "type": "object",
+      "x-identifier": true
     },
     "Reply_TrialRecords_NciArmRecord": {
       "description": "Whole-record page retaining collection order.",
@@ -2701,7 +2881,7 @@
       "type": "object"
     }
   },
-  "$id": "biomcp.nci-trial-cards/9",
+  "$id": "biomcp.nci-trial-cards/12",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -2778,7 +2958,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.nci-trial-cards/9",
+      "const": "biomcp.nci-trial-cards/12",
       "type": "string"
     },
     "sources": {

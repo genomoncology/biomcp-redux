@@ -5,19 +5,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct NciTrial {
-    /// Publisher NCI identifier.
-    pub nci_id: Text,
-    /// Registry cross-reference supplied by NCI.
-    pub nct_id: NctId,
-    /// Native title.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub brief_title: Option<Text>,
-    /// Native status, without a registry translation.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub current_trial_status: Option<Text>,
-    /// Native phase.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub phase: Option<super::NciTrialPhase>,
+    /// Registry identity and native protocol values.
+    #[serde(flatten)]
+    pub protocol: biodata::TrialProtocol,
     /// First site with an exact case-insensitive organization name, in source order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub matched_site: Option<NciMatchedSite>,
@@ -29,7 +19,7 @@ pub struct NciTrial {
     pub matched_biomarkers: Box<[NciTrialBiomarker]>,
     /// Native short summary, only on exact retrieval.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub brief_summary: Option<crate::NciTextPage>,
+    pub summary: Option<crate::NciTextPage>,
     /// Publisher-provided disease concepts in source order.
     pub diseases: crate::TrialRecords<NciDiseaseRef>,
 }
@@ -79,7 +69,7 @@ pub struct NciTrialPage {
     pub attribution: Box<str>,
 }
 impl super::ResponseBody for NciTrialPage {
-    const SCHEMA: &'static str = "biomcp.nci-trial-page/11";
+    const SCHEMA: &'static str = "biomcp.nci-trial-page/14";
     type Query = TrialSearch;
 }
 /// Independent exact NCI answers in caller order.
@@ -93,7 +83,7 @@ pub struct NciTrialCards {
     pub attribution: Box<str>,
 }
 impl super::ResponseBody for NciTrialCards {
-    const SCHEMA: &'static str = "biomcp.nci-trial-cards/9";
+    const SCHEMA: &'static str = "biomcp.nci-trial-cards/12";
     type Query = TrialGet;
 }
 /// An exact NCI card and its source state.

@@ -1,7 +1,7 @@
 {
   "$defs": {
-    "Reply_ArticleHeader": {
-      "description": "Citation metadata from PubMed or Europe PMC.",
+    "Reply_ArticleCitation": {
+      "description": "Bibliographic metadata for a publication.",
       "properties": {
         "author_count": {
           "description": "Whole source author count.",
@@ -73,7 +73,7 @@
               "type": "null"
             }
           ],
-          "description": "Exact Semantic Scholar ID for the displayed native first author, when supplied."
+          "description": "Semantic Scholar ID for the first author, when supplied."
         },
         "journal": {
           "anyOf": [
@@ -287,7 +287,7 @@
           ]
         },
         "paper": {
-          "$ref": "#/$defs/Reply_ArticleHeader",
+          "$ref": "#/$defs/Reply_ArticleCitation",
           "description": "Citation identity and metadata."
         }
       },
@@ -629,7 +629,7 @@
       ]
     },
     "Reply_PublicationType": {
-      "description": "Clinically meaningful PubMed publication types.",
+      "description": "Publication categories.",
       "type": "string",
       "x-enum-descriptions": [
         " Randomized controlled trial.",

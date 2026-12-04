@@ -1,5 +1,5 @@
 use super::TrialSource;
-use crate::{NciPhaseFilter, TrialPhase, TrialStatus};
+use crate::{CtgovTrialPhase, CtgovTrialStatus, NciPhaseFilter};
 use serde::{Deserialize, Serialize};
 
 // Publisher OpenAPI components.parameters.current_trial_status, checked 2026-10-29.
@@ -37,7 +37,7 @@ biodata::wire_enum! {
 #[serde(untagged)]
 pub enum TrialStatusFilter {
     /// ClinicalTrials.gov vocabulary.
-    Registry(TrialStatus),
+    Registry(CtgovTrialStatus),
     /// NCI vocabulary.
     Nci(NciStatusFilter),
 }
@@ -118,7 +118,7 @@ impl schemars::JsonSchema for TrialStatusFilter {
         "TrialStatusFilter".into()
     }
     fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        filter_schema::<TrialStatus, NciStatusFilter>()
+        filter_schema::<CtgovTrialStatus, NciStatusFilter>()
     }
 }
 #[cfg(feature = "schema")]
@@ -175,19 +175,19 @@ biodata::wire_enum! {
 }
 impl PhaseFilter {
     /// The filter a printed registry phase reads back as.
-    const fn printed(phase: TrialPhase) -> Self {
+    const fn printed(phase: CtgovTrialPhase) -> Self {
         match phase {
-            TrialPhase::Early1 => Self::Early1,
-            TrialPhase::Phase1 => Self::One,
-            TrialPhase::Phase2 => Self::Two,
-            TrialPhase::Phase3 => Self::Three,
-            TrialPhase::Phase4 => Self::Four,
-            TrialPhase::NotApplicable => Self::NotApplicable,
+            CtgovTrialPhase::Early1 => Self::Early1,
+            CtgovTrialPhase::Phase1 => Self::One,
+            CtgovTrialPhase::Phase2 => Self::Two,
+            CtgovTrialPhase::Phase3 => Self::Three,
+            CtgovTrialPhase::Phase4 => Self::Four,
+            CtgovTrialPhase::NotApplicable => Self::NotApplicable,
         }
     }
     /// Exact registry phases required together.
-    pub fn phases(self) -> &'static [crate::TrialPhase] {
-        use crate::TrialPhase as P;
+    pub fn phases(self) -> &'static [crate::CtgovTrialPhase] {
+        use crate::CtgovTrialPhase as P;
         match self {
             Self::Early1 => &[P::Early1],
             Self::One => &[P::Phase1],

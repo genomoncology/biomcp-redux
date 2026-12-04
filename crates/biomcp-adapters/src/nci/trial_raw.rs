@@ -5,7 +5,7 @@ use serde::Deserialize;
 #[derive(Debug, Deserialize)]
 pub(super) struct Trial {
     pub nci_id: Text,
-    pub nct_id: NctId,
+    pub nct_id: Option<NctId>,
     pub brief_title: Option<Field<NativeText>>,
     pub current_trial_status: Option<Field<Text>>,
     pub phase: Option<Field<biomcp_types::NciTrialPhase>>,

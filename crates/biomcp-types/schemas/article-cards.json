@@ -134,12 +134,12 @@
       "anyOf": [
         {
           "required": [
-            "pmid"
+            "europepmc_id"
           ]
         },
         {
           "required": [
-            "pmcid"
+            "pmid"
           ]
         },
         {
@@ -149,11 +149,11 @@
         },
         {
           "required": [
-            "europepmc_id"
+            "pmcid"
           ]
         }
       ],
-      "description": "Article facts with at least one checked identity.",
+      "description": "Publication content and the result of applying text access terms.",
       "properties": {
         "abstract_parts": {
           "description": "Whole abstract, preserving labels and source order.",
@@ -176,9 +176,9 @@
           "format": "uri"
         },
         "corrections": {
-          "description": "Related correction notices or originals.",
+          "description": "Publisher-stated relationships to other publications.",
           "items": {
-            "$ref": "#/$defs/Reply_Correction"
+            "$ref": "#/$defs/Reply_PublicationRelation"
           },
           "type": "array"
         },
@@ -195,7 +195,7 @@
         },
         "doi": {
           "$ref": "#/$defs/Reply_Doi",
-          "description": "DOI assigned to this article."
+          "description": "Checked DOI when supplied."
         },
         "electronic_date": {
           "anyOf": [
@@ -210,7 +210,7 @@
         },
         "europepmc_id": {
           "$ref": "#/$defs/Reply_EuropePmcId",
-          "description": "Europe PMC identity when this card comes from its core record."
+          "description": "Checked Europe PMC identifier when supplied."
         },
         "journal": {
           "anyOf": [
@@ -225,11 +225,11 @@
         },
         "pmcid": {
           "$ref": "#/$defs/Reply_Pmcid",
-          "description": "PMC identity assigned to this article."
+          "description": "Checked PMC identifier when supplied."
         },
         "pmid": {
           "$ref": "#/$defs/Reply_Pmid",
-          "description": "PubMed identity."
+          "description": "Checked PubMed identifier when supplied."
         },
         "text_withheld": {
           "anyOf": [
@@ -240,14 +240,14 @@
               "type": "null"
             }
           ],
-          "description": "Text withheld because the record's terms do not permit this use."
+          "description": "Text access notice for this reply."
         },
         "title": {
           "$ref": "#/$defs/Reply_Text",
           "description": "Whole title with inline text preserved."
         },
         "types": {
-          "description": "Every clinically meaningful source publication type.",
+          "description": "Publication categories supplied by the source.",
           "items": {
             "$ref": "#/$defs/Reply_PublicationType"
           },
@@ -732,62 +732,6 @@
       ],
       "type": "object"
     },
-    "Reply_Correction": {
-      "description": "One correction relationship supplied by PubMed.",
-      "properties": {
-        "kind": {
-          "$ref": "#/$defs/Reply_CorrectionKind",
-          "description": "Correction category."
-        },
-        "pmid": {
-          "$ref": "#/$defs/Reply_Pmid",
-          "description": "Related PMID, when supplied."
-        },
-        "raw_relation": {
-          "$ref": "#/$defs/Reply_Text",
-          "description": "Publisher's literal RefType."
-        },
-        "relation": {
-          "$ref": "#/$defs/Reply_CorrectionRelation",
-          "description": "Whether the related record is a notice or original."
-        }
-      },
-      "required": [
-        "kind",
-        "relation"
-      ],
-      "type": "object"
-    },
-    "Reply_CorrectionKind": {
-      "description": "Source correction relationship kind.",
-      "type": "string",
-      "x-enum-descriptions": [
-        " Retraction relationship.",
-        " Erratum relationship.",
-        " Expression of concern relationship.",
-        " Publisher relation without a mapped correction kind."
-      ],
-      "x-extensible-enum": [
-        "retraction",
-        "erratum",
-        "expression-of-concern",
-        "unknown"
-      ]
-    },
-    "Reply_CorrectionRelation": {
-      "description": "Direction of a source correction relationship.",
-      "type": "string",
-      "x-enum-descriptions": [
-        " The related record is the notice.",
-        " The related record is the original.",
-        " Publisher relation without a mapped direction."
-      ],
-      "x-extensible-enum": [
-        "notice",
-        "original",
-        "unknown"
-      ]
-    },
     "Reply_Doi": {
       "description": "DOI preserving source spelling with ASCII-insensitive equality.",
       "pattern": "^10\\.[0-9]+/[^\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f]+$",
@@ -1261,8 +1205,64 @@
         "filter.unsupported"
       ]
     },
+    "Reply_PublicationRelation": {
+      "description": "One publisher-stated relationship to another publication.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/Reply_PublicationRelationKind",
+          "description": "Correction category."
+        },
+        "pmid": {
+          "$ref": "#/$defs/Reply_Pmid",
+          "description": "Related PMID, when supplied."
+        },
+        "raw_relation": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Publisher’s relationship term."
+        },
+        "relation": {
+          "$ref": "#/$defs/Reply_PublicationRelationDirection",
+          "description": "Whether the related record is a notice or original."
+        }
+      },
+      "required": [
+        "kind",
+        "relation"
+      ],
+      "type": "object"
+    },
+    "Reply_PublicationRelationDirection": {
+      "description": "Direction of a source correction relationship.",
+      "type": "string",
+      "x-enum-descriptions": [
+        " The related record is the notice.",
+        " The related record is the original.",
+        " Publisher relation without a mapped direction."
+      ],
+      "x-extensible-enum": [
+        "notice",
+        "original",
+        "unknown"
+      ]
+    },
+    "Reply_PublicationRelationKind": {
+      "description": "Source correction relationship kind.",
+      "type": "string",
+      "x-enum-descriptions": [
+        " Retraction relationship.",
+        " Erratum relationship.",
+        " Expression of concern relationship.",
+        " Publisher relation without a mapped correction kind."
+      ],
+      "x-extensible-enum": [
+        "retraction",
+        "erratum",
+        "expression-of-concern",
+        "unknown"
+      ]
+    },
     "Reply_PublicationType": {
-      "description": "Clinically meaningful PubMed publication types.",
+      "description": "Publication categories.",
       "type": "string",
       "x-enum-descriptions": [
         " Randomized controlled trial.",

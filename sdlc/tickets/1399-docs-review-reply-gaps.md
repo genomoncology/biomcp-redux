@@ -1,6 +1,7 @@
 # 1399 — docs-review-reply-gaps
 
-Status: OPEN.
+Status: COMPLETE. Landed in the BioData core batch after j54513 passed.
+Landed: 6a0a652acaa033ba9a796c08ca59b89af06cb1eb
 
 Milestone: 10
 

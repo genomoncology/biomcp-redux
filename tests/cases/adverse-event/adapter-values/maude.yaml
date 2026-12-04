@@ -21,7 +21,13 @@
         },
         "/problems/*/field": [
           "event_type"
-        ]
+        ],
+        "/result/received": {
+          "equals": {
+            "kind": "date",
+            "value": "2024-02-02"
+          }
+        }
       }
     },
     {

@@ -14,7 +14,7 @@ pub(super) fn render(
     let requested =
         |s| query.sections().contains(&s) || query.sections().contains(&TrialSection::All);
     let d = &snapshot.detail;
-    let id = d.card.nct_id;
+    let id = d.nct_id;
     if requested(TrialSection::References) {
         let mut page = records(query, &d.references, 8000, serde_json::to_vec)?;
         continue_records(&mut page, query, id, TrialSection::References, pool);

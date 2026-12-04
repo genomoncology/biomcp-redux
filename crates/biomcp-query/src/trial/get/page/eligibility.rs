@@ -20,7 +20,7 @@ pub(super) fn render(
     pool: Option<&Text>,
     out: &mut Outcome,
 ) -> Section<TrialEligibilityPage> {
-    let id = snapshot.detail.card.nct_id;
+    let id = snapshot.detail.nct_id;
     let Some(e) = snapshot.detail.eligibility.as_ref() else {
         return Section::Empty {
             source: Source::ClinicalTrialsGov,

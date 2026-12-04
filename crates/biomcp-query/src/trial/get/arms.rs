@@ -15,7 +15,7 @@ pub(super) fn render(
     out: &mut Outcome,
     projection: Option<&TrialArmProjection<'_>>,
 ) -> Result<Section<TrialRecords<TrialArmRecord>>, RequestError> {
-    let id = snapshot.detail.card.nct_id;
+    let id = snapshot.detail.nct_id;
     let rows: Vec<_> = snapshot
         .detail
         .arms
