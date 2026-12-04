@@ -6,10 +6,11 @@
 use super::launch;
 use libtest_mimic::Trial;
 use serde_json::Value;
-use std::sync::Mutex;
 
 /// Pages run side by side; this bounds how many publishers see the gate at once.
 const PARALLEL_PAGES: usize = 4;
+/// A command page and its examples, in the order the page shows them.
+type Page = (String, Vec<Vec<String>>);
 /// Keyless publisher rate limits reset within seconds; wait this long before a retry.
 const RETRY_PAUSE: std::time::Duration = std::time::Duration::from_secs(20);
 
@@ -38,27 +39,36 @@ fn check() -> Result<(), String> {
     if pages.is_empty() {
         return Err("the help catalog contains no runnable examples".into());
     }
-    let queue = Mutex::new(pages.into_iter());
-    let failures = Mutex::new(Vec::new());
-    let keyed = Mutex::new(Vec::new());
-    std::thread::scope(|scope| {
-        for _ in 0..PARALLEL_PAGES {
-            scope.spawn(|| {
-                loop {
-                    let next = queue.lock().map(|mut queue| queue.next()).ok().flatten();
-                    let Some((page, examples)) = next else { break };
-                    let (failed, skipped) = run_page(&page, &examples);
-                    if let Ok(mut all) = failures.lock() {
-                        all.extend(failed);
+    // Deal the pages round-robin to a fixed set of workers; each returns its own findings.
+    let (failures, keyed) = std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..PARALLEL_PAGES)
+            .map(|worker| {
+                let share: Vec<&Page> = pages.iter().skip(worker).step_by(PARALLEL_PAGES).collect();
+                scope.spawn(move || {
+                    let mut failed = Vec::new();
+                    let mut skipped = Vec::new();
+                    for (page, examples) in share {
+                        let (f, k) = run_page(page, examples);
+                        failed.extend(f);
+                        skipped.extend(k);
                     }
-                    if let Ok(mut all) = keyed.lock() {
-                        all.extend(skipped);
-                    }
+                    (failed, skipped)
+                })
+            })
+            .collect();
+        let mut failures = Vec::new();
+        let mut keyed = Vec::new();
+        for worker in workers {
+            match worker.join() {
+                Ok((f, k)) => {
+                    failures.extend(f);
+                    keyed.extend(k);
                 }
-            });
+                Err(_) => failures.push("a help-example worker stopped".to_owned()),
+            }
         }
+        (failures, keyed)
     });
-    let keyed = keyed.into_inner().map_err(|error| error.to_string())?;
     if !keyed.is_empty() {
         use std::io::Write as _;
         let _ = writeln!(
@@ -67,7 +77,6 @@ fn check() -> Result<(), String> {
             keyed.join("\n")
         );
     }
-    let failures = failures.into_inner().map_err(|error| error.to_string())?;
     if failures.is_empty() {
         Ok(())
     } else {
@@ -108,7 +117,7 @@ fn run_page(page: &str, examples: &[Vec<String>]) -> (Vec<String>, Vec<String>) 
     (failures, keyed)
 }
 
-fn pages_of(help: &Value) -> Result<Vec<(String, Vec<Vec<String>>)>, String> {
+fn pages_of(help: &Value) -> Result<Vec<Page>, String> {
     let commands = help
         .get("commands")
         .and_then(Value::as_array)
