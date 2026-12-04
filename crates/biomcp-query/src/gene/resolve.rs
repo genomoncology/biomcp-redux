@@ -217,14 +217,7 @@ pub(crate) fn named_genes(
     leg: &Leg<'_>,
     text: &str,
 ) -> Result<Mapped<Vec<(Gene, Match)>>, RequestError> {
-    let empty = |problems| Mapped {
-        refusals: biomcp_adapters::Refusal::None,
-        value: Vec::new(),
-        problems,
-    };
-    let Ok(input) = GeneInput::new(text) else {
-        return Ok(empty(Vec::new()));
-    };
+    let input = GeneInput::new(text).map_err(|_| biomcp_fetch::InputError::Serialization)?;
     let resolved = resolve(leg, &input)?;
     let mut problems = resolved.problems;
     let value = match resolved.value {

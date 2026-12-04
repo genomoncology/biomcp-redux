@@ -194,9 +194,11 @@ impl StudyGet {
         self.0.gene.as_ref()
     }
     /// The same read for another spelling of its gene, such as HGNC's approved symbol.
-    pub fn with_gene(&self, gene: Text) -> Self {
+    pub fn with_gene(&self, gene: &biodata::GeneSymbol) -> Self {
         let mut q = self.clone();
-        q.0.gene = Some(gene);
+        if let Ok(text) = Text::new(gene.as_str()) {
+            q.0.gene = Some(text);
+        }
         q
     }
     /// Caller-selected profile, otherwise chosen from study metadata.

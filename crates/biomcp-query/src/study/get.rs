@@ -38,9 +38,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
     command.finish(deadline.remaining());
     let genes = named.map(|named| named.value).unwrap_or_default();
     let approved = match genes.as_slice() {
-        [(found, _)] if found.symbol.as_str() != gene.as_str() => {
-            biodata::Text::new(found.symbol.as_str()).ok()
-        }
+        [(found, _)] if found.symbol.as_str() != gene.as_str() => Some(found.symbol.clone()),
         _ => None,
     };
     let Some(approved) = approved else {
@@ -51,7 +49,7 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
     if let Some(note) = crate::gene::named_note(gene.as_str(), &genes) {
         source.guide(note);
     }
-    let mut again = get_once(cx, &q.with_gene(approved));
+    let mut again = get_once(cx, &q.with_gene(&approved));
     again.sources.insert(0, source);
     again
 }
