@@ -6750,9 +6750,11 @@
       ],
       "examples": [
         [
-          "help",
           "search",
-          "grant"
+          "grant",
+          "KRAS G12C",
+          "--limit",
+          "3"
         ]
       ]
     },
