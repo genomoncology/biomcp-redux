@@ -2862,5 +2862,156 @@
    "--limit",
    "5"
   ]
+ ],
+ "sq.article-gene-alias": [
+  [
+   "search",
+   "article",
+   "--gene",
+   "ERBB2",
+   "--disease",
+   "breast cancer",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "article",
+   "--gene",
+   "HER2",
+   "--disease",
+   "breast cancer",
+   "--limit",
+   "5"
+  ]
+ ],
+ "sq.drug-label-names": [
+  [
+   "search",
+   "drug",
+   "imatinib",
+   "--source",
+   "openfda-label",
+   "--limit",
+   "30"
+  ],
+  [
+   "search",
+   "drug",
+   "Gleevec",
+   "--source",
+   "openfda-label",
+   "--limit",
+   "30"
+  ]
+ ],
+ "sq.drug-recall-names": [
+  [
+   "search",
+   "drug",
+   "metformin",
+   "--source",
+   "fda-drug-recall",
+   "--limit",
+   "3"
+  ],
+  [
+   "search",
+   "drug",
+   "Glucophage",
+   "--source",
+   "fda-drug-recall",
+   "--limit",
+   "3"
+  ]
+ ],
+ "sq.drug-brand-card": [
+  [
+   "get",
+   "drug",
+   "pembrolizumab"
+  ],
+  [
+   "get",
+   "drug",
+   "Keytruda"
+  ],
+  [
+   "get",
+   "drug",
+   "trastuzumab"
+  ],
+  [
+   "get",
+   "drug",
+   "Herceptin"
+  ]
+ ],
+ "sq.drug-civic-default": [
+  [
+   "get",
+   "drug",
+   "vemurafenib",
+   "--source",
+   "civic"
+  ],
+  [
+   "get",
+   "drug",
+   "Zelboraf",
+   "--source",
+   "civic"
+  ],
+  [
+   "get",
+   "drug",
+   "vemurafenib",
+   "civic",
+   "--source",
+   "civic"
+  ]
+ ],
+ "sq.obo-ids": [
+  [
+   "get",
+   "disease",
+   "MONDO:0005105"
+  ],
+  [
+   "get",
+   "disease",
+   "MONDO_0005105"
+  ],
+  [
+   "get",
+   "disease",
+   "ORPHA:586"
+  ],
+  [
+   "get",
+   "disease",
+   "Orphanet_586"
+  ],
+  [
+   "get",
+   "phenotype",
+   "HP:0001250"
+  ],
+  [
+   "get",
+   "phenotype",
+   "HP_0001250"
+  ],
+  {
+   "mcp": {
+    "name": "disease",
+    "arguments": {
+     "action": "get",
+     "get": {
+      "id": "MONDO_0005105"
+     }
+    }
+   }
+  }
  ]
 }
