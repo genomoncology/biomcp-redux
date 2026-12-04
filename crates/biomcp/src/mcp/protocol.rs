@@ -21,7 +21,10 @@ pub(super) fn instructions(
         INSTRUCTIONS.into()
     };
     instructions.push('\n');
-    instructions.push_str(crate::grammar::ENUM_CASE_GUIDANCE);
+    instructions.push_str(crate::grammar::SHORT_ENUM_CASE_GUIDANCE);
+    instructions.push_str("\nResolve docs_url against ");
+    instructions.push_str(crate::help::COMMAND_REFERENCE);
+    instructions.push('.');
     if crate::config::mcp_skills(context.settings) {
         instructions.push_str("\nLoad ");
         instructions.push_str(super::skills::GUIDE_URI);
@@ -217,10 +220,10 @@ pub(super) fn tool_result(
     id: Value,
     outcome: &crate::command::Outcome,
     version: ReplyVersion,
-    settings: &crate::config::Settings,
+    context: crate::command::Context<'_>,
 ) -> Value {
     let modern = version == ReplyVersion::Current;
-    let form = version.form(settings);
+    let form = version.form(context.settings);
     let failed = !matches!(
         outcome.status,
         crate::exit::Status::Success | crate::exit::Status::Absent
@@ -231,11 +234,21 @@ pub(super) fn tool_result(
     if within_cap(value) {
         return result(id, content(value.clone(), failed, form), modern);
     }
-    let Ok(error) = serde_json::to_value(biomcp_types::ErrorEnvelope::from(
-        biomcp_types::UsageError::McpResultTooBroad {
+    let mut error =
+        biomcp_types::ErrorEnvelope::from(biomcp_types::UsageError::McpResultTooBroad {
             cap: RESULT_CHARACTER_CAP as u64,
-        },
-    )) else {
+        });
+    // The size cap runs after typed follow-ups have been projected.
+    if crate::config::mcp_tool_mode(context.globals, context.settings)
+        == crate::config::ToolMode::Single
+    {
+        error.next.push(biomcp_types::Step {
+            kind: biomcp_types::StepKind::Configure,
+            args: vec!["help".into()].into(),
+            options: Default::default(),
+        });
+    }
+    let Ok(error) = serde_json::to_value(error) else {
         return self::error(id, -32603, "Internal error");
     };
     result(id, content(error, true, form), modern)

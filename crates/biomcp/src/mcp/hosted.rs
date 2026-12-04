@@ -2,7 +2,11 @@
 use crate::command::Context;
 use biomcp_types::{Help, ResponseBody, Source};
 use serde_json::{Value, json};
-use std::{collections::BTreeSet, ffi::OsString, io};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    ffi::OsString,
+    io,
+};
 
 /// Ordinary HTTP also refuses synchronization and fresh reads; share execution's authority.
 pub(super) fn transport_next(
@@ -416,10 +420,9 @@ pub(super) fn instructions(cx: Context<'_>) -> io::Result<String> {
 }
 
 fn instructions_with_excluded(excluded: &BTreeSet<Source>) -> io::Result<String> {
-    let mut rows = vec![
-        "biomcp args: command words. help ENTITY or help COMMAND|questions|examples|sources."
-            .to_owned(),
-    ];
+    let mut rows =
+        vec!["biomcp args: command words. help ENTITY|COMMAND|questions|examples|sources.".into()];
+    let mut groups = BTreeMap::<_, Vec<_>>::new();
     for (verb, entity, id) in crate::grammar::command_paths() {
         let schema: Value = serde_json::from_str(
             crate::schema::find(id).ok_or_else(|| io::Error::other("query schema"))?,
@@ -437,7 +440,14 @@ fn instructions_with_excluded(excluded: &BTreeSet<Source>) -> io::Result<String>
             })
             .collect::<Vec<_>>()
             .join(",");
-        rows.push(format!("{verb} {entity}: {sources}"));
+        groups
+            .entry(verb)
+            .or_default()
+            .push(format!("{entity}: {sources}"));
+    }
+    for (verb, entities) in groups {
+        rows.push(format!("{verb}:"));
+        rows.extend(entities);
     }
     Ok(rows.join("\n"))
 }

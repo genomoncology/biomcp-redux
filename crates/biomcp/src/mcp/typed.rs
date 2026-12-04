@@ -76,9 +76,9 @@ pub(super) fn tool_result(
     id: Value,
     completed: &super::research::Completed,
     version: super::protocol::ReplyVersion,
-    settings: &crate::config::Settings,
+    context: crate::command::Context<'_>,
 ) -> Value {
-    super::protocol::tool_result(id, &completed.outcome, version, settings)
+    super::protocol::tool_result(id, &completed.outcome, version, context)
 }
 
 use biomcp_types::ErrorMessage;
@@ -453,6 +453,6 @@ pub(super) fn rejection(
         id,
         &super::research::Completed { outcome },
         version,
-        context.settings,
+        context,
     ))
 }
