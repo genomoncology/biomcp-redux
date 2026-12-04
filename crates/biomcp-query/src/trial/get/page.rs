@@ -84,6 +84,12 @@ pub(super) fn render(
             .is_some_and(|ids| !ids.is_empty());
     if more_ids {
         snapshot.detail.card.secondary_ids = None;
+        out.next.push(crate::next::Step::run(
+            StepKind::Section,
+            &[query.source().source()],
+            Request::GetTrial(TrialGet::single(id, None, query.limit())),
+            false,
+        ));
     }
     Ok(TrialCardItem {
         input,
