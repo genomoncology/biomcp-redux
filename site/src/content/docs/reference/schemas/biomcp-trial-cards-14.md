@@ -209,7 +209,7 @@ A registry contact with its source role and original contact details.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `email` | string or null | Source email address. Optional. |
-| `name` | string or null | Source name. Optional. |
+| `name` | string or null | Name of the person or office listed as the study contact. Optional. |
 | `phone` | string or null | Source telephone number, without normalization. Optional. |
 | `phone_ext` | string or null | Source extension, kept separate from the number. Optional. |
 | `role` | [Reply_TrialContactRole](#reply_trialcontactrole) or null | Source contact role, absent if the registry omitted it. Optional. |
@@ -225,7 +225,7 @@ One of these forms:
 
 ### Reply_TrialContactRole
 
-Native contact role.
+Role assigned to the named contact, such as study chair or investigator.
 
 Values: `CONTACT`, `STUDY_CHAIR`, `STUDY_DIRECTOR`, `PRINCIPAL_INVESTIGATOR`, `SUB_INVESTIGATOR`.
 
@@ -384,14 +384,14 @@ Registry intervention, retaining aliases and arm labels.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `arm_group_labels` | list of string | Source arm relationships. Optional. |
-| `description` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) or null | Original description. Optional. |
-| `kind` | [Reply_TrialInterventionKind](#reply_trialinterventionkind) or null | Native intervention type. Optional. |
-| `name` | string or null | Exact source name. Optional. |
+| `description` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) or null | Registry explanation of what the intervention involves. Optional. |
+| `kind` | [Reply_TrialInterventionKind](#reply_trialinterventionkind) or null | Registry category of the intervention, such as drug or procedure. Optional. |
+| `name` | string or null | Intervention name exactly as listed by the registry. Optional. |
 | `other_names` | list of string | Source aliases, without invented expansion. Optional. |
 
 ### Reply_TrialInterventionKind
 
-Native registry intervention type from the publisher enum metadata.
+Category assigned to a treatment or procedure by the trial registry.
 
 Type: string.
 
@@ -411,14 +411,14 @@ One source site, kept whole during pagination.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `city` | string or null | Source city. Optional. |
+| `city` | string or null | City in which the study site is located. Optional. |
 | `contacts` | list of [Reply_TrialContact](#reply_trialcontact) | Contacts belong only to this site, in source order. Optional. |
 | `coordinates` | [Reply_TrialCoordinates](#reply_trialcoordinates) or null | Registry coordinates without a derived distance. Optional. |
-| `country` | string or null | Source country. Optional. |
+| `country` | string or null | Country in which the study site is located. Optional. |
 | `distance_mi` | number or null | Straight-line miles from the requested --lat/--lon point, not travel distance; absent without a point or site coordinates. Optional. |
 | `facility` | string or null | Source facility name, absent only when not supplied. Optional. |
 | `state` | string or null | Source state or region. Optional. |
-| `status` | [Reply_TrialSiteStatus](/reference/schemas/types/#reply_trialsitestatus) or null | This site's native status; never copied from the overall trial status. Optional. |
+| `status` | [Reply_TrialSiteStatus](/reference/schemas/types/#reply_trialsitestatus) or null | Recruitment status reported for the individual site. Optional. |
 | `zip` | string or null | Source postal code. Optional. |
 
 ### Reply_TrialOfficial
@@ -433,7 +433,7 @@ An overall official, distinct from a central or site contact.
 
 ### Reply_TrialOfficialRole
 
-Native overall official role.
+Role held by an official responsible for the study as a whole.
 
 Values: `SUB_INVESTIGATOR`, `PRINCIPAL_INVESTIGATOR`, `STUDY_DIRECTOR`, `STUDY_CHAIR`.
 
@@ -443,10 +443,10 @@ One whole registered outcome with its attached time frame.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `description` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) or null | Original description. Optional. |
+| `description` | [Reply_Markdown](/reference/schemas/types/#reply_markdown) or null | Registry explanation of how the outcome is defined or measured. Optional. |
 | `kind` | [Reply_TrialOutcomeKind](#reply_trialoutcomekind) | Source collection. |
-| `measure` | string or null | Original measure text. Optional. |
-| `time_frame` | string or null | Original time frame. Optional. |
+| `measure` | string or null | Name of the outcome or endpoint measured in the trial. Optional. |
+| `time_frame` | string or null | When the outcome is assessed, in the registry's original wording. Optional. |
 
 ### Reply_TrialOutcomeKind
 
@@ -487,7 +487,7 @@ Original trial card plus the posted results date from the same record.
 | `study_type` | string or null | Exact study type spelling reported by the registry. Optional. |
 | `title` | string or null | Source brief title, absent when missing or rejected. Optional. |
 | `updated` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Last posted registry update, absent when missing or rejected. Optional. |
-| `updated_kind` | [Reply_TrialDateKind](/reference/schemas/types/#reply_trialdatekind) or null | Native qualifier for the posted update date, absent when the registry omitted it. Optional. |
+| `updated_kind` | [Reply_TrialDateKind](/reference/schemas/types/#reply_trialdatekind) or null | Qualifier attached to the posted update date when the registry supplies one. Optional. |
 | `url` | string or null | Canonical publisher record URL, when available. Optional. |
 | `why_stopped` | string or null | Registry's own reason the study stopped early, absent when it gives none. Optional. |
 
@@ -605,13 +605,13 @@ An unchanged registry reference in source order.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `citation` | string or null | Original citation text. Optional. |
-| `kind` | [Reply_TrialReferenceKind](#reply_trialreferencekind) or null | Native reference classification, from the registry vocabulary. Optional. |
+| `citation` | string or null | Complete bibliographic citation as supplied by the registry. Optional. |
+| `kind` | [Reply_TrialReferenceKind](#reply_trialreferencekind) or null | Registry category for why the citation is attached to the study. Optional. |
 | `pmid` | [Reply_Pmid](/reference/schemas/types/#reply_pmid) or null | Registry-supplied PubMed identity, when present. Optional. |
 
 ### Reply_TrialReferenceKind
 
-Native ClinicalTrials.gov reference classification.
+ClinicalTrials.gov's classification of a study citation, such as background or results.
 
 Values: `BACKGROUND`, `RESULT`, `DERIVED`.
 

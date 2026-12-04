@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.pgx-card/5
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get pgx`](/reference/commands/get-pgx/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.pgx-card/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -38,17 +38,17 @@ One more type appear only in this reply: [Reply_PgxGeneIdentity](#reply_pgxgenei
 
 ### Reply_PgxGeneIdentity
 
-Source-native PgxGeneIdentity fields; no clinical interpretation.
+CPIC gene symbol, database cross-references and the lookup method associated with the gene.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `clinpgxid` | [Reply_ClinPgxAccession](/reference/schemas/types/#reply_clinpgxaccession) or null | The source's own `clinpgxid` value, unchanged. Optional. |
-| `ensemblid` | [Reply_EnsemblGeneId](/reference/schemas/types/#reply_ensemblgeneid) or null | The source's own `ensemblid` value, unchanged. Optional. |
-| `hgncid` | [Reply_HgncId](/reference/schemas/types/#reply_hgncid) or null | The source's own `hgncid` value, unchanged. Optional. |
-| `lookupmethod` | string or null | The source's own `lookupmethod` value, unchanged. Optional. |
-| `ncbiid` | [Reply_NcbiGeneId](/reference/schemas/types/#reply_ncbigeneid) or null | The source's own `ncbiid` value, unchanged. Optional. |
-| `symbol` | [Reply_GeneSymbol](/reference/schemas/types/#reply_genesymbol) | The source's own `symbol` value, unchanged. |
-| `version` | integer or null | The source's own `version` value, unchanged. Optional. |
+| `clinpgxid` | [Reply_ClinPgxAccession](/reference/schemas/types/#reply_clinpgxaccession) or null | ClinPGx accession. Optional. |
+| `ensemblid` | [Reply_EnsemblGeneId](/reference/schemas/types/#reply_ensemblgeneid) or null | Ensembl gene accession. Optional. |
+| `hgncid` | [Reply_HgncId](/reference/schemas/types/#reply_hgncid) or null | HGNC gene identifier. Optional. |
+| `lookupmethod` | string or null | Method CPIC uses to look up the gene result for prescribing guidance. Optional. |
+| `ncbiid` | [Reply_NcbiGeneId](/reference/schemas/types/#reply_ncbigeneid) or null | Numeric NCBI Gene identifier. Optional. |
+| `symbol` | [Reply_GeneSymbol](/reference/schemas/types/#reply_genesymbol) | Gene symbol supplied by CPIC. |
+| `version` | integer or null | Integer revision of this CPIC record. Optional. |
 
 </details>
 

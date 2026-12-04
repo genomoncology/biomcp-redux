@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.pgx-annotation/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get pgx`](/reference/commands/get-pgx/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.pgx-annotation/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -47,54 +47,54 @@ Exact single clinical annotation get, with no inferred source or annotation kind
 
 ### Reply_PgxAllelePhenotype
 
-Source-native PgxAllelePhenotype fields; no clinical interpretation.
+An allele and phenotype entry within a ClinPGx clinical annotation.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `allele` | string or null | The source's own `allele` value, unchanged. Optional. |
-| `id` | [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) | The source's own `id` value, unchanged. |
-| `limitedEvidence` | boolean or null | The source's own `limitedEvidence` value, unchanged. Optional. |
-| `phenotype` | string or null | The source's own `phenotype` value, unchanged. Optional. |
+| `allele` | string or null | Name of the allele in this annotation entry. Optional. |
+| `id` | [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) | Published record identifier. |
+| `limitedEvidence` | boolean or null | Flag indicating that the evidence is limited from ClinPGx's `limitedEvidence`. Optional. |
+| `phenotype` | string or null | Trait or outcome linked to the named allele. Optional. |
 
 ### Reply_PgxAnnotationDetail
 
-Source-native PgxAnnotationDetail fields; no clinical interpretation.
+The full ClinPGx clinical annotation, including its evidence rating, related records and edit history.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `accessionId` | [Reply_ClinPgxAccession](/reference/schemas/types/#reply_clinpgxaccession) | The source's own `accessionId` value, unchanged. |
-| `allelePhenotypes` | list of [Reply_PgxAllelePhenotype](#reply_pgxallelephenotype) | The source's own `allelePhenotypes` value, unchanged. Optional. |
-| `conflictingVariantAnnotationIds` | list of [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) | The source's own `conflictingVariantAnnotationIds` value, unchanged. Optional. |
-| `history` | list of [Reply_PgxAnnotationHistory](#reply_pgxannotationhistory) | The source's own `history` value, unchanged. Optional. |
-| `id` | [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) | The source's own `id` value, unchanged. |
-| `levelOfEvidence` | [Reply_PgxEvidenceTerm](/reference/schemas/types/#reply_pgxevidenceterm) or null | The source's own `levelOfEvidence` value, unchanged. Optional. |
-| `location` | [Reply_PgxLocation](/reference/schemas/types/#reply_pgxlocation) or null | The source's own `location` value, unchanged. Optional. |
-| `name` | string or null | The source's own `name` value, unchanged. Optional. |
-| `objCls` | string or null | The source's own `objCls` value, unchanged. Optional. |
-| `overrideLevel` | boolean or null | The source's own `overrideLevel` value, unchanged. Optional. |
-| `overrideLevelDescription` | string or null | Native `overrideLevelDescription` when supplied. Optional. |
-| `pediatric` | boolean or null | The source's own `pediatric` value, unchanged. Optional. |
-| `relatedAlleles` | list of [Reply_PgxObjectReference](/reference/schemas/types/#reply_pgxobjectreference) | The source's own `relatedAlleles` value, unchanged. Optional. |
-| `relatedChemicals` | list of [Reply_PgxObjectReference](/reference/schemas/types/#reply_pgxobjectreference) | The source's own `relatedChemicals` value, unchanged. Optional. |
-| `relatedChemicalsLogic` | string or null | The source's own `relatedChemicalsLogic` value, unchanged. Optional. |
-| `relatedDiseases` | list of [Reply_PgxObjectReference](/reference/schemas/types/#reply_pgxobjectreference) | The source's own `relatedDiseases` value, unchanged. Optional. |
-| `relatedGuidelines` | list of [Reply_PgxObjectReference](/reference/schemas/types/#reply_pgxobjectreference) | The source's own `relatedGuidelines` value, unchanged. Optional. |
-| `relatedLabels` | list of [Reply_PgxObjectReference](/reference/schemas/types/#reply_pgxobjectreference) | The source's own `relatedLabels` value, unchanged. Optional. |
-| `score` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | The source's own `score` value, unchanged. Optional. |
-| `scoreDetails` | string or null | The source's own `scoreDetails` value, unchanged. Optional. |
-| `types` | list of string | The source's own `types` value, unchanged. Optional. |
+| `accessionId` | [Reply_ClinPgxAccession](/reference/schemas/types/#reply_clinpgxaccession) | ClinPGx accession for the annotation from ClinPGx's `accessionId`. |
+| `allelePhenotypes` | list of [Reply_PgxAllelePhenotype](#reply_pgxallelephenotype) | Entries pairing alleles with their associated traits or outcomes from ClinPGx's `allelePhenotypes`. Optional. |
+| `conflictingVariantAnnotationIds` | list of [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) | Numeric IDs of variant annotations marked as conflicting from ClinPGx's `conflictingVariantAnnotationIds`. Optional. |
+| `history` | list of [Reply_PgxAnnotationHistory](#reply_pgxannotationhistory) | Dated changes recorded for the annotation. Optional. |
+| `id` | [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) | Published record identifier. |
+| `levelOfEvidence` | [Reply_PgxEvidenceTerm](/reference/schemas/types/#reply_pgxevidenceterm) or null | Evidence rating assigned to the clinical annotation from ClinPGx's `levelOfEvidence`. Optional. |
+| `location` | [Reply_PgxLocation](/reference/schemas/types/#reply_pgxlocation) or null | The locus and related sequence records covered by the annotation. Optional. |
+| `name` | string or null | Title of the full ClinPGx clinical annotation. Optional. |
+| `objCls` | string or null | Source object class label from ClinPGx's `objCls`. Optional. |
+| `overrideLevel` | boolean or null | Flag indicating an override of the evidence level from ClinPGx's `overrideLevel`. Optional. |
+| `overrideLevelDescription` | string or null | Text describing the evidence level override from ClinPGx's `overrideLevelDescription`. Optional. |
+| `pediatric` | boolean or null | True when ClinPGx tags the annotation as pediatric. ClinPGx's Pediatric view highlights annotations based on pediatric studies or that may be relevant to children. Optional. |
+| `relatedAlleles` | list of [Reply_PgxObjectReference](/reference/schemas/types/#reply_pgxobjectreference) | References to related alleles from ClinPGx's `relatedAlleles`. Optional. |
+| `relatedChemicals` | list of [Reply_PgxObjectReference](/reference/schemas/types/#reply_pgxobjectreference) | References to related chemicals from ClinPGx's `relatedChemicals`. Optional. |
+| `relatedChemicalsLogic` | string or null | Text describing how the related chemicals are grouped from ClinPGx's `relatedChemicalsLogic`. Optional. |
+| `relatedDiseases` | list of [Reply_PgxObjectReference](/reference/schemas/types/#reply_pgxobjectreference) | References to related diseases from ClinPGx's `relatedDiseases`. Optional. |
+| `relatedGuidelines` | list of [Reply_PgxObjectReference](/reference/schemas/types/#reply_pgxobjectreference) | References to related guidelines from ClinPGx's `relatedGuidelines`. Optional. |
+| `relatedLabels` | list of [Reply_PgxObjectReference](/reference/schemas/types/#reply_pgxobjectreference) | References to related drug labels from ClinPGx's `relatedLabels`. Optional. |
+| `score` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Numeric score that ClinPGx assigns to the annotation's evidence. Optional. |
+| `scoreDetails` | string or null | Text describing the score from ClinPGx's `scoreDetails`. Optional. |
+| `types` | list of string | Categories of clinical claims covered by the annotation. Optional. |
 
 ### Reply_PgxAnnotationHistory
 
-Source-native PgxAnnotationHistory fields; no clinical interpretation.
+One change recorded in the history of a ClinPGx annotation.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `date` | string or null | The source's own `date` value, unchanged. Optional. |
-| `description` | string or null | Native `description` when supplied. Optional. |
-| `id` | [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) | The source's own `id` value, unchanged. |
-| `type` | string or null | The source's own `type` value, unchanged. Optional. |
-| `version` | integer or null | The source's own `version` value, unchanged. Optional. |
+| `date` | string or null | Date of the history entry as text. Optional. |
+| `description` | string or null | Text describing the history entry. Optional. |
+| `id` | [Reply_Identifier_int64](/reference/schemas/types/#reply_identifier_int64) | Published record identifier. |
+| `type` | string or null | Source category as text from ClinPGx's `type`. Optional. |
+| `version` | integer or null | Integer revision number attached to this history entry. Optional. |
 
 ### Reply_PgxAnnotationIdentity
 

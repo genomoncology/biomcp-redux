@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.pgx-annotations/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get pgx`](/reference/commands/get-pgx/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.pgx-annotations/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -39,14 +39,14 @@ One more type appear only in this reply: [Reply_PgxAnnotationReference](#reply_p
 
 ### Reply_PgxAnnotationReference
 
-Source-native PgxAnnotationReference fields; no clinical interpretation.
+Reference to a ClinPGx annotation without its full evidence and location details.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `crossReferences` | list of [Reply_PgxUnobserved](/reference/schemas/types/#reply_pgxunobserved) | The source's own `crossReferences` value, unchanged. Optional. |
-| `id` | [Reply_ClinPgxAccession](/reference/schemas/types/#reply_clinpgxaccession) | The source's own `id` value, unchanged. |
-| `name` | string or null | The source's own `name` value, unchanged. Optional. |
-| `objCls` | string | The source's own `objCls` value, unchanged. |
+| `crossReferences` | list of [Reply_PgxUnobserved](/reference/schemas/types/#reply_pgxunobserved) | List of raw cross-reference values from ClinPGx's `crossReferences`. Optional. |
+| `id` | [Reply_ClinPgxAccession](/reference/schemas/types/#reply_clinpgxaccession) | Published record identifier. |
+| `name` | string or null | Title of the annotation being referenced. Optional. |
+| `objCls` | string | Source object class label from ClinPGx's `objCls`. |
 
 </details>
 

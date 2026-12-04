@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.phenotype-hierarchy/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get phenotype`](/reference/commands/get-phenotype/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.phenotype-hierarchy/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -39,23 +39,23 @@ Direct source hierarchy links without graph traversal.
 
 ### Reply_PhenotypeHierarchyLink
 
-One native direct hierarchy link, without traversal or inferred equivalence.
+One direct parent or child link reported for a phenotype term.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `attribution` | [Reply_Attribution](/reference/schemas/types/#reply_attribution) | Publisher provenance. |
-| `id` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Exact related term identifier; native parents can be outside HP. |
+| `id` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Identifier of the related term. A parent may come from outside the Human Phenotype Ontology. |
 | `label` | string or null | Whole related term label. Optional. |
-| `relation` | [Reply_PhenotypeHierarchyRelation](#reply_phenotypehierarchyrelation) | Original source relation, such as super_classes or sub_classes. |
+| `relation` | [Reply_PhenotypeHierarchyRelation](#reply_phenotypehierarchyrelation) | Whether the source listed the related term as a parent or child. |
 
 ### Reply_PhenotypeHierarchyRelation
 
-Native hierarchy collection that supplies the link.
+Whether Monarch supplies the link under its parent or child collection.
 
 | Value | Meaning |
 | --- | --- |
-| `super_classes` | A direct parent in the native super_classes collection. |
-| `sub_classes` | A direct child in the native sub_classes collection. |
+| `super_classes` | Direct parent from Monarch's `super_classes`. |
+| `sub_classes` | Direct child from Monarch's `sub_classes`. |
 
 </details>
 

@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.pgx-guidelines/5
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get pgx`](/reference/commands/get-pgx/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.pgx-guidelines/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -39,23 +39,23 @@ Independent source-ordered page of complete native records.
 
 ### Reply_PgxGuidelineGene
 
-Source-native PgxGuidelineGene fields; no clinical interpretation.
+Gene listed for a CPIC guideline, with a link when supplied.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `symbol` | [Reply_GeneSymbol](/reference/schemas/types/#reply_genesymbol) | The source's own `symbol` value, unchanged. |
-| `url` | string or null | The source's own `url` value, unchanged. Optional. |
+| `symbol` | [Reply_GeneSymbol](/reference/schemas/types/#reply_genesymbol) | Gene symbol supplied by CPIC. |
+| `url` | string or null | URL for the gene's guideline entry. Optional. |
 
 ### Reply_PgxGuidelineReference
 
-Source-native PgxGuidelineReference fields; no clinical interpretation.
+CPIC guideline name, URL and the drugs and genes it covers.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `drugs` | list of string | The source's own `drugs` value, unchanged. Optional. |
-| `genes` | list of [Reply_PgxGuidelineGene](#reply_pgxguidelinegene) | The source's own `genes` value, unchanged. Optional. |
-| `guideline_name` | string | The source's own `guideline_name` value, unchanged. |
-| `guideline_url` | string or null | The source's own `guideline_url` value, unchanged. Optional. |
+| `drugs` | list of string | Drug names listed for the guideline. Optional. |
+| `genes` | list of [Reply_PgxGuidelineGene](#reply_pgxguidelinegene) | Gene entries listed for the guideline. Optional. |
+| `guideline_name` | string | Title of the CPIC prescribing guideline covering the record. |
+| `guideline_url` | string or null | Web address of the published CPIC prescribing guideline. Optional. |
 
 </details>
 

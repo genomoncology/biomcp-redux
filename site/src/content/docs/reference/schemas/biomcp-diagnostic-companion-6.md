@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.diagnostic-companion/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search diagnostic`](/reference/commands/search-diagnostic/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.diagnostic-companion/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -79,7 +79,7 @@ Source link without a name-based identity inference.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `href` | string (uri-reference) | Original source URL. |
-| `label` | string or null | Native label when the capture supplies one. Optional. |
+| `label` | string or null | Text displayed for the link in the table cell, when supplied. Optional. |
 
 </details>
 

@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.phenotype-card/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get phenotype`](/reference/commands/get-phenotype/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.phenotype-card/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -39,20 +39,20 @@ Independent source identity card and its available sections.
 
 ### Reply_PhenotypeAssociationCount
 
-Native collection counts, without summing scopes or counting patients.
+Counts for one association collection and category. The counts describe associations, not patients.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `category` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Native category. |
-| `count` | integer or null | Native closure-expanded count. Optional. |
-| `count_direct` | integer or null | Native direct count. Optional. |
-| `count_with_orthologs` | integer or null | Native count including orthologs, only when supplied. Optional. |
-| `key` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Native category key. |
-| `label` | string or null | Native scope label. Optional. |
+| `category` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Ontology identifier naming the category of associations counted. |
+| `count` | integer or null | Number of associations after applying the source's ontology closure. Optional. |
+| `count_direct` | integer or null | Number of directly linked associations in the collection. Optional. |
+| `count_with_orthologs` | integer or null | Number of associations after the source includes orthologs. Optional. |
+| `key` | [Reply_Curie](/reference/schemas/types/#reply_curie) | Identifier of the counted category in the source result. |
+| `label` | string or null | Display label of the collection or scope counted. Optional. |
 
 ### Reply_PhenotypeCard
 
-Native source card, with independent HPO and Monarch metadata.
+Phenotype term details supplied by HPO or by Monarch.
 
 One of these forms:
 

@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.phenotype-search/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search phenotype`](/reference/commands/search-phenotype/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.phenotype-search/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -39,16 +39,16 @@ One more type appear only in this reply: [Reply_PhenotypeHeader](#reply_phenotyp
 
 ### Reply_PhenotypeHeader
 
-One native term search candidate, without a selected identity.
+Search result for a possible phenotype term with the provider's match details.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `attribution` | [Reply_Attribution](/reference/schemas/types/#reply_attribution) | Publisher identity and version when supplied. |
 | `id` | [Reply_HpId](/reference/schemas/types/#reply_hpid) | Source HP identity. |
-| `label` | string or null | Exact native label, including an empty value. Optional. |
-| `match_score` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Native search match score with no local interpretation. Optional. |
-| `match_type` | string or null | Native match type label. Optional. |
-| `matched_field` | string or null | Native matched field name. Optional. |
+| `label` | string or null | Label of the matching term, including empty text if supplied. Optional. |
+| `match_score` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Search relevance score as supplied by the provider. Optional. |
+| `match_type` | string or null | Provider's category for how the query matched the term. Optional. |
+| `matched_field` | string or null | Name of the search field in which the term matched. Optional. |
 
 </details>
 

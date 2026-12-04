@@ -59,11 +59,11 @@ Native patient facts with the published word beside the sex code.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `age` | [Reply_WithUnit_FiniteNumber_FaersAgeUnit](#reply_withunit_finitenumber_faersageunit) or null | Native numeric age with the exact publisher unit code, when stated. Optional. |
+| `age` | [Reply_WithUnit_FiniteNumber_FaersAgeUnit](#reply_withunit_finitenumber_faersageunit) or null | Numeric age at onset with the reported unit code from FDA FAERS's `patientonsetage` and `patientonsetageunit`. Optional. |
 | `age_unit_label` | string or null | Published word for the age unit code (800-805), when the code is on openFDA's list. Optional. |
-| `sex` | string or null | Native sex string, including a present empty value. Optional. |
+| `sex` | string or null | Reported sex code as text, retaining empty strings from FDA FAERS's `patientsex`. Optional. |
 | `sex_label` | string or null | Published word for the sex code, when the code is on openFDA's list. Optional. |
-| `weight` | string or null | Native weight string, including a present empty value. Optional. |
+| `weight` | string or null | Patient weight in kilograms as text from FDA FAERS's `patientweight`. Optional. |
 
 ### Reply_AdverseEventReporter
 
@@ -71,13 +71,13 @@ Native reporter facts with the published word beside the qualification code.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `country` | string or null | Native country string, including a present empty value. Optional. |
-| `qualification` | string or null | Native qualification string, including a present empty value. Optional. |
+| `country` | string or null | Reporter's country code as text, retaining empty strings from FDA FAERS's `reportercountry`. Optional. |
+| `qualification` | string or null | Reporter qualification code as supplied, including an empty string. Optional. |
 | `qualification_label` | string or null | Published word for the qualification code, when the code is on openFDA's list. Optional. |
 
 ### Reply_FaersAgeUnit
 
-Exact openFDA patientonsetageunit codes.
+Units of age at onset from openFDA's `patientonsetageunit` code.
 
 Values: `800`, `801`, `802`, `803`, `804`, `805`.
 
@@ -87,12 +87,12 @@ Independent overlapping report-level flags; no CTCAE or reaction-outcome convers
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `congenital_anomaly` | [Reply_FaersSeriousnessFlag](#reply_faersseriousnessflag) or null | Whether a congenital anomaly was recorded. Optional. |
-| `death` | [Reply_FaersSeriousnessFlag](#reply_faersseriousnessflag) or null | Whether death was recorded. Optional. |
-| `disability` | [Reply_FaersSeriousnessFlag](#reply_faersseriousnessflag) or null | Whether disability was recorded. Optional. |
-| `hospitalization` | [Reply_FaersSeriousnessFlag](#reply_faersseriousnessflag) or null | Whether hospitalization was recorded. Optional. |
-| `life_threatening` | [Reply_FaersSeriousnessFlag](#reply_faersseriousnessflag) or null | Whether a life-threatening condition was recorded. Optional. |
-| `other` | [Reply_FaersSeriousnessFlag](#reply_faersseriousnessflag) or null | Whether another serious outcome was recorded. Optional. |
+| `congenital_anomaly` | [Reply_FaersSeriousnessFlag](#reply_faersseriousnessflag) or null | Flag for a reported congenital anomaly from FDA FAERS's `seriousnesscongenitalanomali`. Optional. |
+| `death` | [Reply_FaersSeriousnessFlag](#reply_faersseriousnessflag) or null | Flag for reported death from FDA FAERS's `seriousnessdeath`. Optional. |
+| `disability` | [Reply_FaersSeriousnessFlag](#reply_faersseriousnessflag) or null | Flag for reported disability from FDA FAERS's `seriousnessdisabling`. Optional. |
+| `hospitalization` | [Reply_FaersSeriousnessFlag](#reply_faersseriousnessflag) or null | Flag for reported hospitalization from FDA FAERS's `seriousnesshospitalization`. Optional. |
+| `life_threatening` | [Reply_FaersSeriousnessFlag](#reply_faersseriousnessflag) or null | Flag for a reported life-threatening event from FDA FAERS's `seriousnesslifethreatening`. Optional. |
+| `other` | [Reply_FaersSeriousnessFlag](#reply_faersseriousnessflag) or null | Flag for another reported serious outcome from FDA FAERS's `seriousnessother`. Optional. |
 
 ### Reply_FaersSeriousnessFlag
 
@@ -100,8 +100,8 @@ A FAERS seriousness flag with its original code and meaning.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `code` | string |  |
-| `status` | [Reply_FaersSeriousnessStatus](#reply_faersseriousnessstatus) |  |
+| `code` | string | Original FAERS flag string, including an empty or unrecognized string. |
+| `status` | [Reply_FaersSeriousnessStatus](#reply_faersseriousnessstatus) | Meaning assigned to the code, including an unrecognized status. |
 
 ### Reply_FaersSeriousnessStatus
 

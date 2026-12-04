@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.diagnostic-card/5
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get diagnostic`](/reference/commands/get-diagnostic/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.diagnostic-card/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -79,13 +79,13 @@ One original WHO CSV row; each repeated field retains its own row scope.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `assay_format` | string | Complete native assay format cell; no interpretation or inferred date. |
-| `manufacturer` | string | Complete native manufacturer cell; no interpretation or inferred date. |
-| `marker` | string | Complete native marker cell; no interpretation or inferred date. |
-| `prequalification_year` | string | Complete native prequalification year cell; no interpretation or inferred date. |
-| `product_code` | string | Complete native product code cell; no interpretation or inferred date. |
-| `product_name` | string | Complete native product name cell; no interpretation or inferred date. |
-| `regulatory_version` | string | Complete native regulatory version cell; no interpretation or inferred date. |
+| `assay_format` | string | Assay format text from the product listing. |
+| `manufacturer` | string | Manufacturer named in this product listing row. |
+| `marker` | string | Marker text as recorded on the WHO listing row. |
+| `prequalification_year` | string | Year of prequalification written in the WHO listing cell. |
+| `product_code` | string | Product code on this WHO listing row. |
+| `product_name` | string | Full name under which the product is listed by WHO. |
+| `regulatory_version` | string | Regulatory version label on the WHO listing row. |
 
 </details>
 
