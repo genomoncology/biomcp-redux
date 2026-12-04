@@ -56,6 +56,14 @@ def main():
                  "grammar::reference::write_reference"],
             ],
         }
+        if (ROOT / "site/astro.config.mjs").exists():
+            targets["docs-check"][:0] = [
+                ["test", "--locked", "-p", "biomcp", "--bin", "biomcp",
+                 "grammar::reference::published_help_routes_exist", "--", "--exact", "--ignored",
+                 "--nocapture"],
+                ["test", "--locked", "-p", "biomcp", "--test", "cases",
+                 "schema-discovery/help-examples", "--", "--exact", "--ignored"],
+            ]
         for settings, jobs, threads in cases:
             for overrides, expected_jobs, expected_threads in (
                 ([], jobs, threads),
@@ -70,7 +78,7 @@ def main():
                     expected = []
                     for command in commands:
                         arguments = command + (["--", "--test-threads", expected_threads]
-                                               if command[0] == "test" and expected_threads else [])
+                                               if command[0] == "test" and expected_threads and "--" not in command else [])
                         if target == "docs-generate" and command[0] == "test":
                             arguments += ["--ignored"] if expected_threads else ["--", "--ignored"]
                         expected.append({"args": arguments, "jobs": expected_jobs, "threads": expected_threads})
