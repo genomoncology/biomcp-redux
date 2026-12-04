@@ -69,14 +69,11 @@ def run_group(binary, home, name, ways, record=None):
             command, given = [binary, '--record', folder, *args], None
         else:
             command, given = [binary, *args], None
-        try:
-            done = subprocess.run(command, env=env, capture_output=True, text=True,
-                                  timeout=300, input=given)
-            code, out = done.returncode, done.stdout
-            if given is not None:
-                out = mcp_reply(out)
-        except subprocess.TimeoutExpired:
-            code, out = 'timeout', ''
+        # Each command keeps its own source deadlines; the pm job bounds the whole sweep.
+        done = subprocess.run(command, env=env, capture_output=True, text=True, input=given)
+        code, out = done.returncode, done.stdout
+        if given is not None:
+            out = mcp_reply(out)
         try:
             reply = json.loads(out)
         except ValueError:
