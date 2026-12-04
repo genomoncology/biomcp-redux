@@ -37,17 +37,15 @@ pub(super) fn search_gene_names<'a>(
     let started = leg.remaining();
     let named = crate::gene::named_genes(&leg, gene.as_str());
     *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
+    let failed = named.is_err();
     let mut source = status::source(Source::Hgnc, leg.finish(), named.as_ref().err().copied());
     let genes = named.map(|named| named.value).unwrap_or_default();
     let approved = match genes.as_slice() {
         [(found, _)] if !found.symbol.as_str().eq_ignore_ascii_case(gene.as_str()) => {
             found.symbol.clone()
         }
-        _ => {
-            let mut out = out;
-            out.sources.push(source);
-            return out;
-        }
+        // The answer stands for the gene as typed; only HGNC's other name for it is unknown.
+        _ => return crate::gene::unchecked_name(out, gene.as_str(), failed),
     };
     if let Some(note) = crate::gene::named_note(gene.as_str(), &genes) {
         source.guide(note);

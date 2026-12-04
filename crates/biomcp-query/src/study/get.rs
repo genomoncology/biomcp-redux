@@ -33,18 +33,15 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
         .leg(&biomcp_adapters::hgnc::SPEC, deadline)
         .fresh(cx.fresh);
     let named = crate::gene::named_genes(&leg, gene.as_str());
+    let failed = named.is_err();
     let mut source =
         crate::status::source(Source::Hgnc, leg.finish(), named.as_ref().err().copied());
     command.finish(deadline.remaining());
     let genes = named.map(|named| named.value).unwrap_or_default();
     let approved = match genes.as_slice() {
-        [(found, _)] if found.symbol.as_str() != gene.as_str() => Some(found.symbol.clone()),
-        _ => None,
-    };
-    let Some(approved) = approved else {
-        let mut out = out;
-        out.sources.push(source);
-        return out;
+        [(found, _)] if found.symbol.as_str() != gene.as_str() => found.symbol.clone(),
+        // The answer stands for the gene as typed; only HGNC's other name for it is unknown.
+        _ => return crate::gene::unchecked_name(out, gene.as_str(), failed),
     };
     if let Some(note) = crate::gene::named_note(gene.as_str(), &genes) {
         source.guide(note);
