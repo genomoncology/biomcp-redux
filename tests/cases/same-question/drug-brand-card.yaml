@@ -1,0 +1,42 @@
+{
+  "feature": "drug-mychem",
+  "story": "get drug Keytruda opens pembrolizumab's drug record, as get drug pembrolizumab does: MyChem lists Keytruda only as packaged products of one ingredient, so the reply names the ingredient, says why, and keeps each product record as a next read.",
+  "live_check": "public",
+  "verified": "Recorded live from the public sources on 2026-12-04 with scripts/same_question_sweep.py --record (pm job j55090). Before the fix, the sweep in pm job j54943 got the product-only NDC card 0006-3026 for Keytruda and the substance card DPT0O3T46P for pembrolizumab.",
+  "replay": "same-question/drug-brand-card",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "pembrolizumab"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/query/input": "DPT0O3T46P",
+        "/result/header/id": "DPT0O3T46P"
+      }
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Keytruda"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/query/input": "DPT0O3T46P",
+        "/result/header/id": "DPT0O3T46P",
+        "/result/header/name_resolution/input": "Keytruda",
+        "/result/header/name_resolution/basis": "brand",
+        "/next/1/args": [
+          "get",
+          "drug",
+          "0006-3026",
+          "--source",
+          "mychem"
+        ]
+      }
+    }
+  ]
+}
