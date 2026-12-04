@@ -49,7 +49,7 @@ fn respellings(typed: &Value) -> Vec<Value> {
                 })
                 .map_or_else(
                     || text.to_owned(),
-                    |prefix| text[prefix.len()..].trim().to_owned(),
+                    |prefix| text.get(prefix.len()..).unwrap_or(text).trim().to_owned(),
                 )
         },
     ];

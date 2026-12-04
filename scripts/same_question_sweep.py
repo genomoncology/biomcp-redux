@@ -64,7 +64,9 @@ def run_group(binary, home, name, ways, record=None):
         if isinstance(args, dict):
             command, given = [binary, 'serve', '--tool-mode', 'typed'], mcp_input(args['mcp'])
         elif record:
-            command, given = [binary, '--record', os.path.join(record, name, str(index)), *args], None
+            folder = os.path.join(record, name, str(index))
+            os.makedirs(folder)
+            command, given = [binary, '--record', folder, *args], None
         else:
             command, given = [binary, *args], None
         try:

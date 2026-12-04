@@ -257,7 +257,7 @@ pub(crate) fn named_genes(
 /// Say which approved symbol a typed alias, previous symbol or other letter case stands for.
 pub(crate) fn named_note(text: &str, genes: &[(Gene, Match)]) -> Option<String> {
     let symbols: Vec<&str> = genes.iter().map(|(gene, _)| gene.symbol.as_str()).collect();
-    if symbols.len() == 1 && symbols[0] == text {
+    if symbols.as_slice() == [text] {
         return None;
     }
     let kind = |matched: &Match| match matched.kind {
