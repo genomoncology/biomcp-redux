@@ -89,7 +89,7 @@ pub(super) struct GetFields {
     /// Label: search all fields if no section. Two excerpts per section, up to five named sections and five SPL sets.
     /// Only with section label or label-history.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
-    #[cfg_attr(feature = "schema", schemars(length(max = 5)))]
+    #[cfg_attr(feature = "schema", schemars(length(max = DrugGet::MAX_FIND)))]
     pub(super) find: Box<[Text]>,
     /// Read every version. In order up to the limit, instead of halving. Only with section label-history.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -174,6 +174,8 @@ impl TryFrom<GetFields> for DrugGet {
     }
 }
 impl DrugGet {
+    /// The most --find values one call takes; the schema and help state it.
+    pub const MAX_FIND: usize = 5;
     fn with_fields(&self, fields: GetFields) -> Result<Self, QueryInvalid> {
         validate_sections(&fields)?;
         validate_civic(&fields)?;

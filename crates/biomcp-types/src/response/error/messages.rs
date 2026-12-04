@@ -93,6 +93,7 @@ singleton! {
   To search another heading, name it with --label-section.",
  DrugLabelFindPaging => "a label match returns bounded excerpts without section paging. Next searches the same \
   current label sections for the same text.",
+ DrugFindLimit => "--find takes at most 5 values. Next searches the first 5; search the rest in another call.",
  PmaSupplementRead => "The parent PMA provides the summary and supplement list. Follow next to read it.",
  DrugWithdrawalQuery => "search FDA withdrawals by drug, indication or withdrawal year: search drug <TEXT> \
  --source fda-withdrawn-approvals",
