@@ -248,10 +248,14 @@ fn highlighted(head: &str) -> Option<&str> {
     let start = head.find("HIGHLIGHTS OF PRESCRIBING INFORMATION")?;
     let at = start + head.get(start..)?.find("WARNING:")?;
     let rest = head.get(at..)?;
-    let end = ["RECENT MAJOR CHANGES", "INDICATIONS AND USAGE", "INDICATIONS & USAGE"]
-        .iter()
-        .filter_map(|heading| rest.find(heading))
-        .min()?;
+    let end = [
+        "RECENT MAJOR CHANGES",
+        "INDICATIONS AND USAGE",
+        "INDICATIONS & USAGE",
+    ]
+    .iter()
+    .filter_map(|heading| rest.find(heading))
+    .min()?;
     let summary = rest.get(..end)?.trim_end_matches(['_', '-', ' ']).trim();
     (summary.len() <= SUMMARY_LIMIT).then_some(summary)
 }
