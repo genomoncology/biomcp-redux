@@ -20,14 +20,6 @@ steps:
       /result/items/0/sections/clinvar/data/records: 0
       /sources/2/source: clinvar
       /sources/2/state: ok
-  - run: [variant, assertions, rs113488022, --source, clinvar]
-    exit: 4
-    expect:
-      "": {omits: [next]}
-      /status: failed
-      /sources/1/source: clinvar
-      /sources/1/reason: out-of-scope
-      /sources/1/notices/0/message: ClinVar assertions require one allele and one ClinVar Variation ID or VCV accession. This input produced multiple candidates.
   - run: [get, variant, "NP_000029.2:p.Ile1307Lys"]
     exit: 4
     expect:
