@@ -8,7 +8,8 @@ pub struct TrialPostedCard {
     /// Unchanged registry protocol card.
     #[serde(flatten)]
     pub protocol: biodata::TrialProtocol,
-    /// Secondary IDs are available on the full card.
+    /// Secondary IDs are on the full card. Run `biomcp get trial <NCT ID>` with no section
+    /// arguments, using the canonical NCT ID from this card's `id.id`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub more_ids: Option<bool>,
     /// First public posting date, distinct from submission and update dates.

@@ -54,6 +54,23 @@ pub(super) fn render(
     )?;
     sites::render(query, &snapshot, pool.as_ref(), &mut sections, out)?;
     publications::render(query, &snapshot, pool.as_ref(), &mut sections, out)?;
+    let more_ids = !query.sections().is_empty()
+        && !query.sections().contains(&TrialSection::All)
+        && snapshot
+            .detail
+            .card
+            .secondary_ids
+            .as_ref()
+            .is_some_and(|ids| !ids.is_empty());
+    if more_ids {
+        snapshot.detail.card.secondary_ids = None;
+        out.next.push(crate::next::Step::run(
+            StepKind::Section,
+            &[query.source().source()],
+            Request::GetTrial(TrialGet::single(id, None, query.limit())),
+            false,
+        ));
+    }
     for section in biomcp_types::TrialSource::Ctgov
         .sections()
         .iter()
@@ -73,23 +90,6 @@ pub(super) fn render(
         if !out.problems.contains(problem) {
             out.problems.push(problem.clone());
         }
-    }
-    let more_ids = !query.sections().is_empty()
-        && !query.sections().contains(&TrialSection::All)
-        && snapshot
-            .detail
-            .card
-            .secondary_ids
-            .as_ref()
-            .is_some_and(|ids| !ids.is_empty());
-    if more_ids {
-        snapshot.detail.card.secondary_ids = None;
-        out.next.push(crate::next::Step::run(
-            StepKind::Section,
-            &[query.source().source()],
-            Request::GetTrial(TrialGet::single(id, None, query.limit())),
-            false,
-        ));
     }
     Ok(TrialCardItem {
         input,
