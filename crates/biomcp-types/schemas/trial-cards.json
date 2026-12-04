@@ -3526,7 +3526,7 @@
           "type": "array"
         },
         "more_ids": {
-          "description": "Secondary IDs are available on the full card.",
+          "description": "Secondary IDs are on the full card. Run `biomcp get trial <NCT ID>` with no section\narguments, using the canonical NCT ID from this card's `id.id`.",
           "type": [
             "boolean",
             "null"
