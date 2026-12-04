@@ -1,12 +1,4 @@
 //! Checked source replies mapped into shared human gene values.
-#![cfg_attr(
-    not(feature = "fetch"),
-    expect(
-        dead_code,
-        unused_imports,
-        reason = "Without fetch only the source conversions build; the adapters' other helpers stay unused."
-    )
-)]
 #[macro_use]
 mod feature;
 
