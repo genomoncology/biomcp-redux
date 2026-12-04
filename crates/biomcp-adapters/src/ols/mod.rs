@@ -1,4 +1,20 @@
 //! Canonical ols publisher declaration.
+mod map;
+mod raw;
+
+/// Turn a saved OLS term reply (`/api/ontologies/{ontology}/terms?obo_id={id}`) into the BioData
+/// disease its one term states, with no network. BioMCP's OLS disease get maps the same term the
+/// same way.
+pub fn to_disease(reply: &[u8]) -> Result<biodata::Disease, crate::ConvertError> {
+    let exact: raw::Exact = crate::convert::json(reply)?;
+    let mut terms = exact.embedded.terms.into_iter();
+    match (terms.next(), terms.next()) {
+        (Some(term), None) => Ok(map::term_disease(term)?),
+        _ => Err(crate::ConvertError::Record),
+    }
+}
+
+fetch! {
 use biomcp_fetch::{KeyUse, SourceSpec, Terms};
 use biomcp_types::{Source, Use};
 use std::time::Duration;
@@ -22,8 +38,6 @@ pub static SPEC: SourceSpec = SourceSpec {
 mod ancestors;
 mod descendants;
 mod get;
-mod map;
-mod raw;
 mod search;
 mod xrefs;
 pub use ancestors::{Ancestors, ancestors};
@@ -34,3 +48,4 @@ pub use search::{SearchPage, search};
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

@@ -1,14 +1,77 @@
 //! Canonical mydisease publisher declaration.
-use biomcp_fetch::Input;
-mod labels;
 mod map;
 mod native;
 mod raw;
 use biodata::Curie;
+use biomcp_types::{NumericDiseaseId, Source};
+pub use native::{Component, Record, Reference, Value};
+const FIELDS: &str = "mondo,disease_ontology";
+
+/// Turn a saved MyDisease.info disease reply (`/v1/disease/{id}?fields=mondo,disease_ontology`)
+/// into the BioData disease its own record states, with no network. BioMCP's disease get builds
+/// the same disease from the same record.
+pub fn to_disease(reply: &[u8]) -> Result<biodata::Disease, crate::ConvertError> {
+    let raw: raw::Document = crate::convert::json(reply)?;
+    let id = raw.id.clone();
+    Ok(map::disease(&record(raw, id, FIELDS))?)
+}
+
+/// Admit the requested components of one record; a component naming another vocabulary is a
+/// problem, not a component.
+fn record(raw: raw::Document, requested_id: Curie, fields: &str) -> Record {
+    // Ignore any unrequested component even when an old replay contains it.
+    let mut components = Vec::new();
+    let mut problems = crate::mapped::Problems {
+        source: Source::MyDisease,
+        record: crate::mapped::record(&raw.id),
+        list: Vec::new(),
+    };
+    for (field, name, value, prefix) in [
+        ("mondo", "mondo", raw.mondo, "MONDO:"),
+        ("disease_ontology", "doid", raw.disease_ontology, "DOID:"),
+    ] {
+        if !fields.split(',').any(|f| f == field) {
+            continue;
+        }
+        if let Some(value) = problems.field(field, value) {
+            if value.id.to_string().starts_with(prefix) {
+                components.push(native::component(name, value));
+            } else {
+                problems.required::<()>(&format!("{field}.id"), None);
+            }
+        }
+    }
+    let version = problems.field("_version", raw.version);
+    Record {
+        problems: problems.list,
+        requested_id,
+        returned_id: raw.id,
+        version,
+        components: components.into(),
+    }
+}
+/// Whether an identifier is a MONDO concept or one that MyDisease resolves through a MONDO cross-reference.
+pub fn supported_id(id: &str) -> bool {
+    NumericDiseaseId::parse(id).is_some()
+}
+
+#[cfg(feature = "fetch")]
+/// The MONDO cross-reference field and its source spelling for DOID, OMIM and Orphanet IDs.
+pub(super) fn xref(id: &str) -> Option<(&'static str, String)> {
+    match NumericDiseaseId::parse(id)? {
+        NumericDiseaseId::Doid(code) => Some(("doid", format!("DOID:{code}"))),
+        NumericDiseaseId::Omim(code) => Some(("omim", format!("OMIM:{code}"))),
+        NumericDiseaseId::Orpha(code) => Some(("orphanet", format!("ORPHANET:{code}"))),
+        NumericDiseaseId::Mondo(_) => None,
+    }
+}
+
+fetch! {
+use biomcp_fetch::Input;
+mod labels;
 use biomcp_fetch::{Arg, BadReply, Freshness, InputError, Leg, PathSegment, RequestError};
 use biomcp_fetch::{KeyUse, SourceSpec, Terms};
-use biomcp_types::{NumericDiseaseId, Source, Use};
-pub use native::{Component, Record, Reference, Value};
+use biomcp_types::Use;
 /// Complete exact annotation before independently bounded response pages.
 #[derive(Debug)]
 pub struct Annotation {
@@ -81,7 +144,6 @@ pub static SPEC: SourceSpec = SourceSpec {
     command_budget: None,
 };
 const GET: biomcp_fetch::Endpoint = SPEC.get("/disease").fresh(Freshness::Days(7));
-const FIELDS: &str = "mondo,disease_ontology";
 const LABELS: biomcp_fetch::Endpoint = SPEC
     .post_form("/disease")
     .idempotent()
@@ -89,21 +151,6 @@ const LABELS: biomcp_fetch::Endpoint = SPEC
 const LABEL_FIELDS: &str = "mondo.mondo,mondo.label,disease_ontology.doid,disease_ontology.name";
 
 pub(crate) const ABSENCE_SCOPE: &str = "MyDisease.info found no matching record. Cross-reference lookups require a matching MONDO record.";
-/// Whether an identifier is a MONDO concept or one that MyDisease resolves through a MONDO cross-reference.
-pub fn supported_id(id: &str) -> bool {
-    NumericDiseaseId::parse(id).is_some()
-}
-
-/// The MONDO cross-reference field and its source spelling for DOID, OMIM and Orphanet IDs.
-pub(super) fn xref(id: &str) -> Option<(&'static str, String)> {
-    match NumericDiseaseId::parse(id)? {
-        NumericDiseaseId::Doid(code) => Some(("doid", format!("DOID:{code}"))),
-        NumericDiseaseId::Omim(code) => Some(("omim", format!("OMIM:{code}"))),
-        NumericDiseaseId::Orpha(code) => Some(("orphanet", format!("ORPHANET:{code}"))),
-        NumericDiseaseId::Mondo(_) => None,
-    }
-}
-
 /// Read one exact MONDO annotation, or the MONDO annotation that cross-references a DOID, OMIM or Orphanet
 /// identifier, with no search, fallback or fanout.
 pub fn get(leg: &Leg<'_>, id: &Curie) -> Result<Record, RequestError> {
@@ -117,7 +164,7 @@ pub fn get(leg: &Leg<'_>, id: &Curie) -> Result<Record, RequestError> {
     let identifier = xref(id.as_str()).map_or_else(|| id.to_string(), |(_, spelling)| spelling);
     let fields = crate::disease_sources::components::allowed_fields(leg, FIELDS)?;
     let endpoint = GET.clone().with_segments(&[PathSegment::new(&identifier)?]);
-    let (raw, metadata) = leg
+    let raw = leg
         .call(
             &endpoint,
             Input::Params(&[("fields", Arg::Text(&fields))]),
@@ -129,39 +176,10 @@ pub fn get(leg: &Leg<'_>, id: &Curie) -> Result<Record, RequestError> {
                 }
             }),
         )
-        .map(|received| (received.value, received.meta))?;
-    // Ignore any unrequested component even when an old replay contains it.
-    let mut components = Vec::new();
-    let mut problems = crate::mapped::Problems {
-        source: Source::MyDisease,
-        record: crate::mapped::record(&raw.id),
-        list: Vec::new(),
-    };
-    for (field, name, value, prefix) in [
-        ("mondo", "mondo", raw.mondo, "MONDO:"),
-        ("disease_ontology", "doid", raw.disease_ontology, "DOID:"),
-    ] {
-        if !fields.split(',').any(|f| f == field) {
-            continue;
-        }
-        if let Some(value) = problems.field(field, value) {
-            if value.id.to_string().starts_with(prefix) {
-                components.push(native::component(name, value));
-            } else {
-                problems.required::<()>(&format!("{field}.id"), None);
-            }
-        }
-    }
-    let version = problems.field("_version", raw.version);
-    Ok(Record {
-        problems: problems.list,
-        requested_id: id.clone(),
-        returned_id: raw.id,
-        version,
-        components: components.into(),
-        metadata,
-    })
+        .map(|received| received.value)?;
+    Ok(record(raw, id.clone(), &fields))
 }
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

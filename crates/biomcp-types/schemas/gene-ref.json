@@ -35,7 +35,8 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Ensembl gene identifier with an `ENSG` prefix."
     },
     "hgnc_id": {
       "anyOf": [
@@ -45,10 +46,12 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "HGNC gene identifier in `HGNC:<number>` form."
     },
     "label": {
-      "$ref": "#/$defs/Reply_Text"
+      "$ref": "#/$defs/Reply_Text",
+      "description": "Gene label supplied by the source."
     },
     "ncbi_gene_id": {
       "anyOf": [
@@ -58,7 +61,8 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Positive numeric NCBI Gene identifier."
     }
   },
   "required": [

@@ -118,7 +118,7 @@
           "type": "null"
         }
       ],
-      "description": "Checked DOI, when supplied."
+      "description": "Digital Object Identifier assigned to the cited publication, when available."
     },
     "electronic_date": {
       "anyOf": [
@@ -173,7 +173,7 @@
           "type": "null"
         }
       ],
-      "description": "Journal name."
+      "description": "Name of the journal in which the article was published."
     },
     "pmcid": {
       "anyOf": [

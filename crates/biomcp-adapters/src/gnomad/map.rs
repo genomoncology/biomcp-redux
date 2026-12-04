@@ -5,7 +5,7 @@ use crate::{
     mapped::{Problems, record as record_text},
 };
 use biodata::EnsemblGeneId;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::{Constraint, Source};
 
 pub(super) fn constraints(

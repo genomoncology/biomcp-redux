@@ -1,6 +1,6 @@
 //! Borrow protobuf fields before allocating provider messages.
 use super::preflight;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 pub(super) fn fields<'a>(
     mut bytes: &'a [u8],
     mut visit: impl FnMut(u64, &'a [u8]) -> Result<(), BadReply>,

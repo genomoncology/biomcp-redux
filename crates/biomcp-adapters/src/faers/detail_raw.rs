@@ -1,6 +1,7 @@
 //! Exact native FAERS fields; unrelated publisher fields are ignored at this edge.
 use biodata::ReportId;
 use serde::Deserialize;
+#[cfg(feature = "fetch")]
 pub(super) type Response = crate::openfda::Envelope<Report>;
 macro_rules! strings {
     ($name:ident { $($field:ident),* $(,)? }) => {

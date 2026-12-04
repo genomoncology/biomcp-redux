@@ -57,6 +57,13 @@ fn next(
 }
 
 fn drug(fields: &mut Map<String, Value>, cause: &QueryInvalid) -> Option<ErrorMessage> {
+    if let Some(message @ ErrorMessage::DrugFindLimit) = cause.message() {
+        fields
+            .get_mut("find")?
+            .as_array_mut()?
+            .truncate(biomcp_types::DrugGet::MAX_FIND);
+        return Some(message);
+    }
     if cause.message() == Some(ErrorMessage::DrugApprovalDocumentList) {
         let id = fields
             .get("document_id")?

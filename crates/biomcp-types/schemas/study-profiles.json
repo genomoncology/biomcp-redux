@@ -965,10 +965,10 @@
               "type": "null"
             }
           ],
-          "description": "Extensible native data-type label."
+          "description": "Label for the kind of values in the molecular profile."
         },
         "description": {
-          "description": "Source description.",
+          "description": "Text describing the measurements included in this molecular profile.",
           "type": [
             "string",
             "null"
@@ -983,7 +983,7 @@
               "type": "null"
             }
           ],
-          "description": "Native generic assay type, absent outside those profiles."
+          "description": "Assay type named for a generic assay profile."
         },
         "molecularAlterationType": {
           "anyOf": [
@@ -998,7 +998,7 @@
         },
         "molecularProfileId": {
           "$ref": "#/$defs/Reply_StudyProfileId",
-          "description": "Exact native profile ID; never constructed from a study ID."
+          "description": "Identifier assigned to the molecular profile by cBioPortal."
         },
         "name": {
           "description": "Source profile name.",
@@ -1008,14 +1008,14 @@
           ]
         },
         "patientLevel": {
-          "description": "Native patient-level flag, not a unit inferred for other records.",
+          "description": "Whether the profile is marked as holding patient-level data in cBioPortal.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "showProfileInAnalysisTab": {
-          "description": "Native profile display setting.",
+          "description": "Whether cBioPortal shows the molecular profile on the analysis tab.",
           "type": [
             "boolean",
             "null"
@@ -1023,7 +1023,7 @@
         },
         "studyId": {
           "$ref": "#/$defs/Reply_StudyId",
-          "description": "Native profile study scope."
+          "description": "Identifier of the cBioPortal study that owns the profile."
         }
       },
       "required": [

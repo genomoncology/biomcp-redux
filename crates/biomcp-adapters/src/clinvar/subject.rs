@@ -2,7 +2,7 @@ use crate::{mapped::Problems, xml_element::Element};
 use biodata::{
     ClinVarVariationId, ClinvarHaplotype, ClinvarHaplotypeMember, VariantId, VariantRef,
 };
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 
 pub(super) fn map(
     archive: Element<'_>,

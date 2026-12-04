@@ -4,7 +4,7 @@
 //! ASCII digits; a month name is the English name or its three-letter abbreviation, in any letter
 //! case. Field order and separators are each source's published format.
 use biodata::PartialDate;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 
 const MONTHS: [&str; 12] = [
     "January",
@@ -21,6 +21,7 @@ const MONTHS: [&str; 12] = [
     "December",
 ];
 
+#[cfg(feature = "fetch")]
 pub(crate) fn month_name(month: usize) -> Option<&'static str> {
     MONTHS.get(month.checked_sub(1)?).copied()
 }
@@ -59,6 +60,7 @@ fn two_digits(value: &str) -> Option<u8> {
     digits(value, 1..=2).map(|number| number as u8)
 }
 
+#[cfg(feature = "fetch")]
 /// The field order and separators of an all-digit date.
 #[derive(Clone, Copy)]
 pub(crate) enum NumericDate {
@@ -67,6 +69,7 @@ pub(crate) enum NumericDate {
     DayFirstSlash,
 }
 
+#[cfg(feature = "fetch")]
 impl NumericDate {
     /// A recognized numeric spelling produces either a calendar day or a value error.
     pub(crate) fn parse(self, text: &str) -> Option<Result<PartialDate, biodata::Error>> {

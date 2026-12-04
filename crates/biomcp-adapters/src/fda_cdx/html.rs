@@ -1,6 +1,6 @@
 //! The approved fixed-column FDA tables; unrelated page markup is never interpreted.
 use biodata::{DiagnosticCell, DiagnosticCellLink};
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use quick_xml::{Reader, events::Event};
 
 pub(super) const HEADERS: [&[&str]; 2] = [

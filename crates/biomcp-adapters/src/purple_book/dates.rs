@@ -1,7 +1,7 @@
 //! Summarize FDA date cells while preserving every distinct published value.
 use crate::source_date::named_date;
 use biodata::PartialDate;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 
 pub(super) struct Dates {
     pub(super) values: Box<[Box<str>]>,

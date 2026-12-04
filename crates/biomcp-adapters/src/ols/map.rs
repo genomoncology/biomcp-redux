@@ -1,21 +1,26 @@
-use super::{Record, raw, xrefs};
+use super::raw;
 use crate::mapped::{Problems, record as record_text};
-use crate::{Mapped, raw::Field};
-use biodata::{Attribution, Curie, DiseaseSynonym, Error, Text};
+use crate::raw::Field;
+use biodata::{Attribution, Curie, Error, Text};
 use biodata::{Disease, DiseaseConcept};
+use biomcp_decode::BadReply;
+use biomcp_types::{DiseaseOntology, Source};
+fetch! {
+use super::{Record, xrefs};
+use crate::Mapped;
+use biodata::DiseaseSynonym;
 use biomcp_fetch::{InputError, RequestError};
-use biomcp_types::{
-    ComponentLabel, ComponentTerms, DiseaseCard, DiseaseOntology, DiseaseSection, Source,
-};
+use biomcp_types::{ComponentLabel, ComponentTerms, DiseaseCard, DiseaseSection};
+}
 pub(super) fn attribution(
     id: Option<&Curie>,
     iri: Option<Text>,
     ontology: DiseaseOntology,
-) -> Result<Attribution, RequestError> {
+) -> Result<Attribution, BadReply> {
     Ok(Attribution {
         approved: None,
         published: None,
-        source: crate::mapped::text(ontology.as_str()).map_err(|_| InputError::Serialization)?,
+        source: crate::mapped::text(ontology.as_str())?,
         record: id.and_then(record_text),
         url: iri,
         version: None,
@@ -25,6 +30,7 @@ pub(super) fn attribution(
     })
 }
 
+fetch! {
 /// Reviewed component terms remain separate from transport service terms.
 pub fn components(ontology: DiseaseOntology) -> Result<Box<[ComponentLabel]>, RequestError> {
     let component = crate::disease_sources::components::get(Source::Ols, ontology.as_str())
@@ -42,15 +48,13 @@ pub fn components(ontology: DiseaseOntology) -> Result<Box<[ComponentLabel]>, Re
     }]
     .into())
 }
-pub(super) fn record(
-    mut term: raw::Term,
+}
+/// The term's label and the attribution every row from it carries.
+fn identity(
+    term: &raw::Term,
     ontology: DiseaseOntology,
-) -> Result<Record, RequestError> {
-    let mut problems = Problems {
-        source: Source::Ols,
-        record: record_text(&term.obo_id),
-        list: Vec::new(),
-    };
+    problems: &mut Problems,
+) -> Result<(Option<Text>, Attribution), BadReply> {
     let iri = problems.optional(
         "iri",
         term.iri.as_ref().map(|v| match v {
@@ -65,25 +69,24 @@ pub(super) fn record(
             Field::Invalid(_) => Err(()),
         }),
     );
-    let attribution = attribution(Some(&term.obo_id), iri, ontology)?;
-    let synonyms = synonyms(&term, &attribution);
-    let xrefs = xrefs::map(&mut term, &attribution)?;
-    let mut sections = Vec::new();
-    if !synonyms.value.is_empty() {
-        sections.push(DiseaseSection::Synonyms);
-    }
-    if !xrefs.value.is_empty() {
-        sections.push(DiseaseSection::Xrefs);
-    }
+    Ok((label, attribution(Some(&term.obo_id), iri, ontology)?))
+}
+/// The disease one term states; the public conversion and the disease get share it.
+fn disease(
+    term: raw::Term,
+    label: Option<Text>,
+    attribution: Attribution,
+    problems: &mut Problems,
+) -> Disease {
     let consider = term.annotation.as_ref().and_then(|value| match value {
         Field::Value(annotation) => ids(
             array(
                 annotation.consider.as_ref(),
                 "annotation.consider",
-                &mut problems,
+                problems,
             ),
             "annotation.consider",
-            &mut problems,
+            problems,
             iri_id,
         ),
         Field::Invalid(_) => {
@@ -94,28 +97,64 @@ pub(super) fn record(
     let replaced_by = problems
         .field("term_replaced_by", term.term_replaced_by)
         .and_then(|values| {
-            ids(&values.values(), "term_replaced_by", &mut problems, |id| {
+            ids(&values.values(), "term_replaced_by", problems, |id| {
                 iri_id(id).or_else(|_| short_form_id(id))
             })
         });
-    let definition = definition(term.description.as_ref(), &mut problems);
+    let definition = definition(term.description.as_ref(), problems);
+    Disease {
+        disorder_type: None,
+        concept: DiseaseConcept {
+            id: Some(term.obo_id),
+            label,
+        },
+        definition,
+        obsolete: problems.field("is_obsolete", term.is_obsolete),
+        consider,
+        replaced_by,
+        attribution,
+    }
+}
+/// Map one saved term reply's term, which names its own ontology.
+pub(super) fn term_disease(term: raw::Term) -> Result<Disease, BadReply> {
+    let ontology = DiseaseOntology::try_from(term.ontology_name.clone()).map_err(|_| BadReply)?;
+    let mut problems = Problems {
+        source: Source::Ols,
+        record: record_text(&term.obo_id),
+        list: Vec::new(),
+    };
+    let (label, attribution) = identity(&term, ontology, &mut problems)?;
+    Ok(disease(term, label, attribution, &mut problems))
+}
+fetch! {
+pub(super) fn record(
+    mut term: raw::Term,
+    ontology: DiseaseOntology,
+) -> Result<Record, RequestError> {
+    let mut problems = Problems {
+        source: Source::Ols,
+        record: record_text(&term.obo_id),
+        list: Vec::new(),
+    };
+    let (label, attribution) =
+        identity(&term, ontology, &mut problems).map_err(|_| InputError::Serialization)?;
+    let synonyms = synonyms(&term, &attribution);
+    let xrefs = xrefs::map(&mut term, &attribution)?;
+    let mut sections = Vec::new();
+    if !synonyms.value.is_empty() {
+        sections.push(DiseaseSection::Synonyms);
+    }
+    if !xrefs.value.is_empty() {
+        sections.push(DiseaseSection::Xrefs);
+    }
+    let id = term.obo_id.clone();
+    let disease = disease(term, label, attribution, &mut problems);
     Ok(Record {
         card: DiseaseCard {
-            requested_id: term.obo_id.clone(),
-            returned_id: term.obo_id.clone(),
+            requested_id: id.clone(),
+            returned_id: id,
             alias: None,
-            disease: Disease {
-                disorder_type: None,
-                concept: DiseaseConcept {
-                    id: Some(term.obo_id),
-                    label,
-                },
-                definition,
-                obsolete: problems.field("is_obsolete", term.is_obsolete),
-                consider,
-                replaced_by,
-                attribution,
-            },
+            disease,
             sections: sections.into(),
             components: components(ontology)?,
         },
@@ -123,6 +162,7 @@ pub(super) fn record(
         xrefs,
         problems: problems.list,
     })
+}
 }
 fn definition(
     values: Option<&Field<Vec<Field<crate::native_text::NativeText>>>>,
@@ -192,6 +232,7 @@ pub(super) fn short_form_id(value: &str) -> Result<Curie, Error> {
     format!("{prefix}:{local}").parse()
 }
 
+fetch! {
 fn synonyms(term: &raw::Term, attribution: &Attribution) -> Mapped<Vec<DiseaseSynonym>> {
     let mut problems = Problems {
         source: Source::Ols,
@@ -250,4 +291,5 @@ fn synonyms(term: &raw::Term, attribution: &Attribution) -> Mapped<Vec<DiseaseSy
         value,
         problems: problems.list,
     }
+}
 }

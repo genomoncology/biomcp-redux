@@ -1159,11 +1159,11 @@
       "type": "string"
     },
     "Reply_GtrConditionReference": {
-      "description": "A checked native MedGen target with independently optional source label.",
+      "description": "MedGen identifier and optional display label for a condition named in a test row.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Curie",
-          "description": "Native MedGen identity from the condition relation."
+          "description": "Checked MedGen identifier from the condition row."
         },
         "label": {
           "anyOf": [
@@ -1174,7 +1174,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source label."
+          "description": "Display label for the condition when the row supplies one."
         }
       },
       "required": [
@@ -1183,18 +1183,18 @@
       "type": "object"
     },
     "Reply_GtrConditionRelation": {
-      "description": "Native condition membership; SNOMED cells never become GeneID.",
+      "description": "One GTR condition row for a test version, with the condition's identifier and label.",
       "properties": {
         "condition": {
           "$ref": "#/$defs/Reply_GtrConditionReference",
           "description": "Shared MedGen concept with source label."
         },
         "mim_number": {
-          "description": "Native MIM cell, including empty.",
+          "description": "Mendelian Inheritance in Man identifier cell, which can be blank.",
           "type": "string"
         },
         "snomed_ct_id": {
-          "description": "Native SNOMED CT cell, including empty; never a gene ID.",
+          "description": "SNOMED CT identifier for the condition, including a blank cell.",
           "type": "string"
         },
         "test_id": {
@@ -1210,7 +1210,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source test type."
+          "description": "Test category reported on the condition relation row."
         }
       },
       "required": [
@@ -1222,7 +1222,7 @@
       "type": "object"
     },
     "Reply_GtrGeneReference": {
-      "description": "Independently retained native gene target fields; mapping requires at least one usable key.",
+      "description": "Gene identifier and symbol from a GTR test row. At least one usable value is required.",
       "properties": {
         "label": {
           "anyOf": [
@@ -1244,24 +1244,24 @@
               "type": "null"
             }
           ],
-          "description": "Native GeneID from a gene relation, never a condition's SNOMED field."
+          "description": "Gene identifier from NCBI GTR's `GeneID` in a gene relation."
         }
       },
       "type": "object"
     },
     "Reply_GtrGeneRelation": {
-      "description": "Native gene relation; its numeric ID comes only from the gene row.",
+      "description": "One GTR gene row for a test version. Its numeric gene identifier comes from that row.",
       "properties": {
         "gene": {
           "$ref": "#/$defs/Reply_GtrGeneReference",
-          "description": "Shared source-given GeneID and gene_symbol; absent GeneID stays absent."
+          "description": "Gene identifier and symbol from NCBI GTR's `GeneID` and `gene_symbol`, when supplied."
         },
         "mim_number": {
-          "description": "Native MIM cell, including empty.",
+          "description": "Mendelian Inheritance in Man identifier cell, which can be blank.",
           "type": "string"
         },
         "native_gene_or_snomed_ct_id": {
-          "description": "Uninterpreted nonempty `gene_or_SNOMED_CT_ID` when it is not a checked NCBI Gene ID.",
+          "description": "Unchanged nonempty text from NCBI GTR's `gene_or_SNOMED_CT_ID` when it does not parse as an NCBI Gene identifier.",
           "type": [
             "string",
             "null"
@@ -1276,10 +1276,10 @@
               "type": "null"
             }
           ],
-          "description": "Independent native MedGen identity from GTR_identifier."
+          "description": "Separate MedGen identifier from NCBI GTR's `GTR_identifier`."
         },
         "object_name": {
-          "description": "Full source object_name without interpretation.",
+          "description": "Complete object name as text.",
           "type": "string"
         },
         "test_id": {
@@ -1295,7 +1295,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source test type."
+          "description": "Test category reported on the gene relation row."
         }
       },
       "required": [
@@ -1371,10 +1371,10 @@
       "type": "object"
     },
     "Reply_GtrMethod": {
-      "description": "One entry from one independent native method list.",
+      "description": "An entry in a test's method category, method or platform list.",
       "properties": {
         "index": {
-          "description": "Zero-based native list position.",
+          "description": "Zero-based position of the entry within its list.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
@@ -1401,7 +1401,7 @@
       "type": "object"
     },
     "Reply_GtrMethodList": {
-      "description": "Independent native GTR method lists.",
+      "description": "The three separately supplied lists of test method categories, methods and platforms.",
       "enum": [
         "method_categories",
         "methods",
@@ -1423,10 +1423,10 @@
       "type": "string"
     },
     "Reply_GtrTestRelation": {
-      "description": "Source-owned native membership or one independent method-list entry.",
+      "description": "Test membership for a gene or condition, or an entry from one of the test's method lists.",
       "oneOf": [
         {
-          "description": "Native gene relation row.",
+          "description": "Links one test version to a gene listed for it.",
           "properties": {
             "kind": {
               "const": "gene",
@@ -1443,7 +1443,7 @@
           "type": "object"
         },
         {
-          "description": "Native condition relation row.",
+          "description": "Links one test version to a condition listed for it.",
           "properties": {
             "kind": {
               "const": "condition",
@@ -1479,7 +1479,7 @@
       ]
     },
     "Reply_GtrTestType": {
-      "description": "Native GTR relation test category, not an offering or authorization judgment.",
+      "description": "GTR's category for the test named in a relation row, such as clinical or research.",
       "enum": [
         "Clinical",
         "Research",

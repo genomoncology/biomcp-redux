@@ -119,3 +119,11 @@ Recorded in pm job j43558 on 2026-11-20. Each answer was checked against poppler
 
 - https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/207924s010lbl.pdf: sha256 429ee947cc7d6c7f6dbc584b236e9473f9e19bb0ff9f45f72151a3ee5ef6a962, 969398 bytes
 - https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/207924Orig1s000lbl.pdf: sha256 fb2ab438ff127e3cb61b92675da568aeb8cb1bcebc570085204d713736ea8a9b, 1137374 bytes
+
+## Recorded for 1403
+
+Recorded in pm job j54776 on 2026-12-04 with `scripts/label_history_record.sh`, which records a call and writes its synthetic PDFs in one job.
+
+### label-history-opzelura
+
+- https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/215309s001lbl.pdf: sha256 aacdbcd11968010004b646f3018a3408096580964761d5fa718f6e658211b12c, 938675 bytes

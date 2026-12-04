@@ -472,7 +472,7 @@
           "properties": {
             "id": {
               "$ref": "#/$defs/Reply_WhoProductId",
-              "description": "Native product listing identity."
+              "description": "Identifier for the WHO product listing."
             },
             "kind": {
               "const": "who-ivd-product",
@@ -1861,31 +1861,31 @@
       "description": "One original WHO CSV row; each repeated field retains its own row scope.",
       "properties": {
         "assay_format": {
-          "description": "Complete native assay format cell; no interpretation or inferred date.",
+          "description": "Assay format text from the product listing.",
           "type": "string"
         },
         "manufacturer": {
-          "description": "Complete native manufacturer cell; no interpretation or inferred date.",
+          "description": "Manufacturer named in this product listing row.",
           "type": "string"
         },
         "marker": {
-          "description": "Complete native marker cell; no interpretation or inferred date.",
+          "description": "Marker text as recorded on the WHO listing row.",
           "type": "string"
         },
         "prequalification_year": {
-          "description": "Complete native prequalification year cell; no interpretation or inferred date.",
+          "description": "Year of prequalification written in the WHO listing cell.",
           "type": "string"
         },
         "product_code": {
-          "description": "Complete native product code cell; no interpretation or inferred date.",
+          "description": "Product code on this WHO listing row.",
           "type": "string"
         },
         "product_name": {
-          "description": "Complete native product name cell; no interpretation or inferred date.",
+          "description": "Full name under which the product is listed by WHO.",
           "type": "string"
         },
         "regulatory_version": {
-          "description": "Complete native regulatory version cell; no interpretation or inferred date.",
+          "description": "Regulatory version label on the WHO listing row.",
           "type": "string"
         }
       },

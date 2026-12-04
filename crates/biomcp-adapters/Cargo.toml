@@ -5,12 +5,19 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+# Without the default fetch feature, the crate holds only the public source conversions
+# (saved reply in, BioData record out) and never links the fetch crate or any network code.
+[features]
+default = ["fetch"]
+fetch = ["dep:biomcp-fetch"]
+
 [dependencies]
+biomcp-decode.workspace = true
 lopdf.workspace = true
 prost = { workspace = true, features = ["derive"] }
 biomcp-types = { workspace = true }
 biodata = { workspace = true }
-biomcp-fetch = { workspace = true }
+biomcp-fetch = { workspace = true, optional = true }
 serde.workspace = true
 serde_ignored.workspace = true
 serde_json.workspace = true

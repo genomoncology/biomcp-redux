@@ -1,40 +1,51 @@
-pub(super) use super::labels::labels;
-use super::{Annotation, native};
-use crate::Mapped;
-use biodata::{Attribution, Curie, DiseaseEndpoint, DiseaseRelation, DiseaseSynonym};
-use biodata::{Disease, DiseaseConcept};
-use biomcp_fetch::{InputError, RequestError};
-use biomcp_types::{ComponentLabel, ComponentTerms, DiseaseCard, DiseaseSection, Source};
+use super::native;
+use biodata::{Attribution, Curie, Disease, DiseaseConcept};
+use biomcp_decode::BadReply;
 
-fn attribution(
-    id: &Curie,
-    source: &str,
-    version: Option<u64>,
-) -> Result<Attribution, RequestError> {
+fn attribution(id: &Curie, source: &str, version: Option<u64>) -> Result<Attribution, BadReply> {
     Ok(Attribution {
         approved: None,
         published: None,
-        source: crate::mapped::text(source)
-            .map_err(|_| RequestError::Input(InputError::Serialization))?,
-        record: Some(
-            crate::mapped::text(&id.to_string())
-                .map_err(|_| RequestError::Input(InputError::Serialization))?,
-        ),
+        source: crate::mapped::text(source)?,
+        record: Some(crate::mapped::text(&id.to_string())?),
         version: version
-            .map(|v| {
-                crate::mapped::text(&v.to_string())
-                    .map_err(|_| RequestError::Input(InputError::Serialization))
-            })
+            .map(|v| crate::mapped::text(&v.to_string()))
             .transpose()?,
         release: None,
         submitter: None,
         evaluated: None,
-        url: Some(
-            crate::mapped::text(&format!("https://mydisease.info/v1/disease/{id}"))
-                .map_err(|_| RequestError::Input(InputError::Serialization))?,
-        ),
+        url: Some(crate::mapped::text(&format!(
+            "https://mydisease.info/v1/disease/{id}"
+        ))?),
     })
 }
+/// The disease the returned component states; the public conversion and the annotation share it.
+pub(super) fn disease(record: &native::Record) -> Result<Disease, BadReply> {
+    let primary = record
+        .components
+        .iter()
+        .find(|c| c.id == record.returned_id)
+        .ok_or(BadReply)?;
+    Ok(Disease {
+        disorder_type: None,
+        concept: DiseaseConcept {
+            id: Some(primary.id.clone()),
+            label: primary.label.clone(),
+        },
+        definition: primary.definition.clone(),
+        obsolete: primary.obsolete,
+        consider: primary.consider.clone(),
+        replaced_by: primary.replaced_by.clone(),
+        attribution: attribution(&record.returned_id, "mydisease", record.version)?,
+    })
+}
+fetch! {
+pub(super) use super::labels::labels;
+use super::Annotation;
+use crate::Mapped;
+use biodata::{DiseaseEndpoint, DiseaseRelation, DiseaseSynonym};
+use biomcp_fetch::{InputError, RequestError};
+use biomcp_types::{ComponentLabel, ComponentTerms, DiseaseCard, DiseaseSection, Source};
 fn terms(components: &[native::Component]) -> Result<Box<[ComponentLabel]>, RequestError> {
     components
         .iter()
@@ -86,11 +97,7 @@ fn xref_id(value: &native::Reference) -> Option<Curie> {
     }
 }
 pub(super) fn annotation(record: native::Record) -> Result<Mapped<Annotation>, RequestError> {
-    let primary = record
-        .components
-        .iter()
-        .find(|c| c.id == record.returned_id)
-        .ok_or(InputError::Serialization)?;
+    let disease = disease(&record).map_err(|_| InputError::Serialization)?;
     let mut mapped = Mapped {
         refusals: crate::Refusal::None,
         value: Annotation {
@@ -98,18 +105,7 @@ pub(super) fn annotation(record: native::Record) -> Result<Mapped<Annotation>, R
                 requested_id: record.requested_id.clone(),
                 returned_id: record.returned_id.clone(),
                 alias: None,
-                disease: Disease {
-                    disorder_type: None,
-                    concept: DiseaseConcept {
-                        id: Some(primary.id.clone()),
-                        label: primary.label.clone(),
-                    },
-                    definition: primary.definition.clone(),
-                    obsolete: primary.obsolete,
-                    consider: primary.consider.clone(),
-                    replaced_by: primary.replaced_by.clone(),
-                    attribution: attribution(&record.returned_id, "mydisease", record.version)?,
-                },
+                disease,
                 sections: Box::default(),
                 components: terms(&record.components)?,
             },
@@ -156,7 +152,8 @@ fn rows(
     component: &native::Component,
     mapped: &mut Mapped<Annotation>,
 ) -> Result<(), RequestError> {
-    let attribution = attribution(&component.id, component.name, None)?;
+    let attribution = attribution(&component.id, component.name, None)
+        .map_err(|_| RequestError::Input(InputError::Serialization))?;
     let synonym_field = if component.name == "doid" {
         "synonyms"
     } else {
@@ -227,4 +224,5 @@ fn rows(
         });
     }
     Ok(())
+}
 }

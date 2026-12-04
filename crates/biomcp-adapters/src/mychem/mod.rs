@@ -227,7 +227,7 @@ pub fn get(leg: &Leg<'_>, id: &str) -> Result<crate::Mapped<DrugDocument>, Reque
                 if hit.id == id {
                     Ok(())
                 } else {
-                    Err(biomcp_fetch::BadReply)
+                    Err(biomcp_decode::BadReply)
                 }
             }),
         )

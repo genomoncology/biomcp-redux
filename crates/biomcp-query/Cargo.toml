@@ -13,7 +13,7 @@ serde_json.workspace = true
 sha2.workspace = true
 biodata = { workspace = true }
 biomcp-fetch = { workspace = true }
-biomcp-adapters = { workspace = true }
+biomcp-adapters = { workspace = true, features = ["fetch"] }
 
 [dev-dependencies]
 biomcp-test-support.workspace = true

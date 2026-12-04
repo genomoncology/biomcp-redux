@@ -12,7 +12,7 @@
               "type": "null"
             }
           ],
-          "description": "Source label, when supplied."
+          "description": "Heading that identifies the abstract section, such as Methods or Results."
         },
         "text": {
           "$ref": "#/$defs/Reply_Markdown",
@@ -314,7 +314,7 @@
     },
     "doi": {
       "$ref": "#/$defs/Reply_Doi",
-      "description": "Checked DOI when supplied."
+      "description": "Digital Object Identifier assigned to the publication, when available."
     },
     "electronic_date": {
       "anyOf": [
@@ -340,7 +340,7 @@
           "type": "null"
         }
       ],
-      "description": "Journal name."
+      "description": "Name of the journal in which the article was published."
     },
     "pmcid": {
       "$ref": "#/$defs/Reply_Pmcid",

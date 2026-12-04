@@ -201,7 +201,7 @@
               "type": "null"
             }
           ],
-          "description": "Native origin client ID."
+          "description": "Identifier of the client application identified as the assertion's origin."
         },
         "assertion_origin_name": {
           "anyOf": [
@@ -212,7 +212,7 @@
               "type": "null"
             }
           ],
-          "description": "Native origin display name."
+          "description": "Name displayed for the origin of the work assertion."
         },
         "assertion_origin_orcid": {
           "anyOf": [
@@ -223,7 +223,7 @@
               "type": "null"
             }
           ],
-          "description": "Native assertion origin ORCID iD."
+          "description": "ORCID iD of the person identified as the origin of the assertion."
         },
         "source_client_id": {
           "anyOf": [
@@ -234,7 +234,7 @@
               "type": "null"
             }
           ],
-          "description": "Native ORCID client ID; no person identity."
+          "description": "Identifier of the ORCID client application that supplied the assertion."
         },
         "source_name": {
           "anyOf": [
@@ -245,7 +245,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source display name."
+          "description": "Name displayed for the person or application supplying the assertion."
         },
         "source_orcid": {
           "anyOf": [
@@ -256,7 +256,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source ORCID iD."
+          "description": "ORCID iD of the person who supplied the work assertion."
         }
       },
       "type": "object"
@@ -267,19 +267,19 @@
       "type": "string"
     },
     "Reply_OrcidExternalId": {
-      "description": "Native ORCID external identifier before any article pivot.",
+      "description": "Identifier for a work in a database outside ORCID, with its relationship to the work.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Unchanged native identifier value."
+          "description": "Identifier as written in the external database's scheme."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Open native external-id-type."
+          "description": "Identifier scheme assigned in ORCID's `external-id-type`, such as DOI."
         },
         "relationship": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Open native relationship, including self and part-of."
+          "description": "How the identifier relates to the work, such as identifying the work itself or a containing work."
         },
         "url": {
           "anyOf": [
@@ -290,7 +290,7 @@
               "type": "null"
             }
           ],
-          "description": "Native identifier URL.",
+          "description": "Link to the record named by the external identifier.",
           "format": "uri"
         }
       },
@@ -315,7 +315,7 @@
       "type": "string"
     },
     "Reply_OrcidWorkAssertion": {
-      "description": "One public summary, retained in native group order without representative selection.",
+      "description": "One public work summary within an ORCID work group. Each summary remains a separate assertion.",
       "properties": {
         "display_index": {
           "anyOf": [
@@ -326,10 +326,10 @@
               "type": "null"
             }
           ],
-          "description": "Native display index retained without sorting."
+          "description": "Display order value stored as text in the assertion."
         },
         "external_ids": {
-          "description": "Every native assertion identifier in order.",
+          "description": "External work identifiers attached to this assertion, in source order.",
           "items": {
             "$ref": "#/$defs/Reply_OrcidExternalId"
           },
@@ -344,7 +344,7 @@
               "type": "null"
             }
           ],
-          "description": "Native journal title."
+          "description": "Name of the journal that published this work."
         },
         "publication_date": {
           "anyOf": [
@@ -355,7 +355,7 @@
               "type": "null"
             }
           ],
-          "description": "Native partial publication date."
+          "description": "Publication date with the stated year, month or day precision."
         },
         "put_code": {
           "description": "Source assertion identifier scoped to this ORCID record.",
@@ -372,7 +372,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source and origin provenance."
+          "description": "Attribution for the submitter and origin of the assertion."
         },
         "subtitle": {
           "anyOf": [
@@ -383,7 +383,7 @@
               "type": "null"
             }
           ],
-          "description": "Native subtitle."
+          "description": "Subtitle of the work in this ORCID summary."
         },
         "title": {
           "anyOf": [
@@ -394,7 +394,7 @@
               "type": "null"
             }
           ],
-          "description": "Native title; some summaries have none."
+          "description": "Title given to the work in this ORCID summary."
         },
         "translated_title": {
           "anyOf": [
@@ -405,7 +405,7 @@
               "type": "null"
             }
           ],
-          "description": "Native translated title."
+          "description": "Translated title supplied for this work."
         },
         "url": {
           "anyOf": [
@@ -416,7 +416,7 @@
               "type": "null"
             }
           ],
-          "description": "Native work URL.",
+          "description": "Web address given for the work in the summary.",
           "format": "uri"
         },
         "visibility": {
@@ -425,7 +425,7 @@
         },
         "work_type": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Open native work type."
+          "description": "ORCID's classification of the work, such as journal article or dataset."
         }
       },
       "required": [
@@ -435,17 +435,17 @@
       "type": "object"
     },
     "Reply_OrcidWorkGroup": {
-      "description": "One native work group is one group, regardless of assertion multiplicity.",
+      "description": "An ORCID work group containing one or more assertions about a work.",
       "properties": {
         "assertions": {
-          "description": "Every public summary in native source order.",
+          "description": "Public summaries in the order listed by ORCID within the group.",
           "items": {
             "$ref": "#/$defs/Reply_OrcidWorkAssertion"
           },
           "type": "array"
         },
         "external_ids": {
-          "description": "Native group identifiers in source order.",
+          "description": "External identifiers attached to the group itself, in source order.",
           "items": {
             "$ref": "#/$defs/Reply_OrcidExternalId"
           },

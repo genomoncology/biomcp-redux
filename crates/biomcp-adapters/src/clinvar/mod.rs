@@ -63,7 +63,7 @@ const FETCH: Endpoint = SPEC.get("/efetch.fcgi").fresh(Freshness::Days(1));
 #[derive(Debug)]
 pub struct Assertions {
     /// Checked accession and version of the archive served.
-    pub archive: Result<Option<VcvId>, biomcp_fetch::BadReply>,
+    pub archive: Result<Option<VcvId>, biomcp_decode::BadReply>,
     /// Direct assertion rows.
     pub rows: Vec<VariantAssertion>,
     /// The archive's including records when it owns no submissions.

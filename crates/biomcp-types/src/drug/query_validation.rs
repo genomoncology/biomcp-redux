@@ -3,6 +3,9 @@ use super::{DrugSection, DrugSource, label_find, query::GetFields};
 use crate::{CivicClaimKind, QueryInvalid};
 
 pub(super) fn validate_sections(fields: &GetFields) -> Result<(), QueryInvalid> {
+    if fields.find.len() > super::DrugGet::MAX_FIND {
+        return Err(QueryInvalid::new(&["find"]).with_message(crate::ErrorMessage::DrugFindLimit));
+    }
     if fields.section.contains(&DrugSection::Markets)
         || fields.source.is_some_and(|source| !source.supports_get())
     {

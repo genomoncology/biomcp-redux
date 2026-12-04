@@ -12,7 +12,7 @@
               "type": "null"
             }
           ],
-          "description": "Source approval date."
+          "description": "Date the publisher approved the record, with its supplied calendar precision."
         },
         "evaluated": {
           "anyOf": [
@@ -23,7 +23,7 @@
               "type": "null"
             }
           ],
-          "description": "Source evaluation date."
+          "description": "Date the claim was evaluated by the source, with its supplied calendar precision."
         },
         "published": {
           "anyOf": [
@@ -34,7 +34,7 @@
               "type": "null"
             }
           ],
-          "description": "Source publication date."
+          "description": "Date the record was made public, with its supplied calendar precision."
         },
         "record": {
           "anyOf": [
@@ -45,7 +45,7 @@
               "type": "null"
             }
           ],
-          "description": "Native assertion record."
+          "description": "Identifier of the record in which the publisher made the assertion."
         },
         "release": {
           "anyOf": [
@@ -56,7 +56,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset release."
+          "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
           "$ref": "#/$defs/Reply_Text",
@@ -82,7 +82,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record link.",
+          "description": "URL for the published record that supports this attribution.",
           "format": "uri"
         },
         "version": {
@@ -94,7 +94,7 @@
               "type": "null"
             }
           ],
-          "description": "Record version."
+          "description": "Version identifier assigned to the particular source record."
         }
       },
       "required": [
@@ -393,7 +393,7 @@
       ]
     },
     "Reply_PhenotypeXref": {
-      "description": "One exact native cross reference, without equivalence promotion.",
+      "description": "Reference from a phenotype term to a record in another named database.",
       "properties": {
         "attribution": {
           "$ref": "#/$defs/Reply_Attribution",
@@ -412,7 +412,7 @@
               "type": "null"
             }
           ],
-          "description": "Native predicate when actually supplied."
+          "description": "Relationship identifier for the cross-reference, when supplied by the publisher."
         }
       },
       "required": [

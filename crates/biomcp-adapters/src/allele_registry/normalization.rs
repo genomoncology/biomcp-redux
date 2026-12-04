@@ -89,7 +89,7 @@ fn protein_candidates(
             };
             let id = raw::allele_id(&url).and_then(|(_, id)| match id {
                 biodata::VariantId::Ca(id) => Ok(id),
-                _ => Err(biomcp_fetch::BadReply),
+                _ => Err(biomcp_decode::BadReply),
             });
             if problems
                 .optional(ID, Some(id))

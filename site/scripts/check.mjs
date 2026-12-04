@@ -173,6 +173,24 @@ for (const p of all) {
 }
 for (const [route, n] of incoming) if (n === 0 && route !== '/') errors.push(`${route}: no page links here`);
 
+// The BioData filter links straight to type headings and field rows in the built pages.
+const bioIndex = fileFor('/biodata/index.json');
+if (!bioIndex) errors.push('dist: BioData filter index missing');
+else {
+  for (const [family, types] of JSON.parse(fs.readFileSync(bioIndex, 'utf8'))) {
+    const route = `/biodata/${family}/`;
+    const file = fileFor(route);
+    const seen = new Set();
+    for (const [, anchor, fields] of types) {
+      for (const id of [anchor, ...fields.map(([, field]) => field)]) {
+        if (!file || !anchorOk(file, id)) errors.push(`BioData filter: ${route}#${id} is missing`);
+        if (seen.has(id)) errors.push(`BioData filter: ${route}#${id} is duplicated`);
+        seen.add(id);
+      }
+    }
+  }
+}
+
 // Agent files.
 const llms = path.join(dist, 'llms.txt');
 if (!fs.existsSync(llms) || !fs.existsSync(path.join(dist, 'llms-full.txt'))) errors.push('dist: llms.txt or llms-full.txt missing');

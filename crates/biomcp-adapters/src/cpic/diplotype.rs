@@ -88,7 +88,7 @@ struct Spelling {
 struct Spellings(Vec<Spelling>);
 
 impl Reply for Spellings {
-    fn check(&self) -> Result<(), biomcp_fetch::BadReply> {
+    fn check(&self) -> Result<(), biomcp_decode::BadReply> {
         Ok(())
     }
 }
@@ -109,7 +109,7 @@ pub fn diplotype_examples(leg: &Leg<'_>, gene: &GeneSymbol) -> Result<Vec<Box<st
         biomcp_fetch::Read::<Spellings>::json().counted(&|rows, range, status| {
             range.check(0, EXAMPLE_COUNT, rows.0.len(), status)?;
             if rows.0.iter().any(|row| &row.genesymbol != gene) {
-                return Err(biomcp_fetch::BadReply);
+                return Err(biomcp_decode::BadReply);
             }
             Ok(())
         }),

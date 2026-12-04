@@ -23,7 +23,7 @@
               "type": "null"
             }
           ],
-          "description": "Native display name."
+          "description": "Name shown for this author on the byline."
         }
       },
       "type": "object"
@@ -34,7 +34,7 @@
       "type": "string"
     },
     "Reply_AuthorPaperAccess": {
-      "description": "Native access metadata; access does not establish reuse rights.",
+      "description": "Access status and links for the paper as recorded by Semantic Scholar. Reuse rights depend on the license.",
       "properties": {
         "disclaimer": {
           "anyOf": [
@@ -45,7 +45,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source disclaimer."
+          "description": "Text describing caveats on the PDF or its availability."
         },
         "license": {
           "anyOf": [
@@ -56,7 +56,7 @@
               "type": "null"
             }
           ],
-          "description": "Native license label."
+          "description": "License label supplied for the PDF."
         },
         "status": {
           "anyOf": [
@@ -67,7 +67,7 @@
               "type": "null"
             }
           ],
-          "description": "Open native access status."
+          "description": "Access category for the PDF as recorded by Semantic Scholar."
         },
         "url": {
           "anyOf": [
@@ -78,14 +78,14 @@
               "type": "null"
             }
           ],
-          "description": "Native PDF URL.",
+          "description": "Web address for the paper's PDF.",
           "format": "uri"
         }
       },
       "type": "object"
     },
     "Reply_AuthorPaperDetail": {
-      "description": "Detailed indexed paper metadata for the same native paper page.",
+      "description": "Detailed metadata for an indexed paper, including publication and citation information.",
       "properties": {
         "abstract_text": {
           "anyOf": [
@@ -99,7 +99,7 @@
           "description": "Source abstract when available."
         },
         "authors": {
-          "description": "Native ordered byline; completeness is unknown.",
+          "description": "Authors in byline order as indexed. The list may be incomplete.",
           "items": {
             "$ref": "#/$defs/Reply_AuthorByline"
           },
@@ -109,7 +109,7 @@
           ]
         },
         "citation_count": {
-          "description": "Native citations to this paper.",
+          "description": "Number of citations to this paper counted by Semantic Scholar.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -118,7 +118,7 @@
           ]
         },
         "fields_of_study": {
-          "description": "Native study labels.",
+          "description": "Subject areas assigned to the paper by Semantic Scholar.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -132,7 +132,7 @@
           "description": "Same compact paper identity."
         },
         "influential_citation_count": {
-          "description": "Native influential citations to this paper.",
+          "description": "Number of citations to this paper classified as influential by Semantic Scholar.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -141,7 +141,7 @@
           ]
         },
         "is_open_access": {
-          "description": "Native open-access flag.",
+          "description": "Whether Semantic Scholar marks the paper as open access.",
           "type": [
             "boolean",
             "null"
@@ -156,7 +156,7 @@
               "type": "null"
             }
           ],
-          "description": "Native access metadata."
+          "description": "Access status, license and URL for the PDF when supplied."
         },
         "publication_date": {
           "anyOf": [
@@ -167,10 +167,10 @@
               "type": "null"
             }
           ],
-          "description": "Native publication date."
+          "description": "Publication date with the precision supplied by Semantic Scholar."
         },
         "publication_types": {
-          "description": "Native publication type labels.",
+          "description": "Publication categories for the paper, such as journal article or review.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },
@@ -180,7 +180,7 @@
           ]
         },
         "reference_count": {
-          "description": "Native references on this paper.",
+          "description": "Number of references cited by this paper that Semantic Scholar counts.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -216,15 +216,15 @@
       "type": "object"
     },
     "Reply_AuthorPaperExternalId": {
-      "description": "An open native identifier namespace and value; no identity inference.",
+      "description": "Identifier for a paper in a named external service or database.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Curie",
-          "description": "Native namespace and identifier."
+          "description": "External identifier in namespace:local form."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Explicit native namespace supplied with the external identifier."
+          "description": "Name of the identifier scheme used by the external service."
         }
       },
       "required": [
@@ -246,10 +246,10 @@
               "type": "null"
             }
           ],
-          "description": "Exact native DOI."
+          "description": "Digital Object Identifier assigned to the publication."
         },
         "external_ids": {
-          "description": "Every other native paper identifier.",
+          "description": "Other external identifiers supplied for the paper.",
           "items": {
             "$ref": "#/$defs/Reply_AuthorPaperExternalId"
           },
@@ -257,7 +257,7 @@
         },
         "paper_id": {
           "$ref": "#/$defs/Reply_SemanticScholarId",
-          "description": "Native source paper ID."
+          "description": "Semantic Scholar's identifier for the paper in its index."
         },
         "pmcid": {
           "anyOf": [
@@ -268,7 +268,7 @@
               "type": "null"
             }
           ],
-          "description": "Exact native PMCID."
+          "description": "PubMed Central accession for the paper, beginning with PMC."
         },
         "pmid": {
           "anyOf": [
@@ -279,7 +279,7 @@
               "type": "null"
             }
           ],
-          "description": "Exact native PMID."
+          "description": "PubMed identifier for the paper, written as decimal digits."
         },
         "title": {
           "anyOf": [

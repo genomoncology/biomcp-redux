@@ -1,4 +1,11 @@
 //! Source-specific JATS body mapping after the transport's bounded XML check.
+mod markdown;
+/// Preserve JATS inline markup in a checked Markdown value.
+pub fn markdown(xml: &str) -> Result<biodata::Markdown, biomcp_decode::BadReply> {
+    markdown::checked(xml)
+}
+// Full-text bodies are read only through fetch; saved-reply conversions need inline markup alone.
+fetch! {
 mod blocks;
 mod supplements;
 pub use supplements::Supplement;
@@ -10,15 +17,11 @@ const MAX_MARKDOWN_BYTES: usize = 8 * 1024 * 1024;
 mod table;
 pub use body::BodyRow;
 pub use references::{Paragraph, Reference};
-mod markdown;
-/// Preserve JATS inline markup in a checked Markdown value.
-pub fn markdown(xml: &str) -> Result<biodata::Markdown, biomcp_fetch::BadReply> {
-    markdown::checked(xml)
-}
 use crate::xml_element::Element;
 use biodata::{Pmcid, Text};
 
-use biomcp_fetch::{BadReply, Reply, xml::XmlReply};
+use biomcp_decode::BadReply;
+use biomcp_fetch::{Reply, xml::XmlReply};
 use biomcp_types::FigureCaption;
 pub use parts::{Part, Row, TEXT_BYTES, escaped_bytes};
 use serde::{Deserialize, Deserializer};
@@ -152,4 +155,5 @@ fn header(
         }
     }
     Ok((title, ids))
+}
 }

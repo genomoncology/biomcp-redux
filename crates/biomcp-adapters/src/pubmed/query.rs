@@ -133,7 +133,7 @@ pub fn resolve_ids(
                 if result.count == result.idlist.len() as u64 {
                     Ok(())
                 } else {
-                    Err(biomcp_fetch::BadReply)
+                    Err(biomcp_decode::BadReply)
                 }
             }),
         )

@@ -4,7 +4,7 @@
   "description": "One source development-stage field and its unchanged value.",
   "properties": {
     "field": {
-      "description": "Exact native field name.",
+      "description": "Name of the source field from which the reference came.",
       "type": "string"
     },
     "value": {

@@ -257,7 +257,7 @@
       "type": "string"
     },
     "Reply_PgxGeneIdentity": {
-      "description": "Source-native PgxGeneIdentity fields; no clinical interpretation.",
+      "description": "CPIC gene symbol, database cross-references and the lookup method associated with the gene.",
       "properties": {
         "clinpgxid": {
           "anyOf": [
@@ -268,7 +268,7 @@
               "type": "null"
             }
           ],
-          "description": "Native `clinpgxid`; literal source value."
+          "description": "ClinPGx accession."
         },
         "ensemblid": {
           "anyOf": [
@@ -279,7 +279,7 @@
               "type": "null"
             }
           ],
-          "description": "Native `ensemblid`; literal source value."
+          "description": "Ensembl gene accession."
         },
         "hgncid": {
           "anyOf": [
@@ -290,10 +290,10 @@
               "type": "null"
             }
           ],
-          "description": "Native `hgncid`; literal source value."
+          "description": "HGNC gene identifier."
         },
         "lookupmethod": {
-          "description": "Native `lookupmethod`; literal source value.",
+          "description": "Method CPIC uses to look up the gene result for prescribing guidance.",
           "type": [
             "string",
             "null"
@@ -308,14 +308,14 @@
               "type": "null"
             }
           ],
-          "description": "Native `ncbiid`; literal source value."
+          "description": "Numeric NCBI Gene identifier."
         },
         "symbol": {
           "$ref": "#/$defs/Reply_GeneSymbol",
-          "description": "Native `symbol`; literal source value."
+          "description": "Gene symbol supplied by CPIC."
         },
         "version": {
-          "description": "Native `version`; literal source value.",
+          "description": "Integer revision of this CPIC record.",
           "format": "int64",
           "type": [
             "integer",

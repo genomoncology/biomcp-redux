@@ -209,11 +209,11 @@
       ]
     },
     "Reply_CellLineWarning": {
-      "description": "Complete source warning with its native scope; no stock classifier is derived.",
+      "description": "Cellosaurus warning text with the category to which it applies.",
       "properties": {
         "scope": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native warning category, such as Problematic cell line."
+          "description": "Category of the warning, such as a problematic cell line."
         },
         "text": {
           "$ref": "#/$defs/Reply_Text",
@@ -227,7 +227,7 @@
       "type": "object"
     },
     "Reply_CellLineXref": {
-      "description": "One complete native cross-reference; database and accession form the source identity.",
+      "description": "Cross-reference to an external database record. The database and accession identify the record together.",
       "properties": {
         "category": {
           "anyOf": [
@@ -238,7 +238,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source category when supplied."
+          "description": "Category assigned to the cross-reference by Cellosaurus."
         },
         "discontinued": {
           "anyOf": [
@@ -249,11 +249,11 @@
               "type": "null"
             }
           ],
-          "description": "Native discontinuation qualifier, including values such as probable."
+          "description": "Qualifier for a discontinued entry, such as probable discontinuation."
         },
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native accession, including any internal prefix."
+          "description": "Accession within that database, with any internal prefix."
         },
         "iri": {
           "anyOf": [
@@ -264,7 +264,7 @@
               "type": "null"
             }
           ],
-          "description": "Native IRI when supplied."
+          "description": "Internationalized Resource Identifier of the linked entry, when supplied."
         },
         "label": {
           "anyOf": [
@@ -275,11 +275,11 @@
               "type": "null"
             }
           ],
-          "description": "Native display label when supplied."
+          "description": "Label for the linked database entry, when supplied."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native database name; no fixed vocabulary."
+          "description": "Name of the database that owns the accession."
         },
         "url": {
           "anyOf": [
@@ -290,7 +290,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source URL when supplied.",
+          "description": "Web address of the linked entry, when supplied.",
           "format": "uri"
         }
       },

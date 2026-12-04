@@ -159,10 +159,10 @@ impl Row for Native {
     fn stream_xml(
         xml: &mut dyn std::io::BufRead,
         emit: &mut dyn FnMut(Option<String>),
-    ) -> Result<(), biomcp_fetch::BadReply> {
+    ) -> Result<(), biomcp_decode::BadReply> {
         super::xml::rows(xml, emit)
     }
-    fn check_part(&self, part: &str) -> Result<(), biomcp_fetch::BadReply> {
+    fn check_part(&self, part: &str) -> Result<(), biomcp_decode::BadReply> {
         if matches!(
             (self, part),
             (Self::Version(_), "versions")
@@ -175,10 +175,10 @@ impl Row for Native {
         ) {
             Ok(())
         } else {
-            Err(biomcp_fetch::BadReply)
+            Err(biomcp_decode::BadReply)
         }
     }
-    fn check_bundle(&self, _rows: usize) -> Result<(), biomcp_fetch::BadReply> {
+    fn check_bundle(&self, _rows: usize) -> Result<(), biomcp_decode::BadReply> {
         // Optional native values are mapped with Problems on a scoped read.
         Ok(())
     }

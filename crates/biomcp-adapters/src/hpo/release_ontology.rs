@@ -1,6 +1,6 @@
 //! OBO term identity and the transitive closure of asserted is_a links.
 use biodata::HpId;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use std::collections::{HashMap, HashSet};
 
 pub(super) fn has_version(body: &str, date: &str) -> bool {

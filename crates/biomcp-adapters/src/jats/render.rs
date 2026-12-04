@@ -1,7 +1,7 @@
 //! Place a body table once, immediately after the first source group that cites it.
 use super::{BodyRow, blocks, body, parts::Part, table};
 use crate::xml_element::Element;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use std::collections::{BTreeMap, BTreeSet};
 pub(super) fn body(
     node: Element<'_>,

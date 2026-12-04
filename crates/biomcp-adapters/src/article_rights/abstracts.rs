@@ -1,6 +1,6 @@
 //! Abstract refusal metadata follows the same paper through native and saved replies.
 use biodata::{License, Pmid};
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use serde_json::{Map, Value};
 
 const MARKER: &str = "biomcpAbstractWithheld";

@@ -47,6 +47,7 @@ impl std::fmt::Display for NativeText {
     }
 }
 
+#[cfg(feature = "fetch")]
 pub(crate) fn deserialize<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Text, D::Error> {
     NativeText::deserialize(d).map(Into::into)
 }

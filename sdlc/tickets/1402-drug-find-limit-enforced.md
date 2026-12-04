@@ -1,6 +1,7 @@
 # 1402 — drug-find-limit-enforced
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: fc2126c76d28da833e31b4fb37370863ab15fc6f
 
 Milestone: 10
 

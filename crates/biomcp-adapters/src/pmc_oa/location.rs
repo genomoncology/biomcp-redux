@@ -1,5 +1,5 @@
 //! Checked bucket location. No source-supplied authority becomes a request target.
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 #[derive(Debug)]
 pub(super) struct Location {
     pub path: String,

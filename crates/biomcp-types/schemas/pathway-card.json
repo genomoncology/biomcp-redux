@@ -98,17 +98,17 @@
       "type": "string"
     },
     "Reply_Identifier_NonZeroU64": {
-      "description": "An authority and its unchanged native identifier; unknown means the authority was not stated.",
+      "description": "Identifier paired with its issuing authority. The unknown namespace means no authority was stated.",
       "properties": {
         "id": {
-          "description": "Native identifier value, with its original scalar type and precision.",
+          "description": "Identifier as supplied, preserving its scalar type and precision.",
           "format": "uint64",
           "minimum": 1,
           "type": "integer"
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+          "description": "Issuing authority as written. The literal unknown represents an unstated authority."
         }
       },
       "required": [
@@ -214,14 +214,14 @@
       "description": "Neutral pathway facts, without display sections or source calls.",
       "properties": {
         "cited_in": {
-          "description": "WikiPathways catalog citedIn cell, including a native empty cell.",
+          "description": "Catalog citation text from WikiPathways' `citedIn`, which can be empty.",
           "type": [
             "string",
             "null"
           ]
         },
         "description": {
-          "description": "Complete native description when present; empty is distinct from absent.",
+          "description": "Full description supplied for the pathway. An empty string remains distinct from an absent field.",
           "type": [
             "string",
             "null"
@@ -240,10 +240,10 @@
               "type": "null"
             }
           ],
-          "description": "Whole native pathway name."
+          "description": "Name assigned to the pathway by its publisher."
         },
         "references": {
-          "description": "Native pathway-level literature references, separate from each summation.",
+          "description": "References cited for the pathway as a whole, separate from summaries.",
           "items": {
             "$ref": "#/$defs/Reply_PathwayLiteratureRef"
           },
@@ -261,14 +261,14 @@
               "type": "null"
             }
           ],
-          "description": "WikiPathways native revision, separate from identity."
+          "description": "WikiPathways revision identifier, independent of the pathway identifier itself."
         },
         "species": {
           "$ref": "#/$defs/Reply_PathwaySpecies",
           "description": "Explicit source-stated human species."
         },
         "summations": {
-          "description": "Native Reactome summation objects in source order; not concatenated.",
+          "description": "Reactome summary entries for the pathway, in the order listed.",
           "items": {
             "$ref": "#/$defs/Reply_PathwaySummation"
           },
@@ -286,7 +286,7 @@
               "type": "null"
             }
           ],
-          "description": "Whole native Reactome stIdVersion, separate from stable identity."
+          "description": "Complete versioned identifier from Reactome's `stIdVersion`."
         }
       },
       "required": [
@@ -359,11 +359,11 @@
       "description": "An event object or unresolved integer reference; never the parent's inferred ID.",
       "oneOf": [
         {
-          "description": "Native unresolved integer database reference.",
+          "description": "Reactome event named only by its numeric database identifier.",
           "properties": {
             "db_id": {
               "$ref": "#/$defs/Reply_Identifier_NonZeroU64",
-              "description": "Positive native database reference."
+              "description": "Positive integer identifier assigned to the event by Reactome."
             },
             "kind": {
               "const": "database",
@@ -377,11 +377,11 @@
           "type": "object"
         },
         {
-          "description": "Native event object; fields are absent only when omitted by the source.",
+          "description": "Expanded Reactome event record, with stable identity and other metadata when supplied.",
           "properties": {
             "db_id": {
               "$ref": "#/$defs/Reply_Identifier_NonZeroU64",
-              "description": "Native object database identity."
+              "description": "Positive integer identifying this event within Reactome."
             },
             "id": {
               "anyOf": [
@@ -392,7 +392,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Native stable identity when present, never copied from the pathway."
+              "description": "Reactome stable identifier for the event, when supplied."
             },
             "kind": {
               "const": "object",
@@ -407,7 +407,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Whole native display name."
+              "description": "Name used to display this event in Reactome."
             },
             "schema_class": {
               "anyOf": [
@@ -418,7 +418,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Native class; a reaction is not automatically a pathway."
+              "description": "Reactome class of the event, which can distinguish a reaction from a pathway."
             },
             "source_url": {
               "anyOf": [
@@ -441,7 +441,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Whole native stIdVersion, separate from the event stable identity."
+              "description": "Complete versioned event identifier from Reactome's `stIdVersion`."
             }
           },
           "required": [
@@ -760,11 +760,11 @@
       "type": "object"
     },
     "Reply_PathwayLiteratureRef": {
-      "description": "A native pathway-level literature reference; never inferred from prose.",
+      "description": "A paper or other reference explicitly linked to the whole pathway.",
       "properties": {
         "db_id": {
           "$ref": "#/$defs/Reply_Identifier_NonZeroU64",
-          "description": "Native literature database reference."
+          "description": "Reactome database identifier for the literature record."
         },
         "pubmed": {
           "anyOf": [
@@ -775,7 +775,7 @@
               "type": "null"
             }
           ],
-          "description": "Native PubMed identifier when supplied."
+          "description": "PubMed identifier in decimal digits, when supplied."
         },
         "title": {
           "anyOf": [
@@ -786,7 +786,7 @@
               "type": "null"
             }
           ],
-          "description": "Native title when supplied."
+          "description": "Title of the publication when supplied."
         },
         "url": {
           "anyOf": [
@@ -829,7 +829,7 @@
               "type": "null"
             }
           ],
-          "description": "Native label, never interpreted as a gene symbol."
+          "description": "Label displayed for the node or record in the pathway."
         },
         "node_id": {
           "anyOf": [
@@ -840,7 +840,7 @@
               "type": "null"
             }
           ],
-          "description": "Native data-node identity; repeated references remain separate nodes."
+          "description": "Identifier of the data node in the pathway diagram. Several nodes can point to the same entry."
         },
         "participants": {
           "description": "Complete physical contexts, disclosed only by the explicit details view.",
@@ -860,7 +860,7 @@
         },
         "reference": {
           "$ref": "#/$defs/Reply_PathwaySourceRef",
-          "description": "Namespaced native reference."
+          "description": "Identifier and namespace of the record linked from the diagram."
         },
         "schema_class": {
           "anyOf": [
@@ -871,7 +871,7 @@
               "type": "null"
             }
           ],
-          "description": "Native reference schema class."
+          "description": "Publisher's classification of the referenced record."
         },
         "source_url": {
           "anyOf": [
@@ -882,7 +882,7 @@
               "type": "null"
             }
           ],
-          "description": "Native reference URL, including therapeutic references without a drug action.",
+          "description": "Link to the external record, which can describe a therapeutic without specifying its action.",
           "format": "uri"
         }
       },
@@ -967,11 +967,11 @@
       "type": "object"
     },
     "Reply_PathwayParticipant": {
-      "description": "One native physical entity carrying a membership reference.",
+      "description": "Physical entity in the pathway with the record to which it points.",
       "properties": {
         "db_id": {
           "$ref": "#/$defs/Reply_Identifier_NonZeroU64",
-          "description": "Native physical entity database identity, distinct from reference identity."
+          "description": "Reactome database identifier for the physical entity itself."
         },
         "name": {
           "anyOf": [
@@ -993,7 +993,7 @@
               "type": "null"
             }
           ],
-          "description": "Native physical entity schema class, separate from reference schema class."
+          "description": "Reactome class of the physical entity, independent of the referenced record's class."
         }
       },
       "required": [
@@ -1018,15 +1018,15 @@
       ]
     },
     "Reply_PathwaySourceRef": {
-      "description": "An open source namespace paired with its complete native identifier.",
+      "description": "Identifier within a named provider or database, with its original namespace retained.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Complete namespace-local identifier, including native isoform suffixes."
+          "description": "Identifier in the named database, including any isoform suffix."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native namespace; never discarded during a gene join."
+          "description": "Name of the database or scheme that owns the reference identifier."
         }
       },
       "required": [
@@ -1044,14 +1044,14 @@
       "type": "string"
     },
     "Reply_PathwaySummation": {
-      "description": "One native summation, with its own database identity and whole text.",
+      "description": "One Reactome summary record with its own identifier and text.",
       "properties": {
         "db_id": {
           "$ref": "#/$defs/Reply_Identifier_NonZeroU64",
-          "description": "Native summation database identity, not the pathway identity."
+          "description": "Reactome database identifier assigned to the summary record."
         },
         "text": {
-          "description": "Complete native text; no sentence clipping or reference reassignment.",
+          "description": "Full summary text as supplied by Reactome.",
           "type": [
             "string",
             "null"

@@ -12,7 +12,7 @@
               "type": "null"
             }
           ],
-          "description": "Source approval date."
+          "description": "Date the publisher approved the record, with its supplied calendar precision."
         },
         "evaluated": {
           "anyOf": [
@@ -23,7 +23,7 @@
               "type": "null"
             }
           ],
-          "description": "Source evaluation date."
+          "description": "Date the claim was evaluated by the source, with its supplied calendar precision."
         },
         "published": {
           "anyOf": [
@@ -34,7 +34,7 @@
               "type": "null"
             }
           ],
-          "description": "Source publication date."
+          "description": "Date the record was made public, with its supplied calendar precision."
         },
         "record": {
           "anyOf": [
@@ -45,7 +45,7 @@
               "type": "null"
             }
           ],
-          "description": "Native assertion record."
+          "description": "Identifier of the record in which the publisher made the assertion."
         },
         "release": {
           "anyOf": [
@@ -56,7 +56,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset release."
+          "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
           "$ref": "#/$defs/Reply_Text",
@@ -82,7 +82,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record link.",
+          "description": "URL for the published record that supports this attribution.",
           "format": "uri"
         },
         "version": {
@@ -94,7 +94,7 @@
               "type": "null"
             }
           ],
-          "description": "Record version."
+          "description": "Version identifier assigned to the particular source record."
         }
       },
       "required": [
@@ -290,7 +290,7 @@
       "type": "string"
     },
     "Reply_CtgovTrialStatus": {
-      "description": "Publisher Status enum for OverallStatus from\n<https://clinicaltrials.gov/api/v2/studies/enums>.",
+      "description": "Overall status from ClinicalTrials.gov's `overallStatus`.\nSee <https://clinicaltrials.gov/api/v2/studies/enums>.",
       "enum": [
         "ACTIVE_NOT_RECRUITING",
         "COMPLETED",
@@ -330,17 +330,17 @@
         },
         "label": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native label when supplied and valid."
+          "description": "Display label of the concept referenced by the record, when supplied."
         }
       },
       "type": "object"
     },
     "Reply_DiseaseEndpoint": {
-      "description": "One native endpoint with an identifier and an optional source label.\nNative associations use this reference because a source may omit a display label.",
+      "description": "Concept at one end of a relationship, with its identifier and optional label.\nA source can provide the concept identifier without a display label.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Curie",
-          "description": "Exact source identifier."
+          "description": "Concept identifier in its publisher's namespace."
         },
         "label": {
           "anyOf": [
@@ -351,7 +351,7 @@
               "type": "null"
             }
           ],
-          "description": "Source label when supplied."
+          "description": "Display wording for the concept at this end of the association."
         }
       },
       "required": [
@@ -367,7 +367,7 @@
           "description": "Publisher record and version."
         },
         "description": {
-          "description": "Unchanged native cross-reference description when supplied.",
+          "description": "Full description of the cross-reference when supplied.",
           "type": [
             "string",
             "null"
@@ -375,7 +375,7 @@
         },
         "object": {
           "$ref": "#/$defs/Reply_DiseaseEndpoint",
-          "description": "Native object."
+          "description": "Concept at the other end of the relationship."
         },
         "predicate": {
           "$ref": "#/$defs/Reply_Curie",
@@ -383,7 +383,7 @@
         },
         "subject": {
           "$ref": "#/$defs/Reply_DiseaseEndpoint",
-          "description": "Native subject."
+          "description": "Concept at the starting end of the relationship."
         }
       },
       "required": [
@@ -433,7 +433,7 @@
         },
         "hgnc_id": {
           "$ref": "#/$defs/Reply_HgncId",
-          "description": "HGNC identifier."
+          "description": "Stable identifier assigned by HGNC in HGNC:number form."
         },
         "location": {
           "anyOf": [
@@ -1036,7 +1036,7 @@
         " Previous symbol.",
         " HGNC alias.",
         " NCBI-only alias.",
-        " HGNC identifier.",
+        " Stable identifier assigned by HGNC in HGNC:number form.",
         " NCBI Gene identifier.",
         " Ensembl gene identifier.",
         " Cytogenetic band."
@@ -1836,12 +1836,14 @@
       "description": "A zero-based half-open span with ordered bounds; empty spans are valid.",
       "properties": {
         "end": {
+          "description": "Zero-based interbase end offset, excluded from the span.",
           "format": "uint32",
           "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
         "start": {
+          "description": "Zero-based interbase start offset, included in the span.",
           "format": "uint32",
           "maximum": 4294967295,
           "minimum": 0,
@@ -1998,7 +2000,7 @@
           "description": "Original arm description."
         },
         "intervention_names": {
-          "description": "Source intervention names, including their native prefixes.",
+          "description": "Intervention names assigned to this arm, with any published prefixes.",
           "items": {
             "type": "string"
           },
@@ -2013,7 +2015,7 @@
               "type": "null"
             }
           ],
-          "description": "Native arm type."
+          "description": "Registry category of the study arm, such as experimental or active comparator."
         },
         "label": {
           "description": "Exact arm label.",
@@ -2026,7 +2028,7 @@
       "type": "object"
     },
     "Reply_TrialArmKind": {
-      "description": "Native registry arm group type from the publisher enum metadata.",
+      "description": "Category assigned to a group of participants by the trial registry.",
       "type": "string",
       "x-extensible-enum": [
         "EXPERIMENTAL",
@@ -2829,7 +2831,7 @@
       "type": "object"
     },
     "Reply_TrialSex": {
-      "description": "Source-native registry value.",
+      "description": "Sex eligibility category supplied by the trial registry.",
       "enum": [
         "ALL",
         "FEMALE",

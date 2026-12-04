@@ -269,15 +269,15 @@
       ]
     },
     "Reply_ProteinComplexHeader": {
-      "description": "Exact source complex header admitted by a native participant identity.",
+      "description": "Complex Portal record summary tied to the participant that matched the lookup.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_ComplexPortalId",
-          "description": "Native complex accession."
+          "description": "Accession assigned to the complex by Complex Portal."
         },
         "matched_participant": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact native participant identifier supporting admission."
+          "description": "Identifier of the participant that matched the lookup."
         },
         "name": {
           "anyOf": [
@@ -288,7 +288,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source name."
+          "description": "Name displayed for the complex in Complex Portal."
         },
         "participant_total": {
           "description": "Actual participants in this exact complex, never a complex search total.",
@@ -297,7 +297,7 @@
           "type": "integer"
         },
         "predicted": {
-          "description": "Literal native predictedComplex flag.",
+          "description": "Flag for a predicted complex from Complex Portal's `predictedComplex`.",
           "type": [
             "boolean",
             "null"
@@ -311,7 +311,7 @@
         },
         "url": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native complex record URL.",
+          "description": "Web address of the complex's record in Complex Portal.",
           "format": "uri"
         }
       },

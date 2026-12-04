@@ -1,5 +1,5 @@
 //! The values kept from GTR's XML release (see `xml`), the reader's position, and the rows it emits.
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use serde::Serialize;
 
 #[derive(Default, Serialize)]

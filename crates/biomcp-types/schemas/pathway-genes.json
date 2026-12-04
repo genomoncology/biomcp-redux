@@ -105,17 +105,17 @@
       "type": "string"
     },
     "Reply_Identifier_NonZeroU64": {
-      "description": "An authority and its unchanged native identifier; unknown means the authority was not stated.",
+      "description": "Identifier paired with its issuing authority. The unknown namespace means no authority was stated.",
       "properties": {
         "id": {
-          "description": "Native identifier value, with its original scalar type and precision.",
+          "description": "Identifier as supplied, preserving its scalar type and precision.",
           "format": "uint64",
           "minimum": 1,
           "type": "integer"
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+          "description": "Issuing authority as written. The literal unknown represents an unstated authority."
         }
       },
       "required": [
@@ -510,7 +510,7 @@
               "type": "null"
             }
           ],
-          "description": "Native label, never interpreted as a gene symbol."
+          "description": "Label displayed for the node or record in the pathway."
         },
         "node_id": {
           "anyOf": [
@@ -521,7 +521,7 @@
               "type": "null"
             }
           ],
-          "description": "Native data-node identity; repeated references remain separate nodes."
+          "description": "Identifier of the data node in the pathway diagram. Several nodes can point to the same entry."
         },
         "participants": {
           "description": "Complete physical contexts, disclosed only by the explicit details view.",
@@ -541,7 +541,7 @@
         },
         "reference": {
           "$ref": "#/$defs/Reply_PathwaySourceRef",
-          "description": "Namespaced native reference."
+          "description": "Identifier and namespace of the record linked from the diagram."
         },
         "schema_class": {
           "anyOf": [
@@ -552,7 +552,7 @@
               "type": "null"
             }
           ],
-          "description": "Native reference schema class."
+          "description": "Publisher's classification of the referenced record."
         },
         "source_url": {
           "anyOf": [
@@ -563,7 +563,7 @@
               "type": "null"
             }
           ],
-          "description": "Native reference URL, including therapeutic references without a drug action.",
+          "description": "Link to the external record, which can describe a therapeutic without specifying its action.",
           "format": "uri"
         }
       },
@@ -648,11 +648,11 @@
       "type": "object"
     },
     "Reply_PathwayParticipant": {
-      "description": "One native physical entity carrying a membership reference.",
+      "description": "Physical entity in the pathway with the record to which it points.",
       "properties": {
         "db_id": {
           "$ref": "#/$defs/Reply_Identifier_NonZeroU64",
-          "description": "Native physical entity database identity, distinct from reference identity."
+          "description": "Reactome database identifier for the physical entity itself."
         },
         "name": {
           "anyOf": [
@@ -674,7 +674,7 @@
               "type": "null"
             }
           ],
-          "description": "Native physical entity schema class, separate from reference schema class."
+          "description": "Reactome class of the physical entity, independent of the referenced record's class."
         }
       },
       "required": [
@@ -683,15 +683,15 @@
       "type": "object"
     },
     "Reply_PathwaySourceRef": {
-      "description": "An open source namespace paired with its complete native identifier.",
+      "description": "Identifier within a named provider or database, with its original namespace retained.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Complete namespace-local identifier, including native isoform suffixes."
+          "description": "Identifier in the named database, including any isoform suffix."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native namespace; never discarded during a gene join."
+          "description": "Name of the database or scheme that owns the reference identifier."
         }
       },
       "required": [

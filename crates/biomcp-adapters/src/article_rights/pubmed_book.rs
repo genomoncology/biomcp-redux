@@ -1,6 +1,6 @@
 //! Retain only book citation fields, including within their XML containers.
 use crate::xml_element::{Element, body_nodes};
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use quick_xml::{Reader, escape::escape, events::Event};
 use std::borrow::Cow;
 use std::fmt::Write as _;
