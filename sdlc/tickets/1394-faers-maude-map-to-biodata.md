@@ -1,6 +1,6 @@
 # 1394 — faers-maude-map-to-biodata
 
-Status: OPEN.
+Status: COMPLETE. Landed in the BioData core batch after j54513 passed.
 Landed: 1f558c27f1ec373bc89f4654aa58eb50b45a8e28
 
 Milestone: 10
