@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: variant
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Read source variant assertions, populations and recurrence.
@@ -23,10 +23,6 @@ biomcp variant [OPTIONS] <COMMAND>
 ```sh
 biomcp variant assertions clinvar:13961 --source clinvar
 ```
-
-## Reply
-
-The reply is one JSON object. Its schema is one of [`biomcp.variant-assertions/9`](/reference/schemas/biomcp-variant-assertions-9/), [`biomcp.variant-normalization/9`](/reference/schemas/biomcp-variant-normalization-9/), [`biomcp.variant-population/14`](/reference/schemas/biomcp-variant-population-14/), [`biomcp.variant-recurrence/12`](/reference/schemas/biomcp-variant-recurrence-12/), whose page lists its fields.
 
 ## Next
 

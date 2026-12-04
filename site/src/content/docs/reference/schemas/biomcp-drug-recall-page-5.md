@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.drug-recall-page/5
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search drug`](/reference/commands/search-drug/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.drug-recall-page/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search drug`](/reference/commands/search-drug/) replies with `schema` set to `biomcp.drug-recall-page/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.drug-recall-page/5` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_DrugRecallPage](#reply_drugrecallpage). `query` holds [Reply_DrugSearch](/reference/schemas/types/#reply_drugsearch), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -26,7 +26,7 @@ A bounded page; totals count recall records.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `count_unit` | [Reply_DrugRecallCountUnit](#reply_drugrecallcountunit) | Native count unit; no event deduplication or patient count. |
+| `count_unit` | [Reply_DrugRecallCountUnit](#reply_drugrecallcountunit) | [Native](/concepts/glossary/#native) count unit; no event deduplication or patient count. |
 | `items` | list of [Reply_DrugRecallHeader](/reference/schemas/types/#reply_drugrecallheader) | Native source order, without event deduplication. Optional. |
 | `total` | integer (uint64) | Number of native recall records. |
 

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: help relations
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Follow source relationships through a named get section or a search filter. These links retrieve source records without deciding their clinical meaning.
@@ -29,7 +29,7 @@ variant -&gt; article (search --variant), gwas (get section gwas), gwas (search 
 ## Usage
 
 ```text
-biomcp help relations
+biomcp help relations [OPTIONS]
 ```
 
 ## Reply

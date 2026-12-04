@@ -1,18 +1,21 @@
 ---
 title: biomcp help gwas
-description: The BioMCP 1.0.0 command biomcp help gwas
+description: "The BioMCP 1.0.0 command biomcp help gwas: Show the help for
+  biomcp get gwas and biomcp search gwas."
 goal: Look up the arguments, sections and examples of biomcp help gwas.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help gwas
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show the help for biomcp get gwas and biomcp search gwas.
 
 ## Usage
 
 ```text
-biomcp help gwas [section]
+biomcp help gwas [OPTIONS] [section]
 ```
 
 ## Arguments

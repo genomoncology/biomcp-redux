@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.diagnostic-regulatory/4
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get diagnostic`](/reference/commands/get-diagnostic/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.diagnostic-regulatory/4`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get diagnostic`](/reference/commands/get-diagnostic/) replies with `schema` set to `biomcp.diagnostic-regulatory/4`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.diagnostic-regulatory/4` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_DiagnosticRegulatory](#reply_diagnosticregulatory). `query` holds [Reply_DiagnosticGet](/reference/schemas/types/#reply_diagnosticget), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -27,7 +27,7 @@ Exact selected submission regulatory text fragments.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `count_unit` | [Reply_DiagnosticCountUnit](/reference/schemas/types/#reply_diagnosticcountunit) or null | Exact meaning of the envelope total; supplied by the owning source command. Optional. |
-| `distinct_id_total` | integer or null | Distinct complete native IDs across the selected relation collection. Optional. |
+| `distinct_id_total` | integer or null | Distinct complete [native](/concepts/glossary/#native) IDs across the selected relation collection. Optional. |
 | `items` | list of [Reply_DiagnosticRegulatoryFragment](#reply_diagnosticregulatoryfragment) | Complete source-owned rows in native order; envelope totals count native rows. Optional. |
 
 ### Other types in this reply

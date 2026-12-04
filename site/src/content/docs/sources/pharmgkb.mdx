@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: clinpgx
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -39,6 +39,12 @@ Pick this source with `--source clinpgx` on these commands:
 ## Limits
 
 Each annotation keeps ClinPGx's level of evidence. BioMCP does not rank or combine annotations.
+
+## Cautions
+
+### Sections
+
+The observed total counts the complete received collection and does not claim a server-wide total. Reference rows do not contain full guidance. BioMCP reads ClinPGx's short (min) API view, so fields only in the full view are not available; a missing field is not a negative clinical finding. ClinPGx accessions and numeric annotation IDs remain separate. BioMCP files ClinPGx in the `noncommercial` use group.
 
 ## Turn it off
 

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: key
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Register and manage source credentials without showing values.
@@ -23,10 +23,6 @@ biomcp key [OPTIONS] <COMMAND>
 ```sh
 biomcp key list
 ```
-
-## Reply
-
-The reply is one JSON object. Its schema is [`biomcp.registered-keys/6`](/reference/schemas/biomcp-registered-keys-6/), whose page lists its fields.
 
 ## Next
 

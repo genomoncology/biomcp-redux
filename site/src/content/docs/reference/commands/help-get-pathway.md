@@ -1,24 +1,23 @@
 ---
 title: biomcp help get pathway
-description: "The BioMCP 1.0.0 command biomcp help get pathway: Read pathway
-  genes and source events."
+description: "The BioMCP 1.0.0 command biomcp help get pathway: Show the help
+  for biomcp get pathway."
 goal: Look up the arguments, sections and examples of biomcp help get pathway.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help get pathway
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Get human pathway details. Sources: reactome, wikipathways.
-Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless noted.
-Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+Show the help for biomcp get pathway.
+
+The [`biomcp get pathway`](/reference/commands/get-pathway/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help get pathway [section]
+biomcp help get pathway [OPTIONS] [section]
 ```
 
 ## Arguments

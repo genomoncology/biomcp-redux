@@ -37,7 +37,7 @@
       },
       {
         "value": "failed",
-        "meaning": "BioMCP asked the source and it did not answer. The `reason` says why."
+        "meaning": "The source gave no answer, either because it failed when asked or because BioMCP could not ask it, as with `--offline`. The `reason` says why."
       },
       {
         "value": "skipped",
@@ -83,7 +83,7 @@
       },
       {
         "value": "configure",
-        "meaning": "Explains a network setting that needs attention, such as the proxy."
+        "meaning": "Points at a setting or help page to fix the request, such as the proxy setting or the help for a command whose arguments were wrong."
       }
     ]
   },

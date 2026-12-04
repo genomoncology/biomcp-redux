@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: fda-withdrawn-approvals
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -53,6 +53,12 @@ Pick this source with `--source fda-withdrawn-approvals` on these commands:
 ## Limits
 
 Each row is one listed indication. A withdrawal for one indication does not describe the drug's other indications.
+
+## Cautions
+
+### Withdrawn indications
+
+The `fda-withdrawn-approvals` source returns one row per withdrawn cancer indication with FDA's wording and dates. A query can use drug or indication text, or a withdrawal date in FDA's printed form or ISO year, month or day format. Omit the query to page through the whole list. The shipped table also works offline. Use `biomcp search drug tazemetostat --source fda-withdrawn-approvals`.
 
 ## Turn it off
 

@@ -7,22 +7,22 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.cell-line-assay-count/7
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp cell-line assay-count`](/reference/commands/cell-line-assay-count/) and [`biomcp cell-line`](/reference/commands/cell-line/) reply with `schema` set to `biomcp.cell-line-assay-count/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp cell-line assay-count`](/reference/commands/cell-line-assay-count/) replies with `schema` set to `biomcp.cell-line-assay-count/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.cell-line-assay-count/7` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_CellLineAssayCount](#reply_celllineassaycount). `query` holds [Reply_CellLineAssayCountQuery](#reply_celllineassaycountquery). `query` repeats the request as BioMCP read it.
 
 ### Reply_CellLineAssayCount
 
-Native assay total for one source-local cell identity; no activity or sensitivity count.
+[Native](/concepts/glossary/#native) assay total for one source-local cell identity; no activity or sensitivity count.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

@@ -6,7 +6,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: key remove
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Remove a stored credential while preserving other settings.
@@ -15,7 +15,7 @@ Listed choices accept any letter case; replies use their listed spelling.
 ## Usage
 
 ```text
-biomcp key remove <source>
+biomcp key remove [OPTIONS] <source>
 ```
 
 ## Arguments

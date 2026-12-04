@@ -1,22 +1,23 @@
 ---
 title: biomcp help get disease
-description: The BioMCP 1.0.0 command biomcp help get disease
+description: "The BioMCP 1.0.0 command biomcp help get disease: Show the help
+  for biomcp get disease."
 goal: Look up the arguments, sections and examples of biomcp help get disease.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help get disease
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Get disease details and source statistics. Sources: clingen, gencc, monarch, mydisease, ols, orphadata, seer.
-Choices ignore case. Replies use listed spelling.
-Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+Show the help for biomcp get disease.
+
+The [`biomcp get disease`](/reference/commands/get-disease/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help get disease [section]
+biomcp help get disease [OPTIONS] [section]
 ```
 
 ## Arguments

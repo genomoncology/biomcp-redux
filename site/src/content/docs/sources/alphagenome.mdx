@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: alphagenome
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -38,6 +38,16 @@ These commands can read AlphaGenome through their own options or sections. They 
 ## Limits
 
 AlphaGenome requires your own key and acceptance of its terms. Check its service and model limits before use.
+
+## Cautions
+
+### Scores
+
+The section requires the user's key, configured with `biomcp key set alphagenome` or `ALPHAGENOME_API_KEY`, and a source-resolved GRCh38 allele. Mitochondrial alleles return `unsupported` because this integration has not verified chromosome mapping and interval handling for them.
+
+Each scorer retains [native](/concepts/glossary/#native) numeric values, tensor coordinates and track and gene metadata. Finite values remain JSON numbers. Native nonfinite values carry `kind` as `nan`, `positive_infinity` or `negative_infinity`; Markdown shows `NaN`, `+Inf` or `-Inf`. These categories do not assert missingness.
+
+Section paging applies independently to every scorer. Scorer names, the interval and checkpoint selection describe the request. The source does not supply score units or a returned model version. Scores do not classify a variant. The publisher's [terms](https://alphagenome.google/terms) govern use; the service is labeled licensed.
 
 ## Turn it off
 

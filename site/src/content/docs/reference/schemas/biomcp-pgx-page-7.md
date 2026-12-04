@@ -7,22 +7,22 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.pgx-page/7
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search pgx`](/reference/commands/search-pgx/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.pgx-page/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search pgx`](/reference/commands/search-pgx/) replies with `schema` set to `biomcp.pgx-page/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.pgx-page/7` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_PgxPage](#reply_pgxpage). `query` holds [Reply_PgxGeneSearch](#reply_pgxgenesearch). `query` repeats the request as BioMCP read it.
 
 ### Reply_PgxPage
 
-Independent source-ordered page of complete native records.
+Independent source-ordered page of complete [native](/concepts/glossary/#native) records.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

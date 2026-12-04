@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: maude
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -39,6 +39,12 @@ Pick this source with `--source maude` on these commands:
 ## Limits
 
 A device report is the reporter's account. A report count is not a failure rate.
+
+## Cautions
+
+### Sections and filters
+
+The `devices` and `narrative` sections retain whole source rows and use `--section-limit` and `--section-offset`. Section commands carry a retained snapshot so a walk cannot mix report versions. A missing snapshot offers an explicit restart. [Native](/concepts/glossary/#native) event, received and report dates remain distinct. Narrative text supplies no inferred diagnosis. `--event-type` matches the report's native `event_type` exactly (Malfunction, Injury, Death or Other); `--problem` matches the coded `product_problems` vocabulary, where malfunction is not a value. Reports with an empty event type or `No answer provided` match no `--event-type` value. A disabled source or component cannot return through cache or replay.
 
 ## Turn it off
 

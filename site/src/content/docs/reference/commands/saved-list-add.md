@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: saved list add
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Add record IDs that get [ENTITY](/concepts/progressive-disclosure/) accepts to a list, making the list when it is new.
@@ -15,7 +15,7 @@ Add record IDs that get [ENTITY](/concepts/progressive-disclosure/) accepts to a
 ## Usage
 
 ```text
-biomcp saved list add [OPTIONS]
+biomcp saved list add [OPTIONS] --entity <entity> <NAME> <ID>...
 ```
 
 ## Arguments

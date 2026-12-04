@@ -1,22 +1,22 @@
 ---
-title: Reply of biomcp saved (biomcp.saved/1)
-description: "The JSON reply BioMCP 1.0.0 prints for biomcp saved: the fields of
-  schema biomcp.saved/1."
+title: Reply of biomcp saved show (biomcp.saved/1)
+description: "The JSON reply BioMCP 1.0.0 prints for biomcp saved show: the
+  fields of schema biomcp.saved/1."
 goal: "Parse the biomcp.saved/1 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.saved/1
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp saved`](/reference/commands/saved/), [`biomcp saved show`](/reference/commands/saved-show/), [`biomcp saved changed`](/reference/commands/saved-changed/), [`biomcp saved export`](/reference/commands/saved-export/), [`biomcp saved note`](/reference/commands/saved-note/), [`biomcp saved delete`](/reference/commands/saved-delete/), [`biomcp saved list add`](/reference/commands/saved-list-add/) and [`biomcp saved list remove`](/reference/commands/saved-list-remove/) reply with `schema` set to `biomcp.saved/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp saved show`](/reference/commands/saved-show/), [`biomcp saved changed`](/reference/commands/saved-changed/), [`biomcp saved export`](/reference/commands/saved-export/), [`biomcp saved note`](/reference/commands/saved-note/), [`biomcp saved delete`](/reference/commands/saved-delete/), [`biomcp saved list add`](/reference/commands/saved-list-add/) and [`biomcp saved list remove`](/reference/commands/saved-list-remove/) reply with `schema` set to `biomcp.saved/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.saved/1` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_Saved](#reply_saved). `query` holds [Reply_EmptyQuery](/reference/schemas/types/#reply_emptyquery), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -212,4 +212,4 @@ One source a snapshot read.
 
 ## Next
 
-[`biomcp saved`](/reference/commands/saved/) gives the command's arguments; [reply schemas](/reference/schemas/) lists every reply.
+[`biomcp saved show`](/reference/commands/saved-show/) gives the command's arguments; [reply schemas](/reference/schemas/) lists every reply.

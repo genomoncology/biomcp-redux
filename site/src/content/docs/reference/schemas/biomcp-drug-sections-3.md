@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.drug-sections/3
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get drug`](/reference/commands/get-drug/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.drug-sections/3`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get drug`](/reference/commands/get-drug/) replies with `schema` set to `biomcp.drug-sections/3`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.drug-sections/3` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_DrugSections](#reply_drugsections). `query` holds [Reply_DrugGet](/reference/schemas/types/#reply_drugget), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -44,7 +44,7 @@ Approvals without the identity.
 | --- | --- | --- |
 | `approvals` | [Reply_Section_DrugRecords_DrugFdaSubmission](/reference/schemas/types/#reply_section_drugrecords_drugfdasubmission) | Existing typed section state, preserving empty, unavailable and skipped outcomes. |
 | `order` | string | Presentation order of application submissions, without interpreting their statuses. |
-| `products` | list of [Reply_DrugFdaProduct](/reference/schemas/types/#reply_drugfdaproduct) | Native products, filtered only by an explicit product number; independent of submissions. Optional. |
+| `products` | list of [Reply_DrugFdaProduct](/reference/schemas/types/#reply_drugfdaproduct) | [Native](/concepts/glossary/#native) products, filtered only by an explicit product number; independent of submissions. Optional. |
 | `source_updated` | [Reply_SourceUpdated](/reference/schemas/types/#reply_sourceupdated) or null | Native FDA dataset last_updated date, independent of submission dates and retrieval. Optional. |
 
 ### Reply_DrugCivicPart

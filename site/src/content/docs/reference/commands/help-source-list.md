@@ -1,21 +1,23 @@
 ---
 title: biomcp help source list
-description: "The BioMCP 1.0.0 command biomcp help source list: List supported
-  discovery topics."
+description: "The BioMCP 1.0.0 command biomcp help source list: Show the help
+  for biomcp source list."
 goal: Look up the arguments, sections and examples of biomcp help source list.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help source list
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-List supported discovery topics.
+Show the help for biomcp source list.
+
+The [`biomcp source list`](/reference/commands/source-list/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help source list
+biomcp help source list [OPTIONS]
 ```
 
 ## Reply

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: protein complex-members
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Members of human complexes. Sources: complex-portal.
@@ -17,7 +17,7 @@ Paging: --limit and --offset.
 ## Usage
 
 ```text
-biomcp protein complex-members [OPTIONS] <accession>
+biomcp protein complex-members [OPTIONS] --complex <complex> <accession>
 ```
 
 ## Arguments
@@ -27,7 +27,7 @@ biomcp protein complex-members [OPTIONS] <accession>
 | `--complex` | string | yes |  |  | Exact complex whose source participants contain the anchor. Value form: string; example: --complex=CPX-715. |
 | `--limit` | integer | no | min 1, max 200 |  | Five rows by default, at most 200. Value form: integer; example: --limit 1. |
 | `--offset` | integer | no | min 0 |  | Source or retained page offset. Value form: integer; example: --offset=1. |
-| `--pool` | string | no |  |  | Retained collection identity. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Retained collection identity. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `accession` (position 1) | string | yes |  |  | Exact source protein sequence identity.<br />Form: ACCESSION; not --accession. |
 
 ## Examples

@@ -8,12 +8,12 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: ema
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
 
-BioMCP reads EMA medicine records and regulatory events from a local [bundle](/local-data/). A [bundle](/local-data/) is a local copy of the source that `biomcp sync ema` downloads. Replies and `--disable-sources` use the name `ema`.
+BioMCP reads EMA medicine records and regulatory events from a local [bundle](/concepts/glossary/#bundle). A [bundle](/local-data/) is a local copy of the source that `biomcp sync ema` downloads. Replies and `--disable-sources` use the name `ema`.
 
 | Field | Value |
 | --- | --- |
@@ -40,6 +40,16 @@ Pick this source with `--source ema` on these commands:
 ## Limits
 
 BioMCP reads a local copy, current as of your last `biomcp sync ema`. Records cover centrally authorised medicines.
+
+## Cautions
+
+### Veterinary medicines
+
+EMA's medicines file also lists veterinary medicines, whose product numbers start `EMEA/V/C/`. They are out of scope: EMA searches and name lookups leave them out of rows and totals and add a notice saying so, and a lookup whose only EMA matches are veterinary, or a veterinary product number, says `absent` with the EMA source `skipped` for `out-of-scope` and offers no next step.
+
+### Lost symbols
+
+EMA's medicines file holds some `?` characters where a symbol such as `≥` was lost before publication, as in `?10 g/dl`. They cannot be told from a real question mark, so EMA indications show them as published.
 
 ## Turn it off
 

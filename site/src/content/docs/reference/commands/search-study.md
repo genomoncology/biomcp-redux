@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search study
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Search cancer genomics studies in cBioPortal. Sources: cbioportal.
@@ -27,7 +27,7 @@ biomcp search study [OPTIONS] [text]
 | `--cancer-type` | string | no |  |  | Exact cBioPortal cancer-type code; no OncoTree conversion. Value form: string; example: --cancer-type mixed. |
 | `--limit` | integer | no | min 1, max 200 |  | Maximum headers per page. Value form: integer; example: --limit 1. |
 | `--offset` | integer | no | min 0 |  | Zero-based offset in the checked snapshot. Value form: integer; example: --offset 0. |
-| `--pool` | string | no |  |  | Opaque continuation retaining the catalog revision and selectors. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Opaque continuation retaining the catalog revision and selectors. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `text` (position 1) | string | no |  |  | Exact study ID, name or description text, without synonyms or typo repair.<br />Form: search study TEXT; not --text. |
 
 ## Examples

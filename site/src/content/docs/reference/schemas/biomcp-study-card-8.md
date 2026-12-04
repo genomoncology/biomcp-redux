@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.study-card/8
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get study`](/reference/commands/get-study/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.study-card/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get study`](/reference/commands/get-study/) replies with `schema` set to `biomcp.study-card/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.study-card/8` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_StudyCard](#reply_studycard). `query` holds [Reply_StudyGet](/reference/schemas/types/#reply_studyget), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -33,7 +33,7 @@ Exact card with independent live section states and catalog provenance.
 | `samples` | [Reply_Section_StudySamples](#reply_section_studysamples) or null | Requested sample identities and types. Optional. |
 | `snapshot` | [Reply_StudySnapshot](/reference/schemas/types/#reply_studysnapshot) | Catalog revision and acquisition, apart from each live section's time. |
 | `source_url` | [Reply_Text](/reference/schemas/types/#reply_text) | Exact publisher study page for this checked source identity. |
-| `study` | [Reply_Study](#reply_study) | Native card metadata, preserving all source count distinctions. |
+| `study` | [Reply_Study](#reply_study) | [Native](/concepts/glossary/#native) card metadata, preserving all source count distinctions. |
 
 ### Other types in this reply
 
@@ -49,7 +49,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_StudyFiles](/reference/schemas/types/#reply_studyfiles)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -61,7 +61,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_StudyMutations](/reference/schemas/types/#reply_studymutations)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -73,7 +73,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_StudyProfiles](/reference/schemas/types/#reply_studyprofiles)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -85,7 +85,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_StudySampleLists](/reference/schemas/types/#reply_studysamplelists)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -97,7 +97,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_StudySamples](/reference/schemas/types/#reply_studysamples)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](/reference/schemas/types/#reply_sourcerecord) or null, optional), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](/reference/schemas/types/#reply_reason)), `source` ([Reply_Source](/reference/schemas/types/#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.

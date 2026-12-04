@@ -1,16 +1,17 @@
 ---
 title: biomcp help store
-description: "The BioMCP 1.0.0 command biomcp help store: Manage local cached
-  replies and snapshots."
+description: "The BioMCP 1.0.0 command biomcp help store: Show the help for biomcp store."
 goal: Look up the arguments, sections and examples of biomcp help store.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help store
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Manage local cached replies and snapshots.
+Show the help for biomcp store.
+
+The [`biomcp store`](/reference/commands/store/) page lists that command's arguments and examples.
 
 ## Usage
 

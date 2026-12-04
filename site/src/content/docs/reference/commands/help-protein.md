@@ -1,16 +1,18 @@
 ---
 title: biomcp help protein
-description: "The BioMCP 1.0.0 command biomcp help protein: Read protein
-  sequences, features and source relationships."
+description: "The BioMCP 1.0.0 command biomcp help protein: Show the help for
+  biomcp protein."
 goal: Look up the arguments, sections and examples of biomcp help protein.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help protein
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Read protein sequences, features and source relationships.
+Show the help for biomcp protein.
+
+The [`biomcp protein`](/reference/commands/protein/) page lists that command's arguments and examples.
 
 ## Usage
 

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article recommendations
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get related research article recommendations. Sources: semantic-scholar.
@@ -17,7 +17,7 @@ Paging: --limit and --offset.
 ## Usage
 
 ```text
-biomcp article recommendations [OPTIONS] <seeds...>
+biomcp article recommendations [OPTIONS] <seeds>...
 ```
 
 ## Arguments
@@ -27,7 +27,7 @@ biomcp article recommendations [OPTIONS] <seeds...>
 | `--limit` | integer | no | min 1, max 100 |  | Maximum recommendations requested, in source order. Value form: integer; example: --limit 5. |
 | `--negative` | array | no | max 10 |  | Up to ten negative paper identities. Value form: repeatable values (repeat the flag); example: --negative 33433946. |
 | `--offset` | integer | no | min 0 |  | Number of stored recommendations to skip. Value form: integer; example: --offset 1. |
-| `--pool` | string | no |  |  | Fixed recommendation pool. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Fixed recommendation [pool](/concepts/glossary/#pool). Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `seeds` (position 1) | array | yes | min 1, max 10 |  | One to ten positive paper identities.<br />Form: SEEDS...; not --seeds. |
 
 ## Examples

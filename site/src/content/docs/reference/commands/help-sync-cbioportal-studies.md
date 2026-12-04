@@ -1,22 +1,22 @@
 ---
 title: biomcp help sync cbioportal-studies
-description: "The BioMCP 1.0.0 command biomcp help sync cbioportal-studies:
-  Describe how to synchronize the cbioportal-studies bundle."
+description: "The BioMCP 1.0.0 command biomcp help sync cbioportal-studies: Show
+  the help for biomcp sync cbioportal-studies."
 goal: Look up the arguments, sections and examples of biomcp help sync
   cbioportal-studies.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help sync cbioportal-studies
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Describe how to synchronize the cbioportal-studies [bundle](/local-data/).
+Show the help for biomcp sync cbioportal-studies.
 
 ## Usage
 
 ```text
-biomcp help sync cbioportal-studies
+biomcp help sync cbioportal-studies [OPTIONS]
 ```
 
 ## Reply

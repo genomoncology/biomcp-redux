@@ -1,18 +1,21 @@
 ---
 title: biomcp help drug
-description: The BioMCP 1.0.0 command biomcp help drug
+description: "The BioMCP 1.0.0 command biomcp help drug: Show the help for
+  biomcp search drug and biomcp get drug."
 goal: Look up the arguments, sections and examples of biomcp help drug.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help drug
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show the help for biomcp search drug and biomcp get drug.
 
 ## Usage
 
 ```text
-biomcp help drug [section]
+biomcp help drug [OPTIONS] [section]
 ```
 
 ## Arguments

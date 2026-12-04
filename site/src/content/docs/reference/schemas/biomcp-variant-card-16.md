@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.variant-card/16
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get variant`](/reference/commands/get-variant/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.variant-card/16`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get variant`](/reference/commands/get-variant/) replies with `schema` set to `biomcp.variant-card/16`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.variant-card/16` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_VariantCard](#reply_variantcard). `query` holds [Reply_VariantGetQuery](#reply_variantgetquery). `query` repeats the request as BioMCP read it.
 
@@ -39,7 +39,7 @@ Variant request with any assembly default that changed the source request.
 | --- | --- | --- |
 | `build` | [Reply_Build](/reference/schemas/types/#reply_build) or null | Assembly<br />MyVariant identity assembly defaults to GRCh38; chromosome genomic HGVS requires an explicit build. Optional. |
 | `build_defaulted` | boolean or null | True when BioMCP selected the echoed assembly for MyVariant. Optional. |
-| `civic_cursor` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Cursor<br />Native CIViC cursor, retained unchanged. Only with section civic or all. Optional. |
+| `civic_cursor` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Cursor<br />[Native](/concepts/glossary/#native) CIViC cursor, retained unchanged. Only with section civic or all. Optional. |
 | `civic_kind` | [Reply_CivicClaimKind](/reference/schemas/types/#reply_civicclaimkind) or null | Claims<br />Native CIViC claim collection within the selected profile. Only with section civic or all. Optional. |
 | `civic_profile` | integer or null | Selected CIViC molecular profile for native claim paging. Only with section civic or all. Optional. |
 | `clinvar_kind` | [Reply_ClinvarRecordKind](/reference/schemas/types/#reply_clinvarrecordkind) or null | Kind<br />ClinVar record kind: vcv, rcv or scv (one row per submission per classification area); the section total counts only that kind. Only with section clinvar or all. Optional. |

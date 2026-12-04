@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: protein features
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get protein features by residue or region. Sources: uniprot.
@@ -26,7 +26,7 @@ biomcp protein features [OPTIONS] <accession>
 | --- | --- | --- | --- | --- | --- |
 | `--limit` | integer | no | min 1, max 200 |  | Five rows by default, at most 200. Value form: integer; example: --limit 1. |
 | `--offset` | integer | no | min 0 |  | Source or retained page offset. Value form: integer; example: --offset 0. |
-| `--pool` | string | no |  |  | Retained collection identity. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Retained collection identity. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--position` | integer | no | min 1, max 4294967295 |  | Source one-based residue; zero fails during deserialization. Value form: integer; example: --position 1. |
 | `--type` | string | no |  |  | Exact UniProt source label, without an alias map. Value form: string; example: --type 'Transit peptide'. |
 | `accession` (position 1) | string | yes |  |  | Exact source protein sequence identity.<br />Form: ACCESSION; not --accession. |

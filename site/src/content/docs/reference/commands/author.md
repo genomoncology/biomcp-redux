@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: author
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Read papers attributed to a source author record.
@@ -23,10 +23,6 @@ biomcp author [OPTIONS] <COMMAND>
 ```sh
 biomcp help author
 ```
-
-## Reply
-
-The reply is one JSON object. Its schema is one of [`biomcp.author-paper-details/7`](/reference/schemas/biomcp-author-paper-details-7/), [`biomcp.author-papers/7`](/reference/schemas/biomcp-author-papers-7/), [`biomcp.orcid-works/9`](/reference/schemas/biomcp-orcid-works-9/), whose page lists its fields.
 
 ## Next
 

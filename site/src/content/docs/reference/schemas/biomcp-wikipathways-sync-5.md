@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.wikipathways-sync/5
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp sync`](/reference/commands/sync/) replies with `schema` set to `biomcp.wikipathways-sync/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -16,7 +16,7 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp sync`
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_WikiPathwaysSync](#reply_wikipathwayssync). `query` holds [Reply_SyncQuery](/reference/schemas/types/#reply_syncquery), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -46,7 +46,7 @@ Receipt for one independently validated WikiPathways metadata catalog.
 | `bytes` | integer (uint64) | Bytes in this catalog, not the other catalog or a GPML archive. |
 | `human_rows` | integer (uint64) | Source-stated human rows in this catalog. |
 | `revision` | [Reply_Text](/reference/schemas/types/#reply_text) | This catalog's retained revision. |
-| `sha256` | [Reply_Text](/reference/schemas/types/#reply_text) | Hash of this catalog's retained native bytes. |
+| `sha256` | [Reply_Text](/reference/schemas/types/#reply_text) | Hash of this catalog's retained [native](/concepts/glossary/#native) bytes. |
 | `total_rows` | integer (uint64) | All native rows in this catalog before human filtering. |
 
 </details>

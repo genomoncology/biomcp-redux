@@ -2672,6 +2672,10 @@
       ],
       "examples": [
         [
+          "sync",
+          "gtr"
+        ],
+        [
           "search",
           "diagnostic",
           "--source",
@@ -2809,6 +2813,10 @@
           "0466-046-00",
           "--source",
           "who-ivd"
+        ],
+        [
+          "sync",
+          "gtr"
         ],
         [
           "get",
@@ -3043,12 +3051,12 @@
       ],
       "description": "Get a drug, device or vaccine adverse event report. Sources: faers, maude.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
-        "biomcp.adverse-event-devices/5",
-        "biomcp.adverse-event-drugs/5",
-        "biomcp.adverse-event-faers-card/6",
+        "biomcp.adverse-event-devices/6",
+        "biomcp.adverse-event-drugs/6",
+        "biomcp.adverse-event-faers-card/7",
         "biomcp.adverse-event-identifiers/5",
-        "biomcp.adverse-event-maude-card/5",
-        "biomcp.adverse-event-narrative/5",
+        "biomcp.adverse-event-maude-card/6",
+        "biomcp.adverse-event-narrative/6",
         "biomcp.adverse-event-reactions/7"
       ],
       "arguments": [
@@ -5036,7 +5044,7 @@
       ],
       "description": "Search clinical trials. Sources: ctgov, nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
-        "biomcp.nci-trial-page/11",
+        "biomcp.nci-trial-page/14",
         "biomcp.trial-page/18"
       ],
       "arguments": [
@@ -5644,8 +5652,8 @@
       ],
       "description": "Get clinical trial details. Sources: ctgov, nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
-        "biomcp.nci-trial-cards/9",
-        "biomcp.trial-cards/11"
+        "biomcp.nci-trial-cards/12",
+        "biomcp.trial-cards/14"
       ],
       "arguments": [
         {
@@ -7293,7 +7301,7 @@
         "biomcp.grant-page/1",
         "biomcp.gwas-page/9",
         "biomcp.gwas-study-page/2",
-        "biomcp.nci-trial-page/11",
+        "biomcp.nci-trial-page/14",
         "biomcp.organization-page/5",
         "biomcp.pathway-page/9",
         "biomcp.pgx-discovery/1",
@@ -7323,12 +7331,12 @@
       ],
       "description": "Retrieve one entity and its source sections.",
       "reply_schemas": [
-        "biomcp.adverse-event-devices/5",
-        "biomcp.adverse-event-drugs/5",
-        "biomcp.adverse-event-faers-card/6",
+        "biomcp.adverse-event-devices/6",
+        "biomcp.adverse-event-drugs/6",
+        "biomcp.adverse-event-faers-card/7",
         "biomcp.adverse-event-identifiers/5",
-        "biomcp.adverse-event-maude-card/5",
-        "biomcp.adverse-event-narrative/5",
+        "biomcp.adverse-event-maude-card/6",
+        "biomcp.adverse-event-narrative/6",
         "biomcp.adverse-event-reactions/7",
         "biomcp.article-cards/10",
         "biomcp.author-card/7",
@@ -7381,7 +7389,7 @@
         "biomcp.gwas-loci/5",
         "biomcp.gwas-page/9",
         "biomcp.gwas-study/7",
-        "biomcp.nci-trial-cards/9",
+        "biomcp.nci-trial-cards/12",
         "biomcp.pathway-card/11",
         "biomcp.pgx-annotation/6",
         "biomcp.pgx-annotations/6",
@@ -7406,7 +7414,7 @@
         "biomcp.study-sample-lists/5",
         "biomcp.study-samples/2",
         "biomcp.study-structural-variants/1",
-        "biomcp.trial-cards/11",
+        "biomcp.trial-cards/14",
         "biomcp.variant-card/16"
       ],
       "examples": [
@@ -7616,7 +7624,7 @@
         "help",
         "search"
       ],
-      "description": "Search source records by entity and checked filters.",
+      "description": "Show the help for biomcp search.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7627,7 +7635,7 @@
         "search",
         "biomarker"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search biomarker.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7638,7 +7646,7 @@
         "search",
         "author"
       ],
-      "description": "Read papers attributed to a source author record.",
+      "description": "Show the help for biomcp search author.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7649,7 +7657,7 @@
         "search",
         "organization"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search organization.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7660,7 +7668,7 @@
         "search",
         "cell-line"
       ],
-      "description": "Read source cell line assay counts.",
+      "description": "Show the help for biomcp search cell-line.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7671,7 +7679,7 @@
         "search",
         "gwas"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search gwas.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7682,7 +7690,7 @@
         "search",
         "protein"
       ],
-      "description": "Read protein sequences, features and source relationships.",
+      "description": "Show the help for biomcp search protein.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7693,7 +7701,7 @@
         "search",
         "phenotype"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search phenotype.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7704,7 +7712,7 @@
         "search",
         "pathway"
       ],
-      "description": "Read pathway genes and source events.",
+      "description": "Show the help for biomcp search pathway.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7715,7 +7723,7 @@
         "search",
         "study"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search study.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7726,7 +7734,7 @@
         "search",
         "pgx"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search pgx.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7737,7 +7745,7 @@
         "search",
         "diagnostic"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search diagnostic.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7748,7 +7756,7 @@
         "search",
         "adverse-event"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search adverse-event.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7759,7 +7767,7 @@
         "search",
         "disease"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search disease.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7770,7 +7778,7 @@
         "search",
         "drug"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search drug.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7781,7 +7789,7 @@
         "search",
         "gene"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search gene.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7792,7 +7800,7 @@
         "search",
         "article"
       ],
-      "description": "Read article text, references, citations and files.",
+      "description": "Show the help for biomcp search article.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7803,7 +7811,7 @@
         "search",
         "trial"
       ],
-      "description": "Read trial groups and public documents.",
+      "description": "Show the help for biomcp search trial.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7814,7 +7822,7 @@
         "search",
         "variant"
       ],
-      "description": "Read source variant assertions, populations and recurrence.",
+      "description": "Show the help for biomcp search variant.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7825,7 +7833,7 @@
         "search",
         "grant"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search grant.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7835,7 +7843,7 @@
         "help",
         "get"
       ],
-      "description": "Retrieve one entity and its source sections.",
+      "description": "Show the help for biomcp get.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7846,7 +7854,7 @@
         "get",
         "biomarker"
       ],
-      "description": "",
+      "description": "Show the help for biomcp get biomarker.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7857,7 +7865,7 @@
         "get",
         "author"
       ],
-      "description": "Read papers attributed to a source author record.",
+      "description": "Show the help for biomcp get author.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -7868,7 +7876,7 @@
         "get",
         "cell-line"
       ],
-      "description": "Read source cell line assay counts.",
+      "description": "Show the help for biomcp get cell-line.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -7888,7 +7896,7 @@
         "get",
         "gwas"
       ],
-      "description": "",
+      "description": "Show the help for biomcp get gwas.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -7908,7 +7916,7 @@
         "get",
         "protein"
       ],
-      "description": "Read protein sequences, features and source relationships.",
+      "description": "Show the help for biomcp get protein.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -7928,7 +7936,7 @@
         "get",
         "phenotype"
       ],
-      "description": "",
+      "description": "Show the help for biomcp get phenotype.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -7948,7 +7956,7 @@
         "get",
         "pathway"
       ],
-      "description": "Read pathway genes and source events.",
+      "description": "Show the help for biomcp get pathway.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -7968,7 +7976,7 @@
         "get",
         "study"
       ],
-      "description": "",
+      "description": "Show the help for biomcp get study.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -7988,7 +7996,7 @@
         "get",
         "pgx"
       ],
-      "description": "",
+      "description": "Show the help for biomcp get pgx.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -8008,7 +8016,7 @@
         "get",
         "diagnostic"
       ],
-      "description": "",
+      "description": "Show the help for biomcp get diagnostic.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -8028,7 +8036,7 @@
         "get",
         "adverse-event"
       ],
-      "description": "",
+      "description": "Show the help for biomcp get adverse-event.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -8048,7 +8056,7 @@
         "get",
         "disease"
       ],
-      "description": "",
+      "description": "Show the help for biomcp get disease.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -8068,7 +8076,7 @@
         "get",
         "drug"
       ],
-      "description": "",
+      "description": "Show the help for biomcp get drug.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -8088,7 +8096,7 @@
         "get",
         "gene"
       ],
-      "description": "",
+      "description": "Show the help for biomcp get gene.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -8108,7 +8116,7 @@
         "get",
         "article"
       ],
-      "description": "Read article text, references, citations and files.",
+      "description": "Show the help for biomcp get article.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -8128,7 +8136,7 @@
         "get",
         "trial"
       ],
-      "description": "Read trial groups and public documents.",
+      "description": "Show the help for biomcp get trial.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -8148,7 +8156,7 @@
         "get",
         "variant"
       ],
-      "description": "Read source variant assertions, populations and recurrence.",
+      "description": "Show the help for biomcp get variant.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -8168,7 +8176,7 @@
         "get",
         "clingen"
       ],
-      "description": "",
+      "description": "Show the help for reading ClinGen with biomcp get gene ID clingen.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8178,7 +8186,7 @@
         "help",
         "author"
       ],
-      "description": "Read papers attributed to a source author record.",
+      "description": "Show the help for biomcp author.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8189,7 +8197,7 @@
         "author",
         "papers"
       ],
-      "description": "",
+      "description": "Show the help for biomcp author papers.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8199,7 +8207,7 @@
         "help",
         "cell-line"
       ],
-      "description": "Read source cell line assay counts.",
+      "description": "Show the help for biomcp cell-line.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8210,7 +8218,7 @@
         "cell-line",
         "assay-count"
       ],
-      "description": "",
+      "description": "Show the help for biomcp cell-line assay-count.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8220,7 +8228,7 @@
         "help",
         "protein"
       ],
-      "description": "Read protein sequences, features and source relationships.",
+      "description": "Show the help for biomcp protein.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8231,7 +8239,7 @@
         "protein",
         "features"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein features.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8242,7 +8250,7 @@
         "protein",
         "isoforms"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein isoforms.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8253,7 +8261,7 @@
         "protein",
         "domains"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein domains.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8264,7 +8272,7 @@
         "protein",
         "complexes"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein complexes.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8275,7 +8283,7 @@
         "protein",
         "complex-members"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein complex-members.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8286,7 +8294,7 @@
         "protein",
         "structures"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein structures.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8297,7 +8305,7 @@
         "protein",
         "sequence"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein sequence.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8307,7 +8315,7 @@
         "help",
         "pathway"
       ],
-      "description": "Read pathway genes and source events.",
+      "description": "Show the help for biomcp pathway.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8318,7 +8326,7 @@
         "pathway",
         "genes"
       ],
-      "description": "",
+      "description": "Show the help for biomcp pathway genes.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8329,7 +8337,7 @@
         "pathway",
         "events"
       ],
-      "description": "",
+      "description": "Show the help for biomcp pathway events.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8339,7 +8347,7 @@
         "help",
         "article"
       ],
-      "description": "Read article text, references, citations and files.",
+      "description": "Show the help for biomcp article.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8350,7 +8358,7 @@
         "article",
         "supplement"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article supplement.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8361,7 +8369,7 @@
         "article",
         "pdf"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article pdf.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8372,7 +8380,7 @@
         "article",
         "text"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article text.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8383,7 +8391,7 @@
         "article",
         "citations"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article citations.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8394,7 +8402,7 @@
         "article",
         "references"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article references.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8405,7 +8413,7 @@
         "article",
         "citation-evidence"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article citation-evidence.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8416,7 +8424,7 @@
         "article",
         "recommendations"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article recommendations.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8426,7 +8434,7 @@
         "help",
         "trial"
       ],
-      "description": "Read trial groups and public documents.",
+      "description": "Show the help for biomcp trial.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8437,7 +8445,7 @@
         "trial",
         "document"
       ],
-      "description": "",
+      "description": "Show the help for biomcp trial document.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8447,7 +8455,7 @@
         "help",
         "variant"
       ],
-      "description": "Read source variant assertions, populations and recurrence.",
+      "description": "Show the help for biomcp variant.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8458,7 +8466,7 @@
         "variant",
         "assertions"
       ],
-      "description": "",
+      "description": "Show the help for biomcp variant assertions.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8469,7 +8477,7 @@
         "variant",
         "population"
       ],
-      "description": "",
+      "description": "Show the help for biomcp variant population.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8480,7 +8488,7 @@
         "variant",
         "recurrence"
       ],
-      "description": "",
+      "description": "Show the help for biomcp variant recurrence.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8491,7 +8499,7 @@
         "variant",
         "normalize"
       ],
-      "description": "",
+      "description": "Show the help for biomcp variant normalize.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8501,7 +8509,7 @@
         "help",
         "sync"
       ],
-      "description": "Synchronize a local source bundle.",
+      "description": "Show the help for biomcp sync.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8512,7 +8520,7 @@
         "sync",
         "hgnc"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync hgnc.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8523,7 +8531,7 @@
         "sync",
         "clingen"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync clingen.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8534,7 +8542,7 @@
         "sync",
         "gencc"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync gencc.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8545,7 +8553,7 @@
         "sync",
         "wikipathways"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync wikipathways.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8556,7 +8564,7 @@
         "sync",
         "cbioportal-studies"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync cbioportal-studies.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8567,7 +8575,7 @@
         "sync",
         "ema"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync ema.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8578,7 +8586,7 @@
         "sync",
         "ddinter"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync ddinter.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8589,7 +8597,7 @@
         "sync",
         "who-pq"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync who-pq.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8600,7 +8608,7 @@
         "sync",
         "gtr"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync gtr.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8611,7 +8619,7 @@
         "sync",
         "who-ivd"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync who-ivd.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8622,7 +8630,7 @@
         "sync",
         "fda-cdx"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync fda-cdx.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8633,7 +8641,7 @@
         "sync",
         "orphadata"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync orphadata.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8644,7 +8652,7 @@
         "sync",
         "purple-book"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync purple-book.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8655,7 +8663,7 @@
         "sync",
         "gnomad-constraint-v4.0"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync gnomad-constraint-v4.0.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8666,7 +8674,7 @@
         "sync",
         "gnomad-constraint-v4.1"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync gnomad-constraint-v4.1.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8677,7 +8685,7 @@
         "sync",
         "fda-safety-signals"
       ],
-      "description": "",
+      "description": "Show the help for biomcp sync fda-safety-signals.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8687,7 +8695,7 @@
         "help",
         "skill"
       ],
-      "description": "",
+      "description": "Show the help for biomcp skill.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8698,7 +8706,7 @@
         "skill",
         "list"
       ],
-      "description": "List supported discovery topics.",
+      "description": "Show the help for biomcp skill list.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8709,7 +8717,7 @@
         "skill",
         "render"
       ],
-      "description": "",
+      "description": "Show the help for biomcp skill render.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8720,7 +8728,7 @@
         "skill",
         "status"
       ],
-      "description": "",
+      "description": "Show the help for biomcp skill status.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8731,7 +8739,7 @@
         "skill",
         "install"
       ],
-      "description": "",
+      "description": "Show the help for biomcp skill install.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8741,7 +8749,7 @@
         "help",
         "source"
       ],
-      "description": "",
+      "description": "Show the help for biomcp source.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8752,7 +8760,7 @@
         "source",
         "list"
       ],
-      "description": "List supported discovery topics.",
+      "description": "Show the help for biomcp source list.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8762,7 +8770,7 @@
         "help",
         "version"
       ],
-      "description": "",
+      "description": "Show the help for biomcp version.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8772,7 +8780,7 @@
         "help",
         "mcp-config"
       ],
-      "description": "",
+      "description": "Show the help for biomcp mcp-config.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8782,7 +8790,7 @@
         "help",
         "health"
       ],
-      "description": "Report source terms and bounded reachability.",
+      "description": "Show the help for biomcp health.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8792,7 +8800,7 @@
         "help",
         "store"
       ],
-      "description": "Manage local cached replies and snapshots.",
+      "description": "Show the help for biomcp store.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8803,7 +8811,7 @@
         "store",
         "clean"
       ],
-      "description": "",
+      "description": "Show the help for biomcp store clean.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8813,9 +8821,9 @@
         "help",
         "key"
       ],
-      "description": "Register and manage source credentials without showing values.\nListed choices accept any letter case; replies use their listed spelling.",
+      "description": "Show the help for biomcp key, or name a credential source to show its key settings.\nListed choices accept any letter case; replies use their listed spelling.",
       "reply_schemas": [
-        "biomcp.key/6"
+        "biomcp.help/7"
       ],
       "arguments": [
         {
@@ -8842,9 +8850,9 @@
         "key",
         "list"
       ],
-      "description": "List supported discovery topics.",
+      "description": "Show the help for biomcp key list.",
       "reply_schemas": [
-        "biomcp.key/6"
+        "biomcp.help/7"
       ]
     },
     {
@@ -8853,9 +8861,9 @@
         "key",
         "set"
       ],
-      "description": "",
+      "description": "Show the help for biomcp key set.",
       "reply_schemas": [
-        "biomcp.key/6"
+        "biomcp.help/7"
       ]
     },
     {
@@ -8864,9 +8872,9 @@
         "key",
         "check"
       ],
-      "description": "",
+      "description": "Show the help for biomcp key check.",
       "reply_schemas": [
-        "biomcp.key/6"
+        "biomcp.help/7"
       ]
     },
     {
@@ -8875,9 +8883,9 @@
         "key",
         "remove"
       ],
-      "description": "",
+      "description": "Show the help for biomcp key remove.",
       "reply_schemas": [
-        "biomcp.key/6"
+        "biomcp.help/7"
       ]
     },
     {
@@ -8885,7 +8893,7 @@
         "help",
         "serve"
       ],
-      "description": "Serve MCP over standard input or HTTP.",
+      "description": "Show the help for biomcp serve.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8895,7 +8903,7 @@
         "help",
         "schema"
       ],
-      "description": "",
+      "description": "Show the help for biomcp schema.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8905,7 +8913,7 @@
         "help",
         "biomarker"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search biomarker and biomcp get biomarker.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8915,7 +8923,7 @@
         "help",
         "papers"
       ],
-      "description": "",
+      "description": "Show the help for biomcp author papers.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8925,7 +8933,7 @@
         "help",
         "organization"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search organization.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8935,7 +8943,7 @@
         "help",
         "assay-count"
       ],
-      "description": "",
+      "description": "Show the help for biomcp cell-line assay-count.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8945,7 +8953,7 @@
         "help",
         "gwas"
       ],
-      "description": "",
+      "description": "Show the help for biomcp get gwas and biomcp search gwas.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -8964,7 +8972,7 @@
         "help",
         "features"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein features.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8974,7 +8982,7 @@
         "help",
         "isoforms"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein isoforms.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8984,7 +8992,7 @@
         "help",
         "domains"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein domains.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -8994,7 +9002,7 @@
         "help",
         "complexes"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein complexes.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9004,7 +9012,7 @@
         "help",
         "complex-members"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein complex-members.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9014,7 +9022,7 @@
         "help",
         "structures"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein structures.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9024,7 +9032,7 @@
         "help",
         "sequence"
       ],
-      "description": "",
+      "description": "Show the help for biomcp protein sequence.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9034,7 +9042,7 @@
         "help",
         "phenotype"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search phenotype and biomcp get phenotype.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -9053,7 +9061,7 @@
         "help",
         "genes"
       ],
-      "description": "",
+      "description": "Show the help for biomcp pathway genes.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9063,7 +9071,7 @@
         "help",
         "events"
       ],
-      "description": "",
+      "description": "Show the help for biomcp pathway events.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9073,7 +9081,7 @@
         "help",
         "study"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search study and biomcp get study.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -9092,7 +9100,7 @@
         "help",
         "pgx"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search pgx and biomcp get pgx.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -9111,7 +9119,7 @@
         "help",
         "diagnostic"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search diagnostic and biomcp get diagnostic.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -9130,7 +9138,7 @@
         "help",
         "adverse-event"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search adverse-event and biomcp get adverse-event.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -9149,7 +9157,7 @@
         "help",
         "disease"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search disease and biomcp get disease.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -9168,7 +9176,7 @@
         "help",
         "drug"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search drug and biomcp get drug.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -9187,7 +9195,7 @@
         "help",
         "gene"
       ],
-      "description": "",
+      "description": "Show the help for biomcp get gene and biomcp search gene.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -9206,7 +9214,7 @@
         "help",
         "supplement"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article supplement.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9216,7 +9224,7 @@
         "help",
         "pdf"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article pdf.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9226,7 +9234,7 @@
         "help",
         "text"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article text.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9236,7 +9244,7 @@
         "help",
         "citations"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article citations.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9246,7 +9254,7 @@
         "help",
         "references"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article references.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9256,7 +9264,7 @@
         "help",
         "citation-evidence"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article citation-evidence.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9266,7 +9274,7 @@
         "help",
         "recommendations"
       ],
-      "description": "",
+      "description": "Show the help for biomcp article recommendations.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9276,7 +9284,7 @@
         "help",
         "document"
       ],
-      "description": "",
+      "description": "Show the help for biomcp trial document.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9286,7 +9294,7 @@
         "help",
         "assertions"
       ],
-      "description": "",
+      "description": "Show the help for biomcp variant assertions.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9296,7 +9304,7 @@
         "help",
         "population"
       ],
-      "description": "",
+      "description": "Show the help for biomcp variant population.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9306,7 +9314,7 @@
         "help",
         "recurrence"
       ],
-      "description": "",
+      "description": "Show the help for biomcp variant recurrence.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9316,7 +9324,7 @@
         "help",
         "normalize"
       ],
-      "description": "",
+      "description": "Show the help for biomcp variant normalize.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9326,7 +9334,7 @@
         "help",
         "grant"
       ],
-      "description": "",
+      "description": "Show the help for biomcp search grant.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9336,7 +9344,7 @@
         "help",
         "help"
       ],
-      "description": "Describe commands and their arguments.",
+      "description": "Show the help for a help page, such as biomcp help help get gene.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -9355,7 +9363,7 @@
         "help",
         "network"
       ],
-      "description": "\nListed choices accept any letter case; replies use their listed spelling.",
+      "description": "Show the network settings proxy and ca_bundle.\nListed choices accept any letter case; replies use their listed spelling.",
       "reply_schemas": [
         "biomcp.help/7"
       ],
@@ -9378,7 +9386,7 @@
         "help",
         "sources"
       ],
-      "description": "",
+      "description": "Show every source and carried field, the groups that turn sources off, and each publisher's terms.",
       "reply_schemas": [
         "biomcp.help/7"
       ]
@@ -9388,7 +9396,7 @@
         "help",
         "config"
       ],
-      "description": "",
+      "description": "Show how to turn sources and source groups off in config.json or with --disable-sources.",
       "reply_schemas": [
         "biomcp.help/7"
       ]

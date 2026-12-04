@@ -1,21 +1,21 @@
 ---
 title: biomcp help sync gtr
-description: "The BioMCP 1.0.0 command biomcp help sync gtr: Describe how to
-  synchronize the gtr bundle."
+description: "The BioMCP 1.0.0 command biomcp help sync gtr: Show the help for
+  biomcp sync gtr."
 goal: Look up the arguments, sections and examples of biomcp help sync gtr.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help sync gtr
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Describe how to synchronize the gtr [bundle](/local-data/).
+Show the help for biomcp sync gtr.
 
 ## Usage
 
 ```text
-biomcp help sync gtr
+biomcp help sync gtr [OPTIONS]
 ```
 
 ## Reply

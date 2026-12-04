@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Read article text, references, citations and files.
@@ -23,10 +23,6 @@ biomcp article [OPTIONS] <COMMAND>
 ```sh
 biomcp article supplement 28944238 MGG3-5-553-s002.xlsx
 ```
-
-## Reply
-
-The reply is one JSON object. Its schema is one of [`biomcp.article-cards/10`](/reference/schemas/biomcp-article-cards-10/), [`biomcp.article-edges/12`](/reference/schemas/biomcp-article-edges-12/), [`biomcp.article-evidence/7`](/reference/schemas/biomcp-article-evidence-7/), [`biomcp.article-pdf/7`](/reference/schemas/biomcp-article-pdf-7/), [`biomcp.article-recommendations/11`](/reference/schemas/biomcp-article-recommendations-11/), [`biomcp.article-supplement/8`](/reference/schemas/biomcp-article-supplement-8/), [`biomcp.article-text/8`](/reference/schemas/biomcp-article-text-8/), whose page lists its fields.
 
 ## Next
 

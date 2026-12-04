@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get diagnostic
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get diagnostic test or device details. Sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd.
@@ -19,14 +19,14 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 ## Usage
 
 ```text
-biomcp get diagnostic [OPTIONS] <id> [section]
+biomcp get diagnostic [OPTIONS] --source <source> <id> [section]
 ```
 
 ## Arguments
 
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
-| `--bundle-revision` | string | no |  |  | Immutable stored [bundle](/local-data/) revision retained by a continuation. Value form: string; example: --bundle-revision &lt;bundle-revision&gt; (syntax; replace the placeholder with your retained value). |
+| `--bundle-revision` | string | no |  |  | Immutable stored [bundle](/concepts/glossary/#bundle) revision retained by a continuation. Value form: string; example: --bundle-revision &lt;bundle-revision&gt; (syntax; replace the placeholder with your retained value). |
 | `--find` | string | no |  |  | PMA summary: case-insensitive exact text to find; section offset then counts passages. Value form: string; example: --find 'PBLAC score of ≥ 150 for 3 months prior to study enrollment; OR PBLAC score ≥ 150 for one month'. |
 | `--section-limit` | integer | no | min 1, max 200 |  | Maximum source rows; omitted means five rows, or one regulatory fragment. Value form: integer; example: --section-limit 70. |
 | `--section-offset` | integer | no | min 0 |  | Zero-based source row or fragment offset. Value form: integer; example: --section-offset 9. |
@@ -57,6 +57,10 @@ WHO, 510(k) and device recalls have no sections; omit for the card.
 
 ```sh
 biomcp get diagnostic 0466-046-00 --source who-ivd
+```
+
+```sh
+biomcp sync gtr
 ```
 
 ```sh

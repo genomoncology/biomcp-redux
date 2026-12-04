@@ -1,18 +1,21 @@
 ---
 title: biomcp help papers
-description: The BioMCP 1.0.0 command biomcp help papers
+description: "The BioMCP 1.0.0 command biomcp help papers: Show the help for
+  biomcp author papers."
 goal: Look up the arguments, sections and examples of biomcp help papers.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help papers
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show the help for biomcp author papers.
 
 ## Usage
 
 ```text
-biomcp help papers
+biomcp help papers [OPTIONS]
 ```
 
 ## Reply

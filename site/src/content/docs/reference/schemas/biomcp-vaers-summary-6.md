@@ -7,22 +7,22 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.vaers-summary/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search adverse-event`](/reference/commands/search-adverse-event/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.vaers-summary/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search adverse-event`](/reference/commands/search-adverse-event/) replies with `schema` set to `biomcp.vaers-summary/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.vaers-summary/6` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_VaersSummary](#reply_vaerssummary). `query` holds [Reply_AdverseEventSearch](/reference/schemas/types/#reply_adverseeventsearch), a shared type. `query` repeats the request as BioMCP read it.
 
 ### Reply_VaersSummary
 
-Bounded page of one independent native vaccine summary table.
+Bounded page of one independent [native](/concepts/glossary/#native) vaccine summary table.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

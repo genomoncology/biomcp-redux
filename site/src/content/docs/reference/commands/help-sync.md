@@ -1,15 +1,17 @@
 ---
 title: biomcp help sync
-description: "The BioMCP 1.0.0 command biomcp help sync: Synchronize a local source bundle."
+description: "The BioMCP 1.0.0 command biomcp help sync: Show the help for biomcp sync."
 goal: Look up the arguments, sections and examples of biomcp help sync.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help sync
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Synchronize a local source [bundle](/local-data/).
+Show the help for biomcp sync.
+
+The [`biomcp sync`](/reference/commands/sync/) page lists that command's arguments and examples.
 
 ## Usage
 

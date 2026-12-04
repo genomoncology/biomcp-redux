@@ -5,7 +5,7 @@ description: The values a BioMCP 1.0.0 reply uses for status, source state,
 goal: Look up the exact values of the fields every BioMCP reply carries.
 reader: A developer or agent parsing BioMCP JSON
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Every BioMCP 1.0.0 reply is one JSON object. Data replies carry `schema`, `status`, `query`, `result`, and `sources`. Pages can add `page`. Replies include `next` when a follow-up command is available. Errors carry `schema` `biomcp.error/5`, `status` and `error`. The values below come from the reply schemas; `biomcp schema ID` prints a full schema. [Results](/results/) explains how to read them.
@@ -30,7 +30,7 @@ State of a source actually asked by the command. Values: `ok`, `stale`, `syncing
 | `ok` | The source answered. |
 | `stale` | The source answered from an older local copy. |
 | `syncing` | The source reads a local copy that is still downloading. The reply's `next` list names the `sync` command. |
-| `failed` | BioMCP asked the source and it did not answer. The `reason` says why. |
+| `failed` | The source gave no answer, either because it failed when asked or because BioMCP could not ask it, as with `--offline`. The `reason` says why. |
 | `skipped` | BioMCP did not ask the source, because of your settings or a missing key. The `reason` says why. |
 
 ## sources[].reason
@@ -74,7 +74,7 @@ Purpose of an available next command. Values: `restart`, `section`, `sort`, `pag
 
 | Kind | Meaning |
 | --- | --- |
-| `restart` | Runs the query again to make a new pool or snapshot, for example after one expired. |
+| `restart` | Runs the query again to make a new [pool](/concepts/glossary/#pool) or snapshot, for example after one expired. |
 | `section` | Fetches sections this card left out. |
 | `sort` | Reads the same search in another order the source supports. |
 | `page` | Reads another page. |
@@ -83,7 +83,7 @@ Purpose of an available next command. Values: `restart`, `section`, `sort`, `pag
 | `pivot` | Follows an exact link to a record of another kind, such as from a variant to its gene. |
 | `sync` | Downloads a missing or stale local copy of a source. |
 | `key` | Explains how to set a source key. |
-| `configure` | Explains a network setting that needs attention, such as the proxy. |
+| `configure` | Points at a setting or help page to fix the request, such as the proxy setting or the help for a command whose arguments were wrong. |
 
 ## error.code
 

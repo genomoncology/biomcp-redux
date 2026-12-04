@@ -4,7 +4,7 @@ description: Every BioMCP worked example and its starting command.
 goal: Find an embedded example for a question.
 reader: An agent builder or researcher
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Run the command in the Read column to see each workflow and its interpretation. See [worked use cases](/how-to/guide-workflows/) for an example.
@@ -15,7 +15,7 @@ Run the command in the Read column to see each workflow and its interpretation. 
 | Look up a stated symptom term | `biomcp skill 02-symptom-phenotype` | `biomcp search phenotype headache --source monarch` |
 | Read gene–disease source assessments | `biomcp skill 03-gene-disease-orientation` | `biomcp get gene MLH1 MSH2 MSH6 PMS2 EPCAM clingen` |
 | Follow an article through its sources | `biomcp skill 04-article-follow-up` | `biomcp get article 33123537` |
-| Inspect native variant assertions | `biomcp skill 05-variant-pathogenicity` | `biomcp variant assertions clinvar:13961 --source clinvar` |
+| Inspect [native](/concepts/glossary/#native) variant assertions | `biomcp skill 05-variant-pathogenicity` | `biomcp variant assertions clinvar:13961 --source clinvar` |
 | Read an exact regulatory medicine record | `biomcp skill 06-drug-regulatory` | `biomcp get drug EMEA/H/C/000406 --source ema` |
 | Inspect protein features after gene resolution | `biomcp skill 07-gene-function-localization` | `biomcp get protein EGFR` |
 | Read an identified pathway record | `biomcp skill 08-mechanism-pathway` | `biomcp search pathway 'Signaling by EGFR'` |

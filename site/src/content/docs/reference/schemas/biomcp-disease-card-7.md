@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.disease-card/7
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get disease`](/reference/commands/get-disease/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.disease-card/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get disease`](/reference/commands/get-disease/) replies with `schema` set to `biomcp.disease-card/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.disease-card/7` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_DiseaseCard](#reply_diseasecard). `query` holds [Reply_DiseaseGet](/reference/schemas/types/#reply_diseaseget), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -26,7 +26,7 @@ Exact identity and available pages without hidden enrichment.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `alias` | [Reply_DiseaseRelation](/reference/schemas/types/#reply_diseaserelation) or null | Native relation proving a source-accepted alternate identifier. Optional. |
+| `alias` | [Reply_DiseaseRelation](/reference/schemas/types/#reply_diseaserelation) or null | [Native](/concepts/glossary/#native) relation proving a source-accepted alternate identifier. Optional. |
 | `attribution` | [Reply_Attribution](/reference/schemas/types/#reply_attribution) | Publisher record and version. |
 | `components` | list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel) | Applicable component terms. Optional. |
 | `concept` | [Reply_DiseaseConcept](/reference/schemas/types/#reply_diseaseconcept) | Native identity and complete primary label. |

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: source list
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 List the source names a hosted request may leave out.
@@ -15,7 +15,7 @@ List the source names a hosted request may leave out.
 ## Usage
 
 ```text
-biomcp source list
+biomcp source list [OPTIONS]
 ```
 
 ## Examples

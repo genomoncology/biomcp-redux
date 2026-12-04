@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: saved show
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Show every saved search, list and note, or the search or list with this name and its notes.
@@ -15,7 +15,7 @@ Show every saved search, list and note, or the search or list with this name and
 ## Usage
 
 ```text
-biomcp saved show [OPTIONS]
+biomcp saved show [NAME]
 ```
 
 ## Arguments

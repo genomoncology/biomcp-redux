@@ -8,16 +8,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.adverse-event-identifiers/5
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get adverse-event`](/reference/commands/get-adverse-event/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.adverse-event-identifiers/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get adverse-event`](/reference/commands/get-adverse-event/) replies with `schema` set to `biomcp.adverse-event-identifiers/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.adverse-event-identifiers/5` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_AdverseEventIdentifiers](#reply_adverseeventidentifiers). `query` holds [Reply_AdverseEventGet](/reference/schemas/types/#reply_adverseeventget), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -27,13 +27,13 @@ Exactly one closed named identifier page in its original report snapshot.
 
 One of these forms:
 
-- `section` is `"unii"`: A single original identifier array. Fields: `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel)), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null), `unii` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)).
-- `section` is `"rxcui"`: A single original identifier array. Fields: `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel)), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `rxcui` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null).
-- `section` is `"product-ndc"`: A single original identifier array. Fields: `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel)), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `product_ndc` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null).
-- `section` is `"package-ndc"`: A single original identifier array. Fields: `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel)), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `package_ndc` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null).
-- `section` is `"spl-id"`: A single original identifier array. Fields: `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel)), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null), `spl_id` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)).
-- `section` is `"spl-set-id"`: A single original identifier array. Fields: `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel)), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null), `spl_set_id` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)).
-- `section` is `"application-number"`: A single original identifier array. Fields: `application_number` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)), `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel)), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null).
+- `section` is `"unii"`: A single original identifier array. Fields: `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel), optional), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null, optional), `unii` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)).
+- `section` is `"rxcui"`: A single original identifier array. Fields: `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel), optional), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `rxcui` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null, optional).
+- `section` is `"product-ndc"`: A single original identifier array. Fields: `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel), optional), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `product_ndc` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null, optional).
+- `section` is `"package-ndc"`: A single original identifier array. Fields: `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel), optional), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `package_ndc` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null, optional).
+- `section` is `"spl-id"`: A single original identifier array. Fields: `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel), optional), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null, optional), `spl_id` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)).
+- `section` is `"spl-set-id"`: A single original identifier array. Fields: `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel), optional), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null, optional), `spl_set_id` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)).
+- `section` is `"application-number"`: A single original identifier array. Fields: `application_number` ([Reply_AdverseEventIdentifierRecords](#reply_adverseeventidentifierrecords)), `components` (list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel), optional), `header` ([Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader)), `snapshot` ([Reply_Text](/reference/schemas/types/#reply_text) or null, optional).
 
 ### Other types in this reply
 
@@ -48,7 +48,7 @@ One selected original identifier array, owned by an absolute drug index.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `drug_index` | integer (uint32) | Absolute native drug-array index within this report snapshot. |
+| `drug_index` | integer (uint32) | Absolute [native](/concepts/glossary/#native) drug-array index within this report snapshot. |
 | `offset` | integer (uint32) | Original array offset. |
 | `records` | list of string | Published identifier strings without rewriting. Optional. |
 | `total` | integer (uint64) | Complete selected array length. |

@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.phenotype-hierarchy/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get phenotype`](/reference/commands/get-phenotype/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.phenotype-hierarchy/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get phenotype`](/reference/commands/get-phenotype/) replies with `schema` set to `biomcp.phenotype-hierarchy/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.phenotype-hierarchy/6` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_PhenotypeHierarchy](#reply_phenotypehierarchy). `query` holds [Reply_PhenotypeGet](/reference/schemas/types/#reply_phenotypeget), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -28,7 +28,7 @@ Direct source hierarchy links without graph traversal.
 | --- | --- | --- |
 | `components` | list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel) | Applicable publisher component terms. Optional. |
 | `fetched` | integer or null | Original source retrieval seconds, distinct from ontology release. Optional. |
-| `items` | list of [Reply_PhenotypeHierarchyLink](#reply_phenotypehierarchylink) | Native ordered rows; empty remains an empty collection. Optional. |
+| `items` | list of [Reply_PhenotypeHierarchyLink](#reply_phenotypehierarchylink) | [Native](/concepts/glossary/#native) ordered rows; empty remains an empty collection. Optional. |
 
 ### Other types in this reply
 

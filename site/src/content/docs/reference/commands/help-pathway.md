@@ -1,16 +1,18 @@
 ---
 title: biomcp help pathway
-description: "The BioMCP 1.0.0 command biomcp help pathway: Read pathway genes
-  and source events."
+description: "The BioMCP 1.0.0 command biomcp help pathway: Show the help for
+  biomcp pathway."
 goal: Look up the arguments, sections and examples of biomcp help pathway.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help pathway
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Read pathway genes and source events.
+Show the help for biomcp pathway.
+
+The [`biomcp pathway`](/reference/commands/pathway/) page lists that command's arguments and examples.
 
 ## Usage
 

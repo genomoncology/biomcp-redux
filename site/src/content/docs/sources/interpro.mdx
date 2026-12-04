@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: interpro
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -39,6 +39,12 @@ These commands can read InterPro through their own options or sections. They do 
 ## Limits
 
 Matches come from InterPro's member databases as InterPro reports them.
+
+## Cautions
+
+### Domains
+
+InterPro domain entries keep every location group and fragment. Families, sites and superfamilies retain their original types. The [native](/concepts/glossary/#native) count stays separate from the selected count.
 
 ## Turn it off
 

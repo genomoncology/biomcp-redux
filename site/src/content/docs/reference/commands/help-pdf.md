@@ -1,18 +1,21 @@
 ---
 title: biomcp help pdf
-description: The BioMCP 1.0.0 command biomcp help pdf
+description: "The BioMCP 1.0.0 command biomcp help pdf: Show the help for biomcp
+  article pdf."
 goal: Look up the arguments, sections and examples of biomcp help pdf.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help pdf
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show the help for biomcp article pdf.
 
 ## Usage
 
 ```text
-biomcp help pdf
+biomcp help pdf [OPTIONS]
 ```
 
 ## Reply

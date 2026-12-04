@@ -1,21 +1,23 @@
 ---
 title: biomcp help skill list
-description: "The BioMCP 1.0.0 command biomcp help skill list: List supported
-  discovery topics."
+description: "The BioMCP 1.0.0 command biomcp help skill list: Show the help for
+  biomcp skill list."
 goal: Look up the arguments, sections and examples of biomcp help skill list.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help skill list
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-List supported discovery topics.
+Show the help for biomcp skill list.
+
+The [`biomcp skill list`](/reference/commands/skill-list/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help skill list
+biomcp help skill list [OPTIONS]
 ```
 
 ## Reply

@@ -7,28 +7,28 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.pgx-annotations/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get pgx`](/reference/commands/get-pgx/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.pgx-annotations/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get pgx`](/reference/commands/get-pgx/) replies with `schema` set to `biomcp.pgx-annotations/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.pgx-annotations/6` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_PgxAnnotations](#reply_pgxannotations). `query` holds [Reply_PgxGet](/reference/schemas/types/#reply_pgxget), a shared type. `query` repeats the request as BioMCP read it.
 
 ### Reply_PgxAnnotations
 
-One independent ClinPGx collection, preserving its native min-tier shape.
+One independent ClinPGx collection, preserving its [native](/concepts/glossary/#native) min-tier shape.
 
 One of these forms:
 
-- `annotation_kind` is `"clinical"`: Complete clinical min rows including location and relationship arrays. Fields: `header` ([Reply_PgxHeader](/reference/schemas/types/#reply_pgxheader)), `items` (list of [Reply_PgxAnnotationHeader](/reference/schemas/types/#reply_pgxannotationheader)), `page` ([Reply_PgxPageInfo](/reference/schemas/types/#reply_pgxpageinfo)).
-- `annotation_kind` is `"guideline"`: Guideline references without invented full guidance. Fields: `header` ([Reply_PgxHeader](/reference/schemas/types/#reply_pgxheader)), `items` (list of [Reply_PgxAnnotationReference](#reply_pgxannotationreference)), `page` ([Reply_PgxPageInfo](/reference/schemas/types/#reply_pgxpageinfo)).
-- `annotation_kind` is `"label"`: Label references without invented full guidance. Fields: `header` ([Reply_PgxHeader](/reference/schemas/types/#reply_pgxheader)), `items` (list of [Reply_PgxAnnotationReference](#reply_pgxannotationreference)), `page` ([Reply_PgxPageInfo](/reference/schemas/types/#reply_pgxpageinfo)).
+- `annotation_kind` is `"clinical"`: Complete clinical min rows including location and relationship arrays. Fields: `header` ([Reply_PgxHeader](/reference/schemas/types/#reply_pgxheader)), `items` (list of [Reply_PgxAnnotationHeader](/reference/schemas/types/#reply_pgxannotationheader), optional), `page` ([Reply_PgxPageInfo](/reference/schemas/types/#reply_pgxpageinfo)).
+- `annotation_kind` is `"guideline"`: Guideline references without invented full guidance. Fields: `header` ([Reply_PgxHeader](/reference/schemas/types/#reply_pgxheader)), `items` (list of [Reply_PgxAnnotationReference](#reply_pgxannotationreference), optional), `page` ([Reply_PgxPageInfo](/reference/schemas/types/#reply_pgxpageinfo)).
+- `annotation_kind` is `"label"`: Label references without invented full guidance. Fields: `header` ([Reply_PgxHeader](/reference/schemas/types/#reply_pgxheader)), `items` (list of [Reply_PgxAnnotationReference](#reply_pgxannotationreference), optional), `page` ([Reply_PgxPageInfo](/reference/schemas/types/#reply_pgxpageinfo)).
 
 ### Other types in this reply
 

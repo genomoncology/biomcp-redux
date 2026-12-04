@@ -1,16 +1,17 @@
 ---
 title: biomcp help get
-description: "The BioMCP 1.0.0 command biomcp help get: Retrieve one entity and
-  its source sections."
+description: "The BioMCP 1.0.0 command biomcp help get: Show the help for biomcp get."
 goal: Look up the arguments, sections and examples of biomcp help get.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help get
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Retrieve one [entity](/concepts/progressive-disclosure/) and its source sections.
+Show the help for biomcp get.
+
+The [`biomcp get`](/reference/commands/get/) page lists that command's arguments and examples.
 
 ## Usage
 

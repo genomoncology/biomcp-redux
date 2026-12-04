@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: cpic
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -39,6 +39,14 @@ Pick this source with `--source cpic` on these commands:
 ## Limits
 
 BioMCP returns CPIC's published text and tables. It does not compute a phenotype or a dose from a genotype.
+
+## Cautions
+
+### Recommendations
+
+Named `recommendations` and `guidelines` sections preserve complete source rows and use `--section-limit` and `--section-offset`. An exact `--drug-id RxNorm:10324` on CYP2D6 recommendations selects the distinct [native](/concepts/glossary/#native) recommendation table; its first page lists every phenotype CPIC holds for that gene and drug with its row count, and `--phenotype` keeps only rows with that exact CPIC phenotype text, such as `Poor Metabolizer`.
+
+These commands preserve source labels and source-local empty replies. They calculate no phase, activity score, phenotype or treatment. Published website updates may precede the API tables; a retrieval date does not establish a dataset release. CPIC curated content is CC0 1.0.
 
 ## Turn it off
 

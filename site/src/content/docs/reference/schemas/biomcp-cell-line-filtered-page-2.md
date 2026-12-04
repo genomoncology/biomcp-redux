@@ -7,22 +7,22 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.cell-line-filtered-page/2
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search cell-line`](/reference/commands/search-cell-line/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.cell-line-filtered-page/2`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search cell-line`](/reference/commands/search-cell-line/) replies with `schema` set to `biomcp.cell-line-filtered-page/2`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.cell-line-filtered-page/2` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_CellLineFilteredPage](#reply_celllinefilteredpage). `query` holds [Reply_CellLineSearchCommand](#reply_celllinesearchcommand). `query` repeats the request as BioMCP read it.
 
 ### Reply_CellLineFilteredPage
 
-Native filtered cell-line headers; the literal-search reply contract remains unchanged.
+[Native](/concepts/glossary/#native) filtered cell-line headers; the literal-search reply contract remains unchanged.
 
 Type: [Reply_CellLinePage](/reference/schemas/types/#reply_celllinepage).
 

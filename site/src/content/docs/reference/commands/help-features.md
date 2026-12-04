@@ -1,18 +1,21 @@
 ---
 title: biomcp help features
-description: The BioMCP 1.0.0 command biomcp help features
+description: "The BioMCP 1.0.0 command biomcp help features: Show the help for
+  biomcp protein features."
 goal: Look up the arguments, sections and examples of biomcp help features.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help features
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show the help for biomcp protein features.
 
 ## Usage
 
 ```text
-biomcp help features
+biomcp help features [OPTIONS]
 ```
 
 ## Reply

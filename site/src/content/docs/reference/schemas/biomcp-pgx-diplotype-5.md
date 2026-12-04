@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.pgx-diplotype/5
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get pgx`](/reference/commands/get-pgx/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.pgx-diplotype/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get pgx`](/reference/commands/get-pgx/) replies with `schema` set to `biomcp.pgx-diplotype/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.pgx-diplotype/5` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_PgxDiplotype](#reply_pgxdiplotype). `query` holds [Reply_PgxGet](/reference/schemas/types/#reply_pgxget), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -26,7 +26,7 @@ Every source-returned mapping for the exact declared expression.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `diplotypes` | list of [Reply_PgxDiplotypeResult](#reply_pgxdiplotyperesult) | Zero, one or multiple native mappings; never a selected patient phenotype. Optional. |
+| `diplotypes` | list of [Reply_PgxDiplotypeResult](#reply_pgxdiplotyperesult) | Zero, one or multiple [native](/concepts/glossary/#native) mappings; never a selected patient phenotype. Optional. |
 | `header` | [Reply_PgxHeader](/reference/schemas/types/#reply_pgxheader) | Explicit gene and source. |
 
 ### Other types in this reply

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: pathway
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Read pathway genes and source events.
@@ -23,10 +23,6 @@ biomcp pathway [OPTIONS] <COMMAND>
 ```sh
 biomcp pathway genes R-HSA-5673001
 ```
-
-## Reply
-
-The reply is one JSON object. Its schema is one of [`biomcp.pathway-events/7`](/reference/schemas/biomcp-pathway-events-7/), [`biomcp.pathway-genes/10`](/reference/schemas/biomcp-pathway-genes-10/), whose page lists its fields.
 
 ## Next
 

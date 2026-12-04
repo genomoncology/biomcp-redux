@@ -1,18 +1,21 @@
 ---
 title: biomcp help sequence
-description: The BioMCP 1.0.0 command biomcp help sequence
+description: "The BioMCP 1.0.0 command biomcp help sequence: Show the help for
+  biomcp protein sequence."
 goal: Look up the arguments, sections and examples of biomcp help sequence.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help sequence
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show the help for biomcp protein sequence.
 
 ## Usage
 
 ```text
-biomcp help sequence
+biomcp help sequence [OPTIONS]
 ```
 
 ## Reply

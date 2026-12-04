@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: who-pq
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -40,6 +40,12 @@ Pick this source with `--source who-pq` on these commands:
 ## Limits
 
 BioMCP reads a local copy, current as of your last `biomcp sync who-pq`. The list covers WHO prequalified finished products only.
+
+## Cautions
+
+### Finished products
+
+Reads use the stored export: a live first read fetches a missing copy under `auto_sync_max_bytes`, reads never refresh a stored copy, and offline and replay never fetch. Results preserve [native](/concepts/glossary/#native) combined INN, dosage-form and strength text, empty cells and original dates. WHO prequalification does not establish US or EU authorization. The export-specific reuse grant is unverified, so the source is noncommercial and links WHO's copyright policy.
 
 ## Turn it off
 

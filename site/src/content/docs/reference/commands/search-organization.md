@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search organization
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Search clinical research organizations. Sources: nci.
@@ -18,7 +18,7 @@ Paging: --limit and --offset.
 ## Usage
 
 ```text
-biomcp search organization [OPTIONS]
+biomcp search organization [OPTIONS] --source <source>
 ```
 
 ## Arguments
@@ -34,7 +34,7 @@ biomcp search organization [OPTIONS]
 | `--lon` | string | no |  |  | Radius center longitude in degrees; requires lat and distance. Value form: string; example: --lon -71.1025. |
 | `--name` | string | no |  |  | NCI partial organization name; names are not unique. Value form: string; example: --name Dana-Farber. |
 | `--offset` | integer | no | min 0 |  | Offset within the complete retained organization snapshot. Value form: integer; example: --offset 0. |
-| `--pool` | string | no |  |  | Snapshot identity retained by continuation commands. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Snapshot identity retained by continuation commands. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--postal-code` | string | no |  |  | Source postal code. Value form: string; example: --postal-code 02215. |
 | `--source` | string | yes |  | `nci` | Explicit keyed NCI source. Value form: string; example: --source nci. |
 | `--state` | string | no |  |  | Source state or province. Value form: string; example: --state MA. |

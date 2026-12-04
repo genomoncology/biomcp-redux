@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.orcid-works/9
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp author papers`](/reference/commands/author-papers/) and [`biomcp author`](/reference/commands/author/) reply with `schema` set to `biomcp.orcid-works/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp author papers`](/reference/commands/author-papers/) replies with `schema` set to `biomcp.orcid-works/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.orcid-works/9` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_OrcidWorks](#reply_orcidworks). `query` holds [Reply_AuthorPapersQuery](/reference/schemas/types/#reply_authorpapersquery), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -28,7 +28,7 @@ Locally paged groups from one complete public ORCID works reply.
 | --- | --- | --- |
 | `author` | [Reply_OrcidId](#reply_orcidid) | Requested exact ORCID record. |
 | `collection_scope` | [Reply_OrcidWorksScope](#reply_orcidworksscope) | The whole source reply supplies every local page. |
-| `groups` | list of [Reply_OrcidWorkGroup](#reply_orcidworkgroup) | Whole groups in native order, with every public assertion. Optional. |
+| `groups` | list of [Reply_OrcidWorkGroup](#reply_orcidworkgroup) | Whole groups in [native](/concepts/glossary/#native) order, with every public assertion. Optional. |
 | `observed_groups` | integer (uint64) | Observed groups in the complete received reply, never a publication total. |
 
 ### Other types in this reply

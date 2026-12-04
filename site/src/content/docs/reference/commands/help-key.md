@@ -1,17 +1,19 @@
 ---
 title: biomcp help key
-description: "The BioMCP 1.0.0 command biomcp help key: Register and manage
-  source credentials without showing values."
+description: "The BioMCP 1.0.0 command biomcp help key: Show the help for biomcp
+  key, or name a credential source to show its key settings."
 goal: Look up the arguments, sections and examples of biomcp help key.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help key
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Register and manage source credentials without showing values.
+Show the help for biomcp key, or name a credential source to show its key settings.
 Listed choices accept any letter case; replies use their listed spelling.
+
+The [`biomcp key`](/reference/commands/key/) page lists that command's arguments and examples.
 
 ## Usage
 
@@ -27,7 +29,7 @@ biomcp help key [OPTIONS] [source] [COMMAND]
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.key/6`](/reference/schemas/biomcp-key-6/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.help/7`](/reference/schemas/biomcp-help-7/), whose page lists its fields.
 
 ## Next
 

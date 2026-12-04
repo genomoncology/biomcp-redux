@@ -8,12 +8,12 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: cbioportal
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
 
-BioMCP reads cBioPortal study metadata from a local [bundle](/local-data/) and counts samples with a variant in one study. A [bundle](/local-data/) is a local copy of the source that `biomcp sync cbioportal-studies` downloads. Replies and `--disable-sources` use the name `cbioportal`.
+BioMCP reads cBioPortal study metadata from a local [bundle](/concepts/glossary/#bundle) and counts samples with a variant in one study. A [bundle](/local-data/) is a local copy of the source that `biomcp sync cbioportal-studies` downloads. Replies and `--disable-sources` use the name `cbioportal`.
 
 | Field | Value |
 | --- | --- |
@@ -46,6 +46,16 @@ These commands can read cBioPortal through their own options or sections. They d
 ## Limits
 
 BioMCP reads a local copy, current as of your last `biomcp sync cbioportal-studies`. A live first read tries to fetch a missing catalog. If that fails, the reply offers the sync command. The study reader also exposes mutation, sample and copy-number rows when available.
+
+## Cautions
+
+### Cohort recurrence
+
+The result counts distinct matched samples on that page. The default page of 5,000 source rows reads a common variant's whole cohort in one call. When `all_pages_read` is true, `observed_sample_count` beside `selected_sample_count` is the cohort mutation frequency. BioMCP computes no percentage, because `selected_sample_count` is the source sample-list size and that list is not always the set assayed for the gene. A larger cohort reports `more` and a next step; add the counts across pages yourself. A missing source count stays missing and is reported as a problem. Missing genome builds and uncertain insertion or deletion representations remain problems. The reply preserves study metadata and the reviewed ODbL terms, including the warning that individual studies may restrict commercial use.
+
+### Study metadata
+
+Text matches literally and case-insensitively in [native](/concepts/glossary/#native) study IDs, names and descriptions; cancer-type codes remain case-sensitive. A live first read fetches a missing catalog; reads never refresh a stored one, and stale copies offer an explicit sync command. Returned page commands retain the catalog revision and every selector. cBioPortal uses ODbL with original-study attribution unless otherwise noted; individual studies may restrict commercial use. The catalog contains metadata only. File references preserve repository blob size and native LICENSE links without downloading data files. Source counts keep their native names. No frequency, denominator, survival or comparison is calculated. BioMCP gives no gene-count rows or patient totals, because cBioPortal offers no filter by gene for them.
 
 ## Turn it off
 

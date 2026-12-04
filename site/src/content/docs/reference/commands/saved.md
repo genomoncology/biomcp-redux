@@ -6,7 +6,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: saved
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Keep named searches (search ... --save-as NAME), lists of record IDs and notes on this machine; command line only. Run biomcp help saved.
@@ -16,10 +16,6 @@ Keep named searches (search ... --save-as NAME), lists of record IDs and notes o
 ```text
 biomcp saved <COMMAND>
 ```
-
-## Reply
-
-The reply is one JSON object. Its schema is [`biomcp.saved/1`](/reference/schemas/biomcp-saved-1/), whose page lists its fields.
 
 ## Next
 

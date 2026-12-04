@@ -1,18 +1,21 @@
 ---
 title: biomcp help gene
-description: The BioMCP 1.0.0 command biomcp help gene
+description: "The BioMCP 1.0.0 command biomcp help gene: Show the help for
+  biomcp get gene and biomcp search gene."
 goal: Look up the arguments, sections and examples of biomcp help gene.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help gene
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show the help for biomcp get gene and biomcp search gene.
 
 ## Usage
 
 ```text
-biomcp help gene [section]
+biomcp help gene [OPTIONS] [section]
 ```
 
 ## Arguments

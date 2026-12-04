@@ -1,18 +1,21 @@
 ---
 title: biomcp help adverse-event
-description: The BioMCP 1.0.0 command biomcp help adverse-event
+description: "The BioMCP 1.0.0 command biomcp help adverse-event: Show the help
+  for biomcp search adverse-event and biomcp get adverse-event."
 goal: Look up the arguments, sections and examples of biomcp help adverse-event.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help adverse-event
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show the help for biomcp search adverse-event and biomcp get adverse-event.
 
 ## Usage
 
 ```text
-biomcp help adverse-event [section]
+biomcp help adverse-event [OPTIONS] [section]
 ```
 
 ## Arguments

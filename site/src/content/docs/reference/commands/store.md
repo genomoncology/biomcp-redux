@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: store
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Manage local cached replies and snapshots.
@@ -23,10 +23,6 @@ biomcp store [OPTIONS] <COMMAND>
 ```sh
 biomcp store clean
 ```
-
-## Reply
-
-The reply is one JSON object. Its schema is [`biomcp.store-clean/5`](/reference/schemas/biomcp-store-clean-5/), whose page lists its fields.
 
 ## Next
 

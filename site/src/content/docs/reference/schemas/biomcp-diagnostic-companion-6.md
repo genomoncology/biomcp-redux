@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.diagnostic-companion/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search diagnostic`](/reference/commands/search-diagnostic/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.diagnostic-companion/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search diagnostic`](/reference/commands/search-diagnostic/) replies with `schema` set to `biomcp.diagnostic-companion/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.diagnostic-companion/6` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_DiagnosticCompanion](#reply_diagnosticcompanion). `query` holds [Reply_DiagnosticSearch](/reference/schemas/types/#reply_diagnosticsearch), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -27,7 +27,7 @@ Whole distinct physical companion-table rows, each cell's text stated once, with
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `count_unit` | [Reply_DiagnosticCountUnit](/reference/schemas/types/#reply_diagnosticcountunit) or null | Exact meaning of the envelope total; supplied by the owning source command. Optional. |
-| `distinct_id_total` | integer or null | Distinct complete native IDs across the selected relation collection. Optional. |
+| `distinct_id_total` | integer or null | Distinct complete [native](/concepts/glossary/#native) IDs across the selected relation collection. Optional. |
 | `items` | list of [Reply_CompanionDiagnosticRow](#reply_companiondiagnosticrow) | Complete source-owned rows in native order; envelope totals count native rows. Optional. |
 | `snapshot` | string or null | Immutable local snapshot revision every row of this page was read from, not a publisher row ID. Optional. |
 
@@ -50,8 +50,8 @@ A physical companion-table row; the two table layouts cannot acquire each otherâ
 
 One of these forms:
 
-- `kind` is `"individual"`: One complete native individual table row. Fields: `biomarker` (string or null), `biomarker_details` (string or null), `biomarker_negated` (boolean), `device` (string or null), `device_ids` (list of [Reply_DiagnosticDeviceId](/reference/schemas/types/#reply_diagnosticdeviceid)), `diagnostic` (string or null), `drug` (string or null), `drug_applications` (list of [Reply_FdaDrugApplication](/reference/schemas/types/#reply_fdadrugapplication)), `index` (integer (uint32)), `indication` (string or null), `links` ([Reply_CompanionLinks](#reply_companionlinks)), `matched` (list of [Reply_CompanionMatch](#reply_companionmatch)), `name_match` (list of [Reply_CompanionColumn](#reply_companioncolumn)), `row_date` ([Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null).
-- `kind` is `"group"`: One complete native group table row. Fields: `device` (string or null), `device_ids` (list of [Reply_DiagnosticDeviceId](/reference/schemas/types/#reply_diagnosticdeviceid)), `diagnostic` (string or null), `drug` (string or null), `drug_applications` (list of [Reply_FdaDrugApplication](/reference/schemas/types/#reply_fdadrugapplication)), `index` (integer (uint32)), `indication` (string or null), `links` ([Reply_CompanionLinks](#reply_companionlinks)), `matched` (list of [Reply_CompanionMatch](#reply_companionmatch)), `name_match` (list of [Reply_CompanionColumn](#reply_companioncolumn)), `row_date` ([Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null).
+- `kind` is `"individual"`: One complete native individual table row. Fields: `biomarker` (string or null, optional), `biomarker_details` (string or null, optional), `biomarker_negated` (boolean, optional), `device` (string or null, optional), `device_ids` (list of [Reply_DiagnosticDeviceId](/reference/schemas/types/#reply_diagnosticdeviceid), optional), `diagnostic` (string or null, optional), `drug` (string or null, optional), `drug_applications` (list of [Reply_FdaDrugApplication](/reference/schemas/types/#reply_fdadrugapplication), optional), `index` (integer (uint32)), `indication` (string or null, optional), `links` ([Reply_CompanionLinks](#reply_companionlinks), optional), `matched` (list of [Reply_CompanionMatch](#reply_companionmatch), optional), `name_match` (list of [Reply_CompanionColumn](#reply_companioncolumn), optional), `row_date` ([Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null, optional).
+- `kind` is `"group"`: One complete native group table row. Fields: `device` (string or null, optional), `device_ids` (list of [Reply_DiagnosticDeviceId](/reference/schemas/types/#reply_diagnosticdeviceid), optional), `diagnostic` (string or null, optional), `drug` (string or null, optional), `drug_applications` (list of [Reply_FdaDrugApplication](/reference/schemas/types/#reply_fdadrugapplication), optional), `index` (integer (uint32)), `indication` (string or null, optional), `links` ([Reply_CompanionLinks](#reply_companionlinks), optional), `matched` (list of [Reply_CompanionMatch](#reply_companionmatch), optional), `name_match` (list of [Reply_CompanionColumn](#reply_companioncolumn), optional), `row_date` ([Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null, optional).
 
 ### Reply_CompanionLinks
 

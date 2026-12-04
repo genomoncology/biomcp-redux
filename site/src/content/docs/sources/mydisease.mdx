@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: mydisease
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -38,6 +38,12 @@ Pick this source with `--source mydisease` on these commands:
 ## Limits
 
 MyDisease.info aggregates other databases, each with its own terms.
+
+## Cautions
+
+### Disease IDs read through MONDO
+
+`get disease ORPHA:115` and `get disease OMIM:121050` read the MONDO record whose cross-references state that code, and `alias` names the cross-reference row used. Gene and phenotype sections read Monarch for that MONDO record, and a MyDisease notice names the mapping. The mapping is MONDO's cross-reference, not Orphanet's own mapping relation, so the MONDO record may be broader than the code asked for, such as a group for a subtype code. An obsolete MONDO record returns `partial` with a notice. If the source names a replacement, the reply offers a command to read it. When Monarch marks a disease obsolete, BioMCP checks OLS for a stated replacement and offers the same section for that ID.
 
 ## Turn it off
 

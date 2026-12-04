@@ -1,18 +1,21 @@
 ---
 title: biomcp help phenotype
-description: The BioMCP 1.0.0 command biomcp help phenotype
+description: "The BioMCP 1.0.0 command biomcp help phenotype: Show the help for
+  biomcp search phenotype and biomcp get phenotype."
 goal: Look up the arguments, sections and examples of biomcp help phenotype.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help phenotype
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show the help for biomcp search phenotype and biomcp get phenotype.
 
 ## Usage
 
 ```text
-biomcp help phenotype [section]
+biomcp help phenotype [OPTIONS] [section]
 ```
 
 ## Arguments

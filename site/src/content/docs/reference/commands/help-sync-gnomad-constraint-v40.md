@@ -1,22 +1,22 @@
 ---
 title: biomcp help sync gnomad-constraint-v4.0
 description: "The BioMCP 1.0.0 command biomcp help sync gnomad-constraint-v4.0:
-  Describe how to synchronize the gnomad-constraint-v4.0 bundle."
+  Show the help for biomcp sync gnomad-constraint-v4.0."
 goal: Look up the arguments, sections and examples of biomcp help sync
   gnomad-constraint-v4.0.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help sync gnomad-constraint-v4.0
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Describe how to synchronize the gnomad-constraint-v4.0 [bundle](/local-data/).
+Show the help for biomcp sync gnomad-constraint-v4.0.
 
 ## Usage
 
 ```text
-biomcp help sync gnomad-constraint-v4.0
+biomcp help sync gnomad-constraint-v4.0 [OPTIONS]
 ```
 
 ## Reply

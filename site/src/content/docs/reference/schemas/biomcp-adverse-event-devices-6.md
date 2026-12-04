@@ -1,22 +1,22 @@
 ---
-title: Reply of biomcp get adverse-event (biomcp.adverse-event-devices/5)
+title: Reply of biomcp get adverse-event (biomcp.adverse-event-devices/6)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp get adverse-event:
-  the fields of schema biomcp.adverse-event-devices/5."
-goal: "Parse the biomcp.adverse-event-devices/5 reply: see what each field means."
+  the fields of schema biomcp.adverse-event-devices/6."
+goal: "Parse the biomcp.adverse-event-devices/6 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.adverse-event-devices/5
+  label: biomcp.adverse-event-devices/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get adverse-event`](/reference/commands/get-adverse-event/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.adverse-event-devices/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get adverse-event`](/reference/commands/get-adverse-event/) replies with `schema` set to `biomcp.adverse-event-devices/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.adverse-event-devices/5` prints the full JSON Schema.
+`biomcp schema biomcp.adverse-event-devices/6` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_AdverseEventDevices](#reply_adverseeventdevices). `query` holds [Reply_AdverseEventGet](/reference/schemas/types/#reply_adverseeventget), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -27,7 +27,7 @@ A bounded report section; all rows belong to the exact header and snapshot.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `components` | list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel) | Applicable component terms. Optional. |
-| `devices` | [Reply_AdverseEventRecords_AdverseEventDevice](#reply_adverseeventrecords_adverseeventdevice) | One page of complete native rows. |
+| `devices` | [Reply_AdverseEventRecords_AdverseEventDevice](#reply_adverseeventrecords_adverseeventdevice) | One page of complete [native](/concepts/glossary/#native) rows. |
 | `header` | [Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader) | Exact source report identity and version. |
 | `snapshot` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Opaque retained source snapshot. Optional. |
 
@@ -44,29 +44,29 @@ Native device fields; administrative addresses are excluded.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `availability` | string or null | Native availability string; present empty values remain present. Optional. |
 | `brand_name` | string or null | Native brand_name string; present empty values remain present. Optional. |
 | `catalog` | string or null | Native catalog string; present empty values remain present. Optional. |
 | `combination_product_flag` | string or null | Native combination_product_flag string; present empty values remain present. Optional. |
-| `date_received` | string or null | Native date_received string; present empty values remain present. Optional. |
-| `date_removed_flag` | string or null | Native date_removed_flag string; present empty values remain present. Optional. |
-| `date_removed_year` | string or null | Native date_removed_year string; present empty values remain present. Optional. |
 | `device_age_text` | string or null | Native device_age_text string; present empty values remain present. Optional. |
-| `device_availability` | string or null | Native device_availability string; present empty values remain present. Optional. |
-| `device_evaluated_by_manufacturer` | string or null | Native device_evaluated_by_manufacturer string; present empty values remain present. Optional. |
-| `device_event_key` | string or null | Native device_event_key string; present empty values remain present. Optional. |
+| `device_event_id` | string or null | Native device_event_id string; present empty values remain present. Optional. |
 | `device_operator` | string or null | Native device_operator string; present empty values remain present. Optional. |
-| `expiration_date_of_device` | string or null | Native expiration_date_of_device string; present empty values remain present. Optional. |
+| `expiration_date` | [Reply_ReportDate](/reference/schemas/types/#reply_reportdate) or null | Source expiration date with original text when it cannot be checked. Optional. |
 | `generic_name` | string or null | Native generic_name string; present empty values remain present. Optional. |
-| `implant_date_year` | string or null | Native implant_date_year string; present empty values remain present. Optional. |
 | `implant_flag` | string or null | Native implant_flag string; present empty values remain present. Optional. |
+| `implanted` | [Reply_ReportDate](/reference/schemas/types/#reply_reportdate) or null | Source implanted date with original text when it cannot be checked. Optional. |
 | `index` | integer (uint32) | Absolute native device index. |
 | `lot_number` | string or null | Native lot_number string; present empty values remain present. Optional. |
 | `manufacturer` | string or null | Native manufacturer string; present empty values remain present. Optional. |
+| `manufacturer_evaluation` | string or null | Native manufacturer_evaluation string; present empty values remain present. Optional. |
 | `model` | string or null | Native model string; present empty values remain present. Optional. |
-| `other_id_number` | string or null | Native other_id_number string; present empty values remain present. Optional. |
+| `other_id` | string or null | Native other_id string; present empty values remain present. Optional. |
 | `product_code` | string or null | Native product_code string; present empty values remain present. Optional. |
+| `received` | [Reply_ReportDate](/reference/schemas/types/#reply_reportdate) or null | Source received date with original text when it cannot be checked. Optional. |
+| `removal_flag` | string or null | Native removal_flag string; present empty values remain present. Optional. |
+| `removed` | [Reply_ReportDate](/reference/schemas/types/#reply_reportdate) or null | Source removed date with original text when it cannot be checked. Optional. |
 | `sequence` | string or null | Native sequence string; present empty values remain present. Optional. |
-| `serviced_by_3rd_party_flag` | string or null | Native serviced_by_3rd_party_flag string; present empty values remain present. Optional. |
+| `third_party_service_flag` | string or null | Native third_party_service_flag string; present empty values remain present. Optional. |
 | `udi_di` | string or null | Native udi_di string; present empty values remain present. Optional. |
 | `udi_public` | string or null | Native udi_public string; present empty values remain present. Optional. |
 

@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.disease-sites/7
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search disease`](/reference/commands/search-disease/), [`biomcp get disease`](/reference/commands/get-disease/), [`biomcp search`](/reference/commands/search/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.disease-sites/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search disease`](/reference/commands/search-disease/) and [`biomcp get disease`](/reference/commands/get-disease/) reply with `schema` set to `biomcp.disease-sites/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.disease-sites/7` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_DiseaseSites](#reply_diseasesites). `query` holds [Reply_DiseaseSearch](/reference/schemas/types/#reply_diseasesearch), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -45,7 +45,7 @@ One publisher catalog site, independent of ontology identities.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `active` | boolean or null | Publisher active-state flag. Optional. |
-| `code` | [Reply_Text](/reference/schemas/types/#reply_text) | Native publisher site code. |
+| `code` | [Reply_Text](/reference/schemas/types/#reply_text) | [Native](/concepts/glossary/#native) publisher site code. |
 | `label` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Complete publisher site label. Optional. |
 
 </details>

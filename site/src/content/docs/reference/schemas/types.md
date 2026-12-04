@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: Shared types
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. Every reply has the same outer fields, the **[envelope](/reference/schemas/types/)**: `schema`, `status`, `query`, `result`, `sources` and `next`. This page defines those fields and every type that more than one reply uses. Each [reply schema](/reference/schemas/) page shows a real reply and the types only that reply has.
@@ -37,7 +37,7 @@ The field descriptions come from the program and use a few words in a fixed sens
 
 | Word | Meaning |
 | --- | --- |
-| native | As the source gives it: the source's own value, name or order, not one BioMCP made. |
+| [native](/concepts/glossary/#native) | As the source gives it: the source's own value, name or order, not one BioMCP made. |
 | literal | Taken character for character. BioMCP does not interpret or correct it. |
 | whole | Not cut. A whole text, row or record holds everything the source sent. |
 | complete | Not cut, as whole. |
@@ -46,7 +46,7 @@ The field descriptions come from the program and use a few words in a fixed sens
 | bounded | Has a fixed maximum size; a longer list or file is cut or refused. |
 | retained | Kept from an earlier reply, such as a stored search or report, so later pages read the same data. |
 | opaque | An identifier to pass back to BioMCP as it is. It has no meaning to parse. |
-| provider | The source: the service or [bundle](/local-data/) the data comes from. |
+| provider | The source: the service or [bundle](/concepts/glossary/#bundle) the data comes from. |
 | typed | One value from a fixed list, such as a reason code. |
 
 ## Types
@@ -368,9 +368,9 @@ Checked AmpAscoCap2017Tier codes.
 
 Values: `tier_i`, `tier_ii`, `tier_iii`, `tier_iv`.
 
-### Reply_ArticleHeader
+### Reply_ArticleCitation
 
-Citation metadata from PubMed or Europe PMC.
+Bibliographic metadata for a publication.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -380,7 +380,7 @@ Citation metadata from PubMed or Europe PMC.
 | `electronic_date` | [Reply_PartialDate](#reply_partialdate) or null | Electronic publication date when different from the publication date. Optional. |
 | `europepmc_id` | [Reply_EuropePmcId](#reply_europepmcid) or null | Europe PMC source-local identity. Optional. |
 | `first_author` | [Reply_Text](#reply_text) or null | First author in source order. Optional. |
-| `first_author_id` | [Reply_SemanticScholarAuthorId](#reply_semanticscholarauthorid) or null | Exact Semantic Scholar ID for the displayed native first author, when supplied. Optional. |
+| `first_author_id` | [Reply_SemanticScholarAuthorId](#reply_semanticscholarauthorid) or null | Semantic Scholar ID for the first author, when supplied. Optional. |
 | `journal` | [Reply_Text](#reply_text) or null | Journal name. Optional. |
 | `pmcid` | [Reply_Pmcid](#reply_pmcid) or null | Checked PMC identity, when supplied. Optional. |
 | `pmid` | [Reply_Pmid](#reply_pmid) | Checked PubMed identity. Optional. |
@@ -396,7 +396,7 @@ Type: string.
 
 ### Reply_ArticleItem
 
-One original pool position, including a summary hole.
+One original [pool](/concepts/glossary/#pool) position, including a summary hole.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -404,7 +404,7 @@ One original pool position, including a summary hole.
 | `context_license` | [Reply_License](#reply_license) or null | Record-owned license of the citing paper that supplied context text. Optional. |
 | `contexts` | [Reply_Capped_Text](#reply_capped_text) or null | First citation context and the source's complete context count. Optional. |
 | `found_by` | object | Native one-based source positions, disclosed only for multiple sources. Optional. |
-| `header` | [Reply_ArticleHeader](#reply_articleheader) or null | Citation metadata when accepted. Optional. |
+| `header` | [Reply_ArticleCitation](#reply_articlecitation) or null | Citation metadata when accepted. Optional. |
 | `influential` | boolean or null | Provider's influential flag; absent is distinct from false. Optional. |
 | `intents` | list of [Reply_CitationIntent](#reply_citationintent) or null | Citation intents in provider order; absent means not reported. Optional. |
 | `key` | [Reply_ArticleKey](#reply_articlekey) | Stable checked paper identity when the provider supplies one. Optional. |
@@ -1470,6 +1470,12 @@ One source record from MyVariant's historical COSMIC copy.
 | `reference` | [Reply_Text](#reply_text) or null | Unmodified source reference spelling. Optional. |
 | `tumor_site` | list of [Reply_Text](#reply_text) | Every source tumor-site label in native order. Optional. |
 
+### Reply_CtgovStudyType
+
+ClinicalTrials.gov wire vocabulary.
+
+Values: `INTERVENTIONAL`, `OBSERVATIONAL`, `EXPANDED_ACCESS`.
+
 ### Reply_Curie
 
 Checked prefix:local ontology identifier.
@@ -1712,12 +1718,12 @@ One native association reference, with no invented display label or link.
 
 ### Reply_DiseaseConcept
 
-A disease identity whose optional display label never determines record admission.
+A disease identity whose label and identifier are supplied independently.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | [Reply_Curie](#reply_curie) or null | Source-stated exact identifier. Optional. |
-| `label` | [Reply_Text](#reply_text) | Native display label when supplied and valid. Optional. |
+| `label` | [Reply_Text](#reply_text) | Native label when supplied and valid. Optional. |
 
 ### Reply_DiseaseEndpoint
 
@@ -1981,7 +1987,7 @@ FDA-letter evidence for an efficacy supplement, independent of the current produ
 One of these forms:
 
 - `state` is `"stated"`: A complete source-stated purpose; may include several indications or other efficacy changes. Fields: `document_id` ([Reply_Text](#reply_text)), `text` ([Reply_Text](#reply_text)), `url` ([Reply_Text](#reply_text)).
-- `state` is `"unavailable"`: Missing evidence does not mean the supplement has no indication. Fields: `document_id` ([Reply_Text](#reply_text) or null), `message` (string), `reason` ([Reply_Reason](#reply_reason) or null), `url` ([Reply_Text](#reply_text) or null).
+- `state` is `"unavailable"`: Missing evidence does not mean the supplement has no indication. Fields: `document_id` ([Reply_Text](#reply_text) or null, optional), `message` (string), `reason` ([Reply_Reason](#reply_reason) or null, optional), `url` ([Reply_Text](#reply_text) or null, optional).
 
 ### Reply_DrugGet
 
@@ -2465,9 +2471,9 @@ Type: string.
 
 ### Reply_EvidenceNotice
 
-Explicit successful empty outcomes, never inferred from a source failure.
+Source explanations for empty or unresolved article evidence.
 
-Values: `not-in-references`, `no-contexts`, `no-recommendations`.
+Values: `not-in-references`, `no-contexts`, `unresolved-reference`, `no-recommendations`.
 
 ### Reply_Expression
 
@@ -2601,9 +2607,9 @@ One of these forms:
 
 - `resolution` is `"resolved"`: One resolved identity and its source match. Fields: `gene` ([Reply_Gene](#reply_gene)), `match` ([Reply_Match](#reply_match)).
 - `resolution` is `"resolved-identity"`: One resolved identity in a section-only read. Fields: `gene` ([Reply_GeneIdentity](#reply_geneidentity)), `match` ([Reply_Match](#reply_match)).
-- `resolution` is `"ambiguous"`: Every candidate, with no silent selection. Fields: `candidates` (list of [Reply_GeneHeader](#reply_geneheader)).
+- `resolution` is `"ambiguous"`: Every candidate, with no silent selection. Fields: `candidates` (list of [Reply_GeneHeader](#reply_geneheader), optional).
 - `resolution` is `"ambiguous-withdrawn"`: Several withdrawn records share the requested symbol. Fields: `candidates` (list of [Reply_WithdrawnGene](#reply_withdrawngene)).
-- `resolution` is `"withdrawn"`: The original withdrawn identity and stated successors. Fields: `hgnc_id` ([Reply_HgncId](#reply_hgncid)), `hgnc_status` ([Reply_HgncStatus](#reply_hgncstatus)), `merged_into` (list of [Reply_HgncId](#reply_hgncid)), `symbol` ([Reply_GeneSymbol](#reply_genesymbol)).
+- `resolution` is `"withdrawn"`: The original withdrawn identity and stated successors. Fields: `hgnc_id` ([Reply_HgncId](#reply_hgncid)), `hgnc_status` ([Reply_HgncStatus](#reply_hgncstatus)), `merged_into` (list of [Reply_HgncId](#reply_hgncid), optional), `symbol` ([Reply_GeneSymbol](#reply_genesymbol)).
 - `resolution` is `"not-found"`: No source identity matched.
 
 ### Reply_GeneStatus
@@ -2788,8 +2794,8 @@ Explicit resource sum; impossible section and identity pairings fail during deco
 
 One of these forms:
 
-- `kind` is `"association"`: Read an association. Fields: `id` ([Reply_GwasAssociationId](#reply_gwasassociationid)), `section` ([Reply_GwasAssociationSection](#reply_gwasassociationsection) or null), `section_limit` (integer (uint32)), `section_offset` (integer (uint32)), `snapshot` ([Reply_Text](#reply_text)).
-- `kind` is `"study"`: Read a study. Fields: `id` ([Reply_GwasStudyId](#reply_gwasstudyid)), `section` ([Reply_GwasStudySection](#reply_gwasstudysection) or null), `section_limit` (integer (uint32)), `section_offset` (integer (uint32)), `snapshot` ([Reply_Text](#reply_text)).
+- `kind` is `"association"`: Read an association. Fields: `id` ([Reply_GwasAssociationId](#reply_gwasassociationid)), `section` ([Reply_GwasAssociationSection](#reply_gwasassociationsection) or null, optional), `section_limit` (integer (uint32), optional), `section_offset` (integer (uint32), optional), `snapshot` ([Reply_Text](#reply_text), optional).
+- `kind` is `"study"`: Read a study. Fields: `id` ([Reply_GwasStudyId](#reply_gwasstudyid)), `section` ([Reply_GwasStudySection](#reply_gwasstudysection) or null, optional), `section_limit` (integer (uint32), optional), `section_offset` (integer (uint32), optional), `snapshot` ([Reply_Text](#reply_text), optional).
 
 ### Reply_GwasOrder
 
@@ -2932,6 +2938,15 @@ An authority and its unchanged native identifier; unknown means the authority wa
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | integer (uint64) | Native identifier value, with its original scalar type and precision. |
+| `namespace` | [Reply_IdentifierNamespace](#reply_identifiernamespace) | Native authority spelling; the literal unknown carries an unstated authority. |
+
+### Reply_Identifier_Text
+
+An authority and its unchanged native identifier; unknown means the authority was not stated.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | [Reply_Text](#reply_text) | Native identifier value, with its original scalar type and precision. |
 | `namespace` | [Reply_IdentifierNamespace](#reply_identifiernamespace) | Native authority spelling; the literal unknown carries an unstated authority. |
 
 ### Reply_Identifier_uint64
@@ -3108,16 +3123,27 @@ NCI trial card without registry status or phase coercion.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `brief_summary` | [Reply_NciTextPage](#reply_ncitextpage) or null | Native short summary, only on exact retrieval. Optional. |
-| `brief_title` | [Reply_Text](#reply_text) or null | Native title. Optional. |
-| `current_trial_status` | [Reply_Text](#reply_text) or null | Native status, without a registry translation. Optional. |
+| `brief_summary` | [Reply_Markdown](#reply_markdown) or null | Whole brief summary, preserving whitespace. Optional. |
+| `completion` | [Reply_TrialDate](#reply_trialdate) or null | Source completion date, when present. Optional. |
+| `conditions` | list of string | All registered condition names. Optional. |
 | `diseases` | [Reply_TrialRecords_NciDiseaseRef](#reply_trialrecords_ncidiseaseref) | Publisher-provided disease concepts in source order. |
+| `id` | [Reply_Identifier_Text](#reply_identifier_text) | Primary identifier in the publisher's registry. |
+| `interventions` | list of string | All registered intervention names. Optional. |
 | `matched_biomarkers` | list of [Reply_NciTrialBiomarker](#reply_ncitrialbiomarker) | Entries with the exact searched biomarker code, preserving source order and native fields. Optional. |
 | `matched_site` | [Reply_NciMatchedSite](#reply_ncimatchedsite) or null | First site with an exact case-insensitive organization name, in source order. Optional. |
 | `matching_sites` | integer or null | Number of sites with that name, without deduplication; present only for facility searches. Optional. |
-| `nci_id` | [Reply_Text](#reply_text) | Publisher NCI identifier. |
-| `nct_id` | [Reply_NctId](#reply_nctid) | Registry cross-reference supplied by NCI. |
-| `phase` | [Reply_NciTrialPhase](#reply_ncitrialphase) or null | Native phase. Optional. |
+| `phases` | list of string | Exact phase spellings reported by the registry. Optional. |
+| `primary_completion` | [Reply_TrialDate](#reply_trialdate) or null | Source primary completion date, when present. Optional. |
+| `secondary_ids` | list of [Reply_TrialIdentifier](#reply_trialidentifier) or null | Additional identifiers in source order. An empty list records that the source<br />gave none. An absent field means the identifiers were omitted or unavailable. Optional. |
+| `sponsor` | string or null | Lead sponsor as registered. Optional. |
+| `start` | [Reply_TrialDate](#reply_trialdate) or null | Source start date, when present. Optional. |
+| `status` | string or null | Exact overall status spelling reported by the registry. Optional. |
+| `study_type` | string or null | Exact study type spelling reported by the registry. Optional. |
+| `summary` | [Reply_NciTextPage](#reply_ncitextpage) or null | Native short summary, only on exact retrieval. Optional. |
+| `title` | string or null | Source brief title, absent when missing or rejected. Optional. |
+| `updated` | [Reply_PartialDate](#reply_partialdate) or null | Last posted registry update, absent when missing or rejected. Optional. |
+| `updated_kind` | [Reply_TrialDateKind](#reply_trialdatekind) or null | Native qualifier for the posted update date, absent when the registry omitted it. Optional. |
+| `url` | string or null | Canonical publisher record URL, when available. Optional. |
 
 ### Reply_NciTrialBiomarker
 
@@ -3128,12 +3154,6 @@ One listed NCI biomarker entry; native values do not establish patient eligibili
 | `eligibility_criterion` | string or null | Native criterion, without rewriting or a positivity inference. Optional. |
 | `inclusion_indicator` | string or null | Native inclusion indicator, without interpretation. Optional. |
 | `nci_thesaurus_concept_id` | [Reply_NcitId](#reply_ncitid) | Exact source NCIt concept identity. |
-
-### Reply_NciTrialPhase
-
-Native publisher vocabulary; new values are retained unchanged. Known values: NA; 0; I; I_II; II; II_III; III; IV;
-
-Type: string.
 
 ### Reply_NctId
 
@@ -3184,10 +3204,10 @@ A native annotation row; no level or classification is inferred from other field
 One of these forms:
 
 - `kind` is `"statement"`: A complete source statement with its original label. Fields: `statement` ([Reply_Statement](#reply_statement)).
-- `kind` is `"citation"`: Native non-PubMed citation, preserving source text and link. Fields: `field` (string), `link` ([Reply_Text](#reply_text) or null), `text` (string or null).
+- `kind` is `"citation"`: Native non-PubMed citation, preserving source text and link. Fields: `field` (string), `link` ([Reply_Text](#reply_text) or null, optional), `text` (string or null, optional).
 - `kind` is `"text"`: Native narrative, split only at checked character boundaries. Fields: `field` (string), `offset` (integer (uint32)), `text` (string), `total` (integer (uint32)).
-- `kind` is `"unmapped-label"`: A source label without a representable source protein subject. Fields: `citations` (list of [Reply_Pmid](#reply_pmid)), `classification` ([Reply_Term](#reply_term)), `field` (string), `statement_unmapped` (boolean).
-- `kind` is `"implication"`: Native therapeutic, diagnostic or prognostic implication. Fields: `abstracts` (list of [Reply_OncokbCitation](#reply_oncokbcitation)), `alterations` (list of [Reply_Text](#reply_text)), `approved_indications` (list of [Reply_Text](#reply_text)), `citations` (list of [Reply_Pmid](#reply_pmid)), `description` (string or null), `drugs` (list of [Reply_OncokbConcept](#reply_oncokbconcept)), `excluded_tumor_types` (list of [Reply_OncokbConcept](#reply_oncokbconcept)), `fda_level` ([Reply_Term](#reply_term) or null), `field` (string), `level` ([Reply_Term](#reply_term) or null), `ordinal` (integer (uint32)), `statement` ([Reply_Statement](#reply_statement) or null), `statement_unmapped` (boolean), `tumor_type` ([Reply_OncokbConcept](#reply_oncokbconcept) or null).
+- `kind` is `"unmapped-label"`: A source label without a representable source protein subject. Fields: `citations` (list of [Reply_Pmid](#reply_pmid), optional), `classification` ([Reply_Term](#reply_term)), `field` (string), `statement_unmapped` (boolean, optional).
+- `kind` is `"implication"`: Native therapeutic, diagnostic or prognostic implication. Fields: `abstracts` (list of [Reply_OncokbCitation](#reply_oncokbcitation), optional), `alterations` (list of [Reply_Text](#reply_text), optional), `approved_indications` (list of [Reply_Text](#reply_text), optional), `citations` (list of [Reply_Pmid](#reply_pmid), optional), `description` (string or null, optional), `drugs` (list of [Reply_OncokbConcept](#reply_oncokbconcept), optional), `excluded_tumor_types` (list of [Reply_OncokbConcept](#reply_oncokbconcept), optional), `fda_level` ([Reply_Term](#reply_term) or null, optional), `field` (string), `level` ([Reply_Term](#reply_term) or null, optional), `ordinal` (integer (uint32)), `statement` ([Reply_Statement](#reply_statement) or null, optional), `statement_unmapped` (boolean, optional), `tumor_type` ([Reply_OncokbConcept](#reply_oncokbconcept) or null, optional).
 
 ### Reply_OpenAccessStatus
 
@@ -3220,7 +3240,7 @@ An event object or unresolved integer reference; never the parent's inferred ID.
 One of these forms:
 
 - `kind` is `"database"`: Native unresolved integer database reference. Fields: `db_id` ([Reply_Identifier_NonZeroU64](#reply_identifier_nonzerou64)).
-- `kind` is `"object"`: Native event object; fields are absent only when omitted by the source. Fields: `db_id` ([Reply_Identifier_NonZeroU64](#reply_identifier_nonzerou64)), `id` ([Reply_ReactomeId](#reply_reactomeid) or null), `name` ([Reply_Text](#reply_text) or null), `schema_class` ([Reply_Text](#reply_text) or null), `source_url` ([Reply_Text](#reply_text) or null), `version` ([Reply_Text](#reply_text) or null).
+- `kind` is `"object"`: Native event object; fields are absent only when omitted by the source. Fields: `db_id` ([Reply_Identifier_NonZeroU64](#reply_identifier_nonzerou64)), `id` ([Reply_ReactomeId](#reply_reactomeid) or null, optional), `name` ([Reply_Text](#reply_text) or null, optional), `schema_class` ([Reply_Text](#reply_text) or null, optional), `source_url` ([Reply_Text](#reply_text) or null, optional), `version` ([Reply_Text](#reply_text) or null, optional).
 
 ### Reply_PathwayEvents
 
@@ -4102,7 +4122,7 @@ A source structure cross-reference link; no residue coverage claim.
 
 ### Reply_PublicationType
 
-Clinically meaningful PubMed publication types.
+Publication categories.
 
 Type: string.
 
@@ -4156,6 +4176,15 @@ Values: `region`.
 | `level` | [Reply_RegionLevel](#reply_regionlevel) |  |
 | `record` | [Reply_Text](#reply_text) or null | Optional. |
 
+### Reply_ReportDate
+
+An adverse-event date at its stated precision, or source text that could not be parsed.
+
+One of these forms:
+
+- `kind` is `"date"`: Checked calendar date. Fields: `value` ([Reply_PartialDate](#reply_partialdate)).
+- `kind` is `"source_text"`: Unchanged text, including a present empty value. Fields: `value` (string).
+
 ### Reply_ReportId
 
 Opaque published digits with source carried separately, never a prefixed wrapper.
@@ -4195,7 +4224,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_DrugCivicStreams](#reply_drugcivicstreams)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4207,7 +4236,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_DrugLabelText](#reply_druglabeltext)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4219,7 +4248,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_DrugRecords_AuthorizationEvent](#reply_drugrecords_authorizationevent)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4231,7 +4260,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_DrugRecords_DrugFdaSubmission](#reply_drugrecords_drugfdasubmission)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4243,7 +4272,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_DrugRecords_DrugIdentityRelation](#reply_drugrecords_drugidentityrelation)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4255,7 +4284,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_DrugRecords_DrugIndicationRow](#reply_drugrecords_drugindicationrow)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4267,7 +4296,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_DrugRecords_DrugInteractionClaim](#reply_drugrecords_druginteractionclaim)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4279,7 +4308,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_DrugRecords_DrugTargetRelation](#reply_drugrecords_drugtargetrelation)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4291,7 +4320,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_DrugRegulatoryContext](#reply_drugregulatorycontext)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4303,7 +4332,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_GnomadCounts](#reply_gnomadcounts)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4315,7 +4344,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` (T), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4327,7 +4356,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_VariantAlphaGenome](#reply_variantalphagenome)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4339,7 +4368,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_VariantAssertions](#reply_variantassertions)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4351,7 +4380,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_VariantCivic](#reply_variantcivic)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4363,7 +4392,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_VariantConservation](#reply_variantconservation)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4375,7 +4404,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_VariantCosmic](#reply_variantcosmic)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4387,7 +4416,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_VariantGwas](#reply_variantgwas)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4399,7 +4428,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_VariantHotspots](#reply_varianthotspots)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4411,7 +4440,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_VariantOncokb](#reply_variantoncokb)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4423,7 +4452,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_VariantPopulation](#reply_variantpopulation)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4435,7 +4464,7 @@ One section of a record. `state` says whether the source returned data (`data`),
 One of these forms:
 
 - `state` is `"data"`: The source returned data for the section. Fields: `data` ([Reply_VariantPredictors](#reply_variantpredictors)), `source` ([Reply_Source](#reply_source)).
-- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null), `source` ([Reply_Source](#reply_source)).
+- `state` is `"empty"`: The source answered, with no data for this section. Fields: `record` ([Reply_SourceRecord](#reply_sourcerecord) or null, optional), `source` ([Reply_Source](#reply_source)).
 - `state` is `"unavailable"`: The source failed to answer. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"skipped"`: Your settings turned the source off, or a key it needs is missing, so BioMCP did not ask it. Fields: `reason` ([Reply_Reason](#reply_reason)), `source` ([Reply_Source](#reply_source)).
 - `state` is `"not-applicable"`: The section does not apply to this record.
@@ -4515,15 +4544,15 @@ A source notice or request recovery step.
 One of these forms:
 
 - `kind` is `"drug-name-search"`: Source-stated spellings actually searched. Fields: `input` ([Reply_Text](#reply_text)), `message` (string), `names` (list of [Reply_Text](#reply_text)).
-- `kind` is `"variant-search"`: Variant spellings and registry fields actually searched. Fields: `codon` (list of [Reply_Text](#reply_text)), `input` ([Reply_Text](#reply_text)), `message` (string), `spellings` (list of [Reply_Text](#reply_text)).
-- `kind` is `"request-guidance"`: Local request limits, source observations and recovery guidance. Fields: `data_date` (string or null), `message` (string), `retry_after_seconds` (integer or null).
-- `kind` is `"registry-release"`: Release metadata from a registry request made independently of the returned records. Fields: `data_date` (string or null), `message` (string).
+- `kind` is `"variant-search"`: Variant spellings and registry fields actually searched. Fields: `codon` (list of [Reply_Text](#reply_text), optional), `input` ([Reply_Text](#reply_text)), `message` (string), `spellings` (list of [Reply_Text](#reply_text)).
+- `kind` is `"request-guidance"`: Local request limits, source observations and recovery guidance. Fields: `data_date` (string or null, optional), `message` (string), `retry_after_seconds` (integer or null, optional).
+- `kind` is `"registry-release"`: Release metadata from a registry request made independently of the returned records. Fields: `data_date` (string or null, optional), `message` (string).
 - `kind` is `"condition-word-mismatch"`: Registered conditions lack the literal words requested in a condition search. Fields: `message` (string).
 - `kind` is `"cache-problem"`: A checked provider answer survived a local cache failure. Fields: `reason` ([Reply_CacheProblem](#reply_cacheproblem)).
 - `kind` is `"graph-truncated"`: The source still has graph pages after the bounded fetch window. Fields: `fallback` ([Reply_Text](#reply_text)).
 - `kind` is `"litvar-rsid-hint"`: An empty LitVar lookup can be repeated with a caller-supplied rsID. Fields: `message` (string).
-- `kind` is `"pubmed-warning"`: PubMed supplied a named ESearch warning without changing its phrases. Fields: `name` (string), `phrases` (list of string).
-- `kind` is `"not-found-words"`: PubMed did not index these words. Fields: `words` (list of [Reply_Text](#reply_text)).
+- `kind` is `"pubmed-warning"`: PubMed supplied a named ESearch warning without changing its phrases. Fields: `name` (string), `phrases` (list of string, optional).
+- `kind` is `"not-found-words"`: PubMed did not index these words. Fields: `words` (list of [Reply_Text](#reply_text), optional).
 
 ### Reply_SourceOutcome
 
@@ -4896,24 +4925,18 @@ Metadata catalog revision and acquisition time; never a biological release date.
 | `acquired` | integer (uint64) | Catalog acquisition wall time in Unix seconds. |
 | `revision` | [Reply_Text](#reply_text) | Immutable bundle revision. |
 
-### Reply_StudyType
-
-Source-native registry value.
-
-Values: `INTERVENTIONAL`, `OBSERVATIONAL`, `EXPANDED_ACCESS`.
-
 ### Reply_Subject
 
 One of these forms:
 
-- `level` is `"categorical"`: no description. Fields: `category` ([Reply_Category](#reply_category)), `edit` ([Reply_Coding](#reply_coding) or null), `gene` ([Reply_GeneRef](#reply_generef)), `label` ([Reply_Text](#reply_text)), `partner` ([Reply_GeneRef](#reply_generef) or null), `region` ([Reply_Region](#reply_region) or null), `site` ([Reply_ProteinSite](#reply_proteinsite) or null).
-- `level` is `"allele"`: Exact allele identifier or reference-qualified notation. Fields: `hgvs` ([Reply_HgvsText](#reply_hgvstext) or null), `id` ([Reply_VariantId](#reply_variantid) or null).
-- `level` is `"protein"`: Protein-level assertion, without genomic conversion. Fields: `gene` ([Reply_GeneRef](#reply_generef)), `hgvs` ([Reply_HgvsText](#reply_hgvstext) or null), `label` ([Reply_Text](#reply_text) or null).
+- `level` is `"categorical"`: no description. Fields: `category` ([Reply_Category](#reply_category)), `edit` ([Reply_Coding](#reply_coding) or null, optional), `gene` ([Reply_GeneRef](#reply_generef)), `label` ([Reply_Text](#reply_text)), `partner` ([Reply_GeneRef](#reply_generef) or null, optional), `region` ([Reply_Region](#reply_region) or null, optional), `site` ([Reply_ProteinSite](#reply_proteinsite) or null, optional).
+- `level` is `"allele"`: Exact allele identifier or reference-qualified notation. Fields: `hgvs` ([Reply_HgvsText](#reply_hgvstext) or null, optional), `id` ([Reply_VariantId](#reply_variantid) or null, optional).
+- `level` is `"protein"`: Protein-level assertion, without genomic conversion. Fields: `gene` ([Reply_GeneRef](#reply_generef)), `hgvs` ([Reply_HgvsText](#reply_hgvstext) or null, optional), `label` ([Reply_Text](#reply_text) or null, optional).
 - `level` is `"haplotype"`: Native ClinVar haplotype and its complete source member identities. Fields: `accession` ([Reply_VcvId](#reply_vcvid)), `id` ([Reply_ClinVarVariationId](#reply_clinvarvariationid)), `kind` ([Reply_ClinvarHaplotypeKind](#reply_clinvarhaplotypekind)), `members` (list of [Reply_ClinvarHaplotypeMember](#reply_clinvarhaplotypemember)), `number_of_chromosomes` ([Reply_Text](#reply_text)), `version` ([Reply_Text](#reply_text)).
-- `level` is `"source"`: Native source variant with optional source-stated forms. Fields: `feature` ([Reply_Text](#reply_text)), `feature_record` ([Reply_Curie](#reply_curie) or null), `forms` (list of object or object), `record` ([Reply_Curie](#reply_curie)).
-- `level` is `"profile"`: Compound source profile, without inferred allele identity or phase. Fields: `expression` ([Reply_ProfileExpression](#reply_profileexpression) or null), `label` ([Reply_Text](#reply_text)), `members` (list of object or object or object), `record` ([Reply_Text](#reply_text)).
-- `level` is `"gene"`: no description. Fields: `ensembl_gene_id` (string or null), `hgnc_id` ([Reply_HgncId](#reply_hgncid) or null), `label` ([Reply_GeneSymbol](#reply_genesymbol)), `ncbi_gene_id` ([Reply_NcbiGeneId](#reply_ncbigeneid) or null).
-- `level` is `"region"`: no description. Fields: `interval` ([Reply_GenomicInterval](#reply_genomicinterval)), `label` ([Reply_Text](#reply_text)), `record` ([Reply_Text](#reply_text) or null).
+- `level` is `"source"`: Native source variant with optional source-stated forms. Fields: `feature` ([Reply_Text](#reply_text)), `feature_record` ([Reply_Curie](#reply_curie) or null, optional), `forms` (list of object or object, optional), `record` ([Reply_Curie](#reply_curie)).
+- `level` is `"profile"`: Compound source profile, without inferred allele identity or phase. Fields: `expression` ([Reply_ProfileExpression](#reply_profileexpression) or null, optional), `label` ([Reply_Text](#reply_text)), `members` (list of object or object or object, optional), `record` ([Reply_Text](#reply_text)).
+- `level` is `"gene"`: no description. Fields: `ensembl_gene_id` (string or null, optional), `hgnc_id` ([Reply_HgncId](#reply_hgncid) or null, optional), `label` ([Reply_GeneSymbol](#reply_genesymbol)), `ncbi_gene_id` ([Reply_NcbiGeneId](#reply_ncbigeneid) or null, optional).
+- `level` is `"region"`: no description. Fields: `interval` ([Reply_GenomicInterval](#reply_genomicinterval)), `label` ([Reply_Text](#reply_text)), `record` ([Reply_Text](#reply_text) or null, optional).
 
 ### Reply_SubjectQualification
 
@@ -5066,11 +5089,15 @@ Retrieve exact trial cards in input order; request bounded intact source section
 | `state` | [Reply_Text](#reply_text) | Registry state label, ignoring ASCII case. Optional. |
 | `status` | [Reply_TrialSiteStatus](#reply_trialsitestatus) | Site status, such as RECRUITING. Optional. |
 
-### Reply_TrialPhase
+### Reply_TrialIdentifier
 
-Source-native registry value.
+A publisher-provided trial cross-reference with its native identifier type.
 
-Values: `EARLY_PHASE1`, `PHASE1`, `PHASE2`, `PHASE3`, `PHASE4`, `NA`.
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | [Reply_Text](#reply_text) | Native identifier value, with its original scalar type and precision. |
+| `id_type` | [Reply_Text](#reply_text) or null | Type reported by the publisher, when provided. Optional. |
+| `namespace` | [Reply_IdentifierNamespace](#reply_identifiernamespace) | Native authority spelling; the literal unknown carries an unstated authority. |
 
 ### Reply_TrialPhaseFilter
 
@@ -5128,7 +5155,7 @@ Search ClinicalTrials.gov or keyed NCI with native counts. NCI --facility matche
 | `sponsor_role` | [Reply_SponsorRole](#reply_sponsorrole) | Sponsor role.<br />ClinicalTrials.gov only: lead (default) or any, which adds collaborators; needs --sponsor. Optional. |
 | `sponsor_type` | [Reply_SponsorType](#reply_sponsortype) | Funding class.<br />ClinicalTrials.gov only: registry sponsor funding category; use --sponsor for a sponsor name. Optional. |
 | `status` | [Reply_TrialStatusFilter](#reply_trialstatusfilter) | Native status.<br />Exact source status. NCI: Active, Administratively Complete, Approved, Closed to Accrual, Closed to Accrual and Intervention, Complete, INACTIVE, Enrolling by Invitation, Temporarily Closed to Accrual, Temporarily Closed to Accrual and Intervention, Withdrawn. ClinicalTrials.gov uses registry labels. Optional. |
-| `study_type` | [Reply_StudyType](#reply_studytype) | Study type.<br />ClinicalTrials.gov only: exact registry study type. Optional. |
+| `study_type` | [Reply_CtgovStudyType](#reply_ctgovstudytype) | Study type.<br />ClinicalTrials.gov only: exact registry study type. Optional. |
 | `updated_since` | [Reply_PartialDate](#reply_partialdate) | First date.<br />ClinicalTrials.gov only: first included registry update date. Optional. |
 | `updated_until` | [Reply_PartialDate](#reply_partialdate) | Last date.<br />ClinicalTrials.gov only: last included registry update date. Optional. |
 | `variant` | [Reply_Text](#reply_text) | Variant text.<br />ClinicalTrials.gov only: general text or criteria, with other spellings, and the codon with --gene; no eligibility judgment. Optional. |
@@ -5171,12 +5198,6 @@ Values: `NOT_YET_RECRUITING`, `RECRUITING`, `ENROLLING_BY_INVITATION`, `ACTIVE_N
 Independent trial providers; results are never folded or used as fallbacks.
 
 Values: `ctgov`, `nci`.
-
-### Reply_TrialStatus
-
-Publisher Status enum for OverallStatus from &lt;https://clinicaltrials.gov/api/v2/studies/enums&gt;.
-
-Values: `ACTIVE_NOT_RECRUITING`, `COMPLETED`, `ENROLLING_BY_INVITATION`, `NOT_YET_RECRUITING`, `RECRUITING`, `SUSPENDED`, `TERMINATED`, `WITHDRAWN`, `AVAILABLE`, `NO_LONGER_AVAILABLE`, `TEMPORARILY_NOT_AVAILABLE`, `APPROVED_FOR_MARKETING`, `WITHHELD`, `UNKNOWN`.
 
 ### Reply_TrialStatusFilter
 
@@ -5511,12 +5532,12 @@ Checked source subject reference; at least one source identity or label is requi
 
 One of these forms:
 
-- `level` is `"categorical"`: no description. Fields: `category` ([Reply_Category](#reply_category)), `edit` ([Reply_Coding](#reply_coding) or null), `gene` ([Reply_GeneRef](#reply_generef)), `label` ([Reply_Text](#reply_text)), `partner` ([Reply_GeneRef](#reply_generef) or null), `region` ([Reply_Region](#reply_region) or null), `site` ([Reply_ProteinSite](#reply_proteinsite) or null).
-- `level` is `"allele"`: Exact allele identifier or reference-qualified notation. Fields: `hgvs` ([Reply_HgvsText](#reply_hgvstext) or null), `id` ([Reply_VariantId](#reply_variantid) or null).
-- `level` is `"protein"`: Protein-level assertion, without genomic conversion. Fields: `gene` ([Reply_GeneRef](#reply_generef)), `hgvs` ([Reply_HgvsText](#reply_hgvstext) or null), `label` ([Reply_Text](#reply_text) or null).
+- `level` is `"categorical"`: no description. Fields: `category` ([Reply_Category](#reply_category)), `edit` ([Reply_Coding](#reply_coding) or null, optional), `gene` ([Reply_GeneRef](#reply_generef)), `label` ([Reply_Text](#reply_text)), `partner` ([Reply_GeneRef](#reply_generef) or null, optional), `region` ([Reply_Region](#reply_region) or null, optional), `site` ([Reply_ProteinSite](#reply_proteinsite) or null, optional).
+- `level` is `"allele"`: Exact allele identifier or reference-qualified notation. Fields: `hgvs` ([Reply_HgvsText](#reply_hgvstext) or null, optional), `id` ([Reply_VariantId](#reply_variantid) or null, optional).
+- `level` is `"protein"`: Protein-level assertion, without genomic conversion. Fields: `gene` ([Reply_GeneRef](#reply_generef)), `hgvs` ([Reply_HgvsText](#reply_hgvstext) or null, optional), `label` ([Reply_Text](#reply_text) or null, optional).
 - `level` is `"haplotype"`: Native ClinVar haplotype and its complete source member identities. Fields: `accession` ([Reply_VcvId](#reply_vcvid)), `id` ([Reply_ClinVarVariationId](#reply_clinvarvariationid)), `kind` ([Reply_ClinvarHaplotypeKind](#reply_clinvarhaplotypekind)), `members` (list of [Reply_ClinvarHaplotypeMember](#reply_clinvarhaplotypemember)), `number_of_chromosomes` ([Reply_Text](#reply_text)), `version` ([Reply_Text](#reply_text)).
-- `level` is `"source"`: Native source variant with optional source-stated forms. Fields: `feature` ([Reply_Text](#reply_text)), `feature_record` ([Reply_Curie](#reply_curie) or null), `forms` (list of object or object), `record` ([Reply_Curie](#reply_curie)).
-- `level` is `"profile"`: Compound source profile, without inferred allele identity or phase. Fields: `expression` ([Reply_ProfileExpression](#reply_profileexpression) or null), `label` ([Reply_Text](#reply_text)), `members` (list of object or object or object), `record` ([Reply_Text](#reply_text)).
+- `level` is `"source"`: Native source variant with optional source-stated forms. Fields: `feature` ([Reply_Text](#reply_text)), `feature_record` ([Reply_Curie](#reply_curie) or null, optional), `forms` (list of object or object, optional), `record` ([Reply_Curie](#reply_curie)).
+- `level` is `"profile"`: Compound source profile, without inferred allele identity or phase. Fields: `expression` ([Reply_ProfileExpression](#reply_profileexpression) or null, optional), `label` ([Reply_Text](#reply_text)), `members` (list of object or object or object, optional), `record` ([Reply_Text](#reply_text)).
 
 ### Reply_VariantRegion
 

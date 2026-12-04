@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get variant
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get genetic variants. Sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator.
@@ -19,7 +19,7 @@ Paging: --limit and --offset page the named section, else the candidates; --cand
 ## Usage
 
 ```text
-biomcp get variant [OPTIONS] <input> [section...]
+biomcp get variant [OPTIONS] <input> [section]...
 ```
 
 ## Arguments

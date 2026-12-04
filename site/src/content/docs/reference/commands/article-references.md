@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article references
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 List research papers referenced by an article. Sources: icite, pubmed, semantic-scholar.
@@ -26,7 +26,7 @@ biomcp article references [OPTIONS] <pmid>
 | Argument | Type | Required | Limits | Choices | Description |
 | --- | --- | --- | --- | --- | --- |
 | `--limit` | integer | no | min 1, max 50 |  | Maximum papers on one page. Value form: integer; example: --limit 1. |
-| `--offset` | integer | no | min 0 |  | Number of pool items to skip. Value form: integer; example: --offset 112. |
+| `--offset` | integer | no | min 0 |  | Number of [pool](/concepts/glossary/#pool) items to skip. Value form: integer; example: --offset 112. |
 | `--pool` | string | no |  |  | Fixed snapshot from an earlier page. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--source` | string | no |  | `icite`, `semantic-scholar` | Graph source; iCite remains the default.<br />iCite lists the most-cited papers first by each row's `cited_by`; Semantic Scholar keeps its own order. Value form: string; example: --source semantic-scholar. |
 | `pmid` (position 1) | string | yes |  |  | PMID, PMC or DOI; iCite accepts only a PMID.<br />Form: PMID; not --pmid. |

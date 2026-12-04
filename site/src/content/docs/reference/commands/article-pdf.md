@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article pdf
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Save a research article PDF. Sources: semantic-scholar.
@@ -16,7 +16,7 @@ Options apply to every listed source unless noted.
 ## Usage
 
 ```text
-biomcp article pdf [OPTIONS] <input>
+biomcp article pdf [OPTIONS] --save <save> <input>
 ```
 
 ## Arguments

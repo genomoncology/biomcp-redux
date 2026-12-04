@@ -7,22 +7,22 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.protein-domains/9
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp protein domains`](/reference/commands/protein-domains/) and [`biomcp protein`](/reference/commands/protein/) reply with `schema` set to `biomcp.protein-domains/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp protein domains`](/reference/commands/protein-domains/) replies with `schema` set to `biomcp.protein-domains/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.protein-domains/9` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_ProteinDomains](/reference/schemas/types/#reply_proteindomains), a shared type. `query` holds [Reply_ProteinDomainsQuery](#reply_proteindomainsquery). `query` repeats the request as BioMCP read it.
 
 ### Reply_ProteinDomainsQuery
 
-Page five native InterPro matches with original types and fragments. No structure or clinical meaning is inferred; no bioinformatics tool runs.
+Page five [native](/concepts/glossary/#native) InterPro matches with original types and fragments. No structure or clinical meaning is inferred; no bioinformatics tool runs.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

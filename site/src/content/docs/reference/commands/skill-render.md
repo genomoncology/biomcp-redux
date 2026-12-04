@@ -6,7 +6,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: skill render
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Print the canonical agent guide.
@@ -14,7 +14,7 @@ Print the canonical agent guide.
 ## Usage
 
 ```text
-biomcp skill render
+biomcp skill render [OPTIONS]
 ```
 
 ## Examples

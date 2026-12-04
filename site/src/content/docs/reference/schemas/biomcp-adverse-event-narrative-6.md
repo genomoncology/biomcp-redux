@@ -1,22 +1,22 @@
 ---
-title: Reply of biomcp get adverse-event (biomcp.adverse-event-narrative/5)
+title: Reply of biomcp get adverse-event (biomcp.adverse-event-narrative/6)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp get adverse-event:
-  the fields of schema biomcp.adverse-event-narrative/5."
-goal: "Parse the biomcp.adverse-event-narrative/5 reply: see what each field means."
+  the fields of schema biomcp.adverse-event-narrative/6."
+goal: "Parse the biomcp.adverse-event-narrative/6 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.adverse-event-narrative/5
+  label: biomcp.adverse-event-narrative/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get adverse-event`](/reference/commands/get-adverse-event/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.adverse-event-narrative/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get adverse-event`](/reference/commands/get-adverse-event/) replies with `schema` set to `biomcp.adverse-event-narrative/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.adverse-event-narrative/5` prints the full JSON Schema.
+`biomcp schema biomcp.adverse-event-narrative/6` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_AdverseEventNarrative](#reply_adverseeventnarrative). `query` holds [Reply_AdverseEventGet](/reference/schemas/types/#reply_adverseeventget), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -28,7 +28,7 @@ A bounded report section; all rows belong to the exact header and snapshot.
 | --- | --- | --- |
 | `components` | list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel) | Applicable component terms. Optional. |
 | `header` | [Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader) | Exact source report identity and version. |
-| `narrative` | [Reply_AdverseEventRecords_AdverseEventNarrativeItem](#reply_adverseeventrecords_adverseeventnarrativeitem) | One page of complete native rows. |
+| `narrative` | [Reply_AdverseEventRecords_AdverseEventNarrativeItem](#reply_adverseeventrecords_adverseeventnarrativeitem) | One page of complete [native](/concepts/glossary/#native) rows. |
 | `snapshot` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Opaque retained source snapshot. Optional. |
 
 ### Other types in this reply
@@ -45,8 +45,8 @@ Whole unchanged narrative row; oversized rows require a too-large Problem.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `index` | integer (uint32) | Absolute native narrative index. |
-| `mdr_text_key` | string or null | Native mdr_text_key string; present empty values remain present. Optional. |
-| `patient_sequence_number` | string or null | Native patient_sequence_number string; present empty values remain present. Optional. |
+| `narrative_id` | string or null | Native narrative_id string; present empty values remain present. Optional. |
+| `patient_sequence` | string or null | Native patient_sequence string; present empty values remain present. Optional. |
 | `text` | string or null | Unchanged complete source text; never silently truncated. Optional. |
 | `type` | string or null | Native narrative text type code. Optional. |
 

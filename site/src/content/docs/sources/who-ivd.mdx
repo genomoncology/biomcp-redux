@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: who-ivd
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -40,6 +40,16 @@ Pick this source with `--source who-ivd` on these commands:
 ## Limits
 
 BioMCP reads a local copy, current as of your last `biomcp sync who-ivd`. The list covers WHO prequalified products only.
+
+## Cautions
+
+### Cards
+
+Each row retains its whole name, code, assay format, manufacturer, marker, regulatory-version text and prequalification year. Reads use the stored export: a live first read fetches a missing copy under `auto_sync_max_bytes`, reads never refresh a stored copy, and offline and replay never fetch. WHO cards have no section command. WHO terms reserve commercial and substantial reproduction rights; `--disable-sources noncommercial` disables stored cards, searches and synchronization.
+
+### Search
+
+Both selectors match literal whole words in their [native](/concepts/glossary/#native) columns, ignore case and combine on the same source row. Search returns five product headers by default and groups repeated code rows by exact WHO Product ID. Reads use the stored export: a live first read fetches a missing copy under `auto_sync_max_bytes`, reads never refresh a stored copy, and offline and replay never fetch. A WHO listing does not establish FDA authorization or clinical suitability.
 
 ## Turn it off
 

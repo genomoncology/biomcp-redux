@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.organization-page/5
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search organization`](/reference/commands/search-organization/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.organization-page/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search organization`](/reference/commands/search-organization/) replies with `schema` set to `biomcp.organization-page/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.organization-page/5` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_OrganizationPage](#reply_organizationpage). `query` holds [Reply_OrganizationSearch](#reply_organizationsearch). `query` repeats the request as BioMCP read it.
 
@@ -34,7 +34,7 @@ Find NCI organizations. Names are not unique; trial counts cover every status, i
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `city` | [Reply_Text](/reference/schemas/types/#reply_text) | Native organization city. Optional. |
+| `city` | [Reply_Text](/reference/schemas/types/#reply_text) | [Native](/concepts/glossary/#native) organization city. Optional. |
 | `country` | [Reply_Text](/reference/schemas/types/#reply_text) | Native organization country. Optional. |
 | `distance` | [Reply_Text](/reference/schemas/types/#reply_text) | Positive radius with explicit mi or km units. Optional. |
 | `family` | [Reply_Text](/reference/schemas/types/#reply_text) | Native organization family. Optional. |

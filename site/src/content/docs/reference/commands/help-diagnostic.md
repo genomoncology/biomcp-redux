@@ -1,18 +1,21 @@
 ---
 title: biomcp help diagnostic
-description: The BioMCP 1.0.0 command biomcp help diagnostic
+description: "The BioMCP 1.0.0 command biomcp help diagnostic: Show the help for
+  biomcp search diagnostic and biomcp get diagnostic."
 goal: Look up the arguments, sections and examples of biomcp help diagnostic.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help diagnostic
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show the help for biomcp search diagnostic and biomcp get diagnostic.
 
 ## Usage
 
 ```text
-biomcp help diagnostic [section]
+biomcp help diagnostic [OPTIONS] [section]
 ```
 
 ## Arguments

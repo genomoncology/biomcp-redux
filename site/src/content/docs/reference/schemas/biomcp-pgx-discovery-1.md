@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.pgx-discovery/1
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search pgx`](/reference/commands/search-pgx/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.pgx-discovery/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search pgx`](/reference/commands/search-pgx/) replies with `schema` set to `biomcp.pgx-discovery/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.pgx-discovery/1` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_PgxDiscovery](#reply_pgxdiscovery). `query` holds [Reply_PgxSearch](#reply_pgxsearch). `query` repeats the request as BioMCP read it.
 
@@ -26,7 +26,7 @@ Drug or variant evidence from the selected source.
 
 One of these forms:
 
-- `representation` is `"pairs"`: CPIC pair rows, with native totals. Fields: `header` ([Reply_PgxSearchHeader](#reply_pgxsearchheader)), `items` (list of [Reply_PgxPair](/reference/schemas/types/#reply_pgxpair)), `page` ([Reply_PgxPageInfo](/reference/schemas/types/#reply_pgxpageinfo)).
+- `representation` is `"pairs"`: CPIC pair rows, with [native](/concepts/glossary/#native) totals. Fields: `header` ([Reply_PgxSearchHeader](#reply_pgxsearchheader)), `items` (list of [Reply_PgxPair](/reference/schemas/types/#reply_pgxpair)), `page` ([Reply_PgxPageInfo](/reference/schemas/types/#reply_pgxpageinfo)).
 - `representation` is `"clinical"`: ClinPGx clinical annotation rows, with observed totals. Fields: `header` ([Reply_PgxSearchHeader](#reply_pgxsearchheader)), `items` (list of [Reply_PgxAnnotationHeader](/reference/schemas/types/#reply_pgxannotationheader)), `page` ([Reply_PgxPageInfo](/reference/schemas/types/#reply_pgxpageinfo)).
 
 ### Reply_PgxSearch

@@ -9,7 +9,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: article citation-evidence
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get research article citation evidence. Sources: pmc-oa, pubmed, semantic-scholar.
@@ -29,7 +29,7 @@ biomcp article citation-evidence [OPTIONS] <citing> <cited>
 | `--fulltext` | boolean | no |  |  | Include the citing paper's own explicit reference paragraphs. Value form: boolean; example: --fulltext. |
 | `--offset` | integer | no | min 0 |  | Context fragment position returned by the advancing step. Value form: integer; example: --offset 0. |
 | `--paragraph-offset` | integer | no | min 0 |  | Full-text fragment position returned by the advancing step. Value form: integer; example: --paragraph-offset 0. |
-| `--pool` | string | no |  |  | Stored checked source scan and original hit positions. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Stored checked source scan and original hit positions. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `citing` (position 1) | string | yes |  |  | Citing PMID, PMC identity or DOI.<br />Form: CITING CITED; not --citing. |
 | `cited` (position 2) | string | yes |  |  | Cited PMID, PMC identity or DOI.<br />Form: CITING CITED; not --cited. |
 

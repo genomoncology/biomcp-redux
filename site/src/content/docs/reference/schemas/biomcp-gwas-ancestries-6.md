@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.gwas-ancestries/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get gwas`](/reference/commands/get-gwas/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.gwas-ancestries/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get gwas`](/reference/commands/get-gwas/) replies with `schema` set to `biomcp.gwas-ancestries/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.gwas-ancestries/6` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_GwasAncestries](#reply_gwasancestries). `query` holds [Reply_GwasGet](/reference/schemas/types/#reply_gwasget), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -44,7 +44,7 @@ One independent source ancestry row; counts are never summed.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `ancestry_groups` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Original ancestry group labels. Optional. |
-| `country_of_origin` | list of [Reply_GwasCountry](#reply_gwascountry) | Native origin metadata. Optional. |
+| `country_of_origin` | list of [Reply_GwasCountry](#reply_gwascountry) | [Native](/concepts/glossary/#native) origin metadata. Optional. |
 | `country_of_recruitment` | list of [Reply_GwasCountry](#reply_gwascountry) | Native recruitment metadata. Optional. |
 | `number_of_individuals` | integer or null | Source row count; no unique-person denominator is inferred. Optional. |
 | `source_url` | [Reply_Text](/reference/schemas/types/#reply_text) | Native row self link, checked against its owning study by the adapter. |

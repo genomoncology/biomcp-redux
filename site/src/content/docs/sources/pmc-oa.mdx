@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: pmc-oa
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -41,6 +41,12 @@ These commands can read PMC Open Access through their own options or sections. T
 ## Limits
 
 Only the PMC Open Access subset is read. Each article keeps its own license.
+
+## Cautions
+
+### Article text
+
+Use `biomcp article text PMID` or `biomcp get article PMID text` to read the first part of an open PMC article. For an outline, run `biomcp get article PMID fulltext`. For a numbered part, run `biomcp article text PMID --part N`.
 
 ## Turn it off
 

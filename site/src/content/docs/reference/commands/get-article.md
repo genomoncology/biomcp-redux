@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get article
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get research article details. Sources: europepmc, icite, pmc-oa, pubmed, pubtator, semantic-scholar.
@@ -18,7 +18,7 @@ Options apply to every listed source unless noted.
 ## Usage
 
 ```text
-biomcp get article [OPTIONS] <input...> [SECTION...]
+biomcp get article [OPTIONS] <input>...
 ```
 
 ## Arguments

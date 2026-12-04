@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.variant-population/14
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp variant population`](/reference/commands/variant-population/) and [`biomcp variant`](/reference/commands/variant/) reply with `schema` set to `biomcp.variant-population/14`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp variant population`](/reference/commands/variant-population/) replies with `schema` set to `biomcp.variant-population/14`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.variant-population/14` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_VariantPopulationResult](#reply_variantpopulationresult). `query` holds [Reply_VariantPopulationQueryEcho](#reply_variantpopulationqueryecho). `query` repeats the request as BioMCP read it.
 
@@ -27,7 +27,7 @@ Population summary and one explicitly requested ancestry-detail page.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `candidates` | list of [Reply_VariantHeader](/reference/schemas/types/#reply_variantheader) | Source allele candidates when this input does not identify one joinable allele. Optional. |
-| `groups` | list of [Reply_GnomadCounts](/reference/schemas/types/#reply_gnomadcounts) | Selected native groups, qualified by sequencing subset. Optional. |
+| `groups` | list of [Reply_GnomadCounts](/reference/schemas/types/#reply_gnomadcounts) | Selected [native](/concepts/glossary/#native) groups, qualified by sequencing subset. Optional. |
 | `population` | [Reply_Section_VariantPopulation](/reference/schemas/types/#reply_section_variantpopulation) | Source population state; missing datasets stay absent within its summary. |
 
 ### Reply_VariantPopulationQueryEcho

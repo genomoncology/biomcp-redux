@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.biomarker-result/5
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get biomarker`](/reference/commands/get-biomarker/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.biomarker-result/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get biomarker`](/reference/commands/get-biomarker/) replies with `schema` set to `biomcp.biomarker-result/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.biomarker-result/5` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_BiomarkerResult](#reply_biomarkerresult). `query` holds [Reply_BiomarkerGet](#reply_biomarkerget). `query` repeats the request as BioMCP read it.
 
@@ -26,7 +26,7 @@ Exact code result; multiple rows are candidates, never a selected card.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `candidates` | list of [Reply_BiomarkerCard](#reply_biomarkercard) | Every native candidate when several rows matched the code. Optional. |
+| `candidates` | list of [Reply_BiomarkerCard](#reply_biomarkercard) | Every [native](/concepts/glossary/#native) candidate when several rows matched the code. Optional. |
 | `card` | [Reply_BiomarkerCard](#reply_biomarkercard) or null | The sole native row when exactly one row matched. Optional. |
 
 ### Reply_BiomarkerGet

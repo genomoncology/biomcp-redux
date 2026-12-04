@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.variant-normalization/9
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp variant normalize`](/reference/commands/variant-normalize/) and [`biomcp variant`](/reference/commands/variant/) reply with `schema` set to `biomcp.variant-normalization/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp variant normalize`](/reference/commands/variant-normalize/) replies with `schema` set to `biomcp.variant-normalization/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.variant-normalization/9` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_VariantNormalization](#reply_variantnormalization). `query` holds [Reply_VariantNormalize](#reply_variantnormalize). `query` repeats the request as BioMCP read it.
 
@@ -53,7 +53,7 @@ A provider field name and its unchanged text.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `field` | [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) | Native field path or assembly label. |
+| `field` | [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) | [Native](/concepts/glossary/#native) field path or assembly label. |
 | `value` | [Reply_SourceText](/reference/schemas/types/#reply_sourcetext) | Unchanged source text. |
 
 ### Reply_NormalizationMessage

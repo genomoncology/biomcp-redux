@@ -1,18 +1,21 @@
 ---
 title: biomcp help recommendations
-description: The BioMCP 1.0.0 command biomcp help recommendations
+description: "The BioMCP 1.0.0 command biomcp help recommendations: Show the
+  help for biomcp article recommendations."
 goal: Look up the arguments, sections and examples of biomcp help recommendations.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help recommendations
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show the help for biomcp article recommendations.
 
 ## Usage
 
 ```text
-biomcp help recommendations
+biomcp help recommendations [OPTIONS]
 ```
 
 ## Reply

@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: clinvar
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -46,6 +46,22 @@ These commands can read ClinVar through their own options or sections. They do n
 ## Limits
 
 Each assertion keeps its submitter's classification. Conflicting classifications stay as ClinVar reports them.
+
+## Cautions
+
+### Record kinds
+
+ClinVar pages list the variant record (VCV), then its per-condition records (RCV), then each submitter's record (SCV); `--kind scv` on `variant assertions`, or `--clinvar-kind scv` on the ClinVar section, keeps one kind and counts only it. Select a [native](/concepts/glossary/#native) assertion ID and version to inspect its source details. Source-local absence does not establish allele absence. Selected historical records include an exact version link and compact native assessments. A conflict flag preserves disagreements between source outcome labels and identifiers; the original nested evidence remains behind the source link.
+
+### Gene counts
+
+`get gene BRCA1 clinvar` counts ClinVar variation records (VCV) that list the gene's NCBI Gene ID, each record once whatever its assemblies. Records that also list other genes count too: most BRCA1 records that list a second gene name a small variant that ClinVar also places in an overlapping regulatory element, not a large deletion.
+
+Classification buckets follow the terms in each record's aggregate germline label, which ClinVar joins with `/` and `;`: "Pathogenic; risk factor" counts as pathogenic, "Conflicting classifications of pathogenicity; risk factor" as conflicting, and a label with no classification term, such as "risk factor", "Pathogenic, low penetrance" or a bare "VUS-high", as other. The buckets do not overlap except for the rare label that lists terms from two of them; somatic clinical impact and oncogenicity are not counted.
+
+`pathogenic_or_likely_grch38` keeps the pathogenic or likely pathogenic records that have a GRCh38 position, which is what a GRCh38 row count of ClinVar's `variant_summary.txt.gz` gives; the rest are mostly exon-level deletions and duplications placed only on GRCh37.
+
+The counts come from E-utilities searches with `retmax=0`. ClinVar's review status search also matches somatic review statuses, so the pathogenic or likely pathogenic review buckets come from Variation ID lists, and the few records listed under more than one status are summarized to read their germline review status. `build` and `build_updated` name the ClinVar release that answered. Counts can differ by a few from a summary file of another release.
 
 ## Turn it off
 

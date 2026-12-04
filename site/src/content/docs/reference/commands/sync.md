@@ -7,10 +7,10 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: sync
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Synchronize a local source [bundle](/local-data/). Set sync_timeout_seconds in config.json to change its time limit (default 120).
+Synchronize a local source [bundle](/concepts/glossary/#bundle). Set sync_timeout_seconds in config.json to change its time limit (default 120).
 Listed choices accept any letter case; replies use their listed spelling.
 Options are local to the command and independent of source selection.
 

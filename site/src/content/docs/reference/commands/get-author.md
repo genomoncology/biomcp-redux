@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get author
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get research author details. Sources: orcid, semantic-scholar.
@@ -15,7 +15,7 @@ Get research author details. Sources: orcid, semantic-scholar.
 ## Usage
 
 ```text
-biomcp get author <ids...>
+biomcp get author [OPTIONS] <ids>...
 ```
 
 ## Arguments

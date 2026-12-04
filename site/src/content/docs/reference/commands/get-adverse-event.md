@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get adverse-event
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get a drug, device or vaccine adverse event report. Sources: faers, maude.
@@ -64,7 +64,7 @@ biomcp help get adverse-event
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.adverse-event-devices/5`](/reference/schemas/biomcp-adverse-event-devices-5/), [`biomcp.adverse-event-drugs/5`](/reference/schemas/biomcp-adverse-event-drugs-5/), [`biomcp.adverse-event-faers-card/6`](/reference/schemas/biomcp-adverse-event-faers-card-6/), [`biomcp.adverse-event-identifiers/5`](/reference/schemas/biomcp-adverse-event-identifiers-5/), [`biomcp.adverse-event-maude-card/5`](/reference/schemas/biomcp-adverse-event-maude-card-5/), [`biomcp.adverse-event-narrative/5`](/reference/schemas/biomcp-adverse-event-narrative-5/), [`biomcp.adverse-event-reactions/7`](/reference/schemas/biomcp-adverse-event-reactions-7/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.adverse-event-devices/6`](/reference/schemas/biomcp-adverse-event-devices-6/), [`biomcp.adverse-event-drugs/6`](/reference/schemas/biomcp-adverse-event-drugs-6/), [`biomcp.adverse-event-faers-card/7`](/reference/schemas/biomcp-adverse-event-faers-card-7/), [`biomcp.adverse-event-identifiers/5`](/reference/schemas/biomcp-adverse-event-identifiers-5/), [`biomcp.adverse-event-maude-card/6`](/reference/schemas/biomcp-adverse-event-maude-card-6/), [`biomcp.adverse-event-narrative/6`](/reference/schemas/biomcp-adverse-event-narrative-6/), [`biomcp.adverse-event-reactions/7`](/reference/schemas/biomcp-adverse-event-reactions-7/), whose page lists its fields.
 
 ## Next
 

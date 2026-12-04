@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.drug-fda-page/8
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search drug`](/reference/commands/search-drug/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.drug-fda-page/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search drug`](/reference/commands/search-drug/) replies with `schema` set to `biomcp.drug-fda-page/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.drug-fda-page/8` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_DrugFdaPage](#reply_drugfdapage). `query` holds [Reply_DrugSearch](/reference/schemas/types/#reply_drugsearch), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -26,7 +26,7 @@ A source-owned application page preserving complete product context and source o
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `items` | list of [Reply_DrugFdaCandidate](#reply_drugfdacandidate) | Native applications and products; a phrase match never establishes equivalence. Optional. |
+| `items` | list of [Reply_DrugFdaCandidate](#reply_drugfdacandidate) | [Native](/concepts/glossary/#native) applications and products; a phrase match never establishes equivalence. Optional. |
 | `source_updated` | [Reply_SourceUpdated](/reference/schemas/types/#reply_sourceupdated) or null | Native dataset last_updated date, independent of event dates and retrieval. Optional. |
 | `total` | integer (uint64) | Native application total, independent of product count. |
 

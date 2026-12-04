@@ -1,21 +1,23 @@
 ---
 title: biomcp help search variant
-description: "The BioMCP 1.0.0 command biomcp help search variant: Read source
-  variant assertions, populations and recurrence."
+description: "The BioMCP 1.0.0 command biomcp help search variant: Show the help
+  for biomcp search variant."
 goal: Look up the arguments, sections and examples of biomcp help search variant.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help search variant
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Read source variant assertions, populations and recurrence.
+Show the help for biomcp search variant.
+
+The [`biomcp search variant`](/reference/commands/search-variant/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help search variant
+biomcp help search variant [OPTIONS]
 ```
 
 ## Reply

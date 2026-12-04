@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: cell-line assay-count
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get a cell line's ChEMBL assay count. Sources: chembl.
@@ -15,7 +15,7 @@ Get a cell line's ChEMBL assay count. Sources: chembl.
 ## Usage
 
 ```text
-biomcp cell-line assay-count <id>
+biomcp cell-line assay-count [OPTIONS] <id>
 ```
 
 ## Arguments

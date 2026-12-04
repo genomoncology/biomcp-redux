@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search author
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Search research paper authors. Sources: pubmed, semantic-scholar.
@@ -27,7 +27,7 @@ biomcp search author [OPTIONS] <query>
 | --- | --- | --- | --- | --- | --- |
 | `--limit` | integer | no | min 1, max 25 |  | Bounded source page size. Value form: integer; example: --limit 5. |
 | `--offset` | integer | no | min 0 |  | Source offset. Value form: integer; example: --offset 0. |
-| `--pool` | string | no |  |  | Retained page identity. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Retained page identity. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--source` | string | no |  | `semantic-scholar`, `pubmed`, `auto` | Source; auto uses PubMed if Semantic Scholar is off.<br />PubMed accepts names or topics and returns unresolved names on papers. Value form: string; example: --source semanticscholar. |
 | `query` (position 1) | string | yes |  |  | Exact query from the positional argument.<br />Form: search author QUERY; not --query. |
 

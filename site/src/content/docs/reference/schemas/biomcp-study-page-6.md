@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.study-page/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search study`](/reference/commands/search-study/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.study-page/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search study`](/reference/commands/search-study/) replies with `schema` set to `biomcp.study-page/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.study-page/6` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_StudyPage](#reply_studypage). `query` holds [Reply_StudySearch](#reply_studysearch). `query` repeats the request as BioMCP read it.
 
@@ -32,7 +32,7 @@ Source-ordered checked study headers from one retained catalog.
 
 ### Reply_StudySearch
 
-Literal stored metadata search; text is never parsed as a query language. No frequency, denominator, survival or comparison is calculated. Source counts keep their native names.
+Literal stored metadata search; text is never parsed as a query language. No frequency, denominator, survival or comparison is calculated. Source counts keep their [native](/concepts/glossary/#native) names.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

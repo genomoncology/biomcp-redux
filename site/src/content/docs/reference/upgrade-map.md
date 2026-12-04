@@ -5,7 +5,7 @@ description: "Every BioMCP 0.9 command and what BioMCP 1.0.0 does with it:
 goal: Find what happened to one 0.9 command or option in BioMCP 1.0.
 reader: A BioMCP 0.9 user moving scripts or agents to 1.0
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 This map lists 110 BioMCP 0.9 commands and their outcome in 1.0.0: 69 ported or renamed, 37 dropped, 4 deferred. [Upgrading from 0.9](/upgrade-from-0-9/) explains the main changes.
@@ -73,7 +73,7 @@ Add `biomcp` before the commands in the table. Dropped commands have no equivale
 | `search disease` | `search disease TEXT` or `search disease --source hpo --phenotype HP:ID` | Ported or renamed | `--query`, `--inheritance`, `--onset`, `--no-fallback` | — |
 | `get disease` | `get disease ID [SECTION]` | Ported or renamed | `--name` | — |
 | `disease drugs` | Unavailable | Dropped | `--limit`, `--offset` | — |
-| `search drug` | `search drug TEXT --source SOURCE` | Ported or renamed | `--mechanism`, `--interactions`, `--product-type` | `--target`, `--indication`, `--type`, `--atc`, `--pharm-class` |
+| `search drug` | `search drug TEXT --source SOURCE` | Ported or renamed | `--mechanism`, `--interactions`, `--product-type` | `--target`, `--type`, `--atc`, `--pharm-class` |
 | `get drug` | `get drug ID [SECTION] --source SOURCE` | Ported or renamed | — | — |
 | `drug interactions` | `get drug ID interactions --source ddinter` | Ported or renamed | — | — |
 | `drug cell-lines` | Unavailable | Dropped | `--cell-line`, `--dataset`, `--limit`, `--offset` | — |

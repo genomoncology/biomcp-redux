@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: saved changed
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Re-read each saved search from its source, at most once an hour, and report the IDs it gained, lost or changed since its last check.
@@ -16,7 +16,7 @@ Re-read each saved search from its source, at most once an hour, and report the 
 ## Usage
 
 ```text
-biomcp saved changed [OPTIONS]
+biomcp saved changed [NAME]
 ```
 
 ## Arguments
@@ -26,6 +26,11 @@ biomcp saved changed [OPTIONS]
 | `NAME` | string | no |  |  | Saved search name; without it, every saved search. |
 
 ## Examples
+
+```sh
+biomcp search trial --condition 'uveal melanoma' --phase 3 \
+  --save-as uveal-phase3
+```
 
 ```sh
 biomcp saved changed uveal-phase3

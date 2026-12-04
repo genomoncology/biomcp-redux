@@ -1,18 +1,21 @@
 ---
 title: biomcp help config
-description: The BioMCP 1.0.0 command biomcp help config
+description: "The BioMCP 1.0.0 command biomcp help config: Show how to turn
+  sources and source groups off in config.json or with --disable-sources."
 goal: Look up the arguments, sections and examples of biomcp help config.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help config
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show how to turn sources and source groups off in config.json or with --disable-sources.
 
 ## Usage
 
 ```text
-biomcp help config
+biomcp help config [OPTIONS]
 ```
 
 ## Reply

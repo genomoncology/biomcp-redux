@@ -1,21 +1,21 @@
 ---
 title: biomcp help sync orphadata
-description: "The BioMCP 1.0.0 command biomcp help sync orphadata: Describe how
-  to synchronize the orphadata bundle."
+description: "The BioMCP 1.0.0 command biomcp help sync orphadata: Show the help
+  for biomcp sync orphadata."
 goal: Look up the arguments, sections and examples of biomcp help sync orphadata.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help sync orphadata
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Describe how to synchronize the orphadata [bundle](/local-data/).
+Show the help for biomcp sync orphadata.
 
 ## Usage
 
 ```text
-biomcp help sync orphadata
+biomcp help sync orphadata [OPTIONS]
 ```
 
 ## Reply

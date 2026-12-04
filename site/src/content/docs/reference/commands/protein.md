@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: protein
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Read protein sequences, features and source relationships.
@@ -23,10 +23,6 @@ biomcp protein [OPTIONS] <COMMAND>
 ```sh
 biomcp protein features P00533
 ```
-
-## Reply
-
-The reply is one JSON object. Its schema is one of [`biomcp.protein-complex-members/5`](/reference/schemas/biomcp-protein-complex-members-5/), [`biomcp.protein-complexes/6`](/reference/schemas/biomcp-protein-complexes-6/), [`biomcp.protein-domains/9`](/reference/schemas/biomcp-protein-domains-9/), [`biomcp.protein-features/7`](/reference/schemas/biomcp-protein-features-7/), [`biomcp.protein-isoforms/5`](/reference/schemas/biomcp-protein-isoforms-5/), [`biomcp.protein-sequence/5`](/reference/schemas/biomcp-protein-sequence-5/), [`biomcp.protein-structures/6`](/reference/schemas/biomcp-protein-structures-6/), whose page lists its fields.
 
 ## Next
 

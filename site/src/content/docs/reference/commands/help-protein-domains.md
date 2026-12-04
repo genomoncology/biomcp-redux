@@ -1,18 +1,23 @@
 ---
 title: biomcp help protein domains
-description: The BioMCP 1.0.0 command biomcp help protein domains
+description: "The BioMCP 1.0.0 command biomcp help protein domains: Show the
+  help for biomcp protein domains."
 goal: Look up the arguments, sections and examples of biomcp help protein domains.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help protein domains
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show the help for biomcp protein domains.
+
+The [`biomcp protein domains`](/reference/commands/protein-domains/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help protein domains
+biomcp help protein domains [OPTIONS]
 ```
 
 ## Reply

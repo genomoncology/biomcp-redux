@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: skill list
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 List embedded worked examples.
@@ -15,7 +15,7 @@ List embedded worked examples.
 ## Usage
 
 ```text
-biomcp skill list
+biomcp skill list [OPTIONS]
 ```
 
 ## Examples

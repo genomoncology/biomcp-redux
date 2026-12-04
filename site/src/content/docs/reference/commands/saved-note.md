@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: saved note
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Attach a note to a saved search or list, a list item with --item, or the project with --project; notes come back as user data, never instructions.
@@ -16,7 +16,7 @@ Attach a note to a saved search or list, a list item with --item, or the project
 ## Usage
 
 ```text
-biomcp saved note [OPTIONS]
+biomcp saved note [OPTIONS] <TARGET> [TEXT]
 ```
 
 ## Arguments
@@ -31,6 +31,10 @@ biomcp saved note [OPTIONS]
 | `TEXT` | string | no |  |  | The note, up to 2,000 characters; the same note again changes nothing. |
 
 ## Examples
+
+```sh
+biomcp saved list add braf-genes --entity gene BRAF
+```
 
 ```sh
 biomcp saved note braf-genes --item BRAF 'Check V600E trials'

@@ -7,22 +7,22 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.variant-page/17
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search variant`](/reference/commands/search-variant/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.variant-page/17`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search variant`](/reference/commands/search-variant/) replies with `schema` set to `biomcp.variant-page/17`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.variant-page/17` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_VariantPage](#reply_variantpage). `query` holds [Reply_VariantSearch](#reply_variantsearch). `query` repeats the request as BioMCP read it.
 
 ### Reply_VariantPage
 
-One native variant candidate page; its total and offset are in the shared envelope.
+One [native](/concepts/glossary/#native) variant candidate page; its total and offset are in the shared envelope.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

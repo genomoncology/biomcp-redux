@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: variant recurrence
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get genetic variant observations in a cohort. Sources: cbioportal.
@@ -18,7 +18,7 @@ Paging: --limit and --page.
 ## Usage
 
 ```text
-biomcp variant recurrence [OPTIONS] <input>
+biomcp variant recurrence [OPTIONS] --gene <gene> --profile <profile> --sample-set <sample_set> --source <source> --study <study> <input>
 ```
 
 ## Arguments

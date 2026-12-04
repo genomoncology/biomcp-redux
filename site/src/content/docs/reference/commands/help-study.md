@@ -1,18 +1,21 @@
 ---
 title: biomcp help study
-description: The BioMCP 1.0.0 command biomcp help study
+description: "The BioMCP 1.0.0 command biomcp help study: Show the help for
+  biomcp search study and biomcp get study."
 goal: Look up the arguments, sections and examples of biomcp help study.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help study
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
+
+Show the help for biomcp search study and biomcp get study.
 
 ## Usage
 
 ```text
-biomcp help study [section]
+biomcp help study [OPTIONS] [section]
 ```
 
 ## Arguments

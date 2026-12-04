@@ -4,7 +4,7 @@ description: Every setting accepted in BioMCP config.json, with its default and 
 goal: Look up a configuration setting.
 reader: A BioMCP operator or user
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 All top-level settings are optional. [Write config.json](/getting-started/api-keys/config-file/) shows how to select and check a file.
@@ -12,7 +12,7 @@ All top-level settings are optional. [Write config.json](/getting-started/api-ke
 | Setting | Value type | Default | Example JSON | Purpose |
 | --- | --- | --- | --- | --- |
 | `article_access_lookup` | boolean | true | `{"article_access_lookup":false}` | Look up available full text and article access information. |
-| `auto_sync_max_bytes` | nonnegative integer | 33554432 | `{"auto_sync_max_bytes":67108864}` | Largest missing [bundle](/local-data/) a first live read may download. |
+| `auto_sync_max_bytes` | nonnegative integer | 33554432 | `{"auto_sync_max_bytes":67108864}` | Largest missing [bundle](/concepts/glossary/#bundle) a first live read may download. |
 | `auto_sync_retry_seconds` | positive integer | 60 | `{"auto_sync_retry_seconds":120}` | Wait between automatic download attempts after a failure. |
 | `ca_bundle` | string | Platform trust roots | `{"ca_bundle":"/etc/ssl/certs/company-root.pem"}` | PEM file of extra trust certificates. See [network settings](/getting-started/api-keys/config-file/#company-networks). |
 | `command_timeout_seconds` | positive integer | 20 | `{"command_timeout_seconds":30}` | Overall command deadline, in seconds. |
@@ -46,7 +46,7 @@ All top-level settings are optional. [Write config.json](/getting-started/api-ke
 | `pdf_slot_wait_seconds` | nonnegative integer | 30 | `{"pdf_slot_wait_seconds":15}` | How long a PDF read can wait for a slot. |
 | `proxy` | string | Proxy environment variables | `{"proxy":"http://proxy.example.org:3128"}` | Explicit HTTP or HTTPS proxy. See [network settings](/getting-started/api-keys/config-file/#company-networks). |
 | `reply_cache_max_bytes` | nonnegative integer | 2147483648 | `{"reply_cache_max_bytes":536870912}` | Byte budget for cached replies. |
-| `source_data_max_age_days` | nonnegative integer | 365 | `{"source_data_max_age_days":90}` | Maximum publisher-data age used by the store. |
+| `source_data_max_age_days` | nonnegative integer | 365 | `{"source_data_max_age_days":90}` | Maximum publisher-data age used by [the store](/concepts/glossary/#store). |
 | `source_pacing` | object | Each source's registered limits | `{"source_pacing":{"ncbi-eutils":{"rate":{"requests":1,"seconds":2},"keyed_rate":{"requests":5,"seconds":1},"in_flight":1}}}` | Source-specific limits for request rate, keyed rate and concurrent requests. |
 | `sync_timeout_seconds` | positive integer | 120 | `{"sync_timeout_seconds":180}` | Time budget for a bundle sync, in seconds. |
 | `transcript_fit_seconds` | positive integer | 8 | `{"transcript_fit_seconds":12}` | Per-request budget for VariantValidator transcript fitting, in seconds. |

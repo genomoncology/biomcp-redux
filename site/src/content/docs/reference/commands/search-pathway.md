@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search pathway
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Search human biological pathways. Sources: reactome, wikipathways.
@@ -29,7 +29,7 @@ biomcp search pathway [OPTIONS] [query]
 | `--gene` | string | no |  |  | A human gene symbol, gene identifier or UniProt accession. Reactome only. Value form: string; example: --gene MIR21. |
 | `--limit` | integer | no | min 1, max 50 |  | Five rows by default, one to fifty. Reactome rows equals this limit without refill. Value form: integer; example: --limit 5. |
 | `--offset` | integer | no | min 0 |  | Source Reactome Start row or retained WikiPathways catalog offset. Value form: integer; example: --offset 0. |
-| `--pool` | string | no |  |  | Retained snapshot identity for deterministic continuation. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Retained snapshot identity for deterministic continuation. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--source` | array | no | min 1, max 2 | `reactome`, `wikipathways` | Sources in caller order; repeated sources take turns without title joins. Value form: repeatable values (repeat the flag); example: --source reactome. |
 | `--top-level` | boolean | no |  |  | Source human Reactome top-level discovery, exclusive with text and gene. Value form: boolean; example: --top-level. |
 | `query` (position 1) | string | no |  |  | Exact source query; exclusive with gene and top-level discovery.<br />Form: search pathway QUERY; not --query. |

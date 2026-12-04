@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get gene
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get gene identities and source annotations. Sources: civic, clingen, clinvar, gencc, gnomad, hgnc, hpa, mygene, oncokb, reactome, uniprot.
@@ -18,7 +18,7 @@ Options apply to every listed source unless noted.
 ## Usage
 
 ```text
-biomcp get gene [OPTIONS] <input...> [SECTION...]
+biomcp get gene [OPTIONS] <input>...
 ```
 
 ## Arguments

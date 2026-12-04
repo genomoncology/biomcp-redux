@@ -1,22 +1,23 @@
 ---
 title: biomcp help get pgx
-description: The BioMCP 1.0.0 command biomcp help get pgx
+description: "The BioMCP 1.0.0 command biomcp help get pgx: Show the help for
+  biomcp get pgx."
 goal: Look up the arguments, sections and examples of biomcp help get pgx.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help get pgx
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Get pharmacogenomic evidence and source sections. Sources: clinpgx, cpic.
-Choices ignore case. Replies use listed spelling.
-Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+Show the help for biomcp get pgx.
+
+The [`biomcp get pgx`](/reference/commands/get-pgx/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help get pgx [section]
+biomcp help get pgx [OPTIONS] [section]
 ```
 
 ## Arguments

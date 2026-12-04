@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get protein
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.
@@ -18,7 +18,7 @@ Paging: --limit; --section-limit is the same option.
 ## Usage
 
 ```text
-biomcp get protein [OPTIONS] <input...> [SECTION...]
+biomcp get protein [OPTIONS] <input>...
 ```
 
 ## Arguments

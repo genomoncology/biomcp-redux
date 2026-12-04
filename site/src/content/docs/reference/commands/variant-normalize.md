@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: variant normalize
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Normalize reference-qualified genetic variant HGVS. Sources: car, mutalyzer, variantvalidator.
@@ -19,7 +19,7 @@ Paging: --limit and --offset.
 ## Usage
 
 ```text
-biomcp variant normalize [OPTIONS]
+biomcp variant normalize [OPTIONS] --hgvs <hgvs> --source <source>
 ```
 
 ## Arguments

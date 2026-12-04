@@ -8,16 +8,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.study-structural-variants/1
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get study`](/reference/commands/get-study/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.study-structural-variants/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get study`](/reference/commands/get-study/) replies with `schema` set to `biomcp.study-structural-variants/1`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.study-structural-variants/1` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_StudyStructuralVariants](#reply_studystructuralvariants). `query` holds [Reply_StudyGet](/reference/schemas/types/#reply_studyget), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -29,7 +29,7 @@ Gene-filtered structural variant observations from one cBioPortal profile.
 | --- | --- | --- |
 | `acquired` | integer or null | Source collection acquisition time. Optional. |
 | `entrez_gene_id` | [Reply_NcbiGeneId](/reference/schemas/types/#reply_ncbigeneid) | The gene queried at either site. |
-| `items` | list of [Reply_StudyStructuralVariant](#reply_studystructuralvariant) | Source observations in native order. |
+| `items` | list of [Reply_StudyStructuralVariant](#reply_studystructuralvariant) | Source observations in [native](/concepts/glossary/#native) order. |
 | `molecular_profile_id` | [Reply_StudyProfileId](/reference/schemas/types/#reply_studyprofileid) | Selected structural variant profile. |
 | `page` | [Reply_PageInfo](/reference/schemas/types/#reply_pageinfo) | Bounds within the received collection. |
 | `study_id` | [Reply_StudyId](/reference/schemas/types/#reply_studyid) | Exact source study ID. |

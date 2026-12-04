@@ -1,24 +1,23 @@
 ---
 title: biomcp help get cell-line
-description: "The BioMCP 1.0.0 command biomcp help get cell-line: Read source
-  cell line assay counts."
+description: "The BioMCP 1.0.0 command biomcp help get cell-line: Show the help
+  for biomcp get cell-line."
 goal: Look up the arguments, sections and examples of biomcp help get cell-line.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help get cell-line
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Get cell line details and cross-references. Sources: cellosaurus.
-Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless noted.
-Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+Show the help for biomcp get cell-line.
+
+The [`biomcp get cell-line`](/reference/commands/get-cell-line/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help get cell-line [section]
+biomcp help get cell-line [OPTIONS] [section]
 ```
 
 ## Arguments

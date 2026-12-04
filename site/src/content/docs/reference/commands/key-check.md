@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: key check
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Check one configured key with its publisher. Show whether it works and why a check failed.
@@ -16,7 +16,7 @@ Listed choices accept any letter case; replies use their listed spelling.
 ## Usage
 
 ```text
-biomcp key check <source>
+biomcp key check [OPTIONS] <source>
 ```
 
 ## Arguments

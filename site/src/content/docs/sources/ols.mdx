@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: ols
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -40,6 +40,12 @@ Pick this source with `--source ols` on these commands:
 ## Limits
 
 Searches cover MONDO, DOID and NCIt. A term missing from these ontologies can exist elsewhere.
+
+## Cautions
+
+### Cross-reference links
+
+`get disease MONDO:0016512 xrefs --source ols --section-limit 50` shows publisher-supplied HTTP(S) links in `target_url`. The row's `attribution` identifies the MONDO record that states the cross-reference. BioMCP copies the target without opening it. The NORD link for `NORD:1318` leads to the Kabuki syndrome page, which lists All Things Kabuki. The old GARD query link on the same record does not establish a link to GARD's Kabuki syndrome page. [OLS MONDO record](https://www.ebi.ac.uk/ols4/api/ontologies/mondo/terms?obo_id=MONDO:0016512) · [NORD Kabuki syndrome page](https://rarediseases.org/rare-diseases/kabuki-syndrome/)
 
 ## Turn it off
 

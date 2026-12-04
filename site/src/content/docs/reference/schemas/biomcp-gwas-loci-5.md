@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.gwas-loci/5
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get gwas`](/reference/commands/get-gwas/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.gwas-loci/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get gwas`](/reference/commands/get-gwas/) replies with `schema` set to `biomcp.gwas-loci/5`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.gwas-loci/5` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_GwasLoci](#reply_gwasloci). `query` holds [Reply_GwasGet](/reference/schemas/types/#reply_gwasget), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -28,7 +28,7 @@ One bounded locus section for an association.
 | --- | --- | --- |
 | `association` | [Reply_GwasAssociationId](/reference/schemas/types/#reply_gwasassociationid) | Exact owning association. |
 | `continuation` | [Reply_GwasGet](/reference/schemas/types/#reply_gwasget) | Same-resource relation continuation. Optional. |
-| `items` | list of [Reply_GwasLocus](#reply_gwaslocus) | Native locus rows. Optional. |
+| `items` | list of [Reply_GwasLocus](#reply_gwaslocus) | [Native](/concepts/glossary/#native) locus rows. Optional. |
 
 ### Other types in this reply
 

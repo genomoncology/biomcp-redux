@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: saved delete
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Delete a saved search or list and its notes, one note with --note, or everything with --all; reply with what was deleted.
@@ -16,7 +16,7 @@ Delete a saved search or list and its notes, one note with --note, or everything
 ## Usage
 
 ```text
-biomcp saved delete [OPTIONS]
+biomcp saved delete [OPTIONS] [NAME]
 ```
 
 ## Arguments
@@ -28,6 +28,10 @@ biomcp saved delete [OPTIONS]
 | `NAME` | string | no |  |  | Saved search or list name. |
 
 ## Examples
+
+```sh
+biomcp saved list add braf-genes --entity gene BRAF
+```
 
 ```sh
 biomcp saved delete braf-genes

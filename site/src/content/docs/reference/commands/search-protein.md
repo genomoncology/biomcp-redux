@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search protein
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Search reviewed human proteins in UniProt. Sources: uniprot.
@@ -27,7 +27,7 @@ biomcp search protein [OPTIONS] [query]
 | `--gene` | string | no |  |  | Exact source gene field, without identifier inference. Value form: string; example: --gene BRAF. |
 | `--limit` | integer | no | min 1, max 25 |  | Five rows by default; no more than 25. Value form: integer; example: --limit 25. |
 | `--offset` | integer | no | min 0 |  | Source/retained result offset. Value form: integer; example: --offset 0. |
-| `--pool` | string | no |  |  | Exact retained collection identity. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Exact retained collection identity. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--reviewed` | boolean | no |  |  | Reviewed human scope stays enabled; unreviewed search is deferred. Value form: boolean; example: --reviewed. |
 | `query` (position 1) | string | no |  |  | Exact text, exclusive with gene.<br />Form: search protein QUERY; not --query. |
 

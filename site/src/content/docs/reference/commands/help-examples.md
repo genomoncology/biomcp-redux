@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: help examples
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Show each use case's first call in CLI and typed form.
@@ -15,7 +15,7 @@ Show each use case's first call in CLI and typed form.
 ## Usage
 
 ```text
-biomcp help examples
+biomcp help examples [OPTIONS]
 ```
 
 ## Reply

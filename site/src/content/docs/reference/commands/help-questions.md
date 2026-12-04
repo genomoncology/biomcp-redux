@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: help questions
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 List every command by the question it answers.
@@ -15,7 +15,7 @@ List every command by the question it answers.
 ## Usage
 
 ```text
-biomcp help questions
+biomcp help questions [OPTIONS]
 ```
 
 ## Reply

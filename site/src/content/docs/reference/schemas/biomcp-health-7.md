@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.health/7
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp health`](/reference/commands/health/) replies with `schema` set to `biomcp.health/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -16,7 +16,7 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp healt
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_Health](#reply_health). `query` holds [Reply_EmptyQuery](/reference/schemas/types/#reply_emptyquery), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -29,7 +29,7 @@ Source reachability and publisher terms, independent of local HTTP service healt
 | `configuration` | [Reply_ConfigurationHealth](#reply_configurationhealth) or null | Bounded local settings notices, independent of source probes. Optional. |
 | `disable_groups` | list of [Reply_DisableGroup](#reply_disablegroup) | Sources and carried components excluded by each supported terms group. Optional. |
 | `sources` | list of [Reply_SourceHealth](#reply_sourcehealth) | Every implemented adapter, in declaration order. Optional. |
-| `store` | [Reply_StoreSize](#reply_storesize) | File lengths measured locally without attributing shared pages to [bundles](/local-data/). |
+| `store` | [Reply_StoreSize](#reply_storesize) | File lengths measured locally without attributing shared pages to [bundles](/concepts/glossary/#bundle). |
 
 ### Other types in this reply
 
@@ -51,7 +51,7 @@ Policy labels for one carried source component.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `disabled` | boolean | Explicit source or component group policy prevents this component. |
-| `name` | [Reply_Text](/reference/schemas/types/#reply_text) | Native component name. |
+| `name` | [Reply_Text](/reference/schemas/types/#reply_text) | [Native](/concepts/glossary/#native) component name. |
 | `terms` | [Reply_ComponentTerms](/reference/schemas/types/#reply_componentterms) | Independently reviewed publisher terms. |
 
 ### Reply_ConfigurationHealth

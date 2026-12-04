@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search gwas
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Search genetic associations in GWAS Catalog. Sources: gwas.
@@ -31,7 +31,7 @@ biomcp search gwas [OPTIONS] [query]
 | `--limit` | integer | no | min 1, max 50 |  | Maximum association rows. Value form: integer; example: --limit 3. |
 | `--offset` | integer | no | min 0 |  | Source association offset. Value form: integer; example: --offset 3. |
 | `--p-value` | string | no |  |  | Inclusive positive probability in scientific notation. Requires the default p-value-ascending order; no sort option is available. The qualifying total stays unknown until the ordered walk reaches its end. Value form: string; example: --p-value 4e-254. |
-| `--pool` | string | no |  |  | Retained threshold walk identity; requires a threshold. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Retained threshold walk identity; requires a threshold. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--pubmed` | string | no |  |  | Exact source publication identity. Value form: string; example: --pubmed 17529967. |
 | `--studies` | boolean | no |  |  | Return the publication's studies. Value form: boolean; example: --studies. |
 | `--study` | string | no |  |  | Exact source study accession. Value form: string; example: --study GCST000035. |

@@ -8,12 +8,12 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: purple-book
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
 
-BioMCP reads FDA biologics records from a local [bundle](/local-data/). Replies and `--disable-sources` use the name `purple-book`.
+BioMCP reads FDA biologics records from a local [bundle](/concepts/glossary/#bundle). Replies and `--disable-sources` use the name `purple-book`.
 
 | Field | Value |
 | --- | --- |
@@ -54,6 +54,14 @@ Pick this source with `--source purple-book` on these commands:
 ## Limits
 
 Download the monthly FDA CSV yourself and import it with `biomcp sync purple-book --file PATH`.
+
+## Cautions
+
+### Search and updates
+
+`biomcp search drug Inflectra --source purple-book` finds Inflectra by its proprietary name and identifies Remicade as its reference product. Search also accepts a proper name or BLA. A reference product's name or BLA lists it as the reference of its biosimilar and interchangeable roster. Each summary counts the presentations under each FDA designation and shows the earliest reported approval and interchangeability dates, plus differing dates where supplied. Use `--presentations`, `--strength`, or `--device` for FDA presentation rows. The presentation product number distinguishes rows with the same strength and device. When FDA's reference names match multiple BLAs, the reply gives the candidate BLAs.
+
+FDA updates the list monthly. BioMCP ships a snapshot and shows the release month. Download a newer complete monthly CSV from [FDA's Purple Book downloads](https://purplebooksearch.fda.gov/downloads) and import it with `biomcp sync purple-book --file PATH`. A failed import preserves the active release.
 
 ## Turn it off
 

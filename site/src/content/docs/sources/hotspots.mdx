@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: hotspots
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -38,6 +38,12 @@ These commands can read Cancer Hotspots through their own options or sections. T
 ## Limits
 
 Counts are per residue from the Cancer Hotspots data set. A residue count is not a frequency for a population or a tumor type.
+
+## Cautions
+
+### Matches
+
+When BioMCP confirms that a Cancer Hotspots entry lists the requested variant, the row keeps the whole entry, including the other changes listed with it, as the source states it. A row matched only by name stays a candidate. A source fact that BioMCP's shared fields cannot hold is kept in the source's own form. Rows marked `candidate` with `no_join_id` have no established transcript and consequence join to the requested variant. These residue counts do not state an allele frequency or clinical actionability. Cancer Hotspots uses ODbL with attribution and share-alike.
 
 ## Turn it off
 

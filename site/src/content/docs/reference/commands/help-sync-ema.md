@@ -1,21 +1,21 @@
 ---
 title: biomcp help sync ema
-description: "The BioMCP 1.0.0 command biomcp help sync ema: Describe how to
-  synchronize the ema bundle."
+description: "The BioMCP 1.0.0 command biomcp help sync ema: Show the help for
+  biomcp sync ema."
 goal: Look up the arguments, sections and examples of biomcp help sync ema.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help sync ema
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Describe how to synchronize the ema [bundle](/local-data/).
+Show the help for biomcp sync ema.
 
 ## Usage
 
 ```text
-biomcp help sync ema
+biomcp help sync ema [OPTIONS]
 ```
 
 ## Reply

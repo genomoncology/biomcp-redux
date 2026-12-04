@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: key list
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 List source credentials and their origins without showing values.
@@ -15,7 +15,7 @@ List source credentials and their origins without showing values.
 ## Usage
 
 ```text
-biomcp key list
+biomcp key list [OPTIONS]
 ```
 
 ## Examples

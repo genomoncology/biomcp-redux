@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: health
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Report publisher terms and bounded source reachability; at most one page for each implemented source.
@@ -15,7 +15,7 @@ Report publisher terms and bounded source reachability; at most one page for eac
 ## Usage
 
 ```text
-biomcp health
+biomcp health [OPTIONS]
 ```
 
 ## Examples

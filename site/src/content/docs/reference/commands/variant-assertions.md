@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: variant assertions
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get genetic variant assertions from ClinVar or ClinGen. Sources: clinvar, erepo.
@@ -18,7 +18,7 @@ Paging: --limit and --offset.
 ## Usage
 
 ```text
-biomcp variant assertions [OPTIONS] <input>
+biomcp variant assertions [OPTIONS] --source <source> <input>
 ```
 
 ## Arguments

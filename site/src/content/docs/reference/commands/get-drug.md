@@ -18,7 +18,7 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 ## Usage
 
 ```text
-biomcp get drug [OPTIONS] <input> [section...]
+biomcp get drug [OPTIONS] <input> [section]...
 ```
 
 ## Arguments

@@ -1,21 +1,23 @@
 ---
 title: biomcp help get author
-description: "The BioMCP 1.0.0 command biomcp help get author: Read papers
-  attributed to a source author record."
+description: "The BioMCP 1.0.0 command biomcp help get author: Show the help for
+  biomcp get author."
 goal: Look up the arguments, sections and examples of biomcp help get author.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help get author
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Get research author details. Sources: orcid, semantic-scholar.
+Show the help for biomcp get author.
+
+The [`biomcp get author`](/reference/commands/get-author/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help get author
+biomcp help get author [OPTIONS]
 ```
 
 ## Reply

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search biomarker
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Search NCI biomarker concepts by name or synonym. Sources: nci.
@@ -18,7 +18,7 @@ Paging: --limit and --offset.
 ## Usage
 
 ```text
-biomcp search biomarker [OPTIONS]
+biomcp search biomarker [OPTIONS] --source <source>
 ```
 
 ## Arguments
@@ -28,7 +28,7 @@ biomcp search biomarker [OPTIONS]
 | `--limit` | integer | no | min 1, max 50 |  | Maximum headers per local page. Value form: integer; example: --limit 5. |
 | `--name` | string | no |  |  | Source partial name or synonym search. Value form: string; example: --name PD-L1. |
 | `--offset` | integer | no | min 0 |  | Offset within the complete retained observation. Value form: integer; example: --offset 0. |
-| `--pool` | string | no |  |  | Snapshot identity retained by continuation commands. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Snapshot identity retained by continuation commands. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--source` | string | yes |  | `nci` | Explicit keyed NCI source. Value form: string; example: --source nci. |
 
 ## Sources

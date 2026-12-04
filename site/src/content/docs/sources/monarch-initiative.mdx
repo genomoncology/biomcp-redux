@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: monarch
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -40,6 +40,18 @@ Pick this source with `--source monarch` on these commands:
 ## Limits
 
 Associations are Monarch's aggregation from its sources, each named in the association.
+
+## Cautions
+
+### Phenotype sections
+
+Each section returns five rows by default, and `ancestors` returns 50; `--section-limit` and `--section-offset` select a local page. Missing source fields remain unavailable, and empty source arrays remain empty collections. A synonym, cross reference or hierarchy link supplies no clinical equivalence. The `ancestors` section comes from OLS, not Monarch, so it answers when Monarch is down: it lists every term the queried term sits under, up to the HP root, without the path between them. If OLS lists an ancestor without its ID, the reply is partial, never a shorter complete list. An obsolete term says so, lists no ancestors and names the term OLS gives as its replacement.
+
+### Phenotype set rankings
+
+`search phenotype HP:0001263,HP:0001252,HP:0001250` sends the HP IDs, in order and with repeats, to Monarch's semantic similarity search and returns its one ranked list of human genes, or diseases with `--group diseases`. Each row keeps Monarch's score, its two direction scores and each queried term's best match; the reply names Monarch's metric, directionality and search mode. Monarch returns at most 50 rows and no further pages, so a gene outside them is unranked here, not absent from Monarch.
+
+Monarch's default hybrid mode scores only a Jaccard-prefiltered set, so a richly annotated gene can be left out; each hybrid reply says so and offers the same ranking with `--search-mode full`, which scores every [entity](/concepts/progressive-disclosure/) and is slower. Monarch ranks without an HP ID it does not know, so BioMCP refuses that set and offers the known IDs. Monarch ranks nothing when it knows none of the IDs, and that refusal says so. A rank orders candidates; it is no diagnosis.
 
 ## Turn it off
 

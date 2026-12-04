@@ -1,28 +1,28 @@
 ---
-title: Reply of biomcp search trial (biomcp.nci-trial-page/11)
+title: Reply of biomcp search trial (biomcp.nci-trial-page/14)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp search trial: the
-  fields of schema biomcp.nci-trial-page/11."
-goal: "Parse the biomcp.nci-trial-page/11 reply: see what each field means."
+  fields of schema biomcp.nci-trial-page/14."
+goal: "Parse the biomcp.nci-trial-page/14 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.nci-trial-page/11
+  label: biomcp.nci-trial-page/14
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search trial`](/reference/commands/search-trial/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.nci-trial-page/11`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search trial`](/reference/commands/search-trial/) replies with `schema` set to `biomcp.nci-trial-page/14`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.nci-trial-page/11` prints the full JSON Schema.
+`biomcp schema biomcp.nci-trial-page/14` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_NciTrialPage](#reply_ncitrialpage). `query` holds [Reply_TrialSearch](/reference/schemas/types/#reply_trialsearch), a shared type. `query` repeats the request as BioMCP read it.
 
 ### Reply_NciTrialPage
 
-NCI search page in native order with native count.
+NCI search page in [native](/concepts/glossary/#native) order with native count.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

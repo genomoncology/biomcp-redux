@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: gencc
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -60,6 +60,16 @@ These commands can read GenCC through their own options or sections. They do not
 ## Limits
 
 Sync an up-to-date copy before reading when the stored copy needs refresh.
+
+## Cautions
+
+### Submissions
+
+`get gene ODC1 gencc` reads the local GenCC bundle by HGNC identity. A live first read tries to fetch a missing bundle within its read budget and `auto_sync_max_bytes`. Run `biomcp sync gencc` first on a fresh store if the automatic fetch cannot finish, or to refresh a stored copy. Reads never refresh a stored copy, offline and replay never fetch, and reads keep stale rows and mark the source stale. Health checks report publisher reachability and local bundle readiness separately.
+
+Each record keeps GenCC's submission ID, version, submitter, disease, inheritance, classification and dates in file order. BioMCP neither merges submissions nor ranks classifications. An empty section means the stored export contains no matching rows.
+
+GenCC documents its new-format CSV export, weekly publication cadence, conditional requests and download policy on its [download page](https://thegencc.org/download). Its [terms](https://thegencc.org/terms) identify CC0 1.0 and request attribution to GenCC and its contributors. The [GenCC publication](https://pmc.ncbi.nlm.nih.gov/articles/PMC7613247/) describes the submission fields.
 
 ## Turn it off
 

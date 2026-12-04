@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: cellosaurus
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -39,6 +39,16 @@ These commands can read Cellosaurus through their own options or sections. They 
 ## Limits
 
 Names stay as Cellosaurus writes them, so `A375` and `A-375` match different rows. A missing record or an empty section describes this source for this input. It is not a negative finding.
+
+## Cautions
+
+### Identity
+
+Names remain unchanged. A full search page's total is Cellosaurus's own match count, read with one small extra request; a shorter page's total is the rows read to its end. The card preserves entry dates, source disease/species references and complete stock-qualified warnings. Publisher release metadata and retrieval time remain separate. Cellosaurus uses CC BY 4.0 with attribution; source omissions do not establish a negative biological finding.
+
+### Sections
+
+Each source keeps its own outcome and release dates. A cell-line card never asks ChEMBL for assay counts; `cell-line assay-count` does. BioMCP does not read PharmacoDB drug response, because PharmacoDB has published no terms that allow reuse, or Human Protein Atlas cell-line expression, because no exact match between the two sources' cell-line IDs exists.
 
 ## Turn it off
 

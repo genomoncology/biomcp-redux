@@ -1,21 +1,23 @@
 ---
 title: biomcp help search cell-line
-description: "The BioMCP 1.0.0 command biomcp help search cell-line: Read source
-  cell line assay counts."
+description: "The BioMCP 1.0.0 command biomcp help search cell-line: Show the
+  help for biomcp search cell-line."
 goal: Look up the arguments, sections and examples of biomcp help search cell-line.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help search cell-line
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Read source cell line assay counts.
+Show the help for biomcp search cell-line.
+
+The [`biomcp search cell-line`](/reference/commands/search-cell-line/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help search cell-line
+biomcp help search cell-line [OPTIONS]
 ```
 
 ## Reply

@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.article-page/11
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search article`](/reference/commands/search-article/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.article-page/11`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search article`](/reference/commands/search-article/) replies with `schema` set to `biomcp.article-page/11`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.article-page/11` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_ArticlePage](#reply_articlepage). `query` holds [Reply_ArticleSearch](#reply_articlesearch). `query` repeats the request as BioMCP read it.
 
@@ -31,7 +31,7 @@ A slice of the stored article source order.
 
 ### Reply_ArticleSearch
 
-Checked search selectors and pool cursor.
+Checked search selectors and [pool](/concepts/glossary/#pool) cursor.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Checked search selectors and pool cursor.
 | `no_access_lookup` | boolean | Skip the open-access lookup.<br />Do not ask NCBI which rows are in PubMed Central's open-access subset. Optional. |
 | `no_preprints` | boolean | Exclude preprints.<br />PubMed and Europe PMC only: exclude preprints using the source's own filter. Optional. |
 | `offset` | integer (uint32) | Number of pool items to skip. Optional. |
-| `open_access` | boolean | Native open access.<br />PubMed, Europe PMC and Semantic Scholar only: require native open access; Semantic Scholar means a public PDF. Optional. |
+| `open_access` | boolean | [Native](/concepts/glossary/#native) open access.<br />PubMed, Europe PMC and Semantic Scholar only: require native open access; Semantic Scholar means a public PDF. Optional. |
 | `pool` | [Reply_Text](/reference/schemas/types/#reply_text) | Stable result snapshot.<br />Stable snapshot from an earlier response. Optional. |
 | `retracted` | [Reply_RetractionFilter](#reply_retractionfilter) | Retraction filter.<br />Include retracted papers by default. Exclusion is supported only by PubMed and Europe PMC. Optional. |
 | `since` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) | First publication date.<br />PubMed, Europe PMC and Semantic Scholar only: inclusive lower publication-date bound; PubMed matches electronic or print date. Optional. |

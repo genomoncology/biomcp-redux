@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.variant-recurrence/12
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp variant recurrence`](/reference/commands/variant-recurrence/) and [`biomcp variant`](/reference/commands/variant/) reply with `schema` set to `biomcp.variant-recurrence/12`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp variant recurrence`](/reference/commands/variant-recurrence/) replies with `schema` set to `biomcp.variant-recurrence/12`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.variant-recurrence/12` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_VariantRecurrence](#reply_variantrecurrence). `query` holds [Reply_VariantRecurrenceQuery](#reply_variantrecurrencequery). `query` repeats the request as BioMCP read it.
 
@@ -47,7 +47,7 @@ Observe exact-allele samples within one caller-selected source page.
 | `gene` | [Reply_GeneSymbol](/reference/schemas/types/#reply_genesymbol) | HGNC symbol resolved to the source's Entrez gene identifier. |
 | `input` | [Reply_RecurrenceInput](#reply_recurrenceinput) | Variant identity resolving to one unique source-qualified genomic replacement with nonempty reference and alternate alleles (pure insertions and deletions are unavailable). |
 | `limit` | integer (uint32) | Source mutation rows per page, including excluded alleles. Optional. |
-| `page` | integer (uint32) | Zero-based native source page. Optional. |
+| `page` | integer (uint32) | Zero-based [native](/concepts/glossary/#native) source page. Optional. |
 | `profile` | [Reply_Text](/reference/schemas/types/#reply_text) | Explicit mutation molecular profile. |
 | `sample_set` | [Reply_Text](/reference/schemas/types/#reply_text) | Explicit sample list; selected size is never an allele denominator. |
 | `source` | [Reply_RecurrenceSource](#reply_recurrencesource) | Explicit cohort source. |

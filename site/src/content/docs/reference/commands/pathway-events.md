@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: pathway events
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 List events within a biological pathway. Sources: reactome.
@@ -26,7 +26,7 @@ biomcp pathway events [OPTIONS] <id>
 | --- | --- | --- | --- | --- | --- |
 | `--limit` | integer | no | min 1, max 200 |  | Five complete relation rows by default, at most 200. Value form: integer; example: --limit 50. |
 | `--offset` | integer | no | min 0 |  | Offset within the retained selected relation. Value form: integer; example: --offset 0. |
-| `--pool` | string | no |  |  | Immutable relation snapshot. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Immutable relation snapshot. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `id` (position 1) | string | yes |  |  | Human Reactome pathway ID (R-HSA-…).<br />Form: pathway events ID; not --id. |
 
 ## Examples

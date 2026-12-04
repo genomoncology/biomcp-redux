@@ -7,15 +7,15 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: store clean
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Remove expired replies, pools and snapshots and older incompatible cache files. Return removal counts in one bounded reply. Fresh state and [bundles](/local-data/) remain.
+Remove expired replies, [pools](/concepts/glossary/#pool) and snapshots and older incompatible cache files. Return removal counts in one bounded reply. Fresh state and [bundles](/concepts/glossary/#bundle) remain.
 
 ## Usage
 
 ```text
-biomcp store clean
+biomcp store clean [OPTIONS]
 ```
 
 ## Examples

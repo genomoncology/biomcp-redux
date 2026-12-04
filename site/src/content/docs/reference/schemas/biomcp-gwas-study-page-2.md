@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.gwas-study-page/2
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search gwas`](/reference/commands/search-gwas/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.gwas-study-page/2`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search gwas`](/reference/commands/search-gwas/) replies with `schema` set to `biomcp.gwas-study-page/2`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.gwas-study-page/2` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_GwasStudyPage](#reply_gwasstudypage). `query` holds [Reply_GwasSearch](/reference/schemas/types/#reply_gwassearch), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -27,7 +27,7 @@ Catalog study records for a publication or an exact unpublished accession.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `continuation` | [Reply_GwasSearch](/reference/schemas/types/#reply_gwassearch) or null | Same publication and study result mode. Optional. |
-| `items` | list of [Reply_GwasStudyRow](#reply_gwasstudyrow) | Source study records and their native association totals. |
+| `items` | list of [Reply_GwasStudyRow](#reply_gwasstudyrow) | Source study records and their [native](/concepts/glossary/#native) association totals. |
 | `page` | [Reply_PageInfo](/reference/schemas/types/#reply_pageinfo) | Native study page scope and total. |
 
 ### Other types in this reply

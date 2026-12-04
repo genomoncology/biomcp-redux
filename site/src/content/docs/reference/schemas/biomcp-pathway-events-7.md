@@ -7,22 +7,22 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.pathway-events/7
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp pathway events`](/reference/commands/pathway-events/) and [`biomcp pathway`](/reference/commands/pathway/) reply with `schema` set to `biomcp.pathway-events/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp pathway events`](/reference/commands/pathway-events/) replies with `schema` set to `biomcp.pathway-events/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.pathway-events/7` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_PathwayEvents](/reference/schemas/types/#reply_pathwayevents), a shared type. `query` holds [Reply_PathwayEventsQuery](#reply_pathwayeventsquery). `query` repeats the request as BioMCP read it.
 
 ### Reply_PathwayEventsQuery
 
-Read Reactome event objects and unresolved native integer references in source order. Membership names a source and release; it implies no therapy, response or actionability. No enrichment is calculated.
+Read Reactome event objects and unresolved [native](/concepts/glossary/#native) integer references in source order. Membership names a source and release; it implies no therapy, response or actionability. No enrichment is calculated.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

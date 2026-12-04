@@ -1,23 +1,23 @@
 ---
 title: biomcp help get diagnostic
-description: The BioMCP 1.0.0 command biomcp help get diagnostic
+description: "The BioMCP 1.0.0 command biomcp help get diagnostic: Show the help
+  for biomcp get diagnostic."
 goal: Look up the arguments, sections and examples of biomcp help get diagnostic.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help get diagnostic
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Get diagnostic test or device details. Sources: fda-510k, fda-device-recall, fda-pma, gtr, who-ivd.
-Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless noted.
-Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+Show the help for biomcp get diagnostic.
+
+The [`biomcp get diagnostic`](/reference/commands/get-diagnostic/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help get diagnostic [section]
+biomcp help get diagnostic [OPTIONS] [section]
 ```
 
 ## Arguments

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search article
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Search research articles and biomedical papers. Sources: europepmc, litsense, litvar, pubmed, pubtator, semantic-scholar.
@@ -38,7 +38,7 @@ biomcp search article [OPTIONS] [text]
 | `--limit` | integer | no | min 1, max 50 |  | Maximum page length. Value form: integer; example: --limit 5. |
 | `--no-access-lookup` | boolean | no |  |  | Skip the open-access lookup.<br />Do not ask NCBI which rows are in PubMed Central's open-access subset. Value form: boolean; example: --no-access-lookup. |
 | `--no-preprints` | boolean | no |  |  | Exclude preprints.<br />PubMed and Europe PMC only: exclude preprints using the source's own filter. Value form: boolean; example: --no-preprints. |
-| `--offset` | integer | no | min 0 |  | Number of pool items to skip. Value form: integer; example: --offset 5. |
+| `--offset` | integer | no | min 0 |  | Number of [pool](/concepts/glossary/#pool) items to skip. Value form: integer; example: --offset 5. |
 | `--open-access` | boolean | no |  |  | Source open access.<br />PubMed, Europe PMC and Semantic Scholar only: require source open access; Semantic Scholar means a public PDF. Value form: boolean; example: --open-access; only with --source pubmed, europepmc or semantic-scholar. |
 | `--pool` | string | no |  |  | Stable result snapshot.<br />Stable snapshot from an earlier response. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--query` | string | no |  |  | Alias for positional article text. Value form: string; example: --query &lt;query&gt; (syntax; replace the placeholder with your retained value). |

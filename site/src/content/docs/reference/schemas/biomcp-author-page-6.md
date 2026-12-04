@@ -7,22 +7,22 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.author-page/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search author`](/reference/commands/search-author/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.author-page/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search author`](/reference/commands/search-author/) replies with `schema` set to `biomcp.author-page/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.author-page/6` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_AuthorPage](#reply_authorpage). `query` holds [Reply_AuthorSearch](#reply_authorsearch). `query` repeats the request as BioMCP read it.
 
 ### Reply_AuthorPage
 
-Native author candidates in provider order; search total counts only this query.
+[Native](/concepts/glossary/#native) author candidates in provider order; search total counts only this query.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ One paper and the author names asserted by its citation source.
 | --- | --- | --- |
 | `authors` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Received author names in source order, bounded on long lists, without linking equal names. |
 | `authors_omitted` | integer or null | Names left out of `authors`; absent when every received name is shown. Optional. |
-| `paper` | [Reply_ArticleHeader](/reference/schemas/types/#reply_articleheader) | Citation identity and metadata. |
+| `paper` | [Reply_ArticleCitation](/reference/schemas/types/#reply_articlecitation) | Citation identity and metadata. |
 
 ### Reply_AuthorSearchSource
 

@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: protein sequence
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get a source protein sequence. Sources: uniprot.
@@ -15,7 +15,7 @@ Get a source protein sequence. Sources: uniprot.
 ## Usage
 
 ```text
-biomcp protein sequence <isoform>
+biomcp protein sequence [OPTIONS] <isoform>
 ```
 
 ## Arguments

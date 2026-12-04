@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: skill status
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Report missing, unmanaged, locally_modified, stale or current guidance.
@@ -15,7 +15,7 @@ Report missing, unmanaged, locally_modified, stale or current guidance.
 ## Usage
 
 ```text
-biomcp skill status [OPTIONS]
+biomcp skill status [OPTIONS] <directory>
 ```
 
 ## Arguments

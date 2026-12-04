@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get pathway
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get human pathway details. Sources: reactome, wikipathways.
@@ -27,7 +27,7 @@ biomcp get pathway [OPTIONS] <id> [section]
 | --- | --- | --- | --- | --- | --- |
 | `--fresh` | boolean | no |  |  | Request a new source observation. Value form: boolean; example: --fresh. |
 | `--gene-products` | boolean | no |  |  | With the genes or all section: keep only gene-product references, as `pathway genes --gene-products` does. Value form: boolean; example: --gene-products. |
-| `--pool` | string | no |  |  | Retained snapshot, when continuing a source relation. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Retained snapshot, when continuing a source relation. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--section-limit` | integer | no | min 1, max 200 |  | Bounded initial section size; each all section has its own first page. Value form: integer; example: --section-limit 2. |
 | `--section-offset` | integer | no | min 0 |  | Source relation offset for a selected genes or events section. Value form: integer; example: --section-offset 0. |
 | `id` (position 1) | string | yes |  |  | Exact human Reactome or WikiPathways identity without version suffixes. Events need an R-HSA ID.<br />Form: get pathway ID SECTION; not --id. |

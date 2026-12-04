@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get pgx
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get pharmacogenomic evidence and source sections. Sources: clinpgx, cpic.
@@ -18,7 +18,7 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 ## Usage
 
 ```text
-biomcp get pgx [OPTIONS] [section]
+biomcp get pgx [OPTIONS] --source <source> [section]
 ```
 
 ## Arguments

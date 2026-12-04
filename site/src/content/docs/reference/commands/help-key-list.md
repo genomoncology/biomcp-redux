@@ -1,26 +1,28 @@
 ---
 title: biomcp help key list
-description: "The BioMCP 1.0.0 command biomcp help key list: List supported
-  discovery topics."
+description: "The BioMCP 1.0.0 command biomcp help key list: Show the help for
+  biomcp key list."
 goal: Look up the arguments, sections and examples of biomcp help key list.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help key list
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-List supported discovery topics.
+Show the help for biomcp key list.
+
+The [`biomcp key list`](/reference/commands/key-list/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help key list
+biomcp help key list [OPTIONS]
 ```
 
 ## Reply
 
-The reply is one JSON object. Its schema is [`biomcp.key/6`](/reference/schemas/biomcp-key-6/), whose page lists its fields.
+The reply is one JSON object. Its schema is [`biomcp.help/7`](/reference/schemas/biomcp-help-7/), whose page lists its fields.
 
 ## Next
 

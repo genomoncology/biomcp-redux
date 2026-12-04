@@ -7,22 +7,22 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.pathway-page/9
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search pathway`](/reference/commands/search-pathway/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.pathway-page/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search pathway`](/reference/commands/search-pathway/) replies with `schema` set to `biomcp.pathway-page/9`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.pathway-page/9` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_PathwayPage](#reply_pathwaypage). `query` holds [Reply_PathwaySearch](#reply_pathwaysearch). `query` repeats the request as BioMCP read it.
 
 ### Reply_PathwayPage
 
-Source-ordered header page; class admission never changes the native total.
+Source-ordered header page; class admission never changes the [native](/concepts/glossary/#native) total.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

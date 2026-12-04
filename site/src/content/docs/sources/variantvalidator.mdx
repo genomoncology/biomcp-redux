@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: variantvalidator
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -45,6 +45,12 @@ These commands can read VariantValidator through their own options or sections. 
 ## Limits
 
 VariantValidator needs `--build`. Keyless calls share a public rate limit and can return `rate-limited`.
+
+## Cautions
+
+### Builds and results
+
+VariantValidator and `all` require `--build GRCh37|GRCh38`. Each service keeps its own outcome, source mappings, messages and available version metadata. A provider validation warning can reject an HTTP 200 reply. `all` returns independent results and never chooses a transcript or consensus. Mapping and message pages use `--limit` and `--offset`; typed next commands keep the remaining rows reachable.
 
 ## Turn it off
 

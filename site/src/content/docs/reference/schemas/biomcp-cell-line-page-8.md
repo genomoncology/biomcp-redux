@@ -7,22 +7,22 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.cell-line-page/8
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search cell-line`](/reference/commands/search-cell-line/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.cell-line-page/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search cell-line`](/reference/commands/search-cell-line/) replies with `schema` set to `biomcp.cell-line-page/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.cell-line-page/8` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_CellLinePage](/reference/schemas/types/#reply_celllinepage), a shared type. `query` holds [Reply_CellLineSearch](#reply_celllinesearch). `query` repeats the request as BioMCP read it.
 
 ### Reply_CellLineSearch
 
-One literal cell line search, with native order and no total claim.
+One literal cell line search, with [native](/concepts/glossary/#native) order and no total claim.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

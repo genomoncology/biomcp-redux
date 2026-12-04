@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.adverse-event-page/7
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search adverse-event`](/reference/commands/search-adverse-event/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.adverse-event-page/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search adverse-event`](/reference/commands/search-adverse-event/) replies with `schema` set to `biomcp.adverse-event-page/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.adverse-event-page/7` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_AdverseEventPage](#reply_adverseeventpage). `query` holds [Reply_AdverseEventSearch](/reference/schemas/types/#reply_adverseeventsearch), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -28,7 +28,7 @@ Ordered report headers; totals count reports with no population denominator.
 | --- | --- | --- |
 | `components` | list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel) | Applicable component terms. Optional. |
 | `fetched` | integer or null | Original retrieval time in Unix seconds, absent for undated legacy recordings. Optional. |
-| `items` | list of [Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader) | Native ordered report candidates. Optional. |
+| `items` | list of [Reply_AdverseEventHeader](/reference/schemas/types/#reply_adverseeventheader) | [Native](/concepts/glossary/#native) ordered report candidates. Optional. |
 | `reaction_counts` | [Reply_AdverseEventReactionCounts](#reply_adverseeventreactioncounts) or null | Source reaction buckets when aggregation was requested; never report header rows. Optional. |
 | `reaction_match` | [Reply_AdverseEventReactionMatch](#reply_adverseeventreactionmatch) or null | Explicit analyzed reaction selector semantics when a reaction was supplied. Optional. |
 | `received_counts` | list of [Reply_AdverseEventReceivedCount](#reply_adverseeventreceivedcount) or null | Report counts per receipt year or month, oldest first, every period of the requested<br />range listed up to the source's last update; present only when a receipt-date aggregate<br />was requested. Optional. |

@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.sync/8
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp sync`](/reference/commands/sync/) replies with `schema` set to `biomcp.sync/8`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -16,17 +16,17 @@ BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp sync`
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_SyncResult](#reply_syncresult). `query` holds [Reply_SyncQuery](/reference/schemas/types/#reply_syncquery), a shared type. `query` repeats the request as BioMCP read it.
 
 ### Reply_SyncResult
 
-Published [bundle](/local-data/) metadata after synchronization.
+Published [bundle](/concepts/glossary/#bundle) metadata after synchronization.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `bytes` | integer (uint64) | Imported source-file bytes before native file decoding. |
+| `bytes` | integer (uint64) | Imported source-file bytes before [native](/concepts/glossary/#native) file decoding. |
 | `data_date` | string or null | Native publisher dataset date, separate from local synchronization time. Optional. |
 | `downloaded_bytes` | integer (uint64) | Source body bytes received in this sync; excludes previous partials, 304 reuse and replay. |
 | `duplicate_identities` | integer or null | Distinct repeated identities across the whole source version report. Optional. |

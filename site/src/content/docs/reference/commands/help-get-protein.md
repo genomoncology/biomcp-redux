@@ -1,24 +1,23 @@
 ---
 title: biomcp help get protein
-description: "The BioMCP 1.0.0 command biomcp help get protein: Read protein
-  sequences, features and source relationships."
+description: "The BioMCP 1.0.0 command biomcp help get protein: Show the help
+  for biomcp get protein."
 goal: Look up the arguments, sections and examples of biomcp help get protein.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help get protein
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Get protein details and source annotations. Sources: chembl, complex-portal, hgnc, interpro, string-db, uniprot.
-Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless noted.
-Paging: --limit; --section-limit is the same option.
+Show the help for biomcp get protein.
+
+The [`biomcp get protein`](/reference/commands/get-protein/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help get protein [section]
+biomcp help get protein [OPTIONS] [section]
 ```
 
 ## Arguments

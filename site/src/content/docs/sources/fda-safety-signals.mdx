@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: fda-safety-signals
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -53,6 +53,12 @@ Pick this source with `--source fda-safety-signals` on these commands:
 ## Limits
 
 A signal names an issue for investigation. Read FDA's causality wording and check whether any quarters were unread.
+
+## Cautions
+
+### Snapshot
+
+FDA's quarterly `fda-safety-signals` search uses a shipped snapshot of current and available archived reports for first and offline reads. Each result page carries FDA's wording on causality. It reports the snapshot date when used and the count of unread quarters, including [archived reports](https://www.fda.gov/drugs/fda-adverse-event-monitoring-system-aems/archived-quarterly-reports-new-safety-information-or-potential-signals-serious-risks-identified-fda) unavailable for collection. Use `biomcp search drug ocrelizumab --source fda-safety-signals`.
 
 ## Turn it off
 

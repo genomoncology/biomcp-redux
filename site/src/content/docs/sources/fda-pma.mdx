@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: fda-pma
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -39,6 +39,20 @@ Pick this source with `--source fda-pma` on these commands:
 ## Limits
 
 Search by trade name with `--name`, or read a submission by its PMA number.
+
+## Cautions
+
+### Approval documents
+
+The SSED and approval-letter reader works as on [Drugs@FDA](/sources/drugsfda/#approval-documents): `get diagnostic P170019 summary --source fda-pma` reads FDA's published SSED as mechanically extracted embedded text, and the same limits and text states apply.
+
+### Submissions and supplements
+
+The `regulatory` section pages the selected row’s original statement fragments; the base-only `supplements` section returns five [native](/concepts/glossary/#native) headers per page. Missing supplements return source-local absence. A supplement’s decision belongs to that submission alone. Exact companion-table links remain separate from PMA approval records.
+
+`search diagnostic --source fda-pma --intended-use "cell-free"` matches the words of each submission's approval-order statement (`ao_statement`), the intended-use text FDA publishes, as one phrase; `--name` still matches only `trade_name`. Supplements carry their own statements, so one device can match more than once. The reply's `source_query` shows the exact openFDA expression and so the field each filter matched. openFDA publishes no intended-use text for 510(k) records, so `--intended-use` is refused for `--source fda-510k`.
+
+The premarket approval route covers P-number applications: an H-number humanitarian device exemption get reads `absent` with the FDA row `skipped`, `out-of-scope`, and a search page leaves out exemption rows that openFDA returns beside them, says how many, and pages on from the next native row. The phrase follows the same openFDA rules as a device recall name: no plurals or synonyms, refused punctuation spaced, an accented letter sent as its base letter, and other non-ASCII characters spaced.
 
 ## Turn it off
 

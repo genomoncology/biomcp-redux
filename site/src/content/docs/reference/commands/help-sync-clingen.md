@@ -1,21 +1,21 @@
 ---
 title: biomcp help sync clingen
-description: "The BioMCP 1.0.0 command biomcp help sync clingen: Describe how to
-  synchronize the clingen bundle."
+description: "The BioMCP 1.0.0 command biomcp help sync clingen: Show the help
+  for biomcp sync clingen."
 goal: Look up the arguments, sections and examples of biomcp help sync clingen.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help sync clingen
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Describe how to synchronize the clingen [bundle](/local-data/).
+Show the help for biomcp sync clingen.
 
 ## Usage
 
 ```text
-biomcp help sync clingen
+biomcp help sync clingen [OPTIONS]
 ```
 
 ## Reply

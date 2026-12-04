@@ -1,22 +1,22 @@
 ---
 title: biomcp help sync fda-safety-signals
-description: "The BioMCP 1.0.0 command biomcp help sync fda-safety-signals:
-  Describe how to synchronize the fda-safety-signals bundle."
+description: "The BioMCP 1.0.0 command biomcp help sync fda-safety-signals: Show
+  the help for biomcp sync fda-safety-signals."
 goal: Look up the arguments, sections and examples of biomcp help sync
   fda-safety-signals.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help sync fda-safety-signals
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Describe how to synchronize the fda-safety-signals [bundle](/local-data/).
+Show the help for biomcp sync fda-safety-signals.
 
 ## Usage
 
 ```text
-biomcp help sync fda-safety-signals
+biomcp help sync fda-safety-signals [OPTIONS]
 ```
 
 ## Reply

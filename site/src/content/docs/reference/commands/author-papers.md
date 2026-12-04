@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: author papers
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 List an author's research papers. Sources: orcid, semantic-scholar.
@@ -28,7 +28,7 @@ biomcp author papers [OPTIONS] <id> [section]
 | `--full` | boolean | no |  |  | Legacy alias for details; normalized on construction. Value form: boolean; example: --full. |
 | `--limit` | integer | no | min 1, max 25 |  | Bounded row count. Value form: integer; example: --limit 5. |
 | `--offset` | integer | no | min 0 |  | Source or retained collection offset. Value form: integer; example: --offset 0. |
-| `--pool` | string | no |  |  | Retained collection identity. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Retained collection identity. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `id` (position 1) | string | yes |  |  | Exact qualified source record.<br />Form: author papers ID SECTION; not --id. |
 | `section` (position 2) | string | no |  | `details` | Detailed disclosure when requested… (full rule with the sections).<br />Form: author papers ID SECTION; not --section. |
 

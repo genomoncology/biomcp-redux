@@ -7,16 +7,16 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.phenotype-card/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get phenotype`](/reference/commands/get-phenotype/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.phenotype-card/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get phenotype`](/reference/commands/get-phenotype/) replies with `schema` set to `biomcp.phenotype-card/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
 `biomcp schema biomcp.phenotype-card/6` prints the full JSON Schema.
 
 ## Fields
 
-A field marked Optional can be missing from a reply. Every other field is always there.
+A field marked Optional, or optional in a list of forms, can be missing from a reply. Every other field is always there.
 
 `result` holds [Reply_PhenotypeTermCard](#reply_phenotypetermcard). `query` holds [Reply_PhenotypeGet](/reference/schemas/types/#reply_phenotypeget), a shared type. `query` repeats the request as BioMCP read it.
 
@@ -28,7 +28,7 @@ Independent source identity card and its available sections.
 | --- | --- | --- |
 | `components` | list of [Reply_ComponentLabel](/reference/schemas/types/#reply_componentlabel) | Applicable publisher component terms. Optional. |
 | `sections` | list of [Reply_PhenotypeSection](/reference/schemas/types/#reply_phenotypesection) | Sections available on this source record. Optional. |
-| `term` | [Reply_PhenotypeCard](#reply_phenotypecard) | Complete source-specific native card. |
+| `term` | [Reply_PhenotypeCard](#reply_phenotypecard) | Complete source-specific [native](/concepts/glossary/#native) card. |
 
 ### Other types in this reply
 
@@ -56,8 +56,8 @@ Native source card, with independent HPO and Monarch metadata.
 
 One of these forms:
 
-- `source` is `"hpo"`: The direct HPO term answer. Fields: `attribution` ([Reply_Attribution](/reference/schemas/types/#reply_attribution)), `comment` (string or null), `definition` (string or null), `hpo_descendant_count` (integer or null), `label` (string or null), `publication_references` (list of [Reply_Curie](/reference/schemas/types/#reply_curie) or null), `requested_id` ([Reply_HpId](/reference/schemas/types/#reply_hpid)), `returned_id` ([Reply_HpId](/reference/schemas/types/#reply_hpid)).
-- `source` is `"monarch"`: The independent Monarch term answer. Fields: `association_counts` (list of [Reply_PhenotypeAssociationCount](#reply_phenotypeassociationcount) or null), `attribution` ([Reply_Attribution](/reference/schemas/types/#reply_attribution)), `deprecated` (boolean or null), `description` (string or null), `label` (string or null), `monarch_descendant_count` (integer or null), `requested_id` ([Reply_HpId](/reference/schemas/types/#reply_hpid)), `returned_id` ([Reply_HpId](/reference/schemas/types/#reply_hpid)).
+- `source` is `"hpo"`: The direct HPO term answer. Fields: `attribution` ([Reply_Attribution](/reference/schemas/types/#reply_attribution)), `comment` (string or null, optional), `definition` (string or null, optional), `hpo_descendant_count` (integer or null, optional), `label` (string or null, optional), `publication_references` (list of [Reply_Curie](/reference/schemas/types/#reply_curie) or null, optional), `requested_id` ([Reply_HpId](/reference/schemas/types/#reply_hpid)), `returned_id` ([Reply_HpId](/reference/schemas/types/#reply_hpid)).
+- `source` is `"monarch"`: The independent Monarch term answer. Fields: `association_counts` (list of [Reply_PhenotypeAssociationCount](#reply_phenotypeassociationcount) or null, optional), `attribution` ([Reply_Attribution](/reference/schemas/types/#reply_attribution)), `deprecated` (boolean or null, optional), `description` (string or null, optional), `label` (string or null, optional), `monarch_descendant_count` (integer or null, optional), `requested_id` ([Reply_HpId](/reference/schemas/types/#reply_hpid)), `returned_id` ([Reply_HpId](/reference/schemas/types/#reply_hpid)).
 
 </details>
 

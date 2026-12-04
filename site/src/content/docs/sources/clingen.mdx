@@ -8,12 +8,12 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: clingen
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
 
-BioMCP reads ClinGen gene-disease validity and dosage curation from a local [bundle](/local-data/) that it can synchronize when a read needs it. A [bundle](/local-data/) is a local copy of the source that `biomcp sync clingen` downloads. Replies and `--disable-sources` use the name `clingen`.
+BioMCP reads ClinGen gene-disease validity and dosage curation from a local [bundle](/concepts/glossary/#bundle) that it can synchronize when a read needs it. A [bundle](/local-data/) is a local copy of the source that `biomcp sync clingen` downloads. Replies and `--disable-sources` use the name `clingen`.
 
 | Field | Value |
 | --- | --- |
@@ -48,6 +48,12 @@ These commands can read ClinGen gene validity and dosage through their own optio
 ## Limits
 
 BioMCP synchronizes the ClinGen bundle when a read needs it. Each classification keeps its expert panel and date.
+
+## Cautions
+
+### Clinical actionability
+
+`get gene FGF23 clingen` reads the adult and pediatric actionability summaries alongside validity and dosage. Each context reports its read status and the source rows for the resolved gene. A successful read with `status.count` of zero means the published summary has no matching rows. An unscored curation still links to its report and gives the early rule-out status. Scores, evidence grades, and retraction labels come from ClinGen. Actionability is included for single-gene requests. If a first read runs out of time, repeating the command reuses any bundles it already downloaded. [ClinGen clinical actionability reports](https://search.clinicalgenome.org/kb/actionability/report-index)
 
 ## Turn it off
 

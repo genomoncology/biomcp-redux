@@ -344,12 +344,12 @@
     "route": "/reference/commands/get-adverse-event/",
     "description": "Reads one adverse event report by its ID, and optionally one section such as its drugs or reactions.",
     "schemas": [
-      "biomcp.adverse-event-devices/5",
-      "biomcp.adverse-event-drugs/5",
-      "biomcp.adverse-event-faers-card/6",
+      "biomcp.adverse-event-devices/6",
+      "biomcp.adverse-event-drugs/6",
+      "biomcp.adverse-event-faers-card/7",
       "biomcp.adverse-event-identifiers/5",
-      "biomcp.adverse-event-maude-card/5",
-      "biomcp.adverse-event-narrative/5",
+      "biomcp.adverse-event-maude-card/6",
+      "biomcp.adverse-event-narrative/6",
       "biomcp.adverse-event-reactions/7"
     ]
   },
@@ -532,7 +532,7 @@
     "route": "/reference/commands/search-trial/",
     "description": "Finds clinical trials with the filters the selected registry supports.",
     "schemas": [
-      "biomcp.nci-trial-page/11",
+      "biomcp.nci-trial-page/14",
       "biomcp.trial-page/18"
     ]
   },
@@ -542,8 +542,8 @@
     "route": "/reference/commands/get-trial/",
     "description": "Reads clinical trials by registry ID and optionally returns sections such as eligibility or locations.",
     "schemas": [
-      "biomcp.nci-trial-cards/9",
-      "biomcp.trial-cards/11"
+      "biomcp.nci-trial-cards/12",
+      "biomcp.trial-cards/14"
     ]
   },
   {
@@ -805,7 +805,7 @@
       "biomcp.grant-page/1",
       "biomcp.gwas-page/9",
       "biomcp.gwas-study-page/2",
-      "biomcp.nci-trial-page/11",
+      "biomcp.nci-trial-page/14",
       "biomcp.organization-page/5",
       "biomcp.pathway-page/9",
       "biomcp.pgx-discovery/1",
@@ -825,12 +825,12 @@
     "route": "/reference/commands/get/",
     "description": "Retrieve one entity and its source sections.",
     "schemas": [
-      "biomcp.adverse-event-devices/5",
-      "biomcp.adverse-event-drugs/5",
-      "biomcp.adverse-event-faers-card/6",
+      "biomcp.adverse-event-devices/6",
+      "biomcp.adverse-event-drugs/6",
+      "biomcp.adverse-event-faers-card/7",
       "biomcp.adverse-event-identifiers/5",
-      "biomcp.adverse-event-maude-card/5",
-      "biomcp.adverse-event-narrative/5",
+      "biomcp.adverse-event-maude-card/6",
+      "biomcp.adverse-event-narrative/6",
       "biomcp.adverse-event-reactions/7",
       "biomcp.article-cards/10",
       "biomcp.author-card/7",
@@ -883,7 +883,7 @@
       "biomcp.gwas-loci/5",
       "biomcp.gwas-page/9",
       "biomcp.gwas-study/7",
-      "biomcp.nci-trial-cards/9",
+      "biomcp.nci-trial-cards/12",
       "biomcp.pathway-card/11",
       "biomcp.pgx-annotation/6",
       "biomcp.pgx-annotations/6",
@@ -908,7 +908,7 @@
       "biomcp.study-sample-lists/5",
       "biomcp.study-samples/2",
       "biomcp.study-structural-variants/1",
-      "biomcp.trial-cards/11",
+      "biomcp.trial-cards/14",
       "biomcp.variant-card/16"
     ]
   },
@@ -1025,7 +1025,7 @@
     "command": "help search",
     "entity": "help",
     "route": "/reference/commands/help-search/",
-    "description": "Search source records by entity and checked filters.",
+    "description": "Show the help for biomcp search.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1034,7 +1034,7 @@
     "command": "help search biomarker",
     "entity": "help",
     "route": "/reference/commands/help-search-biomarker/",
-    "description": "",
+    "description": "Show the help for biomcp search biomarker.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1043,7 +1043,7 @@
     "command": "help search author",
     "entity": "help",
     "route": "/reference/commands/help-search-author/",
-    "description": "Read papers attributed to a source author record.",
+    "description": "Show the help for biomcp search author.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1052,7 +1052,7 @@
     "command": "help search organization",
     "entity": "help",
     "route": "/reference/commands/help-search-organization/",
-    "description": "",
+    "description": "Show the help for biomcp search organization.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1061,7 +1061,7 @@
     "command": "help search cell-line",
     "entity": "help",
     "route": "/reference/commands/help-search-cell-line/",
-    "description": "Read source cell line assay counts.",
+    "description": "Show the help for biomcp search cell-line.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1070,7 +1070,7 @@
     "command": "help search gwas",
     "entity": "help",
     "route": "/reference/commands/help-search-gwas/",
-    "description": "",
+    "description": "Show the help for biomcp search gwas.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1079,7 +1079,7 @@
     "command": "help search protein",
     "entity": "help",
     "route": "/reference/commands/help-search-protein/",
-    "description": "Read protein sequences, features and source relationships.",
+    "description": "Show the help for biomcp search protein.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1088,7 +1088,7 @@
     "command": "help search phenotype",
     "entity": "help",
     "route": "/reference/commands/help-search-phenotype/",
-    "description": "",
+    "description": "Show the help for biomcp search phenotype.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1097,7 +1097,7 @@
     "command": "help search pathway",
     "entity": "help",
     "route": "/reference/commands/help-search-pathway/",
-    "description": "Read pathway genes and source events.",
+    "description": "Show the help for biomcp search pathway.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1106,7 +1106,7 @@
     "command": "help search study",
     "entity": "help",
     "route": "/reference/commands/help-search-study/",
-    "description": "",
+    "description": "Show the help for biomcp search study.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1115,7 +1115,7 @@
     "command": "help search pgx",
     "entity": "help",
     "route": "/reference/commands/help-search-pgx/",
-    "description": "",
+    "description": "Show the help for biomcp search pgx.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1124,7 +1124,7 @@
     "command": "help search diagnostic",
     "entity": "help",
     "route": "/reference/commands/help-search-diagnostic/",
-    "description": "",
+    "description": "Show the help for biomcp search diagnostic.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1133,7 +1133,7 @@
     "command": "help search adverse-event",
     "entity": "help",
     "route": "/reference/commands/help-search-adverse-event/",
-    "description": "",
+    "description": "Show the help for biomcp search adverse-event.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1142,7 +1142,7 @@
     "command": "help search disease",
     "entity": "help",
     "route": "/reference/commands/help-search-disease/",
-    "description": "",
+    "description": "Show the help for biomcp search disease.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1151,7 +1151,7 @@
     "command": "help search drug",
     "entity": "help",
     "route": "/reference/commands/help-search-drug/",
-    "description": "",
+    "description": "Show the help for biomcp search drug.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1160,7 +1160,7 @@
     "command": "help search gene",
     "entity": "help",
     "route": "/reference/commands/help-search-gene/",
-    "description": "",
+    "description": "Show the help for biomcp search gene.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1169,7 +1169,7 @@
     "command": "help search article",
     "entity": "help",
     "route": "/reference/commands/help-search-article/",
-    "description": "Read article text, references, citations and files.",
+    "description": "Show the help for biomcp search article.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1178,7 +1178,7 @@
     "command": "help search trial",
     "entity": "help",
     "route": "/reference/commands/help-search-trial/",
-    "description": "Read trial groups and public documents.",
+    "description": "Show the help for biomcp search trial.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1187,7 +1187,7 @@
     "command": "help search variant",
     "entity": "help",
     "route": "/reference/commands/help-search-variant/",
-    "description": "Read source variant assertions, populations and recurrence.",
+    "description": "Show the help for biomcp search variant.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1196,7 +1196,7 @@
     "command": "help search grant",
     "entity": "help",
     "route": "/reference/commands/help-search-grant/",
-    "description": "",
+    "description": "Show the help for biomcp search grant.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1205,7 +1205,7 @@
     "command": "help get",
     "entity": "help",
     "route": "/reference/commands/help-get/",
-    "description": "Retrieve one entity and its source sections.",
+    "description": "Show the help for biomcp get.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1214,7 +1214,7 @@
     "command": "help get biomarker",
     "entity": "help",
     "route": "/reference/commands/help-get-biomarker/",
-    "description": "",
+    "description": "Show the help for biomcp get biomarker.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1223,7 +1223,7 @@
     "command": "help get author",
     "entity": "help",
     "route": "/reference/commands/help-get-author/",
-    "description": "Read papers attributed to a source author record.",
+    "description": "Show the help for biomcp get author.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1232,7 +1232,7 @@
     "command": "help get cell-line",
     "entity": "help",
     "route": "/reference/commands/help-get-cell-line/",
-    "description": "Read source cell line assay counts.",
+    "description": "Show the help for biomcp get cell-line.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1241,7 +1241,7 @@
     "command": "help get gwas",
     "entity": "help",
     "route": "/reference/commands/help-get-gwas/",
-    "description": "",
+    "description": "Show the help for biomcp get gwas.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1250,7 +1250,7 @@
     "command": "help get protein",
     "entity": "help",
     "route": "/reference/commands/help-get-protein/",
-    "description": "Read protein sequences, features and source relationships.",
+    "description": "Show the help for biomcp get protein.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1259,7 +1259,7 @@
     "command": "help get phenotype",
     "entity": "help",
     "route": "/reference/commands/help-get-phenotype/",
-    "description": "",
+    "description": "Show the help for biomcp get phenotype.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1268,7 +1268,7 @@
     "command": "help get pathway",
     "entity": "help",
     "route": "/reference/commands/help-get-pathway/",
-    "description": "Read pathway genes and source events.",
+    "description": "Show the help for biomcp get pathway.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1277,7 +1277,7 @@
     "command": "help get study",
     "entity": "help",
     "route": "/reference/commands/help-get-study/",
-    "description": "",
+    "description": "Show the help for biomcp get study.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1286,7 +1286,7 @@
     "command": "help get pgx",
     "entity": "help",
     "route": "/reference/commands/help-get-pgx/",
-    "description": "",
+    "description": "Show the help for biomcp get pgx.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1295,7 +1295,7 @@
     "command": "help get diagnostic",
     "entity": "help",
     "route": "/reference/commands/help-get-diagnostic/",
-    "description": "",
+    "description": "Show the help for biomcp get diagnostic.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1304,7 +1304,7 @@
     "command": "help get adverse-event",
     "entity": "help",
     "route": "/reference/commands/help-get-adverse-event/",
-    "description": "",
+    "description": "Show the help for biomcp get adverse-event.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1313,7 +1313,7 @@
     "command": "help get disease",
     "entity": "help",
     "route": "/reference/commands/help-get-disease/",
-    "description": "",
+    "description": "Show the help for biomcp get disease.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1322,7 +1322,7 @@
     "command": "help get drug",
     "entity": "help",
     "route": "/reference/commands/help-get-drug/",
-    "description": "",
+    "description": "Show the help for biomcp get drug.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1331,7 +1331,7 @@
     "command": "help get gene",
     "entity": "help",
     "route": "/reference/commands/help-get-gene/",
-    "description": "",
+    "description": "Show the help for biomcp get gene.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1340,7 +1340,7 @@
     "command": "help get article",
     "entity": "help",
     "route": "/reference/commands/help-get-article/",
-    "description": "Read article text, references, citations and files.",
+    "description": "Show the help for biomcp get article.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1349,7 +1349,7 @@
     "command": "help get trial",
     "entity": "help",
     "route": "/reference/commands/help-get-trial/",
-    "description": "Read trial groups and public documents.",
+    "description": "Show the help for biomcp get trial.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1358,7 +1358,7 @@
     "command": "help get variant",
     "entity": "help",
     "route": "/reference/commands/help-get-variant/",
-    "description": "Read source variant assertions, populations and recurrence.",
+    "description": "Show the help for biomcp get variant.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1367,7 +1367,7 @@
     "command": "help get clingen",
     "entity": "help",
     "route": "/reference/commands/help-get-clingen/",
-    "description": "",
+    "description": "Show the help for reading ClinGen with biomcp get gene ID clingen.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1376,7 +1376,7 @@
     "command": "help author",
     "entity": "help",
     "route": "/reference/commands/help-author/",
-    "description": "Read papers attributed to a source author record.",
+    "description": "Show the help for biomcp author.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1385,7 +1385,7 @@
     "command": "help author papers",
     "entity": "help",
     "route": "/reference/commands/help-author-papers/",
-    "description": "",
+    "description": "Show the help for biomcp author papers.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1394,7 +1394,7 @@
     "command": "help cell-line",
     "entity": "help",
     "route": "/reference/commands/help-cell-line/",
-    "description": "Read source cell line assay counts.",
+    "description": "Show the help for biomcp cell-line.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1403,7 +1403,7 @@
     "command": "help cell-line assay-count",
     "entity": "help",
     "route": "/reference/commands/help-cell-line-assay-count/",
-    "description": "",
+    "description": "Show the help for biomcp cell-line assay-count.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1412,7 +1412,7 @@
     "command": "help protein",
     "entity": "help",
     "route": "/reference/commands/help-protein/",
-    "description": "Read protein sequences, features and source relationships.",
+    "description": "Show the help for biomcp protein.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1421,7 +1421,7 @@
     "command": "help protein features",
     "entity": "help",
     "route": "/reference/commands/help-protein-features/",
-    "description": "",
+    "description": "Show the help for biomcp protein features.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1430,7 +1430,7 @@
     "command": "help protein isoforms",
     "entity": "help",
     "route": "/reference/commands/help-protein-isoforms/",
-    "description": "",
+    "description": "Show the help for biomcp protein isoforms.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1439,7 +1439,7 @@
     "command": "help protein domains",
     "entity": "help",
     "route": "/reference/commands/help-protein-domains/",
-    "description": "",
+    "description": "Show the help for biomcp protein domains.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1448,7 +1448,7 @@
     "command": "help protein complexes",
     "entity": "help",
     "route": "/reference/commands/help-protein-complexes/",
-    "description": "",
+    "description": "Show the help for biomcp protein complexes.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1457,7 +1457,7 @@
     "command": "help protein complex-members",
     "entity": "help",
     "route": "/reference/commands/help-protein-complex-members/",
-    "description": "",
+    "description": "Show the help for biomcp protein complex-members.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1466,7 +1466,7 @@
     "command": "help protein structures",
     "entity": "help",
     "route": "/reference/commands/help-protein-structures/",
-    "description": "",
+    "description": "Show the help for biomcp protein structures.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1475,7 +1475,7 @@
     "command": "help protein sequence",
     "entity": "help",
     "route": "/reference/commands/help-protein-sequence/",
-    "description": "",
+    "description": "Show the help for biomcp protein sequence.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1484,7 +1484,7 @@
     "command": "help pathway",
     "entity": "help",
     "route": "/reference/commands/help-pathway/",
-    "description": "Read pathway genes and source events.",
+    "description": "Show the help for biomcp pathway.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1493,7 +1493,7 @@
     "command": "help pathway genes",
     "entity": "help",
     "route": "/reference/commands/help-pathway-genes/",
-    "description": "",
+    "description": "Show the help for biomcp pathway genes.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1502,7 +1502,7 @@
     "command": "help pathway events",
     "entity": "help",
     "route": "/reference/commands/help-pathway-events/",
-    "description": "",
+    "description": "Show the help for biomcp pathway events.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1511,7 +1511,7 @@
     "command": "help article",
     "entity": "help",
     "route": "/reference/commands/help-article/",
-    "description": "Read article text, references, citations and files.",
+    "description": "Show the help for biomcp article.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1520,7 +1520,7 @@
     "command": "help article supplement",
     "entity": "help",
     "route": "/reference/commands/help-article-supplement/",
-    "description": "",
+    "description": "Show the help for biomcp article supplement.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1529,7 +1529,7 @@
     "command": "help article pdf",
     "entity": "help",
     "route": "/reference/commands/help-article-pdf/",
-    "description": "",
+    "description": "Show the help for biomcp article pdf.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1538,7 +1538,7 @@
     "command": "help article text",
     "entity": "help",
     "route": "/reference/commands/help-article-text/",
-    "description": "",
+    "description": "Show the help for biomcp article text.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1547,7 +1547,7 @@
     "command": "help article citations",
     "entity": "help",
     "route": "/reference/commands/help-article-citations/",
-    "description": "",
+    "description": "Show the help for biomcp article citations.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1556,7 +1556,7 @@
     "command": "help article references",
     "entity": "help",
     "route": "/reference/commands/help-article-references/",
-    "description": "",
+    "description": "Show the help for biomcp article references.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1565,7 +1565,7 @@
     "command": "help article citation-evidence",
     "entity": "help",
     "route": "/reference/commands/help-article-citation-evidence/",
-    "description": "",
+    "description": "Show the help for biomcp article citation-evidence.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1574,7 +1574,7 @@
     "command": "help article recommendations",
     "entity": "help",
     "route": "/reference/commands/help-article-recommendations/",
-    "description": "",
+    "description": "Show the help for biomcp article recommendations.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1583,7 +1583,7 @@
     "command": "help trial",
     "entity": "help",
     "route": "/reference/commands/help-trial/",
-    "description": "Read trial groups and public documents.",
+    "description": "Show the help for biomcp trial.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1592,7 +1592,7 @@
     "command": "help trial document",
     "entity": "help",
     "route": "/reference/commands/help-trial-document/",
-    "description": "",
+    "description": "Show the help for biomcp trial document.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1601,7 +1601,7 @@
     "command": "help variant",
     "entity": "help",
     "route": "/reference/commands/help-variant/",
-    "description": "Read source variant assertions, populations and recurrence.",
+    "description": "Show the help for biomcp variant.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1610,7 +1610,7 @@
     "command": "help variant assertions",
     "entity": "help",
     "route": "/reference/commands/help-variant-assertions/",
-    "description": "",
+    "description": "Show the help for biomcp variant assertions.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1619,7 +1619,7 @@
     "command": "help variant population",
     "entity": "help",
     "route": "/reference/commands/help-variant-population/",
-    "description": "",
+    "description": "Show the help for biomcp variant population.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1628,7 +1628,7 @@
     "command": "help variant recurrence",
     "entity": "help",
     "route": "/reference/commands/help-variant-recurrence/",
-    "description": "",
+    "description": "Show the help for biomcp variant recurrence.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1637,7 +1637,7 @@
     "command": "help variant normalize",
     "entity": "help",
     "route": "/reference/commands/help-variant-normalize/",
-    "description": "",
+    "description": "Show the help for biomcp variant normalize.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1646,7 +1646,7 @@
     "command": "help sync",
     "entity": "help",
     "route": "/reference/commands/help-sync/",
-    "description": "Synchronize a local source bundle.",
+    "description": "Show the help for biomcp sync.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1655,7 +1655,7 @@
     "command": "help sync hgnc",
     "entity": "help",
     "route": "/reference/commands/help-sync-hgnc/",
-    "description": "Describe how to synchronize the hgnc bundle.",
+    "description": "Show the help for biomcp sync hgnc.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1664,7 +1664,7 @@
     "command": "help sync clingen",
     "entity": "help",
     "route": "/reference/commands/help-sync-clingen/",
-    "description": "Describe how to synchronize the clingen bundle.",
+    "description": "Show the help for biomcp sync clingen.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1673,7 +1673,7 @@
     "command": "help sync gencc",
     "entity": "help",
     "route": "/reference/commands/help-sync-gencc/",
-    "description": "Describe how to synchronize the gencc bundle.",
+    "description": "Show the help for biomcp sync gencc.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1682,7 +1682,7 @@
     "command": "help sync wikipathways",
     "entity": "help",
     "route": "/reference/commands/help-sync-wikipathways/",
-    "description": "Describe how to synchronize the wikipathways bundle.",
+    "description": "Show the help for biomcp sync wikipathways.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1691,7 +1691,7 @@
     "command": "help sync cbioportal-studies",
     "entity": "help",
     "route": "/reference/commands/help-sync-cbioportal-studies/",
-    "description": "Describe how to synchronize the cbioportal-studies bundle.",
+    "description": "Show the help for biomcp sync cbioportal-studies.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1700,7 +1700,7 @@
     "command": "help sync ema",
     "entity": "help",
     "route": "/reference/commands/help-sync-ema/",
-    "description": "Describe how to synchronize the ema bundle.",
+    "description": "Show the help for biomcp sync ema.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1709,7 +1709,7 @@
     "command": "help sync ddinter",
     "entity": "help",
     "route": "/reference/commands/help-sync-ddinter/",
-    "description": "Describe how to synchronize the ddinter bundle.",
+    "description": "Show the help for biomcp sync ddinter.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1718,7 +1718,7 @@
     "command": "help sync who-pq",
     "entity": "help",
     "route": "/reference/commands/help-sync-who-pq/",
-    "description": "Describe how to synchronize the who-pq bundle.",
+    "description": "Show the help for biomcp sync who-pq.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1727,7 +1727,7 @@
     "command": "help sync gtr",
     "entity": "help",
     "route": "/reference/commands/help-sync-gtr/",
-    "description": "Describe how to synchronize the gtr bundle.",
+    "description": "Show the help for biomcp sync gtr.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1736,7 +1736,7 @@
     "command": "help sync who-ivd",
     "entity": "help",
     "route": "/reference/commands/help-sync-who-ivd/",
-    "description": "Describe how to synchronize the who-ivd bundle.",
+    "description": "Show the help for biomcp sync who-ivd.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1745,7 +1745,7 @@
     "command": "help sync fda-cdx",
     "entity": "help",
     "route": "/reference/commands/help-sync-fda-cdx/",
-    "description": "Describe how to synchronize the fda-cdx bundle.",
+    "description": "Show the help for biomcp sync fda-cdx.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1754,7 +1754,7 @@
     "command": "help sync orphadata",
     "entity": "help",
     "route": "/reference/commands/help-sync-orphadata/",
-    "description": "Describe how to synchronize the orphadata bundle.",
+    "description": "Show the help for biomcp sync orphadata.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1763,7 +1763,7 @@
     "command": "help sync purple-book",
     "entity": "help",
     "route": "/reference/commands/help-sync-purple-book/",
-    "description": "Describe how to synchronize the purple-book bundle.",
+    "description": "Show the help for biomcp sync purple-book.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1772,7 +1772,7 @@
     "command": "help sync gnomad-constraint-v4.0",
     "entity": "help",
     "route": "/reference/commands/help-sync-gnomad-constraint-v40/",
-    "description": "Describe how to synchronize the gnomad-constraint-v4.0 bundle.",
+    "description": "Show the help for biomcp sync gnomad-constraint-v4.0.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1781,7 +1781,7 @@
     "command": "help sync gnomad-constraint-v4.1",
     "entity": "help",
     "route": "/reference/commands/help-sync-gnomad-constraint-v41/",
-    "description": "Describe how to synchronize the gnomad-constraint-v4.1 bundle.",
+    "description": "Show the help for biomcp sync gnomad-constraint-v4.1.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1790,7 +1790,7 @@
     "command": "help sync fda-safety-signals",
     "entity": "help",
     "route": "/reference/commands/help-sync-fda-safety-signals/",
-    "description": "Describe how to synchronize the fda-safety-signals bundle.",
+    "description": "Show the help for biomcp sync fda-safety-signals.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1799,7 +1799,7 @@
     "command": "help skill",
     "entity": "help",
     "route": "/reference/commands/help-skill/",
-    "description": "",
+    "description": "Show the help for biomcp skill.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1808,7 +1808,7 @@
     "command": "help skill list",
     "entity": "help",
     "route": "/reference/commands/help-skill-list/",
-    "description": "List supported discovery topics.",
+    "description": "Show the help for biomcp skill list.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1817,7 +1817,7 @@
     "command": "help skill render",
     "entity": "help",
     "route": "/reference/commands/help-skill-render/",
-    "description": "",
+    "description": "Show the help for biomcp skill render.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1826,7 +1826,7 @@
     "command": "help skill status",
     "entity": "help",
     "route": "/reference/commands/help-skill-status/",
-    "description": "",
+    "description": "Show the help for biomcp skill status.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1835,7 +1835,7 @@
     "command": "help skill install",
     "entity": "help",
     "route": "/reference/commands/help-skill-install/",
-    "description": "",
+    "description": "Show the help for biomcp skill install.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1844,7 +1844,7 @@
     "command": "help source",
     "entity": "help",
     "route": "/reference/commands/help-source/",
-    "description": "",
+    "description": "Show the help for biomcp source.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1853,7 +1853,7 @@
     "command": "help source list",
     "entity": "help",
     "route": "/reference/commands/help-source-list/",
-    "description": "List supported discovery topics.",
+    "description": "Show the help for biomcp source list.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1862,7 +1862,7 @@
     "command": "help version",
     "entity": "help",
     "route": "/reference/commands/help-version/",
-    "description": "",
+    "description": "Show the help for biomcp version.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1871,7 +1871,7 @@
     "command": "help mcp-config",
     "entity": "help",
     "route": "/reference/commands/help-mcp-config/",
-    "description": "",
+    "description": "Show the help for biomcp mcp-config.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1880,7 +1880,7 @@
     "command": "help health",
     "entity": "help",
     "route": "/reference/commands/help-health/",
-    "description": "Report source terms and bounded reachability.",
+    "description": "Show the help for biomcp health.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1889,7 +1889,7 @@
     "command": "help store",
     "entity": "help",
     "route": "/reference/commands/help-store/",
-    "description": "Manage local cached replies and snapshots.",
+    "description": "Show the help for biomcp store.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1898,7 +1898,7 @@
     "command": "help store clean",
     "entity": "help",
     "route": "/reference/commands/help-store-clean/",
-    "description": "",
+    "description": "Show the help for biomcp store clean.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1907,52 +1907,52 @@
     "command": "help key",
     "entity": "help",
     "route": "/reference/commands/help-key/",
-    "description": "Register and manage source credentials without showing values.",
+    "description": "Show the help for biomcp key, or name a credential source to show its key settings.",
     "schemas": [
-      "biomcp.key/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help key list",
     "entity": "help",
     "route": "/reference/commands/help-key-list/",
-    "description": "List supported discovery topics.",
+    "description": "Show the help for biomcp key list.",
     "schemas": [
-      "biomcp.key/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help key set",
     "entity": "help",
     "route": "/reference/commands/help-key-set/",
-    "description": "",
+    "description": "Show the help for biomcp key set.",
     "schemas": [
-      "biomcp.key/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help key check",
     "entity": "help",
     "route": "/reference/commands/help-key-check/",
-    "description": "",
+    "description": "Show the help for biomcp key check.",
     "schemas": [
-      "biomcp.key/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help key remove",
     "entity": "help",
     "route": "/reference/commands/help-key-remove/",
-    "description": "",
+    "description": "Show the help for biomcp key remove.",
     "schemas": [
-      "biomcp.key/6"
+      "biomcp.help/7"
     ]
   },
   {
     "command": "help serve",
     "entity": "help",
     "route": "/reference/commands/help-serve/",
-    "description": "Serve MCP over standard input or HTTP.",
+    "description": "Show the help for biomcp serve.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1961,7 +1961,7 @@
     "command": "help schema",
     "entity": "help",
     "route": "/reference/commands/help-schema/",
-    "description": "",
+    "description": "Show the help for biomcp schema.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1970,7 +1970,7 @@
     "command": "help biomarker",
     "entity": "help",
     "route": "/reference/commands/help-biomarker/",
-    "description": "",
+    "description": "Show the help for biomcp search biomarker and biomcp get biomarker.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1979,7 +1979,7 @@
     "command": "help papers",
     "entity": "help",
     "route": "/reference/commands/help-papers/",
-    "description": "",
+    "description": "Show the help for biomcp author papers.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1988,7 +1988,7 @@
     "command": "help organization",
     "entity": "help",
     "route": "/reference/commands/help-organization/",
-    "description": "",
+    "description": "Show the help for biomcp search organization.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -1997,7 +1997,7 @@
     "command": "help assay-count",
     "entity": "help",
     "route": "/reference/commands/help-assay-count/",
-    "description": "",
+    "description": "Show the help for biomcp cell-line assay-count.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2006,7 +2006,7 @@
     "command": "help gwas",
     "entity": "help",
     "route": "/reference/commands/help-gwas/",
-    "description": "",
+    "description": "Show the help for biomcp get gwas and biomcp search gwas.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2015,7 +2015,7 @@
     "command": "help features",
     "entity": "help",
     "route": "/reference/commands/help-features/",
-    "description": "",
+    "description": "Show the help for biomcp protein features.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2024,7 +2024,7 @@
     "command": "help isoforms",
     "entity": "help",
     "route": "/reference/commands/help-isoforms/",
-    "description": "",
+    "description": "Show the help for biomcp protein isoforms.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2033,7 +2033,7 @@
     "command": "help domains",
     "entity": "help",
     "route": "/reference/commands/help-domains/",
-    "description": "",
+    "description": "Show the help for biomcp protein domains.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2042,7 +2042,7 @@
     "command": "help complexes",
     "entity": "help",
     "route": "/reference/commands/help-complexes/",
-    "description": "",
+    "description": "Show the help for biomcp protein complexes.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2051,7 +2051,7 @@
     "command": "help complex-members",
     "entity": "help",
     "route": "/reference/commands/help-complex-members/",
-    "description": "",
+    "description": "Show the help for biomcp protein complex-members.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2060,7 +2060,7 @@
     "command": "help structures",
     "entity": "help",
     "route": "/reference/commands/help-structures/",
-    "description": "",
+    "description": "Show the help for biomcp protein structures.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2069,7 +2069,7 @@
     "command": "help sequence",
     "entity": "help",
     "route": "/reference/commands/help-sequence/",
-    "description": "",
+    "description": "Show the help for biomcp protein sequence.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2078,7 +2078,7 @@
     "command": "help phenotype",
     "entity": "help",
     "route": "/reference/commands/help-phenotype/",
-    "description": "",
+    "description": "Show the help for biomcp search phenotype and biomcp get phenotype.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2087,7 +2087,7 @@
     "command": "help genes",
     "entity": "help",
     "route": "/reference/commands/help-genes/",
-    "description": "",
+    "description": "Show the help for biomcp pathway genes.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2096,7 +2096,7 @@
     "command": "help events",
     "entity": "help",
     "route": "/reference/commands/help-events/",
-    "description": "",
+    "description": "Show the help for biomcp pathway events.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2105,7 +2105,7 @@
     "command": "help study",
     "entity": "help",
     "route": "/reference/commands/help-study/",
-    "description": "",
+    "description": "Show the help for biomcp search study and biomcp get study.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2114,7 +2114,7 @@
     "command": "help pgx",
     "entity": "help",
     "route": "/reference/commands/help-pgx/",
-    "description": "",
+    "description": "Show the help for biomcp search pgx and biomcp get pgx.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2123,7 +2123,7 @@
     "command": "help diagnostic",
     "entity": "help",
     "route": "/reference/commands/help-diagnostic/",
-    "description": "",
+    "description": "Show the help for biomcp search diagnostic and biomcp get diagnostic.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2132,7 +2132,7 @@
     "command": "help adverse-event",
     "entity": "help",
     "route": "/reference/commands/help-adverse-event/",
-    "description": "",
+    "description": "Show the help for biomcp search adverse-event and biomcp get adverse-event.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2141,7 +2141,7 @@
     "command": "help disease",
     "entity": "help",
     "route": "/reference/commands/help-disease/",
-    "description": "",
+    "description": "Show the help for biomcp search disease and biomcp get disease.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2150,7 +2150,7 @@
     "command": "help drug",
     "entity": "help",
     "route": "/reference/commands/help-drug/",
-    "description": "",
+    "description": "Show the help for biomcp search drug and biomcp get drug.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2159,7 +2159,7 @@
     "command": "help gene",
     "entity": "help",
     "route": "/reference/commands/help-gene/",
-    "description": "",
+    "description": "Show the help for biomcp get gene and biomcp search gene.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2168,7 +2168,7 @@
     "command": "help supplement",
     "entity": "help",
     "route": "/reference/commands/help-supplement/",
-    "description": "",
+    "description": "Show the help for biomcp article supplement.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2177,7 +2177,7 @@
     "command": "help pdf",
     "entity": "help",
     "route": "/reference/commands/help-pdf/",
-    "description": "",
+    "description": "Show the help for biomcp article pdf.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2186,7 +2186,7 @@
     "command": "help text",
     "entity": "help",
     "route": "/reference/commands/help-text/",
-    "description": "",
+    "description": "Show the help for biomcp article text.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2195,7 +2195,7 @@
     "command": "help citations",
     "entity": "help",
     "route": "/reference/commands/help-citations/",
-    "description": "",
+    "description": "Show the help for biomcp article citations.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2204,7 +2204,7 @@
     "command": "help references",
     "entity": "help",
     "route": "/reference/commands/help-references/",
-    "description": "",
+    "description": "Show the help for biomcp article references.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2213,7 +2213,7 @@
     "command": "help citation-evidence",
     "entity": "help",
     "route": "/reference/commands/help-citation-evidence/",
-    "description": "",
+    "description": "Show the help for biomcp article citation-evidence.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2222,7 +2222,7 @@
     "command": "help recommendations",
     "entity": "help",
     "route": "/reference/commands/help-recommendations/",
-    "description": "",
+    "description": "Show the help for biomcp article recommendations.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2231,7 +2231,7 @@
     "command": "help document",
     "entity": "help",
     "route": "/reference/commands/help-document/",
-    "description": "",
+    "description": "Show the help for biomcp trial document.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2240,7 +2240,7 @@
     "command": "help assertions",
     "entity": "help",
     "route": "/reference/commands/help-assertions/",
-    "description": "",
+    "description": "Show the help for biomcp variant assertions.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2249,7 +2249,7 @@
     "command": "help population",
     "entity": "help",
     "route": "/reference/commands/help-population/",
-    "description": "",
+    "description": "Show the help for biomcp variant population.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2258,7 +2258,7 @@
     "command": "help recurrence",
     "entity": "help",
     "route": "/reference/commands/help-recurrence/",
-    "description": "",
+    "description": "Show the help for biomcp variant recurrence.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2267,7 +2267,7 @@
     "command": "help normalize",
     "entity": "help",
     "route": "/reference/commands/help-normalize/",
-    "description": "",
+    "description": "Show the help for biomcp variant normalize.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2276,7 +2276,7 @@
     "command": "help grant",
     "entity": "help",
     "route": "/reference/commands/help-grant/",
-    "description": "",
+    "description": "Show the help for biomcp search grant.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2285,7 +2285,7 @@
     "command": "help help",
     "entity": "help",
     "route": "/reference/commands/help-help/",
-    "description": "Describe commands and their arguments.",
+    "description": "Show the help for a help page, such as biomcp help help get gene.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2294,7 +2294,7 @@
     "command": "help network",
     "entity": "help",
     "route": "/reference/commands/help-network/",
-    "description": "Listed choices accept any letter case; replies use their listed spelling.",
+    "description": "Show the network settings proxy and ca_bundle.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2303,7 +2303,7 @@
     "command": "help sources",
     "entity": "help",
     "route": "/reference/commands/help-sources/",
-    "description": "",
+    "description": "Show every source and carried field, the groups that turn sources off, and each publisher's terms.",
     "schemas": [
       "biomcp.help/7"
     ]
@@ -2312,7 +2312,7 @@
     "command": "help config",
     "entity": "help",
     "route": "/reference/commands/help-config/",
-    "description": "",
+    "description": "Show how to turn sources and source groups off in config.json or with --disable-sources.",
     "schemas": [
       "biomcp.help/7"
     ]

@@ -1,21 +1,22 @@
 ---
 title: biomcp help network
-description: "The BioMCP 1.0.0 command biomcp help network: Listed choices
-  accept any letter case; replies use their listed spelling."
+description: "The BioMCP 1.0.0 command biomcp help network: Show the network
+  settings proxy and ca_bundle."
 goal: Look up the arguments, sections and examples of biomcp help network.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help network
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
+Show the network settings proxy and ca_bundle.
 Listed choices accept any letter case; replies use their listed spelling.
 
 ## Usage
 
 ```text
-biomcp help network [setting]
+biomcp help network [OPTIONS] [setting]
 ```
 
 ## Arguments

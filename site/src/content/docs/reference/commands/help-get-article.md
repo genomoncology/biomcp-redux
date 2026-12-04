@@ -1,23 +1,23 @@
 ---
 title: biomcp help get article
-description: "The BioMCP 1.0.0 command biomcp help get article: Read article
-  text, references, citations and files."
+description: "The BioMCP 1.0.0 command biomcp help get article: Show the help
+  for biomcp get article."
 goal: Look up the arguments, sections and examples of biomcp help get article.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help get article
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Get research article details. Sources: europepmc, icite, pmc-oa, pubmed, pubtator, semantic-scholar.
-Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless noted.
+Show the help for biomcp get article.
+
+The [`biomcp get article`](/reference/commands/get-article/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help get article [section]
+biomcp help get article [OPTIONS] [section]
 ```
 
 ## Arguments

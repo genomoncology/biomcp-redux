@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: saved list remove
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Remove items with these IDs from a list.
@@ -15,7 +15,7 @@ Remove items with these IDs from a list.
 ## Usage
 
 ```text
-biomcp saved list remove [OPTIONS]
+biomcp saved list remove [OPTIONS] <NAME> <ID>...
 ```
 
 ## Arguments
@@ -28,6 +28,10 @@ biomcp saved list remove [OPTIONS]
 | `NAME` | string | yes |  |  | List name. |
 
 ## Examples
+
+```sh
+biomcp saved list add braf-genes --entity gene BRAF
+```
 
 ```sh
 biomcp saved list remove braf-genes BRAF

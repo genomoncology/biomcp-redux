@@ -1,21 +1,21 @@
 ---
 title: biomcp help sync who-pq
-description: "The BioMCP 1.0.0 command biomcp help sync who-pq: Describe how to
-  synchronize the who-pq bundle."
+description: "The BioMCP 1.0.0 command biomcp help sync who-pq: Show the help
+  for biomcp sync who-pq."
 goal: Look up the arguments, sections and examples of biomcp help sync who-pq.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help sync who-pq
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Describe how to synchronize the who-pq [bundle](/local-data/).
+Show the help for biomcp sync who-pq.
 
 ## Usage
 
 ```text
-biomcp help sync who-pq
+biomcp help sync who-pq [OPTIONS]
 ```
 
 ## Reply

@@ -1,23 +1,23 @@
 ---
 title: biomcp help get drug
-description: The BioMCP 1.0.0 command biomcp help get drug
+description: "The BioMCP 1.0.0 command biomcp help get drug: Show the help for
+  biomcp get drug."
 goal: Look up the arguments, sections and examples of biomcp help get drug.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help get drug
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Get drug or medicine. Sources: chembl, civic, ddinter, drugsfda, ema, fda-drug-recall, fda-dsc, mychem, openfda-label, opentargets, who-eml, who-pq.
-Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless noted.
-Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+Show the help for biomcp get drug.
+
+The [`biomcp get drug`](/reference/commands/get-drug/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help get drug [section]
+biomcp help get drug [OPTIONS] [section]
 ```
 
 ## Arguments

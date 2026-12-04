@@ -1,24 +1,23 @@
 ---
 title: biomcp help get variant
-description: "The BioMCP 1.0.0 command biomcp help get variant: Read source
-  variant assertions, populations and recurrence."
+description: "The BioMCP 1.0.0 command biomcp help get variant: Show the help
+  for biomcp get variant."
 goal: Look up the arguments, sections and examples of biomcp help get variant.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help get variant
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Get genetic variants. Sources: alphagenome, car, civic, clinvar, erepo, gnomad, gwas, hotspots, mutalyzer, myvariant, oncokb, variantvalidator.
-Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless noted.
-Paging: --limit and --offset page the named section, else the candidates; --candidate-limit and --candidate-offset page the candidates when a section is named.
+Show the help for biomcp get variant.
+
+The [`biomcp get variant`](/reference/commands/get-variant/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help get variant [section]
+biomcp help get variant [OPTIONS] [section]
 ```
 
 ## Arguments

@@ -8,7 +8,7 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: complex-portal
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
@@ -40,6 +40,12 @@ These commands can read Complex Portal through their own options or sections. Th
 ## Limits
 
 Complex Portal marks predicted complexes with `predicted`. Keep that flag with any claim.
+
+## Cautions
+
+### Complexes and members
+
+Each header keeps its predicted flag and actual participant count. Search text and descriptions establish no membership. Non-protein members remain source facts. Disabled sources supply neither retained rows nor card actions. Members preserve [native](/concepts/glossary/#native) xref namespaces, values and node identities. Exact approved HGNC mappings offer gene pivots; labels and aliases never resolve an identifier. Totals count data nodes rather than distinct genes, and source failures remain visible.
 
 ## Turn it off
 

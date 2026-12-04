@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: cell-line
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Read source cell line assay counts.
@@ -23,10 +23,6 @@ biomcp cell-line [OPTIONS] <COMMAND>
 ```sh
 biomcp cell-line assay-count CHEMBL3706573
 ```
-
-## Reply
-
-The reply is one JSON object. Its schema is [`biomcp.cell-line-assay-count/7`](/reference/schemas/biomcp-cell-line-assay-count-7/), whose page lists its fields.
 
 ## Next
 

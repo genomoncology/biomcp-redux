@@ -1,23 +1,23 @@
 ---
 title: biomcp help get study
-description: The BioMCP 1.0.0 command biomcp help get study
+description: "The BioMCP 1.0.0 command biomcp help get study: Show the help for
+  biomcp get study."
 goal: Look up the arguments, sections and examples of biomcp help get study.
 reader: A BioMCP user or agent checking one command
 sidebar:
   label: help get study
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-Get cancer genomics study details. Sources: cbioportal.
-Listed choices accept any letter case; replies use their listed spelling.
-Options apply to every listed source unless noted.
-Paging: --limit and --offset; --section-limit and --section-offset are the same options.
+Show the help for biomcp get study.
+
+The [`biomcp get study`](/reference/commands/get-study/) page lists that command's arguments and examples.
 
 ## Usage
 
 ```text
-biomcp help get study [section]
+biomcp help get study [OPTIONS] [section]
 ```
 
 ## Arguments

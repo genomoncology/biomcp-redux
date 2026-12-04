@@ -8,7 +8,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: get trial
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Get clinical trial details. Sources: ctgov, nci.
@@ -19,7 +19,7 @@ Paging: --limit and --offset; --section-limit and --section-offset are the same 
 ## Usage
 
 ```text
-biomcp get trial [OPTIONS] <input...> [SECTION...]
+biomcp get trial [OPTIONS] <input>...
 ```
 
 ## Arguments
@@ -31,7 +31,7 @@ biomcp get trial [OPTIONS] <input...> [SECTION...]
 | `--limit` | integer | no | min 1, max 200 |  | Up to 200 records per page. Sections other than locations also have byte limits. Value form: integer; example: --limit 1. |
 | `--lon` | string | no |  |  | Longitude in degrees. Value form: string; example: --lon -83.00. |
 | `--offset` | integer | no | min 0 |  | Skip characters in eligibility or NCI summary, records elsewhere. Value form: integer; example: --offset 0. |
-| `--pool` | string | no |  |  | Stored record from a continuation. Value form: string; example: --pool &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
+| `--pool` | string | no |  |  | Stored record from a continuation. Value form: string; example: --[pool](/concepts/glossary/#pool) &lt;pool&gt; (syntax; replace the placeholder with your retained value). |
 | `--section` | array | no |  | `eligibility`, `outcomes`, `results`, `flow`, `baseline`, `arms`, `locations`, `contacts`, `references`, `documents`, `all`, `diseases`, `summary` | Optional intact source sections. Default cards only; diseases… (full rule with the sections). Value form: repeatable values (repeat the flag); example: --section outcomes. |
 | `--source` | string | no |  | `ctgov`, `nci` | Defaults to ClinicalTrials.gov. No fallback. Value form: string; example: --source nci. |
 | `--state` | string | no |  |  | Registry state label, ignoring ASCII case. Value form: string; example: --state ohio. |
@@ -74,7 +74,7 @@ biomcp get trial NCT04303780 documents
 
 ## Reply
 
-The reply is one JSON object. Its schema is one of [`biomcp.nci-trial-cards/9`](/reference/schemas/biomcp-nci-trial-cards-9/), [`biomcp.trial-cards/11`](/reference/schemas/biomcp-trial-cards-11/), whose page lists its fields.
+The reply is one JSON object. Its schema is one of [`biomcp.nci-trial-cards/12`](/reference/schemas/biomcp-nci-trial-cards-12/), [`biomcp.trial-cards/14`](/reference/schemas/biomcp-trial-cards-14/), whose page lists its fields.
 
 ## Next
 

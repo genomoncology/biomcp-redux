@@ -8,12 +8,12 @@ reader: A BioMCP user checking one data source
 sidebar:
   label: fda-cdx
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 import Example from '../../../components/Example.astro';
 
-BioMCP reads the FDA list of cleared or approved companion diagnostic devices from a local [bundle](/local-data/). A [bundle](/local-data/) is a local copy of the source that `biomcp sync fda-cdx` downloads. Replies and `--disable-sources` use the name `fda-cdx`.
+BioMCP reads the FDA list of cleared or approved companion diagnostic devices from a local [bundle](/concepts/glossary/#bundle). A [bundle](/local-data/) is a local copy of the source that `biomcp sync fda-cdx` downloads. Replies and `--disable-sources` use the name `fda-cdx`.
 
 | Field | Value |
 | --- | --- |
@@ -39,6 +39,14 @@ Pick this source with `--source fda-cdx` on these commands:
 ## Limits
 
 BioMCP reads a local copy, current as of your last `biomcp sync fda-cdx`. The `--biomarker` filter matches whole names within a cell in the individual-device table. The group table has no biomarker field. [Find FDA companion diagnostics for a biomarker](/how-to/companion-diagnostics/#3-count-every-row-that-names-the-biomarker) counts every row that names a biomarker.
+
+## Cautions
+
+### Companion tables
+
+Rows retain their whole cells and original links. Both tables also give `diagnostic`, `indication`, `device` and `drug` as cell text under one name. A row's `row_date` is the newest date printed in its own device cell, which may be a supplement's date rather than the first approval; a row whose cell prints no valid date has none and is named in `problems`, never guessed. `--sort date` and `--date-from`/`--date-to` read every matching row of the stored table before paging.
+
+`--biomarker` matches a whole biomarker name in the individual table's biomarker cell, in any case and ignoring surrounding spaces, so `PIK3CA` matches `PIK3CA, AKT1, and PTEN` but not `PIK3CA2`. The group table has no biomarker cell and is not searched; the reply names it in `problems` as `filter.unsupported`. A companion row is not a treatment recommendation.
 
 ## Turn it off
 

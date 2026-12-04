@@ -7,7 +7,7 @@ reader: A BioMCP user or agent checking one command
 sidebar:
   label: search pgx
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 Search CPIC pairs or ClinPGx clinical annotations. Sources: clinpgx, cpic.
@@ -17,7 +17,7 @@ Paging: --limit and --offset.
 ## Usage
 
 ```text
-biomcp search pgx [OPTIONS]
+biomcp search pgx [OPTIONS] --source <source>
 ```
 
 ## Arguments
