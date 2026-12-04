@@ -1,6 +1,7 @@
 feature: drug-label
 story: A current-label search takes at most five --find values. A sixth is a usage error that names the limit, in the CLI and typed MCP; five still run.
 live_check: Local validation only; the 2026-12-03 docs review found six values ran and broke the reply schema.
+replay: drug/label-find
 config: {mcp_tool_mode: typed}
 steps:
   - run: [get, drug, Keytruda, label, --source, openfda-label, --find, a, --find, b, --find, c, --find, d, --find, e, --find, f]
@@ -9,6 +10,8 @@ steps:
     expect:
       /error/code: usage.arguments
       /error/option: --find
+      /error/message: "--find takes at most 5 values. Next searches the first 5; search the rest in another call."
+      /next/0/args: [get, drug, Keytruda, label, --find, a, --find, b, --find, c, --find, d, --find, e, --source, openfda-label]
   - mcp_call:
       name: drug
       arguments:
@@ -19,6 +22,8 @@ steps:
     expect:
       /error/code: usage.arguments
       /error/option: --find
+      /error/message: "--find takes at most 5 values. Next searches the first 5; search the rest in another call."
+      /next/0/arguments/get/find: [a, b, c, d, e]
   - run: [get, drug, Keytruda, label, --source, openfda-label, --find, a, --find, b, --find, c, --find, d, --find, e]
     offline: true
     exit: 4
