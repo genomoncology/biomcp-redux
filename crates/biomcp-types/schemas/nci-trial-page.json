@@ -235,7 +235,7 @@
       "type": "string"
     },
     "Reply_DiseaseConcept": {
-      "description": "A disease identity whose optional display label never determines record admission.",
+      "description": "A disease identity whose label and identifier are supplied independently.",
       "properties": {
         "id": {
           "anyOf": [
@@ -250,7 +250,7 @@
         },
         "label": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native display label when supplied and valid."
+          "description": "Native label when supplied and valid."
         }
       },
       "type": "object"

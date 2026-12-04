@@ -165,10 +165,14 @@ fn fetch(leg: &Leg<'_>, ids: &[Pmid], cx: &Ctx<'_>) -> (Vec<Record>, Vec<Failure
         match result {
             Ok(batch) => {
                 for row in batch.articles {
-                    if row.article.pmid.is_some_and(|id| ids.contains(&id))
-                        && !records
-                            .iter()
-                            .any(|(r, _): &Record| r.article.pmid == row.article.pmid)
+                    if row
+                        .article
+                        .identity
+                        .pmid()
+                        .is_some_and(|id| ids.contains(&id))
+                        && !records.iter().any(|(r, _): &Record| {
+                            r.article.identity.pmid() == row.article.identity.pmid()
+                        })
                     {
                         records.push((row, batch.metadata.fetched));
                     }
@@ -186,7 +190,7 @@ fn fetch(leg: &Leg<'_>, ids: &[Pmid], cx: &Ctx<'_>) -> (Vec<Record>, Vec<Failure
                             .filter(|id| {
                                 !records
                                     .iter()
-                                    .any(|(row, _)| row.article.pmid == Some(**id))
+                                    .any(|(row, _)| row.article.identity.pmid() == Some(**id))
                             })
                             .map(|id| (*id, error.into())),
                     );
@@ -199,10 +203,10 @@ fn fetch(leg: &Leg<'_>, ids: &[Pmid], cx: &Ctx<'_>) -> (Vec<Record>, Vec<Failure
 }
 fn agrees(input: &ArticleInput, card: &Article) -> bool {
     match input {
-        ArticleInput::Pmid(id) => Some(*id) == card.pmid,
-        ArticleInput::Pmcid(id) => card.pmcid.as_ref() == Some(id),
-        ArticleInput::Doi(id) => card.doi.as_ref() == Some(id),
-        ArticleInput::EuropePmc(id) => card.europepmc_id.as_ref() == Some(id),
+        ArticleInput::Pmid(id) => Some(*id) == card.identity.pmid(),
+        ArticleInput::Pmcid(id) => card.identity.pmcid().as_ref() == Some(id),
+        ArticleInput::Doi(id) => card.identity.doi() == Some(id),
+        ArticleInput::EuropePmc(id) => card.identity.europepmc_id() == Some(id),
     }
 }
 fn item(
@@ -228,10 +232,9 @@ fn append(
 ) {
     let mut found = false;
     for id in ids {
-        if let Some((card, fetched)) = records
-            .iter()
-            .find(|(card, _)| card.article.pmid == Some(*id) && agrees(input, &card.article))
-        {
+        if let Some((card, fetched)) = records.iter().find(|(card, _)| {
+            card.article.identity.pmid() == Some(*id) && agrees(input, &card.article)
+        }) {
             found = true;
             items.push(item(
                 input,

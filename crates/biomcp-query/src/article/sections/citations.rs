@@ -27,7 +27,7 @@ fn join(item: &mut ArticleCardItem, result: &order::Counts) {
     let Some(ArticleResolution::Resolved { card, .. }) = &item.answer else {
         return;
     };
-    let Some(id) = card.pmid else {
+    let Some(id) = card.identity.pmid() else {
         return;
     };
     let section = if let Some(row) = result.rows.iter().find(|r| r.pmid == id) {

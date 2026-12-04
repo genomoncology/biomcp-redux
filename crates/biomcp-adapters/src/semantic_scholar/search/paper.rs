@@ -1,7 +1,8 @@
 //! Project paper metadata and native identifiers into article rows.
 use super::Paper;
 use crate::mapped::Problems;
-use biomcp_types::{ArticleHeader, ArticleItem, ArticleKey};
+use biodata::ArticleCitation as ArticleHeader;
+use biomcp_types::{ArticleItem, ArticleKey};
 
 impl Paper {
     /// Map identifiers and source metadata without joining another provider.

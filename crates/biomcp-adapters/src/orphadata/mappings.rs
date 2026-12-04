@@ -2,11 +2,12 @@
 use super::raw::{Availability, Label, Term, label, term};
 use crate::mapped::{Mapped, Problems};
 use biodata::{Attribution, Curie, DiseaseEndpoint, DiseaseRelation};
+use biodata::{Disease, DiseaseConcept};
 use biomcp_fetch::{
     BadReply, Bundle, DocumentMedia, Fetch, Find, Freshness, KeyKind, Keys, Leg, RequestError, Row,
     RowFormat, encode_bundle_row,
 };
-use biomcp_types::{DiseaseCard, DiseaseConcept, DiseaseSection};
+use biomcp_types::{DiseaseCard, DiseaseSection};
 use serde::{Deserialize, Serialize};
 
 pub(super) const NAME: &str = "orphadata-xrefs";
@@ -199,16 +200,18 @@ pub fn card(leg: &Leg<'_>, id: &Curie) -> Result<Mapped<Option<DiseaseCard>>, Re
         requested_id: id.clone(),
         returned_id: returned_id.clone(),
         alias: None,
-        concept: DiseaseConcept {
-            id: Some(returned_id),
-            label: cx.text("Name", row.name.as_deref()),
+        disease: Disease {
+            disorder_type: cx.text("DisorderType", row.disorder_type.as_deref()),
+            concept: DiseaseConcept {
+                id: Some(returned_id),
+                label: cx.text("Name", row.name.as_deref()),
+            },
+            definition: None,
+            obsolete: None,
+            consider: None,
+            replaced_by: None,
+            attribution: row.attribution(&mut cx),
         },
-        definition: None,
-        disorder_type: cx.text("DisorderType", row.disorder_type.as_deref()),
-        obsolete: None,
-        consider: None,
-        replaced_by: None,
-        attribution: row.attribution(&mut cx),
         sections: Box::new([DiseaseSection::Prevalence]),
         components: Box::default(),
     });

@@ -102,9 +102,9 @@ fn resolved(
 }
 fn identify(annotation: mydisease::Annotation, resolution: &mut TrialConditionResolution) {
     let card = annotation.card;
-    resolution.concept = Some(card.concept);
+    resolution.concept = Some(card.disease.concept);
     resolution.alias = card.alias;
-    resolution.attribution = Some(card.attribution);
+    resolution.attribution = Some(card.disease.attribution);
     resolution.components = card.components;
     resolution.ncit_candidates = annotation
         .xrefs
@@ -119,7 +119,7 @@ fn obsolete(
     card: &biomcp_types::DiseaseCard,
     stated: &str,
 ) {
-    let replacements = card.replaced_by.as_deref().unwrap_or_default();
+    let replacements = card.disease.replaced_by.as_deref().unwrap_or_default();
     let id = &card.returned_id;
     let message = format!("{stated} The trial registry was not searched.");
     let mut steps = Vec::new();

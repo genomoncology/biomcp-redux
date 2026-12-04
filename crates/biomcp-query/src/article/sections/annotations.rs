@@ -24,7 +24,7 @@ pub(super) fn ids(items: &[ArticleCardItem]) -> Vec<Pmid> {
             continue;
         }
         if let Some(ArticleResolution::Resolved { card, .. }) = &item.answer
-            && let Some(id) = card.pmid
+            && let Some(id) = card.identity.pmid()
             && !ids.contains(&id)
         {
             ids.push(id);
@@ -94,7 +94,10 @@ pub(super) fn join(items: &mut [ArticleCardItem], result: &Result) {
         let Some(ArticleResolution::Resolved { card, .. }) = &item.answer else {
             continue;
         };
-        let Some((id, section)) = result.values.iter().find(|(id, _)| Some(*id) == card.pmid)
+        let Some((id, section)) = result
+            .values
+            .iter()
+            .find(|(id, _)| Some(*id) == card.identity.pmid())
         else {
             continue;
         };
