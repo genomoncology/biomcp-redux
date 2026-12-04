@@ -1,5 +1,5 @@
 {
-  "nct_id": "NCT06887088",
+  "id": "NCT06887088",
   "title": "Encorafenib and biNimetinib Followed by CEmiplimab…",
   "status": "RECRUITING",
   "phases": [

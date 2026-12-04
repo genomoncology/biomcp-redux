@@ -36,6 +36,10 @@ Reports include the YAML case count, total trial count and elapsed time. The fir
 
 The separate `tools` target contains opt-in schema and assertion boundary proofs, parity validation, synthetic adapter projections, and generators. These library or tooling calls do not test the installed executable. Repository ratchets and library contracts remain separate targets. `make library-tests` runs the retained library and private boundary tests. The architecture's test-placement table records their reasons.
 
+## Account for source fields an adapter drops
+
+Each source adapter has a list of the source fields it does not carry, in `crates/biomcp-adapters/tests/dropped_fields/SOURCE.txt`, checked against one recorded reply. The `dropped-fields/` trials in the adapters' `mapped_refusals` test remove each field of that reply in turn and list the ones whose removal leaves the adapter's output unchanged. A new or renamed upstream field, or a field an adapter change stops carrying, fails the trial, and its message lists every `DROPPED` path; copy the paths you mean to drop into the list.
+
 ## Check live sources
 
 `make nightly-live-check` builds the command and runs a short fixed list of real commands against live sources, one or two per source family. It takes a few minutes. It is a scheduled check and never joins a landing.

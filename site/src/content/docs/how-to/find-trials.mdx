@@ -35,6 +35,8 @@ Useful filters: `--condition`, `--gene`, `--variant`, `--intervention`, `--statu
 
 <Example id="trial-get" />
 
+The card names the trial in `id`, a registry `namespace` and its `id`, so the NCT ID is at `.id.id`. The full card also lists the registry's other identifiers in `secondary_ids`. See [trial identifiers](/user-guide/trial/#trial-identifiers).
+
 ## 4. Read the eligibility text
 
 The `eligibility` section returns the registry's criteria text and its structured age, sex and healthy-volunteer fields:
@@ -57,7 +59,7 @@ The [get trial reference](/reference/commands/get-trial/#sections) lists all sec
 
 <Example id="trial-nci-nokey" status="failed" />
 
-The only source was skipped, so the status is `failed` and BioMCP exits with code 4. This run had no NCI key. With your NCI key set, NCI disease filters take NCI Thesaurus (NCIt) codes such as `C3224`, and `--keyword` takes free text; [`help key nci`](/reference/commands/help-key-nci/) names the key's settings. BioMCP never falls back from one registry to the other.
+The only source was skipped, so the status is `failed` and BioMCP exits with code 4. This run had no NCI key. With your NCI key set, NCI disease filters take NCI Thesaurus (NCIt) codes such as `C3224`, and `--keyword` takes free text; [`help key nci`](/reference/commands/help-key-nci/) names the key's settings. NCI rows name each trial by its NCI ID (`id.namespace` is `nci`) and give its NCT ID, when NCI lists one, in `secondary_ids`; `get trial` takes the NCT ID. BioMCP never falls back from one registry to the other.
 
 ## Make a screen complete
 

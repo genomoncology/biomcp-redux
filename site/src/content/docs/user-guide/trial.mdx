@@ -22,6 +22,12 @@ For ClinicalTrials.gov search pages, follow the returned `next` command unchange
 
 If the next command fails because the page token is invalid, start the search again with the original filters. In a terminal or an MCP client that accepts CLI arguments, use the first-page command the reply suggests. In a hosted client or with the typed trial tool, repeat your original search. See [usage errors](/troubleshooting/usage-errors/#usagearguments-expected-a-supported-command-with-checked-arguments).
 
+## Trial identifiers
+
+A trial card names its registry identity in `id`, with a `namespace` and an `id`: `{"namespace": "nct", "id": "NCT02563002"}` for ClinicalTrials.gov. Read the NCT ID at `.id.id`. The full card, `get trial NCT` with no section words, lists the registry's other identifiers in `secondary_ids`, such as the sponsor's study ID or a EudraCT number, each with its own `namespace`. A card read with section words leaves them out and sets `more_ids: true`; run `get trial` with the ID alone to read them.
+
+NCI records use NCI's own ID, so their `id` has namespace `nci`. An NCI trial keeps its NCT ID in `secondary_ids` when NCI lists one. A trial NCI lists without an NCT ID still appears in NCI searches under its NCI ID, but `get trial` takes only NCT IDs. ClinicalTrials.gov search rows still name each trial in `nct_id`.
+
 ## Sections of get trial
 
 See [get trial](/reference/commands/get-trial/#sections) for supported sections, and [entities](/reference/entities/) for related commands.

@@ -55,7 +55,7 @@ The `clinvar:13961` candidate shows `chr7:g.140753336A>T` on GRCh38. The `vcv` r
 ## If it fails
 
 - The section is empty: you read a candidate without a ClinVar ID, such as the `A>G` row. Pick the candidate whose identifiers include `clinvar:`.
-- Use a ClinVar Variation ID such as `clinvar:13961`. An rsID can produce a `failed` reply with ClinVar skipped as `out-of-scope`.
+- Use a ClinVar Variation ID such as `clinvar:13961`. `variant assertions RSID --source clinvar` with an rsID is a usage error (exit code 2): when the rsID matches several alleles, `error.valid_values` lists their ClinVar Variation IDs and `next` holds one `variant assertions` call for each.
 - A source shows `rate-limited`: wait and run the command again; see [troubleshooting](/troubleshooting/#a-source-shows-failed-with-reason-deadline_exceeded-or-rate_limited).
 
 ## Limits

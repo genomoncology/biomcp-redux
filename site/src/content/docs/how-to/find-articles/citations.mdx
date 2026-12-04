@@ -32,6 +32,8 @@ The columns are the citing paper's PMID, its date and its title.
 
 A citation count is the source's count. It does not measure a paper's quality.
 
+`article citation-evidence CITING CITED` answers `not-in-references` or `no-contexts` only when every reference on the pages it read was readable and none matched the cited paper. When a reference that could be the match was unreadable, the answer is `unresolved-reference`: the reply is `partial`, a problem names the unreadable `paper_id`, and `next` offers the same call with `--fulltext` to read the citing paper's own text.
+
 ## Next
 
 [Find clinical trials by condition, gene or variant](/how-to/find-trials/) searches trials for the same gene.
