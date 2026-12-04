@@ -32,12 +32,14 @@
       "description": "A zero-based half-open span with ordered bounds; empty spans are valid.",
       "properties": {
         "end": {
+          "description": "Zero-based interbase end offset, excluded from the span.",
           "format": "uint32",
           "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
         "start": {
+          "description": "Zero-based interbase start offset, included in the span.",
           "format": "uint32",
           "maximum": 4294967295,
           "minimum": 0,
@@ -56,13 +58,16 @@
   "description": "Source-stated interbase replacement; equality never claims normalized equivalence.",
   "properties": {
     "alternate": {
-      "$ref": "#/$defs/Reply_Sequence"
+      "$ref": "#/$defs/Reply_Sequence",
+      "description": "Replacement bases as an IUPAC string, empty for a deletion."
     },
     "location": {
-      "$ref": "#/$defs/Reply_SequenceLocation"
+      "$ref": "#/$defs/Reply_SequenceLocation",
+      "description": "Reference sequence accession and zero-based half-open span of the replacement."
     },
     "reference": {
-      "$ref": "#/$defs/Reply_Sequence"
+      "$ref": "#/$defs/Reply_Sequence",
+      "description": "Reference bases as an IUPAC string, empty for an insertion."
     }
   },
   "required": [

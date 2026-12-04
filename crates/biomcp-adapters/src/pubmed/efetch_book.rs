@@ -4,7 +4,7 @@ use super::publication_type;
 use crate::mapped::{Problems, record};
 use crate::xml_element::Element;
 use biodata::Text;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::{Article, Source};
 
 pub(super) fn chapter(root: Element<'_>) -> Result<Option<FetchedArticle>, BadReply> {

@@ -362,17 +362,17 @@
       "type": "string"
     },
     "Reply_Identifier_uint64": {
-      "description": "An authority and its unchanged native identifier; unknown means the authority was not stated.",
+      "description": "Identifier paired with its issuing authority. The unknown namespace means no authority was stated.",
       "properties": {
         "id": {
-          "description": "Native identifier value, with its original scalar type and precision.",
+          "description": "Identifier as supplied, preserving its scalar type and precision.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+          "description": "Issuing authority as written. The literal unknown represents an unstated authority."
         }
       },
       "required": [

@@ -1,7 +1,7 @@
 //! Response decoding and request-bound admission options.
 use crate::{
     Reply,
-    xml::{Bytes, Codec, Probe, XmlReply, validate},
+    xml::{Bytes, Codec, Probe, XmlReply},
 };
 use std::borrow::Cow;
 
@@ -188,12 +188,7 @@ impl<'a, T: Reply> Read<'a, T> {
             json_rejections: false,
             json_absence: false,
             json_see_other: false,
-            parse: |body| {
-                let text = std::str::from_utf8(body).ok()?;
-                let text = text.strip_prefix('\u{feff}').unwrap_or(text);
-                validate(text)?;
-                T::decode_xml(text).ok()
-            },
+            parse: |body| T::decode_xml(biomcp_decode::xml::document(body)?).ok(),
         }
     }
     /// Admit only replies accepted by this predicate to cache.

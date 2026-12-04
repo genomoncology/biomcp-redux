@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/biomcp-test-support", "crates/biomcp-types", "crates/biomcp-adapters", "crates/biomcp-fetch", "crates/biomcp-query", "crates/biomcp"]
+members = ["crates/biomcp-test-support", "crates/biomcp-types", "crates/biomcp-adapters", "crates/biomcp-decode", "crates/biomcp-fetch", "crates/biomcp-query", "crates/biomcp", "crates/biodata-convert-example"]
 resolver = "3"
 
 [workspace.package]
@@ -36,9 +36,11 @@ debug = false
 [workspace.dependencies]
 lopdf = { version = "=0.47.0", default-features = false }
 biomcp-test-support = { version = "=1.0.0", path = "crates/biomcp-test-support" }
-# Pin BioData main with the schema, trial, FDA report, disease and article updates (0027–0030).
-biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "0e714c1f33ca9e1d60bd5f0b6278365271179ceb", features = ["schema"] }
-biomcp-adapters = { version = "=1.0.0", path = "crates/biomcp-adapters" }
+# Pin BioData main with the schema, trial, FDA report, disease and article updates (0027–0030)
+# and every field described (0031).
+biodata = { version = "=1.0.0", git = "https://github.com/genomoncology/biodata", rev = "59d5331fbaa3fa523dd0191853766eac0d3cb193", features = ["schema"] }
+biomcp-adapters = { version = "=1.0.0", path = "crates/biomcp-adapters", default-features = false }
+biomcp-decode = { version = "=1.0.0", path = "crates/biomcp-decode" }
 biomcp-fetch = { version = "=1.0.0", path = "crates/biomcp-fetch" }
 biomcp-query = { version = "=1.0.0", path = "crates/biomcp-query" }
 biomcp-types = { version = "=1.0.0", path = "crates/biomcp-types" }

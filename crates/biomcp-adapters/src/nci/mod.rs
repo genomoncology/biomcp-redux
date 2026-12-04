@@ -1,80 +1,18 @@
 //! Explicit keyed NCI Clinical Trials Search access, without vocabulary translation.
-use biomcp_fetch::{Input, Read};
-pub mod biomarker;
-mod biomarker_map;
-mod biomarker_raw;
+#[cfg(feature = "fetch")]
 mod eligibility;
-pub mod organization;
-mod organization_map;
-mod organization_raw;
-mod parameters;
-pub use parameters::parameters;
 mod sites;
 mod trial_biomarker;
 mod trial_map;
 mod trial_protocol;
 mod trial_raw;
 use biodata::{NctId, TrialProtocol};
-
-use biomcp_fetch::{
-    Arg, BadReply, Credential, Endpoint, Freshness, KeyPlace, KeyUse, Leg, Reply, RequestError,
-    SecretName, SourceSpec,
-};
 use biomcp_types::{NciDisease, NciTrial};
 use serde::{Deserialize, Serialize};
-use std::time::Duration;
-/// NCI requires the user's own API key for every request, including health probes.
-pub static SPEC: SourceSpec = SourceSpec {
-    destinations: biomcp_fetch::Destinations::Primary,
-    user_agent: None,
-    source: biomcp_types::Source::Nci,
-    base: "https://clinicaltrialsapi.cancer.gov/api/v2",
-    key: KeyUse::Required(Credential {
-        tier: biomcp_types::KeyTier::Fallback,
-        secret: SecretName::NciApiKey,
-        place: KeyPlace::Header("X-API-KEY"),
-    }),
-    quota: &crate::quotas::NCI,
-    deadline: Duration::from_secs(15),
-    command_budget: None,
-    terms: biomcp_fetch::Terms {
-        name: "NCI Clinical Trials Search publisher terms; user's API key required",
-        url: "https://www.cancer.gov/syndication/api",
-        usage: biomcp_types::Use::Open,
-    },
-};
-/// Native trial search, also used for one bounded health request.
-pub const PAGE_LIMIT: u32 = 50;
 /// Compact card sample; the diseases section returns every original concept.
 pub const CARD_DISEASES: usize = 3;
 /// Card summary preview; complete text remains in the summary section.
 pub const CARD_SUMMARY_CHARACTERS: usize = 500;
-/// Native endpoint with shared transport policy.
-pub const SEARCH: Endpoint = SPEC.get("/trials").fresh(Freshness::Days(1));
-const DETAIL: Endpoint = SPEC.get("/trials").fresh(Freshness::Days(1));
-/// Native page, preserving provider counts and order.
-#[derive(Debug, Deserialize)]
-#[serde(from = "trial_map::Page")]
-pub struct Page {
-    /// Actual refused native records in this collection.
-    pub refusals: crate::Refusal,
-    /// Native trial rows received before refused identities are filtered.
-    pub received: u32,
-    /// Publisher total, never a local count.
-    pub total: u64,
-    /// Checked publisher trial rows.
-    pub data: Vec<Trial>,
-    /// One identity problem when the page refused a trial row.
-    pub problems: Vec<biomcp_types::Problem>,
-}
-impl Reply for Page {
-    fn check(&self) -> Result<(), BadReply> {
-        if self.received > PAGE_LIMIT || u64::from(self.received) > self.total {
-            return Err(BadReply);
-        }
-        Ok(())
-    }
-}
 /// Source-native identity and card fields. Extra source fields remain adapter-owned.
 #[derive(Debug, Deserialize)]
 #[serde(from = "trial_raw::Trial")]
@@ -83,13 +21,17 @@ pub struct Trial {
     pub refusals: crate::Refusal,
     /// Shared protocol and the registry's original values.
     pub protocol: TrialProtocol,
+    #[cfg(feature = "fetch")]
     nct_id: Option<NctId>,
     brief_summary: Option<Box<str>>,
     diseases: Vec<NciDisease>,
     biomarkers: Option<crate::raw::Field<Vec<crate::raw::Field<trial_biomarker::Biomarker>>>>,
     sites: Option<crate::raw::Field<Vec<crate::raw::Field<sites::Site>>>>,
+    #[cfg(feature = "fetch")]
     eligibility: Option<biomcp_types::NciEligibility>,
+    #[cfg(feature = "fetch")]
     arms: Box<[biomcp_types::NciArmRecord]>,
+    #[cfg(feature = "fetch")]
     outcome_measures: Box<[biomcp_types::NciOutcome]>,
     problems: Vec<biomcp_types::Problem>,
 }
@@ -119,15 +61,15 @@ pub struct Detail {
     /// Original arm and intervention records with preserved relationships.
     pub arms: Box<[biomcp_types::NciArmRecord]>,
 }
-impl Reply for Trial {
-    fn check(&self) -> Result<(), BadReply> {
-        if !self.protocol.id.id.as_str().starts_with("NCI-") {
-            return Err(BadReply);
-        }
-        Ok(())
-    }
-}
 impl Trial {
+    /// An NCI record names itself by its NCI identifier.
+    fn identity(&self) -> Result<(), biomcp_decode::BadReply> {
+        if self.protocol.id.id.as_str().starts_with("NCI-") {
+            Ok(())
+        } else {
+            Err(biomcp_decode::BadReply)
+        }
+    }
     /// Rejected native fields from this record.
     pub fn problems(&self) -> &[biomcp_types::Problem] {
         &self.problems
@@ -169,6 +111,7 @@ impl Trial {
             ),
         }
     }
+    #[cfg(feature = "fetch")]
     fn detail(self, nct_id: NctId) -> Detail {
         let card = self.card(true);
         Detail {
@@ -182,6 +125,81 @@ impl Trial {
             outcomes: self.outcome_measures,
             arms: self.arms,
         }
+    }
+}
+/// Turn a saved NCI Clinical Trials Search trial reply (`/api/v2/trials/{id}`) into its BioData
+/// protocol, with no network; BioMCP's NCI trial get decodes the same record the same way.
+pub fn to_trial(reply: &[u8]) -> Result<TrialProtocol, crate::ConvertError> {
+    let trial: Trial = crate::convert::json(reply)?;
+    trial.identity()?;
+    Ok(trial.protocol)
+}
+fetch! {
+use biomcp_fetch::{Input, Read};
+pub mod biomarker;
+mod biomarker_map;
+mod biomarker_raw;
+pub mod organization;
+mod organization_map;
+mod organization_raw;
+mod parameters;
+pub use parameters::parameters;
+use biomcp_fetch::{
+    Arg, BadReply, Credential, Endpoint, Freshness, KeyPlace, KeyUse, Leg, Reply, RequestError,
+    SecretName, SourceSpec,
+};
+use std::time::Duration;
+/// NCI requires the user's own API key for every request, including health probes.
+pub static SPEC: SourceSpec = SourceSpec {
+    destinations: biomcp_fetch::Destinations::Primary,
+    user_agent: None,
+    source: biomcp_types::Source::Nci,
+    base: "https://clinicaltrialsapi.cancer.gov/api/v2",
+    key: KeyUse::Required(Credential {
+        tier: biomcp_types::KeyTier::Fallback,
+        secret: SecretName::NciApiKey,
+        place: KeyPlace::Header("X-API-KEY"),
+    }),
+    quota: &crate::quotas::NCI,
+    deadline: Duration::from_secs(15),
+    command_budget: None,
+    terms: biomcp_fetch::Terms {
+        name: "NCI Clinical Trials Search publisher terms; user's API key required",
+        url: "https://www.cancer.gov/syndication/api",
+        usage: biomcp_types::Use::Open,
+    },
+};
+/// Native trial search, also used for one bounded health request.
+pub const PAGE_LIMIT: u32 = 50;
+/// Native endpoint with shared transport policy.
+pub const SEARCH: Endpoint = SPEC.get("/trials").fresh(Freshness::Days(1));
+const DETAIL: Endpoint = SPEC.get("/trials").fresh(Freshness::Days(1));
+/// Native page, preserving provider counts and order.
+#[derive(Debug, Deserialize)]
+#[serde(from = "trial_map::Page")]
+pub struct Page {
+    /// Actual refused native records in this collection.
+    pub refusals: crate::Refusal,
+    /// Native trial rows received before refused identities are filtered.
+    pub received: u32,
+    /// Publisher total, never a local count.
+    pub total: u64,
+    /// Checked publisher trial rows.
+    pub data: Vec<Trial>,
+    /// One identity problem when the page refused a trial row.
+    pub problems: Vec<biomcp_types::Problem>,
+}
+impl Reply for Page {
+    fn check(&self) -> Result<(), BadReply> {
+        if self.received > PAGE_LIMIT || u64::from(self.received) > self.total {
+            return Err(BadReply);
+        }
+        Ok(())
+    }
+}
+impl Reply for Trial {
+    fn check(&self) -> Result<(), BadReply> {
+        self.identity()
     }
 }
 /// Retrieve and check one source-native search page before cache admission.
@@ -236,3 +254,4 @@ pub fn get(
 
 /// Complete source policy and command declaration.
 pub(crate) mod decl;
+}

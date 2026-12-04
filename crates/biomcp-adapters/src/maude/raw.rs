@@ -1,7 +1,8 @@
-use crate::openfda::{Envelope, Item};
-pub(super) type Response = Envelope<Report>;
+use crate::openfda::Item;
+#[cfg(feature = "fetch")]
+pub(super) type Response = crate::openfda::Envelope<Report>;
 use biodata::ReportId;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]

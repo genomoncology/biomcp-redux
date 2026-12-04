@@ -29,7 +29,7 @@
               "type": "null"
             }
           ],
-          "description": "Checked DOI, when supplied."
+          "description": "Digital Object Identifier assigned to the cited publication, when available."
         },
         "electronic_date": {
           "anyOf": [
@@ -84,7 +84,7 @@
               "type": "null"
             }
           ],
-          "description": "Journal name."
+          "description": "Name of the journal in which the article was published."
         },
         "pmcid": {
           "anyOf": [
@@ -133,7 +133,7 @@
       "description": "Counts describe only this provider record, never a global publication corpus.",
       "properties": {
         "citation_count": {
-          "description": "Native citations to this record’s indexed papers.",
+          "description": "Number of citations Semantic Scholar counts for the author's indexed papers.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -142,7 +142,7 @@
           ]
         },
         "h_index": {
-          "description": "Native h-index for this record’s indexed papers.",
+          "description": "The author's h-index computed by Semantic Scholar over its indexed papers.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -151,7 +151,7 @@
           ]
         },
         "paper_count": {
-          "description": "Native indexed paper count.",
+          "description": "Number of papers indexed by Semantic Scholar for this author.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -173,7 +173,7 @@
       "description": "One source candidate; absent affiliations differ from an empty source collection.",
       "properties": {
         "affiliations": {
-          "description": "Native affiliation labels; no employment claim.",
+          "description": "Institutions or organizations listed as affiliations for the author.",
           "items": {
             "$ref": "#/$defs/Reply_Text"
           },

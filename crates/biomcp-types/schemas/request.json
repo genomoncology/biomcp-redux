@@ -609,7 +609,7 @@
       "type": "string"
     },
     "GtrTestType": {
-      "description": "Native GTR relation test category, not an offering or authorization judgment.",
+      "description": "GTR's category for the test named in a relation row, such as clinical or research.",
       "enum": [
         "Clinical",
         "Research",
@@ -1156,7 +1156,7 @@
       ]
     },
     "TrialSex": {
-      "description": "Source-native registry value.",
+      "description": "Sex eligibility category supplied by the trial registry.",
       "enum": [
         "ALL",
         "FEMALE",
@@ -1165,7 +1165,7 @@
       "type": "string"
     },
     "TrialSiteStatus": {
-      "description": "Native site recruitment status, distinct from overall trial status.",
+      "description": "Recruitment status of an individual site in the trial.",
       "enum": [
         "NOT_YET_RECRUITING",
         "RECRUITING",

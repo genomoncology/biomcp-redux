@@ -1,11 +1,16 @@
 //! PubMed abstracts follow source terms unless the record has explicit restrictions.
+use crate::xml_element::Element;
+use biodata::Pmid;
+use biomcp_decode::BadReply;
+fetch! {
 use super::Licenses;
 use super::pubmed_book::book_citations;
-use crate::xml_element::{Element, descendants};
-use biodata::Pmid;
-use biomcp_fetch::{BadReply, Leg};
+use crate::xml_element::descendants;
+use biomcp_fetch::Leg;
 use biomcp_types::Use;
+}
 
+#[cfg(feature = "fetch")]
 /// Look licenses up before the source call, so a text check never waits on a
 /// permit its own call holds.
 pub(crate) fn lookup(leg: &Leg<'_>, ids: &[Pmid]) -> Licenses {
@@ -27,6 +32,7 @@ pub(crate) fn notice(
             .map(|_| super::unchecked(id)),
     })
 }
+#[cfg(feature = "fetch")]
 pub(crate) fn filter(leg: &Leg<'_>, body: &[u8], licenses: &Licenses) -> Result<Vec<u8>, BadReply> {
     let xml = std::str::from_utf8(body).map_err(|_| BadReply)?;
     let books_filtered = book_citations(xml)?;

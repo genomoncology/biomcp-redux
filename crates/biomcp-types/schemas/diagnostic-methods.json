@@ -234,10 +234,10 @@
       ]
     },
     "Reply_GtrMethod": {
-      "description": "One entry from one independent native method list.",
+      "description": "An entry in a test's method category, method or platform list.",
       "properties": {
         "index": {
-          "description": "Zero-based native list position.",
+          "description": "Zero-based position of the entry within its list.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
@@ -264,7 +264,7 @@
       "type": "object"
     },
     "Reply_GtrMethodList": {
-      "description": "Independent native GTR method lists.",
+      "description": "The three separately supplied lists of test method categories, methods and platforms.",
       "enum": [
         "method_categories",
         "methods",

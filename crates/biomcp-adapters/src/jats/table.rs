@@ -5,7 +5,7 @@ use super::{
 };
 use crate::xml_element::Element;
 use biodata::Text;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::TextPartKind;
 const MAX_COLUMNS: usize = 256;
 struct Cells {

@@ -1,8 +1,9 @@
 //! Date precision retained from PubMed summaries and article records.
 use crate::source_date::{month, named_date};
 use biodata::PartialDate;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 
+#[cfg(feature = "fetch")]
 pub(super) fn date(s: &str) -> Result<PartialDate, BadReply> {
     let (year, period, day) = parts(s)?;
     if is_period(period)? {

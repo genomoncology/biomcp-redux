@@ -50,6 +50,15 @@ fn context_only(name: &str) -> Option<&'static str> {
     placeholder.then_some("placeholder label")
 }
 
+/// A code of fewer than three letters and digits that holds a digit, such as MyChem's "J1" and
+/// "J-1" for melphalan flufenamide, names no drug: every provider matches it in unrelated
+/// records, so openFDA found 400 nasal spray and other labels for it. Longer codes such as
+/// "PH-7" or "E7080" stay, as do short words without a digit.
+fn short_code(name: &str) -> Option<&'static str> {
+    let kept = || name.chars().filter(char::is_ascii_alphanumeric);
+    (kept().count() < 3 && kept().any(|c| c.is_ascii_digit())).then_some("short code")
+}
+
 /// A paper's own number for a molecule, such as "20", "3a" or "(r)-38".
 fn numbered(word: &str) -> bool {
     let number = word
@@ -166,7 +175,7 @@ pub(crate) fn capped(
             let label = if name == input {
                 None
             } else {
-                context_only(name.as_str())
+                context_only(name.as_str()).or_else(|| short_code(name.as_str()))
             };
             match label.or_else(|| fit(name.as_str())) {
                 Some(reason) => {

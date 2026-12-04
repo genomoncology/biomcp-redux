@@ -20,11 +20,11 @@ struct Fields {
     level: Option<crate::raw::Field<Text>>,
 }
 impl TryFrom<Fields> for NativeRow {
-    type Error = biomcp_fetch::BadReply;
+    type Error = biomcp_decode::BadReply;
     fn try_from(fields: Fields) -> Result<Self, Self::Error> {
         for id in [&fields.id_a, &fields.id_b] {
             if !valid_id(id.as_str()) {
-                return Err(biomcp_fetch::BadReply);
+                return Err(biomcp_decode::BadReply);
             }
         }
         Ok(Self(fields))

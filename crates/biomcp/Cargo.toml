@@ -34,7 +34,7 @@ serde_json.workspace = true
 csv.workspace = true
 same-file = "=1.0.6"
 biomcp-test-support.workspace = true
-biomcp-adapters.workspace = true
+biomcp-adapters = { workspace = true, features = ["fetch"] }
 url.workspace = true
 rusqlite.workspace = true
 rustls.workspace = true

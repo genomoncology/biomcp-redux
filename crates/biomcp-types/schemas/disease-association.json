@@ -12,7 +12,7 @@
               "type": "null"
             }
           ],
-          "description": "Source approval date."
+          "description": "Date the publisher approved the record, with its supplied calendar precision."
         },
         "evaluated": {
           "anyOf": [
@@ -23,7 +23,7 @@
               "type": "null"
             }
           ],
-          "description": "Source evaluation date."
+          "description": "Date the claim was evaluated by the source, with its supplied calendar precision."
         },
         "published": {
           "anyOf": [
@@ -34,7 +34,7 @@
               "type": "null"
             }
           ],
-          "description": "Source publication date."
+          "description": "Date the record was made public, with its supplied calendar precision."
         },
         "record": {
           "anyOf": [
@@ -45,7 +45,7 @@
               "type": "null"
             }
           ],
-          "description": "Native assertion record."
+          "description": "Identifier of the record in which the publisher made the assertion."
         },
         "release": {
           "anyOf": [
@@ -56,7 +56,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset release."
+          "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
           "$ref": "#/$defs/Reply_Text",
@@ -82,7 +82,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record link.",
+          "description": "URL for the published record that supports this attribution.",
           "format": "uri"
         },
         "version": {
@@ -94,7 +94,7 @@
               "type": "null"
             }
           ],
-          "description": "Record version."
+          "description": "Version identifier assigned to the particular source record."
         }
       },
       "required": [
@@ -108,15 +108,15 @@
       "type": "string"
     },
     "Reply_DiseaseAssociationQualifier": {
-      "description": "A named native qualifier without an inferred role.",
+      "description": "An additional descriptor attached to the association, with its role as supplied.",
       "properties": {
         "field": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Original native qualifier field."
+          "description": "Name of the association field that supplies this qualifier."
         },
         "id": {
           "$ref": "#/$defs/Reply_Curie",
-          "description": "Native qualifier identity."
+          "description": "Namespaced identifier assigned to the qualifier term."
         },
         "label": {
           "anyOf": [
@@ -127,7 +127,7 @@
               "type": "null"
             }
           ],
-          "description": "Native label when supplied."
+          "description": "Display label supplied for the qualifier term."
         }
       },
       "required": [
@@ -137,11 +137,11 @@
       "type": "object"
     },
     "Reply_DiseaseAssociationReference": {
-      "description": "One native association reference, with no invented display label or link.",
+      "description": "Supporting evidence or publication with separately supplied label and link.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Curie",
-          "description": "Native evidence or publication identity."
+          "description": "Namespaced identifier of the supporting evidence or publication."
         },
         "label": {
           "anyOf": [
@@ -152,7 +152,7 @@
               "type": "null"
             }
           ],
-          "description": "Native label when supplied."
+          "description": "Display label for the evidence or publication, when supplied."
         },
         "url": {
           "anyOf": [
@@ -163,7 +163,7 @@
               "type": "null"
             }
           ],
-          "description": "Unchanged native link when supplied.",
+          "description": "Link provided for the evidence or publication, when supplied.",
           "format": "uri"
         }
       },
@@ -173,11 +173,11 @@
       "type": "object"
     },
     "Reply_DiseaseEndpoint": {
-      "description": "One native endpoint with an identifier and an optional source label.\nNative associations use this reference because a source may omit a display label.",
+      "description": "Concept at one end of a relationship, with its identifier and optional label.\nA source can provide the concept identifier without a display label.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Curie",
-          "description": "Exact source identifier."
+          "description": "Concept identifier in its publisher's namespace."
         },
         "label": {
           "anyOf": [
@@ -188,7 +188,7 @@
               "type": "null"
             }
           ],
-          "description": "Source label when supplied."
+          "description": "Display wording for the concept at this end of the association."
         }
       },
       "required": [
@@ -216,7 +216,7 @@
   },
   "$id": "biodata.disease-association/7",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "A native source association without clinical interpretation.",
+  "description": "One publisher row linking two concepts through a stated relationship.",
   "properties": {
     "agent_type": {
       "anyOf": [
@@ -227,10 +227,10 @@
           "type": "null"
         }
       ],
-      "description": "Native agent type."
+      "description": "Publisher's code for the type of agent that produced the association."
     },
     "aggregator_knowledge_source": {
-      "description": "Native aggregator knowledge sources; missing, null and lists remain distinct.",
+      "description": "Identifiers of sources that aggregated the association. Missing, null and lists are kept distinct.",
       "items": {
         "$ref": "#/$defs/Reply_Curie"
       },
@@ -241,7 +241,7 @@
     },
     "attribution": {
       "$ref": "#/$defs/Reply_Attribution",
-      "description": "Native row provenance and version."
+      "description": "Publisher, record and version information for the association."
     },
     "category": {
       "anyOf": [
@@ -252,7 +252,7 @@
           "type": "null"
         }
       ],
-      "description": "Native association category."
+      "description": "Ontology identifier of the class assigned to the association."
     },
     "evidence": {
       "description": "Source evidence terms; unavailable evidence stays absent.",
@@ -265,7 +265,7 @@
       ]
     },
     "evidence_count": {
-      "description": "Native evidence count, distinct from returned reference count.",
+      "description": "Number of supporting evidence items as reported, separate from the returned references.",
       "format": "uint64",
       "minimum": 0,
       "type": [
@@ -274,7 +274,7 @@
       ]
     },
     "has_count": {
-      "description": "Native annotation count, without a computed denominator.",
+      "description": "Count reported for the annotation, without deriving a denominator.",
       "format": "uint64",
       "minimum": 0,
       "type": [
@@ -291,7 +291,7 @@
           "type": "null"
         }
       ],
-      "description": "Native percentage, never computed from another field."
+      "description": "Percentage given by the publisher for the association."
     },
     "has_quotient": {
       "anyOf": [
@@ -302,10 +302,10 @@
           "type": "null"
         }
       ],
-      "description": "Native quotient, never computed from another field."
+      "description": "Quotient given by the publisher as a ratio of two quantities."
     },
     "has_total": {
-      "description": "Native annotation total, without inferring an assayed denominator.",
+      "description": "Total reported for the annotation, which need not describe an assayed population.",
       "format": "uint64",
       "minimum": 0,
       "type": [
@@ -322,7 +322,7 @@
           "type": "null"
         }
       ],
-      "description": "Native source knowledge level."
+      "description": "Publisher's characterization of the knowledge supporting the association."
     },
     "negated": {
       "description": "Source negation; absent is not false.",
@@ -333,10 +333,10 @@
     },
     "object": {
       "$ref": "#/$defs/Reply_DiseaseEndpoint",
-      "description": "Native returned object."
+      "description": "Concept on the object side of the association."
     },
     "object_closure": {
-      "description": "Native object closure.",
+      "description": "Identifiers in the publisher's ontology closure for the object concept.",
       "items": {
         "$ref": "#/$defs/Reply_Curie"
       },
@@ -362,7 +362,7 @@
           "type": "null"
         }
       ],
-      "description": "Native pre-normalization predicate, without interpretation."
+      "description": "Relationship text supplied before mapping to a normalized predicate."
     },
     "original_subject": {
       "anyOf": [
@@ -377,7 +377,7 @@
     },
     "predicate": {
       "$ref": "#/$defs/Reply_Curie",
-      "description": "Native source predicate."
+      "description": "Namespaced relationship identifier linking the subject and object."
     },
     "primary_knowledge_source": {
       "anyOf": [
@@ -388,7 +388,7 @@
           "type": "null"
         }
       ],
-      "description": "Native primary knowledge source."
+      "description": "Identifier of the original source of this association."
     },
     "provided_by": {
       "anyOf": [
@@ -399,17 +399,17 @@
           "type": "null"
         }
       ],
-      "description": "Native providing collection."
+      "description": "Name or identifier of the collection that supplied the association."
     },
     "publications": {
-      "description": "Native publication references, without inferred links or labels.",
+      "description": "Publications cited for the association, with any supplied labels and links.",
       "items": {
         "$ref": "#/$defs/Reply_DiseaseAssociationReference"
       },
       "type": "array"
     },
     "qualifiers": {
-      "description": "Native qualifiers, including frequency or onset if supplied.",
+      "description": "Additional descriptors such as the association's reported frequency or onset.",
       "items": {
         "$ref": "#/$defs/Reply_DiseaseAssociationQualifier"
       },
@@ -421,10 +421,10 @@
     },
     "subject": {
       "$ref": "#/$defs/Reply_DiseaseEndpoint",
-      "description": "Native returned subject."
+      "description": "Concept on the subject side of the association."
     },
     "subject_closure": {
-      "description": "Native subject closure.",
+      "description": "Identifiers in the publisher's ontology closure for the subject concept.",
       "items": {
         "$ref": "#/$defs/Reply_Curie"
       },
@@ -439,7 +439,7 @@
           "type": "null"
         }
       ],
-      "description": "Native subject taxon, only as supplied by the publisher."
+      "description": "Taxonomic identifier for the subject, when recorded in the association."
     }
   },
   "required": [

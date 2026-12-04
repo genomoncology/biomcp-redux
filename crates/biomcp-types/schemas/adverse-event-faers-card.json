@@ -300,7 +300,7 @@
               "type": "null"
             }
           ],
-          "description": "Native numeric age with the exact publisher unit code, when stated."
+          "description": "Numeric age at onset with the reported unit code from FDA FAERS's `patientonsetage` and `patientonsetageunit`."
         },
         "age_unit_label": {
           "description": "Published word for the age unit code (800-805), when the code is on openFDA's list.",
@@ -310,7 +310,7 @@
           ]
         },
         "sex": {
-          "description": "Native sex string, including a present empty value.",
+          "description": "Reported sex code as text, retaining empty strings from FDA FAERS's `patientsex`.",
           "type": [
             "string",
             "null"
@@ -324,7 +324,7 @@
           ]
         },
         "weight": {
-          "description": "Native weight string, including a present empty value.",
+          "description": "Patient weight in kilograms as text from FDA FAERS's `patientweight`.",
           "type": [
             "string",
             "null"
@@ -337,14 +337,14 @@
       "description": "Native reporter facts with the published word beside the qualification code.",
       "properties": {
         "country": {
-          "description": "Native country string, including a present empty value.",
+          "description": "Reporter's country code as text, retaining empty strings from FDA FAERS's `reportercountry`.",
           "type": [
             "string",
             "null"
           ]
         },
         "qualification": {
-          "description": "Native qualification string, including a present empty value.",
+          "description": "Reporter qualification code as supplied, including an empty string.",
           "type": [
             "string",
             "null"
@@ -550,7 +550,7 @@
       "type": "object"
     },
     "Reply_FaersAgeUnit": {
-      "description": "Exact openFDA patientonsetageunit codes.",
+      "description": "Units of age at onset from openFDA's `patientonsetageunit` code.",
       "enum": [
         "800",
         "801",
@@ -573,7 +573,7 @@
               "type": "null"
             }
           ],
-          "description": "Whether a congenital anomaly was recorded."
+          "description": "Flag for a reported congenital anomaly from FDA FAERS's `seriousnesscongenitalanomali`."
         },
         "death": {
           "anyOf": [
@@ -584,7 +584,7 @@
               "type": "null"
             }
           ],
-          "description": "Whether death was recorded."
+          "description": "Flag for reported death from FDA FAERS's `seriousnessdeath`."
         },
         "disability": {
           "anyOf": [
@@ -595,7 +595,7 @@
               "type": "null"
             }
           ],
-          "description": "Whether disability was recorded."
+          "description": "Flag for reported disability from FDA FAERS's `seriousnessdisabling`."
         },
         "hospitalization": {
           "anyOf": [
@@ -606,7 +606,7 @@
               "type": "null"
             }
           ],
-          "description": "Whether hospitalization was recorded."
+          "description": "Flag for reported hospitalization from FDA FAERS's `seriousnesshospitalization`."
         },
         "life_threatening": {
           "anyOf": [
@@ -617,7 +617,7 @@
               "type": "null"
             }
           ],
-          "description": "Whether a life-threatening condition was recorded."
+          "description": "Flag for a reported life-threatening event from FDA FAERS's `seriousnesslifethreatening`."
         },
         "other": {
           "anyOf": [
@@ -628,7 +628,7 @@
               "type": "null"
             }
           ],
-          "description": "Whether another serious outcome was recorded."
+          "description": "Flag for another reported serious outcome from FDA FAERS's `seriousnessother`."
         }
       },
       "type": "object"
@@ -637,10 +637,12 @@
       "description": "A FAERS seriousness flag with its original code and meaning.",
       "properties": {
         "code": {
+          "description": "Original FAERS flag string, including an empty or unrecognized string.",
           "type": "string"
         },
         "status": {
-          "$ref": "#/$defs/Reply_FaersSeriousnessStatus"
+          "$ref": "#/$defs/Reply_FaersSeriousnessStatus",
+          "description": "Meaning assigned to the code, including an unrecognized status."
         }
       },
       "required": [

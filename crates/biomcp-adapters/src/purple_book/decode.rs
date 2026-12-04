@@ -1,7 +1,7 @@
 //! Decode the FDA report's full roster and preserve each product number separately.
 use super::stored::Stored;
 use biodata::DrugId;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::{PurpleBookLicense, PurpleBookPresentation};
 use csv::{ReaderBuilder, StringRecord, Trim};
 use serde::Deserialize;

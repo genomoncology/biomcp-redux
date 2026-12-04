@@ -56,7 +56,7 @@
         },
         "hgnc_id": {
           "$ref": "#/$defs/Reply_HgncId",
-          "description": "HGNC identifier."
+          "description": "Stable identifier assigned by HGNC in HGNC:number form."
         },
         "location": {
           "anyOf": [
@@ -466,7 +466,7 @@
         " Previous symbol.",
         " HGNC alias.",
         " NCBI-only alias.",
-        " HGNC identifier.",
+        " Stable identifier assigned by HGNC in HGNC:number form.",
         " NCBI Gene identifier.",
         " Ensembl gene identifier.",
         " Cytogenetic band."
@@ -501,12 +501,14 @@
       "description": "A zero-based half-open span with ordered bounds; empty spans are valid.",
       "properties": {
         "end": {
+          "description": "Zero-based interbase end offset, excluded from the span.",
           "format": "uint32",
           "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
         "start": {
+          "description": "Zero-based interbase start offset, included in the span.",
           "format": "uint32",
           "maximum": 4294967295,
           "minimum": 0,

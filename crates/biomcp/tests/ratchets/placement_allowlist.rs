@@ -553,4 +553,8 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "crates/biomcp-query/tests/article_rights/routes.rs",
         "Inspect synthetic transport replies for source-owned abstract and passage rights and bounded dependency admission.",
     ),
+    (
+        "crates/biodata-convert-example/tests/saved_replies.rs",
+        "Call each public source conversion on a saved reply from a program that depends on neither the BioMCP binary nor the fetch crate.",
+    ),
 ];

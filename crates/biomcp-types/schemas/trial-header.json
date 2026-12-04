@@ -35,7 +35,7 @@
       "type": "string"
     },
     "Reply_CtgovTrialStatus": {
-      "description": "Publisher Status enum for OverallStatus from\n<https://clinicaltrials.gov/api/v2/studies/enums>.",
+      "description": "Overall status from ClinicalTrials.gov's `overallStatus`.\nSee <https://clinicaltrials.gov/api/v2/studies/enums>.",
       "enum": [
         "ACTIVE_NOT_RECRUITING",
         "COMPLETED",
@@ -94,7 +94,7 @@
           "description": "Original arm description."
         },
         "intervention_names": {
-          "description": "Source intervention names, including their native prefixes.",
+          "description": "Intervention names assigned to this arm, with any published prefixes.",
           "items": {
             "type": "string"
           },
@@ -109,7 +109,7 @@
               "type": "null"
             }
           ],
-          "description": "Native arm type."
+          "description": "Registry category of the study arm, such as experimental or active comparator."
         },
         "label": {
           "description": "Exact arm label.",
@@ -122,7 +122,7 @@
       "type": "object"
     },
     "Reply_TrialArmKind": {
-      "description": "Native registry arm group type from the publisher enum metadata.",
+      "description": "Category assigned to a group of participants by the trial registry.",
       "type": "string",
       "x-extensible-enum": [
         "EXPERIMENTAL",

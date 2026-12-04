@@ -1,10 +1,15 @@
+#[cfg(feature = "fetch")]
 pub(crate) use crate::bundle_mapping::{bundle_problems, bundle_sync};
 use crate::{native_text::NativeText, raw::Field};
 use biomcp_types::Problem;
 
+#[cfg(feature = "fetch")]
 mod declined;
+#[cfg(feature = "fetch")]
 mod fields;
+#[cfg(feature = "fetch")]
 pub(crate) use declined::{declined, page_problems};
+#[cfg(feature = "fetch")]
 pub(crate) use fields::{
     field_code_text, field_text, optional_pmids, optional_text, optional_texts,
 };
@@ -51,15 +56,16 @@ pub(crate) fn push_problem(
 }
 
 /// Strict construction for required text such as source identity.
-pub(crate) fn text(value: &str) -> Result<biodata::Text, biomcp_fetch::BadReply> {
-    biodata::Text::new(value).map_err(|_| biomcp_fetch::BadReply)
+pub(crate) fn text(value: &str) -> Result<biodata::Text, biomcp_decode::BadReply> {
+    biodata::Text::new(value).map_err(|_| biomcp_decode::BadReply)
 }
 
+#[cfg(feature = "fetch")]
 /// Pair an unchanged native scalar with its checked authority at the mapping boundary.
 pub(crate) fn identifier<T>(
     namespace: &str,
     id: T,
-) -> Result<biodata::Identifier<T>, biomcp_fetch::BadReply> {
+) -> Result<biodata::Identifier<T>, biomcp_decode::BadReply> {
     Ok(biodata::Identifier::new(text(namespace)?, id))
 }
 
@@ -179,6 +185,7 @@ impl Problems {
             .collect()
     }
     /// Keep the native spelling of a checked annotation URL without download policy.
+    #[cfg(feature = "fetch")]
     pub(crate) fn url(
         &mut self,
         field: &str,
@@ -208,7 +215,8 @@ pub(crate) fn record(value: impl std::fmt::Display) -> Option<biodata::Text> {
     text(&value.to_string()).ok()
 }
 
+#[cfg(feature = "fetch")]
 /// Admit source prose while keeping the strict identity helper separate.
-pub(crate) fn source_text(value: &str) -> Result<biodata::Text, biomcp_fetch::BadReply> {
-    crate::native_text::admit(value).map_err(|_| biomcp_fetch::BadReply)
+pub(crate) fn source_text(value: &str) -> Result<biodata::Text, biomcp_decode::BadReply> {
+    crate::native_text::admit(value).map_err(|_| biomcp_decode::BadReply)
 }

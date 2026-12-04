@@ -1,6 +1,6 @@
 use biodata::{Markdown, Text};
 
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 /// Explicit JATS supplement declaration before the bucket intersection.
 #[derive(Debug)]
 pub struct Supplement {

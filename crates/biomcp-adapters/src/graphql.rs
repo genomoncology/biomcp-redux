@@ -1,5 +1,5 @@
 //! Ordered GraphQL alias batches preserve duplicate keys for admission checks.
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use serde::{
     Deserialize, Serialize,
     de::{MapAccess, Visitor},

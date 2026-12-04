@@ -13,8 +13,10 @@ pub(super) struct Trial {
     pub diseases: Option<Field<Vec<Field<Disease>>>>,
     pub biomarkers: Option<Field<Vec<Field<super::trial_biomarker::Biomarker>>>>,
     pub sites: Option<Field<Vec<Field<super::sites::Site>>>>,
+    #[cfg(feature = "fetch")]
     pub eligibility: Option<Field<super::eligibility::Eligibility>>,
     pub arms: Option<Field<Vec<Field<Arm>>>>,
+    #[cfg(feature = "fetch")]
     pub outcome_measures: Option<Field<Vec<Field<Outcome>>>>,
 }
 #[derive(Debug, Deserialize)]
@@ -46,6 +48,7 @@ pub(super) struct Intervention {
     pub parents: Option<Field<Vec<Field<Text>>>>,
     pub synonyms: Option<Field<Vec<Field<Text>>>>,
 }
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct Outcome {
     pub name: Option<Field<Box<str>>>,

@@ -55,7 +55,7 @@ pub(super) fn select(
     } else {
         search(&mut found)
     };
-    let (mut body, consistent) = reply(&found, row, section, path)?;
+    let (mut body, consistent, unbounded_older) = reply(&found, row, section, path)?;
     if found.pdf_busy {
         body.answer = text(
             "BioMCP could not finish the label history because the hosted PDF reader was busy. Retry shortly.",
@@ -71,7 +71,8 @@ pub(super) fn select(
         || (body.first.is_none() && body.not_opened > 0)
         || body.on_or_before;
     let unread = open || found.opened.values().any(Opened::gap);
-    let resume = if found.pdf_busy {
+    // Labels after the first match cannot move it earlier, so a page of them would not help.
+    let resume = if found.pdf_busy || unbounded_older {
         None
     } else {
         resume(&found, path)
@@ -92,8 +93,26 @@ pub(super) fn select(
             ));
         }
     }
+    if unbounded_older && section == LabelHistorySection::BoxedWarning {
+        warnings_step(cx, query, out)?;
+    }
     status::item(out, true, false, unread);
     out.body = body.with_query(query.clone());
+    Ok(())
+}
+
+/// When an older label's boxed warning could not be read, its warnings and precautions, which
+/// expand each boxed topic in plain text, can still date the text.
+fn warnings_step(cx: &Ctx<'_>, query: &DrugGet, out: &mut Outcome) -> Result<(), RequestError> {
+    let request = query.history_in(text("warnings_and_precautions")?);
+    if let Some(request) = crate::next::checked(request, Source::Drugsfda, &mut out.problems) {
+        out.next.push(crate::next::Step::run(
+            StepKind::Section,
+            &[Source::Drugsfda],
+            Request::GetDrug(request),
+            cx.fresh,
+        ));
+    }
     Ok(())
 }
 

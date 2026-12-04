@@ -1,5 +1,5 @@
 //! Borrowed XML element search within transport-checked documents.
-use biomcp_fetch::{BadReply, xml::MixedText};
+use biomcp_decode::{BadReply, xml::MixedText};
 use quick_xml::{Reader, events::Event};
 /// Borrowed element in the transport-checked document.
 #[derive(Clone, Copy)]
@@ -70,6 +70,7 @@ impl<'a> Element<'a> {
     }
 }
 
+#[cfg(feature = "fetch")]
 /// Find all non-nested matching elements in source order.
 pub(crate) fn descendants<'a>(xml: &'a str, name: &str) -> Result<Vec<Element<'a>>, BadReply> {
     let mut reader = Reader::from_str(xml);

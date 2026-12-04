@@ -2,7 +2,7 @@ use crate::openfda::{Envelope, Item};
 pub(super) type Response = Envelope<Record>;
 use crate::native_text::NativeText;
 use biodata::{DrugId, Text};
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use serde::Deserialize;
 
 /// A source SPL revision; the label fields retain their native array boundaries.

@@ -2,7 +2,7 @@
 use super::html::{Date, attribute, date, visible};
 use crate::{Mapped, Refusal, mapped::Problems};
 use biodata::Text;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::{ProblemCode, Source};
 
 /// One row of FDA's index table.

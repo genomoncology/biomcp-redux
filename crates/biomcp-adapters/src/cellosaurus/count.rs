@@ -1,6 +1,6 @@
 //! Cellosaurus's own match count for a search, read from its txt header.
 use super::{Arg, Freshness, Input, Leg, Read, RequestError, SPEC, Source};
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::CellLineSearchCommand;
 /// Cellosaurus's own match count for the same query. Its JSON search reply states none, but
 /// the txt format's header states `response.numFound`, so one `rows=0` request reads it

@@ -1,7 +1,7 @@
 {
   "$defs": {
     "Reply_AcmgAmp2015Code": {
-      "description": "Checked AcmgAmp2015 codes.",
+      "description": "Variant classification code from the 2015 ACMG/AMP guidelines.",
       "enum": [
         "pathogenic",
         "likely_pathogenic",
@@ -9,7 +9,14 @@
         "likely_benign",
         "benign"
       ],
-      "type": "string"
+      "type": "string",
+      "x-enum-descriptions": [
+        "The evidence supports a disease-causing effect in the stated condition.",
+        "The evidence favors a disease-causing effect but does not reach the pathogenic classification.",
+        "Available evidence cannot establish a disease-causing or benign effect.",
+        "The evidence favors a benign effect but does not reach the benign classification.",
+        "The evidence supports that the variant does not cause the stated condition."
+      ]
     },
     "Reply_AminoAcids": {
       "description": "Nonempty uppercase standard residues plus U, O and X.",
@@ -17,24 +24,36 @@
       "type": "string"
     },
     "Reply_AmpAscoCap2017LevelCode": {
-      "description": "Checked AmpAscoCap2017Level codes.",
+      "description": "Evidence level code from the 2017 AMP/ASCO/CAP guidelines.",
       "enum": [
         "level_a",
         "level_b",
         "level_c",
         "level_d"
       ],
-      "type": "string"
+      "type": "string",
+      "x-enum-descriptions": [
+        "Supported by an FDA approval or included in professional practice guidelines.",
+        "Supported by adequately powered studies and agreement among experts.",
+        "Supported by investigational use, approval in another tumor type, or several small studies with some consensus.",
+        "Supported by preclinical research or a few case reports without expert consensus."
+      ]
     },
     "Reply_AmpAscoCap2017TierCode": {
-      "description": "Checked AmpAscoCap2017Tier codes.",
+      "description": "Tier code from the 2017 AMP/ASCO/CAP guidelines.",
       "enum": [
         "tier_i",
         "tier_ii",
         "tier_iii",
         "tier_iv"
       ],
-      "type": "string"
+      "type": "string",
+      "x-enum-descriptions": [
+        "Strong clinical significance for treatment, diagnosis or prognosis, supported by level A or B evidence.",
+        "Potential clinical significance for treatment, diagnosis or prognosis, supported by level C or D evidence.",
+        "The available evidence leaves the variant's clinical significance uncertain.",
+        "The evidence supports a benign or likely benign classification."
+      ]
     },
     "Reply_Attribution": {
       "description": "Provenance for one source record.",
@@ -48,7 +67,7 @@
               "type": "null"
             }
           ],
-          "description": "Source approval date."
+          "description": "Date the publisher approved the record, with its supplied calendar precision."
         },
         "evaluated": {
           "anyOf": [
@@ -59,7 +78,7 @@
               "type": "null"
             }
           ],
-          "description": "Source evaluation date."
+          "description": "Date the claim was evaluated by the source, with its supplied calendar precision."
         },
         "published": {
           "anyOf": [
@@ -70,7 +89,7 @@
               "type": "null"
             }
           ],
-          "description": "Source publication date."
+          "description": "Date the record was made public, with its supplied calendar precision."
         },
         "record": {
           "anyOf": [
@@ -81,7 +100,7 @@
               "type": "null"
             }
           ],
-          "description": "Native assertion record."
+          "description": "Identifier of the record in which the publisher made the assertion."
         },
         "release": {
           "anyOf": [
@@ -92,7 +111,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset release."
+          "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
           "$ref": "#/$defs/Reply_Text",
@@ -118,7 +137,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record link.",
+          "description": "URL for the published record that supports this attribution.",
           "format": "uri"
         },
         "version": {
@@ -130,7 +149,7 @@
               "type": "null"
             }
           ],
-          "description": "Record version."
+          "description": "Version identifier assigned to the particular source record."
         }
       },
       "required": [
@@ -154,6 +173,7 @@
       "description": "A bounded source range; equal min and max denote an exact boundary.",
       "properties": {
         "max": {
+          "description": "Highest possible coordinate for the boundary, when known.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -162,6 +182,7 @@
           ]
         },
         "min": {
+          "description": "Lowest possible coordinate for the boundary, when known.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -194,7 +215,7 @@
       "type": "string"
     },
     "Reply_CivicEvidenceLevelCode": {
-      "description": "Source-defined CIViC evidence levels.",
+      "description": "Evidence level code used by CIViC.",
       "enum": [
         "a",
         "b",
@@ -202,10 +223,17 @@
         "d",
         "e"
       ],
-      "type": "string"
+      "type": "string",
+      "x-enum-descriptions": [
+        "A clinically validated association, such as one supporting regulatory approval or a practice guideline.",
+        "An association supported by a clinical study more informative than a series of individual cases.",
+        "An association documented in one or more individual patient case reports.",
+        "A direct association observed in preclinical work, such as an experiment in a model system.",
+        "An association inferred indirectly from results that did not directly test the claim."
+      ]
     },
     "Reply_ClingenCgcVicc2022Code": {
-      "description": "Checked ClingenCgcVicc2022 codes.",
+      "description": "Somatic variant classification code from the 2022 ClinGen/CGC/VICC guidelines.",
       "enum": [
         "oncogenic",
         "likely_oncogenic",
@@ -213,9 +241,17 @@
         "likely_benign",
         "benign"
       ],
-      "type": "string"
+      "type": "string",
+      "x-enum-descriptions": [
+        "The evidence meets the framework's threshold for a cancer-promoting effect.",
+        "The evidence favors a cancer-promoting effect below the framework's oncogenic threshold.",
+        "The framework's evidence does not establish a cancer-promoting or benign effect.",
+        "The evidence favors a benign effect below the framework's benign threshold.",
+        "The evidence meets the framework's threshold for a benign somatic effect."
+      ]
     },
     "Reply_ClingenDosageScoreCode": {
+      "description": "Dosage sensitivity score code used by ClinGen.",
       "enum": [
         "0",
         "1",
@@ -224,9 +260,18 @@
         "30",
         "40"
       ],
-      "type": "string"
+      "type": "string",
+      "x-enum-descriptions": [
+        "No published evidence supports a phenotype caused by losing or gaining a copy, as scored.",
+        "Little evidence supports the effect of the copy loss or gain being scored.",
+        "Emerging evidence supports the effect of the copy loss or gain being scored.",
+        "Sufficient evidence supports the effect of the copy loss or gain being scored.",
+        "The gene is associated with an autosomal recessive phenotype.",
+        "Evidence argues against a phenotype caused by the copy loss or gain being scored."
+      ]
     },
     "Reply_ClingenGeneValidity2017Code": {
+      "description": "Gene-disease validity classification code used by ClinGen.",
       "enum": [
         "definitive",
         "strong",
@@ -236,10 +281,19 @@
         "refuted",
         "no_known_disease_relationship"
       ],
-      "type": "string"
+      "type": "string",
+      "x-enum-descriptions": [
+        "Strong evidence for the gene-disease relationship has been replicated over time.",
+        "Substantial genetic and supporting evidence connects the gene and disease.",
+        "Several lines of evidence support the relationship without reaching the strong category.",
+        "Some evidence supports the relationship, but the evidence base is small.",
+        "Contradictory evidence calls the reported gene-disease relationship into question.",
+        "Contradictory evidence outweighs support for the reported gene-disease relationship.",
+        "ClinGen has found no convincing reported evidence connecting the gene and disease."
+      ]
     },
     "Reply_ClingenLowPenetrance2024Code": {
-      "description": "Checked ClingenLowPenetrance2024 codes.",
+      "description": "Variant classification code from the 2024 ClinGen guidance on low penetrance and risk alleles.",
       "enum": [
         "pathogenic_low_penetrance",
         "likely_pathogenic_low_penetrance",
@@ -247,7 +301,14 @@
         "likely_risk_allele",
         "uncertain_risk_allele"
       ],
-      "type": "string"
+      "type": "string",
+      "x-enum-descriptions": [
+        "A disease-causing variant that manifests in only a fraction of carriers.",
+        "A variant likely to cause disease, with disease manifesting in only a fraction of carriers.",
+        "Association studies provide strong evidence that the allele increases disease risk.",
+        "Association studies support an increase in disease risk with intermediate confidence.",
+        "Some evidence links the allele to increased disease risk, with low confidence in the association."
+      ]
     },
     "Reply_ClinvarAlleleOriginCode": {
       "description": "Checked ClinVar allele origin codes.",
@@ -326,7 +387,7 @@
           "type": "object"
         },
         {
-          "description": "OncoKB oncogenicity vocabulary.",
+          "description": "OncoKB classification of the alteration's effect on cancer development.",
           "properties": {
             "code": {
               "$ref": "#/$defs/Reply_OncokbOncogenicityCode"
@@ -343,7 +404,7 @@
           "type": "object"
         },
         {
-          "description": "OncoKB evidence levels.",
+          "description": "OncoKB level for therapeutic sensitivity, resistance, diagnosis or prognosis.",
           "properties": {
             "code": {
               "$ref": "#/$defs/Reply_OncokbLevelCode"
@@ -360,7 +421,7 @@
           "type": "object"
         },
         {
-          "description": "CIViC evidence level.",
+          "description": "CIViC category describing the kind of study or inference backing the claim.",
           "properties": {
             "code": {
               "$ref": "#/$defs/Reply_CivicEvidenceLevelCode"
@@ -377,7 +438,7 @@
           "type": "object"
         },
         {
-          "description": "acmg_amp_2015 vocabulary.",
+          "description": "2015 ACMG/AMP classification of a variant's role in a Mendelian condition.",
           "properties": {
             "code": {
               "$ref": "#/$defs/Reply_AcmgAmp2015Code"
@@ -394,7 +455,7 @@
           "type": "object"
         },
         {
-          "description": "clingen_low_penetrance_2024 vocabulary.",
+          "description": "ClinGen category for a low-penetrance variant or a disease risk allele.",
           "properties": {
             "code": {
               "$ref": "#/$defs/Reply_ClingenLowPenetrance2024Code"
@@ -411,7 +472,7 @@
           "type": "object"
         },
         {
-          "description": "amp_asco_cap_2017_tier vocabulary.",
+          "description": "2017 AMP/ASCO/CAP tier for a somatic variant's clinical significance.",
           "properties": {
             "code": {
               "$ref": "#/$defs/Reply_AmpAscoCap2017TierCode"
@@ -428,7 +489,7 @@
           "type": "object"
         },
         {
-          "description": "amp_asco_cap_2017_level vocabulary.",
+          "description": "2017 AMP/ASCO/CAP evidence level underlying the somatic interpretation.",
           "properties": {
             "code": {
               "$ref": "#/$defs/Reply_AmpAscoCap2017LevelCode"
@@ -445,7 +506,7 @@
           "type": "object"
         },
         {
-          "description": "clingen_cgc_vicc_2022 vocabulary.",
+          "description": "ClinGen, CGC and VICC classification of whether a somatic variant promotes cancer.",
           "properties": {
             "code": {
               "$ref": "#/$defs/Reply_ClingenCgcVicc2022Code"
@@ -462,7 +523,7 @@
           "type": "object"
         },
         {
-          "description": "ClinVar classification type.",
+          "description": "Kind of assessment submitted to ClinVar, such as germline pathogenicity.",
           "properties": {
             "code": {
               "$ref": "#/$defs/Reply_ClinvarClassificationCode"
@@ -513,7 +574,7 @@
           "type": "object"
         },
         {
-          "description": "ClinGen gene validity.",
+          "description": "ClinGen assessment of the evidence linking a gene to a condition.",
           "properties": {
             "code": {
               "$ref": "#/$defs/Reply_ClingenGeneValidity2017Code"
@@ -530,7 +591,7 @@
           "type": "object"
         },
         {
-          "description": "ClinGen dosage score.",
+          "description": "ClinGen evidence score for the effect of losing or gaining a gene copy.",
           "properties": {
             "code": {
               "$ref": "#/$defs/Reply_ClingenDosageScoreCode"
@@ -613,6 +674,7 @@
       "type": "object"
     },
     "Reply_HpoInheritanceCode": {
+      "description": "Mode of inheritance identified by a Human Phenotype Ontology accession.",
       "enum": [
         "HP:0000006",
         "HP:0000007",
@@ -620,7 +682,14 @@
         "HP:0001427",
         "HP:0032113"
       ],
-      "type": "string"
+      "type": "string",
+      "x-enum-descriptions": [
+        "Autosomal dominant inheritance.",
+        "Autosomal recessive inheritance.",
+        "X-linked inheritance.",
+        "Mitochondrial inheritance.",
+        "Semidominant inheritance."
+      ]
     },
     "Reply_Incomplete": {
       "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
@@ -663,7 +732,7 @@
       "type": "object"
     },
     "Reply_OncokbLevelCode": {
-      "description": "Source-defined OncoKB vocabulary.",
+      "description": "Evidence level code used by OncoKB.",
       "enum": [
         "level_1",
         "level_2",
@@ -679,10 +748,25 @@
         "level_px2",
         "level_px3"
       ],
-      "type": "string"
+      "type": "string",
+      "x-enum-descriptions": [
+        "The FDA recognizes the biomarker as predicting response to an approved therapy for this indication.",
+        "Professional guidelines recommend the biomarker to predict response to an FDA-approved therapy for this indication.",
+        "Compelling clinical data support the biomarker as a predictor of drug response in this indication.",
+        "The biomarker predicts response to an approved or investigational drug in a different indication.",
+        "Compelling biological data support the biomarker as a predictor of drug response.",
+        "A standard-of-care biomarker predicts resistance to an FDA-approved therapy for this indication.",
+        "Compelling clinical evidence supports an investigational biomarker for drug resistance.",
+        "The FDA or professional guidelines recognize this biomarker as required to diagnose the disease.",
+        "The FDA or professional guidelines recognize this biomarker as supporting the diagnosis.",
+        "Clinical evidence suggests that the biomarker may help diagnose the disease.",
+        "The FDA or professional guidelines recognize a prognostic association supported by adequately powered studies.",
+        "The FDA or professional guidelines recognize a prognostic association supported by one or more small studies.",
+        "Adequately powered clinical studies support the biomarker's prognostic association."
+      ]
     },
     "Reply_OncokbOncogenicityCode": {
-      "description": "Source-defined OncoKB vocabulary.",
+      "description": "Oncogenicity code used by OncoKB.",
       "enum": [
         "oncogenic",
         "likely_oncogenic",
@@ -691,7 +775,15 @@
         "resistance",
         "unknown"
       ],
-      "type": "string"
+      "type": "string",
+      "x-enum-descriptions": [
+        "OncoKB classifies the alteration as having a cancer-promoting effect.",
+        "OncoKB considers a cancer-promoting effect likely given the available evidence.",
+        "OncoKB considers the alteration likely to lack an oncogenic effect.",
+        "Available evidence does not establish an oncogenic or neutral effect.",
+        "OncoKB records an association with resistance to therapy.",
+        "OncoKB has not assigned an oncogenic effect."
+      ]
     },
     "Reply_PageInfo": {
       "description": "Search counts after filtering and deduplication.",
@@ -832,7 +924,7 @@
       ]
     },
     "Reply_ProteinCoordinateConvention": {
-      "description": "Coordinate convention on the native feature before conversion.",
+      "description": "Coordinate convention used by the publisher for the original protein feature.",
       "enum": [
         "one_based_inclusive"
       ],
@@ -1584,7 +1676,7 @@
       "description": "A source label with explicitly supported codings in source order.",
       "properties": {
         "codings": {
-          "description": "Documented framework codings.",
+          "description": "Published vocabulary codes that the source explicitly associates with the label.",
           "items": {
             "$ref": "#/$defs/Reply_Coding"
           },
@@ -1592,7 +1684,7 @@
         },
         "label": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Original label."
+          "description": "Display wording used for the assessment or category in the source."
         }
       },
       "required": [
@@ -1611,10 +1703,12 @@
       "description": "Zero-based interbase span retaining uncertain boundary ranges.",
       "properties": {
         "end": {
-          "$ref": "#/$defs/Reply_Bound"
+          "$ref": "#/$defs/Reply_Bound",
+          "description": "Range for the excluded end boundary in zero-based interbase coordinates."
         },
         "start": {
-          "$ref": "#/$defs/Reply_Bound"
+          "$ref": "#/$defs/Reply_Bound",
+          "description": "Range for the included start boundary in zero-based interbase coordinates."
         }
       },
       "required": [

@@ -282,11 +282,11 @@
               "type": "null"
             }
           ],
-          "description": "Native molecule qualifier; never attributed to another isoform."
+          "description": "Molecule label specifying which protein or isoform this comment applies to."
         },
         "text": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Whole native source text, without clinical interpretation."
+          "description": "Complete text of the comment from the protein database."
         }
       },
       "required": [

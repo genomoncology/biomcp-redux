@@ -98,15 +98,15 @@
       "type": "string"
     },
     "Reply_Identifier_Text": {
-      "description": "An authority and its unchanged native identifier; unknown means the authority was not stated.",
+      "description": "Identifier paired with its issuing authority. The unknown namespace means no authority was stated.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native identifier value, with its original scalar type and precision."
+          "description": "Identifier as supplied, preserving its scalar type and precision."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+          "description": "Issuing authority as written. The literal unknown represents an unstated authority."
         }
       },
       "required": [
@@ -855,7 +855,7 @@
               "type": "null"
             }
           ],
-          "description": "Native qualifier for the posted update date, absent when the registry omitted it."
+          "description": "Qualifier attached to the posted update date when the registry supplies one."
         },
         "url": {
           "description": "Canonical publisher record URL, when available.",
@@ -2534,11 +2534,11 @@
       "type": "object"
     },
     "Reply_TrialIdentifier": {
-      "description": "A publisher-provided trial cross-reference with its native identifier type.",
+      "description": "A trial cross-reference with its publisher-assigned identifier and issuing authority.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native identifier value, with its original scalar type and precision."
+          "description": "Identifier assigned by that authority, with the original scalar type preserved."
         },
         "id_type": {
           "anyOf": [
@@ -2553,7 +2553,7 @@
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+          "description": "Name of the issuing authority as supplied, or unknown if the authority was unstated."
         }
       },
       "required": [
@@ -2823,7 +2823,7 @@
       ]
     },
     "Reply_TrialSiteStatus": {
-      "description": "Native site recruitment status, distinct from overall trial status.",
+      "description": "Recruitment status of an individual site in the trial.",
       "enum": [
         "NOT_YET_RECRUITING",
         "RECRUITING",

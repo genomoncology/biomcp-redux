@@ -1,7 +1,7 @@
 //! Request-bound identity checks and reviewed native database names.
 use super::raw;
 use biodata::{CellLineSourceId, CellosaurusAccession};
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 pub(super) fn check_card(
     reply: &raw::Response,
     accession: &CellosaurusAccession,

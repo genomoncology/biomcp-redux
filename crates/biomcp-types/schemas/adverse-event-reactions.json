@@ -383,7 +383,7 @@
         },
         "label": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Original concept label."
+          "description": "Name used for the concept in the source, which can be supplied without an identifier."
         }
       },
       "required": [

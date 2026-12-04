@@ -1,5 +1,6 @@
 use crate::raw::Field;
 use biodata::Pmid;
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -22,6 +23,7 @@ type Warnings = BTreeMap<String, Field<Vec<Field<String>>>>;
 pub(super) struct ErrorList {
     pub phrasesnotfound: Option<Field<Vec<Field<String>>>>,
 }
+#[cfg(feature = "fetch")]
 impl Reply for Search {
     fn discovery(&self) -> Option<biomcp_fetch::Identities> {
         biomcp_fetch::Identities::bounded(
@@ -79,6 +81,7 @@ pub(super) struct ArticleId {
     pub idtype: String,
     pub value: String,
 }
+#[cfg(feature = "fetch")]
 impl Reply for Summary {
     fn input_parameter() -> Option<(&'static str, &'static str)> {
         Some(("pmid", "id"))

@@ -25,7 +25,7 @@
     },
     "ref_type": {
       "$ref": "#/$defs/Reply_Text",
-      "description": "Native reference type."
+      "description": "Category assigned to the linked record by the source."
     },
     "ref_url": {
       "anyOf": [

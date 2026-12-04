@@ -89,7 +89,7 @@ pub(super) struct GetFields {
     /// Label: search all fields if no section. Two excerpts per section, up to five named sections and five SPL sets.
     /// Only with section label or label-history.
     #[serde(default, skip_serializing_if = "<[ _ ]>::is_empty")]
-    #[cfg_attr(feature = "schema", schemars(length(max = 5)))]
+    #[cfg_attr(feature = "schema", schemars(length(max = DrugGet::MAX_FIND)))]
     pub(super) find: Box<[Text]>,
     /// Read every version. In order up to the limit, instead of halving. Only with section label-history.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -174,6 +174,8 @@ impl TryFrom<GetFields> for DrugGet {
     }
 }
 impl DrugGet {
+    /// The most --find values one call takes; the schema and help state it.
+    pub const MAX_FIND: usize = 5;
     fn with_fields(&self, fields: GetFields) -> Result<Self, QueryInvalid> {
         validate_sections(&fields)?;
         validate_civic(&fields)?;
@@ -408,6 +410,13 @@ impl DrugGet {
     pub fn at_section_offset(&self, offset: u32) -> Result<Self, QueryInvalid> {
         let mut fields = self.fields.clone();
         fields.section_offset = Some(offset);
+        self.with_fields(fields)
+    }
+    /// The same label-history search in another label section, read by the usual search.
+    pub fn history_in(&self, label_section: Text) -> Result<Self, QueryInvalid> {
+        let mut fields = self.fields.clone();
+        fields.label_section = Some(label_section);
+        (fields.every_version, fields.section_offset) = (false, None);
         self.with_fields(fields)
     }
     /// Label history read in order from version `offset`, continuing a call that stopped.

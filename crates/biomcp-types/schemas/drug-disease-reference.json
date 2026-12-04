@@ -10,7 +10,7 @@
   },
   "$id": "biodata.drug-disease-reference/3",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "One native disease identifier and its own source label.",
+  "description": "Disease ID from the source, with the label that accompanies it.",
   "properties": {
     "id": {
       "$ref": "#/$defs/Reply_Text",

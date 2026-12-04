@@ -297,15 +297,15 @@
       "type": "object"
     },
     "Reply_ProteinStructureProperty": {
-      "description": "A native cross-reference property pair.",
+      "description": "One property attached to the protein structure cross-reference.",
       "properties": {
         "key": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native property key."
+          "description": "Name of the property, such as method or resolution."
         },
         "value": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native property value, without interpreting residue coverage."
+          "description": "Value written for the property, including any stated unit or range."
         }
       },
       "required": [
@@ -319,14 +319,14 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native cross-reference identifier."
+          "description": "Identifier of the structure within the named database."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native cross-reference database."
+          "description": "Database that owns the structure accession."
         },
         "properties": {
-          "description": "All native property pairs, including method, resolution and chains.",
+          "description": "Properties attached to the cross-reference, including method, resolution and chains when present.",
           "items": {
             "$ref": "#/$defs/Reply_ProteinStructureProperty"
           },

@@ -15,7 +15,7 @@ pub(super) fn reply(
     row: &source::Application,
     section: LabelHistorySection,
     path: Path,
-) -> Result<(DrugLabelHistory, bool), RequestError> {
+) -> Result<(DrugLabelHistory, bool, bool), RequestError> {
     let settled = settle(search);
     let mut body = DrugLabelHistory {
         identity: row.header(),
@@ -39,6 +39,15 @@ pub(super) fn reply(
             .collect(),
     };
     let consistent = holds(search, &body);
+    // Every older label was read, with no window cut, and only its section's bounds are missing.
+    let older_opened = !search.omitted_earlier
+        && settled.first.is_some_and(|first| {
+            (0..first).all(|at| {
+                search
+                    .get(at)
+                    .is_some_and(|o| o.state.read() || o.state == State::SectionNotBounded)
+            })
+        });
     if consistent {
         let page = match path {
             Path::Every(from) if search.windowed || from != 0 || body.not_opened != 0 => {
@@ -47,7 +56,7 @@ pub(super) fn reply(
             _ => None,
         };
         body.answer = text(&page.map_or_else(
-            || answer(&body, path, search.coverage_gap),
+            || answer(&body, path, search.coverage_gap, older_opened),
             |scope| page_answer(&body, &scope),
         ))?;
     } else {
@@ -55,7 +64,8 @@ pub(super) fn reply(
         body.before = None;
         body.on_or_before = false;
     }
-    Ok((body, consistent))
+    let unbounded_older = consistent && body.on_or_before && older_opened;
+    Ok((body, consistent, unbounded_older))
 }
 
 fn version(search: &Search<'_, '_>, at: usize, link: bool) -> Option<LabelVersion> {
@@ -102,7 +112,7 @@ fn named(v: &LabelVersion) -> String {
     }
 }
 
-fn answer(body: &DrugLabelHistory, path: Path, coverage_gap: bool) -> String {
+fn answer(body: &DrugLabelHistory, path: Path, coverage_gap: bool, older_opened: bool) -> String {
     let section = body.section;
     let Some(first) = &body.first else {
         let count = body.versions as usize;
@@ -140,6 +150,8 @@ fn answer(body: &DrugLabelHistory, path: Path, coverage_gap: bool) -> String {
         format!(
             "Text in {section} on or before {name}. Separate FDA approvals could not be checked."
         )
+    } else if body.on_or_before && older_opened {
+        unbounded(body, &name)
     } else if body.on_or_before {
         format!("Text in {section} on or before {name}. Older labels remain unchecked.")
     } else if let Some(before) = &body.before {
@@ -171,6 +183,30 @@ fn answer(body: &DrugLabelHistory, path: Path, coverage_gap: bool) -> String {
         ));
     }
     said
+}
+
+/// Every older label was read, but BioMCP could not tell where the section starts and ends in
+/// some of them: say which, why that happens, and that the first appearance may be earlier.
+fn unbounded(body: &DrugLabelHistory, name: &str) -> String {
+    let section = body.section;
+    let older: Vec<String> = body
+        .read
+        .iter()
+        .take_while(|v| v.state != State::Match)
+        .filter(|v| v.state == State::SectionNotBounded)
+        .map(named)
+        .collect();
+    let why = if section == LabelHistorySection::BoxedWarning {
+        "Its text could be read, but not the box itself, as when the box is drawn as an image; \
+         BioMCP read the box's title and the highlights' summary where the label has them."
+    } else {
+        "Its text could be read, but BioMCP could not find where that section starts and ends."
+    };
+    format!(
+        "Text in {section} on or before {name}; it may first appear earlier. BioMCP could not read \
+         the {section} section of {}. {why} The label PDF link is in read.",
+        older.join(", ")
+    )
 }
 
 fn page_scope(search: &Search<'_, '_>, from: usize) -> String {
