@@ -33,11 +33,19 @@ pub(super) fn for_help() -> io::Result<Value> {
     for_replies(
         [
             vec!["help".into()],
-            vec!["help".into(), "key".into(), crate::keys::names()[0].into()],
+            vec![
+                "help".into(),
+                "key".into(),
+                crate::keys::names()
+                    .first()
+                    .copied()
+                    .unwrap_or_default()
+                    .into(),
+            ],
         ]
-            .iter()
-            .flat_map(|path| crate::schema::local_replies(path))
-            .collect(),
+        .iter()
+        .flat_map(|path| crate::schema::local_replies(path))
+        .collect(),
         BTreeSet::new(),
     )
 }

@@ -286,7 +286,7 @@ fn embed_examples() -> Result<(), Box<dyn Error>> {
             if let Some(first) = calls
                 .iter()
                 .position(|call| call.windows(2).any(|pair| pair == ["--source", source]))
-                && !calls[..first].contains(&setup)
+                && !calls.iter().take(first).any(|call| *call == setup)
             {
                 calls.insert(first, setup);
             }

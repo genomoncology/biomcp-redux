@@ -8,9 +8,9 @@ pub(super) fn describe(command: Command) -> Command {
         .get_subcommands()
         .map(|child| child.get_name().to_owned())
         .collect();
-    children
-        .into_iter()
-        .fold(command, |command, child| command.mut_subcommand(child, about))
+    children.into_iter().fold(command, |command, child| {
+        command.mut_subcommand(child, about)
+    })
 }
 
 fn about(command: Command) -> Command {

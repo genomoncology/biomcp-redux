@@ -173,9 +173,12 @@ fn collect_reasons(value: &Value, reasons: &mut Vec<String>) {
             if let Some(Value::String(reason)) = map.get("reason") {
                 reasons.push(reason.clone());
             }
-            map.values().for_each(|value| collect_reasons(value, reasons));
+            map.values()
+                .for_each(|value| collect_reasons(value, reasons));
         }
-        Value::Array(items) => items.iter().for_each(|value| collect_reasons(value, reasons)),
+        Value::Array(items) => items
+            .iter()
+            .for_each(|value| collect_reasons(value, reasons)),
         _ => {}
     }
 }

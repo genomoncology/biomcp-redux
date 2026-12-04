@@ -591,7 +591,7 @@ fn docs_contract_each_command_describes_itself() -> Check {
         .commands
         .iter()
         .filter(|entry| entry.command.len() == 1)
-        .map(|entry| (entry.command[0].as_str(), entry.description.trim()))
+        .filter_map(|entry| Some((entry.command.first()?.as_str(), entry.description.trim())))
         .collect();
     let mut wrong = Vec::new();
     for entry in help.commands.iter().filter(|entry| entry.command.len() > 1) {
@@ -629,7 +629,10 @@ fn docs_contract_usage_lines_parse() -> Check {
             wrong.push(format!("{line}: {error}"));
         }
     }
-    assert!(checked > 100, "only {checked} usage lines found under {pages:?}");
+    assert!(
+        checked > 100,
+        "only {checked} usage lines found under {pages:?}"
+    );
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     Ok(())
 }
@@ -640,9 +643,9 @@ fn usage_parses(root: &Command, saved: &Command, line: &str) -> Result<(), Strin
         return Err("does not start with biomcp".into());
     }
     let (start, words) = if words.get(1) == Some(&"saved") {
-        (saved, &words[2..])
+        (saved, words.get(2..).unwrap_or_default())
     } else {
-        (root, &words[1..])
+        (root, words.get(1..).unwrap_or_default())
     };
     let mut node = start;
     let mut args = Vec::new();
