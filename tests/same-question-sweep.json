@@ -2296,7 +2296,12 @@
   [
    "get",
    "protein",
-   "HER1"
+   "P04626"
+  ],
+  [
+   "get",
+   "protein",
+   "HER2"
   ]
  ],
  "sq.study-gene-case": [
@@ -2786,6 +2791,23 @@
    "get",
    "disease",
    "doid:1485"
+  ]
+ ],
+ "sq.drug-chembl-id": [
+  [
+   "get",
+   "drug",
+   "imatinib"
+  ],
+  [
+   "get",
+   "drug",
+   "CHEMBL941"
+  ],
+  [
+   "get",
+   "drug",
+   "KTUFNOKKBVMGRW-UHFFFAOYSA-N"
   ]
  ]
 }
