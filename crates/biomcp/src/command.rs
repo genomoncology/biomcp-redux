@@ -465,14 +465,15 @@ fn parse_refusal(
 
 fn key_help(name: biomcp_fetch::SecretName, encoding: Encoding) -> io::Result<Outcome> {
     let source = biomcp_query::sources::key_source(name);
+    let word = biomcp_query::sources::key_name(name);
+    let suffix = biomcp_query::sources::key_suffix(name);
+    let docs_url = crate::help::key_documentation(word);
     let data = biomcp_types::KeyHelp {
+        docs_url: (!matches!(encoding, Encoding::Markdown))
+            .then(|| crate::help::credential_documentation_reference(&docs_url, suffix)),
         guidance: Some(
-            biodata::Text::new(&format!(
-                "biomcp key set {}{}",
-                biomcp_query::sources::key_name(name),
-                biomcp_query::sources::key_suffix(name)
-            ))
-            .map_err(io::Error::other)?,
+            biodata::Text::new(&format!("biomcp key set {word}{suffix}"))
+                .map_err(io::Error::other)?,
         ),
         source,
         config: biodata::Text::new(&format!("keys.{}", name.config())).map_err(io::Error::other)?,
@@ -480,7 +481,7 @@ fn key_help(name: biomcp_fetch::SecretName, encoding: Encoding) -> io::Result<Ou
     };
     encoding.encode_help(
         Envelope::new(Status::Complete, biomcp_types::EmptyQuery {}, Some(data)),
-        || crate::help::key_documentation(biomcp_query::sources::key_name(name)),
+        &docs_url,
     )
 }
 

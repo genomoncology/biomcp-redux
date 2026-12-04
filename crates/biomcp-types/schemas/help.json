@@ -94,6 +94,14 @@
             "$ref": "#/$defs/Reply_HelpCommand"
           },
           "type": "array"
+        },
+        "docs_url": {
+          "description": "Published documentation, relative to the absolute URL returned by root help.",
+          "format": "uri-reference",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "type": "object"
