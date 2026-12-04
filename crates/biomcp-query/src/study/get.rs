@@ -19,7 +19,8 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
     let Some(gene) = q.gene() else {
         return out;
     };
-    if out.status() != Status::Absent
+    // cBioPortal answers an unknown gene with not found, which the reply calls absent.
+    if matches!(out.status(), Status::Complete | Status::Partial)
         || gene.as_str().bytes().all(|b| b.is_ascii_digit())
         || cx.fetch.disabled(Source::Hgnc)
     {
