@@ -2809,5 +2809,58 @@
    "drug",
    "KTUFNOKKBVMGRW-UHFFFAOYSA-N"
   ]
+ ],
+ "sq.diagnostic-id-spelling": [
+  [
+   "get",
+   "diagnostic",
+   "P200010",
+   "--source",
+   "fda-pma"
+  ],
+  [
+   "get",
+   "diagnostic",
+   "p200010",
+   "--source",
+   "fda-pma"
+  ],
+  [
+   "get",
+   "diagnostic",
+   "K201090",
+   "--source",
+   "fda-510k"
+  ],
+  [
+   "get",
+   "diagnostic",
+   "k201090",
+   "--source",
+   "fda-510k"
+  ]
+ ],
+ "sq.disease-search-spacing": [
+  [
+   "search",
+   "disease",
+   "breast cancer",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "disease",
+   "breast  cancer",
+   "--limit",
+   "5"
+  ],
+  [
+   "search",
+   "disease",
+   " breast cancer ",
+   "--limit",
+   "5"
+  ]
  ]
 }
