@@ -179,7 +179,7 @@ catalog-size: plain-cli-build
 docs-check:
 ifneq ($(wildcard site/astro.config.mjs),)
 	+$(MAKE) --no-print-directory help-route-check
-	cargo test --locked -p biomcp --bin biomcp grammar::reference::docs_contract_ $(TEST_THREADS)
+	cargo test --locked -p biomcp --bin biomcp grammar::reference_contract:: $(TEST_THREADS)
 	cargo test --locked -p biomcp --test cases schema-discovery/help-examples -- --exact --ignored
 endif
 	cargo test --locked -p biomcp --test cases readme/ $(TEST_THREADS)

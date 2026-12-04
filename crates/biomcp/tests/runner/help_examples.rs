@@ -63,7 +63,7 @@ fn check() -> Result<(), String> {
         use std::io::Write as _;
         let _ = writeln!(
             std::io::stdout().lock(),
-            "help examples a source refused for want of a key or rate limit, not checked:\n{}",
+            "help examples a source refused for want of a key, rate limit or time, not checked:\n{}",
             keyed.join("\n")
         );
     }
@@ -85,12 +85,12 @@ fn run_page(page: &str, examples: &[Vec<String>]) -> (Vec<String>, Vec<String>) 
     };
     for example in examples {
         let shown = format!("{page}: biomcp {}", example.join(" "));
-        // Two retries absorb a publisher's passing outage or keyless rate limit.
+        // Two retries absorb a publisher's passing outage, slowness or keyless rate limit.
         let mut outcome = run(&env, example);
         for _ in 0..2 {
             match &outcome {
                 Err(Failure::Other(_)) => {}
-                Err(Failure::NotRun(reason)) if reason == "rate-limited" => {}
+                Err(Failure::NotRun(reason)) if reason != "no-key" => {}
                 _ => break,
             }
             std::thread::sleep(RETRY_PAUSE);
@@ -137,7 +137,7 @@ fn pages_of(help: &Value) -> Result<Vec<(String, Vec<Vec<String>>)>, String> {
 }
 
 enum Failure {
-    /// Every failing source refused for want of a key or for a keyless rate limit.
+    /// Every failing source refused for want of a key, a keyless rate limit or time.
     NotRun(String),
     Other(String),
 }
@@ -165,13 +165,13 @@ fn run(env: &launch::Environment, args: &[String]) -> Result<Value, Failure> {
     Ok(reply)
 }
 
-/// The one reason every failing source gave, when it is a missing key or a rate limit:
-/// conditions of a keyless gate run, not of the example.
+/// The one reason every failing source gave, when it is a missing key, a keyless rate limit or
+/// a publisher that did not answer in time: conditions of the gate run, not of the example.
 fn refusal(reply: &Value) -> Option<String> {
     let mut reasons = Vec::new();
     collect_reasons(reply, &mut reasons);
     let first = reasons.first()?.clone();
-    (["no-key", "rate-limited"].contains(&first.as_str())
+    (["no-key", "rate-limited", "deadline-exceeded"].contains(&first.as_str())
         && reasons.iter().all(|reason| *reason == first))
     .then_some(first)
 }

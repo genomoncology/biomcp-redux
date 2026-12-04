@@ -458,7 +458,7 @@ const noCommand = {
 const isGroup = (c) => /<COMMAND>/.test(grammarUsage('biomcp ' + name(c)) ?? '');
 const usage = (c) => {
   // The parser's own usage line is the truth: it names every required option and positional,
-  // and grammar::reference::every_usage_line_parses runs each one through the parser.
+  // and grammar::reference_contract::docs_contract_usage_lines_parse runs each one through the parser.
   const fromParser = grammarUsage('biomcp ' + name(c));
   if (fromParser) return fromParser;
   const pos = c.arguments.filter((a) => a.position !== undefined).sort((a, b) => a.position - b.position)

@@ -75,7 +75,10 @@ pub(crate) fn grammar() -> Command {
         .subcommand(
             node("changed")
                 .about("Re-read each saved search from its source, at most once an hour, and report the IDs it gained, lost or changed since its last check.")
-                .after_help("Example: biomcp search trial --condition \"uveal melanoma\" --phase 3 --save-as uveal-phase3\nExample: biomcp saved changed uveal-phase3")
+                .after_help(concat!(
+                    "Example: biomcp search trial --condition \"uveal melanoma\" --phase 3 --save-as uveal-phase3\n",
+                    "Example: biomcp saved changed uveal-phase3"
+                ))
                 .arg(name("Saved search name; without it, every saved search.")),
         )
         .subcommand(

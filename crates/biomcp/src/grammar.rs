@@ -42,6 +42,8 @@ mod queries;
 mod query_aliases;
 #[cfg(test)]
 mod reference;
+#[cfg(test)]
+mod reference_contract;
 pub(crate) use queries::command_paths;
 pub(crate) use queries::query_schema;
 
