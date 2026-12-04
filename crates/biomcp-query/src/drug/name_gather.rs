@@ -1,6 +1,6 @@
 //! Gather drug names for searches that widen multiple typed names.
 use super::name_fit::openfda;
-use super::search_names::{bounded, resolve};
+use super::search_names::{bounded, label_names, resolve, salt_base};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_fetch::Deadline;
@@ -40,7 +40,18 @@ pub(crate) fn gather<'a, 'q>(
             failed |= found.failed;
             unsettled.extend(found.unsettled.map(str::to_owned));
             left_out.extend(found.left_out);
-            for name in found.names {
+            let mut stated = found.names;
+            // A brand states its salt form and a generic its molecule, so each also takes the
+            // other form's names; Gleevec and imatinib search the same set (1405).
+            let (forms, plain) = related_forms(cx, input, &stated, &mut out, lookup);
+            stated.extend(plain);
+            for related in forms {
+                let more = resolve(cx, &related, &mut out, lookup, openfda);
+                left_out.extend(more.left_out);
+                stated.push(related);
+                stated.extend(more.names);
+            }
+            for name in stated {
                 if names
                     .iter()
                     .any(|prior| prior.as_str().eq_ignore_ascii_case(name.as_str()))
@@ -69,6 +80,56 @@ pub(crate) fn gather<'a, 'q>(
         left_out,
         failed,
     }
+}
+
+/// Most other forms one typed name adds: its molecule and one salt form.
+const RELATED_FORMS: usize = 2;
+
+/// The other forms of a drug to look up beside the typed name: the molecule of a salt the names
+/// state, and, when no name states a salt, the salt form its FDA label names; then the label's
+/// other names, which are searched as stated.
+fn related_forms<'a>(
+    cx: &Ctx<'a>,
+    input: &Text,
+    stated: &[Text],
+    out: &mut Outcome,
+    lookup: &mut Deadline<'a>,
+) -> (Vec<Text>, Vec<Text>) {
+    let known = |name: &str, list: &[Text]| {
+        biomcp_types::same_spelling(name, input.as_str())
+            || list
+                .iter()
+                .any(|n| biomcp_types::same_spelling(n.as_str(), name))
+    };
+    let all = || std::iter::once(input).chain(stated);
+    let mut salts: Vec<Text> = all()
+        .filter(|n| salt_base(n.as_str()).is_some())
+        .cloned()
+        .collect();
+    let mut labelled = Vec::new();
+    if salts.is_empty() {
+        labelled = label_names(cx, input, out, lookup);
+        salts = labelled
+            .iter()
+            .filter(|n| salt_base(n.as_str()).is_some())
+            .cloned()
+            .collect();
+    }
+    let mut forms: Vec<Text> = Vec::new();
+    for salt in &salts {
+        let base = salt_base(salt.as_str()).and_then(|base| Text::new(base).ok());
+        for form in base.into_iter().chain([salt.clone()]) {
+            if forms.len() < RELATED_FORMS && !known(form.as_str(), &forms) {
+                forms.push(form);
+            }
+        }
+    }
+    // The label's own names, such as its brand, are searched as stated.
+    let plain = labelled
+        .into_iter()
+        .filter(|n| !known(n.as_str(), stated) && !known(n.as_str(), &forms))
+        .collect();
+    (forms, plain)
 }
 
 /// Drop the lookups' name notices from their sources, so the searched source can carry the one
