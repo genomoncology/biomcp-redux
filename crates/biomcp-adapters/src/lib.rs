@@ -179,6 +179,7 @@ pub use native_window::{NativeWindow, native_page_short};
 
 mod graphql;
 mod openfda;
+pub use openfda::NamePageError;
 
 /// Adapter-owned source and bundle declarations.
 pub mod decl;

@@ -22,6 +22,38 @@
       ],
       "type": "object"
     },
+    "Reply_CtgovTrialPhase": {
+      "description": "ClinicalTrials.gov wire vocabulary.",
+      "enum": [
+        "EARLY_PHASE1",
+        "PHASE1",
+        "PHASE2",
+        "PHASE3",
+        "PHASE4",
+        "NA"
+      ],
+      "type": "string"
+    },
+    "Reply_CtgovTrialStatus": {
+      "description": "Publisher Status enum for OverallStatus from\n<https://clinicaltrials.gov/api/v2/studies/enums>.",
+      "enum": [
+        "ACTIVE_NOT_RECRUITING",
+        "COMPLETED",
+        "ENROLLING_BY_INVITATION",
+        "NOT_YET_RECRUITING",
+        "RECRUITING",
+        "SUSPENDED",
+        "TERMINATED",
+        "WITHDRAWN",
+        "AVAILABLE",
+        "NO_LONGER_AVAILABLE",
+        "TEMPORARILY_NOT_AVAILABLE",
+        "APPROVED_FOR_MARKETING",
+        "WITHHELD",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
     "Reply_Markdown": {
       "description": "Nonempty source Markdown retains LF, CR and tab formatting; unsafe controls use visible escapes. The parser additionally rejects whitespace-only values.",
       "format": "markdown",
@@ -132,38 +164,6 @@
         "ESTIMATED"
       ],
       "type": "string"
-    },
-    "Reply_TrialPhase": {
-      "description": "Source-native registry value.",
-      "enum": [
-        "EARLY_PHASE1",
-        "PHASE1",
-        "PHASE2",
-        "PHASE3",
-        "PHASE4",
-        "NA"
-      ],
-      "type": "string"
-    },
-    "Reply_TrialStatus": {
-      "description": "Publisher Status enum for OverallStatus from\n<https://clinicaltrials.gov/api/v2/studies/enums>.",
-      "enum": [
-        "ACTIVE_NOT_RECRUITING",
-        "COMPLETED",
-        "ENROLLING_BY_INVITATION",
-        "NOT_YET_RECRUITING",
-        "RECRUITING",
-        "SUSPENDED",
-        "TERMINATED",
-        "WITHDRAWN",
-        "AVAILABLE",
-        "NO_LONGER_AVAILABLE",
-        "TEMPORARILY_NOT_AVAILABLE",
-        "APPROVED_FOR_MARKETING",
-        "WITHHELD",
-        "UNKNOWN"
-      ],
-      "type": "string"
     }
   },
   "$id": "biomcp.trial-header/6",
@@ -221,7 +221,7 @@
     "phases": {
       "description": "Source phases; absent phases remain absent.",
       "items": {
-        "$ref": "#/$defs/Reply_TrialPhase"
+        "$ref": "#/$defs/Reply_CtgovTrialPhase"
       },
       "type": "array"
     },
@@ -268,7 +268,7 @@
     "status": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Reply_TrialStatus"
+          "$ref": "#/$defs/Reply_CtgovTrialStatus"
         },
         {
           "type": "null"

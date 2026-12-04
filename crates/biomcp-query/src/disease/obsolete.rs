@@ -12,11 +12,11 @@ pub(crate) fn mondo_message(card: &DiseaseCard) -> Option<String> {
 }
 
 fn message(card: &DiseaseCard, publisher: &str) -> Option<String> {
-    (card.obsolete == Some(true)).then(|| {
+    (card.disease.obsolete == Some(true)).then(|| {
         stated(
             publisher,
             &card.returned_id,
-            card.replaced_by.as_deref().unwrap_or_default(),
+            card.disease.replaced_by.as_deref().unwrap_or_default(),
         )
     })
 }
@@ -36,7 +36,7 @@ pub(super) fn card(
     let Some(message) = message(card, publisher) else {
         return false;
     };
-    let ids = card.replaced_by.as_deref().unwrap_or_default();
+    let ids = card.disease.replaced_by.as_deref().unwrap_or_default();
     let steps = steps(out, query, &card.returned_id, ids, source);
     reply(out, source, message, steps);
     true
@@ -80,8 +80,8 @@ fn monarch_replacements(
         return Box::default();
     };
     out.problems.extend(record.problems);
-    if record.card.obsolete == Some(true) {
-        record.card.replaced_by.unwrap_or_default()
+    if record.card.disease.obsolete == Some(true) {
+        record.card.disease.replaced_by.unwrap_or_default()
     } else {
         Box::default()
     }

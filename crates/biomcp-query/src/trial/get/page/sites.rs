@@ -20,7 +20,7 @@ pub(super) fn render(
         query.sections().contains(&section) || query.sections().contains(&TrialSection::All)
     };
     let d = &snapshot.detail;
-    let id = d.card.nct_id;
+    let id = d.nct_id;
     if requested(TrialSection::Locations) {
         let (rows, missing_coordinates) = sites(&d.locations, query);
         let mut page = records(query, &rows, LOCATIONS_BUDGET, serde_json::to_vec)?;

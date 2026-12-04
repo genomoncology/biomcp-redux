@@ -27,12 +27,14 @@ pub struct EvidenceParagraph {
     pub markdown: Box<str>,
 }
 biodata::wire_enum! {
-    /// Explicit successful empty outcomes, never inferred from a source failure.
+    /// Source explanations for empty or unresolved article evidence.
     EvidenceNotice {
         /// Terminal graph scan found no matching reference.
         NotInReferences => "not-in-references",
         /// The matching reference reports no contexts.
         NoContexts => "no-contexts",
+        /// An unreadable reference identity could match the cited paper.
+        UnresolvedReference => "unresolved-reference",
         /// The source reports no recommendations.
         NoRecommendations => "no-recommendations",
     }
@@ -60,7 +62,7 @@ pub struct CitationContexts {
     /// Missing is distinct from false.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub influential: Option<bool>,
-    /// Successful empty-source explanation.
+    /// Why the graph found no contexts or could not resolve the reference.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub notice: Option<EvidenceNotice>,
 }

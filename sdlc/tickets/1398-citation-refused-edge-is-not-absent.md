@@ -1,6 +1,7 @@
 # 1398 — citation-refused-edge-is-not-absent
 
-Status: OPEN.
+Status: COMPLETE. Landed in the BioData core batch after j54513 passed.
+Landed: a65a19dbfcd01fdef6ffbe494b19dc9820230986
 
 Milestone: 10
 

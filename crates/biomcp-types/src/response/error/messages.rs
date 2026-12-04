@@ -180,6 +180,7 @@ singleton! {
         VariantPredict => "renamed; use: get variant <ID> predict", VariantPopulation => "use: variant population <ID> --detail",
         VariantStructure => "deferred; use: get gene <SYMBOL> protein",
         VariantOncokb => "use: get variant <ID> oncokb --build <GRCh37|GRCh38> --tumor-type <TEXT>; requires your oncokb key",
+        ClinvarAssertionsAmbiguous => "This input matched several alleles. ClinVar assertions need one ClinVar Variation ID.",
         VariantErepo => "use: variant assertions <CAid> --source erepo; select --assertion <PCERid> --version <VERSION> for details; no gene-wide fallback",
         VariantNormalize => "use: variant normalize --source <car|mutalyzer|variantvalidator|all> --hgvs <TEXT>; VariantValidator and all require --build",
         VariantRecurrence => "use: variant recurrence <ID> --source cbioportal --gene <SYMBOL> --study <ID> --profile <ID> \

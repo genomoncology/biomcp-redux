@@ -21,26 +21,27 @@ pub(super) fn prepare(query: &ArticleGet, items: &mut [ArticleCardItem]) -> bool
         if requested {
             item.sections = Some(ArticleSections {
                 pdf: (selected(query, ArticleSectionWord::Pdf)
-                    && card.pmid.is_none()
-                    && card.doi.is_none())
+                    && card.identity.pmid().is_none()
+                    && card.identity.doi().is_none())
                 .then_some(Section::NotApplicable),
                 indexing: selected(query, ArticleSectionWord::Indexing)
                     .then_some(Section::NotApplicable),
                 supplements: (selected(query, ArticleSectionWord::Supplements)
-                    && card.pmcid.is_none())
+                    && card.identity.pmcid().is_none())
                 .then_some(Section::NotApplicable),
                 tldr: (selected(query, ArticleSectionWord::Tldr)
-                    && card.pmid.is_none()
-                    && card.doi.is_none())
+                    && card.identity.pmid().is_none()
+                    && card.identity.doi().is_none())
                 .then_some(Section::NotApplicable),
                 annotations: (selected(query, ArticleSectionWord::Annotations)
-                    && card.pmid.is_none())
+                    && card.identity.pmid().is_none())
                 .then_some(Section::NotApplicable),
-                citations: (selected(query, ArticleSectionWord::Citations) && card.pmid.is_none())
-                    .then_some(Section::NotApplicable),
+                citations: (selected(query, ArticleSectionWord::Citations)
+                    && card.identity.pmid().is_none())
+                .then_some(Section::NotApplicable),
                 fulltext: (selected(query, ArticleSectionWord::Fulltext)
-                    && card.pmcid.is_none()
-                    && card.europepmc_id.is_none())
+                    && card.identity.pmcid().is_none()
+                    && card.identity.europepmc_id().is_none())
                 .then(|| fulltext::without_copy(card)),
             });
         }
@@ -48,37 +49,37 @@ pub(super) fn prepare(query: &ArticleGet, items: &mut [ArticleCardItem]) -> bool
             (
                 ArticleSectionWord::Indexing,
                 ArticleSection::Indexing,
-                card.pmid.is_some() && card.europepmc_id.is_none(),
+                card.identity.pmid().is_some() && card.identity.europepmc_id().is_none(),
             ),
             (
                 ArticleSectionWord::Annotations,
                 ArticleSection::Annotations,
-                card.pmid.is_some(),
+                card.identity.pmid().is_some(),
             ),
             (
                 ArticleSectionWord::Fulltext,
                 ArticleSection::Fulltext,
-                card.pmcid.is_some() || card.europepmc_id.is_some(),
+                card.identity.pmcid().is_some() || card.identity.europepmc_id().is_some(),
             ),
             (
                 ArticleSectionWord::Supplements,
                 ArticleSection::Supplements,
-                card.pmcid.is_some(),
+                card.identity.pmcid().is_some(),
             ),
             (
                 ArticleSectionWord::Citations,
                 ArticleSection::Citations,
-                card.pmid.is_some(),
+                card.identity.pmid().is_some(),
             ),
             (
                 ArticleSectionWord::Tldr,
                 ArticleSection::Tldr,
-                card.pmid.is_some() || card.doi.is_some(),
+                card.identity.pmid().is_some() || card.identity.doi().is_some(),
             ),
             (
                 ArticleSectionWord::Pdf,
                 ArticleSection::Pdf,
-                card.pmid.is_some() || card.doi.is_some(),
+                card.identity.pmid().is_some() || card.identity.doi().is_some(),
             ),
         ]
         .into_iter()

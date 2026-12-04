@@ -8,7 +8,7 @@ impl Reply for ResponseMeta {
     fn reply<B: ReplyBody>(self, query: B::Query, body: Option<B>) -> Self::Output {
         self.encode(query, body)
     }
-    fn usage(self, error: UsageError) -> Self::Output {
+    fn usage(self, mut error: UsageError) -> Self::Output {
         if matches!(
             error,
             UsageError::TrialContinuationRejected | UsageError::TrialContinuationUnavailable
@@ -16,6 +16,11 @@ impl Reply for ResponseMeta {
             let mut envelope = biomcp_types::ErrorEnvelope::from(error);
             envelope.next = self.next;
             return self.encoding.encode(envelope, crate::exit::Status::Usage);
+        }
+        if let UsageError::Arguments(arguments) = &mut error
+            && arguments.next.is_empty()
+        {
+            arguments.next = self.next;
         }
         super::usage_envelope(error, self.encoding)
     }

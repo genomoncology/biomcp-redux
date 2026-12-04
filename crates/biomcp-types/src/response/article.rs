@@ -3,7 +3,8 @@ mod terms;
 pub use pdf::{ArticlePdfResult, OpenAccessStatus, PdfLink, PdfSaved};
 pub use terms::license_terms;
 mod supplement;
-use crate::{ArticleHeader, ArticleSearch, ArticleSource, Doi, EuropePmcId, Pmcid, Pmid};
+use crate::{ArticleSearch, ArticleSource, Doi, EuropePmcId, Pmcid, Pmid};
+use biodata::ArticleCitation;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 pub use supplement::{
@@ -91,7 +92,7 @@ pub struct ArticleItem {
     pub contexts: Option<crate::Capped<crate::Text>>,
     /// Citation metadata when accepted.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub header: Option<ArticleHeader>,
+    pub header: Option<ArticleCitation>,
 }
 /// A slice of the stored article source order.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

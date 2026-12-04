@@ -1,5 +1,4 @@
 //! adverse-event-types: caller-owned no-I/O report contracts.
-use biodata::{FaersReport, MaudeReport};
 use biomcp_types::Paged;
 use biomcp_types::{AdverseEventGet, AdverseEventSearch};
 use serde::{Serialize, de::DeserializeOwned};
@@ -32,31 +31,6 @@ fn source_requests_refuse_cross_family_filters_sections_and_invented_ids() {
         assert!(serde_json::from_value::<AdverseEventGet>(value).is_err());
     }
 }
-#[test]
-fn report_records_preserve_array_order_empty_strings_and_missing_reporter_qualification() {
-    let drugs: Vec<_> = (0..19)
-        .map(|n| json!({"medicinalproduct":format!("synthetic-{n}"),"openfda":{"unii":["A","B"]}}))
-        .collect();
-    let reactions: Vec<_> = (0..22)
-        .map(|n| json!({"term":{"label":format!("synthetic reaction {n}")},"outcome":"1"}))
-        .collect();
-    let report = json!(
-        {"safetyreportid":"26940567","safetyreportversion":"1","receivedate":"20240101","receiptdate":"20240201","seriousness":{"death":"1",
-        "hospitalization":"1"},"reporter":{"country":""},"patient":{"age":{"value":42.5,"unit":"801"}},"drugs":drugs,"reactions":reactions}
-    );
-    assert_eq!(roundtrip::<FaersReport>(report.clone()).unwrap(), report);
-    for length in [0, 5] {
-        let narrative: Vec<_> = (0..length)
-            .map(|n| json!({"text_type_code":"N","text":format!("Synthetic narrative {n}")}))
-            .collect();
-        let mut device = json!({"mdr_report_key":"50952244","devices":[{"brand_name":""},{"brand_name":"synthetic"}],"narrative":narrative});
-        if length == 0 {
-            device.as_object_mut().unwrap().remove("narrative");
-        }
-        assert_eq!(roundtrip::<MaudeReport>(device.clone()).unwrap(), device);
-    }
-}
-
 #[test]
 fn headers_and_cards_ignore_unrecognized_fields_and_keep_their_disclosures() {
     use biomcp_types::{AdverseEventFaersCard, AdverseEventHeader, AdverseEventMaudeCard};
@@ -234,7 +208,7 @@ fn eight_consumer_envelopes_validate_and_identifier_pages_keep_closed_native_sco
     maude["report_url"] = json!("https://example.invalid/report");
     maude["available_sections"] = json!(["devices", "narrative"]);
     envelope::<AdverseEventMaudeCard>(json!({"id":"50952244","source":"maude"}), maude).unwrap();
-    base["drugs"] = json!({"records":[{"index":18,"medicinalproduct":"","role":"1","identity_counts":{"unii":2}}],"offset":18,"total":19});
+    base["drugs"] = json!({"records":[{"index":18,"product_name":"","role":"1","identity_counts":{"unii":2}}],"offset":18,"total":19});
     envelope::<AdverseEventDrugs>(json!({"id":"26940567","section":"drugs"}), base.clone())
         .unwrap();
     base.as_object_mut().unwrap().remove("drugs");

@@ -1,7 +1,7 @@
 //! Project the protocol modules while retaining field and row problems.
 use super::{Detail, Outcomes, Protocol, RawDate, Sponsor, posted};
 use crate::mapped::Problems;
-use biodata::{TrialCard, TrialIntervention, TrialOutcome, TrialOutcomeKind};
+use biodata::{TrialIntervention, TrialOutcome, TrialOutcomeKind, TrialProtocol};
 use biomcp_types::Source;
 use posted::Posted;
 
@@ -45,6 +45,7 @@ impl Protocol {
             contacts,
             officials,
             card,
+            nct_id: self.identification_module.nct_id,
             eligibility: problems
                 .field("eligibilityModule", self.eligibility_module)
                 .map(|v| v.mapped(&mut problems)),
@@ -63,7 +64,7 @@ impl Protocol {
         interventions: &[TrialIntervention],
         problems: &mut Problems,
         posted: &mut Posted,
-    ) -> TrialCard {
+    ) -> TrialProtocol {
         let status = problems
             .field("statusModule", self.status_module.take())
             .unwrap_or_default();
@@ -85,18 +86,29 @@ impl Protocol {
             status.last_update_post_date_struct,
             problems,
         );
-        TrialCard {
-            nct_id: self.identification_module.nct_id,
-            url: format!(
-                "https://clinicaltrials.gov/study/{}",
-                self.identification_module.nct_id
-            )
-            .into(),
+        TrialProtocol {
+            id: self.identification_module.nct_id.into(),
+            secondary_ids: Some(self.identification_module.secondary_ids(problems)),
+            url: Some(
+                format!(
+                    "https://clinicaltrials.gov/study/{}",
+                    self.identification_module.nct_id
+                )
+                .into(),
+            ),
             title: problems
                 .required_native_text("briefTitle", self.identification_module.brief_title.take()),
-            status: problems.required_field("overallStatus", status.overall_status),
-            phases: problems.fields("phases", design.phases),
-            study_type: problems.required_field("studyType", design.study_type),
+            status: problems
+                .required_field("overallStatus", status.overall_status)
+                .map(|status| status.as_str().into()),
+            phases: problems
+                .fields("phases", design.phases)
+                .iter()
+                .map(|phase| phase.as_str().into())
+                .collect(),
+            study_type: problems
+                .required_field("studyType", design.study_type)
+                .map(|study_type| study_type.as_str().into()),
             conditions: problems
                 .field("conditionsModule", self.conditions_module.take())
                 .map_or_else(Box::default, |v| {

@@ -2,10 +2,9 @@ pub(super) use super::labels::labels;
 use super::{Annotation, native};
 use crate::Mapped;
 use biodata::{Attribution, Curie, DiseaseEndpoint, DiseaseRelation, DiseaseSynonym};
+use biodata::{Disease, DiseaseConcept};
 use biomcp_fetch::{InputError, RequestError};
-use biomcp_types::{
-    ComponentLabel, ComponentTerms, DiseaseCard, DiseaseConcept, DiseaseSection, Source,
-};
+use biomcp_types::{ComponentLabel, ComponentTerms, DiseaseCard, DiseaseSection, Source};
 
 fn attribution(
     id: &Curie,
@@ -96,19 +95,21 @@ pub(super) fn annotation(record: native::Record) -> Result<Mapped<Annotation>, R
         refusals: crate::Refusal::None,
         value: Annotation {
             card: DiseaseCard {
-                disorder_type: None,
                 requested_id: record.requested_id.clone(),
                 returned_id: record.returned_id.clone(),
                 alias: None,
-                concept: DiseaseConcept {
-                    id: Some(primary.id.clone()),
-                    label: primary.label.clone(),
+                disease: Disease {
+                    disorder_type: None,
+                    concept: DiseaseConcept {
+                        id: Some(primary.id.clone()),
+                        label: primary.label.clone(),
+                    },
+                    definition: primary.definition.clone(),
+                    obsolete: primary.obsolete,
+                    consider: primary.consider.clone(),
+                    replaced_by: primary.replaced_by.clone(),
+                    attribution: attribution(&record.returned_id, "mydisease", record.version)?,
                 },
-                definition: primary.definition.clone(),
-                obsolete: primary.obsolete,
-                consider: primary.consider.clone(),
-                replaced_by: primary.replaced_by.clone(),
-                attribution: attribution(&record.returned_id, "mydisease", record.version)?,
                 sections: Box::default(),
                 components: terms(&record.components)?,
             },

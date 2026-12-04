@@ -37,11 +37,8 @@ pub(super) fn render(
         arms: None,
         diseases: None,
     };
-    let id = s.detail.card.nct_id;
+    let id = s.detail.nct_id;
     out.problems.extend(s.detail.problems.clone());
-    if let Some(problem) = super::phase_problem(&s.detail.card) {
-        out.problems.push(problem);
-    }
     if requested(TrialSection::Summary) {
         sections.summary = Some(summary(q, &s, pool.as_ref(), out));
     }
@@ -168,7 +165,7 @@ fn summary(
     let total = text.chars().count() as u32;
     crate::trial::get::page::advance(
         q,
-        s.detail.card.nct_id,
+        s.detail.nct_id,
         TrialSection::Summary,
         pool,
         q.offset() + fragment.chars().count() as u32,
@@ -180,7 +177,7 @@ fn summary(
         data: biomcp_types::NciTextPage {
             continuation: crate::trial::get::page::continuation(
                 q,
-                s.detail.card.nct_id,
+                s.detail.nct_id,
                 TrialSection::Summary,
                 pool,
                 q.offset() + fragment.chars().count() as u32,
@@ -204,7 +201,7 @@ fn eligibility(
             q,
             &e.unstructured,
             TrialSection::Eligibility,
-            s.detail.card.nct_id,
+            s.detail.nct_id,
             pool,
             out,
             serde_json::to_vec,

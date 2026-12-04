@@ -14,7 +14,7 @@
       ],
       "expect": {
         "/status": "complete",
-        "/result/items/0/card/nct_id": "NCT02578680",
+        "/result/items/0/card/id/id": "NCT02578680",
         "/result/items/0/sections/eligibility/data/minimum_age": {
           "equals": {
             "state": "source",

@@ -1,7 +1,7 @@
 use super::{CacheError, Store, db};
 use biodata::{Pmid, Text};
 
-use biomcp_types::ArticleHeader;
+use biodata::ArticleCitation;
 use biomcp_types::{ArticleItem, PoolInfo, Problem, SourceOutcome};
 use rusqlite::{OptionalExtension, params};
 /// Immutable pool metadata and original provider outcomes.
@@ -431,7 +431,7 @@ impl Store<'_> {
         &mut self,
         pool: &str,
         ids: &[Pmid],
-        headers: &[ArticleHeader],
+        headers: &[ArticleCitation],
         problems: &[Problem],
         outcome: Option<&SourceOutcome>,
         dropped: bool,

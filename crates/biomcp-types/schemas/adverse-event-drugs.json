@@ -3,155 +3,103 @@
     "Reply_AdverseEventDrug": {
       "description": "One absolute native drug row without its unbounded identifier arrays.",
       "properties": {
-        "actiondrug": {
-          "description": "Native actiondrug string; present empty values remain present.",
+        "action_taken": {
+          "description": "Native action_taken string; present empty values remain present.",
           "type": [
             "string",
             "null"
           ]
         },
-        "actiondrug_label": {
+        "action_taken_label": {
           "description": "Published word for the action code, when the code is on openFDA's list.",
           "type": [
             "string",
             "null"
           ]
         },
-        "drugadditional": {
-          "description": "Native drugadditional string; present empty values remain present.",
+        "additional_information": {
+          "description": "Native additional_information string; present empty values remain present.",
           "type": [
             "string",
             "null"
           ]
         },
-        "drugadministrationroute": {
-          "description": "Native drugadministrationroute string; present empty values remain present.",
+        "administration_route": {
+          "description": "Native administration_route string; present empty values remain present.",
           "type": [
             "string",
             "null"
           ]
         },
-        "drugauthorizationnumb": {
-          "description": "Native drugauthorizationnumb string; present empty values remain present.",
+        "authorization_number": {
+          "description": "Native authorization_number string; present empty values remain present.",
           "type": [
             "string",
             "null"
           ]
         },
-        "drugbatchnumb": {
-          "description": "Native drugbatchnumb string; present empty values remain present.",
+        "batch_number": {
+          "description": "Native batch_number string; present empty values remain present.",
           "type": [
             "string",
             "null"
           ]
         },
-        "drugcumulativedosagenumb": {
-          "description": "Native drugcumulativedosagenumb string; present empty values remain present.",
+        "cumulative_dose": {
+          "description": "Native cumulative_dose string; present empty values remain present.",
           "type": [
             "string",
             "null"
           ]
         },
-        "drugcumulativedosageunit": {
-          "description": "Native drugcumulativedosageunit string; present empty values remain present.",
+        "cumulative_dose_unit": {
+          "description": "Native cumulative_dose_unit string; present empty values remain present.",
           "type": [
             "string",
             "null"
           ]
         },
-        "drugdosageform": {
-          "description": "Native drugdosageform string; present empty values remain present.",
+        "dosage_text": {
+          "description": "Native dosage_text string; present empty values remain present.",
           "type": [
             "string",
             "null"
           ]
         },
-        "drugdosagetext": {
-          "description": "Native drugdosagetext string; present empty values remain present.",
+        "dose_form": {
+          "description": "Native dose_form string; present empty values remain present.",
           "type": [
             "string",
             "null"
           ]
         },
-        "drugenddate": {
-          "description": "Native drugenddate string; present empty values remain present.",
+        "dose_interval_definition": {
+          "description": "Native dose_interval_definition string; present empty values remain present.",
           "type": [
             "string",
             "null"
           ]
         },
-        "drugenddateformat": {
-          "description": "Native drugenddateformat string; present empty values remain present.",
+        "dose_interval_unit_number": {
+          "description": "Native dose_interval_unit_number string; present empty values remain present.",
           "type": [
             "string",
             "null"
           ]
         },
-        "drugintervaldosagedefinition": {
-          "description": "Native drugintervaldosagedefinition string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
+        "end_date": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source end date with original text when it cannot be checked."
         },
-        "drugintervaldosageunitnumb": {
-          "description": "Native drugintervaldosageunitnumb string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "drugrecurreadministration": {
-          "description": "Native drugrecurreadministration string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "drugseparatedosagenumb": {
-          "description": "Native drugseparatedosagenumb string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "drugstartdate": {
-          "description": "Native drugstartdate string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "drugstartdateformat": {
-          "description": "Native drugstartdateformat string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "drugstructuredosagenumb": {
-          "description": "Native drugstructuredosagenumb string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "drugstructuredosageunit": {
-          "description": "Native drugstructuredosageunit string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "drugtreatmentduration": {
-          "description": "Native drugtreatmentduration string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "drugtreatmentdurationunit": {
-          "description": "Native drugtreatmentdurationunit string; present empty values remain present.",
+        "end_date_format": {
+          "description": "Native end_date_format string; present empty values remain present.",
           "type": [
             "string",
             "null"
@@ -174,8 +122,15 @@
             "null"
           ]
         },
-        "medicinalproduct": {
-          "description": "Native medicinalproduct string; present empty values remain present.",
+        "product_name": {
+          "description": "Native product_name string; present empty values remain present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "readministration_result": {
+          "description": "Native readministration_result string; present empty values remain present.",
           "type": [
             "string",
             "null"
@@ -190,6 +145,59 @@
         },
         "role_label": {
           "description": "Published word for the role code, when the code is on openFDA's list.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "separate_dose_count": {
+          "description": "Native separate_dose_count string; present empty values remain present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start_date": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source start date with original text when it cannot be checked."
+        },
+        "start_date_format": {
+          "description": "Native start_date_format string; present empty values remain present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "structured_dose": {
+          "description": "Native structured_dose string; present empty values remain present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "structured_dose_unit": {
+          "description": "Native structured_dose_unit string; present empty values remain present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "treatment_duration": {
+          "description": "Native treatment_duration string; present empty values remain present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "treatment_duration_unit": {
+          "description": "Native treatment_duration_unit string; present empty values remain present.",
           "type": [
             "string",
             "null"
@@ -883,6 +891,45 @@
         "not-stated"
       ]
     },
+    "Reply_ReportDate": {
+      "description": "An adverse-event date at its stated precision, or source text that could not be parsed.",
+      "oneOf": [
+        {
+          "description": "Checked calendar date.",
+          "properties": {
+            "kind": {
+              "const": "date",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/Reply_PartialDate"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Unchanged text, including a present empty value.",
+          "properties": {
+            "kind": {
+              "const": "source_text",
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "Reply_ReportId": {
       "description": "Opaque published digits with source carried separately, never a prefixed wrapper.",
       "pattern": "^[0-9]+$",
@@ -1479,7 +1526,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.adverse-event-drugs/5",
+  "$id": "biomcp.adverse-event-drugs/6",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1556,7 +1603,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.adverse-event-drugs/5",
+      "const": "biomcp.adverse-event-drugs/6",
       "type": "string"
     },
     "sources": {

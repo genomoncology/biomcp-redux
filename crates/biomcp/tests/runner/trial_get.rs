@@ -222,7 +222,7 @@ fn processing_problem(value: &Value) -> Check {
                 && problem.get("code") == Some(&json!("value.unknown"))
         })
         .count();
-    if count != 1 || value.pointer("/result/items/0/card/nct_id") != Some(&json!("NCT02296125")) {
+    if count != 1 || value.pointer("/result/items/0/card/id/id") != Some(&json!("NCT02296125")) {
         return Err(
             "processing timestamp problem or valid study did not survive paging exactly once"
                 .into(),

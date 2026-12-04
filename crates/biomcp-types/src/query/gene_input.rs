@@ -1,5 +1,5 @@
 use crate::text_value;
-use crate::{EnsemblGeneId, Error, HgncId, NcbiGeneId, Text};
+use crate::{Cytoband, EnsemblGeneId, Error, HgncId, NcbiGeneId, Text};
 use std::{fmt, str::FromStr};
 
 /// An input classified before source resolution; aliases remain free text.
@@ -40,6 +40,14 @@ impl GeneInput {
                 .map_err(|_| Error::NcbiGeneIdInvalid);
         }
         Text::new(value).map(Self::Text)
+    }
+
+    /// Recognize free text that can be used as a gene search's cytogenetic band.
+    pub fn cytoband(&self) -> Option<Cytoband> {
+        match self {
+            Self::Text(value) => Cytoband::new(value.as_str()).ok(),
+            _ => None,
+        }
     }
 }
 impl FromStr for GeneInput {

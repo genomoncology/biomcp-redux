@@ -169,7 +169,7 @@ fn execute<'a>(
         } = &detail.1.body
         {
             id = cards.items.iter().find_map(|item| match &item.answer {
-                Some(ArticleResolution::Resolved { card, .. }) => card.pmcid,
+                Some(ArticleResolution::Resolved { card, .. }) => card.identity.pmcid(),
                 _ => None,
             });
         }

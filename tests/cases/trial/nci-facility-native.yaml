@@ -25,7 +25,7 @@
         "/status": "complete",
         "/page/total": 3376,
         "/sources/0/count": 3376,
-        "/result/items/0/nct_id": "NCT05879926",
+        "/result/items/0/secondary_ids/0/id": "NCT05879926",
         "/result/items/0/matching_sites": 1,
         "/result/items/0/matched_site/org_name": "Dana-Farber Cancer Institute",
         "/result/items/0/matched_site/org_city": "Boston",
@@ -48,16 +48,16 @@
         "--limit",
         "1",
         "--fields",
-        "phase"
+        "phases"
       ],
       "expect": {
         "/status": "complete",
-        "/result/items/0/nct_id": "NCT05879926",
-        "/result/items/0/phase": "III",
+        "/result/items/0/id/namespace": "nci",
+        "/result/items/0/phases": ["III"],
         "/result/items/0": {
           "omits": [
             "matched_site",
-            "brief_title"
+            "title"
           ]
         }
       }

@@ -10,7 +10,7 @@ use biomcp_types::{
     ReplyData, Request, Source, SourceState, Status, StepKind, TrialCardItem, TrialCards, TrialGet,
 };
 // Older protocol-only projections cannot supply posted results; restart before decoding them.
-const SNAPSHOT_NAMESPACE: &str = "trial-results/1";
+const SNAPSHOT_NAMESPACE: &str = "trial-results/2";
 
 /// Retrieve independent input states under one shared command deadline.
 pub(crate) fn get(
@@ -73,7 +73,7 @@ fn fetch(
     for (id, row) in query.input().iter().zip(rows) {
         match row {
             Ok((detail, metadata)) => {
-                let canonical = detail.card.nct_id;
+                let canonical = detail.nct_id;
                 if *id != canonical
                     && let Some(source) = out.sources.last_mut()
                 {
@@ -136,7 +136,7 @@ fn keep_section_snapshot(
     crate::publish::keep(
         source_snapshot::write(
             cx,
-            &source_snapshot::key(SNAPSHOT_NAMESPACE, &snapshot.detail.card.nct_id)?,
+            &source_snapshot::key(SNAPSHOT_NAMESPACE, &snapshot.detail.nct_id)?,
             snapshot,
             &snapshot.sources,
             deadline,
@@ -324,7 +324,7 @@ fn restore(
         ));
         return Ok(());
     };
-    if snapshot.detail.card.nct_id != id {
+    if snapshot.detail.nct_id != id {
         return Err(CacheError::Internal.into());
     }
     if let Some(length) = page::past_text(query, &snapshot) {

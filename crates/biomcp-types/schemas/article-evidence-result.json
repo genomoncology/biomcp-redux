@@ -184,7 +184,7 @@
               "type": "null"
             }
           ],
-          "description": "Successful empty-source explanation."
+          "description": "Why the graph found no contexts or could not resolve the reference."
         },
         "source_cursor": {
           "description": "Native next source offset when a scan is incomplete.",
@@ -338,10 +338,11 @@
       "type": "object"
     },
     "Reply_EvidenceNotice": {
-      "description": "Explicit successful empty outcomes, never inferred from a source failure.",
+      "description": "Source explanations for empty or unresolved article evidence.",
       "enum": [
         "not-in-references",
         "no-contexts",
+        "unresolved-reference",
         "no-recommendations"
       ],
       "type": "string"

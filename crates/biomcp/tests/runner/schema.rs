@@ -194,7 +194,11 @@ fn reject_empty_lists(
 ) -> Result<(), String> {
     match value {
         Value::Array(items) => {
-            if items.is_empty() && !allowed.contains(path) && !gnomad_filters(path, schema) {
+            if items.is_empty()
+                && !allowed.contains(path)
+                && !gnomad_filters(path, schema)
+                && !trial_secondary_ids(path, schema)
+            {
                 return Err(format!("product reply contains an empty list at {path}"));
             }
             for (index, item) in items.iter().enumerate() {
@@ -241,6 +245,25 @@ fn gnomad_filters(path: &str, schema: &str) -> bool {
         population,
         Some("exome/filters" | "genome/filters" | "joint/data/filters")
     )
+}
+
+// An empty list records that the registry supplied no cross-references.
+fn trial_secondary_ids(path: &str, schema: &str) -> bool {
+    use biomcp_types::{NciTrialCards, NciTrialPage, ResponseBody, TrialCards};
+    let Some((index, field)) = path
+        .strip_prefix("/result/items/")
+        .and_then(|rest| rest.split_once('/'))
+    else {
+        return false;
+    };
+    index.parse::<usize>().is_ok()
+        && matches!(
+            (schema, field),
+            (
+                TrialCards::SCHEMA | NciTrialCards::SCHEMA,
+                "card/secondary_ids"
+            ) | (NciTrialPage::SCHEMA, "secondary_ids")
+        )
 }
 
 // DiseaseAssociation explicitly preserves a publisher null separately from a missing aggregator.

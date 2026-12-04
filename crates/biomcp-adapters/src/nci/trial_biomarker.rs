@@ -19,7 +19,7 @@ impl super::Trial {
     ) -> Mapped<NciTrial> {
         let mut p = Problems {
             source: Source::Nci,
-            record: Some(self.nci_id),
+            record: Some(self.protocol.id.id),
             list: Vec::new(),
         };
         let mut refusals = self.refusals;

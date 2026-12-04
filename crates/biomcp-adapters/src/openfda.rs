@@ -1,7 +1,8 @@
 //! Checked openFDA page envelopes with source-specific record admission.
-use biodata::PartialDate;
-use biomcp_fetch::{BadReply, Reply};
+use biodata::{DrugId, PartialDate};
+use biomcp_fetch::{BadReply, Reply, RequestError};
 use serde::{Deserialize, de::DeserializeOwned};
+use std::collections::HashSet;
 /// openFDA's terms for its device, recall and report services, which grant no rights the
 /// publisher's third-party exceptions withhold.
 pub(crate) const TERMS: biomcp_fetch::Terms = biomcp_fetch::Terms {
@@ -33,6 +34,53 @@ pub(crate) fn revision_gap(
         _ => Some(
             "openFDA did not report a full dataset date for every page, so their release could not be verified.",
         ),
+    }
+}
+
+/// A whole drug name read stopped before its candidates could be ranked.
+#[derive(Clone, Copy, Debug)]
+pub enum NamePageError {
+    /// A fetch or decoding failure.
+    Request(RequestError),
+    /// The pages cannot describe one result set; this fixed guidance explains why.
+    Gap(&'static str),
+}
+impl From<RequestError> for NamePageError {
+    fn from(error: RequestError) -> Self {
+        Self::Request(error)
+    }
+}
+
+/// The source metadata and native identities of one whole-set read.
+#[derive(Debug, Default)]
+pub(crate) struct PageAgreement {
+    first: Option<(u64, Option<PartialDate>)>,
+    seen: HashSet<DrugId>,
+}
+impl PageAgreement {
+    pub(crate) fn new(total: u64, updated: Option<PartialDate>) -> Self {
+        Self {
+            first: Some((total, updated)),
+            ..Self::default()
+        }
+    }
+
+    pub(crate) fn metadata_gap(
+        &mut self,
+        total: u64,
+        updated: Option<PartialDate>,
+    ) -> Option<&'static str> {
+        let Some((first_total, first_updated)) = self.first else {
+            self.first = Some((total, updated));
+            return None;
+        };
+        revision_gap(first_updated, updated)
+            .or((first_total != total)
+                .then_some("openFDA changed its reported total between pages."))
+    }
+
+    pub(crate) fn repeated(&mut self, id: &DrugId) -> bool {
+        !self.seen.insert(id.clone())
     }
 }
 

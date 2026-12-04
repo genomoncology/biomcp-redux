@@ -3,7 +3,10 @@ use crate::Outcome;
 use biodata::Text;
 use biomcp_fetch::RequestError;
 use biomcp_types::ReplyBody;
-use biomcp_types::{ArticleEvidence, ArticleEvidenceResult, ReplyData, Request, Section, StepKind};
+use biomcp_types::{
+    ArticleEvidence, ArticleEvidenceResult, EvidenceNotice, ReplyData, Request, Section, Source,
+    StepKind,
+};
 /// Exact Unicode fragments leave room for both independent evidence sections and envelope.
 pub(super) fn split(text: &str) -> Vec<(u32, String)> {
     let mut out = Vec::new();
@@ -38,6 +41,14 @@ pub(super) fn render(
     let mut paragraph_end = query.paragraph_offset();
     let mut more = false;
     if let Section::Data { data, .. } = &mut snapshot.graph {
+        if !data.complete || data.notice == Some(EvidenceNotice::UnresolvedReference) {
+            let at = if data.complete {
+                biodata::text!("/result/semantic_scholar/data/notice")
+            } else {
+                biodata::text!("/result/semantic_scholar/data/complete")
+            };
+            crate::status::missing(out, at, Source::SemanticScholar, None);
+        }
         let total = data.contexts.items.len();
         let start = query.offset() as usize;
         if start > total {
