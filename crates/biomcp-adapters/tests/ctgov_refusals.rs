@@ -84,7 +84,7 @@ fn detail_records_distinguish_optional_containers_and_properties() -> Check {
             "registry detail lost actual child refusal"
         );
         assert_eq!(mapped.document_refusals, Refusal::None);
-        assert_eq!(mapped.card.nct_id.to_string(), "NCT04303780");
+        assert_eq!(mapped.card.id.to_string(), "nct:NCT04303780");
     }
     Ok(())
 }

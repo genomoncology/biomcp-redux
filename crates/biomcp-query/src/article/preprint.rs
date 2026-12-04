@@ -87,7 +87,7 @@ pub(super) fn fulltext<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut 
         let Some(ArticleResolution::Resolved { card, .. }) = &item.answer else {
             continue;
         };
-        let Some(id) = &card.europepmc_id else {
+        let Some(id) = card.identity.europepmc_id() else {
             continue;
         };
         let Some(sections) = &mut item.sections else {
@@ -132,7 +132,7 @@ pub(super) fn fulltext<'a>(cx: &Ctx<'a>, deadline: &mut Deadline<'a>, out: &mut 
             for item in &mut cards.items {
                 if item.status == Status::Complete
                     && matches!(&item.answer, Some(ArticleResolution::Resolved { card, .. })
-                        if card.europepmc_id.is_some())
+                        if card.identity.europepmc_id().is_some())
                 {
                     item.status = crate::status::item_status(true, false, true);
                 }

@@ -5,7 +5,7 @@ mod continuation;
 mod country;
 mod drug_terms;
 mod filters;
-use crate::{GeneInput, NctId, PartialDate, StudyType, Text, TrialSex, TrialStatus};
+use crate::{CtgovStudyType, CtgovTrialStatus, GeneInput, NctId, PartialDate, Text, TrialSex};
 pub use biomarker::NciBiomarkerUse;
 pub use capability::TrialFilter;
 pub use filters::{
@@ -154,8 +154,8 @@ struct Fields {
         deserialize_with = "super::gene::present",
         skip_serializing_if = "Option::is_none"
     )]
-    #[cfg_attr(feature = "schema", schemars(with = "StudyType"))]
-    study_type: Option<StudyType>,
+    #[cfg_attr(feature = "schema", schemars(with = "CtgovStudyType"))]
+    study_type: Option<CtgovStudyType>,
     #[doc = "Sex.\nClinicalTrials.gov only: registry sex facet."]
     #[serde(
         default,
@@ -368,7 +368,7 @@ impl TrialSearch {
         self.0.criteria.as_ref()
     }
     /// Exact ClinicalTrials.gov status; NCI filters use nci_status().
-    pub fn status(&self) -> Option<&TrialStatus> {
+    pub fn status(&self) -> Option<&CtgovTrialStatus> {
         match self.0.status.as_ref()? {
             TrialStatusFilter::Registry(value) => Some(value),
             TrialStatusFilter::Nci(_) => None,
@@ -396,7 +396,7 @@ impl TrialSearch {
         }
     }
     /// ClinicalTrials.gov only: exact registry study type.
-    pub fn study_type(&self) -> Option<&StudyType> {
+    pub fn study_type(&self) -> Option<&CtgovStudyType> {
         self.0.study_type.as_ref()
     }
     /// ClinicalTrials.gov only: registry sex facet.

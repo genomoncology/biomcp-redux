@@ -41,7 +41,7 @@
           "status",
           "distance_mi"
         ],
-        "/result/items/0/card/nct_id": "NCT00627419",
+        "/result/items/0/card/id/id": "NCT00627419",
         "/result/items/0/sections/locations/data/total": 17,
         "/result/items/0/sections/locations/data/items": {
           "count": 17

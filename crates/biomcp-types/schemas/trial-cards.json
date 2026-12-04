@@ -97,6 +97,25 @@
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069])",
       "type": "string"
     },
+    "Reply_Identifier_Text": {
+      "description": "An authority and its unchanged native identifier; unknown means the authority was not stated.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Native identifier value, with its original scalar type and precision."
+        },
+        "namespace": {
+          "$ref": "#/$defs/Reply_IdentifierNamespace",
+          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+        }
+      },
+      "required": [
+        "namespace",
+        "id"
+      ],
+      "type": "object",
+      "x-identifier": true
+    },
     "Reply_Incomplete": {
       "description": "One thing a `partial` reply is missing, pointing at the detail already in the reply.",
       "properties": {
@@ -1947,15 +1966,6 @@
       ],
       "type": "string"
     },
-    "Reply_StudyType": {
-      "description": "Source-native registry value.",
-      "enum": [
-        "INTERVENTIONAL",
-        "OBSERVATIONAL",
-        "EXPANDED_ACCESS"
-      ],
-      "type": "string"
-    },
     "Reply_Text": {
       "description": "Bounded nonempty text with surrounding Unicode whitespace removed.",
       "maxLength": 1048576,
@@ -3143,6 +3153,36 @@
       ],
       "type": "object"
     },
+    "Reply_TrialIdentifier": {
+      "description": "A publisher-provided trial cross-reference with its native identifier type.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Native identifier value, with its original scalar type and precision."
+        },
+        "id_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_Text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Type reported by the publisher, when provided."
+        },
+        "namespace": {
+          "$ref": "#/$defs/Reply_IdentifierNamespace",
+          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+        }
+      },
+      "required": [
+        "namespace",
+        "id"
+      ],
+      "type": "object",
+      "x-identifier": true
+    },
     "Reply_TrialIntervention": {
       "description": "Registry intervention, retaining aliases and arm labels.",
       "properties": {
@@ -3431,18 +3471,6 @@
       },
       "type": "object"
     },
-    "Reply_TrialPhase": {
-      "description": "Source-native registry value.",
-      "enum": [
-        "EARLY_PHASE1",
-        "PHASE1",
-        "PHASE2",
-        "PHASE3",
-        "PHASE4",
-        "NA"
-      ],
-      "type": "string"
-    },
     "Reply_TrialPostedCard": {
       "description": "Original trial card plus the posted results date from the same record.",
       "properties": {
@@ -3486,6 +3514,10 @@
           ],
           "description": "Registry enrollment, absent when the record carries no usable count."
         },
+        "id": {
+          "$ref": "#/$defs/Reply_Identifier_Text",
+          "description": "Primary identifier in the publisher's registry."
+        },
         "interventions": {
           "description": "All registered intervention names.",
           "items": {
@@ -3493,14 +3525,17 @@
           },
           "type": "array"
         },
-        "nct_id": {
-          "$ref": "#/$defs/Reply_NctId",
-          "description": "Exact registry identity."
+        "more_ids": {
+          "description": "Secondary IDs are on the full card. Run `biomcp get trial <NCT ID>` with no section\narguments, using the canonical NCT ID from this card's `id.id`.",
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "phases": {
-          "description": "Source phases without inferred defaults.",
+          "description": "Exact phase spellings reported by the registry.",
           "items": {
-            "$ref": "#/$defs/Reply_TrialPhase"
+            "type": "string"
           },
           "type": "array"
         },
@@ -3526,6 +3561,16 @@
           ],
           "description": "First public posting date, distinct from submission and update dates."
         },
+        "secondary_ids": {
+          "description": "Additional identifiers in source order. An empty list records that the source\ngave none. An absent field means the identifiers were omitted or unavailable.",
+          "items": {
+            "$ref": "#/$defs/Reply_TrialIdentifier"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "sponsor": {
           "description": "Lead sponsor as registered.",
           "type": [
@@ -3545,26 +3590,18 @@
           "description": "Source start date, when present."
         },
         "status": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_TrialStatus"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Source overall status, absent when missing or rejected."
+          "description": "Exact overall status spelling reported by the registry.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "study_type": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Reply_StudyType"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Native study type, absent when missing or rejected."
+          "description": "Exact study type spelling reported by the registry.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "title": {
           "description": "Source brief title, absent when missing or rejected.",
@@ -3596,9 +3633,12 @@
           "description": "Native qualifier for the posted update date, absent when the registry omitted it."
         },
         "url": {
-          "description": "Canonical publisher record URL.",
+          "description": "Canonical publisher record URL, when available.",
           "format": "uri",
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "why_stopped": {
           "description": "Registry's own reason the study stopped early, absent when it gives none.",
@@ -3609,8 +3649,7 @@
         }
       },
       "required": [
-        "nct_id",
-        "url"
+        "id"
       ],
       "type": "object"
     },
@@ -4780,26 +4819,6 @@
       ],
       "type": "string"
     },
-    "Reply_TrialStatus": {
-      "description": "Publisher Status enum for OverallStatus from\n<https://clinicaltrials.gov/api/v2/studies/enums>.",
-      "enum": [
-        "ACTIVE_NOT_RECRUITING",
-        "COMPLETED",
-        "ENROLLING_BY_INVITATION",
-        "NOT_YET_RECRUITING",
-        "RECRUITING",
-        "SUSPENDED",
-        "TERMINATED",
-        "WITHDRAWN",
-        "AVAILABLE",
-        "NO_LONGER_AVAILABLE",
-        "TEMPORARILY_NOT_AVAILABLE",
-        "APPROVED_FOR_MARKETING",
-        "WITHHELD",
-        "UNKNOWN"
-      ],
-      "type": "string"
-    },
     "Reply_TrialUploadTime": {
       "description": "Native ClinicalTrials.gov DateTimeMinutes without timezone. The parser additionally validates the calendar day, including leap years.",
       "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9](?![\\s\\S])",
@@ -4817,7 +4836,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.trial-cards/11",
+  "$id": "biomcp.trial-cards/14",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -4894,7 +4913,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.trial-cards/11",
+      "const": "biomcp.trial-cards/14",
       "type": "string"
     },
     "sources": {

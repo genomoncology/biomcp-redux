@@ -22,7 +22,7 @@
       ],
       "expect": {
         "/status": "partial",
-        "/result/items/*/nct_id": [
+        "/result/items/*/secondary_ids/0/id": [
           "NCT09100002"
         ],
         "/problems/*/field": [
@@ -38,7 +38,7 @@
       "follow": "page",
       "expect": {
         "/status": "complete",
-        "/result/items/*/nct_id": [
+        "/result/items/*/secondary_ids/0/id": [
           "NCT09100003",
           "NCT09100004"
         ],
@@ -61,7 +61,7 @@
       "follow": "page",
       "expect": {
         "/status": "complete",
-        "/result/items/*/nct_id": [
+        "/result/items/*/secondary_ids/0/id": [
           "NCT09100007",
           "NCT09100008"
         ],

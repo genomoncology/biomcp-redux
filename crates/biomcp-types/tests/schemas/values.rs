@@ -1,5 +1,6 @@
 use super::{generate, registry};
 use biodata::*;
+use biomcp_types::Article;
 use biomcp_types::*;
 use schemars::JsonSchema;
 use serde::{Serialize, de::DeserializeOwned};

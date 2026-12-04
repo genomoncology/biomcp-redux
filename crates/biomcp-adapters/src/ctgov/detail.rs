@@ -3,6 +3,7 @@ use biomcp_fetch::{Input, Read};
 pub(super) mod arms;
 mod dates;
 mod eligibility;
+mod identity;
 mod posted;
 pub(in crate::ctgov) use posted::why_stopped;
 mod projection;
@@ -11,8 +12,8 @@ mod results;
 mod sites;
 use crate::{mapped::Problems, raw::Field};
 use biodata::{
-    Markdown, NctId, StudyType, TrialArm, TrialCard, TrialEligibility, TrialIntervention,
-    TrialOutcome, TrialPhase, TrialSex, TrialStatus,
+    CtgovStudyType, CtgovTrialPhase, CtgovTrialStatus, Markdown, NctId, TrialArm, TrialEligibility,
+    TrialIntervention, TrialOutcome, TrialProtocol, TrialSex,
 };
 use biomcp_types::Source;
 use posted::Enrollment;
@@ -35,8 +36,10 @@ pub struct Detail {
     pub references: Box<[biodata::TrialReference]>,
     /// Validated posted document manifest.
     pub documents: Box<[biodata::TrialDocument]>,
+    /// Canonical ClinicalTrials.gov identity for requests and continuations.
+    pub nct_id: NctId,
     /// Whole card.
-    pub card: TrialCard,
+    pub card: TrialProtocol,
     /// Complete source eligibility module.
     pub eligibility: Option<TrialEligibility>,
     /// All outcomes in native collection and record order.
@@ -144,11 +147,13 @@ struct Protocol {
 struct Identification {
     nct_id: NctId,
     brief_title: Option<Field<Box<str>>>,
+    org_study_id_info: Option<Field<identity::SecondaryId>>,
+    secondary_id_infos: Option<Field<Vec<Field<identity::SecondaryId>>>>,
 }
 #[derive(Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Status {
-    overall_status: Option<Field<TrialStatus>>,
+    overall_status: Option<Field<CtgovTrialStatus>>,
     why_stopped: Option<Field<Box<str>>>,
     results_first_post_date_struct: Option<Field<RawDate>>,
     last_update_post_date_struct: Option<Field<RawDate>>,
@@ -166,8 +171,8 @@ pub(in crate::ctgov) struct RawDate {
 #[derive(Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Design {
-    study_type: Option<Field<StudyType>>,
-    phases: Option<Field<Vec<Field<TrialPhase>>>>,
+    study_type: Option<Field<CtgovStudyType>>,
+    phases: Option<Field<Vec<Field<CtgovTrialPhase>>>>,
     enrollment_info: Option<Field<Enrollment>>,
 }
 #[derive(Deserialize)]

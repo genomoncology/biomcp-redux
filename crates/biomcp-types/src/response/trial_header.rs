@@ -1,4 +1,4 @@
-use crate::{NctId, PartialDate, Text, TrialPhase, TrialStatus};
+use crate::{CtgovTrialPhase, CtgovTrialStatus, NctId, PartialDate, Text};
 use serde::{Deserialize, Serialize};
 /// Small source-attributed trial discovery record.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -18,13 +18,13 @@ pub struct TrialHeader {
     pub official_title: Option<Text>,
     /// Registry overall status, absent when missing or rejected; independent of site status.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub status: Option<TrialStatus>,
+    pub status: Option<CtgovTrialStatus>,
     /// Registry reason the trial stopped early, absent when the registry gives none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub why_stopped: Option<Box<str>>,
     /// Source phases; absent phases remain absent.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
-    pub phases: Box<[TrialPhase]>,
+    pub phases: Box<[CtgovTrialPhase]>,
     /// Source condition names.
     pub conditions: crate::Capped<Text>,
     /// Source intervention names.

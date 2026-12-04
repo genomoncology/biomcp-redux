@@ -5,10 +5,11 @@ use crate::{
     Ctx, Outcome, fan_out, status,
     store::{Store, StoredItem},
 };
+use biodata::ArticleCitation;
 use biodata::Pmid;
 use biomcp_adapters::{Mapped, europepmc, pubmed};
 use biomcp_fetch::{Deadline, LegReport, RequestError};
-use biomcp_types::{ArticleHeader, Source, SourceOutcome};
+use biomcp_types::{Source, SourceOutcome};
 use std::time::Duration;
 
 /// The NCBI lookup may hold a page this long. It runs beside the PubMed title read; NCBI
@@ -18,7 +19,10 @@ const OPEN_BUDGET: Duration = Duration::from_secs(3);
 /// its 90th percentile 15 seconds over 44 pages on 2026-11-19 (1072); the caller chose to wait.
 const LICENSE_BUDGET: Duration = Duration::from_secs(10);
 
-type Summaries = (Result<Mapped<Vec<ArticleHeader>>, RequestError>, LegReport);
+type Summaries = (
+    Result<Mapped<Vec<ArticleCitation>>, RequestError>,
+    LegReport,
+);
 type Open = (Result<Vec<Pmid>, RequestError>, LegReport);
 type Access = (
     Result<Mapped<Vec<europepmc::Access>>, RequestError>,

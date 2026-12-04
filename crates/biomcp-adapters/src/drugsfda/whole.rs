@@ -1,10 +1,10 @@
 //! Order or window a whole Drugs@FDA match set by original approval, which openFDA cannot do:
 //! it sorts and filters an application by any of its submissions, never one chosen submission.
 use super::{NEWEST, Order, Page, read};
+use crate::openfda::PageAgreement;
 use biodata::PartialDate;
 use biomcp_fetch::{Leg, RequestError};
 use biomcp_types::DrugFdaSort;
-use std::collections::HashSet;
 /// Native rows per read. openFDA allows 1,000, but 1,000 originator applications can exceed the
 /// 8 MiB body bound (NDA02* measured 12 MB on 2026-11-13); 500 BLAs measured 5.3 MB.
 const READ: u32 = 500;
@@ -14,6 +14,23 @@ const READS: u64 = 6;
 pub const MOST: u64 = READ as u64 * READS;
 /// Native order of the whole read, so skip pages stay stable between reads.
 const BY_NUMBER: &str = "application_number:asc";
+const REPEATED_IDS: &str = "openFDA returned repeated application IDs.";
+
+/// Check native application IDs and source metadata across one name walk.
+#[derive(Debug, Default)]
+pub struct NamePages(PageAgreement);
+
+impl NamePages {
+    /// Explain why a page cannot be ranked with the others, if they disagree.
+    pub fn agree(&mut self, page: &Page) -> Option<&'static str> {
+        self.0.metadata_gap(page.total, page.updated).or_else(|| {
+            page.records
+                .iter()
+                .any(|row| self.0.repeated(&row.0.application_number))
+                .then_some(REPEATED_IDS)
+        })
+    }
+}
 
 /// Read every match, keep the window, order it, and return one page of it.
 pub(super) fn page(
@@ -35,6 +52,7 @@ pub(super) fn page(
         all.matched = Some(matched);
         return Ok(all);
     }
+    let mut agreement = PageAgreement::new(matched, all.updated);
     while (all.records.len() as u64) < matched {
         let next = read(
             leg,
@@ -47,9 +65,7 @@ pub(super) fn page(
         if next.records.is_empty() {
             break;
         }
-        all.read_gap = crate::openfda::revision_gap(all.updated, next.updated)
-            .or((next.total != matched)
-                .then_some("openFDA changed its reported application total between pages."));
+        all.read_gap = agreement.metadata_gap(next.total, next.updated);
         if all.read_gap.is_some() {
             break;
         }
@@ -59,11 +75,10 @@ pub(super) fn page(
     }
     // Native offsets count the positions consumed, so remove repeated IDs after reading.
     let positions = all.records.len();
-    let mut seen = HashSet::with_capacity(positions);
     all.records
-        .retain(|row| seen.insert(row.0.application_number.clone()));
+        .retain(|row| !agreement.repeated(&row.0.application_number));
     if all.records.len() < positions && all.read_gap.is_none() {
-        all.read_gap = Some("openFDA returned repeated application IDs.");
+        all.read_gap = Some(REPEATED_IDS);
     }
     all.read = Some(all.records.len() as u64);
     let mut kept: Vec<_> = all

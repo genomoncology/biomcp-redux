@@ -1,6 +1,6 @@
 //! Source assertions with independent row paging and exact record selection.
 use crate::{Ctx, Outcome, status};
-use biodata::VariantId;
+use biodata::{ClinVarVariationId, VariantId};
 use biomcp_fetch::Deadline;
 use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
@@ -9,10 +9,16 @@ use biomcp_types::{
     Section, StepKind, VariantAssertion, VariantAssertions, VariantAssertionsGet, VariantGet,
     VariantHeader,
 };
+use std::collections::BTreeSet;
 pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    let (section, sources, mut problems, local, dropped) = resolved(cx, query, deadline);
+    let result = resolved(cx, query, deadline);
+    command.finish(deadline.remaining());
+    let (section, sources, mut problems, local, dropped) = match result {
+        Ok(value) => value,
+        Err(AmbiguousClinvar(ids)) => return ambiguous_request(query, ids),
+    };
     let conversion = matches!(
         section,
         Section::Unavailable {
@@ -44,7 +50,6 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
         .into_iter()
         .chain(conversion)
         .collect();
-    command.finish(deadline.remaining());
     crate::status::finish(
         [status],
         crate::status::Parts {
@@ -58,6 +63,45 @@ pub(crate) fn get(cx: &Ctx<'_>, query: &VariantAssertionsGet) -> Outcome {
         },
     )
 }
+fn ambiguous_request(query: &VariantAssertionsGet, ids: BTreeSet<ClinVarVariationId>) -> Outcome {
+    let source = query.source().source();
+    let mut problems = Vec::new();
+    let mut next = Vec::new();
+    let mut values = Vec::new();
+    for id in ids {
+        if let Some(input) = crate::next::checked(
+            biomcp_types::VariantInput::from_identity(VariantId::ClinVarVariation(id)),
+            source,
+            &mut problems,
+        ) {
+            values.push(input.text().clone());
+            next.push(crate::next::Step::run(
+                StepKind::Disambiguate,
+                &[source],
+                Request::VariantAssertions(query.with_input(input)),
+                false,
+            ));
+        }
+    }
+    if values.is_empty() {
+        values = vec![
+            biodata::text!("clinvar:<Variation ID>"),
+            biodata::text!("VCV accession"),
+        ];
+        next.extend(conversion(query, &mut problems));
+    }
+    let error = biomcp_types::UsageError::Arguments(biomcp_types::UsageArguments {
+        argument: Some("input".into()),
+        message: Some(biomcp_types::ErrorMessage::ClinvarAssertionsAmbiguous),
+        valid_values: Some(values.into()),
+        next: Vec::new(),
+    });
+    let mut out = status::ready(biomcp_types::ReplyData::Usage(error));
+    out.next = next;
+    out.problems = problems;
+    out
+}
+
 /// The caller's unchanged input is the one a variant lookup can turn into a source key.
 fn conversion(
     query: &VariantAssertionsGet,
@@ -139,17 +183,19 @@ pub(super) fn section(
     };
     read(cx, &q, deadline)
 }
+struct AmbiguousClinvar(BTreeSet<ClinVarVariationId>);
+
 fn resolved(
     cx: &Ctx<'_>,
     query: &VariantAssertionsGet,
     deadline: Deadline<'_>,
-) -> super::sections::Result<VariantAssertions> {
+) -> Result<super::sections::Result<VariantAssertions>, AmbiguousClinvar> {
     let native = query
         .input()
         .identity()
         .is_some_and(|id| native_id(query.source(), id));
     if native {
-        return read(cx, query, deadline);
+        return Ok(read(cx, query, deadline));
     }
     let identity = match VariantGet::new(
         query.input().clone(),
@@ -157,34 +203,36 @@ fn resolved(
         query.build(),
     ) {
         Ok(identity) => identity,
-        Err(_) => return missing(query, Vec::new(), Vec::new(), None, false),
+        Err(_) => return Ok(missing(query, Vec::new(), Vec::new(), None, false)),
     };
     let found = super::identity::read(cx, &identity, deadline);
     let id = match select(query.source(), &found.rows) {
         Selection::Found(id) => id,
         Selection::Ambiguous if query.source() == AssertionSource::Clinvar => {
-            let (section, sources, _, _, _) = ambiguous_clinvar();
-            return (
-                section,
-                found.sources.into_iter().chain(sources).collect(),
-                found.problems,
-                found.local,
-                found.dropped,
-            );
+            let ids = found
+                .rows
+                .iter()
+                .flat_map(|row| row.identity.ids.iter())
+                .filter_map(|id| match id {
+                    VariantId::ClinVarVariation(id) => Some(*id),
+                    _ => None,
+                })
+                .collect();
+            return Err(AmbiguousClinvar(ids));
         }
         Selection::Missing | Selection::Ambiguous => {
-            return missing(
+            return Ok(missing(
                 query,
                 found.sources,
                 found.problems,
                 found.local,
                 found.dropped,
-            );
+            ));
         }
     };
     let input = match biomcp_types::VariantInput::from_identity(id.clone()) {
         Ok(input) => input,
-        Err(_) => return unreadable_selector(query.source(), found),
+        Err(_) => return Ok(unreadable_selector(query.source(), found)),
     };
     let converted = query.with_input(input);
     let (section, sources, problems, local, dropped) =
@@ -193,13 +241,13 @@ fn resolved(
     all_sources.extend(sources);
     let mut all_problems = found.problems;
     all_problems.extend(problems);
-    (
+    Ok((
         section,
         all_sources,
         all_problems,
         found.local.or(local),
         found.dropped || dropped,
-    )
+    ))
 }
 fn native_id(source: AssertionSource, id: &VariantId) -> bool {
     matches!(
@@ -229,7 +277,7 @@ fn select(source: AssertionSource, candidates: &[VariantHeader]) -> Selection<'_
         .ids
         .iter()
         .filter(|id| native_id(source, id))
-        .collect::<std::collections::BTreeSet<_>>();
+        .collect::<BTreeSet<_>>();
     if ids.len() > 1 {
         return Selection::Ambiguous;
     }

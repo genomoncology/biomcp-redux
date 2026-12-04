@@ -10,7 +10,7 @@
       "expect": {
         "/status": "complete",
         "/result/items/0/input": "NCT01141231",
-        "/result/items/0/card/nct_id": "NCT02589938",
+        "/result/items/0/card/id/id": "NCT02589938",
         "/sources/0/state": "ok",
         "/sources/0/notices/*/message": {
           "includes": "ClinicalTrials.gov lists NCT01141231 as an obsolete alias for NCT02589938."

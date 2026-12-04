@@ -2,13 +2,14 @@
 // The fixed migration-message schema expands one enum of wire literals.
 #![recursion_limit = "512"]
 use biodata::{
-    AccessionBase, Attribution, Build, Concept, Curie, Cytoband, Doi, EnsemblGeneId, Error,
-    EuropePmcId, Expression, ExpressionSyntax, FiniteNumber, GeneSymbol, HgncId, HgvsText, License,
-    LocusGroup, Markdown, NcbiGeneId, NctId, PartialDate, Pmcid, Pmid, PopulationDataType,
-    PopulationFrequency, PopulationSex, PredictorScore, RcvId, RsId, ScvId, SemanticScholarId,
-    Statement, StudyType, Term, Text, TrialAgeBound, TrialArm, TrialContact, TrialDocument,
-    TrialIntervention, TrialLocation, TrialOfficial, TrialOutcome, TrialPhase, TrialReference,
-    TrialSex, TrialStatus, Variant, VariantId, VariantRef, VcvId, canonical_enum, text_value,
+    AccessionBase, Attribution, Build, Concept, CtgovStudyType, CtgovTrialPhase, CtgovTrialStatus,
+    Curie, Cytoband, Doi, EnsemblGeneId, Error, EuropePmcId, Expression, ExpressionSyntax,
+    FiniteNumber, GeneSymbol, HgncId, HgvsText, License, LocusGroup, Markdown, NcbiGeneId, NctId,
+    PartialDate, Pmcid, Pmid, PopulationDataType, PopulationFrequency, PopulationSex,
+    PredictorScore, RcvId, RsId, ScvId, SemanticScholarId, Statement, Term, Text, TrialAgeBound,
+    TrialArm, TrialContact, TrialDocument, TrialIntervention, TrialLocation, TrialOfficial,
+    TrialOutcome, TrialReference, TrialSex, Variant, VariantId, VariantRef, VcvId, canonical_enum,
+    text_value,
 };
 
 #[macro_use]
@@ -165,11 +166,12 @@ pub use query::{OrganizationSearch, OrganizationSource};
 
 mod article;
 
-pub use article::{
-    AbstractPart, Article, ArticleInput, ArticleMatchKind, Correction, CorrectionKind,
-    CorrectionRelation,
+pub use article::{Article, ArticleHeader, ArticleInput, ArticleMatchKind, Indexing};
+pub use biodata::{
+    AbstractPart, DiseaseConcept, MeshHeading, MeshQualifier, PublicationRelation as Correction,
+    PublicationRelationDirection as CorrectionRelation, PublicationRelationKind as CorrectionKind,
+    PublicationType,
 };
-pub use article::{ArticleHeader, Indexing, MeshHeading, MeshQualifier, PublicationType};
 
 pub use query::GeneInput;
 pub use response::{GeneHeader, GeneIdentity, GeneResolution, Match, WithdrawnGene};
@@ -188,11 +190,10 @@ pub use query::{
 };
 
 pub use response::{
-    DiseaseAssociationItem, DiseaseCard, DiseaseConcept, DiseaseGenes, DiseaseHeader,
-    DiseaseHierarchy, DiseaseIncidence, DiseasePage, DiseasePhenotypes, DiseasePrevalence,
-    DiseaseSite, DiseaseSites, DiseaseSurvival, DiseaseSynonymItem, DiseaseSynonyms,
-    DiseaseXrefItem, DiseaseXrefs, OrphadataExportAttributions, OrphanetEpidemiology,
-    OrphanetPrevalence,
+    DiseaseAssociationItem, DiseaseCard, DiseaseGenes, DiseaseHeader, DiseaseHierarchy,
+    DiseaseIncidence, DiseasePage, DiseasePhenotypes, DiseasePrevalence, DiseaseSite, DiseaseSites,
+    DiseaseSurvival, DiseaseSynonymItem, DiseaseSynonyms, DiseaseXrefItem, DiseaseXrefs,
+    OrphadataExportAttributions, OrphanetEpidemiology, OrphanetPrevalence,
 };
 mod drug;
 pub use drug::{
@@ -238,10 +239,9 @@ pub use adverse_event::{
     AdverseEventReaction, AdverseEventReactionCount, AdverseEventReactionCounts,
     AdverseEventReactionMatch, AdverseEventReactions, AdverseEventReceivedCount,
     AdverseEventRecords, AdverseEventReportSort, AdverseEventReporter, AdverseEventSearch,
-    AdverseEventSection, AdverseEventSerious, AdverseEventSeriousness, AdverseEventSource,
-    AdverseEventUnmappedCode, FAERS_SUSPECT_CODE, MaudeEventType, ReportUnit, VAERS_INFLUENZA,
-    VaersCell, VaersNotice, VaersRow, VaersScope, VaersSection, VaersSort, VaersSummary,
-    vaers_vaccine_code,
+    AdverseEventSection, AdverseEventSerious, AdverseEventSource, AdverseEventUnmappedCode,
+    FAERS_SUSPECT_CODE, MaudeEventType, ReportUnit, VAERS_INFLUENZA, VaersCell, VaersNotice,
+    VaersRow, VaersScope, VaersSection, VaersSort, VaersSummary, vaers_vaccine_code,
 };
 
 mod pgx;

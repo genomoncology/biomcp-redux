@@ -91,7 +91,10 @@ fn citation_indexing_refusals_preserve_the_article() -> Check {
             row.refusals, expected,
             "citation lost actual indexing refusal"
         );
-        assert_eq!(row.article.pmid.map(|id| id.get()), Some(28944238));
+        assert_eq!(
+            row.article.identity.pmid().map(|id| id.get()),
+            Some(28944238)
+        );
     }
     Ok(())
 }
@@ -124,7 +127,7 @@ fn device_report_refusals_preserve_native_positions_and_optional_values() -> Che
         let query = serde_json::from_value(json!({"id":"160","source":"maude"}))?;
         let row = maude::get(&leg, &query)?.ok_or("device report absent")?;
         assert_eq!(row.refusals, expected, "MAUDE lost examined device refusal");
-        assert_eq!(row.value.data.mdr_report_key.to_string(), "160");
+        assert_eq!(row.value.data.report_id.to_string(), "160");
         if expected == Refusal::Refused {
             assert_eq!(
                 row.value

@@ -23,7 +23,13 @@
         "/status": "partial",
         "/problems/*/field": {
           "includes": "contexts.3"
-        }
+        },
+        "/result/semantic_scholar/data": {
+          "omits": [
+            "notice"
+          ]
+        },
+        "/result/semantic_scholar/data/complete": true
       }
     },
     {
@@ -46,7 +52,13 @@
         "/status": "partial",
         "/problems/*/field": {
           "includes": "contexts.3"
-        }
+        },
+        "/result/semantic_scholar/data": {
+          "omits": [
+            "notice"
+          ]
+        },
+        "/result/semantic_scholar/data/complete": true
       }
     }
   ]

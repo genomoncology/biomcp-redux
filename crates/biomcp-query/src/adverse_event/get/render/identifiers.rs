@@ -49,7 +49,7 @@ pub(super) fn render(
         out.body = ReplyData::Usage(biomcp_types::UsageError::TextPositionError("--drug-index"));
         return Ok(());
     };
-    let array = drug.openfda.as_ref().and_then(|v| values(v, section));
+    let array = drug.identifiers.as_ref().and_then(|v| values(v, section));
     let Some(array) = array else {
         crate::status::item(out, false, false, false);
         out.body = biomcp_types::AdverseEventIdentifiers::into_reply(q.clone(), None);

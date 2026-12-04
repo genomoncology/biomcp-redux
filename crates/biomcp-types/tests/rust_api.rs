@@ -164,9 +164,9 @@ fn identifiers_and_notation_support_hash_collections_and_borrowed_text() -> Chec
     hashable::<UniProtAcc>("P00533")?;
     hashable::<EuropePmcId>("MED1")?;
     hashable::<SemanticScholarId>("0123456789abcdef0123456789abcdef01234567")?;
-    hashable::<TrialStatus>("RECRUITING")?;
-    hashable::<TrialPhase>("PHASE1")?;
-    hashable::<StudyType>("INTERVENTIONAL")?;
+    hashable::<CtgovTrialStatus>("RECRUITING")?;
+    hashable::<CtgovTrialPhase>("PHASE1")?;
+    hashable::<CtgovStudyType>("INTERVENTIONAL")?;
     assert_eq!("10.1/Example".parse::<Doi>()?.as_str(), "10.1/Example");
     for text in ["NCT00000001", "NCT99999999"] {
         let id: NctId = text.parse()?;
@@ -175,9 +175,9 @@ fn identifiers_and_notation_support_hash_collections_and_borrowed_text() -> Chec
         assert_eq!(serde_json::to_value(id)?, json!(text));
     }
     assert_eq!("MONDO:0000001".parse::<Curie>()?.as_str(), "MONDO:0000001");
-    assert!("unknown".parse::<TrialStatus>().is_err());
+    assert!("unknown".parse::<CtgovTrialStatus>().is_err());
     assert_eq!(
-        "RECRUITING".parse::<TrialStatus>()?.to_string(),
+        "RECRUITING".parse::<CtgovTrialStatus>()?.to_string(),
         "RECRUITING"
     );
     let mut expressions = HashSet::new();

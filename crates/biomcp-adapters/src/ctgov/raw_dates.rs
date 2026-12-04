@@ -1,11 +1,11 @@
 //! A search row's status, stop reason and dates, as the record view shows them.
 use super::Status;
 use crate::{ctgov::detail::RawDate, mapped::Problems, raw::Field};
-use biodata::{PartialDate, TrialDate, TrialStatus};
+use biodata::{CtgovTrialStatus, PartialDate, TrialDate};
 
 /// A row's status and dates; a missing status module still reports its two required fields.
 pub(super) struct Dates {
-    pub(super) status: Option<TrialStatus>,
+    pub(super) status: Option<CtgovTrialStatus>,
     pub(super) why_stopped: Option<Box<str>>,
     pub(super) updated: Option<PartialDate>,
     pub(super) start: Option<TrialDate>,

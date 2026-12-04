@@ -26,7 +26,7 @@
       "type": "string"
     },
     "Reply_PublicationType": {
-      "description": "Clinically meaningful PubMed publication types.",
+      "description": "Publication categories.",
       "type": "string",
       "x-enum-descriptions": [
         " Randomized controlled trial.",
@@ -90,7 +90,7 @@
   },
   "$id": "biomcp.article-header/5",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Citation metadata from PubMed or Europe PMC.",
+  "description": "Bibliographic metadata for a publication.",
   "properties": {
     "author_count": {
       "description": "Whole source author count.",
@@ -162,7 +162,7 @@
           "type": "null"
         }
       ],
-      "description": "Exact Semantic Scholar ID for the displayed native first author, when supplied."
+      "description": "Semantic Scholar ID for the first author, when supplied."
     },
     "journal": {
       "anyOf": [
@@ -209,6 +209,6 @@
   "required": [
     "author_count"
   ],
-  "title": "ArticleHeader",
+  "title": "ArticleCitation",
   "type": "object"
 }

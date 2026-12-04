@@ -5,11 +5,15 @@ use biodata::{PartialDate, Pmid, Text};
 use biomcp_fetch::{Input, Read};
 use biomcp_types::{Problem, Source};
 
+use biodata::{
+    AbstractPart, PublicationRelation as Correction,
+    PublicationRelationDirection as CorrectionRelation, PublicationRelationKind as CorrectionKind,
+};
 use biomcp_fetch::{
     Arg, BadReply, Endpoint, Freshness, Leg, Reply, ReplyMetadata, RequestError, Secret,
     xml::XmlReply,
 };
-use biomcp_types::{AbstractPart, Article, Correction, CorrectionKind, CorrectionRelation};
+use biomcp_types::Article;
 use serde::Deserialize;
 /// One citation and its separately requested indexing facts.
 #[derive(Debug, Deserialize)]
@@ -153,25 +157,26 @@ fn article(root: Element<'_>) -> Result<FetchedArticle, BadReply> {
     }
     let mut refusals = crate::Refusal::None;
     let indexing = super::indexing::parse(citation, row, &mut problems, &mut refusals)?;
+    let identity =
+        biodata::ArticleIdentity::new(None, Some(pmid), doi, pmcid).map_err(|_| BadReply)?;
     Ok(FetchedArticle {
         refusals,
         indexing,
         article: Article {
-            book_title: None,
-            bookshelf_url: None,
             text_withheld: crate::article_rights::pubmed::notice(&root, pmid)?,
-            europepmc_id: None,
-            pmid: Some(pmid),
-            doi,
-            pmcid,
-            title,
-            journal,
-            date,
-            electronic_date: electronic_date(row, date, &mut problems)?,
-            types: types.into(),
-            corrections: corrections(citation, &mut problems)?.into(),
-            authors: authors(row, &mut problems)?.into(),
-            abstract_parts: abstracts(row, &mut problems)?.into(),
+            record: biodata::Article {
+                identity,
+                book_title: None,
+                bookshelf_url: None,
+                title,
+                journal,
+                date,
+                electronic_date: electronic_date(row, date, &mut problems)?,
+                types: types.into(),
+                corrections: corrections(citation, &mut problems)?.into(),
+                authors: authors(row, &mut problems)?.into(),
+                abstract_parts: abstracts(row, &mut problems)?.into(),
+            },
         },
         problems: problems.list,
     })

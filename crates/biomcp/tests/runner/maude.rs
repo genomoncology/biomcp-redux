@@ -104,6 +104,8 @@ fn sections() -> Check {
     )?;
     if narrative.pointer("/result/narrative/records/0/text")
         != Some(&json!("Synthetic complete first narrative."))
+        || narrative.pointer("/result/narrative/records/0/narrative_id") != Some(&json!("A"))
+        || narrative.pointer("/result/narrative/records/0/patient_sequence") != Some(&json!("1"))
         || narrative.pointer("/result/narrative/records/1/text") != Some(&json!(""))
         || narrative
             .pointer("/result/narrative/records/2/text")

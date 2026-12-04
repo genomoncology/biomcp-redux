@@ -1,6 +1,7 @@
 # 1396 — disease-article-on-biodata
 
-Status: OPEN.
+Status: COMPLETE. Landed in the BioData core batch after j54513 passed.
+Landed: 184a05e090673ec8c48ac4639fe3fc7cbcc50983
 
 Milestone: 10
 

@@ -1,4 +1,4 @@
-use biodata::{FaersPatient, FaersReporter, FaersSeriousness};
+use biodata::{FaersPatient, FaersReporter, ReportDate};
 use serde::{Deserialize, Serialize};
 /// Native patient facts with the published word beside the sex code.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -13,33 +13,6 @@ pub struct AdverseEventPatient {
     /// Published word for the age unit code (800-805), when the code is on openFDA's list.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub age_unit_label: Option<Box<str>>,
-}
-/// Native seriousness flags, each with a label beside its `1` or `2`.
-/// openFDA documents only `1` for each flag ("absent otherwise"); the data also carries `2`, labelled as the report not recording that result.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct AdverseEventSeriousness {
-    /// Unchanged native flag values.
-    #[serde(flatten)]
-    pub native: FaersSeriousness,
-    /// openFDA's wording for death `1`; for `2`, which openFDA does not document, says the report did not record that result.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub death_label: Option<Box<str>>,
-    /// openFDA's wording for lifethreatening `1`; for `2`, which openFDA does not document, says the report did not record that result.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub lifethreatening_label: Option<Box<str>>,
-    /// openFDA's wording for hospitalization `1`; for `2`, which openFDA does not document, says the report did not record that result.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub hospitalization_label: Option<Box<str>>,
-    /// openFDA's wording for disabling `1`; for `2`, which openFDA does not document, says the report did not record that result.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub disabling_label: Option<Box<str>>,
-    /// openFDA's wording for congenitalanomali `1`; for `2`, which openFDA does not document, says the report did not record that result.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub congenitalanomali_label: Option<Box<str>>,
-    /// openFDA's wording for other `1`; for `2`, which openFDA does not document, says the report did not record that result.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub other_label: Option<Box<str>>,
 }
 /// One present coded value that is not on openFDA's published list for its field.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -93,9 +66,9 @@ pub struct AdverseEventIdentityCounts {
 pub struct AdverseEventDrug {
     /// Absolute native array index.
     pub index: u32,
-    /// Native medicinalproduct string; present empty values remain present.
+    /// Native product_name string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub medicinalproduct: Option<Box<str>>,
+    pub product_name: Option<Box<str>>,
     /// Native role string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub role: Option<Box<str>>,
@@ -105,72 +78,72 @@ pub struct AdverseEventDrug {
     /// Native indication string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub indication: Option<Box<str>>,
-    /// Native drugadministrationroute string; present empty values remain present.
+    /// Native administration_route string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugadministrationroute: Option<Box<str>>,
-    /// Native drugauthorizationnumb string; present empty values remain present.
+    pub administration_route: Option<Box<str>>,
+    /// Native authorization_number string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugauthorizationnumb: Option<Box<str>>,
-    /// Native drugbatchnumb string; present empty values remain present.
+    pub authorization_number: Option<Box<str>>,
+    /// Native batch_number string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugbatchnumb: Option<Box<str>>,
-    /// Native drugcumulativedosagenumb string; present empty values remain present.
+    pub batch_number: Option<Box<str>>,
+    /// Native cumulative_dose string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugcumulativedosagenumb: Option<Box<str>>,
-    /// Native drugcumulativedosageunit string; present empty values remain present.
+    pub cumulative_dose: Option<Box<str>>,
+    /// Native cumulative_dose_unit string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugcumulativedosageunit: Option<Box<str>>,
-    /// Native drugdosageform string; present empty values remain present.
+    pub cumulative_dose_unit: Option<Box<str>>,
+    /// Native dose_form string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugdosageform: Option<Box<str>>,
-    /// Native drugdosagetext string; present empty values remain present.
+    pub dose_form: Option<Box<str>>,
+    /// Native dosage_text string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugdosagetext: Option<Box<str>>,
-    /// Native drugenddate string; present empty values remain present.
+    pub dosage_text: Option<Box<str>>,
+    /// Source end date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugenddate: Option<Box<str>>,
-    /// Native drugenddateformat string; present empty values remain present.
+    pub end_date: Option<ReportDate>,
+    /// Native end_date_format string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugenddateformat: Option<Box<str>>,
-    /// Native drugintervaldosagedefinition string; present empty values remain present.
+    pub end_date_format: Option<Box<str>>,
+    /// Native dose_interval_definition string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugintervaldosagedefinition: Option<Box<str>>,
-    /// Native drugintervaldosageunitnumb string; present empty values remain present.
+    pub dose_interval_definition: Option<Box<str>>,
+    /// Native dose_interval_unit_number string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugintervaldosageunitnumb: Option<Box<str>>,
-    /// Native drugrecurreadministration string; present empty values remain present.
+    pub dose_interval_unit_number: Option<Box<str>>,
+    /// Native readministration_result string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugrecurreadministration: Option<Box<str>>,
-    /// Native drugseparatedosagenumb string; present empty values remain present.
+    pub readministration_result: Option<Box<str>>,
+    /// Native separate_dose_count string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugseparatedosagenumb: Option<Box<str>>,
-    /// Native drugstartdate string; present empty values remain present.
+    pub separate_dose_count: Option<Box<str>>,
+    /// Source start date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugstartdate: Option<Box<str>>,
-    /// Native drugstartdateformat string; present empty values remain present.
+    pub start_date: Option<ReportDate>,
+    /// Native start_date_format string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugstartdateformat: Option<Box<str>>,
-    /// Native drugstructuredosagenumb string; present empty values remain present.
+    pub start_date_format: Option<Box<str>>,
+    /// Native structured_dose string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugstructuredosagenumb: Option<Box<str>>,
-    /// Native drugstructuredosageunit string; present empty values remain present.
+    pub structured_dose: Option<Box<str>>,
+    /// Native structured_dose_unit string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugstructuredosageunit: Option<Box<str>>,
-    /// Native drugtreatmentduration string; present empty values remain present.
+    pub structured_dose_unit: Option<Box<str>>,
+    /// Native treatment_duration string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugtreatmentduration: Option<Box<str>>,
-    /// Native drugtreatmentdurationunit string; present empty values remain present.
+    pub treatment_duration: Option<Box<str>>,
+    /// Native treatment_duration_unit string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugtreatmentdurationunit: Option<Box<str>>,
-    /// Native actiondrug string; present empty values remain present.
+    pub treatment_duration_unit: Option<Box<str>>,
+    /// Native action_taken string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub actiondrug: Option<Box<str>>,
+    pub action_taken: Option<Box<str>>,
     /// Published word for the action code, when the code is on openFDA's list.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub actiondrug_label: Option<Box<str>>,
-    /// Native drugadditional string; present empty values remain present.
+    pub action_taken_label: Option<Box<str>>,
+    /// Native additional_information string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub drugadditional: Option<Box<str>>,
+    pub additional_information: Option<Box<str>>,
     /// Sizes only; original lists live behind named pages.
     pub identity_counts: AdverseEventIdentityCounts,
     /// Coded fields whose present value is not on openFDA's published list; a field the source omitted is never listed.
@@ -241,42 +214,42 @@ pub struct AdverseEventDevice {
     /// Native implant_flag string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub implant_flag: Option<Box<str>>,
-    /// Native implant_date_year string; present empty values remain present.
+    /// Source implanted date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub implant_date_year: Option<Box<str>>,
-    /// Native date_removed_flag string; present empty values remain present.
+    pub implanted: Option<ReportDate>,
+    /// Native removal_flag string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date_removed_flag: Option<Box<str>>,
-    /// Native date_removed_year string; present empty values remain present.
+    pub removal_flag: Option<Box<str>>,
+    /// Source removed date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date_removed_year: Option<Box<str>>,
+    pub removed: Option<ReportDate>,
     /// Native device_age_text string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub device_age_text: Option<Box<str>>,
-    /// Native expiration_date_of_device string; present empty values remain present.
+    /// Source expiration date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub expiration_date_of_device: Option<Box<str>>,
-    /// Native device_availability string; present empty values remain present.
+    pub expiration_date: Option<ReportDate>,
+    /// Native availability string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub device_availability: Option<Box<str>>,
-    /// Native device_evaluated_by_manufacturer string; present empty values remain present.
+    pub availability: Option<Box<str>>,
+    /// Native manufacturer_evaluation string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub device_evaluated_by_manufacturer: Option<Box<str>>,
-    /// Native device_event_key string; present empty values remain present.
+    pub manufacturer_evaluation: Option<Box<str>>,
+    /// Native device_event_id string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub device_event_key: Option<Box<str>>,
-    /// Native date_received string; present empty values remain present.
+    pub device_event_id: Option<Box<str>>,
+    /// Source received date with original text when it cannot be checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date_received: Option<Box<str>>,
-    /// Native other_id_number string; present empty values remain present.
+    pub received: Option<ReportDate>,
+    /// Native other_id string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub other_id_number: Option<Box<str>>,
+    pub other_id: Option<Box<str>>,
     /// Native combination_product_flag string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub combination_product_flag: Option<Box<str>>,
-    /// Native serviced_by_3rd_party_flag string; present empty values remain present.
+    /// Native third_party_service_flag string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub serviced_by_3rd_party_flag: Option<Box<str>>,
+    pub third_party_service_flag: Option<Box<str>>,
 }
 /// Whole unchanged narrative row; oversized rows require a too-large Problem.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -284,12 +257,12 @@ pub struct AdverseEventDevice {
 pub struct AdverseEventNarrativeItem {
     /// Absolute native narrative index.
     pub index: u32,
-    /// Native mdr_text_key string; present empty values remain present.
+    /// Native narrative_id string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub mdr_text_key: Option<Box<str>>,
-    /// Native patient_sequence_number string; present empty values remain present.
+    pub narrative_id: Option<Box<str>>,
+    /// Native patient_sequence string; present empty values remain present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub patient_sequence_number: Option<Box<str>>,
+    pub patient_sequence: Option<Box<str>>,
     /// Native narrative text type code.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub r#type: Option<Box<str>>,

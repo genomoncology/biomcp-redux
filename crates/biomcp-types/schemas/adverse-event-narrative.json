@@ -168,15 +168,15 @@
           "minimum": 0,
           "type": "integer"
         },
-        "mdr_text_key": {
-          "description": "Native mdr_text_key string; present empty values remain present.",
+        "narrative_id": {
+          "description": "Native narrative_id string; present empty values remain present.",
           "type": [
             "string",
             "null"
           ]
         },
-        "patient_sequence_number": {
-          "description": "Native patient_sequence_number string; present empty values remain present.",
+        "patient_sequence": {
+          "description": "Native patient_sequence string; present empty values remain present.",
           "type": [
             "string",
             "null"
@@ -1226,7 +1226,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.adverse-event-narrative/5",
+  "$id": "biomcp.adverse-event-narrative/6",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1303,7 +1303,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.adverse-event-narrative/5",
+      "const": "biomcp.adverse-event-narrative/6",
       "type": "string"
     },
     "sources": {

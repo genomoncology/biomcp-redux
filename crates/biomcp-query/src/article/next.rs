@@ -22,10 +22,12 @@ pub(super) fn get(query: &ArticleGet, out: &mut Outcome) {
             continue;
         };
         pdf(item, &mut out.next, &mut out.problems);
-        let input = card
-            .pmid
-            .map(ArticleInput::Pmid)
-            .or_else(|| card.europepmc_id.clone().map(ArticleInput::EuropePmc));
+        let input = card.identity.pmid().map(ArticleInput::Pmid).or_else(|| {
+            card.identity
+                .europepmc_id()
+                .cloned()
+                .map(ArticleInput::EuropePmc)
+        });
         let Some(input) = input else {
             continue;
         };
@@ -53,7 +55,7 @@ pub(super) fn get(query: &ArticleGet, out: &mut Outcome) {
                 );
             }
         }
-        let Some(id) = card.pmid else {
+        let Some(id) = card.identity.pmid() else {
             continue;
         };
         push(
@@ -117,9 +119,10 @@ fn pdf(
             )
         )
     }) && let Some(input) = card
-        .pmid
+        .identity
+        .pmid()
         .map(ArticleInput::Pmid)
-        .or_else(|| card.doi.clone().map(ArticleInput::Doi))
+        .or_else(|| card.identity.doi().cloned().map(ArticleInput::Doi))
         && let Some(query) = crate::next::checked(
             ArticleGet::with_sections(
                 vec![input].into(),

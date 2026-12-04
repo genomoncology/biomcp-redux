@@ -10,8 +10,9 @@ use crate::{jats, pmc_oa};
 use biodata::{Doi, EuropePmcId, PartialDate, Pmcid, Pmid, Text};
 use biomcp_fetch::Input;
 
+use biodata::AbstractPart;
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, Reply, ReplyMetadata, RequestError};
-use biomcp_types::{AbstractPart, Article};
+use biomcp_types::Article;
 use serde::Deserialize;
 const CORE: Endpoint = SPEC.get("/").fresh(Freshness::Days(1));
 const FULLTEXT: Endpoint = SPEC.get("/").fresh(Freshness::Days(7));
@@ -153,14 +154,18 @@ pub(super) fn article(
         .and_then(|journal| p.source_field("journal", journal.title))
         .or(publisher);
     let doi = p.field("doi", raw.doi);
-    let value = Article {
+    let text_withheld = withheld(leg, raw.license.as_ref(), preprint.as_ref(), doi.as_ref());
+    let identity = biodata::ArticleIdentity::new(
+        preprint,
+        p.field("pmid", raw.pmid),
+        doi,
+        p.field("pmcid", raw.pmcid),
+    )
+    .map_err(|_| biomcp_fetch::bad_reply(biomcp_types::Source::EuropePmc, None))?;
+    let record = biodata::Article {
         book_title: None,
         bookshelf_url: None,
-        text_withheld: withheld(leg, raw.license.as_ref(), preprint.as_ref(), doi.as_ref()),
-        europepmc_id: preprint,
-        pmid: p.field("pmid", raw.pmid),
-        doi,
-        pmcid: p.field("pmcid", raw.pmcid),
+        identity,
         title: p.source_field("title", raw.title),
         journal,
         date: p.field("date", raw.first_publication_date),
@@ -173,7 +178,10 @@ pub(super) fn article(
     Ok((
         Mapped {
             refusals: crate::Refusal::None,
-            value,
+            value: Article {
+                text_withheld,
+                record,
+            },
             problems: p.list,
         },
         meta,

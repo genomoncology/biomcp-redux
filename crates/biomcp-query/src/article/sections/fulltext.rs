@@ -12,7 +12,7 @@ type Content = Result<Option<(FullText, Supplements)>, Reason>;
 
 /// A PubMed article without a PMC link has no open copy through this reader.
 pub(super) fn without_copy(card: &Article<Capped<Text>>) -> Section<FullText> {
-    if card.pmid.is_some() && card.book_title.is_none() && card.bookshelf_url.is_none() {
+    if card.identity.pmid().is_some() && card.book_title.is_none() && card.bookshelf_url.is_none() {
         Section::unavailable(Source::PmcOa, Reason::NotOpen)
     } else {
         Section::NotApplicable
@@ -60,15 +60,15 @@ pub(super) fn run<'a>(
         let Some(sections) = &mut item.sections else {
             continue;
         };
-        if card.europepmc_id.is_some() {
+        if card.identity.europepmc_id().is_some() {
             continue;
         }
-        let Some(id) = card.pmcid else {
+        let Some(id) = card.identity.pmcid() else {
             continue;
         };
-        let identity = (id, card.pmid);
+        let identity = (id, card.identity.pmid());
         if !loaded.iter().any(|(found, _)| *found == identity) {
-            let result = pmc_oa::read(&leg, id, card.pmid).map(|mapped| {
+            let result = pmc_oa::read(&leg, id, card.identity.pmid()).map(|mapped| {
                 out.problems.extend(mapped.problems);
                 out.dropped |= mapped.refusals == biomcp_adapters::Refusal::Refused;
                 mapped.value

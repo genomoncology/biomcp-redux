@@ -140,20 +140,6 @@
           },
           "type": "array"
         },
-        "date_report": {
-          "description": "Native date_report string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "date_report_to_fda": {
-          "description": "Native date_report_to_fda string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
         "device_count": {
           "description": "Actual device-array length.",
           "format": "uint32",
@@ -161,11 +147,15 @@
           "type": "integer"
         },
         "event_date": {
-          "description": "Native event_date string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source event date with original text when it cannot be checked."
         },
         "header": {
           "$ref": "#/$defs/Reply_AdverseEventHeader",
@@ -177,33 +167,27 @@
           "minimum": 0,
           "type": "integer"
         },
-        "number_devices_in_event": {
-          "description": "Native number_devices_in_event string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "number_patients_in_event": {
-          "description": "Native number_patients_in_event string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
         "received": {
-          "description": "Native received string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source received date with original text when it cannot be checked."
         },
         "report_date": {
-          "description": "Native report_date string; present empty values remain present.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source report date with original text when it cannot be checked."
         },
         "report_number": {
           "description": "Native report_number string; present empty values remain present.",
@@ -216,6 +200,42 @@
           "$ref": "#/$defs/Reply_Text",
           "description": "Exact successful source request URL, never guessed.",
           "format": "uri"
+        },
+        "reported": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source reported date with original text when it cannot be checked."
+        },
+        "reported_device_count": {
+          "description": "Native reported_device_count string; present empty values remain present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reported_patient_count": {
+          "description": "Native reported_patient_count string; present empty values remain present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reported_to_fda": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reply_ReportDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source reported to fda date with original text when it cannot be checked."
         },
         "snapshot": {
           "anyOf": [
@@ -640,6 +660,45 @@
         "no-join-id",
         "out-of-scope",
         "not-stated"
+      ]
+    },
+    "Reply_ReportDate": {
+      "description": "An adverse-event date at its stated precision, or source text that could not be parsed.",
+      "oneOf": [
+        {
+          "description": "Checked calendar date.",
+          "properties": {
+            "kind": {
+              "const": "date",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/Reply_PartialDate"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Unchanged text, including a present empty value.",
+          "properties": {
+            "kind": {
+              "const": "source_text",
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        }
       ]
     },
     "Reply_ReportId": {
@@ -1238,7 +1297,7 @@
       "type": "string"
     }
   },
-  "$id": "biomcp.adverse-event-maude-card/5",
+  "$id": "biomcp.adverse-event-maude-card/6",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One versioned command response; schema identity comes only from its body type.\nJSON readers ignore unknown fields and unknown growable enum values within a major.",
   "properties": {
@@ -1315,7 +1374,7 @@
       "description": "Answer when available."
     },
     "schema": {
-      "const": "biomcp.adverse-event-maude-card/5",
+      "const": "biomcp.adverse-event-maude-card/6",
       "type": "string"
     },
     "sources": {

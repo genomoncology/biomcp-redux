@@ -215,8 +215,8 @@ pub(super) fn unknown_command(
             let nearest = command
                 .get_subcommands()
                 .min_by_key(|child| distance(&word, child.get_name()))?;
-            // A far guess under help names an unrelated page; the parent's help lists the real ones.
-            if help && 2 * distance(&word, nearest.get_name()) > nearest.get_name().len() {
+            // Suggest a topic only for a close match; the parent's help lists the available commands.
+            if 2 * distance(&word, nearest.get_name()) > nearest.get_name().len() {
                 return Some((named, path));
             }
             // A help suggestion never names help twice; plain help lists every command.

@@ -410,7 +410,7 @@ const EXTRA: &[(&str, &str, &str)] = &[
     (
         "adverse-event/faers-code-words",
         "get adverse-event 100 drugs",
-        "medicinalproduct",
+        "product_name",
     ),
     (
         "adverse-event/faers-code-words",

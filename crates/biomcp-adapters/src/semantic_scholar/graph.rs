@@ -32,6 +32,8 @@ pub fn summary(leg: &Leg<'_>, input: &ArticleInput) -> Result<PaperSummary, Requ
 pub struct Edges {
     /// Actual refused native records, independent of optional fields.
     pub refusals: crate::Refusal,
+    /// Refused edges, independent of refusals nested inside readable edges.
+    pub edge_refusals: crate::Refusal,
     /// Provider continuation offset.
     pub next: Option<u32>,
     /// Native citation order.
@@ -55,6 +57,8 @@ pub struct Edge {
     pub is_influential: Option<bool>,
     /// Source positions, with refused contexts kept as empty slots.
     pub contexts: Option<Vec<Option<String>>>,
+    /// At least one context or its collection could not be read.
+    pub contexts_refused: bool,
     /// Independently resolved license of the citing paper.
     pub context_license: Option<biodata::License>,
     /// Text was removed while retaining the paper and edge metadata.
@@ -107,6 +111,7 @@ impl From<RawEdge> for Edge {
                     })
                     .collect()
             });
+        let contexts_refused = refusals == crate::Refusal::Refused;
         for paper in [&raw.citing_paper, &raw.cited_paper].into_iter().flatten() {
             refusals.include(paper.refusals);
         }
@@ -117,6 +122,7 @@ impl From<RawEdge> for Edge {
             intents,
             is_influential,
             contexts,
+            contexts_refused,
             context_license: raw.context_license,
             text_withheld: raw.text_withheld,
             problems: p.list,
@@ -222,11 +228,12 @@ pub fn edges(
         record: None,
         list: Vec::new(),
     };
+    let mut edge_refusals = crate::Refusal::None;
     let mut refusals = crate::Refusal::None;
     let data = data
         .into_iter()
         .filter_map(|v| {
-            let mut row = p.record("paper_id", v, &mut refusals)?;
+            let mut row = p.record("paper_id", v, &mut edge_refusals)?;
             if references && let Some(notice) = &mut row.text_withheld {
                 notice.url = crate::article_rights::text_withheld(input).url;
             }
@@ -234,8 +241,10 @@ pub fn edges(
             Some(row)
         })
         .collect();
+    refusals.include(edge_refusals);
     Ok(Edges {
         refusals,
+        edge_refusals,
         next: raw.next,
         data,
         problems: p.list,

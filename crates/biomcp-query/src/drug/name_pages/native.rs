@@ -2,7 +2,7 @@
 use crate::drug::resolve::{Rank, carry, lookup_deadline, within};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
-use biomcp_adapters::purple_book::CberProduct;
+use biomcp_adapters::{NamePageError, purple_book::CberProduct};
 use biomcp_types::{
     DrugGet, DrugHeader, DrugNameMatch, DrugSearch, Reason, ReplyBody, SourceState, SourceStatus,
 };
@@ -22,10 +22,7 @@ pub(super) fn native_names<C>(
     cx: &Ctx<'_>,
     query: &DrugSearch,
     spec: &'static biomcp_fetch::SourceSpec,
-    mut read: impl FnMut(
-        &biomcp_fetch::Leg<'_>,
-        u32,
-    ) -> Result<NativePage<C>, biomcp_fetch::RequestError>,
+    mut read: impl FnMut(&biomcp_fetch::Leg<'_>, u32) -> Result<NativePage<C>, NamePageError>,
 ) -> (Outcome, Vec<C>) {
     let mut out = status::empty(biomcp_types::DrugPage::into_reply(query.clone(), None));
     let command = cx.fetch.command_deadline(cx.budget);
@@ -33,32 +30,37 @@ pub(super) fn native_names<C>(
     let leg = cx.fetch.leg(spec, deadline).fresh(cx.fresh);
     let mut candidates = Vec::new();
     let mut offset = 0;
-    let mut error = None;
-    loop {
+    let failure = loop {
         match read(&leg, offset) {
             Ok(page) => {
                 out.include_refusals(page.refusals);
                 out.problems.extend(page.problems);
                 candidates.extend(page.candidates);
                 let Some(next) = page.next_offset else {
-                    break;
+                    break None;
                 };
                 if next <= offset {
-                    error = Some(biomcp_fetch::InputError::Serialization.into());
-                    break;
+                    break Some(NamePageError::Request(
+                        biomcp_fetch::InputError::Serialization.into(),
+                    ));
                 }
                 offset = next;
             }
-            Err(failure) => {
-                error = Some(failure);
-                break;
-            }
+            Err(failure) => break Some(failure),
         }
-    }
+    };
+    let error = match failure {
+        Some(NamePageError::Request(error)) => Some(error),
+        _ => None,
+    };
     out.local = error.and_then(status::local);
     let remaining = leg.command_remaining();
-    out.sources
-        .push(status::source(query.source().source(), leg.finish(), error));
+    let mut source = status::source(query.source().source(), leg.finish(), error);
+    if let Some(NamePageError::Gap(message)) = failure {
+        source.set_status(SourceStatus::Failed(Some(Reason::Unavailable)));
+        source.guide(message);
+    }
+    out.sources.push(source);
     status::search(&mut out);
     command.finish(remaining);
     (out, candidates)
@@ -72,12 +74,16 @@ pub(in crate::drug::resolve) fn fda(
     query: &DrugSearch,
     approvals: bool,
 ) -> (Outcome, Vec<(Rank, DrugHeader)>) {
+    let mut pages = biomcp_adapters::drugsfda::NamePages::default();
     native_names(
         cx,
         query,
         &biomcp_adapters::drugsfda::SPEC,
         |leg, offset| {
             let page = biomcp_adapters::drugsfda::search_names(leg, name, 50, offset)?;
+            if let Some(message) = pages.agree(&page) {
+                return Err(NamePageError::Gap(message));
+            }
             let next = offset + page.records.len() as u32;
             Ok(NativePage {
                 candidates: page
@@ -190,8 +196,12 @@ pub(in crate::drug::resolve) fn chembl(
                 let mut candidates = Vec::new();
                 for row in &page.window.rows {
                     if let Some(matched) = row.name_match(get.input().as_str()) {
-                        let header = biomcp_adapters::chembl::molecule_header(row)
-                            .map_err(|_| biomcp_fetch::InputError::Serialization)?;
+                        let header =
+                            biomcp_adapters::chembl::molecule_header(row).map_err(|_| {
+                                biomcp_fetch::RequestError::from(
+                                    biomcp_fetch::InputError::Serialization,
+                                )
+                            })?;
                         problems.extend(header.problems);
                         let rank = u8::from(matched == DrugNameMatch::Generic);
                         candidates.push((plain(rank, 0, String::new()), header.value));
