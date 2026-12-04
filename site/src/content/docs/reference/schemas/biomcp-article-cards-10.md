@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.article-cards/10
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get article`](/reference/commands/get-article/), [`biomcp article text`](/reference/commands/article-text/), [`biomcp get`](/reference/commands/get/) and [`biomcp article`](/reference/commands/article/) reply with `schema` set to `biomcp.article-cards/10`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -39,7 +39,7 @@ Get one to twenty article inputs in caller order.
 
 ### Other types in this reply
 
-35 more types appear only in this reply: [Reply_AbstractPart](#reply_abstractpart), [Reply_AnnotatedEntity](#reply_annotatedentity), [Reply_AnnotationKind](#reply_annotationkind), [Reply_Article](#reply_article), [Reply_ArticleCardItem](#reply_articlecarditem), [Reply_ArticleMatch](#reply_articlematch), [Reply_ArticleMatchKind](#reply_articlematchkind), [Reply_ArticleResolution](#reply_articleresolution), [Reply_ArticleSection](#reply_articlesection), [Reply_ArticleSectionWord](#reply_articlesectionword), [Reply_ArticleSections](#reply_articlesections), [Reply_Capped_AnnotatedEntity](#reply_capped_annotatedentity), [Reply_Citations](#reply_citations), [Reply_Correction](#reply_correction), [Reply_CorrectionKind](#reply_correctionkind), [Reply_CorrectionRelation](#reply_correctionrelation), [Reply_FigureCaption](#reply_figurecaption), [Reply_FileKind](#reply_filekind), [Reply_FullText](#reply_fulltext), [Reply_Indexing](#reply_indexing), [Reply_MeshHeading](#reply_meshheading), [Reply_MeshQualifier](#reply_meshqualifier), [Reply_PdfLink](#reply_pdflink), [Reply_Section_Capped_AnnotatedEntity](#reply_section_capped_annotatedentity), [Reply_Section_Citations](#reply_section_citations), [Reply_Section_FullText](#reply_section_fulltext), [Reply_Section_Indexing](#reply_section_indexing), [Reply_Section_PdfLink](#reply_section_pdflink), [Reply_Section_Supplements](#reply_section_supplements), [Reply_Section_Tldr](#reply_section_tldr), [Reply_SupplementFile](#reply_supplementfile), [Reply_Supplements](#reply_supplements), [Reply_TextPart](#reply_textpart), [Reply_TextPartKind](#reply_textpartkind), [Reply_Tldr](#reply_tldr). Open the list below to read their fields.
+35 more types appear only in this reply: [Reply_AbstractPart](#reply_abstractpart), [Reply_AnnotatedEntity](#reply_annotatedentity), [Reply_AnnotationKind](#reply_annotationkind), [Reply_Article](#reply_article), [Reply_ArticleCardItem](#reply_articlecarditem), [Reply_ArticleMatch](#reply_articlematch), [Reply_ArticleMatchKind](#reply_articlematchkind), [Reply_ArticleResolution](#reply_articleresolution), [Reply_ArticleSection](#reply_articlesection), [Reply_ArticleSectionWord](#reply_articlesectionword), [Reply_ArticleSections](#reply_articlesections), [Reply_Capped_AnnotatedEntity](#reply_capped_annotatedentity), [Reply_Citations](#reply_citations), [Reply_FigureCaption](#reply_figurecaption), [Reply_FileKind](#reply_filekind), [Reply_FullText](#reply_fulltext), [Reply_Indexing](#reply_indexing), [Reply_MeshHeading](#reply_meshheading), [Reply_MeshQualifier](#reply_meshqualifier), [Reply_PdfLink](#reply_pdflink), [Reply_PublicationRelation](#reply_publicationrelation), [Reply_PublicationRelationDirection](#reply_publicationrelationdirection), [Reply_PublicationRelationKind](#reply_publicationrelationkind), [Reply_Section_Capped_AnnotatedEntity](#reply_section_capped_annotatedentity), [Reply_Section_Citations](#reply_section_citations), [Reply_Section_FullText](#reply_section_fulltext), [Reply_Section_Indexing](#reply_section_indexing), [Reply_Section_PdfLink](#reply_section_pdflink), [Reply_Section_Supplements](#reply_section_supplements), [Reply_Section_Tldr](#reply_section_tldr), [Reply_SupplementFile](#reply_supplementfile), [Reply_Supplements](#reply_supplements), [Reply_TextPart](#reply_textpart), [Reply_TextPartKind](#reply_textpartkind), [Reply_Tldr](#reply_tldr). Open the list below to read their fields.
 
 <details>
 <summary>Fields of the 35 other types</summary>
@@ -76,7 +76,7 @@ Type: string.
 
 ### Reply_Article
 
-Article facts with at least one checked identity.
+Publication content and the result of applying text access terms.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -84,17 +84,17 @@ Article facts with at least one checked identity.
 | `authors` | [Reply_Capped_Text](/reference/schemas/types/#reply_capped_text) | Authors in source order. |
 | `book_title` | [Reply_Text](/reference/schemas/types/#reply_text) | Title of the containing book for a PubMed chapter. Optional. |
 | `bookshelf_url` | [Reply_Text](/reference/schemas/types/#reply_text) | The NCBI Bookshelf chapter identified by the PubMed book accession. Optional. |
-| `corrections` | list of [Reply_Correction](#reply_correction) | Related correction notices or originals. Optional. |
+| `corrections` | list of [Reply_PublicationRelation](#reply_publicationrelation) | Publisher-stated relationships to other publications. Optional. |
 | `date` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Publication date at source precision. Optional. |
-| `doi` | [Reply_Doi](/reference/schemas/types/#reply_doi) | DOI assigned to this article. Optional. |
+| `doi` | [Reply_Doi](/reference/schemas/types/#reply_doi) | Checked DOI when supplied. Optional. |
 | `electronic_date` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Electronic publication date when different from the publication date. Optional. |
-| `europepmc_id` | [Reply_EuropePmcId](/reference/schemas/types/#reply_europepmcid) | Europe PMC identity when this card comes from its core record. Optional. |
+| `europepmc_id` | [Reply_EuropePmcId](/reference/schemas/types/#reply_europepmcid) | Checked Europe PMC identifier when supplied. Optional. |
 | `journal` | [Reply_Text](/reference/schemas/types/#reply_text) or null | Journal name. Optional. |
-| `pmcid` | [Reply_Pmcid](/reference/schemas/types/#reply_pmcid) | PMC identity assigned to this article. Optional. |
-| `pmid` | [Reply_Pmid](/reference/schemas/types/#reply_pmid) | PubMed identity. Optional. |
-| `text_withheld` | [Reply_WithheldArticleText](/reference/schemas/types/#reply_withheldarticletext) or null | Text withheld because the record's terms do not permit this use. Optional. |
+| `pmcid` | [Reply_Pmcid](/reference/schemas/types/#reply_pmcid) | Checked PMC identifier when supplied. Optional. |
+| `pmid` | [Reply_Pmid](/reference/schemas/types/#reply_pmid) | Checked PubMed identifier when supplied. Optional. |
+| `text_withheld` | [Reply_WithheldArticleText](/reference/schemas/types/#reply_withheldarticletext) or null | Text access notice for this reply. Optional. |
 | `title` | [Reply_Text](/reference/schemas/types/#reply_text) | Whole title with inline text preserved. Optional. |
-| `types` | list of [Reply_PublicationType](/reference/schemas/types/#reply_publicationtype) | Every clinically meaningful source publication type. Optional. |
+| `types` | list of [Reply_PublicationType](/reference/schemas/types/#reply_publicationtype) | Publication categories supplied by the source. Optional. |
 
 ### Reply_ArticleCardItem
 
@@ -177,29 +177,6 @@ Independently reported iCite counts; absent lists are never confirmed zeros.
 | `rcr` | [Reply_FiniteNumber](/reference/schemas/types/#reply_finitenumber) or null | Relative citation ratio, only when confirmed non-provisional. Optional. |
 | `references` | integer or null | Number of distinct references, when the list was present. Optional. |
 
-### Reply_Correction
-
-One correction relationship supplied by PubMed.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `kind` | [Reply_CorrectionKind](#reply_correctionkind) | Correction category. |
-| `pmid` | [Reply_Pmid](/reference/schemas/types/#reply_pmid) | Related PMID, when supplied. Optional. |
-| `raw_relation` | [Reply_Text](/reference/schemas/types/#reply_text) | Publisher's literal RefType. Optional. |
-| `relation` | [Reply_CorrectionRelation](#reply_correctionrelation) | Whether the related record is a notice or original. |
-
-### Reply_CorrectionKind
-
-Source correction relationship kind.
-
-Type: string.
-
-### Reply_CorrectionRelation
-
-Direction of a source correction relationship.
-
-Type: string.
-
 ### Reply_FigureCaption
 
 Figure text in document order.
@@ -268,6 +245,29 @@ Source-reported PDF link. Reading this section never downloads the file.
 | `license_terms` | [Reply_Text](/reference/schemas/types/#reply_text) or null | What `license` allows, in plain words from the Creative Commons deed or PMC's Copyright Notice. Optional. |
 | `status` | [Reply_OpenAccessStatus](/reference/schemas/types/#reply_openaccessstatus) | Source access status. |
 | `url` | [Reply_Text](/reference/schemas/types/#reply_text) | Source publisher URL. |
+
+### Reply_PublicationRelation
+
+One publisher-stated relationship to another publication.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `kind` | [Reply_PublicationRelationKind](#reply_publicationrelationkind) | Correction category. |
+| `pmid` | [Reply_Pmid](/reference/schemas/types/#reply_pmid) | Related PMID, when supplied. Optional. |
+| `raw_relation` | [Reply_Text](/reference/schemas/types/#reply_text) | Publisher’s relationship term. Optional. |
+| `relation` | [Reply_PublicationRelationDirection](#reply_publicationrelationdirection) | Whether the related record is a notice or original. |
+
+### Reply_PublicationRelationDirection
+
+Direction of a source correction relationship.
+
+Type: string.
+
+### Reply_PublicationRelationKind
+
+Source correction relationship kind.
+
+Type: string.
 
 ### Reply_Section_Capped_AnnotatedEntity
 

@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.article-evidence/7
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp article citation-evidence`](/reference/commands/article-citation-evidence/) and [`biomcp article`](/reference/commands/article/) reply with `schema` set to `biomcp.article-evidence/7`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -78,7 +78,7 @@ Source edge metadata and a bounded advancing context page.
 | `influential` | boolean or null | Missing is distinct from false. Optional. |
 | `intents` | list of [Reply_CitationIntent](/reference/schemas/types/#reply_citationintent) or null | Source-reported citation intents. Optional. |
 | `license` | [Reply_License](/reference/schemas/types/#reply_license) or null | Record-owned license of the citing paper when independently checked. Optional. |
-| `notice` | [Reply_EvidenceNotice](/reference/schemas/types/#reply_evidencenotice) or null | Successful empty-source explanation. Optional. |
+| `notice` | [Reply_EvidenceNotice](/reference/schemas/types/#reply_evidencenotice) or null | Why the graph found no contexts or could not resolve the reference. Optional. |
 | `source_cursor` | integer or null | Native next source offset when a scan is incomplete. Optional. |
 | `text_withheld` | [Reply_WithheldArticleText](/reference/schemas/types/#reply_withheldarticletext) or null | The edge remains present when its text cannot be returned. Optional. |
 

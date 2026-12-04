@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: Shared types
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. Every reply has the same outer fields, the **[envelope](/reference/schemas/types/)**: `schema`, `status`, `query`, `result`, `sources` and `next`. This page defines those fields and every type that more than one reply uses. Each [reply schema](/reference/schemas/) page shows a real reply and the types only that reply has.
@@ -368,9 +368,9 @@ Checked AmpAscoCap2017Tier codes.
 
 Values: `tier_i`, `tier_ii`, `tier_iii`, `tier_iv`.
 
-### Reply_ArticleHeader
+### Reply_ArticleCitation
 
-Citation metadata from PubMed or Europe PMC.
+Bibliographic metadata for a publication.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -380,7 +380,7 @@ Citation metadata from PubMed or Europe PMC.
 | `electronic_date` | [Reply_PartialDate](#reply_partialdate) or null | Electronic publication date when different from the publication date. Optional. |
 | `europepmc_id` | [Reply_EuropePmcId](#reply_europepmcid) or null | Europe PMC source-local identity. Optional. |
 | `first_author` | [Reply_Text](#reply_text) or null | First author in source order. Optional. |
-| `first_author_id` | [Reply_SemanticScholarAuthorId](#reply_semanticscholarauthorid) or null | Exact Semantic Scholar ID for the displayed native first author, when supplied. Optional. |
+| `first_author_id` | [Reply_SemanticScholarAuthorId](#reply_semanticscholarauthorid) or null | Semantic Scholar ID for the first author, when supplied. Optional. |
 | `journal` | [Reply_Text](#reply_text) or null | Journal name. Optional. |
 | `pmcid` | [Reply_Pmcid](#reply_pmcid) or null | Checked PMC identity, when supplied. Optional. |
 | `pmid` | [Reply_Pmid](#reply_pmid) | Checked PubMed identity. Optional. |
@@ -404,7 +404,7 @@ One original pool position, including a summary hole.
 | `context_license` | [Reply_License](#reply_license) or null | Record-owned license of the citing paper that supplied context text. Optional. |
 | `contexts` | [Reply_Capped_Text](#reply_capped_text) or null | First citation context and the source's complete context count. Optional. |
 | `found_by` | object | Native one-based source positions, disclosed only for multiple sources. Optional. |
-| `header` | [Reply_ArticleHeader](#reply_articleheader) or null | Citation metadata when accepted. Optional. |
+| `header` | [Reply_ArticleCitation](#reply_articlecitation) or null | Citation metadata when accepted. Optional. |
 | `influential` | boolean or null | Provider's influential flag; absent is distinct from false. Optional. |
 | `intents` | list of [Reply_CitationIntent](#reply_citationintent) or null | Citation intents in provider order; absent means not reported. Optional. |
 | `key` | [Reply_ArticleKey](#reply_articlekey) | Stable checked paper identity when the provider supplies one. Optional. |
@@ -1470,6 +1470,12 @@ One source record from MyVariant's historical COSMIC copy.
 | `reference` | [Reply_Text](#reply_text) or null | Unmodified source reference spelling. Optional. |
 | `tumor_site` | list of [Reply_Text](#reply_text) | Every source tumor-site label in native order. Optional. |
 
+### Reply_CtgovStudyType
+
+ClinicalTrials.gov wire vocabulary.
+
+Values: `INTERVENTIONAL`, `OBSERVATIONAL`, `EXPANDED_ACCESS`.
+
 ### Reply_Curie
 
 Checked prefix:local ontology identifier.
@@ -1712,12 +1718,12 @@ One native association reference, with no invented display label or link.
 
 ### Reply_DiseaseConcept
 
-A disease identity whose optional display label never determines record admission.
+A disease identity whose label and identifier are supplied independently.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | [Reply_Curie](#reply_curie) or null | Source-stated exact identifier. Optional. |
-| `label` | [Reply_Text](#reply_text) | Native display label when supplied and valid. Optional. |
+| `label` | [Reply_Text](#reply_text) | Native label when supplied and valid. Optional. |
 
 ### Reply_DiseaseEndpoint
 
@@ -2465,9 +2471,9 @@ Type: string.
 
 ### Reply_EvidenceNotice
 
-Explicit successful empty outcomes, never inferred from a source failure.
+Source explanations for empty or unresolved article evidence.
 
-Values: `not-in-references`, `no-contexts`, `no-recommendations`.
+Values: `not-in-references`, `no-contexts`, `unresolved-reference`, `no-recommendations`.
 
 ### Reply_Expression
 
@@ -2934,6 +2940,15 @@ An authority and its unchanged native identifier; unknown means the authority wa
 | `id` | integer (uint64) | Native identifier value, with its original scalar type and precision. |
 | `namespace` | [Reply_IdentifierNamespace](#reply_identifiernamespace) | Native authority spelling; the literal unknown carries an unstated authority. |
 
+### Reply_Identifier_Text
+
+An authority and its unchanged native identifier; unknown means the authority was not stated.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | [Reply_Text](#reply_text) | Native identifier value, with its original scalar type and precision. |
+| `namespace` | [Reply_IdentifierNamespace](#reply_identifiernamespace) | Native authority spelling; the literal unknown carries an unstated authority. |
+
 ### Reply_Identifier_uint64
 
 An authority and its unchanged native identifier; unknown means the authority was not stated.
@@ -3108,16 +3123,27 @@ NCI trial card without registry status or phase coercion.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `brief_summary` | [Reply_NciTextPage](#reply_ncitextpage) or null | Native short summary, only on exact retrieval. Optional. |
-| `brief_title` | [Reply_Text](#reply_text) or null | Native title. Optional. |
-| `current_trial_status` | [Reply_Text](#reply_text) or null | Native status, without a registry translation. Optional. |
+| `brief_summary` | [Reply_Markdown](#reply_markdown) or null | Whole brief summary, preserving whitespace. Optional. |
+| `completion` | [Reply_TrialDate](#reply_trialdate) or null | Source completion date, when present. Optional. |
+| `conditions` | list of string | All registered condition names. Optional. |
 | `diseases` | [Reply_TrialRecords_NciDiseaseRef](#reply_trialrecords_ncidiseaseref) | Publisher-provided disease concepts in source order. |
+| `id` | [Reply_Identifier_Text](#reply_identifier_text) | Primary identifier in the publisher's registry. |
+| `interventions` | list of string | All registered intervention names. Optional. |
 | `matched_biomarkers` | list of [Reply_NciTrialBiomarker](#reply_ncitrialbiomarker) | Entries with the exact searched biomarker code, preserving source order and native fields. Optional. |
 | `matched_site` | [Reply_NciMatchedSite](#reply_ncimatchedsite) or null | First site with an exact case-insensitive organization name, in source order. Optional. |
 | `matching_sites` | integer or null | Number of sites with that name, without deduplication; present only for facility searches. Optional. |
-| `nci_id` | [Reply_Text](#reply_text) | Publisher NCI identifier. |
-| `nct_id` | [Reply_NctId](#reply_nctid) | Registry cross-reference supplied by NCI. |
-| `phase` | [Reply_NciTrialPhase](#reply_ncitrialphase) or null | Native phase. Optional. |
+| `phases` | list of string | Exact phase spellings reported by the registry. Optional. |
+| `primary_completion` | [Reply_TrialDate](#reply_trialdate) or null | Source primary completion date, when present. Optional. |
+| `secondary_ids` | list of [Reply_TrialIdentifier](#reply_trialidentifier) or null | Additional identifiers in source order. An empty list records that the source<br />gave none. An absent field means the identifiers were omitted or unavailable. Optional. |
+| `sponsor` | string or null | Lead sponsor as registered. Optional. |
+| `start` | [Reply_TrialDate](#reply_trialdate) or null | Source start date, when present. Optional. |
+| `status` | string or null | Exact overall status spelling reported by the registry. Optional. |
+| `study_type` | string or null | Exact study type spelling reported by the registry. Optional. |
+| `summary` | [Reply_NciTextPage](#reply_ncitextpage) or null | Native short summary, only on exact retrieval. Optional. |
+| `title` | string or null | Source brief title, absent when missing or rejected. Optional. |
+| `updated` | [Reply_PartialDate](#reply_partialdate) or null | Last posted registry update, absent when missing or rejected. Optional. |
+| `updated_kind` | [Reply_TrialDateKind](#reply_trialdatekind) or null | Native qualifier for the posted update date, absent when the registry omitted it. Optional. |
+| `url` | string or null | Canonical publisher record URL, when available. Optional. |
 
 ### Reply_NciTrialBiomarker
 
@@ -3128,12 +3154,6 @@ One listed NCI biomarker entry; native values do not establish patient eligibili
 | `eligibility_criterion` | string or null | Native criterion, without rewriting or a positivity inference. Optional. |
 | `inclusion_indicator` | string or null | Native inclusion indicator, without interpretation. Optional. |
 | `nci_thesaurus_concept_id` | [Reply_NcitId](#reply_ncitid) | Exact source NCIt concept identity. |
-
-### Reply_NciTrialPhase
-
-Native publisher vocabulary; new values are retained unchanged. Known values: NA; 0; I; I_II; II; II_III; III; IV;
-
-Type: string.
 
 ### Reply_NctId
 
@@ -4102,7 +4122,7 @@ A source structure cross-reference link; no residue coverage claim.
 
 ### Reply_PublicationType
 
-Clinically meaningful PubMed publication types.
+Publication categories.
 
 Type: string.
 
@@ -4155,6 +4175,15 @@ Values: `region`.
 | `label` | [Reply_Text](#reply_text) |  |
 | `level` | [Reply_RegionLevel](#reply_regionlevel) |  |
 | `record` | [Reply_Text](#reply_text) or null | Optional. |
+
+### Reply_ReportDate
+
+An adverse-event date at its stated precision, or source text that could not be parsed.
+
+One of these forms:
+
+- `kind` is `"date"`: Checked calendar date. Fields: `value` ([Reply_PartialDate](#reply_partialdate)).
+- `kind` is `"source_text"`: Unchanged text, including a present empty value. Fields: `value` (string).
 
 ### Reply_ReportId
 
@@ -4896,12 +4925,6 @@ Metadata catalog revision and acquisition time; never a biological release date.
 | `acquired` | integer (uint64) | Catalog acquisition wall time in Unix seconds. |
 | `revision` | [Reply_Text](#reply_text) | Immutable bundle revision. |
 
-### Reply_StudyType
-
-Source-native registry value.
-
-Values: `INTERVENTIONAL`, `OBSERVATIONAL`, `EXPANDED_ACCESS`.
-
 ### Reply_Subject
 
 One of these forms:
@@ -5066,11 +5089,15 @@ Retrieve exact trial cards in input order; request bounded intact source section
 | `state` | [Reply_Text](#reply_text) | Registry state label, ignoring ASCII case. Optional. |
 | `status` | [Reply_TrialSiteStatus](#reply_trialsitestatus) | Site status, such as RECRUITING. Optional. |
 
-### Reply_TrialPhase
+### Reply_TrialIdentifier
 
-Source-native registry value.
+A publisher-provided trial cross-reference with its native identifier type.
 
-Values: `EARLY_PHASE1`, `PHASE1`, `PHASE2`, `PHASE3`, `PHASE4`, `NA`.
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | [Reply_Text](#reply_text) | Native identifier value, with its original scalar type and precision. |
+| `id_type` | [Reply_Text](#reply_text) or null | Type reported by the publisher, when provided. Optional. |
+| `namespace` | [Reply_IdentifierNamespace](#reply_identifiernamespace) | Native authority spelling; the literal unknown carries an unstated authority. |
 
 ### Reply_TrialPhaseFilter
 
@@ -5128,7 +5155,7 @@ Search ClinicalTrials.gov or keyed NCI with native counts. NCI --facility matche
 | `sponsor_role` | [Reply_SponsorRole](#reply_sponsorrole) | Sponsor role.<br />ClinicalTrials.gov only: lead (default) or any, which adds collaborators; needs --sponsor. Optional. |
 | `sponsor_type` | [Reply_SponsorType](#reply_sponsortype) | Funding class.<br />ClinicalTrials.gov only: registry sponsor funding category; use --sponsor for a sponsor name. Optional. |
 | `status` | [Reply_TrialStatusFilter](#reply_trialstatusfilter) | Native status.<br />Exact source status. NCI: Active, Administratively Complete, Approved, Closed to Accrual, Closed to Accrual and Intervention, Complete, INACTIVE, Enrolling by Invitation, Temporarily Closed to Accrual, Temporarily Closed to Accrual and Intervention, Withdrawn. ClinicalTrials.gov uses registry labels. Optional. |
-| `study_type` | [Reply_StudyType](#reply_studytype) | Study type.<br />ClinicalTrials.gov only: exact registry study type. Optional. |
+| `study_type` | [Reply_CtgovStudyType](#reply_ctgovstudytype) | Study type.<br />ClinicalTrials.gov only: exact registry study type. Optional. |
 | `updated_since` | [Reply_PartialDate](#reply_partialdate) | First date.<br />ClinicalTrials.gov only: first included registry update date. Optional. |
 | `updated_until` | [Reply_PartialDate](#reply_partialdate) | Last date.<br />ClinicalTrials.gov only: last included registry update date. Optional. |
 | `variant` | [Reply_Text](#reply_text) | Variant text.<br />ClinicalTrials.gov only: general text or criteria, with other spellings, and the codon with --gene; no eligibility judgment. Optional. |
@@ -5171,12 +5198,6 @@ Values: `NOT_YET_RECRUITING`, `RECRUITING`, `ENROLLING_BY_INVITATION`, `ACTIVE_N
 Independent trial providers; results are never folded or used as fallbacks.
 
 Values: `ctgov`, `nci`.
-
-### Reply_TrialStatus
-
-Publisher Status enum for OverallStatus from &lt;https://clinicaltrials.gov/api/v2/studies/enums&gt;.
-
-Values: `ACTIVE_NOT_RECRUITING`, `COMPLETED`, `ENROLLING_BY_INVITATION`, `NOT_YET_RECRUITING`, `RECRUITING`, `SUSPENDED`, `TERMINATED`, `WITHDRAWN`, `AVAILABLE`, `NO_LONGER_AVAILABLE`, `TEMPORARILY_NOT_AVAILABLE`, `APPROVED_FOR_MARKETING`, `WITHHELD`, `UNKNOWN`.
 
 ### Reply_TrialStatusFilter
 

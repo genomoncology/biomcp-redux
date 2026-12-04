@@ -1,18 +1,18 @@
 ---
-title: Reply of biomcp get trial (biomcp.trial-cards/11)
+title: Reply of biomcp get trial (biomcp.trial-cards/14)
 description: "The JSON reply BioMCP 1.0.0 prints for biomcp get trial: the
-  fields of schema biomcp.trial-cards/11."
-goal: "Parse the biomcp.trial-cards/11 reply: see what each field means."
+  fields of schema biomcp.trial-cards/14."
+goal: "Parse the biomcp.trial-cards/14 reply: see what each field means."
 reader: A developer or agent parsing BioMCP JSON
 sidebar:
-  label: biomcp.trial-cards/11
+  label: biomcp.trial-cards/14
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
-BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get trial`](/reference/commands/get-trial/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.trial-cards/11`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
+BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp get trial`](/reference/commands/get-trial/) and [`biomcp get`](/reference/commands/get/) reply with `schema` set to `biomcp.trial-cards/14`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
 
-`biomcp schema biomcp.trial-cards/11` prints the full JSON Schema.
+`biomcp schema biomcp.trial-cards/14` prints the full JSON Schema.
 
 ## Fields
 
@@ -474,19 +474,21 @@ Original trial card plus the posted results date from the same record.
 | `completion` | [Reply_TrialDate](/reference/schemas/types/#reply_trialdate) or null | Source completion date, when present. Optional. |
 | `conditions` | list of string | All registered condition names. Optional. |
 | `enrollment` | [Reply_TrialEnrollment](#reply_trialenrollment) or null | Registry enrollment, absent when the record carries no usable count. Optional. |
+| `id` | [Reply_Identifier_Text](/reference/schemas/types/#reply_identifier_text) | Primary identifier in the publisher's registry. |
 | `interventions` | list of string | All registered intervention names. Optional. |
-| `nct_id` | [Reply_NctId](/reference/schemas/types/#reply_nctid) | Exact registry identity. |
-| `phases` | list of [Reply_TrialPhase](/reference/schemas/types/#reply_trialphase) | Source phases without inferred defaults. Optional. |
+| `more_ids` | boolean or null | Secondary IDs are on the full card. Run `biomcp get trial &lt;NCT ID&gt;` with no section<br />arguments, using the canonical NCT ID from this card's `id.id`. Optional. |
+| `phases` | list of string | Exact phase spellings reported by the registry. Optional. |
 | `primary_completion` | [Reply_TrialDate](/reference/schemas/types/#reply_trialdate) or null | Source primary completion date, when present. Optional. |
 | `results_first_posted` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | First public posting date, distinct from submission and update dates. Optional. |
+| `secondary_ids` | list of [Reply_TrialIdentifier](/reference/schemas/types/#reply_trialidentifier) or null | Additional identifiers in source order. An empty list records that the source<br />gave none. An absent field means the identifiers were omitted or unavailable. Optional. |
 | `sponsor` | string or null | Lead sponsor as registered. Optional. |
 | `start` | [Reply_TrialDate](/reference/schemas/types/#reply_trialdate) or null | Source start date, when present. Optional. |
-| `status` | [Reply_TrialStatus](/reference/schemas/types/#reply_trialstatus) or null | Source overall status, absent when missing or rejected. Optional. |
-| `study_type` | [Reply_StudyType](/reference/schemas/types/#reply_studytype) or null | Native study type, absent when missing or rejected. Optional. |
+| `status` | string or null | Exact overall status spelling reported by the registry. Optional. |
+| `study_type` | string or null | Exact study type spelling reported by the registry. Optional. |
 | `title` | string or null | Source brief title, absent when missing or rejected. Optional. |
 | `updated` | [Reply_PartialDate](/reference/schemas/types/#reply_partialdate) or null | Last posted registry update, absent when missing or rejected. Optional. |
 | `updated_kind` | [Reply_TrialDateKind](/reference/schemas/types/#reply_trialdatekind) or null | Native qualifier for the posted update date, absent when the registry omitted it. Optional. |
-| `url` | string (uri) | Canonical publisher record URL. |
+| `url` | string or null | Canonical publisher record URL, when available. Optional. |
 | `why_stopped` | string or null | Registry's own reason the study stopped early, absent when it gives none. Optional. |
 
 ### Reply_TrialPostedOutcome

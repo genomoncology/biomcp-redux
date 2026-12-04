@@ -7,7 +7,7 @@ reader: A developer or agent parsing BioMCP JSON
 sidebar:
   label: biomcp.author-page/6
 kind: reference
-verified: 2026-12-03
+verified: 2026-12-04
 ---
 
 BioMCP 1.0.0 prints one JSON object, the reply, for each command. [`biomcp search author`](/reference/commands/search-author/) and [`biomcp search`](/reference/commands/search/) reply with `schema` set to `biomcp.author-page/6`. Read this page when your code parses that reply: it shows the fields this schema defines. [Shared types](/reference/schemas/types/) defines the rest.
@@ -66,7 +66,7 @@ One paper and the author names asserted by its citation source.
 | --- | --- | --- |
 | `authors` | list of [Reply_Text](/reference/schemas/types/#reply_text) | Received author names in source order, bounded on long lists, without linking equal names. |
 | `authors_omitted` | integer or null | Names left out of `authors`; absent when every received name is shown. Optional. |
-| `paper` | [Reply_ArticleHeader](/reference/schemas/types/#reply_articleheader) | Citation identity and metadata. |
+| `paper` | [Reply_ArticleCitation](/reference/schemas/types/#reply_articlecitation) | Citation identity and metadata. |
 
 ### Reply_AuthorSearchSource
 
