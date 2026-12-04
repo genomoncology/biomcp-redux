@@ -55,6 +55,7 @@ pub fn supported_id(id: &str) -> bool {
     NumericDiseaseId::parse(id).is_some()
 }
 
+#[cfg(feature = "fetch")]
 /// The MONDO cross-reference field and its source spelling for DOID, OMIM and Orphanet IDs.
 pub(super) fn xref(id: &str) -> Option<(&'static str, String)> {
     match NumericDiseaseId::parse(id)? {

@@ -4,9 +4,10 @@ mod detail_raw;
 mod positions;
 pub use positions::{Extras, Positions};
 
-/// Turn a saved openFDA drug event reply (`/drug/event.json`) into its BioData reports, in page
-/// order, with no network; a no-match reply has none. BioMCP's report get maps each row the
-/// same way.
+/// Turn a saved openFDA drug event reply to an exact report get
+/// (`/drug/event.json?search=safetyreportid:"{id}"&limit=5`) into its BioData report, with no
+/// network; a no-match reply has none. The page must hold exactly the one report it reports, as
+/// BioMCP's report get requires, and BioMCP maps the row the same way.
 pub fn to_reports(reply: &[u8]) -> Result<Vec<biodata::FaersReport>, crate::ConvertError> {
     Ok(crate::openfda::rows::<detail_raw::Report>(reply)?
         .into_iter()

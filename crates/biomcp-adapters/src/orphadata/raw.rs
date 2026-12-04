@@ -2,11 +2,14 @@
 use biomcp_decode::BadReply;
 #[cfg(feature = "fetch")]
 use biomcp_fetch::{KeyKind, Keys, Row, encode_bundle_row};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
+#[cfg(feature = "fetch")]
+use serde::Serialize;
 
 /// Every admitted file states this licence in its own `Availability` element.
 const LICENCE: &str = "CC-BY-4.0";
 
+#[cfg(feature = "fetch")]
 #[derive(Deserialize)]
 struct Jdbor {
     #[serde(rename = "@date")]
@@ -37,6 +40,7 @@ struct Licence {
     #[serde(rename = "ShortIdentifier")]
     short: String,
 }
+#[cfg(feature = "fetch")]
 #[derive(Deserialize)]
 struct DisorderList {
     #[serde(rename = "Disorder")]
@@ -52,6 +56,7 @@ pub(super) struct Term {
     #[serde(rename = "Name")]
     name: Option<Label>,
 }
+#[cfg(feature = "fetch")]
 #[derive(Deserialize)]
 struct Disorder {
     #[serde(rename = "OrphaCode")]
@@ -67,21 +72,25 @@ struct Disorder {
     #[serde(rename = "TypeOfInheritanceList")]
     inheritance: Option<InheritanceList>,
 }
+#[cfg(feature = "fetch")]
 #[derive(Deserialize)]
 struct PrevalenceList {
     #[serde(rename = "Prevalence")]
     items: Option<Vec<Prevalence>>,
 }
+#[cfg(feature = "fetch")]
 #[derive(Deserialize)]
 struct OnsetList {
     #[serde(rename = "AverageAgeOfOnset")]
     items: Option<Vec<Term>>,
 }
+#[cfg(feature = "fetch")]
 #[derive(Deserialize)]
 struct InheritanceList {
     #[serde(rename = "TypeOfInheritance")]
     items: Option<Vec<Term>>,
 }
+#[cfg(feature = "fetch")]
 #[derive(Deserialize)]
 struct Prevalence {
     #[serde(rename = "@id")]
@@ -102,6 +111,7 @@ struct Prevalence {
     validation: Option<Term>,
 }
 
+#[cfg(feature = "fetch")]
 /// One disorder from one file, with the file's release date and version.
 #[derive(Debug, Serialize, Deserialize)]
 pub(super) struct Native {
@@ -114,6 +124,7 @@ pub(super) struct Native {
     pub(super) onset: Vec<String>,
     pub(super) inheritance: Vec<String>,
 }
+#[cfg(feature = "fetch")]
 /// One published estimate, with every value kept as written.
 #[derive(Debug, Serialize, Deserialize)]
 pub(super) struct NativePrevalence {
@@ -136,6 +147,7 @@ pub(super) fn term(value: Option<Term>) -> Option<String> {
     label(value.and_then(|v| v.name))
 }
 // An absent list element and an empty one both state no entries.
+#[cfg(feature = "fetch")]
 fn terms(values: Option<Vec<Term>>) -> Vec<String> {
     values
         .into_iter()
@@ -143,6 +155,7 @@ fn terms(values: Option<Vec<Term>>) -> Vec<String> {
         .filter_map(|v| term(Some(v)))
         .collect()
 }
+#[cfg(feature = "fetch")]
 impl Native {
     fn new(disorder: Disorder, date: &str, version: Option<&str>) -> Self {
         Self {

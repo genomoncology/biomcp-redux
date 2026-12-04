@@ -3,7 +3,6 @@ use crate::Reply;
 use std::borrow::Cow;
 
 pub use biomcp_decode::xml::MixedText;
-pub(crate) use biomcp_decode::xml::validate;
 
 #[derive(Clone, Copy)]
 pub(crate) enum Codec {

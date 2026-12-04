@@ -2,6 +2,7 @@
 //! source known to carry the encoding; elsewhere a backslash or `&` is plain text.
 use std::borrow::Cow;
 
+#[cfg(feature = "fetch")]
 /// Decode HTML character references in one pass, so `&amp;lt;` reads `&lt;`.
 ///
 /// `&nbsp;` becomes an ordinary space with the same meaning. An unknown or invalid
@@ -29,6 +30,7 @@ pub(crate) fn decode_entities(text: &str) -> Cow<'_, str> {
     Cow::Owned(out)
 }
 
+#[cfg(feature = "fetch")]
 fn entity(name: &str) -> Option<char> {
     match name {
         "nbsp" => Some(' '),
@@ -41,6 +43,7 @@ fn entity(name: &str) -> Option<char> {
     }
 }
 
+#[cfg(feature = "fetch")]
 /// A numeric reference; an unparsable one returns None, so its text stays as written.
 fn numeric(name: &str) -> Option<char> {
     let (digits, radix) = match name.strip_prefix("#x").or_else(|| name.strip_prefix("#X")) {

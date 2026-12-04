@@ -1,4 +1,5 @@
 //! Explicit keyed NCI Clinical Trials Search access, without vocabulary translation.
+#[cfg(feature = "fetch")]
 mod eligibility;
 mod sites;
 mod trial_biomarker;
@@ -20,13 +21,17 @@ pub struct Trial {
     pub refusals: crate::Refusal,
     /// Shared protocol and the registry's original values.
     pub protocol: TrialProtocol,
+    #[cfg(feature = "fetch")]
     nct_id: Option<NctId>,
     brief_summary: Option<Box<str>>,
     diseases: Vec<NciDisease>,
     biomarkers: Option<crate::raw::Field<Vec<crate::raw::Field<trial_biomarker::Biomarker>>>>,
     sites: Option<crate::raw::Field<Vec<crate::raw::Field<sites::Site>>>>,
+    #[cfg(feature = "fetch")]
     eligibility: Option<biomcp_types::NciEligibility>,
+    #[cfg(feature = "fetch")]
     arms: Box<[biomcp_types::NciArmRecord]>,
+    #[cfg(feature = "fetch")]
     outcome_measures: Box<[biomcp_types::NciOutcome]>,
     problems: Vec<biomcp_types::Problem>,
 }
@@ -106,6 +111,7 @@ impl Trial {
             ),
         }
     }
+    #[cfg(feature = "fetch")]
     fn detail(self, nct_id: NctId) -> Detail {
         let card = self.card(true);
         Detail {

@@ -101,7 +101,7 @@ lint:
 check-no-default-features:
 	cargo check --keep-going --locked -p biodata -p biomcp-types --no-default-features
 	# The source conversions build and run without the fetch crate (1401).
-	cargo check --locked -p biodata-convert-example --all-targets
+	cargo clippy --locked -p biodata-convert-example --all-targets -- -D warnings
 	! cargo tree --locked -p biodata-convert-example -e normal,build --prefix none | grep -q '^biomcp-fetch '
 
 lint-workspace:

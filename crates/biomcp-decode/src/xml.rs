@@ -12,6 +12,15 @@ pub fn decode<T: serde::de::DeserializeOwned>(xml: &str) -> Result<T, BadReply> 
     T::deserialize(&mut de).map_err(|_| BadReply)
 }
 
+/// Admit a whole XML reply body: UTF-8 text, a leading byte-order mark dropped, and one
+/// checked document. Live reads and saved-reply conversions share this step.
+pub fn document(body: &[u8]) -> Option<&str> {
+    let text = std::str::from_utf8(body).ok()?;
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    validate(text)?;
+    Some(text)
+}
+
 /// Check that text is one well-formed, bounded UTF-8 XML document whose references never
 /// resolve a DTD entity.
 pub fn validate(text: &str) -> Option<()> {

@@ -11,6 +11,7 @@ impl From<raw::Trial> for Trial {
             list: Vec::new(),
         };
         let mut refusals = crate::Refusal::None;
+        #[cfg(feature = "fetch")]
         let eligibility = p
             .field("eligibility", row.eligibility.take())
             .map(|v| v.map(&mut p, &mut refusals));
@@ -20,6 +21,7 @@ impl From<raw::Trial> for Trial {
             .into_iter()
             .map(|v| disease(v, &mut p))
             .collect();
+        #[cfg(feature = "fetch")]
         let outcomes = p
             .records(
                 "outcome_measures",
@@ -42,11 +44,15 @@ impl From<raw::Trial> for Trial {
         Self {
             refusals,
             protocol,
+            #[cfg(feature = "fetch")]
             nct_id: row.nct_id,
             brief_summary,
             diseases,
+            #[cfg(feature = "fetch")]
             eligibility,
+            #[cfg(feature = "fetch")]
             arms,
+            #[cfg(feature = "fetch")]
             outcome_measures: outcomes,
             biomarkers: row.biomarkers,
             sites: row.sites,
@@ -80,6 +86,7 @@ fn intervention(row: raw::Intervention, p: &mut Problems) -> biomcp_types::NciIn
         synonyms: p.fields("arms.interventions.synonyms", row.synonyms),
     }
 }
+#[cfg(feature = "fetch")]
 fn outcome(row: raw::Outcome, p: &mut Problems) -> biomcp_types::NciOutcome {
     biomcp_types::NciOutcome {
         name: p.field("outcome_measures.name", row.name),

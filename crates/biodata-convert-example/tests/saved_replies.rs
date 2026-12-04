@@ -162,3 +162,31 @@ fn a_reply_from_another_source_is_an_error_not_a_record() {
         "an empty object names no disease"
     );
 }
+
+#[test]
+fn an_openfda_page_short_of_its_reported_window_is_an_error() {
+    let short = |path: &str, total: u64, limit: u64| {
+        let mut page: Value = serde_json::from_slice(&reply(path).unwrap()).unwrap();
+        page["meta"]["results"]["total"] = json!(total);
+        page["meta"]["results"]["limit"] = json!(limit);
+        serde_json::to_vec(&page).unwrap()
+    };
+    let faers = short(
+        "adverse-event/faers-code-words/faers/30b19aed3f51c9829206f1f59fbaf4b2911ee722bb76b728a6f8e82107577339.json",
+        2,
+        5,
+    );
+    assert!(
+        faers::to_reports(&faers).is_err(),
+        "one FAERS row of two reported"
+    );
+    let maude = short(
+        "adverse-event/adapter-values/maude/maude/e319837454cf0af469c2eb3fb559e4e98e60ed6a9b2b5736910294030d025ade.json",
+        2,
+        2,
+    );
+    assert!(
+        maude::to_reports(&maude).is_err(),
+        "one MAUDE row of two reported"
+    );
+}

@@ -31,6 +31,7 @@ pub mod orphadata;
 pub mod registry;
 mod source_date;
 mod source_text;
+#[cfg(feature = "fetch")]
 mod text_parts;
 mod xml_element;
 

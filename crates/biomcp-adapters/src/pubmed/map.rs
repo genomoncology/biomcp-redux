@@ -1,3 +1,31 @@
+use biodata::PublicationType as P;
+pub(crate) fn publication_type(s: &str) -> Option<P> {
+    Some(match s {
+        "Randomized Controlled Trial" => P::RandomizedControlledTrial,
+        "Clinical Trial" => P::ClinicalTrial,
+        "Clinical Trial, Phase I" => P::ClinicalTrialPhase1,
+        "Clinical Trial, Phase II" => P::ClinicalTrialPhase2,
+        "Clinical Trial, Phase III" => P::ClinicalTrialPhase3,
+        "Clinical Trial, Phase IV" => P::ClinicalTrialPhase4,
+        "Meta-Analysis" => P::MetaAnalysis,
+        "Systematic Review" => P::SystematicReview,
+        "Review" => P::Review,
+        "Practice Guideline" => P::PracticeGuideline,
+        "Guideline" => P::Guideline,
+        "Case Reports" => P::CaseReport,
+        "Observational Study" => P::ObservationalStudy,
+        "Multicenter Study" => P::MulticenterStudy,
+        "Letter" => P::Letter,
+        "Comment" => P::Comment,
+        "Editorial" => P::Editorial,
+        "Preprint" => P::Preprint,
+        "Retracted Publication" => P::RetractedPublication,
+        "Retraction of Publication" => P::RetractionNotice,
+        "Published Erratum" => P::Erratum,
+        _ => return None,
+    })
+}
+fetch! {
 use super::date::date;
 use super::raw::{Summary, SummaryRow, SummaryValue};
 use crate::mapped::record as record_text;
@@ -5,7 +33,7 @@ use crate::mapped::{Problems, field_text, push_problem};
 use crate::{Mapped, raw::Field};
 use biodata::{PartialDate, Pmid};
 
-use biodata::{ArticleCitation as ArticleHeader, PublicationType as P};
+use biodata::ArticleCitation as ArticleHeader;
 use biomcp_types::{Problem, Source};
 /// Preserve selected identities when a summary is absent, invalid or mismatched.
 pub(super) fn summaries(reply: Summary, ids: &[Box<str>]) -> Mapped<Vec<ArticleHeader>> {
@@ -202,32 +230,6 @@ fn publication_types(value: Option<Field<Vec<Field<String>>>>, context: &mut Pro
         .filter_map(|s| publication_type(s.as_str()))
         .collect()
 }
-pub(crate) fn publication_type(s: &str) -> Option<P> {
-    Some(match s {
-        "Randomized Controlled Trial" => P::RandomizedControlledTrial,
-        "Clinical Trial" => P::ClinicalTrial,
-        "Clinical Trial, Phase I" => P::ClinicalTrialPhase1,
-        "Clinical Trial, Phase II" => P::ClinicalTrialPhase2,
-        "Clinical Trial, Phase III" => P::ClinicalTrialPhase3,
-        "Clinical Trial, Phase IV" => P::ClinicalTrialPhase4,
-        "Meta-Analysis" => P::MetaAnalysis,
-        "Systematic Review" => P::SystematicReview,
-        "Review" => P::Review,
-        "Practice Guideline" => P::PracticeGuideline,
-        "Guideline" => P::Guideline,
-        "Case Reports" => P::CaseReport,
-        "Observational Study" => P::ObservationalStudy,
-        "Multicenter Study" => P::MulticenterStudy,
-        "Letter" => P::Letter,
-        "Comment" => P::Comment,
-        "Editorial" => P::Editorial,
-        "Preprint" => P::Preprint,
-        "Retracted Publication" => P::RetractedPublication,
-        "Retraction of Publication" => P::RetractionNotice,
-        "Published Erratum" => P::Erratum,
-        _ => return None,
-    })
-}
 
 fn optional_date(
     value: Option<Field<String>>,
@@ -236,4 +238,5 @@ fn optional_date(
 ) -> Option<PartialDate> {
     let value = problems.required(field, value?.value())?;
     problems.optional(field, Some(date(&value)))
+}
 }

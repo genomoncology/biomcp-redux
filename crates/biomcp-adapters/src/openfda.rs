@@ -1,4 +1,5 @@
 //! Checked openFDA page envelopes with source-specific record admission.
+#[cfg(feature = "fetch")]
 use biodata::PartialDate;
 use biomcp_decode::BadReply;
 use serde::{Deserialize, de::DeserializeOwned};
@@ -11,20 +12,24 @@ pub(crate) enum Envelope<T, M = Meta> {
 /// Page metadata of a search reply, which reports its native window and total.
 #[derive(Debug, Deserialize)]
 pub(crate) struct Meta {
+    #[cfg(feature = "fetch")]
     pub(crate) last_updated: Option<PartialDate>,
     pub(crate) results: Counts,
 }
 /// Page metadata of a `count=` reply, which reports no window or total.
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(crate) struct CountMeta {
     pub(crate) last_updated: Option<PartialDate>,
 }
 /// What every openFDA page's metadata says about the publisher date and the admitted rows.
 pub(crate) trait PageMeta: DeserializeOwned {
+    #[cfg(feature = "fetch")]
     fn last_updated(&self) -> Option<PartialDate>;
     fn admits(&self, len: usize) -> bool;
 }
 impl PageMeta for Meta {
+    #[cfg(feature = "fetch")]
     fn last_updated(&self) -> Option<PartialDate> {
         self.last_updated
     }
@@ -38,6 +43,7 @@ impl PageMeta for Meta {
                     .min(self.results.limit.into())
     }
 }
+#[cfg(feature = "fetch")]
 impl PageMeta for CountMeta {
     fn last_updated(&self) -> Option<PartialDate> {
         self.last_updated
@@ -73,16 +79,28 @@ pub(crate) trait Item<M: PageMeta = Meta>: DeserializeOwned {
         meta.admits(len)
     }
 }
-/// Rows of a saved openFDA page, each admitted by its own check; a no-match reply has none.
-pub(crate) fn rows<T: Item>(reply: &[u8]) -> Result<Vec<T>, crate::ConvertError> {
-    match crate::convert::json::<Envelope<T>>(reply)? {
-        Envelope::Page { results, .. } => {
-            results.iter().try_for_each(Item::check)?;
-            Ok(results)
+impl<T: Item<M>, M: PageMeta> Envelope<T, M> {
+    /// The one owner of openFDA page and absence checks: a page holds exactly the rows its
+    /// reported window promises and each row passes its own check; an absence is the native
+    /// no-match reply.
+    pub(crate) fn admitted(&self) -> Result<(), BadReply> {
+        match self {
+            Self::Page { meta, results } if <T as Item<M>>::counts(meta, results.len()) => {
+                results.iter().try_for_each(<T as Item<M>>::check)
+            }
+            Self::Absent { error } if error.valid() => Ok(()),
+            _ => Err(BadReply),
         }
-        Envelope::Absent { error } if error.valid() => Ok(Vec::new()),
-        Envelope::Absent { .. } => Err(crate::ConvertError::Decode),
     }
+}
+/// Rows of a saved openFDA page under the same checks as a live read; a no-match reply has none.
+pub(crate) fn rows<T: Item>(reply: &[u8]) -> Result<Vec<T>, crate::ConvertError> {
+    let envelope = crate::convert::json::<Envelope<T>>(reply)?;
+    envelope.admitted()?;
+    Ok(match envelope {
+        Envelope::Page { results, .. } => results,
+        Envelope::Absent { .. } => Vec::new(),
+    })
 }
 fetch! {
 use biodata::DrugId;
@@ -166,13 +184,7 @@ impl<T: Item<M>, M: PageMeta> Reply for Envelope<T, M> {
         }
     }
     fn check(&self) -> Result<(), BadReply> {
-        match self {
-            Self::Page { meta, results } if <T as Item<M>>::counts(meta, results.len()) => {
-                results.iter().try_for_each(<T as Item<M>>::check)
-            }
-            Self::Absent { error } if error.valid() => Ok(()),
-            _ => Err(BadReply),
-        }
+        self.admitted()
     }
     fn check_status(&self, status: u16) -> Result<(), BadReply> {
         if matches!(

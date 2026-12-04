@@ -39,10 +39,12 @@ impl<T> Field<T> {
     }
 }
 
+#[cfg(feature = "fetch")]
 /// Numeric upstream PMID checked once before entering shared response identities.
 #[derive(Debug, Deserialize)]
 #[serde(try_from = "u32")]
 pub(crate) struct NumericPmid(pub biodata::Pmid);
+#[cfg(feature = "fetch")]
 impl TryFrom<u32> for NumericPmid {
     type Error = biodata::Error;
     fn try_from(value: u32) -> Result<Self, Self::Error> {

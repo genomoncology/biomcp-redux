@@ -5,8 +5,8 @@ mod raw;
 pub use positions::{Positions, Report};
 
 /// Turn a saved openFDA device event reply (`/device/event.json`) into its BioData reports, in
-/// page order, with no network; a no-match reply has none. BioMCP's report get maps each row
-/// the same way.
+/// page order, with no network; a no-match reply has none. The page must hold every row its
+/// reported window promises, as BioMCP requires, and BioMCP maps each row the same way.
 pub fn to_reports(reply: &[u8]) -> Result<Vec<biodata::MaudeReport>, crate::ConvertError> {
     Ok(crate::openfda::rows::<raw::Report>(reply)?
         .into_iter()

@@ -8,13 +8,14 @@ mod indexing;
 mod map;
 pub use efetch::FetchedArticle;
 pub(crate) use map::publication_type;
+#[cfg(feature = "fetch")]
 mod raw;
 /// Turn a saved PubMed EFetch reply (`efetch.fcgi?db=pubmed&retmode=xml`) into its BioData
 /// articles and book chapters, in reply order, with no network. BioMCP's article get decodes the
 /// same set the same way.
 pub fn to_articles(reply: &[u8]) -> Result<Vec<biodata::Article>, crate::ConvertError> {
-    Ok(efetch::records(crate::convert::xml(reply)?)?
-        .articles
+    let (articles, _unbound_book) = efetch::records(crate::convert::xml(reply)?)?;
+    Ok(articles
         .into_iter()
         .map(|fetched| fetched.article.record)
         .collect())

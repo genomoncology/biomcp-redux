@@ -38,8 +38,5 @@ pub(crate) fn json<T: serde::de::DeserializeOwned>(reply: &[u8]) -> Result<T, Co
 
 /// Admit an XML reply body under the same checks as a live XML read.
 pub(crate) fn xml(reply: &[u8]) -> Result<&str, ConvertError> {
-    let text = std::str::from_utf8(reply).map_err(|_| ConvertError::Decode)?;
-    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
-    biomcp_decode::xml::validate(text).ok_or(ConvertError::Decode)?;
-    Ok(text)
+    biomcp_decode::xml::document(reply).ok_or(ConvertError::Decode)
 }

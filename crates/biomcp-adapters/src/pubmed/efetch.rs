@@ -86,9 +86,10 @@ pub fn fetch_articles(
     })
 }
 }
+#[cfg(feature = "fetch")]
 #[derive(Deserialize)]
-pub(super) struct Records {
-    pub(super) articles: Vec<FetchedArticle>,
+struct Records {
+    articles: Vec<FetchedArticle>,
     unbound_book: bool,
 }
 #[cfg(feature = "fetch")]
@@ -100,12 +101,16 @@ impl Reply for Records {
 #[cfg(feature = "fetch")]
 impl XmlReply for Records {
     fn decode_xml(xml: &str) -> Result<Self, BadReply> {
-        records(xml)
+        let (articles, unbound_book) = records(xml)?;
+        Ok(Self {
+            articles,
+            unbound_book,
+        })
     }
 }
-/// Every journal article and bound book chapter in one EFetch set; the public conversion and the
-/// article get share it.
-pub(super) fn records(xml: &str) -> Result<Records, BadReply> {
+/// Every journal article and bound book chapter in one EFetch set, and whether a book citation
+/// could not be bound; the public conversion and the article get share it.
+pub(super) fn records(xml: &str) -> Result<(Vec<FetchedArticle>, bool), BadReply> {
     let root = Element::root(xml, "PubmedArticleSet")?;
     if root.child("ERROR")?.is_some() {
         return Err(BadReply);
@@ -122,10 +127,7 @@ pub(super) fn records(xml: &str) -> Result<Records, BadReply> {
             _ => (),
         }
     }
-    Ok(Records {
-        articles,
-        unbound_book,
-    })
+    Ok((articles, unbound_book))
 }
 fn article(root: Element<'_>) -> Result<FetchedArticle, BadReply> {
     let citation = root.child("MedlineCitation")?.ok_or(BadReply)?;
