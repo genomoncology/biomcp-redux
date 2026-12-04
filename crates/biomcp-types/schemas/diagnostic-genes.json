@@ -298,7 +298,7 @@
       ]
     },
     "Reply_GtrGeneReference": {
-      "description": "Independently retained native gene target fields; mapping requires at least one usable key.",
+      "description": "Gene identifier and symbol from a GTR test row. At least one usable value is required.",
       "properties": {
         "label": {
           "anyOf": [
@@ -320,7 +320,7 @@
               "type": "null"
             }
           ],
-          "description": "Native GeneID from a gene relation, never a condition's SNOMED field."
+          "description": "Gene identifier from NCBI GTR's `GeneID` in a gene relation."
         }
       },
       "type": "object"
@@ -331,7 +331,7 @@
       "type": "string"
     },
     "Reply_GtrTestType": {
-      "description": "Native GTR relation test category, not an offering or authorization judgment.",
+      "description": "GTR's category for the test named in a relation row, such as clinical or research.",
       "enum": [
         "Clinical",
         "Research",

@@ -227,42 +227,42 @@
       "type": "string"
     },
     "Reply_PgxDiplotypeResult": {
-      "description": "Source-native PgxDiplotypeResult fields; no clinical interpretation.\n```compile_fail\nfn interpret(value: biodata::PgxDiplotypeResult) -> biodata::Statement { value }\n```",
+      "description": "CPIC lookup result describing a diplotype, its allele functions and the resulting gene-level activity or phenotype.\n```compile_fail\nfn interpret(value: biodata::PgxDiplotypeResult) -> biodata::Statement { value }\n```",
       "properties": {
         "activityvalue1": {
-          "description": "Native `activityvalue1`; literal source value.",
+          "description": "Activity value for the first allele as text.",
           "type": [
             "string",
             "null"
           ]
         },
         "activityvalue2": {
-          "description": "Native `activityvalue2`; literal source value.",
+          "description": "Activity value for the second allele as text.",
           "type": [
             "string",
             "null"
           ]
         },
         "consultationtext": {
-          "description": "Native `consultationtext`; literal source value.",
+          "description": "Consultation text supplied by CPIC.",
           "type": [
             "string",
             "null"
           ]
         },
         "description": {
-          "description": "Native `description`; literal source value.",
+          "description": "Description of the diplotype result.",
           "type": [
             "string",
             "null"
           ]
         },
         "diplotype": {
-          "description": "Native `diplotype`; literal source value.",
+          "description": "Pair of alleles used for the CPIC lookup.",
           "type": "string"
         },
         "diplotypekey": {
-          "description": "Native `diplotypekey`; literal source value.",
+          "description": "Allele counts grouped by gene and allele label.",
           "patternProperties": {
             "^[A-Za-z][A-Za-z0-9._/@-]{0,254}$": {
               "additionalProperties": {
@@ -279,28 +279,28 @@
           ]
         },
         "ehrpriority": {
-          "description": "Native `ehrpriority`; literal source value.",
+          "description": "Electronic health record priority text.",
           "type": [
             "string",
             "null"
           ]
         },
         "function1": {
-          "description": "Native `function1`; literal source value.",
+          "description": "Function label for the first allele.",
           "type": [
             "string",
             "null"
           ]
         },
         "function2": {
-          "description": "Native `function2`; literal source value.",
+          "description": "Function label for the second allele.",
           "type": [
             "string",
             "null"
           ]
         },
         "generesult": {
-          "description": "Native `generesult`; literal source value.",
+          "description": "Gene-level result associated with the diplotype, such as a metabolizer phenotype.",
           "type": [
             "string",
             "null"
@@ -308,10 +308,10 @@
         },
         "genesymbol": {
           "$ref": "#/$defs/Reply_GeneSymbol",
-          "description": "Native `genesymbol`; literal source value."
+          "description": "Gene symbol supplied by CPIC."
         },
         "lookupkey": {
-          "description": "Native `lookupkey`; literal source value.",
+          "description": "Gene result CPIC uses to look up recommendations for this diplotype, keyed by gene: a phenotype such as Poor Metabolizer, an activity score, or an allele status.",
           "patternProperties": {
             "^[A-Za-z][A-Za-z0-9._/@-]{0,254}$": {
               "type": "string"
@@ -323,7 +323,7 @@
           ]
         },
         "totalactivityscore": {
-          "description": "Native `totalactivityscore`; literal source value.",
+          "description": "Combined activity score for the two alleles, stored as text.",
           "type": [
             "string",
             "null"

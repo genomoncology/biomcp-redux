@@ -12,7 +12,7 @@
               "type": "null"
             }
           ],
-          "description": "Source approval date."
+          "description": "Date the publisher approved the record, with its supplied calendar precision."
         },
         "evaluated": {
           "anyOf": [
@@ -23,7 +23,7 @@
               "type": "null"
             }
           ],
-          "description": "Source evaluation date."
+          "description": "Date the claim was evaluated by the source, with its supplied calendar precision."
         },
         "published": {
           "anyOf": [
@@ -34,7 +34,7 @@
               "type": "null"
             }
           ],
-          "description": "Source publication date."
+          "description": "Date the record was made public, with its supplied calendar precision."
         },
         "record": {
           "anyOf": [
@@ -45,7 +45,7 @@
               "type": "null"
             }
           ],
-          "description": "Native assertion record."
+          "description": "Identifier of the record in which the publisher made the assertion."
         },
         "release": {
           "anyOf": [
@@ -56,7 +56,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset release."
+          "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
           "$ref": "#/$defs/Reply_Text",
@@ -82,7 +82,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record link.",
+          "description": "URL for the published record that supports this attribution.",
           "format": "uri"
         },
         "version": {
@@ -94,7 +94,7 @@
               "type": "null"
             }
           ],
-          "description": "Record version."
+          "description": "Version identifier assigned to the particular source record."
         }
       },
       "required": [
@@ -424,7 +424,7 @@
       ]
     },
     "Reply_DiseaseStatistic": {
-      "description": "One native statistics row with requested and returned dimensions.",
+      "description": "A published statistic with requested and returned dimensions kept separately.",
       "properties": {
         "attribution": {
           "$ref": "#/$defs/Reply_Attribution",
@@ -432,7 +432,7 @@
         },
         "measure": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native measure name."
+          "description": "Name of the quantity measured in the statistics row."
         },
         "modeled": {
           "anyOf": [
@@ -465,7 +465,7 @@
         },
         "requested_site": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Explicit selected native site ID."
+          "description": "Identifier of the disease site selected in the request."
         },
         "returned_selectors": {
           "description": "Settings actually returned, never filled from request.",
@@ -475,7 +475,7 @@
           "type": "array"
         },
         "year": {
-          "description": "Native annual row year.",
+          "description": "Calendar year associated with the annual result.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -1260,7 +1260,7 @@
       "description": "Source estimate and uncertainty without computed quantities.",
       "properties": {
         "count": {
-          "description": "Native count; no inferred denominator.",
+          "description": "Number reported in the row's count column. Its denominator is not derived here.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -1277,7 +1277,7 @@
               "type": "null"
             }
           ],
-          "description": "Native lower confidence bound."
+          "description": "Lower limit of the reported confidence interval, with its published unit."
         },
         "standard_error": {
           "anyOf": [
@@ -1288,7 +1288,7 @@
               "type": "null"
             }
           ],
-          "description": "Native standard error."
+          "description": "Standard error of the estimate, with its published unit."
         },
         "upper_ci": {
           "anyOf": [
@@ -1299,7 +1299,7 @@
               "type": "null"
             }
           ],
-          "description": "Native upper confidence bound."
+          "description": "Upper limit of the reported confidence interval, with its published unit."
         },
         "value": {
           "anyOf": [
@@ -1310,13 +1310,13 @@
               "type": "null"
             }
           ],
-          "description": "Native estimate."
+          "description": "Numerical estimate with the unit supplied by the publisher."
         }
       },
       "type": "object"
     },
     "Reply_StatisticSelector": {
-      "description": "One source-native selector without a local interpretation.",
+      "description": "Source dimensions and filters used to select statistics.",
       "properties": {
         "code": {
           "$ref": "#/$defs/Reply_Text",
@@ -1331,11 +1331,11 @@
               "type": "null"
             }
           ],
-          "description": "Publisher label when supplied."
+          "description": "Display wording for the selected dimension value."
         },
         "name": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source field name."
+          "description": "Dimension used to filter the statistics request, such as sex or age."
         }
       },
       "required": [

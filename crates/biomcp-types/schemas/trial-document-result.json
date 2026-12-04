@@ -1119,14 +1119,14 @@
           ]
         },
         "kind": {
-          "description": "Native document type abbreviation.",
+          "description": "Abbreviation for the kind of document attached to the study.",
           "type": [
             "string",
             "null"
           ]
         },
         "label": {
-          "description": "Source label.",
+          "description": "Document title displayed by the trial registry, when supplied.",
           "type": [
             "string",
             "null"

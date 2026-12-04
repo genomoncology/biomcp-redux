@@ -488,7 +488,7 @@
         " Previous symbol.",
         " HGNC alias.",
         " NCBI-only alias.",
-        " HGNC identifier.",
+        " Stable identifier assigned by HGNC in HGNC:number form.",
         " NCBI Gene identifier.",
         " Ensembl gene identifier.",
         " Cytogenetic band."

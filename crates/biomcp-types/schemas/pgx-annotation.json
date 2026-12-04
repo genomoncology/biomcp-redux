@@ -103,16 +103,16 @@
       "type": "string"
     },
     "Reply_Identifier_int64": {
-      "description": "An authority and its unchanged native identifier; unknown means the authority was not stated.",
+      "description": "Identifier paired with its issuing authority. The unknown namespace means no authority was stated.",
       "properties": {
         "id": {
-          "description": "Native identifier value, with its original scalar type and precision.",
+          "description": "Identifier as supplied, preserving its scalar type and precision.",
           "format": "int64",
           "type": "integer"
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+          "description": "Issuing authority as written. The literal unknown represents an unstated authority."
         }
       },
       "required": [
@@ -215,10 +215,10 @@
       "type": "string"
     },
     "Reply_PgxAllelePhenotype": {
-      "description": "Source-native PgxAllelePhenotype fields; no clinical interpretation.",
+      "description": "An allele and phenotype entry within a ClinPGx clinical annotation.",
       "properties": {
         "allele": {
-          "description": "Native `allele`; literal source value.",
+          "description": "Name of the allele in this annotation entry.",
           "type": [
             "string",
             "null"
@@ -226,17 +226,17 @@
         },
         "id": {
           "$ref": "#/$defs/Reply_Identifier_int64",
-          "description": "Native `id`; literal source value."
+          "description": "Published record identifier."
         },
         "limitedEvidence": {
-          "description": "Native `limitedEvidence`; literal source value.",
+          "description": "Flag indicating that the evidence is limited from ClinPGx's `limitedEvidence`.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "phenotype": {
-          "description": "Native `phenotype`; literal source value.",
+          "description": "Trait or outcome linked to the named allele.",
           "type": [
             "string",
             "null"
@@ -267,28 +267,28 @@
       "type": "object"
     },
     "Reply_PgxAnnotationDetail": {
-      "description": "Source-native PgxAnnotationDetail fields; no clinical interpretation.",
+      "description": "The full ClinPGx clinical annotation, including its evidence rating, related records and edit history.",
       "properties": {
         "accessionId": {
           "$ref": "#/$defs/Reply_ClinPgxAccession",
-          "description": "Native `accessionId`; literal source value."
+          "description": "ClinPGx accession for the annotation from ClinPGx's `accessionId`."
         },
         "allelePhenotypes": {
-          "description": "Native `allelePhenotypes`; literal source value.",
+          "description": "Entries pairing alleles with their associated traits or outcomes from ClinPGx's `allelePhenotypes`.",
           "items": {
             "$ref": "#/$defs/Reply_PgxAllelePhenotype"
           },
           "type": "array"
         },
         "conflictingVariantAnnotationIds": {
-          "description": "Native `conflictingVariantAnnotationIds`; literal source value.",
+          "description": "Numeric IDs of variant annotations marked as conflicting from ClinPGx's `conflictingVariantAnnotationIds`.",
           "items": {
             "$ref": "#/$defs/Reply_Identifier_int64"
           },
           "type": "array"
         },
         "history": {
-          "description": "Native `history`; literal source value.",
+          "description": "Dated changes recorded for the annotation.",
           "items": {
             "$ref": "#/$defs/Reply_PgxAnnotationHistory"
           },
@@ -296,7 +296,7 @@
         },
         "id": {
           "$ref": "#/$defs/Reply_Identifier_int64",
-          "description": "Native `id`; literal source value."
+          "description": "Published record identifier."
         },
         "levelOfEvidence": {
           "anyOf": [
@@ -307,7 +307,7 @@
               "type": "null"
             }
           ],
-          "description": "Native `levelOfEvidence`; literal source value."
+          "description": "Evidence rating assigned to the clinical annotation from ClinPGx's `levelOfEvidence`."
         },
         "location": {
           "anyOf": [
@@ -318,80 +318,80 @@
               "type": "null"
             }
           ],
-          "description": "Native `location`; literal source value."
+          "description": "The locus and related sequence records covered by the annotation."
         },
         "name": {
-          "description": "Native `name`; literal source value.",
+          "description": "Title of the full ClinPGx clinical annotation.",
           "type": [
             "string",
             "null"
           ]
         },
         "objCls": {
-          "description": "Native `objCls`; literal source value.",
+          "description": "Source object class label from ClinPGx's `objCls`.",
           "type": [
             "string",
             "null"
           ]
         },
         "overrideLevel": {
-          "description": "Native `overrideLevel`; literal source value.",
+          "description": "Flag indicating an override of the evidence level from ClinPGx's `overrideLevel`.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "overrideLevelDescription": {
-          "description": "Native `overrideLevelDescription` when supplied.",
+          "description": "Text describing the evidence level override from ClinPGx's `overrideLevelDescription`.",
           "type": [
             "string",
             "null"
           ]
         },
         "pediatric": {
-          "description": "Native `pediatric`; literal source value.",
+          "description": "True when ClinPGx tags the annotation as pediatric. ClinPGx's Pediatric view highlights annotations based on pediatric studies or that may be relevant to children.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "relatedAlleles": {
-          "description": "Native `relatedAlleles`; literal source value.",
+          "description": "References to related alleles from ClinPGx's `relatedAlleles`.",
           "items": {
             "$ref": "#/$defs/Reply_PgxObjectReference"
           },
           "type": "array"
         },
         "relatedChemicals": {
-          "description": "Native `relatedChemicals`; literal source value.",
+          "description": "References to related chemicals from ClinPGx's `relatedChemicals`.",
           "items": {
             "$ref": "#/$defs/Reply_PgxObjectReference"
           },
           "type": "array"
         },
         "relatedChemicalsLogic": {
-          "description": "Native `relatedChemicalsLogic`; literal source value.",
+          "description": "Text describing how the related chemicals are grouped from ClinPGx's `relatedChemicalsLogic`.",
           "type": [
             "string",
             "null"
           ]
         },
         "relatedDiseases": {
-          "description": "Native `relatedDiseases`; literal source value.",
+          "description": "References to related diseases from ClinPGx's `relatedDiseases`.",
           "items": {
             "$ref": "#/$defs/Reply_PgxObjectReference"
           },
           "type": "array"
         },
         "relatedGuidelines": {
-          "description": "Native `relatedGuidelines`; literal source value.",
+          "description": "References to related guidelines from ClinPGx's `relatedGuidelines`.",
           "items": {
             "$ref": "#/$defs/Reply_PgxObjectReference"
           },
           "type": "array"
         },
         "relatedLabels": {
-          "description": "Native `relatedLabels`; literal source value.",
+          "description": "References to related drug labels from ClinPGx's `relatedLabels`.",
           "items": {
             "$ref": "#/$defs/Reply_PgxObjectReference"
           },
@@ -406,17 +406,17 @@
               "type": "null"
             }
           ],
-          "description": "Native `score`; literal source value."
+          "description": "Numeric score that ClinPGx assigns to the annotation's evidence."
         },
         "scoreDetails": {
-          "description": "Native `scoreDetails`; literal source value.",
+          "description": "Text describing the score from ClinPGx's `scoreDetails`.",
           "type": [
             "string",
             "null"
           ]
         },
         "types": {
-          "description": "Native `types`; literal source value.",
+          "description": "Categories of clinical claims covered by the annotation.",
           "items": {
             "type": "string"
           },
@@ -448,17 +448,17 @@
       "type": "object"
     },
     "Reply_PgxAnnotationHistory": {
-      "description": "Source-native PgxAnnotationHistory fields; no clinical interpretation.",
+      "description": "One change recorded in the history of a ClinPGx annotation.",
       "properties": {
         "date": {
-          "description": "Native `date`; literal source value.",
+          "description": "Date of the history entry as text.",
           "type": [
             "string",
             "null"
           ]
         },
         "description": {
-          "description": "Native `description` when supplied.",
+          "description": "Text describing the history entry.",
           "type": [
             "string",
             "null"
@@ -466,17 +466,17 @@
         },
         "id": {
           "$ref": "#/$defs/Reply_Identifier_int64",
-          "description": "Native `id`; literal source value."
+          "description": "Published record identifier."
         },
         "type": {
-          "description": "Native `type`; literal source value.",
+          "description": "Source category as text from ClinPGx's `type`.",
           "type": [
             "string",
             "null"
           ]
         },
         "version": {
-          "description": "Native `version`; literal source value.",
+          "description": "Integer revision number attached to this history entry.",
           "format": "int64",
           "type": [
             "integer",
@@ -508,10 +508,10 @@
       "type": "object"
     },
     "Reply_PgxCrossReference": {
-      "description": "Source-native PgxCrossReference fields; no clinical interpretation.",
+      "description": "Reference to a record in an external resource, with the resource name and target identifier when supplied.",
       "properties": {
         "_url": {
-          "description": "Native `_url`; literal source value.",
+          "description": "Web address supplied for the external cross-reference.",
           "format": "uri",
           "type": [
             "string",
@@ -520,24 +520,24 @@
         },
         "id": {
           "$ref": "#/$defs/Reply_Identifier_int64",
-          "description": "Native `id`; literal source value."
+          "description": "Published record identifier."
         },
         "name": {
-          "description": "Native `name` when supplied.",
+          "description": "Label supplied for the external record.",
           "type": [
             "string",
             "null"
           ]
         },
         "resource": {
-          "description": "Native `resource`; literal source value.",
+          "description": "Name of the registry or database that owns the linked record.",
           "type": [
             "string",
             "null"
           ]
         },
         "resourceId": {
-          "description": "Native `resourceId`; literal source value.",
+          "description": "Identifier within the named resource from ClinPGx's `resourceId`.",
           "type": [
             "string",
             "null"
@@ -550,11 +550,11 @@
       "type": "object"
     },
     "Reply_PgxDiplotypeReference": {
-      "description": "Native location diplotype reference; its numeric ID is not a ClinPGx accession.",
+      "description": "Numeric identifier for a diplotype attached to a ClinPGx location.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Identifier_int64",
-          "description": "Native `id`; no expression, phase or phenotype is inferred."
+          "description": "Published record identifier."
         }
       },
       "required": [
@@ -563,21 +563,21 @@
       "type": "object"
     },
     "Reply_PgxEvidenceTerm": {
-      "description": "Source-native PgxEvidenceTerm fields; no clinical interpretation.",
+      "description": "The term and optional qualifiers that ClinPGx uses for an evidence level.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Identifier_int64",
-          "description": "Native `id`; literal source value."
+          "description": "Published record identifier."
         },
         "resource": {
-          "description": "Native `resource`; literal source value.",
+          "description": "Name of the registry or database that owns the linked record.",
           "type": [
             "string",
             "null"
           ]
         },
         "synonyms": {
-          "description": "Native `synonyms` when supplied.",
+          "description": "List of raw synonym values.",
           "items": {
             "$ref": "#/$defs/Reply_PgxUnobserved"
           },
@@ -587,21 +587,21 @@
           ]
         },
         "term": {
-          "description": "Native `term`; literal source value.",
+          "description": "Label used to display this evidence rating.",
           "type": [
             "string",
             "null"
           ]
         },
         "termId": {
-          "description": "Native `termId`; literal source value.",
+          "description": "Identifier for the evidence term from ClinPGx's `termId`.",
           "type": [
             "string",
             "null"
           ]
         },
         "valid": {
-          "description": "Native `valid` when supplied.",
+          "description": "Source flag for the validity of the term.",
           "type": [
             "boolean",
             "null"
@@ -614,59 +614,59 @@
       "type": "object"
     },
     "Reply_PgxLocation": {
-      "description": "Source-native PgxLocation fields; no clinical interpretation.",
+      "description": "The locus and related objects that ClinPGx attaches to an annotation.",
       "properties": {
         "buildVersion": {
-          "description": "Native `buildVersion` when supplied.",
+          "description": "Version text for the reference assembly from ClinPGx's `buildVersion`.",
           "type": [
             "string",
             "null"
           ]
         },
         "chromosomeId": {
-          "description": "Native `chromosomeId` when supplied.",
+          "description": "Source chromosome identifier from ClinPGx's `chromosomeId`.",
           "type": [
             "string",
             "null"
           ]
         },
         "chromosomeName": {
-          "description": "Native `chromosomeName` when supplied.",
+          "description": "Source chromosome name from ClinPGx's `chromosomeName`.",
           "type": [
             "string",
             "null"
           ]
         },
         "copyNumber": {
-          "description": "Native `copyNumber`; literal source value.",
+          "description": "Number of copies given for the location, with its original spelling from ClinPGx's `copyNumber`.",
           "type": [
             "string",
             "null"
           ]
         },
         "diplotypes": {
-          "description": "Native `diplotypes`; literal source value.",
+          "description": "Diplotype references for this location.",
           "items": {
             "$ref": "#/$defs/Reply_PgxDiplotypeReference"
           },
           "type": "array"
         },
         "displayName": {
-          "description": "Native `displayName`; literal source value.",
+          "description": "Display label for the location from ClinPGx's `displayName`.",
           "type": [
             "string",
             "null"
           ]
         },
         "genes": {
-          "description": "Native `genes`; literal source value.",
+          "description": "Gene references for this location.",
           "items": {
             "$ref": "#/$defs/Reply_PgxObjectReference"
           },
           "type": "array"
         },
         "gpPosition": {
-          "description": "Native `gpPosition`; literal source value.",
+          "description": "Genomic position of the location on the chromosome in `chromosomeName`, for the assembly in `buildVersion` (GRCh38 in current records), from ClinPGx's `gpPosition`. ClinPGx does not state the base; in a sampled record it matched the one-based HGVS position.",
           "format": "int64",
           "type": [
             "integer",
@@ -674,7 +674,7 @@
           ]
         },
         "haplotypes": {
-          "description": "Native `haplotypes`; literal source value.",
+          "description": "Haplotype references for this location.",
           "items": {
             "$ref": "#/$defs/Reply_PgxObjectReference"
           },
@@ -682,10 +682,10 @@
         },
         "id": {
           "$ref": "#/$defs/Reply_Identifier_int64",
-          "description": "Native `id`; literal source value."
+          "description": "Published record identifier."
         },
         "linkedObjects": {
-          "description": "Native `linkedObjects`; literal source value.",
+          "description": "Other objects linked to this location from ClinPGx's `linkedObjects`.",
           "items": {
             "$ref": "#/$defs/Reply_PgxObjectReference"
           },
@@ -700,10 +700,10 @@
               "type": "null"
             }
           ],
-          "description": "Native `refSeqCrossReference` when supplied."
+          "description": "Cross-reference to a RefSeq record from ClinPGx's `refSeqCrossReference`."
         },
         "refSeqPosition": {
-          "description": "Native `refSeqPosition`; literal source value.",
+          "description": "Position of the location on the RefSeq chromosome sequence in `refSeqCrossReference`, such as NC_000007.14 for GRCh38 chromosome 7, from ClinPGx's `refSeqPosition`. ClinPGx does not state the base; in a sampled record it equalled `gpPosition` and matched the one-based HGVS position.",
           "format": "int64",
           "type": [
             "integer",
@@ -711,21 +711,21 @@
           ]
         },
         "rsid": {
-          "description": "Native `rsid` when supplied.",
+          "description": "dbSNP identifier as reported.",
           "type": [
             "string",
             "null"
           ]
         },
         "tagGene": {
-          "description": "Native `tagGene`; literal source value.",
+          "description": "True or false value ClinPGx attaches to the location as `tagGene`; ClinPGx does not document what it marks.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "type": {
-          "description": "Native `type`; literal source value.",
+          "description": "Source category as text from ClinPGx's `type`.",
           "type": [
             "string",
             "null"
@@ -740,7 +740,7 @@
               "type": "null"
             }
           ],
-          "description": "Native `variant` when supplied."
+          "description": "ClinPGx record for the variant at this location."
         }
       },
       "required": [
@@ -749,28 +749,28 @@
       "type": "object"
     },
     "Reply_PgxObjectReference": {
-      "description": "Source-native PgxObjectReference fields; no clinical interpretation.",
+      "description": "ClinPGx reference to a related record, identified by its accession and optional object class, name or symbol.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_ClinPgxAccession",
-          "description": "Native `id`; literal source value."
+          "description": "Published record identifier."
         },
         "name": {
-          "description": "Native `name` when supplied.",
+          "description": "Name of the related ClinPGx record.",
           "type": [
             "string",
             "null"
           ]
         },
         "objCls": {
-          "description": "Native `objCls` when supplied.",
+          "description": "Source object class label from ClinPGx's `objCls`.",
           "type": [
             "string",
             "null"
           ]
         },
         "symbol": {
-          "description": "Native `symbol` when supplied.",
+          "description": "Gene symbol supplied by the source.",
           "type": [
             "string",
             "null"

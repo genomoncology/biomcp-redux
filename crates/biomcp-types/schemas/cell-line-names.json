@@ -83,15 +83,15 @@
       "type": "string"
     },
     "Reply_CellLineName": {
-      "description": "One native display name entry, never an identity key.",
+      "description": "One name under which the line is listed or known.",
       "properties": {
         "kind": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native name type, preserving identifier and synonym labels."
+          "description": "Kind of name, such as the primary identifier or a synonym."
         },
         "value": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native name spelling and punctuation."
+          "description": "Name as written in Cellosaurus, with its spelling and punctuation."
         }
       },
       "required": [

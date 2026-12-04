@@ -12,7 +12,7 @@
               "type": "null"
             }
           ],
-          "description": "Source approval date."
+          "description": "Date the publisher approved the record, with its supplied calendar precision."
         },
         "evaluated": {
           "anyOf": [
@@ -23,7 +23,7 @@
               "type": "null"
             }
           ],
-          "description": "Source evaluation date."
+          "description": "Date the claim was evaluated by the source, with its supplied calendar precision."
         },
         "published": {
           "anyOf": [
@@ -34,7 +34,7 @@
               "type": "null"
             }
           ],
-          "description": "Source publication date."
+          "description": "Date the record was made public, with its supplied calendar precision."
         },
         "record": {
           "anyOf": [
@@ -45,7 +45,7 @@
               "type": "null"
             }
           ],
-          "description": "Native assertion record."
+          "description": "Identifier of the record in which the publisher made the assertion."
         },
         "release": {
           "anyOf": [
@@ -56,7 +56,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset release."
+          "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
           "$ref": "#/$defs/Reply_Text",
@@ -82,7 +82,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record link.",
+          "description": "URL for the published record that supports this attribution.",
           "format": "uri"
         },
         "version": {
@@ -94,7 +94,7 @@
               "type": "null"
             }
           ],
-          "description": "Record version."
+          "description": "Version identifier assigned to the particular source record."
         }
       },
       "required": [
@@ -112,7 +112,7 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_DrugId",
-          "description": "Published native record identifier."
+          "description": "Identifier of the published drug record."
         },
         "identity_level": {
           "$ref": "#/$defs/Reply_DrugIdentityLevel",
@@ -120,7 +120,7 @@
         },
         "name": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Original source name."
+          "description": "Drug or product name as displayed by the publisher."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_Text",
@@ -135,7 +135,7 @@
               "type": "null"
             }
           ],
-          "description": "Native record type, without local classification."
+          "description": "Publisher's category for this kind of drug record."
         },
         "url": {
           "anyOf": [
@@ -146,7 +146,7 @@
               "type": "null"
             }
           ],
-          "description": "Native record URL.",
+          "description": "Web address of the original drug record.",
           "format": "uri"
         }
       },
@@ -208,7 +208,7 @@
         },
         "ref_type": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native reference type."
+          "description": "Category assigned to the linked record by the source."
         },
         "ref_url": {
           "anyOf": [
@@ -229,7 +229,7 @@
       "type": "object"
     },
     "Reply_DrugNativeTarget": {
-      "description": "One source-native target identity, without inventing a gene label.",
+      "description": "Target identified by the publisher, with its name and link if supplied.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Text",
@@ -244,11 +244,11 @@
               "type": "null"
             }
           ],
-          "description": "Native target label, only when supplied."
+          "description": "Display label given for the drug target, when supplied."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source responsible for the native identifier."
+          "description": "Namespace of the publisher or database that assigned the identifier."
         },
         "url": {
           "anyOf": [
@@ -259,7 +259,7 @@
               "type": "null"
             }
           ],
-          "description": "Native target link, only when supplied.",
+          "description": "Web address for the drug target record, when supplied.",
           "format": "uri"
         }
       },
@@ -286,7 +286,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Ensembl gene identifier with an `ENSG` prefix."
         },
         "hgnc_id": {
           "anyOf": [
@@ -296,10 +297,12 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "HGNC gene identifier in `HGNC:<number>` form."
         },
         "label": {
-          "$ref": "#/$defs/Reply_Text"
+          "$ref": "#/$defs/Reply_Text",
+          "description": "Gene label supplied by the source."
         },
         "ncbi_gene_id": {
           "anyOf": [
@@ -309,7 +312,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Positive numeric NCBI Gene identifier."
         }
       },
       "required": [
@@ -354,11 +358,11 @@
       ]
     }
   ],
-  "description": "A native target or mechanism relation, without an indication inference.",
+  "description": "A published relation between a drug and a target, with any statement about mechanism.",
   "properties": {
     "attribution": {
       "$ref": "#/$defs/Reply_Attribution",
-      "description": "Native relation provenance."
+      "description": "Publisher and source record for the relation."
     },
     "drug": {
       "$ref": "#/$defs/Reply_DrugIdentity",
@@ -373,14 +377,14 @@
           "type": "null"
         }
       ],
-      "description": "Native mechanism wording, only when supplied."
+      "description": "Publisher's wording about how the drug acts on its target."
     },
     "native_target": {
       "$ref": "#/$defs/Reply_DrugNativeTarget",
-      "description": "Native target identity independent of a gene reference."
+      "description": "Target identifier supplied by the publisher, which can exist independently of a gene reference."
     },
     "references": {
-      "description": "Source-native supporting references.",
+      "description": "Supporting records or publications explicitly linked to the relation.",
       "items": {
         "$ref": "#/$defs/Reply_DrugNativeReference"
       },
@@ -395,7 +399,7 @@
           "type": "null"
         }
       ],
-      "description": "Native relationship label."
+      "description": "Label describing how the publisher links the drug and target."
     },
     "target": {
       "$ref": "#/$defs/Reply_GeneRef",

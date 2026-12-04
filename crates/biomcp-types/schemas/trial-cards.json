@@ -98,15 +98,15 @@
       "type": "string"
     },
     "Reply_Identifier_Text": {
-      "description": "An authority and its unchanged native identifier; unknown means the authority was not stated.",
+      "description": "Identifier paired with its issuing authority. The unknown namespace means no authority was stated.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native identifier value, with its original scalar type and precision."
+          "description": "Identifier as supplied, preserving its scalar type and precision."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+          "description": "Issuing authority as written. The literal unknown represents an unstated authority."
         }
       },
       "required": [
@@ -2051,7 +2051,7 @@
           "description": "Original arm description."
         },
         "intervention_names": {
-          "description": "Source intervention names, including their native prefixes.",
+          "description": "Intervention names assigned to this arm, with any published prefixes.",
           "items": {
             "type": "string"
           },
@@ -2066,7 +2066,7 @@
               "type": "null"
             }
           ],
-          "description": "Native arm type."
+          "description": "Registry category of the study arm, such as experimental or active comparator."
         },
         "label": {
           "description": "Exact arm label.",
@@ -2079,7 +2079,7 @@
       "type": "object"
     },
     "Reply_TrialArmKind": {
-      "description": "Native registry arm group type from the publisher enum metadata.",
+      "description": "Category assigned to a group of participants by the trial registry.",
       "type": "string",
       "x-extensible-enum": [
         "EXPERIMENTAL",
@@ -2341,7 +2341,7 @@
           ]
         },
         "name": {
-          "description": "Source name.",
+          "description": "Name of the person or office listed as the study contact.",
           "type": [
             "string",
             "null"
@@ -2415,7 +2415,7 @@
       ]
     },
     "Reply_TrialContactRole": {
-      "description": "Native contact role.",
+      "description": "Role assigned to the named contact, such as study chair or investigator.",
       "enum": [
         "CONTACT",
         "STUDY_CHAIR",
@@ -2515,14 +2515,14 @@
           ]
         },
         "kind": {
-          "description": "Native document type abbreviation.",
+          "description": "Abbreviation for the kind of document attached to the study.",
           "type": [
             "string",
             "null"
           ]
         },
         "label": {
-          "description": "Source label.",
+          "description": "Document title displayed by the trial registry, when supplied.",
           "type": [
             "string",
             "null"
@@ -3154,11 +3154,11 @@
       "type": "object"
     },
     "Reply_TrialIdentifier": {
-      "description": "A publisher-provided trial cross-reference with its native identifier type.",
+      "description": "A trial cross-reference with its publisher-assigned identifier and issuing authority.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native identifier value, with its original scalar type and precision."
+          "description": "Identifier assigned by that authority, with the original scalar type preserved."
         },
         "id_type": {
           "anyOf": [
@@ -3173,7 +3173,7 @@
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+          "description": "Name of the issuing authority as supplied, or unknown if the authority was unstated."
         }
       },
       "required": [
@@ -3202,7 +3202,7 @@
               "type": "null"
             }
           ],
-          "description": "Original description."
+          "description": "Registry explanation of what the intervention involves."
         },
         "kind": {
           "anyOf": [
@@ -3213,10 +3213,10 @@
               "type": "null"
             }
           ],
-          "description": "Native intervention type."
+          "description": "Registry category of the intervention, such as drug or procedure."
         },
         "name": {
-          "description": "Exact source name.",
+          "description": "Intervention name exactly as listed by the registry.",
           "type": [
             "string",
             "null"
@@ -3233,7 +3233,7 @@
       "type": "object"
     },
     "Reply_TrialInterventionKind": {
-      "description": "Native registry intervention type from the publisher enum metadata.",
+      "description": "Category assigned to a treatment or procedure by the trial registry.",
       "type": "string",
       "x-extensible-enum": [
         "BEHAVIORAL",
@@ -3282,7 +3282,7 @@
       "description": "One source site, kept whole during pagination.",
       "properties": {
         "city": {
-          "description": "Source city.",
+          "description": "City in which the study site is located.",
           "type": [
             "string",
             "null"
@@ -3307,7 +3307,7 @@
           "description": "Registry coordinates without a derived distance."
         },
         "country": {
-          "description": "Source country.",
+          "description": "Country in which the study site is located.",
           "type": [
             "string",
             "null"
@@ -3344,7 +3344,7 @@
               "type": "null"
             }
           ],
-          "description": "This site's native status; never copied from the overall trial status."
+          "description": "Recruitment status reported for the individual site."
         },
         "zip": {
           "description": "Source postal code.",
@@ -3388,7 +3388,7 @@
       "type": "object"
     },
     "Reply_TrialOfficialRole": {
-      "description": "Native overall official role.",
+      "description": "Role held by an official responsible for the study as a whole.",
       "enum": [
         "SUB_INVESTIGATOR",
         "PRINCIPAL_INVESTIGATOR",
@@ -3409,21 +3409,21 @@
               "type": "null"
             }
           ],
-          "description": "Original description."
+          "description": "Registry explanation of how the outcome is defined or measured."
         },
         "kind": {
           "$ref": "#/$defs/Reply_TrialOutcomeKind",
           "description": "Source collection."
         },
         "measure": {
-          "description": "Original measure text.",
+          "description": "Name of the outcome or endpoint measured in the trial.",
           "type": [
             "string",
             "null"
           ]
         },
         "time_frame": {
-          "description": "Original time frame.",
+          "description": "When the outcome is assessed, in the registry's original wording.",
           "type": [
             "string",
             "null"
@@ -3630,7 +3630,7 @@
               "type": "null"
             }
           ],
-          "description": "Native qualifier for the posted update date, absent when the registry omitted it."
+          "description": "Qualifier attached to the posted update date when the registry supplies one."
         },
         "url": {
           "description": "Canonical publisher record URL, when available.",
@@ -4097,7 +4097,7 @@
       "description": "An unchanged registry reference in source order.",
       "properties": {
         "citation": {
-          "description": "Original citation text.",
+          "description": "Complete bibliographic citation as supplied by the registry.",
           "type": [
             "string",
             "null"
@@ -4112,7 +4112,7 @@
               "type": "null"
             }
           ],
-          "description": "Native reference classification, from the registry vocabulary."
+          "description": "Registry category for why the citation is attached to the study."
         },
         "pmid": {
           "anyOf": [
@@ -4129,7 +4129,7 @@
       "type": "object"
     },
     "Reply_TrialReferenceKind": {
-      "description": "Native ClinicalTrials.gov reference classification.",
+      "description": "ClinicalTrials.gov's classification of a study citation, such as background or results.",
       "enum": [
         "BACKGROUND",
         "RESULT",
@@ -4788,7 +4788,7 @@
       "type": "object"
     },
     "Reply_TrialSex": {
-      "description": "Source-native registry value.",
+      "description": "Sex eligibility category supplied by the trial registry.",
       "enum": [
         "ALL",
         "FEMALE",
@@ -4797,7 +4797,7 @@
       "type": "string"
     },
     "Reply_TrialSiteStatus": {
-      "description": "Native site recruitment status, distinct from overall trial status.",
+      "description": "Recruitment status of an individual site in the trial.",
       "enum": [
         "NOT_YET_RECRUITING",
         "RECRUITING",

@@ -12,7 +12,7 @@
               "type": "null"
             }
           ],
-          "description": "Source label, when supplied."
+          "description": "Heading that identifies the abstract section, such as Methods or Results."
         },
         "text": {
           "$ref": "#/$defs/Reply_Markdown",
@@ -195,7 +195,7 @@
         },
         "doi": {
           "$ref": "#/$defs/Reply_Doi",
-          "description": "Checked DOI when supplied."
+          "description": "Digital Object Identifier assigned to the publication, when available."
         },
         "electronic_date": {
           "anyOf": [
@@ -221,7 +221,7 @@
               "type": "null"
             }
           ],
-          "description": "Journal name."
+          "description": "Name of the journal in which the article was published."
         },
         "pmcid": {
           "$ref": "#/$defs/Reply_Pmcid",
@@ -961,14 +961,14 @@
       "properties": {
         "descriptor": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source descriptor."
+          "description": "Medical Subject Headings term assigned to the article."
         },
         "major": {
           "description": "Descriptor major-topic flag.",
           "type": "boolean"
         },
         "qualifiers": {
-          "description": "Source qualifiers.",
+          "description": "Subheadings that narrow the meaning of the assigned MeSH term.",
           "items": {
             "$ref": "#/$defs/Reply_MeshQualifier"
           },

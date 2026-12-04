@@ -1522,7 +1522,7 @@
       "description": "Source-specific study card metadata; no inferred denominator or gene aggregate.",
       "properties": {
         "cnaSampleCount": {
-          "description": "Native cnaSampleCount.",
+          "description": "Number of samples reported for copy-number analysis from cBioPortal's `cnaSampleCount`.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -1531,14 +1531,14 @@
           ]
         },
         "description": {
-          "description": "Native description.",
+          "description": "Text describing the purpose and contents of the study.",
           "type": [
             "string",
             "null"
           ]
         },
         "groups": {
-          "description": "Native access groups, possibly empty; not a reuse license.",
+          "description": "Access group names or codes recorded on the study card. These do not grant data reuse rights.",
           "type": "string"
         },
         "header": {
@@ -1554,10 +1554,10 @@
               "type": "null"
             }
           ],
-          "description": "Native timezone-unstated import time."
+          "description": "Date and time when the study was imported. cBioPortal's value does not specify a timezone."
         },
         "patientCount": {
-          "description": "Only an explicitly stated card patientCount; captured cards omit it, distinct from zero.",
+          "description": "Number of patients when reported by cBioPortal's `patientCount`.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -1566,11 +1566,11 @@
           ]
         },
         "publicStudy": {
-          "description": "Native public-study access metadata.",
+          "description": "Whether the study card marks the study as publicly accessible in cBioPortal.",
           "type": "boolean"
         },
         "readPermission": {
-          "description": "Native access metadata; not a reuse license.",
+          "description": "Whether the study card grants read access in cBioPortal. Read access does not establish reuse rights.",
           "type": "boolean"
         },
         "resourceCounts": {
@@ -1581,7 +1581,7 @@
           "type": "array"
         },
         "sequencedSampleCount": {
-          "description": "Native sequencedSampleCount, not gene coverage.",
+          "description": "Number of sequenced samples from cBioPortal's `sequencedSampleCount`.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -1590,7 +1590,7 @@
           ]
         },
         "structuralVariantCount": {
-          "description": "Native structuralVariantCount; its name does not imply sample units.",
+          "description": "Count from cBioPortal's `structuralVariantCount`. The field does not establish whether the count is of variants or samples.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -1599,7 +1599,7 @@
           ]
         },
         "treatmentCount": {
-          "description": "Native treatmentCount without a unit conversion.",
+          "description": "Count from cBioPortal's `treatmentCount` in the publisher's units. The count is not converted to a number of patients or samples.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -1712,7 +1712,7 @@
               "type": "null"
             }
           ],
-          "description": "Native download link, absent for directory entries.",
+          "description": "URL for downloading the file contents, when present.",
           "format": "uri"
         },
         "htmlUrl": {
@@ -1722,15 +1722,15 @@
         },
         "kind": {
           "$ref": "#/$defs/Reply_StudyFileKind",
-          "description": "Native file or directory kind."
+          "description": "Whether the GitHub contents entry is a file, directory or other reported kind."
         },
         "name": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native repository entry name."
+          "description": "Name of the file or directory in GitHub."
         },
         "path": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact native repository path."
+          "description": "Path of the entry relative to the repository root."
         },
         "repositoryBlobSize": {
           "description": "GitHub size in repository blob bytes; LFS content size is unknown.",
@@ -1754,7 +1754,7 @@
       "type": "object"
     },
     "Reply_StudyFileKind": {
-      "description": "Native GitHub contents entry kind.",
+      "description": "GitHub's type of entry in a repository contents response.",
       "enum": [
         "file",
         "dir"
@@ -1882,7 +1882,7 @@
       "description": "Compact source study identity; source codes and counts retain their own scope.",
       "properties": {
         "allSampleCount": {
-          "description": "Native allSampleCount, never a patient or profiled-gene denominator.",
+          "description": "Total number of samples from cBioPortal's `allSampleCount`.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -1902,7 +1902,7 @@
           "description": "cBioPortal namespace only; no ontology inference."
         },
         "citation": {
-          "description": "Native citation, absent for unpublished records.",
+          "description": "Citation text for a publication associated with the study.",
           "type": [
             "string",
             "null"
@@ -1917,10 +1917,10 @@
               "type": "null"
             }
           ],
-          "description": "Native study name."
+          "description": "Title of the study in cBioPortal."
         },
         "pmids": {
-          "description": "Every validated source PMID in native order, including repetitions; absent remains absent.",
+          "description": "PubMed identifiers in the order supplied by cBioPortal, including any repetitions.",
           "items": {
             "$ref": "#/$defs/Reply_Pmid"
           },
@@ -1938,7 +1938,7 @@
               "type": "null"
             }
           ],
-          "description": "Native study metadata label, never a coordinate assembly."
+          "description": "Reference genome label on the study card, separate from assembly-qualified coordinates."
         },
         "studyId": {
           "$ref": "#/$defs/Reply_StudyId",
@@ -2070,10 +2070,10 @@
               "type": "null"
             }
           ],
-          "description": "Extensible native data-type label."
+          "description": "Label for the kind of values in the molecular profile."
         },
         "description": {
-          "description": "Source description.",
+          "description": "Text describing the measurements included in this molecular profile.",
           "type": [
             "string",
             "null"
@@ -2088,7 +2088,7 @@
               "type": "null"
             }
           ],
-          "description": "Native generic assay type, absent outside those profiles."
+          "description": "Assay type named for a generic assay profile."
         },
         "molecularAlterationType": {
           "anyOf": [
@@ -2103,7 +2103,7 @@
         },
         "molecularProfileId": {
           "$ref": "#/$defs/Reply_StudyProfileId",
-          "description": "Exact native profile ID; never constructed from a study ID."
+          "description": "Identifier assigned to the molecular profile by cBioPortal."
         },
         "name": {
           "description": "Source profile name.",
@@ -2113,14 +2113,14 @@
           ]
         },
         "patientLevel": {
-          "description": "Native patient-level flag, not a unit inferred for other records.",
+          "description": "Whether the profile is marked as holding patient-level data in cBioPortal.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "showProfileInAnalysisTab": {
-          "description": "Native profile display setting.",
+          "description": "Whether cBioPortal shows the molecular profile on the analysis tab.",
           "type": [
             "boolean",
             "null"
@@ -2128,7 +2128,7 @@
         },
         "studyId": {
           "$ref": "#/$defs/Reply_StudyId",
-          "description": "Native profile study scope."
+          "description": "Identifier of the cBioPortal study that owns the profile."
         }
       },
       "required": [
@@ -2185,32 +2185,32 @@
       "type": "object"
     },
     "Reply_StudyResourceCount": {
-      "description": "One native resource scope; counts remain attached to its study and resource.",
+      "description": "Counts and display metadata attached to one resource within a study.",
       "properties": {
         "cancerStudyIdentifier": {
           "$ref": "#/$defs/Reply_StudyId",
           "description": "Exact resource study scope."
         },
         "description": {
-          "description": "Native resource description.",
+          "description": "Text explaining what the study resource contains.",
           "type": [
             "string",
             "null"
           ]
         },
         "displayName": {
-          "description": "Native resource display name.",
+          "description": "Label used to display the resource in cBioPortal.",
           "type": [
             "string",
             "null"
           ]
         },
         "openByDefault": {
-          "description": "Native access/display setting, not a reuse license.",
+          "description": "Whether cBioPortal opens this resource by default.",
           "type": "boolean"
         },
         "patientCount": {
-          "description": "Native patient count within this resource only.",
+          "description": "Number of patients counted within this resource alone.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2227,11 +2227,11 @@
               "type": "null"
             }
           ],
-          "description": "Native priority string, without numeric reinterpretation."
+          "description": "Source priority setting as text, with its original spelling."
         },
         "resourceId": {
           "$ref": "#/$defs/Reply_StudyResourceId",
-          "description": "Native resource ID."
+          "description": "cBioPortal identifier for the resource within the study."
         },
         "resourceType": {
           "anyOf": [
@@ -2242,10 +2242,10 @@
               "type": "null"
             }
           ],
-          "description": "Extensible native resource type, not a derived count unit."
+          "description": "Category assigned to the resource by cBioPortal, independent of the units of its counts."
         },
         "sampleCount": {
-          "description": "Native count within this resource only.",
+          "description": "Number of samples counted within this resource alone.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2302,24 +2302,24 @@
               "type": "null"
             }
           ],
-          "description": "Extensible native list category."
+          "description": "Category that cBioPortal assigned to the sample list."
         },
         "description": {
-          "description": "Native list description.",
+          "description": "Text explaining which samples the list covers.",
           "type": [
             "string",
             "null"
           ]
         },
         "name": {
-          "description": "Native list name.",
+          "description": "Name used to display the sample list.",
           "type": [
             "string",
             "null"
           ]
         },
         "sampleCount": {
-          "description": "Stated source sampleCount when supplied, never computed from member IDs.",
+          "description": "Number of samples reported for the list from cBioPortal's `sampleCount`.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -2329,11 +2329,11 @@
         },
         "sampleListId": {
           "$ref": "#/$defs/Reply_StudySampleListId",
-          "description": "Exact native list ID."
+          "description": "Identifier assigned to this sample list by cBioPortal."
         },
         "studyId": {
           "$ref": "#/$defs/Reply_StudyId",
-          "description": "Native study scope."
+          "description": "Identifier of the study that owns the sample list."
         }
       },
       "required": [

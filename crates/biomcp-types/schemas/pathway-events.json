@@ -93,17 +93,17 @@
       "type": "string"
     },
     "Reply_Identifier_NonZeroU64": {
-      "description": "An authority and its unchanged native identifier; unknown means the authority was not stated.",
+      "description": "Identifier paired with its issuing authority. The unknown namespace means no authority was stated.",
       "properties": {
         "id": {
-          "description": "Native identifier value, with its original scalar type and precision.",
+          "description": "Identifier as supplied, preserving its scalar type and precision.",
           "format": "uint64",
           "minimum": 1,
           "type": "integer"
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+          "description": "Issuing authority as written. The literal unknown represents an unstated authority."
         }
       },
       "required": [
@@ -209,11 +209,11 @@
       "description": "An event object or unresolved integer reference; never the parent's inferred ID.",
       "oneOf": [
         {
-          "description": "Native unresolved integer database reference.",
+          "description": "Reactome event named only by its numeric database identifier.",
           "properties": {
             "db_id": {
               "$ref": "#/$defs/Reply_Identifier_NonZeroU64",
-              "description": "Positive native database reference."
+              "description": "Positive integer identifier assigned to the event by Reactome."
             },
             "kind": {
               "const": "database",
@@ -227,11 +227,11 @@
           "type": "object"
         },
         {
-          "description": "Native event object; fields are absent only when omitted by the source.",
+          "description": "Expanded Reactome event record, with stable identity and other metadata when supplied.",
           "properties": {
             "db_id": {
               "$ref": "#/$defs/Reply_Identifier_NonZeroU64",
-              "description": "Native object database identity."
+              "description": "Positive integer identifying this event within Reactome."
             },
             "id": {
               "anyOf": [
@@ -242,7 +242,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Native stable identity when present, never copied from the pathway."
+              "description": "Reactome stable identifier for the event, when supplied."
             },
             "kind": {
               "const": "object",
@@ -257,7 +257,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Whole native display name."
+              "description": "Name used to display this event in Reactome."
             },
             "schema_class": {
               "anyOf": [
@@ -268,7 +268,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Native class; a reaction is not automatically a pathway."
+              "description": "Reactome class of the event, which can distinguish a reaction from a pathway."
             },
             "source_url": {
               "anyOf": [
@@ -291,7 +291,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Whole native stIdVersion, separate from the event stable identity."
+              "description": "Complete versioned event identifier from Reactome's `stIdVersion`."
             }
           },
           "required": [

@@ -47,7 +47,7 @@
       ]
     },
     "TrialSiteStatus": {
-      "description": "Native site recruitment status, distinct from overall trial status.",
+      "description": "Recruitment status of an individual site in the trial.",
       "enum": [
         "NOT_YET_RECRUITING",
         "RECRUITING",

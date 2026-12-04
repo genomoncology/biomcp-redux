@@ -899,7 +899,7 @@
       "description": "Compact source study identity; source codes and counts retain their own scope.",
       "properties": {
         "allSampleCount": {
-          "description": "Native allSampleCount, never a patient or profiled-gene denominator.",
+          "description": "Total number of samples from cBioPortal's `allSampleCount`.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -919,7 +919,7 @@
           "description": "cBioPortal namespace only; no ontology inference."
         },
         "citation": {
-          "description": "Native citation, absent for unpublished records.",
+          "description": "Citation text for a publication associated with the study.",
           "type": [
             "string",
             "null"
@@ -934,10 +934,10 @@
               "type": "null"
             }
           ],
-          "description": "Native study name."
+          "description": "Title of the study in cBioPortal."
         },
         "pmids": {
-          "description": "Every validated source PMID in native order, including repetitions; absent remains absent.",
+          "description": "PubMed identifiers in the order supplied by cBioPortal, including any repetitions.",
           "items": {
             "$ref": "#/$defs/Reply_Pmid"
           },
@@ -955,7 +955,7 @@
               "type": "null"
             }
           ],
-          "description": "Native study metadata label, never a coordinate assembly."
+          "description": "Reference genome label on the study card, separate from assembly-qualified coordinates."
         },
         "studyId": {
           "$ref": "#/$defs/Reply_StudyId",

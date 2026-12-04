@@ -15,11 +15,11 @@
   },
   "$id": "biodata.disease-endpoint/3",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "One native endpoint with an identifier and an optional source label.\nNative associations use this reference because a source may omit a display label.",
+  "description": "Concept at one end of a relationship, with its identifier and optional label.\nA source can provide the concept identifier without a display label.",
   "properties": {
     "id": {
       "$ref": "#/$defs/Reply_Curie",
-      "description": "Exact source identifier."
+      "description": "Concept identifier in its publisher's namespace."
     },
     "label": {
       "anyOf": [
@@ -30,7 +30,7 @@
           "type": "null"
         }
       ],
-      "description": "Source label when supplied."
+      "description": "Display wording for the concept at this end of the association."
     }
   },
   "required": [

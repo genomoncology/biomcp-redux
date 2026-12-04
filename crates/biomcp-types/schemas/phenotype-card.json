@@ -12,7 +12,7 @@
               "type": "null"
             }
           ],
-          "description": "Source approval date."
+          "description": "Date the publisher approved the record, with its supplied calendar precision."
         },
         "evaluated": {
           "anyOf": [
@@ -23,7 +23,7 @@
               "type": "null"
             }
           ],
-          "description": "Source evaluation date."
+          "description": "Date the claim was evaluated by the source, with its supplied calendar precision."
         },
         "published": {
           "anyOf": [
@@ -34,7 +34,7 @@
               "type": "null"
             }
           ],
-          "description": "Source publication date."
+          "description": "Date the record was made public, with its supplied calendar precision."
         },
         "record": {
           "anyOf": [
@@ -45,7 +45,7 @@
               "type": "null"
             }
           ],
-          "description": "Native assertion record."
+          "description": "Identifier of the record in which the publisher made the assertion."
         },
         "release": {
           "anyOf": [
@@ -56,7 +56,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset release."
+          "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
           "$ref": "#/$defs/Reply_Text",
@@ -82,7 +82,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record link.",
+          "description": "URL for the published record that supports this attribution.",
           "format": "uri"
         },
         "version": {
@@ -94,7 +94,7 @@
               "type": "null"
             }
           ],
-          "description": "Record version."
+          "description": "Version identifier assigned to the particular source record."
         }
       },
       "required": [
@@ -332,14 +332,14 @@
       "type": "string"
     },
     "Reply_PhenotypeAssociationCount": {
-      "description": "Native collection counts, without summing scopes or counting patients.",
+      "description": "Counts for one association collection and category. The counts describe associations, not patients.",
       "properties": {
         "category": {
           "$ref": "#/$defs/Reply_Curie",
-          "description": "Native category."
+          "description": "Ontology identifier naming the category of associations counted."
         },
         "count": {
-          "description": "Native closure-expanded count.",
+          "description": "Number of associations after applying the source's ontology closure.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -348,7 +348,7 @@
           ]
         },
         "count_direct": {
-          "description": "Native direct count.",
+          "description": "Number of directly linked associations in the collection.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -357,7 +357,7 @@
           ]
         },
         "count_with_orthologs": {
-          "description": "Native count including orthologs, only when supplied.",
+          "description": "Number of associations after the source includes orthologs.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -367,10 +367,10 @@
         },
         "key": {
           "$ref": "#/$defs/Reply_Curie",
-          "description": "Native category key."
+          "description": "Identifier of the counted category in the source result."
         },
         "label": {
-          "description": "Native scope label.",
+          "description": "Display label of the collection or scope counted.",
           "type": [
             "string",
             "null"
@@ -384,7 +384,7 @@
       "type": "object"
     },
     "Reply_PhenotypeCard": {
-      "description": "Native source card, with independent HPO and Monarch metadata.",
+      "description": "Phenotype term details supplied by HPO or by Monarch.",
       "oneOf": [
         {
           "description": "The direct HPO term answer.",
@@ -394,7 +394,7 @@
               "description": "Publisher provenance."
             },
             "comment": {
-              "description": "Complete native comment.",
+              "description": "Full curator comment attached to the HPO term.",
               "type": [
                 "string",
                 "null"
@@ -408,7 +408,7 @@
               ]
             },
             "hpo_descendant_count": {
-              "description": "HPO native descendant count.",
+              "description": "Number of descendant terms reported by HPO.",
               "format": "uint64",
               "minimum": 0,
               "type": [
@@ -435,11 +435,11 @@
             },
             "requested_id": {
               "$ref": "#/$defs/Reply_HpId",
-              "description": "Exact requested identifier."
+              "description": "Ontology identifier used to look up the term."
             },
             "returned_id": {
               "$ref": "#/$defs/Reply_HpId",
-              "description": "Exact returned identifier."
+              "description": "Ontology identifier of the term the publisher actually returned."
             },
             "source": {
               "const": "hpo",
@@ -458,7 +458,7 @@
           "description": "The independent Monarch term answer.",
           "properties": {
             "association_counts": {
-              "description": "Native association counts with their original scopes.",
+              "description": "Association counts separated by the categories and scopes used by Monarch.",
               "items": {
                 "$ref": "#/$defs/Reply_PhenotypeAssociationCount"
               },
@@ -472,28 +472,28 @@
               "description": "Publisher provenance."
             },
             "deprecated": {
-              "description": "Native deprecation fact, when supplied.",
+              "description": "Whether Monarch marks the term as deprecated.",
               "type": [
                 "boolean",
                 "null"
               ]
             },
             "description": {
-              "description": "Complete native description.",
+              "description": "Definition or descriptive text supplied for the Monarch term.",
               "type": [
                 "string",
                 "null"
               ]
             },
             "label": {
-              "description": "Whole native label.",
+              "description": "Display label for the Monarch phenotype term.",
               "type": [
                 "string",
                 "null"
               ]
             },
             "monarch_descendant_count": {
-              "description": "Monarch native descendant count, independent of HPO.",
+              "description": "Number of descendant terms reported independently by Monarch.",
               "format": "uint64",
               "minimum": 0,
               "type": [
@@ -503,11 +503,11 @@
             },
             "requested_id": {
               "$ref": "#/$defs/Reply_HpId",
-              "description": "Exact requested identifier."
+              "description": "Ontology identifier used to look up the term."
             },
             "returned_id": {
               "$ref": "#/$defs/Reply_HpId",
-              "description": "Exact returned identifier."
+              "description": "Ontology identifier of the term the publisher actually returned."
             },
             "source": {
               "const": "monarch",

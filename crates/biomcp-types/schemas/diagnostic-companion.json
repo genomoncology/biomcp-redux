@@ -376,7 +376,7 @@
           "type": "string"
         },
         "label": {
-          "description": "Native label when the capture supplies one.",
+          "description": "Text displayed for the link in the table cell, when supplied.",
           "type": [
             "string",
             "null"
@@ -875,7 +875,7 @@
       "type": "string"
     },
     "Reply_GtrTestType": {
-      "description": "Native GTR relation test category, not an offering or authorization judgment.",
+      "description": "GTR's category for the test named in a relation row, such as clinical or research.",
       "enum": [
         "Clinical",
         "Research",
