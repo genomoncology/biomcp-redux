@@ -4,14 +4,22 @@ use super::{Check, Format, Replay, bundles, inventory, trial, verify};
 use biomcp_adapters::{oncokb, semantic_scholar, who_ivd, who_pq};
 use libtest_mimic::Trial;
 use serde_json::{Value, json};
-use std::path::{Path, PathBuf};
+use std::{
+    io::Write,
+    path::{Path, PathBuf},
+};
 
 #[expect(
     clippy::disallowed_methods,
-    reason = "Opt in to a local licensed fixture directory"
+    reason = "Read the private fixture directory and report when private replays are skipped"
 )]
 pub(super) fn trials() -> Vec<Trial> {
     let Some(root) = std::env::var_os("BIOMCP_PRIVATE_REPLIES").map(PathBuf::from) else {
+        let _ = writeln!(
+            std::io::stderr(),
+            "Private publisher replays skipped because BIOMCP_PRIVATE_REPLIES is unset: \
+             OncoKB, DDInter, WHO IVD, WHO PQ, Semantic Scholar recommendations"
+        );
         return vec![];
     };
     let ddinter_root = root.clone();
