@@ -39,6 +39,15 @@ pub(super) fn reply(
             .collect(),
     };
     let consistent = holds(search, &body);
+    // Every older label was read, with no window cut, and only its section's bounds are missing.
+    let older_opened = !search.omitted_earlier
+        && settled.first.is_some_and(|first| {
+            (0..first).all(|at| {
+                search
+                    .get(at)
+                    .is_some_and(|o| o.state.read() || o.state == State::SectionNotBounded)
+            })
+        });
     if consistent {
         let page = match path {
             Path::Every(from) if search.windowed || from != 0 || body.not_opened != 0 => {
@@ -47,7 +56,7 @@ pub(super) fn reply(
             _ => None,
         };
         body.answer = text(&page.map_or_else(
-            || answer(&body, path, search.coverage_gap),
+            || answer(&body, path, search.coverage_gap, older_opened),
             |scope| page_answer(&body, &scope),
         ))?;
     } else {
@@ -102,7 +111,7 @@ fn named(v: &LabelVersion) -> String {
     }
 }
 
-fn answer(body: &DrugLabelHistory, path: Path, coverage_gap: bool) -> String {
+fn answer(body: &DrugLabelHistory, path: Path, coverage_gap: bool, older_opened: bool) -> String {
     let section = body.section;
     let Some(first) = &body.first else {
         let count = body.versions as usize;
@@ -139,6 +148,11 @@ fn answer(body: &DrugLabelHistory, path: Path, coverage_gap: bool) -> String {
     } else if body.on_or_before && coverage_gap {
         format!(
             "Text in {section} on or before {name}. Separate FDA approvals could not be checked."
+        )
+    } else if body.on_or_before && older_opened {
+        format!(
+            "Text in {section} on or before {name}. Older labels were opened, but their {section} \
+             section could not be fully read, so it may hold the text."
         )
     } else if body.on_or_before {
         format!("Text in {section} on or before {name}. Older labels remain unchecked.")

@@ -152,7 +152,7 @@ pub(super) fn listed_section(flat: &str, number: Option<u8>) -> Option<Found> {
         // The body's own heading is missing, as when its first page is drawn as an image.
         let block = flat.get(entries..).unwrap_or_default();
         return Some(match number {
-            None => titled(block),
+            None => titled(flat, start, block),
             Some(number) => label_plain::numbered(flat, number),
         });
     };
@@ -215,9 +215,10 @@ fn bounded_omission(flat: &str, number: u8, listed: &[Listed], places: &[Option<
         })
 }
 
-/// The boxed warning's title as the contents list gives it, when the box itself is unread: the
-/// list's text from `WARNING` to section 1, holding no list entry.
-fn titled(block: &str) -> Found {
+/// The text of the boxed warning BioMCP can still read when the box itself is unread: the
+/// list's title for it, from `WARNING` to section 1 and holding no list entry, and the
+/// highlights' summary of the box. A match in either stands; a miss proves nothing.
+fn titled(flat: &str, contents: usize, block: &str) -> Found {
     let head = block.trim_start_matches(['*', ' ']);
     let end = ["1 INDICATIONS", "1. INDICATIONS"]
         .iter()
@@ -228,11 +229,31 @@ fn titled(block: &str) -> Found {
         .unwrap_or_default()
         .trim();
     let clean = title.starts_with("WARNING") && title.len() <= 400;
-    if clean && !title.contains(|c: char| c.is_ascii_digit()) {
-        Found::Title(title.to_owned())
-    } else {
-        Found::Unbounded
+    let title = (clean && !title.contains(|c: char| c.is_ascii_digit())).then_some(title);
+    let summary = highlighted(flat.get(..contents).unwrap_or_default());
+    match (title, summary) {
+        (Some(title), Some(summary)) => Found::Title(format!("{title} {summary}")),
+        (Some(only), None) | (None, Some(only)) => Found::Title(only.to_owned()),
+        (None, None) => Found::Unbounded,
     }
+}
+
+/// Most characters the highlights' boxed-warning summary runs to; FDA limits highlights to
+/// half a page, so a longer run lost its end.
+const SUMMARY_LIMIT: usize = 3000;
+
+/// The highlights' boxed warning: from `WARNING:` after the highlights heading to the next
+/// highlights heading, recent major changes or indications.
+fn highlighted(head: &str) -> Option<&str> {
+    let start = head.find("HIGHLIGHTS OF PRESCRIBING INFORMATION")?;
+    let at = start + head.get(start..)?.find("WARNING:")?;
+    let rest = head.get(at..)?;
+    let end = ["RECENT MAJOR CHANGES", "INDICATIONS AND USAGE", "INDICATIONS & USAGE"]
+        .iter()
+        .filter_map(|heading| rest.find(heading))
+        .min()?;
+    let summary = rest.get(..end)?.trim_end_matches(['_', '-', ' ']).trim();
+    (summary.len() <= SUMMARY_LIMIT).then_some(summary)
 }
 
 /// The boxed warning: the warning between the body's start and section 1.
@@ -248,7 +269,7 @@ fn boxed(
         .and_then(|_| places.first().copied().flatten())
         .or_else(|| boxed_body_end(flat, body));
     let Some(one) = one else {
-        return titled(block);
+        return titled(flat, contents, block);
     };
     let region = flat.get(body..one).unwrap_or_default();
     if let Some(at) = region.find("WARNING") {
@@ -261,7 +282,7 @@ fn boxed(
         .and_then(|at| block.get(..at))
         .unwrap_or(block);
     if flat.get(..contents).is_some_and(|h| h.contains("WARNING:")) || head.contains("WARNING") {
-        return titled(block);
+        return titled(flat, contents, block);
     }
     Found::Absent
 }

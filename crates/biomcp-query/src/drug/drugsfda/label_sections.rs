@@ -11,7 +11,8 @@
 //! section, with no numbered heading of another section between; otherwise it is unread.
 //! The boxed warning is the text between the body's start and section 1 when
 //! that text holds a warning; it is absent only when neither it, the highlights nor the list
-//! holds one. When the box itself is unread, the list's title for it can still hold the text.
+//! holds one. When the box itself is unread, the list's title for it and the highlights' summary
+//! of the box can still hold the text (1403).
 //!
 //! Labels without a readable contents list, in the format used before 2006 or with the list's
 //! page lost, are read from their headings alone in [`super::label_plain`] (1082). A document is
@@ -61,8 +62,8 @@ pub(super) enum Found {
     Absent,
     /// The section's bounds could not be found, so it is unread.
     Unbounded,
-    /// Only the boxed warning's title, as the contents list gives it, was read: a match in it
-    /// stands, a miss proves nothing.
+    /// Only the boxed warning's title, as the contents list gives it, and the highlights'
+    /// summary of the box were read: a match in them stands, a miss proves nothing.
     Title(String),
     /// The document is not prescribing information.
     NotPrescribing,
