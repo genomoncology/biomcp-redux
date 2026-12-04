@@ -156,7 +156,6 @@ fn apply(
                 }
             })
             .collect();
-        out.problems.extend(items.iter().filter_map(phase_problem));
         body.items = Some(items);
     }
 }
@@ -191,16 +190,4 @@ fn pagination(q: &TrialSearch, fresh: bool, offset: u32, out: &mut Outcome, page
             ));
         }
     }
-}
-
-fn phase_problem(card: &biomcp_types::NciTrial) -> Option<biomcp_types::Problem> {
-    card.phase
-        .as_ref()
-        .filter(|phase| phase.is_unknown())
-        .map(|_| biomcp_types::Problem {
-            source: Source::Nci,
-            record: Some(card.nci_id.clone()),
-            field: "phase".into(),
-            code: biomcp_types::ProblemCode::ValueUnknown,
-        })
 }

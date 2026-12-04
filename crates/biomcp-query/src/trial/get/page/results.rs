@@ -50,7 +50,7 @@ pub(super) fn render(
         if !requested && !query.sections().contains(&part) {
             continue;
         }
-        let id = snapshot.detail.card.nct_id;
+        let id = snapshot.detail.nct_id;
         let part_rows = rows(part, &snapshot.detail.results);
         let mut page = records(query, &part_rows, RESULTS_BUDGET, serde_json::to_vec)?;
         continue_records(&mut page, query, id, part, pool);

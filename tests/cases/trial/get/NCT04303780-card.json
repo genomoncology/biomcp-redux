@@ -1,5 +1,24 @@
 {
-  "nct_id": "NCT04303780",
+  "id": {
+    "namespace": "nct",
+    "id": "NCT04303780"
+  },
+  "secondary_ids": [
+    {
+      "namespace": "org_study_id",
+      "id": "20190009"
+    },
+    {
+      "namespace": "CTIS (EU)",
+      "id": "2023-508214-42-00",
+      "id_type": "OTHER"
+    },
+    {
+      "namespace": "NIH",
+      "id": "2023",
+      "id_type": "NIH"
+    }
+  ],
   "title": "Study to Compare AMG 510 \"Proposed INN Sotorasib\" With Docetaxel in Non Small Cell Lung Cancer (NSCLC) (CodeBreak 200).",
   "status": "COMPLETED",
   "phases": [

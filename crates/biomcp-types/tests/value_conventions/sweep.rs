@@ -262,12 +262,12 @@ fn author_and_record_vocabularies_preserve_identity() -> Check {
     value_contract::<biodata::TrialArmKind>(&["EXPERIMENTAL"], &["EXPERIMENTAL!"])?;
     value_contract::<biodata::TrialInterventionKind>(&["BEHAVIORAL"], &["BEHAVIORAL!"])?;
     value_contract::<biodata::TrialReferenceKind>(&["BACKGROUND"], &["BACKGROUND!"])?;
-    value_contract::<biodata::TrialPhase>(&["EARLY_PHASE1"], &["EARLY_PHASE1!"])?;
-    value_contract::<biodata::TrialStatus>(
+    value_contract::<biodata::CtgovTrialPhase>(&["EARLY_PHASE1"], &["EARLY_PHASE1!"])?;
+    value_contract::<biodata::CtgovTrialStatus>(
         &["ACTIVE_NOT_RECRUITING"],
         &["ACTIVE_NOT_RECRUITING!"],
     )?;
-    value_contract::<biodata::StudyType>(&["INTERVENTIONAL"], &["INTERVENTIONAL!"])?;
+    value_contract::<biodata::CtgovStudyType>(&["INTERVENTIONAL"], &["INTERVENTIONAL!"])?;
     value_contract::<biodata::TrialSex>(&["ALL"], &["ALL!"])?;
     value_contract::<biodata::TrialSiteStatus>(&["NOT_YET_RECRUITING"], &["NOT_YET_RECRUITING!"])?;
     value_contract::<biodata::TrialContactRole>(&["CONTACT"], &["CONTACT!"])?;

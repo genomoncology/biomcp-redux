@@ -29,7 +29,7 @@
       ],
       "expect": {
         "/status": "complete",
-        "/result/items/0/card/nct_id": "NCT04303780",
+        "/result/items/0/card/id/id": "NCT04303780",
         "/result/items/0/sections/arms/data/items/0/record": "arm",
         "/result/items/0/sections/arms/data/items/0/data/label": "AMG 510",
         "/result/items/0/sections/arms/data/items/0/data/intervention_names": [

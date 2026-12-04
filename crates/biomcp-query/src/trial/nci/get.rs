@@ -8,6 +8,8 @@ use biomcp_fetch::{CacheError, RequestError};
 use biomcp_types::{
     NciTrialCards, Reason, ReplyData, Request, Source, SourceOutcome, StepKind, TrialGet,
 };
+const SNAPSHOT_NAMESPACE: &str = "nci-trial/2";
+
 #[derive(serde::Serialize, serde::Deserialize)]
 pub(super) struct Snapshot {
     pub(super) detail: nci::Detail,
@@ -64,7 +66,7 @@ fn fetch(
                     crate::publish::keep(
                         source_snapshot::write(
                             cx,
-                            &source_snapshot::key("nci-trial", id)?,
+                            &source_snapshot::key(SNAPSHOT_NAMESPACE, id)?,
                             &snapshot,
                             &snapshot.sources,
                             deadline,
@@ -108,7 +110,7 @@ fn restore(
     let id = q.input().first().copied().ok_or(CacheError::Internal)?;
     let snapshot: Option<Snapshot> = source_snapshot::read(
         cx,
-        &source_snapshot::key("nci-trial", &id)?,
+        &source_snapshot::key(SNAPSHOT_NAMESPACE, &id)?,
         q.pool().map_or("", |p| p.as_str()),
         deadline,
     )?;
@@ -122,7 +124,7 @@ fn restore(
         ));
         return Ok(());
     };
-    if snapshot.detail.card.nct_id != id {
+    if snapshot.detail.nct_id != id {
         return Err(CacheError::Internal.into());
     }
     if let Some(length) = page::past_text(q, &snapshot) {

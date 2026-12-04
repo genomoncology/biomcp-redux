@@ -268,6 +268,47 @@
       ],
       "type": "object"
     },
+    "Reply_CtgovStudyType": {
+      "description": "ClinicalTrials.gov wire vocabulary.",
+      "enum": [
+        "INTERVENTIONAL",
+        "OBSERVATIONAL",
+        "EXPANDED_ACCESS"
+      ],
+      "type": "string"
+    },
+    "Reply_CtgovTrialPhase": {
+      "description": "ClinicalTrials.gov wire vocabulary.",
+      "enum": [
+        "EARLY_PHASE1",
+        "PHASE1",
+        "PHASE2",
+        "PHASE3",
+        "PHASE4",
+        "NA"
+      ],
+      "type": "string"
+    },
+    "Reply_CtgovTrialStatus": {
+      "description": "Publisher Status enum for OverallStatus from\n<https://clinicaltrials.gov/api/v2/studies/enums>.",
+      "enum": [
+        "ACTIVE_NOT_RECRUITING",
+        "COMPLETED",
+        "ENROLLING_BY_INVITATION",
+        "NOT_YET_RECRUITING",
+        "RECRUITING",
+        "SUSPENDED",
+        "TERMINATED",
+        "WITHDRAWN",
+        "AVAILABLE",
+        "NO_LONGER_AVAILABLE",
+        "TEMPORARILY_NOT_AVAILABLE",
+        "APPROVED_FOR_MARKETING",
+        "WITHHELD",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
     "Reply_Curie": {
       "description": "Checked prefix:local ontology identifier.",
       "pattern": "^[A-Za-z0-9_.-]+:[^:/\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f][^:\\x09-\\x0d\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\x00-\\x1f\\x7f-\\x9f]*$",
@@ -1896,15 +1937,6 @@
         "-"
       ]
     },
-    "Reply_StudyType": {
-      "description": "Source-native registry value.",
-      "enum": [
-        "INTERVENTIONAL",
-        "OBSERVATIONAL",
-        "EXPANDED_ACCESS"
-      ],
-      "type": "string"
-    },
     "Reply_Summary": {
       "description": "A whole source-provided summary with attribution and stated date precision.",
       "properties": {
@@ -2173,7 +2205,7 @@
         "phases": {
           "description": "Source phases; absent phases remain absent.",
           "items": {
-            "$ref": "#/$defs/Reply_TrialPhase"
+            "$ref": "#/$defs/Reply_CtgovTrialPhase"
           },
           "type": "array"
         },
@@ -2220,7 +2252,7 @@
         "status": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Reply_TrialStatus"
+              "$ref": "#/$defs/Reply_CtgovTrialStatus"
             },
             {
               "type": "null"
@@ -2332,18 +2364,6 @@
         "attribution"
       ],
       "type": "object"
-    },
-    "Reply_TrialPhase": {
-      "description": "Source-native registry value.",
-      "enum": [
-        "EARLY_PHASE1",
-        "PHASE1",
-        "PHASE2",
-        "PHASE3",
-        "PHASE4",
-        "NA"
-      ],
-      "type": "string"
     },
     "Reply_TrialPhaseFilter": {
       "enum": [
@@ -2786,7 +2806,7 @@
           "description": "Native status.\nExact source status. NCI: Active, Administratively Complete, Approved, Closed to Accrual, Closed to Accrual and Intervention, Complete, INACTIVE, Enrolling by Invitation, Temporarily Closed to Accrual, Temporarily Closed to Accrual and Intervention, Withdrawn. ClinicalTrials.gov uses registry labels."
         },
         "study_type": {
-          "$ref": "#/$defs/Reply_StudyType",
+          "$ref": "#/$defs/Reply_CtgovStudyType",
           "description": "Study type.\nClinicalTrials.gov only: exact registry study type."
         },
         "updated_since": {
@@ -2893,26 +2913,6 @@
       "enum": [
         "ctgov",
         "nci"
-      ],
-      "type": "string"
-    },
-    "Reply_TrialStatus": {
-      "description": "Publisher Status enum for OverallStatus from\n<https://clinicaltrials.gov/api/v2/studies/enums>.",
-      "enum": [
-        "ACTIVE_NOT_RECRUITING",
-        "COMPLETED",
-        "ENROLLING_BY_INVITATION",
-        "NOT_YET_RECRUITING",
-        "RECRUITING",
-        "SUSPENDED",
-        "TERMINATED",
-        "WITHDRAWN",
-        "AVAILABLE",
-        "NO_LONGER_AVAILABLE",
-        "TEMPORARILY_NOT_AVAILABLE",
-        "APPROVED_FOR_MARKETING",
-        "WITHHELD",
-        "UNKNOWN"
       ],
       "type": "string"
     },

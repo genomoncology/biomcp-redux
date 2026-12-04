@@ -3,7 +3,7 @@
   "live_check": "public",
   "story": "A chosen trial field the selected source's rows cannot carry is a usage error naming that source, its fields and the same call with the nearest field, so no column is dropped silently; the nearest field returns its values, and help names the fields of each source.",
   "replay": "trial/row-fields",
-  "verified": "Reuses the trial/row-fields recording (three phase 3 registry rows, each with phases [PHASE3]); the refusals are checked before any source request. Persona rerun 2026-11-12 failure #2: phase, matching_sites and matched_site exist only on NCI rows.",
+  "verified": "Reuses the trial/row-fields recording (three phase 3 registry rows, each with phases [PHASE3]); the refusals are checked before any source request. The namespaced id, matching_sites and matched_site exist only on NCI search rows.",
   "harvest": "biomed-agent-bench life-sciences-ci and trial-ops personas: search trial --sponsor 'Revolution Medicines' --fields nct_id,phase",
   "steps": [
     {
@@ -13,7 +13,7 @@
         "--sponsor",
         "Revolution Medicines",
         "--fields",
-        "nct_id,phase"
+        "id,phases"
       ],
       "offline": true,
       "exit": 2,

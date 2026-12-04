@@ -47,7 +47,7 @@ def ctgov(census):
                 items = read(census.reply(args), "result", "items") or []
                 for item in items:
                     card = item.get("card", {})
-                    if card.get("nct_id") != identifier:
+                    if (card.get("id") or {}).get("id") != identifier:
                         continue
                     if field == "OverallStatus":
                         return card.get("status") == member

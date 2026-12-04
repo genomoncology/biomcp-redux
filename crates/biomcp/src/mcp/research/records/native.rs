@@ -71,23 +71,29 @@ pub(super) fn project(
     hit(args, title, &url)
 }
 pub(super) fn search(entity: &str, row: &Value, envelope: &Value) -> Option<ResearchHit> {
-    let nci = (entity == "trial" && source(row, envelope) == Some(Source::Nci))
-        .then(|| {
-            Some(vec![
-                entity.into(),
-                text(row, &["/nct_id"])?.into(),
-                "--source".into(),
-                "nci".into(),
-            ])
-        })
-        .flatten();
-    let args = nci.or_else(|| {
-        paths::IDS
+    if entity == "trial" && source(row, envelope) == Some(Source::Nci) {
+        let id = row
+            .get("secondary_ids")?
+            .as_array()?
             .iter()
-            .filter_map(|path| row.pointer(path).and_then(Value::as_str))
-            .find_map(|id| next_args(entity, id, envelope))
-            .or_else(|| next_args(entity, &identity(row)?, envelope))
-    })?;
+            .find_map(|id| {
+                (id.get("namespace")?.as_str()? == "nct")
+                    .then(|| id.get("id")?.as_str())
+                    .flatten()
+            })?;
+        return project(
+            entity,
+            row,
+            envelope,
+            vec![entity.into(), id.into(), "--source".into(), "nci".into()],
+            None,
+        );
+    }
+    let args = paths::IDS
+        .iter()
+        .filter_map(|path| row.pointer(path).and_then(Value::as_str))
+        .find_map(|id| next_args(entity, id, envelope))
+        .or_else(|| next_args(entity, &identity(row)?, envelope))?;
     project(entity, row, envelope, args, None)
 }
 
