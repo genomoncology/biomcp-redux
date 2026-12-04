@@ -86,10 +86,9 @@ impl Protocol {
             status.last_update_post_date_struct,
             problems,
         );
-        let secondary_ids = self.identification_module.secondary_ids(problems);
         TrialProtocol {
             id: self.identification_module.nct_id.into(),
-            secondary_ids: (!secondary_ids.is_empty()).then_some(secondary_ids),
+            secondary_ids: Some(self.identification_module.secondary_ids(problems)),
             url: Some(
                 format!(
                     "https://clinicaltrials.gov/study/{}",

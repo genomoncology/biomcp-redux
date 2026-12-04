@@ -76,7 +76,15 @@ pub(super) fn render(
     }
     let more_ids = !query.sections().is_empty()
         && !query.sections().contains(&TrialSection::All)
-        && snapshot.detail.card.secondary_ids.take().is_some();
+        && snapshot
+            .detail
+            .card
+            .secondary_ids
+            .as_ref()
+            .is_some_and(|ids| !ids.is_empty());
+    if more_ids {
+        snapshot.detail.card.secondary_ids = None;
+    }
     Ok(TrialCardItem {
         input,
         status: if super::partial(&snapshot) {
