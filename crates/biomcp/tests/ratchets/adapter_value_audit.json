@@ -1863,6 +1863,30 @@
       "class": "legitimate_absence",
       "owner": "oncokb",
       "reason": "This date only feeds the source-age field; mapping keeps lastUpdate unchanged in the reply, so an unreadable date loses no source value."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/name_gather.rs",
+      "site": "molecule_form: and_then ( | base | Text : : new ( base ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A salt name whose molecule part is not valid text gives no molecule form; the search keeps every name the source stated and searches the typed name as before (1405)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/resolve/named.rs",
+      "site": "as_ingredient_parts: q | q . with_name ( name . clone ( ) ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A brand's single product ingredient that cannot form a checked name or drug request keeps the existing product-only card; no source record is admitted or dropped (1405)."
+    },
+    {
+      "path": "crates/biomcp-query/src/drug/resolve/named.rs",
+      "site": "as_ingredient_parts: } let name = Text : : new ( & ingredient ) . ok ( )",
+      "maximum": 1,
+      "class": "legitimate_absence",
+      "owner": "drug",
+      "reason": "A brand's single product ingredient that cannot form a checked name or drug request keeps the existing product-only card; no source record is admitted or dropped (1405)."
     }
   ],
   "fields": [
