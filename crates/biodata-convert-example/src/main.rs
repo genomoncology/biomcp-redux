@@ -32,7 +32,7 @@ fn main() -> ExitCode {
             std::io::stderr(),
             "usage: biodata-convert-example SOURCE FILE"
         );
-        return ExitCode::from(2);
+        return ExitCode::FAILURE;
     };
     let result = std::fs::read(path)
         .map_err(|error| format!("{path}: {error}"))
