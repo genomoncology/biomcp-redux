@@ -9,7 +9,8 @@ const REDUNDANT_PREFIXES: [&str; 2] = ["pmid:", "doi:"];
 /// Decode one checked query and retain only fixed guidance and field identities.
 ///
 /// An ID typed in another letter case, with surrounding spaces or with a redundant namespace,
-/// such as nct04303780, RS113488022 or PMID:21639808, names the same record as its usual
+/// or in an ontology's PURL spelling, such as nct04303780, RS113488022, PMID:21639808 or
+/// MONDO_0005105, names the same record as its usual
 /// spelling. When a value is refused, those spellings of each field the refusal names are tried
 /// before refusing, so every way of writing the ID gets the same answer (1405).
 pub(super) fn decode_query<T: CheckedQuery>(value: Value) -> Result<T, QueryInvalid> {
@@ -38,7 +39,7 @@ pub(super) fn decode_query<T: CheckedQuery>(value: Value) -> Result<T, QueryInva
 
 /// The other spellings of a refused text value, or of every text in a refused list.
 fn respellings(typed: &Value) -> Vec<Value> {
-    let forms: [fn(&str) -> String; 4] = [
+    let forms: [fn(&str) -> String; 6] = [
         |text| text.trim().to_owned(),
         |text| text.trim().to_ascii_uppercase(),
         // dbSNP IDs and cytogenetic bands, such as 9p21.3, are the lower-case IDs; lowering any
@@ -73,6 +74,8 @@ fn respellings(typed: &Value) -> Vec<Value> {
                     |prefix| text.get(prefix.len()..).unwrap_or(text).trim().to_owned(),
                 )
         },
+        |text| obo_curie(text.trim()),
+        |text| obo_curie(text.trim()).to_ascii_uppercase(),
     ];
     let respell = |value: &Value, form: fn(&str) -> String| match value {
         Value::String(text) => Some(Value::String(form(text))),
@@ -93,6 +96,22 @@ fn respellings(typed: &Value) -> Vec<Value> {
         }
     }
     values
+}
+
+/// An ontology ID in its OBO PURL spelling, such as MONDO_0005105, Orphanet_586 or
+/// HP_0001250, in its CURIE spelling; any other text unchanged.
+pub(crate) fn obo_curie(text: &str) -> String {
+    match text.split_once('_') {
+        Some((prefix, local))
+            if !prefix.is_empty()
+                && prefix.bytes().all(|b| b.is_ascii_alphabetic())
+                && !local.is_empty()
+                && local.bytes().all(|b| b.is_ascii_alphanumeric()) =>
+        {
+            format!("{prefix}:{local}")
+        }
+        _ => text.to_owned(),
+    }
 }
 
 fn decode_once<T: CheckedQuery>(value: Value) -> Result<T, QueryInvalid> {
