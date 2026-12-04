@@ -1,6 +1,6 @@
 # 1392 — docs-link-in-json-help-and-errors
 
-Status: OPEN.
+Status: COMPLETE.
 Landed: 9d8dc94c0546a8e7d85469cdfa1a78c8c12c216b
 
 Milestone: 10
