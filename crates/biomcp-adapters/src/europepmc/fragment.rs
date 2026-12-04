@@ -1,5 +1,5 @@
 //! Convert the source abstract fragment to checked JATS input.
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 
 // Europe PMC abstractText is an HTML fragment. A comparison such as p<0.001 is
 // text, not a tag; escape that literal before the checked XML boundary. Broken

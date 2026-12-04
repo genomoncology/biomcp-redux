@@ -970,24 +970,24 @@
               "type": "null"
             }
           ],
-          "description": "Extensible native list category."
+          "description": "Category that cBioPortal assigned to the sample list."
         },
         "description": {
-          "description": "Native list description.",
+          "description": "Text explaining which samples the list covers.",
           "type": [
             "string",
             "null"
           ]
         },
         "name": {
-          "description": "Native list name.",
+          "description": "Name used to display the sample list.",
           "type": [
             "string",
             "null"
           ]
         },
         "sampleCount": {
-          "description": "Stated source sampleCount when supplied, never computed from member IDs.",
+          "description": "Number of samples reported for the list from cBioPortal's `sampleCount`.",
           "format": "uint64",
           "minimum": 0,
           "type": [
@@ -997,11 +997,11 @@
         },
         "sampleListId": {
           "$ref": "#/$defs/Reply_StudySampleListId",
-          "description": "Exact native list ID."
+          "description": "Identifier assigned to this sample list by cBioPortal."
         },
         "studyId": {
           "$ref": "#/$defs/Reply_StudyId",
-          "description": "Native study scope."
+          "description": "Identifier of the study that owns the sample list."
         }
       },
       "required": [

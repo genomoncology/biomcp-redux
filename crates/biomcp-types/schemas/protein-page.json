@@ -274,7 +274,7 @@
       ]
     },
     "Reply_ProteinHeader": {
-      "description": "Native entry metadata wrapping the same Protein identity used by the gene slice.",
+      "description": "Protein identity with the entry name, organism and review status supplied by UniProt.",
       "properties": {
         "entry_id": {
           "anyOf": [
@@ -285,7 +285,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source entry name."
+          "description": "Entry name assigned by UniProt, separately from the accession."
         },
         "gene_ids": {
           "description": "Only identifiers explicitly supplied by the source.",
@@ -306,11 +306,11 @@
           "description": "Shared gene/protein identity fields; never independently restated."
         },
         "reviewed": {
-          "description": "Native reviewed status.",
+          "description": "Whether UniProt marks this entry as manually reviewed.",
           "type": "boolean"
         },
         "taxon": {
-          "description": "Native source taxonomy identifier.",
+          "description": "NCBI taxonomy number for the entry's organism.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"

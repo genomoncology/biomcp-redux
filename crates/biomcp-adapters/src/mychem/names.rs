@@ -96,7 +96,7 @@ pub(super) fn name_records(
     page: super::raw::Page,
     leg: &biomcp_fetch::Leg<'_>,
     query: &str,
-) -> Result<crate::Mapped<Vec<super::NameRecord>>, biomcp_fetch::BadReply> {
+) -> Result<crate::Mapped<Vec<super::NameRecord>>, biomcp_decode::BadReply> {
     let mut problems = crate::mapped::Problems {
         source: biomcp_types::Source::Mychem,
         record: None,

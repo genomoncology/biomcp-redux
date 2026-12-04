@@ -32,7 +32,7 @@ pub fn statistics(
                 if r.info.measure == expected && matching_site {
                     Ok(())
                 } else {
-                    Err(biomcp_fetch::BadReply)
+                    Err(biomcp_decode::BadReply)
                 }
             })
             .cache_if(&map::identities_admitted),

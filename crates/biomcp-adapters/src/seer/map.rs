@@ -1,7 +1,7 @@
 use super::{Selection, Statistic, raw};
 use crate::mapped::problem;
 use biodata::{Attribution, DiseaseStatistic, FiniteNumber, StatisticEstimate, StatisticSelector};
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::{Problem, Source};
 
 fn selector(name: &str, code: &str) -> Result<StatisticSelector, BadReply> {

@@ -902,7 +902,7 @@
               "type": "null"
             }
           ],
-          "description": "Native download link, absent for directory entries.",
+          "description": "URL for downloading the file contents, when present.",
           "format": "uri"
         },
         "htmlUrl": {
@@ -912,15 +912,15 @@
         },
         "kind": {
           "$ref": "#/$defs/Reply_StudyFileKind",
-          "description": "Native file or directory kind."
+          "description": "Whether the GitHub contents entry is a file, directory or other reported kind."
         },
         "name": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native repository entry name."
+          "description": "Name of the file or directory in GitHub."
         },
         "path": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Exact native repository path."
+          "description": "Path of the entry relative to the repository root."
         },
         "repositoryBlobSize": {
           "description": "GitHub size in repository blob bytes; LFS content size is unknown.",
@@ -944,7 +944,7 @@
       "type": "object"
     },
     "Reply_StudyFileKind": {
-      "description": "Native GitHub contents entry kind.",
+      "description": "GitHub's type of entry in a repository contents response.",
       "enum": [
         "file",
         "dir"

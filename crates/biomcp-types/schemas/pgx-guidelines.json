@@ -347,14 +347,14 @@
       "type": "object"
     },
     "Reply_PgxGuidelineGene": {
-      "description": "Source-native PgxGuidelineGene fields; no clinical interpretation.",
+      "description": "Gene listed for a CPIC guideline, with a link when supplied.",
       "properties": {
         "symbol": {
           "$ref": "#/$defs/Reply_GeneSymbol",
-          "description": "Native `symbol`; literal source value."
+          "description": "Gene symbol supplied by CPIC."
         },
         "url": {
-          "description": "Native `url`; literal source value.",
+          "description": "URL for the gene's guideline entry.",
           "format": "uri",
           "type": [
             "string",
@@ -368,28 +368,28 @@
       "type": "object"
     },
     "Reply_PgxGuidelineReference": {
-      "description": "Source-native PgxGuidelineReference fields; no clinical interpretation.",
+      "description": "CPIC guideline name, URL and the drugs and genes it covers.",
       "properties": {
         "drugs": {
-          "description": "Native `drugs`; literal source value.",
+          "description": "Drug names listed for the guideline.",
           "items": {
             "type": "string"
           },
           "type": "array"
         },
         "genes": {
-          "description": "Native `genes`; literal source value.",
+          "description": "Gene entries listed for the guideline.",
           "items": {
             "$ref": "#/$defs/Reply_PgxGuidelineGene"
           },
           "type": "array"
         },
         "guideline_name": {
-          "description": "Native `guideline_name`; literal source value.",
+          "description": "Title of the CPIC prescribing guideline covering the record.",
           "type": "string"
         },
         "guideline_url": {
-          "description": "Native `guideline_url`; literal source value.",
+          "description": "Web address of the published CPIC prescribing guideline.",
           "format": "uri",
           "type": [
             "string",

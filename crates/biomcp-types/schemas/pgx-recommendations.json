@@ -103,16 +103,16 @@
       "type": "string"
     },
     "Reply_Identifier_int64": {
-      "description": "An authority and its unchanged native identifier; unknown means the authority was not stated.",
+      "description": "Identifier paired with its issuing authority. The unknown namespace means no authority was stated.",
       "properties": {
         "id": {
-          "description": "Native identifier value, with its original scalar type and precision.",
+          "description": "Identifier as supplied, preserving its scalar type and precision.",
           "format": "int64",
           "type": "integer"
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+          "description": "Issuing authority as written. The literal unknown represents an unstated authority."
         }
       },
       "required": [
@@ -234,10 +234,10 @@
       "type": "string"
     },
     "Reply_PgxDrugRecommendation": {
-      "description": "Source-native PgxDrugRecommendation fields; no clinical interpretation.",
+      "description": "CPIC recommendation for a specific drug, with its lookup values and recommendation details.",
       "properties": {
         "activityscore": {
-          "description": "Native `activityscore`; literal source value.",
+          "description": "Activity score values for the gene results used by the recommendation, keyed by gene.",
           "patternProperties": {
             "^[A-Za-z][A-Za-z0-9._/@-]{0,254}$": {
               "type": "string"
@@ -249,7 +249,7 @@
           ]
         },
         "allelestatus": {
-          "description": "Native `allelestatus`; literal source value.",
+          "description": "Allele status text keyed by gene.",
           "patternProperties": {
             "^[A-Za-z][A-Za-z0-9._/@-]{0,254}$": {
               "type": "string"
@@ -261,28 +261,28 @@
           ]
         },
         "alternatedrugavailable": {
-          "description": "Native `alternatedrugavailable`; literal source value.",
+          "description": "Flag indicating whether an alternate drug is available.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "classification": {
-          "description": "Native `classification`; literal source value.",
+          "description": "Strength category assigned to the prescribing recommendation.",
           "type": [
             "string",
             "null"
           ]
         },
         "comments": {
-          "description": "Native `comments`; literal source value.",
+          "description": "Comments supplied by CPIC.",
           "type": [
             "string",
             "null"
           ]
         },
         "dosinginformation": {
-          "description": "Native `dosinginformation`; literal source value.",
+          "description": "Flag indicating whether dosing information is available.",
           "type": [
             "boolean",
             "null"
@@ -290,10 +290,10 @@
         },
         "drugid": {
           "$ref": "#/$defs/Reply_Curie",
-          "description": "Native `drugid`; literal source value."
+          "description": "Drug identifier in prefix:local form."
         },
         "drugrecommendation": {
-          "description": "Native `drugrecommendation`; literal source value.",
+          "description": "CPIC prescribing guidance for the drug and matched gene results.",
           "type": [
             "string",
             "null"
@@ -308,14 +308,14 @@
               "type": "null"
             }
           ],
-          "description": "Native `guidelineid`; literal source value."
+          "description": "Numeric guideline identifier."
         },
         "id": {
           "$ref": "#/$defs/Reply_Identifier_int64",
-          "description": "Native `id`; literal source value."
+          "description": "Numeric recommendation row identifier."
         },
         "implications": {
-          "description": "Native `implications`; literal source value.",
+          "description": "Implication text keyed by gene.",
           "patternProperties": {
             "^[A-Za-z][A-Za-z0-9._/@-]{0,254}$": {
               "type": "string"
@@ -327,7 +327,7 @@
           ]
         },
         "lookupkey": {
-          "description": "Native `lookupkey`; literal source value.",
+          "description": "Gene result CPIC matches to select this recommendation, keyed by gene: a phenotype such as Poor Metabolizer, an activity score, or an allele status.",
           "patternProperties": {
             "^[A-Za-z][A-Za-z0-9._/@-]{0,254}$": {
               "type": "string"
@@ -336,14 +336,14 @@
           "type": "object"
         },
         "otherprescribingguidance": {
-          "description": "Native `otherprescribingguidance`; literal source value.",
+          "description": "Flag indicating whether other prescribing guidance is available.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "phenotypes": {
-          "description": "Native `phenotypes`; literal source value.",
+          "description": "Phenotype labels keyed by gene.",
           "patternProperties": {
             "^[A-Za-z][A-Za-z0-9._/@-]{0,254}$": {
               "type": "string"
@@ -355,14 +355,14 @@
           ]
         },
         "population": {
-          "description": "Native `population`; literal source value.",
+          "description": "Population to which the recommendation applies.",
           "type": [
             "string",
             "null"
           ]
         },
         "version": {
-          "description": "Native `version`; literal source value.",
+          "description": "Integer revision of this CPIC record.",
           "format": "int64",
           "type": [
             "integer",
@@ -590,10 +590,10 @@
       "type": "object"
     },
     "Reply_PgxRecommendation": {
-      "description": "Source-native PgxRecommendation fields; no clinical interpretation.\n```compile_fail\nfn interpret(value: biodata::PgxRecommendation) -> biodata::Statement { value }\n```",
+      "description": "CPIC prescribing recommendation matched by a gene-keyed lookup.\n```compile_fail\nfn interpret(value: biodata::PgxRecommendation) -> biodata::Statement { value }\n```",
       "properties": {
         "activityscore": {
-          "description": "Native `activityscore`; literal source value.",
+          "description": "Activity score values for the gene results used by the recommendation, keyed by gene.",
           "patternProperties": {
             "^[A-Za-z][A-Za-z0-9._/@-]{0,254}$": {
               "type": "string"
@@ -605,42 +605,42 @@
           ]
         },
         "classification": {
-          "description": "Native `classification`; literal source value.",
+          "description": "Strength category assigned to the prescribing recommendation.",
           "type": [
             "string",
             "null"
           ]
         },
         "comments": {
-          "description": "Native `comments`; literal source value.",
+          "description": "Comments supplied by CPIC.",
           "type": [
             "string",
             "null"
           ]
         },
         "drugname": {
-          "description": "Native `drugname`; literal source value.",
+          "description": "Name of the drug to which the record applies.",
           "type": [
             "string",
             "null"
           ]
         },
         "drugrecommendation": {
-          "description": "Native `drugrecommendation`; literal source value.",
+          "description": "CPIC prescribing guidance for the drug and matched gene results.",
           "type": [
             "string",
             "null"
           ]
         },
         "guidelinename": {
-          "description": "Native `guidelinename`; literal source value.",
+          "description": "Title of the CPIC prescribing guideline covering the record.",
           "type": [
             "string",
             "null"
           ]
         },
         "guidelineurl": {
-          "description": "Native `guidelineurl`; literal source value.",
+          "description": "Web address of the published CPIC prescribing guideline.",
           "format": "uri",
           "type": [
             "string",
@@ -648,7 +648,7 @@
           ]
         },
         "implications": {
-          "description": "Native `implications`; literal source value.",
+          "description": "Implication text keyed by gene.",
           "patternProperties": {
             "^[A-Za-z][A-Za-z0-9._/@-]{0,254}$": {
               "type": "string"
@@ -660,7 +660,7 @@
           ]
         },
         "lookupkey": {
-          "description": "Native `lookupkey`; literal source value.",
+          "description": "Gene result CPIC matches to select this recommendation, keyed by gene: a phenotype such as Poor Metabolizer, an activity score, or an allele status.",
           "patternProperties": {
             "^[A-Za-z][A-Za-z0-9._/@-]{0,254}$": {
               "type": "string"
@@ -669,7 +669,7 @@
           "type": "object"
         },
         "phenotypes": {
-          "description": "Native `phenotypes`; literal source value.",
+          "description": "Phenotype labels keyed by gene.",
           "patternProperties": {
             "^[A-Za-z][A-Za-z0-9._/@-]{0,254}$": {
               "type": "string"
@@ -681,7 +681,7 @@
           ]
         },
         "population": {
-          "description": "Native `population`; literal source value.",
+          "description": "Population to which the recommendation applies.",
           "type": [
             "string",
             "null"
@@ -689,7 +689,7 @@
         },
         "recommendationid": {
           "$ref": "#/$defs/Reply_Identifier_int64",
-          "description": "Native `recommendationid`; literal source value."
+          "description": "Numeric recommendation identifier."
         }
       },
       "required": [

@@ -304,7 +304,7 @@
               "type": "null"
             }
           ],
-          "description": "Native sequence status; no sequence is inferred from it."
+          "description": "How UniProt identifies the isoform's sequence, such as the displayed sequence or an external sequence."
         },
         "synonyms": {
           "description": "Every source synonym.",
@@ -320,7 +320,7 @@
       "type": "object"
     },
     "Reply_ProteinIsoformStatus": {
-      "description": "Native UniProt alternative-product sequence status.",
+      "description": "How UniProt identifies a sequence for an alternative isoform.",
       "enum": [
         "Displayed",
         "Described",

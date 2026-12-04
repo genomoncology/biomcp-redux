@@ -514,7 +514,7 @@
       "type": "object"
     },
     "Reply_CellLineGene": {
-      "description": "A native variation gene member with only a source-supplied HGNC identity.",
+      "description": "Gene named in a variation entry, with a Cellosaurus-supplied HGNC identifier when available.",
       "properties": {
         "hgnc": {
           "anyOf": [
@@ -687,15 +687,15 @@
       "type": "string"
     },
     "Reply_CellLineName": {
-      "description": "One native display name entry, never an identity key.",
+      "description": "One name under which the line is listed or known.",
       "properties": {
         "kind": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native name type, preserving identifier and synonym labels."
+          "description": "Kind of name, such as the primary identifier or a synonym."
         },
         "value": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native name spelling and punctuation."
+          "description": "Name as written in Cellosaurus, with its spelling and punctuation."
         }
       },
       "required": [
@@ -757,7 +757,7 @@
       "type": "object"
     },
     "Reply_CellLineProvenance": {
-      "description": "One complete native source row; reference, institution and database provenance stay independent.",
+      "description": "Source for a variation entry, with the publication, institution or database details kept separately.",
       "properties": {
         "institution": {
           "anyOf": [
@@ -768,7 +768,7 @@
               "type": "null"
             }
           ],
-          "description": "Native institution name if supplied."
+          "description": "Name of the institution credited for the variation entry."
         },
         "reference": {
           "anyOf": [
@@ -779,7 +779,7 @@
               "type": "null"
             }
           ],
-          "description": "Native publication reference if supplied."
+          "description": "Publication cited as the source of the variation entry."
         },
         "value": {
           "anyOf": [
@@ -790,7 +790,7 @@
               "type": "null"
             }
           ],
-          "description": "Native institution value if supplied."
+          "description": "Value attached to the institution in the provenance entry."
         },
         "xref": {
           "anyOf": [
@@ -801,17 +801,17 @@
               "type": "null"
             }
           ],
-          "description": "Complete native database provenance if supplied."
+          "description": "Database entry credited as the source of the variation."
         }
       },
       "type": "object"
     },
     "Reply_CellLineReference": {
-      "description": "One native internal publication reference, without requiring PubMed.",
+      "description": "Publication reference as written in the Cellosaurus record.",
       "properties": {
         "resource_internal_ref": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Complete native resource reference, for example PubMed=9305600."
+          "description": "Database and identifier in the Cellosaurus resource notation, such as PubMed=9305600."
         }
       },
       "required": [
@@ -985,7 +985,7 @@
       "type": "object"
     },
     "Reply_CellLineVariation": {
-      "description": "One complete native variation row; descriptions do not become normalized alleles.",
+      "description": "One Cellosaurus variation description with its qualifiers and supporting references.",
       "properties": {
         "description": {
           "anyOf": [
@@ -996,10 +996,10 @@
               "type": "null"
             }
           ],
-          "description": "Complete native mutation description including all coordinate spellings."
+          "description": "Full description of the mutation, including any coordinates as written."
         },
         "genes": {
-          "description": "Every native gene member, including both fusion members.",
+          "description": "All genes named in the variation, including both genes of a fusion when supplied.",
           "items": {
             "$ref": "#/$defs/Reply_CellLineGene"
           },
@@ -1014,7 +1014,7 @@
               "type": "null"
             }
           ],
-          "description": "Native open mutation label."
+          "description": "Mutation category attached to the variation entry."
         },
         "note": {
           "anyOf": [
@@ -1025,17 +1025,17 @@
               "type": "null"
             }
           ],
-          "description": "Complete native variation note."
+          "description": "Additional text attached to the variation entry."
         },
         "provenance": {
-          "description": "Every native provenance row in source order; no PMID is required.",
+          "description": "Sources credited for the variation, in the order listed by Cellosaurus.",
           "items": {
             "$ref": "#/$defs/Reply_CellLineProvenance"
           },
           "type": "array"
         },
         "references": {
-          "description": "Every other variation cross-reference in native order.",
+          "description": "Linked database entries for the variation, in the order listed by Cellosaurus.",
           "items": {
             "$ref": "#/$defs/Reply_CellLineXref"
           },
@@ -1050,7 +1050,7 @@
               "type": "null"
             }
           ],
-          "description": "Native open variation label."
+          "description": "Category of the variation reported by Cellosaurus."
         },
         "zygosity": {
           "anyOf": [
@@ -1061,17 +1061,17 @@
               "type": "null"
             }
           ],
-          "description": "Native zygosity label; absence is not inferred."
+          "description": "Reported zygosity of the variation, when supplied."
         }
       },
       "type": "object"
     },
     "Reply_CellLineWarning": {
-      "description": "Complete source warning with its native scope; no stock classifier is derived.",
+      "description": "Cellosaurus warning text with the category to which it applies.",
       "properties": {
         "scope": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native warning category, such as Problematic cell line."
+          "description": "Category of the warning, such as a problematic cell line."
         },
         "text": {
           "$ref": "#/$defs/Reply_Text",
@@ -1085,7 +1085,7 @@
       "type": "object"
     },
     "Reply_CellLineXref": {
-      "description": "One complete native cross-reference; database and accession form the source identity.",
+      "description": "Cross-reference to an external database record. The database and accession identify the record together.",
       "properties": {
         "category": {
           "anyOf": [
@@ -1096,7 +1096,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source category when supplied."
+          "description": "Category assigned to the cross-reference by Cellosaurus."
         },
         "discontinued": {
           "anyOf": [
@@ -1107,11 +1107,11 @@
               "type": "null"
             }
           ],
-          "description": "Native discontinuation qualifier, including values such as probable."
+          "description": "Qualifier for a discontinued entry, such as probable discontinuation."
         },
         "id": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native accession, including any internal prefix."
+          "description": "Accession within that database, with any internal prefix."
         },
         "iri": {
           "anyOf": [
@@ -1122,7 +1122,7 @@
               "type": "null"
             }
           ],
-          "description": "Native IRI when supplied."
+          "description": "Internationalized Resource Identifier of the linked entry, when supplied."
         },
         "label": {
           "anyOf": [
@@ -1133,11 +1133,11 @@
               "type": "null"
             }
           ],
-          "description": "Native display label when supplied."
+          "description": "Label for the linked database entry, when supplied."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native database name; no fixed vocabulary."
+          "description": "Name of the database that owns the accession."
         },
         "url": {
           "anyOf": [
@@ -1148,7 +1148,7 @@
               "type": "null"
             }
           ],
-          "description": "Native source URL when supplied.",
+          "description": "Web address of the linked entry, when supplied.",
           "format": "uri"
         }
       },
@@ -1298,17 +1298,17 @@
       "type": "string"
     },
     "Reply_Identifier_uint64": {
-      "description": "An authority and its unchanged native identifier; unknown means the authority was not stated.",
+      "description": "Identifier paired with its issuing authority. The unknown namespace means no authority was stated.",
       "properties": {
         "id": {
-          "description": "Native identifier value, with its original scalar type and precision.",
+          "description": "Identifier as supplied, preserving its scalar type and precision.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+          "description": "Issuing authority as written. The literal unknown represents an unstated authority."
         }
       },
       "required": [

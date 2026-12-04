@@ -12,7 +12,7 @@
               "type": "null"
             }
           ],
-          "description": "Source approval date."
+          "description": "Date the publisher approved the record, with its supplied calendar precision."
         },
         "evaluated": {
           "anyOf": [
@@ -23,7 +23,7 @@
               "type": "null"
             }
           ],
-          "description": "Source evaluation date."
+          "description": "Date the claim was evaluated by the source, with its supplied calendar precision."
         },
         "published": {
           "anyOf": [
@@ -34,7 +34,7 @@
               "type": "null"
             }
           ],
-          "description": "Source publication date."
+          "description": "Date the record was made public, with its supplied calendar precision."
         },
         "record": {
           "anyOf": [
@@ -45,7 +45,7 @@
               "type": "null"
             }
           ],
-          "description": "Native assertion record."
+          "description": "Identifier of the record in which the publisher made the assertion."
         },
         "release": {
           "anyOf": [
@@ -56,7 +56,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset release."
+          "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
           "$ref": "#/$defs/Reply_Text",
@@ -82,7 +82,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record link.",
+          "description": "URL for the published record that supports this attribution.",
           "format": "uri"
         },
         "version": {
@@ -94,7 +94,7 @@
               "type": "null"
             }
           ],
-          "description": "Record version."
+          "description": "Version identifier assigned to the particular source record."
         }
       },
       "required": [
@@ -112,7 +112,7 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Reply_DrugId",
-          "description": "Published native record identifier."
+          "description": "Identifier of the published drug record."
         },
         "identity_level": {
           "$ref": "#/$defs/Reply_DrugIdentityLevel",
@@ -120,7 +120,7 @@
         },
         "name": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Original source name."
+          "description": "Drug or product name as displayed by the publisher."
         },
         "namespace": {
           "$ref": "#/$defs/Reply_Text",
@@ -135,7 +135,7 @@
               "type": "null"
             }
           ],
-          "description": "Native record type, without local classification."
+          "description": "Publisher's category for this kind of drug record."
         },
         "url": {
           "anyOf": [
@@ -146,7 +146,7 @@
               "type": "null"
             }
           ],
-          "description": "Native record URL.",
+          "description": "Web address of the original drug record.",
           "format": "uri"
         }
       },
@@ -205,7 +205,7 @@
         },
         "relation": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native relationship label; no inferred equivalence."
+          "description": "Publisher's label for the relationship between these drug records."
         }
       },
       "required": [
@@ -230,11 +230,11 @@
   },
   "$id": "biodata.drug-product/5",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "A native product record and its explicit formulation links.",
+  "description": "A published drug product and the formulations explicitly linked to it.",
   "properties": {
     "attribution": {
       "$ref": "#/$defs/Reply_Attribution",
-      "description": "Native product provenance."
+      "description": "Publisher and record information for the drug product."
     },
     "formulations": {
       "description": "Only formulation relations the source states.",

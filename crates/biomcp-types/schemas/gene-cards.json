@@ -977,7 +977,7 @@
         },
         "hgnc_id": {
           "$ref": "#/$defs/Reply_HgncId",
-          "description": "HGNC identifier."
+          "description": "Stable identifier assigned by HGNC in HGNC:number form."
         },
         "location": {
           "anyOf": [
@@ -1733,17 +1733,17 @@
       "type": "string"
     },
     "Reply_Identifier_uint64": {
-      "description": "An authority and its unchanged native identifier; unknown means the authority was not stated.",
+      "description": "Identifier paired with its issuing authority. The unknown namespace means no authority was stated.",
       "properties": {
         "id": {
-          "description": "Native identifier value, with its original scalar type and precision.",
+          "description": "Identifier as supplied, preserving its scalar type and precision.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
         },
         "namespace": {
           "$ref": "#/$defs/Reply_IdentifierNamespace",
-          "description": "Native authority spelling; the literal unknown carries an unstated authority."
+          "description": "Issuing authority as written. The literal unknown represents an unstated authority."
         }
       },
       "required": [
@@ -1932,7 +1932,7 @@
         " Previous symbol.",
         " HGNC alias.",
         " NCBI-only alias.",
-        " HGNC identifier.",
+        " Stable identifier assigned by HGNC in HGNC:number form.",
         " NCBI Gene identifier.",
         " Ensembl gene identifier.",
         " Cytogenetic band."
@@ -4009,12 +4009,14 @@
       "description": "A zero-based half-open span with ordered bounds; empty spans are valid.",
       "properties": {
         "end": {
+          "description": "Zero-based interbase end offset, excluded from the span.",
           "format": "uint32",
           "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
         "start": {
+          "description": "Zero-based interbase start offset, included in the span.",
           "format": "uint32",
           "maximum": 4294967295,
           "minimum": 0,

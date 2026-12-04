@@ -53,7 +53,7 @@
   "properties": {
     "id": {
       "$ref": "#/$defs/Reply_DrugId",
-      "description": "Published native record identifier."
+      "description": "Identifier of the published drug record."
     },
     "identity_level": {
       "$ref": "#/$defs/Reply_DrugIdentityLevel",
@@ -61,7 +61,7 @@
     },
     "name": {
       "$ref": "#/$defs/Reply_Text",
-      "description": "Original source name."
+      "description": "Drug or product name as displayed by the publisher."
     },
     "namespace": {
       "$ref": "#/$defs/Reply_Text",
@@ -76,7 +76,7 @@
           "type": "null"
         }
       ],
-      "description": "Native record type, without local classification."
+      "description": "Publisher's category for this kind of drug record."
     },
     "url": {
       "anyOf": [
@@ -87,7 +87,7 @@
           "type": "null"
         }
       ],
-      "description": "Native record URL.",
+      "description": "Web address of the original drug record.",
       "format": "uri"
     }
   },

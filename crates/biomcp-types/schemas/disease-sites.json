@@ -1025,7 +1025,7 @@
       "type": "string"
     },
     "Reply_StatisticSelector": {
-      "description": "One source-native selector without a local interpretation.",
+      "description": "Source dimensions and filters used to select statistics.",
       "properties": {
         "code": {
           "$ref": "#/$defs/Reply_Text",
@@ -1040,11 +1040,11 @@
               "type": "null"
             }
           ],
-          "description": "Publisher label when supplied."
+          "description": "Display wording for the selected dimension value."
         },
         "name": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Source field name."
+          "description": "Dimension used to filter the statistics request, such as sex or age."
         }
       },
       "required": [

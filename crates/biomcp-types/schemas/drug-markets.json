@@ -1,7 +1,7 @@
 {
   "$defs": {
     "Reply_AuthorizationDate": {
-      "description": "A native date kept with its original role.",
+      "description": "A date from a regulatory record together with the event or milestone it describes.",
       "properties": {
         "date": {
           "$ref": "#/$defs/Reply_PartialDate",
@@ -9,7 +9,7 @@
         },
         "role": {
           "$ref": "#/$defs/Reply_Text",
-          "description": "Native date role, without assigning approval meaning."
+          "description": "Label identifying the event or milestone that this date describes."
         }
       },
       "required": [

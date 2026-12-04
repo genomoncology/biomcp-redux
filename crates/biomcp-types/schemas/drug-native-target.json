@@ -10,7 +10,7 @@
   },
   "$id": "biodata.drug-native-target/3",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "One source-native target identity, without inventing a gene label.",
+  "description": "Target identified by the publisher, with its name and link if supplied.",
   "properties": {
     "id": {
       "$ref": "#/$defs/Reply_Text",
@@ -25,11 +25,11 @@
           "type": "null"
         }
       ],
-      "description": "Native target label, only when supplied."
+      "description": "Display label given for the drug target, when supplied."
     },
     "namespace": {
       "$ref": "#/$defs/Reply_Text",
-      "description": "Source responsible for the native identifier."
+      "description": "Namespace of the publisher or database that assigned the identifier."
     },
     "url": {
       "anyOf": [
@@ -40,7 +40,7 @@
           "type": "null"
         }
       ],
-      "description": "Native target link, only when supplied.",
+      "description": "Web address for the drug target record, when supplied.",
       "format": "uri"
     }
   },

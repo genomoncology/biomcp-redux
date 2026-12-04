@@ -1,6 +1,6 @@
 //! A finite JATS inline renderer shared by body paragraphs and PubMed abstracts.
 use crate::xml_element::Element;
-use biomcp_fetch::{BadReply, xml::MixedText};
+use biomcp_decode::{BadReply, xml::MixedText};
 use quick_xml::{Reader, events::Event};
 pub(super) fn inline(xml: &str) -> Result<String, BadReply> {
     let mut reader = Reader::from_str(xml);

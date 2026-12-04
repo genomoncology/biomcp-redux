@@ -1,5 +1,8 @@
 //! Implemented source declarations are the sole registry for terms and source switches.
 
+/// Canonical publisher record links and explicit uncitable ID kinds.
+pub mod records;
+fetch! {
 mod component;
 mod groups;
 pub use groups::{disable_groups, sources_for_use};
@@ -7,8 +10,6 @@ mod names;
 mod probe;
 pub use names::{discovery_aliases, display_name};
 pub use probe::probe;
-/// Canonical publisher record links and explicit uncitable ID kinds.
-pub mod records;
 pub use component::Component;
 
 pub use crate::decl::{key_name, key_source, key_suffix, keys, sources};
@@ -104,4 +105,5 @@ pub fn bundle_state(
         .first()
         .map(|bundle| (bundle.state)(leg))
         .transpose()
+}
 }

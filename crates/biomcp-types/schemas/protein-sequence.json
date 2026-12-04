@@ -269,10 +269,10 @@
       ]
     },
     "Reply_ProteinAudit": {
-      "description": "Native source audit metadata, independent from local retrieval metadata.",
+      "description": "Entry and sequence revision details supplied by the protein database, independent of retrieval time.",
       "properties": {
         "entry_version": {
-          "description": "Native entry version, never an isoform version.",
+          "description": "Version number of the published entry as a whole.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -289,7 +289,7 @@
               "type": "null"
             }
           ],
-          "description": "Native first-public date."
+          "description": "Date the protein entry was first made public, at the supplied precision."
         },
         "last_annotation_update": {
           "anyOf": [
@@ -300,7 +300,7 @@
               "type": "null"
             }
           ],
-          "description": "Native annotation update date."
+          "description": "Date the entry's annotations were last updated, at the supplied precision."
         },
         "last_sequence_update": {
           "anyOf": [
@@ -311,7 +311,7 @@
               "type": "null"
             }
           ],
-          "description": "Native sequence update date."
+          "description": "Date the amino acid sequence was last updated, at the supplied precision."
         },
         "release": {
           "anyOf": [
@@ -322,10 +322,10 @@
               "type": "null"
             }
           ],
-          "description": "Native release when supplied."
+          "description": "Release identifier supplied by the protein database."
         },
         "sequence_version": {
-          "description": "Native sequence version when supplied.",
+          "description": "Version number of the entry's amino acid sequence.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -345,7 +345,7 @@
         },
         "audit": {
           "$ref": "#/$defs/Reply_ProteinAudit",
-          "description": "Native audit facts for this record."
+          "description": "Entry and sequence release dates and version numbers for this record."
         },
         "crc64": {
           "anyOf": [
@@ -356,10 +356,10 @@
               "type": "null"
             }
           ],
-          "description": "Native checksum when supplied."
+          "description": "CRC-64 checksum of the sequence, with its original spelling."
         },
         "length": {
-          "description": "Native sequence length.",
+          "description": "Total number of amino acid residues in the sequence.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
@@ -373,7 +373,7 @@
               "type": "null"
             }
           ],
-          "description": "Native checksum when supplied."
+          "description": "MD5 digest of the sequence, with its original spelling."
         },
         "sequence": {
           "$ref": "#/$defs/Reply_AminoAcids",

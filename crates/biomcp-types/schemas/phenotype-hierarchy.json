@@ -12,7 +12,7 @@
               "type": "null"
             }
           ],
-          "description": "Source approval date."
+          "description": "Date the publisher approved the record, with its supplied calendar precision."
         },
         "evaluated": {
           "anyOf": [
@@ -23,7 +23,7 @@
               "type": "null"
             }
           ],
-          "description": "Source evaluation date."
+          "description": "Date the claim was evaluated by the source, with its supplied calendar precision."
         },
         "published": {
           "anyOf": [
@@ -34,7 +34,7 @@
               "type": "null"
             }
           ],
-          "description": "Source publication date."
+          "description": "Date the record was made public, with its supplied calendar precision."
         },
         "record": {
           "anyOf": [
@@ -45,7 +45,7 @@
               "type": "null"
             }
           ],
-          "description": "Native assertion record."
+          "description": "Identifier of the record in which the publisher made the assertion."
         },
         "release": {
           "anyOf": [
@@ -56,7 +56,7 @@
               "type": "null"
             }
           ],
-          "description": "Dataset release."
+          "description": "Release of the publisher's dataset that contained this record."
         },
         "source": {
           "$ref": "#/$defs/Reply_Text",
@@ -82,7 +82,7 @@
               "type": "null"
             }
           ],
-          "description": "Source record link.",
+          "description": "URL for the published record that supports this attribution.",
           "format": "uri"
         },
         "version": {
@@ -94,7 +94,7 @@
               "type": "null"
             }
           ],
-          "description": "Record version."
+          "description": "Version identifier assigned to the particular source record."
         }
       },
       "required": [
@@ -403,7 +403,7 @@
       "type": "object"
     },
     "Reply_PhenotypeHierarchyLink": {
-      "description": "One native direct hierarchy link, without traversal or inferred equivalence.",
+      "description": "One direct parent or child link reported for a phenotype term.",
       "properties": {
         "attribution": {
           "$ref": "#/$defs/Reply_Attribution",
@@ -411,7 +411,7 @@
         },
         "id": {
           "$ref": "#/$defs/Reply_Curie",
-          "description": "Exact related term identifier; native parents can be outside HP."
+          "description": "Identifier of the related term. A parent may come from outside the Human Phenotype Ontology."
         },
         "label": {
           "description": "Whole related term label.",
@@ -422,7 +422,7 @@
         },
         "relation": {
           "$ref": "#/$defs/Reply_PhenotypeHierarchyRelation",
-          "description": "Original source relation, such as super_classes or sub_classes."
+          "description": "Whether the source listed the related term as a parent or child."
         }
       },
       "required": [
@@ -433,15 +433,15 @@
       "type": "object"
     },
     "Reply_PhenotypeHierarchyRelation": {
-      "description": "Native hierarchy collection that supplies the link.",
+      "description": "Whether Monarch supplies the link under its parent or child collection.",
       "enum": [
         "super_classes",
         "sub_classes"
       ],
       "type": "string",
       "x-enum-descriptions": [
-        " A direct parent in the native super_classes collection.",
-        " A direct child in the native sub_classes collection."
+        " Direct parent from Monarch's `super_classes`.",
+        " Direct child from Monarch's `sub_classes`."
       ]
     },
     "Reply_PhenotypeSection": {

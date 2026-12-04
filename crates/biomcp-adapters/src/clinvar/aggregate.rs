@@ -2,7 +2,7 @@
 use super::map::{DOMAINS, attribution};
 use crate::xml_element::Element;
 use biodata::VariantRef;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use biomcp_types::{AssertionCondition, AssertionDetail, AssertionKind, VariantAssertion};
 
 pub(super) fn has_classification(class: Option<Element<'_>>) -> Result<bool, BadReply> {

@@ -43,7 +43,8 @@
   "description": "Source expression checked for its reference and syntax only, without a full parser or normalization.",
   "properties": {
     "syntax": {
-      "$ref": "#/$defs/Reply_ExpressionSyntax"
+      "$ref": "#/$defs/Reply_ExpressionSyntax",
+      "description": "Notation used to write the expression."
     },
     "syntax_version": {
       "anyOf": [
@@ -53,10 +54,12 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Version of the notation when stated by the source."
     },
     "value": {
-      "$ref": "#/$defs/Reply_Text"
+      "$ref": "#/$defs/Reply_Text",
+      "description": "Original expression text."
     }
   },
   "required": [

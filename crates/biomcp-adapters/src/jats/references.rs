@@ -2,7 +2,7 @@
 use super::blocks;
 use biodata::{Doi, Pmid, Text};
 
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 /// One JATS reference's own checked identifiers.
 #[derive(Debug)]
 pub struct Reference {

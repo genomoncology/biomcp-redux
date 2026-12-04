@@ -115,7 +115,7 @@
       }
     },
     "TrialSex": {
-      "description": "Source-native registry value.",
+      "description": "Sex eligibility category supplied by the trial registry.",
       "enum": [
         "ALL",
         "FEMALE",

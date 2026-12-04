@@ -4,7 +4,7 @@ use crate::{
     fda_dsc::html::{attribute, visible},
     mapped::Problems,
 };
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 
 /// A cell's visible wording and markup for reading its links.
 #[derive(Debug, Clone)]

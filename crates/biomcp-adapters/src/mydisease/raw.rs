@@ -1,6 +1,7 @@
 use crate::native_text::NativeText;
 use crate::raw::{Field, OneOrMany};
 use biodata::Curie;
+#[cfg(feature = "fetch")]
 use biomcp_fetch::{BadReply, Reply};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -14,6 +15,7 @@ pub(super) struct Document {
     pub mondo: Option<Field<Component>>,
     pub disease_ontology: Option<Field<Component>>,
 }
+#[cfg(feature = "fetch")]
 impl Reply for Document {
     fn check(&self) -> Result<(), BadReply> {
         let mondo = self
@@ -29,6 +31,7 @@ impl Reply for Document {
         if mondo || doid { Ok(()) } else { Err(BadReply) }
     }
 }
+#[cfg(feature = "fetch")]
 impl Document {
     pub(super) fn matches(&self, id: &Curie, fields: &str) -> bool {
         let mondo = fields
@@ -68,6 +71,7 @@ pub(super) struct Component {
     pub replaced_by: Option<Field<OneOrMany<Field<Curie>>>>,
 }
 impl Component {
+    #[cfg(feature = "fetch")]
     /// Whether this component's cross-reference field states the identifier, with or without its namespace.
     fn states(&self, field: &str, spelling: &str) -> bool {
         let Some(Field::Value(xrefs)) = &self.xrefs else {
@@ -85,10 +89,12 @@ impl Component {
     }
 }
 
+#[cfg(feature = "fetch")]
 /// Batch reply for direct-parent labels; each hit names the query it answers.
 #[derive(Debug, Deserialize)]
 #[serde(transparent)]
 pub(super) struct LabelHits(pub Vec<LabelHit>);
+#[cfg(feature = "fetch")]
 impl Reply for LabelHits {
     fn check(&self) -> Result<(), BadReply> {
         if self.0.iter().any(|hit| hit.query.is_empty()) {
@@ -98,12 +104,14 @@ impl Reply for LabelHits {
         }
     }
 }
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct LabelHit {
     pub query: String,
     pub mondo: Option<Field<LabelComponent>>,
     pub disease_ontology: Option<Field<LabelComponent>>,
 }
+#[cfg(feature = "fetch")]
 #[derive(Debug, Deserialize)]
 pub(super) struct LabelComponent {
     #[serde(alias = "mondo", alias = "doid")]

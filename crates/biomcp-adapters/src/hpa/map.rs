@@ -1,7 +1,7 @@
 use super::raw;
 use crate::{Mapped, Refusal, mapped::Problems, raw::Field};
 use biodata::{EnsemblGeneId, Text};
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 
 use biomcp_types::{CancerPtpm, GeneExpression, RnaAbundance, Source, TissueNtpm};
 use std::collections::BTreeMap;

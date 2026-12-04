@@ -1,6 +1,6 @@
 //! Permission and resource ownership remain whole-document admission checks.
 use biodata::StudyId;
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use serde::Deserialize;
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

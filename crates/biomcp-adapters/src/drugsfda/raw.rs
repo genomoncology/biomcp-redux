@@ -3,7 +3,7 @@ use crate::openfda::{Envelope, Item};
 pub(super) type Response = Envelope<Application>;
 use crate::native_text::NativeText;
 use biodata::{DrugId, PartialDate, Text};
-use biomcp_fetch::BadReply;
+use biomcp_decode::BadReply;
 use serde::Deserialize;
 /// One exact native application with independent product and submission collections.
 #[derive(Debug, Deserialize)]

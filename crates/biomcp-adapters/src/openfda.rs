@@ -1,15 +1,8 @@
 //! Checked openFDA page envelopes with source-specific record admission.
-use biodata::{DrugId, PartialDate};
-use biomcp_fetch::{BadReply, Reply, RequestError};
+#[cfg(feature = "fetch")]
+use biodata::PartialDate;
+use biomcp_decode::BadReply;
 use serde::{Deserialize, de::DeserializeOwned};
-use std::collections::HashSet;
-/// openFDA's terms for its device, recall and report services, which grant no rights the
-/// publisher's third-party exceptions withhold.
-pub(crate) const TERMS: biomcp_fetch::Terms = biomcp_fetch::Terms {
-    name: "openFDA terms and license; third-party exceptions",
-    url: "https://open.fda.gov/terms/",
-    usage: biomcp_types::Use::Open,
-};
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
 pub(crate) enum Envelope<T, M = Meta> {
@@ -19,9 +12,107 @@ pub(crate) enum Envelope<T, M = Meta> {
 /// Page metadata of a search reply, which reports its native window and total.
 #[derive(Debug, Deserialize)]
 pub(crate) struct Meta {
+    #[cfg(feature = "fetch")]
     pub(crate) last_updated: Option<PartialDate>,
     pub(crate) results: Counts,
 }
+/// Page metadata of a `count=` reply, which reports no window or total.
+#[cfg(feature = "fetch")]
+#[derive(Debug, Deserialize)]
+pub(crate) struct CountMeta {
+    pub(crate) last_updated: Option<PartialDate>,
+}
+/// What every openFDA page's metadata says about the publisher date and the admitted rows.
+pub(crate) trait PageMeta: DeserializeOwned {
+    #[cfg(feature = "fetch")]
+    fn last_updated(&self) -> Option<PartialDate>;
+    fn admits(&self, len: usize) -> bool;
+}
+impl PageMeta for Meta {
+    #[cfg(feature = "fetch")]
+    fn last_updated(&self) -> Option<PartialDate> {
+        self.last_updated
+    }
+    fn admits(&self, len: usize) -> bool {
+        self.results.limit > 0
+            && len as u64
+                == self
+                    .results
+                    .total
+                    .saturating_sub(self.results.skip.into())
+                    .min(self.results.limit.into())
+    }
+}
+#[cfg(feature = "fetch")]
+impl PageMeta for CountMeta {
+    fn last_updated(&self) -> Option<PartialDate> {
+        self.last_updated
+    }
+    fn admits(&self, _: usize) -> bool {
+        true
+    }
+}
+#[derive(Debug, Deserialize)]
+pub(crate) struct Counts {
+    pub(crate) skip: u32,
+    pub(crate) limit: u32,
+    pub(crate) total: u64,
+}
+#[derive(Debug, Deserialize)]
+pub(crate) struct Absence {
+    code: String,
+    message: String,
+    #[serde(flatten)]
+    extra: std::collections::BTreeMap<String, serde::de::IgnoredAny>,
+}
+impl Absence {
+    fn valid(&self) -> bool {
+        self.extra.is_empty() && self.code == "NOT_FOUND" && self.message == "No matches found!"
+    }
+}
+/// One row of an openFDA page; its own check runs on every row of a valid page.
+pub(crate) trait Item<M: PageMeta = Meta>: DeserializeOwned {
+    fn check(&self) -> Result<(), BadReply> {
+        Ok(())
+    }
+    fn counts(meta: &M, len: usize) -> bool {
+        meta.admits(len)
+    }
+}
+impl<T: Item<M>, M: PageMeta> Envelope<T, M> {
+    /// The one owner of openFDA page and absence checks: a page holds exactly the rows its
+    /// reported window promises and each row passes its own check; an absence is the native
+    /// no-match reply.
+    pub(crate) fn admitted(&self) -> Result<(), BadReply> {
+        match self {
+            Self::Page { meta, results } if <T as Item<M>>::counts(meta, results.len()) => {
+                results.iter().try_for_each(<T as Item<M>>::check)
+            }
+            Self::Absent { error } if error.valid() => Ok(()),
+            _ => Err(BadReply),
+        }
+    }
+}
+/// Rows of a saved openFDA page under the same checks as a live read; a no-match reply has none.
+pub(crate) fn rows<T: Item>(reply: &[u8]) -> Result<Vec<T>, crate::ConvertError> {
+    let envelope = crate::convert::json::<Envelope<T>>(reply)?;
+    envelope.admitted()?;
+    Ok(match envelope {
+        Envelope::Page { results, .. } => results,
+        Envelope::Absent { .. } => Vec::new(),
+    })
+}
+fetch! {
+use biodata::DrugId;
+use biomcp_fetch::{Reply, RequestError};
+use std::collections::HashSet;
+/// openFDA's terms for its device, recall and report services, which grant no rights the
+/// publisher's third-party exceptions withhold.
+pub(crate) const TERMS: biomcp_fetch::Terms = biomcp_fetch::Terms {
+    name: "openFDA terms and license; third-party exceptions",
+    url: "https://open.fda.gov/terms/",
+    usage: biomcp_types::Use::Open,
+};
 /// Check the publisher's dataset date before using independently fetched pages together.
 pub(crate) fn revision_gap(
     first: Option<PartialDate>,
@@ -84,65 +175,6 @@ impl PageAgreement {
     }
 }
 
-/// Page metadata of a `count=` reply, which reports no window or total.
-#[derive(Debug, Deserialize)]
-pub(crate) struct CountMeta {
-    pub(crate) last_updated: Option<PartialDate>,
-}
-/// What every openFDA page's metadata says about the publisher date and the admitted rows.
-pub(crate) trait PageMeta: DeserializeOwned {
-    fn last_updated(&self) -> Option<PartialDate>;
-    fn admits(&self, len: usize) -> bool;
-}
-impl PageMeta for Meta {
-    fn last_updated(&self) -> Option<PartialDate> {
-        self.last_updated
-    }
-    fn admits(&self, len: usize) -> bool {
-        self.results.limit > 0
-            && len as u64
-                == self
-                    .results
-                    .total
-                    .saturating_sub(self.results.skip.into())
-                    .min(self.results.limit.into())
-    }
-}
-impl PageMeta for CountMeta {
-    fn last_updated(&self) -> Option<PartialDate> {
-        self.last_updated
-    }
-    fn admits(&self, _: usize) -> bool {
-        true
-    }
-}
-#[derive(Debug, Deserialize)]
-pub(crate) struct Counts {
-    pub(crate) skip: u32,
-    pub(crate) limit: u32,
-    pub(crate) total: u64,
-}
-#[derive(Debug, Deserialize)]
-pub(crate) struct Absence {
-    code: String,
-    message: String,
-    #[serde(flatten)]
-    extra: std::collections::BTreeMap<String, serde::de::IgnoredAny>,
-}
-impl Absence {
-    fn valid(&self) -> bool {
-        self.extra.is_empty() && self.code == "NOT_FOUND" && self.message == "No matches found!"
-    }
-}
-/// One row of an openFDA page; its own check runs on every row of a valid page.
-pub(crate) trait Item<M: PageMeta = Meta>: DeserializeOwned {
-    fn check(&self) -> Result<(), BadReply> {
-        Ok(())
-    }
-    fn counts(meta: &M, len: usize) -> bool {
-        meta.admits(len)
-    }
-}
 /// The one owner of openFDA page, absence and status checks.
 impl<T: Item<M>, M: PageMeta> Reply for Envelope<T, M> {
     fn data_date(&self) -> Option<String> {
@@ -152,13 +184,7 @@ impl<T: Item<M>, M: PageMeta> Reply for Envelope<T, M> {
         }
     }
     fn check(&self) -> Result<(), BadReply> {
-        match self {
-            Self::Page { meta, results } if <T as Item<M>>::counts(meta, results.len()) => {
-                results.iter().try_for_each(<T as Item<M>>::check)
-            }
-            Self::Absent { error } if error.valid() => Ok(()),
-            _ => Err(BadReply),
-        }
+        self.admitted()
     }
     fn check_status(&self, status: u16) -> Result<(), BadReply> {
         if matches!(
@@ -225,4 +251,5 @@ pub(crate) fn page<T: Item>(
         };
     }
     Ok(received)
+}
 }
