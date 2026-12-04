@@ -56,16 +56,16 @@ fn resolve_parts_from(
     };
     let product = cber::for_query(cx, query);
     let deadline = lookup_deadline(cx);
-    let Ok(search) = DrugSearch::named(query.input().clone(), query.source(), 50) else {
-        return vec![status::empty(ReplyData::Usage(UsageError::argument(
-            "input".into(),
-        )))];
+    let search = match DrugSearch::named(query.input().clone(), query.source(), 50) {
+        Ok(search) => search,
+        Err(_) => {
+            return vec![status::empty(ReplyData::Usage(UsageError::argument(
+                "input".into(),
+            )))];
+        }
     };
-    let approvals = queries
-        .iter()
-        .any(|part| part.sections().contains(&DrugSection::Approvals));
     let (mut discovery, mut candidates, mychem) =
-        discover(cx, query, &search, product, unsettled, approvals);
+        discover(cx, (query, queries), &search, product, unsettled);
     let names = mychem.as_ref().filter(|_| products);
     if let Some(outs) = as_ingredient_parts(cx, queries, names, &candidates, unsettled) {
         return outs;
@@ -150,16 +150,18 @@ fn disclose_name_source(
 
 fn discover(
     cx: &Ctx<'_>,
-    query: &DrugGet,
+    (query, queries): (&DrugGet, &[DrugGet]),
     search: &DrugSearch,
     product: Option<CberProduct>,
     unsettled: &mut bool,
-    approvals: bool,
 ) -> (
     Outcome,
     Vec<(Rank, DrugHeader)>,
     Option<name_pages::MychemNames>,
 ) {
+    let approvals = queries
+        .iter()
+        .any(|part| part.sections().contains(&DrugSection::Approvals));
     let (out, mut candidates) = match query.source() {
         DrugSource::Drugsfda => name_pages::fda(cx, query.input(), search, approvals),
         DrugSource::OpenfdaLabel => name_pages::label(cx, query, search, product),

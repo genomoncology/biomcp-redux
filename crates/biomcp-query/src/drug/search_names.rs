@@ -145,58 +145,6 @@ pub(crate) fn resolve<'a>(
     unexpanded(out, input, (failed, ambiguous))
 }
 
-/// Salt and hydrate words FDA labels and MyChem add after a molecule's name, as in IMATINIB
-/// MESYLATE or metformin hydrochloride.
-const SALT_WORDS: &[&str] = &[
-    "acetate",
-    "besilate",
-    "besylate",
-    "bromide",
-    "calcium",
-    "chloride",
-    "citrate",
-    "dihydrate",
-    "dihydrochloride",
-    "fumarate",
-    "hemifumarate",
-    "hyclate",
-    "hydrobromide",
-    "hydrochloride",
-    "lactate",
-    "magnesium",
-    "malate",
-    "maleate",
-    "mesilate",
-    "mesylate",
-    "monohydrate",
-    "phosphate",
-    "potassium",
-    "sodium",
-    "succinate",
-    "sulfate",
-    "tartrate",
-    "tosylate",
-    "trihydrate",
-];
-
-/// A salt form's molecule name, as imatinib for IMATINIB MESYLATE; `None` for a name with no
-/// salt word after its molecule.
-pub(crate) fn salt_base(name: &str) -> Option<&str> {
-    let mut base = name.trim();
-    let mut stripped = false;
-    while let Some((head, last)) = base.rsplit_once(' ') {
-        if !SALT_WORDS
-            .iter()
-            .any(|salt| salt.eq_ignore_ascii_case(last))
-        {
-            break;
-        }
-        base = head.trim_end();
-        stripped = true;
-    }
-    (stripped && !base.is_empty()).then_some(base)
-}
-
 /// Say why the term stayed as typed, when a source failed or stated several structures.
 fn unexpanded(
     out: &mut Outcome,
