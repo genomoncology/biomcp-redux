@@ -278,3 +278,5 @@ tests/cases/search/drug-names/budget.yaml	1	command_timeout_seconds 2	product ca
 tests/cases/search/drug-names/chembl-stalled.yaml	1	command_timeout_seconds 9	product cases/drug-name-search/search/drug-names/chembl-stalled.yaml: exercises the configured deadline in replay
 tests/cases/search/drug-names/unknown.yaml	1	command_timeout_seconds 9	product cases/drug-name-search/search/drug-names/unknown.yaml: exercises the configured deadline in replay
 tests/cases/variant/normalize-transcript-fit-deadline.yaml	1	transcript_fit_seconds 1	product cases/variant-identity/variant/normalize-transcript-fit-deadline.yaml: exercises the configured deadline in replay
+crates/biomcp/tests/runner/help_examples.rs	1	const RETRY_PAUSE : std :: time :: Duration = std :: time :: Duration :: from_secs ( 20 )	tool policy: pause before retrying a live publisher whose keyless rate limit refused a help example
+crates/biomcp/tests/runner/help_examples.rs	1	sleep ( RETRY_PAUSE )	tool policy: pause before retrying a live publisher whose keyless rate limit refused a help example

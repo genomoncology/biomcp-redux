@@ -10,6 +10,8 @@ use std::sync::Mutex;
 
 /// Pages run side by side; this bounds how many publishers see the gate at once.
 const PARALLEL_PAGES: usize = 4;
+/// Keyless publisher rate limits reset within seconds; wait this long before a retry.
+const RETRY_PAUSE: std::time::Duration = std::time::Duration::from_secs(20);
 
 pub(super) fn trial() -> Trial {
     Trial::test("schema-discovery/help-examples", || {
@@ -26,7 +28,7 @@ fn check() -> Result<(), String> {
     let env = launch::Environment::new().map_err(|error| error.to_string())?;
     let saved = match run(&env, &["help".into(), "saved".into()]) {
         Ok(saved) => saved,
-        Err(Failure::NeedsKey) => return Err("saved help asked for a key".into()),
+        Err(Failure::NotRun(reason)) => return Err(format!("saved help was refused: {reason}")),
         Err(Failure::Other(error)) => return Err(error),
     };
     pages.extend(pages_of(
@@ -61,7 +63,7 @@ fn check() -> Result<(), String> {
         use std::io::Write as _;
         let _ = writeln!(
             std::io::stdout().lock(),
-            "help examples that need a key, not run keyless:\n{}",
+            "help examples a source refused for want of a key or rate limit, not checked:\n{}",
             keyed.join("\n")
         );
     }
@@ -83,20 +85,23 @@ fn run_page(page: &str, examples: &[Vec<String>]) -> (Vec<String>, Vec<String>) 
     };
     for example in examples {
         let shown = format!("{page}: biomcp {}", example.join(" "));
-        // One retry absorbs a publisher's passing rate limit or outage.
-        let outcome = match run(&env, example) {
-            Err(Failure::Other(_)) => {
-                std::thread::sleep(std::time::Duration::from_secs(5));
-                run(&env, example)
+        // Two retries absorb a publisher's passing outage or keyless rate limit.
+        let mut outcome = run(&env, example);
+        for _ in 0..2 {
+            match &outcome {
+                Err(Failure::Other(_)) => {}
+                Err(Failure::NotRun(reason)) if reason == "rate-limited" => {}
+                _ => break,
             }
-            outcome => outcome,
-        };
+            std::thread::sleep(RETRY_PAUSE);
+            outcome = run(&env, example);
+        }
         match outcome {
             Ok(reply) if reply.get("status").and_then(Value::as_str) == Some("absent") => {
                 failures.push(format!("{shown} returned absent"));
             }
             Ok(_) => {}
-            Err(Failure::NeedsKey) => keyed.push(shown),
+            Err(Failure::NotRun(reason)) => keyed.push(format!("{shown} ({reason})")),
             Err(Failure::Other(error)) => failures.push(format!("{shown}: {error}")),
         }
     }
@@ -132,8 +137,8 @@ fn pages_of(help: &Value) -> Result<Vec<(String, Vec<Vec<String>>)>, String> {
 }
 
 enum Failure {
-    /// The source needs a key the gate does not hold.
-    NeedsKey,
+    /// Every failing source refused for want of a key or for a keyless rate limit.
+    NotRun(String),
     Other(String),
 }
 
@@ -144,8 +149,8 @@ fn run(env: &launch::Environment, args: &[String]) -> Result<Value, Failure> {
         .map_err(|error| Failure::Other(error.to_string()))?;
     let reply: Value = serde_json::from_slice(&output.stdout).unwrap_or(Value::Null);
     if !output.status.success() {
-        if needs_key(&reply) {
-            return Err(Failure::NeedsKey);
+        if let Some(reason) = refusal(&reply) {
+            return Err(Failure::NotRun(reason));
         }
         return Err(Failure::Other(format!(
             "{}: {}{}",
@@ -160,11 +165,15 @@ fn run(env: &launch::Environment, args: &[String]) -> Result<Value, Failure> {
     Ok(reply)
 }
 
-/// A reply whose only failing sources were refused for lack of a key.
-fn needs_key(reply: &Value) -> bool {
+/// The one reason every failing source gave, when it is a missing key or a rate limit:
+/// conditions of a keyless gate run, not of the example.
+fn refusal(reply: &Value) -> Option<String> {
     let mut reasons = Vec::new();
     collect_reasons(reply, &mut reasons);
-    !reasons.is_empty() && reasons.iter().all(|reason| reason == "no-key")
+    let first = reasons.first()?.clone();
+    (["no-key", "rate-limited"].contains(&first.as_str())
+        && reasons.iter().all(|reason| *reason == first))
+    .then_some(first)
 }
 
 fn collect_reasons(value: &Value, reasons: &mut Vec<String>) {
