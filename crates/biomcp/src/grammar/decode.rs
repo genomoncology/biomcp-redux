@@ -41,7 +41,22 @@ fn respellings(typed: &Value) -> Vec<Value> {
     let forms: [fn(&str) -> String; 4] = [
         |text| text.trim().to_owned(),
         |text| text.trim().to_ascii_uppercase(),
-        |text| text.trim().to_ascii_lowercase(),
+        // dbSNP IDs are the one lower-case ID; lowering any other refused value could turn an
+        // ID the field refuses, such as NDA202155 in a widened name search, into free text.
+        |text| {
+            let text = text.trim();
+            let digits = text.get(2..).unwrap_or_default();
+            if text
+                .get(..2)
+                .is_some_and(|rs| rs.eq_ignore_ascii_case("rs"))
+                && !digits.is_empty()
+                && digits.bytes().all(|b| b.is_ascii_digit())
+            {
+                text.to_ascii_lowercase()
+            } else {
+                text.to_owned()
+            }
+        },
         |text| {
             let text = text.trim();
             REDUNDANT_PREFIXES
