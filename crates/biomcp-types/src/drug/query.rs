@@ -412,6 +412,13 @@ impl DrugGet {
         fields.section_offset = Some(offset);
         self.with_fields(fields)
     }
+    /// The same label-history search in another label section, read by the usual search.
+    pub fn history_in(&self, label_section: Text) -> Result<Self, QueryInvalid> {
+        let mut fields = self.fields.clone();
+        fields.label_section = Some(label_section);
+        (fields.every_version, fields.section_offset) = (false, None);
+        self.with_fields(fields)
+    }
     /// Label history read in order from version `offset`, continuing a call that stopped.
     pub fn every_version_from(&self, offset: u32) -> Result<Self, QueryInvalid> {
         let mut fields = self.fields.clone();

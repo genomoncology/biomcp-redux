@@ -15,7 +15,7 @@ pub(super) fn reply(
     row: &source::Application,
     section: LabelHistorySection,
     path: Path,
-) -> Result<(DrugLabelHistory, bool), RequestError> {
+) -> Result<(DrugLabelHistory, bool, bool), RequestError> {
     let settled = settle(search);
     let mut body = DrugLabelHistory {
         identity: row.header(),
@@ -64,7 +64,8 @@ pub(super) fn reply(
         body.before = None;
         body.on_or_before = false;
     }
-    Ok((body, consistent))
+    let unbounded_older = consistent && body.on_or_before && older_opened;
+    Ok((body, consistent, unbounded_older))
 }
 
 fn version(search: &Search<'_, '_>, at: usize, link: bool) -> Option<LabelVersion> {
@@ -150,10 +151,7 @@ fn answer(body: &DrugLabelHistory, path: Path, coverage_gap: bool, older_opened:
             "Text in {section} on or before {name}. Separate FDA approvals could not be checked."
         )
     } else if body.on_or_before && older_opened {
-        format!(
-            "Text in {section} on or before {name}. Older labels were opened, but their {section} \
-             section could not be fully read, so it may hold the text."
-        )
+        unbounded(body, &name)
     } else if body.on_or_before {
         format!("Text in {section} on or before {name}. Older labels remain unchecked.")
     } else if let Some(before) = &body.before {
@@ -185,6 +183,30 @@ fn answer(body: &DrugLabelHistory, path: Path, coverage_gap: bool, older_opened:
         ));
     }
     said
+}
+
+/// Every older label was read, but BioMCP could not tell where the section starts and ends in
+/// some of them: say which, why that happens, and that the first appearance may be earlier.
+fn unbounded(body: &DrugLabelHistory, name: &str) -> String {
+    let section = body.section;
+    let older: Vec<String> = body
+        .read
+        .iter()
+        .take_while(|v| v.state != State::Match)
+        .filter(|v| v.state == State::SectionNotBounded)
+        .map(named)
+        .collect();
+    let why = if section == LabelHistorySection::BoxedWarning {
+        "Its text could be read, but not the box itself, as when the box is drawn as an image; \
+         BioMCP read the box's title and the highlights' summary where the label has them."
+    } else {
+        "Its text could be read, but BioMCP could not find where that section starts and ends."
+    };
+    format!(
+        "Text in {section} on or before {name}; it may first appear earlier. BioMCP could not read \
+         the {section} section of {}. {why} The label PDF link is in read.",
+        older.join(", ")
+    )
 }
 
 fn page_scope(search: &Search<'_, '_>, from: usize) -> String {
