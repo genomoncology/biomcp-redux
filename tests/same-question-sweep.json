@@ -3003,5 +3003,14 @@
     }
    }
   }
+ ],
+ "rec.dabigatran": [
+  [
+   "get",
+   "drug",
+   "dabigatran etexilate",
+   "--source",
+   "fda-drug-recall"
+  ]
  ]
 }
