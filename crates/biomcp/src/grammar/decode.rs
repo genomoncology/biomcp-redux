@@ -10,24 +10,27 @@ const REDUNDANT_PREFIXES: [&str; 2] = ["pmid:", "doi:"];
 ///
 /// An ID typed in another letter case, with surrounding spaces or with a redundant namespace,
 /// such as nct04303780, RS113488022 or PMID:21639808, names the same record as its usual
-/// spelling. When one field is refused, those spellings of it are tried before refusing, so
-/// every way of writing the ID gets the same answer (1405).
+/// spelling. When a value is refused, those spellings of each field the refusal names are tried
+/// before refusing, so every way of writing the ID gets the same answer (1405).
 pub(super) fn decode_query<T: CheckedQuery>(value: Value) -> Result<T, QueryInvalid> {
     let cause = match decode_once::<T>(value.clone()) {
         Ok(query) => return Ok(query),
         Err(cause) => cause,
     };
-    let (Value::Object(fields), [field]) = (&value, cause.arguments()) else {
+    let Value::Object(fields) = &value else {
         return Err(cause);
     };
-    let Some(typed) = fields.get(field.as_ref()) else {
-        return Err(cause);
-    };
-    for respelled in respellings(typed) {
-        let mut retry = fields.clone();
-        retry.insert(field.to_string(), respelled);
-        if let Ok(query) = decode_once::<T>(Value::Object(retry)) {
-            return Ok(query);
+    // A rule over several fields names each, such as a PMA number and its source.
+    for field in cause.arguments() {
+        let Some(typed) = fields.get(field.as_ref()) else {
+            continue;
+        };
+        for respelled in respellings(typed) {
+            let mut retry = fields.clone();
+            retry.insert(field.to_string(), respelled);
+            if let Ok(query) = decode_once::<T>(Value::Object(retry)) {
+                return Ok(query);
+            }
         }
     }
     Err(cause)
