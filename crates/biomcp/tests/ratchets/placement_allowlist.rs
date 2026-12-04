@@ -37,6 +37,10 @@ pub(super) const ALLOWED: &[(&str, &str)] = &[
         "Generate and compare documentation at the private parser boundary without adding a public command.",
     ),
     (
+        "crates/biomcp/src/grammar/reference_contract.rs",
+        "Check that each generated command page describes itself and shows a usage line the private parser accepts.",
+    ),
+    (
         "crates/biomcp/src/mcp/worker_tests.rs",
         "Test worker panic completion and exact serialized tool result character boundaries that public requests cannot intentionally produce.",
     ),

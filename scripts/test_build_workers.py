@@ -61,6 +61,7 @@ def main():
                 ["test", "--locked", "-p", "biomcp", "--bin", "biomcp",
                  "grammar::reference::published_help_routes_exist", "--", "--exact", "--ignored",
                  "--nocapture"],
+                ["test", "--locked", "-p", "biomcp", "--bin", "biomcp", "grammar::reference_contract::"],
                 ["test", "--locked", "-p", "biomcp", "--test", "cases",
                  "schema-discovery/help-examples", "--", "--exact", "--ignored"],
             ]

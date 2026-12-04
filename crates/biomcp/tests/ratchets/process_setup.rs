@@ -18,7 +18,10 @@ pub(super) fn check(root: &Path) -> Check {
         // These modules contain only private tests, not product entry points.
         if matches!(
             relative.as_str(),
-            "grammar/reference.rs" | "config/credential_reads_tests.rs" | "mcp/hosted_tests.rs"
+            "grammar/reference.rs"
+                | "grammar/reference_contract.rs"
+                | "config/credential_reads_tests.rs"
+                | "mcp/hosted_tests.rs"
         ) {
             continue;
         }
