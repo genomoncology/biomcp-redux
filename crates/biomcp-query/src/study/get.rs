@@ -27,9 +27,13 @@ pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
     }
     let command = cx.fetch.command_deadline(cx.budget);
     let deadline = command.deadline();
-    let leg = cx.fetch.leg(&biomcp_adapters::hgnc::SPEC, deadline).fresh(cx.fresh);
+    let leg = cx
+        .fetch
+        .leg(&biomcp_adapters::hgnc::SPEC, deadline)
+        .fresh(cx.fresh);
     let named = crate::gene::named_genes(&leg, gene.as_str());
-    let mut source = crate::status::source(Source::Hgnc, leg.finish(), named.as_ref().err().copied());
+    let mut source =
+        crate::status::source(Source::Hgnc, leg.finish(), named.as_ref().err().copied());
     command.finish(deadline.remaining());
     let genes = named.map(|named| named.value).unwrap_or_default();
     let approved = match genes.as_slice() {

@@ -154,7 +154,7 @@ fn ids(
     };
     let genes = genes(hgnc_leg, symbol, out, protein).map_err(|error| (Source::Hgnc, error))?;
     if genes.is_empty()
-        && let Ok(id) = UniProtIsoform::new(&symbol.as_str().to_ascii_uppercase())
+        && let Some(id) = UniProtIsoform::new(symbol.as_str().to_ascii_uppercase())
     {
         // A lowercase accession reads as a symbol HGNC does not know.
         return Ok(vec![id]);

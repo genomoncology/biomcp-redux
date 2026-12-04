@@ -47,7 +47,10 @@ fn respellings(typed: &Value) -> Vec<Value> {
                     text.get(..prefix.len())
                         .is_some_and(|start| start.eq_ignore_ascii_case(prefix))
                 })
-                .map_or_else(|| text.to_owned(), |prefix| text[prefix.len()..].trim().to_owned())
+                .map_or_else(
+                    || text.to_owned(),
+                    |prefix| text[prefix.len()..].trim().to_owned(),
+                )
         },
     ];
     let respell = |value: &Value, form: fn(&str) -> String| match value {
