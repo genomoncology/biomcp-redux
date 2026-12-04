@@ -3043,12 +3043,12 @@
       ],
       "description": "Get a drug, device or vaccine adverse event report. Sources: faers, maude.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
-        "biomcp.adverse-event-devices/5",
-        "biomcp.adverse-event-drugs/5",
-        "biomcp.adverse-event-faers-card/6",
+        "biomcp.adverse-event-devices/6",
+        "biomcp.adverse-event-drugs/6",
+        "biomcp.adverse-event-faers-card/7",
         "biomcp.adverse-event-identifiers/5",
-        "biomcp.adverse-event-maude-card/5",
-        "biomcp.adverse-event-narrative/5",
+        "biomcp.adverse-event-maude-card/6",
+        "biomcp.adverse-event-narrative/6",
         "biomcp.adverse-event-reactions/7"
       ],
       "arguments": [
@@ -5036,7 +5036,7 @@
       ],
       "description": "Search clinical trials. Sources: ctgov, nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset.",
       "reply_schemas": [
-        "biomcp.nci-trial-page/11",
+        "biomcp.nci-trial-page/14",
         "biomcp.trial-page/18"
       ],
       "arguments": [
@@ -5644,8 +5644,8 @@
       ],
       "description": "Get clinical trial details. Sources: ctgov, nci.\nListed choices accept any letter case; replies use their listed spelling.\nOptions apply to every listed source unless noted.\nPaging: --limit and --offset; --section-limit and --section-offset are the same options.",
       "reply_schemas": [
-        "biomcp.nci-trial-cards/9",
-        "biomcp.trial-cards/11"
+        "biomcp.nci-trial-cards/12",
+        "biomcp.trial-cards/14"
       ],
       "arguments": [
         {
@@ -7293,7 +7293,7 @@
         "biomcp.grant-page/1",
         "biomcp.gwas-page/9",
         "biomcp.gwas-study-page/2",
-        "biomcp.nci-trial-page/11",
+        "biomcp.nci-trial-page/14",
         "biomcp.organization-page/5",
         "biomcp.pathway-page/9",
         "biomcp.pgx-discovery/1",
@@ -7323,12 +7323,12 @@
       ],
       "description": "Retrieve one entity and its source sections.",
       "reply_schemas": [
-        "biomcp.adverse-event-devices/5",
-        "biomcp.adverse-event-drugs/5",
-        "biomcp.adverse-event-faers-card/6",
+        "biomcp.adverse-event-devices/6",
+        "biomcp.adverse-event-drugs/6",
+        "biomcp.adverse-event-faers-card/7",
         "biomcp.adverse-event-identifiers/5",
-        "biomcp.adverse-event-maude-card/5",
-        "biomcp.adverse-event-narrative/5",
+        "biomcp.adverse-event-maude-card/6",
+        "biomcp.adverse-event-narrative/6",
         "biomcp.adverse-event-reactions/7",
         "biomcp.article-cards/10",
         "biomcp.author-card/7",
@@ -7381,7 +7381,7 @@
         "biomcp.gwas-loci/5",
         "biomcp.gwas-page/9",
         "biomcp.gwas-study/7",
-        "biomcp.nci-trial-cards/9",
+        "biomcp.nci-trial-cards/12",
         "biomcp.pathway-card/11",
         "biomcp.pgx-annotation/6",
         "biomcp.pgx-annotations/6",
@@ -7406,7 +7406,7 @@
         "biomcp.study-sample-lists/5",
         "biomcp.study-samples/2",
         "biomcp.study-structural-variants/1",
-        "biomcp.trial-cards/11",
+        "biomcp.trial-cards/14",
         "biomcp.variant-card/16"
       ],
       "examples": [
