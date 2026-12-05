@@ -13,7 +13,7 @@ Ian, 2026-12-04: "Well we are going to need instructions on how to use the MCP. 
 State on 2026-12-04, night:
 - Core 1405 (same question, same answer) landed at 00269b1c4. That is the 1.0 release candidate.
 - Hosting is pinned to it (0159) and has the simpler connect, account and sign-in pages (0158).
-- Docs 1400 and 0401 are under review, parked for Ian's publish go-ahead.
+- Docs 1400 (accepted at 902b17d06) and 0401 (accepted at abef628c3, which includes 1400; landing gate j55364 passed) are parked for Ian's publish go-ahead. Small item before publishing: rename the BioData family page titles (for example "BioData: Drugs"), so site search doesn't show two pages named "Drugs".
 - Waiting on Ian: a Sol persona pass on the final core (about $12–15), a hosted-service link on the docs site, and the go-ahead to deploy 0058, publish 0401 and release 0294.
 
 Every landing runs the official `make landing-gate`, never handoff-check alone. On 2026-12-04, hand-landed batches gated with handoff-check let a broken Python MCP client check reach main (found by `pm ticket land 1405`, job j55231).
