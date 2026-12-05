@@ -114,8 +114,16 @@ const SALT_WORDS: &[&str] = &[
     "trihydrate",
 ];
 
+/// Ions a mineral salt is named for, as potassium in potassium chloride. Left alone after its
+/// salt word is stripped, such a word names every salt of that ion, not one molecule.
+const MINERAL_WORDS: &[&str] = &[
+    "aluminum", "ammonium", "barium", "copper", "cupric", "ferric", "ferrous", "iron", "lithium",
+    "silver", "zinc",
+];
+
 /// A salt form's molecule name, as imatinib for IMATINIB MESYLATE; `None` for a name with no
-/// salt word after its molecule.
+/// salt word after its molecule, or a mineral salt such as potassium chloride, whose base
+/// potassium would also search potassium nitrate and every other potassium product.
 fn salt_base(name: &str) -> Option<&str> {
     let mut base = name.trim();
     let mut stripped = false;
@@ -129,7 +137,11 @@ fn salt_base(name: &str) -> Option<&str> {
         base = head.trim_end();
         stripped = true;
     }
-    (stripped && !base.is_empty()).then_some(base)
+    let mineral = SALT_WORDS
+        .iter()
+        .chain(MINERAL_WORDS)
+        .any(|word| word.eq_ignore_ascii_case(base));
+    (stripped && !base.is_empty() && !mineral).then_some(base)
 }
 
 /// The molecule of a salt form the typed name states, such as imatinib for Gleevec's IMATINIB
@@ -170,3 +182,6 @@ pub(crate) fn unfinished(out: &mut Outcome, source: Source, index: usize, notice
         .unwrap_or_else(|_| biodata::text!("/sources"));
     status::missing(out, at, source, None);
 }
+
+#[cfg(test)]
+mod salt_tests;

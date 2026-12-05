@@ -99,13 +99,14 @@ fn respellings(typed: &Value) -> Vec<Value> {
 }
 
 /// An ontology ID in its OBO PURL spelling, such as MONDO_0005105, Orphanet_586 or
-/// HP_0001250, in its CURIE spelling; any other text unchanged.
+/// HP_0001250, in its CURIE spelling; any other text unchanged. An ontology's local ID holds a
+/// digit, so a name such as breast_cancer stays a name.
 pub(crate) fn obo_curie(text: &str) -> String {
     match text.split_once('_') {
         Some((prefix, local))
             if !prefix.is_empty()
                 && prefix.bytes().all(|b| b.is_ascii_alphabetic())
-                && !local.is_empty()
+                && local.bytes().any(|b| b.is_ascii_digit())
                 && local.bytes().all(|b| b.is_ascii_alphanumeric()) =>
         {
             format!("{prefix}:{local}")
