@@ -87,6 +87,8 @@ Each header keeps its predicted flag and actual participant count. Search text a
 
 Named `recommendations` and `guidelines` sections preserve complete source rows and use `--section-limit` and `--section-offset`. An exact `--drug-id RxNorm:10324` on CYP2D6 recommendations selects the distinct native recommendation table; its first page lists every phenotype CPIC holds for that gene and drug with its row count, and `--phenotype` keeps only rows with that exact CPIC phenotype text, such as `Poor Metabolizer`.
 
+A drug name that finds no CPIC pair, such as 5-FU or a brand, is tried again under the drug's other names, and the reply names the one CPIC lists.
+
 These commands preserve source labels and source-local empty replies. They calculate no phase, activity score, phenotype or treatment. Published website updates may precede the API tables; a retrieval date does not establish a dataset release. CPIC curated content is CC0 1.0.
 
 # ctgov
@@ -453,7 +455,7 @@ Each row's `matched_sentence` quotes the first sentence of that field holding th
 
 Label search widens a drug name by default: `biomcp search drug apixaban --source openfda-label` searches the typed name and its bounded source-stated other names in one native brand/generic group, exact names in any letter case first and then word matches, as the typed name alone would be searched. The typed name picks the discovery step (names, then indication text, then label text), so the widened search never finds fewer label sets than the typed name alone; later pages keep the first page's names and step. Add `--exact-term` to search only the typed name; `--expand-drug-names` is still accepted for one release and changes nothing, but it is refused with `--exact-term` or on a search that does not widen names, such as one by a record ID. Literal indication wording stays unchanged.
 
-The whole-query bound is BioMCP's own bound; one notice on the label source lists the names searched and each name left out with its reason. A code too short to name a drug, such as "J1", is never added, because it matches unrelated labels. Counts are the native label total, never a sum across names; revision numbers do not rank different SPL sets.
+The whole-query bound is BioMCP's own bound; one notice on the label source lists the names searched and each name left out with its reason. A code too short to name a drug, such as "J1", is never added, because it matches unrelated labels. A brand whose names include a salt form also searches the molecule's own name, so Gleevec, whose names include imatinib mesylate, finds the same labels as imatinib. Counts are the native label total, never a sum across names; revision numbers do not rank different SPL sets.
 
 A lookup by drug name that reads several label pages checks that no label record ID repeats. A repeated ID makes the reply `failed` with the source `unavailable`, and `next` repeats the call with `--fresh`. Follow returned page commands unchanged; restart the first page if its retained name selection is unavailable or disallowed.
 
