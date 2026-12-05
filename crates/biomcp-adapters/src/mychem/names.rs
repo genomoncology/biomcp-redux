@@ -149,6 +149,35 @@ fn product(component: &str) -> bool {
 pub(super) fn has_drug_rows(rows: &[(&str, Component)]) -> bool {
     rows.iter().any(|(component, _)| !product(component))
 }
+/// The one ingredient every product row of a product-only record names, such as pembrolizumab
+/// for a KEYTRUDA package. A combination, or rows naming different ingredients, has none, so
+/// only a product of one ingredient is read as that ingredient's drug record.
+pub(super) fn product_ingredient(rows: &[(&str, Component)]) -> Option<String> {
+    if has_drug_rows(rows) {
+        return None;
+    }
+    let mut names = rows.iter().flat_map(|(_, c)| {
+        c.nonproprietaryname
+            .as_deref()
+            .into_iter()
+            .chain(
+                c.generic_name
+                    .as_ref()
+                    .map(super::links::strings)
+                    .unwrap_or_default(),
+            )
+            .flat_map(split)
+    });
+    let first = names.next()?;
+    let combination = |name: &str| {
+        let lower = name.to_ascii_lowercase();
+        [",", ";", "/", "+", " and ", " with "]
+            .iter()
+            .any(|joint| lower.contains(joint))
+    };
+    (!combination(first) && names.all(|name| name.eq_ignore_ascii_case(first)))
+        .then(|| first.to_ascii_lowercase())
+}
 /// The names of the drug itself. A product row can be a combination or a store brand, and even
 /// its generic name cannot show one ingredient, so it speaks only when no drug row exists.
 fn drug_names(rows: &[(&str, Component)]) -> Vec<String> {

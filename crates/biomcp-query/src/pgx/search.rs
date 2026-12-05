@@ -18,12 +18,64 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &PgxSearch) -> Outcome {
     };
     let leg = cx.fetch.leg(spec, deadline).fresh(cx.fresh);
     let (mut out, consumed) = match source {
-        PgxSource::Cpic => pairs(leg, query),
+        PgxSource::Cpic => other_names(cx, deadline, query, pairs(leg, query)),
         PgxSource::Clinpgx => clinical(cx, deadline, leg, query),
     };
     out.next = next::steps_with(&Request::SearchPgx(query.clone()), &mut out, Some(consumed));
     command.finish(deadline.remaining());
     out
+}
+
+/// Most other names tried, one CPIC request each, after the typed name finds no pair.
+const OTHER_NAMES: usize = 4;
+
+/// CPIC lists each drug under one name, so a brand or abbreviation such as Adrucil or 5-FU
+/// finds no pair. When the typed name finds none, the drug's other names, as trial and article
+/// search widen them, are tried in turn, and the reply names the one that answered.
+fn other_names<'a>(
+    cx: &Ctx<'a>,
+    deadline: biomcp_fetch::Deadline<'a>,
+    query: &PgxSearch,
+    (mut out, consumed, empty): (Outcome, u32, bool),
+) -> (Outcome, u32) {
+    let Some(drug) = query.drug() else {
+        return (out, consumed);
+    };
+    if !empty || query.offset() != 0 {
+        return (out, consumed);
+    }
+    let asked = out.sources.len();
+    let mut lookup = deadline;
+    let resolved = crate::drug::search_names::bounded(&mut lookup, |lookup| {
+        crate::drug::search_names::resolve(
+            cx,
+            drug,
+            &mut out,
+            lookup,
+            crate::drug::search_names::any,
+        )
+    });
+    let others = resolved
+        .names
+        .iter()
+        .filter(|name| !name.as_str().eq_ignore_ascii_case(drug.as_str()))
+        .take(OTHER_NAMES);
+    for name in others {
+        let leg = cx.fetch.leg(&cpic::SPEC, lookup).fresh(cx.fresh);
+        let (mut found, found_consumed, none) = pairs(leg, &query.with_drug(name.clone()));
+        if !none && found.status() != Status::Failed {
+            if let Some(source) = found.sources.first_mut() {
+                source.guide(format!(
+                    "CPIC lists no pair under \"{drug}\"; it lists this drug as \"{name}\", \
+                     one of the drug's other names, and these are its pairs."
+                ));
+            }
+            found.sources.splice(0..0, out.sources.drain(asked..));
+            status::append(&mut found.problems, std::mem::take(&mut out.problems));
+            return (found, found_consumed);
+        }
+    }
+    (out, consumed)
 }
 
 fn header(query: &PgxSearch) -> PgxSearchHeader {
@@ -34,7 +86,7 @@ fn header(query: &PgxSearch) -> PgxSearchHeader {
     }
 }
 
-fn pairs(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32) {
+fn pairs(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32, bool) {
     let gene = query.gene().zip(query.gene_context());
     let header = header(query);
     let body = |items: Vec<_>, total| {
@@ -77,7 +129,7 @@ fn pairs(leg: Leg<'_>, query: &PgxSearch) -> (Outcome, u32) {
     }
     out.include_refusals(refusals);
     status::append(&mut out.problems, problems);
-    (out, consumed)
+    (out, consumed, empty_pairs)
 }
 
 fn clinical(

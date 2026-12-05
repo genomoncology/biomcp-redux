@@ -209,3 +209,79 @@ fn resolved(candidates: Vec<(Gene, Match)>) -> GeneResolution {
             .collect(),
     }
 }
+
+/// The approved genes a typed symbol, alias or previous symbol names, in any letter case, as
+/// `get gene` resolves it, so every command that takes a gene answers for the same genes.
+/// Ambiguous text gives every candidate; withdrawn or unknown text gives none.
+pub(crate) fn named_genes(
+    leg: &Leg<'_>,
+    text: &str,
+) -> Result<Mapped<Vec<(Gene, Match)>>, RequestError> {
+    let input = GeneInput::new(text).map_err(|_| biomcp_fetch::InputError::Serialization)?;
+    let resolved = resolve(leg, &input)?;
+    let mut problems = resolved.problems;
+    let value = match resolved.value {
+        GeneResolution::Resolved { gene, r#match } => vec![(*gene, r#match)],
+        GeneResolution::Ambiguous { candidates } => {
+            let mut genes = Vec::new();
+            for candidate in candidates.iter() {
+                let rows = hgnc::lookup(
+                    leg,
+                    Find::Exact(KeyKind::Id, &candidate.hgnc_id.to_string()),
+                )?;
+                append_problems(&mut problems, rows.problems);
+                if let (Some(gene), Some(matched)) =
+                    (rows.value.into_iter().next(), candidate.r#match.clone())
+                {
+                    genes.push((gene, matched));
+                }
+            }
+            genes
+        }
+        _ => Vec::new(),
+    };
+    Ok(Mapped {
+        refusals: resolved.refusals,
+        value,
+        problems,
+    })
+}
+
+/// Say which approved symbol a typed alias, previous symbol or other letter case stands for.
+pub(crate) fn named_note(text: &str, genes: &[(Gene, Match)]) -> Option<String> {
+    let symbols: Vec<&str> = genes.iter().map(|(gene, _)| gene.symbol.as_str()).collect();
+    if symbols.as_slice() == [text] {
+        return None;
+    }
+    let kind = |matched: &Match| match matched.kind {
+        MatchKind::Alias => "an HGNC alias of",
+        MatchKind::PreviousSymbol => "a previous HGNC symbol of",
+        _ => "another letter case of the HGNC symbol",
+    };
+    match genes {
+        [] => None,
+        [(gene, matched)] => Some(format!(
+            "{text} is {} {}; this answer is for {}.",
+            kind(matched),
+            gene.symbol,
+            gene.symbol
+        )),
+        _ => Some(format!(
+            "{text} names {} HGNC genes: {}; this answer covers each.",
+            symbols.len(),
+            symbols.join(", ")
+        )),
+    }
+}
+
+/// A search that found nothing under a typed gene keeps that answer when HGNC names no other
+/// gene for it; when the HGNC lookup itself failed, the reply says the typed gene was not checked.
+pub(crate) fn unchecked_name(mut out: crate::Outcome, text: &str, failed: bool) -> crate::Outcome {
+    if failed && let Some(source) = out.sources.first_mut() {
+        source.guide(format!(
+            "HGNC could not be read to check whether {text} is another name of a gene; \
+             this answer is for {text} as typed."
+        ));
+    }
+    out
+}

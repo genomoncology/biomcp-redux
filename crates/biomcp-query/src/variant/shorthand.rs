@@ -12,7 +12,7 @@ pub(super) fn get<'a>(
     search: &VariantSearch,
     deadline: &mut Deadline<'a>,
 ) -> Outcome {
-    let mut out = super::search::search(cx, search, deadline);
+    let mut out = super::search::search_gene_names(cx, search, deadline);
     let ReplyData::VariantPage { body, .. } = &mut out.body else {
         return out;
     };

@@ -123,6 +123,19 @@ impl MychemNames {
         self.hits.iter().map(candidate).collect()
     }
 
+    /// When the name found only products, all of one ingredient, that ingredient's name.
+    /// A read that stopped early may have left the drug's own record unread, so it has none.
+    pub(in crate::drug::resolve) fn product_ingredient(&self) -> Option<String> {
+        if self.unfinished {
+            return None;
+        }
+        let first = self.hits.first()?.product_ingredient()?;
+        self.hits
+            .iter()
+            .all(|hit| !hit.drug() && hit.product_ingredient() == Some(first))
+            .then(|| first.to_owned())
+    }
+
     pub(in crate::drug::resolve) fn choice(&self, selected: usize) -> Option<Choice> {
         let hits = self.hits.get(selected..)?;
         let winner = hits.first()?;

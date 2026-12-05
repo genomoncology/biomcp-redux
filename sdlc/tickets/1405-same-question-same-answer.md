@@ -1,6 +1,7 @@
 # 1405 — same-question-same-answer
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: 263e11b3d644580d6d7d8870b52c573b65afc939
 
 Milestone: 10
 

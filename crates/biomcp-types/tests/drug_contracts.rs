@@ -246,7 +246,6 @@ fn civic_continuation_refuses_incomplete_or_cross_source_claim_selectors() {
         json!({"civic_profile":2147483648_u64,"civic_kind":"evidence"}),
         json!({"civic_profile":12,"civic_kind":"unknown"}),
         json!({"source":"chembl","input":"CHEMBL941","civic_kind":"evidence"}),
-        json!({"section":[],"civic_kind":"evidence"}),
     ] {
         let mut query = json!({"source":"civic","input":"5","section":["civic"]});
         query
@@ -258,6 +257,10 @@ fn civic_continuation_refuses_incomplete_or_cross_source_claim_selectors() {
     let query: DrugGet = serde_json::from_value(json!({"source":"civic", "input":"5", "section":["civic"], "civic_profile":1, "civic_kind":"evidence"}))
         .expect("selected profile");
     assert_eq!(query.civic_profile(), Some(1));
+    // CIViC serves one section, so a CIViC get that names none reads it (1405).
+    let query: DrugGet = serde_json::from_value(json!({"source":"civic", "input":"5", "section":[], "civic_profile":1, "civic_kind":"evidence"}))
+        .expect("implied section");
+    assert_eq!(query.sections(), [biomcp_types::DrugSection::Civic]);
 }
 #[test]
 fn label_candidate_versions_are_native_optional_identity_metadata() {
