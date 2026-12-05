@@ -11,6 +11,7 @@ mod command_words;
 pub(crate) use command_words::canonical as canonical_command;
 pub(crate) use command_words::cli as command_arguments;
 mod decode;
+pub(crate) use decode::obo_curie;
 mod disease;
 mod entry;
 mod process_arguments;

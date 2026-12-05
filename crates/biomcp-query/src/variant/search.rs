@@ -4,7 +4,7 @@ use biomcp_types::Paged;
 use biomcp_types::ReplyBody;
 use biomcp_types::VariantSearchExclusionReason as ExclusionReason;
 
-use biomcp_adapters::{clinvar, myvariant};
+use biomcp_adapters::{clinvar, hgnc, myvariant};
 use biomcp_types::{
     PageInfo, ReplyData, Request, Source, StepKind, VariantGet, VariantPage, VariantResolver,
     VariantSearch,
@@ -14,12 +14,48 @@ const PROTEIN_COMPONENT: &str = myvariant::components::SNPEFF.name;
 pub(crate) fn discover(cx: &Ctx<'_>, query: &VariantSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
-    let out = search(cx, query, &mut deadline);
+    let out = search_gene_names(cx, query, &mut deadline);
     command.finish(deadline.remaining());
     out
 }
 
-pub(super) fn search<'a>(
+/// A gene the source finds nothing for, such as the alias HER2, is searched again under the
+/// approved symbol HGNC gives it, as `get gene` resolves it, and the reply says so.
+pub(super) fn search_gene_names<'a>(
+    cx: &Ctx<'a>,
+    query: &VariantSearch,
+    deadline: &mut biomcp_fetch::Deadline<'a>,
+) -> Outcome {
+    let out = search(cx, query, deadline);
+    let Some(gene) = query.gene().filter(|_| query.uses_protein_selector()) else {
+        return out;
+    };
+    if out.page.as_ref().is_none_or(|page| page.total != 0) || cx.fetch.disabled(Source::Hgnc) {
+        return out;
+    }
+    let leg = cx.fetch.leg(&hgnc::SPEC, *deadline).fresh(cx.fresh);
+    let started = leg.remaining();
+    let named = crate::gene::named_genes(&leg, gene.as_str());
+    *deadline = deadline.after_stage(started.saturating_sub(leg.remaining()));
+    let failed = named.is_err();
+    let mut source = status::source(Source::Hgnc, leg.finish(), named.as_ref().err().copied());
+    let genes = named.map(|named| named.value).unwrap_or_default();
+    let approved = match genes.as_slice() {
+        [(found, _)] if !found.symbol.as_str().eq_ignore_ascii_case(gene.as_str()) => {
+            found.symbol.clone()
+        }
+        // The answer stands for the gene as typed; only HGNC's other name for it is unknown.
+        _ => return crate::gene::unchecked_name(out, gene.as_str(), failed),
+    };
+    if let Some(note) = crate::gene::named_note(gene.as_str(), &genes) {
+        source.guide(note);
+    }
+    let mut again = search(cx, &query.clone().with_gene(approved), deadline);
+    again.sources.insert(0, source);
+    again
+}
+
+fn search<'a>(
     cx: &Ctx<'a>,
     query: &VariantSearch,
     deadline: &mut biomcp_fetch::Deadline<'a>,

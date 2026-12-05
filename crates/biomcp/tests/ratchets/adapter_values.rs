@@ -108,6 +108,18 @@ fn reviewed_absence(entry: &Site) -> bool {
 }
 const REVIEWED_ABSENCES: &[(&str, &str)] = &[
     (
+        "crates/biomcp-query/src/drug/name_gather.rs",
+        "molecule_form: and_then ( | base | Text : : new ( base ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolve/named.rs",
+        "as_ingredient_parts: q | q . with_name ( name . clone ( ) ) . ok ( )",
+    ),
+    (
+        "crates/biomcp-query/src/drug/resolve/named.rs",
+        "as_ingredient_parts: } let name = Text : : new ( & ingredient ) . ok ( )",
+    ),
+    (
         "crates/biomcp-query/src/phenotype/ancestors.rs",
         "get: and_then ( | value | u64 : : try_from ( value ) . ok ( )",
     ),

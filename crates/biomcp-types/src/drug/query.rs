@@ -110,6 +110,11 @@ impl TryFrom<GetFields> for DrugGet {
         {
             fields.section = Box::new([DrugSection::Label]);
         }
+        // CIViC serves one disclosure, so a CIViC get with no section reads it; otherwise a
+        // name such as vemurafenib resolved to its therapy and then read nothing (1405).
+        if fields.section.is_empty() && fields.source == Some(DrugSource::Civic) {
+            fields.section = Box::new([DrugSection::Civic]);
+        }
         let implicit_source = fields.source.is_none();
         let source = fields
             .source

@@ -56,6 +56,23 @@ impl Hit {
             .filter(|score| score.is_finite())
     }
 
+    /// MyChem serves a record for a ChEMBL molecule ID under the record's structure key, so
+    /// the record answers for the ID when its ChEMBL component states it.
+    pub(super) fn states_chembl_id(&self, id: &str) -> bool {
+        let components: Vec<&crate::raw::Field<ReceivedComponent>> =
+            match self.chembl.as_ref().and_then(crate::raw::Field::as_ref) {
+                Some(OneOrMany::One(one)) => vec![one],
+                Some(OneOrMany::Many(many)) => many.iter().collect(),
+                None => Vec::new(),
+            };
+        components
+            .into_iter()
+            .filter_map(crate::raw::Field::as_ref)
+            .filter_map(|component| component.molecule_chembl_id.as_ref())
+            .filter_map(crate::raw::Field::as_ref)
+            .any(|stated| stated.eq_ignore_ascii_case(id))
+    }
+
     pub(super) fn identity(&self) -> Result<biodata::DrugId, BadReply> {
         self.id.parse().map_err(|_| BadReply)
     }

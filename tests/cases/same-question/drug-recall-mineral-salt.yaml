@@ -1,0 +1,28 @@
+{
+  "feature": "drug-recall",
+  "story": "A recall search for potassium chloride searches potassium chloride and its brands, not the bare ion potassium: a mineral salt has no molecule apart from its salt, and potassium alone found potassium nitrate toothpaste and every other potassium product.",
+  "live_check": "public",
+  "verified": "Recorded live from the public sources on 2026-12-04 with scripts/same_question_sweep.py --record (pm job j55192). Before the review fix, pm job j55179 searched the extra name potassium and got 303 recalls, the first a potassium nitrate toothpaste; after it, 56.",
+  "replay": "same-question/drug-recall-mineral-salt",
+  "steps": [
+    {
+      "run": [
+        "search",
+        "drug",
+        "potassium chloride",
+        "--source",
+        "fda-drug-recall",
+        "--limit",
+        "3"
+      ],
+      "expect": {
+        "/status": "complete",
+        "/page/total": 56,
+        "/sources/0/notices/1/names": {
+          "includes": "potassium chloride",
+          "excludes": "potassium"
+        }
+      }
+    }
+  ]
+}

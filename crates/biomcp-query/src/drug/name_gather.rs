@@ -40,7 +40,16 @@ pub(crate) fn gather<'a, 'q>(
             failed |= found.failed;
             unsettled.extend(found.unsettled.map(str::to_owned));
             left_out.extend(found.left_out);
-            for name in found.names {
+            let mut stated = found.names;
+            // A brand states its salt form and a generic its molecule, so each also takes the
+            // other form's names; Gleevec and imatinib search the same set (1405).
+            if let Some(molecule) = molecule_form(input, &stated) {
+                let more = resolve(cx, &molecule, &mut out, lookup, openfda);
+                left_out.extend(more.left_out);
+                stated.push(molecule);
+                stated.extend(more.names);
+            }
+            for name in stated {
                 if names
                     .iter()
                     .any(|prior| prior.as_str().eq_ignore_ascii_case(name.as_str()))
@@ -69,6 +78,86 @@ pub(crate) fn gather<'a, 'q>(
         left_out,
         failed,
     }
+}
+
+/// Salt and hydrate words FDA labels and MyChem add after a molecule's name, as in IMATINIB
+/// MESYLATE or metformin hydrochloride.
+const SALT_WORDS: &[&str] = &[
+    "acetate",
+    "besilate",
+    "besylate",
+    "bromide",
+    "calcium",
+    "chloride",
+    "citrate",
+    "dihydrate",
+    "dihydrochloride",
+    "fumarate",
+    "hemifumarate",
+    "hyclate",
+    "hydrobromide",
+    "hydrochloride",
+    "lactate",
+    "magnesium",
+    "malate",
+    "maleate",
+    "mesilate",
+    "mesylate",
+    "monohydrate",
+    "phosphate",
+    "potassium",
+    "sodium",
+    "succinate",
+    "sulfate",
+    "tartrate",
+    "tosylate",
+    "trihydrate",
+];
+
+/// Ions a mineral salt is named for, as potassium in potassium chloride. Left alone after its
+/// salt word is stripped, such a word names every salt of that ion, not one molecule.
+const MINERAL_WORDS: &[&str] = &[
+    "aluminum", "ammonium", "barium", "copper", "cupric", "ferric", "ferrous", "iron", "lithium",
+    "silver", "zinc",
+];
+
+/// A salt form's molecule name, as imatinib for IMATINIB MESYLATE; `None` for a name with no
+/// salt word after its molecule, or a mineral salt such as potassium chloride, whose base
+/// potassium would also search potassium nitrate and every other potassium product.
+fn salt_base(name: &str) -> Option<&str> {
+    let mut base = name.trim();
+    let mut stripped = false;
+    while let Some((head, last)) = base.rsplit_once(' ') {
+        if !SALT_WORDS
+            .iter()
+            .any(|salt| salt.eq_ignore_ascii_case(last))
+        {
+            break;
+        }
+        base = head.trim_end();
+        stripped = true;
+    }
+    let mineral = SALT_WORDS
+        .iter()
+        .chain(MINERAL_WORDS)
+        .any(|word| word.eq_ignore_ascii_case(base));
+    (stripped && !base.is_empty() && !mineral).then_some(base)
+}
+
+/// The molecule of a salt form the typed name states, such as imatinib for Gleevec's IMATINIB
+/// MESYLATE, when it is not the typed name itself. Searching the molecule name also finds labels
+/// and recalls that name only its salt, so a generic needs no salt lookup of its own.
+fn molecule_form(input: &Text, stated: &[Text]) -> Option<Text> {
+    std::iter::once(input)
+        .chain(stated)
+        .filter_map(|name| salt_base(name.as_str()))
+        .find(|base| {
+            !biomcp_types::same_spelling(base, input.as_str())
+                && !stated
+                    .iter()
+                    .any(|name| biomcp_types::same_spelling(name.as_str(), base))
+        })
+        .and_then(|base| Text::new(base).ok())
 }
 
 /// Drop the lookups' name notices from their sources, so the searched source can carry the one

@@ -371,6 +371,15 @@ impl VariantSearch {
     pub fn uses_clinvar_filters(&self) -> bool {
         !self.clinvar_gene_listing() && self.0.filtered()
     }
+    /// The gene the caller's change selector names, as typed.
+    pub fn gene(&self) -> Option<&GeneSymbol> {
+        self.0.gene.as_ref()
+    }
+    /// The same search for another spelling of its gene, such as HGNC's approved symbol.
+    pub fn with_gene(mut self, gene: GeneSymbol) -> Self {
+        self.0.gene = Some(gene);
+        self
+    }
     /// Whether the caller selected opaque source syntax rather than declared selectors.
     pub fn raw_query(&self) -> bool {
         self.0.query.is_some()

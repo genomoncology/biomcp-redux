@@ -41,9 +41,15 @@ pub fn search(leg: &Leg<'_>, query: &DiseaseSearch) -> Result<SearchPage, Reques
             .ontology()
             .ok_or(biomcp_fetch::InputError::Serialization)?,
     )?;
+    // OLS ranks "breast  cancer" differently from "breast cancer", so spacing never changes
+    // which term comes first (1405).
     let text = query
         .text()
-        .ok_or(biomcp_fetch::InputError::Serialization)?;
+        .ok_or(biomcp_fetch::InputError::Serialization)?
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    let text = text.as_str();
     let endpoint = SPEC.get("/api/search").fresh(Freshness::Days(1));
     let page = leg.call(
         &endpoint,
