@@ -44,7 +44,8 @@ const route = (family) => `/biodata/${family}/`;
 const escape = (value) => String(value).replace(/[&<>"|*_`\\\[\]~]/g, (char) => `&#${char.charCodeAt(0)};`);
 const anchorPart = (value) => value.replace(/[^A-Za-z0-9_.-]/gu, (char) => `~${char.codePointAt(0).toString(16)}~`);
 const code = (value) => `<code>${escape(value)}</code>`;
-const description = (schema) => escape(schema.description?.trim().replace(/\s+/g, ' ') || 'No description yet');
+// A type or field without a description shows nothing rather than a placeholder.
+const description = (schema) => escape(schema.description?.trim().replace(/\s+/g, ' ') ?? '');
 const url = (entry) => `${route(entry.family)}#${entry.anchor}`;
 const typeLink = (entry) => `<a href="${url(entry)}">${code(entry.name)}</a>`;
 const shape = ({ $id, $schema, $defs, title, ...rest }) => rest;
