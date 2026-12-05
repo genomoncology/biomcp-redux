@@ -6,7 +6,19 @@ This plan covers the remaining work for 1.0, including milestone 10: a useful an
 
 Ian made agent tooling the content of 1.0, parked publication and the AWS rollout, and put one PM in charge. See [milestones 7 and 8](planning/milestones.md) for the release outcomes. On November 12 Ian set the bar for 1.0 at efficient tools and all eleven personas at A- or better, judged by a top-model review of each persona's run. Beating curl is outside that bar. [1.0 release decision](decisions/2026-11-12-1-0-is-done-when-tools-are-efficient-and-personas-reach-a-minus.md)
 
-## Now: build on BioData, then land everything in one batch
+## First when work resumes: instructions for using the MCP
+
+Ian, 2026-12-04: "Well we are going to need instructions on how to use the MCP. Put that at the top of the list for when we pick back up." Ticket 1406 writes one page: connect (hosted and your own server), first questions, better answers, troubleshooting. It joins the docs branch (0401) before the publish go-ahead.
+
+State on 2026-12-04, night:
+- Core 1405 (same question, same answer) landed at 00269b1c4. That is the 1.0 release candidate.
+- Hosting is pinned to it (0159) and has the simpler connect, account and sign-in pages (0158).
+- Docs 1400 and 0401 are under review, parked for Ian's publish go-ahead.
+- Waiting on Ian: a Sol persona pass on the final core (about $12–15), a hosted-service link on the docs site, and the go-ahead to deploy 0058, publish 0401 and release 0294.
+
+Every landing runs the official `make landing-gate`, never handoff-check alone. On 2026-12-04, hand-landed batches gated with handoff-check let a broken Python MCP client check reach main (found by `pm ticket land 1405`, job j55231).
+
+## Earlier today: build on BioData, then land everything in one batch
 
 Ian, 2026-12-03, made building on BioData part of 1.0 ([decision](decisions/2026-12-03-biomcp-builds-on-biodata-in-1-0.md)); the [whole-project review](records/2026-12-03-adversarial-review-whole-project.md) found two more blocking bugs. Open 1.0 work: BioData 0027–0030 with core 1393–1396 (one lane per family), core fixes 1392, 1397, 1398 and 1399, the docs site (0401), then hosting 0157 and publication.
 
