@@ -61,19 +61,20 @@ pub(super) fn resolve<'a>(
     status::append(&mut out.problems, mapped.problems);
     match mapped.value {
         GeneResolution::Resolved { gene, .. } => {
-            let mut names = vec![gene.symbol.to_string()];
-            let typed = match input {
-                GeneInput::Text(text) => Some(text.as_str()),
-                _ => None,
-            };
-            for name in typed.into_iter().map(str::to_owned) {
-                if !names.iter().any(|n| n.eq_ignore_ascii_case(&name)) {
-                    names.push(name);
-                }
-            }
+            // PubMed is searched for the approved symbol alone, as trial search does, so an
+            // alias such as HER2 finds the same papers as ERBB2 (1405).
             let symbol = gene.symbol.to_string();
+            if let GeneInput::Text(text) = input
+                && !text.as_str().eq_ignore_ascii_case(&symbol)
+                && let Some(source) = out.sources.last_mut()
+            {
+                source.guide(format!(
+                    "\"{text}\" was searched as {symbol}, its HGNC approved symbol.",
+                    text = text.as_str()
+                ));
+            }
             Ok(Some(Resolved {
-                names,
+                names: vec![symbol.clone()],
                 symbol: Some(symbol),
                 entrez: gene.entrez_id,
             }))

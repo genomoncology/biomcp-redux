@@ -12,8 +12,47 @@ use biomcp_types::{
     CopyReceipt, PageInfo, Problem, ProblemCode, ReplyData, Request, Section, Source, Status,
     StepKind, StudyCard, StudyGet, StudyProfiles, StudySampleLists, StudySection,
 };
-/// Exact case-sensitive catalog card or one bounded independent metadata collection.
+/// A gene cBioPortal does not know as typed, such as `braf` or an alias, is read again under
+/// the approved symbol HGNC gives it, as `get gene` resolves it, and the reply says so.
 pub(crate) fn get(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
+    let out = get_once(cx, q);
+    let Some(gene) = q.gene() else {
+        return out;
+    };
+    // cBioPortal answers an unknown gene with not found, which the reply calls absent.
+    if matches!(out.status(), Status::Complete | Status::Partial)
+        || gene.as_str().bytes().all(|b| b.is_ascii_digit())
+        || cx.fetch.disabled(Source::Hgnc)
+    {
+        return out;
+    }
+    let command = cx.fetch.command_deadline(cx.budget);
+    let deadline = command.deadline();
+    let leg = cx
+        .fetch
+        .leg(&biomcp_adapters::hgnc::SPEC, deadline)
+        .fresh(cx.fresh);
+    let named = crate::gene::named_genes(&leg, gene.as_str());
+    let failed = named.is_err();
+    let mut source =
+        crate::status::source(Source::Hgnc, leg.finish(), named.as_ref().err().copied());
+    command.finish(deadline.remaining());
+    let genes = named.map(|named| named.value).unwrap_or_default();
+    let approved = match genes.as_slice() {
+        [(found, _)] if found.symbol.as_str() != gene.as_str() => found.symbol.clone(),
+        // The answer stands for the gene as typed; only HGNC's other name for it is unknown.
+        _ => return crate::gene::unchecked_name(out, gene.as_str(), failed),
+    };
+    if let Some(note) = crate::gene::named_note(gene.as_str(), &genes) {
+        source.guide(note);
+    }
+    let mut again = get_once(cx, &q.with_gene(&approved));
+    again.sources.insert(0, source);
+    again
+}
+
+/// Exact case-sensitive catalog card or one bounded independent metadata collection.
+fn get_once(cx: &Ctx<'_>, q: &StudyGet) -> Outcome {
     let mut out = empty(match q.section() {
         Some(StudySection::Profiles) => biomcp_types::StudyProfiles::into_reply(q.clone(), None),
         Some(StudySection::SampleLists) => {

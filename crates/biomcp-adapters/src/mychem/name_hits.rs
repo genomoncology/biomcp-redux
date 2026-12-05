@@ -74,6 +74,11 @@ impl NameHit {
         self.evidence.drug
     }
 
+    /// The single ingredient a product-only hit names, which has a drug record of its own.
+    pub fn product_ingredient(&self) -> Option<&str> {
+        self.evidence.ingredient.as_deref()
+    }
+
     /// MyChem's score for this hit.
     pub fn score(&self) -> Option<f64> {
         self.evidence.score
@@ -123,6 +128,7 @@ impl NameHit {
 #[derive(Debug)]
 struct NameEvidence {
     drug: bool,
+    ingredient: Option<String>,
     score: Option<f64>,
     inchikey: Option<DrugId>,
     chembl: Vec<DrugId>,
@@ -145,6 +151,7 @@ impl NameEvidence {
         };
         Self {
             drug: super::names::has_drug_rows(rows),
+            ingredient: super::names::product_ingredient(rows),
             score,
             inchikey: super::names::inchikey_skeleton(&id.to_string()).map(|_| id.clone()),
             chembl: identifiers("chembl.molecule_chembl_id", |row| {

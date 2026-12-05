@@ -112,6 +112,11 @@ fn get_message(
     let validity = section
         .or(positional_section)
         .is_some_and(|word| word.eq_ignore_ascii_case(DiseaseSection::GeneValidity.as_str()));
-    (id.parse::<biodata::Curie>().is_err() && source != Some("seer") && !validity)
+    // An ID in its PURL spelling, such as MONDO_0005105, is read as its CURIE when decoded.
+    (crate::grammar::obo_curie(id)
+        .parse::<biodata::Curie>()
+        .is_err()
+        && source != Some("seer")
+        && !validity)
         .then_some(ErrorMessage::DiseaseName)
 }
