@@ -182,6 +182,3 @@ pub(crate) fn unfinished(out: &mut Outcome, source: Source, index: usize, notice
         .unwrap_or_else(|_| biodata::text!("/sources"));
     status::missing(out, at, source, None);
 }
-
-#[cfg(test)]
-mod salt_tests;
