@@ -1,6 +1,7 @@
 # 1407 — drug-name-tie-prefers-exact-name
 
-Status: OPEN.
+Status: COMPLETE.
+Landed: b4b909bc33bd7e2e0b0e4976d0780aac8bd7d7ef
 
 Milestone: 10
 
