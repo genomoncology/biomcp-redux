@@ -65,6 +65,8 @@ See the [command reference](docs/reference/commands.md), [worked commands](docs/
 
 ## Connect an MCP client
 
+New to MCP? [How to use the MCP](https://biomcp.org/getting-started/use-the-mcp/) goes from connecting an AI app to a first answer.
+
 Run `biomcp mcp-config` and add the generated configuration to your client. See the [MCP client setup guide](https://biomcp.org/getting-started/mcp-clients/) for client-specific steps. The client starts `biomcp serve` and can call the `biomcp` tool with CLI-style arguments. Read-only research clients can use `search` and pass a returned result ID to `fetch`.
 
 See [MCP tools](docs/reference/mcp-tools.md) for entity tools and example calls, and [HTTP setup](docs/configuration.md#http-listener) for network clients. The [release notes](release/notes.md#typed-tool-names-for-0x-and-hosted-users) map older tool names to their replacements.

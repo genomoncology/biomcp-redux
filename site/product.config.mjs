@@ -65,14 +65,14 @@ export default {
   },
   // The spine in reading order, for llms.txt. Slugs.
   spine: [
-    '', 'getting-started/installation', 'getting-started/first-query', 'getting-started/mcp-clients', 'concepts/progressive-disclosure', 'results',
+    '', 'getting-started/use-the-mcp', 'getting-started/installation', 'getting-started/first-query', 'getting-started/mcp-clients', 'concepts/progressive-disclosure', 'results',
     'how-to/find-articles', 'how-to/find-trials', 'how-to/annotate-variants', 'genes-and-proteins', 'drugs-and-safety',
     'diseases-and-phenotypes', 'studies-and-cell-lines',
     'sources', 'getting-started/api-keys', 'local-data', 'getting-started/remote-http', 'troubleshooting', 'upgrade-from-0-9', 'reference',
   ],
   sectionNames: { biodata: 'BioData', answers: 'Answers', reference: 'Reference', blog: 'Blog', articles: 'Articles', 'user-guide': 'Entities', sources: 'Sources', 'how-to': 'How-to', 'getting-started': 'Getting started', concepts: 'Concepts' },
   sidebar: [
-    { label: 'Start', items: ['getting-started/installation', 'getting-started/first-query', 'getting-started/mcp-clients'] },
+    { label: 'Start', items: ['getting-started/use-the-mcp', 'getting-started/installation', 'getting-started/first-query', 'getting-started/mcp-clients'] },
     { label: 'Understand', items: ['concepts/progressive-disclosure', 'results'] },
     { label: 'Capabilities', items: ['how-to/find-articles', 'how-to/find-trials', 'how-to/annotate-variants', 'genes-and-proteins', 'drugs-and-safety', 'diseases-and-phenotypes', 'studies-and-cell-lines'] },
     { label: 'Set up and run', items: ['sources', 'getting-started/api-keys', 'local-data', 'getting-started/remote-http', 'troubleshooting', 'upgrade-from-0-9', 'changes', 'archive-0-9'] },

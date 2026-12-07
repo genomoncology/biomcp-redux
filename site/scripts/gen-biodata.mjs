@@ -202,9 +202,11 @@ function renderEntry(entry, resolve, tree, names, index) {
   return lines.filter(Boolean).join('\n\n');
 }
 
-function frontmatter(title, summary, verified, overview = false) {
+// label is the short name the BioData menu shows; site search and the browser tab show the full title.
+function frontmatter(title, summary, verified, overview = false, label) {
   return `---\n${YAML.stringify({
     title,
+    ...(label ? { sidebar: { label } } : {}),
     description: summary,
     goal: 'Find BioData record types and their JSON fields',
     reader: 'A developer or researcher reading structured biomedical records',
@@ -252,7 +254,7 @@ function writeReference(entries, tree, verified) {
     }
     index.push([key, types]);
     const names = family.map((entry) => `[${escape(entry.name)}](${url(entry)})`).join(' · ');
-    pages.set(key, frontmatter(name, `BioData ${name.toLowerCase()} types and their JSON field definitions.`, verified)
+    pages.set(key, frontmatter(`BioData: ${name}`, `BioData ${name.toLowerCase()} types and their JSON field definitions.`, verified, false, name)
       + `<nav aria-label="BioData"><a href="/biodata/">BioData overview</a></nav>\n\n${filter}\n\n${names}\n\n<div data-pagefind-ignore="all">\n\n${sections.join('\n\n')}\n\n</div>\n`);
   }
   if (families.size !== pages.size) throw new Error('A BioData family has no reference page');
