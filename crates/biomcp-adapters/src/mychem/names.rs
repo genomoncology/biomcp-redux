@@ -218,15 +218,8 @@ pub(super) fn speaking(rows: Vec<(&'static str, Component)>) -> Vec<(&'static st
         })
         .collect()
 }
-/// Whether the record's own main name is the asked name, not only a synonym or a salt form of it.
-pub(super) fn named(rows: &[(&str, Component)], query: &str) -> bool {
-    preferred(rows)
-        .iter()
-        .flat_map(|name| split(name))
-        .any(|name| DrugNameMatch::same_identity(name, query))
-}
 /// The main name each source gives the row.
-fn preferred(rows: &[(&str, Component)]) -> Vec<String> {
+pub(super) fn preferred(rows: &[(&str, Component)]) -> Vec<String> {
     rows.iter()
         .flat_map(|(_, c)| {
             [

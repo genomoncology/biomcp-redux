@@ -159,7 +159,7 @@ impl NameEvidence {
         Self {
             drug: super::names::has_drug_rows(rows),
             ingredient: super::names::product_ingredient(rows),
-            named: super::names::named(rows, query),
+            named: named(rows, query),
             score,
             inchikey: super::names::inchikey_skeleton(&id.to_string()).map(|_| id.clone()),
             chembl: identifiers("chembl.molecule_chembl_id", |row| {
@@ -168,4 +168,12 @@ impl NameEvidence {
             unii: identifiers("unii.unii", |row| row.unii.as_ref()),
         }
     }
+}
+
+/// Whether the record's own main name is the asked name, not only a synonym or a salt form of it.
+fn named(rows: &[(&str, Component)], query: &str) -> bool {
+    super::names::preferred(rows)
+        .iter()
+        .flat_map(|name| super::names::split(name))
+        .any(|name| DrugNameMatch::same_identity(name, query))
 }

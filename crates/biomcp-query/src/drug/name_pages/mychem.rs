@@ -179,7 +179,8 @@ impl MychemNames {
             distinct: leaders.map(candidate).collect(),
             unsettled: self.unfinished || tied > 1 || missing_proof,
             ranking: if self.scored {
-                "drug records before product-only records; highest MyChem score among name matches, then exact brand before generic, then own name before synonym or salt form"
+                "drug records before product-only records; highest MyChem score among name matches, \
+                 then exact brand before generic, then own name before synonym or salt form"
             } else {
                 "drug records before product-only records; exact brand before generic, then own name before synonym or salt form"
             },
