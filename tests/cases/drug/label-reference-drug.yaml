@@ -1,0 +1,60 @@
+{
+  "verified": "tests/replies/drug/label-reference-drug provenance.json records the live openFDA and Drugs@FDA replies of 2026-12-08 (job j58425) and their body hashes; the Purple Book reference designations come from the bundled October 2026 snapshot.",
+  "live_check": "public",
+  "feature": "drug-name-get",
+  "story": "A generic name with many labels opens the Reference Listed Drug Drugs@FDA marks for it: bupropion opens WELLBUTRIN XL, the newest of the reference labels, complete, and says how many labels share the name. divalproex sodium finds three reference labels, Depakote, Depakote ER and Depakote Sprinkles, with one effective date, so the reply is partial and shows the first by set ID, Depakote, the label `get drug Depakote` opens.",
+  "replay": "drug/label-reference-drug",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "bupropion",
+        "label",
+        "--label-section",
+        "boxed_warning"
+      ],
+      "exit": 0,
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "a435da9d-f6e8-4ddc-897d-8cd2bf777b21",
+        "/result/identity/name_resolution/reason": "X"
+      },
+      "max_bytes": 7000
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "divalproex sodium",
+        "label",
+        "--label-section",
+        "boxed_warning"
+      ],
+      "exit": 0,
+      "expect": {
+        "/status": "partial",
+        "/incomplete/0/at": "/result/identity/name_resolution/reason",
+        "/result/identity/id": "08a65cf4-7749-4ceb-6895-8f4805e2b01f",
+        "/result/identity/name_resolution/reason": "X"
+      },
+      "max_bytes": 7000
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Depakote",
+        "label",
+        "--label-section",
+        "boxed_warning"
+      ],
+      "exit": 0,
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "08a65cf4-7749-4ceb-6895-8f4805e2b01f"
+      },
+      "max_bytes": 7000
+    }
+  ]
+}

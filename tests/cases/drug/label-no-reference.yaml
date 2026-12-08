@@ -1,0 +1,43 @@
+{
+  "verified": "tests/replies/drug/label-no-reference provenance.json records the live openFDA and Drugs@FDA replies of 2026-12-08 (job j58425) and their body hashes; the Purple Book reference designations come from the bundled October 2026 snapshot.",
+  "live_check": "public",
+  "feature": "drug-name-get",
+  "story": "When no label under a name is a Reference Listed Drug (the valproate sodium injection and valproic acid labels are all generics whose reference products are discontinued), the reply says none is marked and the label from the original packager with the newest effective date opens.",
+  "replay": "drug/label-no-reference",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "valproate",
+        "label",
+        "--label-section",
+        "boxed_warning"
+      ],
+      "exit": 0,
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "8d5fc1c1-d3c0-497e-971b-6c4dba9a3fad",
+        "/result/identity/name_resolution/reason": "X"
+      },
+      "max_bytes": 7000
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "valproic acid",
+        "label",
+        "--label-section",
+        "boxed_warning"
+      ],
+      "exit": 0,
+      "expect": {
+        "/status": "complete",
+        "/result/identity/id": "cef3e335-5891-412f-89c4-79fcd2f145b7",
+        "/result/identity/name_resolution/reason": "X"
+      },
+      "max_bytes": 7000
+    }
+  ]
+}

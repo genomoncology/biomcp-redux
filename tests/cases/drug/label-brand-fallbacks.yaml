@@ -1,0 +1,57 @@
+{
+  "verified": "tests/replies/drug/label-brand-fallbacks provenance.json records the live openFDA and Drugs@FDA replies of 2026-12-08 (job j58425) and their body hashes; the Purple Book reference designations come from the bundled October 2026 snapshot.",
+  "live_check": "public",
+  "feature": "drug-name-get",
+  "story": "Brands no label carries whole keep their fallbacks under the label rule: Lamisil reads a label whose brand begins with it, Coumadin and Zyban read the label chosen for the ingredient their Drugs@FDA application lists, and each reply says so and is partial.",
+  "replay": "drug/label-brand-fallbacks",
+  "steps": [
+    {
+      "run": [
+        "get",
+        "drug",
+        "Lamisil",
+        "label",
+        "--label-section",
+        "boxed_warning"
+      ],
+      "exit": 0,
+      "expect": {
+        "/status": "partial",
+        "/result/identity/name_resolution/reason": "X"
+      },
+      "max_bytes": 7000
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Coumadin",
+        "label",
+        "--label-section",
+        "boxed_warning"
+      ],
+      "exit": 0,
+      "expect": {
+        "/status": "partial",
+        "/result/identity/name_resolution/reason": "X"
+      },
+      "max_bytes": 7000
+    },
+    {
+      "run": [
+        "get",
+        "drug",
+        "Zyban",
+        "label",
+        "--label-section",
+        "boxed_warning"
+      ],
+      "exit": 0,
+      "expect": {
+        "/status": "partial",
+        "/result/identity/name_resolution/reason": "X"
+      },
+      "max_bytes": 7000
+    }
+  ]
+}
