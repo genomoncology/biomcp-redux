@@ -4,7 +4,7 @@
 {
   "searches": [
     {
-      "id": "979771ddca0f1613a3ff2aef3d166378",
+      "id": "fd91fb9532c4cd48f313195422b115bc",
       "name": "uveal-phase3",
       "project": "default",
       "args": [
@@ -18,32 +18,31 @@
         "3"
       ],
       "schema": "biomcp.trial-search/6",
-      "request_key": "788bb35ba974c8797edfc9f54f4d6e67a694e5ef65a4e4b66d0c49d0c876cd27",
-      "created": 1796743201
+      "created": 1796752605
     }
   ],
   "lists": [
     {
-      "id": "842ef71ce550cf089a6014cf3cc77a9d",
+      "id": "0af208de4729f78bbede53bfe3471c47",
       "name": "braf-genes",
       "project": "default",
-      "created": 1796743201,
-      "modified": 1796743201,
+      "created": 1796752605,
+      "modified": 1796752605,
       "items": [
         {
           "ref": {
             "entity": "gene",
             "id": "BRAF",
-            "as_of": 1796743201
+            "as_of": 1796752605
           },
-          "added": 1796743201
+          "added": 1796752605
         }
       ]
     }
   ],
   "user_notes": [
     {
-      "id": "9db08e7756d203106c885cec16849285",
+      "id": "14fbaedf45b80955a80d5dffb5318b10",
       "target": {
         "kind": "item",
         "project": "default",
@@ -51,11 +50,11 @@
         "ref": {
           "entity": "gene",
           "id": "BRAF",
-          "as_of": 1796743201
+          "as_of": 1796752605
         }
       },
       "text": "Check V600E trials",
-      "created": 1796743201
+      "created": 1796752605
     }
   ]
 }
