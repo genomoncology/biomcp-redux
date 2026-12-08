@@ -141,12 +141,13 @@ fn carriers(
         for page in pages {
             whole &= page.window.refusals() == Refusal::None;
             for row in &page.window.rows {
-                let rank = match row.exact_name_match(input) {
-                    Some(matched) if !prefix => label_choice::rank(matched, row),
-                    None if prefix && row.brand_prefix(input) => label_choice::prefix_rank(row),
+                found.push(match row.exact_name_match(input) {
+                    Some(matched) if !prefix => label_choice::candidate(matched, row)?,
+                    None if prefix && row.brand_prefix(input) => {
+                        label_choice::prefix_candidate(row)?
+                    }
                     _ => continue,
-                };
-                found.push((rank, row.header()?));
+                });
             }
         }
         Ok(whole)

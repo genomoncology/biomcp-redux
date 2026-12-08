@@ -110,6 +110,47 @@ pub fn search_names(
         None,
     )
 }
+/// How many applications one reference-drug request names, well inside openFDA's query bound.
+const REFERENCE_GROUP: usize = 40;
+/// The applications among `applications` that Drugs@FDA marks as a Reference Listed Drug: one
+/// with a product whose `reference_drug` is "Yes", the Orange Book designation. Each group of
+/// numbers is one search, paged whole; a refused record fails the read, since it may be one.
+pub fn reference_listed(
+    leg: &Leg<'_>,
+    applications: &[Text],
+) -> Result<Vec<String>, RequestError> {
+    let mut found = Vec::new();
+    for group in applications.chunks(REFERENCE_GROUP) {
+        let numbers: Vec<String> = group.iter().map(|a| literal(a.as_str())).collect();
+        let selector = format!(
+            "application_number:({}) AND products.reference_drug:\"Yes\"",
+            numbers.join(" OR ")
+        );
+        let mut offset = 0;
+        loop {
+            let page = page(leg, &selector, Order::default(), 50, offset, None)?;
+            if page.refusals != crate::Refusal::None {
+                return Err(biomcp_fetch::bad_reply(Source::Drugsfda, Some(200)));
+            }
+            for record in &page.records {
+                let listed = record.products().iter().any(|product| {
+                    product
+                        .reference_drug
+                        .as_ref()
+                        .is_some_and(|value| value.as_str().eq_ignore_ascii_case("yes"))
+                });
+                if listed {
+                    found.push(record.header().id.to_string());
+                }
+            }
+            offset += page.records.len() as u32;
+            if page.records.is_empty() || u64::from(offset) >= page.total {
+                break;
+            }
+        }
+    }
+    Ok(found)
+}
 /// The application's Drugs@FDA overview page, which FDA keys by the number without its NDA, ANDA
 /// or BLA prefix.
 pub fn application_url(id: &DrugId) -> Result<Text, RequestError> {

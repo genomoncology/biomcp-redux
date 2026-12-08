@@ -33,7 +33,7 @@ use biodata::{DrugId, Text};
 use biomcp_fetch::{Arg, BadReply, Endpoint, Freshness, Leg, ReplyMetadata, RequestError};
 /// Exact native headings supported by the label surface.
 pub use biomcp_types::OPENFDA_LABEL_HEADINGS as HEADINGS;
-pub use map::{LabelChoice, LabelHolder, Record};
+pub use map::Record;
 pub use page::SubsectionPage;
 use raw::Record as RawRecord;
 /// Name lookups read 50 whole labels per page, and openFDA cannot return fewer fields.

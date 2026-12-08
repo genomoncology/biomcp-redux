@@ -59,14 +59,6 @@
   "ticket": "1420",
   "why": "Enhertu and fam-trastuzumab deruxtecan-nxki open the product record; trastuzumab deruxtecan opens the ingredient."
  },
- "drug.label.boxed.adalimumab": {
-  "ticket": "1422",
-  "why": "adalimumab and Humira open different labels."
- },
- "drug.label.boxed.valproate": {
-  "ticket": "1422",
-  "why": "valproate, valproic acid and divalproex open three different labels."
- },
  "drug.recall.potassium-chloride": {
   "ticket": "1420",
   "why": "Klor-Con widens to other names than potassium chloride: 70 recalls against 56."

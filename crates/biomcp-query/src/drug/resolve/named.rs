@@ -14,8 +14,8 @@ use biomcp_types::{
 };
 use std::cmp::Reverse;
 
-/// Name match, source tier, a label's original packager before repackagers, more numbered label
-/// indications first, then a source key.
+/// Name match, source tier (for a label, its reference designation), a label's original
+/// packager before repackagers, a label's newest effective date first, then a source key.
 pub(in crate::drug) type Rank = (u8, u8, u8, Reverse<u32>, String);
 pub(in crate::drug) fn get(cx: &Ctx<'_>, query: &DrugGet) -> Outcome {
     get_with_name_state(cx, query).0
@@ -80,6 +80,7 @@ fn resolve_parts_from(
             .collect();
     }
     let recovered = if query.source() == DrugSource::OpenfdaLabel {
+        label_choice::references(cx, &deadline, &mut candidates, &mut discovery);
         label_choice::recover(cx, &deadline, queries, &mut candidates, &mut discovery)
     } else {
         None
@@ -126,6 +127,7 @@ fn resolve_parts_from(
             }
             disclose_name_source(cx, query, product, &mut out);
             if query.source() == DrugSource::OpenfdaLabel {
+                label_choice::settle(candidates, &mut out);
                 crate::drug::label_elsewhere::settle(cx, &deadline, query, candidates, &mut out);
             }
             out
