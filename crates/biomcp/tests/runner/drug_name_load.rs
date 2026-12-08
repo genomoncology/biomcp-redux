@@ -79,7 +79,10 @@ fn search(entity: &str, recordings: &Path) -> Result<(), String> {
     let at_lookup = reply
         .get("incomplete")
         .and_then(Value::as_array)
-        .is_some_and(|rows| rows.iter().any(|row| row.get("source") == Some(&json!("mychem"))));
+        .is_some_and(|rows| {
+            rows.iter()
+                .any(|row| row.get("source") == Some(&json!("mychem")))
+        });
     if reply.get("status") != Some(&json!("partial"))
         || !at_lookup
         || reply.pointer("/sources/0/state") != Some(&json!("skipped"))

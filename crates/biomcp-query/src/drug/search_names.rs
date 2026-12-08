@@ -59,7 +59,9 @@ pub(crate) fn bounded<'a, T>(
     deadline: &mut Deadline<'a>,
     run: impl FnOnce(&mut Deadline<'a>) -> T,
 ) -> T {
-    let share = cx.drug_name_lookup.min(deadline.remaining() * LOOKUP_SHARE.0 / LOOKUP_SHARE.1);
+    let share = cx
+        .drug_name_lookup
+        .min(deadline.remaining() * LOOKUP_SHARE.0 / LOOKUP_SHARE.1);
     let mut lookup = deadline.child(share);
     let started = lookup.remaining();
     let value = run(&mut lookup);

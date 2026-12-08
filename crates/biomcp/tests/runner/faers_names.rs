@@ -115,7 +115,9 @@ pub(super) fn chem_record(request: &str, lookup: &Value) -> Option<String> {
     let target = request.split_whitespace().nth(1)?;
     let key = target.strip_prefix("/v1/chem/")?.split('?').next()?;
     let hits = lookup.get("hits")?.as_array()?;
-    let hit = hits.iter().find(|hit| hit.get("_id") == Some(&json!(key)))?;
+    let hit = hits
+        .iter()
+        .find(|hit| hit.get("_id") == Some(&json!(key)))?;
     Some(hit.to_string())
 }
 

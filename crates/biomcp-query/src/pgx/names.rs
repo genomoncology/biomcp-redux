@@ -125,7 +125,8 @@ impl Widened {
             );
         }
         if self.error.is_some() {
-            message.push_str(" CPIC's drug list could not be read, so a listed name may be missed.");
+            message
+                .push_str(" CPIC's drug list could not be read, so a listed name may be missed.");
         }
         let names = std::iter::once(drug.clone())
             .chain(self.names.iter().cloned())
