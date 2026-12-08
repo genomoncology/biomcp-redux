@@ -187,11 +187,8 @@ fn gene_choice(
     fresh: bool,
     problems: &mut Vec<biomcp_types::Problem>,
 ) -> Option<Step> {
-    let gene = search.gene()?;
-    let change = query.input().as_str().split_ascii_whitespace().nth(1)?;
-    let input = format!("{} {change}", gene.as_str()).parse();
-    let input = crate::next::checked(input, Source::Hgnc, problems)?;
-    let request = crate::next::checked(query.for_candidate(input), Source::Hgnc, problems)?;
+    let request = query.with_shorthand_gene(search.gene()?);
+    let request = crate::next::checked(request.ok_or(()), Source::Hgnc, problems)?;
     Some(Step::run(
         StepKind::Disambiguate,
         sources,
