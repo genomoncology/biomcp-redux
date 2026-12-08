@@ -252,7 +252,21 @@ def check_help_examples(timeout):
         lines = (result.stderr or result.stdout).strip().splitlines()
         failures = ['FAIL help examples: exit {}: {}'.format(
             result.returncode, one_line(lines[-1] if lines else 'no output'))]
-    return failures, None if failures else 'help examples: every published example answered live'
+    # Examples refused for want of a key or by a keyless rate limit follow this header.
+    lines = result.stdout.splitlines()
+    header = 'help examples not checked here, each with its reason:'
+    skipped = []
+    if header in lines:
+        for line in lines[lines.index(header) + 1:]:
+            if not line.startswith('help '):
+                break
+            skipped.append('  ' + one_line(line))
+    if failures:
+        return failures, '\n'.join(skipped) or None
+    if skipped:
+        return [], '\n'.join(['help examples: the others answered live; {} not checked:'.format(
+            len(skipped)), *skipped])
+    return [], 'help examples: every published example answered live'
 
 
 def main():

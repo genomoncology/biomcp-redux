@@ -27,6 +27,9 @@ if sys.argv[1] == 'test':
     if os.environ.get('FAKE_HELP') == 'fail':
         print('FAIL help get gene: biomcp get gene BRAF: exit status: 1: hgnc: http-503')
         sys.exit(101)
+    if os.environ.get('FAKE_HELP') == 'keyed':
+        print('help examples not checked here, each with its reason:')
+        print('help get variant: biomcp get variant BRAF V600E oncokb (no-key)')
     print('test result: ok. 1 passed')
     sys.exit(0)
 if os.environ.get('FAKE_BUILD') == 'fail':
@@ -192,6 +195,13 @@ class LiveCheck(unittest.TestCase):
         result, _ = self.run_check()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('help examples: every published example answered live', result.stdout)
+
+    def test_help_examples_not_run_live_are_listed_not_claimed(self):
+        result, _ = self.run_check(help_examples='keyed')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn('every published example answered live', result.stdout)
+        self.assertIn('help examples: the others answered live; 1 not checked:\n'
+                      '  help get variant: biomcp get variant BRAF V600E oncokb (no-key)', result.stdout)
 
     def test_a_failed_help_example_fails_the_run_naming_its_source(self):
         result, _ = self.run_check(help_examples='fail')

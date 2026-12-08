@@ -137,7 +137,7 @@ fn pages() -> Result<Vec<Page>, String> {
     let env = launch::Environment::new().map_err(|error| error.to_string())?;
     let saved = match run(&env, &["help".into(), "saved".into()], &[]) {
         Ok(saved) => saved,
-        Err(Failure::NotRun(reason)) => return Err(format!("saved help was refused: {reason}")),
+        Err(Failure::NotRun(reason, _)) => return Err(format!("saved help was refused: {reason}")),
         Err(Failure::Other(error, _)) => return Err(error),
         Err(Failure::Missing(_) | Failure::Unsaved(_)) => {
             return Err("saved help asked a source".into());
@@ -288,7 +288,7 @@ fn run_page(
         for _ in 0..if live { 2 } else { 0 } {
             match &outcome {
                 Err(Failure::Other(..)) => {}
-                Err(Failure::NotRun(reason)) if reason != "no-key" => {}
+                Err(Failure::NotRun(reason, _)) if reason != "no-key" => {}
                 _ => break,
             }
             std::thread::sleep(RETRY_PAUSE);
@@ -306,10 +306,14 @@ fn run_page(
                 failures.push(format!("{shown} returned absent"));
             }
             Ok(_) => {}
-            Err(Failure::NotRun(reason)) if live || reason == "no-key" => {
+            // A missing key, or live a keyless rate limit, is a condition of the run; a live
+            // publisher that still did not answer in time is an outage the nightly check reports.
+            Err(Failure::NotRun(reason, _))
+                if reason == "no-key" || (live && reason == "rate-limited") =>
+            {
                 keyed.push(format!("{shown} ({reason})"));
             }
-            Err(Failure::NotRun(reason)) => failures.push(format!("{shown}: {reason}")),
+            Err(Failure::NotRun(_, sources)) => failures.push(format!("{shown}: {sources}")),
             Err(Failure::Other(error, _)) => failures.push(format!("{shown}: {error}")),
         }
     }

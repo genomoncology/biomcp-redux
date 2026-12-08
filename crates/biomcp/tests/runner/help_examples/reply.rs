@@ -8,8 +8,9 @@ pub(super) enum Failure {
     Unsaved(String),
     /// A source request had no saved reply.
     Missing(Value),
-    /// Every failing source refused for want of a key, a keyless rate limit or time.
-    NotRun(String),
+    /// Every failing source refused for want of a key, a keyless rate limit or time: the reason,
+    /// and the failed sources with their reasons.
+    NotRun(String, String),
     /// Any other failure, with the reply when there was one.
     Other(String, Value),
 }
@@ -54,7 +55,8 @@ pub(super) fn run(
     }
     if !output.status.success() {
         if let Some(reason) = refusal(&reasons) {
-            return Err(Failure::NotRun(reason));
+            let sources = failed_sources(&reply).unwrap_or_else(|| reason.clone());
+            return Err(Failure::NotRun(reason, sources));
         }
         if let Some(sources) = failed_sources(&reply) {
             return Err(Failure::Other(
