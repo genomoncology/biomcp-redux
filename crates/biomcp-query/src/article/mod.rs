@@ -120,6 +120,10 @@ fn execute<'a>(
         biomcp_adapters::article_rights::return_unchecked(&mut page.items, &held);
     }
     *deadline = store.deadline();
+    // A drug-name lookup that did not finish, or guessed, may have left articles out (1420).
+    if !whole && out.status() == biomcp_types::Status::Complete {
+        crate::status::item(out, true, false, true);
+    }
     result
 }
 /// Rebuild the default view from cached provider responses under the current coverage checks.
