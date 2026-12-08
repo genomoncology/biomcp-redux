@@ -1,11 +1,18 @@
 {
-  "status": "complete",
+  "status": "partial",
   "tldr": {
-    "state": "data",
-    "text": "The phenomenon that E17K impedes tumor growth by interfering with growth-promoting and chemotherapy-resistant AKT1lowQCC generation is described, an intriguing finding that mutants may prolong tumor patient survival by activating feedback mechanisms and disrupting transcription."
+    "state": "unavailable",
+    "text": null
   },
   "indexing": {
     "state": "data",
+    "keywords": [
+      "AKT1",
+      "E17K",
+      "cancer",
+      "mutation",
+      "prognisis"
+    ],
     "mesh": []
   }
 }

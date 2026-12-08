@@ -54,9 +54,11 @@ A filter a source cannot apply is refused with `usage.unsupported_filter`, not i
 
 The card holds the title, authors, journal, dates, abstract and publication types. Sections add more: `fulltext`, `supplements`, `annotations` (PubTator3 gene, disease, chemical and variant mentions), `citations` (iCite counts), `tldr` (a Semantic Scholar summary), `indexing` (MeSH terms) and `pdf` (the publisher PDF link).
 
-Name several sections in one call. The card stays even when one section's source fails; that section says why:
+Name several sections in one call. The card stays even when one section's source fails:
 
-<Example id="lit-sections" />
+<Example id="lit-sections" status="partial" />
+
+In this run Semantic Scholar gave no summary, so the `tldr` section is `unavailable` and the reply is `partial`, while the card and the `indexing` section came back. The reply's `sources` list gives Semantic Scholar's reason; run the command again later.
 
 ## Go further with one article
 

@@ -1,14 +1,42 @@
 {
-  "status": "complete",
-  "sources": [
+  "state": "data",
+  "source": "string-db",
+  "total": 561,
+  "min_score": 0.4,
+  "version": "12.5",
+  "string_id": "9606.ENSP00000419060",
+  "first": [
     {
-      "source": "uniprot",
-      "state": "ok"
+      "name": "YWHAH",
+      "string_id": "9606.ENSP00000248975",
+      "score": 0.999,
+      "evidence": {
+        "experiments": 0.999,
+        "databases": 0.9,
+        "textmining": 0.411
+      }
     },
     {
-      "source": "string-db",
-      "state": "ok"
+      "name": "KRAS",
+      "string_id": "9606.ENSP00000256078",
+      "score": 0.999,
+      "evidence": {
+        "experiments": 0.999,
+        "databases": 0.9,
+        "textmining": 0.975,
+        "coexpression": 0.087
+      }
+    },
+    {
+      "name": "MAP2K2",
+      "string_id": "9606.ENSP00000262948",
+      "score": 0.999,
+      "evidence": {
+        "experiments": 0.999,
+        "databases": 0.9,
+        "textmining": 0.317,
+        "coexpression": 0.099
+      }
     }
-  ],
-  "result": "{\"items\":[{\"input\":\"P15056\",\"status\":\"complete\",\"header\":{\"protein\":{\"accession\":\"P15056\",\"name\":\"Serine/threonine-protein kinase B-raf\",\"length\":766},\"entry_id\":\"BRAF_HUMAN\",\"gene_names\":[\"BRAF\",\"BRAF1\",\"RAFB1\"],\"taxon\":9606,\"reviewed\":true,\"url\":\"https://www.uniprot.org/uniprotkb/P15056/entry\"},\"audit\":{\"entry_version\":270,\"sequence_version\":4,\"first_public\":\"1990-11-01\",\"last_annotation_update\":\"2026-11-04\",\"last_sequence_update\":\"2004-07-19\"},\"sections\":{\"interactions\":{\"state\":\"data\",\"source\":\"string-db\",\"data\":{\"total\":561,\"min_score\":0.4,\"version\":\"12.5\",\"string_id\":\"9606.ENSP00000419060\",\"items\":[{\"name\":\"YWHAH\",\"string_id\":\"9606.ENSP00000248975\",\"score\":0.999,\"evidence\":{\"experiments\":0.999,\"databases\":0.9,\"textmining\":0.411}},{\"name\":\"KRAS\",\"string_id\":\"9606.ENSP00000256078\",\"score\":0.999,\"evidence\":{\"experiments\":0.999,\"databases\":0.9,\"textmining\":0.975,\"coexpression\":0.087}},"
+  ]
 }
