@@ -221,37 +221,31 @@ fn hidden() -> Check {
     hidden_file_in_folder(&env)?;
     hidden_cwd(&env)
 }
-// A visible folder takes the request's file name, so that name is checked too.
+// A visible folder takes the request's file name, so that name is checked too. A supplement
+// name is refused as an argument before any save; a trial document name reaches the save check.
 fn hidden_file_in_folder(env: &Environment) -> Check {
     let folder = env.root().join("visible-folder");
     fs::create_dir(&folder)?;
-    for (mut args, file) in [
-        (vec!["article", "supplement", "28944238"], ".bashrc"),
-        (vec!["trial", "document", "NCT04303780"], ".SAP_001.pdf"),
+    let folder_text = folder.to_str().ok_or("path is not UTF-8")?;
+    for (mut args, file, options) in [
+        (
+            vec!["article", "supplement", "28944238"],
+            ".bashrc",
+            &["file", "--save"][..],
+        ),
+        (
+            vec!["trial", "document", "NCT04303780"],
+            ".SAP_001.pdf",
+            &["--save"][..],
+        ),
     ] {
-        args.extend([file, "--save", folder.to_str().ok_or("path is not UTF-8")?]);
+        args.extend([file, "--save", folder_text]);
         let args = args.into_iter().map(str::to_owned).collect::<Vec<_>>();
         let value = super::mcp::call_with_globals(env, &args, true, &[])?;
         refusal(&value, "usage.arguments")?;
-        // The transport refuses the save itself, not the file name.
-        assert!(value["error"].to_string().contains("--save"), "{value}");
+        let option = value.pointer("/error/option").and_then(Value::as_str);
+        assert!(option.is_some_and(|o| options.contains(&o)), "{value}");
         assert!(!folder.join(file).exists(), "MCP created a hidden file");
-    }
-    Ok(())
-}
-fn hidden_destination(env: &Environment, path: &std::path::Path) -> Check {
-    for mut args in [
-        vec!["article", "text", "PPR1295425"],
-        vec!["article", "supplement", "28944238", "MGG3-5-553-s002.xlsx"],
-        vec!["article", "pdf", "28944238"],
-        vec!["trial", "document", "NCT04303780", "SAP_001.pdf"],
-    ]
-    .map(|args| args.into_iter().map(str::to_owned).collect::<Vec<_>>())
-    {
-        args.extend(["--save".into(), path.to_string_lossy().into_owned()]);
-        let value = super::mcp::call_with_globals(env, &args, true, &[])?;
-        refusal(&value, "usage.arguments")?;
-        assert!(!path.exists(), "MCP created a hidden destination");
     }
     Ok(())
 }
