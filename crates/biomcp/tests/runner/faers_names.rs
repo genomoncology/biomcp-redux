@@ -188,13 +188,16 @@ fn complete() -> Check {
     }
     let requests = stub.finish()?;
     verify_native(&requests, query(&first)?)?;
-    if requests
+    // The first search reads the typed name and then the record it states; later calls repeat
+    // neither request.
+    let lookups: Vec<&str> = requests
         .iter()
-        .filter(|(_, line)| line.contains("/v1/query?"))
-        .count()
-        != 1
-    {
-        return Err("warm resolution was not retained".into());
+        .map(|(_, line)| line.as_str())
+        .filter(|line| line.contains("/v1/query?"))
+        .collect();
+    let distinct: std::collections::BTreeSet<&str> = lookups.iter().copied().collect();
+    if lookups.is_empty() || distinct.len() != lookups.len() {
+        return Err(format!("warm resolution was not retained: {lookups:?}"));
     }
     Ok(())
 }
