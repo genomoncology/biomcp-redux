@@ -86,12 +86,14 @@ const SALT_WORDS: &[&str] = &[
     "acetate",
     "besilate",
     "besylate",
+    "bisulfate",
     "bromide",
     "calcium",
     "chloride",
     "citrate",
     "dihydrate",
     "dihydrochloride",
+    "ditosylate",
     "fumarate",
     "hemifumarate",
     "hyclate",
@@ -124,7 +126,7 @@ const MINERAL_WORDS: &[&str] = &[
 /// A salt form's molecule name, as imatinib for IMATINIB MESYLATE; `None` for a name with no
 /// salt word after its molecule, or a mineral salt such as potassium chloride, whose base
 /// potassium would also search potassium nitrate and every other potassium product.
-fn salt_base(name: &str) -> Option<&str> {
+pub(super) fn salt_base(name: &str) -> Option<&str> {
     let mut base = name.trim();
     let mut stripped = false;
     while let Some((head, last)) = base.rsplit_once(' ') {
