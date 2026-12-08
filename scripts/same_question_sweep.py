@@ -1,6 +1,6 @@
 """Ask each question of a sweep file several ways against live sources, and fail when the answers differ.
 
-Usage: python3 scripts/same_question_sweep.py [--release] [--source-pacing JSON] [--record | --log LOG]
+Usage: python3 scripts/same_question_sweep.py [--release] [--pace JSON] [--record | --log LOG]
        SWEEP.json [GROUP_PREFIX...]
 
 SWEEP.json maps a group name to a list of ways to ask one question: an argument list for the
@@ -27,13 +27,14 @@ sweep can read, also fails its group. The last line names the disagreeing groups
 1 when any group disagrees. A group on the allow list that agrees is stale, and fails, only when
 every way settled; a way that failed, was rate-limited or timed out leaves it unsettled.
 
-Several ways run at once, each its own process with its own pacing, so a provider that limits
-requests per address would see their sum. Each command is given --source-pacing, by default
-PACING: one NCBI E-utilities request per second among all the workers, a third of NCBI's keyless
-limit, since each new process sends its first request at once and other work may share the
-address. (Twenty-six PubMed groups at the product's default lost nine to eleven ways to the rate
-limit, at 2.5 a second together one to five, and at this pace none.) --source-pacing JSON
-replaces it, in the product's own format; '{}' leaves every source at the product's default.
+Several ways run at once, each its own process, and the product paces each source only within
+one process, so a provider that limits requests per address sees their sum. PACE names, for each
+such provider, the commands that reach it and how many of their ways may run at once: by default
+one way of an article command at a time, as one process at the product's own pace stays within
+NCBI E-utilities' keyless limit. (Twenty-six PubMed groups run four at a time lost nine to eleven
+of their 52 ways to the rate limit; slowing each process instead ran article searches past their
+deadlines.) A way's command is its entity: the word after get or search, the first word of
+another command, or the MCP tool's name. --pace JSON replaces PACE; '{}' runs every way at once.
 
 With --release, as release qualification runs it, every selected group on the allow list fails
 unless its entry carries "release": {"accepted_by": WHO, "reason": WHY}.
@@ -44,6 +45,7 @@ END-FIXTURE lines, so the log hands back fixtures.
 """
 import base64
 import concurrent.futures
+import contextlib
 import io
 import shutil
 import tarfile
@@ -53,14 +55,17 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 
 BUILD = ('cargo', 'build', '--locked', '-p', 'biomcp', '--bin', 'biomcp')
 PASSED_ENVIRONMENT = ('PATH', 'LANG', 'http_proxy', 'HTTP_PROXY', 'https_proxy', 'HTTPS_PROXY',
                       'no_proxy', 'NO_PROXY')
 RAW_LIMIT = 60000
 WORKERS = 4
-# Per-source pacing for each command, so the workers together stay within each provider's limit.
-PACING = {'ncbi-eutils': {'rate': {'requests': 1, 'seconds': WORKERS}}}
+# For each provider that limits requests per address, the commands that reach it and how many of
+# their ways may run at once.
+PACE = {'ncbi-eutils': {'commands': ['article'], 'at_once': 1}}
+VERBS = ('get', 'search')
 SETTLED = ('complete', 'absent')
 RSID = re.compile(r'rs[0-9]+')
 # A VCF-style single-base change, which some sources name a variant by instead of genomic HGVS.
@@ -106,23 +111,62 @@ def mcp_reply(out):
     return out
 
 
-def run_group(binary, home, name, ways, record=None, pacing=json.dumps(PACING)):
+def command_of(way):
+    """The entity a way asks about: the word after get or search, the first word of another
+    command, or the MCP tool's name (the command its arguments hold for the single tool)."""
+    if isinstance(way, dict):
+        call = way['mcp']
+        if call['name'] != 'biomcp':
+            return call['name']
+        way = call.get('arguments', {}).get('args') or []
+    words = [word for word in way if not word.startswith('-')]
+    return words[1] if len(words) > 1 and words[0] in VERBS else words[0] if words else ''
+
+
+def lanes(pace):
+    """For each command, the gates its ways pass through, one per provider that limits it."""
+    found = {}
+    for provider, entry in sorted(pace.items()):
+        if not (isinstance(entry, dict) and isinstance(entry.get('at_once'), int) and entry['at_once'] > 0
+                and isinstance(entry.get('commands'), list)
+                and all(isinstance(command, str) for command in entry['commands'])):
+            raise SystemExit(f'--pace: {provider} needs "commands" (a list of words) and "at_once" (a count)')
+        gate = threading.BoundedSemaphore(entry['at_once'])
+        for command in entry['commands']:
+            found.setdefault(command, []).append(gate)
+    return found
+
+
+def spread(sweep, gates):
+    """The groups in an order that spreads the gated ones among the rest, so workers waiting at a
+    gate do not hold up the others."""
+    gated = [name for name, group in sweep.items() if any(command_of(way) in gates for way in group['ways'])]
+    others = [name for name in sweep if name not in set(gated)]
+    keyed = [((index + 0.5) / len(names), name) for names in (gated, others)
+             for index, name in enumerate(names)]
+    return [name for _, name in sorted(keyed, key=lambda pair: pair[0])]
+
+
+def run_group(binary, home, name, ways, record=None, gates=None):
     lines = []
     for index, args in enumerate(ways):
         env = {key: os.environ[key] for key in PASSED_ENVIRONMENT if key in os.environ}
         env['HOME'] = os.path.join(home, name) if record else home
         os.makedirs(env['HOME'], exist_ok=True)
         if isinstance(args, dict):
-            command = [binary, '--source-pacing', pacing, 'serve', '--tool-mode', args.get('mode', 'typed')]
+            command = [binary, 'serve', '--tool-mode', args.get('mode', 'typed')]
             given = mcp_input(args['mcp'])
         elif record:
             folder = os.path.join(record, name, str(index))
             os.makedirs(folder)
-            command, given = [binary, '--source-pacing', pacing, '--record', folder, *args], None
+            command, given = [binary, '--record', folder, *args], None
         else:
-            command, given = [binary, '--source-pacing', pacing, *args], None
+            command, given = [binary, *args], None
         # Each command keeps its own source deadlines; the pm job bounds the whole sweep.
-        done = subprocess.run(command, env=env, capture_output=True, text=True, input=given)
+        with contextlib.ExitStack() as held:
+            for gate in (gates or {}).get(command_of(args), ()):
+                held.enter_context(gate)
+            done = subprocess.run(command, env=env, capture_output=True, text=True, input=given)
         code, out = done.returncode, done.stdout
         if given is not None:
             out = mcp_reply(out)
@@ -480,11 +524,15 @@ def main():
     arguments = sys.argv[1:]
     release = arguments[:1] == ['--release']
     arguments = arguments[1:] if release else arguments
-    pacing = json.dumps(PACING)
-    if arguments[:1] == ['--source-pacing']:
-        pacing, arguments = arguments[1], arguments[2:]
-        if not isinstance(json.loads(pacing), dict):
-            raise SystemExit('--source-pacing needs a JSON map of sources, such as ' + json.dumps(PACING))
+    pace = PACE
+    if arguments[:1] == ['--pace']:
+        try:
+            pace, arguments = json.loads(arguments[1]), arguments[2:]
+        except (IndexError, ValueError):
+            pace = None
+        if not isinstance(pace, dict):
+            raise SystemExit('--pace needs a JSON map, such as ' + json.dumps(PACE))
+    gates = lanes(pace)
     record = arguments[:1] == ['--record']
     log = arguments[1] if arguments[:1] == ['--log'] else None
     arguments = arguments[1:] if record else arguments[2:] if log else arguments
@@ -499,8 +547,8 @@ def main():
         target = folder if record else None
         with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
             def ask(item):
-                return run_group(binary, home, item[0], item[1]['ways'], target, pacing)
-            for lines in pool.map(ask, sweep.items()):
+                return run_group(binary, home, item[0], item[1]['ways'], target, gates)
+            for lines in pool.map(ask, [(name, sweep[name]) for name in spread(sweep, gates)]):
                 for line in lines:
                     print(line, flush=True)
                     row = json.loads(line[3:])

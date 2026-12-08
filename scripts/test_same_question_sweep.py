@@ -212,6 +212,22 @@ class SameQuestionSweep(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn('SQ-GROUP disagree trial.same-totals (total): 2 of 3 ways replied', result.stdout)
 
+    def test_the_default_pace_runs_one_article_way_at_a_time(self):
+        # Four PubMed ways at once draw NCBI's per-address rate limit (1411 review), so every way
+        # that asks an article command, on the command line or over MCP, passes the one NCBI gate.
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import same_question_sweep as sweep_script
+        gates = sweep_script.lanes(sweep_script.PACE)
+        ways = [['search', 'article', '--drug', 'x'], ['get', 'article', '1'], ['article', 'text', '1'],
+                {'mcp': {'name': 'article', 'arguments': {'action': 'get', 'get': {'id': '1'}}}},
+                {'mcp': {'name': 'biomcp', 'arguments': {'args': ['search', 'article', '-g', 'BRAF']}},
+                 'mode': 'single'}]
+        self.assertEqual({sweep_script.command_of(way) for way in ways}, {'article'})
+        self.assertEqual(len(gates['article']), 1)
+        self.assertNotIn(sweep_script.command_of(['search', 'drug', 'article']), gates)
+        with self.assertRaises(SystemExit):
+            sweep_script.lanes({'ncbi-eutils': {'commands': ['article'], 'at_once': 0}})
+
     def test_sweep_file_states_what_each_group_must_agree_on(self):
         sweep = json.loads((ROOT / 'tests/same-question-sweep.json').read_text())
         known = json.loads((ROOT / 'tests/same-question-known.json').read_text())
