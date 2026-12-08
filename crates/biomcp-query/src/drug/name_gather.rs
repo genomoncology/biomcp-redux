@@ -4,11 +4,13 @@ use super::search_names::{bounded, resolve};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_fetch::Deadline;
-use biomcp_types::{ReplyData, Source, SourceNotice, SourceOutcome, SourceState, Status};
+use biomcp_types::{
+    ReplyData, SearchName, Source, SourceNotice, SourceOutcome, SourceState, Status,
+};
 
 /// What the lookups for a search's typed names found, kept for its later pages.
 pub(crate) struct Gathered {
-    pub names: Vec<Text>,
+    pub names: Vec<SearchName>,
     pub sources: Vec<SourceOutcome>,
     pub problems: Vec<biomcp_types::Problem>,
     /// Why a typed name stayed as typed, for the one notice on the searched source.
@@ -26,8 +28,8 @@ pub(crate) fn gather<'a, 'q>(
     cx: &Ctx<'a>,
     deadline: &mut Deadline<'a>,
     inputs: impl IntoIterator<Item = &'q Text>,
-    mut names: Vec<Text>,
-    fits: impl Fn(&[Text]) -> bool,
+    mut names: Vec<SearchName>,
+    fits: impl Fn(&[SearchName]) -> bool,
 ) -> Gathered {
     let mut out = status::empty(ReplyData::PoolError { mismatch: false });
     let mut omitted = 0;
@@ -46,7 +48,7 @@ pub(crate) fn gather<'a, 'q>(
             if let Some(molecule) = molecule_form(input, &stated) {
                 let more = resolve(cx, &molecule, &mut out, lookup, openfda);
                 left_out.extend(more.left_out);
-                stated.push(molecule);
+                stated.extend(super::search_names::stated(vec![molecule]));
                 stated.extend(more.names);
             }
             for name in stated {
@@ -117,9 +119,9 @@ pub(crate) fn salt_base(name: &str) -> Option<&str> {
 /// The molecule of a salt form the typed name states, such as imatinib for Gleevec's IMATINIB
 /// MESYLATE, when it is not the typed name itself. Searching the molecule name also finds labels
 /// and recalls that name only its salt, so a generic needs no salt lookup of its own.
-fn molecule_form(input: &Text, stated: &[Text]) -> Option<Text> {
+fn molecule_form(input: &Text, stated: &[SearchName]) -> Option<Text> {
     std::iter::once(input)
-        .chain(stated)
+        .chain(stated.iter().map(SearchName::text))
         .filter_map(|name| salt_base(name.as_str()))
         .find(|base| {
             !biomcp_types::same_spelling(base, input.as_str())

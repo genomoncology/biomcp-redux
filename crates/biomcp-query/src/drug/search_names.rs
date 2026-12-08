@@ -6,7 +6,7 @@ use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
-    DrugGet, DrugNameMatch, DrugSource, Reason, ReplyData, SourceNotice, SourceOutcome,
+    DrugGet, DrugNameMatch, DrugSource, Reason, ReplyData, SearchName, SourceNotice, SourceOutcome,
     SourceState, SourceStatus,
 };
 
@@ -23,7 +23,7 @@ pub(crate) const GUESSED: &str = "name lookup ran out of time";
 #[derive(Debug, Default)]
 pub(crate) struct Resolved {
     /// Names to search, most wanted first; one name means the term stays as typed.
-    pub names: Vec<Text>,
+    pub names: Vec<SearchName>,
     /// A lookup failed and none gave names, so the search may be missing names.
     pub failed: bool,
     /// Why the term stayed as typed, as a short phrase, when a lookup did not settle it.
@@ -141,7 +141,7 @@ pub(crate) fn resolve<'a>(
                 out.problems.extend(problems);
                 return Resolved {
                     left_out: kept.left_out(),
-                    names: kept.names,
+                    names: stated(kept.names),
                     failed: guessed.is_some(),
                     unsettled: guessed,
                 };
@@ -153,6 +153,26 @@ pub(crate) fn resolve<'a>(
         }
     }
     unexpanded(out, input, (failed, ambiguous), guessed)
+}
+
+/// The names the resolver settled on for a typed name: the only place a search's drug names are
+/// made, so every name of one drug searches one set (1420).
+#[expect(
+    clippy::disallowed_methods,
+    reason = "The drug resolver states the names a search sends (1420)"
+)]
+pub(crate) fn stated(names: Vec<Text>) -> Vec<SearchName> {
+    names.into_iter().map(SearchName::stated).collect()
+}
+
+/// A typed name searched as typed: the resolver left it so, the caller asked for the exact term,
+/// or the provider refused the other names (1420).
+#[expect(
+    clippy::disallowed_methods,
+    reason = "A typed name the resolver did not widen is searched as typed (1420)"
+)]
+pub(crate) fn as_typed(name: &Text) -> SearchName {
+    SearchName::stated(name.clone())
 }
 
 /// Say why the term stayed as typed, when a source failed or stated several structures, and
@@ -193,7 +213,7 @@ fn unexpanded(
         message.push_str(&super::resolver::guess_note(guessed));
         record_evidence(out, evidence, input, &typed, message);
         return Resolved {
-            names: typed,
+            names: stated(typed),
             failed: false,
             unsettled: Some("name fits several drugs"),
             left_out: Vec::new(),

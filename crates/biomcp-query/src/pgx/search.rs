@@ -30,10 +30,6 @@ pub(crate) fn search(cx: &Ctx<'_>, query: &PgxSearch) -> Outcome {
 /// Coumadin or 5-FU finds no pair. When the typed name finds none, CPIC's drug list is asked for
 /// all the drug's other names at once, and the reply names the one CPIC lists; when none is
 /// listed, the reply lists the names tried.
-#[expect(
-    clippy::disallowed_methods,
-    reason = "Sends drug names the drug resolver stated (1420)"
-)]
 fn other_names<'a>(
     cx: &Ctx<'a>,
     deadline: biomcp_fetch::Deadline<'a>,
@@ -54,7 +50,7 @@ fn other_names<'a>(
         std::mem::take(&mut widened.lookups.problems),
     );
     if let Some(name) = widened.cpic_name() {
-        let (mut found, found_consumed, none) = pairs(leg, &query.with_drug(name.clone()));
+        let (mut found, found_consumed, none) = pairs(leg, &query.with_drug(&name));
         let answered = found.status() != Status::Failed;
         if let Some(source) = found.sources.first_mut().filter(|_| answered) {
             source.guide(if none {

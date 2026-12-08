@@ -1,14 +1,13 @@
 //! Search Drugs@FDA applications by name, sponsor and submission order.
 use super::super::{empty, search_names, searched, widen};
 use crate::{Ctx, Outcome, status};
-use biodata::Text;
 use biomcp_adapters::drugsfda as source;
 use biomcp_types::{
     DrugFdaPage, DrugFdaSort, DrugPage, DrugSearch, ReplyBody, Source, SourceStatus,
 };
 
 /// How the names were searched, for the one notice.
-const SEARCHED: &str = "one query at the typed name's step";
+const SEARCHED: &str = "one query at the first step the names find";
 /// The one notice for a newest-first page: the source orders every match before it pages.
 fn newest(total: Option<u64>) -> String {
     let matches = total.map_or("all matching applications".to_owned(), |n| {
@@ -78,7 +77,7 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     );
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
-    let fits = |names: &[Text]| source::names_fit(names, query.applicant());
+    let fits = |names: &[biomcp_types::SearchName]| source::names_fit(names, query.applicant());
     let mut widened = match widen::begin(cx, query, &mut deadline, fits, &mut out) {
         widen::Start::Typed => None,
         widen::Start::Widened(saved) => Some(saved),
@@ -86,7 +85,7 @@ pub(in crate::drug) fn search(cx: &Ctx<'_>, query: &DrugSearch) -> Outcome {
     };
     let leg = cx.fetch.leg(&source::SPEC, deadline).fresh(cx.fresh);
     let result = match (widened.as_mut(), query.query()) {
-        (Some(saved), Some(typed)) => widened_page(&leg, query, typed, saved),
+        (Some(saved), Some(_)) => widened_page(&leg, query, saved),
         _ => source::search(
             &leg,
             query.query(),
@@ -209,13 +208,12 @@ fn notices(
 fn widened_page(
     leg: &biomcp_fetch::Leg<'_>,
     query: &DrugSearch,
-    typed: &Text,
     saved: &mut widen::Saved<source::NameStep>,
 ) -> Result<source::Page, biomcp_fetch::RequestError> {
     let page = (query.limit(), query.offset());
     let (result, step) = source::search_widened(
         leg,
-        (&saved.names, typed),
+        &saved.names,
         query.applicant(),
         page,
         saved.step,
@@ -228,7 +226,7 @@ fn widened_page(
     saved.reject(query);
     let (result, step) = source::search_widened(
         leg,
-        (&saved.names, typed),
+        &saved.names,
         query.applicant(),
         page,
         None,

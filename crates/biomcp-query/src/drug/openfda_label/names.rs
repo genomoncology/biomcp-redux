@@ -18,7 +18,7 @@ pub(super) fn prepare<'a>(
 }
 
 /// These names narrowed by the search's label-field and application scope.
-fn group(names: &[biodata::Text], query: &DrugSearch) -> Option<NameGroup> {
+fn group(names: &[biomcp_types::SearchName], query: &DrugSearch) -> Option<NameGroup> {
     NameGroup::new(
         names,
         biomcp_adapters::openfda_label::scope(query).as_deref(),
@@ -27,8 +27,8 @@ fn group(names: &[biodata::Text], query: &DrugSearch) -> Option<NameGroup> {
 
 /// The typed name's own group, which the search falls back to and steps by.
 pub(super) fn typed(query: &DrugSearch) -> Option<NameGroup> {
-    let input = query.query()?;
-    group(std::slice::from_ref(input), query)
+    let input = search_names::as_typed(query.query()?);
+    group(std::slice::from_ref(&input), query)
 }
 
 pub(super) fn search(leg: &biomcp_fetch::Leg<'_>, query: &DrugSearch, saved: &mut Saved) -> Search {

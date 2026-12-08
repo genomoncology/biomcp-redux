@@ -2,7 +2,6 @@
 //! any letter case first and the step kept on later pages.
 use super::{Search, candidates, names};
 use crate::openfda_label::literal;
-use biodata::Text;
 use biomcp_fetch::{Leg, RequestError};
 use serde::{Deserialize, Serialize};
 
@@ -33,7 +32,7 @@ pub struct NameGroup {
 impl NameGroup {
     /// The selectors for these names, narrowed by a search's scope; `None` when the longest
     /// request would pass the bound. One name gives the same requests as its literal search.
-    pub fn new(names: &[Text], scope: Option<&str>) -> Option<Self> {
+    pub fn new(names: &[biomcp_types::SearchName], scope: Option<&str>) -> Option<Self> {
         if names.is_empty() {
             return None;
         }

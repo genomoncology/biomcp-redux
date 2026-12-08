@@ -8,7 +8,7 @@ use crate::{Ctx, Outcome, status};
 use biodata::{PgxAnnotationHeader, Text};
 use biomcp_adapters::{Mapped, clinpgx, cpic};
 use biomcp_fetch::{Deadline, Leg, RequestError};
-use biomcp_types::{PgxSearch, ReplyData, Source, SourceNotice};
+use biomcp_types::{PgxSearch, ReplyData, SearchName, Source, SourceNotice};
 
 /// One ClinPGx clinical annotation read.
 pub(super) type Annotations = Result<Mapped<Vec<PgxAnnotationHeader>>, RequestError>;
@@ -19,7 +19,7 @@ const CLINPGX_NAMES: usize = 4;
 /// What the name lookup and CPIC's drug list settled about a typed drug name.
 pub(super) struct Widened {
     /// The drug's other names, salt forms' molecule names first; never the typed name.
-    pub names: Vec<Text>,
+    pub names: Vec<SearchName>,
     /// The name lookup did not finish, or found nothing with MyChem off, so names may be missing.
     pub unfinished: bool,
     /// The one CPIC drug the names found, when it is not the typed name.
@@ -46,10 +46,12 @@ pub(super) fn widen<'a>(
     });
     let mut seen = std::collections::BTreeSet::from([drug.as_str().to_lowercase()]);
     let molecules = std::iter::once(drug)
-        .chain(&resolved.names)
+        .chain(resolved.names.iter().map(SearchName::text))
         .filter_map(|name| search_names::salt_base(name.as_str()))
-        .filter_map(|base| Text::new(base).ok());
-    let names: Vec<Text> = molecules
+        .filter_map(|base| Text::new(base).ok())
+        .collect();
+    let names: Vec<SearchName> = search_names::stated(molecules)
+        .into_iter()
         .chain(resolved.names.iter().cloned())
         .filter(|name| seen.insert(name.as_str().to_lowercase()))
         .collect();
@@ -65,7 +67,7 @@ pub(super) fn widen<'a>(
     let Some(leg) = leg.filter(|_| !widened.names.is_empty()) else {
         return widened;
     };
-    let asked: Vec<&str> = widened.names.iter().map(Text::as_str).collect();
+    let asked: Vec<&str> = widened.names.iter().map(SearchName::as_str).collect();
     match cpic::drugs_named(leg, &asked) {
         Ok(mut rows) => {
             rows.dedup_by(|a, b| a.name.eq_ignore_ascii_case(&b.name));
@@ -85,9 +87,16 @@ pub(super) fn widen<'a>(
 }
 
 impl Widened {
-    /// The CPIC name to read pairs under.
-    pub(super) fn cpic_name(&self) -> Option<Text> {
-        self.cpic.as_ref().and_then(|row| Text::new(&row.name).ok())
+    /// The CPIC name to read pairs under: CPIC's own spelling of one of the resolver's names.
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "CPIC's spelling of a name the drug resolver stated (1420)"
+    )]
+    pub(super) fn cpic_name(&self) -> Option<SearchName> {
+        self.cpic
+            .as_ref()
+            .and_then(|row| Text::new(&row.name).ok())
+            .map(SearchName::stated)
     }
 
     /// The question stays open: the lookup or CPIC's list did not finish, or the names matched
@@ -129,7 +138,7 @@ impl Widened {
                 .push_str(" CPIC's drug list could not be read, so a listed name may be missed.");
         }
         let names = std::iter::once(drug.clone())
-            .chain(self.names.iter().cloned())
+            .chain(self.names.iter().map(|name| name.text().clone()))
             .collect::<Vec<_>>();
         let Some(row) = out.sources.get_mut(index) else {
             return;
@@ -149,7 +158,7 @@ impl Widened {
     /// drug's first other names in turn; the reply and the name that answered, when one did.
     #[expect(
         clippy::disallowed_methods,
-        reason = "Sends drug names the drug resolver stated (1420)"
+        reason = "ClinPGx's lower-case spelling of names the drug resolver stated (1420)"
     )]
     pub(super) fn clinpgx(
         &self,
@@ -172,6 +181,7 @@ impl Widened {
             .names
             .iter()
             .filter_map(|name| Text::new(&name.as_str().to_lowercase()).ok())
+            .map(SearchName::stated)
             .filter(|name| seen.insert(name.as_str().to_owned()))
             .filter(|name| {
                 query
@@ -180,7 +190,7 @@ impl Widened {
             })
             .take(CLINPGX_NAMES);
         for name in names {
-            let reply = clinpgx::search(leg, &query.with_drug(name.clone()), None);
+            let reply = clinpgx::search(leg, &query.with_drug(&name), None);
             if answered(&reply) {
                 return Some((reply, name.as_str().into()));
             }

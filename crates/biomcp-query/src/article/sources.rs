@@ -2,10 +2,10 @@ use crate::{Ctx, Outcome, drug::search_names, fan_out, status};
 use biodata::Text;
 use biomcp_adapters::{europepmc, litvar, pubmed};
 use biomcp_fetch::{Deadline, RequestError};
-use biomcp_types::ReplyBody;
 use biomcp_types::{
     ArticleItem, ArticleKey, ArticleSearch, ArticleSource, Source, SourceOutcome, SourceState,
 };
+use biomcp_types::{ReplyBody, SearchName};
 use std::time::Duration;
 pub(super) struct ResultLeg {
     pub(super) dropped: bool,
@@ -30,7 +30,7 @@ pub(super) fn search<'a>(
     cx: &Ctx<'a>,
     query: &ArticleSearch,
     resolved: &super::term::Resolved,
-    drug_names: &[Text],
+    drug_names: &[SearchName],
     deadline: &mut Deadline<'a>,
     out: &mut Outcome,
 ) -> Result<SearchResult, RequestError> {
@@ -93,7 +93,7 @@ fn retry_typed<'a>(
     cx: &Ctx<'a>,
     query: &ArticleSearch,
     resolved: &super::term::Resolved,
-    names: &[Text],
+    names: &[SearchName],
     results: &mut [ResultLeg],
     deadline: &mut Deadline<'a>,
     prepared: &mut Option<PreparedLitvar<'a>>,
@@ -124,7 +124,7 @@ fn retry_typed<'a>(
     retried && all
 }
 /// A provider taking one request per name reports which names it had time for.
-fn note_request_limit(query: &ArticleSearch, names: &[Text], out: &mut Outcome) {
+fn note_request_limit(query: &ArticleSearch, names: &[SearchName], out: &mut Outcome) {
     let Some(input) = query.drug_name_input() else {
         return;
     };
@@ -141,7 +141,7 @@ fn note_request_limit(query: &ArticleSearch, names: &[Text], out: &mut Outcome) 
             .notices
             .push(biomcp_types::SourceNotice::DrugNameSearch {
                 input: input.clone(),
-                names: picked.clone().into(),
+                names: SearchName::texts(&picked).into(),
                 message: format!(
                     "{} takes one request per name, so it searched {} of {} names.",
                     source.source,
@@ -264,11 +264,10 @@ fn note_overlapping_counts(out: &mut Outcome, results: &[ResultLeg]) {
 }
 // Boolean providers receive one literal OR group. Sentence/ranked providers run each
 // source-stated name separately, then the existing pool fold removes duplicate identities.
-#[expect(
-    clippy::disallowed_methods,
-    reason = "Sends drug names the drug resolver stated (1420)"
-)]
-fn drug_queries(query: &ArticleSearch, names: &[Text]) -> Vec<(ArticleSource, ArticleSearch)> {
+fn drug_queries(
+    query: &ArticleSearch,
+    names: &[SearchName],
+) -> Vec<(ArticleSource, ArticleSearch)> {
     query
         .sources()
         .iter()
@@ -285,7 +284,7 @@ fn drug_queries(query: &ArticleSearch, names: &[Text]) -> Vec<(ArticleSource, Ar
                     };
                     let expanded = query.drug_name_input().map_or_else(
                         || query.clone(),
-                        |input| query.with_drug_term(group(names, input)),
+                        |input| query.with_drug_term(&group(names, input)),
                     );
                     vec![(*source, expanded)]
                 }
@@ -293,7 +292,7 @@ fn drug_queries(query: &ArticleSearch, names: &[Text]) -> Vec<(ArticleSource, Ar
                 ArticleSource::SemanticScholar | ArticleSource::Litsense => {
                     search_names::one_request_each(query.drug_name_input(), names)
                         .into_iter()
-                        .map(|name| (*source, query.with_drug_term(name)))
+                        .map(|name| (*source, query.with_drug_term(&name)))
                         .collect()
                 }
             }

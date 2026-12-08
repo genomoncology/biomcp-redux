@@ -21,7 +21,7 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
     let command = cx.fetch.command_deadline(cx.budget);
     let mut deadline = command.deadline();
     let query = q;
-    let fits = |names: &[biodata::Text]| source::names_fit(q, names);
+    let fits = |names: &[biomcp_types::SearchName]| source::names_fit(q, names);
     let mut widened = match super::widen::begin(cx, q, &mut deadline, fits, &mut out) {
         super::widen::Start::Typed => None,
         super::widen::Start::Widened(saved) => Some(saved),

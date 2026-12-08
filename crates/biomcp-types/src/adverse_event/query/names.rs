@@ -35,10 +35,12 @@ impl AdverseEventSearch {
         query
     }
     /// Check the escaped whole native query after replacing only drug spellings.
-    pub fn with_literal_drugs(&self, names: Vec<Text>) -> Result<Self, QueryInvalid> {
+    /// The names are the drug resolver's (1420).
+    pub fn with_literal_drugs(&self, names: &[crate::SearchName]) -> Result<Self, QueryInvalid> {
         let mut fields = self.0.clone();
         fields.drug = names
-            .into_iter()
+            .iter()
+            .map(|name| name.text().clone())
             .filter(|name| fields.text.as_ref().is_none_or(|text| text != name))
             .collect();
         fields.expand_drug_names = false;

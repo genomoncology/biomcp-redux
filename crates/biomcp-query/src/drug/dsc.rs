@@ -6,7 +6,8 @@ use biomcp_adapters::fda_dsc as source;
 use biomcp_fetch::{LegReport, RequestError};
 use biomcp_types::{
     DrugGet, DrugSafetyCommunication, DrugSafetyCommunicationCard, DrugSafetyCommunicationPage,
-    DrugSafetyMatch, DrugSearch, DrugSource, PageInfo, Paged, ReplyBody, Request, Source, StepKind,
+    DrugSafetyMatch, DrugSearch, DrugSource, PageInfo, Paged, ReplyBody, Request, SearchName,
+    Source, StepKind,
 };
 
 /// Communications whose title, linked drug names or text hold the name or one of its other names;
@@ -36,9 +37,13 @@ pub(super) fn search(cx: &Ctx<'_>, q: &DrugSearch) -> Outcome {
             super::widen::Start::Widened(saved) => Some(saved),
             super::widen::Start::Answered => return out,
         };
-    let names: Vec<Text> = match widened.as_ref() {
+    let names: Vec<SearchName> = match widened.as_ref() {
         Some(saved) => saved.names.clone(),
-        None => q.query().cloned().into_iter().collect(),
+        None => q
+            .query()
+            .map(super::search_names::as_typed)
+            .into_iter()
+            .collect(),
     };
     let leg = cx.fetch.leg(&source::SPEC, deadline).fresh(cx.fresh);
     let result = source::communications(&leg);
@@ -80,7 +85,7 @@ fn answer(
     fresh: bool,
     sent: &DrugSearch,
     found: source::Communications,
-    names: &[Text],
+    names: &[SearchName],
     out: &mut Outcome,
 ) {
     out.include_refusals(found.refusals);

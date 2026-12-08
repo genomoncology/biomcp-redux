@@ -1,5 +1,6 @@
 //! Which stated names one provider searches, and why each other name was left out.
 use biodata::Text;
+use biomcp_types::SearchName;
 
 /// Most official names one search keeps past the name limit, so one OR group stays bounded.
 const OFFICIAL_NAME_CEILING: usize = 10;
@@ -244,9 +245,9 @@ pub(crate) fn capped(
 const NAME_REQUESTS: usize = 4;
 
 /// Providers taking one request per name get the typed name, then the others in `names` order.
-pub(crate) fn one_request_each(input: Option<&Text>, names: &[Text]) -> Vec<Text> {
+pub(crate) fn one_request_each(input: Option<&Text>, names: &[SearchName]) -> Vec<SearchName> {
     let mut picked: Vec<_> = names.iter().collect();
-    picked.sort_by_key(|name| Some(*name) != input);
+    picked.sort_by_key(|name| Some(name.text()) != input);
     picked.truncate(NAME_REQUESTS);
     // Request order sets result order, so it must not depend on which name was typed.
     picked.sort_by_key(|name| name.as_str().to_lowercase());
@@ -254,7 +255,7 @@ pub(crate) fn one_request_each(input: Option<&Text>, names: &[Text]) -> Vec<Text
 }
 
 /// Source names are literal terms inside a native Boolean group.
-pub(crate) fn alternatives(names: &[Text], input: &Text) -> Text {
+pub(crate) fn alternatives(names: &[SearchName], input: &Text) -> SearchName {
     group(names, input, |name| {
         name.replace('\\', "\\\\").replace('"', "\\\"")
     })
@@ -263,11 +264,16 @@ pub(crate) fn alternatives(names: &[Text], input: &Text) -> Text {
 /// PubMed has no escape inside a phrase and ends the phrase at any quote, which would leak the
 /// rest of the name into the Boolean term. It reads punctuation inside a phrase as a space, so a
 /// quote becomes one, and a backslash stays as written.
-pub(crate) fn pubmed_alternatives(names: &[Text], input: &Text) -> Text {
+pub(crate) fn pubmed_alternatives(names: &[SearchName], input: &Text) -> SearchName {
     group(names, input, |name| name.replace('"', " "))
 }
 
-fn group(names: &[Text], input: &Text, literal: impl Fn(&str) -> String) -> Text {
+/// One Boolean term of the drug resolver's names, or the typed name when the term is invalid.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Joins names the drug resolver stated into one term (1420)"
+)]
+fn group(names: &[SearchName], input: &Text, literal: impl Fn(&str) -> String) -> SearchName {
     let mut names = names.to_vec();
     // A provider's reply is cached by its request, so the order must not depend on the typed name.
     names.sort_by_key(|name| name.as_str().to_lowercase());
@@ -275,5 +281,6 @@ fn group(names: &[Text], input: &Text, literal: impl Fn(&str) -> String) -> Text
         .iter()
         .map(|name| format!("\"{}\"", literal(name.as_str())))
         .collect();
-    Text::new(&format!("({})", terms.join(" OR "))).unwrap_or_else(|_| input.clone())
+    Text::new(&format!("({})", terms.join(" OR ")))
+        .map_or_else(|_| super::search_names::as_typed(input), SearchName::stated)
 }

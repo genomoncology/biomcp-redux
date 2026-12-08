@@ -23,6 +23,10 @@ impl SearchName {
     pub fn as_str(&self) -> &str {
         self.0.as_str()
     }
+    /// The names as text, for a notice that lists what was searched.
+    pub fn texts(names: &[Self]) -> Vec<Text> {
+        names.iter().map(|name| name.0.clone()).collect()
+    }
 }
 
 impl std::fmt::Display for SearchName {

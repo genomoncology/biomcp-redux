@@ -5,7 +5,7 @@ mod raw;
 use crate::raw::Field;
 use biodata::{DrugRecallNumber, Text};
 use biomcp_fetch::{Arg, BadReply, Freshness, Leg, RequestError, SourceSpec};
-use biomcp_types::{DrugRecallCard, DrugRecallHeader, DrugSearch, Problem, Source};
+use biomcp_types::{DrugRecallCard, DrugRecallHeader, DrugSearch, Problem, SearchName, Source};
 pub(crate) use map::date;
 use std::time::Duration;
 /// Shared openFDA admission policy for recall and its exact enforcement lookup.
@@ -41,19 +41,19 @@ fn literal(value: &Text) -> String {
 const NAME_QUERY_MAX_BYTES: usize = 4096;
 
 /// Whether one request can carry this name group with the search's other filters.
-pub fn names_fit(q: &DrugSearch, names: &[Text]) -> bool {
-    expression(q, names).len() <= NAME_QUERY_MAX_BYTES
+pub fn names_fit(q: &DrugSearch, names: &[SearchName]) -> bool {
+    expression(q, &strs(names)).len() <= NAME_QUERY_MAX_BYTES
 }
 
 /// The native selector: each name in the product description or harmonized names, with the
 /// other filters. One name gives the typed name's own selector.
-fn expression(q: &DrugSearch, names: &[Text]) -> String {
+fn expression(q: &DrugSearch, names: &[&str]) -> String {
     let mut terms = Vec::new();
     if !names.is_empty() {
         let names: Vec<_> = names
             .iter()
             .map(|name| {
-                let name = literal(name);
+                let name = biomcp_types::openfda_phrase(name);
                 format!("product_description:{name} OR openfda.brand_name:{name} OR openfda.generic_name:{name}")
             })
             .collect();
@@ -81,17 +81,28 @@ fn expression(q: &DrugSearch, names: &[Text]) -> String {
 }
 /// Search one bounded source-ordered native page.
 pub fn search(leg: &Leg<'_>, q: &DrugSearch) -> Result<Page, RequestError> {
-    let names: Vec<Text> = q.query().cloned().into_iter().collect();
-    search_names(leg, q, &names)
+    let names: Vec<&str> = q.query().map(Text::as_str).into_iter().collect();
+    search_selector(leg, q, &expression(q, &names))
+}
+
+fn strs(names: &[SearchName]) -> Vec<&str> {
+    names.iter().map(SearchName::as_str).collect()
 }
 
 /// Search one bounded page for a group of names in one native query; the total is the
 /// source's own count for that query, never a sum per name.
-pub fn search_names(leg: &Leg<'_>, q: &DrugSearch, names: &[Text]) -> Result<Page, RequestError> {
-    let selector = expression(q, names);
+pub fn search_names(
+    leg: &Leg<'_>,
+    q: &DrugSearch,
+    names: &[SearchName],
+) -> Result<Page, RequestError> {
+    search_selector(leg, q, &expression(q, &strs(names)))
+}
+
+fn search_selector(leg: &Leg<'_>, q: &DrugSearch, selector: &str) -> Result<Page, RequestError> {
     let mut args = Vec::new();
     if !selector.is_empty() {
-        args.push(("search", Arg::Text(&selector)));
+        args.push(("search", Arg::Text(selector)));
     }
     args.extend([
         ("limit", Arg::Num(q.limit().into())),

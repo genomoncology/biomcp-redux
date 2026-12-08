@@ -7,17 +7,21 @@ impl TrialSearch {
     pub fn exact_term(&self) -> bool {
         self.0.exact_term
     }
-    /// Substitute only registry discovery text and intervention alternatives.
+    /// Substitute only registry discovery text and intervention alternatives, each the drug
+    /// resolver's term for one typed name (1420).
     pub fn with_drug_terms(
         &self,
-        text: Option<Text>,
-        interventions: Box<[Text]>,
-        keywords: Box<[Text]>,
+        text: Option<crate::SearchName>,
+        interventions: Vec<crate::SearchName>,
+        keywords: Vec<crate::SearchName>,
     ) -> Self {
         let mut next = self.clone();
-        next.0.query = text;
-        next.0.intervention = interventions;
-        next.0.keyword = keywords;
+        next.0.query = text.map(|term| term.text().clone());
+        next.0.intervention = interventions
+            .iter()
+            .map(|term| term.text().clone())
+            .collect();
+        next.0.keyword = keywords.iter().map(|term| term.text().clone()).collect();
         next
     }
     /// Substitute the variant and criteria terms the registry is sent.

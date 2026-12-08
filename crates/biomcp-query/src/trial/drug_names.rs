@@ -11,10 +11,6 @@ pub(super) struct Expanded {
 }
 
 /// A page token already belongs to one registry query, so continuing never looks names up.
-#[expect(
-    clippy::disallowed_methods,
-    reason = "Sends drug names the drug resolver stated (1420)"
-)]
 pub(super) fn expand<'a>(
     cx: &Ctx<'a>,
     query: &TrialSearch,
@@ -37,7 +33,7 @@ pub(super) fn expand<'a>(
             let resolved = search_names::resolve(cx, input, out, lookup, fit);
             expanded.failed |= resolved.failed;
             if resolved.names.len() < 2 {
-                return input.clone();
+                return search_names::as_typed(input);
             }
             expanded.inputs.push(input.clone());
             search_names::alternatives(&resolved.names, input)
