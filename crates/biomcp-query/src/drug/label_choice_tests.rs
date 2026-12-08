@@ -1,7 +1,8 @@
 //! The reference and application steps of the label rule on labels shaped like live ones.
 use super::{NOT_REFERENCE, analyse, arrange, mark};
 use crate::drug::resolve::Rank;
-use biomcp_types::DrugHeader;
+use biodata::{DrugId, DrugIdentityLevel, Text};
+use biomcp_types::{DrugHeader, DrugSource};
 use std::cmp::Reverse;
 
 fn label(
@@ -11,11 +12,23 @@ fn label(
     branded: bool,
     date: u32,
 ) -> (Rank, DrugHeader) {
-    let header: DrugHeader = serde_json::from_value(serde_json::json!({
-        "id": set, "source": "openfda-label", "name": name, "identity_level": "spl_set",
-        "application_numbers": applications,
-    }))
-    .expect("label header decodes");
+    let text = |value: &str| Text::new(value).expect("text");
+    let header = DrugHeader {
+        name_resolution: None,
+        id: set.parse::<DrugId>().expect("set ID"),
+        source: DrugSource::OpenfdaLabel,
+        name: Some(text(name)),
+        identity_level: DrugIdentityLevel::SplSet,
+        matched_name: None,
+        matched_sentence: None,
+        r#type: None,
+        version: None,
+        currency_notice: None,
+        effective_date: None,
+        application_numbers: applications.iter().map(|number| text(number)).collect(),
+        route: Box::default(),
+        url: None,
+    };
     let tier = if branded {
         NOT_REFERENCE
     } else {
