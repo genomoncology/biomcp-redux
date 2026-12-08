@@ -97,3 +97,23 @@ Next design step: make the identity the drug's structure, which is cheap to reac
 - **One salt list.** `name_gather::SALT_WORDS` (31 words after 1409) is the list both `salt_base` users read, the resolver and 1409 included. `DrugNameMatch::SALT_OR_ESTER_WORDS` (17 words, a subset) still drives Drugs@FDA generic-name matching and the `get drug` help text and schema; folding it in changes that public text and the FDA match, so it is a follow-up.
 - **Labels.** The label search tries the typed name's exact and word matches before the record's names, so acetaminophen (3,461) and paracetamol (1,629), and aspirin (726) and acetylsalicylic acid (29,337), still differ. Ordering label names by the record changes five recorded label and recall cases' requests; it needs those cases re-recorded and the label search's exact-match step to use the record's names.
 - **ClinPGx replies are licensed**, so the stored `same-question/pgx-brand-names` case keeps only the CPIC steps; the ClinPGx route is proved by the live sweep group `sq.pgx-brands`.
+
+## Added from the 1410 review (2026-12-08)
+
+- **Richest record.** After 1410, MyChem's thin Guide to Pharmacology records (all-digit keys, no InChIKey, ChEMBL or UNII) won for several antibodies. In `name_pages/mychem.rs`, a winner with none of those identifiers gives way to the same-drug record with the most of them (`richest_first`, `NameHit::identifiers`). A winner that has any keeps its place, so the 1407 and 1409 own-name and salt rules still decide among ordinary records; a first version that always preferred the richest record moved Plavix and 5-FU off their records and was narrowed.
+- **HTML in names.** MyChem names are decoded before use (`mychem::normalize::plain`): marks such as `&reg;` are dropped and character entities decoded, so `Keytruda&reg;` is `Keytruda`, and the "skipped markup" notices for `Eliquis&reg;` and `Pradaxa&reg;` are gone because the decoded brand is searched.
+- **Check** (pm job j57965, `get drug NAME xrefs` live, cross-reference records counted): before 1410 (f14243161), main with 1410 (e568ec2bc), and this branch.
+
+| Name | Before 1410 | Main with 1410 | This branch |
+| --- | --- | --- | --- |
+| pembrolizumab, Keytruda | DPT0O3T46P, 10 | 187051801, 3 | DPT0O3T46P, 10 |
+| atezolizumab, Tecentriq | CHEMBL3707227, 4 | 249565671, 3 | CHEMBL3707227, 4 |
+| durvalumab, Imfinzi | CHEMBL3301587, 4 | 249565666, 3 | CHEMBL3301587, 4 |
+| dupilumab, Dupixent | 420K487FSG, 10 | 223365910, 3 | 420K487FSG, 10 |
+| trastuzumab, Herceptin | failed | 178101775, 3 | P188ANX8CK, 10 |
+| nivolumab, Opdivo | failed | 178103907, 3 | 31YO63LBSN, 10 |
+
+## Honest status when a lookup does not finish
+
+- Trial and article searches whose name lookup failed or ran out of time now say `partial`, with the `incomplete` entry at the lookup's name notice (`name_gather::unfinished_lookup`), on the first page and on later pages of the same article pool. On main they said `complete`. The cases and runner checks that asserted `complete` for a failed or slow lookup were changed to expect `partial`: `search/drug-names/budget`, `budget-label`, `ambiguous` steps 3 and 4, `article-search/whole-pool-publication/drug-names` and `drug-name-search/slow-lookup-stays-complete-at-once` (name kept, as other files cite it).
+- The resolver reads the record get drug opens, so a resolution is two MyChem requests (the phrase lookup and the record), and get drug's record read (`/v1/chem/KEY`) is new traffic. The synthetic FAERS and label stubs now answer that read, and their request counts expect two lookups per resolution, never a repeat.
