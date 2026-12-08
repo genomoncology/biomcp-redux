@@ -1,28 +1,4 @@
 {
- "ae.faers.epinephrine": {
-  "ticket": "1420",
-  "why": "adrenaline widens to other names than epinephrine: 150,531 against 150,461."
- },
- "ae.faers.tdxd": {
-  "ticket": "1420",
-  "why": "trastuzumab deruxtecan widens with its record's names (T-DXd, TDXd); Enhertu, a product-only name, keeps the phrase lookup's names: 14,713 against 14,711."
- },
- "drug.get.imatinib-codes": {
-  "ticket": "1420",
-  "why": "STI571 is absent; STI-571, \"STI 571\" and imatinib open imatinib."
- },
- "drug.get.pembro": {
-  "ticket": "1420",
-  "why": "CHEMBL3137343 opens the MyChem record keyed by that ChEMBL ID; the names and the other IDs open MyChem record DPT0O3T46P. Which record a drug opens is 1420's one-record rule; neither 1417 nor 1420 names this case yet."
- },
- "drug.get.sacubitril-valsartan": {
-  "ticket": "1420",
-  "why": "Entresto and \"sacubitril and valsartan\" open different products; sacubitril/valsartan fails."
- },
- "drug.get.tdxd": {
-  "ticket": "1420",
-  "why": "Enhertu and fam-trastuzumab deruxtecan-nxki open the product record; trastuzumab deruxtecan opens the ingredient."
- },
  "drug.label.boxed.adalimumab": {
   "ticket": "1422",
   "why": "adalimumab and Humira open different labels."
@@ -94,10 +70,6 @@
  "trial.cond.exact-case": {
   "ticket": "1416",
   "why": "An exact-condition search in lower case is complete with 0; the registry case finds 13,702."
- },
- "trial.intervention.tdxd": {
-  "ticket": "1420",
-  "why": "T-DXd widens to other names than trastuzumab deruxtecan: 262 trials against 238."
  },
  "variant.get.cdkn2a-a148t": {
   "ticket": "1421",
