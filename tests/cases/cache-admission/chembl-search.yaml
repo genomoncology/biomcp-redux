@@ -12,7 +12,8 @@
         "--source",
         "chembl",
         "--limit",
-        "1"
+        "1",
+        "--exact-term"
       ],
       "expect": {
         "/page/returned": 0,

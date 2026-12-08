@@ -1,9 +1,9 @@
 //! Resolve once, retain evidence and keep native offset pages on the same spellings.
 use crate::{Ctx, Outcome, drug::search_names, source_snapshot, status};
-use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
-    AdverseEventSearch, Paged, ReplyBody, ReplyData, Request, Source, SourceNotice, StepKind,
+    AdverseEventSearch, Paged, ReplyBody, ReplyData, Request, SearchName, Source, SourceNotice,
+    StepKind,
 };
 use serde::{Deserialize, Serialize};
 
@@ -12,7 +12,7 @@ pub(super) const COUNTS_ONCE: &str = "one FAERS query, so a report naming severa
 
 #[derive(Serialize, Deserialize)]
 struct Saved {
-    names: Vec<Text>,
+    names: Vec<SearchName>,
     sources: Vec<biomcp_types::SourceOutcome>,
     problems: Vec<biomcp_types::Problem>,
     /// Why a typed name stayed as typed, for the one notice on FAERS.
@@ -40,7 +40,7 @@ pub(super) fn search<'a>(
     ));
     let result = prepare(cx, query, deadline, &mut out);
     match result {
-        Ok(Some((mut saved, sent))) => match query.with_literal_drugs(saved.names.clone()) {
+        Ok(Some((mut saved, sent))) => match query.with_literal_drugs(&saved.names) {
             Ok(native) => {
                 let mut result = super::search(cx, &native, &sent, *deadline);
                 typed_only(cx, query, (&sent, *deadline), &mut saved, &mut result);
@@ -63,12 +63,12 @@ pub(super) fn search<'a>(
 }
 
 /// The caller's own names, which every FAERS search keeps.
-fn typed(query: &AdverseEventSearch) -> Vec<Text> {
+fn typed(query: &AdverseEventSearch) -> Vec<SearchName> {
     query
         .text()
         .into_iter()
         .chain(query.drug())
-        .cloned()
+        .map(search_names::as_typed)
         .collect()
 }
 
@@ -84,7 +84,7 @@ fn typed_only<'a>(
     if saved.names.len() <= typed.len() || !search_names::refused(result, Source::Faers) {
         return;
     }
-    let native = match query.with_literal_drugs(typed.clone()) {
+    let native = match query.with_literal_drugs(&typed) {
         Ok(native) => native,
         // The typed names alone formed the caller's valid query, so this is a local fault.
         Err(_) => {
@@ -129,7 +129,7 @@ fn resolve<'a>(cx: &Ctx<'a>, query: &AdverseEventSearch, deadline: &mut Deadline
         deadline,
         query.text().into_iter().chain(query.drug()),
         typed(query),
-        |names| query.with_literal_drugs(names.to_vec()).is_ok(),
+        |names| query.with_literal_drugs(names).is_ok(),
     );
     Saved {
         names: found.names,
@@ -177,7 +177,7 @@ fn disclose(query: &AdverseEventSearch, saved: &Saved, out: &mut Outcome) {
         let notice = source.notices.len();
         source.notices.push(SourceNotice::DrugNameSearch {
             input: input.clone(),
-            names: saved.names.clone().into(),
+            names: SearchName::texts(&saved.names).into(),
             message: message.into(),
         });
         if unfinished {

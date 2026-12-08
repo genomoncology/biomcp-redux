@@ -1,5 +1,6 @@
 //! Which stated names one provider searches, and why each other name was left out.
 use biodata::Text;
+use biomcp_types::SearchName;
 
 /// Most official names one search keeps past the name limit, so one OR group stays bounded.
 const OFFICIAL_NAME_CEILING: usize = 10;
@@ -66,6 +67,15 @@ fn short_code(name: &str) -> Option<&'static str> {
 /// made a space for PubMed, which has no escape ([`super::search_names::pubmed_alternatives`]).
 fn query_syntax(name: &str) -> Option<&'static str> {
     name.contains(['#', '*']).then_some("query syntax")
+}
+
+/// A piece of a longer name a source split apart, such as "CIS-" and ":PRALSETINIB" from
+/// pralsetinib's "PRALSETINIB, CIS-": it starts or ends with a joining mark. openFDA matched no
+/// label for an exact group holding such pieces, Gavreto's own label among them, and the word
+/// step's "CIS-" matched unrelated labels (1420 review).
+fn fragment(name: &str) -> Option<&'static str> {
+    const JOINS: [char; 5] = [':', '-', ',', ';', '/'];
+    (name.starts_with(JOINS) || name.ends_with(JOINS)).then_some("fragment")
 }
 
 /// A paper's own number for a molecule, such as "20", "3a" or "(r)-38".
@@ -187,6 +197,7 @@ pub(crate) fn capped(
                 context_only(name.as_str())
                     .or_else(|| short_code(name.as_str()))
                     .or_else(|| query_syntax(name.as_str()))
+                    .or_else(|| fragment(name.as_str()))
             };
             match label.or_else(|| fit(name.as_str())) {
                 Some(reason) => {
@@ -238,4 +249,48 @@ pub(crate) fn capped(
         unfit,
         official_left_out,
     }
+}
+
+/// Most names sent to a provider that takes one request per name, under its request pacing.
+const NAME_REQUESTS: usize = 4;
+
+/// Providers taking one request per name get the typed name, then the others in `names` order.
+pub(crate) fn one_request_each(input: Option<&Text>, names: &[SearchName]) -> Vec<SearchName> {
+    let mut picked: Vec<_> = names.iter().collect();
+    picked.sort_by_key(|name| Some(name.text()) != input);
+    picked.truncate(NAME_REQUESTS);
+    // Request order sets result order, so it must not depend on which name was typed.
+    picked.sort_by_key(|name| name.as_str().to_lowercase());
+    picked.into_iter().cloned().collect()
+}
+
+/// Source names are literal terms inside a native Boolean group.
+pub(crate) fn alternatives(names: &[SearchName], input: &Text) -> SearchName {
+    group(names, input, |name| {
+        name.replace('\\', "\\\\").replace('"', "\\\"")
+    })
+}
+
+/// PubMed has no escape inside a phrase and ends the phrase at any quote, which would leak the
+/// rest of the name into the Boolean term. It reads punctuation inside a phrase as a space, so a
+/// quote becomes one, and a backslash stays as written.
+pub(crate) fn pubmed_alternatives(names: &[SearchName], input: &Text) -> SearchName {
+    group(names, input, |name| name.replace('"', " "))
+}
+
+/// One Boolean term of the drug resolver's names, or the typed name when the term is invalid.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Joins names the drug resolver stated into one term (1420)"
+)]
+fn group(names: &[SearchName], input: &Text, literal: impl Fn(&str) -> String) -> SearchName {
+    let mut names = names.to_vec();
+    // A provider's reply is cached by its request, so the order must not depend on the typed name.
+    names.sort_by_key(|name| name.as_str().to_lowercase());
+    let terms: Vec<_> = names
+        .iter()
+        .map(|name| format!("\"{}\"", literal(name.as_str())))
+        .collect();
+    Text::new(&format!("({})", terms.join(" OR ")))
+        .map_or_else(|_| super::search_names::as_typed(input), SearchName::stated)
 }

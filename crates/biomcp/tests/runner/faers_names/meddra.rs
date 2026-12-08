@@ -64,7 +64,7 @@ fn wire(requests: &[(String, String)], expression: &str, reports: usize) -> Chec
     let mut searches = 0;
     for (_, request) in requests {
         let target = request.split_whitespace().nth(1).ok_or("request target")?;
-        lookups += usize::from(target.starts_with("/v1/query?"));
+        lookups += usize::from(target.starts_with("/v1/query?") || target.starts_with("/v1/chem/"));
         if target.starts_with("/drug/event.json?") {
             let url = url::Url::parse(&format!("https://synthetic.test{target}"))
                 .map_err(|e| e.to_string())?;
@@ -77,7 +77,8 @@ fn wire(requests: &[(String, String)], expression: &str, reports: usize) -> Chec
             searches += 1;
         }
     }
-    if lookups != 1 || searches != reports {
+    // One resolution: the phrase lookup and the read of the record it found by key (1420).
+    if lookups != 2 || searches != reports {
         return Err(format!(
             "unexpected MedDRA-off source traffic: lookups={lookups} reports={searches}"
         ));

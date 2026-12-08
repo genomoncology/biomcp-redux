@@ -23,3 +23,7 @@ Every command that takes a gene looks it up through HGNC before searching, with 
 ## Absorbs
 
 - Absorbs: 1413 (variant search resolves gene aliases) and the protein accession case of 1417.
+
+## Defers
+
+- Defers: `get study --gene`, pgx, `search protein --gene`, `search pathway --gene`, `search diagnostic --gene` and `search cell-line --gene` to 1427 (release-blocking), split after the 1421 review so the rule lands for variant search, recurrence, GWAS, `get gene` and `get protein` now.

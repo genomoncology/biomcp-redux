@@ -1,0 +1,259 @@
+//! A combination product's name resolves to its ingredients (1420 review): Percocet, Vicodin
+//! and Entresto are several drugs in one product, so no one drug record is their record. The
+//! reply opens the first ingredient's record, names every component, offers each as a next
+//! read, and says partial.
+use super::name_pages::MychemNames;
+use super::named::{header_mut, unsettled_reason};
+use super::products::{opened_drug, renamed_parts};
+use crate::{Ctx, Outcome};
+use biodata::Text;
+use biomcp_types::{DrugGet, DrugNameMatch, DrugSource, Source, SourceOutcome, Step, StepKind};
+
+/// How a typed name joins its ingredients, as "sacubitril and valsartan" or
+/// "sacubitril/valsartan".
+const JOINTS: [&str; 5] = [" and ", "/", " + ", " with ", ", "];
+
+/// Drugs@FDA rows read for a brand's products.
+const ROWS: u32 = 50;
+
+/// The combination's ingredients and every part opened at the first, when the typed name is a
+/// combination product's: MyChem's product rows under it as a brand name one set of two or
+/// more ingredients (`stated`), its own words join ingredient names, or every Drugs@FDA product
+/// sold under it as a brand lists the same two or more ingredients. A brand whose Drugs@FDA
+/// products all list one ingredient opens that ingredient's record, as a MyChem product row's
+/// one ingredient does (1405), only when the get opened no record and Drugs@FDA's ingredient
+/// opens its own; `had_record` says the get opened one, as Enhertu's biologic redirect does.
+pub(super) fn parts(
+    cx: &Ctx<'_>,
+    queries: &[DrugGet],
+    unsettled: &mut bool,
+    (stated, had_record): (Option<Vec<String>>, bool),
+) -> Option<Vec<Outcome>> {
+    let query = queries.first()?;
+    let typed = query.input();
+    let (components, evidence) = match stated.or_else(|| joined(typed.as_str())) {
+        Some(components) => (components, None),
+        None => {
+            let (components, evidence) = brand(cx, typed);
+            (components?, Some(evidence))
+        }
+    };
+    let first = components.first()?;
+    let combination = components.len() > 1;
+    if !combination && had_record {
+        return None;
+    }
+    let outs = renamed_parts(cx, queries, first, unsettled)?;
+    if !combination && !outs.iter().all(|out| opened_drug(out, first)) {
+        return None;
+    }
+    let mut opened = Vec::new();
+    for mut out in outs {
+        let header = header_mut(&mut out.body)?;
+        let resolution = header.name_resolution.as_mut()?;
+        resolution.input = typed.clone();
+        resolution.basis = DrugNameMatch::Brand;
+        resolution.reason = Some(
+            if combination {
+                format!(
+                    "{typed} is a combination product of {}, so no one drug record is its own; \
+                     this is {first}'s record, and the alternatives open the other ingredients.",
+                    listed(&components)
+                )
+            } else {
+                // Only Drugs@FDA's products give one ingredient, as for Proventil HFA.
+                format!(
+                    "Drugs@FDA lists {typed} only as products of one ingredient, {first}, so \
+                     this is {first}'s drug record, as `get drug {first}` gives."
+                )
+            }
+            .into(),
+        );
+        resolution.alternatives = components
+            .iter()
+            .skip(1)
+            .map(|component| Step {
+                kind: StepKind::Disambiguate,
+                args: vec!["get".into(), "drug".into(), component.as_str().into()].into(),
+                options: Default::default(),
+            })
+            .collect();
+        if let Some(evidence) = &evidence
+            && !out.sources.iter().any(|row| row.source == evidence.source)
+        {
+            out.sources.push(evidence.clone());
+        }
+        if combination {
+            unsettled_reason(&mut out);
+        }
+        opened.push(out);
+    }
+    Some(opened)
+}
+
+/// The ingredients MyChem's product rows state for a brand, when the name is no record's own
+/// and every row sold under it names one set of two or more (1420 review: Symbicort opened
+/// budesonide, one of its two ingredients, as complete). Rows speak as `sold_as` says.
+pub(super) fn stated(names: &MychemNames, typed: &str) -> Option<Vec<String>> {
+    if names.named() {
+        return None;
+    }
+    // A row of one ingredient joins none, so it never agrees with a combination's rows.
+    let rows: Vec<(String, Vec<String>)> = names
+        .product_rows()
+        .map(|(brand, ingredients)| (brand.clone(), joined(ingredients).unwrap_or_default()))
+        .collect();
+    sold_as(&rows, typed).filter(|set| set.len() > 1)
+}
+
+/// The ingredients a typed name joins, each as its molecule, in name order.
+fn joined(typed: &str) -> Option<Vec<String>> {
+    let mut parts = vec![typed.to_lowercase()];
+    for joint in JOINTS {
+        parts = parts
+            .iter()
+            .flat_map(|part| part.split(joint).map(str::to_owned).collect::<Vec<_>>())
+            .collect();
+    }
+    let parts: Vec<String> = parts
+        .iter()
+        .map(|part| {
+            part.trim_matches(|c: char| c == ',' || c.is_whitespace())
+                .to_owned()
+        })
+        .filter(|part| !part.is_empty())
+        .collect();
+    let names = parts.len() > 1
+        && parts
+            .iter()
+            .all(|part| part.chars().filter(char::is_ascii_alphabetic).count() > 2);
+    names.then(|| molecules(parts))
+}
+
+/// Each ingredient's molecule name, sorted, so every name of one combination opens one record.
+fn molecules(ingredients: impl IntoIterator<Item = String>) -> Vec<String> {
+    let mut names: Vec<String> = ingredients
+        .into_iter()
+        .map(|name| {
+            let name = name.trim().to_lowercase();
+            crate::drug::search_names::salt_base(&name).map_or_else(|| name.clone(), str::to_owned)
+        })
+        .collect();
+    names.sort();
+    names.dedup();
+    names
+}
+
+/// The ingredients every Drugs@FDA product sold under this brand lists, when they are the same;
+/// the read's source row either way.
+fn brand(cx: &Ctx<'_>, typed: &Text) -> (Option<Vec<String>>, SourceOutcome) {
+    let spec = &biomcp_adapters::drugsfda::SPEC;
+    let command = cx.fetch.command_deadline(cx.budget);
+    let leg = cx.fetch.leg(spec, command.deadline()).fresh(cx.fresh);
+    let result = biomcp_adapters::drugsfda::search_names(&leg, typed, ROWS, 0);
+    let error = result.as_ref().err().copied();
+    let remaining = leg.command_remaining();
+    let evidence = crate::status::source(Source::Drugsfda, leg.finish(), error);
+    command.finish(remaining);
+    let Ok(page) = result else {
+        return (None, evidence);
+    };
+    let products: Vec<_> = page
+        .records
+        .iter()
+        .flat_map(|application| application.products().into_vec())
+        .filter_map(|product| {
+            let brand = product.brand_name.as_ref()?.to_string();
+            let ingredients = molecules(
+                product
+                    .active_ingredients
+                    .iter()
+                    .filter_map(|ingredient| ingredient.name.as_ref())
+                    .map(|name| name.to_string()),
+            );
+            Some((brand, ingredients))
+        })
+        .collect();
+    (sold_as(&products, typed.as_str()), evidence)
+}
+
+/// The one ingredient set every product sold under a brand lists. Products named exactly as
+/// typed speak first; a brand sold only with a strength or device word after it, as Stalevo 50,
+/// Breo Ellipta and Combivent Respimat are, speaks through those. A product whose added words
+/// name another ingredient or a line extension, as Fioricet W/ Codeine and Tylenol PM do, is
+/// another product, not the brand.
+fn sold_as(products: &[(String, Vec<String>)], typed: &str) -> Option<Vec<String>> {
+    let exact: Vec<&Vec<String>> = products
+        .iter()
+        .filter(|(brand, _)| DrugNameMatch::same_identity(brand, typed))
+        .map(|(_, set)| set)
+        .collect();
+    let prefix = format!("{} ", typed.to_lowercase());
+    let sold: Vec<&Vec<String>> = if exact.is_empty() {
+        products
+            .iter()
+            .filter_map(|(brand, set)| {
+                let brand = brand.to_lowercase();
+                let added = brand.strip_prefix(&prefix)?;
+                (!adds_ingredient(added, set)).then_some(set)
+            })
+            .collect()
+    } else {
+        exact
+    };
+    let first = *sold.first()?;
+    (!first.is_empty() && sold.iter().all(|set| *set == first)).then(|| first.clone())
+}
+
+/// Words after a brand that join another ingredient or mark a line extension that adds one.
+const ADDED: [&str; 14] = [
+    "w",
+    "with",
+    "and",
+    "plus",
+    "pm",
+    "dm",
+    "d",
+    "cold",
+    "sinus",
+    "allergy",
+    "cough",
+    "congestion",
+    "night",
+    "nighttime",
+];
+
+/// Whether the words after a brand name add an ingredient: a joining or line-extension word, or
+/// a word of one of the product's own ingredient names.
+fn adds_ingredient(added: &str, ingredients: &[String]) -> bool {
+    let words = |text: &str| -> Vec<String> {
+        text.split(|c: char| !c.is_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .map(str::to_lowercase)
+            .collect()
+    };
+    let named: Vec<String> = ingredients.iter().flat_map(|name| words(name)).collect();
+    added.contains(['+', '&'])
+        || words(added)
+            .iter()
+            .any(|word| ADDED.contains(&word.as_str()) || named.contains(word))
+}
+
+/// "a, b and c".
+fn listed(names: &[String]) -> String {
+    match names.split_last() {
+        Some((last, rest)) if !rest.is_empty() => format!("{} and {last}", rest.join(", ")),
+        _ => names.join(""),
+    }
+}
+
+/// Whether a reply opened no drug record of its own for the typed name: it found none, asked
+/// the caller to choose, failed, or opened a product row.
+pub(super) fn unopened(out: &Outcome, products_only: bool) -> bool {
+    products_only || header_mut(&mut out.body.clone()).is_none()
+}
+
+/// Whether a get may resolve a combination: the default identity source only.
+pub(super) fn applies(query: &DrugGet) -> bool {
+    query.source() == DrugSource::Mychem
+}

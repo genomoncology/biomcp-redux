@@ -1,12 +1,12 @@
 //! Resolve one typed drug name to the names its sources state, for trial and article search.
 use super::name_fit::capped;
-pub(crate) use super::name_fit::{Fit, any};
-pub(crate) use super::name_gather::{gather, unfinished};
+pub(crate) use super::name_fit::{Fit, alternatives, any, one_request_each, pubmed_alternatives};
+pub(crate) use super::name_gather::{gather, salt_base, unfinished, unfinished_lookup};
 use crate::{Ctx, Outcome, status};
 use biodata::Text;
 use biomcp_fetch::{Deadline, RequestError};
 use biomcp_types::{
-    DrugGet, DrugNameMatch, DrugSource, Reason, ReplyData, SourceNotice, SourceOutcome,
+    DrugGet, DrugNameMatch, DrugSource, Reason, ReplyData, SearchName, SourceNotice, SourceOutcome,
     SourceState, SourceStatus,
 };
 
@@ -14,16 +14,16 @@ use biomcp_types::{
 /// phrase query; a name get pages free text until a page holds an exact name.
 pub(crate) const NAME_ROWS: u32 = 50;
 pub(crate) const UNFINISHED: &str = "name lookup unfinished";
-/// Lookups may spend one part in this many of what is left, so the search always keeps the rest.
-const LOOKUP_SHARE: u32 = 3;
-/// Most names sent to a provider that takes one request per name, under its request pacing.
-const NAME_REQUESTS: usize = 4;
+/// Fifths of what is left lookups may spend: 8 of the default 20 seconds (1420).
+const LOOKUP_FIFTHS: u32 = 2;
+/// Why names came from the fallback: get drug's record was not reached in time (1420).
+pub(crate) const GUESSED: &str = "name lookup ran out of time";
 
 /// What one lookup settled about a typed name.
 #[derive(Debug, Default)]
 pub(crate) struct Resolved {
     /// Names to search, most wanted first; one name means the term stays as typed.
-    pub names: Vec<Text>,
+    pub names: Vec<SearchName>,
     /// A lookup failed and none gave names, so the search may be missing names.
     pub failed: bool,
     /// Why the term stayed as typed, as a short phrase, when a lookup did not settle it.
@@ -32,7 +32,7 @@ pub(crate) struct Resolved {
     pub left_out: Vec<String>,
 }
 
-enum Found {
+pub(super) enum Found {
     Names {
         names: Vec<Text>,
         preferred: Vec<String>,
@@ -48,12 +48,16 @@ enum Found {
     Unknown,
 }
 
-/// Run lookups under a bounded share of the command, charging only what they spent.
+/// Run lookups under `drug_name_lookup_seconds`, charging only what they spent.
 pub(crate) fn bounded<'a, T>(
+    cx: &Ctx<'a>,
     deadline: &mut Deadline<'a>,
     run: impl FnOnce(&mut Deadline<'a>) -> T,
 ) -> T {
-    let mut lookup = deadline.child(deadline.remaining() / LOOKUP_SHARE);
+    let share = cx
+        .drug_name_lookup
+        .min(deadline.remaining() * LOOKUP_FIFTHS / 5);
+    let mut lookup = deadline.child(share);
     let started = lookup.remaining();
     let value = run(&mut lookup);
     *deadline = deadline.after_stage(started.saturating_sub(lookup.remaining()));
@@ -83,6 +87,7 @@ pub(crate) fn resolve<'a>(
     let mut ambiguous = None;
     let mut failed = Vec::new();
     let mut unknown = false;
+    let mut guessed = None;
     for source in [
         DrugSource::Mychem,
         DrugSource::Chembl,
@@ -105,7 +110,11 @@ pub(crate) fn resolve<'a>(
         let started = stage.remaining();
         let lookup = super::resolve::within(cx, deadline.remaining());
         let found = if source == DrugSource::Mychem {
-            mychem(&lookup, input)
+            // A quarter of the share stays for the phrase names, the fallback when the get fails.
+            let get = super::resolve::within(cx, deadline.remaining() * 3 / 4);
+            let (found, unfinished) = super::resolver::record(&get, input, out);
+            guessed = guessed.or(unfinished);
+            found
         } else if source == DrugSource::Chembl {
             chembl(&lookup, input)
         } else {
@@ -123,7 +132,8 @@ pub(crate) fn resolve<'a>(
             } => {
                 let ranked = (preferred.as_slice(), official.as_slice());
                 let kept = capped(names, ranked, input, cx.drug_name_limit, fit);
-                let message = kept.message(source.source(), &record);
+                let mut message = kept.message(source.source(), &record);
+                message.push_str(&super::resolver::guess_note(guessed));
                 let mut listed = kept.names.clone();
                 listed.sort_by_key(lowered);
                 record_evidence(out, evidence, input, &listed, message);
@@ -131,9 +141,9 @@ pub(crate) fn resolve<'a>(
                 out.problems.extend(problems);
                 return Resolved {
                     left_out: kept.left_out(),
-                    names: kept.names,
-                    failed: false,
-                    unsettled: None,
+                    names: stated(kept.names),
+                    failed: guessed.is_some(),
+                    unsettled: guessed,
                 };
             }
             Found::Ambiguous(evidence) => ambiguous = ambiguous.or(Some(evidence)),
@@ -142,22 +152,52 @@ pub(crate) fn resolve<'a>(
             Found::Unknown => unknown = true,
         }
     }
-    unexpanded(out, input, (failed, ambiguous))
+    unexpanded(out, input, (failed, ambiguous), guessed)
 }
 
-/// Say why the term stayed as typed, when a source failed or stated several structures.
+/// The names the resolver settled on for a typed name: the only place a search's drug names are
+/// made, so every name of one drug searches one set (1420).
+#[expect(
+    clippy::disallowed_methods,
+    reason = "The drug resolver states the names a search sends (1420)"
+)]
+pub(crate) fn stated(names: Vec<Text>) -> Vec<SearchName> {
+    names.into_iter().map(SearchName::stated).collect()
+}
+
+/// A typed name searched as typed: the resolver left it so, the caller asked for the exact term,
+/// or the provider refused the other names (1420).
+#[expect(
+    clippy::disallowed_methods,
+    reason = "A typed name the resolver did not widen is searched as typed (1420)"
+)]
+pub(crate) fn as_typed(name: &Text) -> SearchName {
+    SearchName::stated(name.clone())
+}
+
+/// Say why the term stayed as typed, when a source failed or stated several structures, and
+/// why the record read did not settle, when it did not.
 fn unexpanded(
     out: &mut Outcome,
     input: &Text,
     (mut failed, ambiguous): (Vec<SourceOutcome>, Option<Vec<SourceOutcome>>),
+    guessed: Option<&'static str>,
 ) -> Resolved {
     let typed = vec![input.clone()];
-    if !failed.is_empty() {
+    if !failed.is_empty() || (guessed.is_some() && ambiguous.is_none()) {
+        if failed.is_empty() {
+            // The phrase read settled nothing either; the record read's row carries the notice.
+            failed.push(biomcp_adapters::registry::outcome(
+                DrugSource::Mychem.source(),
+                SourceStatus::Failed(guessed.map(super::resolver::guess_reason)),
+            ));
+        }
         skip_failed(&mut failed);
-        let message = "Drug-name lookups did not finish, so names were not expanded; \
+        let mut message = "Drug-name lookups did not finish, so names were not expanded; \
                        searched only the typed term. Records under the drug's other names \
                        may be missing; repeat the search to retry the lookup."
             .to_owned();
+        message.push_str(&super::resolver::guess_note(guessed));
         record_evidence(out, failed, input, &typed, message);
         return Resolved {
             names: Vec::new(),
@@ -167,12 +207,13 @@ fn unexpanded(
         };
     }
     if let Some(evidence) = ambiguous {
-        let message = "The name matches more than one drug structure; \
+        let mut message = "The name matches more than one drug structure; \
                        searched the typed term without expansion."
             .to_owned();
+        message.push_str(&super::resolver::guess_note(guessed));
         record_evidence(out, evidence, input, &typed, message);
         return Resolved {
-            names: typed,
+            names: stated(typed),
             failed: false,
             unsettled: Some("name fits several drugs"),
             left_out: Vec::new(),
@@ -181,19 +222,12 @@ fn unexpanded(
     Resolved::default()
 }
 
-/// Read the rows stating the name. Product rows and stereo forms are not separate drugs, and
+/// The names a phrase read states. Product rows and stereo forms are not separate drugs, and
 /// product rows give no names when the drug has rows of its own.
-fn mychem(cx: &Ctx<'_>, input: &Text) -> Found {
-    let command = cx.fetch.command_deadline(cx.budget);
-    let leg = cx
-        .fetch
-        .leg(&biomcp_adapters::mychem::SPEC, command.deadline())
-        .fresh(cx.fresh);
-    let result = biomcp_adapters::mychem::name_records(&leg, input.as_str(), NAME_ROWS);
+pub(super) fn phrase_found(cx: &Ctx<'_>, read: super::resolver::PhraseRead) -> Found {
+    let (input, result, parent) = (read.input, read.result, read.parent);
+    let input = &input;
     let error = result.as_ref().err().copied();
-    let remaining = leg.command_remaining();
-    let parent = status::source(DrugSource::Mychem.source(), leg.finish(), error);
-    command.finish(remaining);
     let mapped = match result {
         Ok(mapped) => mapped,
         Err(_) => return failure(error, vec![parent]),
@@ -371,7 +405,7 @@ fn card(cx: &Ctx<'_>, source: DrugSource, input: &Text, out: &mut Outcome) -> Fo
     )
 }
 
-fn with_other_names(
+pub(super) fn with_other_names(
     (names, preferred, official): (Vec<Text>, Vec<String>, Vec<String>),
     input: &Text,
     record: String,
@@ -481,7 +515,13 @@ pub(crate) fn compact(
         parts.push("no other names".into());
     }
     if !rejected {
-        parts.extend(unsettled.iter().map(|note| format!("{note}; typed only")));
+        parts.extend(unsettled.iter().map(|note| {
+            if super::resolver::guessed(note) {
+                format!("{note}; other names from the typed name's own source")
+            } else {
+                format!("{note}; typed only")
+            }
+        }));
         parts.extend(left_out.iter().cloned());
     }
     parts.join("; ")
@@ -504,7 +544,7 @@ pub(crate) fn article<'a>(
     query
         .drug_name_input()
         .map_or_else(Resolved::default, |input| {
-            bounded(deadline, |lookup| resolve(cx, input, out, lookup, any))
+            bounded(cx, deadline, |lookup| resolve(cx, input, out, lookup, any))
         })
 }
 
@@ -551,39 +591,4 @@ pub(crate) fn retract_sources(sources: &mut [SourceOutcome]) {
                 "The provider rejected the expanded request; searched the typed term.".into();
         }
     }
-}
-
-/// Providers taking one request per name get the typed name, then the others in `names` order.
-pub(crate) fn one_request_each(input: Option<&Text>, names: &[Text]) -> Vec<Text> {
-    let mut picked: Vec<_> = names.iter().collect();
-    picked.sort_by_key(|name| Some(*name) != input);
-    picked.truncate(NAME_REQUESTS);
-    // Request order sets result order, so it must not depend on which name was typed.
-    picked.sort_by_key(|name| name.as_str().to_lowercase());
-    picked.into_iter().cloned().collect()
-}
-
-/// Source names are literal terms inside a native Boolean group.
-pub(crate) fn alternatives(names: &[Text], input: &Text) -> Text {
-    group(names, input, |name| {
-        name.replace('\\', "\\\\").replace('"', "\\\"")
-    })
-}
-
-/// PubMed has no escape inside a phrase and ends the phrase at any quote, which would leak the
-/// rest of the name into the Boolean term. It reads punctuation inside a phrase as a space, so a
-/// quote becomes one, and a backslash stays as written.
-pub(crate) fn pubmed_alternatives(names: &[Text], input: &Text) -> Text {
-    group(names, input, |name| name.replace('"', " "))
-}
-
-fn group(names: &[Text], input: &Text, literal: impl Fn(&str) -> String) -> Text {
-    let mut names = names.to_vec();
-    // A provider's reply is cached by its request, so the order must not depend on the typed name.
-    names.sort_by_key(lowered);
-    let terms: Vec<_> = names
-        .iter()
-        .map(|name| format!("\"{}\"", literal(name.as_str())))
-        .collect();
-    Text::new(&format!("({})", terms.join(" OR "))).unwrap_or_else(|_| input.clone())
 }

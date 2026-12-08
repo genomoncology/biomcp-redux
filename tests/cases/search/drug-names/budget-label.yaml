@@ -1,7 +1,7 @@
 {
   "feature": "drug-name-search",
   "live_check": "synthetic names in real source reply shapes; no clinical or live completeness claim",
-  "story": "A label lookup that stalls after the other name sources found nothing leaves the article search complete.",
+  "story": "A label lookup that stalls after the other name sources found nothing leaves the article search partial, searching the typed term.",
   "replay": "search/drug-names-budget",
   "config": {
     "command_timeout_seconds": 9
@@ -14,7 +14,7 @@
         "Unlisted variant"
       ],
       "expect": {
-        "/status": "complete",
+        "/status": "partial",
         "/sources/0/source": "openfda-label",
         "/sources/0/state": "skipped",
         "/sources/0/reason": "deadline-exceeded",

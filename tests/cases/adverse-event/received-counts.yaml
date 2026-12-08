@@ -2,7 +2,7 @@
   "feature": "adverse-event-search",
   "live_check": "public",
   "story": "One search returns FAERS or MAUDE report counts per FDA receipt year or month, from openFDA's daily receipt-date counts over the whole range in one request, with the same widened drug names and filters as the search. Each year equals the report total of the same search dated to that year; a year the source has not finished is marked partial. Periods that start after the source's last update are left out.",
-  "verified": "The actual CLI recorded these replies from the public sources on 2026-11-13 (job j39406). openFDA's count=receivedate returns every daily bucket of the range with no limit sent (no cap: aspirin 2004-2025 gave 846,202 reports summed from 7,359 daily buckets in one reply, equal to the dated search total), and refuses a limit above 100 without an API key. The per-year counts 142, 198, 319, 433 and 512 equal the pv-scientist run's five dated searches and the recorded dated search totals; openFDA's last update was 2026-10-28, so 2026 is partial. The clipping steps were recorded the same way (job j39564): with openFDA last updated 2026-10-28, September 2026 has 35 reports, October 0 (partial), and November and December are left out.",
+  "verified": "The actual CLI recorded these replies from the public sources on 2026-11-13 (job j39406). openFDA's count=receivedate returns every daily bucket of the range with no limit sent (no cap: aspirin 2004-2025 gave 846,202 reports summed from 7,359 daily buckets in one reply, equal to the dated search total), and refuses a limit above 100 without an API key. The per-year counts 142, 198, 319, 433 and 512 equal the pv-scientist run's five dated searches and the recorded dated search totals; openFDA's last update was 2026-10-28, so 2026 is partial. The clipping steps were recorded the same way (job j39564): with openFDA last updated 2026-10-28, September 2026 has 35 reports, October 0 (partial), and November and December are left out. Re-recorded whole on 2026-12-08 with scripts/fill_replays.py --replace, after the 1420 review made the drug-name resolver read the record by its key: the widened names add GME751 and ABP 234 from pembrolizumab's record; every year's count is unchanged.",
   "replay": "adverse-event/received-counts",
   "config": {
     "mcp_tool_mode": "typed",
@@ -55,14 +55,16 @@
             "partial": true
           }
         ],
-        "/result/source_query": "((patient.drug.openfda.generic_name:\"pembrolizumab\" OR patient.drug.openfda.brand_name:\"pembrolizumab\" OR patient.drug.medicinalproduct:\"pembrolizumab\") OR (patient.drug.openfda.generic_name:\"Lambrolizumab\" OR patient.drug.openfda.brand_name:\"Lambrolizumab\" OR patient.drug.medicinalproduct:\"Lambrolizumab\") OR (patient.drug.openfda.generic_name:\"MK-3475\" OR patient.drug.openfda.brand_name:\"MK-3475\" OR patient.drug.medicinalproduct:\"MK-3475\") OR (patient.drug.openfda.generic_name:\"Keytruda\" OR patient.drug.openfda.brand_name:\"Keytruda\" OR patient.drug.medicinalproduct:\"Keytruda\") OR (patient.drug.openfda.generic_name:\"SCH-900475\" OR patient.drug.openfda.brand_name:\"SCH-900475\" OR patient.drug.medicinalproduct:\"SCH-900475\")) AND patient.reaction.reactionmeddrapt:\"myocarditis\" AND receivedate:[20210101 TO 20261231]",
+        "/result/source_query": "((patient.drug.openfda.generic_name:\"pembrolizumab\" OR patient.drug.openfda.brand_name:\"pembrolizumab\" OR patient.drug.medicinalproduct:\"pembrolizumab\") OR (patient.drug.openfda.generic_name:\"GME751\" OR patient.drug.openfda.brand_name:\"GME751\" OR patient.drug.medicinalproduct:\"GME751\") OR (patient.drug.openfda.generic_name:\"ABP 234\" OR patient.drug.openfda.brand_name:\"ABP 234\" OR patient.drug.medicinalproduct:\"ABP 234\") OR (patient.drug.openfda.generic_name:\"MK-3475\" OR patient.drug.openfda.brand_name:\"MK-3475\" OR patient.drug.medicinalproduct:\"MK-3475\") OR (patient.drug.openfda.generic_name:\"keytruda\" OR patient.drug.openfda.brand_name:\"keytruda\" OR patient.drug.medicinalproduct:\"keytruda\") OR (patient.drug.openfda.generic_name:\"SCH-900475\" OR patient.drug.openfda.brand_name:\"SCH-900475\" OR patient.drug.medicinalproduct:\"SCH-900475\") OR (patient.drug.openfda.generic_name:\"Lambrolizumab\" OR patient.drug.openfda.brand_name:\"Lambrolizumab\" OR patient.drug.medicinalproduct:\"Lambrolizumab\")) AND patient.reaction.reactionmeddrapt:\"myocarditis\" AND receivedate:[20210101 TO 20261231]",
         "/result/source_updated": "2026-10-28",
         "/sources/0/notices/1/names": [
           "pembrolizumab",
-          "Lambrolizumab",
+          "GME751",
+          "ABP 234",
           "MK-3475",
-          "Keytruda",
-          "SCH-900475"
+          "keytruda",
+          "SCH-900475",
+          "Lambrolizumab"
         ],
         "/result": {
           "omits": [

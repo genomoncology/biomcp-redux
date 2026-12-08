@@ -28,12 +28,12 @@ pub(super) fn expand<'a>(
     {
         return expanded;
     }
-    search_names::bounded(deadline, |lookup| {
+    search_names::bounded(cx, deadline, |lookup| {
         let mut term = |input: &Text| {
             let resolved = search_names::resolve(cx, input, out, lookup, fit);
             expanded.failed |= resolved.failed;
             if resolved.names.len() < 2 {
-                return input.clone();
+                return search_names::as_typed(input);
             }
             expanded.inputs.push(input.clone());
             search_names::alternatives(&resolved.names, input)
