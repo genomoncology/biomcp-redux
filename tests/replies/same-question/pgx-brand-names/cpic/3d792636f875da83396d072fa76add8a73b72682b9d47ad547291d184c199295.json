@@ -4,7 +4,7 @@
   "url": "https://api.cpicpgx.org/v1/pair_view?select=%2A&drugname=imatch.%5EJantoven%24&order=pairid.asc&limit=5&offset=0",
   "exchanges": [
     {
-      "fetched": 1796706098,
+      "fetched": 1796713346,
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "content_range": "*/0",
