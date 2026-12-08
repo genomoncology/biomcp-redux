@@ -1,0 +1,59 @@
+# 1420 resolver design note
+
+Short design for ticket 1420, written before the refactor. Code references are to origin/main 0fe3f7f80 unless named.
+
+## What exists
+
+- `get drug` chooses one record: MyChem free-text pages ranked by score, brand, own name (`drug/name_pages/mychem.rs:194-212`), with ChEMBL, openFDA and EMA fallbacks (`drug/name_pages/fallback.rs`) and the brand-to-ingredient redirect (`drug/resolve/named.rs:43-70`). 1409 adds "own name beats a higher-scored salt" there.
+- Searches never use that choice. `drug/search_names.rs:76-146` takes the names of whichever source answers a phrase query for the typed text first. `gather` (`name_gather.rs:25-81`) adds the salt's molecule name; `resolve` and `article` do not. Each caller decides what "failed" means; pgx ignores it and tries only four names.
+- Three salt lists: `name_gather.rs:85-115`, `DrugNameMatch::SALT_OR_ESTER_WORDS` (`biomcp-types/src/drug/name_match.rs:39-57`), `drugsfda::SALT_OR_ESTER_RANK` (`biomcp-adapters/src/drugsfda/map.rs:80`).
+
+## The resolver
+
+One module, `crates/biomcp-query/src/drug/resolver/`, with one entry:
+
+```
+resolve(cx, typed: &Text, deadline) -> ResolvedDrug
+ResolvedDrug {
+    typed: Text,
+    record: Option<DrugHeader>,     // the record get drug opens for this name
+    molecule: Option<DrugHeader>,   // the base record when `record` is a salt or ester form
+    names: Vec<SearchName>,         // the molecule's names, cleaned and capped, official first
+    verdict: Resolved | Several(Vec<DrugHeader>) | Unfinished(&'static str) | Unknown,
+    evidence: Vec<SourceOutcome>,   // the lookups' source rows, for the reply
+}
+```
+
+1. **Record.** The record choice `get drug` makes today, moved out of `resolve/named.rs` and `name_pages/` unchanged (1407 tie rule, 1409 own-name rule, product-to-ingredient redirect). `get drug` calls the resolver and keeps its card reads.
+2. **Molecule.** When the chosen record's own name is a salt or ester form (one salt list, below), the resolver also resolves the stripped name, so Coumadin (warfarin sodium) and Plavix (clopidogrel bisulfate) reach the warfarin and clopidogrel records. `get drug` still opens `record`; searches use `molecule` when present, else `record`.
+3. **Names.** The names stated by that one record (MyChem by key, ChEMBL copy as now), plus the salt record's names, filtered by one cleaning step: the 1404 short-code and context rules (`name_fit.rs`), the 1411 provider-syntax guard (moved here when 1411 lands), then capped by `drug_name_limit`, official names first, then preferred, then shortest. The cap and order depend on the record only, not on the typed text, so every name of one drug searches one set. The typed name is added when the record does not state it, and the reply says so.
+4. **Verdict.** `Several` (names fit more than one structure, or a tie the ranking cannot break) and `Unfinished` (a lookup failed, a read stopped before settling, or MyChem is off and no fallback found a record) map to `partial` with the reason in one function, `ResolvedDrug::disclose(out, source_index)`. No caller reads lookup failures itself.
+5. **One salt list.** `DrugNameMatch::SALT_OR_ESTER_WORDS` becomes the one list (union of the three); `salt_base` and the Drugs@FDA rank read it.
+
+## Callers
+
+Each widened search calls `resolve` once and applies only its provider's fit (`Fit`) to `names`: trial (`trial/drug_names.rs`), article (`search_names::article`), FAERS (`adverse_event/names.rs`), `drug/widen.rs` (label, recall, Drugs@FDA, EMA, DSC), and pgx. Pgx: CPIC's drug list is asked for all names in one request (`/drug?name=imatch.^(a|b|...)$`), which gives CPIC's name for the pairs and the ClinPGx accession for the ClinPGx route; a drug CPIC does not list is asked of ClinPGx by its first names. `search_names::resolve`, `gather` and `article` are deleted.
+
+## Making it hard to bypass
+
+Query types keep the typed `Text` (it is what the user asked and what replies echo). What reaches an adapter is a `SearchName`, a newtype in `biomcp-types` whose constructor is listed in `clippy.toml` `disallowed-methods` and allowed only in the resolver with `#[expect(..., reason = "1420")]`. The `with_drug`/`with_drug_term(s)` builders take `SearchName`. A command that sends a typed name to a source then fails lint.
+
+## Order of work
+
+1. Failing saved-reply cases (pgx first, whose right answers are known: Plavix gives clopidogrel's pairs, Coumadin and Jantoven warfarin's) and sweep groups for the ticket's pairs. Pushed with this note.
+2. Wait for 1409 on main; rebase.
+3. Resolver module from the get-drug choice; `get drug` on it, with the 1409 comparison unchanged.
+4. Move callers one per commit: pgx, trial, article, FAERS, widen. Re-record each affected case once.
+5. Delete the old helpers; one salt list; `SearchName` and the lint.
+6. 1411's guard into the cleaning step after 1411 lands.
+
+## Costs and risks
+
+- A search now pays for the get-drug record choice (MyChem free-text pages, up to the 250-row cap) where it paid one phrase query. Both are cached; the live sweep will show the time.
+- Name sets change for every widened search, so recorded totals in existing cases change. Each is re-recorded with the reason in its `verified` line, not edited by hand.
+
+## Open questions
+
+- **Typed name outside the record.** Searching the typed name in addition to the record's names keeps a brand findable but lets two names of one drug differ slightly in totals. The sweep's agree rule should compare the resolved record and allow a stated tolerance on totals. Recommendation: keep the typed name, disclose it.
+- **MyChem off.** When MyChem is disabled and a fallback source finds a record, is the reply `complete`? Recommendation: `complete` when a record was resolved, `partial` only when none was (review S1 then covers the remaining case). Not a product change; noted so the reviewer sees the choice.
+- **Class and element words** (sodium, insulin, penicillin). The resolver keeps get drug's current choice; the review asks a clinical reviewer whether these should be `Several`. Unchanged here.
